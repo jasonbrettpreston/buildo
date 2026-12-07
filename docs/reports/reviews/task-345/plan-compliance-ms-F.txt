@@ -1,28 +1,29 @@
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T13:18:37.763Z file_sha256=40742230512cdf8c52e041ae43ba544962c945b29ae59a680f7295c40b07f899 prompt_sha256=b1976a88805efd914a5ff26072a18ed195ae7f8d56ea2dc36be60504f2b5c342
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:05:29.704Z file_sha256=fd685da049a6737213740637893e49913128cbb2374136f9805be39d5526f5c0 prompt_sha256=f45be298386f9cb7ac3e8445ab8fc36254f973951ccad793b85715e596a63dce
 🔍 Lens review of docs/reports/reviews/task-345/in-plan-compliance-ms-F.txt (model: deepseek-reasoner)
 
-BUG severity=CRIT — Acceptance #1 "node scripts/surfaces/_schema/gen-design-elements.mjs --check exits 0 (regenerate-and-diff)" — plan, Not built now: "gen-design-elements.mjs and design-fit.mjs, and tests/report-design-fit.test.mjs;" — criterion 1 is unmet and no commit in section 4 amends or withdraws it, so the plan cannot close against its own card — before plan-lock add a dated note (RR-0860) to the card replacing criteria 1, 2 and 4 with the build-as-you-go form the plan builds, or build the generator.
-BUG severity=CRIT — Acceptance #2 "report-design-elements.json holds 117 elements and none has a design_ref citing REPORT-LAYOUT-BRIEF-v4.md; every design_ref resolves to an existing file:line" — plan Scope 1 "Total 190" and §1 "The list never copies a binding; the binding stays in the page table" — criterion 2 is unmet twice over: 190 elements not 117, and no design_ref key exists anywhere in the plan, while the criterion stands unamended — same dated-note amendment, naming 190 and the absence of design_refs, or build the 117/design_ref form.
-BUG severity=HIGH — Acceptance #4 "tests/report-design-fit.test.mjs has a red case and a green case for each of D1, D2, D3, D4, D5 (red first)" — plan, Not built now: "task-67's full two-way hard gate (D1 to D5: every stored field mapped to an element or a supporting function);" — the card is self-contradictory (Acceptance #4 vs Not in scope "task-67's two-way gate D1 to D5") and the plan records no amendment, so #4 reads unmet — record the withdrawal on the card with the RR id that withdraws it, or add the test file.
-BUG severity=HIGH — card D "verified: a card named on the row delivered the element. Every part of it in its options reads a declared stored field, fixed text, an owner input or an ad, and none is pending." — plan Scope 3 "a verified element does not compute as fully bound with declared fields;" — the RS-12 verified predicate the plan specifies omits the fixed text, owner input and ad arms the clause allows, so an element whose part is fixed text would be refused or the exemption would go unchecked — extend the predicate to the four arms and pin one fixed-text part red/green in report-schema.logic.test.ts.
-BUG severity=HIGH — card D "Card or waits on: the verifying card for a verified element; the page table's own reason for an owed one." — plan "First cut if needed: the page's owed reason column." and "one table per group (four columns; an owed reason cut at 60 characters)" — the contingency deletes a column the clause defines and the 60-character cut truncates the very reason the row must show — remove the first-cut option and print the reason whole, or cut only with the full reason kept in the table and note the cut on the card.
-DEFER severity=MED — card "Renaming this card. Its title is the 19 November title and is stale. It is not renamed, because the Files line names this file (the task-132 precedent)." — plan R6 "task-132's plan gains, without rewriting it: ... Files line (:207): scripts/surfaces/_schema/report-design-elements.json and docs/reference/maxbld-report-field-map.md;" — the plan prescribes edits to task-132's card file, which is not on this card's Files line — write those entries as a dated note on task-132's own card, or add the path to this card's Files line.
-DEFER severity=MED — RR-0527 "Semi lots get their own loading animation; interior renovation zooms inside by a cut-away (names RR-0527)" — plan "group 7: none (the semi-detached report, RR-0527);" — the plan bars every group 7 element from the page's placement on the strength of a ruling whose pasted words are about an animation, so 7/R+ rows can never reach verified — cite a clause that makes group 7 part-less, or give group 7's owed reason in the list file.
-DEFER severity=LOW — Scope 2 "The new list file holds only the facts the source lacks: 'added' rows; 'verified' (element id to task id); 'page' ...; 'dropped' ..." — plan "Keys: - $comment (what it is, RR-0860); - design: ...; - source: the elements-by-inc.json path and the group rule;" — the file carries $comment and source keys the clause does not name (design is named in A.5) — move source and the comment into the generator, or note them into Scope 2 with a dated note.
-MET — Acceptance #3 — plan Acceptance "node scripts/analysis/report-schema.mjs --check prints RS-12 PASS and 'elements verified 7 of 190' on the tip" — RS-12 sits in the existing report-schema --check and is pinned 7 of 190 in C3.
-MET — Scope 3 — plan "evaluate (:127) adds gate RS-12 after RS-11, with the five failure kinds in the Description." — all five failure kinds named in Scope 3 are implemented.
-MET — Description A.1 — plan "planGateInner (:785) calls it in launch mode. The close path, near the closeErrors call (:1162), calls it in close mode" — brief, launch and close all refuse.
-MET — Description C — plan "The CLI line (:676-678) appends '· elements verified N of T'." — the count prints on the page, the commit line and the planner brief.
-MET — RR-0794 — plan "design: \"draft v3 2026-11-30 (RR-0794), ~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html\"" — the design line names draft v3 and every report card's brief prints it.
-MET — RR-0762 D2 — plan "Order: task-503 folds (after GO-2), then the push, then this card launches, then task-132." — no build commit precedes the push.
-MET — Description D reverse section — plan "the reverse section" — declared fields that no part binds are derived, not hand-kept.
-MET — RR-0860 "Option 1 back-filled first" — plan "C3, the back-fill: the seven verified entries for task-503." — the seven named o1 ids are verified for task-503.
+BUG severity=HIGH — Acceptance #2 "Its count line reads 147 gaps (74 in the schema today plus 73 drawn by v3 and not in the schema): 94 with a task and 53 NO TASK. The Option 3 retirements owned by task-132 and the 7 not-a-gap rows are shown separately." — plan "It adds a count line: gaps, with a task, NO TASK, not a gap." and plan "| task-132 | 12 (6 Option 3 rows plus 6 Option 3 retirements it owns) |" — the count line separates only the 7 not-a-gap rows, so the plan's own tag table yields 160 rows (153 if the not-a-gap rows are excluded) and 100 with a task, not the ruled 147 and 94, and the 6 task-132 Option 3 retirements are never shown separately, nor does E-GAP pin any figure — fix: count gaps as all rows minus the 7 not-a-gap rows and minus the 6 task-132 Option 3 retirements, print those two figures on their own count line, and pin 147, 94, 53 in E-GAP.
+
+DEFER severity=MED — Scope item 1 "The P1 test's closed list (BRIEF_IDS, report-page.logic.test.ts) becomes draft v3's elements, still page-wide, still exact both ways" — plan "The BRIEF_IDS list gains the new owed ids. The P1 equality stays exact." and plan "Plants, both red: drop one owed entry; add an id not in the list." — only additions are named, yet retiring o2's pointer (and cost.badge, cost.rate if drawn nowhere else) leaves brief ids with no part, so exact both ways cannot hold and neither plant covers a stale retired id — fix: name each id the retirements remove from BRIEF_IDS or show the part that still binds it, and add a plant where a retired id remains in the list.
+
+MET — RR-0866 "yes whole report - let's add this to task 345 - simple solution" — plan "the per-section lock, the snapshots and the launch/close line, all dropped by RR-0866" — the table sits on the existing generated schema page for every section and the three dropped items are not built.
+
+MET — RR-0864 "the update goes section by section, in the report's order" — plan "Rows run in the page's section order." — the 73 entries are enumerated summary, lot, o1 to o8, footer, and the table follows the page's section order.
+
+MET — RR-0863 "task-67 joins task-345" — plan "proof-slices.json:12: blockedBy ["task-345", "task-67"] becomes ["task-345"]. src/tests/proof-slice.logic.test.ts:278 is re-pinned the same way." — task-67 is joined and dropped from the design-fit row, with the pin moved in the same commit.
+
+MET — RR-0794 "the approved design is draft v3" — plan "(d) Retire on o1 and o2, 11 waiting parts and their 6 label parts" — the retirements are exactly the rows v3 does not draw on Options 1 and 2, and the 6 Option 3 rows stay tagged task-132.
+
+MET — Operator, 2026-12-07 "you need to use a generaotr or you will forget or miss some" — plan "report-schema.mjs reads report-page.json and prints the table and count line on the schema page it already writes." — the table and count line are generated by the script, not hand-written.
+
+MET — Scope item 8 "One dated note in the REPORT section, then rule-lists.mjs page --write" — plan "C2. The Spec 126 note and rule-lists-by-kind.md." — the one dated note and the rule-lists page regeneration are their own commit.
+
+MET — Acceptance #5 "The station suite passes before the output review" — plan "After all commits: the station suite before the output review" — the station suite is run before the output review.
 
 VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 40   Unmet: 5
-Rules met: none
+Clauses checked: 16   Unmet: 1
+Rules met: RR-0866, RR-0867, RR-0863, RR-0864, RR-0794, RR-0646, RR-0060, RR-0762, RR-0306
 
 ---
-⏱  69410ms (69.4s)
-📊 Tokens — total: 30770, input: 15047, output: 15723, reasoning: 14223
+⏱  109964ms (110.0s)
+📊 Tokens — total: 37173, input: 12196, output: 24977, reasoning: 24003

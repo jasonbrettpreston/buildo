@@ -1,33 +1,25 @@
 ◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T13:18:37.765Z file_sha256=02f813126b4b7fac791b48ecba1dd0686cd964be6df059cd50316dac57c9cd86 prompt_sha256=64d5d41beac29ccaa016a166dc68d24eedbb4f495f7ed6871cdb12f1f87d2b17
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:05:29.703Z file_sha256=91a2f4be1b34b7059009cc20f48bbd22a7c5156a1cfb65fa3d20145236336834 prompt_sha256=d1ab1e84eb38ef412083106e7a35a605979d52203fa39adab406d4739fe91246
 🔍 Lens review of docs/reports/reviews/task-345/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — Acceptance #4 "tests/report-design-fit.test.mjs has a red case and a green case for each of D1, D2, D3, D4, D5 (red first)" — plan "Not built now: ... gen-design-elements.mjs and design-fit.mjs, and tests/report-design-fit.test.mjs" — acceptance #4 is dropped and no pasted operator ruling names or withdraws D1-D5; the plan's "Recommendation: label it dead" is not a ruling — build the red/green D1-D5 cases or obtain a pasted ruling that withdraws acceptance #4.
-
-BUG severity=HIGH — Acceptance #1 "node scripts/surfaces/_schema/gen-design-elements.mjs --check exits 0 (regenerate-and-diff)" — plan "Not built now: ... gen-design-elements.mjs" — acceptance #1 is dropped without a pasted operator ruling; RR-0860's "minimal scope" does not name gen-design-elements.mjs — build the generator --check or quote the ruling that removes it.
-
-DEFER severity=MED — Acceptance #2 "report-design-elements.json holds 117 elements" — plan "Total 190" — the plan's 190 contradicts the card's 117 and no operator verbatim replaces the count; the DATED NOTE's "every element" is an orchestrator paraphrase, not the operator's words — reconcile 117 and 190 explicitly and cite the operator ruling, or update acceptance #2 by ruling.
-
-DEFER severity=MED — fe.41 "The REPORT page table gains the section kind summary ... It shows at the top on every target" — plan "1/SUM reads owed, 'no page table part'" — the summary is a ruled, built section, but the plan refuses the page alias and will report SUM owed (defined as "the element is not drawn yet"), which is not accurate under RR-0860 "accurate" — add the SUM page alias or report it drawn.
-
-DEFER severity=LOW — fe.18 "every displayed field binds to a source in the closed set catalogue / content / user_input / ad_slot" — plan "Fixed words read 'fixed text', an owner input 'owner input', and an ad 'ad'" — the page's Reads column uses labels outside the closed set (content, user_input, ad_slot) — use the closed-set names in the Reads column.
-
-DEFER severity=LOW — fe.10 "The generator lives in the spec: the REPORT section of Spec 126" — plan "one dated note, at most 600 characters ... It records RR-0860, RS-12, the page path and the element line" — the RS-12 rules (five failure kinds, four states, group mapping) live only in code and the plan, not in the spec — put the RS-12 rule text in the Spec 126 REPORT section, not only a 600-char note.
-
-MET — fe.01 — plan "Phase 1 (the report page) is open since 2026-11-06" — the report field map is Phase 1 work and does not reopen held surface paths.
-MET — fe.02 — plan "the list never copies a binding; the binding stays in the page table" — the map is a declaration view, not new screen code.
-MET — fe.15 — plan "Canaries a to f (fe.15): a planted defect in a temp copy exits non-zero, and a clean copy exits zero" — the proof canaries are in the plan's acceptance.
-MET — fe.27 — plan "a parcels column 'parcels.<column>'" — the Reads column binds parcels as a closed source.
-MET — fe.29 — plan "the list, the source, report-page.json and the declaration" — the map reads the one node/page contract and holds no copy.
-MET — fe.30 — plan "The list never copies which field an element reads" — one home per fact remains the page table.
-MET — fe.34 — plan "the page table parts, section-level briefs, frames and owed entries whose brief is the id" — the page table is read as the one contract.
-MET — fe.48 — plan "Nothing is copied from scratch into the repo (fe.48): the added rows cite B-current.html as a reference" — the design is cited, not copied.
-MET — fe.56 — plan "Red at C1's parent: gate() throws 'no gate RS-12'" and "E3 ... footprint_fit_pitched_m2 is removed from the declaration" — RS-12 is proven red on a planted declaration defect and green on the clean tree.
+BUG severity=HIGH — fe.06 "disclosures, confidence, 'at least', not_evaluated, not_modelled always shown; closed status list; oracle = catalogue flags." — plan §2(c) "Confidence and Building bigger title NO TASK" and §2(d) "the cost-sheet Confidence row, label and value: o1 and o2" — after this card Options 1 and 2 draw no confidence at all: the cost Confidence row is retired and the only v3 confidence element (sheet Confidence, new id R+15.C) is an owned entry tagged NO TASK, so confidence is "always shown" on no option and no card owns restoring it — fix: keep the cost Confidence row until the sheet Confidence is bound, or tag the o1/o2 Confidence entries with an owning task (task-518), not NO TASK.
+BUG severity=HIGH — Acceptance #2 "Its count line reads 147 gaps (74 in the schema today plus 73 drawn by v3 and not in the schema): 94 with a task and 53 NO TASK." — plan §2(a) "After the fold there are 112 − 16 bound − 11 retired = 85 waiting parts" and §6 "generated table (about 155 rows of about 100)" — 85 tagged pending parts plus 73 owed entries is 158 rows (plan's own tag sums give 98 with a task and 60 NO TASK, 7 of them not-a-gap), so the printed count line can neither read 147/94/53 nor the plan's own "about 155", and no step says which 11 rows the generator drops — fix: state the generator's row-exclusion rule explicitly and recompute Acceptance #2, or correct the 85 and 73 tables so both close.
+DEFER severity=MED — fe.56 "a lock never red against the defect it names is not a lock" — plan §3 "E-GAP ... The schema page holds the "Report gaps by section" header and the count line. The Neighbourhood row reads task-518. A NO TASK row is present." — nothing goes red when the count line prints wrong numbers, so Acceptance #2's 147/94/53 is unguarded — fix: assert the three counts in E-GAP on the generated output.
+DEFER severity=MED — Operator, 2026-12-07 "you need to use a generaotr or you will forget or miss some" — plan R4 "An element v3 draws without words and that nobody walked can still be missed. The table and the review are the check." — the 73 owed entries are hand-walked one-off data (fe.48 cited), so no check detects a v3 element that is missing from BRIEF_IDS and from the owed list — fix: commit the generated v3-to-BRIEF_IDS comparison as data and make P1 check both directions against it.
+DEFER severity=MED — fe.64 "into the page text footer.data_as_of "Data as of {date}"; a lot with no by-law results row sends no value (the ruled dash), never a sample date" and "The Sources sentence stays dropped (task-127)." — plan §2(c) "footer | 1 | wording differs from v3, NO TASK (judgement)" — a footer text already ruled by a later ruling is recorded as an untasked judgement gap, so a later card may rewrite ruled wording — fix: cite fe.64 and task-127 in that row and tag it, or record it as compliant rather than a gap.
+DEFER severity=LOW — fe.56 "Prove each lock RED on a fixture that declares a column or a policy that does not exist" — plan §3 "TG1 ... Red plants: a pending part with no `task`; a tag "task-"; a tag "maybe"." — only E-GAP says "in a copy of the inputs"; TG1 to TG3 plants are not stated to run on a copy, so the red proof edits the committed page table — fix: name the temp copy for TG1 to TG3 as E-GAP does.
+MET — fe.34 — plan §2(a) "The `task` key goes on each remaining waiting part" with "core.ts builds a pending part from role, brief, pending and text only (src/lib/surfaces/report/core.ts:539-542)" — report-page.json stays the page's one registry and the built-tree contract is unchanged, since pending parts carry no field.
+MET — fe.15 — Acceptance "#4 Canaries a to f (fe.15) are green." — the executable canaries are an acceptance line of the plan.
+MET — fe.43 — plan "src/tests/surfaces/report-page.ui.test.tsx: re-pinned only where it draws the retired rows on o1/o2" against "the six readers of details: collapsed ... keep their meaning" — no details value changes, only rows leave o1/o2.
+MET — fe.63 — plan "No entry uses the word favourite (report-favourite.logic.test.ts word lock)." — the heart is untouched and the word lock holds.
+MET — fe.24 — plan "Not in scope: any binding, field, source or engine change" — the 17 retired parts are pending and send no field, so no unknown field reaches the renderer.
+MET — fe.05 — plan "Not in scope: any binding, field, source or engine change" and retirements of display rows only — no maths is added to the UI.
+REJECT — fe.18 — that the `task` tags carrying "(held: RR-0060)" and "(data: task-214)" put rule text in the page schema — pending parts bind no field and the tag never reaches a built tree (core.ts:539-542), so the binding clause is not touched by this change.
 
 VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 69   Unmet: 6
-Rules met: fe.01, fe.02, fe.11, fe.14, fe.15, fe.27, fe.29, fe.30, fe.34, fe.48, fe.56
+Clauses checked: 47   Unmet: 2
+Rules met: fe.01, fe.02, fe.03, fe.04, fe.05, fe.07, fe.08, fe.09, fe.10, fe.11, fe.13, fe.14, fe.15, fe.16, fe.24, fe.25, fe.28, fe.30, fe.33, fe.34, fe.36, fe.37, fe.38, fe.39, fe.41, fe.42, fe.43, fe.44, fe.45, fe.48, fe.49, fe.51, fe.53, fe.57, fe.58, fe.61, fe.63
 
 ---
-⏱  171821ms (171.8s)
-📊 Tokens — total: 67404, input: 24491, output: 42913, reasoning: 41856
+⏱  172114ms (172.1s)
+📊 Tokens — total: 46668, input: 21640, output: 25028, reasoning: 23598
