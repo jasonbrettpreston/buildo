@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport518'
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-07T21:51:00Z'
+updated_date: '2026-12-07T22:06:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -408,4 +408,6 @@ Correction to the line above (same day, prior text kept): the §11b.3 row mobile
 2026-12-07 station run 1 on 09eef454e: STATION FAIL at mobile-tests, one case (the 375 px case of the task-518 phone block: getByText found two 'City lot record' texts, the About this lot line and the Add lot size sheet's own sheet.now line). Test-only fix: the case finds the text inside report-lot and walks up to its value column (items-end), which also holds the Lot size value.
 
 2026-12-07 station run 2 on 8b742cf53: mobile-tests green (the phone block passes); suite failed 2 cases in surface-conformance C-12 (ReportPage.tsx C-8 structural findings 187, pinned 186): the planned re-pin (plan section 3, 'surface-conformance: re-pinned'), now made with a dated comment, C-8 186 -> 187, C-2b unchanged.
+
+2026-12-07 output review round 1 (lane mcreport518): STATION PASS on c48c12d3e (~/Buildo-scratch/push-station/pass/c48c12d3eadcac8fa6a0cd5c701584d5404faf4a.pass; runs 1 and 2 failed and were fixed test-only: the phone 375 px case and the planned C-12 re-pin). Context docs/reports/reviews/task-518/context-r3.md (backlog-brief.mjs). The whole-range diff (check-lane-close.mjs --review-diff task-518: 38 files, 196,197 characters) was cut by lens-input at file boundaries into three parts (p1 93,311, p2 96,475, p3 9,695 bytes with the template and context); the plan's GUESS was 80,000-110,000 in two parts, the measured range is larger (Spec 135 25,127, report-page.json 23,232, the schema page 16,771, the system map 11,628), so the part count exceeds Spec 137:209's two: reported to the orchestrator, not re-cut by hand. The code-review lens ran once per part; 14 findings (MED 6, LOW 6, NIT 2) in FINDINGS.md, none triaged: grounder owed.
 <!-- SECTION:NOTES:END -->

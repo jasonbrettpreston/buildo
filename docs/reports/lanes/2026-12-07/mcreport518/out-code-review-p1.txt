@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-07T22:04:31.816Z file_sha256=1fb2dbee036f403be5334c39ba03f74b2b021223d79df083d356a68f1225cb26 prompt_sha256=0e0172eefad3d0e6c91e9aadf051baaaaa75c8dea090f9175953d41c699d3547
+🔍 Lens review of docs/reports/lanes/2026-12-07/mcreport518/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12424 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 25127 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 37487 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 49886 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 63597 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 77061 chars, answer 0 chars, 90s
+DEFER severity=MED — mobile/__tests__/reportPage.behaviour.test.tsx:420 "expect(within(column as never).getByText(partText('page_v21', 'F2', 'row.value'))).toBeTruthy();" — the while loop leaves `column` typed `ReactTestInstance | null` and `expect(column).toBeTruthy()` at :419 does not narrow it, so `as never` suppresses the null check and a failed walk throws inside `within` rather than at the assertion — replace with an explicit guard (`if (!column) throw new Error('value column not found')`) and hand the narrowed instance to `within`.
+
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx:387 "return String(lot?.parts.find((p) => p.brief === brief && p.role === role)?.text);" — a missing part becomes the literal string "undefined", so the companion line ":400 "expect(partText('page_v21', 'F16', 'row.value')).not.toBe('Not yet available');" passes even when the F16 part is absent and nothing proves the neighbourhood renders — assert the part exists (or throw) inside `partText` before returning `.text`.
+
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx:398 "expect(texts[texts.indexOf(PAGE_TEXT['lot.neighbourhood'] as string) + 1]).toBe(partText('page_v21', 'F16', 'row.value'));" — unlike the first case, which guards ":392 "expect(at).toBeGreaterThanOrEqual(0);", this indexes `texts[0]` when the page-text key is missing, and the cast at :379 "(rj('scripts/surfaces/_schema/report-presentation.json').page as Record<string, string>)" types every key as `string` while `lot.neighbourhood` can be undefined at runtime — hoist the index and reuse the guarded form from the first case.
+
+DEFER severity=MED — docs/reference/maxbld-report-v2.sample.json `+            "neighbourhood_name": null,` — the member is added flat beside `"summary": { "headline": null }` and `"comparableBuilds": null`, while the field row added in the same change declares the path `parcel.neighbourhood.neighbourhood_name` ("| Neighbourhood | `parcel.neighbourhood.neighbourhood_name` | text |"); cannot see the enclosing key of the sample block, so confirm the member nests inside a `neighbourhood` object, otherwise the sample and the declaration disagree.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  100439ms (100.4s)
+📊 Tokens — total: 58265, input: 34703, output: 23562, reasoning: 22981
