@@ -2458,7 +2458,7 @@ Deletes one media row after the admin types its alt text, writes the audit row, 
 
 | | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
 |---|---|---|---|---|---|---|
-| reads | `media_assets` **(net-new)** | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | _does not exist yet_ | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+| reads | `media_assets` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
 
 **3. Which contracts, and who calls them?**
 
@@ -2506,7 +2506,7 @@ Returns the admin media rows with server display strings, sort keys and one shor
 
 | | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
 |---|---|---|---|---|---|---|
-| reads | `media_assets` **(net-new)** | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | _does not exist yet_ | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+| reads | `media_assets` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
 
 **3. Which contracts, and who calls them?**
 
@@ -2554,7 +2554,7 @@ Accepts one image as a data URL with its kind, scenario key, position and alt te
 
 | | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
 |---|---|---|---|---|---|---|
-| reads | `media_assets` **(net-new)** | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | _does not exist yet_ | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+| reads | `media_assets` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
 
 **3. Which contracts, and who calls them?**
 
