@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-19T20:36:00Z'
-updated_date: '2026-12-07T13:18:00Z'
+updated_date: '2026-12-07T13:49:00Z'
 labels:
   - F
   - plan:CHK.6
@@ -29,122 +29,170 @@ ordinal: 1006
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-What it brings: one generated page in the repo, docs/reference/maxbld-report-field-map.md. It lists every element of the approved report, draft v3, and for each one shows the stored database field it reads, its state, and the card that verified it or what it waits on. The top line reads "Verified N of T". Each report card verifies the elements it builds as it goes. A report card cannot close unless the elements it names are verified. Nothing is filled by hand in one large pass.
+What it brings: one generated page in the repo, docs/reference/maxbld-report-field-map.md. It lists every element of the approved report (draft v3). For each one it shows the stored database field the page reads, its state, and either the card that verified it or what it still waits on.
+
+The top line gives the counts. A second line under it says exactly what verified means.
+
+Each report card verifies the elements it builds, as it goes. A report card cannot launch or close without naming them. Nothing is filled by hand in one large pass.
 
 type: build
 
 ### For the owner: his five questions, answered
 
-A. How this would be forgotten, and what stops each case
-1. A report card with no "Element ids delivered" line. Three things catch it. The planner brief for any report card prints MISSING in its first lines. The launch refuses the card. The close check refuses the close. A report card is one labelled LANE-REPORT, or one whose Files line names report-page.json, so a card outside the lane that changes the page is caught too.
-2. A planner who never opens the list. The planner brief prints the list for them: the page path, the count, the card's own element rows with their states, and how many elements no open card has claimed. The planner cannot miss it, because the brief is the first thing a planner runs. Cost: about 25 lines in backlog-brief.mjs. It runs only for report cards and writes no file.
-3. A design change that adds or removes an element. An added element gets an "added" row that cites the approved design. A removed element gets a "dropped" row that names the ruling. A card cannot deliver an id the list does not hold: both the close and the launch refuse an unknown id.
-4. A field renamed in the engine. The declaration is regenerated, and the existing gates RS-1 and RS-3 already check it. If a verified element then reads a field that is no longer declared, the new gate RS-12 fails in the pre-commit report-schema --check, which already runs on every commit. The renaming card must fix the binding or clear the verification, and that change shows in its diff.
-5. A new report version replaces v3. This one is not fully mechanical. The list file names the design ("draft v3, 2026-11-30, RR-0794"), and every report card's planner brief prints that line. Adopting a new version takes an operator ruling, and the adopting card updates the design line and the added and dropped rows. A gate cannot read the scratch artifact (fe.48), so the check stops at the ids.
-6. A card outside the report lane changes a stored field. Same as 4: RS-12 runs in pre-commit on every commit, whatever the card. A field that is added and never shown appears in the page's reverse list, "stored, read by no element".
-The hooks that do the work all run already: the pre-commit report-schema --check line, the close check, the launch gate (planGateErrors) and the planner brief. Nobody has to remember to run anything.
+A. How it would be forgotten, and what stops each case
+1. A report card with no "Element ids delivered" line. Three checks catch it.
+ - The planner brief prints MISSING.
+ - The launch refuses the card.
+ - The close refuses the card.
+ A report card is any card labelled LANE-REPORT, or any card whose Files line names report-page.json. The label and the Files entries are read from both the launch copy and the closing copy of the card.
+2. A planner who never opens the list. The planner brief prints it for them:
+ - the page path, the counts and the qualifier line;
+ - this card's element rows;
+ - how many elements no open card has claimed;
+ - which paths to put on the Files line.
+ The brief is the first thing a planner runs.
+3. A design change that adds or removes an element. An added element gets an "added" row that cites the design. A removed one gets a "dropped" row that names the ruling. A card cannot deliver an id the list does not hold.
+4. A field renamed in the engine. The existing checks RS-1 and RS-3 already cover the declaration. If a verified element then reads a field that is no longer declared, the new check RS-12 fails. It runs in the pre-commit line that already runs on every commit.
+5. A new report version replaces v3. This is not mechanical. The list names the design it follows, and every report card's brief prints that line. Adopting a new version takes a ruling, and the adopting card updates the list.
+6. A card outside the report lane that changes a stored field. RS-12 still runs on its every commit. Because the page changes with it, the existing Files-line hook stops that card's commit until it names the page.
 
-B. What it gets him: easier report cards
-- task-132 (Options 3 and 4), task-135 (garden suite), task-485 (pictures) and later cards no longer survey the design themselves. The page shows each element of their options, what the design names, and what each part waits on.
-- A card's design-fit check becomes reading its rows. "Is every designed number bound?" is answered by the state, not by a seat's sweep.
-- The reverse list shows stored rows that no element reads, with no new sweep (the 57-key question).
-- The binding has one home, the page table. The list never copies which field an element reads, so the list cannot go stale on fields.
+B. What it gets him. task-132 (Options 3 and 4), task-135, task-485 and the later report cards no longer have to survey the design themselves. The page shows:
+- the elements of their options;
+- what each one reads;
+- what each one waits on.
+A card's design check becomes reading its rows. The bottom of the page lists the stored fields no element reads, with no new sweep.
 
 C. Observable
-- One page: docs/reference/maxbld-report-field-map.md. It is generated by the existing generator scripts/analysis/report-schema.mjs and regenerated at every fold (Spec 137 §7.4 runs report-schema).
-- The count shows in three places: the page's top line, the report-schema line the pre-commit hook prints on every commit ("· elements verified N of T"), and the planner brief of every report card.
-- BOARD-STATUS is made by auto-board.zsh in ~/Buildo-scratch/backlog-pilot, outside the repo. It is not changed: see Open question 1.
-- The v3 artifact's Report fields table stays as drawn. This page replaces it as the live view, and the artifact is not changed (fe.48).
+- The page: docs/reference/maxbld-report-field-map.md, generated by the existing generator scripts/analysis/report-schema.mjs.
+- Where the count appears: on the page's top line; on the report-schema line the pre-commit hook prints on every commit; and in each report card's planner brief.
+- At a fold the page is resolved by hand. The lane runs report-schema --write in the merge commit, and the pre-commit drift check refuses a page that was merged as text instead.
+- First headline, by the reality-check seat's count (not pinned; the lane computes the real numbers): about 7 verified, about 42 drawn and about 141 owed, of 190. Of the owed, about 43 wait on a field and about 94 to 98 are not linked to the page table yet.
 
 D. Standardized, accurate, understandable
-The page has four columns, each defined in one sentence:
-- Element: the element's id as group/id (for example 1/B9.11), with the design's name for it.
-- Reads: the stored field the page table binds, as table and column. A catalogue row is written "parcel_maxbld_scenarios <row>", a parcels column "parcels.<column>". Fixed words read "fixed text", an owner input "owner input", and an ad "ad".
+
+The page has four columns:
+- Element: written group/id. The group is the report option group (1, 3, 4, 5, 6, 7 or 8), or v3 for an element only draft v3 draws. The id is everything after the first slash. Ids repeat across groups, so the group is part of the name. A v3 element is matched in every section.
+- Reads: the stored field the page binds, written as table and column ("parcel_maxbld_scenarios <row>" or "parcels.<column>"), or "fixed text", "owner input" or "ad".
 - State: one of the four words below.
-- Card or waits on: the verifying card for a verified element; the page table's own reason for an owed one.
-The four states, each with one meaning:
-- verified: a card named on the row delivered the element. Every part of it in its options reads a declared stored field, fixed text, an owner input or an ad, and none is pending.
-- drawn: the page table draws the element with nothing pending, but no card has yet verified it against draft v3.
-- owed: the element is not drawn yet, or a part of it waits for a stored field. The row shows the reason the page table gives (it names the card or open item, for example "MB-86" or "task-143"), or "no page table part carries this id yet".
-- dropped: a later ruling took the element out of the design, and the row names the ruling.
-Verified is not the declaration's "live":
-- "live" has no written meaning. The declaration only annotates its status (report-schema.mjs:410, x-status). It is generated: seed-report-v2.mjs:114 sets every catalogue field to planned.
-- Verified does not read or move that status.
-- Verified does not mean served to customers. The live switch is off: src/lib/surfaces/maxbld-web.ts:22.
-- Verified does not mean the value is stored on dev either. Those are the launch gate and the dev reads (trap 8).
-An element with no stored field yet is shown as owed, with the design's wording and the page table's reason. A stored field with no element is listed in a derived section at the end of the page: declared fields that no page table part binds, grouped by source. Nobody keeps that section by hand. It may include supporting values; classifying them is the full two-way check, which is not built.
+- Card or waits on:
+ - verified: the verifying card;
+ - drawn: "no card yet";
+ - owed: every reason the page table gives, whole;
+ - not linked: "design id not linked to the page table; see Not in scope".
+
+The four states each have one meaning:
+- verified: a card named on the row delivered the element, and every part of it in its options is bound. Bound means a declared field, fixed text, an owner input or an ad, with nothing pending.
+- drawn: the page table draws the element with every part bound, but no card has verified it against draft v3 yet.
+- owed: the element is not yet bound. It is counted in two parts:
+ - "waits on a field": a part is pending;
+ - "not linked to the page table yet": no page table part carries the design id.
+- dropped: a later ruling took the element out of the design. The row names the ruling, and dropped elements are not counted in T.
+
+The counts add up: T is the number of elements not dropped, and verified + drawn + owed (both parts) = T. Verified is not counted inside drawn.
+
+The qualifier line under the top line: "Verified means bound to declared fields. It does not mean served to customers or populated on dev, and the fields may still be listed as planned in the declaration."
+
+What verified is not:
+- It is not the declaration's "live". That status has no written meaning, and the generator only annotates it (report-schema.mjs:410).
+- It is not served: the live switch is off (src/lib/surfaces/maxbld-web.ts:22).
+- It is not populated on dev.
+- The seven verified elements read fields the declaration still lists as planned.
+
+At the end, the page lists the declared fields no element reads, as one comma list per source. It is derived, not kept by hand. They may be supporting values: classifying them is the full two-way check, which is not built.
 
 E. Minimal and simple
+
 Built once:
-- scripts/surfaces/_schema/report-design-elements.json: hand-kept, about 30 lines.
-- scripts/analysis/report-schema.mjs: about 100 lines more (RS-12, the loader, the page).
-- docs/reference/maxbld-report-field-map.md: generated, about 230 lines.
-- scripts/hooks/check-lane-close.mjs: about 35 lines more (one function, two callers).
-- scripts/analysis/backlog-brief.mjs: about 25 lines more.
-- The tests, one copy-list line, the system map row, a Spec 126 note and the queue records.
+- the list file, scripts/surfaces/_schema/report-design-elements.json: about 25 hand lines;
+- one small module, scripts/analysis/report-elements.mjs: about 110 lines. It imports only fs and path, so a commit that is not about a report loads only this module;
+- about 45 more lines in report-schema.mjs: RS-12 and the page;
+- about 45 more lines in check-lane-close.mjs: the trigger and two call sites;
+- about 30 more lines in backlog-brief.mjs;
+- the tests and the records.
+
 What each report card adds:
-- one Description line, "Element ids delivered: ...";
-- one line per element in the list file: "verified": "task-N", plus a "page" alias when the page table uses another id;
+- one Description line;
+- one list line per element: "verified", plus a "page" alias where the page uses another id;
 - report-schema --write, which report cards already run.
+
 Not built now:
-- task-67's full two-way hard gate (D1 to D5: every stored field mapped to an element or a supporting function);
-- task-345 Part B: the operator's confirmation of 74 declaration paths and the re-pointing of 63 design refs;
-- the search pages (group S) and the owner-input cross-references (group 6c);
-- gen-design-elements.mjs and design-fit.mjs, and tests/report-design-fit.test.mjs;
-- any status move in the declaration, which would move all 72 report goldens;
-- page aliases for elements not linked yet, other than the ones a card builds;
-- the BOARD-STATUS line.
-The smallest version that cannot be silently skipped is RS-12 in the existing pre-commit line plus the line rule in the close check. The planner-brief block and the launch refusal are the early warnings. They are about 30 lines and reuse the same function.
-Larger design, not chosen: task-345 as written, with a generator writing all 117 elements with a design_ref and a declaration path, and design-fit.mjs as a two-way hard gate. It keeps a second copy of which field each element reads, it needs the operator's Part B before it can pass, and the operator called it "a large build".
+- task-67's two-way gate (D1 to D5);
+- task-345 Part B, the operator's confirmation of paths and design refs;
+- design_refs;
+- the search pages and the owner-input group;
+- a status move in the declaration (it would move 72 report goldens);
+- seeded page aliases (each alias is a judgement the card that builds the element makes);
+- fold code for the page (a later card may add the page to the fold's generated set, as a line on an existing card, RR-0694);
+- a count on BOARD-STATUS (RR-0860 did not ask for one; propose minimum first).
+
+The smallest version that cannot be silently skipped is RS-12 in the existing pre-commit line plus the close check's line rule.
+
+The larger design was not chosen. That design is the old task-345: a generator writing 117 elements with design refs and declaration paths, plus a two-way hard gate. It keeps a second copy of each binding, it needs the operator's Part B, and he called it "a large build".
 
 ### Scope
-1. The element list is read mechanically. The source is docs/reports/plan-import/raw/2026-11-19/elements-by-inc.json, already in the repo, using the same rule the approved artifact used to build its Report fields table (pub-v3/build.mjs:6 and :156-160): groups 1, 3, 4, 5, 6, 7 and 8, without E1. That gives the 187 rows the operator saw. The two rows the source marks removed by ruling (1/B10.5 and 7/R+30) are left out. The 5 elements draft v3 draws that the source lacks are added: BP, FAV, REN-UB, RIMG and ROOF (B-current.html data-el tags, first at :1094, :1132, :1450, :1428 and :1237). Total 190. Nothing is copied from scratch into the repo (fe.48): the added rows cite B-current.html as a reference.
-2. The new list file holds only the facts the source lacks: "added" rows; "verified" (element id to task id); "page" (element id to the page table brief ids, when they differ); "dropped" (element id to ruling id). It has one entry per line.
-3. RS-12 in report-schema.mjs. The states are computed from report-page.json (the built page table, where each part names its element in `brief` and its `field` or `pending` reason) and from the declaration (which field is declared and what it is stored as). RS-12 fails when:
- - a list key is not an element;
+1. The element list.
+ - It is derived from docs/reports/plan-import/raw/2026-11-19/elements-by-inc.json, read as pinned data and never regenerated. A new import adds a new dated folder and leaves this one alone.
+ - The rule:
+ - start from the 187 rows the operator saw in the artifact's table: groups 1, 3, 4, 5, 6, 7 and 8 (85, 41, 21, 19, 14, 5 and 3 rows: 188), less E1;
+ - leave out the 2 rows the source marks removed: true (1/B10.5 and 7/R+30);
+ - add the 5 elements draft v3 draws that the source lacks: v3/BP, v3/FAV, v3/REN-UB, v3/RIMG and v3/ROOF (B-current.html data-el tags, first at :1094, :1132, :1450, :1428 and :1237).
+ - Total: 190, derived (no ruling gives a count). The card's old 117 counted distinct ids across the groups: 117 with E1, 116 without. The page counts each id once per group.
+ - The page names the two excluded rows and where the source records their removal: phase1/open-questions.md:1088, and MORNING-DECISIONS.md:350.
+2. The list file holds only what the source lacks:
+ - $comment;
+ - design (the draft v3 line);
+ - added;
+ - verified (element to task);
+ - page (element to page-table brief ids);
+ - dropped (element to RR id).
+ It has no source key: the path and the group rule are constants in the module.
+3. RS-12 in report-schema.mjs reads only the four maps. It fails when:
+ - a map key is not an element;
  - an added row duplicates a source id or has no reference;
- - a verified element does not compute as fully bound with declared fields;
+ - a verified element is not fully bound with declared fields;
  - a page alias names an id the page table does not place;
  - a dropped row has no RR id, or is also verified.
-4. report-schema.mjs writes the page (a constant output path, so the declaration is not touched).
-5. The close check and the launch gate get one function, elementLineErrors (see section 2 of the plan).
-6. The planner brief block.
-7. The back-fill: the seven Option 1 elements task-503 completed (1/B9.11, 1/B9.17, 1/B9.14, 1/B9.15, 1/B9.2, 1/B9.3, 1/B9.18) are verified for task-503.
-8. Tests first. One short Spec 126 dated note. The MF-120 queue row at close.
+4. report-schema.mjs writes the page, and RS-12 adds a row to the existing schema page.
+5. The close and the launch get the line rule.
+6. The planner-brief block.
+7. Back-fill: the seven Option 1 elements task-503 completed (1/B9.11, 1/B9.17, 1/B9.14, 1/B9.15, 1/B9.2, 1/B9.3, 1/B9.18) are recorded as verified by task-503.
+8. Tests first. One short dated note in Spec 126.
+
+Boundary: no data-entry, pipeline or migration path changes. The edits under scripts are the surface generator and its module, the close check and the brief.
 
 ### Not in scope
-- task-67's two-way gate D1 to D5.
-- task-345 Part B (RR-0233: the design is the operator's).
-- Re-pointing design_refs.
-- Search pages and owner inputs.
-- Any status move in the declaration.
-- Back-filling Option 2 or the page-level rows (RR-0860 names Option 1 only; draft v3 differences on Option 2 stay with the design sweep, as task-503's grounder note 5 says).
-- Linking design ids that differ from page ids (VIEW-A, VIEW-S, SUM, PIC and the rest). The card that builds or checks each one links it.
-- BOARD-STATUS.
-- Renaming this card. Its title is the 19 November title and is stale. It is not renamed, because the Files line names this file (the task-132 precedent).
+- The items in E's "Not built now" list.
+- Back-filling Option 2 or the page-level rows (RR-0860 names Option 1 only).
+- The MF-120 queue status line: the orchestrator writes it on the board, as for task-503.
+- Renaming this card: the title is stale, but the Files line names this file.
 
-Dependencies: task-503 is folded before launch (its seven o1 elements must be bound on the board), and the push has happened (RR-0762 D2; RR-0856 1 B). task-132 depends on this card, already set on the board.
+Dependencies:
+- task-503 must fold first, then the push happens, before this card launches (RR-0762 D2; RR-0856 1 B).
+- task-132 depends on this card.
 
 Element ids delivered: none
 
-Files: backlog/tasks/task-345 - CHK.6a-Fill-report-design-elements.json-from-elements-by-inc.json-and-land-RS-12-one-lane-117-elements.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-120-1.json, docs/reports/panels/MF-120.json, .cursor/MCFRONTEND-QUEUE.md, scripts/surfaces/_schema/report-design-elements.json, scripts/analysis/report-schema.mjs, docs/reference/maxbld-report-field-map.md, docs/specs/00-architecture/00_system_map.md, scripts/hooks/check-lane-close.mjs, scripts/analysis/backlog-brief.mjs, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/reports/generated/rule-lists-by-kind.md, src/tests/report-schema.logic.test.ts, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/backlog-brief.logic.test.ts, src/tests/surfaces/mcfront-proof.infra.test.ts
-(MF-120 is the next free id at the queue head, .cursor/MCFRONTEND-QUEUE.md line 5. The orchestrator claims it in ~/Buildo-scratch/ids and edits this line once if it differs.)
+Files: backlog/tasks/task-345 - CHK.6a-Fill-report-design-elements.json-from-elements-by-inc.json-and-land-RS-12-one-lane-117-elements.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-120-1.json, docs/reports/panels/MF-120.json, scripts/surfaces/_schema/report-design-elements.json, scripts/analysis/report-elements.mjs, scripts/analysis/report-schema.mjs, docs/reference/maxbld-report-field-map.md, docs/reference/maxbld-report-v2-schema.md, docs/specs/00-architecture/00_system_map.md, scripts/hooks/check-lane-close.mjs, scripts/analysis/backlog-brief.mjs, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/reports/generated/rule-lists-by-kind.md, src/tests/report-schema.logic.test.ts, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/backlog-brief.logic.test.ts, src/tests/surfaces/mcfront-proof.infra.test.ts
+(MF-120 is the next free id at the queue head, .cursor/MCFRONTEND-QUEUE.md line 5. The orchestrator claims it in ~/Buildo-scratch/ids, writes the row and edits this line once if the id differs.)
 
-Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
-- RR-0860 (:4563): "Let's ground this plan - add the right label update the task and run it next before option3 and 4. think about how we would foget to use it on future tasks? That's most likley what will happen.  How do we optimize it and make it work for use to make future report work much easier.  Build as we go - we show see the field to databse - should be observable , standardized, accurate and understandable - minimal scope and simple". Ruled yes to the build-as-you-go form: the list seeded up front, rows verified per report card, a close check on the "element ids delivered" line, the count visible, Option 1 back-filled first.
-- RR-0794 (:4170): "Oh could you use the wrong draft - obviously the current one - which we worked on and perfected - what a mistake if this is true - it also has all the fields" (the approved design is draft v3, pub-v3/B-current.html; pub/B.html is stale).
-- RR-0646 (:3299): "Also remember that the report should be a schema and match to the existing database fields. ... I want a match with the existing database tables".
-- RR-0544 (:2808): "we also creating larger cards/tasks. This works better with out process so keep that in mind."
-- RR-0762 D2 (:3968; RR-0856 1 B): no push before task-503 folds; no build commit before the push.
-- Kept from the card: RR-0303 "if it needs to be produced at some point - we should do it now - if it isnt a big job" and RR-0306 "I would agree" (2026-11-19 dated notes). They are superseded for this form by RR-0860.
+Rulings (MORNING-DECISIONS.md):
+- RR-0860, verbatim (:4564): "Let's ground this plan - add the right label update the task and run it next before option3 and 4. think about how we would foget to use it on future tasks? That's most likley what will happen.  How do we optimize it and make it work for use to make future report work much easier.  Build as we go - we show see the field to databse - should be observable , standardized, accurate and understandable - minimal scope and simple". The Asked (:4565) and Ruled (:4566) lines are the orchestrator's record, not his words: tasks 345 and 67 change from one fill to this form.
+- RR-0794 (:4170): "Oh could you use the wrong draft - obviously the current one ...". The approved design is draft v3.
+- RR-0646 (:3299): "the report should be a schema and match to the existing database fields".
+- RR-0544 (:2808): larger cards.
+- RR-0762 D2 (:3968) and RR-0856: no push before task-503 folds; no build commit before the push.
+- RR-0303 and RR-0306 (2026-11-19 dated notes on this card) are superseded for this form by RR-0860.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 node scripts/surfaces/_schema/gen-design-elements.mjs --check exits 0 (regenerate-and-diff)
-- [ ] #2 report-design-elements.json holds 117 elements and none has a design_ref citing REPORT-LAYOUT-BRIEF-v4.md; every design_ref resolves to an existing file:line
-- [ ] #3 node scripts/analysis/report-schema.mjs --check prints RS-12 PASS and exit 0 on the tip
-- [ ] #4 tests/report-design-fit.test.mjs has a red case and a green case for each of D1, D2, D3, D4, D5 (red first)
+- [ ] #1 node scripts/analysis/report-schema.mjs --check exits 0 on the tip and prints RS-12 PASS and "elements verified 7 of 190".
+- [ ] #2 docs/reference/maxbld-report-field-map.md is generated by report-schema.mjs and lists 190 elements derived by the group rule (elements-by-inc.json groups 1 and 3 to 8, less E1, less the 2 rows marked removed, plus 5 draft v3 elements); its verified, drawn and two owed counts sum to 190.
+- [ ] #3 The seven Option 1 elements 1/B9.11, 1/B9.17, 1/B9.14, 1/B9.15, 1/B9.2, 1/B9.3 and 1/B9.18 read verified, credited to task-503.
+- [ ] #4 The launch and the close refuse a report card (label LANE-REPORT, or report-page.json on its Files line) with no "Element ids delivered:" line at line start in its Description; the close refuses an id not verified or credited to another task; this card's line reads "Element ids delivered: none".
+- [ ] #5 The planner brief of a report card prints the page path, the counts, the qualifier line and the card's element rows, or MISSING.
+- [ ] #6 Tests E1 to E12, C1 to C5 and B1 are each red at the parent of their commit, then green.
+- [ ] #7 Canaries a to f (fe.15) are green on the tip.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -164,229 +212,279 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-345-v1. task-345: the report field map, built as we go (RS-12 scoped, the element line at close).
+PLAN-345-v2. task-345: the report field map, built as we go (RS-12 scoped; the element line at launch and close).
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
 0. Head, lanes, order
-- The planner brief printed head 681859e82. The board then moved to 89ad5d1bc, which changes only the task-345 and task-132 cards (git diff --stat: 2 files, both backlog). Every code cite below was read at 89ad5d1bc.
-- Running lanes: task-503 (RUNNING, closed, fold owed) holds report-page.json, the declaration, page-text, Spec 126, .cursor/MCFRONTEND-QUEUE.md and report-page.logic.test.ts. These are cited by name or section only (trap 4).
-- task-507 folded at cc64627fb.
-- Order: task-503 folds (after GO-2), then the push, then this card launches, then task-132.
-- At launch the lane re-reads report-page.json and confirms that o1's parts for B9.11, B9.17, B9.14, B9.15, B9.2, B9.3 and B9.18 carry fields. If any is still pending, STOP: the back-fill (C3) cannot pass RS-12.
+- Head: cites re-read at board 013fc1d66. Since 89ad5d1bc only backlog cards changed; the seats read 7560a30ab.
+- task-503 is RUNNING (closed on wf2/mcreport503, fold owed). It holds report-page.json, the declaration, Spec 126, the queue file and report-page.logic.test.ts. Those files are cited by name only (trap 4).
+- Order:
+ 1. task-503 folds.
+ 2. The push.
+ 3. This card launches, builds and folds.
+ 4. The orchestrator makes one edit to task-132 (R6), and the separate grounder re-stamps task-132's two Plan lines.
+ 5. task-132 launches.
+- STOP before C1, not only before C3. At board HEAD the o1 value parts of the seven ids are still pending, and the declaration lacks footprint_fit_pitched_m2. They are bound only on wf2/mcreport503. E2, E3, E8, E9 and C3 all need task-503's fold. At launch the lane re-reads report-page.json and stops if any of the seven still has a pending part.
+- E8's reads, taken by the grounder at board HEAD and at wf2/mcreport503:
+ - 1/B9.1 has no pending part (gfa_pitched_m2 in o1, gfa_flat_m2 in o2), so it reads drawn because of both o1 and o2;
+ - 1/B10.1 is pending in o1 and o2, with a reason naming MB-86;
+ - no part has brief SUM or R+26.
 
 1. Rules quoted first (DoD #1)
-- Spec 124 R-HM (124_step_standard_policy.md:268): "a generator --check gates names, types, presentation and pending states; its outputs are generated, never hand-edited." RS-12 is one more gate of that generator, and the page is one more output.
-- Spec 136 §fe.18 (FE-18, 136_mcfrontend_handbook.md:85): "every displayed field binds to a source in the closed set ...". This is the meaning of "reads a declared stored field"; the exceptions are owner input and ads (RR-0646).
-- §fe.30 (FE-30, :121): "Report fields are generated from the catalogue, one home per fact." The list never copies a binding; the binding stays in the page table.
-- §fe.34 (FE-34, :133): the page table is the one contract of the report page. Its parts name their element (brief) and binding.
-- §fe.48 (FE-48, :175): "Mocks, briefs, Stitch exports and research in ~/Buildo-scratch/ are references, never copied into the repo." The added rows cite B-current.html and copy nothing.
+- Spec 124 R-HM (124_step_standard_policy.md:268): "a generator --check gates names, types, presentation and pending states; its outputs are generated, never hand-edited."
+- Spec 136 §fe.18 (FE-18, :85): the closed binding set (field, fixed text, owner input, ad).
+- §fe.30 (FE-30, :121): "one home per fact". The list never copies a binding.
+- §fe.34 (FE-34, :133): the page table is the page's one contract.
+- §fe.48 (FE-48, :175): scratch is "references, never copied into the repo".
 - §fe.56 (FE-56, :199) and Spec 08 §11.3 (08_agents.md:500): "Every lock is proven in BOTH directions".
-- §fe.15 (FE-15, :76): canaries a to f are in the acceptance.
-- Spec 137 §7.1 (137_mcqueue.md:209): about 80,000 characters of diff per part, two parts at most. §7.2: check-lane-close.mjs is the close check and names what is missing, so no Spec 137 note is needed. §7.4: the fold regenerates report-schema.
-- 124a §B (124a_step_standard_policy_appendix.md:992, R-IZ): "no change adds a tool, field or rule its card or ruling did not name". RR-0860 names the list, the per-card verification, the close check and the count.
-- Principles served: observable, standardized, accurate, understandable, simple (RR-0860; R-IZ's five words).
+- §fe.15 (FE-15, :76): the canaries.
+- Spec 137 §7.1 (:209): the size rule.
+- §7.2: the close check names what is missing.
+- 124a R-IZ (:992): "no change adds a tool, field or rule its card or ruling did not name".
+- Spec 08 :359 (task-460 note): the output review of a build task.
+- Principles served (RR-0860; R-IZ): observable, standardized, accurate, understandable, simple.
 
 2. Changes per file
 
-scripts/surfaces/_schema/report-design-elements.json (new, hand-kept)
-- Keys:
- - $comment (what it is, RR-0860);
- - design: "draft v3 2026-11-30 (RR-0794), ~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html";
- - source: the elements-by-inc.json path and the group rule;
- - added: five rows, each {id "v3/<tag>", name, ref "B-current.html:<line>"};
- - verified: {};
- - page: {};
- - dropped: {}.
-- One entry per line, to limit fold conflicts.
-- It is not in FP_FILES or PAGE_FP_FILES (report-checks.mjs:22-28; report-page-capture.ts:26), so no golden moves.
+scripts/analysis/report-elements.mjs (new; imports only node:fs and node:path)
+- ReportSchemaError
+ - Defined here. report-schema.mjs re-exports it, so the existing imports and instanceof checks keep working.
+- loadElements(read)
+ - read(rel) returns text. Callers pass:
+ - fs at the repo for report-schema;
+ - readRepo for the close;
+ - fs at headRoot for the brief.
+ - It reads the list, the source, report-page.json and the declaration.
+ - A missing or unreadable input throws ReportSchemaError naming the path, never a stack.
+- elementStates(x)
+ - Universe: as in Scope 1. A source row is excluded when removed === true. An id is split at the first slash.
+ - Group to sections:
+ - 1: every section but o3 to o8;
+ - 3: o3;
+ - 4: o4;
+ - 5: o5 and o6;
+ - 6: o7;
+ - 7: none (the semi-detached report; RR-0527);
+ - 8: o8;
+ - v3: every section.
+ - An element's parts are the parts, section briefs, frames and owed entries whose brief is the id or its page alias, within those sections. A part with no brief, or with none of field, content, ref or pending, is skipped, not thrown.
+ - A part is bound when it has a declared field (owner input and ad are fields whose declared source is user_input or ad_slot), a content key, or a ref. A part is never bound when it has pending. A frame counts as bound. An owed entry counts as pending.
+ - State:
+ - dropped: when the dropped map names it;
+ - not linked: when no part is found;
+ - waits on a field: when any part is pending, or a field is undeclared;
+ - otherwise verified when the verified map names a card, and drawn when it does not.
+ - Reasons: every distinct pending why, whole, in order of first appearance, joined with " | ".
+ - Reads: each field's declared source in words.
+ - Counts: verified, drawn, waits, unlinked, dropped, and T = 190 less dropped.
+- elementLineErrors({ id, text, labels, files, el, mode })
+ - The trigger: LANE-REPORT is among the labels, or report-page.json is among the Files entries. Absent labels mean no label.
+ - The line is matched at line start inside the Description: ^Element ids delivered:.
+ - It refuses:
+ - a missing line;
+ - "none" when report-page.json is on the Files line;
+ - an id not in the universe;
+ - el absent, or a total of 0 (naming the missing input).
+ - In close mode it also refuses:
+ - an id that is not verified;
+ - an id credited to another task (the refusal names the holding card);
+ - a row credited to this task that is missing from the line.
 
 scripts/analysis/report-schema.mjs
-- New export loadElements(read):
- - read(rel) returns file text;
- - it reads the list, the source, report-page.json and the declaration;
- - its caller passes a reader (fs for the CLI and the brief, readRepo for the close).
-- New export elementStates(x):
- - the universe is the source rows of groups 1, 3, 4, 5, 6, 7 and 8, without E1 and without rows marked removed, plus the added rows;
- - an element's parts are the page table parts, section-level briefs, frames and owed entries whose brief is the id, or its page alias, within its group's sections:
- - group 1: every section except o3 to o8;
- - group 3: o3;
- - group 4: o4;
- - group 5: o5 and o6;
- - group 6: o7;
- - group 7: none (the semi-detached report, RR-0527);
- - group 8: o8;
- - v3: all sections;
- - it returns, per element: state, reads (from the declaration source), the card or the reason, and the counts.
 - loadInputs (:69) calls loadElements.
-- evaluate (:127) adds gate RS-12 after RS-11, with the five failure kinds in the Description.
+- evaluate (:127) adds RS-12 after RS-11.
 - render (:526) adds the page at a constant path. The page holds:
  - the GENERATED header;
- - the line "Verified N of T (drawn D, owed O, dropped X). Design: <design line>.";
- - the four state definitions;
- - one note that customers read the same values from parcel_report_records (migration 337) and that nothing is live (maxbld-web.ts:22);
- - one table per group (four columns; an owed reason cut at 60 characters);
- - the reverse section.
-- The CLI line (:676-678) appends "· elements verified N of T".
+ - the top line "Verified V of T · drawn D · owed, waits on a field W · owed, not linked to the page table yet U · dropped X (not in T)";
+ - the qualifier line;
+ - the four column definitions and the four state definitions;
+ - the line about the two excluded rows;
+ - one note that customers read parcel_report_records (migration 337) and that nothing is live;
+ - one table per group;
+ - the caveat sentence, then the reverse section as one comma list per source.
+- The existing gates table in docs/reference/maxbld-report-v2-schema.md gains its RS-12 row (:598).
+- The CLI line gains "· elements verified V of T".
 - The header comment (:25-28) names RS-12.
+- Commits that change report-page.json, the declaration or the list move the page. check-task-files already refuses an undeclared path at commit and names it (regression#4). No new refusal is added.
 
-docs/reference/maxbld-report-field-map.md: generated by report-schema.mjs --write.
-
-docs/specs/00-architecture/00_system_map.md: one row for the new reference page, by npm run system-map (system-map.infra.test.ts runs in pre-commit).
+scripts/surfaces/_schema/report-design-elements.json
+- New, hand-kept, one entry per line.
+- Not a fingerprint input, so no golden moves.
 
 scripts/hooks/check-lane-close.mjs (protected path; its commit moves no task)
-- New export elementLineErrors({ id, taskText, labels, filesText, el, mode }), where el is the output of elementStates.
-- Required when the labels hold LANE-REPORT, or the Files entries cover scripts/surfaces/_schema/report-page.json.
-- It refuses:
- - a missing "Element ids delivered:" line in the Description;
- - "none" when the Files line names report-page.json;
- - an id not in the universe.
-- In close mode it also refuses:
- - an id whose state is not verified, or whose verified card is not this task;
- - a row verified by this task that is missing from the line.
-- planGateInner (:785) calls it in launch mode. The close path, near the closeErrors call (:1162), calls it in close mode, with the list read by readRepo.
+- Launch: in planGateInner after the type check at :788 (build and fix are covered; other types are exempt). Labels come from planGateAt's t.fm.labels, plumbed in.
+- Close: beside the closeErrors call at :1162.
+ - The trigger reads the union of the launch copy (baseTask) and the staged copy, for both labels and Files (:1156).
+ - The ids are read from the staged copy.
+ - The list is read through readRepo. An absent list gets a named refusal.
+- The seven BUILT report cards (484, 489, 491, 492, 497, 500 and 506) are not re-closed: pureStatusMove at :926 skips them.
 
-scripts/analysis/backlog-brief.mjs: the --planner block (:36-56) prints, for a report card (the same trigger):
-- "Report elements: docs/reference/maxbld-report-field-map.md, verified N of T, design <line>";
-- then either the card's delivered ids, each with its state and reads or reason, or "MISSING: the Description needs 'Element ids delivered: <ids>' (or 'none' when no page table part changes); the launch and the close refuse without it";
-- then "not verified and named by no open card", as a count per group (read from every open card's line through readItems).
-It writes no file.
+scripts/analysis/backlog-brief.mjs
+- The --planner block reads from headRoot (:39).
+- For a report card it prints:
+ - the page path, the counts and the qualifier;
+ - the design line;
+ - the card's ids with state, reads or reasons, or MISSING;
+ - the count per group of elements not verified and not named by any open card;
+ - one line: put the field-map page and the list file on the Files line, and docs/reference/maxbld-report-v2-schema.md when the declaration moves.
+- On a board with no list it prints one "no element list on this board" line and does not stop.
 
-src/tests/surfaces/mcfront-proof.infra.test.ts: COPY (:49-58) gains docs/reports/plan-import/raw/2026-11-19/elements-by-inc.json and docs/reference/maxbld-report-field-map.md. Canary b's clean copy runs report-schema --check in the temp tree (:170).
+src/tests/surfaces/mcfront-proof.infra.test.ts
+- COPY (:49-58) gains elements-by-inc.json, the field-map page and report-elements.mjs.
+- The surface-validate and backlog-fold temp copies stub the generator and are unchanged.
 
-docs/specs/02-web-admin/126_maxbld_surface_standard.md: one dated note, at most 600 characters, in the REPORT section beside the MF-113 note. It records RR-0860, RS-12, the page path and the element line. Then rule-lists.mjs page --write.
+Spec 126: one dated note in the REPORT section, at most 600 characters, recording RR-0860, RS-12, the page path, the RS-12 row on the schema page and the element line. Then rule-lists.mjs page --write.
 
-Records: prereg-MF-120-1.json (C0) and MF-120.json (C5). The close commit carries the MF-120 status line in .cursor/MCFRONTEND-QUEUE.md.
+Records: prereg-MF-120-1.json (C0) and MF-120.json (C5).
 
-Data sources (trap 8): everything reads committed files only: the list, elements-by-inc.json, report-page.json and the declaration. Nothing reads the database. A verified state says nothing about values on dev (Option 1's pitched rows are on dev after task-496's GO-2) or about serving.
+Data sources (trap 8): only committed files are read; no database. Verified says nothing about values on dev or about serving.
 
-3. Tests (written first; red at the commit's parent, then green)
-src/tests/report-schema.logic.test.ts, new describe "RS-12 report elements" (C1, then re-pinned in C3):
-- E1, the tree is green: RS-12 PASS; the total is 190.
- - C1 pins verified 0 of 190.
- - C3 re-pins 7 of 190 and names the seven ids, each verified by task-503.
- - Red at C1's parent: gate() throws "no gate RS-12".
-- E2, accuracy: on a copy, one o1 B9.11 value part is set to pending. RS-12 FAILs naming 1/B9.11. The untouched copy passes.
-- E3, a rename: on a copy, footprint_fit_pitched_m2 is removed from the declaration. RS-12 FAILs naming 1/B9.11 and the field.
-- E4, unknown ids: a verified key "1/NOPE" or "9/B1" FAILs as not an element. A real id passes.
-- E5, aliases: a page alias to an id the page table does not place FAILs. An alias to a placed id passes.
-- E6, dropped: a dropped row with no RR id FAILs. Dropped and verified together FAILs. Dropped with "RR-0794" gives the state dropped, and the total falls by one.
-- E7, added rows: an added row that duplicates a source id FAILs, and so does one with no reference.
-- E8, the four words:
- - 1/B9.1 reads drawn;
- - 1/B10.1 reads owed with a reason containing "MB-86";
- - 1/SUM reads owed, "no page table part";
- - 7/R+26 reads owed;
+3. Tests (red at the parent of their commit, then green)
+
+src/tests/report-schema.logic.test.ts, describe "RS-12 report elements":
+- E1, the tree is green:
+ - RS-12 PASS, T = 190;
+ - verified + drawn + waits + unlinked = T, with dropped separate;
+ - C1 pins all five numbers with V = 0;
+ - C3 re-pins V = 7 (the seven ids, task-503) and the drawn count;
+ - red at C1's parent: no gate RS-12.
+- E2: in a copy, set verified 1/B9.11 and one o1 B9.11 value part to pending. RS-12 FAILs naming 1/B9.11. With verified only, it passes.
+- E3: in a copy, set verified 1/B9.11 and remove footprint_fit_pitched_m2 from the declaration. RS-12 FAILs naming the element and the field.
+- E4: a key "1/NOPE" or "9/B1" FAILs. A real id passes.
+- E5: an alias to an unplaced id FAILs. An alias to a placed id passes.
+- E6: dropped with no RR id FAILs. Dropped and verified together FAILs. Dropped with an RR id makes T fall by one while the sum still holds.
+- E7: an added row that duplicates a source id FAILs, and so does one with no reference.
+- E8, the states:
+ - 1/B9.1 is drawn (o1 and o2);
+ - 1/B10.1 waits on a field, with a reason containing MB-86, printed whole;
+ - 1/SUM and 7/R+26 are not linked;
  - every state is one of the four words.
-- E9, the page:
- - the existing --check test shows no drift;
- - the page holds "Verified 7 of 190" and the four definitions;
- - the 1/B9.11 row reads "parcel_maxbld_scenarios footprint_fit_pitched_m2";
- - the reverse section names a declared field that no part binds (the lane picks one by computing) and does not name footprint_fit_m2.
-- E10, the CLI: report-schema.mjs --check prints "elements verified 7 of 190".
-src/tests/backlog/check-lane-close.logic.test.ts, new describe (C2):
-- C1: a LANE-REPORT card with no line is refused, with the line named. The same card with the line passes.
-- C2: a Files line naming report-page.json with "none" is refused. A card with no label and no report-page.json needs no line.
-- C3: an unknown id is refused in both modes. An id still owed passes at launch and is refused at close. An id verified by another task is refused at close.
-- C4: a row verified by this task but missing from the line is refused at close.
-- C5, wiring: planGateErrors on a report-card fixture with no line holds the refusal, and the close path does too. Each has its clean twin.
-src/tests/backlog/backlog-brief.logic.test.ts (C2):
-- B1: --planner on a LANE-REPORT fixture board prints "Report elements:", the count and each delivered id with its state.
-- With no line, it prints MISSING.
-- A card that is not a report card prints no block.
-- It writes no file.
-- The fixture copies the four inputs loadElements reads.
-Harness: mcfront-proof canary b's control is red at C1 (the missing source or the page drift in the temp tree) and green with the two COPY entries.
-Kept green:
-- report-page.logic.test.ts (the P1 tests "every brief v4 element id is placed" and "every value part binds a field declared in report-v2.decl.json");
-- report-binding, contract-binding, report-footer-date and report-image-select;
-- system-map.infra;
-- hooks-composition.infra.
+- E9, the field-map page:
+ - the top line, the qualifier, the four column definitions, the four state definitions and the excluded-rows line;
+ - the 1/B9.11 row reads parcel_maxbld_scenarios footprint_fit_pitched_m2 and footprint_fit_m2;
+ - a drawn row reads "no card yet";
+ - the caveat precedes the reverse section, which names an unbound declared field and not footprint_fit_m2;
+ - docs/reference/maxbld-report-v2-schema.md holds the RS-12 row.
+- E10: the CLI prints "elements verified 7 of 190".
+- E11: in a copy, verify the content-only element 1/B1, and it passes. A part with no brief or no binding key is skipped, not thrown.
+- E12: a reader missing the list throws ReportSchemaError naming the path.
 
-4. Commits in order (each with the task file; trailers Task: task-345 and McFrontend-Task: MF-120; rows named in words, trap 3)
-- C0: prereg-MF-120-1.json, alone with the card file.
-- C1: RS-12, the loaders, the page output, the list file (seed: added rows only, nothing verified), the generated page, the system map row, the mcfront-proof COPY lines, and E1 to E10 with E1 pinned at 0 of 190.
-- C2: elementLineErrors in check-lane-close.mjs (protected: no task moves in this commit), the brief block, and C1 to C5 and B1.
-- C3, the back-fill: the seven verified entries for task-503. report-schema --write. E1, E9 and E10 re-pinned from 0 to 7.
+src/tests/backlog/check-lane-close.logic.test.ts:
+- C1: a LANE-REPORT card with no line is refused, with the line named. With the line, it passes.
+- C2: report-page.json on the Files line with "none" is refused. A card with neither the label nor report-page.json needs no line. A prose mention not at line start does not count.
+- C3: an unknown id is refused in both modes. An owed id passes at launch and is refused at close. An id credited to another task is refused at close, naming the holder.
+- C4: a row credited to this task but missing from the line is refused.
+- C5, the wiring:
+ - planGateErrors and the close path, each with a clean twin;
+ - a type fix report card is checked; a type docs card is exempt;
+ - absent labels mean not a report card;
+ - a label only in the launch copy still triggers;
+ - an absent list and el with a total of 0 each get the named refusal.
+
+src/tests/backlog/backlog-brief.logic.test.ts:
+- B1: --planner on a LANE-REPORT fixture prints:
+ - the block, the counts and the qualifier;
+ - the ids, or MISSING;
+ - the Files-entries line.
+- A non-report card prints no block. A board with no list prints the one line. No file is written.
+
+Harness: mcfront-proof canary b's control is red at C1 and green with the three COPY entries.
+
+Kept green: report-page.logic (the P1 tests), report-binding, contract-binding, report-footer-date, report-image-select, system-map.infra and hooks-composition.infra.
+
+4. Commits (each with the task file; trailers Task: task-345 and McFrontend-Task: MF-120; rows named in words)
+- C0: prereg-MF-120-1.json alone, with the card file.
+- C1:
+ - report-elements.mjs, RS-12 and the page;
+ - the list (added rows only);
+ - the generated field-map page and the schema page;
+ - the system map row;
+ - the mcfront-proof COPY;
+ - E1 to E12, with V = 0.
+- C2: the close check and the brief block, with C1 to C5 and B1. This is a protected path, so no task moves in this commit.
+- C3: the seven verified entries for task-503, report-schema --write, and the E1, E9 and E10 re-pins.
 - C4: the Spec 126 note, then rule-lists.mjs page --write.
-- C5: the review records and MF-120.json, then the two-commit close (Spec 137 §7.2). This card's own line, "none", passes its own new check: the label LANE-REPORT is present and report-page.json is not on its Files line.
+- C5: the review records and MF-120.json, then the two-commit close. The closing commit stages records only. This card's line "none" passes its own check.
 
-5. Regenerations (each in the commit that changes its inputs, each followed by --check)
-- C1 and C3: node scripts/analysis/report-schema.mjs --write. C1 also runs npm run system-map.
-- C4: node scripts/analysis/rule-lists.mjs page --write.
-- After all commits: the station suite before the output review, and node scripts/violations/generate-surface-registry.mjs --check.
+5. Regenerations (each followed by --check)
+- C1 and C3: node scripts/analysis/report-schema.mjs --write. It writes the field-map page and docs/reference/maxbld-report-v2-schema.md.
+- C1 also runs npm run system-map.
+- C4 runs node scripts/analysis/rule-lists.mjs page --write.
+- After all commits: the station suite before the output review, and generate-surface-registry.mjs --check.
+- At this card's fold: if the page conflicts, run report-schema --write in the merge commit. The pre-commit check catches a page merged as text.
 
-6. Size (characters of diff; every row is a GUESS; basis: task-503's per-file figures)
+6. Size (characters of diff; hand rows are a GUESS calibrated ×1.3 to ×1.8; generated rows are computed and not calibrated)
 | File | Characters |
 |---|---|
-| report-schema.mjs | 14,000 |
-| maxbld-report-field-map.md (generated, reviewed) | 28,000 |
-| report-design-elements.json | 3,000 |
-| check-lane-close.mjs | 5,000 |
-| backlog-brief.mjs | 3,500 |
-| report-schema.logic.test.ts | 13,000 |
-| check-lane-close.logic.test.ts | 7,000 |
-| backlog-brief.logic.test.ts | 4,000 |
-| mcfront-proof, system map, Spec 126 note | 1,500 |
-| prereg, panel, queue row | 9,000 |
-| Raw total | about 88,000 |
-| Calibrated (×1.3 to ×1.8) | 115,000 to 158,000 |
+| report-elements.mjs (about 110 lines) | 6,500 |
+| report-schema.mjs (about 45 lines) | 4,500 |
+| check-lane-close.mjs (about 45 lines) | 6,000 |
+| backlog-brief.mjs (about 30 lines) | 3,500 |
+| list file | 2,500 |
+| report-schema.logic.test.ts | 15,000 |
+| check-lane-close.logic.test.ts | 9,000 |
+| backlog-brief.logic.test.ts | 4,500 |
+| mcfront-proof, Spec 126 note | 1,300 |
+| prereg, panel | 7,500 |
+| Hand subtotal, calibrated | 60,300 raw, 78,000 to 109,000 |
+| field-map page (generated; reverse section about 6,000) | 34,000 |
+| schema page row, system map row | 600 |
+| Total | about 113,000 to 144,000 |
 - Two parts. rule-lists-by-kind.md is exempt (rule-lists.json:264).
-- If the measured review diff passes 160,000, STOP and ask (one size ruling per card, §7.1).
-- First cut if needed: the page's owed reason column.
+- If the measured diff passes 160,000, STOP and ask the operator. The places a cut could come from are the owed reasons and the reverse section, and neither is cut without his word.
 
 7. Output review
-- The review tool's own lens set for a build task on these paths: one joined compliance output per stage for the attached lists (surface-136, the tooling lists for scripts/hooks and scripts/analysis, eng-all), plus code-review and error-paths.
-- A separate grounder, the triage, and the close check.
-- Two parts at most.
+Replaced, quoted: "The review tool's own lens set for a build task on these paths: one joined compliance output per stage for the attached lists (surface-136, the tooling lists for scripts/hooks and scripts/analysis, eng-all), plus code-review and error-paths."
+It becomes, per 08_agents.md:359: the code-review lens on the diff, the commit hook's checks, and one separate read-only grounder that also validates the diff against the plan and each acceptance line. Every rule list is off at output.
 
-8. Risks and hidden costs
-- R1: every future report card pays one Description line, one list line per element, and a few hundred characters of page diff per element.
-- R2: two lanes editing the list file at once can conflict at the fold. One entry per line keeps that rare; it is resolved by hand (§7.4).
-- R3: a lane launched before this folds, then merging the board, inherits the close rule. task-132 has not launched, so this is named in its plan below.
-- R4: the close imports report-schema.mjs, which is not protected. The known limit is the same as the check's own: presence and form, not judgement.
-- R5: verified 7 of 190 will look low at first. Option 2 and the page-level rows read drawn until a card verifies them.
-- R6, task-132's plan gains, without rewriting it:
- - Description: a line "Element ids delivered:" with the group 3 and 4 ids it binds;
- - Files line (:207): scripts/surfaces/_schema/report-design-elements.json and docs/reference/maxbld-report-field-map.md;
- - §2 (:344): one entry for the list file: verified task-132 for each delivered id, a page alias where the page id differs, and dropped "RR-0794" for 3/B9.8, 3/B9.9 and 3/B9.10, which it takes off o3 (its note item 7);
- - §6 step 2 (:686): report-schema --write now also writes the page, with no new step;
- - §8 (:713): about 3,000 characters more;
- - trap 2: the page with its generator.
-- R7: task-67 is absorbed. Recommendation: label it dead, with a dated note that RS-12 landed scoped here and the two-way gate D1 to D5 is not built (RR-0544, RR-0860, propose-minimum). If it is ever wanted, it becomes a line on a later card (RR-0694).
+8. Risks and known limits
+- R1: every later report card pays one Description line, one list line per element, and a few hundred characters of page diff per element.
+- R2: two lanes changing the list or the page conflict at the fold. The list file is one entry per line. The page is resolved by hand in the merge commit (report-schema --write), and the pre-commit drift check guards it. The fold code does not know the page (backlog-fold.mjs:123 reads decl.outputs only). A later card may add it to the fold's generated set as a line on an existing card (RR-0694).
+- R3: report lanes launched after this card folds need the line at launch.
+- R4, known limits (presence and form, never judgement):
+ - the ids are read from the staged copy of the card;
+ - a card may credit rows to another task (C3 does this for task-503). RS-12 still checks the binding; the refusal names the holder;
+ - the close imports the unprotected report-elements.mjs.
+- R5: owed will be about three quarters of the page on day one. The split shows how much of that is only "not linked".
+- R6, a note for task-132's planner and the orchestrator:
+ - After this card folds and before task-132 launches, the orchestrator makes one edit to task-132:
+ - the line "Element ids delivered:" with the group 3 and 4 ids it binds;
+ - two Files entries: scripts/surfaces/_schema/report-design-elements.json and docs/reference/maxbld-report-field-map.md (it already names maxbld-report-v2-schema.md);
+ - plan edits: §2 (:344) gains one list entry (verified task-132 per id, plus aliases where the page id differs); §6 step 2 (:686) now also writes the page; §8 (:713) gains about 3,000 characters; trap 2 names the page.
+ - B9.8 to B9.10 are task-132's own call under its plan (RR-0697 10 a). This card names no ruling for them.
+ - The separate grounder then re-stamps task-132's two Plan lines (GROUNDER-PLAN.md :119 and FOLD-CHECK.md :61). This is on the critical path.
+ - task-485, task-502, task-289, task-135, task-137, task-138, task-139 and task-212 take the line at their own planning step. task-133, task-210 and task-211 are joined into task-132.
+- R7: task-67 stays live, with a dated note: RS-12 landed here in the scoped form, and the two-way gate D1 to D5 is not built. The dead label is the operator's question below. scripts/analysis/policy-checks.mjs:3 ("CHK.6 is gate RS-12") is left stale by design, in the weaker sense.
 
 9. Switch points
 | Switch | Status | Built arm |
 |---|---|---|
 | SW-FORM (build as we go) | RULED (RR-0860) | sections 2 to 4 |
 | SW-BACKFILL (Option 1 only) | RULED (RR-0860) | C3, seven rows |
-| SW-STATUS (no move in the declaration) | not ruled; no rule needs it | none; the 72 goldens are not moved |
-| SW-BOARD (count on BOARD-STATUS) | Open question 1 | not built |
+| SW-STATUS (no declaration move) | no rule needs it | none |
+| SW-TASK67 (dead label) | Open question 1 | stays live |
 
 Known traps block:
-1: applies, section 4: the verified count is pinned 0 in C1 and re-pinned to 7 in C3 (E1, E9, E10); both re-pins are named.
-2: applies, section 5 and the Files line: the page (report-schema.mjs), the system map (npm run system-map) and rule-lists-by-kind.md (rule-lists.mjs page).
-3: applies, section 4: commit messages name rows in words; trailers carry only MF-120 and task-345.
-4: applies, section 0: cites re-read at 89ad5d1bc; files held by task-503 (report-page.json, the declaration, Spec 126, the queue file, report-page.logic.test.ts) are cited by name only.
+1: applies, sections 3 and 4: the five counts are pinned in C1 and re-pinned (verified, drawn) in C3; both re-pins are named.
+2: applies, section 5 and the Files line: the field-map page and maxbld-report-v2-schema.md (report-schema.mjs), the system map (npm run system-map), rule-lists-by-kind.md (rule-lists.mjs page).
+3: applies, section 4: commit messages name rows in words; the trailers carry only task-345 and MF-120.
+4: applies, section 0: cites re-read at 013fc1d66; files held by task-503 are cited by name only.
 5: not applicable, no page-table key is added or removed; report-page.json is read and never changed by this card.
-6: not applicable, the new files are a JSON under scripts/surfaces/_schema and a reference page, none under the chk3 component globs.
-7: applies, section 3: the four tests the change turns red (report-schema.logic, check-lane-close.logic, backlog-brief.logic, mcfront-proof canary b) were found by grep and are on the Files line; any other red joins by dated note.
-8: applies, section 2 Data sources: every state reads committed files only; dev values exist only after task-496's GO-2, and serving waits on the live switch.
-9: not applicable, the card writes no golden and no fixture member; it captures nothing.
+6: not applicable, the new files are a JSON under _schema, a module under scripts/analysis and a reference page, none under the chk3 component globs.
+7: applies, section 3: report-schema.logic, check-lane-close.logic, backlog-brief.logic and mcfront-proof canary b were found by grep and are on the Files line; the other temp copies stub the generator.
+8: applies, section 2 Data sources: only committed files are read; dev values and serving are outside verified.
+9: not applicable, the card writes no golden and no fixture member and runs no capture.
 10: applies, the Description: the Files list is written once.
-11: applies, section 4: the prereg (C0) and the panel record (C5) are written once each, last in their commit.
-12: not applicable, no screen changes; the only new page is a markdown reference page, with no 375 px or tablet layout.
-13: applies, section 2: an owed reason is the page table's own why text, and "no page table part carries this id yet" is the plan's own wording, defined in Description D.
-14: applies, Not in scope and E: the old card's items (gen-design-elements --check, 117 elements, design_ref re-pointing, D1 to D5) are in the not-built list.
+11: applies, section 4: the prereg (C0) and the panel record (C5) are each written once, last.
+12: not applicable, no screen changes; the only new page is a markdown reference page.
+13: applies, Description D: "no card yet" and "design id not linked to the page table; see Not in scope" are the plan's own wording, defined there; other reasons are the page table's own text, printed whole.
+14: applies, Description E and the card note: the old acceptance items (generator, 117 elements, design_refs, D1 to D5) are replaced and listed as not built.
 
-Acceptance:
-- E1 to E10, C1 to C5 and B1, each red then green.
-- node scripts/analysis/report-schema.mjs --check prints RS-12 PASS and "elements verified 7 of 190" on the tip.
-- Canaries a to f (fe.15): a planted defect in a temp copy exits non-zero, and a clean copy exits zero.
-- The station suite runs before the output review.
+Acceptance: as in the card's Acceptance Criteria block (replaced by the C0-dated card note).
 
-Open questions for the operator:
-1. May the board status line (auto-board.zsh, a scratch tool outside the repo) also print the count? Recommendation: no. The count is on the page, on every commit's report-schema line and in each report card's planner brief, and the rule build-in-repo-not-side-places keeps tools in the repo.
+Open question for the operator:
+1. Label task-67 dead, as absorbed by task-345? Recommendation: no. RR-0860's record changes tasks 345 and 67 to this form; it does not end task-67 (Asked :4565, Ruled :4566). RR-0852's dead label covered its named cards only. scripts/analysis/proof-slices.json:12 names task-67 as blockedBy of the design-fit proof row ("blockedBy": ["task-345", "task-67"]), pinned at src/tests/proof-slice.logic.test.ts:278, so a dead card would leave that row blocked by a dead task. Until he rules, task-67 stays live with a dated note only.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -401,4 +499,6 @@ Dated note 2026-11-19 (M-246, prior text kept; RR-0306 · task-345 · Backlog; o
 2026-11-19 (R15, task-346): stays LATER by RR-0305 and RR-0306 (decision-91); not needed by task-68; tied up from the Loose ends task (task-343).
 
 DATED NOTE 2026-12-07 (board record by the orchestrator; RR-0860, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4563, operator, verbatim: "Let's ground this plan - add the right label update the task and run it next before option3 and 4. [...] Build as we go - we show see the field to databse - should be observable , standardized, accurate and understandable - minimal scope and simple"): the LATER hold of the 2026-11-19 task-342 ruling is lifted for the build-as-you-go form only: the list seeded with every element of the approved report (draft v3), rows verified per report card, a close check on a card's element ids delivered line, the count visible. Labels LANE-REPORT and McFrontend added; order 1006 (after task-503, before task-132); priority high. The body is replaced by the reviewed plan at the plan stage (planner brief ~/Buildo-scratch/lanes-20261207/mcreport345/PLANNER-BRIEF.md); task-67 is settled in that plan. No OPT label until the plan review passes (RR-0695). No build commit before the push (RR-0762 D2).
+
+Dated note 2026-12-07 (orchestrator record; RR-0860, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4563-4568; plan grounder Heron-Rule-P345, docs/reports/reviews/task-345/GROUNDER-PLAN.md): acceptance criteria #1 (gen-design-elements.mjs --check), #2 (117 elements with design_refs) and #4 (D1 to D5 red and green cases in tests/report-design-fit.test.mjs) are replaced by the list in the Acceptance Criteria block; old #3 (report-schema --check prints RS-12 PASS) is kept within the new #1. The basis is RR-0860's Asked line (:4565) and Ruled line (:4566), which are the orchestrator's record, not the operator's words: tasks 345 and 67 change from one fill of 117 elements to the build-as-you-go form. His verbatim words (:4564) include "minimal scope and simple"; they do not name the generator, so dropping it is the orchestrator's reading. The old 117 counted distinct ids (117 with E1, 116 without); the new 190 is derived and counts each id once per group. No design_ref is built, and the two-way gate D1 to D5 is not built; task-67 stays live.
 <!-- SECTION:NOTES:END -->
