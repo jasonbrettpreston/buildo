@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-07T20:47:01.495Z file_sha256=831e6031d0b6924dcd1f988a04b7145c16f375d1226f1f2d2fa214bc21fac799 prompt_sha256=27869dcb81ea92914e525d6ee8128fcd3bc46faab55a217925d9f4bb5bd96f32
+🔍 Lens review of docs/reports/lanes/2026-12-07/mcreport345/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12496 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 26193 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 39143 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 51834 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 64656 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 77188 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 91525 chars, answer 0 chars, 105s
+DEFER severity=MED — src/tests/surfaces/report-page.logic.test.ts:107 "if (typeof o.section !== 'string' || o.section.length === 0) out.push(`owed ${o.brief}: no section`);" — TG1 proves only that a section string is present, never that it names a section of the page table, so a mistyped section passes (the data has `"section": "options"` for B4 and `"section": "o3"` for D2, two vocabularies for the same option area), and AC#1's "in report order" is unguarded because the generated table would print a stray group — fix: assert the value matches a section id in the table, e.g. `(t.sections as Json[]).some((s) => s.id === o.section)`.
+
+DEFER severity=MED — src/tests/report-schema.logic.test.ts:282 "delete part.task;" — `find` returns `Json | undefined`, so this is a strict-null type error and throws a bare TypeError instead of the named assertion if the table ever has no waiting part; the sibling file writes the same mutation with an assertion, `"delete waiting(noTask)[0]!.task;"` — fix: guard (`if (!part) throw new Error(...)`) or `delete part!.task;`.
+
+DEFER severity=LOW — src/tests/report-schema.logic.test.ts:262 "const page = (): string => RS.render(fresh(), RS.evaluate(fresh()))['docs/reference/maxbld-report-v2-schema.md'] as string;" — the page is rendered from one input and evaluated from a second, unused-by-render instance, while the neighbouring test uses a single one, "expect(() => RS.render(inp, RS.evaluate(inp))).toThrow(RS.ReportSchemaError);"; harmless only while both `fresh()` copies are byte-identical — fix: `const inp = fresh(); return RS.render(inp, RS.evaluate(inp))[...]`.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts:137 "const cards = fs.readdirSync(path.join(ROOT, 'backlog/tasks'));" — this diff adds no `fs`/`path` import and no `ROOT` to this file (cannot see the head of the file, it is outside the hunk); if either is absent TG2 throws at describe-collection and reddens the whole file, not just TG2 — fix: confirm both are already in scope, or import them beside the new helpers.
+
+DEFER severity=NIT — src/tests/surfaces/report-page.logic.test.ts:43 "// The 63 element ids of fields/REPORT-LAYOUT-BRIEF-v4.md (A0..H0), copied as a closed list: the brief is outside the repo." — the list now holds 85 ids, 22 of them added from draft v3 and not from the v4 brief, so the count and the provenance in the comment contradict the block added under it — fix: reword to name both sources.
+
+REJECT — src/tests/surfaces/report-page.logic.test.ts:100 "const TAG_RE = /^(task-\d+(, task-\d+)*|NO TASK)( \(.+\))?$/;" — a module-level RegExp used with `.test()` looks like a stateful `lastIndex` hazard across calls — it is correct because the pattern carries no `g` flag, so `.test` keeps no `lastIndex` and every call is independent.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none
+
+Scope note: this chunk is data (`report-page.json`) plus tests; no runtime code changed. The 73 added owed entries and the 2 retagged existing ones sum to the pinned 75, and by-section counts match TG4's `PINNED` (summary 3, lot 1, options 1, o1 10, o2 11, o3 15, o4 15, o5 6, o6 1, o7 4, o8 7, footer 1). Whether `report-schema.mjs` prints the exact count line and the exact table header the E-GAP tests assert is in chunk 1 and cannot be seen here.
+
+---
+⏱  116893ms (116.9s)
+📊 Tokens — total: 58224, input: 27752, output: 30472, reasoning: 29530

@@ -1,0 +1,497 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:dae49da847d2956ecf1ffb89f055e260788066add4ced81ad309284b2f593572 part 1 of 1 chunk 1 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-v2-schema.md","docs/reports/panels/MF-120.json","docs/specs/02-web-admin/126_maxbld_surface_standard.md","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-120-1.json","scripts/analysis/proof-slices.json","scripts/analysis/report-schema.mjs"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index 523918e722fed328fb2be02ad66c6365daf073d4..71725a7777c529f182e2aff6d8de46b1f5e20f96 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -36,6 +36,186 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | RS-9 | PASS | every catalogue row is declared in the report or listed not_in_report with a reason | — | 0 |
+ | RS-11 | PASS | every decided ruling that pins registry values (Q-1/Q-2/Q-3 semi_half rules) still holds them | — | 0 |
+ 
++## Report gaps by section
++
++> From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
++
++142 gaps, 93 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 171 rows.
++
++| Section | Element | Waiting on | Task |
++|---|---|---|---|
++| summary | Tile pictures | Tile pictures: the small picture on each option tile of the summary; no tile picture is stored or served yet (hand-walked against draft v3) | task-485 |
++| summary | This lot box | This lot box: the right-hand box with Lot size, Frontage × depth, Zone and All lot details; the parcels columns are stored (lot_size_sqm, frontage_m, depth_m, zoning_zn_string) and the box is not in the page table (hand-walked) | task-518 |
++| summary | Phone options sheet | Phone options sheet: the 8 Possibilities sheet with Close on the phone; not in the page table (hand-walked) | task-518 |
++| options | picture and its caption | picture and its caption: the reused MF-38 figure (src/components/report/ReportView.tsx Picture) inside the option picture box, caption in report-soft (operator 2026-11-11 "y to all as built", MF-38 ruling; WCAG 2.1 SC 1.4.3). The image item is the declared field card_image (content:illustrations; caption from content.illustrations.caption_default "Illustrative — not this lot", which replaces the v21 "Illustration" chip and closes brief v4 open item 5) with a URL from the server read that signs image URLs (MF-44 / MF-22), owed; until then the ruled empty state: no figure and no caption (MF-38: empty is nothing) | task-485, task-502 |
++| o1 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-518 |
++| o1 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-518 |
++| o1 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (not a gap: v3 draws no such row) |
++| o1 | Cost to Build | open item 19 ("(estimate)", W9) | task-518 |
++| o1 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
++| o1 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (not a gap: v3 draws no such row) |
++| o1 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-518 |
++| o1 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
++| o1 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
++| o1 | Side setbacks | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | NO TASK (not a gap: v3 draws Sides on the face only) |
++| o1 | Max build size details | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | task-518 |
++| o1 | Cost to build | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
++| o1 | Cost per sq ft | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
++| o1 | Area priced | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
++| o1 | Area based on | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
++| o1 | Confidence | MB-86 scenario cost line not on origin | NO TASK (not a gap: v3 draws no such row) |
++| o1 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
++| o1 | Cost to build details | open item 24 | NO TASK (cost wording, open item 24) |
++| o1 | Cost to build details | no computed-date field on the cost line; open item 24 | NO TASK (no cost date stored, open item 24) |
++| o1 | Can you build bigger? | coa_status / coa_gfa_sqm: no report field declared (brief: undeclared) | NO TASK (data: task-188) |
++| o1 | How? | open item 19 (How? steps; lawyer check owed) | NO TASK (How? steps, open item 19) |
++| o1 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
++| o1 | Most recent | open item 19 ("Swipe ›") | task-519 |
++| o1 | Most recent | CoA project fields: no report field declared (brief: undeclared); open items 9, 10, 12; variance codes on origin (height_m, side_setback_m, fsi, units in required_unit/proposed_unit) need an owed server words rule | task-519 |
++| o1 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
++| o1 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
++| o1 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
++| o1 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-518 |
++| o1 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-518 |
++| o1 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-518 |
++| o1 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-518 |
++| o1 | Size sheet notes | Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part) | task-518 |
++| o1 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
++| o1 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
++| o2 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-518 |
++| o2 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-518 |
++| o2 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (not a gap: v3 draws no such row) |
++| o2 | Cost to Build | open item 19 ("(estimate)", W9) | task-518 |
++| o2 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
++| o2 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (not a gap: v3 draws no such row) |
++| o2 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-518 |
++| o2 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
++| o2 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
++| o2 | Side setbacks | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | NO TASK (not a gap: v3 draws Sides on the face only) |
++| o2 | Max build size details | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | task-518 |
++| o2 | Cost to build | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
++| o2 | Cost per sq ft | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
++| o2 | Area priced | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
++| o2 | Area based on | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
++| o2 | Confidence | MB-86 scenario cost line not on origin | NO TASK (not a gap: v3 draws no such row) |
++| o2 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
++| o2 | Cost to build details | open item 24 | NO TASK (cost wording, open item 24) |
++| o2 | Cost to build details | no computed-date field on the cost line; open item 24 | NO TASK (no cost date stored, open item 24) |
++| o2 | Can you build bigger? | coa_status / coa_gfa_sqm: no report field declared (brief: undeclared) | NO TASK (data: task-188) |
++| o2 | How? | open item 19 (How? steps; lawyer check owed) | NO TASK (How? steps, open item 19) |
++| o2 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
++| o2 | B16 nbr.pointer | open item 14 | task-519 |
++| o2 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
++| o2 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
++| o2 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
++| o2 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-518 |
++| o2 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-518 |
++| o2 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-518 |
++| o2 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-518 |
++| o2 | Size sheet notes | Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part) | task-518 |
++| o2 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
++| o2 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
++| o2 | Project strip | Project strip: Most recent, Swipe and the project mini cards; coa_applications rows are stored and not read by the page | task-519 |
++| o3 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-132 |
++| o3 | Cost to Build | MB-86 area_confidence not on origin; open item 1 | task-132 (retire: v3 draws no such row) |
++| o3 | Cost to Build | open item 19 ("(estimate)", W9) | task-132 |
++| o3 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
++| o3 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | task-132 (retire: v3 draws no such row) |
++| o3 | Size per Unit | unit_avg_label: content key owed; binds unit_count, not units_max (brief v4 review HIGH b) | task-132 |
++| o3 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-132 |
++| o3 | Basement | basement rule: content key owed | task-132 (retire: v3 draws no such row) |
++| o3 | Height | len1 owed server rule; open item 3 | task-132 |
++| o3 | Roof | no field; open item 6 | task-132 (retire: v3 draws no such row) |
++| o3 | Units with a pitched roof | units_pitched FE-05 FLAG; open item 6 | task-132 (retire: v3 draws no such row) |
++| o3 | Max build size details | ver_line: owed content key + server date rule; open item 23 | task-132 |
++| o3 | Cost to build | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
++| o3 | Cost per sq ft | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
++| o3 | Area priced | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
++| o3 | Area based on | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
++| o3 | Confidence | MB-86 not on origin; open item 1 | task-132 (retire: v3 draws no such row) |
++| o3 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
++| o3 | Cost to build details | open item 24 | NO TASK (cost wording, open item 24) |
++| o3 | Cost to build details | no computed-date field on the cost line; open item 24 | NO TASK (no cost date stored, open item 24) |
++| o3 | Can you build bigger? | CoA fields: no report field declared (brief: undeclared); open item 15 | NO TASK (data: task-188) |
++| o3 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
++| o3 | ad after Option 3 | ad after Option 3: slot key ad_scenario_detached_houseplex is not declared (open item 17; MF-61); no empty box (MF-20) | task-216 |
++| o3 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
++| o3 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
++| o3 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
++| o3 | Lot view values | Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the houseplex fitted rows are not placed | task-132 |
++| o3 | Storeys reads the by-law limit | Storeys reads the by-law limit: the size-sheet Storeys row binds storeys_max; v3 shows the fitted storeys (a fix owed on a bound part) | task-132 |
++| o3 | Size sheet fitted rows | Size sheet fitted rows: Storeys below the main walls, Footprint and Building depth; not placed for the houseplex | task-132 |
++| o3 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-132 |
++| o3 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-132 |
++| o3 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-132 |
++| o3 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-132 |
++| o3 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; roof_form_headline and the flat and pitched rows; held by RR-0793 | task-132 |
++| o3 | Project strip | Project strip: Most recent, Swipe and the project mini cards; coa_applications rows are stored and not read by the page | task-519 |
++| o3 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
++| o3 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
++| o4 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
++| o4 | Can you build bigger? | task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8) | NO TASK (data: task-188) |
++| o4 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
++| o4 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
++| o4 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
++| o4 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
++| o4 | Lot view values | Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the fitted rows are not placed for the house with a suite | task-132 |
++| o4 | By-law specifications | By-law specifications: the heading over the tiles; not in the Option 4 section | task-132 |
++| o4 | See details and its count | See details and its count: the size tile button and the detail count; not in the Option 4 section | task-132 |
++| o4 | Cost tile wording | Cost tile wording: (estimate) and the cost See details; not in the Option 4 section | task-132 |
++| o4 | Size sheet | Size sheet: the Max build size sheet of Option 4; not in the page table | task-132 |
++| o4 | Cost sheet | Cost sheet: the Cost to build sheet of Option 4; not in the page table | task-132 |
++| o4 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; held by RR-0793 | task-132 |
++| o4 | Suite Size | Suite Size: the Suite Size (up to) tile and its See details; suite_interior_sqm is declared and not placed (task-289 holds the suite drawing data) | task-132, task-289 |
++| o4 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-132 |
++| o4 | Project strip | Project strip: Most recent, Swipe and the project mini cards; coa_applications rows are stored and not read by the page | task-519 |
++| o4 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
++| o4 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
++| o5 | Max Build Size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135, task-78 |
++| o5 | Max Build Size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135, task-78 |
++| o5 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
++| o5 | Can you build bigger? | task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8) | NO TASK (data: task-188) |
++| o5 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
++| o5 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
++| o5 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
++| o5 | House Max Build Size | House Max Build Size: one of the four ruled tiles of the garden-suite face; the single size tile waits for a total the face does not show (RR-0655 item 4) | task-135, task-78 |
++| o5 | Garden suite Max Build Size | Garden suite Max Build Size: one of the four ruled tiles, with the house and garden-suite views; task-289 holds the suite drawing data | task-135, task-78, task-289 |
++| o5 | Garden suite Cost to Build | Garden suite Cost to Build: one of the four ruled tiles; no suite cost line is stored | task-135, task-78 |
++| o5 | Adds a home line | Adds a home line: Adds a home, X m² less floor area in total, in See details | task-135, task-78 |
++| o6 | Max Build Size | MB-107: the laneway suite increment is not built (RR-0654) | NO TASK (held: RR-0060) |
++| o6 | Max Build Size | MB-107: the laneway suite increment is not built (RR-0654) | NO TASK (held: RR-0060) |
++| o6 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
++| o6 | Can you build bigger? | task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8) | NO TASK (data: task-188) |
++| o6 | Did the neighbours build bigger? | task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2) | NO TASK (held: RR-0060) |
++| o6 | Laneway suite face | Laneway suite face: the house and laneway-suite views, the suite tiles and the lane line; the laneway suite is held until MB-107 | NO TASK (held: RR-0060) |
++| o7 | Max Build Size | task-78 and the Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c) | task-138, task-78 |
++| o7 | Max Build Size | task-78 and the Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c) | task-138, task-78 |
++| o7 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
++| o7 | Can you build bigger? | task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8) | NO TASK (data: task-188) |
++| o7 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
++| o7 | Renovation scenarios | Renovation scenarios: the Shown line, the house view and the five scenario blocks with Size (up to), Cost and the two sheets | task-138, task-137, task-78 |
++| o7 | Basement underpinning | Basement underpinning: the underpinning scenario block v3 draws; the task-138 title leaves it until designed | task-138, task-137, task-78 |
++| o7 | Scenario pictures | Scenario pictures: the three pictures of each renovation scenario | task-138, task-137, task-78 |
++| o7 | Add house details | Add house details: the bubble and button for the owner input of the existing house (increment 6c) | task-138, task-137, task-78 |
++| o8 | Max Build Size | task-186 and task-187: Increment 8 (the sixplex) is not built | task-186, task-187 |
++| o8 | Max Build Size | task-186 and task-187: Increment 8 (the sixplex) is not built | task-186, task-187 |
++| o8 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
++| o8 | Can you build bigger? | task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8) | NO TASK (data: task-188) |
++| o8 | Did the neighbours build bigger? | task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2) | task-186, task-187 |
++| o8 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
++| o8 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
++| o8 | CoA approval only badge | CoA approval only badge: the route badge in the card header; the route field is not stored (Increment 8) | task-186, task-187 |
++| o8 | Size per unit (6 units) | Size per unit (6 units): the unit tile of the sixplex; not placed | task-186, task-187 |
++| o8 | Lot view values | Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the sixplex engine is not built | task-186, task-187 |
++| o8 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; the sixplex engine is not built | task-186, task-187 |
++| o8 | By-law specifications, How? and the sheets | By-law specifications, How? and the sheets: the Option 8 headings, steps and sheets; not in the page table | task-186, task-187 |
++| lot | Backs onto a laneway | MF-85: Backs onto a laneway shows Not yet available for now (RR-0661 Q3); the lineage column parcels.centreline_dataset_version_when_enriched is named in the task-484 plan fold 13 | NO TASK (held: RR-0661 Q3) |
++| lot | Neighbourhood | task-489 (MF-106): Neighbourhood shows Not yet available (RR-0661 A2); the name is neighbourhoods.name, not a parcels column, and is not brought in on this card (RR-0738, RR-0742 item 2) | task-518 |
++| lot | City lot record | City lot record: the words under Lot size in About this lot; fixed words not in the page table (hand-walked) | task-518 |
++| footer | G4 copyright | task-332: the shared footer carries the copyright on the web (MF-91); the phone part waits the same wording (open item 25) | task-518 |
++| footer | Sources sentence | Sources sentence: the footer line naming the sources, drawn by v3 and left off the page as ruled (fe.64; task-127) | NO TASK (not a gap: ruled, fe.64, task-127) |
++| sheet | Add your lot size | MF-19: the server sends the refusal text in the entry response (D-2 range in the typed unit, D-3 City ratio); the page carries no value; prior why: lot_range_error FE-05 FLAG; bounds have no field (MB-42); open item 22 | NO TASK (not a gap: the server sends the refusal text, MF-19) |
++
+ ## Operator rulings
+ 
+ | Ruling | Topic | Status | Decision |
+diff --git a/docs/reports/panels/MF-120.json b/docs/reports/panels/MF-120.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6902b86c3251ce527d4dcf7ef788148ebafa920c
+--- /dev/null
++++ b/docs/reports/panels/MF-120.json
+@@ -0,0 +1,27 @@
++{
++  "task": "MF-120",
++  "item": "task-345 (CHK.6a, task-67 joined): every gap of the approved report (draft v3) recorded in the page table with the task that owns it or NO TASK, printed as the Report gaps by section table on the generated schema page; nothing changes on the report.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-07",
++  "head": "prereg-MF-120-1 (round 253) in commit 0 (96c3c9395, records only); the tags, owed entries, generator, tests, generated files and this record in commit 1",
++  "cards": [
++    "Operator, verbatim (RR-0866): \"yes whole report - let's add this to task 345 - simple solution\".",
++    "Operator, verbatim (RR-0868): \"TASK 345 recommendations approved.\"",
++    "Operator, verbatim (2026-12-07): \"you need to use a generaotr or you will forget or miss some\"."
++  ],
++  "plan": "The task-345 Implementation Plan (PLAN-345-v4, plan review rounds 1 and 2), reviewed by the repo review tool on docs/reports/reviews/task-345/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-345/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 3 of the plan governs.",
++  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-07/mcreport345/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, rounds 1 and 2 (grounded)",
++    "integration, reality-check and regression seats (plan, rounds 1 and 2)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "DeepSeek output lens set (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "task-518, task-519 and task-132 remove the tags of the gaps they close, in the same commit, and regenerate the schema page",
++    "SW-RETIRE-OP1: a later retire ruling is carried by task-518 with the edit set in the plan"
++  ]
++}
+diff --git a/docs/specs/02-web-admin/126_maxbld_surface_standard.md b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+index d194878e0ac4d8be14571b2724c4b76b2f3b74f2..49ce49dd299a2ff2627e38f0edc559530afaa5e9 100644
+--- a/docs/specs/02-web-admin/126_maxbld_surface_standard.md
++++ b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+@@ -1185,6 +1185,8 @@ Reading (record, same section): A = the report detail is the expanded card; B =
+ >
+ > Dated note 2026-12-06 (M-246, prior text kept, the note above unchanged; MF-113 · McFrontend queue · lane mcreport503, task-503; RR-0777, operator, verbatim: "task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4068); RR-0772, operator, verbatim: "yes Question: shall Option 6 become" (:4038); RR-0794, operator, verbatim: "obviously the current one" (:4171), and RR-0797 "Go" (:4188), the approved report draft v3 `~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html`). (a) The report names: Option 5 reads "Garden Suite + Detached House" (capital H; prior "Garden Suite + Detached house") and Option 6 reads "Laneway Suite + Detached House" (prior "Laneway Suite"), on web, phone, the admin preview and PDF and in options at a glance; the phone keeps its own copies (saved lots F17, the animation F02; RR-0773 item 1) and the landing sample keeps its own names (RR-0777 c). (b) Option 1 binds the pitched fitted rows task-495 stores on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m); its face Width and Front read front_rear_wall_width_m and front_setback_used_m; a row not computed draws the null dash (RR-0730 Q3); Sides, Coverage, FSI and the version line stay pending (RR-0661 A2). (c) The From the side label of the walls row reads "Main wall height" (prior "Walls"), as draft v3 draws it (B-current.html:1105, :1176), on Options 1 and 2.
+ >
++> Dated note 2026-12-07 (M-246, prior text kept; MF-120, task-345; RR-0866 "yes whole report - let's add this to task 345 - simple solution"; RR-0868 "TASK 345 recommendations approved."). Every waiting part and owed entry of report-page.json carries `task`: the card that owns the gap, or NO TASK, optionally with a bracket; NO TASK (not a gap: ...) keeps a row draft v3 does not draw. report-schema.mjs prints them as Report gaps by section (5.0: one source). A card that closes a gap removes its tag in the same commit.
++>
+ > Dated note 2026-11-10 (MF-53, prior text kept, items 1-5 unchanged). Operator, verbatim: "they need the address but not a map - they already know where it is..".
+ >
+ > 6. **Lot card location.** The lot card shows the address and no map. This amends REPORT-LAYOUT-v2 §B row 2 "Address / map pin": the lot-card location fields (`parcel.lot.centroid_lat`, `parcel.lot.centroid_lng`, `parcel.lot.outline_geojson`) and the map embed (the FE-21 `external_embed` map tiles) are dropped from the lot card.
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-120-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-120-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b33deb4cea45b011383f12fdc29d22e678771f24
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-120-1.json
+@@ -0,0 +1,107 @@
++{
++ "$comment": "Pre-registration, task MF-120 (task-345, the report page schema: every gap of the approved report (draft v3) recorded in report-page.json with the task that owns it or the words NO TASK, printed in one generated table on docs/reference/maxbld-report-v2-schema.md; task-67 joined; lane mcreport345), prereg 1, round 253 (claimed in ~/Buildo-scratch/ids/round-253 by the lane by mkdir), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-345 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-120-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine, server, SQL, binding or declaration path is touched (report-v2.decl.json is untouched, so the 72 report goldens do not move), so every CoA total below is copied by script from prereg-MB-119-2.json (round 252, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-06 (honest display; the cost-sheet Confidence row stays on the page), FE-15 (the McFront proof canaries a to f), FE-34 (the page contract: report-page.json is the one page table), FE-63 (the heart stays outside the page schema; no owed entry uses the favourite word). The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 253,
++ "task": "MF-120",
++ "increment": "1",
++ "rules": [
++  "FE-06",
++  "FE-15",
++  "FE-34",
++  "FE-63"
++ ],
++ "rulings": [
++  "RR-0866 (MD:4597, \"yes whole report - let's add this to task 345 - simple solution\"): the smallest fix on the existing set-up, for the whole report in one pass",
++  "RR-0867 (MD:4599, \"1. Approved - for the new task F ... 2. Approved new task s ... 3. scope - yes\"): task-518 (card F) and task-519 (card S) own the no-task gaps of the built sections and the project strip",
++  "RR-0868 (2026-12-07, \"TASK 345 recommendations approved.\"): OP-1 the rows draft v3 does not draw are kept and tagged not a gap, nothing retired; OP-2 the size-sheet Confidence stays NO TASK; OP-3 no repo check against the v3 mock; task-132 runs behind task-345",
++  "RR-0863 (MD:4582): task-67 joins task-345 and takes the dead label as joined",
++  "RR-0864 (MD:4589): section by section, in the order of the report",
++  "RR-0794 (MD:4170, \"obviously the current one\"): the approved design is draft v3"
++ ],
++ "plan_ref": "backlog task-345 Implementation Plan (PLAN-345-v4, plan review rounds 1 and 2); docs/reports/reviews/task-345/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "commit 1: report-page.logic.test.ts P1 (BRIEF_IDS gains the 22 owed ids; set of ids, exact both ways), TG1 (every waiting part and owed entry carries a task tag of the closed form; every owed entry a section), TG2 (every task-N named in a tag has a card in backlog/tasks), TG4 (75 owed entries pinned by section); report-schema.logic.test.ts E-GAP (the Report gaps by section table and its count line 142 / 93 / 49 / 6 / 23 over 171 rows; named errors for an untagged part and a broken page table); proof-slice.logic.test.ts (the design-fit row blockedBy empty); red first by a refused commit (FE-34, FE-06)"
++ ],
++ "expected_other_moves": [
++  "report-page.json: a task key on each of the 96 waiting parts (one added line each, before why) and on the 2 existing owed entries with a section; 73 new owed entries {brief, section, why, task}; one dated note in $comment; no part is bound, retired, added or re-worded, so no built tree changes",
++  "docs/reference/maxbld-report-v2-schema.md gains the section Report gaps by section (171 rows and one count line), generated by report-schema.mjs",
++  "the page goldens (src/tests/fixtures/report-page/) and web_landing.sample.json move by the report-page.json fingerprint only (report-page-capture.ts); no tree, illustrative key or response fixture changes",
++  "scripts/analysis/proof-slices.json: the design-fit row blockedBy becomes an empty list with a reason",
++  "Spec 126 gains one dated note in the REPORT section; rule-lists-by-kind.md follows its generator"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; the report declaration and its 72 report goldens; every built page tree on every target"
++}
+diff --git a/scripts/analysis/proof-slices.json b/scripts/analysis/proof-slices.json
+index d62b375db39a5d3dd98f00e61927385d0a7510c6..28167c338e2a6b5c7c302cd9660cc3dcab8e6b70 100644
+--- a/scripts/analysis/proof-slices.json
++++ b/scripts/analysis/proof-slices.json
+@@ -9,7 +9,7 @@
+       { "id": "chk3-nothing-new", "proof": "CHK.3 nothing-new policy check over the tree", "notbuilt": { "blockedBy": [], "reason": "CHK.3 reads the staged diff; --all gives it no input" } },
+       { "id": "chk5-mcstorage", "proof": "CHK.5 McStorage writes only to a declared record table (parcel_report_records, task-265)", "argv": ["node", "scripts/analysis/policy-checks.mjs", "--all"], "expect": "POLICY CHECKS OK" },
+       { "id": "suite-on-tip", "proof": "Hooks plus full suite on the current tip (reads the push station pass file; never runs the suite). A landed commit already passed the pre-commit chain (Airtight V3 / Spec 132). The suite also covers the address routing, parser guard, lookup resolution and no-client-maths checks listed here", "suite": { "suite_files": ["src/tests/search-routing.logic.test.ts", "src/tests/parcel-lookup-resolution.logic.test.ts", "src/tests/search-parser-guard.logic.test.ts", "src/tests/surfaces/report-no-maths.logic.test.ts"] } },
+-      { "id": "design-fit", "proof": "Design fit (RS-12): every stored value maps to a designed element (RR-0306: printed as not built)", "notbuilt": { "blockedBy": ["task-345", "task-67"] } },
++      { "id": "design-fit", "proof": "Design fit (RS-12): every stored value maps to a designed element (RR-0306: printed as not built)", "notbuilt": { "blockedBy": [], "reason": "design fit is the generated gap table of task-345 (RR-0863 item 1); RS-12 is not built" } },
+       { "id": "loading-from-pick", "proof": "Loading screen from the search pick: compute starts at the pick, button only when report and See details are loaded", "notbuilt": { "blockedBy": ["task-266", "task-267"] } },
+       { "id": "load-failure-page", "proof": "Load-failure page when a lot's report or See details fails to load", "notbuilt": { "blockedBy": ["task-317"] } },
+       { "id": "report-opens", "proof": "The report opens for the lot (hand-off ends at the report); the customer read returns null today", "notbuilt": { "blockedBy": ["task-287"] } },
+diff --git a/scripts/analysis/report-schema.mjs b/scripts/analysis/report-schema.mjs
+index 4d3f4ce296bda7e009c4754b07683c56bd3991d5..c5fd6a13e3ea424907ee36aff3d2ad17b9b9ccb3 100644
+--- a/scripts/analysis/report-schema.mjs
++++ b/scripts/analysis/report-schema.mjs
+@@ -8,7 +8,9 @@
+ //            78_optimal_lot_configuration.md P5.12 (closed disclosure codes, parsed like maxbld-trace-lib.mjs
+ //            disclosureCodes) and §6.6 (display rules); docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §3.2
+ //            (the consumer whitelist); docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.1 and docs/specs/02-web-admin/128_surface_standard_policy.md Rule 20
+-//            (the closed binding set, scripts/surfaces/_schema/binding-sources.json; MF-10).
++//            (the closed binding set, scripts/surfaces/_schema/binding-sources.json; MF-10); docs/specs/02-web-admin/126_maxbld_surface_standard.md
++//            5.0 (one source, everything else emitted from it) and scripts/surfaces/_schema/report-page.json (task-345, MF-120: the Report
++//            gaps by section table is printed from the page table; RR-0866, RR-0868).
+ //
+ // MaxBLD LOT REPORT v2 SCHEMA GENERATOR. Input: scripts/surfaces/_schema/report-v2.decl.json (sections → fields, each
+ // with exactly one source `<kind>:<member>`, kind in the closed set of binding-sources.json: catalogue · content ·
+@@ -37,6 +39,7 @@ const require = createRequire(import.meta.url);
+ export const DECL_PATH = 'scripts/surfaces/_schema/report-v2.decl.json';
+ export const DECL_SCHEMA_PATH = 'scripts/surfaces/_schema/report-v2.decl.schema.json';
+ export const GENERATOR = 'scripts/analysis/report-schema.mjs';
++export const PAGE_PATH = 'scripts/surfaces/_schema/report-page.json';
+ export class ReportSchemaError extends Error {}
+ 
+ const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+@@ -65,6 +68,11 @@ const readNeighboursContract = (root, bindingSources) => {
+   return file ? readJson(root, file) : null;
+ };
+ 
++// task-345 (MF-120): the page table, read and parsed under one named error (a raw SyntaxError would not name the file).
++export function readPage(root) {
++  try { return readJson(root, PAGE_PATH); } catch (err) { throw new ReportSchemaError(`${PAGE_PATH}: cannot read or parse (${err.message})`); }
++}
++
+ /** Every input as plain JSON (structured-clonable), so tests mutate a copy and re-evaluate. */
+ export function loadInputs(root) {
+   const decl = readJson(root, DECL_PATH);
+@@ -94,6 +102,7 @@ export function loadInputs(root) {
+     // task-484 (MF-106, FE-64): the migration columns of every other table a migration_column source names (`table`; parcels stays parcels_columns).
+     table_columns: Object.fromEntries(Object.values(readJson(root, decl.inputs.binding_sources).sources ?? {}).filter((s) => s.resolver === 'migration_column' && s.table && s.table !== 'parcels').map((s) => [s.table, mig.get(s.table) ? [...mig.get(s.table).keys()].sort(cmp) : []])),
+     formatter_exports: [...fmtSrc.matchAll(/^export function (\w+)/gm)].map((m) => m[1]),
++    page: readPage(root),
+   };
+ }
+ 
+@@ -518,6 +527,58 @@ function samplePayload(tree, s, ctx) {
+   return walk(tree, '');
+ }
+ 
++// ------------------------------------------------------------------ gaps (task-345)
++
++// A task tag: the card that owns a gap (task-N, or a list) or NO TASK, optionally followed by one bracket (RR-0866, RR-0868).
++const TAG_RE = /^(task-\d+(, task-\d+)*|NO TASK)( \(.+\))?$/;
++const NOT_A_GAP = 'NO TASK (not a gap:';
++
++/**
++ * The Report gaps by section rows of the page table: every waiting part (grouped by section, brief, role, task and why)
++ * and every owed entry (one row each), in the section order of the page; the owed section `options` (the picture of every
++ * option) sits before the first option section. Checks the shape first and throws a named ReportSchemaError.
++ */
++export function gapTable(page, presentation) {
++  const where = `${PAGE_PATH}`;
++  if (!page || !Array.isArray(page.sections) || !Array.isArray(page.owed)) throw new ReportSchemaError(`${where}: sections and owed must be lists`);
++  const order = [];
++  for (const s of page.sections) {
++    if (!s || typeof s.id !== 'string' || !Array.isArray(s.parts)) throw new ReportSchemaError(`${where}: a section has no id or no parts`);
++    if (s.kind === 'option' && !order.includes('options')) order.push('options');
++    order.push(s.id);
++  }
++  const text = (key) => (presentation?.page ?? {})[key];
++  const groups = new Map();
++  for (const s of page.sections) {
++    for (const p of s.parts) {
++      if (p.pending === undefined) continue;
++      const at = `${where} ${s.id} ${p.brief ?? '?'} ${p.role ?? '?'}`;
++      if (typeof p.brief !== 'string' || typeof p.role !== 'string') throw new ReportSchemaError(`${at}: a waiting part needs a brief and a role`);
++      if (typeof p.task !== 'string' || !TAG_RE.test(p.task)) throw new ReportSchemaError(`${at}: a waiting part has no task (or a malformed one)`);
++      const labels = s.parts.filter((q) => q !== p && q.brief === p.brief && q.content !== undefined);
++      const label = labels.find((q) => q.role === p.role.replace(/value$/, 'label')) ?? labels[0];
++      const element = (label && text(label.content)) || `${p.brief} ${p.role}`;
++      const k = JSON.stringify([s.id, p.brief, p.role, p.task, p.why ?? '']);
++      if (!groups.has(k)) groups.set(k, { section: s.id, element, why: p.why ?? '', task: p.task });
++    }
++  }
++  const rows = [...groups.values()];
++  for (const o of page.owed) {
++    const at = `${where} owed ${o?.brief ?? '?'}`;
++    for (const key of ['brief', 'section', 'why', 'task']) if (typeof o?.[key] !== 'string' || o[key].length === 0) throw new ReportSchemaError(`${at}: an owed entry needs a brief, section, why and task (no ${key})`);
++    if (!TAG_RE.test(o.task)) throw new ReportSchemaError(`${at}: a malformed task ${JSON.stringify(o.task)}`);
++    if (!order.includes(o.section)) throw new ReportSchemaError(`${at}: section ${o.section} is not a section of the page`);
++    rows.push({ section: o.section, element: o.why.split(':')[0], why: o.why, task: o.task });
++  }
++  const pos = new Map(order.map((id, i) => [id, i]));
++  const sorted = rows.map((r, i) => ({ r, i })).sort((a, b) => pos.get(a.r.section) - pos.get(b.r.section) || a.i - b.i).map((x) => x.r);
++  const notGap = sorted.filter((r) => r.task.startsWith(NOT_A_GAP)).length;
++  const retire = sorted.filter((r) => r.task.includes('(retire:')).length;
++  const gaps = sorted.filter((r) => !r.task.startsWith(NOT_A_GAP) && !r.task.includes('(retire:'));
++  const withTask = gaps.filter((r) => r.task.startsWith('task-')).length;
++  return { rows: sorted, counts: { rows: sorted.length, gaps: gaps.length, withTask, noTask: gaps.length - withTask, retire, notGap } };
++}
++
+ // ------------------------------------------------------------------ render
+ 
+ const srcFamily = (s) => { const p = parseSource(s); return p ? p.kind : '?'; };
+@@ -572,6 +633,7 @@ export function render(inputs, ev) {
+   };
+ 
+   // markdown
++  const gap = gapTable(inputs.page, presentation);
+   const L = [];
+   const counts = {};
+   for (const f of fields) counts[srcFamily(f.source)] = (counts[srcFamily(f.source)] || 0) + 1;
+@@ -597,6 +659,17 @@ export function render(inputs, ev) {
+   L.push('|---|---|---|---|---|');
+   for (const g of ev.gates) L.push(`| ${g.id} | ${g.state} | ${md(g.question)} | ${g.failing.length ? md(g.failing.join('; ')) : '—'} | ${g.warnings.length} |`);
+   L.push('');
++  L.push('## Report gaps by section');
++  L.push('');
++  L.push(`> From \`${PAGE_PATH}\` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.`);
++  L.push('');
++  const c = gap.counts;
++  L.push(`${c.gaps} gaps, ${c.withTask} with a task, ${c.noTask} NO TASK, ${c.retire} task-132 retirements and ${c.notGap} not a gap, over ${c.rows} rows.`);
++  L.push('');
++  L.push('| Section | Element | Waiting on | Task |');
++  L.push('|---|---|---|---|');
++  for (const r of gap.rows) L.push(`| ${r.section} | ${md(r.element)} | ${md(r.why)} | ${md(r.task)} |`);
++  L.push('');
+   L.push('## Operator rulings');
+   L.push('');
+   L.push('| Ruling | Topic | Status | Decision |');
+

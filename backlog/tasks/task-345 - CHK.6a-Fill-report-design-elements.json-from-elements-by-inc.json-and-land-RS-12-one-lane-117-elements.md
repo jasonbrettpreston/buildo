@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport345'
 created_date: '2026-11-19T20:36:00Z'
-updated_date: '2026-12-07T20:29:00Z'
+updated_date: '2026-12-07T20:50:00Z'
 labels:
   - F
   - plan:CHK.6
@@ -509,4 +509,8 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-345-v4 replaces v
 2026-12-07 deviation from plan section 4 (recorded, not re-planned): the panel record docs/reports/panels/MF-120.json lands in commit 1, not C3, because the commit gate (scripts/analysis/mcbylaws/panel.mjs runFrontend) refuses a McFrontend surface commit without it in its own tree (FAIL:P:no-record); task-497 placed its record in commit 1 the same way.
 
 2026-12-07 lane mcreport345, commit 2: one dated note in Spec 126 (522 characters, after the task-503 note of the report page notes); rule-lists.mjs page --write left rule-lists-by-kind.md unchanged (no list resolves differently), so that file has no diff.
+
+2026-12-07 lane mcreport345: STATION PASS on b84844317 (~/Buildo-scratch/push-station/pass/b8484431794e630fd72b3ac1ae881e487abb7d67.pass). Output review round 1: the code-review lens on the whole range (check-lane-close --review-diff, 11 files, 125,305 characters) cut by lens-input into two parts, context context-r5.md; 10 findings (MED 3, LOW 7) listed in docs/reports/lanes/2026-12-07/mcreport345/FINDINGS.md, none triaged. Grounder owed: the separate grounder rules every finding in GROUNDER.md before any fold (RR-0359).
+
+2026-12-07 correction to the note above: the first lens run omitted the context sections, so its prompt hash did not match and the review commit was refused by check-lane-close; the lens was re-run on the same two inputs with --context context-r5.md and the five sections. The findings now listed are 7 (MED 3, LOW 2, NIT 2), none triaged; grounder owed.
 <!-- SECTION:NOTES:END -->
