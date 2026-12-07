@@ -100,4 +100,4 @@ Seat: integration docs/reports/reviews/task-502/seat-integration-1.md sha256:102
 Seat: reality-check docs/reports/reviews/task-502/seat-reality-check-1.md sha256:bbf167b4272c
 Seat: regression docs/reports/reviews/task-502/seat-regression-1.md sha256:34975b98653b
 Result: 87 findings ruled (55 lens, 32 seat): 69 CONFIRMED, 3 CONFLICT, 15 REJECTED
-Plan: task-502 sha256:8ae88b1df1ac
+Plan: task-502 sha256:d3770d96978b
