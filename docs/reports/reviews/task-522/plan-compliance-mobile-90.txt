@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T20:48:51.449Z file_sha256=a212d5a2b3a3d3e6e875fd1b9c11bb23184b08328f996c75f4b4fa3293af0ccb prompt_sha256=ba7275fc21498f73a3ea370d5bf74afd82ec6dc9ddb25c2b84ff5ccad663718b
+🔍 Lens review of docs/reports/reviews/task-522/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Card Not in scope "- Footer and lot information (task-518)." — plan C1 "The existing F7 row and its goldens move: a never-enriched lot reads the dash there too." — F7 is a lot-information row the card puts outside this card, yet the shared is_corner_lot CASE silently changes what it renders and moves its goldens; the card names only the three new o1/o2 sheet rows for the Corner lot guard — fix: bind the lineage guard to the new R+15 rows only, or record an operator ruling extending this card to F7 before plan-lock
+DEFER severity=MED — Spec 90 §2 "Tablet (iPad/Android): UI must be responsive. Use NativeWind breakpoints (e.g., `md:flex-row`) to convert stacked mobile cards into side-by-side or grid layouts." — plan Description "- Tablet and wide: the same single column as today." — the plan keeps one column on tablet with no md: breakpoint case, no tablet test and no dated note amending §2, though this spec records such amendments as dated notes — fix: add an md: layout case and a tablet test, or a dated note on §2 stating the size sheet stays single-column
+DEFER severity=MED — Card AC #2 "Options 1 and 2 show "Front yard … (estimated)" and no "Front setback"; a lot with no value shows the dash alone." — plan C2 "yard_o1, yard_o2 (built in C1): true only when the producer sent o<o>.row.front" — the condition names o<o>.row.front while C1 declares the row under "keys o1.row.buildable_width and o2.row.buildable_width"-style content keys that read row.front_yard, so as written the flag can never be set and "(estimated)" never draws — fix: name the exact producer key the front yard value part writes (o<o>.row.front_yard) and assert the flag true in the fixture test
+DEFER severity=LOW — Card Scope 2 "the page schema brief pattern widened for R+15 and B9.14.1" — plan C1 "the brief pattern ^[A-H][0-9]+([.][0-9]+)?$ becomes ^([A-H][0-9]+([.][0-9]+){0,2}|R[+][0-9]+)$" — the new pattern admits every two-dot A to H id, wider than the two ids the card names — fix: narrow the alternative to the named forms or state in the card that the general widening is intended
+DEFER severity=LOW — Card Scope 4 "that commit re-runs node scripts/analysis/report-schema.mjs --write (task-345 R6)" — plan section 6 "report-schema.mjs --write / --check", with C1 "Same regenerations as task-518 (section 6)" — the re-run is stated once for the card's output review, not at each commit that removes a tag — fix: state the report-schema.mjs --write run inside C1 and C2 beside their tag removals
+DEFER severity=LOW — Card Not in scope "- Options 3 to 8 (task-132 builds Options 3 and 4)." — plan C1 "common fills are added for the new value rows of o1, o2 and the clones o4 to o7" — this puts the R+15 and B9.21 values on Options 4 to 7 in the landing sample, sections the card excludes and which no pasted clause binds R+15 or B9.21 to — fix: add the fills for o1 and o2 only, or record that the clone fills are a fixture artefact with no bound part
+REJECT — RR-0867 item 3 "scope - yes" — the plan is accused of dropping Note 1, the floor-area limit sentence at B-current.html:1810 — the card's own Not in scope names it and keeps its owed entry as "NO TASK (no stored field holds the floor-area limit sentence)", which AC #7 counts
+REJECT — Spec 90 §5 "NO HTML/DOM: Never use `<div>`, `<span>`, `<a>`, `<p>`, or `<button>`." — the plan is accused of emitting an ol of li parts — that renderer is src/components/report/ReportPage.tsx, the Next.js web surface, not the Expo app this clause governs
+MET — Card AC #3 — plan C1 "version_line fills the page text panel.size.ver through versionLine with formatDateDmyFixed" — the 8 hex, Toronto day string is bound, tested and dashes when either column is absent
+MET — Card AC #5 — plan C2 notes order (a) to (d) with the reason part first "when reason_<o>" and no fixed note on a not-evaluated option
+MET — Card AC #6 — plan C2 "fill details is [...labels, ...notes].length, the length of the combined list" — rows plus notes counted server side
+MET — RR-0882 "one card" — plan section 8 "two review parts at the commit lines, stop 200,000" — one card, two parts, total GUESS 140,000-185,000 under the stop
+MET — RR-0871 "Sides and the By-laws list are task-520's." — plan section 7 "task-520: runs after this card; B9.16 (Sides) stays pending for it."
+MET — RR-0742 item 3 "the exception sentence is built in v3 wording as the default, pending it" — plan C2 note (h) "the x{number} sentence is v3 wording, approved by RR-0794, built as the default pending RR-0742 item 3"
+MET — Card Scope 1 — plan C1 "a dated note on the FE-64 row records the second member table_version ... and states that it amends ... to two rules" — the FE-64 one-rule sentence is amended and the guard dispatched on rule
+MET — Card AC #1 — plan C1 "CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_corner_lot END" — Corner lot reads the dash on a never-enriched lot
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 6
+Rules met: none
+
+---
+⏱  104831ms (104.8s)
+📊 Tokens — total: 47648, input: 22632, output: 25016, reasoning: 23618

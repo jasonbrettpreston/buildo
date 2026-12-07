@@ -1,0 +1,276 @@
+LIST agents-s5-1to3 sha256:08429c16eeb0315bce6b6ccc6f6fcdc59ab188efd6e088d3f6d7121028a048f7 material sha256:d66a72505fe1abd8e77813ed276edd8f5361c0174e8369abd02c797873c7eb9b part 1 of 1
+RULE LIST agents-s5-1to3 (docs/specs/00-architecture/08_agents.md, sections 5.1 Compliance; 5.2 Ground-truth; 5.3 Round-2 adjudication), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+### 5.1 Compliance (spec → code)
+**Question:** *Given a spec and the implementation, does the code SATISFY every clause of the spec's Behavioral Contract + Auth Matrix?* Item-by-item, spec-clause → code-line, PASS/FAIL.
+**Substrate:** DeepSeek CLI at plan altitude (`spec <path>`), or a `general-purpose` agent for the code diff.
+**Distinct from A3/A5 because:** Code Reviewer asks "is the code good?"; Integration asks "does it match the *codebase*?"; Compliance asks "does it match the *spec*?" — a clause the spec mandates but the code omits (e.g. Spec 21 §6's phantom `stripe_cancel_failed` directory filter, which the spec promised and the code never built) is a Compliance finding no other role owns.
+**HARD DEPENDENCY:** Compliance is only meaningful if the spec is TRUE. Run **Ground-truth (§5.2) FIRST**; a stale spec makes compliance-checking a check against fiction (manual §8.3).
+
+### 5.2 Ground-truth (reality → spec)
+**Question:** *Is the SPEC still true?* For each load-bearing claim in the spec, verify it against the live code / DB / behavior; report every drift as "spec §X says A; reality is B."
+**Substrate:** `general-purpose` (main tree + live DB) — it needs to read code AND query the schema/data.
+**Absorbs "spec-freshness enforcement":** you do NOT need a separate up-to-dateness agent — spec drift IS this agent's primary output. Enforcement = (a) Ground-truth runs at the START of any WF that touches a spec-governed area, and (b) a **standing periodic Ground-truth sweep** (a scheduled routine — see §7) that diffs high-traffic specs against reality and files drift to `review_followups.md`. This directly serves CLAUDE.md Prime Directive #10 (spec-first, no assumptions).
+**Why:** the manual's single most-cited failure (§8.3) is planning against a stale spec. Spec 20 described unbuilt routes; Spec 95/97 described a retired immediate-cancel design after the period-end ruling. Ground-truth is the antibody.
+
+### 5.3 Round-2 adjudication — FORMALIZE the existing practice
+**Substrate: DeepSeek CLI produces the pass; Integration (`general-purpose`, main tree) is its grounder** — already practised, now stamped (§A/§B).
+Not a new agent — a **mandatory second pass**. After the panel returns findings, run **DeepSeek + Integration against the *proposed findings/changes*** (not the code): for each finding, is the premise true, is the ruling already settled, does the fix cost less than the risk? This operationalizes manual §6.3 (⅓ false premises). Rejected findings are written to the plan *with reasons* so they don't return every round (§8.8). Round-2 is cheap (DeepSeek) and catches the eager-fix (§8.4).
+
+Dated note 2026-11-20 (M-246, prior text kept; task-366 COMPLY.2, lane BL-COMPLY2, Increment 1·B; the infra freeze is lifted for it by name; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the 2026-11-20 entries: "Add the tasks to incr 1b - the infa freeze needs to be lifted again - what is the point of building a mess - wasted effort." and "yes to McStorage and 1,2,3 yes as recommended" (the surface specs 126, 127, 128 and the full Spec 135 rows go into the path table)): the mechanical half of section 7 rule 4 and section 5.3 is built in the repo. (1) `scripts/analysis/rule-lists.json` is the path to rule-list table: data, not code, says which rule lists (whole files, or whole sections where the file itself separates rules from history) govern a touched path; it reuses the path maps of `mcbylaws/protected-paths.json` (`layer23`, `frontend`) instead of copying them. (2) `scripts/analysis/backlog-lane.mjs` resolves the task's `Files:` line through it, refuses a task with no Files line (a record-only task gets the queue lists) or an unmatched path with the path named, puts the governing lists into the brief (READ each whole before planning) and runs the compliance lens once per list with the list pasted whole ahead of the plan or diff (`scripts/analysis/rule-lists.mjs lens-input`; a list is split by its own headings when list plus material pass the review tool bound, never trimmed). (3) `scripts/hooks/check-lane-close.mjs` (commit-msg) refuses a commit that sets a lane's task BUILT or DONE unless `docs/reports/lanes/<date>/<lane>/` holds one compliance lens output per attached list and a `GROUNDER.md` whose `Grounder:` is not the `Lane:` (and not the task's lane) with one `<finding id> CONFIRMED|REJECTED <file:line> [reason]` line per BUG or DEFER finding of the lens outputs; presence and form only, the judgement stays with the grounder (rule 4: a separate grounder rules on every finding; this section: rejections carry reasons). The lane that wrote the work leaves the task RUNNING with "grounder owed".
+
+Dated note 2026-11-20 (M-246, prior text kept; task-410 V2.WHOLE, lane BL-V2WHOLE, Increment 1·B; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator RULES on five more items (reviewer inputs and the whole-change check)": "1-5 y", item 4 as put to him: "Keep the split for code review, error paths, UX and security"): the whole change goes to the reviewer and the close check proves it. (1) `scripts/analysis/rule-lists.mjs lens-input` cuts a diff that leaves no room (counting the rendered stamp, head and path list) into chunks at FILE boundaries, the tool and never by hand; each chunk goes against every list part and is stamped chunk c of m with its path list; one file alone over the room is refused naming it. With no `--list` and a lens template it writes the same chunks for code-review, error-paths, ux and security (the split the operator kept). (2) `scripts/hooks/check-lane-close.mjs` takes the task's launch commit L (the first board commit on the base ref, first-parent, that holds the lane assignee on the task file; refused when none or not an ancestor of HEAD) and requires that every file changed from L to HEAD that the Files line covers, minus the exempt paths, is in exactly one chunk whose text equals what `git diff` (the pinned flag set `DIFF_ARGS`) prints for it. The rule-list table (lists, rows, every_task, exempt, protected paths, base_ref), the lens templates and the task type are read from the range base or the launch copy, so an earlier commit of the lane cannot trim or widen them; a lane that changes exempt or base_ref is refused; a task whose Files line names the table is judged by its branch table with every field that decides what is reviewed still taken from the base. Each committed input is regenerated from its stamp and compared; each compliance and lens output's prompt_sha256 is recomputed from the template, the input and the context (the tool's placeholder today; the hook point is `lensContexts` for task-375); an unsplit lens output's file hash must be that of the recomputed whole diff; a lane build or fix close stages only its lane report directory, the review context directory, task files and decision records. Known limits, not built here: a clause spanning two files is judged in two chunk runs; a hand-written output whose author computed the public hashes passes; moving the board ref by a forbidden command is refused by the lane guard, not by this check; plan-phase compliance outputs for a build task (task-404) and the reviewer context (task-375). Dated note 2026-12-02 (M-246, prior text kept, no line moves; task-483 item 1, lane mctool483; operator, verbatim, RR-0680, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3480` "yes", on the condition RR-0672 (:3441) "1 yes as long as these dont circumvent the interntion of the rules"): the review diff the lane brief gives and the set (2) demands come from one function, `scripts/hooks/check-lane-close.mjs` `coverageOf` with `launchCommitOf`, printed by `node scripts/hooks/check-lane-close.mjs --review-diff <task-N>`: the launch and current Files lines together (the current one from the lane's own HEAD copy of the task file), minus the exempt paths and the card's own task file (by its task number), so the review sees exactly what the close demands. The card's own file is not reviewed; its Description, Acceptance and Plan are not re-checked after the review; it stays checked for id, board copy, milestone, type, assignee, launch copy and the closing-commit staging rule. Another card's task file and any path the Files line gains after launch stay demanded in a chunk. Dated note 2026-12-02 (M-246, prior text kept, no line moves; task-483 item 5c, lane mctool483; operator, verbatim, RR-0683, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3496` "and details about large review files.  We should be updating these correct with the tooling file"): one file over the room is never cut inside (RR-0678, :3471 "We have tried parsing and it didn't work"); a generated file with a check that proves it may get an exempt row by the operator's ruling (RR-0550, RR-0564); a hand-written file over the room is reviewed whole by raising DEEPSEEK_REVIEW_MAX_CHARS for that round by the operator's ruling naming the task, the file and the number (RR-0390, RR-0680). The two refusal texts of `lens-input` end with the same.
+
+Dated note 2026-11-20 (M-246, prior text kept; correction to the task-410 note above, grounder round 3; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator RULES on five more items (reviewer inputs and the whole-change check)": "1-5 y"): the sentence above that the rule-list table and its protected paths cannot be trimmed or widened by an earlier commit of the lane was too wide. What `scripts/hooks/check-lane-close.mjs` enforces now is exactly this: (1) `base_ref`, `finished_statuses`, `protected_paths` and `exempt` are read from the board ref `refs/heads/wf2/board` (else `refs/remotes/origin/wf2/board`), and the task's launch commit is searched on that same ref; a lane whose own table differs from the board's in any of those four keys is refused, so a lane cannot cut the finished statuses, repoint the base to its own branch or widen the exempt paths (a task that changes them is refused too: those changes land on the board first). (2) The rest of the table (lists, rows, every_task) and the lens templates are read from the range base (the merge-base with that ref); a task whose Files line names the table is judged by its branch table for lists and rows, with every_task still from the base. (3) The task type, the lane assignee and the milestone are read from the launch copy of the task file; a lane that retypes or moves its task is refused. (4) `scripts/lib/review-template.js` and `scripts/deepseek-review.js`, which decide what a recomputed prompt hash proves, may not differ from the range base unless the task's launch Files line covers them. Not enforced: a hand-written output whose author computed the public hashes, and a board ref moved by a forbidden command (the lane guard refuses that command).
+
+Dated note 2026-11-20 (M-246, prior text kept; second correction to the task-410 notes above, grounder round 4; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator RULES on five more items (reviewer inputs and the whole-change check)": "1-5 y"): the sentence above that the task type, the lane assignee and the milestone are read from the launch copy says more than the code did until this round. What `scripts/hooks/check-lane-close.mjs` does now: the lane assignee is the one on the staged task file, else the one on the HEAD copy, so dropping it or setting `@human` in the closing commit does not hide the lane; the task type, and the milestone, are read from the launch copy of the task file (the board commit that first holds that lane assignee on it), so retyping to doc or record in the closing commit does not skip the lens set; a lane build or fix task that drops its lane assignee at close is refused whatever type it then carries. A task close needs the board: the base, the deciding table keys and the launch commit come from `refs/heads/wf2/board` (else `refs/remotes/origin/wf2/board`), and a close in a clone with neither ref is refused with a clear line; a commit that moves no task does not read the board and is not refused for its absence.
+
+Dated note 2026-11-20 (M-246, prior text kept; third correction to the task-410 notes above, grounder round 5; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator RULES on five more items (reviewer inputs and the whole-change check)": "1-5 y"): the sentences above that the task type and the lane assignee are read from the launch copy, or from the staged or HEAD copy, were not true after a lane dropped its assignee in an earlier commit. What `scripts/hooks/check-lane-close.mjs` does now: the task type and the lane assignee are read from the BOARD copy of the task file (found by task id on `refs/heads/wf2/board`, the ref the launch commit is searched on); a close whose board copy is a lane build or fix task is refused unless the closing copy is that same lane's build or fix task, whatever earlier commits did to the lane's own copy. The task id is the file's task number (a differing front-matter id is refused); the milestone is the launch copy's; the rule lists resolve from the union of the launch Files line and the staged one, so narrowing the line cannot drop a list; the assignees a grounder must differ from are the staged, HEAD and board ones together. The shared diff flags also pin `--diff-algorithm=myers`, `--indent-heuristic` and `--inter-hunk-context=0`, so a lane machine's diff configuration cannot change the text that is recomputed.
+
+Dated note 2026-11-20 (M-246, prior text kept; fourth correction to the task-410 notes above, grounder round 6; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator ORDERS task-410 finished", put to him: "after this round, fold 410 as an omission guard, named as that, with the forgery routes recorded on tasks 401 and 402 — yes (recommended) or no?"; his words: "Finsih it!"; the entry marks the reading that this is a yes to the question as put as the orchestrator's, not his words): `scripts/hooks/check-lane-close.mjs` is an OMISSION GUARD. It refuses a skipped review, a skipped rule list, an unreviewed changed file, a trimmed or stale review input, and a close without a separate grounder's file. It does not stop a lane that sets out to forge: a hand-written output with the right hashes; an earlier-commit edit of the lane's own working-tree copy of the check script, `scripts/analysis/rule-lists.mjs`, `scripts/analysis/mcbylaws/paths.mjs` or the commit-msg hook (such an edit changes what runs); a moved board ref. Those routes are owned by the fold-time tasks task-401 and task-402 (grounder file sha256 b3425b2c1d6c…). Also stated: a task number the board never held is refused at close (the board holds no copy of the file: type and lane assignee are read from the board copy, with no fallback to the lane's own copy), and a branch whose tree lacks the task file of a lane build or fix task whose lane directory it carries cannot close anything.
+
+Dated note 2026-11-21 (M-246, prior text kept; task-423 PROTOCOL.SIMPLE, lane BL-SIMPLE423, Increment 1·B; operator, verbatim, 2026-11-21, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, RR-0363 at :1718: "We just need the rules for deepseek." and the objective at :1711: "the objective is an effective compliance review on the plan and the output.  It isn't 17"): the joined run is an accepted form of the compliance lens output set and is NOT the default: the resolved rule lists may be joined whole in table order and packed by size (`node scripts/analysis/rule-lists.mjs lens-input --list rules --lists <ids>`), one output set per stage, `out-compliance-rules[-pN].txt` (a round file `-rN` of it counts as joined), and the close check and the plan gate accept it; a stage that holds both forms is refused (`scripts/hooks/check-lane-close.mjs`). The default stays one compliance run per rule list, as the notes above say, because the join was measured and found 10 of 15 findings against 14 of 15 for the per-document form (RR-0374, 2026-11-22, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, operator, verbatim: "Apprvoe step 1 and step 2 - when it arrives"); a list is never trimmed in either form (the "never trimmed" sentence above stays true), and nothing orders the join.
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+type: fix
+
+Owed orchestrator step O3 of task-82: "the 100-lot timing (named list, fixed seed, random lots across zone-pool sizes) on dev, read-only, under the operator's GO" (task-82 :377), with the stored-record read p95 against 1 s (:378); "includes random lots outside the cohort spread across zone-pool sizes" and "stored-record reads p95 <= 1 s (ruled)" (:74, :82); ONE-4 a "first-open p95 well under 35 s on 100 random lots" (:80). task-495 :503 and :760 handed it to task-496, which never carried it (no O3 line in that card). RR-0897 (MORNING-DECISIONS.md:4683): the operator is present now; the typed GO is asked once the job is rehearsed.
+
+What is built, and where: per the 2026-11-18 ruling, tooling is "built in the Buildo repo under its hooks, suite, CI and history. Not in ~/Buildo-scratch" (MORNING-DECISIONS.md:742-745). So the read-only timing tool goes in scripts/analysis/. That folder is where the repo's read-only database instruments live: parcel-sanity-audit.js and parcel-field-dump.js, locked by src/tests/parcel-analysis-cli.logic.test.ts, and the *-cohort-differential tools, for example src/tests/load-zoning-cohort-differential.logic.test.ts. The tool's pure logic sits in its own module, tested by a logic test in src/tests/. Both paths are governed by the rule-list rows lane-tools and tests in scripts/analysis/rule-lists.json.
+
+Only the operator-driven job blocks are in scratch: ~/Buildo-scratch/dbjobs/O3-524/, in the MB119-GO2 / MF124-341 form. The record copies go in the lane folder. The dated notes on task-188, task-496 and task-82, and the queue row, are the orchestrator's, made on the board at the fold.
+
+Type: fix, the card's own type. A card that names scripts/ or src/ paths must be build or fix (rule-lists.mjs:109-115), and both get the same lens set (rule-lists.mjs:278-279).
+
+Not in scope: any change to the compute, a page, a stored row, a migration or a setting.
+
+Files: backlog/tasks/task-524 - O3-the-100-lot-first-open-timing-on-dev-read-only-the-recorded-p95-that-the-engine-work-guard-and-task-188-wait-for.md, scripts/analysis/first-open-timing-lib.mjs, scripts/analysis/first-open-timing.mts, src/tests/first-open-timing.logic.test.ts, docs/reports/lanes/2026-12-07/mcdb524/O3-RECORD.json, docs/reports/lanes/2026-12-07/mcdb524/O3-LOTS.json, docs/reports/lanes/2026-12-07/mcdb524/O3-PASS.txt
+
+
+## Acceptance criteria
+- #1 src/tests/first-open-timing.logic.test.ts is red with the tool files absent and green after C1, checks (a) to (e): summary, bands, select text, computeLot drift lock and read-only source scan.
+- #2 C1 passes the real hooks, and the station suite passes with the new test.
+- #3 dry/dry.zsh shows the five rc 2 refusals with no database contact.
+- #4 REHEARSAL.pass exists with a test-stack target, hooks_rc=0, origin_tip=PIN and the current blocks digest; teststack/PASS.txt reads readonly=PASS.
+- #5 dev/PASS.txt carries TARGET 127.0.0.1:54322/postgres, readonly=PASS with snapshot before=after, head=PIN holds_task_495=yes, lots=100 (50 and 50) with list_sha256, first_open p50/p95/max, both read p95s, and errors=0.
+- #6 The lane folder holds O3-RECORD.json, O3-LOTS.json and O3-PASS.txt, each byte-equal to the job folder by sha256.
+- #7 At the fold, task-188 and task-496 carry dated notes naming the record path, the p95 and the head; task-82 carries both figures.
+- #8 No stored row, setting or migration changes, and the job tree is clean after the run.
+
+
+## Implementation Plan
+#### 0. Head and facts (every cite re-read at board HEAD 3e3e4c3807ae)
+
+**The no-write path is computeLot.**
+- report-compute.ts:9 says "Nothing is written" and :16 says "no write". The body is :97-133: lot facts, record inputs, config, batch statement, lookups, materializeRows, neighbours, projection, pageForVerdict.
+- It is gated at :96 on MAXBLD_WEB_LIVE, which is pinned false (src/lib/surfaces/maxbld-web.ts:22). Called as it is, it answers null.
+- So the tool mirrors :97-133 statement for statement with the same exports:
+- read-stored.ts :190, :142, :331, :344;
+- resolveConfig, from scripts/lib/step/config.js;
+- buildSourceSql and materializeRows, exported by the compute module under scripts/lib/compute/ at :837 and :839;
+- projectStoredPage, CURRENT_SEED_SHAS and pageForVerdict (report-page.ts:44).
+- Drift is locked twice: in the suite (test (d) in §1) and in the job (a blob pin on report-compute.ts).
+
+**Why not the other routes.** The step runner writes. There is no dry-run flag. The worker (task-505) is LATER: child_ms is null (report-compute.ts:25, :136), so the server computes in process, and so does the tool.
+
+**The stored reads.**
+- The customer read is readCurrentSettingsSha, then readStoredRecord with neighbours (report-page.ts:61-66). It reads parcel_report_records, which is written only behind the same switch (report-record.ts:146). It may be empty on dev.
+- So the tool also times readStoredPage (read-stored.ts:203): the 419 stored rows a lot.
+
+**The code has not moved since GO-2.** The diff from cc64627fb to 3e3e4c380 over src/lib, scripts/lib, scripts/seeds and migrations is empty. 508dbef03 (the task-495 fold) is an ancestor of both.
+
+**Dev now** (MB119-GO2/dev/PASS.txt): 804,899 rows, 1,921 lots, 419 a lot, fingerprint 228fcf9d, migration 340 applied.
+
+No existing 100-lot list was found.
+
+#### 1. Lane mcdb524: builds files only, no database. One review part: about 300 lines in the repo, about 400 in scratch.
+
+**C1, in the repo, through the real hooks, tests first.**
+
+**src/tests/first-open-timing.logic.test.ts** is written first and run red with the tool files absent. It makes no database contact: pure logic and source scans only, in the parcel-analysis-cli.logic.test.ts form.
+- (a) Nearest-rank p95 on a fixed 100-value vector is the 95th sorted value; p50 and max likewise; the summary carries each figure's lot.
+- (b) poolBands counts a fixed list correctly across ≤145, 146-450, 451-900 and >900 (the task-82 bands, mcengine82 measure.out).
+- (c) selectSql(seed) contains `md5('<seed>:'||id)`, the five zones and the 50/50 split. It contains no INSERT, UPDATE, DELETE, CREATE (except the probe text), ALTER or DROP.
+- (d) Drift lock: the ordered call names in report-compute.ts, between `const tRead` and `return { response`, equal the lib's MIRROR_SEQUENCE. The names are readLotFacts, readRecordInputs, resolveConfig, buildSourceSql, the two lookup queries, the batch query, materializeRows, neighboursOrUnavailable, projectStoredPage and pageForVerdict. A change to computeLot turns this red.
+- (e) A source scan of first-open-timing.mts: it contains the read-only probe (SHOW transaction_read_only, and CREATE TEMP TABLE expecting 25006) and no write statement. The file is never imported, because it connects at module scope; it is scanned as source, as parcel-field-dump.js is.
+
+**scripts/analysis/first-open-timing-lib.mjs** holds the pure functions: percentile, summarise, poolBands, selectSql, snapSql and MIRROR_SEQUENCE.
+
+**scripts/analysis/first-open-timing.mts** is the CLI. It runs as `node -r dotenv/config --import tsx` with cwd = the job tree; the scripts precedent for a tsx TypeScript script is package.json:23, scripts/seed-trades.ts. In order:
+1. Asserts the server port and database equal the target.
+2. Asserts transaction_read_only is on, on a pool query and on a `pool.connect()` client.
+3. Runs the temp-table probe, which must fail with 25006; otherwise exit 2 before any lot.
+4. Warm-up: one untimed compute of lot 173273, recorded as warm_ms.
+5. Times each lot once and records:
+ - stored_record_read_ms, with record_rows and verdict;
+ - compute_ms: the mirror, with the ComputePhases (report-compute.ts:83);
+ - stored_rows_read_ms;
+ - first_open_ms = stored_record_read_ms + compute_ms (the read misses, then the compute; the record write is excluded);
+ - zone_pool and street_pool, from the batch row (compute module :616-617);
+ - rows;
+ - for in-cohort lots, stored_equal: computed vs stored (building_type, field_id, content_sha).
+6. A thrown compute or a miss is an error; any error means p95 null.
+7. Writes only `--out`.
+
+**The job folder ~/Buildo-scratch/dbjobs/O3-524/ (scratch).** It is built after C1, so PIN = C1. This is the task-502 form: card :404, "detached at the C2b commit".
+
+- **blocks/lib/** is a byte copy of MB119-GO2/blocks/lib/.
+- **blocks/expect.zsh** holds the constants:
+- `JOB=O3524`; `GO_WANT="OPERATOR-GO O3-524"`, compared and never exported;
+- `PIN`=C1; `T495`=508dbef03 in full;
+- `RC_BLOB` (report-compute.ts) and `TOOL_BLOB` (first-open-timing.mts), both at PIN;
+- `BASE`=origin/wf1/mb-rulings at build;
+- `WT=~/Buildo-wt-dbj-o3`; `HK=~/Buildo-wt-dbj-o3hk`;
+- the dev pins: END_FP 228fcf9d2344cf838c221a348bdf4f75, ROWS 804899, LOTS_STORED 1921, RPP 419, and 340 recorded with value 50;
+- `SEED=O3-524-v1`;
+- a target switch with NO default: rc 2 when unset or unknown (the MB119-GO2 expect.zsh form).
+
+**blocks/o3.zsh** makes no database write. In order:
+1. Checks BLOCKS.sha256 and GO, then sources the rehearsal gate (RG_JOB=$NI, RG_REPO=$WT, RG_BRANCH=HEAD). Every refusal up to this point comes before any database contact.
+2. tree_ok: $WT is at PIN and clean, both blobs match, and `merge-base --is-ancestor $T495 $PIN` holds.
+3. Prints the host as "TARGET <host:port/db>", which must equal WANT_HP; pgtriple on dev.
+4. Quiet checks: idle_or; no other non-idle client session; no suite process (the MB119-GO2 rehearse.zsh busy test); dblock and SUITE.lock free.
+5. Takes both locks.
+6. Dev only: checks the dev pins through `q`, which carries the read-only prefix (_common/common.zsh:41). A mismatch is a STOP naming r-release.
+7. Before snapshot, from the lib's snapSql:
+ - parcel_maxbld_scenarios fingerprint and count;
+ - parcel_report_records count and md5;
+ - pipeline_runs count and max id;
+ - schema_migrations count;
+ - logic_variables md5;
+ - parcel_user_inputs count.
+8. Draws the list with selectSql through `q`:
+ - frame: lots with a lot stamp and zoning_class in R, RD, RS, RT or RM;
+ - 50 in the cohort and 50 outside, in md5 seed order;
+ - refuses if either half has fewer than 50, or the outside frame has fewer than 1,000;
+ - the list is written once; a re-draw must be byte-equal.
+9. Runs the CLI: `$CLEAN_DB PGOPTIONS='-c default_transaction_read_only=on' $NODE -r dotenv/config --import tsx $WT/scripts/analysis/first-open-timing.mts …`. node-postgres 8.20 reads PGOPTIONS (connection-parameters.js:9-22, :83).
+10. The after snapshot must equal the before snapshot, or STOP `report`.
+11. Writes O3-RECORD.json once, then PASS.txt or FAIL.txt last.
+12. Releases.
+
+**The other scratch files:**
+- **blocks/r-release.zsh**, run only on its marker: re-snapshots, requires the snapshot to equal the before one, and releases.
+- **BLOCKS.sha256** and **RUN.md**.
+- **rehearse.zsh**, ported from MB119-GO2, test stack only:
+- R0: no GO gives rc 2 with nothing taken;
+- o3.zsh;
+- the hooks in $HK (made as at rehearse.zsh:57): step-validate --staged and gate --ci --base $BASE;
+- the job tree must still be clean;
+- REHEARSAL.pass is written once, last: blocks_sha256, target=127.0.0.1:55322/postgres, hooks_rc=0, origin_tip=PIN, table_version, timings, readonly=PASS.
+- **dry/dry.zsh**, no database: five rc 2 refusals (JOB_TARGET unset, JOB_TARGET unknown, wrong GO, a BLOCKS mismatch on a copy, dev without REHEARSAL.pass).
+
+#### 2. The job tree and the rehearsal
+
+**The job tree is the operator's step, in his own terminal.** This is the MB119-GO2 RUN.md:6 form, "made by the operator". PLAN-496-v5:453 and task-502 :404 name the orchestrator but no tool, and no tree tool exists.
+
+```
+git -C ~/Buildo-wt-board worktree add --detach ~/Buildo-wt-dbj-o3 <PIN> && ln -s ~/Buildo/node_modules ~/Buildo-wt-dbj-o3/node_modules && ln -s ~/Buildo/mobile/node_modules ~/Buildo-wt-dbj-o3/mobile/node_modules
+```
+
+**The rehearsal is the orchestrator's step, on the test stack only.**
+1. Check the test-stack dblock and SUITE.lock are free; mcrecords502's migration-341 job must not hold the stack.
+2. `zsh -f ~/Buildo-scratch/dbjobs/O3-524/rehearse.zsh`.
+3. Read REHEARSAL.pass and tell the operator the job is ready.
+
+The test stack's figures are not the record.
+
+#### 3. The dev run: the operator, in his own terminal
+
+**Stop first** (the MB119-GO2 RUN.md list): the dev web server, the mobile dev client, any psql or GUI session, any dev step, any suite.
+
+**GO:**
+```
+export JOB_TARGET=dev GO='OPERATOR-GO O3-524' && zsh -f ~/Buildo-scratch/dbjobs/O3-524/blocks/o3.zsh
+```
+
+**He sees** the TARGET line (127.0.0.1:54322/postgres), the read-only line, one line per lot, then "o3 PASS".
+- REFUSED (rc 2): nothing was taken; fix the cause and type the line again.
+- STOP: send dev/STOP-NOTE.txt.
+
+**Time, derived:**
+- Compute: about 1.5 to 3.3 s a lot (grounder-work-guard.txt §3; task-501: 1,523 ms median, 2,468 ms max; derived figure 3,256 ms).
+- Reads: about 0.2 to 1 s a lot.
+- 100 lots: about 3 to 7 min. With snapshots and warm-up: about 5 to 9 min.
+- Bound: 15 min. At 25 min, send the console.
+
+#### 4. Record, pass lines, close
+
+**dev/O3-RECORD.json**, written once, holds:
+- head=PIN; holds_task_495 {fold 508dbef03, ancestor true}; both blobs;
+- seed, frame counts and list sha256;
+- the per-lot rows;
+- p50, p95 and max, each with its lot, for first_open_ms, compute_ms, core_ms, stored_record_read_ms and stored_rows_read_ms;
+- warm_ms, pool bands, errors, machine and load, both snapshots, start and end.
+
+**dev/PASS.txt**, written last:
+- `PASS O3524 dev <ts>`
+- `head=<PIN> holds_task_495=yes (508dbef03)`
+- `readonly=PASS: transaction_read_only on (pool and client), probe 25006, snapshot before=after <md5>`
+- `lots=100 in=50 out=50 list_sha256=<…> seed=O3-524-v1; pool bands …`
+- `first_open_ms p50/p95/max (lot)`
+- `compute_ms p50/p95/max`
+- `stored_record_read_ms p50/p95/max record_rows_total=…`
+- `stored_rows_read_ms p50/p95/max`
+- `stored_equal=k/50`
+- `gate_30s=UNDER|AT_OR_OVER`
+- `read_1s=UNDER|OVER`
+- `errors=0`
+
+**On an error:** FAIL.txt, and no p95 is claimed.
+
+**At a p95 of 30 s or more:**
+- The job still passes, with `gate_30s=AT_OR_OVER`.
+- task-188 stays stopped at its gate (card :309).
+- The orchestrator puts a report-speed question to the operator against the 40 s line (RR-0707; task-188 :311).
+- No re-run to get a better figure. A second run writes O3-RECORD-2.json.
+
+**C2, the lane close.** It reads the job folder and makes no database contact. It copies dev/O3-RECORD.json, dev/O3-LOTS.json and dev/PASS.txt into the lane folder as O3-RECORD.json, O3-LOTS.json and O3-PASS.txt, sha256-checked. These are the generated outputs; their generator is blocks/o3.zsh run on dev on the GO. The card goes to BUILT with PIN, the PASS line, the record sha and the rehearsal digest.
+
+**The orchestrator, at the fold, on the board:**
+- **task-188 dated note:** "the recorded task-496 100-lot first-open p95 of acceptance #6 is task-524's O3 record (task-495 :503 placed O3 on task-496, which never carried it): docs/reports/lanes/2026-12-07/mcdb524/O3-RECORD.json, summary.first_open_ms.p95 = X ms, head <PIN> holding task-495 (508dbef03)".
+- **task-496:** a dated note that O3 is answered.
+- **task-82:** both figures; its timing line is ticked only if p95 is well under 35 s and both read p95s are at most 1 s.
+- **The queue row.**
+
+The task-188 lane reads that repo file on a board head at or after the fold (Spec 137 §7.4). No operator question is needed (MD:820; RR-0839).
+
+#### 5. Order
+1. Lane: C1, tests first.
+2. Lane: the job folder, the dry test, the output review.
+3. Operator: the tree line.
+4. Orchestrator: the rehearsal.
+5. Operator: the GO.
+6. Lane: C2.
+7. Orchestrator: fold and dated notes.
+
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+Known traps block:
+1: not applicable, no existing test count moves; the one new test file is added in C1 alone and nothing counts test files
+2: applies, the Files line names the three record copies, each written by blocks/o3.zsh on dev and copied in C2
+3: applies, commit messages name the work in words ("the 100-lot first-open timing tool"); no M-, LC-, R-, INV- or BOOT-1 token appears
+4: applies, §0 cites were re-read at 3e3e4c380; wf2/mcrecords502 changes none of them (migration 341, image select); mcengine188 has no diff
+5: not applicable, no page-table key is added or removed, so no fixture, page golden or landing sample is touched
+6: not applicable, scripts/analysis and src/tests lie outside the client component globs that chk3 checks for new files
+7: applies, §1 C1: git grep finds no list or count that pins test or analysis files (parcel-analysis-cli.logic.test.ts is named only in archive and assessment documents)
+8: applies, §0 and §1: dev parcels, lot stamps and parcel_maxbld_scenarios hold the GO-2 rows at run time; parcel_report_records may be empty while the switch is off; both reads are recorded
+9: not applicable, no golden capture is made or carried; lot 173273 is only the untimed warm-up lot
+10: applies, the Files line is written once, in the Description, with the card file first
+11: applies, §1 and §4: the list, the record and PASS.txt are each written once, last; a re-draw must be byte-equal; a second run takes O3-RECORD-2.json
+12: not applicable, no UI change of any kind; no 375px or tablet layout is touched by a timing tool
+13: not applicable, no no-value or placeholder copy is written; the record holds numbers and status words only
+14: applies, §4 carries task-82's fold items F1 (b) and (c): the timing line stays unticked until both figures are recorded, and the read p95 is claimed by O3
+
+Acceptance:
+- src/tests/first-open-timing.logic.test.ts is red with the tool files absent and green after C1, checks (a) to (e): summary, bands, select text, computeLot drift lock and read-only source scan.
+- C1 passes the real hooks, and the station suite passes with the new test.
+- dry/dry.zsh shows the five rc 2 refusals with no database contact.
+- REHEARSAL.pass exists with a test-stack target, hooks_rc=0, origin_tip=PIN and the current blocks digest; teststack/PASS.txt reads readonly=PASS.
+- dev/PASS.txt carries TARGET 127.0.0.1:54322/postgres, readonly=PASS with snapshot before=after, head=PIN holds_task_495=yes, lots=100 (50 and 50) with list_sha256, first_open p50/p95/max, both read p95s, and errors=0.
+- The lane folder holds O3-RECORD.json, O3-LOTS.json and O3-PASS.txt, each byte-equal to the job folder by sha256.
+- At the fold, task-188 and task-496 carry dated notes naming the record path, the p95 and the head; task-82 carries both figures.
+- No stored row, setting or migration changes, and the job tree is clean after the run.
+
+Questions: none before the GO. One is conditional at close, only if record_rows_total = 0 on dev: may the long-form read p95 stand in for "stored-record reads p95 ≤ 1 s" until records are written? This is a storage question (MD:820). Recommendation: record both, and tick the task-82 read line only on the record read later.
+

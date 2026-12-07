@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-07T20:48:51.452Z file_sha256=c4fe8112bb86b2e5e6bc9c9801c224a66cbb5ba25cffccbdfd593ec7152f8192 prompt_sha256=f751a6aa203d1e14776056c0e742a71d8b01714bea7edc20f00111ee26ddca9e
+🔍 Lens review of docs/reports/reviews/task-522/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — 10.2 "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — plan Files line "scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/seed-report-v2.mjs, src/lib/report-projection/read-stored.ts" — this card is the McFrontend frontend surface and edits files under `scripts/` (surface seeds, src-sql-ledger.json, prereg-MF-127-1.json) with no step citing 10.2 or recording why the boundary does not bite — add a stated step that these are the report surface's single-source declaration, not pipeline data entry, or record the 10.2 exception before C1.
+
+DEFER severity=LOW — 5.2 "*.ui.test.tsx | React component rendering, interactions | Any new/changed component" — plan section 2 C1 "ReportPage.tsx, ReportBinding.tsx (join)" tested only via "mobile reportPage.behaviour" and "reportScreens.golden.test.ts" — the changed mobile component gets no ui-layer test of the join, the numbering or the wrapped "(estimated)" row — name the mobile ui-layer test that renders those states, or state why the behaviour test is the mandated layer for `mobile/`.
+
+DEFER severity=LOW — 12.12 "Pure functions with arithmetic invariants ... MUST have at least one `fast-check` property test asserting the invariant." — plan "format.ts: VERSION_RULE = 'version_line', and a pure versionLine(resolvedAt, hex, text, dmy)" — versionLine (64 hex to 8) and exceptionNote get example tests only; the only property test planned is for the counts — add one `fast-check` invariant for versionLine (the emitted version is always the 8-char prefix of the hex passed in).
+
+MET — 5.3 "You MUST write and run a failing test (Red Light) BEFORE writing any feature or fix code" — plan section 3 "Tests, written first (red at the parent of their commit, then green)" with named REDs per commit.
+
+MET — 5.1 "You MUST always import typed factories from `src/tests/factories.ts`." — plan section 3 "Planted parcels rows use makeStoredParcelRow (src/tests/factories.ts:921)".
+
+MET — 12.12 "MUST have at least one `fast-check` property test" — plan C2 "a fast-check property: on generated option sections, details equals the built label parts plus the built note parts".
+
+MET — 10.2 "any modification requires `npx vitest related` to verify no API regression" — plan section 6 "npx vitest related src/lib/report-projection/read-stored.ts src/lib/report-projection/project.ts ... --run (eng#2)".
+
+MET — 4.3 "Never `SELECT *` — always project specific columns." — plan C1 "RESOLUTION_SELECTED (:58) becomes ['resolved_at','table_version']" and the single-subselect PARCEL_SQL addition.
+
+MET — 5.5 Parity battery "generated doc ↔ its generator (the drift guard — regenerate to a buffer, diff the committed file)" — plan section 6 lists every generator with `--write / --check` and its PASS line.
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 16   Unmet: 3
+
+---
+⏱  51482ms (51.5s)
+📊 Tokens — total: 41204, input: 29906, output: 11298, reasoning: 10543

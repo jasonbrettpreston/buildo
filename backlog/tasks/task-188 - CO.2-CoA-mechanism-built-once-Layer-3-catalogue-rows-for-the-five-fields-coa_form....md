@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine188'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-07T21:01:00Z'
+updated_date: '2026-12-07T22:07:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -86,7 +86,7 @@ What a person sees:
 - Those bindings are made as records after task-345 folds.
 - After this card is pushed and until the dev recompute, stored records become out_of_date. That is a miss and is never served (src/lib/parcels/report-page.ts:40-50). Page text is unchanged.
 - The stamps that move are catalogue and switchboard (src/lib/report-projection/project.ts:333-334), plus the shape and layer2 parts if they change.
-- Lots compute live at open while the web is off (MAXBLD_WEB_LIVE false, src/lib/surfaces/maxbld-web.ts:22). Task-496's timing covers that live compute with 24 more rows.
+- Lots compute live at open while the web is off (MAXBLD_WEB_LIVE false, src/lib/surfaces/maxbld-web.ts:22). The 100-lot first-open timing (task-524, owed before reports are switched on) is the measure of that live compute with 24 more rows; this card does not measure it.
 
 Scope:
 - Five catalogue rows on detached_house, detached_houseplex and house_with_secondary_suite: coa_form, coa_factor, coa_gfa_max_m2, coa_increment_sqm, coa_status (RR-0697).
@@ -101,7 +101,7 @@ Scope:
 - Neither "applies" nor a stored number can be reached while u is unfitted.
 - A reachability assertion, so a lock cannot pass over an unwired module.
 - vocab.json gains layer3.not_applicable_reason = [no_coa_form, no_suite]. This is data only: no row emits these words yet (M-341, "build OWED", 69a:486).
-- Named re-pins, including the work bound 1,870 → 2,190 under the gate of §3 (RR-0707).
+- Named re-pins, including the work bound 1,870 → 2,190 (§3), set without a recorded timing (RR-0906, with RR-0904); the 100-lot first-open timing is owed to task-524 before reports are switched on; the 40-second rule RR-0707 stays.
 
 Not in scope:
 - The page, its words and its bindings (task-518, task-132, task-135, task-138; task-124 keeps its own words).
@@ -133,6 +133,8 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 - RR-0856 (:4538), "1 B ...". No push before task-503 folds.
 - RR-0868 (:4601), "let's put TASK 132 behind TASK 345". Asked, not ruled: "can we do two engine lanes".
 - RR-0707 (increment5-work-guard.logic.test.ts:3), "we still need the report to be calculated within 40 seconds".
+- RR-0904 (:4700), "1". RR-0906 (:4704), confirming it: "1 was for task 188 - selecting option one". Ruled: task-188 proceeds now and raises the work bound without the recorded 100-lot first-open figure; the timing becomes a check that must pass before reports are switched on (task-524 carries it, on the real route). RR-0707 stands.
+- RR-0906 replaces RR-0902's parking of task-188 (RR-0902 is at :4696).
 - RR-0852 (:4515), "just label then as dead. ..." (task-187).
 - LC-60 (131:90), "Every CoA form ships coa_status = not_evaluated:coa_factor_unfitted:<form>".
 - Q-4 (131:78; 78:1202-1203), operator 2026-10-20: "does the COA grant variances to these suites if so then we should keep it" (answered: keep the rear-suite CoA).
@@ -145,7 +147,7 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 - [ ] #3 coa_gfa_max_m2 and coa_increment_sqm store that only where gfa_max_m2 is computed. Otherwise they carry the status of gfa_max_m2 (78:1257).
 - [ ] #4 Never a number, zero or a negative.
 - [ ] #5 The no-borrow, INV-23, unfitted-state (never computes), reachability and text-type locks each go red on their planted case and green on the build.
-- [ ] #6 Every count change is a named re-pin. The work bound becomes 2,190 only if a recorded task-496 100-lot first-open p95 exists, was measured on a head holding task-495, and is under 30 s (a derived figure). Otherwise STOP, no re-pin.
+- [ ] #6 Every count change is a named re-pin. The work bound becomes 2,190 by the header's derivation (397 × 5 = 1,985, × 1.10 = 2,183.5, rounded up to the next ten), set without a recorded timing (RR-0906, with RR-0904). The 100-lot first-open p95 is owed to task-524: it must be recorded on a head holding task-495 and be under 30 s (a derived figure) before reports are switched on; RR-0707's 40-second rule stays. No p95 is claimed here.
 - [ ] #7 Every generator --check is green. Spec 133 is unchanged.
 - [ ] #8 Nothing on the report page changes: each golden and the landing sample moves by the decl-fingerprint line only.
 <!-- AC:END -->
@@ -167,7 +169,8 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-# PLAN-188-v3. task-188 (joined: task-189, task-190): the CoA answer rows per option, not evaluated until the factor is fitted
+# PLAN-188-v4. task-188 (joined: task-189, task-190): the CoA answer rows per option, not evaluated until the factor is fitted
+- Change note v4 (RR-0906, with RR-0904; the operator's word after launch, while lane mcengine188 had built nothing): the work bound 1,870 → 2,190 is set without a recorded timing; the §3 gate with its absent, stale and 30 s branches is removed; the 100-lot first-open timing is owed to task-524 before reports are switched on; the 40-second rule RR-0707 stays. Changed: Description :89, :104 and the rulings list; acceptance #6 and its repeat; §3; §4; the §5 table row; the §7 B bullet; the Questions line; one round-block line with its triage quote. Change note v3 is kept below as written.
 - Change note v3. Folds the plan grounder's round-1 ruling, docs/reports/reviews/task-188/GROUNDER-PLAN.md (Dunlin-Rule-P188). The fold check is recorded in docs/reports/reviews/task-188/FOLD-CHECK.md. The main changes:
 - the 69a note is dropped, and Spec 133 stays at 0 bytes;
 - the goldens get a one-line gate;
@@ -176,7 +179,7 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 - the word rows are typed text and are locked against ever computing;
 - the rows.js line adds no literal (by_type);
 - the catalogue bands are split;
-- the work bound is 2,190 under a gate with its absent, stale and 30 s branches;
+- the work bound is 2,190 under a gate with its absent, stale and 30 s branches (the gate is removed in v4 by RR-0906);
 - cites are corrected, and exact commands are given.
 - Change note v2 (kept): folded grounder items 1 to 9. The retirement was dropped. Route R2 was replaced by the fact pattern. The size row was stated plainly. The three sha pins were named. The form word moved into the catalogue. Part 0 was corrected. The ids are real. The vocab words are data only.
 - Lane: engine. Type: build. Execution provider: claude.
@@ -297,26 +300,23 @@ All line hints are at board head ad881c008.
 ## 3. Work guard (note (a))
 - +24 stored rows on A0175's six types (5 × 3 + 3 × 3): 373 → 397. W3b: 397 × 5 = 1,985.
 - Quote the header at launch (increment5-work-guard.logic.test.ts:8-9: "1,695 x 1.10 = 1,864.5, rounded up" to 1,870). If the rule is not × 1.10: STOP.
-- Gate: re-set the bound only if all three hold:
-- a recorded task-496 100-lot first-open p95 exists;
-- it was measured on a head holding task-495;
-- it is under 30 s.
-- If the gate holds:
+- No timing is read to set the bound, so a missing or stale timing record has no path in this card. By the operator's word (RR-0906, with RR-0904) the bound is re-set now, without a recorded 100-lot first-open timing; RR-0906 replaces RR-0902's parking of task-188.
+- The re-pin, counts and not time (increment5-work-guard.logic.test.ts:3):
 - bound = measured stored rows × runs × 1.10, rounded up to the next ten (the header form: 1,864.5 gave 1,870);
 - 397 × 5 = 1,985, 1,985 × 1.10 = 2,183.5, so 2,190;
 - measured text 1,985; room 205 row-runs (41 stored rows).
 - The room is written in the header with the old and new bound and the derivation, in the MB-117 form (:12-13), and the re-pin comment at :20 records them too.
-- If the record is absent, or not from that head, or the p95 is 30 s or more: STOP, no re-pin.
-- An absent or stale record is waited out.
-- Only a p95 of 30 s or more is reported by the orchestrator, as a report-speed question against the 40 s line (RR-0707).
-- Decision, logged under the six-criteria rule and not asked (MORNING-DECISIONS.md:820, RR-0839): the 30 s figure is derived, not ruled. The check list ends at 35 s (RR-0750 item 2), less a 5 s margin.
+- The 100-lot first-open timing is owed to task-524 and is not done here: before reports are switched on it must be recorded, on the real route, on a head holding task-495, and be under 30 s (the derived figure below). RR-0707's 40-second rule stays named.
+- What the lane writes at commit D in increment5-work-guard.logic.test.ts. A new header entry after :13, in the MB-117 form: MB-120 (task-188, named re-pin; RR-0906, with RR-0904) · measured text refreshed: 397 x 5 = 1,985 (+24: the eight CoA rows on A0175's six types); bound 1,870 -> 2,190 (1,985 x 1.10 = 2,183.5, rounded up to the next ten; 205 row-runs of room, which is 41 more stored rows on A0175's six types); counts, not time: set WITHOUT a recorded 100-lot first-open timing; that timing is owed to task-524 (it carries O3; task-496 never did), to be recorded on a head holding task-495 and under 30 s (derived: RR-0750 item 2's 35 s less 5 s) before reports are switched on; RR-0707's 40 s stays. The :20 line becomes W3 = { runs: 5, rows_times_runs: 2_190, measured: 1_985 }, and its comment starts with the short form, followed by the existing history: 397 stored rows (A0175, six types) x 5 runs after MB-120 (+24: the eight CoA rows; bound 1,870 -> 2,190 set without a recorded first-open timing, owed to task-524 before reports are switched on; RR-0906). Neither line claims a p95; the word measured is used only for stored-row counts. The MB-116 entry at :10-11 stays as history.
+- If task-524's p95 is 30 s or more, the orchestrator reports it as a report-speed question against the 40 s line (RR-0707) before reports are switched on; this card does not wait for it.
+- Decision, logged under the six-criteria rule and not asked (MORNING-DECISIONS.md:820, RR-0839): the 30 s figure is derived, not ruled. The check list ends at 35 s (RR-0750 item 2), less a 5 s margin. It is now the pass line of task-524's timing; the timing's place before reports are switched on is the operator's word (RR-0906, with RR-0904).
 
 ## 4. Data source and when it holds a value (trap 8)
 - The facts are catalogue data, read at run time from layer3-catalogue.json through the rows.js by_type line. They never hold a number until task-276 replaces them, in the same commit that fits u.
 - coa_gfa_max_m2 and coa_increment_sqm also read gfa_max_m2 of the same run. Where it is computed, they store not_evaluated:coa_factor_unfitted:<form>. Otherwise they store its status (§2.2).
 - The other six rows always store not_evaluated:coa_factor_unfitted:<form>, value NULL. Nothing is derived at read.
 - Until the dev recompute, stored records are out_of_date. That is a miss, never served (report-page.ts:40-50). The page text is unchanged. Lots compute live at open while the web is off (maxbld-web.ts:22).
-- The stamps that move are catalogue and switchboard (project.ts:333-334), plus the shape and layer2 parts if they change. Task-496's timing covers the live compute with 24 more rows.
+- The stamps that move are catalogue and switchboard (project.ts:333-334), plus the shape and layer2 parts if they change. The 100-lot first-open timing (task-524, owed before reports are switched on) is the measure of the live compute with 24 more rows; this card does not measure it.
 - The recompute owner is a line on task-504 or a new database card in its form, named at O1 (Not in scope).
 
 ## 5. Tests first (commit C red, then D green)
@@ -360,7 +360,7 @@ Re-pins (named; bases re-read at launch, STOP if different):
 | customer-report-compute.logic.test.ts:315 | 419 → 443 (+24) |
 | runner-plan.logic.test.ts:116, :143, :144 | 2 × 419 → 2 × 443 |
 | runtime-loader.logic.test.ts:122 | 25 × 419 → 25 × 443 |
-| increment5-work-guard.logic.test.ts:8-13, :20 | §3 (2,190 only under the gate) |
+| increment5-work-guard.logic.test.ts:8-13, :20 | §3 (2,190, set without a recorded timing; timing owed to task-524) |
 
 - Green by grep (any other red is a STOP):
 - scenario-census (it reads permitted and the principal row only);
@@ -415,7 +415,7 @@ Each --write is followed by its --check. A non-zero exit restarts the sequence. 
 - A: prereg-MF-123-1.json and MF-123.json, with the task file. `docs(135_mcfrontend_decisions_register): MF-123 prereg and panel record (task-188 commit A)`
 - B: prereg-MB-120-1.json alone, with the task file.
 - Its rules[] holds RULED rows only (R-KG).
-- It carries the expected moves: K1, K2, the eight rows, the counts and the work bound 2,190 under its gate. It also carries the line that task-276 and CO.6 replace the word-row and suite-row expressions in the same commit that fits u.
+- It carries the expected moves: K1, K2, the eight rows, the counts and the work bound 2,190, set without a recorded timing, with the 100-lot first-open timing owed to task-524 before reports are switched on. It also carries the line that task-276 and CO.6 replace the word-row and suite-row expressions in the same commit that fits u.
 - The seed-report-v2 --check runs green here.
 - `docs(69a_mcbylaw_register): MB-120 prereg 1, committed alone with the task file (task-188)`
 - C: the red tests, the fixture and the §2.1 proof. Refused at K1, L1, L2, L3, R1, V1 and T1; red.out saved.
@@ -492,11 +492,11 @@ Acceptance:
 - coa_gfa_max_m2 and coa_increment_sqm store that only where gfa_max_m2 is computed. Otherwise they carry the status of gfa_max_m2 (78:1257).
 - Never a number, zero or a negative.
 - The no-borrow, INV-23, unfitted-state (never computes), reachability and text-type locks each go red on their planted case and green on the build.
-- Every count change is a named re-pin. The work bound becomes 2,190 only if a recorded task-496 100-lot first-open p95 exists, was measured on a head holding task-495, and is under 30 s (a derived figure). Otherwise STOP, no re-pin.
+- Every count change is a named re-pin. The work bound becomes 2,190 by the header's derivation (397 × 5 = 1,985, × 1.10 = 2,183.5, rounded up to the next ten), set without a recorded timing (RR-0906, with RR-0904). The 100-lot first-open p95 is owed to task-524: it must be recorded on a head holding task-495 and be under 30 s (a derived figure) before reports are switched on; RR-0707's 40-second rule stays. No p95 is claimed here.
 - Every generator --check is green. Spec 133 is unchanged.
 - Nothing on the report page changes: each golden and the landing sample moves by the decl-fingerprint line only.
 
-Questions: none (grounder ruling Dunlin-Rule-P188, note (i): the 30 s figure and the gate under MD:820 and RR-0839; Q-4 answered at 131:78; the rounding by the header form; Spec 133 choice (a); word-row typing by 78:1198 and :1202).
+Questions: none (grounder ruling Dunlin-Rule-P188, note (i): the 30 s figure under MD:820 and RR-0839, now task-524's pass line; the bound set without a recorded timing by the operator's word RR-0906, with RR-0904, which replaces RR-0902's parking of task-188; Q-4 answered at 131:78; the rounding by the header form; Spec 133 choice (a); word-row typing by 78:1198 and :1202).
 
 Plan review round 1: 73 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-188/GROUNDER-PLAN.md; triage docs/reports/reviews/task-188/TRIAGE-PLAN.md
 plan-compliance-agents-s5-1to3#1 HIGH folded Any other changed li
@@ -525,7 +525,7 @@ plan-engineering-eng-all#2 MED folded K2 runs runAllRows o
 plan-error-paths#1 MED folded For both coa_gfa_max
 plan-error-paths#2 MED folded It asserts status no
 plan-error-paths#3 MED folded an unmapped type rea
-plan-error-paths#5 MED folded If the record is abs
+plan-error-paths#5 MED folded No timing is read to
 integration#1 HIGH folded It is unchanged, 0 b
 integration#2 MED folded arm L counts each re
 integration#3 MED folded hand-edit of inputs.
@@ -561,4 +561,6 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-188-v3 posted, th
 DATED NOTE 2026-12-07 (board record by the orchestrator): the dependency edge to task-187 is removed; task-187 carries the dead label (RR-0852) and the plan's Dependencies text already says it is dropped. Flagged by the plan grounder Dunlin-Rule-P188 at the triage step as the orchestrator's edit.
 
 2026-12-07 taken on the board at lane launch (lane mcengine188, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine188, branch wf2/mcengine188), RR-0240
+
+DATED NOTE 2026-12-07 evening (board record; RR-0904, operator, verbatim: "1"; RR-0906, operator, verbatim, confirming it: "1 was for task 188 - selecting option one"): task-188 proceeds now and raises the work bound 1,870 → 2,190 without the recorded 100-lot first-open figure. The timing becomes a check that must pass before reports are switched on; task-524 carries it, measured on the real route. RR-0906 replaces RR-0902's parking of task-188; the 40-second rule RR-0707 stands. The §3 gate and acceptance #6 of PLAN-188-v3 are set aside by this word (PLAN-188-v4). The grounder's note (a) at docs/reports/reviews/task-188/GROUNDER-PLAN.md:114 stays as history. Lane mcengine188 had built nothing. Next: a grounder re-read of the changed text and a re-stamp of GROUNDER-PLAN.md and FOLD-CHECK.md (RR-0359), then the lane merges this named board commit.
 <!-- SECTION:NOTES:END -->

@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T20:48:51.449Z file_sha256=0b104d4fc4c86637b9911acf659a35ace6cdca881cc4f3e883f9463431479779 prompt_sha256=313a365e5567ebaa0d85c248543cf847d15afe1419be1e772b7a57649879ba6c
+🔍 Lens review of docs/reports/reviews/task-522/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Scope, Not in scope ("Footer and lot information (task-518).") and Description ("three new rows first in the sheet") — plan C1 "The existing F7 row and its goldens move: a never-enriched lot reads the dash there too." — the corner CASE rides the shared PARCEL_SQL, so it changes an existing row (F7) that is not one of the rows the card names and sits on a surface the card places out of scope, and it moves that row's goldens — keep F7 on the bare is_corner_lot via a separate projection, or record a ruling folding the F7 dash into this card before lock
+
+BUG severity=HIGH — Acceptance criteria #2 ("a lot with no value shows the dash alone") and #5 ("Option 2, when it shows a wall width, adds") — plan C2 "yard_o1, yard_o2 (built in C1): true only when the producer sent o<o>.row.front." and "width_o2: true only when sheet_o2 and the producer sent o2.row.buildable_width" — "the producer sent the part" is also true when the part carries a null value (the row must then draw the dash per #2), so the "(estimated)" sub and the narrowest note would show beside a dash, and the flag names row.front, a key C1 never creates (C1 creates row.front_yard) — define each flag on the stored value being non-null, spell the key row.front_yard, and add it to Scope 3's "the sheet, reason, exception and width flags"
+
+DEFER severity=MED — Acceptance criteria #2 ("a lot with no value shows the dash alone") and #10 ("Every named test went red at the parent, then green") — plan section 3 C1 "every bound content key resolves to a non-empty page text; the version line reads the exact string on a planted tree." — no named RED plants a null front_yard, or an option with no stored buildable_width row, and asserts the dash alone and the stored value unclamped, so those Description promises carry no red-at-parent test — add the two planted REDs to report-page.logic and report-page.ui
+
+DEFER severity=LOW — Acceptance criteria #3 ("Options 1 and 2 sheets end "Calculated <date> · by-law data version <8 hex>".") — plan C1 "version_line fills the page text panel.size.ver through versionLine with formatDateDmyFixed" — no step or test asserts the version line is the last element of the sheet, only that it renders — add an order assertion to report-page.logic or report-page.ui
+
+DEFER severity=LOW — Scope, Not in scope ("Options 3 to 8 (task-132 builds Options 3 and 4).") — plan C1 "common fills are added for the new value rows of o1, o2 and the clones o4 to o7" — the landing sample gains R+15 and B9.21 values on options the card puts out of scope, so the sample shows rows on o4 to o7 that this card does not build there — state in the plan that o4 to o7 clone the o1 and o2 sheet in the seed, or leave those sample rows untouched
+
+REJECT — Acceptance criteria #9 — accused of passing the 200,000 stop of RR-0882 — the plan's own table puts part 1 at 85,000-110,000 and the card at 140,000-185,000, under the stop
+
+MET — Acceptance criteria #3 — plan section 3 C1 "a 04:30 UTC row (2026-11-12T04:30:00Z) gives the Toronto day 11 Nov 2026" — date in Toronto day and first 8 of 64 hex pinned by test
+
+MET — Acceptance criteria #6 — plan section 2 C2 "fill details is [...labels, ...notes].length, the length of the combined list" — server count from built parts with a fast-check property
+
+MET — RR-0882 — plan section 5 "two review parts at the commit lines, stop 200,000" — part 1 = C0 + C1, part 2 = C2 + C3, both at a commit line
+
+MET — RR-0871 — plan section 7 "B9.16 (Sides) stays pending for it" — the Sides and By-laws that apply list is left to task-520
+
+MET — RR-0868 — plan "Not in scope: Retiring rows: nothing (RR-0868)" — nothing retired, rows v3 does not draw kept
+
+MET — RR-0742 item 3 — plan C2 "the x{number} sentence is v3 wording, approved by RR-0794, built as the default pending RR-0742 item 3" — exception sentence in v3 wording, held open
+
+MET — Scope 1 — plan C1 "seed-report-v2.mjs declares bylaw_version (source bylaw_resolution_lots:table_version, rule version_line)" with the rule-dispatched guard and the dated FE-64 note
+
+MET — Acceptance criteria #5 — plan C2 "A not-evaluated option still builds its sheet (project.ts:381): it shows the reason note when worded and no fixed, narrowest or exception note." with the LOT_SIZE_IMPLAUSIBLE plant
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 33   Unmet: 2
+Rules met: none
+
+---
+⏱  109816ms (109.8s)
+📊 Tokens — total: 56089, input: 28935, output: 27154, reasoning: 25959

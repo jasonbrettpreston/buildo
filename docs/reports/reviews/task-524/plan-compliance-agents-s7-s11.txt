@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T21:27:21.595Z file_sha256=c0b15a4e2e08730550a521446369786753dbeef39db7caa1215f0d8f5ae6a4ba prompt_sha256=9d9c6ff922ef16c9003a8c6af1cb37cb8640ba9cb33a3b2c8f0416d06cad52df
+🔍 Lens review of docs/reports/reviews/task-524/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 11.1 "a SQL shape is **parse-tested** against a real DB before any reviewer approves it" — plan §1 C1 (c) "selectSql(seed) contains `md5('<seed>:'||id)`, the five zones and the 50/50 split. It contains no INSERT, UPDATE, DELETE, CREATE (except the probe text), ALTER or DROP." — the SQL shape (selectSql and snapSql alike) is checked only by substring scan at plan altitude, never parse-tested against a real DB before the plan is approved (the only execution is the job on dev and the rehearsal on the test stack, both after lock) — add a plan step that PREPAREs/EXPLAINs selectSql and snapSql on a real DB, with host and current_database() printed, before plan lock.
+
+BUG severity=MED — 11.3 "Every lock is proven in BOTH directions (fails on the old shape, passes on the new) before red is claimed" — plan acceptance #1 "src/tests/first-open-timing.logic.test.ts is red with the tool files absent and green after C1" — the drift lock (d) is shown only born-red (files absent), never red against the defect it names, a changed computeLot, so its red is red for the wrong reason — demonstrate (d) red on a mutated report-compute.ts and green on the current tree before claiming red.
+
+DEFER severity=LOW — 11.1 "a data claim carries its query run (host + `current_database()` printed" — plan §0 "Dev now (MB119-GO2/dev/PASS.txt): 804,899 rows, 1,921 lots, 419 a lot, fingerprint 228fcf9d, migration 340 applied." — the census query with host and current_database() is not pasted, only a reference to another job's PASS (cannot see whether it carries them); bounded because the job re-checks the pins and STOPs on mismatch — paste the census query and its host + current_database() output, or the PASS.txt block that holds it.
+
+DEFER severity=MED — task-82 :74 "includes random lots outside the cohort spread across zone-pool sizes" — plan §1 step 8 "50 in the cohort and 50 outside, in md5 seed order" — selection is a pure md5-order random draw, not stratified across the four pool bands, so "spread across zone-pool sizes" is only reported after the fact (poolBands) and never enforced; a draw landing in one band would still pass — stratify the 50/50 draw across the ≤145, 146-450, 451-900 and >900 bands, or refuse when any band is empty in either half.
+
+DEFER severity=LOW — 11.1 "a census grep runs at the **full scope its conclusion covers**" — plan §0 "No existing 100-lot list was found." — a negative existence claim with no grep command or scope recorded — record the search command and scope, or state the list is newly drawn by design.
+
+DEFER severity=LOW — 7.10 note "The lane close step copies the lane's `REPORT.md` (and its `TRIAGE.md` and the review output, when they exist) into `docs/reports/lanes/<date>/<lane>/` in the lane's last commit" — plan §4 C2 "copies dev/O3-RECORD.json, dev/O3-LOTS.json and dev/PASS.txt into the lane folder" — the described close copies only the three O3 files, not REPORT.md, TRIAGE.md or the review output (cannot see whether the close tool does it) — name the REPORT.md/TRIAGE.md/review-output copies in C2, or state they are handled by check-lane-close.
+
+MET — 11.4 — plan §1 C1 "checks (a) to (e): summary, bands, select text, computeLot drift lock and read-only source scan" — the failing checks with red/green expectations are written into the plan for plan-altitude review.
+MET — 11.1 (line-citation sub-clause) — plan §0 "every cite re-read at board HEAD 3e3e4c3807ae" — the file:line citations are read, not remembered.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 6
+Rules met: none
+
+---
+⏱  123572ms (123.6s)
+📊 Tokens — total: 40473, input: 21689, output: 18784, reasoning: 17821

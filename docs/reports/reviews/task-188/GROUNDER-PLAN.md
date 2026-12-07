@@ -123,4 +123,4 @@ Note (i) operator items. None. Not asked, with grounds: the 30 s figure and the 
 Seat: integration docs/reports/reviews/task-188/seat-integration-1.md sha256:2e31d04d86a1
 Seat: reality-check docs/reports/reviews/task-188/seat-reality-check-1.md sha256:18a06f68ac05
 Seat: regression docs/reports/reviews/task-188/seat-regression-1.md sha256:14514696ec1c
-Plan: task-188 sha256:b2b164f91e83
+Plan: task-188 sha256:13524e29ed37

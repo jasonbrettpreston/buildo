@@ -6,13 +6,19 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-07T20:45:00Z'
+updated_date: '2026-12-07T21:21:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
 milestone: m-3
 dependencies:
   - TASK-345
+references:
+  - docs/reports/reviews/task-519/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-519/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-519/seat-integration-1.md
+  - docs/reports/reviews/task-519/seat-reality-check-1.md
+  - docs/reports/reviews/task-519/seat-regression-1.md
 priority: high
 type: build
 ordinal: 1008
@@ -68,8 +74,8 @@ Dependencies:
 - task-345, which tags the six rows first. Its plan is ~/Buildo-scratch/lanes-20261207/mcreport345/PLAN-345-v4.md: 142 gaps, 93 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 171 rows, with 75 owed entries.
 - RR-0868: task-345 retires nothing, and task-132 runs behind task-345.
 - Built cards it stands on: task-487, task-500, task-506 and task-143 (migration 338 applied on dev 2026-12-05).
-- Order: after the push (RR-0762 D2); task-345 runs its capture clean after the fold of task-503 (PLAN-345-v4:298); then task-345; then task-518, which runs before this card. task-518 is cut by section: Sides and the By-laws that apply list went to task-520 and the This-lot box and the phone options sheet to task-521 (PLAN-518-v2:6, :55-56). The report cards run in sequence. task-132 is re-planned behind task-345 (RR-0868).
-- Shared paths with task-503, task-518 and every report card that folds before this one: report-page.json, the goldens and response fixtures, the landing, the schema docs, and the E-GAP and TG4 figures. The shared-path rule: the second folder takes the board's side of those paths, re-runs the generators of plan section 6, and re-derives E-GAP and TG4 from the generated table. Nothing is hand-merged. With the order above, this card is the second folder.
+- Order: after the push (RR-0762 D2); task-503 (43b61c2ab) and task-345 (cf2f16acf; its capture ran clean after task-503, PLAN-345-v4:298) are folded; then task-518, which runs before this card. task-518 is cut by section: the Options 1 and 2 size sheet went to task-522, Sides and the By-laws that apply list to task-520, and the This-lot box and the phone options sheet to task-521 (PLAN-518-v2:6, :55-56; PLAN-522-v1 section 0). The report cards run in sequence. task-132 is re-planned behind task-345 (RR-0868).
+- Shared paths with task-503, task-518, task-522 and every report card that folds before this one: report-page.json, the goldens and response fixtures, the landing, the schema docs, and the E-GAP and TG4 figures. The shared-path rule: the second folder takes the board's side of those paths, re-runs the generators of plan section 6, and re-derives E-GAP and TG4 from the generated table. Nothing is hand-merged. With the order above this card folds after task-518; task-522, task-520 and task-521 are cut from task-518 and fold before or after this card in the orchestrator's lane order (PLAN-522-v1 section 0), so whichever of them folds second takes the board's side.
 - B16: PLAN-518-v2 already leaves B16 to this card; task-518's list does not carry B16. This card owns B16 and removes it.
 - task-132 draws no strip. Its re-plan reads the o3 and o4 strip parts as kept, the nbr_ flag pin as 16, and "o4 has no nbr.pointer" as still true. Its o4 strip comes from this card, not from the o2 frame copy.
 
@@ -130,12 +136,12 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
-- Head: ad881c00853907880760ebda58c7457a4c318cc7 (the board head of this fold). The head at launch is the one that binds; every cite is re-read there. No code path changed between v2's head 09f9783ec and ad881c008 (git diff --stat over src, mobile, scripts, docs/specs, docs/reference, migrations and tests is empty), and the cites below were re-read at ad881c008.
+- Head: cf2f16acf8cc8ac7bf3704c75afea7541e4e11a1 (the fold of task-345, which holds the fold of task-503, 43b61c2abbb8f474dbba919ed4df4a813919b443). The head at launch is the one that binds; every cite is re-read there. The cites below were re-read at the board head fe7238f5dc15289dc0e0901f8499505fdcfcd4eb, which differs from cf2f16acf in no file under src, mobile, scripts, docs/specs, docs/reference, tests or migrations. The files task-503 changed are those listed by git diff --name-only ad881c008 43b61c2ab -- src mobile scripts docs/specs docs/reference tests migrations; the files task-345 changed are those listed by git diff --name-only 43b61c2ab cf2f16acf -- src mobile scripts docs/specs docs/reference tests migrations.
 - Lane: mcreport519. Domain: Cross-Domain.
 - MF-122. Register row: the next free id read from Spec 135:17 at launch (expected FE-67: the line reads FE-66 at this head, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:17, and task-518 runs first and takes FE-66, PLAN-518-v2:296). It is claimed in ~/Buildo-scratch/ids at launch. If task-518 has folded, this card takes the board's side of the Spec 135:17 note and the Spec 136 table. Below, "the register row" means that id. Red evidence stays keyed by MF-122.
 - Round id: the next free id after round-252, claimed by the orchestrator at launch.
 - No database step.
-- The cites into task-345's, task-503's and task-518's files are re-read at launch, because those cards are not folded.
+- The cites into task-518's files are re-read at launch, because that card is not folded. task-503 (43b61c2ab) and task-345 (cf2f16acf) are folded: their changes to the shared paths are on the board and the cites below into those files were re-read at fe7238f5d.
 
 ## 1. Rules quoted first
 
@@ -158,7 +164,7 @@ Handbook (docs/specs/02-web-admin/136_mcfrontend_handbook.md):
 Domain basis for editing scripts/surfaces/_schema: docs/specs/00_engineering_standards.md:224 ("Frontend WFs must NOT modify files in `scripts/`...") binds frontend WFs. This card declares Cross-Domain (CLAUDE.md Domain Rules), and the scripts/surfaces/_schema files it edits are the front end's own generator inputs (fe.02, Spec 136:37), as in every earlier McFrontend report card. No operator question (RR-0839).
 
 Spec 126 (docs/specs/02-web-admin/126_maxbld_surface_standard.md):
-- item 9 (:1194), the same per-scenario set;
+- item 9 (:1198), the same per-scenario set;
 - item 12, decided only, and the reach printed;
 - items 14 to 18 (task-500's note).
 
@@ -175,7 +181,7 @@ Format: src/lib/report-projection/format.ts:15-19, "Every report length uses len
 - The selection: selectNeighbours (neighbours.ts:153). Its cards are the newest cardsMax kept rows.
 - The settings: neighbourSettings (:271) and the seven keys of migration 338.
 - NEIGHBOURS_SQL already returns every variance item of any decision, and the permits (read-stored.ts:86-103).
-- The source coa_neighbours. binding-sources.json is unchanged (:54-59, generic member text), and RS-1 checks members against the contract (scripts/analysis/report-schema.mjs:170).
+- The source coa_neighbours. binding-sources.json is unchanged (:54-59, generic member text), and RS-1 checks members against the contract (scripts/analysis/report-schema.mjs:179).
 - The pattern of a response key plus a validator: drawings and validDrawing (src/lib/surfaces/report/core.ts:422, :428-437, :482-489).
 - The flags: the `when` mechanism (core.ts:477-481).
 - The rules: len_ft_m_paren and area_sqft_m2_paren (format.ts:19). The passed-in day formatter precedent: formatDateDmyFixed (src/lib/parcels/lot-size-entry.ts:121), already imported by project.ts:30.
@@ -212,7 +218,7 @@ Response and core:
 - The card: required keys address and decision (a content key); optional keys date, desc, area and lines; each line is {label, from, to}. Every leaf is a non-empty string.
 - The builder (project.ts) is total and never throws: it trims and collapses whitespace, omits an empty optional leaf, pre-filters lines to kept items with a word, and only then builds the card and runs validProjects. A bad card is dropped and counted in the lineage.
 - core.ts: PAGE_RESPONSE_KEYS gains `projects`. `validProjects` is in the validDrawing form: closed keys, the required keys present, every leaf a non-empty string, content keys that exist. An invalid card is dropped whole. project.ts runs the same validProjects on the list before sending, so the flag is derived from the list sent.
-- buildPage handles a `projects: true` part before the field branch (core.ts:521). It emits one nbr.region content part (the sent region text), then for card n, all with brief B15.n: nbr.card.address, nbr.card.decision (content), nbr.card.date, nbr.card.desc, then per kept line in order the triple nbr.card.row.label, nbr.card.row.from, nbr.card.row.to with the arrow parts nbr.card.row.arrow and nbr.card.row.arrow_sr (content), then nbr.card.area_label (content) and nbr.card.area. Every built card value part carries field nbr_projects and rule neighbours_cards, so assertPage (core.ts:644) passes.
+- buildPage handles a `projects: true` part before the field branch (core.ts:523; :521 is the ref return). It emits one nbr.region content part (the sent region text), then for card n, all with brief B15.n: nbr.card.address, nbr.card.decision (content), nbr.card.date, nbr.card.desc, then per kept line in order the triple nbr.card.row.label, nbr.card.row.from, nbr.card.row.to with the arrow parts nbr.card.row.arrow and nbr.card.row.arrow_sr (content), then nbr.card.area_label (content) and nbr.card.area. Every built card value part carries field nbr_projects and rule neighbours_cards, so assertPage (core.ts:644) passes.
 - Grouping: web and phone take a card's parts by brief B15.n, in order; a card's lines are the consecutive label/from/to triples. The web one() helper (first part of a role) is not used for card parts.
 - An empty or absent list gives no parts (fe.41).
 - assertPage refuses a projects part outside an option section.
@@ -251,23 +257,23 @@ C1:
 - Every card addressless: no projects, nbr_cards false, the sentence still served, dropped cards counted. A non-finite value: that line dropped, the report served.
 - The nbr_projects binding gets no value in `values` (defect 5).
 - Bad or unavailable reads give no projects and nbr_cards false.
-- NBR_UNREAD (:153; used at :177, :190, :399, :405) gains the four nbr_cards flags as false, once, with a dated comment and the prior pin kept.
+- NBR_UNREAD (:157; used at :187, :200, :409, :415) gains the four nbr_cards flags as false, once, with a dated comment and the prior pin kept.
 - T3: src/tests/format.logic.test.ts covers month_year plus the pct, ratio, count and cm-to-m forms only: one row per unit family (m, cm to m, m2, pct with its rounding, ratio, storeys, spaces, units), and a non-whole storeys or count value giving null. Lengths and areas reuse len_ft_m_paren and area_sqft_m2_paren, which are already pinned. These card formatters are not page-table rules, so they are not added to PAGE_RULES or TEXT_RULES.
 - Property test, new: src/tests/property/report-card-format.property.test.ts (fast-check; precedent report-length and report-sqft-rounding property tests): total and bounded output, the cm-to-m round trip, month_year of an ISO date.
 - T4: src/tests/surfaces/report-neighbours-source.logic.test.ts. The contract check at :69 and the pin at :126 are re-pinned once to `{ neighbours_answer: 'coa_neighbours', neighbours_cards: 'coa_neighbours' }`, with a dated comment and the prior pin kept. The test at :192-195 is re-pinned once (the six answer keys plus the four o1 to o4 projects keys), with a dated comment and the prior pin kept. Members are ["answer", "projects"]. The contract templates gain nbr.var.allowed, nbr.var.asked, nbr.region, nbr.decision.approved, nbr.decision.refused, nbr.swipe_touch, nbr.swipe_pointer, nbr.arrow, nbr.arrow_sr, nbr.permit_area and nbr.target.*, checked here and by RS-1. The neighbours_cards rule pairs with coa_neighbours only, both ways (project.ts:153). The member must be in the contract (:154).
 - T5: src/tests/surfaces/report-page.logic.test.ts.
 - The o1 to o4 strip parts carry `when: nbr_cards_<o>`, and o2 has no nbr.pointer.
 - Ten cards build and assertPage passes; when every card is dropped, there are no strip parts.
-- B16 leaves BRIEF_IDS (:37) once, with a dated comment in the task-484 E1 form (:38) that cites RR-0794 and RR-0867 item 3 as superseding the one-card reading. P1 (:50-55) stays green.
+- B16 leaves BRIEF_IDS (:43) once, with a dated comment in the task-484 E1 form (:44) that cites RR-0794 and RR-0867 item 3 as superseding the one-card reading. P1 (:59-62, and the task-345 plants after it) stays green.
 - Every target-map.json target has an nbr.target word (read from the file); no two target words are equal, and none equals the permit label.
-- :745 moves from 12 to 16 and :770 is re-pinned, once each, with a dated comment and the prior pin kept.
-- :64 stays 15: fe05_flagged_rules is not touched. :72 is not re-pinned: the field-only entry counts one binding.
+- :885 moves from 12 to 16 and :910 is re-pinned, once each, with a dated comment and the prior pin kept.
+- :80 stays 15: fe05_flagged_rules is not touched. :88 is not re-pinned: the field-only entry counts one binding.
 - T6: src/tests/report-neighbours.logic.test.ts, planted rows from the same factories. Test (d) (:100)'s "a refused item is left off" is re-pinned once at :111, :113 and :115: a refused item is kept and carries decision refused, every item gains its `decision`, and unknown is still left off. The dated comment cites RR-0655 item 2 and RR-0867 item 3 and says the old pin was task-487's reading of RR-0655 item 2. This is unconditional.
 - Admin: src/tests/admin-report-preview-live.logic.test.ts:136 gains NEIGHBOURS_CARDS_RULE in the bound-rule set, once, with a dated comment and the prior pin kept. :137 (fe05_flagged_rules never bound) stays green, because neighbours_cards is not in that list. The B2 digit audit stays green, because the new texts are digit-free.
 - report-schema.logic.test.ts:
 - E-GAP moves by the six rows closed: from 142/93/49/6/23 over 171 rows to 136/87/49/6/23 over 165 rows;
-- TG4 moves from 75 to 72 (o2 11→10, o3 14→13, o4 15→14);
-- all figures are re-derived at launch from the generated table after task-345 folds, and again at fold under the shared-path rule (section 6).
+- TG4 moves from 75 to 72 (o2 11→10, o3 15→14, o4 15→14; pinned at report-page.logic.test.ts:152);
+- task-345 is folded (cf2f16acf): at fe7238f5d the schema page test (report-schema.logic.test.ts) reads 142 gaps, 93 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 171 rows, and TG4 pins 75 owed entries. All figures are re-derived at launch from the generated table and again at fold under the shared-path rule (section 6).
 
 C2:
 - T7: src/tests/surfaces/report-page.ui.test.tsx.
@@ -291,8 +297,8 @@ C2:
 States (fe.31: every state covered):
 - No new golden states. The v21 response carries cards on o1 to o4 on every target, so "strip present" is covered on web, phone, admin and pdf.
 - The other page goldens carry nbr_cards false, so "strip absent" is covered on every target.
-- Every existing o1 golden changes (the Swipe and projects pending lines go); the recapture is expected. A dated note beside pending_texts in report-page.json says pending.classified has no user after this card (test :129 unchanged).
-- The 37-file pin (report-page.logic.test.ts:712) does not move.
+- Every existing o1 golden changes (the Swipe and projects pending lines go); the recapture is expected. A dated note beside pending_texts in report-page.json says pending.classified has no user after this card (test :212 unchanged).
+- The 37-file pin (report-page.logic.test.ts:852) does not move.
 
 Kept green:
 - report-mobile SV-SBIND, report-golden-parity, parity.golden;
@@ -344,7 +350,7 @@ C1 (the server half; red first T1 to T6, the property test and the admin re-pin)
 - page-text.json: the texts.
 - seed-report-v2.mjs: decl field nbr_projects.
 - S135 register row and the Spec 136 handbook line, regenerated by generate-surface-handbook.mjs (section 6 step 4), with the lock and the red evidence; described in words in the message.
-- S126: one dated note under item 9 (:1194): the strip, cards_max, the item-decision label; the empty case; the drop rule (decision unknown or pending, no word, non-whole counts, equal strings, a granted item on a Refused card; each counted in the lineage); a pair against its bound is the pipeline's guard (Spec 129:172 C14 WARN, 3 of 490 pairs) and a direction check in the page is a later card line, not this card; the refused-item reversal of task-487's reading of RR-0655 item 2; the measured added payload of the v21 sample's projects member (FE-04 is OWED, so it is recorded, not judged); the sideways row as an exception to 00_engineering_standards.md:15, under the operator's 2026-11-10 words and RR-0794; the touch-or-pointer word chosen by CSS as a known approximation (a touch laptop driven by a mouse is told Swipe).
+- S126: one dated note under item 9 (:1198): the strip, cards_max, the item-decision label; the empty case; the drop rule (decision unknown or pending, no word, non-whole counts, equal strings, a granted item on a Refused card; each counted in the lineage); a pair against its bound is the pipeline's guard (Spec 129:172 C14 WARN, 3 of 490 pairs) and a direction check in the page is a later card line, not this card; the refused-item reversal of task-487's reading of RR-0655 item 2; the measured added payload of the v21 sample's projects member (FE-04 is OWED, so it is recorded, not judged); the sideways row as an exception to 00_engineering_standards.md:15, under the operator's 2026-11-10 words and RR-0794; the touch-or-pointer word chosen by CSS as a known approximation (a touch laptop driven by a mouse is told Swipe).
 - Generators: section 6 steps 1 to 5.
 
 C2 (the renderers; red first T7, T8 and the landing test):
@@ -366,7 +372,7 @@ After C2:
 - the flags are derived from the table and the sent list;
 - every re-pin was made once;
 - the six tags are removed;
-- no capitalised write verb in comments (customer-report-read :352).
+- no capitalised write verb in comments (customer-report-read.logic.test.ts:442 over every file of src/lib/report-projection; report-neighbours.logic.test.ts:322 for neighbours.ts).
 - The station suite before the review inputs (RR-0751).
 - `--review-diff task-519`, then the output review at --max 80000.
 - The grounder.
@@ -388,10 +394,10 @@ Messages: only prereg FE ids; the register row is named in words until RULED. Ne
  - the landing response_fixture carries the same four cards and gains nbr_cards_o1 to nbr_cards_o4 true, so the numbers match the sample report (RR-0668) and no "Not yet" text shows (RR-0667 reply 6);
  - the landing's common fills nbr.swipe ("Swipe ›"), nbr.projects and nbr.pointer (web_landing.sample.json:70-72) are deleted (v3 draws no pointer; RR-0867 item 3);
  - the four sample cards (invented Sample Avenue addresses, dates not after today, targets from the 22 words, no Suite size; 3 approved and 1 refused, equal to the sentence at web_landing.sample.json:69), newest first:
-   1. 12 Sample Avenue, Approved, Mar 2026, "Construct a two-storey rear addition.", Height allowed 32.8 ft (10.00 m) → 35.8 ft (10.90 m);
-   2. 18 Sample Avenue, Approved, Jan 2026, "Construct a second-storey addition.", Side yard allowed 3.9 ft (1.20 m) → 3.0 ft (0.90 m);
-   3. 25 Sample Avenue, Approved, Nov 2025, "Construct a new detached house.", Floor space index allowed 0.60 → 0.75, Floor area on the City permit 3,444 sq ft (320 m²);
-   4. 31 Sample Avenue, Refused, Aug 2025, "Construct a rear deck and addition.", Rear yard asked 24.6 ft (7.50 m) → 19.7 ft (6.00 m).
+ 1. 12 Sample Avenue, Approved, Mar 2026, "Construct a two-storey rear addition.", Height allowed 32.8 ft (10.00 m) → 35.8 ft (10.90 m);
+ 2. 18 Sample Avenue, Approved, Jan 2026, "Construct a second-storey addition.", Side yard allowed 3.9 ft (1.20 m) → 3.0 ft (0.90 m);
+ 3. 25 Sample Avenue, Approved, Nov 2025, "Construct a new detached house.", Floor space index allowed 0.60 → 0.75, Floor area on the City permit 3,444 sq ft (320 m²);
+ 4. 31 Sample Avenue, Refused, Aug 2025, "Construct a rear deck and addition.", Rear yard asked 24.6 ft (7.50 m) → 19.7 ft (6.00 m).
 7. report-page-capture.ts, point (d): in clone(), a clone whose id is not o1 to o4 drops the strip roles (nbr.recent, nbr.swipe, nbr.scroll, nbr.region, nbr.card.*) from the copy, so Options 5 to 8 draw no strip. o4's clone of o1 replaces its built section (report-page-capture.ts:104), so it keeps o1's copied strip, and card value parts (brief B15 or B15.n) with their built text are exempt from the "cloned value left unfilled" throw (:77). Then `npx tsx scripts/surfaces/report-capture.ts`, then `npx tsx scripts/surfaces/report-page-capture.ts`. A throw exits non-zero and fails the run; none is expected after this change.
 8. The props `props` member is set by the task-489 scratch writer, once, last. Then, under Node 22 (Spec 98:128), `npm --prefix mobile run test:ci -- --coverage=false --silent`.
 9. `npm run system-map`.
@@ -408,14 +414,14 @@ Shared-path rule (second folder): the launch re-ground re-reads report-page.json
 
 ## 7. Pins that move (each once, in C1)
 
-- customer-report-read :153;
+- customer-report-read :157;
 - report-neighbours-source :69, :126 and :192-195;
-- report-page.logic :37 (B16), :745 and :770;
+- report-page.logic :43 (B16), :885 and :910;
 - admin-report-preview-live :136;
 - report-neighbours test (d) at :111, :113 and :115;
 - E-GAP and TG4 (re-derived at launch and at fold).
 
-Unchanged: :64, :72, :712, BRIEF_IDS except B16, RECORD_SHAPE_SHA, report-binding, and the phases keys. No count moves in two commits.
+Unchanged: :80, :88, :852, BRIEF_IDS except B16, RECORD_SHAPE_SHA, report-binding, and the phases keys. No count moves in two commits.
 
 ## 8. Size (GUESS)
 
@@ -454,13 +460,13 @@ Basis: MEASURED, task-506's 115,901 characters of review diff (fixtures excluded
 Board records for the orchestrator, outside any commit: task-218 is done by task-506, and task-219 is joined into this card. Both are already labelled dead and joined under task-487. task-518's list does not carry B16; this card owns it (PLAN-518-v2:61 and :296). The note for task-132's re-plan is in Dependencies.
 
 ### Known traps
-1: applies, section 7 (customer-report-read :153, report-neighbours-source :69, :126 and :192-195, report-page.logic :37, :745 and :770, admin :136, report-neighbours (d) :111, :113 and :115, E-GAP and TG4; each moves once in C1 with a dated comment and the prior pin kept; no count moves in two commits; E-GAP and TG4 are re-derived at launch and again at fold under the section 6 shared-path rule: board's side, generators re-run, nothing hand-merged).
+1: applies, section 7 (customer-report-read :157, report-neighbours-source :69, :126 and :192-195, report-page.logic :43, :885 and :910, admin :136, report-neighbours (d) :111, :113 and :115, E-GAP and TG4; each moves once in C1 with a dated comment and the prior pin kept; no count moves in two commits; E-GAP and TG4 are re-derived at launch and again at fold under the section 6 shared-path rule: board's side, generators re-run, nothing hand-merged).
 2: applies, section 6 (every generated output, with its generator, is on the Files line: the decl, presentation, schema docs, rule lists, Spec 136 and surface-rule-map.json by generate-surface-handbook.mjs, goldens, landing, system map and red evidence; the inventory joins by dated note only if it drifts).
 3: applies, section 5 (only prereg FE ids; the register row in words until RULED; never FE-39, FE-44 or FE-46 in a message; gate.mjs --commit-msg).
-4: applies, header and section 6 (head at launch, cites re-read; read here at ad881c008; task-345's, task-503's and task-518's files are re-read at launch, the shared paths re-read on the board's side, steps 1 to 10 re-run, and E-GAP and TG4 re-derived then and at fold).
+4: applies, header and section 6 (head at launch, cites re-read; read here at fe7238f5d; task-518's files are re-read at launch (task-503, 43b61c2ab, and task-345, cf2f16acf, are folded), the shared paths re-read on the board's side, steps 1 to 10 re-run, and E-GAP and TG4 re-derived then and at fold).
 5: applies, section 6 step 6 (the four flags and `projects` are hand-set in every page golden, props page_ file and the landing response_fixture, the landing flags true, before the capture).
 6: not applicable, no file is added under a chk3 component glob; the new files are logic tests, one property test and one red-evidence text, and the strip is markup inside existing renderer functions.
-7: applies, sections 4 and 7 (grep found customer-report-read :153, report-neighbours-source :69, :126 and :192, report-page.logic :37, :54, :64, :72, :712, :745 and :770, admin :136 and :137, report-neighbours (d) :111, :113 and :115, and mobile golden :308; the kept-green list is stated).
+7: applies, sections 4 and 7 (grep found customer-report-read :157, report-neighbours-source :69, :126 and :192, report-page.logic :43, :61, :80, :88, :852, :885 and :910, admin :136 and :137, report-neighbours (d) :111, :113 and :115, and mobile golden :308; the kept-green list is stated).
 8: applies, section 3 (nbr_cards_<o> reads logic_variables (migration 338, applied on dev 2026-12-05), the parcels centroid and coa_applications at open, from the validated list sent; the DB today from REACH_SQL; planted rows in tests).
 9: applies, section 6 step 8 (the props member has no writer; it is set once, last, by the task-489 scratch writer).
 10: applies, the Files line is in the Description only.
@@ -486,6 +492,48 @@ Questions: none for the operator. All five earlier questions are answered by rul
 - Q3 by RR-0655 item 2 and RR-0867 item 3;
 - Q4 is dropped as a blocker; the target words go to the walk as content keys;
 - Q5 by RR-0705, RR-0706 and format.ts:15-19.
+
+Plan review round 1: 71 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-519/GROUNDER-PLAN.md; triage docs/reports/reviews/task-519/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 HIGH folded the validated, print
+plan-compliance-inc-1#2 MED folded for the card width (
+plan-compliance-inc-1#3 MED folded its node text is the
+plan-compliance-inc-1#6 MED folded At fold, this card (
+plan-compliance-mobile-90#1 MED folded the row gap and the
+plan-compliance-mobile-90#2 MED folded an inline svg chevro
+plan-compliance-mobile-90#4 MED folded Text numberOfLines 3
+plan-compliance-mobile-90#5 MED folded task-522 and every r
+plan-compliance-mobile-98#1 MED folded The description node
+plan-compliance-mobile-98#3 MED folded The chevron svg is b
+plan-compliance-mobile-99-p1#1 MED folded The description Text
+plan-compliance-mobile-99-p1#2 MED folded The card carries the
+plan-compliance-mobile-99-p1#3 MED folded a card with no date
+plan-compliance-mobile-99-p1#7 MED folded The chevron uses Svg
+plan-compliance-mobile-99-p2#2 MED folded The description is l
+plan-compliance-mobile-99-p2#4 MED folded The shared-path rule
+plan-compliance-mobile-99-p2#5 MED folded is the option's own
+plan-compliance-ms-1#1 MED folded a card with two line
+plan-compliance-ms-1#3 MED folded gains nbr_cards_o1 t
+plan-compliance-ms-1#6 MED folded The description Text
+plan-compliance-plan-protocol#1 MED folded has no md: stacking
+plan-compliance-surface-136#1 MED folded Every built card val
+plan-compliance-surface-136#2 MED folded The contract templat
+plan-engineering-eng-all#2 MED folded Property test, new:
+plan-error-paths#1 HIGH folded Every card dropped b
+plan-ux#2 MED folded leave the next card
+plan-ux#5 MED folded accessibilityLabel f
+integration#1 HIGH folded in clone(), a clone
+integration#2 HIGH folded the table entry is f
+integration#3 MED folded The test at :192-195
+integration#4 MED folded Register row: the ne
+integration#6 MED folded task-503 (43b61c2ab)
+integration#7 MED folded nbr.scroll is marked
+regression#1 HIGH folded o4's clone of o1 rep
+regression#2 MED folded The card builder run
+regression#3 MED folded which is the placeme
+reality-check#1 MED folded a Refused card's app
+reality-check#3 MED folded a card with an unkno
+reality-check#5 MED folded to one decimal, half
+reality-check#8 MED folded the four sample card
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -494,4 +542,176 @@ Questions: none for the operator. All five earlier questions are answered by rul
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-519-v2 posted. The operator asked for planning of the next queued cards (2026-12-07: "let's start planning for the next queued tasks in addition to TASK 345 ... We can only plan these tasks"). The planner's first hand-back was checked by a read-only grounder before anything went to the operator (RR-0359): it ruled all five of the planner's questions answered by standing rulings or dropped (RR-0667 ASK 2, RR-0668, RR-0655 item 2, RR-0705, RR-0706, RR-0867 item 3; RR-0839), and found eleven plan defects, all folded in v2 (~/Buildo-scratch/lanes-20261207/mcreport519/grounder-planner-check.txt and planner-handback-v2.txt). Planning only: no build commit before the push (RR-0762 D2); this card launches after task-345 folds.
 
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-519-v3 posted, the fold of plan review round 1 (docs/reports/reviews/task-519/GROUNDER-PLAN.md). The plan grounder's fold check step 1 passed with items 1 to 10 applied by the planner; no question for the operator; the register id is the next free one at launch. Posted on the operator's word of 2026-12-07 ('Do all these tasks'). Next: the grounder's triage, the round record, the fold check on the posted text.
+
+DATED NOTE 2026-12-07 evening (board record by the orchestrator): PLAN-519-v3 re-posted in its final text (the planner's pass v3e). It applies the plan grounder's two rulings on the planner's questions (core.ts:523; the cites re-pointed after the folds of task-503 and task-345; TG4 o3 15 to 14) and the grounder's final Head sentence, which names the two folds by sha and the two git diff commands in place of a prose list of files. The grounder ruled the text ready to post. No question for the operator. Next: the grounder's triage, the round record, the fold check on the posted text. The planner's REPLACED list follows, placed as handed back (the grounder's item 10).
+
+(3) REPLACED (each v2 sentence that v3 changes, quoted from PLAN-519-v2; sentences only added to are marked "extended"; then each v3 sentence replaced in each later pass, quoted in full)
+Description:
+- "Queue row MF-122 (claimed, ~/Buildo-scratch/ids/MF-122). Register row FE-66."
+- "the contract member "projects" and the rule neighbours_cards;"
+- "the landing fill;"
+- "the "By-laws that apply" list (task-518);"
+- "Order: after the push (RR-0762 D2), then task-345, then task-518 and task-519, then task-132 re-planned (PLAN-345-v4 order)."
+- "Shared paths with task-518: report-page.json, the goldens, the landing, the schema docs, and the E-GAP and TG4 figures. Whichever card folds second takes the board's side of those files, re-runs the generators of plan section 6, and re-derives E-GAP and TG4 from the generated table. Nothing is hand-merged."
+- "task-518's SW-RETIRE-OP1 list also names B16. This card owns B16 and removes it, so task-518 drops B16 from its list."
+- The "Files:" line (v3 adds src/lib/report-projection/read-stored.ts, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/report-page-capture.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/property/report-card-format.property.test.ts).
+Plan header:
+- "# PLAN-519-v2: task-519, the neighbours' project strip on Options 1 to 4"
+- "Head: 09f9783ec8abb00331ca3b735458e842957c5719."
+- "MF-122. FE-66 (next free, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:17)."
+- "Every cite was re-read at this head. The cites into task-345's and task-518's files are re-read at launch, because neither card is folded."
+Section 1 (fe.02, the Domain basis paragraph and the Engineering standards list are added):
+- "fe.44 both units;"
+- "fe.46 libraries (:169): a new component kind is a ruling;"
+- "fe.65 (:226)."
+- "item 9, the same per-scenario set;"
+Section 2:
+- "The read: queryCoaNeighbours (read-stored.ts:268-285), readCoaNeighbours (:331), and neighboursOrUnavailable (:344), which keeps catching only the neighbours read." (extended)
+- "The rules: len_ft_m_paren and area_sqft_m2_paren (format.ts:19)." (extended)
+- "The renderers: T, Rows and QA on the web (ReportPage.tsx); P.text and node on the phone (ReportBinding.tsx)."
+- "ScrollView: already in the REPORT component set (scripts/surfaces/_schema/bindings.json:83; SurfaceRenderer.tsx:31). renderNode passes props through (:219-232)." (extended)
+Section 3 table rows (v2 text):
+- "| "Most recent" | content row.most_recent, with `when: nbr_cards_<o>` added | 1 or more cards |"
+- "| "Swipe" (touch), "Scroll" (pointer), chevron | new content nbr.swipe_touch "Swipe", nbr.swipe_pointer "Scroll" (v3's words); roles nbr.swipe and nbr.scroll, same `when` | as above; the phone draws nbr.swipe only |"
+- "| Strip name for screen readers | new content nbr.region "Most recent nearby projects, {label}" | as above |"
+- "| The projects entry | `{role: "nbr.projects", brief: "B15", field: "nbr_projects", rule: "neighbours_cards", key: "<o>.nbr.projects", projects: true, content: "nbr.region"}`; decl field nbr_projects, source coa_neighbours:projects | the projection never writes values for this key (section 5, C1) |"
+- "| Address | coa_applications.address, verbatim | a card with no address is dropped whole |"
+- "| Approved / Refused | the card's decision class → content nbr.decision.approved / nbr.decision.refused | always |"
+- "| Month and year | decision_date → month_year ("Mar 2026") | left off when null |"
+- "| Description | coa_applications.description, verbatim | left off when null |"
+- "| Variance line | label: content nbr.var.allowed "{what} allowed" when the ITEM's own decision is approved or approved_with_conditions, nbr.var.asked "{what} asked" when the ITEM is refused; {what} = content nbr.target.<target>; from and to: m by len_ft_m_paren (cm converted to m by the server first), m2 by area_sqft_m2_paren, pct "{v}%", ratio to two decimals, storeys, spaces and units as int | only kept items (live, mapped, a pair, the same unit; decision approved, approved_with_conditions or refused); an item with decision unknown, or a target with no word, is dropped (fail closed; the lineage counts it) |"
+- "| Floor area on the City permit | permits.residential_sqm, the first linked permit above 0, by area_sqft_m2_paren | only when linked (RR-0657) |"
+- "| nbr_cards_<o> (o1 to o4) | true when nbr_read_<o> is true and the family has 1 or more cards; derived from the page table's projects parts, not a literal list | logic_variables (migration 338, applied on dev 2026-12-05), the parcels centroid and coa_applications, read at open, never stored; planted rows in tests |"
+Section 3 Response and core:
+- "The response gains `projects: { <o>: [card, …] }`, sent only for options with 1 or more cards."
+- "core.ts: PAGE_RESPONSE_KEYS gains `projects`. `validProjects` is in the validDrawing form: closed keys, every leaf a non-empty string, content keys that exist. An invalid card is dropped whole."
+- "buildPage handles a `projects: true` part before the value branch. It emits one nbr.region content part, then for card n the value parts nbr.card.address, .date, .desc, .row.from, .row.to and .area, and the content parts nbr.card.decision and .row.label, each with brief B15.n."
+Section 3 Layout:
+- "Web at 375 px: cards about 80% wide (max 280 px) with `flex overflow-x-auto snap-x` (precedent DataQualityDashboard.tsx:158), in a focusable named region (tabIndex 0, aria-label). "Swipe" or "Scroll" is chosen by a CSS media variant, with no JS. The description is line-clamped to 3."
+- "Tablet and wide: one row with a right-edge fade."
+- "Phone: ScrollView `horizontal` of View and Text cards. Text numberOfLines 3 for the description. The chevron uses Svg and SvgLine. Classes are new keys in REPORT_PAGE_LAYOUT (mobile/src/constants/reportPage.ts:164-167)."
+Section 4:
+- "T1, new: src/tests/surfaces/report-projects-part.logic.test.ts, the FE-66 lock."
+- "a card with an extra key, a number leaf, an empty string or an unknown content key is dropped whole;"
+- "an empty or absent list gives no parts, no "Most recent" and no "Swipe";"
+- "card n's parts carry B15.n;"
+- "T2: src/tests/customer-report-read.logic.test.ts."
+- "A refused application's refused items print "asked"."
+- "An item with decision unknown, or an unmapped target, drops its line."
+- "No linked permit gives no floor-area line."
+- "T3: src/tests/format.logic.test.ts covers month_year plus the pct, ratio, count and cm-to-m forms only."
+- "T4: src/tests/surfaces/report-neighbours-source.logic.test.ts. The contract check at :69 and the pin at :126 are re-pinned once to `{ neighbours_answer: 'coa_neighbours', neighbours_cards: 'coa_neighbours' }`, with a dated comment and the prior pin kept. Members are ["answer", "projects"]. The neighbours_cards rule pairs with coa_neighbours only, both ways (project.ts:153). The member must be in the contract (:154)." (extended with :192-195 and the templates)
+- "B16 leaves BRIEF_IDS (:37) once, with a dated comment in the task-484 E1 form (:38)."
+- "Every target-map.json target has an nbr.target word (read from the file)."
+- ":64 stays 15: fe05_flagged_rules is not touched."
+- "T6: src/tests/report-neighbours.logic.test.ts. Test (d)'s "a refused item is left off" is re-pinned once: a refused item is kept and carries decision refused, and unknown is still left off. Dated comment, citing RR-0655 item 2 and RR-0867 item 3."
+- "TG4 moves from 75 to 72 (o2 11→10, o3 15→14, o4 15→14);"
+- "all figures are re-derived at launch from the generated table after task-345 folds."
+- "T7: src/tests/surfaces/report-page.ui.test.tsx. The strip draws. The region is named and focusable. At 375 px the cards scroll inside the option card (precedent search-web-binding.ui.test.tsx). No strip shows without cards."
+- "T8: mobile/__tests__/reportScreens.golden.test.ts and reportPage.behaviour.test.tsx. A horizontal ScrollView of View and Text cards. The :308 plant on role nbr.swipe stays valid."
+- "The 37-file pin (report-page.logic.test.ts:709) does not move."
+- "web-landing logic and ui;"
+Section 5:
+- "FE-44 is quoted in section 1 but is OWED in S135, so the prereg rule "rules[] holds RULED Spec 135 rows only" keeps it out (task-506 precedent)."
+- "A dated note says the card is Cross-Domain and the scripts/surfaces edits are generator inputs."
+- "C1 (the server half; red first T1 to T6 and the admin re-pin):"
+- "The contract gains the member "projects" and the rule neighbours_cards."
+- "VARIANCE_KEEP decisions gain refused (:90);"
+- "format.ts: month_year, the pct, ratio, count and cm forms, and NEIGHBOURS_CARDS_RULE beside NEIGHBOURS_RULE (:91)."
+- "the projects builder fills `projects[<o>]` from n.result[family].cards, with each line labelled by its item's own decision;"
+- "the nbr_cards_<o> flags join at :426-431;"
+- "the lineage counts dropped lines."
+- "o1 to o4 strip parts (o1: nbr.recent and nbr.swipe re-bound with `when`, plus nbr.scroll and the projects entry; o2, o3 and o4: the same set added after the nbr.answer pair);"
+- "S135 FE-66 row and handbook fe.66, with the lock and the red evidence; described in words in the message."
+- "S126: one dated note under item 9 (the strip, cards_max, the item-decision label, the empty case)."
+- "Generators: section 6 steps 1 to 4."
+- "C2 (the renderers; red first T7 and T8):"
+- "ReportPage.tsx (inside Option, the neighbours QA at :259-270), ReportBinding.tsx (:270-278) and reportPage.ts;"
+- "generators: steps 5 to 9."
+- "no strip without cards;"
+- "each line is labelled by its item's own decision;"
+- "375 px;"
+- "the flags are derived from the table;"
+- "The two-commit close, then the fold as a merge commit."
+- "Messages: only prereg FE ids. No M-n, LC-n, R-XX, INV-n or BOOT-1 token. Checked by gate.mjs --commit-msg."
+Section 6:
+- "4. `node scripts/analysis/report-fields.mjs --check`. If it drifts, the inventory pair joins the Files line by dated note." (renumbered 5; new step 4 added)
+- "5. Hand-set first (trap 5):" (renumbered 6)
+- "v21 gains `projects` for o1 to o4: the named sample's 4 cards (3 approved, 1 refused) and nbr_cards true;"
+- "the landing response_fixture carries the same 4 cards, so the numbers match the sample report (RR-0668) and no "Not yet" text shows (RR-0667 reply 6);"
+- "the landing's illustrative fills nbr.pointer "See the nearby approvals", nbr.projects and nbr.swipe are deleted (v3 draws no pointer; RR-0867 item 3)."
+- "6. `npx tsx scripts/surfaces/report-capture.ts`, then `npx tsx scripts/surfaces/report-page-capture.ts`. The cloned-value and left-pending throws stay silent."
+- "7. The props `props` member is set by the task-489 scratch writer, once, last. Then `npm --prefix mobile run test:ci -- --coverage=false --silent`."
+- "rule-map --check (surface-rule-map.json joins only if it drifts);"
+Section 7:
+- "report-neighbours-source :69 and :126;"
+- "report-neighbours test (d);"
+- "E-GAP and TG4."
+- "Unchanged: :64, :709, BRIEF_IDS except B16, RECORD_SHAPE_SHA, report-binding, and the phases keys."
+Section 8:
+- "Basis: task-506 measured 115,901 characters of review diff (fixtures excluded) in its page commit 29dec6aa3."
+- "| C1: project 7,000; core 5,500; format 2,500; neighbours 2,000; contract 1,000; RP 8,000; PT 6,000; seed, decl, presentation and reference 12,000; S135, handbook and S126 7,000; T1 6,000; T2 6,000; T3 1,500; T4 2,000; T5 4,500; T6 1,000; admin 1,000; E-GAP and TG4 1,000; context 3,000 | about 77,000 |"
+- "| C2: web 6,000; phone 6,000; constants 1,500; T7 5,000; T8 6,000; landing 8,000; McTest 500; panel 3,000; context 3,000 | about 39,000 |"
+- "| Total | about 125,000 raw |"
+- "Calibrated: about 155,000 to 205,000."
+- "That is two parts of 80,000 at the low end. The high end passes the two-part cap of 160,000 (S137:209)."
+Section 9:
+- "No settings, no centroid, a bad pattern, a failed read or a timeout: the answer reads Not yet available, nbr_cards is false, and there is no strip. The report still serves (fe.54)." (extended)
+- "An item with decision unknown, an unmapped target, or mixed units: that line is dropped and the lineage counts it."
+Section 10:
+- "task-518's list;"
+- "Board records for the orchestrator, outside any commit: task-218 is done by task-506, and task-219 is joined into this card. Both are already labelled dead and joined under task-487. The note for task-132's re-plan is in Dependencies." (extended with the B16 line)
+Known traps (v2 lines, each re-worded in v3):
+- "1: applies, section 7 (customer-report-read :153, report-neighbours-source :69 and :126, report-page.logic :37, :745 and :770, admin :136, report-neighbours (d), E-GAP and TG4; each moves once in C1 with a dated comment and the prior pin kept; no count moves in two commits)."
+- "2: applies, section 6 (every generated output, with its generator, is on the Files line, the system map and red evidence included; the inventory and rule map join by dated note only if they drift)."
+- "3: applies, section 5 (only prereg FE ids, FE-66 in words until RULED, FE-44 never named; gate.mjs --commit-msg)."
+- "4: applies, header and section 4 (cites re-read at 09f9783ec, including customer-report-read :153 and migration 338 :26; task-345's and task-518's files are re-read at launch, and E-GAP and TG4 are re-derived then)."
+- "5: applies, section 6 step 5 (the four flags and `projects` are hand-set in every page golden, props page_ file and the landing response_fixture before the capture)."
+- "6: not applicable, no file is added under a chk3 component glob; the new files are one logic test and one red-evidence text, and the strip is markup inside existing renderer functions."
+- "7: applies, sections 4 and 7 (grep found customer-report-read :153, report-neighbours-source :69 and :126, report-page.logic :37, :54, :64, :709, :745 and :770, admin :136 and :137, report-neighbours (d) and mobile golden :308; the kept-green list is stated)."
+- "8: applies, section 3 (nbr_cards_<o> reads logic_variables (migration 338, applied on dev 2026-12-05), the parcels centroid and coa_applications at open; planted rows in tests)."
+- "9: applies, section 6 step 7 (the props member has no writer; it is set once, last, by the task-489 scratch writer)."
+- "13: applies, sections 3 and 9 (the empty case uses task-506's zero sentence and Not yet available (pending.available, RR-0661 A2); the swipe words are v3's (RR-0794); the target words are content keys listed for the walk)."
+Questions: "Questions: none. All five earlier questions are answered by rulings:"
+Pass v3c (v3 sentences replaced by the grounder's first rulings Q1 to Q4, quoted from the card as posted):
+- Card 71 (Q3): "Order: after the push (RR-0762 D2); task-345 runs its capture clean after the fold of task-503 (PLAN-345-v4:298); then task-345; then task-518, which runs before this card."
+- Card 71 (Q4): "task-518 is cut by section: Sides and the By-laws that apply list went to task-520 and the This-lot box and the phone options sheet to task-521 (PLAN-518-v2:6, :55-56)."
+- Card 72 (Q4): "Shared paths with task-503, task-518 and every report card that folds before this one: report-page.json, the goldens and response fixtures, the landing, the schema docs, and the E-GAP and TG4 figures."
+- Card 72 (Q4): "With the order above, this card is the second folder."
+- Card 138 (Q3): "- The cites into task-345's, task-503's and task-518's files are re-read at launch, because those cards are not folded."
+- Card 161 (Q2 item 2): "- item 9 (:1194), the same per-scenario set;"
+- Card 215 (Q1): "buildPage handles a `projects: true` part before the field branch (core.ts:521)."
+- Card 254 (Q2 item 3): "- NBR_UNREAD (:153; used at :177, :190, :399, :405) gains the four nbr_cards flags as false, once, with a dated comment and the prior pin kept."
+- Card 263 (Q2 item 4): "- :745 moves from 12 to 16 and :770 is re-pinned, once each, with a dated comment and the prior pin kept."
+- Card 295 (Q2 item 5): "- The 37-file pin (report-page.logic.test.ts:712) does not move."
+- Card 347 (Q2 item 6): "- S126: one dated note under item 9 (:1194): the strip, cards_max, the item-decision label; the empty case; the drop rule (decision unknown or pending, no word, non-whole counts, equal strings, a granted item on a Refused card; each counted in the lineage); a pair against its bound is the pipeline's guard (Spec 129:172 C14 WARN, 3 of 490 pairs) and a direction check in the page is a later card line, not this card; the refused-item reversal of task-487's reading of RR-0655 item 2; the measured added payload of the v21 sample's projects member (FE-04 is OWED, so it is recorded, not judged); the sideways row as an exception to 00_engineering_standards.md:15, under the operator's 2026-11-10 words and RR-0794; the touch-or-pointer word chosen by CSS as a known approximation (a touch laptop driven by a mouse is told Swipe)."
+- Card 411 (Q2 item 7): "- customer-report-read :153;"
+- Card 413 (Q2 item 8): "- report-page.logic :37 (B16), :745 and :770;"
+- Card 418 (Q2 item 9): "Unchanged: :64, :72, :712, BRIEF_IDS except B16, RECORD_SHAPE_SHA, report-binding, and the phases keys."
+- Card 457, trap 1 (Q2 item 10): "1: applies, section 7 (customer-report-read :153, report-neighbours-source :69, :126 and :192-195, report-page.logic :37, :745 and :770, admin :136, report-neighbours (d) :111, :113 and :115, E-GAP and TG4; each moves once in C1 with a dated comment and the prior pin kept; no count moves in two commits; E-GAP and TG4 are re-derived at launch and again at fold under the section 6 shared-path rule: board's side, generators re-run, nothing hand-merged)."
+- Card 460, trap 4 (Q2 item 12 and Q3): "4: applies, header and section 6 (head at launch, cites re-read; read here at ad881c008; task-345's, task-503's and task-518's files are re-read at launch, the shared paths re-read on the board's side, steps 1 to 10 re-run, and E-GAP and TG4 re-derived then and at fold)."
+- Card 463, trap 7 (Q2 item 11): "7: applies, sections 4 and 7 (grep found customer-report-read :153, report-neighbours-source :69, :126 and :192, report-page.logic :37, :54, :64, :72, :712, :745 and :770, admin :136 and :137, report-neighbours (d) :111, :113 and :115, and mobile golden :308; the kept-green list is stated)."
+Pass v3d (v3c sentences replaced by the grounder's second rulings, quoted from planner-handback-v3c.txt):
+- v3c 54 (Order): "Order: after the push (RR-0762 D2); task-503 is folded (43b61c2ab) and task-345 runs its capture clean after it (PLAN-345-v4:298); then task-345; then task-518, which runs before this card."
+- v3c 93: "- The cites into task-345's and task-518's files are re-read at launch, because those cards are not folded. task-503 is folded (43b61c2ab): its changes to the shared paths are on the board and the cites below into those files were re-read at 91d8c913a."
+- v3c 116: "- item 9 (:1196), the same per-scenario set;"
+- v3c 133: "binding-sources.json is unchanged (:54-59, generic member text), and RS-1 checks members against the contract (scripts/analysis/report-schema.mjs:170)."
+- v3c 216: "B16 leaves BRIEF_IDS (:37) once, with a dated comment in the task-484 E1 form (:38) that cites RR-0794 and RR-0867 item 3 as superseding the one-card reading."
+- v3c 216: "P1 (:50-55) stays green."
+- v3c 218: "- :802 moves from 12 to 16 and :827 is re-pinned, once each, with a dated comment and the prior pin kept."
+- v3c 219: "- :64 stays 15: fe05_flagged_rules is not touched."
+- v3c 219: ":72 is not re-pinned: the field-only entry counts one binding."
+- v3c 224: "- TG4 moves from 75 to 72 (o2 11→10, o3 14→13, o4 15→14);"
+- v3c 225: "- all figures are re-derived at launch from the generated table after task-345 folds, and again at fold under the shared-path rule (section 6)."
+- v3c 249: "A dated note beside pending_texts in report-page.json says pending.classified has no user after this card (test :129 unchanged)."
+- v3c 250: "- The 37-file pin (report-page.logic.test.ts:769) does not move."
+- v3c 302: "- S126: one dated note under item 9 (:1196): the strip, cards_max, the item-decision label; the empty case; the drop rule (decision unknown or pending, no word, non-whole counts, equal strings, a granted item on a Refused card; each counted in the lineage); a pair against its bound is the pipeline's guard (Spec 129:172 C14 WARN, 3 of 490 pairs) and a direction check in the page is a later card line, not this card; the refused-item reversal of task-487's reading of RR-0655 item 2; the measured added payload of the v21 sample's projects member (FE-04 is OWED, so it is recorded, not judged); the sideways row as an exception to 00_engineering_standards.md:15, under the operator's 2026-11-10 words and RR-0794; the touch-or-pointer word chosen by CSS as a known approximation (a touch laptop driven by a mouse is told Swipe)."
+- v3c 324: "- no capitalised write verb in comments (customer-report-read :352)."
+- v3c 368: "- report-page.logic :37 (B16), :802 and :827;"
+- v3c 373: "Unchanged: :64, :72, :769, BRIEF_IDS except B16, RECORD_SHAPE_SHA, report-binding, and the phases keys."
+- v3c 412, trap 1: "1: applies, section 7 (customer-report-read :157, report-neighbours-source :69, :126 and :192-195, report-page.logic :37, :802 and :827, admin :136, report-neighbours (d) :111, :113 and :115, E-GAP and TG4; each moves once in C1 with a dated comment and the prior pin kept; no count moves in two commits; E-GAP and TG4 are re-derived at launch and again at fold under the section 6 shared-path rule: board's side, generators re-run, nothing hand-merged)."
+- v3c 415, trap 4: "4: applies, header and section 6 (head at launch, cites re-read; read here at 91d8c913a; task-345's and task-518's files are re-read at launch (task-503 is folded, 43b61c2ab), the shared paths re-read on the board's side, steps 1 to 10 re-run, and E-GAP and TG4 re-derived then and at fold)."
+- v3c 418, trap 7: "7: applies, sections 4 and 7 (grep found customer-report-read :157, report-neighbours-source :69, :126 and :192, report-page.logic :37, :54, :64, :72, :769, :802 and :827, admin :136 and :137, report-neighbours (d) :111, :113 and :115, and mobile golden :308; the kept-green list is stated)."
+Pass v3e (the v3d sentence replaced by the grounder's Head-sentence ruling, quoted from planner-handback-v3d.txt):
+- v3d 88 (Head): "- Head: ad881c00853907880760ebda58c7457a4c318cc7 (the board head of this fold). The head at launch is the one that binds; every cite is re-read there. No code path changed between v2's head 09f9783ec and ad881c008 (git diff --stat over src, mobile, scripts, docs/specs, docs/reference, migrations and tests is empty), and the cites below were re-read at ad881c008."
 <!-- SECTION:NOTES:END -->

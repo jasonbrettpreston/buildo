@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-07T21:27:21.592Z file_sha256=252d279b32d18adbb3fe29fbd4872ac54eac8bd5d68e50d0751ab981310b6448 prompt_sha256=089d5e682c62a0e057845b33e3803906b3c801d5f88b2ae77aed50e952e9c63e
+🔍 Lens review of docs/reports/reviews/task-524/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — "6. A thrown compute or a miss is an error; any error means p95 null." — a stored-record miss is the normal state on dev ("It may be empty on dev."), so if a miss counts as an error every lot errors, errors>0, p95 is null, and acceptance #5 (errors=0 plus the two read p95s) cannot be met; the run also cannot say whether the record-read figure is a hit or a miss — split the two: an absent record is recorded as record_rows=0 and timed, only a thrown compute or query failure sets errors and p95 null.
+
+BUG severity=HIGH — "5. Takes both locks." — the release is named only at "12. Releases.", after the success path, so a STOP at step 10 ("or STOP `report`"), a thrown lot, a Ctrl-C, or the operator's 25 min console leaves dblock and SUITE.lock held and the job tree dirty, blocking the next job until someone runs r-release by hand — wrap every path from lock 1 onward in a zsh `always { release }` (or trap EXIT/INT/TERM) that records the STOP marker before releasing.
+
+BUG severity=HIGH — "No re-run to get a better figure. A second run writes O3-RECORD-2.json." — only the record is versioned; the same step "11. Writes O3-RECORD.json once, then PASS.txt or FAIL.txt last." writes PASS.txt, so a second run overwrites PASS.txt while C2 copies "each byte-equal to the job folder by sha256" and publishes run 2's figures under run 1's record — refuse when PASS.txt or FAIL.txt already exists, or write PASS-2.txt and have C2 take the pair by name, and use `setopt noclobber` so "once" is mechanical.
+
+DEFER severity=MED — "Bound: 15 min. At 25 min, send the console." — the only time-out is the operator's clock; the CLI sets no statement_timeout or lock_timeout, so one query blocked behind another session holds both locks with no code-side bound — add `-c statement_timeout=60000 -c lock_timeout=5000` to the same PGOPTIONS and record 57014 as a lot error.
+
+DEFER severity=MED — "parcel_maxbld_scenarios fingerprint and count" — the six snapshot items omit parcels, lot stamps and zoning, the tables the frame and the compute read, so "snapshot before=after" can pass while a concurrent change moves the drawn frame and the recorded p95 no longer describes the after-state — add a parcels count and md5 over the drawn ids to snapSql so before=after covers the measurement's own inputs.
+
+DEFER severity=MED — "4. Warm-up: one untimed compute of lot 173273, recorded as warm_ms." — the warm-up lot is fixed and outside the drawn 100, so one throw or miss on it fails the whole run before any lot is sampled with no substitute — draw the warm-up lot from the same frame and, on failure, substitute the next drawn lot once and record the substitution.
+
+DEFER severity=LOW — "stored_equal=k/50" — with parcel_report_records empty on dev every in-cohort lot is absent, and k=0 reads as 50 disagreements rather than no records, which is exactly what the close question about standing in for the 1 s read turns on — print `stored_equal=k/50 absent=m` and count absent separately from unequal.
+
+REJECT — "5. Times each lot once and records:" — timing each lot exactly once with no retry looks unguarded — correct as planned: a retried slow read would drop the slow sample from the vector and understate p95, so one timed attempt per lot and a null p95 on error is the safe behaviour.
+
+VERDICT: FAIL on error-path safety
+Paths walked: record-miss/empty-record, compute throw, lock release on STOP/abort, second run and double-submit of the GO script, query time-out, fixed warm-up lot, stored_equal empty state, per-lot retry policy   Unguarded: 5
+
+---
+⏱  36197ms (36.2s)
+📊 Tokens — total: 31722, input: 24235, output: 7487, reasoning: 6586
