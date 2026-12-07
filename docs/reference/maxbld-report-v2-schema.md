@@ -8,7 +8,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 ## Totals
 
-239 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+240 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
 
 | Source | Fields |
 |---|---|
@@ -17,6 +17,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | `catalogue` | 154 |
 | `coa_neighbours` | 1 |
 | `content` | 35 |
+| `neighbourhoods` | 1 |
 | `parcels` | 42 |
 | `user_input` | 2 |
 
@@ -264,6 +265,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | Heritage designated | `parcel.lot.is_heritage_designated` | boolean |  | live | rendered | `parcels:is_heritage_designated` | K2: Yes / No on the page (rule yes_no); null (never enriched) shows the dash, Spec 78 section 6.6 rule 5 |
 | In a ravine protection area | `parcel.lot.is_in_ravine_protection_area` | boolean |  | live | rendered | `parcels:is_in_ravine_protection_area` | K2: Yes / No on the page (rule yes_no); null (never enriched) shows the dash, Spec 78 section 6.6 rule 5 |
 | Corner lot | `parcel.lot.is_corner_lot` | boolean |  | live | rendered | `parcels:is_corner_lot` | K2: Yes / No on the page (rule yes_no); null (never enriched) shows the dash, Spec 78 section 6.6 rule 5 |
+| Neighbourhood | `parcel.neighbourhood.neighbourhood_name` | text |  | live | rendered | `neighbourhoods:name` | MF-121: About this lot, the neighbourhood name as stored (rule text); a lot outside every neighbourhood polygon sends no value (the dash) |
 | Frontage | `parcel.lot.frontage_m` | number | m | live | rendered | `parcels:frontage_m` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |
 | Depth | `parcel.lot.depth_m` | number | m | live | rendered | `parcels:depth_m` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |
 | Zone | `parcel.lot.zone_label` | text |  | live | rendered | `parcels:zoning_zn_string` | MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim |

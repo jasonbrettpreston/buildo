@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport518'
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-07T21:15:00Z'
+updated_date: '2026-12-07T21:22:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -392,4 +392,8 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-518-v3 posted, th
 2026-12-07 commit 0 (lane mcreport518): prereg-MF-121-1.json (round 255, claimed in ~/Buildo-scratch/ids/round-255 by mkdir; FE-66 claimed in ~/Buildo-scratch/ids/FE-66) committed alone with this card file; its CoA totals copied by script from prereg-MF-120-1.json (round 253, the newest prereg on this tip); rules FE-05, FE-15, FE-18, FE-34, FE-64 (all RULED). Launch steps at dfe0e7851 (task-345 folded cf2f16acf, task-503 folded 43b61c2ab): (1) Next free id reads FE-66 (Spec 135:17), so the neighbourhoods source takes FE-66 and task-519 FE-67; (2) E-GAP reads 171 rows, 142 gaps, 93 with a task, 49 NO TASK, 6 retirements, 23 not a gap (report-schema.logic.test.ts:273) and TG4 75 owed entries, lot 1 (report-page.logic.test.ts:151-152): the plan's 168 / 139 / 90 / 49 / 6 / 23 and 74 stand; (3) fe.53: read Spec 126 §11b.3 row mobile_parcel_detail (126:980) and §11b.7 rows A4 (126:1078) and W6 (126:1097) and the §11b.7 notes after them: no route or page rule moves on this card; (4) the page table tags reading task-518 (report-page.json): owed RR.2, OS.1 (summary), F2.1 (lot), R+15, B9.21, B9.14.1, B9.22, B9 (o1 and o2); parts B9.16 above.row.value, B6 size.count, B7 cost.sub, B9 size.panel.notes_h, B9 size.panel.ver (o1 and o2), F16 row.value (lot), G4 copyright (footer). task-345 retagged none of them, so the C1b retag applies in full: B9.16 and B9.22 to task-520; RR.2 and OS.1 to task-521; R+15, B9.21, B9.14.1, B9 owed, B6, B7, notes_h and size.panel.ver to task-522 (task-522 card, Element ids delivered); F16, G4 and F2.1 closed here. The P1 plant task-345 committed is report-page.logic.test.ts:64-66 (drops the F2.1 owed entry).
 
 Correction to the line above (same day, prior text kept): the §11b.3 row mobile_parcel_detail is at 126:975, not 126:980.
+
+2026-12-07 commit 1a (lane mcreport518): the neighbourhoods source. Red first: the attempt with the new lock src/tests/surfaces/report-neighbourhood-source.logic.test.ts, the report-binding pin (ten sources) and the report-shell-fields subselect test staged with this card file alone, refused by the pre-commit hook (red evidence docs/reports/red-evidence/MF-121/neighbourhood-source-lock-red.txt).
+
+2026-12-07 commit 1a deviation (recorded, not a re-plan): the plan's declaration path parcel.neighbourhood.name with the name neighbourhood_name fails RS-0 (report-schema.mjs:160, the name must be the path leaf), so the field is declared at parcel.neighbourhood.neighbourhood_name; still outside parcel.lot.*, so the report-schema.logic Q-7 pin (report-schema.logic.test.ts:213) is untouched, as the plan intends. The stored read keys the value columns['neighbourhoods.name'] as planned. surface-conformance did not need a re-pin in this commit (no renderer moved).
 <!-- SECTION:NOTES:END -->

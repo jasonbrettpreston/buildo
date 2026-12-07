@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "c6a7a795e5f7b396"
+    "inputs_sha256_16": "d326bd57d84715d8"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -177,6 +177,16 @@
           "source": "parcels:is_corner_lot",
           "render": "rendered",
           "note": "K2: Yes / No on the page (rule yes_no); null (never enriched) shows the dash, Spec 78 section 6.6 rule 5"
+        },
+        {
+          "path": "parcel.neighbourhood.neighbourhood_name",
+          "name": "neighbourhood_name",
+          "label": "Neighbourhood",
+          "type": "text",
+          "status": "live",
+          "source": "neighbourhoods:name",
+          "render": "rendered",
+          "note": "MF-121: About this lot, the neighbourhood name as stored (rule text); a lot outside every neighbourhood polygon sends no value (the dash)"
         },
         {
           "path": "parcel.lot.frontage_m",

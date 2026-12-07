@@ -54,6 +54,12 @@
       "item": "binding-sources.json",
       "ruling": "MD:2026-12-01:3418",
       "quote": "ASK 1 approved."
+    },
+    {
+      "rule": "chk3-binding-source",
+      "item": "binding-sources.json",
+      "ruling": "MD:2026-12-07:4599",
+      "quote": "Approved - for the new task F"
     }
   ]
 }

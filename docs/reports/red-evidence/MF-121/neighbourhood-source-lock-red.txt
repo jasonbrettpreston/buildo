@@ -1,0 +1,10 @@
+# MF-121 (task-518 commit 1a): red evidence for the neighbourhoods source row lock
+# A refused commit attempt with only the lock file, the report-binding and report-shell-fields pins and the task file staged (lane mcreport518, 2026-12-07; message: test(126_maxbld_surface_standard): the neighbourhoods source lock, red first (task-518 commit 1a)).
+# The pre-commit typecheck refused it: project.ts has no neighbourhoods source kind yet (the lock src/tests/surfaces/report-neighbourhood-source.logic.test.ts). The report-binding pin (nine to ten sources) is a pin update; the new lock carries the red-first proof. Excerpt of the hook output:
+
+> buildo@0.1.0 typecheck
+> tsc --noEmit
+
+src/tests/surfaces/report-neighbourhood-source.logic.test.ts(91,77): error TS2367: This comparison appears to be unintentional because the types '"bylaw_resolution_lots" | "catalogue" | "coa_neighbours" | "parcels" | "user_input"' and '"neighbourhoods"' have no overlap.
+src/tests/surfaces/report-neighbourhood-source.logic.test.ts(92,41): error TS2367: This comparison appears to be unintentional because the types '"bylaw_resolution_lots" | "catalogue" | "coa_neighbours" | "parcels" | "user_input"' and '"neighbourhoods"' have no overlap.
+src/tests/surfaces/report-neighbourhood-source.logic.test.ts(92,75): error TS2339: Property 'column' does not exist on type 'never'.

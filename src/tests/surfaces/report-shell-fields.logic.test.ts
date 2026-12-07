@@ -128,6 +128,11 @@ describe('task-489 the parcels read of the About this lot rows', () => {
     expect(PARCEL_SQL).not.toBe('');
     expect(lotReadProblems(PARCEL_SQL)).toEqual([]);
   });
+  // task-518 (MF-121 commit 1a, dated 2026-12-07; RR-0866): the same one static statement also reads the lot's neighbourhood name, on the serial key
+  // neighbourhoods.id (migration 013:5) = parcels.neighbourhood_id (196:8); at most one row (a primary key).
+  it('PARCEL_SQL also holds the neighbourhood name subselect, keyed on neighbourhoods.id', () => {
+    expect(PARCEL_SQL.replace(/\s+/g, ' ')).toContain('(SELECT n.name FROM neighbourhoods n WHERE n.id = parcels.neighbourhood_id) AS neighbourhood_name');
+  });
   it('RED (planted): a bare read of a guarded column, or a bare exception_number, fails the same check', () => {
     for (const [r, col] of [[GUARDED_READS[0], 'is_through_lot'], [GUARDED_READS[1], 'is_irregular'], [GUARDED_READS[2], 'zoning_is_ambiguous'], [GUARDED_READS[3], 'exception_number']] as const) {
       const planted = PARCEL_SQL.replace(/\s+/g, ' ').replace(r as string, col);

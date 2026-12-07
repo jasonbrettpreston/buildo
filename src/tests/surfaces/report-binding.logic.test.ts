@@ -49,10 +49,13 @@ describe('FE-18 / Rule 20: the closed binding set (binding-sources.json)', () =>
   // date); prior pin: the seven sources below without it.
   // task-500 (MF-110 commit 3, dated 2026-12-04; RR-0667 "ASK 1 approved."): coa_neighbours joins (the neighbours answer; its contract
   // coa-neighbours-contract.json, lock report-neighbours-source.logic.test.ts); prior pin: the eight sources below without it.
-  it('names exactly the nine sources: catalogue, content, user_input, ad_slot, external_embed, parcels, contract, bylaw_resolution_lots, coa_neighbours (FE-18, FE-21, FE-23, FE-27, FE-32, FE-64)', () => {
+  // task-518 (MF-121 commit 1a, dated 2026-12-07; RR-0866, RR-0867 item 1): neighbourhoods joins (the About this lot Neighbourhood row, the lot's stored
+  // neighbourhood name; lock report-neighbourhood-source.logic.test.ts); prior pin: the nine sources below without it. A pin update, not red at the parent
+  // on its own (the new lock carries the red-first proof).
+  it('names exactly the ten sources: catalogue, content, user_input, ad_slot, external_embed, parcels, contract, bylaw_resolution_lots, coa_neighbours, neighbourhoods (FE-18, FE-21, FE-23, FE-27, FE-32, FE-64)', () => {
     const bs = readJson(BINDING);
     // MF-37 (FE-32): contract joins the set; RS-1 refuses it for REPORT fields (contract-binding.logic.test.ts).
-    expect(Object.keys(bs.sources).sort()).toEqual(['ad_slot', 'bylaw_resolution_lots', 'catalogue', 'coa_neighbours', 'content', 'contract', 'external_embed', 'parcels', 'user_input']);
+    expect(Object.keys(bs.sources).sort()).toEqual(['ad_slot', 'bylaw_resolution_lots', 'catalogue', 'coa_neighbours', 'content', 'contract', 'external_embed', 'neighbourhoods', 'parcels', 'user_input']);
   });
   it('the committed declaration binds every field and card to a source in the set, and RS-1 is green', () => {
     expect(RS.importError).toBeUndefined();
