@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-04T12:36:00Z'
+updated_date: '2026-12-07T20:58:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -63,4 +63,6 @@ Size: not measured; set at the plan stage (yesterday's estimates ran low: tasks 
 
 <!-- SECTION:NOTES:BEGIN -->
 DATED NOTE 2026-12-04 (board record by the orchestrator; RR-0744 (2026-12-04, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), operator, verbatim: "Proceed with the big board optimization recommendation"; RR-0544 (larger cards)): this card joins task-496 (the dev recompute that stores the fitted rows of tasks 486 and 494 in one run (the plan measured 60 new rows per lot at the pushed tip)); it is labelled dead and is no longer its own work. Its scope, acceptance lines and rulings are carried into task-496's plan at the plan stage; nothing of it is dropped without a line in that plan saying so.
+
+DATED NOTE 2026-12-07 (board record by the orchestrator; the O1 line of PLAN-188-v3 on task-188): the dev recompute that task-188's eight CoA answer rows need is owned by this card, as one more line of this dev re-run (RR-0709 item 2 form). Task-496's recompute is not re-run for task-188. Until that re-run, stored records read out of date and lots compute live at open. Dev waits for the operator's own typed GO.
 <!-- SECTION:NOTES:END -->

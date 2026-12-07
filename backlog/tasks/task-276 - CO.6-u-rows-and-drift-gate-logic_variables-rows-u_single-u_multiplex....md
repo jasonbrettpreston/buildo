@@ -5,6 +5,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-07T20:58:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -97,3 +98,9 @@ who (plan text): lane
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+DATED NOTE 2026-12-07 (board record by the orchestrator; the O1 line of PLAN-188-v3 on task-188; plan grounder note (g)): this card (CO.6) is the home of the suite AOR read and of the no_suite emission; task-188 stores the suite rows as Not yet evaluated and leaves both here. This card also amends lock L3 in the same commit that fits the factor (PLAN-188-v3: L3 is scoped to the unfitted state).
+<!-- SECTION:NOTES:END -->
