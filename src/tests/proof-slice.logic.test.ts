@@ -271,11 +271,13 @@ describe('T9 task-363 input guards: null suite, bad timeoutMs, unwritable --out 
     expect(lines).toHaveLength(1);
     expect(lines[0]).toMatch(/^proof-slice: .*EACCES/);
   });
-  it('the committed report-opens row is blocked by the live switch task-287, the design-fit row is unchanged', () => {
+  // task-345 (RR-0863 item 1): task-67 joins task-345; the design-fit row reads an empty blockedBy with its reason, so it stays green after task-345 is DONE.
+  it('the committed report-opens row is blocked by the live switch task-287, the design-fit row has no blocker and names its reason', () => {
     const data = JSON.parse(fs.readFileSync(path.join(REPO, 'scripts/analysis/proof-slices.json'), 'utf8')) as Record<string, { rows: Array<Record<string, any>> }>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON rows
     const byId = (id: string) => (data.S?.rows ?? []).find((r) => r.id === id);
     expect(byId('report-opens')?.notbuilt.blockedBy).toEqual(['task-287']);
-    expect(byId('design-fit')?.notbuilt.blockedBy).toEqual(['task-345', 'task-67']);
+    expect(byId('design-fit')?.notbuilt.blockedBy).toEqual([]);
+    expect(byId('design-fit')?.notbuilt.reason).toMatch(/generated gap table of task-345/);
   });
 });
 
