@@ -1,0 +1,29 @@
+{
+  "task": "MF-124",
+  "item": "The pictures migration and selector of task-502 (split from task-485): media_assets gains role (main, concept, blueprint) and concept_asset_id (a blueprint link to its concept, at most five, positions 1 to 5) in migration 341; five lot-size band edges are stored as settings; the pure chooser picks main pictures by corner lot, then fitted storeys, then frontage band, and concepts by corner lot, then storeys, then lot-size band. No page part is bound or drawn; task-485 draws the pictures.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-07",
+  "head": "prereg 1 (round 254) and this record in commit 0 (records only); the tests land red first, then the code; the migration is applied only by the job MF124-341 on the operator typed GO",
+  "cards": [
+    "Operator, verbatim (RR-0874): \"The three images are the main image (generated from the picture tuner - creating now), 3D concepts - which will be professional photos and then the blueprints which may go with some of these 3D concepts. May have more than one blueprint with a #D concept photo or none. Maximum five\"",
+    "Operator, verbatim (RR-0877): \"between size and corner lot.  Corner lot would come first. ... With the 3D concept - images it would be corner lot, X stories, this size and then styling (here we want to vary - to give the user different options)\"",
+    "Operator, verbatim (IMG-1 b): \"Under 1000 sq ft 1000-2000,2000-3000,3000-4000, 4000-5000, 5000+\""
+  ],
+  "plan": "The task-502 Implementation Plan (PLAN-502-v3: the folds of plan review round 1 and RR-0877), reviewed by the repo review tool on the task-502 context file (the plan lens set over the rule lists and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-502/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: plan section 4.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-07/mcrecords502/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "task-485: the page draws the main image, the concept carousel and the blueprint link; the upload route, list, contract kinds and descriptors learn role and blueprint before the first blueprint row; the delete route removes blueprints before their concept (ON DELETE RESTRICT)",
+    "job MF124-341: rehearsed on the test stack with the real hooks, then applied on dev on the operator typed GO (RR-0709)"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-07/mcrecords502/",
+  "notes": []
+}
