@@ -1,0 +1,114 @@
+{
+ "$comment": "Pre-registration, task MF-113 (task-503, Option 1 on the report page: the From above, From the side and All the numbers values bound to the pitched fitted rows task-495 stores, and the Option 5 and Option 6 report names; lane mcreport503), prereg 2, round 247 (claimed in ~/Buildo-scratch/ids/round-247, owner written by the orchestrator 2026-12-06), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-503 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-113-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine, server, SQL or contract path is touched (task-495 is BUILT; the dev recompute is task-496), so every CoA total below is copied by script from prereg-MB-118-2.json (round 248, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only (arm-C McFrontend judgement), the RULED set of prereg-MF-113-1: FE-05 (no maths in the UI), FE-06 (honest display; the null dash where a pitched row is absent), FE-07 (every target renders the same declaration), FE-18 (every displayed field binds to a source in the closed set), FE-24 (the renderer throws on an unknown field), FE-30 (report fields are generated from the catalogue), FE-34 (the page contract), FE-42 (lot-view labels wait for parts that carry a field; fail closed). The surface moves the plan expects are in expected_other_moves.",
+ "schema": "coa-round-prereg-v1",
+ "round": 247,
+ "task": "MF-113",
+ "increment": "1",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-07",
+  "FE-18",
+  "FE-24",
+  "FE-30",
+  "FE-34",
+  "FE-42"
+ ],
+ "rulings": [
+  "RR-0777 (MD:4068, \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"): Option 5 reads Garden Suite + Detached House; the seven pitched rows show in All the numbers; the landing sample keeps its names",
+  "RR-0772 (MD:4038, \"yes Question: shall Option 6 become\"): Option 6 reads Laneway Suite + Detached House in the report",
+  "RR-0730 (MD:3761-3764, \"yes to all\"; recorded Q1 both storeys rows stay): the face keeps Storeys below the main walls; Q3 the null dash where a row is absent",
+  "RR-0794 (MD:4171, \"obviously the current one\") and RR-0797 (MD:4188, \"Go\"): the approved report is draft v3; the side label side.walls reads Main wall height (B-current.html:1105, :1176)",
+  "RR-0705 (MD:3635) and RR-0706 (MD:3639, \"They all get the same treatment even the About the Lot\"): every face length shows both units, feet first (len_ft_m_paren)",
+  "RR-0661 A2 (MD:3376): Sides and the version line keep Not yet available (no stored source)",
+  "RR-0786 b (MD:4122-4126, \"This is approved as well.\"): task-496 one dev recompute pass stores the pitched rows; the fold of this card waits for it",
+  "RR-0773 (MD:4044, \"1. recommendation 2. recommendation\"): the phone keeps its own copy of the names, guarded by a test"
+ ],
+ "plan_ref": "backlog task-503 Implementation Plan (PLAN-503-v4, plan review rounds 1 and 2); docs/reports/reviews/task-503/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "commit 1: report-page.logic.test.ts T1 (o1 face table on the pitched fields, planted refusals), T2 (o1 sheet rows), T3 (the ONE pending set of five), T4 (the producer on A0175, the refused-row dash, the Width and Front only case), T5 (fixture presence and twins, null on page_all_null); report-page.ui.test.tsx T6; admin-report-preview-live T7 (o1 row keys counted in the G25f loop); customer-report-read T8; report-record T9 (RECORD_FIELDS 19 to 26); red first (FE-05, FE-06, FE-07, FE-18, FE-34, FE-42)",
+  "commit 2: report-page.logic.test.ts N1 (the Option 5 and Option 6 titles) and N4 (side.walls Main wall height); trackedScreens.golden.test.ts N2; task-499 BC5 N3 unchanged; report-page.ui.test.tsx N4 on every target; red first"
+ ],
+ "expected_other_moves": [
+  "section o1 of report-page.json: 16 value parts bound (9 face, 7 All the numbers rows) to storeys_fit_pitched, wall_storeys_fit_pitched, footprint_fit_pitched_m2, depth_fit_pitched_m, height_fit_pitched_m, rear_yard_fit_pitched_m, main_wall_height_fit_pitched_m, front_rear_wall_width_m and front_setback_used_m; Sides, Coverage, FSI and the version line stay pending",
+  "the record gains the seven pitched fields (RECORD_FIELDS 19 to 26; RECORD_SHAPE_SHA moves)",
+  "page-text.json: option.o5.title Garden Suite + Detached House, option.o6.title Laneway Suite + Detached House, side.walls Main wall height; the generated presentation and declaration provenance follow",
+  "F17 and F02 phone copies of the names and their generated copies; the tracked goldens and their phone copy follow",
+  "the report and page goldens and the landing sample fingerprint follow their generators; Spec 126 gains one dated note"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every oracle file; every engine, server, SQL and contract file; the landing sample names (RR-0777 c)"
+}
