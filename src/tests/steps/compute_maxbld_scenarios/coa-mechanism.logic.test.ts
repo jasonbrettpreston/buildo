@@ -125,7 +125,7 @@ describe('K1: the hand key (coa-rows.json)', () => {
       for (const id of SIZE) {
         const r = runOne(id, input, s, { rows: { gfa_max_m2: c.gfa } });
         const reason = c.reason === 'unfitted' ? unfitted(t) : c.reason;
-        expect([t, id, r.status, r.value, c.status === 'not_buildable' ? null : r.reason]).toEqual([t, id, c.status, null, reason]);
+        expect([t, id, r.status, r.value, r.reason]).toEqual([t, id, c.status, null, reason]);
       }
       const st = runOne('coa_status', input, s, { rows: { gfa_max_m2: c.gfa } });
       expect([t, st.status, st.reason, st.value]).toEqual([t, 'not_evaluated', unfitted(t), null]);

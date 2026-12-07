@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine188'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-07T23:23:00Z'
+updated_date: '2026-12-07T23:31:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -597,4 +597,6 @@ DATED NOTE 2026-12-07 (lane mcengine188, task-188 commit D, stage 4; deviation, 
 DATED NOTE 2026-12-07 (lane mcengine188, task-188 commit D, stage 6; no plan change): src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts (the 65 -> 70 count pin of the stage-4 note) is now declared on the Files line itself. The stage-4 note alone did not do it: check-task-files reads the card's Files: line, not its notes, and refused commit D naming this path. One path appended, by the backlog CLI, in the stage-3 form used for the RS-1 paths.
 
 2026-12-07 lane mcengine188: STATION PASS on da969d998 (~/Buildo-scratch/push-station/pass/da969d998eb7c7fc1b3608e3fd81e597bccb624e.pass). Output review round 1: the code-review lens on the whole range (check-lane-close --review-diff task-188, 36 files, 131,074 characters) cut by lens-input into two parts, context context-r2.md (made from the merged card; the earlier untracked r2 built from the old card was never committed and was moved out of the worktree). The reviewers see the four lane-level deviations through the Implementation Notes section: the RS-1 text-row list, the inventory stamp, the W6 line in rows.js, and the increment3 count pin with its Files line entry. 11 findings (MED 3, LOW 6, NIT 2) listed in docs/reports/lanes/2026-12-07/mcengine188/FINDINGS.md; none triaged or folded; grounder owed.
+
+DATED NOTE 2026-12-07 (lane mcengine188, task-188 output review round 1 fix, stage 7; no plan change): the separate output grounder Sonnet-Rule-O188 confirmed out-code-review-p2#2 (MED) with fold fix, test only. coa-mechanism.logic.test.ts:128 now reads the engine reason on every planted-gfa case, the not_buildable plant included (it was forced to null). The other six confirmed ids are piled. Test only: round 1 stands with no round 2 once the station pass on the fix commit is committed as STATION.pass.
 <!-- SECTION:NOTES:END -->
