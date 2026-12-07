@@ -1,0 +1,144 @@
+{
+ "$comment": "Pre-registration, task MB-119 (task-507; lane mcengine507), prereg 2, round 252 (claimed in ~/Buildo-scratch/ids/round-252 by the orchestrator), committed alone with the task file directly below the build commit C, because the commit-time McBylaws gate cite arm refused the build commit against prereg 1: \"FAIL:C:not-ruled:core.3\" and \"FAIL:C:not-ruled:core.11\". prereg-MB-119-1.json (round 251) listed the two Spec 132 handbook clauses core.3 and core.11 in rules, and they are not register rows (cite-parse.mjs ROW_HEAD_RE); this prereg drops them from rules and names them as text in plan_ref (the prereg-MB-117-2.json precedent, a76f2aa7c). prereg-MB-119-1.json is not edited and stays. Every other key is copied from prereg 1 unchanged: increment \"1\", task MB-119, no by-law move, every CoA total from prereg-MB-117-2.json (round 250).",
+ "schema": "coa-round-prereg-v1",
+ "round": 252,
+ "task": "MB-119",
+ "increment": "1",
+ "rules": [
+  "M-64",
+  "M-246",
+  "M-476",
+  "R-EP",
+  "R-JP"
+ ],
+ "rulings": [
+  "RR-0786 a (MD:4122-4126; \"This is approved as well.\"): task-507 builds all five Spec 78 P5.11 scenario counters, the two breakdown counters designed in the plan first",
+  "RR-0843 (MD heading RR-0843, \"d and yes\"): the storage yes stands (the capture may report storage over the 1,650 MiB line and pass); the (d) half is replaced by RR-0844",
+  "RR-0844 (MD heading RR-0844, \"a\"): the full design now: the five counters and the two breakdowns, with the setting and migration 340",
+  "RR-0845 (MD heading RR-0845, \"yes and yes\"): the GO-2 dev session applies migration 340 first, then the recompute, both rehearsed together on the test stack; the size ruling is two parts, bound 110,000, stop 200,000"
+ ],
+ "plan_ref": "backlog task-507 Implementation Plan (PLAN-507-v6, folds of plan review round 1); docs/reports/reviews/task-507/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md; the Spec 132 step handbook clauses this card rests on, named here as text because they are not register rows: core.3 (every declared emit present on every run, an empty cursor reading 0) and core.11 (emits stay flat; dynamic-keyed telemetry rides a check row's detail, capped by a variable)",
+ "census": {
+  "scenario": "one lot x one declared new-build type t (the six non-renovation rows of building-types.json); P = the permission row (permitted) of t.permission_of; H = the principal envelope row of t (gfa_max_m2 on the three principal types, addon_main_gfa_m2 on the three garden-suite types)",
+  "scenarios_computed": "t emitted at least one row for the lot",
+  "scenarios_permitted": "P.status permitted",
+  "scenarios_not_permitted": "P.status not_permitted; tally not_permitted_by_clause keyed by P.reason (the clause, or lot_gate:<gate>)",
+  "scenarios_not_buildable": "P permitted and H.status not_buildable; once per scenario (Spec 78:556)",
+  "scenarios_not_evaluated": "P not_evaluated (key P.reason), P absent or P permitted and H absent (key missing_input:absent_target), P permitted and H not_evaluated (key H.reason), or P outside the three words (key P.reason, else the status word); tally not_evaluated_by_reason",
+  "identities": "computed = permitted + not_permitted + P_ne; permitted >= not_buildable + H_ne; not_evaluated = P_ne + H_ne",
+  "check_row": "scenario_census, INFO, value = scenarios_computed, detail = the five counts and the two tallies capped by compute_maxbld_scenarios_max_detail_keys (default 50, bounds 1 to 200), count desc then key, each with its truncated flag"
+ },
+ "oracle": {
+  "file": "src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts (cases S1 to S18, hand-derived on planted fixtures and on golden lots 6640 and 119522 of src/tests/fixtures/layer3/golden-25 through the step's own materializeRows)",
+  "lines": [
+   "S3 planted 1-unit fixture (units-branches form: F = 40 m2, 2 wall storeys, units_max 1, headline candidates 80 / 75 / 70, perm code 0): detached_houseplex permitted, unit_count computed 1, gfa_max_m2 not_buildable: computed 1, permitted 1, not_buildable 1; detached_house (bt_units 1) and house_with_secondary_suite (bt_units 2) on the same inputs: gfa_max_m2 computed 80, not_buildable 0 each",
+   "S4 golden lot 6640 with frontage 3.8 m (0.45 m side setbacks): every one of the six types permitted and its principal envelope row not_buildable: detached_house not_buildable 1; the page: computed 6, permitted 6, not_buildable 6, not_permitted 0, not_evaluated 0",
+   "S5 golden lot 6640 with frontage 12 m: every principal envelope row computed: computed 6, permitted 6, not_buildable 0 (the key present, 0), beside S3 houseplex 1",
+   "S6 planted P not_permitted 10.20.20.40(1) with H not_buildable: not_permitted 1, not_permitted_by_clause {10.20.20.40(1): 1}, not_buildable 0, permitted 0",
+   "S7 planted P not_evaluated no_candidate: not_evaluated 1, not_evaluated_by_reason {no_candidate: 1}",
+   "S8 planted P permitted, H not_evaluated missing_input:lot_area_m2: permitted 1, not_evaluated 1, {missing_input:lot_area_m2: 1}",
+   "S9 planted P permitted, gfa_max_m2, footprint_max_m2 and buildable_width_m not_buildable: not_buildable 1",
+   "S10 planted detached_house permitted with gfa_max_m2 computed, detached_house_garden_suite addon_main_gfa_m2 not_buildable: computed 2, permitted 2, not_buildable 1; detached_houseplex permitted with gfa_max_m2 not_buildable and detached_houseplex_garden_suite addon_main_gfa_m2 not_buildable: not_buildable 2",
+   "S11 planted detached_house_garden_suite rows with no detached_house rows: computed 1, permitted 0, not_evaluated 1, {missing_input:absent_target: 1}",
+   "S12 planted lot 1 (P not_evaluated no_candidate on detached_house, no P on detached_houseplex, P not_applicable on house_with_secondary_suite, and the two garden-suite types of the first and third): computed 5, permitted 0, not_permitted 0, not_buildable 0, not_evaluated 5, {no_candidate: 2, missing_input:absent_target: 1, not_applicable: 2}; lot 2 (detached_house permitted with no H, detached_houseplex permitted with H not_buildable, house_with_secondary_suite not_permitted x, detached_house_garden_suite with H not_evaluated r1): computed 4, permitted 3, not_permitted 1, not_buildable 1, not_evaluated 2; the three identities hold on both lots against the test oracle P_ne, H_ne",
+   "S13 golden lots 6640 (frontage 3.8 m) and 119522 through materializeRows: computed 12, permitted 12, not_buildable 6, not_evaluated 6, not_evaluated_by_reason {unlimited_in_arithmetic: 6}, not_permitted_by_clause {}; equal to the per-lot sums",
+   "S14 the empty page: the five counters 0, the two tallies {}; the check row value 0, both truncated flags false",
+   "S15 compute() records_meta: exactly the eight flat declared emits, no object",
+   "S16 cap 1 on a two-key tally: one key shown, truncated true; order count desc then key; two batches {x: 3, y: 2} + {y: 2, z: 1} summed per key then capped at 1: {y: 4}; value = detail.scenarios_computed = computed; materializeRows returns the rows with the cap setting absent from ctx.config",
+   "S17 formula:unit_count:increment_3 off: the S3 houseplex gfa_max_m2 computed 80, not_buildable 0; building-types.json without scenario_census: censusDeclaration throws, materializeParcels throws on a page and on the empty page",
+   "S18 permitted row with perm gate lot_area_out_of_range: not_permitted lot_gate:lot_area_out_of_range: not_permitted 1, not_permitted_by_clause {lot_gate:lot_area_out_of_range: 1}"
+  ]
+ },
+ "expected_tests": [
+  "src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts (new, red first: S1 to S18; red at its designed assertion, the census keys and exports absent)",
+  "src/tests/migration-340-compute-maxbld-scenarios-max-detail-keys.infra.test.ts (new, red first: migration 340 read as text, the 339 test form; the seed pin default 50, min 1, max 200, group Source Ingestion)",
+  "src/tests/property/scenario-census.property.test.ts (new, red first: the three identities and the batch-split sum over any mixed set of statuses)",
+  "named re-pins: layer3-catalogue (the buildingTypes sha), control-panel (+ compute_maxbld_scenarios_max_detail_keys in the expected keys)"
+ ],
+ "expected_repin": [
+  "docs/reference/bylaw-layer2-input.json table_version; maxbld-amendment-index.json layer2_table_version (building-types.json moves)",
+  "expected-172.json and expected-4d.json inputs.table_version only (totals equal); MB-27L2-G-STOR.json table_version",
+  "logic-variables-registry.md, logic-variable-groups.json and the report field inventory regenerated",
+  "the test re-pins listed in expected_tests"
+ ],
+ "expected_before_totals_source": "prereg-MB-117-2.json (round 250, the newest MB prereg on the tip carrying totals)",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_floors": "no floor line moves; floors-172.json unchanged",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every existing golden-25 row value on all twelve building types (status, value, reason, flags, clauses); the report declaration, catalogue-fields.json and the report fixtures",
+ "expected_value_changes": [],
+ "expected_value_changes_notes": [
+  "dev (after migration 340 is rehearsed with the recompute on the test stack and applied on dev with the operator typed GO, GO-2 task-496; not run by this lane): no row value moves; building_types_sha is in content_sha, so every stored row is rewritten once; records_meta gains the five counters and the audit table the scenario_census row"
+ ]
+}
