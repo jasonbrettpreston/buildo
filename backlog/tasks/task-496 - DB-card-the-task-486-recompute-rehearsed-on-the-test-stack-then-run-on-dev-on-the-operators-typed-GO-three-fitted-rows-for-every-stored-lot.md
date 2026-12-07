@@ -3,10 +3,11 @@ id: TASK-496
 title: >-
   DB card: the task-486 recompute, rehearsed on the test stack then run on dev
   on the operator's typed GO (three fitted rows for every stored lot)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcdb496'
 created_date: '2026-12-03T14:58:00Z'
-updated_date: '2026-12-07T13:50:00Z'
+updated_date: '2026-12-07T14:04:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -17,6 +18,17 @@ dependencies:
   - TASK-507
   - TASK-508
   - TASK-130
+references:
+  - docs/reports/reviews/task-496/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-496/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-496/seat-integration-1.md
+  - docs/reports/reviews/task-496/seat-reality-check-1.md
+  - docs/reports/reviews/task-496/seat-regression-1.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 3980
@@ -65,9 +77,9 @@ Size: a job folder and records; no review-range diff expected.
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-# PLAN-496-v4: GO-2, migration 340 then the one recompute, rehearsed on the test stack, then run on dev block by block on the operator's typed GO (task-496)
-Planner, read-only, 2026-12-07. Board head 013fc1d66 (wf2/board). Since v3's head only the task-496 card file changed. I re-read every cite at this head.
-I ran nothing against any database. What I did run, all read-only on files with output to stdout only:
+# PLAN-496-v5: GO-2, migration 340 then the one recompute, rehearsed on the test stack, then run on dev block by block on the operator's typed GO (task-496)
+Planner, read-only, 2026-12-07. Board head 3a42d5fac (wf2/board). Since v4's head (013fc1d66) only records changed (backlog and review files; no scripts, migrations or src). I re-read every cite at this head. I ran nothing against any database.
+What I did run, all read-only on files with output to stdout only:
 - rowcheck.cjs, once;
 - awk, cut, grep and sort on the row dumps and the start copy;
 - git rev-list and git hash-object.
@@ -79,12 +91,12 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - task-507 is folded at cc64627fb. The commits after it change only records.
 - Nothing from task-130 or task-507 is on origin. origin/wf1/mb-rulings is e256c0d85. The board is 141 commits ahead at 013fc1d66; the pin is 137 ahead (git rev-list --count origin/wf1/mb-rulings..cc64627fb). RR-0856 1 B rules no push before task-503 folds (MD:4540-4542).
 - The diff from a8e422cdb to cc64627fb is 134 files, because task-507's patch was committed. What matters is that MB119-RECAP's capture tree (a8e422cdb plus the pinned patch) is blob-equal to cc64627fb for every compute input (git hash-object on cap/ against git rev-parse cc64627fb):
-- the compute module, catalogue.js and the descriptor;
-- building-types.json, logic_variables.json and layer3-catalogue.json;
-- bylaw-layer2-input.json;
-- migrations 339 and 340;
-- golden-25 expected.jsonl;
-- scripts/lib/step/index.js (the grounder's check).
+  - the compute module, catalogue.js and the descriptor;
+  - building-types.json, logic_variables.json and layer3-catalogue.json;
+  - bylaw-layer2-input.json;
+  - migrations 339 and 340;
+  - golden-25 expected.jsonl;
+  - scripts/lib/step/index.js (the grounder's check).
 
 **The test stack now.**
 - 804,899 rows, fingerprint 228fcf9d2344cf838c221a348bdf4f75 (MB119-RECAP teststack/PASS.txt:2, :12).
@@ -134,15 +146,15 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 ## 1. The dev start state
 - Files cannot give dev's current fingerprint, rows, lot stamps, run-gate row or sessions. Precedent: MB118-339 and MF110-338 read dev only inside c1, after the GO.
 - The read-only set (Q2), one read-only session, no lock, while the dev database lock is empty:
-- fingerprint, rows, lots, per lot, per type, and the layer2_table_version of the rows;
-- schema_migrations 338, 339 and 340 with checksums;
-- the two migration keys;
-- the 36 declared settings values present before 340 (37 after);
-- the lot stamp pair and count;
-- the eight Layer 2 row counts and the Layer 2 table sizes in MiB;
-- the run-gate row (MB119 c1.zsh:62);
-- the dev-only probes: the pg_stat_activity query of MB119 expect.zsh:107-111 pointed at supabase_db_Buildo, `show dynamic_shared_memory_type`, pgtriple (D-83) and hp;
-- storage.
+  - fingerprint, rows, lots, per lot, per type, and the layer2_table_version of the rows;
+  - schema_migrations 338, 339 and 340 with checksums;
+  - the two migration keys;
+  - the 36 declared settings values present before 340 (37 after);
+  - the lot stamp pair and count;
+  - the eight Layer 2 row counts and the Layer 2 table sizes in MiB;
+  - the run-gate row (MB119 c1.zsh:62);
+  - the dev-only probes: the pg_stat_activity query of MB119 expect.zsh:107-111 pointed at supabase_db_Buildo, `show dynamic_shared_memory_type`, pgtriple (D-83) and hp;
+  - storage.
 - Dev's Layer 2 storage, END_FP and the census are expected to equal the test stack's. c1 checks the inputs they depend on (settings, lot stamps, Layer 2 counts), and c3 checks END_FP and the census.
 - Who: the orchestrator, only if Q2 is yes. Otherwise the same checks run in dev c1 after the GO, before any lock, and refuse with nothing written.
 
@@ -181,6 +193,10 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
 **The form.**
 - The MB119 blocks c1, c2, c3, c4, r-release, r-restore and r-keep are run by hand, one by one, on both targets. This is the MB118-339, MF110-338 and _common dev-job form.
+- Every block, p0 and every STOP-NOTE line is always run by absolute path, in the form `zsh -f ~/Buildo-scratch/dbjobs/MB119-GO2/blocks/c2.zsh`. rehearse.zsh runs them in the same form.
+  - Why: expect.zsh:115 (cap_alive) tests that the step's command line contains blocks/c2.zsh, and the step runs in a subshell of c2 (c2.zsh:61-62).
+  - So a relative `zsh -f c2.zsh` makes cap_alive false, and c2.zsh:63 dies to r-restore 20 s after the step starts, with the step alive.
+  - MB119's driver always ran the blocks as `zsh -f $NB/$b.zsh` (job.zsh:146), so this never showed there.
 - There is no job.zsh driver, no start.zsh and no status.zsh.
 - No file exports GO or JOB_TARGET. They come only from the environment of whoever runs the blocks: rehearse.zsh on the test stack, the operator on dev.
 - An unset JOB_TARGET refuses. lib.zsh:13 and :21 default to the dev lock and the dev env file, so the expect.zsh switch must not default.
@@ -212,11 +228,11 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 | expect.zsh:77-87 | next_for | adds p0-lock, p0-copy, p0-mig, p0-load → p0; capture → c2 kept |
 | expect.zsh:94 | r-restore accepts any STOP | dev: the STOP must name r-restore (_common r-restore.zsh:13); test stack: also from step verified, with no STOP (the rehearsal drill) |
 | expect.zsh:104-113 | capture_running | kept: pgrep "capture-step-g…\|compute-maxbld-s[c]enarios" (it also matches the bare step), plus the session query on $DBCONT counting usename = 'postgres' in any non-idle state |
-| expect.zsh:115-116 | cap_alive, cap_done | kept: cap.pid, cap.out, and the command contains blocks/c2.zsh |
+| expect.zsh:115-116 | cap_alive, cap_done | kept: cap.pid, cap.out, and the command contains blocks/c2.zsh; the match also accepts a command containing c2.zsh, so a relative start cannot break it |
 | expect.zsh:119-120 | SUITE_OWNER owner-mb119recap-…, message | owner-mb119go2-$JOB_TARGET; "MB119-GO2" |
 | expect.zsh:134 | census.cjs sql $CAP | census.cjs sql $WT |
 | expect.zsh:141-148 | fill_check with PATCH_SHA and patch_ok | PATCH removed; START_FP and END_FP must be 32 hex; keys_ok covers the new key files |
-| expect.zsh (new) | — | send_lock redefined after lib: prints and writes $NS/STOP-NOTE.txt with the exact next line for the marker's file |
+| expect.zsh (new) | — | send_lock redefined after lib: prints and writes $NS/STOP-NOTE.txt with the exact next line for the marker's file, by absolute path (`zsh -f ~/Buildo-scratch/dbjobs/MB119-GO2/blocks/<file>.zsh`) |
 | c1.zsh:8 | literal GO, "runs only from job.zsh" | `[ "$GO" = "$GO_WANT" ]` after sourcing expect, before any lock |
 | c1.zsh (new, after expect) | — | source rehearsal-gate.zsh with RG_JOB=$NI, RG_REPO=$WT, RG_BRANCH=HEAD (common.zsh:76) |
 | c1.zsh:15-25 | mktree, TREE_TV, keys.cjs on $CAP | tree_ok refuse; BRANCH ancestry (_common c1.zsh:19); migration blobs from $WT; tree_pair $WT = TREE_TV\|LOT_EV; keys.cjs --dir $WT = KEYS_NEW |
@@ -261,6 +277,7 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 | r-restore.zsh:38 | aside list with CENSUS_EXP | CENSUS_EXP removed; cap.out and cap.pid kept |
 | r-release.zsh:5, :8, :17 | GO; cd; aside list | $GO_WANT; cd $WT; CENSUS_EXP removed |
 | r-keep.zsh:6 | literal GO | $GO_WANT |
+| comments and messages, for example c1.zsh:2-6, :57, :104; c2.zsh:2-9, :88; c3.zsh:98; c4.zsh:3, :9-10 | text naming the driver, undo, rerun-zero or teststack/ paths | reworded to this job's form; nothing functional changes |
 | restore.sql.txt:18 | `DELETE FROM pipeline_runs WHERE id > @@PR0@@;` | `... AND pipeline = 'compute_maxbld_scenarios';` |
 | snap.sql.txt:12 | count of pipeline_runs id > PR0 | the same, AND pipeline = 'compute_maxbld_scenarios' (lines 10-11, id <= PR0, unchanged) |
 | census.cjs derive | accepts empty groups | refuses empty groups, or computed ≠ 11,526 (idem#1) |
@@ -289,25 +306,25 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 **Pins.**
 - MOVES_WANT: the five rows of section 0, each with status, value, unit and flags text before and after. They are derived by the lane's first dry test (rowcheck plus the listing on the two files), then typed into keys/moves-want.tsv.
 - AUDIT_WANT, from the catalogue at PIN (layer3-catalogue.json:139-152):
-- 0 for all nine asserted pairs: :140, :141, :142, :145, :146, :149, :150, :151 and :152 (main_wall_height_fit_pitched_m/fitted_main_wall_above_max);
-- pinned exact counts for the two kind-expected pairs: :144 addon_storeys_fit/fitted_storeys_above_max (RR-0740 item 2) and :148 wall_storeys_fit_pitched/fitted_ridge_runs_other_way (RR-0741). The orchestrator takes them by one read-only count on the test stack's post rows before p0, and the lane types them in before the pin. If any asserted pair is not 0, stop and report.
-- The warn rows :143, :147, :153 and :154 are recorded, not pinned. :153 asks for its count "at the dev re-run count once task-496 has run", so c3 prints it to PASS.txt for the operator's review.
+  - 0 for all nine asserted pairs: :140, :141, :142, :145, :146, :149, :150, :151 and :152 (main_wall_height_fit_pitched_m/fitted_main_wall_above_max);
+  - pinned exact counts for the two kind-expected pairs: :144 addon_storeys_fit/fitted_storeys_above_max (RR-0740 item 2) and :148 wall_storeys_fit_pitched/fitted_ridge_runs_other_way (RR-0741). The orchestrator takes them by one read-only count on the test stack's post rows before p0, and the lane types them in before the pin. If any asserted pair is not 0, stop and report.
+  - The warn rows :143, :147, :153 and :154 are recorded, not pinned. :153 asks for its count "at the dev re-run count once task-496 has run", so c3 prints it to PASS.txt for the operator's review.
 - CENSUS_WANT: counters 11526/11502/24/38/6, P_ne 0, H_ne 6, and the tallies (MB119 c3-census-post.json).
 - SETTINGS_WANT: the MB119 run 1 records_meta config (teststack/c3-run1-meta.json) without 340's key, 36 values.
 - END_FP, RUN1_WANT, START_FP and START_L2TV as above.
 - POLL_MAX 180, which is 3 h. This is a planner estimate, about 2.5 times the 4,226 s that MB119 took from c2 start to complete rows (job.log:629).
-- On expiry c2 dies with the marker "→ next: c2", the step left running. The person re-runs c2, which resumes polling.
-- There is no code path from expiry to a restore. Form B has no driver, so regression#4's driver path is moot.
+  - On expiry c2 dies with the marker "→ next: c2", the step left running. The person re-runs c2, which resumes polling.
+  - There is no code path from expiry to a restore. Form B has no driver, so regression#4's driver path is moot.
 
 **p0 (a block of the pinned set; test stack only).**
 - Refuses with JOB_TARGET=dev, a wrong token, a BLOCKS.sha256 mismatch, hp not equal to 127.0.0.1:55322/postgres, idle_or, a held test-stack lock, or a held suite lock.
 - It is run by rehearse.zsh. It takes both locks with night_start and step markers p0-lock, p0-copy, p0-mig and p0-load, and the STOP table entries above.
 - Steps:
-1. \copy the current table to pre-p0-post-table.copy with its sha, and its fingerprint to a file.
-2. 339 by `migrate.js --only=339` if absent, dry run first, then checksum and value|md5 2|6e03f8d8.
-3. Before any DELETE: the source copy's sha, its pinned line count, and 17 columns on every line (the DBJ-FIX lesson, MD:455).
-4. One transaction: DELETE; \copy from the source; a DO block that checks the count and fingerprint and RAISEs EXCEPTION before COMMIT unless they equal the source's (624,325 and 419a9d75; for SRC=post, 804,899 and END_FP); COMMIT.
-5. Release.
+  1. \copy the current table to pre-p0-post-table.copy with its sha, and its fingerprint to a file.
+  2. 339 by `migrate.js --only=339` if absent, dry run first, then checksum and value|md5 2|6e03f8d8.
+  3. Before any DELETE: the source copy's sha, its pinned line count, and 17 columns on every line (the DBJ-FIX lesson, MD:455).
+  4. One transaction: DELETE; \copy from the source; a DO block that checks the count and fingerprint and RAISEs EXCEPTION before COMMIT unless they equal the source's (624,325 and 419a9d75; for SRC=post, 804,899 and END_FP); COMMIT.
+  5. Release.
 - A failure keeps the lock with the marker "→ next: p0". p0 is re-run, and the transaction leaves either the old or the new table.
 - Dry tests: a short copy, and a wrong host.
 
@@ -327,13 +344,13 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - 37 keys present; retired keys gone.
 - Pre-start: the table untouched (START_FP); the lot stamps; no step running; tree_ok just before the start.
 - ONE pass (RR-0786 c, MD:4125; task-143 notes :96).
-- runcap runs inside a subshell of blocks/c2.zsh that ignores HUP (c2.zsh:61), writing cap.pid and cap.out.
-- CLEAN_DB is env -i, so PIPELINE_CHAIN is unset (the harness's --chain=none, capture-step-golden.js:861).
-- It is polled by pid every 60 s, with a progress line every 10 min.
+  - runcap runs inside a subshell of blocks/c2.zsh that ignores HUP (c2.zsh:61), writing cap.pid and cap.out.
+  - CLEAN_DB is env -i, so PIPELINE_CHAIN is unset (the harness's --chain=none, capture-step-golden.js:861).
+  - It is polled by pid every 60 s, with a progress line every 10 min.
 - The run must end RC=0. Then, before the vacuum:
-- exactly one pipeline_runs row id > PR0 with pipeline 'compute_maxbld_scenarios', status completed, records_total 1921;
-- cap.out is read for advisory_lock_held_elsewhere, and a contention skip is reported as such (index.js:7790);
-- rows_back is 804,899.
+  - exactly one pipeline_runs row id > PR0 with pipeline 'compute_maxbld_scenarios', status completed, records_total 1921;
+  - cap.out is read for advisory_lock_held_elsewhere, and a contention skip is reported as such (index.js:7790);
+  - rows_back is 804,899.
 - VACUUM FULL with lock_timeout 60 s (an ACCESS EXCLUSIVE lock for seconds; about 1.1 GB temporary). A timeout dies c2 (operational); re-running c2 resumes from step capture (c2.zsh:66-88).
 
 **c3 (read-only; these checks are the tests).**
@@ -344,10 +361,10 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - Exactly one run, completed, = RUN1_WANT.
 - 339 and 340 pinned.
 - Census: derive over the post table by census.cjs with the $WT declaration. `census.cjs check CENSUS_WANT <run1 records_meta by SQL> <post derive>` compares, tallies included:
-- the five counters;
-- the scenario_census audit row (INFO, truncated false, no undeclared key);
-- the identities with P_ne and H_ne;
-- the post derivation against CENSUS_WANT.
+  - the five counters;
+  - the scenario_census audit row (INFO, truncated false, no undeclared key);
+  - the identities with P_ne and H_ne;
+  - the post derivation against CENSUS_WANT.
 - Golden 25: 150 of 150 on $WT.
 - Lot 173273, detached_house, computed: round(rear_yard_fit_m, 5) 16.01136, wall_storeys_fit 2, main_wall_height_fit_m 5.236. The seven pitched values go to PASS.txt.
 - The audit counts = AUDIT_WANT. This is new code in the port, reading the table's reason column.
@@ -361,6 +378,7 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - On either target a failed block dies with its marker and STOP-NOTE.txt, keeps the lock, and runs nothing more.
 - On dev, only the operator runs r-restore, and only when the marker names it. Automatic restore stays a test-stack form (RR-0779 item 2). It would need a new ruling on dev.
 - If the terminal closes during c2's mig or run steps (seconds long), next_for gives r-restore (expect.zsh:80).
+- A restore does not vacuum; the restored table is left to autovacuum.
 
 **Locks.**
 - The suite lock is held from c1 to c4, r-release or r-restore: about 90 min in the rehearsal and about 70 min at the GO.
@@ -371,20 +389,20 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - Sources expect.zsh, not a driver. Sets WT, MIGN=340 and the two-migration pins.
 - Keeps MB118-339 rehearse.zsh:22-24: refuse on a held dblock-teststack, a held suite lock, or an existing hooks tree. The M14 guard (:20-21) and the m14_rehearsal_pass_sha256 line are dropped.
 - Steps:
-1. R0, only when the stack's fingerprint differs from START_FP: c1 must refuse with nothing written. Otherwise "R0 already shown" is recorded, and the lane's dry test with a wrong START_FP proves the refusal.
-2. p0.
-3. c1, c2 and c3, run exactly as the operator runs them, with timings and the _common vitest wait.
-4. The hooks in ~/Buildo-wt-dbj-340hk: step-validate --staged, and gate.mjs --ci --base e256c0d85 (137 commits at the pin).
-5. r-restore from step verified, whose fingerprint must equal c1's.
-6. REHEARSAL.pass, written once, last: blocks_sha256, target=127.0.0.1:55322/postgres, hooks_rc, rehearsed_at, origin_tip=PIN, table_version=TREE_TV, the migrations, restore=PASS and the timings (rehearsal-gate.zsh:36-56).
+  1. R0, only when the stack's fingerprint differs from START_FP: c1 must refuse with nothing written. Otherwise "R0 already shown" is recorded, and the lane's dry test with a wrong START_FP proves the refusal.
+  2. p0.
+  3. c1, c2 and c3, run exactly as the operator runs them (by absolute path), with timings and the _common vitest wait.
+  4. The hooks in ~/Buildo-wt-dbj-340hk: step-validate --staged, and gate.mjs --ci --base e256c0d85 (137 commits at the pin).
+  5. r-restore from step verified, whose fingerprint must equal c1's.
+  6. REHEARSAL.pass, written once, last: blocks_sha256, target=127.0.0.1:55322/postgres, hooks_rc, rehearsed_at, origin_tip=PIN, table_version=TREE_TV, the migrations, restore=PASS and the timings (rehearsal-gate.zsh:36-56).
 - The rehearsal must show, for the bare step that MB119 never ran (MB119 ran the capture harness):
-- the step writes the pipeline_runs row;
-- it writes the scenario_census audit row;
-- cap.out ends RC=0.
+  - the step writes the pipeline_runs row;
+  - it writes the scenario_census audit row;
+  - cap.out ends RC=0.
 - The hooks prove only that the tools run, because nothing is staged. hooks_rc is never edited by hand. If gate --ci fails on commits that are not this job's, the orchestrator reports it to the operator for a ruling.
 - A second rehearsal needs ~/Buildo-wt-dbj-340hk removed first. That is the operator's step in his own terminal: `git worktree remove --force ~/Buildo-wt-dbj-340hk`.
-- _common rehearse.zsh:24 and MB118-339 RUN.md:30 give it to the operator.
-- A session's hook refuses worktree removal by a session.
+  - _common rehearse.zsh:24 and MB118-339 RUN.md:30 give it to the operator.
+  - A session's hook refuses worktree removal by a session.
 - After the rehearsal the stack holds dev's start state with 339 applied. The post rows are kept in pre-p0-post-table.copy.
 
 ## 4. Capture files, and the checks knowingly retired
@@ -434,35 +452,35 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 ## 7. What the operator does and when
 - When he is back: Q1 and Q2.
 - Before the GO he stops:
-- the dev web server, so report and admin-preview reads stop for the window (the first read after PASS is lot 173273 through the report, the task-491 walk);
-- the mobile dev client;
-- any psql or database GUI session;
-- any step on dev.
-- The GO, one pasted line in his own terminal (the MB118-339 RUN.md one-line form):
-`cd ~/Buildo-scratch/dbjobs/MB119-GO2/blocks && export JOB_TARGET=dev GO='OPERATOR-GO MB119-GO2' && zsh -f c1.zsh && zsh -f c2.zsh && zsh -f c3.zsh && zsh -f c4.zsh`
+  - the dev web server, so report and admin-preview reads stop for the window (the first read after PASS is lot 173273 through the report, the task-491 walk);
+  - the mobile dev client;
+  - any psql or database GUI session;
+  - any step on dev.
+- The GO, one pasted line in his own terminal (the MB118-339 RUN.md one-line form, with every block by absolute path):
+  `export JOB_TARGET=dev GO='OPERATOR-GO MB119-GO2' && zsh -f ~/Buildo-scratch/dbjobs/MB119-GO2/blocks/c1.zsh && zsh -f ~/Buildo-scratch/dbjobs/MB119-GO2/blocks/c2.zsh && zsh -f ~/Buildo-scratch/dbjobs/MB119-GO2/blocks/c3.zsh && zsh -f ~/Buildo-scratch/dbjobs/MB119-GO2/blocks/c4.zsh`
 - What he sees on success:
-- c1: "c1 PASS: … NEXT: c2" (about 20 s);
-- c2: a "poll n: rows now …" line every 10 min, then "c2 PASS … NEXT: c3" (about 65 to 70 min; the terminal stays open);
-- c3: "c3 PASS … NEXT: c4";
-- c4: "job MB119GO2-dev closed; state kept …", with dev/PASS.txt holding rows, run 1, END_FP, the five moves, the census, golden, lot 173273, the audit and warn counts, and storage.
+  - c1: "c1 PASS: … NEXT: c2" (about 20 s);
+  - c2: a "poll n: rows now …" line every 10 min, then "c2 PASS … NEXT: c3" (about 65 to 70 min; the terminal stays open);
+  - c3: "c3 PASS … NEXT: c4";
+  - c4: "job MB119GO2-dev closed; state kept …", with dev/PASS.txt holding rows, run 1, END_FP, the five moves, the census, golden, lot 173273, the audit and warn counts, and storage.
 - What he sees on a stop:
-- "REFUSED: …" is rc 2, nothing written, no lock. He fixes the named cause, for example stops a reader, and runs the same line again.
-- "STOP at §<step>: … → next: <file>" means the lock is kept. dev/STOP-NOTE.txt and the terminal print the exact line, for example `zsh -f c2.zsh && zsh -f c3.zsh && zsh -f c4.zsh`, or `zsh -f r-restore.zsh`, run from the blocks folder with GO and JOB_TARGET still exported.
-- He runs r-restore only when the marker names it. On dev it refuses otherwise.
-- The orchestrator reads the note first.
+  - "REFUSED: …" is rc 2, nothing written, no lock. He fixes the named cause, for example stops a reader, and runs the same line again.
+  - "STOP at §<step>: … → next: <file>" means the lock is kept. dev/STOP-NOTE.txt and the terminal print the exact line by absolute path, for example `zsh -f ~/Buildo-scratch/dbjobs/MB119-GO2/blocks/c2.zsh && zsh -f ~/Buildo-scratch/dbjobs/MB119-GO2/blocks/c3.zsh && zsh -f ~/Buildo-scratch/dbjobs/MB119-GO2/blocks/c4.zsh`, or `zsh -f ~/Buildo-scratch/dbjobs/MB119-GO2/blocks/r-restore.zsh`, run with GO and JOB_TARGET still exported.
+  - He runs r-restore only when the marker names it. On dev it refuses otherwise.
+  - The orchestrator reads the note first.
 - If his terminal closes during c2's poll:
-- The step keeps running (HUP ignored in runcap's subshell, c2.zsh:61).
-- c2's TRAPHUP writes the marker "→ next: c2" (lib.zsh:106; next_for capture = c2).
-- In a new terminal he types `cd ~/Buildo-scratch/dbjobs/MB119-GO2/blocks && export JOB_TARGET=dev GO='OPERATOR-GO MB119-GO2' && zsh -f c2.zsh && zsh -f c3.zsh && zsh -f c4.zsh`. c2 resumes at step capture and polls cap.pid until cap.out has its RC line.
+  - The step keeps running (HUP ignored in runcap's subshell, c2.zsh:61).
+  - c2's TRAPHUP writes the marker "→ next: c2" (lib.zsh:106; next_for capture = c2).
+  - In a new terminal he types `export JOB_TARGET=dev GO='OPERATOR-GO MB119-GO2' && zsh -f ~/Buildo-scratch/dbjobs/MB119-GO2/blocks/c2.zsh && zsh -f ~/Buildo-scratch/dbjobs/MB119-GO2/blocks/c3.zsh && zsh -f ~/Buildo-scratch/dbjobs/MB119-GO2/blocks/c4.zsh`. c2 resumes at step capture and polls cap.pid until cap.out has its RC line.
 - The GO covers on dev:
-- one schema_migrations row and one logic_variables row (340, value 50);
-- 180,574 new rows;
-- 624,325 rows whose content_sha is rewritten, of which exactly five pinned lot-12389 rows change status, value or flags;
-- one pipeline_runs row;
-- a VACUUM FULL of that table;
-- files kept until task-503 folds, then removed by the operator: dev/pre-go2-table.copy (about 0.67 GB), the c1 and c3 dumps (about 0.14 and 0.2 GB), and dev/run.
-- After C4-DONE the only way back is the hand-run dev/run/undo.sql (operator only; not rehearsed after c4).
-- It does not cover an automatic restore, or production.
+  - one schema_migrations row and one logic_variables row (340, value 50);
+  - 180,574 new rows;
+  - 624,325 rows whose content_sha is rewritten, of which exactly five pinned lot-12389 rows change status, value or flags;
+  - one pipeline_runs row;
+  - a VACUUM FULL of that table;
+  - files kept until task-503 folds, then removed by the operator: dev/pre-go2-table.copy (about 0.67 GB), the c1 and c3 dumps (about 0.14 and 0.2 GB), and dev/run.
+  - After C4-DONE the only way back is the hand-run dev/run/undo.sql (operator only; not rehearsed after c4).
+  - It does not cover an automatic restore, or production.
 - No seat save and no station run happen during the window.
 
 ## 8. The card's form
@@ -471,37 +489,38 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - Dependencies TASK-486, TASK-507, TASK-508 and TASK-130 are already set. The precondition "339 on dev" is met (MB118-339/dev/job.log:38-48, :65).
 - The acceptance line stays, pinned: "no existing value, status or flags moved except the five pinned moves of lot 12389 (value/unit 2, status 5, flags 5)". "audit counts 0" reads: 0 for the nine asserted pairs (:139-152), the pinned counts for :144 and :148, the warn rows recorded.
 - Tests: the c3 checks. The lane's dry tests on files:
-- MOVES_WANT derived; one key removed or one flag changed fails;
-- the census with a changed counter, or empty groups, fails;
-- lot 173273 fed 16.01137 fails;
-- c1 with a wrong START_FP refuses;
-- the gate with JOB_TARGET=dev and no pass refuses;
-- with an unset JOB_TARGET every block refuses;
-- with teststack/PASS.txt present and JOB_TARGET=dev no block reads teststack/ (a grep, plus the header refusals);
-- p0 with a short copy, and with a wrong host;
-- c4's PASS.txt text.
+  - MOVES_WANT derived; one key removed or one flag changed fails;
+  - the census with a changed counter, or empty groups, fails;
+  - lot 173273 fed 16.01137 fails;
+  - c1 with a wrong START_FP refuses;
+  - the gate with JOB_TARGET=dev and no pass refuses;
+  - with an unset JOB_TARGET every block refuses;
+  - with teststack/PASS.txt present and JOB_TARGET=dev no block reads teststack/ (a grep, plus the header refusals);
+  - p0 with a short copy, and with a wrong host;
+  - c4's PASS.txt text;
+  - cap_alive is true for a process started exactly as the operator's line starts it (a subshell of `zsh -f ~/Buildo-scratch/dbjobs/MB119-GO2/blocks/c2.zsh`), and false for an unrelated process.
 - Review: the plan review with a grounder, and the re-run-safety seat. There is no output range (task-511, task-517, task-143).
 - Size: a scratch folder and one records commit.
 
 ## 9. Open questions for the operator (RR-0839 checked)
 - Q1. May the dev run report storage over the 1,650 MiB line and still pass, as RR-0843 allowed the test-stack job?
-- The figure the operator would accept is after the job's VACUUM FULL of the scenarios table: on the test stack 1,762.61 MiB = 1,064.29 + 0.24 + 698.08 (PASS.txt:10; the 3.49 street index is not in the sum, c3.zsh:83). Without the vacuum the table alone was 2,220,122,112 bytes (job.log:657).
-- Dev's Layer 2 and END_FP are expected to equal the test stack's and are checked at c1 and c3.
-- The line is 1,650, provisional until MB-111. RR-0843 is per job (MD:4464). task-143 notes :96: "Storage over 1,650 MiB on dev is NOT ruled; ask before GO-2."
-- I recommend yes.
+  - The figure the operator would accept is after the job's VACUUM FULL of the scenarios table: on the test stack 1,762.61 MiB = 1,064.29 + 0.24 + 698.08 (PASS.txt:10; the 3.49 street index is not in the sum, c3.zsh:83). Without the vacuum the table alone was 2,220,122,112 bytes (job.log:657).
+  - Dev's Layer 2 and END_FP are expected to equal the test stack's and are checked at c1 and c3.
+  - The line is 1,650, provisional until MB-111. RR-0843 is per job (MD:4464). task-143 notes :96: "Storage over 1,650 MiB on dev is NOT ruled; ask before GO-2."
+  - I recommend yes.
 - Q2. May the orchestrator run the section 1 read-only set on dev, with no lock, while the dev lock is empty, before the rehearsal?
-- Beside it, RR-0779 item 5 (MD:4082): "5 no dev-versus-test comparison". It was ruled for the MB118-RECAP capture job only, not as a standing bar.
-- The one earlier pre-run read was ruled for D7 only (MD:602). MD:1677: "no lane and not the orchestrator connects to dev on the strength of this line".
-- I recommend yes. If no, dev c1 does the same checks after the GO and refuses before any write.
+  - Beside it, RR-0779 item 5 (MD:4082): "5 no dev-versus-test comparison". It was ruled for the MB118-RECAP capture job only, not as a standing bar.
+  - The one earlier pre-run read was ruled for D7 only (MD:602). MD:1677: "no lane and not the orchestrator connects to dev on the strength of this line".
+  - I recommend yes. If no, dev c1 does the same checks after the GO and refuses before any write.
 - Restore on dev is not a question. The built default is that the operator runs r-restore on a marker (D-84 b; _common r-restore.zsh:13; MB118-339 RUN.md). Automatic restore on dev would need a new ruling.
 
 ## 10. Order of work
 - **The lane may build now** (valid in any form):
-- the pins and key files with KEYS.sha256;
-- the MOVES_WANT dry test;
-- AUDIT_WANT with nine pairs;
-- the c1, c3 and census edits ($CAP → $WT, the census by SQL);
-- the dry tests.
+  - the pins and key files with KEYS.sha256;
+  - the MOVES_WANT dry test;
+  - AUDIT_WANT with nine pairs;
+  - the c1, c3 and census edits ($CAP → $WT, the census by SQL);
+  - the dry tests.
 - **After this plan passes:** p0.zsh, rehearse.zsh, the restore and snapshot filters, the form-B header and target edits, c4's PASS.txt, and pinning BLOCKS.sha256.
 
 **Steps.**
@@ -514,8 +533,8 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 7. Sonnet seat: IDEMPOTENCY-LENS.md (outside the lock windows).
 8. Orchestrator: rehearse.zsh, giving REHEARSAL.pass. Then a reload of the post copy if the RR-0798 walk needs it.
 9. Orchestrator, read-only, before the GO:
- - source rehearsal-gate.zsh with the dev values (it reads files only) and see PASS;
- - run `node scripts/analysis/step-validate.mjs --step=compute_maxbld_scenarios --fast` once in ~/Buildo-wt-dbj-340 under env -i with no database URL (the MB119 dry/fast.out form). A non-pass stops and is reported.
+   - source rehearsal-gate.zsh with the dev values, in a subshell because it exits on refusal (it reads files only), and see PASS;
+   - run `node scripts/analysis/step-validate.mjs --step=compute_maxbld_scenarios --fast` once in ~/Buildo-wt-dbj-340 under env -i with no database URL (the MB119 dry/fast.out form). A non-pass stops and is reported.
 10. Operator: stops the readers; the GO line.
 11. Orchestrator: read dev/PASS.txt. task-503 may fold. Records commit; station; his push.
 
@@ -542,41 +561,78 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
 ## Changes from v3
 - **Folded.**
-- integration#1: section 3 change table; the seat diffs on it (section 6).
-- integration#2: section 3, rehearse.zsh is a new file.
-- integration#3: section 3 capture_running and c1 (usename postgres, non-idle, on supabase_db_Buildo); section 7, what the operator stops.
-- integration#4: section 3 Locks; section 7.
-- integration#5: section 3 Form (rc 2 stops the chain, no retry loop); section 10 step 9 (the gate before the GO).
-- integration#6: section 2; section 3 c1 (MIGS_NEEDED) and c2 (--only, the grep, --force and --verify).
-- integration#7: section 3 c2 (PIPELINE_CHAIN unset; the run-row check; the contention skip).
-- integration#8: section 7 (readers stopped; first read lot 173273).
-- regression#1: section 3 Failure; section 7 GO scope; restore.sql.txt:18 and snap.sql.txt:12 filtered by pipeline = 'compute_maxbld_scenarios' (ledger.js:227).
-- regression#2: section 3 Form (no export; NS per target; unset refuses; status.zsh not ported; dry test, section 8).
-- regression#3: section 3 Form (the rehearsal runs the blocks dev runs; c4 named as the one block first run on dev, with its precedent).
-- regression#4: section 3 POLL_MAX (no path to a restore; the driver path moot in form B).
-- regression#5: section 3 (cap.out, cap.pid and blocks/c2.zsh kept; the consumers in the change table).
-- regression#6: section 3 c1 (mmap, MIGS_NEEDED, zone list, row check, keys.cjs) and c2 (tree_ok before the step); section 10 step 9 (step-validate --fast).
-- regression#7: section 3 c3 census; CENSUS_WANT with tallies; golden retired, section 4.
-- regression#8: section 3 p0.
-- regression#9: section 1 probes; section 3 c1 dev match.
-- regression#10: section 4 retired table.
-- regression#11: section 7 GO scope and files; section 3 c4.
-- regression#12: section 3 tree_ok, BRANCH, and the tautology sentence.
-- regression#13: section 3 rehearse.zsh (:22-24 kept; the m14 line dropped).
-- regression#14: section 3 rehearse.zsh hooks sentence.
-- regression#16: section 3 c2 lock_timeout; the restored table is left to autovacuum (section 3 Failure).
-- regression#17: section 0 table and section 3 MOVES_WANT (flags text).
-- regression#18: section 6 (the idem#3 residual; idem#4 fed).
-- reality-check#1: section 3 AUDIT_WANT, nine pairs :139-152 and the warn rows; section 8.
-- reality-check#2: section 1 (36 before 340, 37 after).
-- reality-check#3: section 5 (3,683.6 s; job.log:629 4,226 s; the 98 minutes superseded).
-- reality-check#4: sections 0 and 3 (141 and 137, with the count command).
-- reality-check#5: section 5 disk budget.
-- reality-check#6: section 1 and Q1.
-- reality-check#7: section 0 and Q1 (the street index; the value/unit meaning).
+  - integration#1: section 3 change table; the seat diffs on it (section 6).
+  - integration#2: section 3, rehearse.zsh is a new file.
+  - integration#3: section 3 capture_running and c1 (usename postgres, non-idle, on supabase_db_Buildo); section 7, what the operator stops.
+  - integration#4: section 3 Locks; section 7.
+  - integration#5: section 3 Form (rc 2 stops the chain, no retry loop); section 10 step 9 (the gate before the GO).
+  - integration#6: section 2; section 3 c1 (MIGS_NEEDED) and c2 (--only, the grep, --force and --verify).
+  - integration#7: section 3 c2 (PIPELINE_CHAIN unset; the run-row check; the contention skip).
+  - integration#8: section 7 (readers stopped; first read lot 173273).
+  - regression#1: section 3 Failure; section 7 GO scope; restore.sql.txt:18 and snap.sql.txt:12 filtered by pipeline = 'compute_maxbld_scenarios' (ledger.js:227).
+  - regression#2: section 3 Form (no export; NS per target; unset refuses; status.zsh not ported; dry test, section 8).
+  - regression#3: section 3 Form (the rehearsal runs the blocks dev runs; c4 named as the one block first run on dev, with its precedent).
+  - regression#4: section 3 POLL_MAX (no path to a restore; the driver path moot in form B).
+  - regression#5: section 3 (cap.out, cap.pid and blocks/c2.zsh kept; the consumers in the change table).
+  - regression#6: section 3 c1 (mmap, MIGS_NEEDED, zone list, row check, keys.cjs) and c2 (tree_ok before the step); section 10 step 9 (step-validate --fast).
+  - regression#7: section 3 c3 census; CENSUS_WANT with tallies; golden retired, section 4.
+  - regression#8: section 3 p0.
+  - regression#9: section 1 probes; section 3 c1 dev match.
+  - regression#10: section 4 retired table.
+  - regression#11: section 7 GO scope and files; section 3 c4.
+  - regression#12: section 3 tree_ok, BRANCH, and the tautology sentence.
+  - regression#13: section 3 rehearse.zsh (:22-24 kept; the m14 line dropped).
+  - regression#14: section 3 rehearse.zsh hooks sentence.
+  - regression#16: section 3 c2 lock_timeout; the restored table is left to autovacuum (section 3 Failure).
+  - regression#17: section 0 table and section 3 MOVES_WANT (flags text).
+  - regression#18: section 6 (the idem#3 residual; idem#4 fed).
+  - reality-check#1: section 3 AUDIT_WANT, nine pairs :139-152 and the warn rows; section 8.
+  - reality-check#2: section 1 (36 before 340, 37 after).
+  - reality-check#3: section 5 (3,683.6 s; job.log:629 4,226 s; the 98 minutes superseded).
+  - reality-check#4: sections 0 and 3 (141 and 137, with the count command).
+  - reality-check#5: section 5 disk budget.
+  - reality-check#6: section 1 and Q1.
+  - reality-check#7: section 0 and Q1 (the street index; the value/unit meaning).
 - **Round 1 fold gaps.** The ninth asserted pair is added. POLL_MAX against the driver is moot in form B, as stated.
 - **Corrections.** Section 0 adds START_L2TV dc2e0e0d (measured); MB119's c1:55 check at LOT_TV would have refused the dev start.
 - **Rejected, unchanged:** integration#9, integration#10, regression#15, regression#19.
+
+## Changes from v4
+- N1 (HIGH), blocks always run by absolute path. Before writing it I checked the cause in the blocks: expect.zsh:115 matches *blocks/c2.zsh*, and c2.zsh:61-63 starts runcap in a subshell, then dies to r-restore if cap_alive and cap_done are both false after 20 s. The fold:
+  - section 3 The form: a new bullet with the absolute-path rule and its reason;
+  - section 3 change table: the expect.zsh:115-116 row also accepts a command containing c2.zsh; the send_lock row prints absolute lines;
+  - section 3 rehearse.zsh step 3: by absolute path;
+  - section 7: the GO line, the stop lines and the resume line by absolute path (cd dropped);
+  - section 8: the cap_alive dry test.
+- N2 (LOW): section 3 Failure gains "A restore does not vacuum; the restored table is left to autovacuum."
+- N3 (LOW): section 10 step 9, the gate is sourced in a subshell because it exits on refusal.
+- N4 (LOW): section 3 change table, one row for the comment and message rewording (c1.zsh:2-6, :57, :104; c2.zsh:2-9, :88; c3.zsh:98; c4.zsh:3, :9-10); nothing functional.
+
+Plan review round 1: 52 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-496/GROUNDER-PLAN.md; triage docs/reports/reviews/task-496/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 HIGH folded MOVES_WANT: the five
+plan-compliance-inc-1#2 MED folded 0 for all nine asser
+plan-compliance-inc-1#3 MED folded Neither text names a
+plan-compliance-ms-1#1 HIGH folded No existing value mo
+plan-compliance-ms-1#2 MED folded pinned exact counts
+plan-compliance-plan-protocol#2 MED folded (RR-0741). The orche
+plan-compliance-plan-protocol#3 MED folded Reading (planner, no
+plan-error-paths#2 MED folded POLL_MAX 180, which
+plan-error-paths#7 MED folded R0, only when the st
+integration#1 HIGH folded Change table (MB119-
+integration#2 HIGH folded rehearse.zsh (a NEW
+integration#3 MED folded counting usename = '
+integration#5 MED folded A refusal is rc 2 an
+regression#1 HIGH folded On dev, only the ope
+regression#2 HIGH folded No file exports GO o
+regression#3 MED folded The rehearsal runs e
+regression#4 MED folded There is no code pat
+regression#5 MED folded kept: cap.pid, cap.o
+regression#6 MED folded tree_ok immediately
+regression#7 MED folded CENSUS_WANT = keys/c
+regression#8 MED folded p0 (a block of the p
+regression#9 MED folded the dev-only probes:
+regression#10 MED folded Retired, each with i
+reality-check#1 MED folded The warn rows :143,
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -597,4 +653,8 @@ DATED NOTE 2026-12-07 (board record by the orchestrator; PLAN-496-v2, ~/Buildo-s
 DATED NOTE 2026-12-07 (board record by the orchestrator; PLAN-496-v3 replaces v2 after the plan grounder Marlin-Rule-P496 ruled round 1, docs/reports/reviews/task-496/GROUNDER-PLAN.md): the earlier note today said the scope line "no existing value moved" is replaced; that is withdrawn (findings plan-compliance-inc-1#1 and plan-compliance-ms-1#1, CONFIRMED HIGH). The check stays, in a pinned form, with this wording: "no existing value, status or flags moved except the five pinned moves of lot 12389 (the houseplex minimum of task-508: value/unit 2, status 5, flags 5)". The line "audit counts 0" reads: 0 for the asserted pairs, the pinned counts for the two expected pairs (layer3-catalogue.json:144 and :148). Priority high and the label LANE-RECORDS are kept.
 
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-496-v4 replaces v3 after the three plan seats ran and the plan grounder Marlin-Rule-P496 ruled their 36 findings (docs/reports/reviews/task-496/). The job form is the operator-driven block form already run on dev for migrations 338 and 339 (no driver; nothing exports the GO token or the target; on dev only the operator runs the restore, on a marker that names it). The audit line reads: 0 for the nine asserted pairs, the pinned counts for the two expected pairs, the warn rows recorded.
+
+DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-496-v5 replaces v4 after the plan grounder Marlin-Rule-P496 fold-checked v4 and found one new HIGH (N1): the job blocks are always run by absolute path, because the alive check of the long step matches the block path in the running command; three one-sentence points (N2 to N4) are folded with it. Operator rulings today: RR-0861 (storage over the 1,650 line on dev, this job only: yes) and RR-0862 (one read-only look at dev before the rehearsal: yes; run 08:58, start state as the plan assumed, ~/Buildo-scratch/lanes-20261207/mcdb496/dev-read/dev-read.out).
+
+2026-12-07 taken on the board at lane launch (lane mcdb496, worktree /Users/brettpreston_macmini/Buildo-wt-mcdb496, branch wf2/mcdb496), RR-0240
 <!-- SECTION:NOTES:END -->
