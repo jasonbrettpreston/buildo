@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-07T21:08:00Z'
-updated_date: '2026-12-07T21:35:00Z'
+updated_date: '2026-12-07T22:07:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -226,19 +226,19 @@ export JOB_TARGET=dev GO='OPERATOR-GO O3-524' && zsh -f ~/Buildo-scratch/dbjobs/
 
 **At a p95 of 30 s or more:**
 - The job still passes, with `gate_30s=AT_OR_OVER`.
-- task-188 stays stopped at its gate (card :309).
-- The orchestrator puts a report-speed question to the operator against the 40 s line (RR-0707; task-188 :311).
+- Reports are not switched on until the timing passes; task-188 is not stopped by it, because its work bound was set without this timing (task-188 acceptance #6; RR-0906, with RR-0904).
+- The orchestrator puts a report-speed question to the operator against the 40 s line (RR-0707; task-188 §3), before reports are switched on.
 - No re-run to get a better figure. A second run writes O3-RECORD-2.json.
 
 **C2, the lane close.** It reads the job folder and makes no database contact. It copies dev/O3-RECORD.json, dev/O3-LOTS.json and dev/PASS.txt into the lane folder as O3-RECORD.json, O3-LOTS.json and O3-PASS.txt, sha256-checked. These are the generated outputs; their generator is blocks/o3.zsh run on dev on the GO. The card goes to BUILT with PIN, the PASS line, the record sha and the rehearsal digest.
 
 **The orchestrator, at the fold, on the board:**
-- **task-188 dated note:** "the recorded task-496 100-lot first-open p95 of acceptance #6 is task-524's O3 record (task-495 :503 placed O3 on task-496, which never carried it): docs/reports/lanes/2026-12-07/mcdb524/O3-RECORD.json, summary.first_open_ms.p95 = X ms, head <PIN> holding task-495 (508dbef03)".
+- **task-188 dated note:** "the 100-lot first-open p95 that task-188 acceptance #6 owes to task-524 before reports are switched on is task-524's O3 record (task-495 :503 placed O3 on task-496, which never carried it): docs/reports/lanes/2026-12-07/mcdb524/O3-RECORD.json, summary.first_open_ms.p95 = X ms, head <PIN> holding task-495 (508dbef03)".
 - **task-496:** a dated note that O3 is answered.
 - **task-82:** both figures; its timing line is ticked only if p95 is well under 35 s and both read p95s are at most 1 s.
 - **The queue row.**
 
-The task-188 lane reads that repo file on a board head at or after the fold (Spec 137 §7.4). No operator question is needed (MD:820; RR-0839).
+The report switch-on reads that repo file on a board head at or after the fold (Spec 137 §7.4); the task-188 lane does not wait for it. No operator question is needed (MD:820; RR-0839).
 
 ### 5. Order
 1. Lane: C1, tests first.
@@ -289,4 +289,6 @@ DATED NOTE 2026-12-07 evening (board record by the orchestrator): PLAN-524-v1 re
 DATED NOTE 2026-12-07 evening (board record by the orchestrator): PLAN-524-v1 re-posted in the planner's fourth pass: the known-traps line moved under the plan heading, where the posting step keeps it; nothing else changed. Not yet reviewed. Next: plan review round 1.
 
 DATED NOTE 2026-12-07 evening (board record by the orchestrator; RR-0902, operator, verbatim: "recommendation accepted"): this card is parked together with task-188. The measurement is taken once, on the real route, when the report is being switched on for launch. PLAN-524-v1 is posted; round 1 lens outputs (44 findings) and the seat reports are kept in docs/reports/reviews/task-524/ unruled; no grounder or planner is started. The reality-check seat's findings (the figure is a lower bound; the draw does not guarantee the large pools; the record read cannot be timed while no records are stored) are to be read first when the card is picked up.
+
+DATED NOTE 2026-12-07 evening (board record; RR-0906, operator, verbatim: "1 was for task 188 - selecting option one", confirming RR-0904 "1"): task-188 no longer waits for this card and is no longer parked with it; its work bound is re-set to 2,190 without the recorded figure. This card carries the 100-lot first-open timing as a check that must pass before reports are switched on, measured on the real route. RR-0906 replaces RR-0902's parking of task-188; this card stays parked until the report works (RR-0906). Plan lines :229, :230, :236 and :241 were brought to this. The title is kept because the Files line and the review files name its file; this note supersedes the title's words that task-188 waits for this card. The round 1 plan review stays unruled, and nothing else in the plan is re-planned.
 <!-- SECTION:NOTES:END -->
