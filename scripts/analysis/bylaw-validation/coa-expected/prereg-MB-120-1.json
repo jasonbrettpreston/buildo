@@ -1,0 +1,136 @@
+{
+ "$comment": "Pre-registration, task MB-120 (task-188, joined task-189 and task-190: the CoA answer rows per option, not evaluated until the CoA factor is fitted; lane mcengine188), prereg 1, round 257 (claimed in ~/Buildo-scratch/ids/round-257), committed alone with the task file (.cursor/MCBYLAWS-QUEUE.md:109) directly below the build commit, because the loop gate joins the build commit round to the prereg its parent adds. increment \"1\", the revert-round increment of R-LZ as prereg-MB-119-2.json carries it. Pre-registered by-law moves: none. Eight catalogue rows at increment 6 (five on the three principal types, three on the three garden-suite types), two declared facts with a per-type map, eight formula switches, the vocab list layer3.not_applicable_reason (data only) and one engine line in rows.js that reads the per-type map; no existing row, switch or setting changes value, so every CoA total equals prereg-MB-119-2.json (round 252), copied by script, not typed. rules[] holds RULED register rows only (R-KG; arm C, cite-arms.mjs:199-202): M-65 (the one CoA method and its form map), LC-60 (every CoA form ships not_evaluated:coa_factor_unfitted:<form>) and M-341 (the closed not-applicable list the vocab carries). The Spec 78 invariant 23 is carried by the catalogue rows, the card and the tests (Spec 78:1257, :1502), not as a rules token, because it is not a register row (the MB-117 lesson, prereg-MB-117-2.json). No reading row is added, so no oracle-door entry is owed.",
+ "schema": "coa-round-prereg-v1",
+ "round": 257,
+ "task": "MB-120",
+ "increment": "1",
+ "rules": [
+  "M-65",
+  "LC-60",
+  "M-341"
+ ],
+ "rulings": [
+  "RR-0696 (MD:3588, \"1y 2y 3y 4y 5y 6y 7y ...\"): item 7 (Q-COA), build the CoA answer rows now, each option Not yet evaluated until the CoA factor is fitted; item 4, a separate database card for a recompute",
+  "RR-0697 (MD:3592, \"8. a 10 a\"): item 8 (a) (Q-COAN), the size row is coa_gfa_max_m2, the other four keep the Spec 78 names, and Spec 78 records the mapping to coa_gfa_sqm",
+  "Q-4 (operator 2026-10-20, Spec 131:78, Spec 78:1202-1203): \"does the COA grant variances to these suites if so then we should keep it\" (the rear-suite CoA is kept: suite_coa_gfa_sqm, suite_coa_increment_sqm, suite_coa_status)",
+  "RR-0744 (card note, \"Proceed with the big board optimization recommendation\"): task-189 and task-190 joined into task-188",
+  "RR-0904 (MD:4700, \"1\") and RR-0906 (MD:4704, \"1 was for task 188 - selecting option one\"): the work bound 1,870 -> 2,190 is set now without a recorded 100-lot first-open timing; that timing is owed to task-524 before reports are switched on; RR-0707 (the 40-second rule) stands"
+ ],
+ "plan_ref": "backlog task-188 Implementation Plan (PLAN-188-v4; plan review round 1 grounder Dunlin-Rule-P188, the v4 re-read Heron-Rule-P188b); docs/reports/reviews/task-188/GROUNDER-PLAN.md, TRIAGE-PLAN.md, FOLD-CHECK.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "facts": {
+  "coa_factor_u": "unit ratio; by_type: detached_house {not_evaluated: coa_factor_unfitted:single}, detached_houseplex {...:multiplex}, house_with_secondary_suite {...:single_suite}, the three garden-suite types {...:suite}; holds no number until task-276 (CO.6) fits u",
+  "coa_unfitted_m2": "unit m2; the same by_type map; read only by the two suite size rows until CO.6"
+ },
+ "rows": {
+  "coa_form": "the three principal types, increment 6, unit ratio (typed text in the report), expression coa_factor_u; formula:coa_form",
+  "coa_factor": "the three principal types, increment 6, unit ratio, expression coa_factor_u (payload only in the report); formula:coa_factor",
+  "coa_gfa_max_m2": "the three principal types, increment 6, unit m2, expression gfa_max_m2 × coa_factor_u; formula:coa_gfa_max_m2",
+  "coa_increment_sqm": "the three principal types, increment 6, unit m2, expression coa_gfa_max_m2 − gfa_max_m2; formula:coa_increment_sqm",
+  "coa_status": "the three principal types, increment 6, unit ratio (typed text), expression coa_factor_u; formula:coa_status",
+  "suite_coa_gfa_sqm": "the three garden-suite types, increment 6, unit m2, expression coa_unfitted_m2; formula:suite_coa_gfa_sqm",
+  "suite_coa_increment_sqm": "the three garden-suite types, increment 6, unit m2, expression coa_unfitted_m2; formula:suite_coa_increment_sqm",
+  "suite_coa_status": "the three garden-suite types, increment 6, unit ratio (typed text), expression coa_factor_u; formula:suite_coa_status",
+  "replaced_by": "task-276 and CO.6 replace the word-row and suite-row expressions in the same commit that fits u"
+ },
+ "oracle": {
+  "file": "src/tests/fixtures/layer3/increment-6/coa-rows.json (new): a hand key from Spec 78:1198-1205, Spec 131:78 and :90 and the M-65 form map, never an engine run",
+  "lines": [
+   "K1 each principal type x the five rows and each garden-suite type x the three rows: status not_evaluated, reason coa_factor_unfitted:<own form> (single, multiplex, single_suite, suite), value NULL; never a borrowed word (a planted multiplex word on house_with_secondary_suite is red)",
+   "K1 the size and increment rows on a planted gfa_max_m2: not_buildable gives not_buildable, value NULL; not_evaluated gives the gfa reason, value NULL; computed gives not_evaluated coa_factor_unfitted:<form>, value NULL; never 0; coa_status stays unfitted",
+   "K2 the real catalogue over golden-25: every lot and the six new-build types; where gfa_max_m2 is computed the size rows read the unfitted reason; elsewhere they carry the gfa status (A0166, not_evaluated on the three principal types); no golden-25 principal line is not_buildable, so the not_buildable line is A0175 with its frontage planted at 3 m (gfa_max_m2 not_buildable through the engine)",
+   "K2 garden keys: suite_coa_status per garden-suite type reads not_evaluated coa_factor_unfitted:suite"
+  ]
+ },
+ "expected_tests": [
+  "src/tests/steps/compute_maxbld_scenarios/coa-mechanism.logic.test.ts (new, red first: K1, K2, L1, L2, L3, R1, V1, T1 and the section 2.1 proof on the fixture src/tests/fixtures/layer3/increment-6/coa-rows.json)",
+  "named re-pins: layer3-catalogue (154 -> 162, the i >= 150 band bounded to i < 154 and two new bands 154-158 and 159-161; catalogue and switchboard seed shas re-computed, building-types unchanged), switchboard (200 -> 208, the title words), determinism (373 -> 397, the title words), customer-report-compute (419 -> 443), runner-plan (2 x 419 -> 2 x 443, three lines), runtime-loader (25 x 419 -> 25 x 443), increment5-work-guard (measured 1,865 -> 1,985, bound 1,870 -> 2,190: 1,985 x 1.10 = 2,183.5, rounded up to the next ten; set without a recorded 100-lot first-open timing, owed to task-524 before reports are switched on; RR-0906, with RR-0904)"
+ ],
+ "expected_repin": [
+  "docs/reference/bylaw-layer2-input.json table_version; maxbld-amendment-index.json layer2_table_version",
+  "expected-172.json and expected-4d.json inputs.table_version only (totals equal); MB-27L2-G-STOR.json table_version",
+  "catalogue-fields.json, report-v2.decl.json (+8 planned fields), the three reference schema files, the 104 report golden fingerprints and web_landing.sample.json (MF-123); row-labels.json and the report field inventory unchanged",
+  "Spec 78 one dated note after :1244; Spec 133 unchanged (0 bytes)",
+  "the test re-pins listed in expected_tests"
+ ],
+ "expected_before_totals_source": "prereg-MB-119-2.json (round 252, the newest MB prereg on the tip carrying totals)",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_floors": "no floor line moves; floors-172.json unchanged",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every existing golden-25 row value; gfa_max_m2 and its headline words; total_gfa_sqm and is_headline read no coa_ row (INV-23); the D-3 scope guard unedited; coa-tier.logic untouched",
+ "expected_value_changes": [],
+ "expected_value_changes_notes": [
+  "dev recompute (a line on task-504 or a new database card in its form; not run by this lane): +24 rows per population lot (5 x 3 principal + 3 x 3 garden-suite types); 0 existing values move; catalogue_sha and switchboard_sha move on every row; the eight rows hold no number until task-276 fits u",
+  "work guard: A0175 six types 373 -> 397 stored rows; 397 x 5 = 1,985; bound 1,870 -> 2,190 (205 row-runs of room, 41 stored rows), set without a recorded timing (RR-0906, with RR-0904); the 100-lot first-open p95 is owed to task-524, on a head holding task-495 and under 30 s (derived: RR-0750 item 2 35 s less 5 s), before reports are switched on"
+ ]
+}
