@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-07T16:52:03.606Z file_sha256=8c0abb7052cf5999bcd14923cc769216c5e18290415565a083ea402f3ecb94c4 prompt_sha256=2c6f39f437bbdd751d99da2f996740ba47a1b8c36eddc397c66b34b95a0e875c
+🔍 Lens review of docs/reports/reviews/task-519/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — nbr_cards_<o> (o1 to o4) | true when nbr_read_<o> is true and the family has 1 or more cards; derived from the page table's projects parts, not a literal list — the flag is computed from the raw family cards (project.ts :426-431) while the cards themselves come from validProjects, which drops an invalid card whole, so a version skew or one bad field leaves the flag true with an empty or short validated list and the page draws "Most recent" and "Swipe" over no cards, which fe.41 says must give no part — gate nbr.recent, nbr.swipe and nbr.scroll on the validated card count (or clear the option's flag when its list ends up empty), and add the all-cards-dropped case to T1.
+
+BUG severity=HIGH — Approved / Refused | the card's decision class → content nbr.decision.approved / nbr.decision.refused | always — the plan's own decision enum has four values (an item with decision approved, approved_with_conditions or refused), but the card label names only two keys and says "always", so an application whose class is approved_with_conditions, withdrawn or pending has no content key and renders a blank chip or a dropped part, an unhandled state under fe.54 — map approved_with_conditions to nbr.decision.approved, state that any class other than those two drops the card whole, and pin both in T1 and T2.
+
+DEFER severity=MED — The cloned-value and left-pending throws stay silent. — a capture run that throws leaves the previous golden in place, and step 9's --check then compares committed to committed, so a green check does not prove the strip was drawn — make the capture print each throw with a count that step 9 greps, or exit non-zero on the first one, so a silent fallback cannot pass for a drawn output.
+
+DEFER severity=MED — a failed read or a timeout: the answer reads Not yet available, nbr_cards is false, and there is no strip — the degrade depends on neighboursOrUnavailable's catch (:344), which only fires on a throwing read; a slow or hung query is not an error and the plan names no bound, so the whole page build waits instead of reading Not yet available — name the bound (statement_timeout or abort signal) and add a T2 case where the read hangs and resolves to Not yet available with nbr_cards false.
+
+DEFER severity=LOW — NEIGHBOURS_SQL already returns every variance item of any decision, and the permits (read-stored.ts:86-103). — an application with several variances and several permits yields several rows, and no dedup key is named for the card build; if selectNeighbours is not keyed by application id the same project can fill several of the ten slots — name the key (application id) in the plan and add a T2 planted case with one multi-variance, multi-permit application asserting one card.
+
+REJECT — There is no SQL change. — double-submit and repeat taps look like they could write or count twice — the card is a read at open with no write and no stored counter, so a second render and a second tab are no-ops; there is no key to state because there is no write.
+
+REJECT — NBR_UNREAD (:153; used at :177, :190, :399, :405) gains the four nbr_cards flags as false, once, with a dated comment and the prior pin kept. — a read path that forgets the new flag could look like a missing default — an absent flag makes `when` falsy, so the strip is omitted (fail closed, core.ts:480), which is the safe direction.
+
+VERDICT: FAIL on error-path safety
+Paths walked: read failure and timeout, zero decided rows, empty or absent card list, invalid card drop, all-cards-dropped with flag true, card decision enum gap, capture tool silent throw, duplicate application rows, repeat open and double-submit, default flag fallback   Unguarded: 2
+
+---
+⏱  43305ms (43.3s)
+📊 Tokens — total: 39445, input: 31468, output: 7977, reasoning: 7092

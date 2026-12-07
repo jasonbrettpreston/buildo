@@ -1,0 +1,593 @@
+LIST surface-136 sha256:7c8841d22eb405aa392dad857cf1b995b29f560f4a8b826a73bd50edcce9b40a material sha256:99917b772ecfb5b2b11bb54a58382fabc77c98263a863820e57858a713744705 part 1 of 1
+RULE LIST surface-136 (docs/specs/02-web-admin/136_mcfrontend_handbook.md, sections 2. Rules), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+## 2. Rules
+
+- **fe.01** McFrontend is documents only now; the build starts after McBylaws increment 2 closes, with the 2026-11-02 infra freeze lifted for it by name; scope mobile, web, admin and PDF. Surface paths are held (pending globs) until Phase 1 opens. Current reading (lane text, notes 2026-11-06, 2026-11-09): Phase 1 (the report page) is open since 2026-11-06 and Phase 2 (every MaxBLD page, Spec 126 §11b) since 2026-11-09; the 2026-11-02 infra freeze is lifted by name for both. The lock asserts that the Spec 126 status line names Phase 1 and Phase 2, not Phase 1 only.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-status.infra.test.ts · +5 dated notes
+
+- **fe.02** P1 Declared, not coded: a screen is a descriptor; the only code is the shared archetype components. Current reading (lane text, notes 2026-11-11): The standard is confirmed for the web pages as well as the report, and the working standard is written down in Spec 126 §0b.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-generated-only.infra.test.ts · +3 dated notes
+
+- **fe.03** P2 Proven, not reviewed: declarations checked against live contracts and the catalogue; golden states; both-directions locks; observability inside.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/surface-validate.infra.test.ts · +1 dated note
+
+- **fe.04** P3 Fast: a REPORT performance budget (load, payload); a new field ships in hours. Payload is mechanical; load time and "hours" are PROSE-ONLY. Numbers are measured first, then ruled (Q-MF5).
+  Status: OWED · lock owed: src/tests/surfaces/budget.infra.test.ts
+
+- **fe.05** P4 Single source: the front end may show more, never derive differently; every number from McBylaws; no maths in the UI.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-no-maths.logic.test.ts · +4 dated notes
+
+- **fe.06** P5 Honest display: disclosures, confidence, "at least", not_evaluated, not_modelled always shown; closed status list; oracle = catalogue flags.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +3 dated notes
+
+- **fe.07** P6 Same everywhere: mobile, web, admin and PDF render the same declaration; parity compares each target's real output. Current reading (lane text, notes 2026-11-09): The parity rule applies to every MaxBLD page with more than one declared target (Spec 126 §11b.2), keyed by surface; for non-REPORT surfaces it is checked inside the conformance lock (FE-31). This lock, its REPORT scope and its status are unchanged.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/parity.golden.test.ts · +3 dated notes
+
+- **fe.08** Doc set: specs in docs/specs/02-web-admin; 135 = decisions register; 136 = generated handbook.
+  Status: RULED 2026-11-04
+
+- **fe.09** A separate decisions spec, 124a/69a form, with a Lock column that resolves.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/register-locks-resolve.infra.test.ts · +1 dated note
+
+- **fe.10** The generator lives in the spec: the REPORT section of Spec 126.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/handbook-rule-map.logic.test.ts · +1 dated note
+
+- **fe.11** The product (report page) goes first; the admin converts on touch, with no fixed admin pilot; /admin/surfaces is built when the admin next needs that view. Current reading (lane text, notes 2026-11-09): Admin tasks only as listed for Phase 2 (MF-30, MF-37, MF-40); no MF task outside Phase 0-2 or convert-on-touch.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-queue.infra.test.ts · +3 dated notes
+
+- **fe.12** Admin market-metrics is DASHBOARD (126:207, :717); its descriptor's REPORT is an error fixed at conversion.
+  Status: OWED · lock owed: src/tests/surfaces/dashboard-not-report.logic.test.ts
+
+- **fe.13** surface-validate.mjs (MF-15) is the first gate McFrontend builds, part of the build after increment 2. Focus stays on McBylaws.
+  Status: RULED 2026-11-04 · Enforced by: src/tests/surfaces/surface-validate.logic.test.ts · +3 dated notes
+
+- **fe.14** LEAN: the report page converts first (generator, one REPORT renderer, goldens, locks); reuse the back-end machinery; other screens convert on touch. Current reading (lane text, notes 2026-11-09): LEAN now covers McFrontend Phase 2 as ruled: no MF task outside Phase 0-2 or convert-on-touch.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-queue.infra.test.ts · +3 dated notes
+
+- **fe.15** "How we know it works": the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfront-proof.infra.test.ts · +2 dated notes
+
+- **fe.16** Q-MF1: all McFrontend specs in docs/specs/02-web-admin; 135 = register; 136 = handbook. No tooling change.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/spec-paths.infra.test.ts · +1 dated note
+
+- **fe.17** Q-MF2: one card per building type, variants[] inside (roof form flat/pitched A/pitched B; unit class houseplex 2-4 at 4, 6 not_modelled), generated from the catalogue; headline flag emitted by the generator; ad slots outside the card list.
+  Status: OWED · lock owed: src/tests/surfaces/report-variants.logic.test.ts
+
+- **fe.18** Q-MF3 binding rule (core premise): every displayed field binds to a source in the closed set catalogue / content / user_input / ad_slot (and external_embed, the fifth source, by FE-21); the schema references the field only (no old engine names, no older-rule text, no code). Labels, help text and legal copy are content fields, not an exception. The set is in a protected file. Current reading (lane text, notes 2026-11-06): The closed set has six sources: catalogue, content, user_input, ad_slot, external_embed and parcels (FE-27); it lives in scripts/surfaces/_schema/binding-sources.json.
+  Status: RULED 2026-11-06 · Enforced by: src/tests/surfaces/report-binding.logic.test.ts · +3 dated notes
+
+- **fe.19** User inputs are shared, not private: an entered fact updates the shared database, raises that lot's confidence for every viewer, and keeps provenance (source user, entered_at). Confidence by source: estimated low, user medium, verified high. McBylaws re-evaluates (increment 6); McFrontend declares the form and renders results. Current reading (lane text, notes 2026-11-11, 2026-11-15): Confidence for a user lot-size entry reads high, not medium; the re-evaluation is McBylaws MB-89, not increment 6; the entry is width and depth, with the area form as the link's alternative.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/user-input-provenance.logic.test.ts · +3 dated notes
+
+- **fe.20** Conflict rule for user entries: verified permit/plan facts outrank user entries; the newest user entry is shown; earlier entries are kept in history so a bad entry can be reverted. Current reading (lane text, notes 2026-11-11, 2026-11-15): One active entry per lot, whichever form made it; "the newest user entry is shown" reads as the active entry; history is kept; a width entry then an area attempt is a 409.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/user-entry-precedence.logic.test.ts · +3 dated notes
+
+- **fe.21** external_embed (map tiles, payment checkout, analytics) is the fifth binding source: each embed declared, never coded.
+  Status: OWED · lock owed: src/tests/surfaces/report-binding-embed.logic.test.ts
+
+- **fe.22** Ad targeting only on declared database keys; never on user-entered facts without consent.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/ad-targeting-keys.logic.test.ts · +1 dated note
+
+- **fe.23** Ad slots: own source (ad_slot) and disclosure (R-17), never inside a card (R-34), outside variants[] and the card list.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/ad-slot.golden.test.ts · +1 dated note
+
+- **fe.24** A new catalogue row reaches mobile, web, admin and PDF with zero front-end code; the renderer throws on an unknown field or status.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/new-row-zero-code.golden.test.ts · +4 dated notes
+
+- **fe.25** The 25 golden lots render end to end the McBylaws answer-key numbers on every target. Runs as a db-type test in a named CI step.
+  Status: OWED · lock owed: src/tests/surfaces/answer-key-e2e.db.test.ts
+
+- **fe.26** In-product error count and budget breach are shown on admin, through the real writer and reader. The on-screen part is a manual operator check (PROSE-ONLY).
+  Status: OWED · lock owed: src/tests/surfaces/error-count.db.test.ts
+
+- **fe.27** parcels is a source in the closed binding set: a field bound to a column of the parcels table (a DB field the consumer payload reads, Spec 100 §3.2 whitelist). A column that is not in the migrations, or a path not on the whitelist, fails.
+  Status: RULED 2026-11-06 · Enforced by: src/tests/surfaces/report-binding.logic.test.ts
+
+- **fe.28** none is a closed status value, "no reading on this node", valid only on the message node of a lifecycle tree (loading / miss / error); the tree carries lifecycle, closed loading | miss | error. Omission of status stays a build failure; every node carries one.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts
+
+- **fe.29** The report node contract has ONE home, scripts/surfaces/_schema/report-tree.schema.json (draft 2020-12, additionalProperties false): a tree is lifecycle? (loading | miss | error) plus nodes[]; each node requires field, source, label, value (string or null), status (the 11a.3 forms plus none), confidence (high | medium | medium-low | low | none), provenance (estimated | permit | plan | user | none) and disclosures (array, empty allowed). The honest lock reads it and holds no copy; the renderer and validator (MF-14, MF-15) read the same file. Current reading (lane text, notes 2026-11-11): One closed image node kind exists (field, source, kind image, label, images); it carries no value, status, confidence, provenance or disclosures, because an image is not a reading; every other node is unchanged.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +2 dated notes
+
+- **fe.30** Report fields are generated from the catalogue, one home per fact. (1) Every effective-ON catalogue row (its switch ON and its building type ON) is a report field, automatically; off yields none; retirement is the switchboard row OFF, never a retired-rows list. (2) scripts/surfaces/_schema/report-v2-seed/row-presentation.json holds one ORDERED headline list per scenario (building_type plus design_option); a row not listed is detail, in catalogue order; the lists ship empty and are authored with MF-14. (3) One check, fail closed: a listed row that does not exist in that scenario, a scenario no catalogue row carries, a row listed twice in one list, a listed row that is switched off. (4) Only a HEADLINE row with no authored label fails (GEN-ROW-NO-LABEL); a detail row shows its row id and the generator lists the labels owed. A row may lead more than one scenario. Which variant wins on a lot stays McBylaws' rule (126:749).
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-generator-fields.logic.test.ts · +1 dated note
+
+- **fe.31** Every MaxBLD page (a converted non-REPORT surface) is descriptor + content + standard library components configured by schema: descriptor valid with no UNRESEARCHED and no golden: "none"; in the converted manifest (two-direction totality); one props golden per reachable state per declared target, each covers a state or check, every state covered; one render smoke per archetype per platform; every string from content (listed exempt files only); every value through a binding kind; library imports only in binding modules; generated and vendored files pass --check/manifest. Current reading (lane text, notes 2026-11-09, 2026-11-11, 2026-11-20): The render-smoke clause is its own row, FE-33, and this row's lock does not check it. The mount-file import rule governs UI page, screen and mount files only. Every build reuses existing components, bindings and patterns; a new library, component kind or binding is an operator ruling first; an element in a Stitch export or scratch mock with no source is left out. The web footer is one shared component, footerNode.ts.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/surface-conformance.logic.test.ts · +7 dated notes
+
+- **fe.32** contract is a binding kind: a displayed value may bind to a field of a declared CONTRACT descriptor's response projection; the member must exist in that descriptor; any other value fails.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/contract-binding.logic.test.ts · +2 dated notes
+
+- **fe.33** One render smoke per archetype per platform: each binding renders its archetype's goldens on each platform (web renderToStaticMarkup in the root suite; mobile jest-expo), and every displayed string, library default strings and form error messages included, comes from content.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/render-smoke.logic.test.ts · +2 dated notes
+
+- **fe.34** The v21 report PAGE tree has ONE contract, scripts/surfaces/_schema/report-page.schema.json, beside the node contract (FE-29; an ad section reuses its $defs/slot): the sections of the page table scripts/surfaces/_schema/report-page.json in screen order; each part is one shown text bound to a declared field (the server-formatted string as sent; a number throws), a content:page text, or a ruled pending text (Q-G4 a, never a value). A tile area value is two server-formatted parts, the number and its unit (D-J). A page-table section that names details is drawn only on layout rows with that details value (D-K: the lot-size box and the Add lot size sheet on collapsed rows only).
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +1 dated note
+
+- **fe.35** The REPORT loading state "What we checked" (MF-62): a lifecycle: loading tree may carry ONE root-only checked object (never a node, never on miss, error or a reading tree; the one-message-node rule unchanged): the title, the citywide and per-lot groups and the data dates, each line a content template (report-presentation.json states.checked, no digits) filled with a server-formatted value (FE-05), plus the pace the server computed from two admin logic_variables. The citywide counts are a stored, dated row written by the existing refresh_snapshot step, never a live count per request. Per lot: the evaluated by-law limit count (never the 270 rows); "exception noted, not yet modelled" on an exception_not_authored lot and "By-law limits not yet evaluated" on any other gate or no result, never "checked"; heritage reads "designated"; decisions are decided CoA applications in the lot's neighbourhood. No satellite or aerial wording, no "updated" or "latest", no live-progress word, no chatbot or AI comparison, the by-law rules count never beside "checked".
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-checked.logic.test.ts · +1 dated note
+
+- **fe.36** Navigation is a route: a control that moves the user uses the platform router (web <Link>, redirect(), router.push/replace after an action; mobile expo-router with canGoBack() before back()); a view is never swapped by local state; local state is disclosure only; a navigating pressable has a role and a name; leaving the origin uses window.location.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/nav-by-route.logic.test.ts
+
+- **fe.37** A STATIC page may read declared stored values on the server: its values are content templates with one {value} slot filled on the server with a server-formatted string, each from a read declared in the page table and the page's server module; a failed read leaves its part out (never a 500, never a partial group), and the binding never skips a part silently.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/web-landing.logic.test.ts
+
+- **fe.38** Legacy values are neither sent nor shown on the live app (EI-D1). /api/parcels/lookup sends the legacy Spec 88 cost menu and the 12 cost scalars as null. It sends the legacy size headlines as null (keys kept for installed apps and declarations; CONSUMER_WITHHELD_LEGACY_COLS): opt_aor_*, opt_coa_*, max_buildable_gfa_sqm, max_build_fsi, max_build_stories, coa_fsi, max_newbuild_coa_gfa_sqm. The server goes first, so installed apps stop receiving them. The mobile parcel screen and the tracked-lots list then show none of them; a slot that must stay reads "Not yet evaluated" (FE-06, 126 §11a.3), never a number or $0. This is a stopgap: it does not discharge MB-37 or M-367. Current reading (lane text, notes 2026-11-12): The scope is wider: a hit with no evaluated option is not counted against the monthly allowance; max_buildable_footprint_sqm, envelope_constrained, envelope_constraint_reason and compStats.neighbourhoodCostPremium are also sent as null, and the screen shows no Envelope constrained note. Same lock, extended.
+  Status: RULED 2026-11-12 · Enforced by: src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts · +2 dated notes
+
+- **fe.39** Engine inputs bind (EI-D2..EI-D8). The report and its producer bind the final engine fields: one stored headline per lot and option. Size, status, reason and the CoA size come from Layer 3; cost comes from the Spec 88 scenario lines, joined by the producer (M-67 kept, EI-D8). The detail is computed on demand. An empty field shows "Not yet evaluated", never 0 (a new reason, not_in_engine_population). Engine values show before MB-38 only in the admin preview and in a tester-only preview: golden 25 + the MB-35 cohort, a "Preview" banner, no charge (EI-D2). The customer cost is base rate x escalation, with no income-based neighbourhood premium (EI-D3). "Can you build bigger?" stays "Not yet evaluated" until MB-38/MB-44 (EI-D4). Per-scenario neighbour reach is an admin setting: detached house 400 m, secondary suite 400 m, garden/laneway suite 750 m, houseplex 1,000 m; all years; the reach is always printed (EI-D5). Testing uses the cohort + 25, with a coverage check before payment (EI-D6). Copy: neighbours "approved", "at least", "records we could classify"; build-bigger is not a promise of approval; the cost-scope line stays in See details and goes to the lawyer list (EI-D7). Current reading (lane text, notes 2026-11-20): One record per lot and option, computed on first open (or track, or owner input) and stored with its stamp; a record whose stamp differs is never served and is recomputed (ST-5 as amended; the two sentences it replaces are SUPERSEDED). The cost sentence is not amended; it waits for open point 3 of doc-16 section 7. When the web live switch flips, engine numbers go to every paying user at once, not testers only (operator "4 a"). The amendment text is policy text of doc-16, not operator words.
+  Status: OWED · lock owed: src/tests/surfaces/engine-inputs-bind.logic.test.ts · +4 dated notes
+
+- **fe.40** McTest: the real app is proven wired by layers run against a separate local test stack, never the dev DB (API journeys, a dead-wire crawler, a lot sweep, stress, failure drills, phone runs). The cases are rows of one catalogue, tests/e2e/scenarios.json (data; no test code names a case). Every row names its owning task and a status; a row or journey step whose task is not built is WAITS, never PASS or FAIL; a page behind an off switch is "gate-only". A failure becomes one card for the owning task. Limits and budgets are read from DB fields or admin settings, never typed.
+  Status: RULED 2026-11-12 · Enforced by: src/tests/mctest/catalogue.infra.test.ts
+
+- **fe.41** The REPORT page table gains the section kind summary (options at a glance, Daylight B): no data of its own; every item is a reference (ref, FE-18, FE-32 part kind) to a part of the option's BUILT section, never a copied value. A hidden option is in neither the list nor the count; a not-evaluated option is listed with the existing not-evaluated text and no size (FE-06); the heading is a content template filled with the count of items (a derived value, server-built). It shows at the top on every target; the wide-web rail is NOT in this row.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +1 dated note
+
+- **fe.42** The REPORT page table gains the part kind drawing (lot views, From above): the server sends the drawing already built in a fixed 0..1000 frame (state, outline, one class per edge as explicit lines, envelope and footprints when it has them); the client only draws it (inline SVG on web, react-native-svg on mobile) with no geometry maths (Spec 128 Rule 16). The state is closed: drawn, outline_shape, outline_edges, outline_unevaluated; the three outline states show the ruled fallback line. One caption for every state: "Not from a survey. Illustrative.". FAIL CLOSED: a part that needs a drawing is left out when the response has none, or its state or geometry is not valid; nothing is drawn, nothing faked. The envelope polygon and the buildable width are DECLARED DERIVED values (server-computed, derived ref kind), never typed numbers; the callout and dimension labels wait for by-law row parts that carry a field. The eligibility rule, its ten admin settings (including the convexity tolerance 0.995 and rectangularity 0.80, provisional) and the stored per-lot read are a separate gated McBylaws DB job (group 3), not this row.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+- **fe.43** See details opens as its own sheet on web and mobile, by a second CLOSED layout key details_view (inline or sheet) in report-layout.json: web and mobile sheet, admin and pdf inline. No existing details value changes: the six readers of details: collapsed (report-page.logic.test.ts, report-checked.logic.test.ts, ReportView.tsx, core.ts, report-page.ui.test.tsx, report-view.ui.test.tsx) keep their meaning. Web: each panel is a dialog with its own address (#<option>/size|cost|how), Back closes, focus returns to the opener; mobile: the existing @gorhom/bottom-sheet held by the screen host. This amends the v22 in-place ruling.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+- **fe.44** Units across the whole report: store METRIC only. The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths (Spec 128 Rule 16, FE-18); the conversion factor is content/settings, never code; one toggle covers every area and length and is remembered per user; the default is imperial; by-law quotes keep their metric wording with the converted figure in brackets. Builds ui.format.area_unit (report schema, "proposed"), extended to lengths.
+  Status: OWED · lock owed: src/tests/surfaces/report-units.logic.test.ts · +3 dated notes
+
+- **fe.45** The client is just glass. "Five things may stay client-side (device state · optimistic UI · offline cache · animation · nav position); everything else is server-projected." (Spec 128 Rule 2, 128:29). "Anything else computed client-side is a Rule 2 violation and needs a deviations[] row with an adjudicator and a date." (128:55).
+  Status: OWED · lock owed: src/tests/surfaces/client-glass-boundary.logic.test.ts
+
+- **fe.46** Libraries. "the web library is Mantine 8.3" with @rjsf/mantine and mantine-datatable (126:1005, dated note 2026-11-09); mobile is "React Native Reusables per Spec 90 §6", vendored unmodified (126:1006). "No hand-built standard component." (126:925). "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" (126:75). This row says nothing on the toast library: RR-0384 did not rule it.
+  Status: OWED · lock owed: src/tests/surfaces/ui-library-set.logic.test.ts
+
+- **fe.47** Tunables are data. "every debounce, page size, stale time and rate limit is a registered logic variable with bounds and an on_invalid posture" (128:30, Rule 3). "All tunables are data; zero thresholds in src/." (126:189, admin principle P4, 126:180).
+  Status: OWED · lock owed: src/tests/surfaces/tunables-are-data.logic.test.ts
+
+- **fe.48** Scratch mocks are design inputs only. "Mocks, briefs, Stitch exports and research in ~/Buildo-scratch/ are references, never copied into the repo" (126:79, §0b item 8). "Anything in a Stitch export with no source (a ruling, a spec, a setting or a DB field) is left out and is not raised as a decision" (126:79); the dated note 2026-11-11 of FE-31 carries this second sentence.
+  Status: OWED · lock owed: src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts
+
+- **fe.49** The scope fence. "Spec 100 stays fenced. No linkage to LeadDetail, the flight board, or the lead feed. lead_parcels is read by no surface." (128:205, R-03). "Scope D is fenced, and the fence is Spec 128 R-03." (126:140). "A scope-C change is a two-product change. Its plan says so, and its review panel is sized for it." (126:147).
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/scope-fence.logic.test.ts · +1 dated note
+
+- **fe.50** Auth and checkout. "Auth and checkout are existing or hosted, not converted. Sign-in is the existing Buildo sign-in (web and mobile), shared and declared" and "Checkout and billing are Stripe-hosted (Checkout, Customer Portal)." (126:928). Amended by the dated note of 2026-11-11 at 126:1120: "The monthly plan is also offered as an Apple in-app purchase beside web checkout, on one account and the same parcel_tool entitlement" (queued as MF-70); "the later operator ruling governs".
+  Status: OWED · lock owed: src/tests/surfaces/auth-checkout-hosted.logic.test.ts
+
+- **fe.51** Navigation extras that FE-36 does not state. "A tab switch uses navigate, not push." (126:82, §0b item 11). The navigation rule reaches "every MaxBLD screen, web and mobile" (126:82). Spec 126 calls the tab sentence "convention, not checked by the lock" (126:82), so it is PROSE-ONLY until the lock below exists.
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/nav-tab-switch.logic.test.ts · +1 dated note
+
+- **fe.52** The two parcel ids have two names. "parcel_ref = parcels.parcel_id VARCHAR(20) (municipal); parcel_pk = parcels.id SERIAL." and "usage_events.subject_kind is required and closed so a ledger row can never blend them." (Spec 128 R-04, 128:206, ACCEPTED). The id-translation seam: "the consumer API's parcelId = parcels.parcel_id = parcel_ref" (126:1238, §14).
+  Status: OWED · lock owed: src/tests/surfaces/parcel-id-names.logic.test.ts
+
+- **fe.53** POINTER, not a copy: before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032): routes, what is special, the ruled rules with the operator's words. Where a later dated note amends a rule above it, "the later operator ruling governs" (126:1120). The tables are not copied here. PROSE-ONLY: the lock below checks only that the two cited headings exist; it checks no page ruling.
+  Status: OWED · lock owed: src/tests/surfaces/page-set-pointer.logic.test.ts
+
+- **fe.54** A visible state for every failure. "a surface declares what the user sees when it fails" and "An unhandled state is a FAIL, not a blank screen." (Spec 128 Rule 12, 128:39).
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/failure-state-declared.logic.test.ts · +1 dated note
+
+- **fe.55** The admin is a projection. "The admin is a projection, not a product. An admin page is the same SURFACE/CONTRACT descriptor with an admin audience — never a parallel data path." (126:186, admin principle P1).
+  Status: OWED · lock owed: src/tests/surfaces/admin-same-descriptor.logic.test.ts
+
+- **fe.56** Locks are proven red. "A rule without a lock is not yet a rule" (128:127, rule 4; Spec 135 rule 2). "Prove each lock RED on a fixture that declares a column or a policy that does not exist" and "a lock never red against the defect it names is not a lock" (127:59, the row numbered 6).
+  Status: OWED · lock owed: src/tests/surfaces/lock-planted-defect.logic.test.ts
+
+- **fe.57** Accessibility. The a11y check category is "touch-target floor (44×44) · labels · dark-mode tokens · safe-area · reduced-motion" (126:351, a row of the check vocabulary, not a mandate). The 44 px floor is also stated at docs/specs/00_engineering_standards.md:14: "All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of" 44px x 44px. It is checked on converted web goldens (C-9) and mobile (C-9m) under FE-31; the rest is PROSE-ONLY until the lock below exists.
+  Status: OWED · lock owed: src/tests/surfaces/a11y-category.logic.test.ts
+
+- **fe.58** No Server Components on mobile. "React Native has no Server Components. Web is RSC on Vercel (max server side); mobile is a fetched projection plus build-time generation. Any Spec 125 mechanism assuming SSR must be re-specified for mobile before it is planned." (Spec 128 R-22, 128:224, ACCEPTED).
+  Status: OWED · lock owed: src/tests/surfaces/mobile-no-rsc.logic.test.ts
+
+- **fe.59** The static page contract grows for the plans, success and cancel pages, each a closed list: the plans role action (a form whose one submit button carries the closed plan key basic or pro to the mount's server action, no click handler), the prose roles link and mark (the decorative check mark, aria-hidden), a server value on a prose title, heading, paragraph or item (FE-37's one {value} slot), and the page key look closed to daylight (the Daylight class table whole, from the report-* tokens; a page with no look draws as before).
+  Status: RULED 2026-11-28 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note
+
+- **fe.60** The static page action part grows by one closed key for the web Account page: an action part carries exactly one of plan (basic or pro, in a plans section; FE-59 unchanged) or act (sign_out, manage_plan, payment_methods or invoices, in a prose section); no other role carries either. An act part is a form whose one submit button posts no field to the mount's server action of that name (no click handler, no input element, no href); a tree naming an action the mount did not pass fails closed. No new component, no new library.
+  Status: RULED 2026-11-28 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note
+
+- **fe.61** Every MaxBLD web page draws from ONE class table, and it is Daylight (the report-* tokens of globals.css): the static page binding and the web search binding each hold one table, the parcel-tool layout forces the light scheme, the page key look is retired (a page carrying look of any value fails the schema) and no dark class (zinc-, bg-black, text-white, amber-500) and no dark scheme is left in the two web bindings, the parcel-tool tree or the MaxBLD branch of the shared sign-in form. No theme switch, no dark fallback.
+  Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/web-daylight.logic.test.ts
+
+- **fe.62** The static page contract grows by five parts, each a closed list (parts N1 to N5 of PLAN-474-v1): N1 the closed icon list of the static page (house mark, arrow, tick, bell, search glass, chevron; inline svg by closed name in src/components/surfaces/web/staticIcons.tsx; a raw svg in a page row stays refused) and the favicon from the house mark; N2 the Inter typeface (next/font/google, weights 400, 600, 700, 800) on the MaxBLD web pages, applied in the parcel-tool layout only; N3 one hero role for emphasised words in the sub line; N4 one items role for a step picture built from existing text parts; N5 two more values of the FE-60 act list, delete_account and keep_account. No other new component, library or binding.
+  Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx, src/tests/LoginForm.ui.test.tsx · +2 dated notes
+
+- **fe.63** The report option frame carries one favourite heart per option section, top right of the option card and not on its picture (RR-0652). It is drawn from HOST state only (the caller's own Tracked Lots list, the Track this lot pattern), never from the shared page response, which carries no user key; it is drawn only on a saved (tracked) lot. A press writes user_tracked_lots.favourite_scenario_key (the page option section id from a closed server list, or null to clear) through PATCH /api/parcels/tracked, waits for the server's 200 with a busy state and updates the list cache on 200; no offline queue and no instant flip (RR-0662: a dated exception to Spec 90 sections 7 and 14 for the heart). The hearted option does not move to the top on this card (RR-0661 Q1). The heart reuses the existing Button node (no new component kind, no new library).
+  Status: RULED 2026-12-01 · Enforced by: src/tests/surfaces/report-favourite.logic.test.ts
+
+- **fe.64** The report footer's "Data as of" date (brief G2) reads the lot's by-law results date, bylaw_resolution_lots.resolved_at (the lot's one by-law results row, keyed by parcels.id; the date the loading screen shows as By-law results dated), through one new source kind of the closed binding set, bylaw_resolution_lots (resolver migration_column with its own table: a member must be a migration column of that table; RS-1). The page producer reads it inside its one static parcels statement and formats it (rule data_date: the Toronto day, en-CA; SUPERSEDED 2026-12-02, M-246, prior text kept, task-484 round 2: the date reads D Mon YYYY, for example 30 Nov 2026, through formatDateDmyFixed) into the page text footer.data_as_of "Data as of {date}"; a lot with no by-law results row sends no value (the ruled dash), never a sample date. The data_date rule binds this source only and this source only that rule. The Sources sentence stays dropped (task-127).
+  Status: RULED 2026-12-01 · Enforced by: src/tests/surfaces/report-footer-date.logic.test.ts · +1 dated note
+
+- **fe.65** The neighbours answer of "Did the neighbours build bigger?" binds through one new source kind of the closed binding set, coa_neighbours (resolver contract_id; its file scripts/surfaces/_schema/coa-neighbours-contract.json: a member must be one of the contract's members; RS-1). The contract holds the members (answer), the five neighbour families in the classifier spelling (Spec 126 item 14), the option each family answers (Options 6 and 8 none), the approved and refused patterns, the page-text template keys and the seven setting key names; the selection code (src/lib/report-projection/neighbours.ts) holds no family literal. The format rule neighbours_answer names this source only. No report field binds it yet: the read, the projection and the page answer are task-506.
+  Status: RULED 2026-12-04 · Enforced by: src/tests/surfaces/report-neighbours-source.logic.test.ts
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+type: build
+
+Card S, approved by the operator 2026-12-07 (RR-0867 item 2, RR-0865; RR-0693 met). This is the later card that task-500 and task-506 deferred to (task-506 card :97 and its questions 2 to 4). Lane mcreport519 (LANE-REPORT, McFrontend). Priority high. Queue row MF-122 (claimed, ~/Buildo-scratch/ids/MF-122). Register row FE-66.
+
+What a person sees:
+- Under "Did the neighbours build bigger?" on Options 1 to 4, a "Most recent" line, then "Swipe" on touch or "Scroll" on a pointer with a chevron, then a sideways row of project cards, newest first.
+- Up to nearby_coa_cards_max cards (10; RR-0685 and RR-0686 Q5; migrations/338_nearby_coa_reach_settings.sql:26). They come from the same rows the answer counts (Spec 126 item 9).
+- Each card shows:
+  - the address;
+  - Approved or Refused, with the month and year ("Mar 2026"; left off when there is no decision date);
+  - the City's description, verbatim (three lines on screen, the full text for screen readers);
+  - one line per stored variance item, "<what> allowed" for a granted item or "<what> asked" for a refused item, with "from → to" in both units by the one length rule and the one area rule (RR-0705, RR-0706);
+  - "Floor area on the City permit" when a permit is linked (RR-0657).
+- No cost and no link (operator 2026-11-10).
+- Option 2 shows its own strip with the same cards as Option 1, and the "Same projects as Option 1" pointer goes (draft v3, RR-0794).
+- When no decided application is nearby, or the answer reads Not yet available, there is no strip, no "Most recent" and no "Swipe". Task-506's answer sentence stands alone (FE-06).
+- Layout:
+  - Phone and web at 375 px: cards about 80% wide, the next card peeking, scrolling sideways inside the option card.
+  - Tablet and wide: the same single row.
+- The landing sample shows the named sample's four cards on Options 1 to 4, with no "Not yet" text (RR-0668, RR-0667 reply 6).
+
+Scope:
+- The read exists and already returns the cards. selectNeighbours builds them (src/lib/report-projection/neighbours.ts:76-84, :196-205) and queryCoaNeighbours passes them through (src/lib/report-projection/read-stored.ts:268-285). There is no SQL change.
+- This card adds:
+  - the contract member "projects" and the rule neighbours_cards;
+  - the variance item's own decision on each card line;
+  - the projection of the cards under the response key `projects` (RR-0667 ASK 2), checked in the validDrawing form;
+  - the page parts on o1 to o4 and the four flags nbr_cards_o1..o4;
+  - the texts, including the 22 target words;
+  - the web and phone renderers, built from existing pieces only;
+  - the landing fill;
+  - the McTest row.
+- It closes the six task-519 rows of the generated gap table: o1 B15 nbr.swipe, o1 B15 nbr.projects, o2 B16 nbr.pointer, and the owed "project strip" entries on o2, o3 and o4.
+
+Not in scope:
+- the How? steps;
+- the "Can you build bigger?" answer (task-188);
+- the "By-laws that apply" list (task-518);
+- strips on Options 5 to 8 (task-135, task-138, task-186; draft v3 draws none);
+- the City file number. It was ruled "shown as text, no link" on 2026-11-10 (open-questions.md:655-661), but draft v3 dropped it, and the scope is v3 plus later rulings (RR-0794, RR-0867 item 3). So it is an operator-ruled item that v3 dropped, and it is not drawn;
+- the live web mount (task-287);
+- any database job.
+
+Dependencies:
+- task-345, which tags the six rows first. Its plan is ~/Buildo-scratch/lanes-20261207/mcreport345/PLAN-345-v4.md: 142 gaps, 93 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 171 rows, with 75 owed entries.
+- RR-0868: task-345 retires nothing, and task-132 runs behind task-345.
+- Built cards it stands on: task-487, task-500, task-506 and task-143 (migration 338 applied on dev 2026-12-05).
+- Order: after the push (RR-0762 D2), then task-345, then task-518 and task-519, then task-132 re-planned (PLAN-345-v4 order).
+- Shared paths with task-518: report-page.json, the goldens, the landing, the schema docs, and the E-GAP and TG4 figures. Whichever card folds second takes the board's side of those files, re-runs the generators of plan section 6, and re-derives E-GAP and TG4 from the generated table. Nothing is hand-merged.
+- task-518's SW-RETIRE-OP1 list also names B16. This card owns B16 and removes it, so task-518 drops B16 from its list.
+- task-132 draws no strip. Its re-plan reads the o3 and o4 strip parts as kept, the nbr_ flag pin as 16, and "o4 has no nbr.pointer" as still true. Its o4 strip comes from this card, not from the o2 frame copy.
+
+Element ids delivered:
+- B15 on o1, o2, o3 and o4: the roles nbr.recent, nbr.swipe, nbr.scroll and nbr.projects;
+- B15.1 to B15.10, the card parts built per card;
+- B16 retired (o2 nbr.pointer deleted; B16 leaves BRIEF_IDS).
+
+Files: backlog/tasks/task-519 - The-neighbours-project-strip-on-the-report-page-Most-recent-Swipe-and-the-project-cards-Options-1-to-4.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-122-1.json, docs/reports/panels/MF-122.json, scripts/surfaces/_schema/coa-neighbours-contract.json, src/lib/report-projection/neighbours.ts, src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, src/lib/surfaces/report/core.ts, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, docs/reference/maxbld-report-v2.sample.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/reports/generated/rule-lists-by-kind.md, docs/reports/red-evidence/MF-122/projects-part-lock-red.txt, docs/specs/00-architecture/00_system_map.md, src/components/report/ReportPage.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, tests/e2e/scenarios.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, src/tests/surfaces/report-projects-part.logic.test.ts, src/tests/surfaces/report-neighbours-source.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/customer-report-read.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/format.logic.test.ts, src/tests/report-neighbours.logic.test.ts, src/tests/report-schema.logic.test.ts, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx
+
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
+- RR-0867 (:4599): "1. Approved - for the new task F ... 2. Approved new task s - add the McLane and rpiority and all above 3. scope - yes." Item 2 is this card. Item 3 sets the scope: what v3 draws plus later rulings.
+- RR-0865 (:4596 area): "it looks like we need a card for the Neighbors project cards, most recent, swipe?"
+- RR-0868 (:4601): "TASK 345 recommendations approved. ... let's put TASK 132 behind TASK 345. I like the priortization of the report tasks". Ruled: task-345 retires nothing; task-132 runs behind task-345; the order of the report cards stands.
+- RR-0667 (:3418): "ASK 1 approved. ASK 2 : Approved - ensure we an existing component - if this is what is planned as opposed to creating one as per our policy ASK 3 Approved. DEFAULTS APPROVED ... 6. ... none of the options should have Not yet or Not yet available. This is critical."
+- RR-0668 (:3423): "... the landing page the numbers just need to match asample report".
+- RR-0655 (:3348): "1 decided only 2. Add it? if we have it". Item 2: the variance asked and allowed line shows when stored.
+- RR-0657 (:3356): "yes leave off". The floor area is left off when no permit is linked.
+- RR-0685 (:3533): "Q5 - can we should all of them to a maximum of 10." RR-0686 (:3539): "Q5 approved".
+- RR-0705 (:3635): "1. great ! - we need a standardized approach".
+- RR-0706 (:3639): "They all get the same treatment even the About the Lot".
+- RR-0794 (:4171): "Oh could you use the wrong draft - obviously the current one - which we worked on and perfected". Draft v3 is the design.
+- RR-0839 (:4435): "a question shouldnt be asked and ruled if the protocol already covers it".
+- Operator 2026-11-10 (~/Buildo-scratch/mcfrontend/phase1/open-questions.md:655-661): "1. 5 2. let's not do the link yet - also how should they be presented mini cards?" and "the coa evdience doesnt require costs in this section ... With five projects this may take up too much space swieable sideways will work better." The count of 5 is replaced by RR-0685 and RR-0686 Q5.
+
+
+## Acceptance criteria
+- #1 On a lot with nearby decisions, Options 1 to 4 show "Most recent", "Swipe" and up to 10 cards, newest first, from the rows the answer counts (T2, T5).
+- #2 Option 2 shows its own cards and no pointer line, and B16 is retired (T5).
+- #3 Each variance line says "allowed" or "asked" by that item's own decision. An approved application's refused item reads "asked" (T2).
+- #4 No card shows a cost or a link. A variance or floor-area line shows only when one is stored. Lengths and areas are in both units (T2, T3).
+- #5 With no nearby decisions, or with Not yet available, there is no strip, "Most recent" or "Swipe" (T1, T5, T7).
+- #6 On a phone and at 375 px the cards scroll sideways inside the option card. Tablet and wide show one row (T7, T8).
+- #7 The landing shows the named sample's four cards on Options 1 to 4, with no "Not yet" text (capture --check, web-landing).
+- #8 The generated gap table no longer lists the six task-519 rows (report-schema --check, E-GAP, TG4).
+- #9 Canaries a to f are green. The station suite passes before the review. The measured size is within the two-part cap, or the one size ruling is recorded.
+
+
+## Implementation Plan
+#### PLAN-519-v2: task-519, the neighbours' project strip on Options 1 to 4
+
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+- Head: 09f9783ec8abb00331ca3b735458e842957c5719.
+- Lane: mcreport519. Domain: Cross-Domain.
+- MF-122. FE-66 (next free, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:17).
+- Round id: the next free id after round-252, claimed by the orchestrator at launch.
+- No database step.
+- Every cite was re-read at this head. The cites into task-345's and task-518's files are re-read at launch, because neither card is folded.
+
+#### 1. Rules quoted first
+
+Handbook (docs/specs/02-web-admin/136_mcfrontend_handbook.md):
+- fe.05 "no maths in the UI";
+- fe.06 honest display;
+- fe.15 canaries a to f;
+- fe.18 the closed binding set;
+- fe.31 reuse (:124);
+- fe.33 one render smoke per archetype per platform;
+- fe.34 one page-tree contract;
+- fe.41 a part with no data gives no part;
+- fe.42 a server structure is checked and dropped whole when invalid;
+- fe.44 both units;
+- fe.46 libraries (:169): a new component kind is a ruling;
+- fe.54 an unhandled state is a FAIL;
+- fe.65 (:226).
+
+Spec 126:
+- item 9, the same per-scenario set;
+- item 12, decided only, and the reach printed;
+- items 14 to 18 (task-500's note).
+
+Format: src/lib/report-projection/format.ts:15-19, "Every report length uses len_ft_m_paren, the ONE length rule".
+
+#### 2. What exists and is reused
+
+- The read: queryCoaNeighbours (read-stored.ts:268-285), readCoaNeighbours (:331), and neighboursOrUnavailable (:344), which keeps catching only the neighbours read.
+- The selection: selectNeighbours (neighbours.ts:153). Its cards are the newest cardsMax kept rows.
+- The settings: neighbourSettings (:271) and the seven keys of migration 338.
+- NEIGHBOURS_SQL already returns every variance item of any decision, and the permits (read-stored.ts:86-103).
+- The source coa_neighbours. binding-sources.json is unchanged (:54-59, generic member text), and RS-1 checks members against the contract (scripts/analysis/report-schema.mjs:170).
+- The pattern of a response key plus a validator: drawings and validDrawing (src/lib/surfaces/report/core.ts:422, :428-437, :482-489).
+- The flags: the `when` mechanism (core.ts:477-481).
+- The rules: len_ft_m_paren and area_sqft_m2_paren (format.ts:19).
+- The renderers: T, Rows and QA on the web (ReportPage.tsx); P.text and node on the phone (ReportBinding.tsx).
+- ScrollView: already in the REPORT component set (scripts/surfaces/_schema/bindings.json:83; SurfaceRenderer.tsx:31). renderNode passes props through (:219-232).
+- Proof that the strip uses only existing pieces (RR-0667 ASK 2): PLAN-487-v2:500-517. The one first use is the `horizontal` prop of ScrollView. A prop is not a new component kind (fe.46). The plan review checks it; it is not an operator question (RR-0839).
+
+#### 3. What the page shows
+
+| Shown | Source | When |
+|---|---|---|
+| "Most recent" | content row.most_recent, with `when: nbr_cards_<o>` added | 1 or more cards |
+| "Swipe" (touch), "Scroll" (pointer), chevron | new content nbr.swipe_touch "Swipe", nbr.swipe_pointer "Scroll" (v3's words); roles nbr.swipe and nbr.scroll, same `when` | as above; the phone draws nbr.swipe only |
+| Strip name for screen readers | new content nbr.region "Most recent nearby projects, {label}" | as above |
+| The projects entry | `{role: "nbr.projects", brief: "B15", field: "nbr_projects", rule: "neighbours_cards", key: "<o>.nbr.projects", projects: true, content: "nbr.region"}`; decl field nbr_projects, source coa_neighbours:projects | the projection never writes values for this key (section 5, C1) |
+| Address | coa_applications.address, verbatim | a card with no address is dropped whole |
+| Approved / Refused | the card's decision class → content nbr.decision.approved / nbr.decision.refused | always |
+| Month and year | decision_date → month_year ("Mar 2026") | left off when null |
+| Description | coa_applications.description, verbatim | left off when null |
+| Variance line | label: content nbr.var.allowed "{what} allowed" when the ITEM's own decision is approved or approved_with_conditions, nbr.var.asked "{what} asked" when the ITEM is refused; {what} = content nbr.target.<target>; from and to: m by len_ft_m_paren (cm converted to m by the server first), m2 by area_sqft_m2_paren, pct "{v}%", ratio to two decimals, storeys, spaces and units as int | only kept items (live, mapped, a pair, the same unit; decision approved, approved_with_conditions or refused); an item with decision unknown, or a target with no word, is dropped (fail closed; the lineage counts it) |
+| Floor area on the City permit | permits.residential_sqm, the first linked permit above 0, by area_sqft_m2_paren | only when linked (RR-0657) |
+| nbr_cards_<o> (o1 to o4) | true when nbr_read_<o> is true and the family has 1 or more cards; derived from the page table's projects parts, not a literal list | logic_variables (migration 338, applied on dev 2026-12-05), the parcels centroid and coa_applications, read at open, never stored; planted rows in tests |
+
+The 22 target words, for the walk (content keys, cheap to edit):
+- v3 draws five of them: Height (height_m), Side yard (side_setback_m), Building depth (building_depth_m), Floor space index (fsi) and Rear yard (rear_setback_m).
+- v3's sixth word, "Suite size" (o4, "45% to 52%", pub-v3/B-current.html:1318), is a mock sample. No target in scripts/lib/coa-notices/target-map.json yields it, so it is not built.
+- The other 17: Floor area (gfa_m2), Lot coverage (lot_coverage_pct), Storeys (height_storeys), Main wall height (main_wall_height_m), Front yard (front_setback_m), Street side yard (side_setback_street_m), Building length (building_length_m), Lot area (required_lot_area_m2), Lot frontage (required_lot_frontage_m), Front soft landscaping (front_soft_landscaping_pct), Front landscaping (front_landscaping_pct), Rear soft landscaping (rear_soft_landscaping_pct), Parking spaces (parking_spaces), Driveway width (driveway_width_m), Units (dwelling_units_max), Platform area (platform_area_m2), Encroachment (encroachment_m).
+- The 16 words the grounder named exclude Floor area; Floor area (gfa_m2) is the 22nd target. All words are digit-free.
+
+Response and core:
+- The response gains `projects: { <o>: [card, …] }`, sent only for options with 1 or more cards.
+- core.ts: PAGE_RESPONSE_KEYS gains `projects`. `validProjects` is in the validDrawing form: closed keys, every leaf a non-empty string, content keys that exist. An invalid card is dropped whole.
+- buildPage handles a `projects: true` part before the value branch. It emits one nbr.region content part, then for card n the value parts nbr.card.address, .date, .desc, .row.from, .row.to and .area, and the content parts nbr.card.decision and .row.label, each with brief B15.n.
+- An empty or absent list gives no parts (fe.41).
+- assertPage refuses a projects part outside an option section.
+- report-page.schema.json is unchanged. Its brief pattern `^[A-H][0-9]+([.][0-9]+)?$` (:27) passes B15.1 to B15.10.
+
+Layout (trap 12):
+- Web at 375 px: cards about 80% wide (max 280 px) with `flex overflow-x-auto snap-x` (precedent DataQualityDashboard.tsx:158), in a focusable named region (tabIndex 0, aria-label). "Swipe" or "Scroll" is chosen by a CSS media variant, with no JS. The description is line-clamped to 3.
+- Tablet and wide: one row with a right-edge fade.
+- Phone: ScrollView `horizontal` of View and Text cards. Text numberOfLines 3 for the description. The chevron uses Svg and SvgLine. Classes are new keys in REPORT_PAGE_LAYOUT (mobile/src/constants/reportPage.ts:164-167).
+- v3's phone "2 then Show all" CSS (B-current.html:396-401) is unused by any strip in v3, and the operator's words are "swieable sideways". Sideways is built.
+- Daylight tokens are unchanged.
+
+#### 4. Tests first (red at the parent, then green)
+
+C1:
+- T1, new: src/tests/surfaces/report-projects-part.logic.test.ts, the FE-66 lock. Red evidence: docs/reports/red-evidence/MF-122/projects-part-lock-red.txt. It checks:
+  - a card with an extra key, a number leaf, an empty string or an unknown content key is dropped whole;
+  - an empty or absent list gives no parts, no "Most recent" and no "Swipe";
+  - a projects part outside an option section fails;
+  - card n's parts carry B15.n;
+  - `projects` is a response key.
+- T2: src/tests/customer-report-read.logic.test.ts.
+  - Planted rows give cards on o1 to o4, newest first, capped at cards_max, with o2 equal to o1.
+  - Mixed case: an approved application with one approved and one refused item prints "<what> allowed" and "<what> asked".
+  - A refused application's refused items print "asked".
+  - An item with decision unknown, or an unmapped target, drops its line.
+  - No linked permit gives no floor-area line.
+  - The nbr_projects binding gets no value in `values` (defect 5).
+  - Bad or unavailable reads give no projects and nbr_cards false.
+  - NBR_UNREAD (:153; used at :177, :190, :399, :405) gains the four nbr_cards flags as false, once, with a dated comment and the prior pin kept.
+- T3: src/tests/format.logic.test.ts covers month_year plus the pct, ratio, count and cm-to-m forms only. Lengths and areas reuse len_ft_m_paren and area_sqft_m2_paren, which are already pinned. These card formatters are not page-table rules, so they are not added to PAGE_RULES or TEXT_RULES.
+- T4: src/tests/surfaces/report-neighbours-source.logic.test.ts. The contract check at :69 and the pin at :126 are re-pinned once to `{ neighbours_answer: 'coa_neighbours', neighbours_cards: 'coa_neighbours' }`, with a dated comment and the prior pin kept. Members are ["answer", "projects"]. The neighbours_cards rule pairs with coa_neighbours only, both ways (project.ts:153). The member must be in the contract (:154).
+- T5: src/tests/surfaces/report-page.logic.test.ts.
+  - The o1 to o4 strip parts carry `when: nbr_cards_<o>`, and o2 has no nbr.pointer.
+  - B16 leaves BRIEF_IDS (:37) once, with a dated comment in the task-484 E1 form (:38). P1 (:50-55) stays green.
+  - Every target-map.json target has an nbr.target word (read from the file).
+  - :745 moves from 12 to 16 and :770 is re-pinned, once each, with a dated comment and the prior pin kept.
+  - :64 stays 15: fe05_flagged_rules is not touched.
+- T6: src/tests/report-neighbours.logic.test.ts. Test (d)'s "a refused item is left off" is re-pinned once: a refused item is kept and carries decision refused, and unknown is still left off. Dated comment, citing RR-0655 item 2 and RR-0867 item 3. This is unconditional.
+- Admin: src/tests/admin-report-preview-live.logic.test.ts:136 gains NEIGHBOURS_CARDS_RULE in the bound-rule set, once, with a dated comment and the prior pin kept. :137 (fe05_flagged_rules never bound) stays green, because neighbours_cards is not in that list. The B2 digit audit stays green, because the new texts are digit-free.
+- report-schema.logic.test.ts:
+  - E-GAP moves by the six rows closed: from 142/93/49/6/23 over 171 rows to 136/87/49/6/23 over 165 rows;
+  - TG4 moves from 75 to 72 (o2 11→10, o3 15→14, o4 15→14);
+  - all figures are re-derived at launch from the generated table after task-345 folds.
+
+C2:
+- T7: src/tests/surfaces/report-page.ui.test.tsx. The strip draws. The region is named and focusable. At 375 px the cards scroll inside the option card (precedent search-web-binding.ui.test.tsx). No strip shows without cards.
+- T8: mobile/__tests__/reportScreens.golden.test.ts and reportPage.behaviour.test.tsx. A horizontal ScrollView of View and Text cards. The :308 plant on role nbr.swipe stays valid.
+
+States (fe.31: every state covered):
+- No new golden states. The v21 response carries cards on o1 to o4 on every target, so "strip present" is covered on web, phone, admin and pdf.
+- The other page goldens carry nbr_cards false, so "strip absent" is covered on every target.
+- The 37-file pin (report-page.logic.test.ts:709) does not move.
+
+Kept green:
+- report-mobile SV-SBIND, report-golden-parity, parity.golden;
+- report-honest, -k2, -k2b, report-no-maths, report-colours;
+- nav-by-route, surface-conformance;
+- render-smoke and jest-expo (fe.33);
+- web-landing logic and ui;
+- mcfront-proof canaries a to f;
+- report-binding (nine sources);
+- report-record (RECORD_SHAPE_SHA is catalogue only);
+- report-most-space :47;
+- property report-neighbours (cards are a subset, newest first);
+- src-sql-ledger and consumer-registry (no new SQL).
+
+Red attempts: each code commit's tests are staged alone first. The refusal is saved as red.out, written once, last.
+
+#### 5. Commits
+
+C0: prereg-MF-122-1.json, alone with the card file.
+- Rules: FE-05, FE-06, FE-18, FE-31, FE-34, FE-41, FE-42, FE-54 and FE-65, all RULED.
+- FE-44 is quoted in section 1 but is OWED in S135, so the prereg rule "rules[] holds RULED Spec 135 rows only" keeps it out (task-506 precedent).
+- A dated note says the card is Cross-Domain and the scripts/surfaces edits are generator inputs.
+
+C1 (the server half; red first T1 to T6 and the admin re-pin):
+- The contract gains the member "projects" and the rule neighbours_cards.
+- neighbours.ts:
+  - VARIANCE_KEEP decisions gain refused (:90);
+  - NeighbourCard.variances items gain `decision`, the item's own decision (:82, :127-137);
+  - no import line is added (F16).
+- format.ts: month_year, the pct, ratio, count and cm forms, and NEIGHBOURS_CARDS_RULE beside NEIGHBOURS_RULE (:91).
+- project.ts:
+  - :153 pairs both rules with coa_neighbours only, and :159 knows NEIGHBOURS_CARDS_RULE;
+  - the value loop (:369-376) branches on b.source.member: "answer" takes the sentence, and "projects" writes no value;
+  - the projects builder fills `projects[<o>]` from n.result[family].cards, with each line labelled by its item's own decision;
+  - the nbr_cards_<o> flags join at :426-431;
+  - the lineage counts dropped lines.
+- core.ts: section 3.
+- report-page.json:
+  - flags +4;
+  - o1 to o4 strip parts (o1: nbr.recent and nbr.swipe re-bound with `when`, plus nbr.scroll and the projects entry; o2, o3 and o4: the same set added after the nbr.answer pair);
+  - o2 nbr.pointer deleted;
+  - kinds.option gains the card roles;
+  - the six task-519 tags and owed entries removed;
+  - fe05_flagged_rules not touched.
+- page-text.json: the texts.
+- seed-report-v2.mjs: decl field nbr_projects.
+- S135 FE-66 row and handbook fe.66, with the lock and the red evidence; described in words in the message.
+- S126: one dated note under item 9 (the strip, cards_max, the item-decision label, the empty case).
+- Generators: section 6 steps 1 to 4.
+
+C2 (the renderers; red first T7 and T8):
+- ReportPage.tsx (inside Option, the neighbours QA at :259-270), ReportBinding.tsx (:270-278) and reportPage.ts;
+- the landing;
+- the goldens;
+- tests/e2e/scenarios.json gains the row report_neighbours, which WAITS (fe.40; carried from task-506 :97);
+- generators: steps 5 to 9.
+
+After C2:
+- The self-checklist (00_engineering_standards.md:288):
+  - no strip without cards;
+  - the o2 pointer is gone and B16 is out of BRIEF_IDS;
+  - each line is labelled by its item's own decision;
+  - the projects binding has no value;
+  - no cost and no link;
+  - 375 px;
+  - the flags are derived from the table;
+  - every re-pin was made once;
+  - the six tags are removed;
+  - no capitalised write verb in comments (customer-report-read :352).
+- The station suite before the review inputs (RR-0751).
+- `--review-diff task-519`, then the output review at --max 80000.
+- The grounder.
+- The review records and MF-122.json, written once, last.
+- The two-commit close, then the fold as a merge commit.
+
+Messages: only prereg FE ids. No M-n, LC-n, R-XX, INV-n or BOOT-1 token. Checked by gate.mjs --commit-msg.
+
+#### 6. Generated outputs and their generators
+
+1. `node scripts/surfaces/_schema/seed-report-v2.mjs --write`: the decl (field and provenance) and the presentation.
+2. `node scripts/analysis/report-schema.mjs --write`: schema.md, .schema.json, .types.ts and .sample.json (rule R6 of task-345).
+3. `node scripts/analysis/rule-lists.mjs page --write`: rule-lists-by-kind.md.
+4. `node scripts/analysis/report-fields.mjs --check`. If it drifts, the inventory pair joins the Files line by dated note.
+5. Hand-set first (trap 5):
+   - v21 gains `projects` for o1 to o4: the named sample's 4 cards (3 approved, 1 refused) and nbr_cards true;
+   - every other response fixture gains the four flags as false;
+   - the landing response_fixture carries the same 4 cards, so the numbers match the sample report (RR-0668) and no "Not yet" text shows (RR-0667 reply 6);
+   - the landing's illustrative fills nbr.pointer "See the nearby approvals", nbr.projects and nbr.swipe are deleted (v3 draws no pointer; RR-0867 item 3).
+6. `npx tsx scripts/surfaces/report-capture.ts`, then `npx tsx scripts/surfaces/report-page-capture.ts`. The cloned-value and left-pending throws stay silent.
+7. The props `props` member is set by the task-489 scratch writer, once, last. Then `npm --prefix mobile run test:ci -- --coverage=false --silent`.
+8. `npm run system-map`.
+9. Checks:
+   - report-page-capture --check;
+   - generate-surface-registry --check;
+   - emit-mobile-surfaces --check;
+   - rule-map --check (surface-rule-map.json joins only if it drifts);
+   - src-sql-ledger --check and consumer-registry --check, both unchanged.
+
+#### 7. Pins that move (each once, in C1)
+
+- customer-report-read :153;
+- report-neighbours-source :69 and :126;
+- report-page.logic :37 (B16), :745 and :770;
+- admin-report-preview-live :136;
+- report-neighbours test (d);
+- E-GAP and TG4.
+
+Unchanged: :64, :709, BRIEF_IDS except B16, RECORD_SHAPE_SHA, report-binding, and the phases keys. No count moves in two commits.
+
+#### 8. Size (GUESS)
+
+Basis: task-506 measured 115,901 characters of review diff (fixtures excluded) in its page commit 29dec6aa3. The goldens are exempt from the review range (rule-lists.json `exempt`).
+
+| Part | Characters |
+|---|---|
+| C0 | 9,000 |
+| C1: project 7,000; core 5,500; format 2,500; neighbours 2,000; contract 1,000; RP 8,000; PT 6,000; seed, decl, presentation and reference 12,000; S135, handbook and S126 7,000; T1 6,000; T2 6,000; T3 1,500; T4 2,000; T5 4,500; T6 1,000; admin 1,000; E-GAP and TG4 1,000; context 3,000 | about 77,000 |
+| C2: web 6,000; phone 6,000; constants 1,500; T7 5,000; T8 6,000; landing 8,000; McTest 500; panel 3,000; context 3,000 | about 39,000 |
+| Total | about 125,000 raw |
+
+- Calibrated: about 155,000 to 205,000.
+- That is two parts of 80,000 at the low end. The high end passes the two-part cap of 160,000 (S137:209).
+- Hard stop: 160,000 measured, by `node scripts/hooks/check-lane-close.mjs --review-diff task-519 | wc -c` after C2. Above it, the lane stops before the station, and the orchestrator puts the card's one size ruling to the operator in the RR-0762 D1 form (three parts, stop 240,000). Expect to spend it.
+
+#### 9. Failure paths
+
+- No settings, no centroid, a bad pattern, a failed read or a timeout: the answer reads Not yet available, nbr_cards is false, and there is no strip. The report still serves (fe.54).
+- Zero decided rows: the zero sentence, and no strip.
+- An invalid card from the server: dropped whole (fe.42). A response with no flag gives no strip (fail closed, core.ts:480).
+- An item with decision unknown, an unmapped target, or mixed units: that line is dropped and the lineage counts it.
+
+#### 10. Not built here
+
+- the How? steps;
+- task-188's answer;
+- task-518's list;
+- the strips on Options 5 to 8;
+- the City file number. It was ruled "shown as text" on 2026-11-10, then dropped by draft v3, so it is not drawn under RR-0794 and RR-0867 item 3;
+- task-287.
+
+Board records for the orchestrator, outside any commit: task-218 is done by task-506, and task-219 is joined into this card. Both are already labelled dead and joined under task-487. The note for task-132's re-plan is in Dependencies.
+
+#### Known traps
+1: applies, section 7 (customer-report-read :153, report-neighbours-source :69 and :126, report-page.logic :37, :745 and :770, admin :136, report-neighbours (d), E-GAP and TG4; each moves once in C1 with a dated comment and the prior pin kept; no count moves in two commits).
+2: applies, section 6 (every generated output, with its generator, is on the Files line, the system map and red evidence included; the inventory and rule map join by dated note only if they drift).
+3: applies, section 5 (only prereg FE ids, FE-66 in words until RULED, FE-44 never named; gate.mjs --commit-msg).
+4: applies, header and section 4 (cites re-read at 09f9783ec, including customer-report-read :153 and migration 338 :26; task-345's and task-518's files are re-read at launch, and E-GAP and TG4 are re-derived then).
+5: applies, section 6 step 5 (the four flags and `projects` are hand-set in every page golden, props page_ file and the landing response_fixture before the capture).
+6: not applicable, no file is added under a chk3 component glob; the new files are one logic test and one red-evidence text, and the strip is markup inside existing renderer functions.
+7: applies, sections 4 and 7 (grep found customer-report-read :153, report-neighbours-source :69 and :126, report-page.logic :37, :54, :64, :709, :745 and :770, admin :136 and :137, report-neighbours (d) and mobile golden :308; the kept-green list is stated).
+8: applies, section 3 (nbr_cards_<o> reads logic_variables (migration 338, applied on dev 2026-12-05), the parcels centroid and coa_applications at open; planted rows in tests).
+9: applies, section 6 step 7 (the props member has no writer; it is set once, last, by the task-489 scratch writer).
+10: applies, the Files line is in the Description only.
+11: applies, section 5 (red.out, the review records and MF-122.json are written once, last; the round id is claimed once by the orchestrator).
+12: applies, section 3 Layout (375 px, tablet and wide stated; asserted in T7 and T8).
+13: applies, sections 3 and 9 (the empty case uses task-506's zero sentence and Not yet available (pending.available, RR-0661 A2); the swipe words are v3's (RR-0794); the target words are content keys listed for the walk).
+14: applies, sections 10 and Scope (task-506's carried strip, pointer and McTest row; task-487 follow-up item 4 and acceptance #1 and #2; PLAN-487-v2 B4 and B5; tasks 218 and 219 recorded).
+
+Acceptance:
+1. On a lot with nearby decisions, Options 1 to 4 show "Most recent", "Swipe" and up to 10 cards, newest first, from the rows the answer counts (T2, T5).
+2. Option 2 shows its own cards and no pointer line, and B16 is retired (T5).
+3. Each variance line says "allowed" or "asked" by that item's own decision. An approved application's refused item reads "asked" (T2).
+4. No card shows a cost or a link. A variance or floor-area line shows only when one is stored. Lengths and areas are in both units (T2, T3).
+5. With no nearby decisions, or with Not yet available, there is no strip, "Most recent" or "Swipe" (T1, T5, T7).
+6. On a phone and at 375 px the cards scroll sideways inside the option card. Tablet and wide show one row (T7, T8).
+7. The landing shows the named sample's four cards on Options 1 to 4, with no "Not yet" text (capture --check, web-landing).
+8. The generated gap table no longer lists the six task-519 rows (report-schema --check, E-GAP, TG4).
+9. Canaries a to f are green. The station suite passes before the review. The measured size is within the two-part cap, or the one size ruling is recorded.
+
+Questions: none. All five earlier questions are answered by rulings:
+- Q1 by RR-0667 ASK 2;
+- Q2 by RR-0668, RR-0667 reply 6 and RR-0867 item 3;
+- Q3 by RR-0655 item 2 and RR-0867 item 3;
+- Q4 is dropped as a blocker; the target words go to the walk as content keys;
+- Q5 by RR-0705, RR-0706 and format.ts:15-19.
+

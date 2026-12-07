@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-07T16:52:03.606Z file_sha256=1f3035cc103c8c7e6467a1bdcf2e4c481a90ad5220a12963fce3cfd1af1cda7c prompt_sha256=2283cf177bc91b5d186eae2ef55c4d0537b98867246fcb130f137bab2ba28f76
+🔍 Lens review of docs/reports/reviews/task-519/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 10. Frontend/Backend Boundary §10.2 "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — PLAN-519-v2 §5 C0 "A dated note says the card is Cross-Domain and the scripts/surfaces edits are generator inputs." (Files line also lists `scripts/surfaces/_schema/report-page.json`, `page-text.json`, `seed-report-v2.mjs`, `report-v2.decl.json`, `report-presentation.json`, `scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json`) — a MUST NOT is not discharged by a dated note; the card edits nine-plus files under `scripts/` with no recorded exemption — record the exception in the standards doc or move the `scripts/surfaces/_schema` ownership to a Cross-Domain card before plan-lock, and cite it in the plan.
+
+BUG severity=HIGH — 12.12 Property-Based Tests §12.12 "Pure functions with arithmetic invariants, scoring formulas, key normalizers, distance/unit conversions, cursor comparators, MUST have at least one `fast-check` property test" — PLAN-519-v2 §4 "T3: src/tests/format.logic.test.ts covers month_year plus the pct, ratio, count and cm-to-m forms only." — the three new converters (cm to m, pct, ratio) are unit conversions and are planned with example tests only, no `*.property.test.ts` on the Files line — add `src/tests/property/format-card.property.test.ts` asserting the invariants (for example ratio rounding is total and monotonic, pct output bounded) and add it to the Files line and the test run.
+
+BUG severity=HIGH — 5.1 Typed Factories Only §5.1 "Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`." — PLAN-519-v2 §4 "Planted rows give cards on o1 to o4, newest first, capped at cards_max" and §3 "planted rows in tests" — no factory import is stated anywhere, and the plan adds a required `decision` field to `NeighbourCard.variances` (:82, :127-137) which factory-built cards must satisfy — name the `src/tests/factories.ts` imports for the planted rows and cards, update the affected factory with `decision` in C1, and put `src/tests/factories.ts` on the Files line.
+
+BUG severity=MED — 1.1 Mobile-First UI Mandate and §11 "If UI Component Created/Modified: Touch targets ≥ 44px (§1.1)" — §1.1 "All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of 44px x 44px." — PLAN-519-v2 §3 Layout "in a focusable named region (tabIndex 0, aria-label)" — the strip introduces a focusable, pointer-swipeable region and the plan states no `min-h-[44px]`, no hitSlop and no 44px assertion in T7 or T8 — state the 44px treatment for the scroll region and the card surface and assert it in T7 (web) and T8 (phone).
+
+DEFER severity=MED — 3.3 Pagination Enforcement §3.3 "Unbounded `SELECT *` without `LIMIT` is strictly forbidden." — PLAN-519-v2 §2 "Its cards are the newest cardsMax kept rows." and §Scope "There is no SQL change." — the 10-card cap is applied in JS after the read, and the plan states no `LIMIT` on the `coa_applications`/`permits` read (NEIGHBOURS_SQL, read-stored.ts:86-103, cannot see) — state the SQL bound or add it and pin it in T2 so the growing-table read cannot go unbounded.
+
+DEFER severity=MED — 1.1 Mobile-First UI Mandate §1.1 "Card and row layouts MUST stack vertically on mobile and flow horizontally on desktop. Use `flex flex-col md:flex-row` (not `flex` alone)." — PLAN-519-v2 §3 Layout "Web at 375 px: cards about 80% wide (max 280 px) with `flex overflow-x-auto snap-x`" — the base mobile layout is a horizontal scroller, the inverse of the rule, with no documented exception — record the exception against the governing draft-v3/sideways ruling in the plan and apply the horizontal treatment only under `md:` where the rule allows reflow.
+
+NIT severity=LOW — 12.11 Footgun Lint Gate, rule 4 "silent-row-drop, grep heuristic: any file with `.filter((x): x is _ => x !== null)` AND no `logWarn` call is flagged." — PLAN-519-v2 §3 "an item with decision unknown, or a target with no word, is dropped (fail closed; the lineage counts it)" — dropped cards and dropped variance lines are planned with lineage counting only, no `logWarn` — name the `logWarn` on each drop path or record the per-line suppression with justification as §12.11 requires.
+
+MET — 5.3 Red-Green Test Cycle — PLAN-519-v2 §4 "Red attempts: each code commit's tests are staged alone first." with "Red evidence: docs/reports/red-evidence/MF-122/projects-part-lock-red.txt"
+MET — 5.5 Test-Layer Map, parity battery — PLAN-519-v2 §6 steps 1-4 and 9 "report-page-capture --check; generate-surface-registry --check"
+MET — 11 Pre-Review Self-Checklist — PLAN-519-v2 after C2 "The self-checklist (00_engineering_standards.md:288)" with ten listed items
+MET — 5.2 Test File Pattern — PLAN-519-v2 §4 "T7: src/tests/surfaces/report-page.ui.test.tsx" covers the changed `ReportPage.tsx`
+MET — 12.6 List Virtualization — PLAN-519-v2 §1 "up to nearby_coa_cards_max cards (10)", under the 50-item threshold
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 22   Unmet: 7
+
+---
+⏱  45988ms (46.0s)
+📊 Tokens — total: 35946, input: 26580, output: 9366, reasoning: 7952

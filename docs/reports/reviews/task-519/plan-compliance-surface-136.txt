@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:52:03.604Z file_sha256=ce1120bfc7d72b7e8fa3d372b16767a9211e4cc49cd74f0ec1d10598a0e49e22 prompt_sha256=5ab801708dd7571494cc6a21a1620b47a1e803167bb2c5f6c3402ab0d44ff4b6
+🔍 Lens review of docs/reports/reviews/task-519/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.34 "each part is one shown text bound to a declared field (the server-formatted string as sent; a number throws), a content:page text, or a ruled pending text" — plan "for card n the value parts nbr.card.address, .date, .desc, .row.from, .row.to and .area ... decl field nbr_projects, source coa_neighbours:projects" — the emitted card value parts (nbr.card.address, .date, .desc, .row.from, .row.to, .area) are displayed values but only nbr_projects is a declared field, so each part is not bound to a declared field as fe.34 (and fe.18) requires, and the projection "never writes values for this key" leaves the bound field with no sent string — declare nbr.card.* (or a derived structure) in the decl/schema so every emitted value part binds a declared field, as fe.42 declares its derived values.
+
+DEFER severity=MED — fe.65 "The contract holds the members (answer) ... the page-text template keys and the seven setting key names" — plan "The contract gains the member \"projects\" and the rule neighbours_cards" — the new page-text template keys (nbr.var.allowed "{what} allowed", nbr.region "Most recent nearby projects, {label}", nbr.target.*, nbr.swipe_touch, nbr.swipe_pointer) are not stated as added to coa-neighbours-contract.json though fe.65 says the contract holds the page-text template keys — add the new template keys to the contract file and to the RS-1 member check.
+
+DEFER severity=MED — fe.04 "a REPORT performance budget (load, payload) ... Payload is mechanical; load time and \"hours\" are PROSE-ONLY. Numbers are measured first, then ruled (Q-MF5)" — plan "Basis: task-506 measured 115,901 characters of review diff" — the added `projects` response (up to 10 cards x 4 options, each carrying the full City description and variance lines) increases report payload with no payload measurement or budget note anywhere in section 8 — measure the added response payload and record it against the fe.04 budget.
+
+REJECT — fe.05 — the change does maths in the UI (card from/to, pct, ratio, cm) — the cm-to-m conversion and the ft/m/pct/ratio formatting all run in src/lib/report-projection/format.ts server-side ("cm converted to m by the server first"), so no UI maths.
+
+REJECT — fe.42 — dropping individual variance lines fakes completeness — the fail-closed row governs the drawing part; a variance line whose item decision is unknown or whose target is unmapped cannot be shown and is dropped honestly (fe.06), while the card structure itself is "dropped whole" when invalid.
+
+MET — fe.06 — plan "When no decided application is nearby, or the answer reads Not yet available, there is no strip, no \"Most recent\" and no \"Swipe\"" — the honest empty and Not-yet states give no strip and the answer sentence stands alone.
+
+MET — fe.44 — plan "from and to ... in both units by the one length rule and the one area rule (RR-0705, RR-0706)" — lengths via len_ft_m_paren, areas via area_sqft_m2_paren, pre-formatted server-side.
+
+MET — fe.40 — plan "tests/e2e/scenarios.json gains the row report_neighbours, which WAITS (fe.40; carried from task-506 :97)" — the unbuilt task's row is WAITS, not PASS/FAIL.
+
+MET — fe.54 — plan "the answer reads Not yet available, nbr_cards is false, and there is no strip. The report still serves (fe.54)" — every failure path declares a visible state.
+
+MET — fe.15 — acceptance "Canaries a to f are green" — the executable canaries a-f are in the plan's acceptance criteria.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 23   Unmet: 3
+Rules met: fe.02, fe.03, fe.05, fe.06, fe.15, fe.40, fe.44, fe.45, fe.48, fe.54
+
+---
+⏱  102926ms (102.9s)
+📊 Tokens — total: 48022, input: 24255, output: 23767, reasoning: 22821

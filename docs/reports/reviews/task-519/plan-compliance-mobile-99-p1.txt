@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:52:03.607Z file_sha256=94cf77b174c53601e72868602aa630d569d910d7c65674255f331fdd713153fc prompt_sha256=fb825e520f022b5deb83ec15d8f7d2d584da85ca1fecdfc25b555612730c4d75
+🔍 Lens review of docs/reports/reviews/task-519/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card "the City's description, verbatim (three lines on screen, the full text for screen readers)" — plan section 3 Layout "Text numberOfLines 3 for the description." and "The description is line-clamped to 3." — the plan names the three line clamp but no step, renderer detail or test exposes the untruncated description to assistive tech (T7 asserts only "The region is named and focusable", T8 only "A horizontal ScrollView of View and Text cards") — add the full description as the accessible text (accessibilityLabel / aria label carrying the raw string) and assert it in T7 and T8.
+
+BUG severity=MED — card "Phone and web at 375 px: cards about 80% wide, the next card peeking, scrolling sideways inside the option card" — plan section 3 Layout "Phone: ScrollView `horizontal` of View and Text cards." — the phone card width and the next card peek are neither specified nor asserted, the width clause is stated for web only (section 3 Layout "cards about 80% wide (max 280 px)" under the web bullet) — state the phone card width (about 80%) and add a width and peek assertion to T8.
+
+BUG severity=MED — card "left off when there is no decision date" and card "left off when null" for the description — plan section 3 Response and core "every leaf a non-empty string ... An invalid card is dropped whole." — no clause names which card keys are optional, so a card with no decision date or no description can fail validProjects and be dropped whole instead of drawn with that line left off, and T1 tests only the drop cases — name the optional keys (date, description, row, area) in the contract and add a T1 case for a card with no date and no description.
+
+BUG severity=MED — RR-0657 "yes leave off" and card "Floor area on the City permit when a permit is linked (RR-0657)" — plan section 3 "permits.residential_sqm, the first linked permit above 0, by area_sqft_m2_paren" — two conditions no pasted clause names are added, a pick among several linked permits and omission when the linked permit's area is 0, so a linked lot can show no line or an arbitrary one — name the pick and the zero case in the card or record a ruling before C1.
+
+BUG severity=LOW — card "They come from the same rows the answer counts (Spec 126 item 9)" — plan section 3 "a card with no address is dropped whole" — an added drop rule no pasted clause names lets the strip show fewer cards than the answer counts, while section 5 only line-counts dropped variance lines in the lineage — name the addressless drop in the card or count it in the lineage so the gap is observable.
+
+BUG severity=LOW — Spec 99 section 6.5 dated note 2026-12-04 "no gate reads isFetching (reportScreen.gateStability.behaviour)" — plan Kept green "report-mobile SV-SBIND, report-golden-parity, parity.golden" — the spec-named report-screen gate lock is in neither the kept-green nor the red list although o1 to o4 gain parts — add reportScreen.gateStability.behaviour to kept green and say why the strip leaves that gate unchanged.
+
+BUG severity=LOW — card "on a pointer with a chevron" — plan section 3 Layout "The chevron uses Svg and SvgLine." placed in the phone bullet — the chevron is planned for the touch renderer and no chevron for the web pointer variant is planned or asserted in T7 — state which renderer draws the chevron for the pointer case and assert it.
+
+MET — Spec 99 section 1 — plan Files list and section 5 — no new Zustand store, MMKV blob, hydration bridge or routing useEffect is added, so the gate-keeper clause is not triggered.
+MET — Spec 99 section 2.1 — plan section 3 "derived from the page table's projects parts, not a literal list" — strip visibility comes from projection data, no SharedValue drives routing or gating.
+MET — RR-0667 item 6 — plan section 6 step 5 "with no 'Not yet' text (RR-0667 reply 6)" — the landing options carry no Not yet text.
+MET — RR-0668 — plan section 6 step 5 "the landing response_fixture carries the same 4 cards, so the numbers match the sample report" — landing numbers match the sample report by shared fixture.
+MET — RR-0685 and RR-0686 Q5 — plan "Up to nearby_coa_cards_max cards (10; RR-0685 and RR-0686 Q5; migrations/338_nearby_coa_reach_settings.sql:26)" — the cap of 10 is read from the setting.
+MET — RR-0655 item 2 — plan section 5 C1 "VARIANCE_KEEP decisions gain refused (:90)" with the nbr.var.allowed and nbr.var.asked parts — the variance line shows when stored and carries the item's own decision.
+MET — RR-0667 ASK 2 — plan section 2 "The renderers: T, Rows and QA on the web (ReportPage.tsx); P.text and node on the phone (ReportBinding.tsx)" plus ScrollView in the report component set — existing pieces are reused.
+MET — Operator 2026-11-10 "let's not do the link yet" and "the coa evdience doesnt require costs in this section" — plan section 3 card fields carry no cost and no link.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 44   Unmet: 7
+Rules met: none
+
+---
+⏱  199488ms (199.5s)
+📊 Tokens — total: 59828, input: 32628, output: 27200, reasoning: 25933
