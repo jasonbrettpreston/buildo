@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-19T20:36:00Z'
-updated_date: '2026-12-07T13:49:00Z'
+updated_date: '2026-12-07T13:54:00Z'
 labels:
   - F
   - plan:CHK.6
@@ -20,6 +20,11 @@ references:
   - docs/reports/plan-import/raw/2026-11-19/elements-by-inc.json
   - scripts/surfaces/_schema/report-v2.decl.json
   - ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md#L1160
+  - docs/reports/reviews/task-345/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-345/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-345/seat-integration-1.md
+  - docs/reports/reviews/task-345/seat-reality-check-1.md
+  - docs/reports/reviews/task-345/seat-regression-1.md
 priority: high
 type: build
 project: McIncrement
@@ -485,6 +490,48 @@ Acceptance: as in the card's Acceptance Criteria block (replaced by the C0-dated
 
 Open question for the operator:
 1. Label task-67 dead, as absorbed by task-345? Recommendation: no. RR-0860's record changes tasks 345 and 67 to this form; it does not end task-67 (Asked :4565, Ruled :4566). RR-0852's dead label covered its named cards only. scripts/analysis/proof-slices.json:12 names task-67 as blockedBy of the design-fit proof row ("blockedBy": ["task-345", "task-67"]), pinned at src/tests/proof-slice.logic.test.ts:278, so a dead card would leave that row blocked by a dead task. Until he rules, task-67 stays live with a dated note only.
+
+Plan review round 1: 63 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-345/GROUNDER-PLAN.md; triage docs/reports/reviews/task-345/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 HIGH folded #1 (gen-design-eleme
+plan-compliance-agents-s5-1to3#2 MED folded the new 190 is deriv
+plan-compliance-agents-s5-1to3#4 MED folded in a copy, set verif
+plan-compliance-agents-s5-1to3#6 MED folded The places a cut cou
+plan-compliance-agents-s5-1to3#7 MED folded The MF-120 queue sta
+plan-compliance-agents-s7-s11#1 HIGH folded Every rule list is o
+plan-compliance-agents-s7-s11#3 MED folded the code-review lens
+plan-compliance-inc-F#1 HIGH folded are replaced by the
+plan-compliance-inc-F#6 MED folded B9.8 to B9.10 are ta
+plan-compliance-ms-F#1 HIGH folded node scripts/analysi
+plan-compliance-ms-F#2 HIGH folded lists 190 elements d
+plan-compliance-ms-F#3 HIGH folded and #4 (D1 to D5 red
+plan-compliance-ms-F#4 HIGH folded A part is bound when
+plan-compliance-ms-F#5 MED folded owed: every reason t
+plan-compliance-ms-F#6 MED folded the orchestrator mak
+plan-compliance-plan-protocol#1 HIGH folded task-67's two-way ga
+plan-compliance-plan-protocol#2 MED folded Bound means a declar
+plan-compliance-plan-protocol#4 MED folded Until he rules, task
+plan-compliance-plan-protocol#6 MED folded the four column defi
+plan-compliance-surface-136#1 HIGH folded the two-way gate D1
+plan-compliance-surface-136#2 HIGH folded (gen-design-elements
+plan-compliance-surface-136#3 MED folded Total: 190, derived
+plan-compliance-surface-136#4 HIGH folded not linked to the pa
+plan-error-paths#1 MED folded A missing or unreada
+plan-error-paths#2 MED folded a card may credit ro
+plan-ux#1 HIGH folded Tests E1 to E12, C1
+plan-ux#2 MED folded Reasons: every disti
+plan-ux#3 MED folded the caveat sentence,
+plan-ux#5 MED folded T is the number of e
+integration#1 MED folded At a fold the page i
+integration#2 HIGH folded The separate grounde
+integration#3 MED folded loads only this modu
+integration#4 MED folded The line is matched
+reality-check#1 HIGH folded Of the owed, about 4
+reality-check#2 MED folded field-map page (gene
+regression#1 HIGH folded docs/reference/maxbl
+regression#2 MED folded The fold code does n
+regression#3 HIGH folded This is on the criti
+regression#4 MED folded check-task-files alr
+regression#6 MED folded Verified means bound
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
