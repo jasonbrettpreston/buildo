@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords502'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-07T20:59:00Z'
+updated_date: '2026-12-07T21:12:00Z'
 labels:
   - LANE-RECORDS
   - McFrontend
@@ -587,4 +587,6 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-502-v3 posted, th
 2026-12-07 C1 tests written first (plan section 4): T-M1 migration-341 text test with ten plants, T-M2 db test re-pins (13 columns, index with role, arms 7) and arms (f) and (g), T-S selector re-pins (main order corner, storeys, frontage_band; deferred adds style) and the concept, role, band-edge and lazy-edge cases, the regression test and the lot-band property test. Red is proven by refused commit attempts with only the tests and this card staged (docs/reports/lanes/2026-12-07/mcrecords502/red-*.out).
 
 2026-12-07 C2 (build): red proven first by two refused commit attempts, tests and card only staged: red-a.out (the migration-341 text test refused at its assertions, 5 of 6 failing, the db test skipped with no DB harness in the related run) and red-b.out (the selector, regression and property tests refused at typecheck: selectConcepts, lotBandOf and ImageSet.role did not exist). The code lands here with the tests: migration 341 (written, not applied), report-images.json, select.ts, five seed rows (MaxBLD Report), the groups generator and json, the effect json (five not-read badges, derived), the control-panel re-pin, the registry, the inventory pair, the Spec 126 11a.7 dated note. rule-lists-by-kind.md regenerated with no change. Deviation: scripts/steps/_schema/programme-items.json, refreshed by the groups generator (its ADMIN-1 evidence key count), is left as at HEAD: it is not on the Files line and the 340 precedent b10aeffc1 did not move it. sqlfluff is not installed on this host, so sql:lint is owed to the station; validate-migrations.sh and check-migration-down-comments.sh pass.
+
+2026-12-07 C2b: the 29 step scorecards regenerated, each alone with step-validate --step=<slug> --fast --write (no database), the task-507 form dbb72f266: every file moved two lines and no other (numstat 2/2): row 1, migrations count 322 -> 323 with migration 341, and registry row 53, VARIABLE-EFFECT, 25 -> 30 not read, from the five derived badges of the lot-size edges. No report hand-edited. green-c2.out holds the C2 hook tail (76 passed, 7 skipped: the db test without the harness). The DB job constants j341.zsh, snap341.sql and restore341.sql are in the lane folder (job/), for the orchestrator to place in _gen.
 <!-- SECTION:NOTES:END -->
