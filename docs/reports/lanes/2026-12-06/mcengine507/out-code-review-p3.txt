@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-07T12:31:03.801Z file_sha256=1da5f05edfcbd0bdb946e486ddd4bfbf26af9f34c32a5027c96378b3b5946cf2 prompt_sha256=26dcca84898b1917c8d56f025c13ddb9be676e741058e17a2b41d74fba4c573b
+🔍 Lens review of docs/reports/lanes/2026-12-06/mcengine507/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/lib/compute/compute-maxbld-scenarios.js, in `scenario_census`: "const decl = censusDeclaration();" — the check row resolves names from the static `BUILDING_TYPES` while `matched` was built from "censusDeclaration(lookups)" in materializeParcels, so whenever `lookups.seeds.buildingTypes` is a different object (or a different seed version) the detail reports the static names as zeros via "detail[k] = m[k] || 0" and the real counts vanish — pass the run's lookups (or the decl resolved in materializeParcels) into the check.
+
+DEFER severity=MED — scripts/lib/compute/compute-maxbld-scenarios.js, in `scenario_census`: "const cap = (ctx.config || {})[decl.cap_setting];" — with the key absent `entries.slice(0, cap)" is "slice(0, undefined)" which returns every entry, so the breakdown is silently unbounded and both truncated flags read false, against the capped-detail contract — fall back to the declared default (or throw) when the cap is missing.
+
+DEFER severity=MED — scripts/lib/compute/compute-maxbld-scenarios.js, in `scenarioCensusOf`: "if (!own.has(r.field_id)) own.set(r.field_id, r);" — the map is keyed on field_id only, so when a type emits the same field_id under more than one increment the first row encountered decides P and H status; the "once per scenario" outcome is then row-order dependent, not increment-aware — select the declaring increment explicitly or assert the increments agree.
+
+DEFER severity=LOW — scripts/lib/compute/compute-maxbld-scenarios.js, in `censusDeclaration`: "if (censusMemo.has(bt)) return censusMemo.get(bt);" — the memo key is the buildingTypes object alone while validation also consumes the catalogue ("cat.scenarioCensusViolations(decl, seeds.catalogue || CATALOGUE, bt)"), so the same object validated against one catalogue and then passed with another is answered from cache without revalidation — key the memo on the catalogue too, or drop the memo.
+
+DEFER severity=LOW — scripts/lib/compute/maxbld/catalogue.js, in `scenarioCensusViolations`: "const tally = (t) => (isObject(t) ? [t.name, t.truncated] : [t, t]);" — a bare-string tally passes validation, but the consumers read "for (const t of decl.tallies) out[t.name] = {};" and "detail[t.truncated] = c.truncated;", so such a declaration yields an `undefined` detail key and an undefined truncated flag instead of a clear validation error — reject a non-object tally or normalise it to {name, truncated}.
+
+NIT — scripts/lib/compute/maxbld/catalogue.js, in `auditViolations`: "if (shadowed.includes(a.key) || keys.has(a.key)) out.push(`${at}key is a core count or a duplicate`);" — the message now also fires for a key that shadows a declared scenario_census name, so the logged cause is wrong — name the third branch in the message.
+
+REJECT — scripts/lib/compute/compute-maxbld-scenarios.js, in `cappedTally`: "const entries = Object.entries(tally || {}).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));" — the comparator never returns 0, which looks like a broken sort — correct as written, keys of one tally object are unique so a[0] === b[0] cannot occur, and ties on count are ordered by key ascending as specified.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none at CRIT or HIGH; the four MED/LOW items above are deferrable and none blocks merge
+
+---
+⏱  86382ms (86.4s)
+📊 Tokens — total: 71359, input: 54214, output: 17145, reasoning: 16285

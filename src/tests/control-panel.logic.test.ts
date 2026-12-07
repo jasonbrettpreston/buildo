@@ -285,6 +285,7 @@ const EXPECTED_LOGIC_VAR_KEYS = [
   'fya_placeholder_ring_min_n',
   'compute_maxbld_scenarios_bbox_degree_divisor', // MB-31 (e) / MB-35 D-4 (operator "a yes" 2026-11-11): the zone-pool bbox divisor, migration 310
   'compute_maxbld_scenarios_batch_size',
+  'compute_maxbld_scenarios_max_detail_keys', // MB-119 (task-507, RR-0844 a): the cap of the scenario_census breakdowns, admin group Source Ingestion, migration 340
   'compute_maxbld_scenarios_min_main_dwelling_gfa_m2',
   'compute_maxbld_scenarios_suite_interior_gfa_share', // MB-27 increment 6 (migration 330): the renovation settings
   'compute_maxbld_scenarios_reno_basement_livable_share',

@@ -1,0 +1,1397 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:61d9fd42d65fbd250feef19b5d96928151bb23e4bbbcc2137f10e81b3df1f4be part 1 of 1 chunk 3 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reports/golden/compute_maxbld_scenarios/post/standalone.json","docs/reports/golden/compute_maxbld_scenarios/recapture.json","docs/reports/panels/MB-119.json","docs/reports/storage-gates/MB-27L2-G-STOR.json","docs/reports/witness/compute_maxbld_scenarios/post/standalone.trace.json","docs/specs/01-pipeline/78_optimal_lot_configuration.md","migrations/340_compute_maxbld_scenarios_max_detail_keys.sql","scripts/analysis/bylaw-validation/coa-expected/expected-172.json","scripts/analysis/bylaw-validation/coa-expected/expected-4d.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MB-119-1.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MB-119-2.json","scripts/compute-maxbld-scenarios.descriptor.json","scripts/generate-logic-variable-groups.mjs","scripts/lib/compute/compute-maxbld-scenarios.js","scripts/lib/compute/maxbld/catalogue.js","scripts/seeds/bylaw/building-types.json","scripts/seeds/logic_variables.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reports/golden/compute_maxbld_scenarios/post/standalone.json b/docs/reports/golden/compute_maxbld_scenarios/post/standalone.json
+index 775e188e36bee266691ba7038b025ed011e6a9c5..40d4e2530c430387db5dd3c7b59b6009783ef5df 100644
+--- a/docs/reports/golden/compute_maxbld_scenarios/post/standalone.json
++++ b/docs/reports/golden/compute_maxbld_scenarios/post/standalone.json
+@@ -3,17 +3,22 @@
+   "spec": "docs/specs/01-pipeline/122_pipeline_step_optimization.md §5.3",
+   "step": "scripts/compute-maxbld-scenarios.js",
+   "chain": "none",
+-  "git_head": "ed18c3ea3788c6b8ba024568feb850a0c118b07a",
++  "git_head": "a8e422cdb13631efe450d2f033df0cf2c2bfe567",
+   "exit_code": 0,
+   "signal": null,
+   "summary": {
+     "records_total": 1921,
+-    "records_new": 172890,
+-    "records_updated": 624325,
++    "records_new": 7684,
++    "records_updated": 797215,
+     "records_meta": {
+-      "rows_emitted": 797215,
++      "rows_emitted": 804899,
+       "layer2_cell_unparseable": 0,
+       "units_floor_refusals": 0,
++      "scenarios_computed": 11526,
++      "scenarios_permitted": 11502,
++      "scenarios_not_permitted": 24,
++      "scenarios_not_buildable": 38,
++      "scenarios_not_evaluated": 6,
+       "gate": {
+         "reason": "upstream_activity_since_last_run",
+         "gated_skip": false,
+@@ -41,7 +46,7 @@
+           "enrich_heritage",
+           "enrich-heritage"
+         ],
+-        "own_last_completed_at": "2026-11-18T07:10:58.551Z",
++        "own_last_completed_at": "2026-12-05T01:03:48.331Z",
+         "upstream_non_completed": 3,
+         "upstream_completed_with_changes": 0,
+         "upstream_stale_running": 2
+@@ -108,6 +113,7 @@
+         ],
+         "compute_maxbld_scenarios_bbox_degree_divisor": 78000,
+         "compute_maxbld_scenarios_batch_size": 500,
++        "compute_maxbld_scenarios_max_detail_keys": 50,
+         "resolve_bylaws_population_zone_classes": [
+           "R",
+           "RD",
+@@ -119,7 +125,7 @@
+       "terminal": "materialized_incremental",
+       "ledger_row": "owned",
+       "chain_run_id": null,
+-      "code_sha": "ed18c3ea3788c6b8ba024568feb850a0c118b07a",
++      "code_sha": "a8e422cdb13631efe450d2f033df0cf2c2bfe567",
+       "pool_errors": 0,
+       "checks_passed": "all",
+       "checks_failed": 0,
+@@ -133,7 +139,7 @@
+         "rows": [
+           {
+             "metric": "rows_written",
+-            "value": 797215,
++            "value": 804899,
+             "threshold": "viol == 0",
+             "status": "INFO",
+             "source": "check",
+@@ -187,6 +193,29 @@
+             "source": "check",
+             "observed": "after_write"
+           },
++          {
++            "metric": "scenario_census",
++            "value": {
++              "scenarios_computed": 11526,
++              "scenarios_permitted": 11502,
++              "scenarios_not_permitted": 24,
++              "scenarios_not_buildable": 38,
++              "scenarios_not_evaluated": 6,
++              "not_permitted_by_clause": {
++                "lot_gate:exception_not_authored": 18,
++                "lot_gate:ambiguous_zone": 6
++              },
++              "not_permitted_by_clause_truncated": false,
++              "not_evaluated_by_reason": {
++                "unlimited_in_arithmetic": 6
++              },
++              "not_evaluated_by_reason_truncated": false
++            },
++            "threshold": "viol == 0",
++            "status": "INFO",
++            "source": "check",
++            "observed": "after_write"
++          },
+           {
+             "metric": "inputs_nonempty",
+             "value": {
+@@ -356,7 +385,7 @@
+           },
+           {
+             "metric": "sys_duration_ms",
+-            "value": 3705886,
++            "value": 3683634,
+             "threshold": null,
+             "status": "INFO"
+           }
+@@ -473,19 +502,19 @@
+   "ledger_status": [
+     "completed"
+   ],
+-  "stdout": "{\"level\":\"INFO\",\"tag\":\"[compute_maxbld_scenarios]\",\"msg\":\"[compute_maxbld_scenarios] target: compute_maxbld_scenarios (descriptor.database) → database=postgres user=postgres migrations=314 (floor 0)\"}\n{\"level\":\"INFO\",\"tag\":\"[compute_maxbld_scenarios]\",\"msg\":\"materialize gate: RUN (upstream_activity_since_last_run)\"}\nPIPELINE_SUMMARY:{\"records_total\":1921,\"records_new\":172890,\"records_updated\":624325,\"records_meta\":{\"rows_emitted\":797215,\"layer2_cell_unparseable\":0,\"units_floor_refusals\":0,\"gate\":{\"reason\":\"upstream_activity_since_last_run\",\"gated_skip\":false,\"own_slugs\":[\"sources:compute_maxbld_scenarios\",\"compute_maxbld_scenarios\",\"compute-maxbld-scenarios\"],\"upstream_slugs\":[\"sources:resolve_bylaws\",\"resolve_bylaws\",\"resolve-bylaws\",\"sources:link_parcel_abutments\",\"link_parcel_abutments\",\"link-parcel-abutments\",\"sources:parcels\",\"parcels\",\"sources:enrich_parcels\",\"enrich_parcels\",\"enrich-parcels\",\"sources:enrich_centreline\",\"enrich_centreline\",\"enrich-centreline\",\"sources:enrich_heritage\",\"enrich_heritage\",\"enrich-heritage\"],\"own_last_completed_at\":\"2026-11-18T07:10:58.551Z\",\"upstream_non_completed\":3,\"upstream_completed_with_changes\":0,\"upstream_stale_running\":2},\"config\":{\"fya_porch_allowance_m\":1,\"fya_placeholder_street_radius_m\":200,\"fya_placeholder_street_min_n\":3,\"fya_placeholder_zone_radius_m\":500,\"fya_placeholder_zone_min_n\":5,\"fya_placeholder_ring_depth\":2,\"fya_placeholder_ring_min_n\":1,\"fya_est_min_m\":0,\"fya_est_max_m\":30,\"houseplex_circulation_share\":0.1,\"houseplex_unit_min_net_m2\":30,\"houseplex_min_units\":2,\"s1_ceiling_min_m\":2.3,\"s1_floor_assembly_m\":0.212,\"s1_parapet_m\":0.3,\"s2_first_floor_above_grade_m\":0,\"compute_maxbld_scenarios_rafter_span_1_m\":3.89,\"compute_maxbld_scenarios_roof_assembly_depth_1_m\":0.1622,\"compute_maxbld_scenarios_rafter_span_2_m\":5.11,\"compute_maxbld_scenarios_roof_assembly_depth_2_m\":0.2062,\"compute_maxbld_scenarios_rafter_span_3_m\":6.52,\"compute_maxbld_scenarios_roof_assembly_depth_3_m\":0.2572,\"compute_maxbld_scenarios_rafter_span_4_m\":7.66,\"compute_maxbld_scenarios_roof_assembly_depth_4_m\":0.3082,\"compute_maxbld_scenarios_plate_min_dimension_m\":3,\"compute_maxbld_scenarios_suite_gfa_lt_main_margin_sqm\":0.01,\"compute_maxbld_scenarios_min_suite_gfa_m2\":25,\"compute_maxbld_scenarios_min_main_dwelling_gfa_m2\":60,\"compute_maxbld_scenarios_suite_interior_gfa_share\":0.85,\"compute_maxbld_scenarios_reno_basement_livable_share\":1,\"compute_maxbld_scenarios_relief_frontage_max_m\":12.2,\"footprint_shape_factor\":1,\"compute_maxbld_scenarios_population_parcel_ids\":[\"6640\",\"30065\",\"30554\",\"33830\",\"119522\",\"120669\",\"122034\",\"153191\",\"159079\",\"169742\",\"170105\",\"173273\",\"205238\",\"216666\",\"258388\",\"274216\",\"283723\",\"304365\",\"313999\",\"403569\",\"410720\",\"427312\",\"428050\",\"442123\",\"461807\"],\"compute_maxbld_scenarios_bbox_degree_divisor\":78000,\"compute_maxbld_scenarios_batch_size\":500,\"resolve_bylaws_population_zone_classes\":[\"R\",\"RD\",\"RS\",\"RT\",\"RM\"]},\"terminal\":\"materialized_incremental\",\"ledger_row\":\"owned\",\"chain_run_id\":null,\"code_sha\":\"ed18c3ea3788c6b8ba024568feb850a0c118b07a\",\"pool_errors\":0,\"checks_passed\":\"all\",\"checks_failed\":0,\"checks_warned\":0,\"errors\":[],\"warnings\":[],\"audit_table\":{\"phase\":0,\"name\":\"Compute Max-Build Scenarios (Layer 3)\",\"verdict\":\"PASS\",\"rows\":[{\"metric\":\"rows_written\",\"value\":797215,\"threshold\":\"viol == 0\",\"status\":\"INFO\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"closure_violations\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"status_outside_closed_set\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"numbers_without_trace\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"flags_missing\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"not_buildable_with_value\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"layer2_cell_unparseable\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"inputs_nonempty\",\"value\":{\"bylaw_resolution_results\":127626970,\"bylaw_resolution_option_results\":19804185,\"bylaw_resolution_lot_stamps\":440093,\"bylaw_resolution_units\":1025,\"bylaw_resolution_texts\":2874,\"parcels\":496536,\"parcel_abutments\":1674346,\"parcel_maxbld_population\":1897},\"threshold\":\"every declared read table non-empty (inputs.expect_nonempty)\",\"status\":\"INFO\"},{\"metric\":\"empty_source_guard\",\"value\":{\"bylaw_resolution_lot_stamps\":440093},\"threshold\":\"guards.empty_source table(s) non-empty\",\"status\":\"INFO\"},{\"metric\":\"vocabulary:parcel_maxbld_scenarios.status\",\"value\":\"within declared values (8 distinct)\",\"threshold\":\"every stored value is a declared vocabulary value (on_unknown: fail)\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_basement_livable_share\",\"value\":\"\\\"compute_maxbld_scenarios_basement_livable_share\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_circulation_share\",\"value\":\"\\\"compute_maxbld_scenarios_circulation_share\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_coxwell_generous_reading\",\"value\":\"\\\"compute_maxbld_scenarios_coxwell_generous_reading\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_depth_search_step_m\",\"value\":\"\\\"compute_maxbld_scenarios_depth_search_step_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_existing_confidence_min\",\"value\":\"\\\"compute_maxbld_scenarios_existing_confidence_min\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_existing_shared_footprint_penalty\",\"value\":\"\\\"compute_maxbld_scenarios_existing_shared_footprint_penalty\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_first_floor_elevation_m\",\"value\":\"\\\"compute_maxbld_scenarios_first_floor_elevation_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_houseplex_min_units\",\"value\":\"\\\"compute_maxbld_scenarios_houseplex_min_units\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lane_buffer_m\",\"value\":\"\\\"compute_maxbld_scenarios_lane_buffer_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_max_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_lot_max_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_min_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_lot_min_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_viability_margin_m\",\"value\":\"\\\"compute_maxbld_scenarios_lot_viability_margin_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_min_dimension_m\",\"value\":\"\\\"compute_maxbld_scenarios_min_dimension_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_not_evaluated_max_pct\",\"value\":\"\\\"compute_maxbld_scenarios_not_evaluated_max_pct\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_roof_assembly_depth_m\",\"value\":\"\\\"compute_maxbld_scenarios_roof_assembly_depth_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_roof_pitch\",\"value\":\"\\\"compute_maxbld_scenarios_roof_pitch\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_storey_height_m\",\"value\":\"\\\"compute_maxbld_scenarios_storey_height_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_suite_gfa_strict_margin_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_suite_gfa_strict_margin_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_suite_weight\",\"value\":\"\\\"compute_maxbld_scenarios_suite_weight\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_triangle_simplify_tol_m\",\"value\":\"\\\"compute_maxbld_scenarios_triangle_simplify_tol_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_trust_high_min_pass_pct\",\"value\":\"\\\"compute_maxbld_scenarios_trust_high_min_pass_pct\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_unit_min_interior_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_unit_min_interior_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"sys_velocity_rows_sec\",\"value\":0.52,\"threshold\":null,\"status\":\"INFO\"},{\"metric\":\"sys_duration_ms\",\"value\":3705886,\"threshold\":null,\"status\":\"INFO\"}]}}}\nPIPELINE_META:{\"reads\":{\"bylaw_resolution_results\":[\"parcel_id\",\"lot_gate\",\"class\",\"structure\",\"target\",\"status\",\"value_kind\",\"value\",\"reason\",\"winner_unit_id\",\"winner_layer\"],\"bylaw_resolution_option_results\":[\"parcel_id\",\"lot_gate\",\"class\",\"structure\",\"target\",\"option\",\"status\",\"value_kind\",\"value\",\"reason\",\"winner_unit_id\",\"winner_layer\"],\"bylaw_resolution_lot_stamps\":[\"parcel_id\",\"lot_gate\",\"permitted\",\"permitted_text_ids\",\"table_version\",\"evaluator_version\"],\"bylaw_resolution_units\":[\"unit_key\",\"unit_id\"],\"bylaw_resolution_texts\":[\"text_key\",\"text\"],\"parcels\":[\"id\",\"parcel_id\",\"lot_size_sqm\",\"frontage_m\",\"depth_m\",\"is_corner_lot\",\"zoning_class\",\"zoning_zn_string\",\"exception_number\",\"zoning_overlays\",\"on_policy_road\",\"is_through_lot\",\"abuts_laneway\",\"zoning_is_ambiguous\",\"in_sixplex_area\",\"is_heritage_designated\",\"primary_frontage_street_name\",\"geom\"],\"parcel_abutments\":[\"parcel_id\",\"neighbour_id\",\"shared_len_m\",\"same_frontage_street\",\"neighbour_residential\",\"bldg_to_subject_m\",\"front_setback_est_m\",\"est_status\"],\"parcel_maxbld_population\":[\"parcel_id\"]},\"writes\":{\"parcel_maxbld_scenarios\":[\"parcel_id\",\"building_type\",\"field_id\",\"increment\",\"status\",\"value\",\"unit\",\"reason\",\"flags\",\"trace\",\"content_sha\",\"switches\",\"catalogue_sha\",\"switchboard_sha\",\"settings_sha\",\"layer2_table_version\",\"computed_at\"]}}\n\n[compute_maxbld_scenarios] completed in 3705.9s\n",
++  "stdout": "{\"level\":\"INFO\",\"tag\":\"[compute_maxbld_scenarios]\",\"msg\":\"[compute_maxbld_scenarios] target: compute_maxbld_scenarios (descriptor.database) → database=postgres user=postgres migrations=315 (floor 0)\"}\n{\"level\":\"INFO\",\"tag\":\"[compute_maxbld_scenarios]\",\"msg\":\"materialize gate: RUN (upstream_activity_since_last_run)\"}\nPIPELINE_SUMMARY:{\"records_total\":1921,\"records_new\":7684,\"records_updated\":797215,\"records_meta\":{\"rows_emitted\":804899,\"layer2_cell_unparseable\":0,\"units_floor_refusals\":0,\"scenarios_computed\":11526,\"scenarios_permitted\":11502,\"scenarios_not_permitted\":24,\"scenarios_not_buildable\":38,\"scenarios_not_evaluated\":6,\"gate\":{\"reason\":\"upstream_activity_since_last_run\",\"gated_skip\":false,\"own_slugs\":[\"sources:compute_maxbld_scenarios\",\"compute_maxbld_scenarios\",\"compute-maxbld-scenarios\"],\"upstream_slugs\":[\"sources:resolve_bylaws\",\"resolve_bylaws\",\"resolve-bylaws\",\"sources:link_parcel_abutments\",\"link_parcel_abutments\",\"link-parcel-abutments\",\"sources:parcels\",\"parcels\",\"sources:enrich_parcels\",\"enrich_parcels\",\"enrich-parcels\",\"sources:enrich_centreline\",\"enrich_centreline\",\"enrich-centreline\",\"sources:enrich_heritage\",\"enrich_heritage\",\"enrich-heritage\"],\"own_last_completed_at\":\"2026-12-05T01:03:48.331Z\",\"upstream_non_completed\":3,\"upstream_completed_with_changes\":0,\"upstream_stale_running\":2},\"config\":{\"fya_porch_allowance_m\":1,\"fya_placeholder_street_radius_m\":200,\"fya_placeholder_street_min_n\":3,\"fya_placeholder_zone_radius_m\":500,\"fya_placeholder_zone_min_n\":5,\"fya_placeholder_ring_depth\":2,\"fya_placeholder_ring_min_n\":1,\"fya_est_min_m\":0,\"fya_est_max_m\":30,\"houseplex_circulation_share\":0.1,\"houseplex_unit_min_net_m2\":30,\"houseplex_min_units\":2,\"s1_ceiling_min_m\":2.3,\"s1_floor_assembly_m\":0.212,\"s1_parapet_m\":0.3,\"s2_first_floor_above_grade_m\":0,\"compute_maxbld_scenarios_rafter_span_1_m\":3.89,\"compute_maxbld_scenarios_roof_assembly_depth_1_m\":0.1622,\"compute_maxbld_scenarios_rafter_span_2_m\":5.11,\"compute_maxbld_scenarios_roof_assembly_depth_2_m\":0.2062,\"compute_maxbld_scenarios_rafter_span_3_m\":6.52,\"compute_maxbld_scenarios_roof_assembly_depth_3_m\":0.2572,\"compute_maxbld_scenarios_rafter_span_4_m\":7.66,\"compute_maxbld_scenarios_roof_assembly_depth_4_m\":0.3082,\"compute_maxbld_scenarios_plate_min_dimension_m\":3,\"compute_maxbld_scenarios_suite_gfa_lt_main_margin_sqm\":0.01,\"compute_maxbld_scenarios_min_suite_gfa_m2\":25,\"compute_maxbld_scenarios_min_main_dwelling_gfa_m2\":60,\"compute_maxbld_scenarios_suite_interior_gfa_share\":0.85,\"compute_maxbld_scenarios_reno_basement_livable_share\":1,\"compute_maxbld_scenarios_relief_frontage_max_m\":12.2,\"footprint_shape_factor\":1,\"compute_maxbld_scenarios_population_parcel_ids\":[\"6640\",\"30065\",\"30554\",\"33830\",\"119522\",\"120669\",\"122034\",\"153191\",\"159079\",\"169742\",\"170105\",\"173273\",\"205238\",\"216666\",\"258388\",\"274216\",\"283723\",\"304365\",\"313999\",\"403569\",\"410720\",\"427312\",\"428050\",\"442123\",\"461807\"],\"compute_maxbld_scenarios_bbox_degree_divisor\":78000,\"compute_maxbld_scenarios_batch_size\":500,\"compute_maxbld_scenarios_max_detail_keys\":50,\"resolve_bylaws_population_zone_classes\":[\"R\",\"RD\",\"RS\",\"RT\",\"RM\"]},\"terminal\":\"materialized_incremental\",\"ledger_row\":\"owned\",\"chain_run_id\":null,\"code_sha\":\"a8e422cdb13631efe450d2f033df0cf2c2bfe567\",\"pool_errors\":0,\"checks_passed\":\"all\",\"checks_failed\":0,\"checks_warned\":0,\"errors\":[],\"warnings\":[],\"audit_table\":{\"phase\":0,\"name\":\"Compute Max-Build Scenarios (Layer 3)\",\"verdict\":\"PASS\",\"rows\":[{\"metric\":\"rows_written\",\"value\":804899,\"threshold\":\"viol == 0\",\"status\":\"INFO\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"closure_violations\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"status_outside_closed_set\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"numbers_without_trace\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"flags_missing\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"not_buildable_with_value\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"layer2_cell_unparseable\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"scenario_census\",\"value\":{\"scenarios_computed\":11526,\"scenarios_permitted\":11502,\"scenarios_not_permitted\":24,\"scenarios_not_buildable\":38,\"scenarios_not_evaluated\":6,\"not_permitted_by_clause\":{\"lot_gate:exception_not_authored\":18,\"lot_gate:ambiguous_zone\":6},\"not_permitted_by_clause_truncated\":false,\"not_evaluated_by_reason\":{\"unlimited_in_arithmetic\":6},\"not_evaluated_by_reason_truncated\":false},\"threshold\":\"viol == 0\",\"status\":\"INFO\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"inputs_nonempty\",\"value\":{\"bylaw_resolution_results\":127626970,\"bylaw_resolution_option_results\":19804185,\"bylaw_resolution_lot_stamps\":440093,\"bylaw_resolution_units\":1025,\"bylaw_resolution_texts\":2874,\"parcels\":496536,\"parcel_abutments\":1674346,\"parcel_maxbld_population\":1897},\"threshold\":\"every declared read table non-empty (inputs.expect_nonempty)\",\"status\":\"INFO\"},{\"metric\":\"empty_source_guard\",\"value\":{\"bylaw_resolution_lot_stamps\":440093},\"threshold\":\"guards.empty_source table(s) non-empty\",\"status\":\"INFO\"},{\"metric\":\"vocabulary:parcel_maxbld_scenarios.status\",\"value\":\"within declared values (8 distinct)\",\"threshold\":\"every stored value is a declared vocabulary value (on_unknown: fail)\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_basement_livable_share\",\"value\":\"\\\"compute_maxbld_scenarios_basement_livable_share\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_circulation_share\",\"value\":\"\\\"compute_maxbld_scenarios_circulation_share\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_coxwell_generous_reading\",\"value\":\"\\\"compute_maxbld_scenarios_coxwell_generous_reading\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_depth_search_step_m\",\"value\":\"\\\"compute_maxbld_scenarios_depth_search_step_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_existing_confidence_min\",\"value\":\"\\\"compute_maxbld_scenarios_existing_confidence_min\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_existing_shared_footprint_penalty\",\"value\":\"\\\"compute_maxbld_scenarios_existing_shared_footprint_penalty\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_first_floor_elevation_m\",\"value\":\"\\\"compute_maxbld_scenarios_first_floor_elevation_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_houseplex_min_units\",\"value\":\"\\\"compute_maxbld_scenarios_houseplex_min_units\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lane_buffer_m\",\"value\":\"\\\"compute_maxbld_scenarios_lane_buffer_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_max_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_lot_max_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_min_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_lot_min_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_viability_margin_m\",\"value\":\"\\\"compute_maxbld_scenarios_lot_viability_margin_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_min_dimension_m\",\"value\":\"\\\"compute_maxbld_scenarios_min_dimension_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_not_evaluated_max_pct\",\"value\":\"\\\"compute_maxbld_scenarios_not_evaluated_max_pct\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_roof_assembly_depth_m\",\"value\":\"\\\"compute_maxbld_scenarios_roof_assembly_depth_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_roof_pitch\",\"value\":\"\\\"compute_maxbld_scenarios_roof_pitch\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_storey_height_m\",\"value\":\"\\\"compute_maxbld_scenarios_storey_height_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_suite_gfa_strict_margin_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_suite_gfa_strict_margin_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_suite_weight\",\"value\":\"\\\"compute_maxbld_scenarios_suite_weight\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_triangle_simplify_tol_m\",\"value\":\"\\\"compute_maxbld_scenarios_triangle_simplify_tol_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_trust_high_min_pass_pct\",\"value\":\"\\\"compute_maxbld_scenarios_trust_high_min_pass_pct\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_unit_min_interior_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_unit_min_interior_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"sys_velocity_rows_sec\",\"value\":0.52,\"threshold\":null,\"status\":\"INFO\"},{\"metric\":\"sys_duration_ms\",\"value\":3683634,\"threshold\":null,\"status\":\"INFO\"}]}}}\nPIPELINE_META:{\"reads\":{\"bylaw_resolution_results\":[\"parcel_id\",\"lot_gate\",\"class\",\"structure\",\"target\",\"status\",\"value_kind\",\"value\",\"reason\",\"winner_unit_id\",\"winner_layer\"],\"bylaw_resolution_option_results\":[\"parcel_id\",\"lot_gate\",\"class\",\"structure\",\"target\",\"option\",\"status\",\"value_kind\",\"value\",\"reason\",\"winner_unit_id\",\"winner_layer\"],\"bylaw_resolution_lot_stamps\":[\"parcel_id\",\"lot_gate\",\"permitted\",\"permitted_text_ids\",\"table_version\",\"evaluator_version\"],\"bylaw_resolution_units\":[\"unit_key\",\"unit_id\"],\"bylaw_resolution_texts\":[\"text_key\",\"text\"],\"parcels\":[\"id\",\"parcel_id\",\"lot_size_sqm\",\"frontage_m\",\"depth_m\",\"is_corner_lot\",\"zoning_class\",\"zoning_zn_string\",\"exception_number\",\"zoning_overlays\",\"on_policy_road\",\"is_through_lot\",\"abuts_laneway\",\"zoning_is_ambiguous\",\"in_sixplex_area\",\"is_heritage_designated\",\"primary_frontage_street_name\",\"geom\"],\"parcel_abutments\":[\"parcel_id\",\"neighbour_id\",\"shared_len_m\",\"same_frontage_street\",\"neighbour_residential\",\"bldg_to_subject_m\",\"front_setback_est_m\",\"est_status\"],\"parcel_maxbld_population\":[\"parcel_id\"]},\"writes\":{\"parcel_maxbld_scenarios\":[\"parcel_id\",\"building_type\",\"field_id\",\"increment\",\"status\",\"value\",\"unit\",\"reason\",\"flags\",\"trace\",\"content_sha\",\"switches\",\"catalogue_sha\",\"switchboard_sha\",\"settings_sha\",\"layer2_table_version\",\"computed_at\"]}}\n\n[compute_maxbld_scenarios] completed in 3683.6s\n",
+   "stderr": "",
+   "pipeline_runs": [
+     {
+-      "id": 4468,
++      "id": 4470,
+       "pipeline": "compute_maxbld_scenarios",
+       "status": "completed",
+-      "started_at": "2026-12-04T23:00:54.178Z",
+-      "completed_at": "2026-12-05T00:02:40.052Z",
+-      "duration_ms": 3705888,
++      "started_at": "2026-12-07T02:31:30.755Z",
++      "completed_at": "2026-12-07T03:32:54.376Z",
++      "duration_ms": 3683635,
+       "records_total": 1921,
+-      "records_new": 172890,
+-      "records_updated": 624325,
++      "records_new": 7684,
++      "records_updated": 797215,
+       "records_meta": {
+         "gate": {
+           "reason": "upstream_activity_since_last_run",
+@@ -514,7 +543,7 @@
+             "enrich_heritage",
+             "enrich-heritage"
+           ],
+-          "own_last_completed_at": "2026-11-18T07:10:58.551Z",
++          "own_last_completed_at": "2026-12-05T01:03:48.331Z",
+           "upstream_non_completed": 3,
+           "upstream_stale_running": 2,
+           "upstream_completed_with_changes": 0
+@@ -545,6 +574,7 @@
+             "RT",
+             "RM"
+           ],
++          "compute_maxbld_scenarios_max_detail_keys": 50,
+           "compute_maxbld_scenarios_rafter_span_1_m": 3.89,
+           "compute_maxbld_scenarios_rafter_span_2_m": 5.11,
+           "compute_maxbld_scenarios_rafter_span_3_m": 6.52,
+@@ -590,7 +620,7 @@
+           "compute_maxbld_scenarios_suite_gfa_lt_main_margin_sqm": 0.01
+         },
+         "errors": [],
+-        "code_sha": "ed18c3ea3788c6b8ba024568feb850a0c118b07a",
++        "code_sha": "a8e422cdb13631efe450d2f033df0cf2c2bfe567",
+         "terminal": "materialized_incremental",
+         "warnings": [],
+         "ledger_row": "owned",
+@@ -598,7 +628,7 @@
+           "name": "Compute Max-Build Scenarios (Layer 3)",
+           "rows": [
+             {
+-              "value": 797215,
++              "value": 804899,
+               "metric": "rows_written",
+               "source": "check",
+               "status": "INFO",
+@@ -653,6 +683,29 @@
+               "observed": "after_write",
+               "threshold": "viol == 0"
+             },
++            {
++              "value": {
++                "scenarios_computed": 11526,
++                "scenarios_permitted": 11502,
++                "not_evaluated_by_reason": {
++                  "unlimited_in_arithmetic": 6
++                },
++                "not_permitted_by_clause": {
++                  "lot_gate:ambiguous_zone": 6,
++                  "lot_gate:exception_not_authored": 18
++                },
++                "scenarios_not_buildable": 38,
++                "scenarios_not_evaluated": 6,
++                "scenarios_not_permitted": 24,
++                "not_evaluated_by_reason_truncated": false,
++                "not_permitted_by_clause_truncated": false
++              },
++              "metric": "scenario_census",
++              "source": "check",
++              "status": "INFO",
++              "observed": "after_write",
++              "threshold": "viol == 0"
++            },
+             {
+               "value": {
+                 "parcels": 496536,
+@@ -821,7 +874,7 @@
+               "threshold": null
+             },
+             {
+-              "value": 3705886,
++              "value": 3683634,
+               "metric": "sys_duration_ms",
+               "status": "INFO",
+               "threshold": null
+@@ -832,23 +885,28 @@
+         },
+         "pool_errors": 0,
+         "chain_run_id": null,
+-        "rows_emitted": 797215,
++        "rows_emitted": 804899,
+         "checks_failed": 0,
+         "checks_passed": "all",
+         "checks_warned": 0,
++        "scenarios_computed": 11526,
++        "scenarios_permitted": 11502,
+         "units_floor_refusals": 0,
+-        "layer2_cell_unparseable": 0
++        "layer2_cell_unparseable": 0,
++        "scenarios_not_buildable": 38,
++        "scenarios_not_evaluated": 6,
++        "scenarios_not_permitted": 24
+       },
+       "error_message": null
+     }
+   ],
+-  "pipeline_runs_max_id_before": 4467,
++  "pipeline_runs_max_id_before": 4469,
+   "table_state": [
+     {
+       "table": "parcel_maxbld_scenarios",
+-      "row_count": 797215,
++      "row_count": 804899,
+       "ceiling_bypassed": "projected",
+-      "content_hash": "1efe0a96ac2a6294204bbe000a841ef5",
++      "content_hash": "84f5df823e65c0eac0930e61d19d3f22",
+       "order_by": "explicit",
+       "order_columns": [
+         "parcel_id",
+@@ -866,7 +924,7 @@
+   "tables_source": "descriptor",
+   "table_row_ceiling": 100000,
+   "table_timing": {
+-    "parcel_maxbld_scenarios": 687
++    "parcel_maxbld_scenarios": 720
+   },
+   "table_specs": {
+     "parcel_maxbld_scenarios": {
+@@ -920,7 +978,7 @@
+               "source": "check",
+               "status": "INFO",
+               "threshold": "viol == 0",
+-              "value": 797215
++              "value": 804899
+             },
+             {
+               "metric": "closure_violations",
+@@ -970,6 +1028,29 @@
+               "threshold": "viol == 0",
+               "value": 0
+             },
++            {
++              "metric": "scenario_census",
++              "observed": "after_write",
++              "source": "check",
++              "status": "INFO",
++              "threshold": "viol == 0",
++              "value": {
++                "not_evaluated_by_reason": {
++                  "unlimited_in_arithmetic": 6
++                },
++                "not_evaluated_by_reason_truncated": false,
++                "not_permitted_by_clause": {
++                  "lot_gate:ambiguous_zone": 6,
++                  "lot_gate:exception_not_authored": 18
++                },
++                "not_permitted_by_clause_truncated": false,
++                "scenarios_computed": 11526,
++                "scenarios_not_buildable": 38,
++                "scenarios_not_evaluated": 6,
++                "scenarios_not_permitted": 24,
++                "scenarios_permitted": 11502
++              }
++            },
+             {
+               "metric": "inputs_nonempty",
+               "status": "INFO",
+@@ -1140,6 +1221,7 @@
+         "config": {
+           "compute_maxbld_scenarios_batch_size": 500,
+           "compute_maxbld_scenarios_bbox_degree_divisor": 78000,
++          "compute_maxbld_scenarios_max_detail_keys": 50,
+           "compute_maxbld_scenarios_min_main_dwelling_gfa_m2": 60,
+           "compute_maxbld_scenarios_min_suite_gfa_m2": 25,
+           "compute_maxbld_scenarios_plate_min_dimension_m": 3,
+@@ -1243,14 +1325,19 @@
+         "layer2_cell_unparseable": 0,
+         "ledger_row": "owned",
+         "pool_errors": 0,
+-        "rows_emitted": 797215,
++        "rows_emitted": 804899,
++        "scenarios_computed": 11526,
++        "scenarios_not_buildable": 38,
++        "scenarios_not_evaluated": 6,
++        "scenarios_not_permitted": 24,
++        "scenarios_permitted": 11502,
+         "terminal": "materialized_incremental",
+         "units_floor_refusals": 0,
+         "warnings": []
+       },
+-      "records_new": 172890,
++      "records_new": 7684,
+       "records_total": 1921,
+-      "records_updated": 624325
++      "records_updated": 797215
+     },
+     "summary_count": 1,
+     "meta": [
+@@ -1372,7 +1459,7 @@
+                 "source": "check",
+                 "status": "INFO",
+                 "threshold": "viol == 0",
+-                "value": 797215
++                "value": 804899
+               },
+               {
+                 "metric": "closure_violations",
+@@ -1422,6 +1509,29 @@
+                 "threshold": "viol == 0",
+                 "value": 0
+               },
++              {
++                "metric": "scenario_census",
++                "observed": "after_write",
++                "source": "check",
++                "status": "INFO",
++                "threshold": "viol == 0",
++                "value": {
++                  "not_evaluated_by_reason": {
++                    "unlimited_in_arithmetic": 6
++                  },
++                  "not_evaluated_by_reason_truncated": false,
++                  "not_permitted_by_clause": {
++                    "lot_gate:ambiguous_zone": 6,
++                    "lot_gate:exception_not_authored": 18
++                  },
++                  "not_permitted_by_clause_truncated": false,
++                  "scenarios_computed": 11526,
++                  "scenarios_not_buildable": 38,
++                  "scenarios_not_evaluated": 6,
++                  "scenarios_not_permitted": 24,
++                  "scenarios_permitted": 11502
++                }
++              },
+               {
+                 "metric": "inputs_nonempty",
+                 "status": "INFO",
+@@ -1592,6 +1702,7 @@
+           "config": {
+             "compute_maxbld_scenarios_batch_size": 500,
+             "compute_maxbld_scenarios_bbox_degree_divisor": 78000,
++            "compute_maxbld_scenarios_max_detail_keys": 50,
+             "compute_maxbld_scenarios_min_main_dwelling_gfa_m2": 60,
+             "compute_maxbld_scenarios_min_suite_gfa_m2": 25,
+             "compute_maxbld_scenarios_plate_min_dimension_m": 3,
+@@ -1695,19 +1806,24 @@
+           "layer2_cell_unparseable": 0,
+           "ledger_row": "owned",
+           "pool_errors": 0,
+-          "rows_emitted": 797215,
++          "rows_emitted": 804899,
++          "scenarios_computed": 11526,
++          "scenarios_not_buildable": 38,
++          "scenarios_not_evaluated": 6,
++          "scenarios_not_permitted": 24,
++          "scenarios_permitted": 11502,
+           "terminal": "materialized_incremental",
+           "units_floor_refusals": 0,
+           "warnings": []
+         },
+-        "records_new": 172890,
++        "records_new": 7684,
+         "records_total": 1921,
+-        "records_updated": 624325,
++        "records_updated": 797215,
+         "status": "completed"
+       }
+     ],
+     "stdout_lines": [
+-      "{\"level\":\"INFO\",\"msg\":\"[compute_maxbld_scenarios] target: compute_maxbld_scenarios (descriptor.database) → database=postgres user=postgres migrations=314 (floor 0)\",\"tag\":\"[compute_maxbld_scenarios]\"}",
++      "{\"level\":\"INFO\",\"msg\":\"[compute_maxbld_scenarios] target: compute_maxbld_scenarios (descriptor.database) → database=postgres user=postgres migrations=315 (floor 0)\",\"tag\":\"[compute_maxbld_scenarios]\"}",
+       "{\"level\":\"INFO\",\"msg\":\"materialize gate: RUN (upstream_activity_since_last_run)\",\"tag\":\"[compute_maxbld_scenarios]\"}",
+       "[compute_maxbld_scenarios] completed in <DUR>"
+     ],
+@@ -1720,14 +1836,14 @@
+           "field_id",
+           "content_sha"
+         ],
+-        "content_hash": "1efe0a96ac2a6294204bbe000a841ef5",
++        "content_hash": "84f5df823e65c0eac0930e61d19d3f22",
+         "order_by": "explicit",
+         "order_columns": [
+           "parcel_id",
+           "building_type",
+           "field_id"
+         ],
+-        "row_count": 797215,
++        "row_count": 804899,
+         "table": "parcel_maxbld_scenarios"
+       }
+     ],
+@@ -1745,19 +1861,35 @@
+       }
+     ],
+     "reason": "zero writes on 1 table(s) [parcel_maxbld_scenarios]",
+-    "txid_before_run2": 1385515,
++    "txid_before_run2": 1524964,
+     "run2": {
+       "exit_code": 0,
+       "skipped": false,
+       "terminal": "materialized_incremental",
+       "audit": {
+-        "rows_written": 797215,
++        "rows_written": 804899,
+         "closure_violations": 0,
+         "status_outside_closed_set": 0,
+         "numbers_without_trace": 0,
+         "flags_missing": 0,
+         "not_buildable_with_value": 0,
+         "layer2_cell_unparseable": 0,
++        "scenario_census": {
++          "scenarios_computed": 11526,
++          "scenarios_permitted": 11502,
++          "scenarios_not_permitted": 24,
++          "scenarios_not_buildable": 38,
++          "scenarios_not_evaluated": 6,
++          "not_permitted_by_clause": {
++            "lot_gate:exception_not_authored": 18,
++            "lot_gate:ambiguous_zone": 6
++          },
++          "not_permitted_by_clause_truncated": false,
++          "not_evaluated_by_reason": {
++            "unlimited_in_arithmetic": 6
++          },
++          "not_evaluated_by_reason_truncated": false
++        },
+         "inputs_nonempty": {
+           "bylaw_resolution_results": 127626970,
+           "bylaw_resolution_option_results": 19804185,
+@@ -1794,22 +1926,22 @@
+         "retired_var_row_present:compute_maxbld_scenarios_triangle_simplify_tol_m": "\"compute_maxbld_scenarios_triangle_simplify_tol_m\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row",
+         "retired_var_row_present:compute_maxbld_scenarios_trust_high_min_pass_pct": "\"compute_maxbld_scenarios_trust_high_min_pass_pct\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row",
+         "retired_var_row_present:compute_maxbld_scenarios_unit_min_interior_sqm": "\"compute_maxbld_scenarios_unit_min_interior_sqm\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row",
+-        "sys_velocity_rows_sec": 0.52,
+-        "sys_duration_ms": 3666842
++        "sys_velocity_rows_sec": 0.53,
++        "sys_duration_ms": 3656032
+       }
+     }
+   },
+   "capture_ledger_rows": [
+     {
+-      "id": 4468,
++      "id": 4470,
+       "recorded_by": "step"
+     },
+     {
+-      "id": 4469,
++      "id": 4471,
+       "recorded_by": "step"
+     }
+   ],
+-  "source_fingerprint": "020dd49b524926d85b36c9376a983261f06a5c97f2c1c5ffff8a10582ef16436",
++  "source_fingerprint": "4913bd48f4fcc48cafe679abaf704c8a2ac3feba987144d97dba7aa9d371dfdf",
+   "fingerprint_files": [
+     "scripts/compute-maxbld-scenarios.descriptor.json",
+     "scripts/compute-maxbld-scenarios.js",
+diff --git a/docs/reports/golden/compute_maxbld_scenarios/recapture.json b/docs/reports/golden/compute_maxbld_scenarios/recapture.json
+index d6c8c0a9fcbd13165782b3ed2781543bedf04a18..397ec12d2a6d579263a883c6eb68a477721e6cd3 100644
+--- a/docs/reports/golden/compute_maxbld_scenarios/recapture.json
++++ b/docs/reports/golden/compute_maxbld_scenarios/recapture.json
+@@ -3,7 +3,7 @@
+   "captures": {
+     "post/standalone.json": {
+       "via": "plain",
+-      "why": "MB-118 (task-508) Layer 3 cohort recapture on the test stack, job MB118-RECAP (RR-0775, RR-0779): the descriptor change moved the source fingerprint, and the seeds changed by MB-113, MB-115, MB-116 and MB-118 (MB-114 changed no seed) moved catalogue_sha, switchboard_sha and settings_sha (new setting houseplex_min_units, migration 339), so the plain harness run 1 adds the 90 new keys a lot through the guarded upsert (172,890 new rows; 624,325 to 797,215 rows on 1,921 lots, 325 to 415 a lot) and rewrites every old row in place (is_distinct_from on content_sha: 624,325 rows, no row deleted, no reset step), and the harness second run writes 0 rows (the rerun-zero proof, 1921|0|0)."
++      "why": "MB-119 (task-507) Layer 3 cohort recapture on the test stack, job MB119-RECAP (task-517; RR-0855, RR-0709, RR-0779): the compute module and descriptor change moved the source fingerprint, and building-types.json (the scenario_census declaration), task-130's four catalogue rows and switches (7441fe00f) and the new setting compute_maxbld_scenarios_max_detail_keys (migration 340, applied with 339 on the test stack only) moved building_types_sha, catalogue_sha, switchboard_sha and settings_sha, so the plain harness run 1 adds the 4 new keys a lot through the guarded upsert (7,684 new rows; 797,215 to 804,899 rows on 1,921 lots, 415 to 419 a lot) and rewrites every old row in place (is_distinct_from on content_sha: 797,215 rows, no value or status moved, no row deleted, no reset step), and the harness second run writes 0 rows (the rerun-zero proof, 1921|0|0; runs 4470 and 4471)."
+     }
+   }
+ }
+diff --git a/docs/reports/panels/MB-119.json b/docs/reports/panels/MB-119.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b4fd0ab93bd3a9a7c0e45bb3bf5b0245b42a73b8
+--- /dev/null
++++ b/docs/reports/panels/MB-119.json
+@@ -0,0 +1,32 @@
++{
++  "task": "MB-119",
++  "item": "task-507: the five Spec 78 P5.11 scenario counters (scenarios_computed, scenarios_permitted, scenarios_not_permitted, scenarios_not_buildable, scenarios_not_evaluated) as flat records_meta emits, counted in the step's per-lot census pass over the six declared new-build types; the two breakdowns (not_permitted_by_clause, not_evaluated_by_reason) in the capped detail of one INFO check row scenario_census; the declaration as the scenario_census key of building-types.json; the setting compute_maxbld_scenarios_max_detail_keys (default 50, bounds 1 to 200) with migration 340 written and not applied. No row value moves; no user-facing number or page file changes.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-06",
++  "head": "prereg 1 (round 251, a8e422cdb); the build commit lands after the refused red attempt and the capture job MB119-RECAP",
++  "cards": [
++    "Operator, verbatim (RR-0786): \"This is approved as well.\"",
++    "Operator, verbatim (RR-0843): \"d and yes\" (the storage yes stands; the (d) half replaced by RR-0844)",
++    "Operator, verbatim (RR-0844): \"a\"",
++    "Operator, verbatim (RR-0845): \"yes and yes\""
++  ],
++  "plan": "The task-507 Implementation Plan (PLAN-507-v6, the folds of plan review round 1), reviewed by the repo review tool on docs/reports/reviews/task-507/context-r3.md (the plan lens set over the rule lists and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-507/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: plan section 6.",
++  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-06/mcengine507/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "DeepSeek output lens (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "MB119-RECAP: the whole-cohort witness re-capture on the test stack (migration 339 if absent and 340 applied, then undone), about 2.5 h, storage over the 1,650 MiB line reported and passing for this job (RR-0843)",
++    "task-496 (GO-2): migration 340 first, then the one recompute, rehearsed together on the test stack, then on dev on the operator's own typed GO (RR-0845, RR-0709)",
++    "task-264: the by-law lane line on the gated-lot reason (stored not_permitted:lot_gate:<gate> against the 124a CHAT-140 note and Spec 78 §6.6 rule 5)",
++    "the other Spec 78 P5.11 counters, the eight catalogue audit_counts and the not_evaluated_share WARN check (a line, not built)"
++  ],
++  "evidence": "docs/reports/lanes/2026-12-06/mcengine507/",
++  "notes": []
++}
+diff --git a/docs/reports/storage-gates/MB-27L2-G-STOR.json b/docs/reports/storage-gates/MB-27L2-G-STOR.json
+index b970225d01892fa1a2b36faf941681c6c825de76..8742b5f2ede794b26c2c20ca23d1ff6cd7956443 100644
+--- a/docs/reports/storage-gates/MB-27L2-G-STOR.json
++++ b/docs/reports/storage-gates/MB-27L2-G-STOR.json
+@@ -26,7 +26,7 @@
+     "rows_out_of_line": 153929,
+     "toast_payload_bytes": 96159950
+   },
+-  "table_version": "4b17bd0a04f450f7122d96117129a73e2864fb9d446fea84eb8e0dccd7d09e38",
++  "table_version": "c5971d8d9cb01a468b32340febd57ef623c500f27d3897b62a017459ead7c6cc",
+   "evaluator_version": "1c29ca3f7e131f077cff6502089324454411a46148bbdc39a2c1f359676d2586",
+   "parent_sha": "b1bdee676018dd7738b90b2cd41db18eef6d00f4",
+   "measured": "2026-11-16",
+diff --git a/docs/reports/witness/compute_maxbld_scenarios/post/standalone.trace.json b/docs/reports/witness/compute_maxbld_scenarios/post/standalone.trace.json
+index 068ecf933702d9fee9fd88b124288ae15cc6587c..b370a2675920d718563ee86897a8cea7b933d5ad 100644
+--- a/docs/reports/witness/compute_maxbld_scenarios/post/standalone.trace.json
++++ b/docs/reports/witness/compute_maxbld_scenarios/post/standalone.trace.json
+@@ -2,15 +2,15 @@
+   "trace_version": 1,
+   "step": "scripts/compute-maxbld-scenarios.js",
+   "chain": "none",
+-  "source_fingerprint": "020dd49b524926d85b36c9376a983261f06a5c97f2c1c5ffff8a10582ef16436",
+-  "git_head": "ed18c3ea3788c6b8ba024568feb850a0c118b07a",
++  "source_fingerprint": "4913bd48f4fcc48cafe679abaf704c8a2ac3feba987144d97dba7aa9d371dfdf",
++  "git_head": "a8e422cdb13631efe450d2f033df0cf2c2bfe567",
+   "header": {
+     "processes": 1,
+-    "calls": 248,
++    "calls": 251,
+     "distinct": 27,
+     "utility": 13,
+-    "tracer_self_ms": 2427.578,
+-    "wall_ms": 3706187
++    "tracer_self_ms": 2730.758,
++    "wall_ms": 3683890
+   },
+   "statements": [
+     {
+@@ -211,13 +211,13 @@
+       "params": [
+         [
+           "completed",
+-          3705888,
++          3683635,
+           null,
+-          4468,
++          4470,
+           1921,
+-          172890,
+-          624325,
+-          "{\"rows_emitted\":797215,\"layer2_cell_unparseable\":0,\"units_floor_refusals\":0,\"gate\":{\"reason\":\"upstream_activity_since_last_run\",\"gated_skip\":false,\"own_slugs\":[\"sources:compute_maxbld_scenarios\",\"compute_maxbld_scenarios\",\"compute-maxbld-scenarios\"],\"upstream_slugs\":[\"sources:resolve_bylaws\",\"resolve_bylaws\",\"resolve-bylaws\",\"sources:link_parcel_abutments\",\"link_parcel_abutments\",\"link-parcel-abutments\",\"sources:parcels\",\"parcels\",\"sources:enrich_parcels\",\"enrich_parcels\",\"enrich-parcels\",\"sources:enrich_centreline\",\"enrich_centreline\",\"enrich-centreline\",\"sources:enrich_heritage\",\"enrich_heritage\",\"enrich-heritage\"],\"own_last_completed_at\":\"2026-11-18T07:10:58.551Z\",\"upstream_non_completed\":3,\"upstream_completed_with_changes\":0,\"upstream_stale_running\":2},\"config\":{\"fya_porch_allowance_m\":1,\"fya_placeholder_street_radius_m\":200,\"fya_placeholder_street_min_n\":3,\"fya_placeholder_zone_radius_m\":500,\"fya_placeholder_zone_min_n\":5,\"fya_placeholder_ring_depth\":2,\"fya_placeholder_ring_min_n\":1,\"fya_est_min_m\":0,\"fya_est_max_m\":30,\"houseplex_circulation_share\":0.1,\"houseplex_unit_min_net_m2\":30,\"houseplex_min_units\":2,\"s1_ceiling_min_m\":2.3,\"s1_floor_assembly_m\":0.212,\"s1_parapet_m\":0.3,\"s2_first_floor_above_grade_m\":0,\"compute_maxbld_scenarios_rafter_span_1_m\":3.89,\"compute_maxbld_scenarios_roof_assembly_depth_1_m\":0.1622,\"compute_maxbld_scenarios_rafter_span_2_m\":5.11,\"compute_maxbld_scenarios_roof_assembly_depth_2_m\":0.2062,\"compute_maxbld_scenarios_rafter_span_3_m\":6.52,\"compute_maxbld_scenarios_roof_assembly_depth_3_m\":0.2572,\"compute_maxbld_scenarios_rafter_span_4_m\":7.66,\"compute_maxbld_scenarios_roof_assembly_depth_4_m\":0.3082,\"compute_maxbld_scenarios_plate_min_dimension_m\":3,\"compute_maxbld_scenarios_suite_gfa_lt_main_margin_sqm\":0.01,\"compute_maxbld_scenarios_min_suite_gfa_m2\":25,\"compute_maxbld_scenarios_min_main_dwelling_gfa_m2\":60,\"compute_maxbld_scenarios_suite_interior_gfa_share\":0.85,\"compute_maxbld_scenarios_reno_basement_livable_share\":1,\"compute_maxbld_scenarios_relief_frontage_max_m\":12.2,\"footprint_shape_factor\":1,\"compute_maxbld_scenarios_population_parcel_ids\":[\"6640\",\"30065\",\"30554\",\"33830\",\"119522\",\"120669\",\"122034\",\"153191\",\"159079\",\"169742\",\"170105\",\"173273\",\"205238\",\"216666\",\"258388\",\"274216\",\"283723\",\"304365\",\"313999\",\"403569\",\"410720\",\"427312\",\"428050\",\"442123\",\"461807\"],\"compute_maxbld_scenarios_bbox_degree_divisor\":78000,\"compute_maxbld_scenarios_batch_size\":500,\"resolve_bylaws_population_zone_classes\":[\"R\",\"RD\",\"RS\",\"RT\",\"RM\"]},\"terminal\":\"materialized_incremental\",\"ledger_row\":\"owned\",\"chain_run_id\":null,\"code_sha\":\"ed18c3ea3788c6b8ba024568feb850a0c118b07a\",\"pool_errors\":0,\"checks_passed\":\"all\",\"checks_failed\":0,\"checks_warned\":0,\"errors\":[],\"warnings\":[],\"audit_table\":{\"phase\":0,\"name\":\"Compute Max-Build Scenarios (Layer 3)\",\"verdict\":\"PASS\",\"rows\":[{\"metric\":\"rows_written\",\"value\":797215,\"threshold\":\"viol == 0\",\"status\":\"INFO\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"closure_violations\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"status_outside_closed_set\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"numbers_without_trace\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"flags_missing\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"not_buildable_with_value\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"layer2_cell_unparseable\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"inputs_nonempty\",\"value\":{\"bylaw_resolution_results\":127626970,\"bylaw_resolution_option_results\":19804185,\"bylaw_resolution_lot_stamps\":440093,\"bylaw_resolution_units\":1025,\"bylaw_resolution_texts\":2874,\"parcels\":496536,\"parcel_abutments\":1674346,\"parcel_maxbld_population\":1897},\"threshold\":\"every declared read table non-empty (inputs.expect_nonempty)\",\"status\":\"INFO\"},{\"metric\":\"empty_source_guard\",\"value\":{\"bylaw_resolution_lot_stamps\":440093},\"threshold\":\"guards.empty_source table(s) non-empty\",\"status\":\"INFO\"},{\"metric\":\"vocabulary:parcel_maxbld_scenarios.status\",\"value\":\"within declared values (8 distinct)\",\"threshold\":\"every stored value is a declared vocabulary value (on_unknown: fail)\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_basement_livable_share\",\"value\":\"\\\"compute_maxbld_scenarios_basement_livable_share\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_circulation_share\",\"value\":\"\\\"compute_maxbld_scenarios_circulation_share\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_coxwell_generous_reading\",\"value\":\"\\\"compute_maxbld_scenarios_coxwell_generous_reading\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_depth_search_step_m\",\"value\":\"\\\"compute_maxbld_scenarios_depth_search_step_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_existing_confidence_min\",\"value\":\"\\\"compute_maxbld_scenarios_existing_confidence_min\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_existing_shared_footprint_penalty\",\"value\":\"\\\"compute_maxbld_scenarios_existing_shared_footprint_penalty\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_first_floor_elevation_m\",\"value\":\"\\\"compute_maxbld_scenarios_first_floor_elevation_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_houseplex_min_units\",\"value\":\"\\\"compute_maxbld_scenarios_houseplex_min_units\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lane_buffer_m\",\"value\":\"\\\"compute_maxbld_scenarios_lane_buffer_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_max_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_lot_max_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_min_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_lot_min_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_viability_margin_m\",\"value\":\"\\\"compute_maxbld_scenarios_lot_viability_margin_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_min_dimension_m\",\"value\":\"\\\"compute_maxbld_scenarios_min_dimension_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_not_evaluated_max_pct\",\"value\":\"\\\"compute_maxbld_scenarios_not_evaluated_max_pct\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_roof_assembly_depth_m\",\"value\":\"\\\"compute_maxbld_scenarios_roof_assembly_depth_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_roof_pitch\",\"value\":\"\\\"compute_maxbld_scenarios_roof_pitch\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_storey_height_m\",\"value\":\"\\\"compute_maxbld_scenarios_storey_height_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_suite_gfa_strict_margin_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_suite_gfa_strict_margin_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_suite_weight\",\"value\":\"\\\"compute_maxbld_scenarios_suite_weight\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_triangle_simplify_tol_m\",\"value\":\"\\\"compute_maxbld_scenarios_triangle_simplify_tol_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_trust_high_min_pass_pct\",\"value\":\"\\\"compute_maxbld_scenarios_trust_high_min_pass_pct\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_unit_min_interior_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_unit_min_interior_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"sys_velocity_rows_sec\",\"value\":0.52,\"threshold\":null,\"status\":\"INFO\"},{\"metric\":\"sys_duration_ms\",\"value\":3705886,\"threshold\":null,\"status\":\"INFO\"}]}}"
++          7684,
++          797215,
++          "{\"rows_emitted\":804899,\"layer2_cell_unparseable\":0,\"units_floor_refusals\":0,\"scenarios_computed\":11526,\"scenarios_permitted\":11502,\"scenarios_not_permitted\":24,\"scenarios_not_buildable\":38,\"scenarios_not_evaluated\":6,\"gate\":{\"reason\":\"upstream_activity_since_last_run\",\"gated_skip\":false,\"own_slugs\":[\"sources:compute_maxbld_scenarios\",\"compute_maxbld_scenarios\",\"compute-maxbld-scenarios\"],\"upstream_slugs\":[\"sources:resolve_bylaws\",\"resolve_bylaws\",\"resolve-bylaws\",\"sources:link_parcel_abutments\",\"link_parcel_abutments\",\"link-parcel-abutments\",\"sources:parcels\",\"parcels\",\"sources:enrich_parcels\",\"enrich_parcels\",\"enrich-parcels\",\"sources:enrich_centreline\",\"enrich_centreline\",\"enrich-centreline\",\"sources:enrich_heritage\",\"enrich_heritage\",\"enrich-heritage\"],\"own_last_completed_at\":\"2026-12-05T01:03:48.331Z\",\"upstream_non_completed\":3,\"upstream_completed_with_changes\":0,\"upstream_stale_running\":2},\"config\":{\"fya_porch_allowance_m\":1,\"fya_placeholder_street_radius_m\":200,\"fya_placeholder_street_min_n\":3,\"fya_placeholder_zone_radius_m\":500,\"fya_placeholder_zone_min_n\":5,\"fya_placeholder_ring_depth\":2,\"fya_placeholder_ring_min_n\":1,\"fya_est_min_m\":0,\"fya_est_max_m\":30,\"houseplex_circulation_share\":0.1,\"houseplex_unit_min_net_m2\":30,\"houseplex_min_units\":2,\"s1_ceiling_min_m\":2.3,\"s1_floor_assembly_m\":0.212,\"s1_parapet_m\":0.3,\"s2_first_floor_above_grade_m\":0,\"compute_maxbld_scenarios_rafter_span_1_m\":3.89,\"compute_maxbld_scenarios_roof_assembly_depth_1_m\":0.1622,\"compute_maxbld_scenarios_rafter_span_2_m\":5.11,\"compute_maxbld_scenarios_roof_assembly_depth_2_m\":0.2062,\"compute_maxbld_scenarios_rafter_span_3_m\":6.52,\"compute_maxbld_scenarios_roof_assembly_depth_3_m\":0.2572,\"compute_maxbld_scenarios_rafter_span_4_m\":7.66,\"compute_maxbld_scenarios_roof_assembly_depth_4_m\":0.3082,\"compute_maxbld_scenarios_plate_min_dimension_m\":3,\"compute_maxbld_scenarios_suite_gfa_lt_main_margin_sqm\":0.01,\"compute_maxbld_scenarios_min_suite_gfa_m2\":25,\"compute_maxbld_scenarios_min_main_dwelling_gfa_m2\":60,\"compute_maxbld_scenarios_suite_interior_gfa_share\":0.85,\"compute_maxbld_scenarios_reno_basement_livable_share\":1,\"compute_maxbld_scenarios_relief_frontage_max_m\":12.2,\"footprint_shape_factor\":1,\"compute_maxbld_scenarios_population_parcel_ids\":[\"6640\",\"30065\",\"30554\",\"33830\",\"119522\",\"120669\",\"122034\",\"153191\",\"159079\",\"169742\",\"170105\",\"173273\",\"205238\",\"216666\",\"258388\",\"274216\",\"283723\",\"304365\",\"313999\",\"403569\",\"410720\",\"427312\",\"428050\",\"442123\",\"461807\"],\"compute_maxbld_scenarios_bbox_degree_divisor\":78000,\"compute_maxbld_scenarios_batch_size\":500,\"compute_maxbld_scenarios_max_detail_keys\":50,\"resolve_bylaws_population_zone_classes\":[\"R\",\"RD\",\"RS\",\"RT\",\"RM\"]},\"terminal\":\"materialized_incremental\",\"ledger_row\":\"owned\",\"chain_run_id\":null,\"code_sha\":\"a8e422cdb13631efe450d2f033df0cf2c2bfe567\",\"pool_errors\":0,\"checks_passed\":\"all\",\"checks_failed\":0,\"checks_warned\":0,\"errors\":[],\"warnings\":[],\"audit_table\":{\"phase\":0,\"name\":\"Compute Max-Build Scenarios (Layer 3)\",\"verdict\":\"PASS\",\"rows\":[{\"metric\":\"rows_written\",\"value\":804899,\"threshold\":\"viol == 0\",\"status\":\"INFO\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"closure_violations\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"status_outside_closed_set\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"numbers_without_trace\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"flags_missing\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"not_buildable_with_value\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"layer2_cell_unparseable\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"scenario_census\",\"value\":{\"scenarios_computed\":11526,\"scenarios_permitted\":11502,\"scenarios_not_permitted\":24,\"scenarios_not_buildable\":38,\"scenarios_not_evaluated\":6,\"not_permitted_by_clause\":{\"lot_gate:exception_not_authored\":18,\"lot_gate:ambiguous_zone\":6},\"not_permitted_by_clause_truncated\":false,\"not_evaluated_by_reason\":{\"unlimited_in_arithmetic\":6},\"not_evaluated_by_reason_truncated\":false},\"threshold\":\"viol == 0\",\"status\":\"INFO\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"inputs_nonempty\",\"value\":{\"bylaw_resolution_results\":127626970,\"bylaw_resolution_option_results\":19804185,\"bylaw_resolution_lot_stamps\":440093,\"bylaw_resolution_units\":1025,\"bylaw_resolution_texts\":2874,\"parcels\":496536,\"parcel_abutments\":1674346,\"parcel_maxbld_population\":1897},\"threshold\":\"every declared read table non-empty (inputs.expect_nonempty)\",\"status\":\"INFO\"},{\"metric\":\"empty_source_guard\",\"value\":{\"bylaw_resolution_lot_stamps\":440093},\"threshold\":\"guards.empty_source table(s) non-empty\",\"status\":\"INFO\"},{\"metric\":\"vocabulary:parcel_maxbld_scenarios.status\",\"value\":\"within declared values (8 distinct)\",\"threshold\":\"every stored value is a declared vocabulary value (on_unknown: fail)\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_basement_livable_share\",\"value\":\"\\\"compute_maxbld_scenarios_basement_livable_share\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_circulation_share\",\"value\":\"\\\"compute_maxbld_scenarios_circulation_share\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_coxwell_generous_reading\",\"value\":\"\\\"compute_maxbld_scenarios_coxwell_generous_reading\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_depth_search_step_m\",\"value\":\"\\\"compute_maxbld_scenarios_depth_search_step_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_existing_confidence_min\",\"value\":\"\\\"compute_maxbld_scenarios_existing_confidence_min\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_existing_shared_footprint_penalty\",\"value\":\"\\\"compute_maxbld_scenarios_existing_shared_footprint_penalty\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_first_floor_elevation_m\",\"value\":\"\\\"compute_maxbld_scenarios_first_floor_elevation_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_houseplex_min_units\",\"value\":\"\\\"compute_maxbld_scenarios_houseplex_min_units\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lane_buffer_m\",\"value\":\"\\\"compute_maxbld_scenarios_lane_buffer_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_max_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_lot_max_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_min_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_lot_min_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_viability_margin_m\",\"value\":\"\\\"compute_maxbld_scenarios_lot_viability_margin_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_min_dimension_m\",\"value\":\"\\\"compute_maxbld_scenarios_min_dimension_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_not_evaluated_max_pct\",\"value\":\"\\\"compute_maxbld_scenarios_not_evaluated_max_pct\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_roof_assembly_depth_m\",\"value\":\"\\\"compute_maxbld_scenarios_roof_assembly_depth_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_roof_pitch\",\"value\":\"\\\"compute_maxbld_scenarios_roof_pitch\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_storey_height_m\",\"value\":\"\\\"compute_maxbld_scenarios_storey_height_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_suite_gfa_strict_margin_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_suite_gfa_strict_margin_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_suite_weight\",\"value\":\"\\\"compute_maxbld_scenarios_suite_weight\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_triangle_simplify_tol_m\",\"value\":\"\\\"compute_maxbld_scenarios_triangle_simplify_tol_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_trust_high_min_pass_pct\",\"value\":\"\\\"compute_maxbld_scenarios_trust_high_min_pass_pct\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_unit_min_interior_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_unit_min_interior_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"sys_velocity_rows_sec\",\"value\":0.52,\"threshold\":null,\"status\":\"INFO\"},{\"metric\":\"sys_duration_ms\",\"value\":3683634,\"threshold\":null,\"status\":\"INFO\"}]}}"
+         ]
+       ]
+     },
+@@ -225,7 +225,7 @@
+       "fingerprint": "5426100388d8d81a",
+       "kind": "read",
+       "count": 1,
+-      "rowCount": 1128,
++      "rowCount": 1129,
+       "reads": {},
+       "writes": {},
+       "excluded": [
+@@ -327,7 +327,7 @@
+       "fingerprint": "89fec6cbb7400f32",
+       "kind": "read",
+       "count": 1,
+-      "rowCount": 47,
++      "rowCount": 48,
+       "reads": {},
+       "writes": {},
+       "excluded": [
+@@ -418,8 +418,8 @@
+     {
+       "fingerprint": "e007e3f4be40f911",
+       "kind": "write",
+-      "count": 208,
+-      "rowCount": 797215,
++      "count": 211,
++      "rowCount": 804899,
+       "reads": {
+         "parcel_maxbld_scenarios": [
+           "content_sha"
+@@ -474,25 +474,25 @@
+   ],
+   "transactions": [
+     {
+-      "client": "7646:2",
++      "client": "33906:2",
+       "write_fingerprints": [
+         "e007e3f4be40f911"
+       ]
+     },
+     {
+-      "client": "7646:2",
++      "client": "33906:2",
+       "write_fingerprints": [
+         "e007e3f4be40f911"
+       ]
+     },
+     {
+-      "client": "7646:2",
++      "client": "33906:2",
+       "write_fingerprints": [
+         "e007e3f4be40f911"
+       ]
+     },
+     {
+-      "client": "7646:2",
++      "client": "33906:2",
+       "write_fingerprints": [
+         "e007e3f4be40f911"
+       ]
+diff --git a/docs/specs/01-pipeline/78_optimal_lot_configuration.md b/docs/specs/01-pipeline/78_optimal_lot_configuration.md
+index c16d3baa97d710d141cda1ec3ee9d6807b4ac098..4d14eda47e38943f7bcbe89097ca4cf1bc5aa305 100644
+--- a/docs/specs/01-pipeline/78_optimal_lot_configuration.md
++++ b/docs/specs/01-pipeline/78_optimal_lot_configuration.md
+@@ -1303,6 +1303,8 @@ Operator 2026-10-18: *"we do [need] CoA fields for the report — CoA recent pro
+ - `row_trust_high`, `row_trust_disclosed`, `row_trust_low` (P5.14);
+ - `coa_not_evaluated` (by reason).
+ 
++> *Dated note 2026-12-06 (M-246, prior text kept; task-507 · MB-119 · McBylaws queue · lane mcengine507 · stage 1; Spec 132 core.3, core.11; Spec 124a R-EP; RR-0786 a, operator, verbatim: "This is approved as well." (MD:4123); RR-0844, operator, verbatim: "a"; RR-0845, operator, verbatim: "yes and yes"; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):* **the five scenario counters of the second line above are built**, with their two breakdowns. **Scenario:** one lot × one declared new-build type, the six non-renovation rows of `building-types.json` (detached_house, detached_houseplex, house_with_secondary_suite and their three garden-suite types); the six renovation types are left out, being produced only with an existing-house input the batch holds none of (§742-746). **Outcome** (status only is read, once per scenario; P = the `permitted` row of the type's `permission_of`, its own type for the three principal types and its `addon_of` for the garden-suite types; H = the type's principal envelope row, `gfa_max_m2` or `addon_main_gfa_m2`): `scenarios_computed` the type emitted a row; `scenarios_permitted` P permitted; `scenarios_not_permitted` P not_permitted, keyed by P's reason (the clause); `scenarios_not_buildable` P permitted and H not_buildable (§6.6 rule 8: counted, never shown); `scenarios_not_evaluated` P not_evaluated, P absent, P outside the three words, or P permitted and H not_evaluated or absent, keyed by the reason (`missing_input:absent_target` for an absent row, the status word for a row with no reason). Identities: computed = permitted + not_permitted + P_ne; permitted ≥ not_buildable + H_ne; not_evaluated = P_ne + H_ne. **Placement:** the declaration (the five counter names, the two tally names with their truncated flags, the check id, the cap setting, the two outcome words and the six types) is a `scenario_census` key of `scripts/seeds/bylaw/building-types.json` beside `units_floor_census`, so the compute module and `catalogue.js` hold no name of it (Spec 133 arm L); an absent or defective declaration throws (core.3: never invented zeros). **Emits and the check row:** the five counts are flat `records_meta` emits; the two breakdowns ride only the detail of one INFO check row `scenario_census` (value = scenarios_computed; detail = the five counts and the two tallies, count desc then key), capped once on the run total by `compute_maxbld_scenarios_max_detail_keys` (default 50, bounds 1 to 200, admin group Source Ingestion; migration 340, written, not applied: the capture job applies it on the test stack and GO-2 on dev, first, before the recompute, RR-0845), each with its truncated flag (core.11, R-EP); on dev the keys carry exception numbers and clause-list text, so truncated is expected to read true and the five counts stay exact. **Gated lots** are counted by the stored permission row, `not_permitted:lot_gate:<gate>` (layer3-catalogue.json, row `permitted` status_map `gate`), so the by-clause breakdown holds clause keys and `lot_gate:<gate>` keys; the 124a CHAT-140 note and §6.6 rule 5 read `not_evaluated:<gate reason>`, a by-law lane line on task-264, not changed here. **Not built** (a line, no code): the other counters of this list (`roof_form_*`, `suite_option_*`, `existing_low_confidence_count`, `row_trust_*`, `coa_not_evaluated`), the eight catalogue `audit_counts`, the `not_evaluated_share` WARN check, and the Spec 133 lc.16 member the run does not compute (the semi-detached houseplex has no row in `building-types.json`, so it has no census entry). Locks: `src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts` (S1 to S18), `src/tests/property/scenario-census.property.test.ts`, `src/tests/migration-340-compute-maxbld-scenarios-max-detail-keys.infra.test.ts`.
++
+ **V3 compliance plan** (Spec 124 R-DF / R-DT, six parts):
+ 
+ | Part | How | Lock / file |
+diff --git a/migrations/340_compute_maxbld_scenarios_max_detail_keys.sql b/migrations/340_compute_maxbld_scenarios_max_detail_keys.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..49524e3ccb8f90bbf737aa18fd60e5cc9630a4d8
+--- /dev/null
++++ b/migrations/340_compute_maxbld_scenarios_max_detail_keys.sql
+@@ -0,0 +1,28 @@
++-- 340: compute_maxbld_scenarios_max_detail_keys = 50, the cap of the two scenario_census breakdowns (MB-119, task-507; ledger claim ~/Buildo-scratch/ids/mig-340).
++-- Spec 124a R-EP: telemetry whose keys are not known at declaration travels as the detail of the declared check row it explains, capped by a step-owned
++-- <slug>_max_detail_keys logic variable, with a <key>_truncated flag; Spec 132 core.11. RR-0844 (MORNING-DECISIONS.md heading RR-0844, "a"): the full design
++-- now, the five counters and the two breakdowns, with the setting and this migration. RR-0845 (heading RR-0845, "yes and yes"): the GO-2 dev session
++-- applies this migration first, then the recompute, both rehearsed together on the test stack.
++-- Mirrors the scripts/seeds/logic_variables.json entry; the description is byte-identical to the seed (the seed is the test truth,
++-- src/tests/migration-340-compute-maxbld-scenarios-max-detail-keys.infra.test.ts). A number row: variable_value_json NULL (the 339 form). The bounds
++-- [1, 200] live in the seed and the step descriptor (on_invalid fail); the runner refuses a null or out-of-range value.
++-- Idempotent: ON CONFLICT (variable_key) DO NOTHING keeps any operator-set value. No table or column changes; schema.ts does not move.
++-- WRITTEN, NOT APPLIED here: the capture job MB119-RECAP applies it on the test stack only (and undoes it after), and GO-2 (task-496) applies it on dev
++-- as its first step, on the operator's own typed GO, before the recompute (the step, the web report compute and the cloud pre-dispatch refuse without it).
++--
++-- SPEC LINK: docs/specs/01-pipeline/78_optimal_lot_configuration.md P5.11
++-- SPEC LINK: docs/specs/01-pipeline/124a_step_standard_policy_appendix.md R-EP
++
++-- UP
++BEGIN;
++
++INSERT INTO logic_variables (variable_key, variable_value, variable_value_json, description) VALUES
++  ('compute_maxbld_scenarios_max_detail_keys', 50, NULL, 'MB-119 (task-507; Spec 78 P5.11; Spec 132 core.11 and Spec 124a R-EP, a step-owned <slug>_max_detail_keys cap; RR-0844 a): how many keys each of the two scenario_census breakdowns (not_permitted_by_clause, not_evaluated_by_reason) carries in the detail of the scenario_census audit row of compute_maxbld_scenarios. Default 50 (the load_ravines_max_detail_keys form), bounds [1, 200]. A DISPLAY bound: the five scenario counts are always exact and each breakdown truncated flag says when it is a prefix (count desc, then key). Inserted by migration 340. CONSUMED by compute_maxbld_scenarios (scripts/lib/compute/compute-maxbld-scenarios.js, via ctx.config).')
++ON CONFLICT (variable_key) DO NOTHING;
++
++COMMIT;
++
++-- DOWN — comment-only (lessons.md: migrate.js executes every uncommented line). Forward-fix is the normal path.
++-- BEGIN;
++--   DELETE FROM logic_variables WHERE variable_key = 'compute_maxbld_scenarios_max_detail_keys';
++-- COMMIT;
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/expected-172.json b/scripts/analysis/bylaw-validation/coa-expected/expected-172.json
+index d2a4f3bf48a14c964a771a9107f4f2df118790d5..60dd23801b61340074a974aa317758269fb7b95d 100644
+--- a/scripts/analysis/bylaw-validation/coa-expected/expected-172.json
++++ b/scripts/analysis/bylaw-validation/coa-expected/expected-172.json
+@@ -14,7 +14,7 @@
+   "BY-LAW CHANGED": 4
+  },
+  "inputs": {
+-  "table_version": "4b17bd0a04f450f7122d96117129a73e2864fb9d446fea84eb8e0dccd7d09e38",
++  "table_version": "c5971d8d9cb01a468b32340febd57ef623c500f27d3897b62a017459ead7c6cc",
+   "evaluator_version": "1c29ca3f7e131f077cff6502089324454411a46148bbdc39a2c1f359676d2586",
+   "scorer_sha": "35a51e208e2cf945"
+  },
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/expected-4d.json b/scripts/analysis/bylaw-validation/coa-expected/expected-4d.json
+index 28e91693857074ca138fb49a9c30a16ba8d99779..0564d34a09ca44a3b80f40c55b0d32656a89e03c 100644
+--- a/scripts/analysis/bylaw-validation/coa-expected/expected-4d.json
++++ b/scripts/analysis/bylaw-validation/coa-expected/expected-4d.json
+@@ -14,7 +14,7 @@
+   "BY-LAW CHANGED": 4
+  },
+  "inputs": {
+-  "table_version": "4b17bd0a04f450f7122d96117129a73e2864fb9d446fea84eb8e0dccd7d09e38",
++  "table_version": "c5971d8d9cb01a468b32340febd57ef623c500f27d3897b62a017459ead7c6cc",
+   "evaluator_version": "1c29ca3f7e131f077cff6502089324454411a46148bbdc39a2c1f359676d2586",
+   "scorer_sha": "35a51e208e2cf945"
+  },
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-119-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-119-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..bfae9b989d55c9d42c6bce243f9336cd46997f8b
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-119-1.json
+@@ -0,0 +1,146 @@
++{
++ "$comment": "Pre-registration, task MB-119 (task-507, the five Spec 78 P5.11 scenario counters and the two capped breakdowns in the detail of the INFO check row scenario_census, with the setting compute_maxbld_scenarios_max_detail_keys and migration 340 (RR-0786 a, RR-0844 a, RR-0845); lane mcengine507), prereg 1, round 251 (claimed in ~/Buildo-scratch/ids/round-251 by the lane: O1 claimed MB-119, mig-340 and loop round 92 but no prereg round), committed alone with the task file (.cursor/MCBYLAWS-QUEUE.md:109). increment \"1\", the revert-round increment of R-LZ as prereg-MB-118-1.json carries it. Pre-registered by-law moves: none. The card adds a run census (five flat records_meta counters and one INFO audit row), one data declaration (building-types.json scenario_census), one setting and migration 340 (written, not applied); no catalogue row, revision or switch is added and no row value moves on any golden lot or CoA row, so every CoA total equals prereg-MB-117-2.json (round 250, the newest MB prereg on the tip carrying totals), copied, not typed. expected_value_changes is empty: no oracle line is re-pinned by value; the two hash/list re-pins are named in expected_tests.",
++ "schema": "coa-round-prereg-v1",
++ "round": 251,
++ "task": "MB-119",
++ "increment": "1",
++ "rules": [
++  "M-64",
++  "M-246",
++  "M-476",
++  "R-EP",
++  "R-JP",
++  "core.3",
++  "core.11"
++ ],
++ "rulings": [
++  "RR-0786 a (MD:4122-4126; \"This is approved as well.\"): task-507 builds all five Spec 78 P5.11 scenario counters, the two breakdown counters designed in the plan first",
++  "RR-0843 (MD heading RR-0843, \"d and yes\"): the storage yes stands (the capture may report storage over the 1,650 MiB line and pass); the (d) half is replaced by RR-0844",
++  "RR-0844 (MD heading RR-0844, \"a\"): the full design now: the five counters and the two breakdowns, with the setting and migration 340",
++  "RR-0845 (MD heading RR-0845, \"yes and yes\"): the GO-2 dev session applies migration 340 first, then the recompute, both rehearsed together on the test stack; the size ruling is two parts, bound 110,000, stop 200,000"
++ ],
++ "plan_ref": "backlog task-507 Implementation Plan (PLAN-507-v6, folds of plan review round 1); docs/reports/reviews/task-507/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "census": {
++  "scenario": "one lot x one declared new-build type t (the six non-renovation rows of building-types.json); P = the permission row (permitted) of t.permission_of; H = the principal envelope row of t (gfa_max_m2 on the three principal types, addon_main_gfa_m2 on the three garden-suite types)",
++  "scenarios_computed": "t emitted at least one row for the lot",
++  "scenarios_permitted": "P.status permitted",
++  "scenarios_not_permitted": "P.status not_permitted; tally not_permitted_by_clause keyed by P.reason (the clause, or lot_gate:<gate>)",
++  "scenarios_not_buildable": "P permitted and H.status not_buildable; once per scenario (Spec 78:556)",
++  "scenarios_not_evaluated": "P not_evaluated (key P.reason), P absent or P permitted and H absent (key missing_input:absent_target), P permitted and H not_evaluated (key H.reason), or P outside the three words (key P.reason, else the status word); tally not_evaluated_by_reason",
++  "identities": "computed = permitted + not_permitted + P_ne; permitted >= not_buildable + H_ne; not_evaluated = P_ne + H_ne",
++  "check_row": "scenario_census, INFO, value = scenarios_computed, detail = the five counts and the two tallies capped by compute_maxbld_scenarios_max_detail_keys (default 50, bounds 1 to 200), count desc then key, each with its truncated flag"
++ },
++ "oracle": {
++  "file": "src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts (cases S1 to S18, hand-derived on planted fixtures and on golden lots 6640 and 119522 of src/tests/fixtures/layer3/golden-25 through the step's own materializeRows)",
++  "lines": [
++   "S3 planted 1-unit fixture (units-branches form: F = 40 m2, 2 wall storeys, units_max 1, headline candidates 80 / 75 / 70, perm code 0): detached_houseplex permitted, unit_count computed 1, gfa_max_m2 not_buildable: computed 1, permitted 1, not_buildable 1; detached_house (bt_units 1) and house_with_secondary_suite (bt_units 2) on the same inputs: gfa_max_m2 computed 80, not_buildable 0 each",
++   "S4 golden lot 6640 with frontage 3.8 m (0.45 m side setbacks): every one of the six types permitted and its principal envelope row not_buildable: detached_house not_buildable 1; the page: computed 6, permitted 6, not_buildable 6, not_permitted 0, not_evaluated 0",
++   "S5 golden lot 6640 with frontage 12 m: every principal envelope row computed: computed 6, permitted 6, not_buildable 0 (the key present, 0), beside S3 houseplex 1",
++   "S6 planted P not_permitted 10.20.20.40(1) with H not_buildable: not_permitted 1, not_permitted_by_clause {10.20.20.40(1): 1}, not_buildable 0, permitted 0",
++   "S7 planted P not_evaluated no_candidate: not_evaluated 1, not_evaluated_by_reason {no_candidate: 1}",
++   "S8 planted P permitted, H not_evaluated missing_input:lot_area_m2: permitted 1, not_evaluated 1, {missing_input:lot_area_m2: 1}",
++   "S9 planted P permitted, gfa_max_m2, footprint_max_m2 and buildable_width_m not_buildable: not_buildable 1",
++   "S10 planted detached_house permitted with gfa_max_m2 computed, detached_house_garden_suite addon_main_gfa_m2 not_buildable: computed 2, permitted 2, not_buildable 1; detached_houseplex permitted with gfa_max_m2 not_buildable and detached_houseplex_garden_suite addon_main_gfa_m2 not_buildable: not_buildable 2",
++   "S11 planted detached_house_garden_suite rows with no detached_house rows: computed 1, permitted 0, not_evaluated 1, {missing_input:absent_target: 1}",
++   "S12 planted lot 1 (P not_evaluated no_candidate on detached_house, no P on detached_houseplex, P not_applicable on house_with_secondary_suite, and the two garden-suite types of the first and third): computed 5, permitted 0, not_permitted 0, not_buildable 0, not_evaluated 5, {no_candidate: 2, missing_input:absent_target: 1, not_applicable: 2}; lot 2 (detached_house permitted with no H, detached_houseplex permitted with H not_buildable, house_with_secondary_suite not_permitted x, detached_house_garden_suite with H not_evaluated r1): computed 4, permitted 3, not_permitted 1, not_buildable 1, not_evaluated 2; the three identities hold on both lots against the test oracle P_ne, H_ne",
++   "S13 golden lots 6640 (frontage 3.8 m) and 119522 through materializeRows: computed 12, permitted 12, not_buildable 6, not_evaluated 6, not_evaluated_by_reason {unlimited_in_arithmetic: 6}, not_permitted_by_clause {}; equal to the per-lot sums",
++   "S14 the empty page: the five counters 0, the two tallies {}; the check row value 0, both truncated flags false",
++   "S15 compute() records_meta: exactly the eight flat declared emits, no object",
++   "S16 cap 1 on a two-key tally: one key shown, truncated true; order count desc then key; two batches {x: 3, y: 2} + {y: 2, z: 1} summed per key then capped at 1: {y: 4}; value = detail.scenarios_computed = computed; materializeRows returns the rows with the cap setting absent from ctx.config",
++   "S17 formula:unit_count:increment_3 off: the S3 houseplex gfa_max_m2 computed 80, not_buildable 0; building-types.json without scenario_census: censusDeclaration throws, materializeParcels throws on a page and on the empty page",
++   "S18 permitted row with perm gate lot_area_out_of_range: not_permitted lot_gate:lot_area_out_of_range: not_permitted 1, not_permitted_by_clause {lot_gate:lot_area_out_of_range: 1}"
++  ]
++ },
++ "expected_tests": [
++  "src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts (new, red first: S1 to S18; red at its designed assertion, the census keys and exports absent)",
++  "src/tests/migration-340-compute-maxbld-scenarios-max-detail-keys.infra.test.ts (new, red first: migration 340 read as text, the 339 test form; the seed pin default 50, min 1, max 200, group Source Ingestion)",
++  "src/tests/property/scenario-census.property.test.ts (new, red first: the three identities and the batch-split sum over any mixed set of statuses)",
++  "named re-pins: layer3-catalogue (the buildingTypes sha), control-panel (+ compute_maxbld_scenarios_max_detail_keys in the expected keys)"
++ ],
++ "expected_repin": [
++  "docs/reference/bylaw-layer2-input.json table_version; maxbld-amendment-index.json layer2_table_version (building-types.json moves)",
++  "expected-172.json and expected-4d.json inputs.table_version only (totals equal); MB-27L2-G-STOR.json table_version",
++  "logic-variables-registry.md, logic-variable-groups.json and the report field inventory regenerated",
++  "the test re-pins listed in expected_tests"
++ ],
++ "expected_before_totals_source": "prereg-MB-117-2.json (round 250, the newest MB prereg on the tip carrying totals)",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every existing golden-25 row value on all twelve building types (status, value, reason, flags, clauses); the report declaration, catalogue-fields.json and the report fixtures",
++ "expected_value_changes": [],
++ "expected_value_changes_notes": [
++  "dev (after migration 340 is rehearsed with the recompute on the test stack and applied on dev with the operator typed GO, GO-2 task-496; not run by this lane): no row value moves; building_types_sha is in content_sha, so every stored row is rewritten once; records_meta gains the five counters and the audit table the scenario_census row"
++ ]
++}
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-119-2.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-119-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b98581b884243dd1d2d8b363bdf83973e2e7791
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-119-2.json
+@@ -0,0 +1,144 @@
++{
++ "$comment": "Pre-registration, task MB-119 (task-507; lane mcengine507), prereg 2, round 252 (claimed in ~/Buildo-scratch/ids/round-252 by the orchestrator), committed alone with the task file directly below the build commit C, because the commit-time McBylaws gate cite arm refused the build commit against prereg 1: \"FAIL:C:not-ruled:core.3\" and \"FAIL:C:not-ruled:core.11\". prereg-MB-119-1.json (round 251) listed the two Spec 132 handbook clauses core.3 and core.11 in rules, and they are not register rows (cite-parse.mjs ROW_HEAD_RE); this prereg drops them from rules and names them as text in plan_ref (the prereg-MB-117-2.json precedent, a76f2aa7c). prereg-MB-119-1.json is not edited and stays. Every other key is copied from prereg 1 unchanged: increment \"1\", task MB-119, no by-law move, every CoA total from prereg-MB-117-2.json (round 250).",
++ "schema": "coa-round-prereg-v1",
++ "round": 252,
++ "task": "MB-119",
++ "increment": "1",
++ "rules": [
++  "M-64",
++  "M-246",
++  "M-476",
++  "R-EP",
++  "R-JP"
++ ],
++ "rulings": [
++  "RR-0786 a (MD:4122-4126; \"This is approved as well.\"): task-507 builds all five Spec 78 P5.11 scenario counters, the two breakdown counters designed in the plan first",
++  "RR-0843 (MD heading RR-0843, \"d and yes\"): the storage yes stands (the capture may report storage over the 1,650 MiB line and pass); the (d) half is replaced by RR-0844",
++  "RR-0844 (MD heading RR-0844, \"a\"): the full design now: the five counters and the two breakdowns, with the setting and migration 340",
++  "RR-0845 (MD heading RR-0845, \"yes and yes\"): the GO-2 dev session applies migration 340 first, then the recompute, both rehearsed together on the test stack; the size ruling is two parts, bound 110,000, stop 200,000"
++ ],
++ "plan_ref": "backlog task-507 Implementation Plan (PLAN-507-v6, folds of plan review round 1); docs/reports/reviews/task-507/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md; the Spec 132 step handbook clauses this card rests on, named here as text because they are not register rows: core.3 (every declared emit present on every run, an empty cursor reading 0) and core.11 (emits stay flat; dynamic-keyed telemetry rides a check row's detail, capped by a variable)",
++ "census": {
++  "scenario": "one lot x one declared new-build type t (the six non-renovation rows of building-types.json); P = the permission row (permitted) of t.permission_of; H = the principal envelope row of t (gfa_max_m2 on the three principal types, addon_main_gfa_m2 on the three garden-suite types)",
++  "scenarios_computed": "t emitted at least one row for the lot",
++  "scenarios_permitted": "P.status permitted",
++  "scenarios_not_permitted": "P.status not_permitted; tally not_permitted_by_clause keyed by P.reason (the clause, or lot_gate:<gate>)",
++  "scenarios_not_buildable": "P permitted and H.status not_buildable; once per scenario (Spec 78:556)",
++  "scenarios_not_evaluated": "P not_evaluated (key P.reason), P absent or P permitted and H absent (key missing_input:absent_target), P permitted and H not_evaluated (key H.reason), or P outside the three words (key P.reason, else the status word); tally not_evaluated_by_reason",
++  "identities": "computed = permitted + not_permitted + P_ne; permitted >= not_buildable + H_ne; not_evaluated = P_ne + H_ne",
++  "check_row": "scenario_census, INFO, value = scenarios_computed, detail = the five counts and the two tallies capped by compute_maxbld_scenarios_max_detail_keys (default 50, bounds 1 to 200), count desc then key, each with its truncated flag"
++ },
++ "oracle": {
++  "file": "src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts (cases S1 to S18, hand-derived on planted fixtures and on golden lots 6640 and 119522 of src/tests/fixtures/layer3/golden-25 through the step's own materializeRows)",
++  "lines": [
++   "S3 planted 1-unit fixture (units-branches form: F = 40 m2, 2 wall storeys, units_max 1, headline candidates 80 / 75 / 70, perm code 0): detached_houseplex permitted, unit_count computed 1, gfa_max_m2 not_buildable: computed 1, permitted 1, not_buildable 1; detached_house (bt_units 1) and house_with_secondary_suite (bt_units 2) on the same inputs: gfa_max_m2 computed 80, not_buildable 0 each",
++   "S4 golden lot 6640 with frontage 3.8 m (0.45 m side setbacks): every one of the six types permitted and its principal envelope row not_buildable: detached_house not_buildable 1; the page: computed 6, permitted 6, not_buildable 6, not_permitted 0, not_evaluated 0",
++   "S5 golden lot 6640 with frontage 12 m: every principal envelope row computed: computed 6, permitted 6, not_buildable 0 (the key present, 0), beside S3 houseplex 1",
++   "S6 planted P not_permitted 10.20.20.40(1) with H not_buildable: not_permitted 1, not_permitted_by_clause {10.20.20.40(1): 1}, not_buildable 0, permitted 0",
++   "S7 planted P not_evaluated no_candidate: not_evaluated 1, not_evaluated_by_reason {no_candidate: 1}",
++   "S8 planted P permitted, H not_evaluated missing_input:lot_area_m2: permitted 1, not_evaluated 1, {missing_input:lot_area_m2: 1}",
++   "S9 planted P permitted, gfa_max_m2, footprint_max_m2 and buildable_width_m not_buildable: not_buildable 1",
++   "S10 planted detached_house permitted with gfa_max_m2 computed, detached_house_garden_suite addon_main_gfa_m2 not_buildable: computed 2, permitted 2, not_buildable 1; detached_houseplex permitted with gfa_max_m2 not_buildable and detached_houseplex_garden_suite addon_main_gfa_m2 not_buildable: not_buildable 2",
++   "S11 planted detached_house_garden_suite rows with no detached_house rows: computed 1, permitted 0, not_evaluated 1, {missing_input:absent_target: 1}",
++   "S12 planted lot 1 (P not_evaluated no_candidate on detached_house, no P on detached_houseplex, P not_applicable on house_with_secondary_suite, and the two garden-suite types of the first and third): computed 5, permitted 0, not_permitted 0, not_buildable 0, not_evaluated 5, {no_candidate: 2, missing_input:absent_target: 1, not_applicable: 2}; lot 2 (detached_house permitted with no H, detached_houseplex permitted with H not_buildable, house_with_secondary_suite not_permitted x, detached_house_garden_suite with H not_evaluated r1): computed 4, permitted 3, not_permitted 1, not_buildable 1, not_evaluated 2; the three identities hold on both lots against the test oracle P_ne, H_ne",
++   "S13 golden lots 6640 (frontage 3.8 m) and 119522 through materializeRows: computed 12, permitted 12, not_buildable 6, not_evaluated 6, not_evaluated_by_reason {unlimited_in_arithmetic: 6}, not_permitted_by_clause {}; equal to the per-lot sums",
++   "S14 the empty page: the five counters 0, the two tallies {}; the check row value 0, both truncated flags false",
++   "S15 compute() records_meta: exactly the eight flat declared emits, no object",
++   "S16 cap 1 on a two-key tally: one key shown, truncated true; order count desc then key; two batches {x: 3, y: 2} + {y: 2, z: 1} summed per key then capped at 1: {y: 4}; value = detail.scenarios_computed = computed; materializeRows returns the rows with the cap setting absent from ctx.config",
++   "S17 formula:unit_count:increment_3 off: the S3 houseplex gfa_max_m2 computed 80, not_buildable 0; building-types.json without scenario_census: censusDeclaration throws, materializeParcels throws on a page and on the empty page",
++   "S18 permitted row with perm gate lot_area_out_of_range: not_permitted lot_gate:lot_area_out_of_range: not_permitted 1, not_permitted_by_clause {lot_gate:lot_area_out_of_range: 1}"
++  ]
++ },
++ "expected_tests": [
++  "src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts (new, red first: S1 to S18; red at its designed assertion, the census keys and exports absent)",
++  "src/tests/migration-340-compute-maxbld-scenarios-max-detail-keys.infra.test.ts (new, red first: migration 340 read as text, the 339 test form; the seed pin default 50, min 1, max 200, group Source Ingestion)",
++  "src/tests/property/scenario-census.property.test.ts (new, red first: the three identities and the batch-split sum over any mixed set of statuses)",
++  "named re-pins: layer3-catalogue (the buildingTypes sha), control-panel (+ compute_maxbld_scenarios_max_detail_keys in the expected keys)"
++ ],
++ "expected_repin": [
++  "docs/reference/bylaw-layer2-input.json table_version; maxbld-amendment-index.json layer2_table_version (building-types.json moves)",
++  "expected-172.json and expected-4d.json inputs.table_version only (totals equal); MB-27L2-G-STOR.json table_version",
++  "logic-variables-registry.md, logic-variable-groups.json and the report field inventory regenerated",
++  "the test re-pins listed in expected_tests"
++ ],
++ "expected_before_totals_source": "prereg-MB-117-2.json (round 250, the newest MB prereg on the tip carrying totals)",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every existing golden-25 row value on all twelve building types (status, value, reason, flags, clauses); the report declaration, catalogue-fields.json and the report fixtures",
++ "expected_value_changes": [],
++ "expected_value_changes_notes": [
++  "dev (after migration 340 is rehearsed with the recompute on the test stack and applied on dev with the operator typed GO, GO-2 task-496; not run by this lane): no row value moves; building_types_sha is in content_sha, so every stored row is rewritten once; records_meta gains the five counters and the audit table the scenario_census row"
++ ]
++}
+diff --git a/scripts/compute-maxbld-scenarios.descriptor.json b/scripts/compute-maxbld-scenarios.descriptor.json
+index 7aad933ac1383ff78816bb60795613cd10175b2f..380d832353d3ccf33c777a62bb051c6d629d1213 100644
+--- a/scripts/compute-maxbld-scenarios.descriptor.json
++++ b/scripts/compute-maxbld-scenarios.descriptor.json
+@@ -247,7 +247,8 @@
+     { "id": "numbers_without_trace", "kind": "field_coverage", "expect": { "reports": "COUNT of rows carrying a number whose trace is empty" }, "limit": "viol == 0", "severity": "FAIL", "blocking": false, "when": "post", "chains": "all", "accept_until": "none", "why": { "text": "Every number is traceable to the cells and rows it read; a bare number cannot be audited.", "liveness": { "kind": "table", "ref": "parcel_maxbld_scenarios" } } },
+     { "id": "flags_missing", "kind": "field_coverage", "expect": { "reports": "COUNT of not_applicable or not_evaluated rows with no flag naming why" }, "limit": "viol == 0", "severity": "WARN", "blocking": false, "when": "post", "chains": "all", "accept_until": "none", "why": { "text": "A refusal without a named reason is an invisible answer (the disclosure posture, P5.12).", "liveness": { "kind": "table", "ref": "parcel_maxbld_scenarios" } } },
+     { "id": "not_buildable_with_value", "kind": "field_coverage", "expect": { "reports": "COUNT of not_buildable rows that still carry a value" }, "limit": "viol == 0", "severity": "FAIL", "blocking": false, "when": "post", "chains": "all", "accept_until": "none", "why": { "text": "not_buildable means the geometry leaves no room; a number beside it is contradictory (blank is not zero).", "liveness": { "kind": "table", "ref": "parcel_maxbld_scenarios" } } },
+-    { "id": "layer2_cell_unparseable", "kind": "field_coverage", "expect": { "reports": "COUNT of Layer 2 cells the reader could not parse into a value kind" }, "limit": "viol == 0", "severity": "FAIL", "blocking": false, "when": "post", "chains": "all", "accept_until": "none", "why": { "text": "A stored Layer 2 cell that cannot be read is an upstream contract break, never defaulted (Spec 134 I10).", "liveness": { "kind": "file", "ref": "scripts/lib/compute/maxbld/layer2-cells.js" } } }
++    { "id": "layer2_cell_unparseable", "kind": "field_coverage", "expect": { "reports": "COUNT of Layer 2 cells the reader could not parse into a value kind" }, "limit": "viol == 0", "severity": "FAIL", "blocking": false, "when": "post", "chains": "all", "accept_until": "none", "why": { "text": "A stored Layer 2 cell that cannot be read is an upstream contract break, never defaulted (Spec 134 I10).", "liveness": { "kind": "file", "ref": "scripts/lib/compute/maxbld/layer2-cells.js" } } },
++    { "id": "scenario_census", "kind": "field_coverage", "expect": { "reports": "COUNT of scenarios (lot x declared new-build type) this run computed; the detail carries the five Spec 78 P5.11 counts and the not-permitted-by-clause and not-evaluated-by-reason tallies, capped by compute_maxbld_scenarios_max_detail_keys with a truncated flag each" }, "limit": "viol == 0", "severity": "INFO", "blocking": false, "when": "post", "chains": "all", "accept_until": "none", "why": { "text": "Spec 78 P5.11 and §6.6 rule 8: a scenario that is not permitted, not buildable or not evaluated is counted, never shown; the count is descriptive (no threshold can bound it), and the dynamic-keyed breakdowns ride this row's detail, never an emit (Spec 132 core.11, 124a R-EP).", "liveness": { "kind": "file", "ref": "scripts/seeds/bylaw/building-types.json" } } }
+   ],
+   "invariants": "none",
+   "plausibility": "none",
+@@ -267,6 +268,31 @@
+       "key": "units_floor_refusals",
+       "type": "number",
+       "consumers": []
++    },
++    {
++      "key": "scenarios_computed",
++      "type": "number",
++      "consumers": []
++    },
++    {
++      "key": "scenarios_permitted",
++      "type": "number",
++      "consumers": []
++    },
++    {
++      "key": "scenarios_not_permitted",
++      "type": "number",
++      "consumers": []
++    },
++    {
++      "key": "scenarios_not_buildable",
++      "type": "number",
++      "consumers": []
++    },
++    {
++      "key": "scenarios_not_evaluated",
++      "type": "number",
++      "consumers": []
+     }
+   ],
+   "deviations": "none",
+@@ -361,6 +387,7 @@
+       { "name": "compute_maxbld_scenarios_population_parcel_ids", "min": "none", "max": "none", "on_invalid": "fail", "list_of": ["6640","30065","30554","33830","119522","120669","122034","153191","159079","169742","170105","173273","205238","216666","258388","274216","283723","304365","313999","403569","410720","427312","428050","442123","461807"] },
+       { "name": "compute_maxbld_scenarios_bbox_degree_divisor", "min": 1000, "max": 80000, "on_invalid": "fail" },
+       { "name": "compute_maxbld_scenarios_batch_size", "min": 50, "max": 5000, "on_invalid": "fail" },
++      { "name": "compute_maxbld_scenarios_max_detail_keys", "min": 1, "max": 200, "on_invalid": "fail" },
+       { "name": "resolve_bylaws_population_zone_classes", "min": "none", "max": "none", "on_invalid": "fail", "list_of": ["R", "RD", "RS", "RT", "RM"] }
+     ],
+     "validation": "strict",
+diff --git a/scripts/generate-logic-variable-groups.mjs b/scripts/generate-logic-variable-groups.mjs
+index 24afc5ecbe898d8c6c4bc58654454a862f99e058..fea51ee3c5e0f8af6a50e995dd76884e813fffb6 100644
+--- a/scripts/generate-logic-variable-groups.mjs
++++ b/scripts/generate-logic-variable-groups.mjs
+@@ -672,7 +672,8 @@ const GROUP_ORDER = [
+       "compute_maxbld_scenarios_relief_frontage_max_m",
+       "footprint_shape_factor",
+       "compute_maxbld_scenarios_bbox_degree_divisor",
+-      "compute_maxbld_scenarios_batch_size"
++      "compute_maxbld_scenarios_batch_size",
++      "compute_maxbld_scenarios_max_detail_keys"
+     ]
+   },
+   {
+diff --git a/scripts/lib/compute/compute-maxbld-scenarios.js b/scripts/lib/compute/compute-maxbld-scenarios.js
+index 86b9cd6e7f69a1ca6552f19ed3127ce32534d8f2..a87528d78854749b323f7059c4709c06b56b0172 100644
+--- a/scripts/lib/compute/compute-maxbld-scenarios.js
++++ b/scripts/lib/compute/compute-maxbld-scenarios.js
+@@ -343,6 +343,81 @@ function censusOf(rows, U, floorCensus) {
+   return counts;
+ }
+ 
++// ---- MB-119 (task-507; Spec 78 P5.11, 78:1298-1299; §6.6 rules 1 and 8, 78:556; RR-0786 a, RR-0844 a): the scenario census ----
++
++/** The validated scenario_census declaration of each building-types object read (a WeakMap: a copy is checked on its own, never answered from another). */
++const censusMemo = new WeakMap();
++
++/**
++ * The scenario_census declaration of lookups.seeds.buildingTypes when given, else of the static building-types.json, checked by
++ * catalogue.js scenarioCensusViolations. Fail closed (Spec 132 core.3): the five counter names exist only in the declaration, so an
++ * absent or defective one throws, never invented zeros.
++ */
++function censusDeclaration(lookups) {
++  const seeds = (lookups && lookups.seeds) || {};
++  const bt = seeds.buildingTypes || BUILDING_TYPES;
++  if (censusMemo.has(bt)) return censusMemo.get(bt);
++  const decl = bt.scenario_census;
++  const v = cat.scenarioCensusViolations(decl, seeds.catalogue || CATALOGUE, bt);
++  if (Object.values(v).some((list) => list.length > 0)) throw new Error(`compute_maxbld_scenarios: building-types.json scenario_census is absent or defective: ${JSON.stringify(v)}`);
++  censusMemo.set(bt, decl);
++  return decl;
++}
++
++/** The census at zero: each declared counter 0, each declared tally {} (the empty page and the run's starting point). */
++function emptyScenarioCensus(decl) {
++  const out = {};
++  for (const k of decl.counters) out[k] = 0;
++  for (const t of decl.tallies) out[t.name] = {};
++  return out;
++}
++
++/**
++ * One lot's scenario census over its emitted rows: for each declared type that emitted a row (computed), the outcome of its permission row P
++ * (the permission_row of its permission_of type) and, when permitted, of its principal envelope row H. Status only is read; once per scenario.
++ * not_permitted is keyed by P.reason (the clause, or lot_gate:<gate> as the stored row reads); not_evaluated by P.reason, H.reason, the absent
++ * word for an absent row, or the status word when a row carries no reason (a P outside the three words is counted here, so no scenario escapes).
++ */
++function scenarioCensusOf(rows, decl) {
++  const [computedK, permittedK, notPermittedK, notBuildableK, notEvaluatedK] = decl.counters;
++  const [byClause, byReason] = decl.tallies;
++  const words = decl.outcome_words;
++  const out = emptyScenarioCensus(decl);
++  const byType = new Map();
++  for (const r of toList(rows)) {
++    if (!r) continue;
++    if (!byType.has(r.building_type)) byType.set(r.building_type, new Map());
++    const own = byType.get(r.building_type);
++    if (!own.has(r.field_id)) own.set(r.field_id, r);
++  }
++  const bump = (tally, key) => { tally[key] = (tally[key] || 0) + 1; };
++  const notEvaluated = (key) => { out[notEvaluatedK] += 1; bump(out[byReason.name], key); };
++  for (const t of decl.types) {
++    const own = byType.get(t.type);
++    if (!own || own.size === 0) continue;
++    out[computedK] += 1;
++    const p = (byType.get(t.permission_of) || new Map()).get(decl.permission_row);
++    if (!p) { notEvaluated('missing_input:absent_target'); continue; }
++    if (p.status === 'permitted') {
++      out[permittedK] += 1;
++      const h = own.get(t.principal_row);
++      if (!h) notEvaluated('missing_input:absent_target');
++      else if (h.status === words.not_buildable) out[notBuildableK] += 1;
++      else if (h.status === 'not_evaluated') notEvaluated(h.reason || h.status);
++      continue;
++    }
++    if (p.status === words.not_permitted) { out[notPermittedK] += 1; bump(out[byClause.name], p.reason || p.status); continue; }
++    notEvaluated(p.reason || p.status);
++  }
++  return out;
++}
++
++/** Adds one lot's scenario census into the run's matched: counters add, tallies add per key (the step/index.js addMatched form). */
++function addScenarioCensus(matched, one, decl) {
++  for (const k of decl.counters) matched[k] += one[k];
++  for (const t of decl.tallies) for (const [key, n] of Object.entries(one[t.name])) matched[t.name][key] = (matched[t.name][key] || 0) + n;
++}
++
+ const stamp8 = (x) => String(x || '').slice(0, 8);
+ 
+ /**
+@@ -435,7 +510,8 @@ function oneParcel(source, lookups) {
+   for (const r of splitLib.splitResults(perType, L.seeds)) out.push(dbRow(source.parcel_id, r.building_type, r.increment, r.result, splitShas));
+   const counted = censusOf(out, U, L.seeds && L.seeds.buildingTypes && L.seeds.buildingTypes.units_floor_census);
+   for (const k of ['status_outside_closed_set', 'numbers_without_trace', 'not_buildable_with_value', 'closure_violations', 'flags_missing', 'units_floor_refusals']) census[k] = counted[k];
+-  return { rows: out, census };
++  // MB-119 (task-507): the scenario census, a separate pass over the lot's own rows (censusOf keeps its signature and keys)
++  return { rows: out, census, scenario: scenarioCensusOf(out, censusDeclaration(L)) };
+ }
+ 
+ /**
+@@ -444,8 +520,9 @@ function oneParcel(source, lookups) {
+  * @param {{config?: object, lookups: object}} ctx
+  */
+ function materializeParcels(sources, lookups) {
++  const decl = censusDeclaration(lookups); // MB-119: first, so the batch path and the empty page both fail closed on an absent or defective declaration
+   const e1 = [];
+-  const matched = { parcels: 0, processed: 0, rows_emitted: 0, layer2_cell_unparseable: 0, status_outside_closed_set: 0, numbers_without_trace: 0, not_buildable_with_value: 0, closure_violations: 0, flags_missing: 0, units_floor_refusals: 0 };
++  const matched = { parcels: 0, processed: 0, rows_emitted: 0, layer2_cell_unparseable: 0, status_outside_closed_set: 0, numbers_without_trace: 0, not_buildable_with_value: 0, closure_violations: 0, flags_missing: 0, units_floor_refusals: 0, ...emptyScenarioCensus(decl) };
+   for (const source of toList(sources)) {
+     const one = oneParcel(source, lookups || {});
+     e1.push(...one.rows);
+@@ -453,6 +530,7 @@ function materializeParcels(sources, lookups) {
+     matched.processed += 1;
+     matched.rows_emitted += one.rows.length;
+     for (const k of ['layer2_cell_unparseable', 'status_outside_closed_set', 'numbers_without_trace', 'not_buildable_with_value', 'closure_violations', 'flags_missing', 'units_floor_refusals']) matched[k] += one.census[k];
++    addScenarioCensus(matched, one.scenario, decl);
+   }
+   return { rows: { e1 }, matched };
+ }
+@@ -688,6 +766,32 @@ function flags_missing(ctx) { count(ctx, 'flags_missing'); }
+ function not_buildable_with_value(ctx) { count(ctx, 'not_buildable_with_value'); }
+ function layer2_cell_unparseable(ctx) { count(ctx, 'layer2_cell_unparseable'); }
+ 
++/** One `{key: count}` tally, count desc then key, sliced to `cap` keys (the classify-coa-trades.js cappedTally form; R-EP, a display bound). */
++function cappedTally(tally, cap) {
++  const entries = Object.entries(tally || {}).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
++  const shown = entries.slice(0, cap);
++  return { shown: Object.fromEntries(shown), truncated: shown.length < entries.length };
++}
++
++/**
++ * MB-119 (task-507; Spec 132 core.11, 124a R-EP): the INFO row of the scenario census. Its value is the computed count; its detail (the stored
++ * row value) carries the five counts once and the two run-total tallies, each capped ONCE here by the declared cap setting (ctx.config, bounds
++ * checked by the runner), with its truncated flag. Every name is read from the declaration.
++ */
++function scenario_census(ctx) {
++  const decl = censusDeclaration();
++  const m = ctx.matched || {};
++  const cap = (ctx.config || {})[decl.cap_setting];
++  const detail = {};
++  for (const k of decl.counters) detail[k] = m[k] || 0;
++  for (const t of decl.tallies) {
++    const c = cappedTally(m[t.name], cap);
++    detail[t.name] = c.shown;
++    detail[t.truncated] = c.truncated;
++  }
++  ctx.report(decl.check_id, { value: detail[decl.counters[0]], detail });
++}
++
+ const CHECKS = {
+   rows_written,
+   closure_violations,
+@@ -696,6 +800,7 @@ const CHECKS = {
+   flags_missing,
+   not_buildable_with_value,
+   layer2_cell_unparseable,
++  scenario_census,
+ };
+ 
+ /** The runner's check loop is the error boundary; the emits are copied from `ctx.matched`. */
+@@ -728,6 +833,8 @@ module.exports.buildParcelRows = buildParcelRows;
+ module.exports.gainRows = gainRows;
+ module.exports.contentSha = contentSha;
+ module.exports.censusOf = censusOf;
++module.exports.censusDeclaration = censusDeclaration;
++module.exports.scenarioCensusOf = scenarioCensusOf;
+ module.exports.materializeRows = materializeRows;
+ module.exports.materializeParcels = materializeParcels;
+ module.exports.buildSourceSql = buildSourceSql;
+diff --git a/scripts/lib/compute/maxbld/catalogue.js b/scripts/lib/compute/maxbld/catalogue.js
+index b434390336f23fd96de4e051f757da0ef22ea2f9..4a33e6536584d53cb0d4d91c54c65bba0d9bafa6 100644
+--- a/scripts/lib/compute/maxbld/catalogue.js
++++ b/scripts/lib/compute/maxbld/catalogue.js
+@@ -163,8 +163,52 @@ module.exports = {
+   seedShas,
+   duplicateIds,
+   CORE_COUNTS,
++  censusNames,
++  scenarioCensusViolations,
+ };
+ 
++/** MB-119 (task-507): the seven declared names of building-types.json scenario_census (five counters, two tallies); none when absent. */
++function censusNames(census) {
++  if (!isObject(census)) return [];
++  return [...toList(census.counters), ...toList(census.tallies).map((t) => (isObject(t) ? t.name : t))];
++}
++
++/**
++ * MB-119 (task-507; Spec 78 P5.11, 78:1298-1299; Spec 132 core.3): the violations of building-types.json scenario_census, one array per defect
++ * kind, all empty when valid. absent: no declaration; missing_type: an entry whose type or permission_of is not a building-types row; unlisted_type:
++ * a building-types row outside renovation.ids with no entry; unknown_row: a permission_row that is not a catalogue row of the entry's permission_of,
++ * or a principal_row that is not a catalogue row of the entry's type; duplicate: a type or a declared name given twice; undeclared_name: a counter,
++ * tally, truncated flag, check id, cap setting, permission row or outcome word that is missing or not a non-empty text, or one beyond the roles.
++ * Builds no message text (the step compute throws once with the object).
++ */
++function scenarioCensusViolations(census, catalogue, buildingTypes) {
++  const out = { absent: [], missing_type: [], unlisted_type: [], unknown_row: [], duplicate: [], undeclared_name: [] };
++  if (!isObject(census)) {
++    out.absent.push(null);
++    return out;
++  }
++  const typeIds = new Set(idsOf(toList(isObject(buildingTypes) ? buildingTypes.rows : null).filter(isObject)));
++  const rowsOfType = (id) => new Set(rowsOf(catalogue).filter((r) => toList(r.building_type).includes(id)).map((r) => r.id));
++  const types = toList(census.types).filter(isObject);
++  for (const t of types) {
++    for (const id of [t.type, t.permission_of]) if (!typeIds.has(id)) out.missing_type.push(id ?? null);
++    if (!rowsOfType(t.permission_of).has(census.permission_row)) out.unknown_row.push(census.permission_row ?? null);
++    if (!rowsOfType(t.type).has(t.principal_row)) out.unknown_row.push(t.principal_row ?? null);
++  }
++  const renovationIds = toList(isObject(buildingTypes) && isObject(buildingTypes.renovation) ? buildingTypes.renovation.ids : null);
++  const listed = new Set(types.map((t) => t.type));
++  for (const id of typeIds) if (!renovationIds.includes(id) && !listed.has(id)) out.unlisted_type.push(id);
++  const [computed, permitted, notPermitted, notBuildable, notEvaluated, ...extraCounters] = toList(census.counters);
++  const [byClause, byReason, ...extraTallies] = toList(census.tallies);
++  const words = isObject(census.outcome_words) ? census.outcome_words : {};
++  const tally = (t) => (isObject(t) ? [t.name, t.truncated] : [t, t]);
++  const names = [computed, permitted, notPermitted, notBuildable, notEvaluated, ...tally(byClause), ...tally(byReason), census.check_id, census.cap_setting];
++  for (const n of [...names, census.permission_row, words.not_permitted, words.not_buildable]) if (typeof n !== 'string' || !n) out.undeclared_name.push(n ?? null);
++  out.undeclared_name.push(...extraCounters, ...extraTallies);
++  out.duplicate.push(...duplicateIds(types.map((t) => t.type)), ...duplicateIds(names.filter((n) => typeof n === 'string')));
++  return out;
++}
++
+ /** One string per catalogue violation; an empty list means the catalogue is valid. */
+ function validateCatalogue(seeds, increments) {
+   const s = isObject(seeds) ? seeds : {};
+@@ -188,7 +232,7 @@ function validateCatalogue(seeds, increments) {
+     if (!switches.has(bt.switch)) out.push(`building_type ${bt.id}: switch ${bt.switch} is not in the switchboard`);
+   }
+   out.push(...confidenceViolations(s.switchboard));
+-  out.push(...auditViolations(catalogue, rowIds));
++  out.push(...auditViolations(catalogue, rowIds, censusNames(isObject(s.buildingTypes) ? s.buildingTypes.scenario_census : null)));
+   out.push(...stateViolations(s.switchboard));
+   out.push(...nameSpaceViolations(catalogue, { ...targets, ...twoStructure.suiteTargetUnits(s.buildingTypes, targets) }));
+   out.push(...designOptionViolations(catalogue, s.vocab));
+@@ -201,15 +245,16 @@ function validateCatalogue(seeds, increments) {
+   return out;
+ }
+ 
+-/** MB-27 increment 5 (C4, C6, C15): each audit_counts entry names a catalogue row, a fresh key, and exactly one of reason (a declared refuse word) or above (a number). */
+-function auditViolations(catalogue, rowIds) {
++/** MB-27 increment 5 (C4, C6, C15): each audit_counts entry names a catalogue row, a fresh key, and exactly one of reason (a declared refuse word) or above (a number). MB-119 (task-507): a key may not shadow a declared scenario_census name either (`declared`, from censusNames). */
++function auditViolations(catalogue, rowIds, declared) {
++  const shadowed = [...CORE_COUNTS, ...toList(declared)];
+   const out = [];
+   const refuse = toList(catalogue.refuse_reasons);
+   const keys = new Set();
+   for (const a of toList(catalogue.audit_counts)) {
+     const at = `audit_counts ${isObject(a) ? a.key : String(a)}: `;
+     if (!isObject(a) || typeof a.key !== 'string' || !a.key) { out.push(`${at}key is missing`); continue; }
+-    if (CORE_COUNTS.includes(a.key) || keys.has(a.key)) out.push(`${at}key is a core count or a duplicate`);
++    if (shadowed.includes(a.key) || keys.has(a.key)) out.push(`${at}key is a core count or a duplicate`);
+     keys.add(a.key);
+     if (!rowIds.has(a.row)) out.push(`${at}row ${a.row} is not a catalogue row`);
+     const hasReason = typeof a.reason === 'string';
+diff --git a/scripts/seeds/bylaw/building-types.json b/scripts/seeds/bylaw/building-types.json
+index 64ac893895408c1196c7e55b0ae752e1637efc1e..a341932e76c489980bbfe6e8dc44221894f896a3 100644
+--- a/scripts/seeds/bylaw/building-types.json
++++ b/scripts/seeds/bylaw/building-types.json
+@@ -109,6 +109,26 @@
+     "row": "units_max",
+     "reason": "units_differ_from_phase2"
+   },
++  "scenario_census": {
++    "$comment": "MB-119 (task-507; Spec 78 P5.11 (78:1298-1299) and §6.6 rules 1 and 8 (78:556); RR-0786 a, RR-0844 a, RR-0845): the step's scenario census, declared in data so the compute module and catalogue.js hold no name of it (Spec 133 arm L). A scenario is one lot x one entry of `types` (the six new-build types; the renovation types need an owner entry the batch holds none of, 78:742-746). P is the `permission_row` row of the entry's `permission_of` type; H is the entry's `principal_row` row (the principal envelope field). `counters` in role order: computed (the type emitted a row), permitted (P permitted), not_permitted (P not_permitted), not_buildable (P permitted and H not_buildable, once per scenario), not_evaluated (P not_evaluated, absent or outside the three words, or P permitted and H not_evaluated or absent): the five flat records_meta emits. `tallies` in role order: the not_permitted keys (P.reason: the clause, or lot_gate:<gate> as the stored row reads) and the not_evaluated keys (the reason, missing_input:absent_target for an absent row), each with its truncated flag, carried only in the detail of the INFO check row `check_id`, capped by the setting `cap_setting` (Spec 132 core.11, 124a R-EP; migration 340). `outcome_words` are the two scenario_status words (vocab.json) the census compares against. Read by scripts/lib/compute/maxbld/catalogue.js scenarioCensusViolations and the step compute censusDeclaration (fail closed: an absent or defective declaration throws).",
++    "permission_row": "permitted",
++    "counters": ["scenarios_computed", "scenarios_permitted", "scenarios_not_permitted", "scenarios_not_buildable", "scenarios_not_evaluated"],
++    "tallies": [
++      {"name": "not_permitted_by_clause", "truncated": "not_permitted_by_clause_truncated"},
++      {"name": "not_evaluated_by_reason", "truncated": "not_evaluated_by_reason_truncated"}
++    ],
++    "check_id": "scenario_census",
++    "cap_setting": "compute_maxbld_scenarios_max_detail_keys",
++    "outcome_words": {"not_permitted": "not_permitted", "not_buildable": "not_buildable"},
++    "types": [
++      {"type": "detached_house", "permission_of": "detached_house", "principal_row": "gfa_max_m2"},
++      {"type": "detached_houseplex", "permission_of": "detached_houseplex", "principal_row": "gfa_max_m2"},
++      {"type": "house_with_secondary_suite", "permission_of": "house_with_secondary_suite", "principal_row": "gfa_max_m2"},
++      {"type": "detached_house_garden_suite", "permission_of": "detached_house", "principal_row": "addon_main_gfa_m2"},
++      {"type": "detached_houseplex_garden_suite", "permission_of": "detached_houseplex", "principal_row": "addon_main_gfa_m2"},
++      {"type": "house_with_secondary_suite_garden_suite", "permission_of": "house_with_secondary_suite", "principal_row": "addon_main_gfa_m2"}
++    ]
++  },
+   "gain": {
+     "$comment": "D-2 a (MB-27 increment 4, operator 2026-11-11; Spec 69a M-379 dated note 2026-11-11; LC-33; Spec 78 P5.2 item 11, P5.10): the LC-33 gain of a type that names a `base_type`, computed by one generic comparison after the step's per-type loop. `fields`: each gain field is the type's catalogue row minus the base type's row of the same id (headline vs headline, same roof-form basis), NULL (not_evaluated, the non-computed row's reason propagating unchanged, or its status word) when either row is not computed or either type is not permitted. `reasons`: keyed by the releasing clause; a Phase 2 principal cell of the type that differs from the base type's is looked up by the clause (the winner unit) it carries; a mapped clause names its reason only if swapping that one cell into the base type's run changes a compared row (the \"actually bound\" test); any differing cell whose clause is not listed, and any differing roof-option cell, fails closed: the reasons row is not_evaluated with reason `fail_reason` (M-379 invariant, MB-64). The reasons row carries its closed words in `flags` (the text[] of P5.10), sorted, `none_word` when no reason binds.",
+     "permission_row": "permitted",
+diff --git a/scripts/seeds/logic_variables.json b/scripts/seeds/logic_variables.json
+index 56b5ca8eee56654fbbf688a7353fa2912e6144b7..c8d8921f2d010c801b68b0193db86546ee340172 100644
+--- a/scripts/seeds/logic_variables.json
++++ b/scripts/seeds/logic_variables.json
+@@ -10366,6 +10366,16 @@
+       "group": "Source Ingestion"
+     }
+   },
++  "compute_maxbld_scenarios_max_detail_keys": {
++    "default": 50,
++    "type": "number",
++    "min": 1,
++    "max": 200,
++    "description": "MB-119 (task-507; Spec 78 P5.11; Spec 132 core.11 and Spec 124a R-EP, a step-owned <slug>_max_detail_keys cap; RR-0844 a): how many keys each of the two scenario_census breakdowns (not_permitted_by_clause, not_evaluated_by_reason) carries in the detail of the scenario_census audit row of compute_maxbld_scenarios. Default 50 (the load_ravines_max_detail_keys form), bounds [1, 200]. A DISPLAY bound: the five scenario counts are always exact and each breakdown truncated flag says when it is a prefix (count desc, then key). Inserted by migration 340. CONSUMED by compute_maxbld_scenarios (scripts/lib/compute/compute-maxbld-scenarios.js, via ctx.config).",
++    "admin": {
++      "group": "Source Ingestion"
++    }
++  },
+   "media_upload_max_bytes": {
+     "default": 2000000,
+     "type": "number",
+

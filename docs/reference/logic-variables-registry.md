@@ -7,14 +7,14 @@ bounds, numeric-vs-JSONB, description, and the pipeline scripts that consume it.
 Values are operator-tunable at runtime via the Spec 86 Control Panel; the
 defaults below are the seed / migration baselines.
 
-- **Numeric vars** (1130) live in `scripts/seeds/logic_variables.json` (the parity-tested surface re-exported as `LOGIC_VAR_DEFAULTS` in `src/lib/admin/control-panel.ts`), except the 43 seeded via migrations only (last column notes the migration).
+- **Numeric vars** (1131) live in `scripts/seeds/logic_variables.json` (the parity-tested surface re-exported as `LOGIC_VAR_DEFAULTS` in `src/lib/admin/control-panel.ts`), except the 43 seeded via migrations only (last column notes the migration).
 - **JSONB vars** (13) carry non-numeric values in `logic_variables.variable_value_json`; they are migration-seeded (never in the seed JSON — a JSONB value cannot live in the numeric `variable_value` column) and read directly (config-loader passes object JSON through untouched).
 - **Consuming scripts** are derived from each script's local `LOGIC_VARS_SCHEMA = z.object({...})` Zod union. A blank cell means no static consumer was found; some consumers read **computed keys** (e.g. `assert-lifecycle-phase-distribution.js` builds `lifecycle_band_${…}` at runtime) invisible to a static scan — those are named in the seed JSON's `CONSUMED by …` annotation, surfaced in the Description.
 - **Admin** is the declared `admin` field on each seed key (WF2 "Admin Tunable Coverage" / "ADMIN-1 ratchet to zero"): `group: <label>` means the key renders in `GlobalConfigCard`'s GROUPS under that label; `hidden: <reason>` means it does not render there, with `reason` ∈ `derived | internal | deprecated | migration-only` — the closed enum's transitional `unclassified` marker was RETIRED once programme-backlog item `ADMIN-1` reached 0 (every key now carries a real group or a reviewed hidden reason; declaring `unclassified` is now a structural error, not merely ratcheted). Migration-only / JSONB vars are absent from the seed file, so this column reads "— (governed by GROUPS only)" for them — their admin visibility is unchanged and ungoverned by this declaration.
 
 **Cross-refs:** Spec 40 (`docs/specs/01-pipeline/40_pipeline_system.md`, config-loader / logicVars contract) · Spec 86 (`docs/specs/02-web-admin/86_control_panel.md`, the Control Panel that edits these).
 
-Total: **1148** logic variables (1130 numeric, 13 JSONB, 5 string).
+Total: **1149** logic variables (1131 numeric, 13 JSONB, 5 string).
 
 ---
 
@@ -389,6 +389,7 @@ Total: **1148** logic variables (1130 numeric, 13 JSONB, 5 string).
 | `compute_maxbld_scenarios_lot_max_sqm` | numeric | 2000 | — (migration-seeded) | — | migration 283 | — (governed by GROUPS only) | McDonald's Airtight V3 (Spec 124 R-DE (v); Spec 78 P5.9): modelled lot band. Default 2000, bounds [500, 10000]. CONSUMED by compute_maxbld_scenarios (the P5.2-P5.14 compute modules, via ctx.config). |
 | `compute_maxbld_scenarios_lot_min_sqm` | numeric | 50 | — (migration-seeded) | — | migration 283 | — (governed by GROUPS only) | McDonald's Airtight V3 (Spec 124 R-DE (v); Spec 78 P5.9): modelled lot band. Default 50, bounds [10, 500]. CONSUMED by compute_maxbld_scenarios (the P5.2-P5.14 compute modules, via ctx.config). |
 | `compute_maxbld_scenarios_lot_viability_margin_m` | numeric | 0.5 | — (migration-seeded) | — | migration 283 | — (governed by GROUPS only) | McDonald's Airtight V3 (Spec 124 R-DE (v); Spec 78 P5.9): frontage band within which a lot-viability failure is disclosed, not failed (M-207). Default 0.5, bounds [0, 2]. CONSUMED by compute_maxbld_scenarios (the P5.2-P5.14 compute modules, via ctx.config). |
+| `compute_maxbld_scenarios_max_detail_keys` | numeric | 50 | 1 – 200 | — | seed | group: Source Ingestion | MB-119 (task-507; Spec 78 P5.11; Spec 132 core.11 and Spec 124a R-EP, a step-owned <slug>_max_detail_keys cap; RR-0844 a): how many keys each of the two scenario_census breakdowns (not_permitted_by_clause, not_evaluated_by_reason) carries in the detail of the scenario_census audit row of compute_maxbld_scenarios. Default 50 (the load_ravines_max_detail_keys form), bounds [1, 200]. A DISPLAY bound: the five scenario counts are always exact and each breakdown truncated flag says when it is a prefix (count desc, then key). Inserted by migration 340. CONSUMED by compute_maxbld_scenarios (scripts/lib/compute/compute-maxbld-scenarios.js, via ctx.config). |
 | `compute_maxbld_scenarios_min_dimension_m` | numeric | 3 | — (migration-seeded) | — | migration 283 | — (governed by GROUPS only) | McDonald's Airtight V3 (Spec 124 R-DE (v); Spec 78 P5.9): plate viability floor. Default 3, bounds [1, 6]. CONSUMED by compute_maxbld_scenarios (the P5.2-P5.14 compute modules, via ctx.config). |
 | `compute_maxbld_scenarios_min_main_dwelling_gfa_m2` | numeric | 60 | 60 – 60 | — | seed | group: Source Ingestion | M-451 LV-8 (MB-27 increment 5 item 9 (a), operator 2026-11-12 "a"; name D-64): a split whose main dwelling is below this GFA, in m2, is dropped with its reason, worded "below the livable minimum we apply" (never "not permitted", never 150.7). Operator value, confidence medium. Pinned: changes only by a ruling. CONSUMED by the increment-5 split rows. |
 | `compute_maxbld_scenarios_min_suite_gfa_m2` | numeric | 25 | 25 – 25 | — | seed | group: Source Ingestion | M-451 LV-7 (MB-27 increment 5 item 9 (a), operator 2026-11-12 "a"; name D-64): a split whose garden suite is below this GFA, in m2, is dropped with its reason, worded "below the livable minimum we apply" (never "not permitted", never 150.7). Operator value, confidence medium. Pinned: changes only by a ruling. CONSUMED by the increment-5 split rows. |
@@ -1171,4 +1172,4 @@ Total: **1148** logic variables (1130 numeric, 13 JSONB, 5 string).
 
 ---
 
-*Generated from 1105 seed vars + 43 migration-only vars + 54 consumer-mapped keys across 2 script dirs.*
+*Generated from 1106 seed vars + 43 migration-only vars + 54 consumer-mapped keys across 2 script dirs.*

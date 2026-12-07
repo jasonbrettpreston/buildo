@@ -163,7 +163,51 @@ module.exports = {
   seedShas,
   duplicateIds,
   CORE_COUNTS,
+  censusNames,
+  scenarioCensusViolations,
 };
+
+/** MB-119 (task-507): the seven declared names of building-types.json scenario_census (five counters, two tallies); none when absent. */
+function censusNames(census) {
+  if (!isObject(census)) return [];
+  return [...toList(census.counters), ...toList(census.tallies).map((t) => (isObject(t) ? t.name : t))];
+}
+
+/**
+ * MB-119 (task-507; Spec 78 P5.11, 78:1298-1299; Spec 132 core.3): the violations of building-types.json scenario_census, one array per defect
+ * kind, all empty when valid. absent: no declaration; missing_type: an entry whose type or permission_of is not a building-types row; unlisted_type:
+ * a building-types row outside renovation.ids with no entry; unknown_row: a permission_row that is not a catalogue row of the entry's permission_of,
+ * or a principal_row that is not a catalogue row of the entry's type; duplicate: a type or a declared name given twice; undeclared_name: a counter,
+ * tally, truncated flag, check id, cap setting, permission row or outcome word that is missing or not a non-empty text, or one beyond the roles.
+ * Builds no message text (the step compute throws once with the object).
+ */
+function scenarioCensusViolations(census, catalogue, buildingTypes) {
+  const out = { absent: [], missing_type: [], unlisted_type: [], unknown_row: [], duplicate: [], undeclared_name: [] };
+  if (!isObject(census)) {
+    out.absent.push(null);
+    return out;
+  }
+  const typeIds = new Set(idsOf(toList(isObject(buildingTypes) ? buildingTypes.rows : null).filter(isObject)));
+  const rowsOfType = (id) => new Set(rowsOf(catalogue).filter((r) => toList(r.building_type).includes(id)).map((r) => r.id));
+  const types = toList(census.types).filter(isObject);
+  for (const t of types) {
+    for (const id of [t.type, t.permission_of]) if (!typeIds.has(id)) out.missing_type.push(id ?? null);
+    if (!rowsOfType(t.permission_of).has(census.permission_row)) out.unknown_row.push(census.permission_row ?? null);
+    if (!rowsOfType(t.type).has(t.principal_row)) out.unknown_row.push(t.principal_row ?? null);
+  }
+  const renovationIds = toList(isObject(buildingTypes) && isObject(buildingTypes.renovation) ? buildingTypes.renovation.ids : null);
+  const listed = new Set(types.map((t) => t.type));
+  for (const id of typeIds) if (!renovationIds.includes(id) && !listed.has(id)) out.unlisted_type.push(id);
+  const [computed, permitted, notPermitted, notBuildable, notEvaluated, ...extraCounters] = toList(census.counters);
+  const [byClause, byReason, ...extraTallies] = toList(census.tallies);
+  const words = isObject(census.outcome_words) ? census.outcome_words : {};
+  const tally = (t) => (isObject(t) ? [t.name, t.truncated] : [t, t]);
+  const names = [computed, permitted, notPermitted, notBuildable, notEvaluated, ...tally(byClause), ...tally(byReason), census.check_id, census.cap_setting];
+  for (const n of [...names, census.permission_row, words.not_permitted, words.not_buildable]) if (typeof n !== 'string' || !n) out.undeclared_name.push(n ?? null);
+  out.undeclared_name.push(...extraCounters, ...extraTallies);
+  out.duplicate.push(...duplicateIds(types.map((t) => t.type)), ...duplicateIds(names.filter((n) => typeof n === 'string')));
+  return out;
+}
 
 /** One string per catalogue violation; an empty list means the catalogue is valid. */
 function validateCatalogue(seeds, increments) {
@@ -188,7 +232,7 @@ function validateCatalogue(seeds, increments) {
     if (!switches.has(bt.switch)) out.push(`building_type ${bt.id}: switch ${bt.switch} is not in the switchboard`);
   }
   out.push(...confidenceViolations(s.switchboard));
-  out.push(...auditViolations(catalogue, rowIds));
+  out.push(...auditViolations(catalogue, rowIds, censusNames(isObject(s.buildingTypes) ? s.buildingTypes.scenario_census : null)));
   out.push(...stateViolations(s.switchboard));
   out.push(...nameSpaceViolations(catalogue, { ...targets, ...twoStructure.suiteTargetUnits(s.buildingTypes, targets) }));
   out.push(...designOptionViolations(catalogue, s.vocab));
@@ -201,15 +245,16 @@ function validateCatalogue(seeds, increments) {
   return out;
 }
 
-/** MB-27 increment 5 (C4, C6, C15): each audit_counts entry names a catalogue row, a fresh key, and exactly one of reason (a declared refuse word) or above (a number). */
-function auditViolations(catalogue, rowIds) {
+/** MB-27 increment 5 (C4, C6, C15): each audit_counts entry names a catalogue row, a fresh key, and exactly one of reason (a declared refuse word) or above (a number). MB-119 (task-507): a key may not shadow a declared scenario_census name either (`declared`, from censusNames). */
+function auditViolations(catalogue, rowIds, declared) {
+  const shadowed = [...CORE_COUNTS, ...toList(declared)];
   const out = [];
   const refuse = toList(catalogue.refuse_reasons);
   const keys = new Set();
   for (const a of toList(catalogue.audit_counts)) {
     const at = `audit_counts ${isObject(a) ? a.key : String(a)}: `;
     if (!isObject(a) || typeof a.key !== 'string' || !a.key) { out.push(`${at}key is missing`); continue; }
-    if (CORE_COUNTS.includes(a.key) || keys.has(a.key)) out.push(`${at}key is a core count or a duplicate`);
+    if (shadowed.includes(a.key) || keys.has(a.key)) out.push(`${at}key is a core count or a duplicate`);
     keys.add(a.key);
     if (!rowIds.has(a.row)) out.push(`${at}row ${a.row} is not a catalogue row`);
     const hasReason = typeof a.reason === 'string';

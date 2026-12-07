@@ -3,7 +3,7 @@
   "captures": {
     "post/standalone.json": {
       "via": "plain",
-      "why": "MB-118 (task-508) Layer 3 cohort recapture on the test stack, job MB118-RECAP (RR-0775, RR-0779): the descriptor change moved the source fingerprint, and the seeds changed by MB-113, MB-115, MB-116 and MB-118 (MB-114 changed no seed) moved catalogue_sha, switchboard_sha and settings_sha (new setting houseplex_min_units, migration 339), so the plain harness run 1 adds the 90 new keys a lot through the guarded upsert (172,890 new rows; 624,325 to 797,215 rows on 1,921 lots, 325 to 415 a lot) and rewrites every old row in place (is_distinct_from on content_sha: 624,325 rows, no row deleted, no reset step), and the harness second run writes 0 rows (the rerun-zero proof, 1921|0|0)."
+      "why": "MB-119 (task-507) Layer 3 cohort recapture on the test stack, job MB119-RECAP (task-517; RR-0855, RR-0709, RR-0779): the compute module and descriptor change moved the source fingerprint, and building-types.json (the scenario_census declaration), task-130's four catalogue rows and switches (7441fe00f) and the new setting compute_maxbld_scenarios_max_detail_keys (migration 340, applied with 339 on the test stack only) moved building_types_sha, catalogue_sha, switchboard_sha and settings_sha, so the plain harness run 1 adds the 4 new keys a lot through the guarded upsert (7,684 new rows; 797,215 to 804,899 rows on 1,921 lots, 415 to 419 a lot) and rewrites every old row in place (is_distinct_from on content_sha: 797,215 rows, no value or status moved, no row deleted, no reset step), and the harness second run writes 0 rows (the rerun-zero proof, 1921|0|0; runs 4470 and 4471)."
     }
   }
 }
