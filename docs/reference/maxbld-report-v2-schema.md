@@ -36,6 +36,186 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | RS-9 | PASS | every catalogue row is declared in the report or listed not_in_report with a reason | — | 0 |
 | RS-11 | PASS | every decided ruling that pins registry values (Q-1/Q-2/Q-3 semi_half rules) still holds them | — | 0 |
 
+## Report gaps by section
+
+> From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
+
+142 gaps, 93 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 171 rows.
+
+| Section | Element | Waiting on | Task |
+|---|---|---|---|
+| summary | Tile pictures | Tile pictures: the small picture on each option tile of the summary; no tile picture is stored or served yet (hand-walked against draft v3) | task-485 |
+| summary | This lot box | This lot box: the right-hand box with Lot size, Frontage × depth, Zone and All lot details; the parcels columns are stored (lot_size_sqm, frontage_m, depth_m, zoning_zn_string) and the box is not in the page table (hand-walked) | task-518 |
+| summary | Phone options sheet | Phone options sheet: the 8 Possibilities sheet with Close on the phone; not in the page table (hand-walked) | task-518 |
+| options | picture and its caption | picture and its caption: the reused MF-38 figure (src/components/report/ReportView.tsx Picture) inside the option picture box, caption in report-soft (operator 2026-11-11 "y to all as built", MF-38 ruling; WCAG 2.1 SC 1.4.3). The image item is the declared field card_image (content:illustrations; caption from content.illustrations.caption_default "Illustrative — not this lot", which replaces the v21 "Illustration" chip and closes brief v4 open item 5) with a URL from the server read that signs image URLs (MF-44 / MF-22), owed; until then the ruled empty state: no figure and no caption (MF-38: empty is nothing) | task-485, task-502 |
+| o1 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-518 |
+| o1 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-518 |
+| o1 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (not a gap: v3 draws no such row) |
+| o1 | Cost to Build | open item 19 ("(estimate)", W9) | task-518 |
+| o1 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
+| o1 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (not a gap: v3 draws no such row) |
+| o1 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-518 |
+| o1 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+| o1 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+| o1 | Side setbacks | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | NO TASK (not a gap: v3 draws Sides on the face only) |
+| o1 | Max build size details | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | task-518 |
+| o1 | Cost to build | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+| o1 | Cost per sq ft | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+| o1 | Area priced | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+| o1 | Area based on | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+| o1 | Confidence | MB-86 scenario cost line not on origin | NO TASK (not a gap: v3 draws no such row) |
+| o1 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
+| o1 | Cost to build details | open item 24 | NO TASK (cost wording, open item 24) |
+| o1 | Cost to build details | no computed-date field on the cost line; open item 24 | NO TASK (no cost date stored, open item 24) |
+| o1 | Can you build bigger? | coa_status / coa_gfa_sqm: no report field declared (brief: undeclared) | NO TASK (data: task-188) |
+| o1 | How? | open item 19 (How? steps; lawyer check owed) | NO TASK (How? steps, open item 19) |
+| o1 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+| o1 | Most recent | open item 19 ("Swipe ›") | task-519 |
+| o1 | Most recent | CoA project fields: no report field declared (brief: undeclared); open items 9, 10, 12; variance codes on origin (height_m, side_setback_m, fsi, units in required_unit/proposed_unit) need an owed server words rule | task-519 |
+| o1 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
+| o1 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
+| o1 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
+| o1 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-518 |
+| o1 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-518 |
+| o1 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-518 |
+| o1 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-518 |
+| o1 | Size sheet notes | Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part) | task-518 |
+| o1 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
+| o1 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
+| o2 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-518 |
+| o2 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-518 |
+| o2 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (not a gap: v3 draws no such row) |
+| o2 | Cost to Build | open item 19 ("(estimate)", W9) | task-518 |
+| o2 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
+| o2 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (not a gap: v3 draws no such row) |
+| o2 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-518 |
+| o2 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+| o2 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+| o2 | Side setbacks | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | NO TASK (not a gap: v3 draws Sides on the face only) |
+| o2 | Max build size details | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | task-518 |
+| o2 | Cost to build | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+| o2 | Cost per sq ft | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+| o2 | Area priced | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+| o2 | Area based on | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+| o2 | Confidence | MB-86 scenario cost line not on origin | NO TASK (not a gap: v3 draws no such row) |
+| o2 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
+| o2 | Cost to build details | open item 24 | NO TASK (cost wording, open item 24) |
+| o2 | Cost to build details | no computed-date field on the cost line; open item 24 | NO TASK (no cost date stored, open item 24) |
+| o2 | Can you build bigger? | coa_status / coa_gfa_sqm: no report field declared (brief: undeclared) | NO TASK (data: task-188) |
+| o2 | How? | open item 19 (How? steps; lawyer check owed) | NO TASK (How? steps, open item 19) |
+| o2 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+| o2 | B16 nbr.pointer | open item 14 | task-519 |
+| o2 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
+| o2 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
+| o2 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
+| o2 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-518 |
+| o2 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-518 |
+| o2 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-518 |
+| o2 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-518 |
+| o2 | Size sheet notes | Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part) | task-518 |
+| o2 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
+| o2 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
+| o2 | Project strip | Project strip: Most recent, Swipe and the project mini cards; coa_applications rows are stored and not read by the page | task-519 |
+| o3 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-132 |
+| o3 | Cost to Build | MB-86 area_confidence not on origin; open item 1 | task-132 (retire: v3 draws no such row) |
+| o3 | Cost to Build | open item 19 ("(estimate)", W9) | task-132 |
+| o3 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
+| o3 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | task-132 (retire: v3 draws no such row) |
+| o3 | Size per Unit | unit_avg_label: content key owed; binds unit_count, not units_max (brief v4 review HIGH b) | task-132 |
+| o3 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-132 |
+| o3 | Basement | basement rule: content key owed | task-132 (retire: v3 draws no such row) |
+| o3 | Height | len1 owed server rule; open item 3 | task-132 |
+| o3 | Roof | no field; open item 6 | task-132 (retire: v3 draws no such row) |
+| o3 | Units with a pitched roof | units_pitched FE-05 FLAG; open item 6 | task-132 (retire: v3 draws no such row) |
+| o3 | Max build size details | ver_line: owed content key + server date rule; open item 23 | task-132 |
+| o3 | Cost to build | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+| o3 | Cost per sq ft | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+| o3 | Area priced | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+| o3 | Area based on | MB-86 scenario cost line not on origin | NO TASK (data: task-214) |
+| o3 | Confidence | MB-86 not on origin; open item 1 | task-132 (retire: v3 draws no such row) |
+| o3 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
+| o3 | Cost to build details | open item 24 | NO TASK (cost wording, open item 24) |
+| o3 | Cost to build details | no computed-date field on the cost line; open item 24 | NO TASK (no cost date stored, open item 24) |
+| o3 | Can you build bigger? | CoA fields: no report field declared (brief: undeclared); open item 15 | NO TASK (data: task-188) |
+| o3 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+| o3 | ad after Option 3 | ad after Option 3: slot key ad_scenario_detached_houseplex is not declared (open item 17; MF-61); no empty box (MF-20) | task-216 |
+| o3 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
+| o3 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
+| o3 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
+| o3 | Lot view values | Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the houseplex fitted rows are not placed | task-132 |
+| o3 | Storeys reads the by-law limit | Storeys reads the by-law limit: the size-sheet Storeys row binds storeys_max; v3 shows the fitted storeys (a fix owed on a bound part) | task-132 |
+| o3 | Size sheet fitted rows | Size sheet fitted rows: Storeys below the main walls, Footprint and Building depth; not placed for the houseplex | task-132 |
+| o3 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-132 |
+| o3 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-132 |
+| o3 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-132 |
+| o3 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-132 |
+| o3 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; roof_form_headline and the flat and pitched rows; held by RR-0793 | task-132 |
+| o3 | Project strip | Project strip: Most recent, Swipe and the project mini cards; coa_applications rows are stored and not read by the page | task-519 |
+| o3 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
+| o3 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
+| o4 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
+| o4 | Can you build bigger? | task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8) | NO TASK (data: task-188) |
+| o4 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+| o4 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
+| o4 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
+| o4 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
+| o4 | Lot view values | Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the fitted rows are not placed for the house with a suite | task-132 |
+| o4 | By-law specifications | By-law specifications: the heading over the tiles; not in the Option 4 section | task-132 |
+| o4 | See details and its count | See details and its count: the size tile button and the detail count; not in the Option 4 section | task-132 |
+| o4 | Cost tile wording | Cost tile wording: (estimate) and the cost See details; not in the Option 4 section | task-132 |
+| o4 | Size sheet | Size sheet: the Max build size sheet of Option 4; not in the page table | task-132 |
+| o4 | Cost sheet | Cost sheet: the Cost to build sheet of Option 4; not in the page table | task-132 |
+| o4 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; held by RR-0793 | task-132 |
+| o4 | Suite Size | Suite Size: the Suite Size (up to) tile and its See details; suite_interior_sqm is declared and not placed (task-289 holds the suite drawing data) | task-132, task-289 |
+| o4 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-132 |
+| o4 | Project strip | Project strip: Most recent, Swipe and the project mini cards; coa_applications rows are stored and not read by the page | task-519 |
+| o4 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
+| o4 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
+| o5 | Max Build Size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135, task-78 |
+| o5 | Max Build Size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135, task-78 |
+| o5 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
+| o5 | Can you build bigger? | task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8) | NO TASK (data: task-188) |
+| o5 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+| o5 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
+| o5 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
+| o5 | House Max Build Size | House Max Build Size: one of the four ruled tiles of the garden-suite face; the single size tile waits for a total the face does not show (RR-0655 item 4) | task-135, task-78 |
+| o5 | Garden suite Max Build Size | Garden suite Max Build Size: one of the four ruled tiles, with the house and garden-suite views; task-289 holds the suite drawing data | task-135, task-78, task-289 |
+| o5 | Garden suite Cost to Build | Garden suite Cost to Build: one of the four ruled tiles; no suite cost line is stored | task-135, task-78 |
+| o5 | Adds a home line | Adds a home line: Adds a home, X m² less floor area in total, in See details | task-135, task-78 |
+| o6 | Max Build Size | MB-107: the laneway suite increment is not built (RR-0654) | NO TASK (held: RR-0060) |
+| o6 | Max Build Size | MB-107: the laneway suite increment is not built (RR-0654) | NO TASK (held: RR-0060) |
+| o6 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
+| o6 | Can you build bigger? | task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8) | NO TASK (data: task-188) |
+| o6 | Did the neighbours build bigger? | task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2) | NO TASK (held: RR-0060) |
+| o6 | Laneway suite face | Laneway suite face: the house and laneway-suite views, the suite tiles and the lane line; the laneway suite is held until MB-107 | NO TASK (held: RR-0060) |
+| o7 | Max Build Size | task-78 and the Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c) | task-138, task-78 |
+| o7 | Max Build Size | task-78 and the Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c) | task-138, task-78 |
+| o7 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
+| o7 | Can you build bigger? | task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8) | NO TASK (data: task-188) |
+| o7 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+| o7 | Renovation scenarios | Renovation scenarios: the Shown line, the house view and the five scenario blocks with Size (up to), Cost and the two sheets | task-138, task-137, task-78 |
+| o7 | Basement underpinning | Basement underpinning: the underpinning scenario block v3 draws; the task-138 title leaves it until designed | task-138, task-137, task-78 |
+| o7 | Scenario pictures | Scenario pictures: the three pictures of each renovation scenario | task-138, task-137, task-78 |
+| o7 | Add house details | Add house details: the bubble and button for the owner input of the existing house (increment 6c) | task-138, task-137, task-78 |
+| o8 | Max Build Size | task-186 and task-187: Increment 8 (the sixplex) is not built | task-186, task-187 |
+| o8 | Max Build Size | task-186 and task-187: Increment 8 (the sixplex) is not built | task-186, task-187 |
+| o8 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
+| o8 | Can you build bigger? | task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8) | NO TASK (data: task-188) |
+| o8 | Did the neighbours build bigger? | task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2) | task-186, task-187 |
+| o8 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
+| o8 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
+| o8 | CoA approval only badge | CoA approval only badge: the route badge in the card header; the route field is not stored (Increment 8) | task-186, task-187 |
+| o8 | Size per unit (6 units) | Size per unit (6 units): the unit tile of the sixplex; not placed | task-186, task-187 |
+| o8 | Lot view values | Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the sixplex engine is not built | task-186, task-187 |
+| o8 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; the sixplex engine is not built | task-186, task-187 |
+| o8 | By-law specifications, How? and the sheets | By-law specifications, How? and the sheets: the Option 8 headings, steps and sheets; not in the page table | task-186, task-187 |
+| lot | Backs onto a laneway | MF-85: Backs onto a laneway shows Not yet available for now (RR-0661 Q3); the lineage column parcels.centreline_dataset_version_when_enriched is named in the task-484 plan fold 13 | NO TASK (held: RR-0661 Q3) |
+| lot | Neighbourhood | task-489 (MF-106): Neighbourhood shows Not yet available (RR-0661 A2); the name is neighbourhoods.name, not a parcels column, and is not brought in on this card (RR-0738, RR-0742 item 2) | task-518 |
+| lot | City lot record | City lot record: the words under Lot size in About this lot; fixed words not in the page table (hand-walked) | task-518 |
+| footer | G4 copyright | task-332: the shared footer carries the copyright on the web (MF-91); the phone part waits the same wording (open item 25) | task-518 |
+| footer | Sources sentence | Sources sentence: the footer line naming the sources, drawn by v3 and left off the page as ruled (fe.64; task-127) | NO TASK (not a gap: ruled, fe.64, task-127) |
+| sheet | Add your lot size | MF-19: the server sends the refusal text in the entry response (D-2 range in the typed unit, D-3 City ratio); the page carries no value; prior why: lot_range_error FE-05 FLAG; bounds have no field (MB-42); open item 22 | NO TASK (not a gap: the server sends the refusal text, MF-19) |
+
 ## Operator rulings
 
 | Ruling | Topic | Status | Decision |

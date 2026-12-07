@@ -4,12 +4,16 @@
 //            R-27 (one home; tables generated from it), R-17 + R-34 (a SLOT declares a FAIL, blocking disclosure);
 //            docs/specs/01-pipeline/78_optimal_lot_configuration.md P5.12 (closed disclosure codes) + §6.6 (display rules);
 //            docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.1 and scripts/surfaces/_schema/binding-sources.json (the closed
-//            binding set every field binds to; MF-10, operator D-6 a and D-6+ a name the changed gates and tests here).
+//            binding set every field binds to; MF-10, operator D-6 a and D-6+ a name the changed gates and tests here);
+//            docs/specs/02-web-admin/126_maxbld_surface_standard.md 5.0 (one source, everything else emitted from it) and
+//            scripts/surfaces/_schema/report-page.json (task-345, MF-120: the Report gaps by section table is printed from the page table).
 //
 // Logic locks for scripts/analysis/report-schema.mjs — the generator that checks the v2 lot report's field names so the
 // prototype, the API and the app cannot drift. Every gate is proven red on a mutated copy of the real inputs, and
 // green on the committed tree. No DB, no network.
 import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -250,6 +254,45 @@ describe('seed-report-v2 (provenance reproducible from the repo)', () => {
   });
   it('exits 2 without an explicit mode flag', () => {
     expect(spawnSync('node', ['scripts/surfaces/_schema/seed-report-v2.mjs'], { cwd: ROOT }).status).toBe(2);
+  });
+});
+
+// task-345 (MF-120; RR-0866, RR-0868): the schema page prints every gap of the report page table with its task (E-GAP).
+describe('E-GAP the Report gaps by section table', () => {
+  const page = (): string => RS.render(fresh(), RS.evaluate(fresh()))['docs/reference/maxbld-report-v2-schema.md'] as string;
+  const gapRows = (text: string): string[] => {
+    const lines = text.split('\n');
+    const at = lines.indexOf('## Report gaps by section');
+    const head = lines.indexOf('| Section | Element | Waiting on | Task |', at);
+    const out: string[] = [];
+    for (const line of lines.slice(head + 2)) { if (!line.startsWith('|')) break; out.push(line); }
+    return out;
+  };
+  it('the schema page holds the section, its count line and 171 rows; the Neighbourhood row reads task-518', () => {
+    const text = page();
+    expect(text).toContain('## Report gaps by section');
+    expect(text).toContain('142 gaps, 93 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 171 rows.');
+    const rows = gapRows(text);
+    expect(rows).toHaveLength(171);
+    expect(rows.filter((r) => r.includes('| Neighbourhood |'))).toEqual([expect.stringMatching(/\| task-518 \|$/)]);
+  });
+  it('an untagged waiting part makes render throw a named error', () => {
+    const inp = fresh();
+    const part = inp.page.sections.flatMap((x: Json) => x.parts).find((p: Json) => p.pending !== undefined);
+    delete part.task;
+    expect(() => RS.render(inp, RS.evaluate(inp))).toThrow(RS.ReportSchemaError);
+    expect(() => RS.render(inp, RS.evaluate(inp))).toThrow(/report-page\.json.*no task/);
+  });
+  it('a broken page table gives the named error, not a SyntaxError', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-page-'));
+    try {
+      fs.mkdirSync(path.join(dir, 'scripts/surfaces/_schema'), { recursive: true });
+      fs.writeFileSync(path.join(dir, 'scripts/surfaces/_schema/report-page.json'), '{ "sections": [');
+      let err: unknown;
+      try { RS.readPage(dir); } catch (e) { err = e; }
+      expect(err).toBeInstanceOf(RS.ReportSchemaError);
+      expect(String((err as Error).message)).toMatch(/scripts\/surfaces\/_schema\/report-page\.json/);
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });
 });
 

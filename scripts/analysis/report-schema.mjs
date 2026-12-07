@@ -8,7 +8,9 @@
 //            78_optimal_lot_configuration.md P5.12 (closed disclosure codes, parsed like maxbld-trace-lib.mjs
 //            disclosureCodes) and §6.6 (display rules); docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §3.2
 //            (the consumer whitelist); docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.1 and docs/specs/02-web-admin/128_surface_standard_policy.md Rule 20
-//            (the closed binding set, scripts/surfaces/_schema/binding-sources.json; MF-10).
+//            (the closed binding set, scripts/surfaces/_schema/binding-sources.json; MF-10); docs/specs/02-web-admin/126_maxbld_surface_standard.md
+//            5.0 (one source, everything else emitted from it) and scripts/surfaces/_schema/report-page.json (task-345, MF-120: the Report
+//            gaps by section table is printed from the page table; RR-0866, RR-0868).
 //
 // MaxBLD LOT REPORT v2 SCHEMA GENERATOR. Input: scripts/surfaces/_schema/report-v2.decl.json (sections → fields, each
 // with exactly one source `<kind>:<member>`, kind in the closed set of binding-sources.json: catalogue · content ·
@@ -37,6 +39,7 @@ const require = createRequire(import.meta.url);
 export const DECL_PATH = 'scripts/surfaces/_schema/report-v2.decl.json';
 export const DECL_SCHEMA_PATH = 'scripts/surfaces/_schema/report-v2.decl.schema.json';
 export const GENERATOR = 'scripts/analysis/report-schema.mjs';
+export const PAGE_PATH = 'scripts/surfaces/_schema/report-page.json';
 export class ReportSchemaError extends Error {}
 
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -64,6 +67,11 @@ const readNeighboursContract = (root, bindingSources) => {
   const file = bindingSources.sources?.coa_neighbours?.file;
   return file ? readJson(root, file) : null;
 };
+
+// task-345 (MF-120): the page table, read and parsed under one named error (a raw SyntaxError would not name the file).
+export function readPage(root) {
+  try { return readJson(root, PAGE_PATH); } catch (err) { throw new ReportSchemaError(`${PAGE_PATH}: cannot read or parse (${err.message})`); }
+}
 
 /** Every input as plain JSON (structured-clonable), so tests mutate a copy and re-evaluate. */
 export function loadInputs(root) {
@@ -94,6 +102,7 @@ export function loadInputs(root) {
     // task-484 (MF-106, FE-64): the migration columns of every other table a migration_column source names (`table`; parcels stays parcels_columns).
     table_columns: Object.fromEntries(Object.values(readJson(root, decl.inputs.binding_sources).sources ?? {}).filter((s) => s.resolver === 'migration_column' && s.table && s.table !== 'parcels').map((s) => [s.table, mig.get(s.table) ? [...mig.get(s.table).keys()].sort(cmp) : []])),
     formatter_exports: [...fmtSrc.matchAll(/^export function (\w+)/gm)].map((m) => m[1]),
+    page: readPage(root),
   };
 }
 
@@ -518,6 +527,58 @@ function samplePayload(tree, s, ctx) {
   return walk(tree, '');
 }
 
+// ------------------------------------------------------------------ gaps (task-345)
+
+// A task tag: the card that owns a gap (task-N, or a list) or NO TASK, optionally followed by one bracket (RR-0866, RR-0868).
+const TAG_RE = /^(task-\d+(, task-\d+)*|NO TASK)( \(.+\))?$/;
+const NOT_A_GAP = 'NO TASK (not a gap:';
+
+/**
+ * The Report gaps by section rows of the page table: every waiting part (grouped by section, brief, role, task and why)
+ * and every owed entry (one row each), in the section order of the page; the owed section `options` (the picture of every
+ * option) sits before the first option section. Checks the shape first and throws a named ReportSchemaError.
+ */
+export function gapTable(page, presentation) {
+  const where = `${PAGE_PATH}`;
+  if (!page || !Array.isArray(page.sections) || !Array.isArray(page.owed)) throw new ReportSchemaError(`${where}: sections and owed must be lists`);
+  const order = [];
+  for (const s of page.sections) {
+    if (!s || typeof s.id !== 'string' || !Array.isArray(s.parts)) throw new ReportSchemaError(`${where}: a section has no id or no parts`);
+    if (s.kind === 'option' && !order.includes('options')) order.push('options');
+    order.push(s.id);
+  }
+  const text = (key) => (presentation?.page ?? {})[key];
+  const groups = new Map();
+  for (const s of page.sections) {
+    for (const p of s.parts) {
+      if (p.pending === undefined) continue;
+      const at = `${where} ${s.id} ${p.brief ?? '?'} ${p.role ?? '?'}`;
+      if (typeof p.brief !== 'string' || typeof p.role !== 'string') throw new ReportSchemaError(`${at}: a waiting part needs a brief and a role`);
+      if (typeof p.task !== 'string' || !TAG_RE.test(p.task)) throw new ReportSchemaError(`${at}: a waiting part has no task (or a malformed one)`);
+      const labels = s.parts.filter((q) => q !== p && q.brief === p.brief && q.content !== undefined);
+      const label = labels.find((q) => q.role === p.role.replace(/value$/, 'label')) ?? labels[0];
+      const element = (label && text(label.content)) || `${p.brief} ${p.role}`;
+      const k = JSON.stringify([s.id, p.brief, p.role, p.task, p.why ?? '']);
+      if (!groups.has(k)) groups.set(k, { section: s.id, element, why: p.why ?? '', task: p.task });
+    }
+  }
+  const rows = [...groups.values()];
+  for (const o of page.owed) {
+    const at = `${where} owed ${o?.brief ?? '?'}`;
+    for (const key of ['brief', 'section', 'why', 'task']) if (typeof o?.[key] !== 'string' || o[key].length === 0) throw new ReportSchemaError(`${at}: an owed entry needs a brief, section, why and task (no ${key})`);
+    if (!TAG_RE.test(o.task)) throw new ReportSchemaError(`${at}: a malformed task ${JSON.stringify(o.task)}`);
+    if (!order.includes(o.section)) throw new ReportSchemaError(`${at}: section ${o.section} is not a section of the page`);
+    rows.push({ section: o.section, element: o.why.split(':')[0], why: o.why, task: o.task });
+  }
+  const pos = new Map(order.map((id, i) => [id, i]));
+  const sorted = rows.map((r, i) => ({ r, i })).sort((a, b) => pos.get(a.r.section) - pos.get(b.r.section) || a.i - b.i).map((x) => x.r);
+  const notGap = sorted.filter((r) => r.task.startsWith(NOT_A_GAP)).length;
+  const retire = sorted.filter((r) => r.task.includes('(retire:')).length;
+  const gaps = sorted.filter((r) => !r.task.startsWith(NOT_A_GAP) && !r.task.includes('(retire:'));
+  const withTask = gaps.filter((r) => r.task.startsWith('task-')).length;
+  return { rows: sorted, counts: { rows: sorted.length, gaps: gaps.length, withTask, noTask: gaps.length - withTask, retire, notGap } };
+}
+
 // ------------------------------------------------------------------ render
 
 const srcFamily = (s) => { const p = parseSource(s); return p ? p.kind : '?'; };
@@ -572,6 +633,7 @@ export function render(inputs, ev) {
   };
 
   // markdown
+  const gap = gapTable(inputs.page, presentation);
   const L = [];
   const counts = {};
   for (const f of fields) counts[srcFamily(f.source)] = (counts[srcFamily(f.source)] || 0) + 1;
@@ -596,6 +658,17 @@ export function render(inputs, ev) {
   L.push('| Gate | State | Question | Failing | Waiting |');
   L.push('|---|---|---|---|---|');
   for (const g of ev.gates) L.push(`| ${g.id} | ${g.state} | ${md(g.question)} | ${g.failing.length ? md(g.failing.join('; ')) : '—'} | ${g.warnings.length} |`);
+  L.push('');
+  L.push('## Report gaps by section');
+  L.push('');
+  L.push(`> From \`${PAGE_PATH}\` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.`);
+  L.push('');
+  const c = gap.counts;
+  L.push(`${c.gaps} gaps, ${c.withTask} with a task, ${c.noTask} NO TASK, ${c.retire} task-132 retirements and ${c.notGap} not a gap, over ${c.rows} rows.`);
+  L.push('');
+  L.push('| Section | Element | Waiting on | Task |');
+  L.push('|---|---|---|---|');
+  for (const r of gap.rows) L.push(`| ${r.section} | ${md(r.element)} | ${md(r.why)} | ${md(r.task)} |`);
   L.push('');
   L.push('## Operator rulings');
   L.push('');

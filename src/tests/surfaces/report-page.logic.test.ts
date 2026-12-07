@@ -31,6 +31,12 @@ const has = (ps: string[], prefix: string): boolean => ps.some((p) => p.startsWi
 const table = (): Json => reportCtx.page as Json;
 const parts = (t: Json): Json[] => (t.sections as Json[]).flatMap((s) => s.parts as Json[]);
 const response = (): Json => golden('web').response_fixture;
+/** The sorted set of element ids a table places: its parts, its sections, its frames and its owed entries (P1). */
+const placedIds = (t: Json): string[] => {
+  const placed = new Set<string>([...parts(t).map((p) => p.brief), ...(t.sections as Json[]).filter((s) => s.brief).map((s) => s.brief)]);
+  for (const x of [...t.frames, ...t.owed] as Json[]) placed.add(x.brief);
+  return [...placed].sort();
+};
 // The 63 element ids of fields/REPORT-LAYOUT-BRIEF-v4.md (A0..H0), copied as a closed list: the brief is outside the repo.
 const BRIEF_IDS = ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B9.1', 'B9.2', 'B9.3', 'B9.4', 'B9.5', 'B9.6', 'B9.7', 'B9.8', 'B9.9', 'B9.10',
   'B9.11', 'B9.12', 'B9.13', 'B9.14', 'B9.15', 'B9.16', 'B9.17', 'B9.18', 'B9.19', 'B10', 'B10.1', 'B10.2', 'B10.3', 'B10.4', 'B10.5', 'B10.6', 'B11', 'B12', 'B13',
@@ -40,7 +46,11 @@ const BRIEF_IDS = ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4', '
   'A2.1', 'A2.2', 'A2.3', 'F3.1', 'F3.2', 'F3.3',
   // task-489 (MF-106; RR-0738 Q-B), dated 2026-12-04: task-128's About this lot rows, beyond the v4 brief: F9 through lot, F10 irregular, F11 sixplex area,
   // F12 holding zone, F13 exception number, F14 zoning ambiguous, F15 abuts a major street, F16 neighbourhood (Not yet available, RR-0742 item 2).
-  'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'];
+  'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16',
+  // task-345 (MF-120; RR-0866, RR-0868), dated 2026-12-07: the elements the approved report (draft v3, RR-0794) draws that the page table lacks,
+  // each placed as an owed entry with its section and task. Nothing is removed from this list (RR-0868: no row is retired).
+  'GAL', 'BP', 'VIEW-S', 'R+15', 'R+15.C', 'B9.21', 'B9.14.1', 'B9.22', 'RR.2', 'OS.1', 'F2.1',
+  'ROOF', 'SUITE', 'GS-HS', 'GS-SS', 'GS-SC', 'R+22', 'REN', 'REN-UB', 'RIMG', 'R+24', 'R+31'];
 // The brief's screen order: A page top, Option 1, the lot-size box, Option 2, ad, Option 3, (ad D2 owed), Coming soon, About this lot, legal, footer; H is the sheet.
 // MF-19 (D-5): the after-entry line (C2) follows the lot-size box in the table; the page flags decide which of the two is built.
 // task-484 (MF-106): Options 4 to 8 follow Option 3 in the frozen round 4 mock order (RR-0634); the Coming soon list is retired.
@@ -48,10 +58,16 @@ const SCREEN_ORDER = ['title', 'address', 'summary', 'option', 'lot_size', 'lot_
 
 describe('P1 the page table covers the brief and binds only what exists', () => {
   it('every brief v4 element id is placed, a frame, or listed owed; nothing else', () => {
-    const t = table();
-    const placed = new Set<string>([...parts(t).map((p) => p.brief), ...(t.sections as Json[]).filter((s) => s.brief).map((s) => s.brief)]);
-    for (const x of [...t.frames, ...t.owed] as Json[]) placed.add(x.brief);
-    expect([...placed].sort()).toEqual([...BRIEF_IDS].sort());
+    expect(placedIds(table())).toEqual([...BRIEF_IDS].sort());
+  });
+  // task-345 (MF-120): P1 checks the set of ids only, both ways; each plant is a mutated copy of the committed table.
+  it('task-345: dropping the only owed entry holding F2.1, or adding an id not in the list, breaks P1', () => {
+    const drop = clone(table());
+    drop.owed = (drop.owed as Json[]).filter((o) => o.brief !== 'F2.1');
+    expect(placedIds(drop)).not.toEqual([...BRIEF_IDS].sort());
+    const add = clone(table());
+    (add.owed as Json[]).push({ brief: 'ZZ.9', section: 'o1', task: 'NO TASK', why: 'Planted: an id outside the list' });
+    expect(placedIds(add)).not.toEqual([...BRIEF_IDS].sort());
   });
   it('every value part binds a field declared in report-v2.decl.json (no invented field)', () => {
     const declared = new Set((reportCtx.decl.sections as Json[]).flatMap((s) => (s.fields as Json[]).map((f) => f.name)));
@@ -75,6 +91,73 @@ describe('P1 the page table covers the brief and binds only what exists', () => 
   });
   it('the sections follow the brief screen order', () => {
     expect((table().sections as Json[]).map((s) => s.kind)).toEqual(SCREEN_ORDER);
+  });
+});
+
+// task-345 (MF-120; RR-0866 "simple solution", RR-0868; Spec 126 5.0 one source): every gap of the approved report carries
+// the task that owns it, or the words NO TASK, in the page table itself; report-schema.mjs prints them as one table.
+// Form only: no board status is read. Every plant is a mutated copy of the committed table (fe.56: both directions).
+const TAG_RE = /^(task-\d+(, task-\d+)*|NO TASK)( \(.+\))?$/;
+const waiting = (t: Json): Json[] => parts(t).filter((p) => p.pending !== undefined);
+const tagProblems = (t: Json): string[] => {
+  const out: string[] = [];
+  for (const p of waiting(t)) if (typeof p.task !== 'string' || !TAG_RE.test(p.task)) out.push(`part ${p.brief} ${p.role}: task ${JSON.stringify(p.task)}`);
+  for (const o of t.owed as Json[]) {
+    if (typeof o.task !== 'string' || !TAG_RE.test(o.task)) out.push(`owed ${o.brief}: task ${JSON.stringify(o.task)}`);
+    if (typeof o.section !== 'string' || o.section.length === 0) out.push(`owed ${o.brief}: no section`);
+  }
+  return out;
+};
+const tagTaskIds = (t: Json): string[] =>
+  [...new Set([...waiting(t), ...(t.owed as Json[])].flatMap((x) => [...String(x.task ?? '').matchAll(/task-\d+/g)].map((m) => m[0])))].sort();
+const owedBySection = (t: Json): Record<string, number> => {
+  const c: Record<string, number> = {};
+  for (const o of t.owed as Json[]) c[o.section] = (c[o.section] ?? 0) + 1;
+  return c;
+};
+
+describe('TG1 task-345: every waiting part and every owed entry carries a task tag, and every owed entry a section', () => {
+  it('the committed table has no untagged or malformed row', () => {
+    expect(tagProblems(table())).toEqual([]);
+  });
+  it('a part with no task, a tag task-, a tag maybe and an owed entry with no section are each refused', () => {
+    const noTask = clone(table());
+    delete waiting(noTask)[0]!.task;
+    const bare = clone(table());
+    waiting(bare)[0]!.task = 'task-';
+    const maybe = clone(table());
+    (maybe.owed as Json[])[0]!.task = 'maybe';
+    const noSection = clone(table());
+    delete (noSection.owed as Json[])[0]!.section;
+    for (const t of [noTask, bare, maybe, noSection]) expect(tagProblems(t).length).toBe(1);
+  });
+});
+
+describe('TG2 task-345: every task a tag names has a card on the board', () => {
+  const cards = fs.readdirSync(path.join(ROOT, 'backlog/tasks'));
+  const missing = (ids: string[]): string[] => ids.filter((id) => !cards.some((f) => f.startsWith(`${id} - `)));
+  it('the tags name at least one task, and each named task has a card in backlog/tasks', () => {
+    const ids = tagTaskIds(table());
+    expect(ids.length).toBeGreaterThan(0);
+    expect(missing(ids)).toEqual([]);
+  });
+  it('a tag naming task-99999 is refused', () => {
+    const t = clone(table());
+    (t.owed as Json[])[0]!.task = 'task-99999';
+    expect(missing(tagTaskIds(t))).toEqual(['task-99999']);
+  });
+});
+
+describe('TG4 task-345: the 75 owed entries by section', () => {
+  const PINNED = { summary: 3, lot: 1, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
+  it('the owed list holds 75 entries, pinned by section', () => {
+    expect(owedBySection(table())).toEqual(PINNED);
+    expect((table().owed as Json[]).length).toBe(75);
+  });
+  it('dropping one owed entry breaks the pin', () => {
+    const t = clone(table());
+    (t.owed as Json[]).pop();
+    expect(owedBySection(t)).not.toEqual(PINNED);
   });
 });
 
