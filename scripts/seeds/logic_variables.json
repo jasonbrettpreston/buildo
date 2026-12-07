@@ -10626,6 +10626,56 @@
       "group": "MaxBLD Report"
     }
   },
+  "report_image_lot_size_edge1_m2": {
+    "default": 92.9,
+    "type": "number",
+    "min": 1,
+    "max": 100000,
+    "description": "1,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the under 1,000 sq ft band; a lot at or above it is in the 1,000-2,000 sq ft band or higher (an exact edge goes up). Starting value 92.90 (1,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
+  "report_image_lot_size_edge2_m2": {
+    "default": 185.81,
+    "type": "number",
+    "min": 1,
+    "max": 100000,
+    "description": "2,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 1,000-2,000 sq ft band; a lot at or above it is in the 2,000-3,000 sq ft band or higher (an exact edge goes up). Starting value 185.81 (2,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
+  "report_image_lot_size_edge3_m2": {
+    "default": 278.71,
+    "type": "number",
+    "min": 1,
+    "max": 100000,
+    "description": "3,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 2,000-3,000 sq ft band; a lot at or above it is in the 3,000-4,000 sq ft band or higher (an exact edge goes up). Starting value 278.71 (3,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
+  "report_image_lot_size_edge4_m2": {
+    "default": 371.61,
+    "type": "number",
+    "min": 1,
+    "max": 100000,
+    "description": "4,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 3,000-4,000 sq ft band; a lot at or above it is in the 4,000-5,000 sq ft band or higher (an exact edge goes up). Starting value 371.61 (4,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
+  "report_image_lot_size_edge5_m2": {
+    "default": 464.52,
+    "type": "number",
+    "min": 1,
+    "max": 100000,
+    "description": "5,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 4,000-5,000 sq ft band; a lot at or above it is in the 5,000+ sq ft band or higher (an exact edge goes up). Starting value 464.52 (5,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
   "parcel_map_neighbour_radius_m": {
     "default": 25,
     "type": "number",

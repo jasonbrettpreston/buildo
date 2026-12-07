@@ -2,7 +2,7 @@
 //   pattern; the surface-media bucket, admin scope; pgTAP-style positive and negative case per policy),
 //   docs/specs/02-web-admin/126_maxbld_surface_standard.md sections 6.2 (rule 3: read the LIVE catalog) and 6.5.
 //
-// MF-37 · McFrontend queue · T5. Live-DB proof of migrations 300 and 301 (applied by the operator; this file only reads):
+// MF-37 · McFrontend queue · T5. Live-DB proof of migrations 300, 301 and 341 (applied by the operator; this file only reads):
 //   (a) media_assets columns, types and nullability; the kind and mime CHECKs both ways; the report-image and rule CHECKs;
 //   (b) media_assets_report_order is UNIQUE ... NULLS NOT DISTINCT: two NULL-rule report images on one (scenario_key, position) are
 //       refused, while the same pair on a plain-unique control table is accepted (the RED the clause exists for);
@@ -10,7 +10,11 @@
 //       and anon see none, INSERT is denied to both;
 //   (d) the surface-media bucket is private and its live policies are exactly the three admin ones, each with a positive and a
 //       negative case; an instance without the Storage tables FAILS this block unless BUILDO_TEST_DB_NO_STORAGE=1 names the gap;
-//   (e) the five Admin Media logic_variables rows equal the seed.
+//   (e) the five Admin Media logic_variables rows equal the seed;
+//   (f) MF-124 (task-502, migration 341; RR-0874, RR-0632): role defaults to main; the kind and role pairing; a blueprint links to a concept
+//       only (never a main picture, an ad, a blueprint or itself), positions 1 to 5 and no sixth; a linked concept cannot be deleted or leave
+//       its role; main and concept may share a position;
+//   (g) the upload route's own INSERT column list (route.ts) still inserts a picture, and it reads main with no link.
 // Every write is inside BEGIN ... ROLLBACK. Skipped unless the db harness is up (BUILDO_TEST_DB=1 or a disposable DATABASE_URL).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,10 +58,10 @@ const row = (over: Record<string, unknown> = {}): [string, unknown[]] => {
   return [`INSERT INTO media_assets (${cols.join(', ')}) VALUES (${cols.map((_, i) => `$${i + 1}`).join(', ')})`, cols.map((k) => r[k])];
 };
 
-describe.skipIf(!dbAvailable())('migrations 300/301: media_assets, surface-media, Admin Media variables (live DB)', () => {
+describe.skipIf(!dbAvailable())('migrations 300/301/341: media_assets, surface-media, Admin Media variables, picture roles (live DB)', () => {
   let pool: Pool;
   beforeAll(() => { pool = getTestPool() as Pool; });
-  afterAll(() => { expect(arms).toBe(5); });
+  afterAll(() => { expect(arms).toBe(7); });
 
   it('(a) columns, types, nullability and the CHECKs both ways', async () => {
     arms += 1;
@@ -65,7 +69,7 @@ describe.skipIf(!dbAvailable())('migrations 300/301: media_assets, surface-media
       "SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'media_assets' ORDER BY ordinal_position");
     expect(cols.rows.map((r) => `${r.column_name} ${r.data_type} ${r.is_nullable}`)).toEqual([
       'asset_id uuid NO', 'kind text NO', 'path text NO', 'mime text NO', 'bytes integer NO', 'alt text NO', 'scenario_key text YES',
-      'position integer YES', 'rule jsonb YES', 'uploaded_by uuid YES', 'created_at timestamp with time zone NO']);
+      'position integer YES', 'rule jsonb YES', 'uploaded_by uuid YES', 'created_at timestamp with time zone NO', 'role text NO', 'concept_asset_id uuid YES']);
     await inTxn(pool, async (c) => {
       expect(await code(c, ...row())).toBeNull();
       expect(await code(c, ...row({ kind: 'report_image', scenario_key: 's', position: 0 }))).toBeNull();
@@ -83,7 +87,7 @@ describe.skipIf(!dbAvailable())('migrations 300/301: media_assets, surface-media
   it('(b) one ordered list per (scenario_key, rule): NULLS NOT DISTINCT refuses a second NULL-rule row; a plain unique would not', async () => {
     arms += 1;
     const idx = await pool.query<{ def: string }>("SELECT pg_get_indexdef(indexrelid) AS def FROM pg_index WHERE indexrelid = 'media_assets_report_order'::regclass");
-    expect(idx.rows[0]?.def).toMatch(/UNIQUE INDEX media_assets_report_order .*\(scenario_key, rule, "?position"?\) NULLS NOT DISTINCT WHERE \(kind = 'report_image'::text\)/);
+    expect(idx.rows[0]?.def).toMatch(/UNIQUE INDEX media_assets_report_order .*\(scenario_key, rule, role, "?position"?\) NULLS NOT DISTINCT WHERE \(kind = 'report_image'::text\)/);
     await inTxn(pool, async (c) => {
       const r = { kind: 'report_image', scenario_key: 's', position: 3 };
       expect(await code(c, ...row(r))).toBeNull();
@@ -149,5 +153,51 @@ describe.skipIf(!dbAvailable())('migrations 300/301: media_assets, surface-media
     expect(MEDIA_KEYS).toHaveLength(5);
     const r = await pool.query<{ variable_key: string; variable_value: string }>('SELECT variable_key, variable_value::text FROM logic_variables WHERE variable_key = ANY($1) ORDER BY 1', [MEDIA_KEYS]);
     expect(r.rows.map((x) => [x.variable_key, Number(x.variable_value)])).toEqual(MEDIA_KEYS.map((k) => [k, SEED[k]?.default]));
+  });
+
+  it('(f) roles and blueprints: the pairing, the link to a concept only, positions 1 to 5, RESTRICT and the role guard', async () => {
+    arms += 1;
+    await inTxn(pool, async (c) => {
+      const main = crypto.randomUUID();
+      const concept = crypto.randomUUID();
+      const ad = crypto.randomUUID();
+      expect(await code(c, ...row({ asset_id: main, kind: 'report_image', scenario_key: 's', position: 0 }))).toBeNull();
+      expect((await c.query('SELECT role, concept_asset_id FROM media_assets WHERE asset_id = $1', [main])).rows).toEqual([{ role: 'main', concept_asset_id: null }]);
+      expect(await code(c, ...row({ asset_id: concept, kind: 'report_image', role: 'concept', scenario_key: 's', position: 0 }))).toBeNull(); // main and concept share position 0
+      expect(await code(c, ...row({ asset_id: ad }))).toBeNull();
+      expect(await code(c, ...row({ role: 'concept' }))).toBe('23514'); // a concept on an ad_creative
+      expect(await code(c, ...row({ kind: 'report_image', role: 'blueprint', scenario_key: 's', position: 7 }))).toBe('23514');
+      expect(await code(c, ...row({ kind: 'report_image', scenario_key: 'n', position: 1 }))).toBeNull();
+      expect(await code(c, ...row({ kind: 'report_image', scenario_key: 'n', position: 2 }))).toBeNull();
+      expect(await code(c, ...row({ kind: 'report_image', scenario_key: 'n', position: 2 }))).toBe('23505'); // rule NULL twice at one position
+      const bp = (over: Record<string, unknown> = {}): [string, unknown[]] => row({ kind: 'blueprint', role: 'blueprint', concept_asset_id: concept, position: 1, ...over });
+      expect(await code(c, ...bp())).toBeNull(); // a blueprint on a concept
+      for (const target of [main, ad]) expect(await code(c, ...bp({ concept_asset_id: target, position: 2 }))).toBe('23514');
+      const firstBp = (await c.query("SELECT asset_id FROM media_assets WHERE kind = 'blueprint'")).rows[0].asset_id as string;
+      expect(await code(c, ...bp({ concept_asset_id: firstBp, position: 2 }))).toBe('23514'); // a blueprint on a blueprint
+      const self = crypto.randomUUID();
+      expect(await code(c, ...bp({ asset_id: self, concept_asset_id: self, position: 2 }))).not.toBeNull(); // a self-link
+      for (const pos of [2, 3, 4, 5]) expect(await code(c, ...bp({ position: pos }))).toBeNull();
+      expect(await code(c, ...bp({ position: 6 }))).toBe('23514'); // a sixth at position 6: the shape CHECK
+      expect(await code(c, ...bp({ position: 3 }))).toBe('23505'); // a sixth at a taken position: the order index
+      expect(await code(c, ...bp({ position: null }))).toBe('23514');
+      expect(await code(c, ...bp({ position: 1, scenario_key: 's' }))).toBe('23514');
+      expect(await code(c, ...bp({ position: 1, concept_asset_id: null }))).toBe('23514');
+      expect(await code(c, ...row({ kind: 'report_image', scenario_key: 's', position: 9, concept_asset_id: concept }))).toBe('23514'); // a link on a non-blueprint
+      expect(await code(c, 'DELETE FROM media_assets WHERE asset_id = $1', [concept])).toBe('23503');
+      expect(await code(c, "UPDATE media_assets SET role = 'main' WHERE asset_id = $1", [concept])).toBe('23514');
+    });
+  });
+
+  it("(g) the upload route's INSERT column list inserts a picture that reads main with no link", async () => {
+    arms += 1;
+    const route = fs.readFileSync(path.join(process.cwd(), 'src/app/api/admin/media/route.ts'), 'utf8');
+    const cols = /INSERT INTO media_assets \(([^)]*)\)/.exec(route)?.[1] ?? '';
+    expect(cols).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by');
+    await inTxn(pool, async (c) => {
+      const id = crypto.randomUUID();
+      await c.query(`INSERT INTO media_assets (${cols}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`, [id, 'report_image', `report_image/${id}.png`, 'image/png', 10, 'a', 's', 4, ADMIN]);
+      expect((await c.query('SELECT role, concept_asset_id FROM media_assets WHERE asset_id = $1', [id])).rows).toEqual([{ role: 'main', concept_asset_id: null }]);
+    });
   });
 });

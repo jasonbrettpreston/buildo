@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords502'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-07T20:49:00Z'
+updated_date: '2026-12-07T20:59:00Z'
 labels:
   - LANE-RECORDS
   - McFrontend
@@ -583,4 +583,8 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-502-v3 posted, th
 2026-12-07 taken on the board at lane launch (lane mcrecords502, worktree /Users/brettpreston_macmini/Buildo-wt-mcrecords502, branch wf2/mcrecords502), RR-0240
 
 2026-12-07 commit 0 (lane mcrecords502): prereg-MF-124-1.json (round 254, claimed in ~/Buildo-scratch/ids/round-254 by mkdir; every CoA total copied by script from prereg-MB-119-2.json, round 252) and panel record MF-124.json, alone with this card, before any frontend path moves. chk3 component globs: the three new test files are tests (isTest) and the migration is no client component, so no ledger row is owed (chk3-nothing-new.mjs:23).
+
+2026-12-07 C1 tests written first (plan section 4): T-M1 migration-341 text test with ten plants, T-M2 db test re-pins (13 columns, index with role, arms 7) and arms (f) and (g), T-S selector re-pins (main order corner, storeys, frontage_band; deferred adds style) and the concept, role, band-edge and lazy-edge cases, the regression test and the lot-band property test. Red is proven by refused commit attempts with only the tests and this card staged (docs/reports/lanes/2026-12-07/mcrecords502/red-*.out).
+
+2026-12-07 C2 (build): red proven first by two refused commit attempts, tests and card only staged: red-a.out (the migration-341 text test refused at its assertions, 5 of 6 failing, the db test skipped with no DB harness in the related run) and red-b.out (the selector, regression and property tests refused at typecheck: selectConcepts, lotBandOf and ImageSet.role did not exist). The code lands here with the tests: migration 341 (written, not applied), report-images.json, select.ts, five seed rows (MaxBLD Report), the groups generator and json, the effect json (five not-read badges, derived), the control-panel re-pin, the registry, the inventory pair, the Spec 126 11a.7 dated note. rule-lists-by-kind.md regenerated with no change. Deviation: scripts/steps/_schema/programme-items.json, refreshed by the groups generator (its ADMIN-1 evidence key count), is left as at HEAD: it is not on the Files line and the 340 precedent b10aeffc1 did not move it. sqlfluff is not installed on this host, so sql:lint is owed to the station; validate-migrations.sh and check-migration-down-comments.sh pass.
 <!-- SECTION:NOTES:END -->

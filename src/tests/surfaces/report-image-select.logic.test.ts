@@ -1,15 +1,16 @@
 // SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.7 (dated note 2026-11-11, MF-38: single image per option),
 //            docs/specs/02-web-admin/128_surface_standard_policy.md Rule 16 (no maths; dated note 2026-11-11: the scan reaches the selection),
-//            docs/specs/01-pipeline/114_rls_policy_catalog.md section 6 (thresholds are logic_variables values, injected).
+//            docs/specs/01-pipeline/114_rls_policy_catalog.md section 6 (thresholds are logic_variables values, injected);
+//            Spec 126 11a.7 dated note 2026-12-07 (MF-124, task-502: main and concept roles, the lot-size bands, RR-0877 corner first).
 //
 // MF-38 · McFrontend queue · lane MF-38. THE selector lock (operator 2026-11-09 "targeted scenario images": a closed selector list, precedence
-// storeys > corner > frontage band > design group > income band, the most specific matching set wins, step-wise fallback to the scenario default;
+// corner > storeys > frontage band (RR-0877; MF-38 had storeys first) > design group > income band, the most specific matching set wins, step-wise fallback to the scenario default;
 // v1 ships default images only). Single image per option (O-1 b, 2026-11-11): the chosen set yields its lowest-position image.
 // The function is pure; every threshold is injected; the closed selector list is report-images.json. No DB, no network.
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ImageSelectError, selectImage, type ImageSet } from '../../lib/surfaces/report-images/select';
+import { ImageSelectError, selectConcepts, selectImage, type ImageSet } from '../../lib/surfaces/report-images/select';
 import { loadInputs } from '../../../scripts/analysis/report-schema.mjs';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
@@ -17,6 +18,8 @@ const ROOT = process.cwd();
 const CFG: Json = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/surfaces/_schema/report-images.json'), 'utf8'));
 const EDGES = { narrow_max: 9, wide_min: 15 }; // injected test values; the real ones are logic_variables rows (D-3 a)
 const FACTS = { storeys: 3, corner: true, frontage_m: 12 };
+// The five seed values in m² (IMG-1 b: 1,000 to 5,000 sq ft; scripts/seeds/logic_variables.json, migration 341), injected as the server will.
+const LOT_EDGES = { edge1: 92.9, edge2: 185.81, edge3: 278.71, edge4: 371.61, edge5: 464.52 };
 const img = (asset_id: string, position = 0, alt = `Alt ${asset_id}`): Json => ({ asset_id, alt, position });
 const set = (rule: Json | null, ...images: Json[]): ImageSet => ({ rule, images } as ImageSet);
 const pick = (sets: ImageSet[], facts: Json = FACTS, edges: Json = EDGES): string | null => selectImage(sets, facts as never, edges as never, CFG)?.asset_id ?? null;
@@ -28,19 +31,27 @@ const throwsWith = (fn: () => unknown, text: string): void => {
 };
 
 describe('MF-38 selector: the data file is the ruled precedence', () => {
-  it('selector order is storeys, corner, frontage_band; design_group and income_band are named and deferred', () => {
-    expect(CFG.selectors.map((s: Json) => s.id)).toEqual(['storeys', 'corner', 'frontage_band']);
-    expect(CFG.deferred).toEqual(['design_group', 'income_band']);
+  it('main selector order is corner, storeys, frontage_band (RR-0877); design_group, income_band and style are named and deferred', () => {
+    expect(CFG.selectors.map((s: Json) => s.id)).toEqual(['corner', 'storeys', 'frontage_band']);
+    expect(CFG.deferred).toEqual(['design_group', 'income_band', 'style']);
+  });
+  it('concept selector order is corner, storeys, lot_size_band (RR-0877); no frontage; storeys reads the fitted storeys', () => {
+    expect(CFG.concept_selectors.map((s: Json) => s.id)).toEqual(['corner', 'storeys', 'lot_size_band']);
+    for (const list of [CFG.selectors, CFG.concept_selectors] as Json[][]) {
+      const st = list.find((s) => s.id === 'storeys') as Json;
+      expect(st).toMatchObject({ member: 'catalogue:storeys_fit', member_pitched: 'catalogue:storeys_fit_pitched' });
+    }
+    expect(CFG.concept_selectors.find((s: Json) => s.id === 'lot_size_band').member).toBe('parcels:lot_size_sqm');
   });
   it('every selector member resolves through the RS-1 resolvers (catalogue row, parcels migration column) and its kind is in the closed binding set', () => {
     const inp = loadInputs(ROOT);
     const kinds = Object.keys(inp.bindingSources.sources);
     const rows = new Set(inp.catalogue.rows.map((r: Json) => r.id));
-    for (const s of CFG.selectors as Json[]) {
-      const [kind, ref] = String(s.member).split(':');
-      expect(kinds, s.member).toContain(kind);
-      if (kind === 'catalogue') expect(rows.has(ref), s.member).toBe(true);
-      else if (kind === 'parcels') expect(inp.parcels_columns, s.member).toContain(ref);
+    for (const s of [...CFG.selectors, ...CFG.concept_selectors] as Json[]) for (const member of [s.member, s.member_pitched].filter(Boolean)) {
+      const [kind, ref] = String(member).split(':');
+      expect(kinds, member).toContain(kind);
+      if (kind === 'catalogue') expect(rows.has(ref), member).toBe(true);
+      else if (kind === 'parcels') expect(inp.parcels_columns, member).toContain(ref);
       else throw new Error(`selector ${s.id}: kind ${kind} has no resolver here`);
     }
   });
@@ -49,21 +60,25 @@ describe('MF-38 selector: the data file is the ruled precedence', () => {
     expect(Object.keys(CFG.bands.frontage.edges).sort()).toEqual(['narrow_max', 'wide_min']);
     for (const v of Object.values(CFG.bands.frontage.edges)) expect(String(v)).toMatch(/^[a-z][a-z0-9_]*$/);
   });
+  it('the lot-size bands are the six IMG-1 b ids with the five edge key names of migration 341', () => {
+    expect(CFG.bands.lot_size.ids).toEqual(['under_1000', '1000_2000', '2000_3000', '3000_4000', '4000_5000', '5000_plus']);
+    expect(CFG.bands.lot_size.edges).toEqual({ edge1: 'report_image_lot_size_edge1_m2', edge2: 'report_image_lot_size_edge2_m2', edge3: 'report_image_lot_size_edge3_m2', edge4: 'report_image_lot_size_edge4_m2', edge5: 'report_image_lot_size_edge5_m2' });
+  });
 });
 
 describe('MF-38 selector: choice', () => {
   it('a. default only -> the default image', () => {
     expect(pick([set(null, img('d0'))])).toBe('d0');
   });
-  it('b. storeys beats corner beats frontage (three sets, three matching facts)', () => {
+  it('b. corner beats storeys beats frontage (three sets, three matching facts; RR-0877)', () => {
     const s = [set({ frontage_band: 'standard' }, img('f')), set({ corner: true }, img('c')), set({ storeys: 3 }, img('s')), set(null, img('d'))];
-    expect(pick(s)).toBe('s');
-    expect(pick(s.filter((x) => x.rule?.storeys === undefined))).toBe('c');
+    expect(pick(s)).toBe('c');
+    expect(pick(s.filter((x) => x.rule?.corner === undefined))).toBe('s');
     expect(pick(s.filter((x) => x.rule?.storeys === undefined && x.rule?.corner === undefined))).toBe('f');
   });
-  it('c. {storeys, corner} beats {storeys}; {storeys} beats {corner, frontage_band} (lexicographic over the ordered list)', () => {
+  it('c. {storeys, corner} beats {storeys}; {corner, frontage_band} beats {storeys} (lexicographic over the ordered list)', () => {
     expect(pick([set({ storeys: 3 }, img('s')), set({ storeys: 3, corner: true }, img('sc')), set(null, img('d'))])).toBe('sc');
-    expect(pick([set({ corner: true, frontage_band: 'standard' }, img('cf')), set({ storeys: 3 }, img('s')), set(null, img('d'))])).toBe('s');
+    expect(pick([set({ corner: true, frontage_band: 'standard' }, img('cf')), set({ storeys: 3 }, img('s')), set(null, img('d'))])).toBe('cf');
   });
   it('d. conditioned sets all miss -> the default (a miss never empties the card)', () => {
     expect(pick([set({ storeys: 2 }, img('s')), set({ corner: false }, img('c')), set(null, img('d'))])).toBe('d');
@@ -126,5 +141,88 @@ describe('MF-38 selector: RED inputs throw (FE-24 spirit: never a guess)', () =>
     throwsWith(() => pick([set(null, img('d'))], { ...FACTS, frontage_m: NaN }), 'frontage_m');
     throwsWith(() => pick([set(null, img('d'))], FACTS, { narrow_max: 15, wide_min: 9 }), 'edges');
     throwsWith(() => pick([set(null, img('d'))], FACTS, { narrow_max: '9', wide_min: 15 }), 'edges');
+  });
+});
+
+// MF-124 (task-502): the three kinds of picture (RR-0874), concepts chosen by corner lot, storeys, then lot size (RR-0877), the six IMG-1 b bands.
+const cset = (rule: Json | null, ...images: Json[]): ImageSet => ({ rule, images, role: 'concept' } as ImageSet);
+const concepts = (sets: ImageSet[], facts: Json = { ...FACTS, lot_size_m2: 200 }, lot: Json | null = LOT_EDGES): string[] =>
+  selectConcepts(sets, facts as never, lot as never, CFG).map((i) => i.asset_id);
+const BAND_IDS = ['under_1000', '1000_2000', '2000_3000', '3000_4000', '4000_5000', '5000_plus'];
+const BAND_SETS = BAND_IDS.map((b) => cset({ lot_size_band: b }, img(b)));
+
+describe('MF-124 concepts: choice (RR-0877 corner lot, storeys, then size)', () => {
+  it('corner beats storeys beats lot_size_band', () => {
+    const s = [cset({ lot_size_band: '2000_3000' }, img('l')), cset({ storeys: 3 }, img('s')), cset({ corner: true }, img('c')), cset(null, img('d'))];
+    expect(concepts(s)).toEqual(['c']);
+    expect(concepts(s.filter((x) => x.rule?.corner === undefined))).toEqual(['s']);
+    expect(concepts(s.filter((x) => x.rule?.corner === undefined && x.rule?.storeys === undefined))).toEqual(['l']);
+    expect(concepts([cset({ storeys: 3, lot_size_band: '2000_3000' }, img('sl')), cset({ corner: true }, img('c'))])).toEqual(['c']);
+    expect(concepts([cset({ corner: true, lot_size_band: '2000_3000' }, img('cl')), cset({ corner: true, storeys: 3 }, img('cs'))])).toEqual(['cs']);
+  });
+  it('every picture of the chosen set comes back in position order (pictures that differ in style)', () => {
+    expect(concepts([cset({ corner: true }, img('modern', 2), img('classic', 0), img('craft', 1)), cset(null, img('d'))])).toEqual(['classic', 'craft', 'modern']);
+  });
+  it('no match falls back to the concept default in position order, else []', () => {
+    expect(concepts([cset({ corner: false }, img('c')), cset(null, img('d1', 1), img('d0', 0))])).toEqual(['d0', 'd1']);
+    expect(concepts([cset({ corner: false }, img('c'))])).toEqual([]);
+    expect(concepts([])).toEqual([]);
+  });
+  it('each band edge one cent below, at and above lands in the ruled band (an exact edge goes up)', () => {
+    const cases: [number, string][] = [
+      [0, 'under_1000'], [92.89, 'under_1000'], [92.9, '1000_2000'], [92.91, '1000_2000'],
+      [185.8, '1000_2000'], [185.81, '2000_3000'], [185.82, '2000_3000'],
+      [278.7, '2000_3000'], [278.71, '3000_4000'], [278.72, '3000_4000'],
+      [371.6, '3000_4000'], [371.61, '4000_5000'], [371.62, '4000_5000'],
+      [464.51, '4000_5000'], [464.52, '5000_plus'], [464.53, '5000_plus'], [5000, '5000_plus'],
+    ];
+    for (const [lot, band] of cases) expect(concepts(BAND_SETS, { ...FACTS, lot_size_m2: lot }), String(lot)).toEqual([band]);
+  });
+  it('null and unmatched facts never match: storeys null, 1 and 4; lot size null or absent', () => {
+    const s = [cset({ storeys: 2 }, img('s2')), cset({ storeys: 3 }, img('s3')), cset(null, img('d'))];
+    for (const st of [null, 1, 4]) expect(concepts(s, { ...FACTS, storeys: st }), String(st)).toEqual(['d']);
+    expect(concepts([...BAND_SETS, cset(null, img('d'))], { ...FACTS, lot_size_m2: null })).toEqual(['d']);
+    expect(concepts([...BAND_SETS, cset(null, img('d'))], FACTS)).toEqual(['d']);
+  });
+  it('lazy edges: with no lot_size_band set the lot edges are not read', () => {
+    expect(concepts([cset({ corner: true }, img('c'))], FACTS, null)).toEqual(['c']);
+  });
+});
+
+describe('MF-124 roles: main and concept are kept apart (RR-0873, RR-0874)', () => {
+  it('a main set and a concept set with the same rule do not throw; selectImage never returns a concept', () => {
+    const s = [set({ corner: true }, img('m')), cset({ corner: true }, img('c')), cset(null, img('cd'))];
+    expect(pick(s)).toBe('m');
+    expect(concepts(s)).toEqual(['c']);
+    expect(pick([cset({ corner: true }, img('c')), cset(null, img('cd'))])).toBeNull();
+  });
+  it('two identical concept rules throw, and so do two concept defaults', () => {
+    throwsWith(() => concepts([cset({ corner: true }, img('a')), cset({ corner: true }, img('b'))]), 'identical rules');
+    throwsWith(() => concepts([cset(null, img('a')), cset({}, img('b'))]), 'two default sets');
+  });
+  it('a blueprint-role set or a third role throws in both functions', () => {
+    const bp = { rule: null, images: [img('b')], role: 'blueprint' } as unknown as ImageSet;
+    const odd = { rule: null, images: [img('x')], role: 'side' } as unknown as ImageSet;
+    for (const extra of [bp, odd]) {
+      throwsWith(() => pick([set(null, img('d')), extra]), 'role');
+      throwsWith(() => concepts([cset(null, img('d')), extra]), 'role');
+    }
+  });
+  it('a main set naming lot_size_band, or a concept set naming frontage_band, is not a selector', () => {
+    throwsWith(() => pick([set({ lot_size_band: '2000_3000' }, img('x'))]), 'not a selector');
+    throwsWith(() => concepts([cset({ frontage_band: 'standard' }, img('x'))]), 'not a selector');
+  });
+  it('style is deferred and refused in both lists (RR-0877: styling varies inside a set, it is not a selector)', () => {
+    throwsWith(() => pick([set({ style: 'modern' }, img('x'))]), 'deferred');
+    throwsWith(() => concepts([cset({ style: 'modern' }, img('x'))]), 'deferred');
+  });
+  it('an undeclared lot band, edges out of order, non-finite, only four or absent, and a bad lot size throw', () => {
+    throwsWith(() => concepts([cset({ lot_size_band: 'huge' }, img('x'))]), 'lot_size_band');
+    throwsWith(() => concepts(BAND_SETS, undefined, { ...LOT_EDGES, edge3: 100 }), 'lot-size edges');
+    throwsWith(() => concepts(BAND_SETS, undefined, { ...LOT_EDGES, edge2: Infinity }), 'lot-size edges');
+    throwsWith(() => concepts(BAND_SETS, undefined, { edge1: 1, edge2: 2, edge3: 3, edge4: 4 }), 'lot-size edges');
+    throwsWith(() => concepts(BAND_SETS, undefined, null), 'lot-size edges');
+    throwsWith(() => concepts(BAND_SETS, { ...FACTS, lot_size_m2: '200' }), 'lot_size_m2');
+    throwsWith(() => concepts(BAND_SETS, { ...FACTS, lot_size_m2: NaN }), 'lot_size_m2');
   });
 });

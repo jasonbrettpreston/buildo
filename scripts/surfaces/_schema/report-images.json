@@ -1,16 +1,31 @@
 {
-  "$comment": "MF-38 · THE one home of the report image selection data (Spec 126 11a.7 dated note 2026-11-11; operator 2026-11-09 'targeted scenario images'; O-1 b 2026-11-11: single image per option). `selectors` is the closed selector list in RULED precedence order (storeys > corner > frontage band); each `member` is a binding member resolved by the RS-1 resolvers. `bands.frontage` names the band ids and the two logic_variables KEY NAMES of the edges (the values are logic_variables rows, injected at call time; they land with the first frontage-conditioned image set, D-3 a). `deferred` selectors are named and refused until their resolver lands (design group; income band, images only, pending a human-rights review). v1 ships default images only. Read by src/lib/surfaces/report-images/select.ts; locked by src/tests/surfaces/report-image-select.logic.test.ts.",
+  "$comment": "MF-38 · THE one home of the report image selection data (Spec 126 11a.7 dated note 2026-11-11; operator 2026-11-09 'targeted scenario images'; O-1 b 2026-11-11: single image per option). `selectors` is the closed MAIN selector list in RULED precedence order (corner > storeys > frontage band), RR-0877 'Corner lot would come first' (MF-124, task-502; the MF-38 order was storeys > corner > frontage band); each `member` is a binding member resolved by the RS-1 resolvers. `concept_selectors` is the closed CONCEPT list in the order RR-0877 rules ('corner lot, X stories, this size and then styling'): corner > storeys > lot-size band; it never names frontage. The storeys member is the fitted storeys (RR-0628): the caller passes storeys_fit, or storeys_fit_pitched (`member_pitched`) for the pitched scenario key. The rule column of a media_assets row carries a set's dimensions and scenario_key carries the option and its roof form, so a concept for pitched needs one set per scenario key. Styling is not a selector (RR-0877): a chosen concept set may hold several pictures that differ in style and selectConcepts returns all of them; no style field is stored. `bands.frontage` names the band ids and the two logic_variables KEY NAMES of the edges; `bands.lot_size` names the six IMG-1 b band ids and the five edge KEY NAMES (migration 341; the values are logic_variables rows in m², injected at call time). `deferred` selectors are named and refused until their resolver lands (design group; income band, images only, pending a human-rights review; style). Read by src/lib/surfaces/report-images/select.ts; locked by src/tests/surfaces/report-image-select.logic.test.ts.",
   "version": 1,
   "selectors": [
-    { "id": "storeys", "member": "catalogue:storeys_max" },
     { "id": "corner", "member": "parcels:is_corner_lot" },
+    { "id": "storeys", "member": "catalogue:storeys_fit", "member_pitched": "catalogue:storeys_fit_pitched" },
     { "id": "frontage_band", "member": "parcels:frontage_m" }
+  ],
+  "concept_selectors": [
+    { "id": "corner", "member": "parcels:is_corner_lot" },
+    { "id": "storeys", "member": "catalogue:storeys_fit", "member_pitched": "catalogue:storeys_fit_pitched" },
+    { "id": "lot_size_band", "member": "parcels:lot_size_sqm" }
   ],
   "bands": {
     "frontage": {
       "ids": ["narrow", "standard", "wide"],
       "edges": { "narrow_max": "report_image_frontage_narrow_max_m", "wide_min": "report_image_frontage_wide_min_m" }
+    },
+    "lot_size": {
+      "ids": ["under_1000", "1000_2000", "2000_3000", "3000_4000", "4000_5000", "5000_plus"],
+      "edges": {
+        "edge1": "report_image_lot_size_edge1_m2",
+        "edge2": "report_image_lot_size_edge2_m2",
+        "edge3": "report_image_lot_size_edge3_m2",
+        "edge4": "report_image_lot_size_edge4_m2",
+        "edge5": "report_image_lot_size_edge5_m2"
+      }
     }
   },
-  "deferred": ["design_group", "income_band"]
+  "deferred": ["design_group", "income_band", "style"]
 }
