@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport522'
 created_date: '2026-12-07T18:32:00Z'
-updated_date: '2026-12-07T23:42:00Z'
+updated_date: '2026-12-07T23:45:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -123,7 +123,7 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 - [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:992)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
@@ -534,4 +534,6 @@ v1 sentences kept whole, with text appended after them:
 - the C2 not-evaluated test line
 
 2026-12-07 taken on the board at lane launch (lane mcreport522, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport522, branch wf2/mcreport522), RR-0240
+
+DATED NOTE 2026-12-07 (lane mcreport522, commit 0): prereg-MF-127-1.json, round 258 (claimed in ~/Buildo-scratch/ids/round-258 by the lane by mkdir), alone with the card; every CoA total copied by script from prereg-MF-121-1.json (round 255, the newest prereg on this tip). Launch steps (section 0), measured at the launch head 74f6763ba: (1) task-518 is BUILT and folded (0362782ac). (2) The launch grep (git grep -n -w -F -e row.estimated -e B9.14.1 -e B9.21 -e row.front_yard -e row.buildable_width -- scripts src mobile) prints the comment at report-page.json:2 (a comment, not a bound part), the owed entries B9.21 at report-page.json :117, :177, :255 and B9.14.1 at :123, :183, :261, and the pending-id list at report-page.logic.test.ts:54; no bound part, so C1 creates them. (3) The next free register id is FE-67 (FE-66 taken by task-518); this card takes no FE id. (4) Gap-table baselines at this head: 168 rows, 139 gaps, 90 with a task, 49 NO TASK, 6 retirements, 23 not a gap; TG4 74 (the plan figures; the plan deltas give 158/129/80 after C1 and 154/125/74 after C2, TG4 68). (5) The every-content-part test of task-518 (contentProblems, report-page.logic.test.ts) is reused, not duplicated. (6) DoD #8 cite moved from 124a :988 to :992 by the backlog CLI (the plan grounder ruling 5; the quoted words are on :992). The orchestrator claim ~/Buildo-scratch/ids/MF-127/owner reads lane (not launched); the lane did not write into it.
 <!-- SECTION:NOTES:END -->
