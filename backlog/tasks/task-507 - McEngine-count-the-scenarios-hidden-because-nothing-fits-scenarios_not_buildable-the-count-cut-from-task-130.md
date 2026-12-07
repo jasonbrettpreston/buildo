@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine507'
 created_date: '2026-12-04T15:53:00Z'
-updated_date: '2026-12-07T12:12:00Z'
+updated_date: '2026-12-07T12:28:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -517,4 +517,8 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-507 · Backlog; o
 2026-12-07 Operator ruling RR-0858 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md heading RR-0858), verbatim: "option 1". Ruled: the output review of task-507 only in four parts, stop 400,000 characters, bound 140,000 for the part that holds explained-diffs.json alone and 110,000 for the other three, the 29 Rule 13 scorecard reports as their own part; amends RR-0857 part count and stop.
 
 2026-12-07 lane mcengine507: re-measured on b96645269 (check-lane-close.mjs --review-diff task-507, exit 0): 386,488 characters, under the RR-0858 stop of 400,000. The review was not started: lens-input packs the diff at file boundaries in diff order under one room per run (--max n; rule-lists.mjs buildLensInputs), so it can neither form the four ruled parts (A code and records, B captures, C explained-diffs.json alone, D the 29 reports) nor hold two bounds. Dry runs into a scratch folder only: at --max 173400 (room 140,000) it makes four chunks of 64,776 / 139,609 / 138,379 / 43,588 characters of diff, the third over the 110,000 bound and mixing captures with code; at the default bound it refuses explained-diffs.json (86,603 fit). Handed back; no tool changed.
+
+2026-12-07 Operator ruling RR-0859 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md heading RR-0859), verbatim: "four parts now yes". Ruled: the output review of task-507 runs in the review tool own four parts at --max 173400 --ruling RR-0859: part 1 64,776 characters of diff (the reference files and the 29 scorecard reports), part 2 139,609 (explained-diffs.json alone), part 3 138,379 (the capture files with the code, migration, seeds and records), part 4 43,588 (the tests and two generated admin files); total 386,488, under the 400,000 stop (RR-0858).
+
+2026-12-07 lane mcengine507: lens-input at --max 173400 with the current context context-r16.md refused (verbatim in the hand-back): explained-diffs.json is 139,609 characters of diff and at most 138,831 fit beside the context at bound 173400; context-r16.md is 1,172 characters longer than context-r15.md used in the dry run. No lens input written; no lens call. Handed back.
 <!-- SECTION:NOTES:END -->
