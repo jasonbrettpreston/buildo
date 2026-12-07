@@ -1,0 +1,544 @@
+LIST surface-136 sha256:7c8841d22eb405aa392dad857cf1b995b29f560f4a8b826a73bd50edcce9b40a material sha256:fb49b31a87b778136471d6571ef6dde62e91ef3c8cc319d537b8b38373e32378 part 1 of 1
+RULE LIST surface-136 (docs/specs/02-web-admin/136_mcfrontend_handbook.md, sections 2. Rules), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+## 2. Rules
+
+- **fe.01** McFrontend is documents only now; the build starts after McBylaws increment 2 closes, with the 2026-11-02 infra freeze lifted for it by name; scope mobile, web, admin and PDF. Surface paths are held (pending globs) until Phase 1 opens. Current reading (lane text, notes 2026-11-06, 2026-11-09): Phase 1 (the report page) is open since 2026-11-06 and Phase 2 (every MaxBLD page, Spec 126 §11b) since 2026-11-09; the 2026-11-02 infra freeze is lifted by name for both. The lock asserts that the Spec 126 status line names Phase 1 and Phase 2, not Phase 1 only.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-status.infra.test.ts · +5 dated notes
+
+- **fe.02** P1 Declared, not coded: a screen is a descriptor; the only code is the shared archetype components. Current reading (lane text, notes 2026-11-11): The standard is confirmed for the web pages as well as the report, and the working standard is written down in Spec 126 §0b.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-generated-only.infra.test.ts · +3 dated notes
+
+- **fe.03** P2 Proven, not reviewed: declarations checked against live contracts and the catalogue; golden states; both-directions locks; observability inside.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/surface-validate.infra.test.ts · +1 dated note
+
+- **fe.04** P3 Fast: a REPORT performance budget (load, payload); a new field ships in hours. Payload is mechanical; load time and "hours" are PROSE-ONLY. Numbers are measured first, then ruled (Q-MF5).
+  Status: OWED · lock owed: src/tests/surfaces/budget.infra.test.ts
+
+- **fe.05** P4 Single source: the front end may show more, never derive differently; every number from McBylaws; no maths in the UI.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-no-maths.logic.test.ts · +4 dated notes
+
+- **fe.06** P5 Honest display: disclosures, confidence, "at least", not_evaluated, not_modelled always shown; closed status list; oracle = catalogue flags.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +3 dated notes
+
+- **fe.07** P6 Same everywhere: mobile, web, admin and PDF render the same declaration; parity compares each target's real output. Current reading (lane text, notes 2026-11-09): The parity rule applies to every MaxBLD page with more than one declared target (Spec 126 §11b.2), keyed by surface; for non-REPORT surfaces it is checked inside the conformance lock (FE-31). This lock, its REPORT scope and its status are unchanged.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/parity.golden.test.ts · +3 dated notes
+
+- **fe.08** Doc set: specs in docs/specs/02-web-admin; 135 = decisions register; 136 = generated handbook.
+  Status: RULED 2026-11-04
+
+- **fe.09** A separate decisions spec, 124a/69a form, with a Lock column that resolves.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/register-locks-resolve.infra.test.ts · +1 dated note
+
+- **fe.10** The generator lives in the spec: the REPORT section of Spec 126.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/handbook-rule-map.logic.test.ts · +1 dated note
+
+- **fe.11** The product (report page) goes first; the admin converts on touch, with no fixed admin pilot; /admin/surfaces is built when the admin next needs that view. Current reading (lane text, notes 2026-11-09): Admin tasks only as listed for Phase 2 (MF-30, MF-37, MF-40); no MF task outside Phase 0-2 or convert-on-touch.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-queue.infra.test.ts · +3 dated notes
+
+- **fe.12** Admin market-metrics is DASHBOARD (126:207, :717); its descriptor's REPORT is an error fixed at conversion.
+  Status: OWED · lock owed: src/tests/surfaces/dashboard-not-report.logic.test.ts
+
+- **fe.13** surface-validate.mjs (MF-15) is the first gate McFrontend builds, part of the build after increment 2. Focus stays on McBylaws.
+  Status: RULED 2026-11-04 · Enforced by: src/tests/surfaces/surface-validate.logic.test.ts · +3 dated notes
+
+- **fe.14** LEAN: the report page converts first (generator, one REPORT renderer, goldens, locks); reuse the back-end machinery; other screens convert on touch. Current reading (lane text, notes 2026-11-09): LEAN now covers McFrontend Phase 2 as ruled: no MF task outside Phase 0-2 or convert-on-touch.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-queue.infra.test.ts · +3 dated notes
+
+- **fe.15** "How we know it works": the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfront-proof.infra.test.ts · +2 dated notes
+
+- **fe.16** Q-MF1: all McFrontend specs in docs/specs/02-web-admin; 135 = register; 136 = handbook. No tooling change.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/spec-paths.infra.test.ts · +1 dated note
+
+- **fe.17** Q-MF2: one card per building type, variants[] inside (roof form flat/pitched A/pitched B; unit class houseplex 2-4 at 4, 6 not_modelled), generated from the catalogue; headline flag emitted by the generator; ad slots outside the card list.
+  Status: OWED · lock owed: src/tests/surfaces/report-variants.logic.test.ts
+
+- **fe.18** Q-MF3 binding rule (core premise): every displayed field binds to a source in the closed set catalogue / content / user_input / ad_slot (and external_embed, the fifth source, by FE-21); the schema references the field only (no old engine names, no older-rule text, no code). Labels, help text and legal copy are content fields, not an exception. The set is in a protected file. Current reading (lane text, notes 2026-11-06): The closed set has six sources: catalogue, content, user_input, ad_slot, external_embed and parcels (FE-27); it lives in scripts/surfaces/_schema/binding-sources.json.
+  Status: RULED 2026-11-06 · Enforced by: src/tests/surfaces/report-binding.logic.test.ts · +3 dated notes
+
+- **fe.19** User inputs are shared, not private: an entered fact updates the shared database, raises that lot's confidence for every viewer, and keeps provenance (source user, entered_at). Confidence by source: estimated low, user medium, verified high. McBylaws re-evaluates (increment 6); McFrontend declares the form and renders results. Current reading (lane text, notes 2026-11-11, 2026-11-15): Confidence for a user lot-size entry reads high, not medium; the re-evaluation is McBylaws MB-89, not increment 6; the entry is width and depth, with the area form as the link's alternative.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/user-input-provenance.logic.test.ts · +3 dated notes
+
+- **fe.20** Conflict rule for user entries: verified permit/plan facts outrank user entries; the newest user entry is shown; earlier entries are kept in history so a bad entry can be reverted. Current reading (lane text, notes 2026-11-11, 2026-11-15): One active entry per lot, whichever form made it; "the newest user entry is shown" reads as the active entry; history is kept; a width entry then an area attempt is a 409.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/user-entry-precedence.logic.test.ts · +3 dated notes
+
+- **fe.21** external_embed (map tiles, payment checkout, analytics) is the fifth binding source: each embed declared, never coded.
+  Status: OWED · lock owed: src/tests/surfaces/report-binding-embed.logic.test.ts
+
+- **fe.22** Ad targeting only on declared database keys; never on user-entered facts without consent.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/ad-targeting-keys.logic.test.ts · +1 dated note
+
+- **fe.23** Ad slots: own source (ad_slot) and disclosure (R-17), never inside a card (R-34), outside variants[] and the card list.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/ad-slot.golden.test.ts · +1 dated note
+
+- **fe.24** A new catalogue row reaches mobile, web, admin and PDF with zero front-end code; the renderer throws on an unknown field or status.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/new-row-zero-code.golden.test.ts · +4 dated notes
+
+- **fe.25** The 25 golden lots render end to end the McBylaws answer-key numbers on every target. Runs as a db-type test in a named CI step.
+  Status: OWED · lock owed: src/tests/surfaces/answer-key-e2e.db.test.ts
+
+- **fe.26** In-product error count and budget breach are shown on admin, through the real writer and reader. The on-screen part is a manual operator check (PROSE-ONLY).
+  Status: OWED · lock owed: src/tests/surfaces/error-count.db.test.ts
+
+- **fe.27** parcels is a source in the closed binding set: a field bound to a column of the parcels table (a DB field the consumer payload reads, Spec 100 §3.2 whitelist). A column that is not in the migrations, or a path not on the whitelist, fails.
+  Status: RULED 2026-11-06 · Enforced by: src/tests/surfaces/report-binding.logic.test.ts
+
+- **fe.28** none is a closed status value, "no reading on this node", valid only on the message node of a lifecycle tree (loading / miss / error); the tree carries lifecycle, closed loading | miss | error. Omission of status stays a build failure; every node carries one.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts
+
+- **fe.29** The report node contract has ONE home, scripts/surfaces/_schema/report-tree.schema.json (draft 2020-12, additionalProperties false): a tree is lifecycle? (loading | miss | error) plus nodes[]; each node requires field, source, label, value (string or null), status (the 11a.3 forms plus none), confidence (high | medium | medium-low | low | none), provenance (estimated | permit | plan | user | none) and disclosures (array, empty allowed). The honest lock reads it and holds no copy; the renderer and validator (MF-14, MF-15) read the same file. Current reading (lane text, notes 2026-11-11): One closed image node kind exists (field, source, kind image, label, images); it carries no value, status, confidence, provenance or disclosures, because an image is not a reading; every other node is unchanged.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +2 dated notes
+
+- **fe.30** Report fields are generated from the catalogue, one home per fact. (1) Every effective-ON catalogue row (its switch ON and its building type ON) is a report field, automatically; off yields none; retirement is the switchboard row OFF, never a retired-rows list. (2) scripts/surfaces/_schema/report-v2-seed/row-presentation.json holds one ORDERED headline list per scenario (building_type plus design_option); a row not listed is detail, in catalogue order; the lists ship empty and are authored with MF-14. (3) One check, fail closed: a listed row that does not exist in that scenario, a scenario no catalogue row carries, a row listed twice in one list, a listed row that is switched off. (4) Only a HEADLINE row with no authored label fails (GEN-ROW-NO-LABEL); a detail row shows its row id and the generator lists the labels owed. A row may lead more than one scenario. Which variant wins on a lot stays McBylaws' rule (126:749).
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-generator-fields.logic.test.ts · +1 dated note
+
+- **fe.31** Every MaxBLD page (a converted non-REPORT surface) is descriptor + content + standard library components configured by schema: descriptor valid with no UNRESEARCHED and no golden: "none"; in the converted manifest (two-direction totality); one props golden per reachable state per declared target, each covers a state or check, every state covered; one render smoke per archetype per platform; every string from content (listed exempt files only); every value through a binding kind; library imports only in binding modules; generated and vendored files pass --check/manifest. Current reading (lane text, notes 2026-11-09, 2026-11-11, 2026-11-20): The render-smoke clause is its own row, FE-33, and this row's lock does not check it. The mount-file import rule governs UI page, screen and mount files only. Every build reuses existing components, bindings and patterns; a new library, component kind or binding is an operator ruling first; an element in a Stitch export or scratch mock with no source is left out. The web footer is one shared component, footerNode.ts.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/surface-conformance.logic.test.ts · +7 dated notes
+
+- **fe.32** contract is a binding kind: a displayed value may bind to a field of a declared CONTRACT descriptor's response projection; the member must exist in that descriptor; any other value fails.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/contract-binding.logic.test.ts · +2 dated notes
+
+- **fe.33** One render smoke per archetype per platform: each binding renders its archetype's goldens on each platform (web renderToStaticMarkup in the root suite; mobile jest-expo), and every displayed string, library default strings and form error messages included, comes from content.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/render-smoke.logic.test.ts · +2 dated notes
+
+- **fe.34** The v21 report PAGE tree has ONE contract, scripts/surfaces/_schema/report-page.schema.json, beside the node contract (FE-29; an ad section reuses its $defs/slot): the sections of the page table scripts/surfaces/_schema/report-page.json in screen order; each part is one shown text bound to a declared field (the server-formatted string as sent; a number throws), a content:page text, or a ruled pending text (Q-G4 a, never a value). A tile area value is two server-formatted parts, the number and its unit (D-J). A page-table section that names details is drawn only on layout rows with that details value (D-K: the lot-size box and the Add lot size sheet on collapsed rows only).
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +1 dated note
+
+- **fe.35** The REPORT loading state "What we checked" (MF-62): a lifecycle: loading tree may carry ONE root-only checked object (never a node, never on miss, error or a reading tree; the one-message-node rule unchanged): the title, the citywide and per-lot groups and the data dates, each line a content template (report-presentation.json states.checked, no digits) filled with a server-formatted value (FE-05), plus the pace the server computed from two admin logic_variables. The citywide counts are a stored, dated row written by the existing refresh_snapshot step, never a live count per request. Per lot: the evaluated by-law limit count (never the 270 rows); "exception noted, not yet modelled" on an exception_not_authored lot and "By-law limits not yet evaluated" on any other gate or no result, never "checked"; heritage reads "designated"; decisions are decided CoA applications in the lot's neighbourhood. No satellite or aerial wording, no "updated" or "latest", no live-progress word, no chatbot or AI comparison, the by-law rules count never beside "checked".
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-checked.logic.test.ts · +1 dated note
+
+- **fe.36** Navigation is a route: a control that moves the user uses the platform router (web <Link>, redirect(), router.push/replace after an action; mobile expo-router with canGoBack() before back()); a view is never swapped by local state; local state is disclosure only; a navigating pressable has a role and a name; leaving the origin uses window.location.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/nav-by-route.logic.test.ts
+
+- **fe.37** A STATIC page may read declared stored values on the server: its values are content templates with one {value} slot filled on the server with a server-formatted string, each from a read declared in the page table and the page's server module; a failed read leaves its part out (never a 500, never a partial group), and the binding never skips a part silently.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/web-landing.logic.test.ts
+
+- **fe.38** Legacy values are neither sent nor shown on the live app (EI-D1). /api/parcels/lookup sends the legacy Spec 88 cost menu and the 12 cost scalars as null. It sends the legacy size headlines as null (keys kept for installed apps and declarations; CONSUMER_WITHHELD_LEGACY_COLS): opt_aor_*, opt_coa_*, max_buildable_gfa_sqm, max_build_fsi, max_build_stories, coa_fsi, max_newbuild_coa_gfa_sqm. The server goes first, so installed apps stop receiving them. The mobile parcel screen and the tracked-lots list then show none of them; a slot that must stay reads "Not yet evaluated" (FE-06, 126 §11a.3), never a number or $0. This is a stopgap: it does not discharge MB-37 or M-367. Current reading (lane text, notes 2026-11-12): The scope is wider: a hit with no evaluated option is not counted against the monthly allowance; max_buildable_footprint_sqm, envelope_constrained, envelope_constraint_reason and compStats.neighbourhoodCostPremium are also sent as null, and the screen shows no Envelope constrained note. Same lock, extended.
+  Status: RULED 2026-11-12 · Enforced by: src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts · +2 dated notes
+
+- **fe.39** Engine inputs bind (EI-D2..EI-D8). The report and its producer bind the final engine fields: one stored headline per lot and option. Size, status, reason and the CoA size come from Layer 3; cost comes from the Spec 88 scenario lines, joined by the producer (M-67 kept, EI-D8). The detail is computed on demand. An empty field shows "Not yet evaluated", never 0 (a new reason, not_in_engine_population). Engine values show before MB-38 only in the admin preview and in a tester-only preview: golden 25 + the MB-35 cohort, a "Preview" banner, no charge (EI-D2). The customer cost is base rate x escalation, with no income-based neighbourhood premium (EI-D3). "Can you build bigger?" stays "Not yet evaluated" until MB-38/MB-44 (EI-D4). Per-scenario neighbour reach is an admin setting: detached house 400 m, secondary suite 400 m, garden/laneway suite 750 m, houseplex 1,000 m; all years; the reach is always printed (EI-D5). Testing uses the cohort + 25, with a coverage check before payment (EI-D6). Copy: neighbours "approved", "at least", "records we could classify"; build-bigger is not a promise of approval; the cost-scope line stays in See details and goes to the lawyer list (EI-D7). Current reading (lane text, notes 2026-11-20): One record per lot and option, computed on first open (or track, or owner input) and stored with its stamp; a record whose stamp differs is never served and is recomputed (ST-5 as amended; the two sentences it replaces are SUPERSEDED). The cost sentence is not amended; it waits for open point 3 of doc-16 section 7. When the web live switch flips, engine numbers go to every paying user at once, not testers only (operator "4 a"). The amendment text is policy text of doc-16, not operator words.
+  Status: OWED · lock owed: src/tests/surfaces/engine-inputs-bind.logic.test.ts · +4 dated notes
+
+- **fe.40** McTest: the real app is proven wired by layers run against a separate local test stack, never the dev DB (API journeys, a dead-wire crawler, a lot sweep, stress, failure drills, phone runs). The cases are rows of one catalogue, tests/e2e/scenarios.json (data; no test code names a case). Every row names its owning task and a status; a row or journey step whose task is not built is WAITS, never PASS or FAIL; a page behind an off switch is "gate-only". A failure becomes one card for the owning task. Limits and budgets are read from DB fields or admin settings, never typed.
+  Status: RULED 2026-11-12 · Enforced by: src/tests/mctest/catalogue.infra.test.ts
+
+- **fe.41** The REPORT page table gains the section kind summary (options at a glance, Daylight B): no data of its own; every item is a reference (ref, FE-18, FE-32 part kind) to a part of the option's BUILT section, never a copied value. A hidden option is in neither the list nor the count; a not-evaluated option is listed with the existing not-evaluated text and no size (FE-06); the heading is a content template filled with the count of items (a derived value, server-built). It shows at the top on every target; the wide-web rail is NOT in this row.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +1 dated note
+
+- **fe.42** The REPORT page table gains the part kind drawing (lot views, From above): the server sends the drawing already built in a fixed 0..1000 frame (state, outline, one class per edge as explicit lines, envelope and footprints when it has them); the client only draws it (inline SVG on web, react-native-svg on mobile) with no geometry maths (Spec 128 Rule 16). The state is closed: drawn, outline_shape, outline_edges, outline_unevaluated; the three outline states show the ruled fallback line. One caption for every state: "Not from a survey. Illustrative.". FAIL CLOSED: a part that needs a drawing is left out when the response has none, or its state or geometry is not valid; nothing is drawn, nothing faked. The envelope polygon and the buildable width are DECLARED DERIVED values (server-computed, derived ref kind), never typed numbers; the callout and dimension labels wait for by-law row parts that carry a field. The eligibility rule, its ten admin settings (including the convexity tolerance 0.995 and rectangularity 0.80, provisional) and the stored per-lot read are a separate gated McBylaws DB job (group 3), not this row.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+- **fe.43** See details opens as its own sheet on web and mobile, by a second CLOSED layout key details_view (inline or sheet) in report-layout.json: web and mobile sheet, admin and pdf inline. No existing details value changes: the six readers of details: collapsed (report-page.logic.test.ts, report-checked.logic.test.ts, ReportView.tsx, core.ts, report-page.ui.test.tsx, report-view.ui.test.tsx) keep their meaning. Web: each panel is a dialog with its own address (#<option>/size|cost|how), Back closes, focus returns to the opener; mobile: the existing @gorhom/bottom-sheet held by the screen host. This amends the v22 in-place ruling.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+- **fe.44** Units across the whole report: store METRIC only. The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths (Spec 128 Rule 16, FE-18); the conversion factor is content/settings, never code; one toggle covers every area and length and is remembered per user; the default is imperial; by-law quotes keep their metric wording with the converted figure in brackets. Builds ui.format.area_unit (report schema, "proposed"), extended to lengths.
+  Status: OWED · lock owed: src/tests/surfaces/report-units.logic.test.ts · +3 dated notes
+
+- **fe.45** The client is just glass. "Five things may stay client-side (device state · optimistic UI · offline cache · animation · nav position); everything else is server-projected." (Spec 128 Rule 2, 128:29). "Anything else computed client-side is a Rule 2 violation and needs a deviations[] row with an adjudicator and a date." (128:55).
+  Status: OWED · lock owed: src/tests/surfaces/client-glass-boundary.logic.test.ts
+
+- **fe.46** Libraries. "the web library is Mantine 8.3" with @rjsf/mantine and mantine-datatable (126:1005, dated note 2026-11-09); mobile is "React Native Reusables per Spec 90 §6", vendored unmodified (126:1006). "No hand-built standard component." (126:925). "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" (126:75). This row says nothing on the toast library: RR-0384 did not rule it.
+  Status: OWED · lock owed: src/tests/surfaces/ui-library-set.logic.test.ts
+
+- **fe.47** Tunables are data. "every debounce, page size, stale time and rate limit is a registered logic variable with bounds and an on_invalid posture" (128:30, Rule 3). "All tunables are data; zero thresholds in src/." (126:189, admin principle P4, 126:180).
+  Status: OWED · lock owed: src/tests/surfaces/tunables-are-data.logic.test.ts
+
+- **fe.48** Scratch mocks are design inputs only. "Mocks, briefs, Stitch exports and research in ~/Buildo-scratch/ are references, never copied into the repo" (126:79, §0b item 8). "Anything in a Stitch export with no source (a ruling, a spec, a setting or a DB field) is left out and is not raised as a decision" (126:79); the dated note 2026-11-11 of FE-31 carries this second sentence.
+  Status: OWED · lock owed: src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts
+
+- **fe.49** The scope fence. "Spec 100 stays fenced. No linkage to LeadDetail, the flight board, or the lead feed. lead_parcels is read by no surface." (128:205, R-03). "Scope D is fenced, and the fence is Spec 128 R-03." (126:140). "A scope-C change is a two-product change. Its plan says so, and its review panel is sized for it." (126:147).
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/scope-fence.logic.test.ts · +1 dated note
+
+- **fe.50** Auth and checkout. "Auth and checkout are existing or hosted, not converted. Sign-in is the existing Buildo sign-in (web and mobile), shared and declared" and "Checkout and billing are Stripe-hosted (Checkout, Customer Portal)." (126:928). Amended by the dated note of 2026-11-11 at 126:1120: "The monthly plan is also offered as an Apple in-app purchase beside web checkout, on one account and the same parcel_tool entitlement" (queued as MF-70); "the later operator ruling governs".
+  Status: OWED · lock owed: src/tests/surfaces/auth-checkout-hosted.logic.test.ts
+
+- **fe.51** Navigation extras that FE-36 does not state. "A tab switch uses navigate, not push." (126:82, §0b item 11). The navigation rule reaches "every MaxBLD screen, web and mobile" (126:82). Spec 126 calls the tab sentence "convention, not checked by the lock" (126:82), so it is PROSE-ONLY until the lock below exists.
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/nav-tab-switch.logic.test.ts · +1 dated note
+
+- **fe.52** The two parcel ids have two names. "parcel_ref = parcels.parcel_id VARCHAR(20) (municipal); parcel_pk = parcels.id SERIAL." and "usage_events.subject_kind is required and closed so a ledger row can never blend them." (Spec 128 R-04, 128:206, ACCEPTED). The id-translation seam: "the consumer API's parcelId = parcels.parcel_id = parcel_ref" (126:1238, §14).
+  Status: OWED · lock owed: src/tests/surfaces/parcel-id-names.logic.test.ts
+
+- **fe.53** POINTER, not a copy: before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032): routes, what is special, the ruled rules with the operator's words. Where a later dated note amends a rule above it, "the later operator ruling governs" (126:1120). The tables are not copied here. PROSE-ONLY: the lock below checks only that the two cited headings exist; it checks no page ruling.
+  Status: OWED · lock owed: src/tests/surfaces/page-set-pointer.logic.test.ts
+
+- **fe.54** A visible state for every failure. "a surface declares what the user sees when it fails" and "An unhandled state is a FAIL, not a blank screen." (Spec 128 Rule 12, 128:39).
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/failure-state-declared.logic.test.ts · +1 dated note
+
+- **fe.55** The admin is a projection. "The admin is a projection, not a product. An admin page is the same SURFACE/CONTRACT descriptor with an admin audience — never a parallel data path." (126:186, admin principle P1).
+  Status: OWED · lock owed: src/tests/surfaces/admin-same-descriptor.logic.test.ts
+
+- **fe.56** Locks are proven red. "A rule without a lock is not yet a rule" (128:127, rule 4; Spec 135 rule 2). "Prove each lock RED on a fixture that declares a column or a policy that does not exist" and "a lock never red against the defect it names is not a lock" (127:59, the row numbered 6).
+  Status: OWED · lock owed: src/tests/surfaces/lock-planted-defect.logic.test.ts
+
+- **fe.57** Accessibility. The a11y check category is "touch-target floor (44×44) · labels · dark-mode tokens · safe-area · reduced-motion" (126:351, a row of the check vocabulary, not a mandate). The 44 px floor is also stated at docs/specs/00_engineering_standards.md:14: "All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of" 44px x 44px. It is checked on converted web goldens (C-9) and mobile (C-9m) under FE-31; the rest is PROSE-ONLY until the lock below exists.
+  Status: OWED · lock owed: src/tests/surfaces/a11y-category.logic.test.ts
+
+- **fe.58** No Server Components on mobile. "React Native has no Server Components. Web is RSC on Vercel (max server side); mobile is a fetched projection plus build-time generation. Any Spec 125 mechanism assuming SSR must be re-specified for mobile before it is planned." (Spec 128 R-22, 128:224, ACCEPTED).
+  Status: OWED · lock owed: src/tests/surfaces/mobile-no-rsc.logic.test.ts
+
+- **fe.59** The static page contract grows for the plans, success and cancel pages, each a closed list: the plans role action (a form whose one submit button carries the closed plan key basic or pro to the mount's server action, no click handler), the prose roles link and mark (the decorative check mark, aria-hidden), a server value on a prose title, heading, paragraph or item (FE-37's one {value} slot), and the page key look closed to daylight (the Daylight class table whole, from the report-* tokens; a page with no look draws as before).
+  Status: RULED 2026-11-28 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note
+
+- **fe.60** The static page action part grows by one closed key for the web Account page: an action part carries exactly one of plan (basic or pro, in a plans section; FE-59 unchanged) or act (sign_out, manage_plan, payment_methods or invoices, in a prose section); no other role carries either. An act part is a form whose one submit button posts no field to the mount's server action of that name (no click handler, no input element, no href); a tree naming an action the mount did not pass fails closed. No new component, no new library.
+  Status: RULED 2026-11-28 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note
+
+- **fe.61** Every MaxBLD web page draws from ONE class table, and it is Daylight (the report-* tokens of globals.css): the static page binding and the web search binding each hold one table, the parcel-tool layout forces the light scheme, the page key look is retired (a page carrying look of any value fails the schema) and no dark class (zinc-, bg-black, text-white, amber-500) and no dark scheme is left in the two web bindings, the parcel-tool tree or the MaxBLD branch of the shared sign-in form. No theme switch, no dark fallback.
+  Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/web-daylight.logic.test.ts
+
+- **fe.62** The static page contract grows by five parts, each a closed list (parts N1 to N5 of PLAN-474-v1): N1 the closed icon list of the static page (house mark, arrow, tick, bell, search glass, chevron; inline svg by closed name in src/components/surfaces/web/staticIcons.tsx; a raw svg in a page row stays refused) and the favicon from the house mark; N2 the Inter typeface (next/font/google, weights 400, 600, 700, 800) on the MaxBLD web pages, applied in the parcel-tool layout only; N3 one hero role for emphasised words in the sub line; N4 one items role for a step picture built from existing text parts; N5 two more values of the FE-60 act list, delete_account and keep_account. No other new component, library or binding.
+  Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx, src/tests/LoginForm.ui.test.tsx · +2 dated notes
+
+- **fe.63** The report option frame carries one favourite heart per option section, top right of the option card and not on its picture (RR-0652). It is drawn from HOST state only (the caller's own Tracked Lots list, the Track this lot pattern), never from the shared page response, which carries no user key; it is drawn only on a saved (tracked) lot. A press writes user_tracked_lots.favourite_scenario_key (the page option section id from a closed server list, or null to clear) through PATCH /api/parcels/tracked, waits for the server's 200 with a busy state and updates the list cache on 200; no offline queue and no instant flip (RR-0662: a dated exception to Spec 90 sections 7 and 14 for the heart). The hearted option does not move to the top on this card (RR-0661 Q1). The heart reuses the existing Button node (no new component kind, no new library).
+  Status: RULED 2026-12-01 · Enforced by: src/tests/surfaces/report-favourite.logic.test.ts
+
+- **fe.64** The report footer's "Data as of" date (brief G2) reads the lot's by-law results date, bylaw_resolution_lots.resolved_at (the lot's one by-law results row, keyed by parcels.id; the date the loading screen shows as By-law results dated), through one new source kind of the closed binding set, bylaw_resolution_lots (resolver migration_column with its own table: a member must be a migration column of that table; RS-1). The page producer reads it inside its one static parcels statement and formats it (rule data_date: the Toronto day, en-CA; SUPERSEDED 2026-12-02, M-246, prior text kept, task-484 round 2: the date reads D Mon YYYY, for example 30 Nov 2026, through formatDateDmyFixed) into the page text footer.data_as_of "Data as of {date}"; a lot with no by-law results row sends no value (the ruled dash), never a sample date. The data_date rule binds this source only and this source only that rule. The Sources sentence stays dropped (task-127).
+  Status: RULED 2026-12-01 · Enforced by: src/tests/surfaces/report-footer-date.logic.test.ts · +1 dated note
+
+- **fe.65** The neighbours answer of "Did the neighbours build bigger?" binds through one new source kind of the closed binding set, coa_neighbours (resolver contract_id; its file scripts/surfaces/_schema/coa-neighbours-contract.json: a member must be one of the contract's members; RS-1). The contract holds the members (answer), the five neighbour families in the classifier spelling (Spec 126 item 14), the option each family answers (Options 6 and 8 none), the approved and refused patterns, the page-text template keys and the seven setting key names; the selection code (src/lib/report-projection/neighbours.ts) holds no family literal. The format rule neighbours_answer names this source only. No report field binds it yet: the read, the projection and the page answer are task-506.
+  Status: RULED 2026-12-04 · Enforced by: src/tests/surfaces/report-neighbours-source.logic.test.ts
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+What it brings: one generated page in the repo, docs/reference/maxbld-report-field-map.md. It lists every element of the approved report, draft v3, and for each one shows the stored database field it reads, its state, and the card that verified it or what it waits on. The top line reads "Verified N of T". Each report card verifies the elements it builds as it goes. A report card cannot close unless the elements it names are verified. Nothing is filled by hand in one large pass.
+
+type: build
+
+### For the owner: his five questions, answered
+
+A. How this would be forgotten, and what stops each case
+1. A report card with no "Element ids delivered" line. Three things catch it. The planner brief for any report card prints MISSING in its first lines. The launch refuses the card. The close check refuses the close. A report card is one labelled LANE-REPORT, or one whose Files line names report-page.json, so a card outside the lane that changes the page is caught too.
+2. A planner who never opens the list. The planner brief prints the list for them: the page path, the count, the card's own element rows with their states, and how many elements no open card has claimed. The planner cannot miss it, because the brief is the first thing a planner runs. Cost: about 25 lines in backlog-brief.mjs. It runs only for report cards and writes no file.
+3. A design change that adds or removes an element. An added element gets an "added" row that cites the approved design. A removed element gets a "dropped" row that names the ruling. A card cannot deliver an id the list does not hold: both the close and the launch refuse an unknown id.
+4. A field renamed in the engine. The declaration is regenerated, and the existing gates RS-1 and RS-3 already check it. If a verified element then reads a field that is no longer declared, the new gate RS-12 fails in the pre-commit report-schema --check, which already runs on every commit. The renaming card must fix the binding or clear the verification, and that change shows in its diff.
+5. A new report version replaces v3. This one is not fully mechanical. The list file names the design ("draft v3, 2026-11-30, RR-0794"), and every report card's planner brief prints that line. Adopting a new version takes an operator ruling, and the adopting card updates the design line and the added and dropped rows. A gate cannot read the scratch artifact (fe.48), so the check stops at the ids.
+6. A card outside the report lane changes a stored field. Same as 4: RS-12 runs in pre-commit on every commit, whatever the card. A field that is added and never shown appears in the page's reverse list, "stored, read by no element".
+The hooks that do the work all run already: the pre-commit report-schema --check line, the close check, the launch gate (planGateErrors) and the planner brief. Nobody has to remember to run anything.
+
+B. What it gets him: easier report cards
+- task-132 (Options 3 and 4), task-135 (garden suite), task-485 (pictures) and later cards no longer survey the design themselves. The page shows each element of their options, what the design names, and what each part waits on.
+- A card's design-fit check becomes reading its rows. "Is every designed number bound?" is answered by the state, not by a seat's sweep.
+- The reverse list shows stored rows that no element reads, with no new sweep (the 57-key question).
+- The binding has one home, the page table. The list never copies which field an element reads, so the list cannot go stale on fields.
+
+C. Observable
+- One page: docs/reference/maxbld-report-field-map.md. It is generated by the existing generator scripts/analysis/report-schema.mjs and regenerated at every fold (Spec 137 §7.4 runs report-schema).
+- The count shows in three places: the page's top line, the report-schema line the pre-commit hook prints on every commit ("· elements verified N of T"), and the planner brief of every report card.
+- BOARD-STATUS is made by auto-board.zsh in ~/Buildo-scratch/backlog-pilot, outside the repo. It is not changed: see Open question 1.
+- The v3 artifact's Report fields table stays as drawn. This page replaces it as the live view, and the artifact is not changed (fe.48).
+
+D. Standardized, accurate, understandable
+The page has four columns, each defined in one sentence:
+- Element: the element's id as group/id (for example 1/B9.11), with the design's name for it.
+- Reads: the stored field the page table binds, as table and column. A catalogue row is written "parcel_maxbld_scenarios <row>", a parcels column "parcels.<column>". Fixed words read "fixed text", an owner input "owner input", and an ad "ad".
+- State: one of the four words below.
+- Card or waits on: the verifying card for a verified element; the page table's own reason for an owed one.
+The four states, each with one meaning:
+- verified: a card named on the row delivered the element. Every part of it in its options reads a declared stored field, fixed text, an owner input or an ad, and none is pending.
+- drawn: the page table draws the element with nothing pending, but no card has yet verified it against draft v3.
+- owed: the element is not drawn yet, or a part of it waits for a stored field. The row shows the reason the page table gives (it names the card or open item, for example "MB-86" or "task-143"), or "no page table part carries this id yet".
+- dropped: a later ruling took the element out of the design, and the row names the ruling.
+Verified is not the declaration's "live":
+- "live" has no written meaning. The declaration only annotates its status (report-schema.mjs:410, x-status). It is generated: seed-report-v2.mjs:114 sets every catalogue field to planned.
+- Verified does not read or move that status.
+- Verified does not mean served to customers. The live switch is off: src/lib/surfaces/maxbld-web.ts:22.
+- Verified does not mean the value is stored on dev either. Those are the launch gate and the dev reads (trap 8).
+An element with no stored field yet is shown as owed, with the design's wording and the page table's reason. A stored field with no element is listed in a derived section at the end of the page: declared fields that no page table part binds, grouped by source. Nobody keeps that section by hand. It may include supporting values; classifying them is the full two-way check, which is not built.
+
+E. Minimal and simple
+Built once:
+- scripts/surfaces/_schema/report-design-elements.json: hand-kept, about 30 lines.
+- scripts/analysis/report-schema.mjs: about 100 lines more (RS-12, the loader, the page).
+- docs/reference/maxbld-report-field-map.md: generated, about 230 lines.
+- scripts/hooks/check-lane-close.mjs: about 35 lines more (one function, two callers).
+- scripts/analysis/backlog-brief.mjs: about 25 lines more.
+- The tests, one copy-list line, the system map row, a Spec 126 note and the queue records.
+What each report card adds:
+- one Description line, "Element ids delivered: ...";
+- one line per element in the list file: "verified": "task-N", plus a "page" alias when the page table uses another id;
+- report-schema --write, which report cards already run.
+Not built now:
+- task-67's full two-way hard gate (D1 to D5: every stored field mapped to an element or a supporting function);
+- task-345 Part B: the operator's confirmation of 74 declaration paths and the re-pointing of 63 design refs;
+- the search pages (group S) and the owner-input cross-references (group 6c);
+- gen-design-elements.mjs and design-fit.mjs, and tests/report-design-fit.test.mjs;
+- any status move in the declaration, which would move all 72 report goldens;
+- page aliases for elements not linked yet, other than the ones a card builds;
+- the BOARD-STATUS line.
+The smallest version that cannot be silently skipped is RS-12 in the existing pre-commit line plus the line rule in the close check. The planner-brief block and the launch refusal are the early warnings. They are about 30 lines and reuse the same function.
+Larger design, not chosen: task-345 as written, with a generator writing all 117 elements with a design_ref and a declaration path, and design-fit.mjs as a two-way hard gate. It keeps a second copy of which field each element reads, it needs the operator's Part B before it can pass, and the operator called it "a large build".
+
+### Scope
+1. The element list is read mechanically. The source is docs/reports/plan-import/raw/2026-11-19/elements-by-inc.json, already in the repo, using the same rule the approved artifact used to build its Report fields table (pub-v3/build.mjs:6 and :156-160): groups 1, 3, 4, 5, 6, 7 and 8, without E1. That gives the 187 rows the operator saw. The two rows the source marks removed by ruling (1/B10.5 and 7/R+30) are left out. The 5 elements draft v3 draws that the source lacks are added: BP, FAV, REN-UB, RIMG and ROOF (B-current.html data-el tags, first at :1094, :1132, :1450, :1428 and :1237). Total 190. Nothing is copied from scratch into the repo (fe.48): the added rows cite B-current.html as a reference.
+2. The new list file holds only the facts the source lacks: "added" rows; "verified" (element id to task id); "page" (element id to the page table brief ids, when they differ); "dropped" (element id to ruling id). It has one entry per line.
+3. RS-12 in report-schema.mjs. The states are computed from report-page.json (the built page table, where each part names its element in `brief` and its `field` or `pending` reason) and from the declaration (which field is declared and what it is stored as). RS-12 fails when:
+ - a list key is not an element;
+ - an added row duplicates a source id or has no reference;
+ - a verified element does not compute as fully bound with declared fields;
+ - a page alias names an id the page table does not place;
+ - a dropped row has no RR id, or is also verified.
+4. report-schema.mjs writes the page (a constant output path, so the declaration is not touched).
+5. The close check and the launch gate get one function, elementLineErrors (see section 2 of the plan).
+6. The planner brief block.
+7. The back-fill: the seven Option 1 elements task-503 completed (1/B9.11, 1/B9.17, 1/B9.14, 1/B9.15, 1/B9.2, 1/B9.3, 1/B9.18) are verified for task-503.
+8. Tests first. One short Spec 126 dated note. The MF-120 queue row at close.
+
+### Not in scope
+- task-67's two-way gate D1 to D5.
+- task-345 Part B (RR-0233: the design is the operator's).
+- Re-pointing design_refs.
+- Search pages and owner inputs.
+- Any status move in the declaration.
+- Back-filling Option 2 or the page-level rows (RR-0860 names Option 1 only; draft v3 differences on Option 2 stay with the design sweep, as task-503's grounder note 5 says).
+- Linking design ids that differ from page ids (VIEW-A, VIEW-S, SUM, PIC and the rest). The card that builds or checks each one links it.
+- BOARD-STATUS.
+- Renaming this card. Its title is the 19 November title and is stale. It is not renamed, because the Files line names this file (the task-132 precedent).
+
+Dependencies: task-503 is folded before launch (its seven o1 elements must be bound on the board), and the push has happened (RR-0762 D2; RR-0856 1 B). task-132 depends on this card, already set on the board.
+
+Element ids delivered: none
+
+Files: backlog/tasks/task-345 - CHK.6a-Fill-report-design-elements.json-from-elements-by-inc.json-and-land-RS-12-one-lane-117-elements.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-120-1.json, docs/reports/panels/MF-120.json, .cursor/MCFRONTEND-QUEUE.md, scripts/surfaces/_schema/report-design-elements.json, scripts/analysis/report-schema.mjs, docs/reference/maxbld-report-field-map.md, docs/specs/00-architecture/00_system_map.md, scripts/hooks/check-lane-close.mjs, scripts/analysis/backlog-brief.mjs, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/reports/generated/rule-lists-by-kind.md, src/tests/report-schema.logic.test.ts, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/backlog-brief.logic.test.ts, src/tests/surfaces/mcfront-proof.infra.test.ts
+(MF-120 is the next free id at the queue head, .cursor/MCFRONTEND-QUEUE.md line 5. The orchestrator claims it in ~/Buildo-scratch/ids and edits this line once if it differs.)
+
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
+- RR-0860 (:4563): "Let's ground this plan - add the right label update the task and run it next before option3 and 4. think about how we would foget to use it on future tasks? That's most likley what will happen.  How do we optimize it and make it work for use to make future report work much easier.  Build as we go - we show see the field to databse - should be observable , standardized, accurate and understandable - minimal scope and simple". Ruled yes to the build-as-you-go form: the list seeded up front, rows verified per report card, a close check on the "element ids delivered" line, the count visible, Option 1 back-filled first.
+- RR-0794 (:4170): "Oh could you use the wrong draft - obviously the current one - which we worked on and perfected - what a mistake if this is true - it also has all the fields" (the approved design is draft v3, pub-v3/B-current.html; pub/B.html is stale).
+- RR-0646 (:3299): "Also remember that the report should be a schema and match to the existing database fields. ... I want a match with the existing database tables".
+- RR-0544 (:2808): "we also creating larger cards/tasks. This works better with out process so keep that in mind."
+- RR-0762 D2 (:3968; RR-0856 1 B): no push before task-503 folds; no build commit before the push.
+- Kept from the card: RR-0303 "if it needs to be produced at some point - we should do it now - if it isnt a big job" and RR-0306 "I would agree" (2026-11-19 dated notes). They are superseded for this form by RR-0860.
+
+
+## Acceptance criteria
+- #1 node scripts/surfaces/_schema/gen-design-elements.mjs --check exits 0 (regenerate-and-diff)
+- #2 report-design-elements.json holds 117 elements and none has a design_ref citing REPORT-LAYOUT-BRIEF-v4.md; every design_ref resolves to an existing file:line
+- #3 node scripts/analysis/report-schema.mjs --check prints RS-12 PASS and exit 0 on the tip
+- #4 tests/report-design-fit.test.mjs has a red case and a green case for each of D1, D2, D3, D4, D5 (red first)
+
+
+## Implementation Plan
+PLAN-345-v1. task-345: the report field map, built as we go (RS-12 scoped, the element line at close).
+
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+0. Head, lanes, order
+- The planner brief printed head 681859e82. The board then moved to 89ad5d1bc, which changes only the task-345 and task-132 cards (git diff --stat: 2 files, both backlog). Every code cite below was read at 89ad5d1bc.
+- Running lanes: task-503 (RUNNING, closed, fold owed) holds report-page.json, the declaration, page-text, Spec 126, .cursor/MCFRONTEND-QUEUE.md and report-page.logic.test.ts. These are cited by name or section only (trap 4).
+- task-507 folded at cc64627fb.
+- Order: task-503 folds (after GO-2), then the push, then this card launches, then task-132.
+- At launch the lane re-reads report-page.json and confirms that o1's parts for B9.11, B9.17, B9.14, B9.15, B9.2, B9.3 and B9.18 carry fields. If any is still pending, STOP: the back-fill (C3) cannot pass RS-12.
+
+1. Rules quoted first (DoD #1)
+- Spec 124 R-HM (124_step_standard_policy.md:268): "a generator --check gates names, types, presentation and pending states; its outputs are generated, never hand-edited." RS-12 is one more gate of that generator, and the page is one more output.
+- Spec 136 §fe.18 (FE-18, 136_mcfrontend_handbook.md:85): "every displayed field binds to a source in the closed set ...". This is the meaning of "reads a declared stored field"; the exceptions are owner input and ads (RR-0646).
+- §fe.30 (FE-30, :121): "Report fields are generated from the catalogue, one home per fact." The list never copies a binding; the binding stays in the page table.
+- §fe.34 (FE-34, :133): the page table is the one contract of the report page. Its parts name their element (brief) and binding.
+- §fe.48 (FE-48, :175): "Mocks, briefs, Stitch exports and research in ~/Buildo-scratch/ are references, never copied into the repo." The added rows cite B-current.html and copy nothing.
+- §fe.56 (FE-56, :199) and Spec 08 §11.3 (08_agents.md:500): "Every lock is proven in BOTH directions".
+- §fe.15 (FE-15, :76): canaries a to f are in the acceptance.
+- Spec 137 §7.1 (137_mcqueue.md:209): about 80,000 characters of diff per part, two parts at most. §7.2: check-lane-close.mjs is the close check and names what is missing, so no Spec 137 note is needed. §7.4: the fold regenerates report-schema.
+- 124a §B (124a_step_standard_policy_appendix.md:992, R-IZ): "no change adds a tool, field or rule its card or ruling did not name". RR-0860 names the list, the per-card verification, the close check and the count.
+- Principles served: observable, standardized, accurate, understandable, simple (RR-0860; R-IZ's five words).
+
+2. Changes per file
+
+scripts/surfaces/_schema/report-design-elements.json (new, hand-kept)
+- Keys:
+ - $comment (what it is, RR-0860);
+ - design: "draft v3 2026-11-30 (RR-0794), ~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html";
+ - source: the elements-by-inc.json path and the group rule;
+ - added: five rows, each {id "v3/<tag>", name, ref "B-current.html:<line>"};
+ - verified: {};
+ - page: {};
+ - dropped: {}.
+- One entry per line, to limit fold conflicts.
+- It is not in FP_FILES or PAGE_FP_FILES (report-checks.mjs:22-28; report-page-capture.ts:26), so no golden moves.
+
+scripts/analysis/report-schema.mjs
+- New export loadElements(read):
+ - read(rel) returns file text;
+ - it reads the list, the source, report-page.json and the declaration;
+ - its caller passes a reader (fs for the CLI and the brief, readRepo for the close).
+- New export elementStates(x):
+ - the universe is the source rows of groups 1, 3, 4, 5, 6, 7 and 8, without E1 and without rows marked removed, plus the added rows;
+ - an element's parts are the page table parts, section-level briefs, frames and owed entries whose brief is the id, or its page alias, within its group's sections:
+ - group 1: every section except o3 to o8;
+ - group 3: o3;
+ - group 4: o4;
+ - group 5: o5 and o6;
+ - group 6: o7;
+ - group 7: none (the semi-detached report, RR-0527);
+ - group 8: o8;
+ - v3: all sections;
+ - it returns, per element: state, reads (from the declaration source), the card or the reason, and the counts.
+- loadInputs (:69) calls loadElements.
+- evaluate (:127) adds gate RS-12 after RS-11, with the five failure kinds in the Description.
+- render (:526) adds the page at a constant path. The page holds:
+ - the GENERATED header;
+ - the line "Verified N of T (drawn D, owed O, dropped X). Design: <design line>.";
+ - the four state definitions;
+ - one note that customers read the same values from parcel_report_records (migration 337) and that nothing is live (maxbld-web.ts:22);
+ - one table per group (four columns; an owed reason cut at 60 characters);
+ - the reverse section.
+- The CLI line (:676-678) appends "· elements verified N of T".
+- The header comment (:25-28) names RS-12.
+
+docs/reference/maxbld-report-field-map.md: generated by report-schema.mjs --write.
+
+docs/specs/00-architecture/00_system_map.md: one row for the new reference page, by npm run system-map (system-map.infra.test.ts runs in pre-commit).
+
+scripts/hooks/check-lane-close.mjs (protected path; its commit moves no task)
+- New export elementLineErrors({ id, taskText, labels, filesText, el, mode }), where el is the output of elementStates.
+- Required when the labels hold LANE-REPORT, or the Files entries cover scripts/surfaces/_schema/report-page.json.
+- It refuses:
+ - a missing "Element ids delivered:" line in the Description;
+ - "none" when the Files line names report-page.json;
+ - an id not in the universe.
+- In close mode it also refuses:
+ - an id whose state is not verified, or whose verified card is not this task;
+ - a row verified by this task that is missing from the line.
+- planGateInner (:785) calls it in launch mode. The close path, near the closeErrors call (:1162), calls it in close mode, with the list read by readRepo.
+
+scripts/analysis/backlog-brief.mjs: the --planner block (:36-56) prints, for a report card (the same trigger):
+- "Report elements: docs/reference/maxbld-report-field-map.md, verified N of T, design <line>";
+- then either the card's delivered ids, each with its state and reads or reason, or "MISSING: the Description needs 'Element ids delivered: <ids>' (or 'none' when no page table part changes); the launch and the close refuse without it";
+- then "not verified and named by no open card", as a count per group (read from every open card's line through readItems).
+It writes no file.
+
+src/tests/surfaces/mcfront-proof.infra.test.ts: COPY (:49-58) gains docs/reports/plan-import/raw/2026-11-19/elements-by-inc.json and docs/reference/maxbld-report-field-map.md. Canary b's clean copy runs report-schema --check in the temp tree (:170).
+
+docs/specs/02-web-admin/126_maxbld_surface_standard.md: one dated note, at most 600 characters, in the REPORT section beside the MF-113 note. It records RR-0860, RS-12, the page path and the element line. Then rule-lists.mjs page --write.
+
+Records: prereg-MF-120-1.json (C0) and MF-120.json (C5). The close commit carries the MF-120 status line in .cursor/MCFRONTEND-QUEUE.md.
+
+Data sources (trap 8): everything reads committed files only: the list, elements-by-inc.json, report-page.json and the declaration. Nothing reads the database. A verified state says nothing about values on dev (Option 1's pitched rows are on dev after task-496's GO-2) or about serving.
+
+3. Tests (written first; red at the commit's parent, then green)
+src/tests/report-schema.logic.test.ts, new describe "RS-12 report elements" (C1, then re-pinned in C3):
+- E1, the tree is green: RS-12 PASS; the total is 190.
+ - C1 pins verified 0 of 190.
+ - C3 re-pins 7 of 190 and names the seven ids, each verified by task-503.
+ - Red at C1's parent: gate() throws "no gate RS-12".
+- E2, accuracy: on a copy, one o1 B9.11 value part is set to pending. RS-12 FAILs naming 1/B9.11. The untouched copy passes.
+- E3, a rename: on a copy, footprint_fit_pitched_m2 is removed from the declaration. RS-12 FAILs naming 1/B9.11 and the field.
+- E4, unknown ids: a verified key "1/NOPE" or "9/B1" FAILs as not an element. A real id passes.
+- E5, aliases: a page alias to an id the page table does not place FAILs. An alias to a placed id passes.
+- E6, dropped: a dropped row with no RR id FAILs. Dropped and verified together FAILs. Dropped with "RR-0794" gives the state dropped, and the total falls by one.
+- E7, added rows: an added row that duplicates a source id FAILs, and so does one with no reference.
+- E8, the four words:
+ - 1/B9.1 reads drawn;
+ - 1/B10.1 reads owed with a reason containing "MB-86";
+ - 1/SUM reads owed, "no page table part";
+ - 7/R+26 reads owed;
+ - every state is one of the four words.
+- E9, the page:
+ - the existing --check test shows no drift;
+ - the page holds "Verified 7 of 190" and the four definitions;
+ - the 1/B9.11 row reads "parcel_maxbld_scenarios footprint_fit_pitched_m2";
+ - the reverse section names a declared field that no part binds (the lane picks one by computing) and does not name footprint_fit_m2.
+- E10, the CLI: report-schema.mjs --check prints "elements verified 7 of 190".
+src/tests/backlog/check-lane-close.logic.test.ts, new describe (C2):
+- C1: a LANE-REPORT card with no line is refused, with the line named. The same card with the line passes.
+- C2: a Files line naming report-page.json with "none" is refused. A card with no label and no report-page.json needs no line.
+- C3: an unknown id is refused in both modes. An id still owed passes at launch and is refused at close. An id verified by another task is refused at close.
+- C4: a row verified by this task but missing from the line is refused at close.
+- C5, wiring: planGateErrors on a report-card fixture with no line holds the refusal, and the close path does too. Each has its clean twin.
+src/tests/backlog/backlog-brief.logic.test.ts (C2):
+- B1: --planner on a LANE-REPORT fixture board prints "Report elements:", the count and each delivered id with its state.
+- With no line, it prints MISSING.
+- A card that is not a report card prints no block.
+- It writes no file.
+- The fixture copies the four inputs loadElements reads.
+Harness: mcfront-proof canary b's control is red at C1 (the missing source or the page drift in the temp tree) and green with the two COPY entries.
+Kept green:
+- report-page.logic.test.ts (the P1 tests "every brief v4 element id is placed" and "every value part binds a field declared in report-v2.decl.json");
+- report-binding, contract-binding, report-footer-date and report-image-select;
+- system-map.infra;
+- hooks-composition.infra.
+
+4. Commits in order (each with the task file; trailers Task: task-345 and McFrontend-Task: MF-120; rows named in words, trap 3)
+- C0: prereg-MF-120-1.json, alone with the card file.
+- C1: RS-12, the loaders, the page output, the list file (seed: added rows only, nothing verified), the generated page, the system map row, the mcfront-proof COPY lines, and E1 to E10 with E1 pinned at 0 of 190.
+- C2: elementLineErrors in check-lane-close.mjs (protected: no task moves in this commit), the brief block, and C1 to C5 and B1.
+- C3, the back-fill: the seven verified entries for task-503. report-schema --write. E1, E9 and E10 re-pinned from 0 to 7.
+- C4: the Spec 126 note, then rule-lists.mjs page --write.
+- C5: the review records and MF-120.json, then the two-commit close (Spec 137 §7.2). This card's own line, "none", passes its own new check: the label LANE-REPORT is present and report-page.json is not on its Files line.
+
+5. Regenerations (each in the commit that changes its inputs, each followed by --check)
+- C1 and C3: node scripts/analysis/report-schema.mjs --write. C1 also runs npm run system-map.
+- C4: node scripts/analysis/rule-lists.mjs page --write.
+- After all commits: the station suite before the output review, and node scripts/violations/generate-surface-registry.mjs --check.
+
+6. Size (characters of diff; every row is a GUESS; basis: task-503's per-file figures)
+| File | Characters |
+|---|---|
+| report-schema.mjs | 14,000 |
+| maxbld-report-field-map.md (generated, reviewed) | 28,000 |
+| report-design-elements.json | 3,000 |
+| check-lane-close.mjs | 5,000 |
+| backlog-brief.mjs | 3,500 |
+| report-schema.logic.test.ts | 13,000 |
+| check-lane-close.logic.test.ts | 7,000 |
+| backlog-brief.logic.test.ts | 4,000 |
+| mcfront-proof, system map, Spec 126 note | 1,500 |
+| prereg, panel, queue row | 9,000 |
+| Raw total | about 88,000 |
+| Calibrated (×1.3 to ×1.8) | 115,000 to 158,000 |
+- Two parts. rule-lists-by-kind.md is exempt (rule-lists.json:264).
+- If the measured review diff passes 160,000, STOP and ask (one size ruling per card, §7.1).
+- First cut if needed: the page's owed reason column.
+
+7. Output review
+- The review tool's own lens set for a build task on these paths: one joined compliance output per stage for the attached lists (surface-136, the tooling lists for scripts/hooks and scripts/analysis, eng-all), plus code-review and error-paths.
+- A separate grounder, the triage, and the close check.
+- Two parts at most.
+
+8. Risks and hidden costs
+- R1: every future report card pays one Description line, one list line per element, and a few hundred characters of page diff per element.
+- R2: two lanes editing the list file at once can conflict at the fold. One entry per line keeps that rare; it is resolved by hand (§7.4).
+- R3: a lane launched before this folds, then merging the board, inherits the close rule. task-132 has not launched, so this is named in its plan below.
+- R4: the close imports report-schema.mjs, which is not protected. The known limit is the same as the check's own: presence and form, not judgement.
+- R5: verified 7 of 190 will look low at first. Option 2 and the page-level rows read drawn until a card verifies them.
+- R6, task-132's plan gains, without rewriting it:
+ - Description: a line "Element ids delivered:" with the group 3 and 4 ids it binds;
+ - Files line (:207): scripts/surfaces/_schema/report-design-elements.json and docs/reference/maxbld-report-field-map.md;
+ - §2 (:344): one entry for the list file: verified task-132 for each delivered id, a page alias where the page id differs, and dropped "RR-0794" for 3/B9.8, 3/B9.9 and 3/B9.10, which it takes off o3 (its note item 7);
+ - §6 step 2 (:686): report-schema --write now also writes the page, with no new step;
+ - §8 (:713): about 3,000 characters more;
+ - trap 2: the page with its generator.
+- R7: task-67 is absorbed. Recommendation: label it dead, with a dated note that RS-12 landed scoped here and the two-way gate D1 to D5 is not built (RR-0544, RR-0860, propose-minimum). If it is ever wanted, it becomes a line on a later card (RR-0694).
+
+9. Switch points
+| Switch | Status | Built arm |
+|---|---|---|
+| SW-FORM (build as we go) | RULED (RR-0860) | sections 2 to 4 |
+| SW-BACKFILL (Option 1 only) | RULED (RR-0860) | C3, seven rows |
+| SW-STATUS (no move in the declaration) | not ruled; no rule needs it | none; the 72 goldens are not moved |
+| SW-BOARD (count on BOARD-STATUS) | Open question 1 | not built |
+
+Known traps block:
+1: applies, section 4: the verified count is pinned 0 in C1 and re-pinned to 7 in C3 (E1, E9, E10); both re-pins are named.
+2: applies, section 5 and the Files line: the page (report-schema.mjs), the system map (npm run system-map) and rule-lists-by-kind.md (rule-lists.mjs page).
+3: applies, section 4: commit messages name rows in words; trailers carry only MF-120 and task-345.
+4: applies, section 0: cites re-read at 89ad5d1bc; files held by task-503 (report-page.json, the declaration, Spec 126, the queue file, report-page.logic.test.ts) are cited by name only.
+5: not applicable, no page-table key is added or removed; report-page.json is read and never changed by this card.
+6: not applicable, the new files are a JSON under scripts/surfaces/_schema and a reference page, none under the chk3 component globs.
+7: applies, section 3: the four tests the change turns red (report-schema.logic, check-lane-close.logic, backlog-brief.logic, mcfront-proof canary b) were found by grep and are on the Files line; any other red joins by dated note.
+8: applies, section 2 Data sources: every state reads committed files only; dev values exist only after task-496's GO-2, and serving waits on the live switch.
+9: not applicable, the card writes no golden and no fixture member; it captures nothing.
+10: applies, the Description: the Files list is written once.
+11: applies, section 4: the prereg (C0) and the panel record (C5) are written once each, last in their commit.
+12: not applicable, no screen changes; the only new page is a markdown reference page, with no 375 px or tablet layout.
+13: applies, section 2: an owed reason is the page table's own why text, and "no page table part carries this id yet" is the plan's own wording, defined in Description D.
+14: applies, Not in scope and E: the old card's items (gen-design-elements --check, 117 elements, design_ref re-pointing, D1 to D5) are in the not-built list.
+
+Acceptance:
+- E1 to E10, C1 to C5 and B1, each red then green.
+- node scripts/analysis/report-schema.mjs --check prints RS-12 PASS and "elements verified 7 of 190" on the tip.
+- Canaries a to f (fe.15): a planted defect in a temp copy exits non-zero, and a clean copy exits zero.
+- The station suite runs before the output review.
+
+Open questions for the operator:
+1. May the board status line (auto-board.zsh, a scratch tool outside the repo) also print the count? Recommendation: no. The count is on the page, on every commit's report-schema line and in each report card's planner brief, and the rule build-in-repo-not-side-places keeps tools in the repo.
+

@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T13:18:37.765Z file_sha256=02f813126b4b7fac791b48ecba1dd0686cd964be6df059cd50316dac57c9cd86 prompt_sha256=64d5d41beac29ccaa016a166dc68d24eedbb4f495f7ed6871cdb12f1f87d2b17
+🔍 Lens review of docs/reports/reviews/task-345/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Acceptance #4 "tests/report-design-fit.test.mjs has a red case and a green case for each of D1, D2, D3, D4, D5 (red first)" — plan "Not built now: ... gen-design-elements.mjs and design-fit.mjs, and tests/report-design-fit.test.mjs" — acceptance #4 is dropped and no pasted operator ruling names or withdraws D1-D5; the plan's "Recommendation: label it dead" is not a ruling — build the red/green D1-D5 cases or obtain a pasted ruling that withdraws acceptance #4.
+
+BUG severity=HIGH — Acceptance #1 "node scripts/surfaces/_schema/gen-design-elements.mjs --check exits 0 (regenerate-and-diff)" — plan "Not built now: ... gen-design-elements.mjs" — acceptance #1 is dropped without a pasted operator ruling; RR-0860's "minimal scope" does not name gen-design-elements.mjs — build the generator --check or quote the ruling that removes it.
+
+DEFER severity=MED — Acceptance #2 "report-design-elements.json holds 117 elements" — plan "Total 190" — the plan's 190 contradicts the card's 117 and no operator verbatim replaces the count; the DATED NOTE's "every element" is an orchestrator paraphrase, not the operator's words — reconcile 117 and 190 explicitly and cite the operator ruling, or update acceptance #2 by ruling.
+
+DEFER severity=MED — fe.41 "The REPORT page table gains the section kind summary ... It shows at the top on every target" — plan "1/SUM reads owed, 'no page table part'" — the summary is a ruled, built section, but the plan refuses the page alias and will report SUM owed (defined as "the element is not drawn yet"), which is not accurate under RR-0860 "accurate" — add the SUM page alias or report it drawn.
+
+DEFER severity=LOW — fe.18 "every displayed field binds to a source in the closed set catalogue / content / user_input / ad_slot" — plan "Fixed words read 'fixed text', an owner input 'owner input', and an ad 'ad'" — the page's Reads column uses labels outside the closed set (content, user_input, ad_slot) — use the closed-set names in the Reads column.
+
+DEFER severity=LOW — fe.10 "The generator lives in the spec: the REPORT section of Spec 126" — plan "one dated note, at most 600 characters ... It records RR-0860, RS-12, the page path and the element line" — the RS-12 rules (five failure kinds, four states, group mapping) live only in code and the plan, not in the spec — put the RS-12 rule text in the Spec 126 REPORT section, not only a 600-char note.
+
+MET — fe.01 — plan "Phase 1 (the report page) is open since 2026-11-06" — the report field map is Phase 1 work and does not reopen held surface paths.
+MET — fe.02 — plan "the list never copies a binding; the binding stays in the page table" — the map is a declaration view, not new screen code.
+MET — fe.15 — plan "Canaries a to f (fe.15): a planted defect in a temp copy exits non-zero, and a clean copy exits zero" — the proof canaries are in the plan's acceptance.
+MET — fe.27 — plan "a parcels column 'parcels.<column>'" — the Reads column binds parcels as a closed source.
+MET — fe.29 — plan "the list, the source, report-page.json and the declaration" — the map reads the one node/page contract and holds no copy.
+MET — fe.30 — plan "The list never copies which field an element reads" — one home per fact remains the page table.
+MET — fe.34 — plan "the page table parts, section-level briefs, frames and owed entries whose brief is the id" — the page table is read as the one contract.
+MET — fe.48 — plan "Nothing is copied from scratch into the repo (fe.48): the added rows cite B-current.html as a reference" — the design is cited, not copied.
+MET — fe.56 — plan "Red at C1's parent: gate() throws 'no gate RS-12'" and "E3 ... footprint_fit_pitched_m2 is removed from the declaration" — RS-12 is proven red on a planted declaration defect and green on the clean tree.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 69   Unmet: 6
+Rules met: fe.01, fe.02, fe.11, fe.14, fe.15, fe.27, fe.29, fe.30, fe.34, fe.48, fe.56
+
+---
+⏱  171821ms (171.8s)
+📊 Tokens — total: 67404, input: 24491, output: 42913, reasoning: 41856

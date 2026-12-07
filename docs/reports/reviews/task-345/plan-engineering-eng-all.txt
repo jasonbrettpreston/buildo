@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-07T13:18:37.762Z file_sha256=77057d581afcac92472d306b750ebaee67f09e1025ba8e5eaa8000561782193b prompt_sha256=0f48e71b179c5049c268894aaa4cbca8e9e3adf72103e1631c316f7b7d126e91
+🔍 Lens review of docs/reports/reviews/task-345/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 11. Plan Compliance Checklist, Pre-Review Self-Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change ... Output PASS/FAIL per item in the response BEFORE running tests." — plan section 7 "The review tool's own lens set for a build task on these paths: one joined compliance output per stage" — clause unmet: no step anywhere in the plan produces the 5-10 item self-skeptical PASS/FAIL list before tests; sections 3 and 7 cover test order and review lenses only — add a plan section naming 5-10 self-skeptical items from Spec 126 and the card's own contract, each walked PASS/FAIL before the first test run.
+BUG severity=HIGH — 10.2 Boundary Rules During Frontend Phase "Frontend WFs must NOT modify files in scripts/, migrations/, or scripts/lib/." — plan Files line "scripts/analysis/report-schema.mjs, docs/reference/maxbld-report-field-map.md, docs/specs/00-architecture/00_system_map.md, scripts/hooks/check-lane-close.mjs, scripts/analysis/backlog-brief.mjs" — clause unmet: a McFrontend-labelled card edits three scripts/ paths and no plan step states the basis or records an exemption; section 2 says only "check-lane-close.mjs (protected path; its commit moves no task)" — add a Frontend Boundary Check line stating that no data-entry path, pipeline script or scripts/lib file changes, and that these tooling paths are the card's own lane, with the basis cited.
+DEFER severity=MED — 5.1 Typed Factories Only "Never write untyped inline mocks (e.g., const permit = {id: 1}). You MUST always import typed factories from src/tests/factories.ts." — plan test plan "The fixture copies the four inputs loadElements reads." and "planGateErrors on a report-card fixture with no line" — the new fixtures are described but no typed factory or shape type is named, so the mandate is unmet on the plan's face — name the typed fixture builders or factories the three test files import, or the shape type each fixture satisfies.
+DEFER severity=LOW — 2.3 Assumption Documentation "Before accessing nested object properties, explicitly check for null or undefined." — NONE — elementStates walks nested brief, field and pending keys on report-page.json parts and declaration entries with no planned null or shape guard, and no E-case feeds a part whose key is missing — state the guard (optional chaining or explicit check) in the loadElements/elementStates step and add one malformed-input case.
+DEFER severity=LOW — 12.12 Property-Based Tests "Pure functions with arithmetic invariants ... MUST have at least one fast-check property test asserting the invariant." — plan "it returns, per element: state, reads (from the declaration source), the card or the reason, and the counts." — elementStates is a pure derivation whose counts invariant (verified, drawn, owed, dropped partition the total) is example-tested only, by E8 and E1's 190 — add one fast-check property asserting the partition/sum invariant.
+
+MET — 5.3 Red-Green Test Cycle — plan section 3 "Tests (written first; red at the commit's parent, then green)" — failing test precedes each commit, with the red named per case.
+MET — 5.5 Test-Layer Map, parity battery — plan "report-schema.mjs writes the page (a constant output path, so the declaration is not touched)" and "node scripts/analysis/report-schema.mjs --check prints RS-12 PASS" — the generated page gains a regenerate-and-diff drift guard in the existing --check line.
+MET — 2.1 Unhappy Path Test Mandate — plan "mcfront-proof canary b's control is red at C1 (the missing source or the page drift in the temp tree) and green with the two COPY entries" — the touched .infra.test.ts gains a forced-defect red and a clean green.
+MET — 8.1 API Route Export Rule — plan "New export loadElements(read)" — the new exports land in scripts/analysis/report-schema.mjs, not a route.ts, so the handler-only export rule is untouched.
+MET — 3.2 Migration Rollback Safety — plan known trap 5 "not applicable, no page-table key is added or removed; report-page.json is read and never changed by this card" — no migration is created, so no UP/DOWN obligation arises.
+MET — 9.3 Idempotent Scripts — plan section 5 "each in the commit that changes its inputs, each followed by --check" — every generator run is re-runnable and verified by a check.
+MET — 10.3 API Route Discipline — plan "Data sources (trap 8): everything reads committed files only" — no API route or response contract is added, so the envelope and interface duties do not attach.
+
+REJECT — 3.2 Migration Rollback Safety — that the plan ships no DOWN block — no migration file is created by this change, so the rule has no object.
+REJECT — 4.4 API Design for Multi-App Consumption — that no `{ data, error, meta }` envelope is planned — the change creates no API route, so the envelope rule does not bind.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 26   Unmet: 5
+
+---
+⏱  49831ms (49.8s)
+📊 Tokens — total: 37063, input: 26816, output: 10247, reasoning: 9059

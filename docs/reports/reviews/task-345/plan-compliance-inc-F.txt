@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T13:18:37.764Z file_sha256=1f7bc6e5f25b0925e82da4f09f3454e93576d5c8eec856173dc90f11a65b340f prompt_sha256=2387173b9a2fbdcd50b948b1948ba35adf66027452f8c6b2f05cde5148c974a4
+🔍 Lens review of docs/reports/reviews/task-345/in-plan-compliance-inc-F.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Acceptance criteria #1 "#1 node scripts/surfaces/_schema/gen-design-elements.mjs --check exits 0 (regenerate-and-diff)" — Implementation Plan "Not built now: ... gen-design-elements.mjs and design-fit.mjs, and tests/report-design-fit.test.mjs" — AC #1, AC #2 "report-design-elements.json holds 117 elements" and AC #4 "tests/report-design-fit.test.mjs has a red case and a green case" are left deliberately unmet, no commit in C0 to C5 amends or withdraws them, so the merge gate and the plan disagree — add a C0 line that withdraws AC #1, #2 and #4 under RR-0860 and replaces them with E1 to E10, C1 to C5 and B1, and amend the card's Acceptance criteria block before plan-lock.
+
+DEFER severity=MED — Scope clause 2 "The new list file holds only the facts the source lacks: "added" rows; "verified" (element id to task id); "page" (element id to the page table brief ids, when they differ); "dropped" (element id to ruling id)" — Implementation Plan "source: the elements-by-inc.json path and the group rule;" plus "$comment (what it is, RR-0860)" — two further top-level keys are added that scope 2 does not name, and RS-12's own first failure "a list key is not an element" would fail on them unless the gate iterates only the four maps — drop $comment and source, or state in Scope 3 that RS-12 checks the four maps and not every top-level key.
+
+DEFER severity=MED — Not in scope "Linking design ids that differ from page ids (VIEW-A, VIEW-S, SUM, PIC and the rest). The card that builds or checks each one links it." — Implementation Plan "At launch the lane re-reads report-page.json and confirms that o1's parts for B9.11, B9.17, B9.14, B9.15, B9.2, B9.3 and B9.18 carry fields. If any is still pending, STOP" — the launch check covers a bound field only and never asks whether any of the seven needs a "page" alias, yet C3 marks them verified and RS-12 fails "a verified element does not compute as fully bound with declared fields" — add the alias check for the seven to the section 0 launch check and to C3.
+
+DEFER severity=MED — Description D "Element: the element's id as group/id (for example 1/B9.11), with the design's name for it." — Implementation Plan "added: five rows, each {id "v3/<tag>", name, ref "B-current.html:<line>"}" and "v3: all sections" — the five added rows carry an id namespace that is not group/id and a section scope of every group, so their state and their Element column contradict D — give the five added ids their group/id form, or define the v3 rows explicitly in D with their own section scope.
+
+DEFER severity=MED — Description E "scripts/analysis/report-schema.mjs: about 100 lines more (RS-12, the loader, the page)." and "scripts/hooks/check-lane-close.mjs: about 35 lines more" — Implementation Plan "| report-schema.mjs | 14,000 |" and "| check-lane-close.mjs | 5,000 |" — the plan's own size table is two to three times the card's named line counts, so "Minimal and simple" and RR-0860 "minimal scope and simple" are not shown met — reconcile the table with the card's figures or record an operator size ruling at the plan stage.
+
+DEFER severity=MED — Description A.3 "A removed element gets a "dropped" row that names the ruling." — Implementation Plan "dropped "RR-0794" for 3/B9.8, 3/B9.9 and 3/B9.10, which it takes off o3" — RR-0794 is "obviously the current one ... it also has all the fields", an adoption of draft v3 that names no element removal, so it is not the ruling that took those three out — cite the ruling that actually removes 3/B9.8 to 3/B9.10, or leave them drawn or owed until one is pasted.
+
+REJECT — RR-0646 "I want a match with the existing database tables" — accused of verifying declared fields against the live database tables — not a real issue for this card: Scope 3 defines RS-12's failures as declaration and page-table based, and the plan states the existing gates RS-1 and RS-3 already check the declaration.
+
+MET — Scope 3 — Implementation Plan "evaluate (:127) adds gate RS-12 after RS-11, with the five failure kinds in the Description." — all five listed failure kinds are implemented and each is tested in E4 to E7.
+MET — Scope 5 — Implementation Plan "New export elementLineErrors({ id, taskText, labels, filesText, el, mode })" and "planGateInner (:785) calls it in launch mode. The close path, near the closeErrors call (:1162), calls it in close mode" — one function with two callers, as scoped.
+MET — RR-0860 "the list seeded up front, rows verified per report card, a close check on the "element ids delivered" line, the count visible, Option 1 back-filled first" — Implementation Plan "C1: ... the list file (seed: added rows only, nothing verified)", C2, C3 and "the page's top line, the report-schema line the pre-commit hook prints on every commit ... and the planner brief" — every part of the ruled form is a commit.
+MET — RR-0794 "obviously the current one - which we worked on and perfected" — Implementation Plan "design: "draft v3 2026-11-30 (RR-0794), ~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html"" — the approved draft v3 is the named design and source.
+MET — RR-0762 D2 "no push before task-503 folds; no build commit before the push" — Implementation Plan "Order: task-503 folds (after GO-2), then the push, then this card launches, then task-132." — the order honours both halves of the ruling.
+MET — Scope 7 — Implementation Plan "C3, the back-fill: the seven verified entries for task-503." — the seven named Option 1 ids are back-filled to task-503.
+MET — Description A.1 "A report card is one labelled LANE-REPORT, or one whose Files line names report-page.json" — Implementation Plan "Required when the labels hold LANE-REPORT, or the Files entries cover scripts/surfaces/_schema/report-page.json." — the trigger matches the card's own definition of a report card.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 5
+Rules met: none
+
+---
+⏱  64380ms (64.4s)
+📊 Tokens — total: 29175, input: 15071, output: 14104, reasoning: 12540
