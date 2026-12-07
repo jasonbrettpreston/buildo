@@ -4,11 +4,11 @@ title: >-
   Report page schema: every gap in the approved report gets its task, shown in
   one generated table (summary, lot information, Options 1 to 8, footer).
   Task-67 is joined into this card.
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport345'
 created_date: '2026-11-19T20:36:00Z'
-updated_date: '2026-12-07T20:50:00Z'
+updated_date: '2026-12-07T20:56:00Z'
 labels:
   - F
   - plan:CHK.6
@@ -38,6 +38,9 @@ references:
   - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
   - compliance:inc-F backlog/docs/increments/doc-1 - Increment-F-requirements.md
   - compliance:ms-F backlog/milestones/m-0 - increment-1·a-foundations-[f].md
+  - docs/reports/lanes/2026-12-07/mcreport345/REPORT.md
+  - docs/reports/lanes/2026-12-07/mcreport345/TRIAGE.md
+  - docs/reports/lanes/2026-12-07/mcreport345/GROUNDER.md
 priority: high
 type: build
 project: McIncrement
@@ -105,25 +108,25 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The schema page shows Report gaps by section, in report order, with a task or NO TASK on every row.
-- [ ] #2 Its count line reads 142 gaps, 93 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 171 rows.
-- [ ] #3 TG1, TG2, TG4, P1, E-GAP and proof-slice each go red at the parent, then green.
-- [ ] #4 Canaries a to f (fe.15) are green.
-- [ ] #5 The station suite passes before the output review.
+- [x] #1 The schema page shows Report gaps by section, in report order, with a task or NO TASK on every row.
+- [x] #2 Its count line reads 142 gaps, 93 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 171 rows.
+- [x] #3 TG1, TG2, TG4, P1, E-GAP and proof-slice each go red at the parent, then green.
+- [x] #4 Canaries a to f (fe.15) are green.
+- [x] #5 The station suite passes before the output review.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -513,4 +516,14 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-345-v4 replaces v
 2026-12-07 lane mcreport345: STATION PASS on b84844317 (~/Buildo-scratch/push-station/pass/b8484431794e630fd72b3ac1ae881e487abb7d67.pass). Output review round 1: the code-review lens on the whole range (check-lane-close --review-diff, 11 files, 125,305 characters) cut by lens-input into two parts, context context-r5.md; 10 findings (MED 3, LOW 7) listed in docs/reports/lanes/2026-12-07/mcreport345/FINDINGS.md, none triaged. Grounder owed: the separate grounder rules every finding in GROUNDER.md before any fold (RR-0359).
 
 2026-12-07 correction to the note above: the first lens run omitted the context sections, so its prompt hash did not match and the review commit was refused by check-lane-close; the lens was re-run on the same two inputs with --context context-r5.md and the five sections. The findings now listed are 7 (MED 3, LOW 2, NIT 2), none triaged; grounder owed.
+
+2026-12-07 lane mcreport345, acceptance evidence: #1 docs/reference/maxbld-report-v2-schema.md section Report gaps by section, rows in page order, every row a task or NO TASK (the generator refuses an untagged row; report-schema.mjs --check current, RS-0 to RS-11 PASS); #2 the count line at docs/reference/maxbld-report-v2-schema.md:43 reads 142 gaps, 93 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 171 rows (E-GAP asserts it); #3 red by a refused commit (red.out: P1, TG1 x2, TG2, TG4, E-GAP x3 and the proof-slice design-fit pin), green at 4912fe9a4 (green.out: 192 passed, GATE OK); #4 the station suite on b84844317 passed src/tests/surfaces/mcfront-proof.infra.test.ts (17 tests, canaries a to f), 0 failed; #5 STATION PASS on b84844317 (STATION.pass) before the review commit 13c395edc, records only after it. Current checks at 13c395edc: mobile surfaces ok, surface registry clean, rule-lists page current, report-schema current, page goldens current. Output review round 1: grounder Sable-Rule-P345O, 5 CONFIRMED (3 LOW, 2 NIT) all piled, 2 REJECTED, no round 2 (RR-0385); GROUNDER.md placed byte for byte (sha256 771d247b953e). DoD #6: the MF-120 queue row was written at the lane launch on the board (69ade9852).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-345 (MF-120), lane mcreport345. Commit 0 96c3c9395 (prereg-MF-120-1, round 253); commit 1 4912fe9a4: every waiting part and owed entry of report-page.json carries a task tag, 73 owed entries join the owed list, report-schema.mjs prints Report gaps by section with the count line 142 gaps, 93 with a task, 49 NO TASK, 6 task-132 retirements, 23 not a gap over 171 rows; the design-fit proof row (task-67 joined) has blockedBy [] with its reason; page goldens and the landing sample re-captured by fingerprint only; commit 2 b84844317: the Spec 126 dated note. Tests first (red.out, green.out; hooks GATE OK). Station PASS on b84844317. Nothing retired (RR-0868). Output review round 1 in two parts: 5 confirmed, all LOW or NIT, piled.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder docs/reports/lanes/2026-12-07/mcreport345/GROUNDER.md; triage docs/reports/lanes/2026-12-07/mcreport345/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
