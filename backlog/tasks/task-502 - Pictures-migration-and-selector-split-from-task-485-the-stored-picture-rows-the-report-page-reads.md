@@ -3,10 +3,11 @@ id: TASK-502
 title: >-
   Pictures migration and selector (split from task-485): the stored picture rows
   the report page reads
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcrecords502'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-07T20:09:00Z'
+updated_date: '2026-12-07T20:47:00Z'
 labels:
   - LANE-RECORDS
   - McFrontend
@@ -20,6 +21,14 @@ references:
   - docs/reports/reviews/task-502/seat-integration-1.md
   - docs/reports/reviews/task-502/seat-reality-check-1.md
   - docs/reports/reviews/task-502/seat-regression-1.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 3990
@@ -570,4 +579,6 @@ regression#10 MED folded The retired or unown
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-502-v2 posted. The operator asked for planning of the next queued cards and whether this card waits for his picture tuner sets (RR-0868, asked). The planner's first hand-back was checked by a read-only grounder before anything went to the operator (RR-0359): it ruled that planning proceeds now, that nothing in this card waits on the sets, zero operator questions, and cut the plan to what the rulings name (frame column, side role and the admin upload half struck; the upload half is task-485's); ten defects folded in v2 (~/Buildo-scratch/lanes-20261207/mcrecords502/grounder-planner-check.txt and planner-handback-v2b.txt). Queue id MF-124 (MF-121 and MF-122 are claimed; MF-123 is task-188's). Planning only: this card launches after task-345 folds (RR-0863).
 
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-502-v3 posted, the fold of plan review round 1. The plan grounder Plover-Rule-P502 ruled 87 findings (69 confirmed, 3 conflict, 15 rejected; docs/reports/reviews/task-502/GROUNDER-PLAN.md). The planner folded them (F1 to F16) with the operator's rulings RR-0873, RR-0874 (three kinds of picture; none to five blueprints per concept) and RR-0877 (concepts by corner lot, then storeys, then lot size, then styling); the grounder's fold check step 1 passed all 72 folds with twelve sentence edits, applied (~/Buildo-scratch/lanes-20261207/mcrecords502/grounder-foldcheck-step1.txt, planner-handback-v3b.txt). Planning only: no build commit before the push (RR-0762 D2); this card launches after task-345 folds.
+
+2026-12-07 taken on the board at lane launch (lane mcrecords502, worktree /Users/brettpreston_macmini/Buildo-wt-mcrecords502, branch wf2/mcrecords502), RR-0240
 <!-- SECTION:NOTES:END -->
