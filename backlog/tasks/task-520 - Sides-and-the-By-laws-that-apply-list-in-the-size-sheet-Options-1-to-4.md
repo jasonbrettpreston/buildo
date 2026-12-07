@@ -4,13 +4,14 @@ title: Sides and the By-laws that apply list in the size sheet (Options 1 to 4)
 status: LATER
 assignee: []
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-07T17:09:00Z'
+updated_date: '2026-12-07T18:32:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
 milestone: m-3
 dependencies:
   - TASK-518
+  - TASK-522
 priority: high
 type: build
 ordinal: 1009
