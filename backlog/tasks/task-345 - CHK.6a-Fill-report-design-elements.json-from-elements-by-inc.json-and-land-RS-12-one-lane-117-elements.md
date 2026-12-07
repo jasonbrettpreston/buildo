@@ -6,11 +6,13 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-19T20:36:00Z'
-updated_date: '2026-11-19T20:48:00Z'
+updated_date: '2026-12-07T13:07:00Z'
 labels:
   - F
   - plan:CHK.6
   - gap
+  - LANE-REPORT
+  - McFrontend
 milestone: m-0
 dependencies:
   - TASK-62
@@ -18,10 +20,10 @@ references:
   - docs/reports/plan-import/raw/2026-11-19/elements-by-inc.json
   - scripts/surfaces/_schema/report-v2.decl.json
   - ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md#L1160
-priority: low
+priority: high
 type: build
 project: McIncrement
-ordinal: 45012
+ordinal: 1006
 ---
 
 ## Description
@@ -62,4 +64,6 @@ Scope now: produce the design-elements file CHK.6 (task-67) needs, and land RS-1
 Dated note 2026-11-19 (M-246, prior text kept; RR-0306 · task-345 · Backlog; operator, verbatim: "I would agree")
 
 2026-11-19 (R15, task-346): stays LATER by RR-0305 and RR-0306 (decision-91); not needed by task-68; tied up from the Loose ends task (task-343).
+
+DATED NOTE 2026-12-07 (board record by the orchestrator; RR-0860, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4563, operator, verbatim: "Let's ground this plan - add the right label update the task and run it next before option3 and 4. [...] Build as we go - we show see the field to databse - should be observable , standardized, accurate and understandable - minimal scope and simple"): the LATER hold of the 2026-11-19 task-342 ruling is lifted for the build-as-you-go form only: the list seeded with every element of the approved report (draft v3), rows verified per report card, a close check on a card's element ids delivered line, the count visible. Labels LANE-REPORT and McFrontend added; order 1006 (after task-503, before task-132); priority high. The body is replaced by the reviewed plan at the plan stage (planner brief ~/Buildo-scratch/lanes-20261207/mcreport345/PLANNER-BRIEF.md); task-67 is settled in that plan. No OPT label until the plan review passes (RR-0695). No build commit before the push (RR-0762 D2).
 <!-- SECTION:NOTES:END -->
