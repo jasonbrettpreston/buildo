@@ -1,0 +1,29 @@
+{
+  "task": "MF-123",
+  "item": "The generated surface files of task-188 (MB-120, the CoA answer rows per option, not evaluated until the CoA factor is fitted): catalogue-fields.json and report-v2.decl.json gain the eight new CoA catalogue rows as planned detail fields (the three word rows typed text), the reference schema files follow their generator, and the report golden fingerprints and the web landing sample re-read the declaration sha. No page part is bound or changed; task-518, task-132 and task-135 bind the rows.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-07",
+  "head": "prereg 1 (round 256) and this record in commit A (records only); the generated files land in the build commit",
+  "cards": [
+    "Operator, verbatim (RR-0696): \"1y 2y 3y 4y 5y 6y 7y ...\" (item 7: build the CoA answer rows now, each option Not yet evaluated until the CoA factor is fitted)",
+    "Operator, verbatim (RR-0697): \"8. a 10 a\"",
+    "Operator, verbatim (RR-0904): \"1\"",
+    "Operator, verbatim (RR-0906): \"1 was for task 188 - selecting option one\""
+  ],
+  "plan": "The task-188 Implementation Plan (PLAN-188-v4: the folds of plan review round 1 and the operator's word RR-0906 with RR-0904), reviewed by the repo review tool on the task-188 context files (the plan lens set over the rule lists and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-188/GROUNDER-PLAN.md and TRIAGE-PLAN.md; the amended text re-read in FOLD-CHECK.md. Tests first: plan section 5.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-07/mcengine188/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md) and the v4 re-read (FOLD-CHECK.md)",
+    "DeepSeek output lens (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "task-518 (o1, o2), task-132 (o3, o4) and task-135 (o5) bind the rows and own their display words; task-276 (CO.6) fits u and replaces the word-row and suite-row expressions in the same commit; the dev recompute is a line on task-504 or a new database card in its form; task-524 records the 100-lot first-open timing before reports are switched on"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-07/mcengine188/",
+  "notes": []
+}

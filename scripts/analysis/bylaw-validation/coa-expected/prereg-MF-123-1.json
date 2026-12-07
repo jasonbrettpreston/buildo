@@ -1,0 +1,101 @@
+{
+ "$comment": "Pre-registration, task MF-123 (task-188, joined task-189 and task-190: the CoA answer rows per option, not evaluated until the CoA factor is fitted; lane mcengine188), prereg 1, round 256 (claimed in ~/Buildo-scratch/ids/round-256), committed in the MF-123 records commit (commit A) before any surface path of task-188 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task's newest prereg-MF-123-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No page part is bound or changed: the declaration gains the eight new CoA catalogue rows as planned detail fields (seed-report-v2.mjs), the three word rows coa_form, coa_status and suite_coa_status typed text by a named text-row list in seed-report-v2.mjs; row-labels.json is not edited (labels owed are not a finding); the reference files follow their generators, and the 104 report golden fingerprints and the web landing sample re-read the declaration sha (one line each). Every CoA total is copied from prereg-MB-119-2.json (round 252, the newest MB prereg on the tip carrying totals), not typed. rules[] holds RULED Spec 135 rows only, as prereg-MF-117-1.json: FE-05, FE-06, FE-18, FE-24, FE-30.",
+ "schema": "coa-round-prereg-v1",
+ "round": 256,
+ "task": "MF-123",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-18",
+  "FE-24",
+  "FE-30"
+ ],
+ "rulings": [
+  "RR-0696 (MD:3588, \"1y 2y 3y 4y 5y 6y 7y ...\"): item 7 (Q-COA), build the CoA answer rows now, each option Not yet evaluated until the CoA factor is fitted",
+  "RR-0697 (MD:3592, \"8. a 10 a\"): item 8 (a) (Q-COAN), the size row is coa_gfa_max_m2; the other four keep the Spec 78 names",
+  "RR-0762 D2: the page keeps \"Not yet available\" on Options 4 to 8; the page words and bindings are owned by task-518, task-132 and task-135",
+  "RR-0906 (MD:4704, \"1 was for task 188 - selecting option one\", confirming RR-0904 \"1\"): task-188 proceeds now; the 100-lot first-open timing is owed to task-524 before reports are switched on"
+ ],
+ "plan_ref": "backlog task-188 Implementation Plan (PLAN-188-v4; plan review round 1 grounder Dunlin-Rule-P188, the v4 re-read Heron-Rule-P188b); docs/reports/reviews/task-188/GROUNDER-PLAN.md, TRIAGE-PLAN.md, FOLD-CHECK.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "expected_tests": [
+  "E (commit D, carries McFrontend-Task: MF-123): catalogue-fields.json and report-v2.decl.json gain one planned field per new effective-ON catalogue row (coa_form, coa_factor, coa_gfa_max_m2, coa_increment_sqm, coa_status, suite_coa_gfa_sqm, suite_coa_increment_sqm, suite_coa_status) by seed-report-v2.mjs --write, --check clean, report-presentation.json and report-v2.rulings.json byte-equal; coa_form, coa_status and suite_coa_status typed text (lock T1 in coa-mechanism.logic.test.ts); report-schema.mjs --write, --check clean; the 104 report golden fingerprints and web_landing.sample.json re-captured by report-capture.ts and report-page-capture.ts, each moving by the decl-fingerprint line only, --check clean; report-fields.mjs --check clean, unchanged (FE-24, FE-30)"
+ ],
+ "expected_other_moves": [
+  "eight planned detail fields in the declaration and the reference schema, markdown and types; no page part binds them (task-518 binds o1 and o2, task-132 o3 and o4, task-135 o5); no value on any golden lot moves on any report target; new-row-zero-code (FE-24) stays green"
+ ],
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure",
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
