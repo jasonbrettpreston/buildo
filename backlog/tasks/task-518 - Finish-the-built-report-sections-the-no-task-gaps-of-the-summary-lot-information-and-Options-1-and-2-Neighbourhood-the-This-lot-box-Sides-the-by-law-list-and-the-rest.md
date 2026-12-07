@@ -4,11 +4,11 @@ title: >-
   Finish the built report sections: the no-task gaps of the summary, lot
   information and Options 1 and 2 (Neighbourhood, the This-lot box, Sides, the
   by-law list and the rest)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport518'
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-07T22:19:00Z'
+updated_date: '2026-12-07T23:13:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -33,6 +33,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-07/mcreport518/REPORT.md
+  - docs/reports/lanes/2026-12-07/mcreport518/GROUNDER.md
+  - docs/reports/lanes/2026-12-07/mcreport518/TRIAGE.md
 priority: high
 type: build
 ordinal: 1007
@@ -103,24 +106,24 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 About this lot on A0175 shows a neighbourhood name, and a lot with no neighbourhood shows the dash.
-- [ ] #2 "City lot record" shows beside Lot size.
-- [ ] #3 The phone footer reads "© MaxBLD".
-- [ ] #4 The generated gap table reads 168 rows: 139 gaps, 90 with a task, 49 NO TASK, 6 retirements, 23 not a gap (re-derived at launch after task-345 folds).
-- [ ] #5 The executable McFront proof canaries a to f pass (mcfront-proof.infra.test.ts; fe.15).
-- [ ] #6 Every named test went red at the parent, then green, and the station suite passed.
+- [x] #2 "City lot record" shows beside Lot size.
+- [x] #3 The phone footer reads "© MaxBLD".
+- [x] #4 The generated gap table reads 168 rows: 139 gaps, 90 with a task, 49 NO TASK, 6 retirements, 23 not a gap (re-derived at launch after task-345 folds).
+- [x] #5 The executable McFront proof canaries a to f pass (mcfront-proof.infra.test.ts; fe.15).
+- [x] #6 Every named test went red at the parent, then green, and the station suite passed.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
@@ -414,4 +417,14 @@ Correction to the line above (same day, prior text kept): the §11b.3 row mobile
 2026-12-07 output review round 1 fix (grounder Sonnet-Rule-O518, read at 892942eae: 10 CONFIRMED, 4 REJECTED; all four deviations ACCEPTED): one test-only fix commit over three test files. mobile/__tests__/reportPage.behaviour.test.tsx: partText throws naming the part when it is missing (p1#2); the Neighbourhood label index is hoisted and asserted 0 or more in both states (p1#3). src/tests/surfaces/report-neighbourhood-source.logic.test.ts: rs1 asserts the RS-1 gate exists (p2#1); the scripted query of facts checks it is sent the parcels statement (p2#2); key() asserts the binding is found (p2#3). src/tests/surfaces/report-page.ui.test.tsx: not-null assertions on the lot section and the row.source element, src used plainly (p3#1, p3#6); the F2 and F16 parts asserted defined before .text (p3#2); the task-518 NO_WRAP width branch widened to any w-, min-w- or max-w- class (p3#3; ReportPage.tsx lot_facts carries none). p2#4 (NIT, project.ts) piled: no src edit, so the round-1 outputs stand under the test-only round skip (ROUND2.testOnlySkip) once STATION.pass of the fix is committed.
 
 2026-12-07 dated note (deviation 4, the task-503 form): the phone behaviour block (task-518 About this lot and the footer on the phone, mobile/__tests__/reportPage.behaviour.test.tsx) is outside the web pre-commit related run, so its red is by reading (docs/reports/red-evidence/MF-121/lot-footer-red.txt) and its green is at the station (STATION PASS c48c12d3e, and the station run on the round-1 fix commit). The output review ran in three parts (lens-input cut of a 196,197-character diff), where Spec 137:209 allows two at most; the operator's once-per-card size ruling has been asked (recommended: three parts accepted for task-518 only, the RR-0830 form); the close waits on it.
+
+2026-12-07 dated note (lane mcreport518, the close): the operator ruled RR-0916 (2026-12-07, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4724), verbatim "yes", to the question "Task-518 review size: may the three-part round stand for this card only? Recommended yes (Spec 137:209, in the form of RR-0830)." Ruled: the three-part output review round of task-518 stands, once, for this card only, and sets no precedent. Acceptance 1 is left unticked: the stored neighbourhood name and the dash are proven on planted and fixture lots (customer-report-read.logic.test.ts:632 and :669, the neighbourhood lock), but the live lot A0175 was not read (no DB in this lane; Dependencies: no dev data run); that dev read is left to the orchestrator.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed on wf2/mcreport518: ea68ef270 commit 0 (prereg-MF-121-1, round 255); 5453c403b C1a (the neighbourhoods binding source, FE-66, policy-ledger row, panel MF-121, PARCEL_SQL subselect, producer branch) and 58eec764d its follow-up (consumer registry, Target Files of Specs 57, 65, 67, 78); 09eef454e C1b (F16 bound, F2.1 City lot record, G4 phone footer, 22 tags retagged to task-520, task-521, task-522); 8b742cf53 and c48c12d3e test-only fixes from station runs 1 and 2; 892942eae output review round 1 records (code-review lens, three parts, 14 findings); 406d9ac1e the test-only round 1 fix (three test files); 05683bda4 STATION.pass of 406d9ac1e, GROUNDER.md and TRIAGE.md. Every commit through the real hooks (GATE OK, POLICY CHECKS OK). Red then green: docs/reports/red-evidence/MF-121/neighbourhood-source-lock-red.txt and lot-footer-red.txt, green in the landed commits; the phone behaviour block red by reading, green at the station. Station PASS on 406d9ac1e (suite 0 failed; mcfront-proof.infra.test.ts 17 tests passed); only records changed after it. Gap table 168 rows: 139 gaps, 90 with a task, 49 NO TASK, 6 retirements, 23 not a gap (docs/reference/maxbld-report-v2-schema.md). Grounder Sonnet-Rule-O518 (separate): 10 CONFIRMED (all LOW or NIT), 4 REJECTED, the four deviations accepted; outcomes check: 10 ids. Review round 2 skipped: test-only fix with a later station pass. The three-part round stands by RR-0916 (this card only). DoD 1 plan section 1; 2 and 3 the red files and hook tails; 4 station PASS; 5 dated rulings in the notes; 7 these shas; 9 the plan Principles line. OPEN: acceptance 1 on the live lot A0175 (no DB in this lane; dev read left to the orchestrator); DoD 6 (the MF-121 queue row) left to the orchestrator on the board.
+
+Review round 1: 9 fixed, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/lanes/2026-12-07/mcreport518/GROUNDER.md; triage docs/reports/lanes/2026-12-07/mcreport518/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
