@@ -343,6 +343,81 @@ function censusOf(rows, U, floorCensus) {
   return counts;
 }
 
+// ---- MB-119 (task-507; Spec 78 P5.11, 78:1298-1299; §6.6 rules 1 and 8, 78:556; RR-0786 a, RR-0844 a): the scenario census ----
+
+/** The validated scenario_census declaration of each building-types object read (a WeakMap: a copy is checked on its own, never answered from another). */
+const censusMemo = new WeakMap();
+
+/**
+ * The scenario_census declaration of lookups.seeds.buildingTypes when given, else of the static building-types.json, checked by
+ * catalogue.js scenarioCensusViolations. Fail closed (Spec 132 core.3): the five counter names exist only in the declaration, so an
+ * absent or defective one throws, never invented zeros.
+ */
+function censusDeclaration(lookups) {
+  const seeds = (lookups && lookups.seeds) || {};
+  const bt = seeds.buildingTypes || BUILDING_TYPES;
+  if (censusMemo.has(bt)) return censusMemo.get(bt);
+  const decl = bt.scenario_census;
+  const v = cat.scenarioCensusViolations(decl, seeds.catalogue || CATALOGUE, bt);
+  if (Object.values(v).some((list) => list.length > 0)) throw new Error(`compute_maxbld_scenarios: building-types.json scenario_census is absent or defective: ${JSON.stringify(v)}`);
+  censusMemo.set(bt, decl);
+  return decl;
+}
+
+/** The census at zero: each declared counter 0, each declared tally {} (the empty page and the run's starting point). */
+function emptyScenarioCensus(decl) {
+  const out = {};
+  for (const k of decl.counters) out[k] = 0;
+  for (const t of decl.tallies) out[t.name] = {};
+  return out;
+}
+
+/**
+ * One lot's scenario census over its emitted rows: for each declared type that emitted a row (computed), the outcome of its permission row P
+ * (the permission_row of its permission_of type) and, when permitted, of its principal envelope row H. Status only is read; once per scenario.
+ * not_permitted is keyed by P.reason (the clause, or lot_gate:<gate> as the stored row reads); not_evaluated by P.reason, H.reason, the absent
+ * word for an absent row, or the status word when a row carries no reason (a P outside the three words is counted here, so no scenario escapes).
+ */
+function scenarioCensusOf(rows, decl) {
+  const [computedK, permittedK, notPermittedK, notBuildableK, notEvaluatedK] = decl.counters;
+  const [byClause, byReason] = decl.tallies;
+  const words = decl.outcome_words;
+  const out = emptyScenarioCensus(decl);
+  const byType = new Map();
+  for (const r of toList(rows)) {
+    if (!r) continue;
+    if (!byType.has(r.building_type)) byType.set(r.building_type, new Map());
+    const own = byType.get(r.building_type);
+    if (!own.has(r.field_id)) own.set(r.field_id, r);
+  }
+  const bump = (tally, key) => { tally[key] = (tally[key] || 0) + 1; };
+  const notEvaluated = (key) => { out[notEvaluatedK] += 1; bump(out[byReason.name], key); };
+  for (const t of decl.types) {
+    const own = byType.get(t.type);
+    if (!own || own.size === 0) continue;
+    out[computedK] += 1;
+    const p = (byType.get(t.permission_of) || new Map()).get(decl.permission_row);
+    if (!p) { notEvaluated('missing_input:absent_target'); continue; }
+    if (p.status === 'permitted') {
+      out[permittedK] += 1;
+      const h = own.get(t.principal_row);
+      if (!h) notEvaluated('missing_input:absent_target');
+      else if (h.status === words.not_buildable) out[notBuildableK] += 1;
+      else if (h.status === 'not_evaluated') notEvaluated(h.reason || h.status);
+      continue;
+    }
+    if (p.status === words.not_permitted) { out[notPermittedK] += 1; bump(out[byClause.name], p.reason || p.status); continue; }
+    notEvaluated(p.reason || p.status);
+  }
+  return out;
+}
+
+/** Adds one lot's scenario census into the run's matched: counters add, tallies add per key (the step/index.js addMatched form). */
+function addScenarioCensus(matched, one, decl) {
+  for (const k of decl.counters) matched[k] += one[k];
+  for (const t of decl.tallies) for (const [key, n] of Object.entries(one[t.name])) matched[t.name][key] = (matched[t.name][key] || 0) + n;
+}
+
 const stamp8 = (x) => String(x || '').slice(0, 8);
 
 /**
@@ -435,7 +510,8 @@ function oneParcel(source, lookups) {
   for (const r of splitLib.splitResults(perType, L.seeds)) out.push(dbRow(source.parcel_id, r.building_type, r.increment, r.result, splitShas));
   const counted = censusOf(out, U, L.seeds && L.seeds.buildingTypes && L.seeds.buildingTypes.units_floor_census);
   for (const k of ['status_outside_closed_set', 'numbers_without_trace', 'not_buildable_with_value', 'closure_violations', 'flags_missing', 'units_floor_refusals']) census[k] = counted[k];
-  return { rows: out, census };
+  // MB-119 (task-507): the scenario census, a separate pass over the lot's own rows (censusOf keeps its signature and keys)
+  return { rows: out, census, scenario: scenarioCensusOf(out, censusDeclaration(L)) };
 }
 
 /**
@@ -444,8 +520,9 @@ function oneParcel(source, lookups) {
  * @param {{config?: object, lookups: object}} ctx
  */
 function materializeParcels(sources, lookups) {
+  const decl = censusDeclaration(lookups); // MB-119: first, so the batch path and the empty page both fail closed on an absent or defective declaration
   const e1 = [];
-  const matched = { parcels: 0, processed: 0, rows_emitted: 0, layer2_cell_unparseable: 0, status_outside_closed_set: 0, numbers_without_trace: 0, not_buildable_with_value: 0, closure_violations: 0, flags_missing: 0, units_floor_refusals: 0 };
+  const matched = { parcels: 0, processed: 0, rows_emitted: 0, layer2_cell_unparseable: 0, status_outside_closed_set: 0, numbers_without_trace: 0, not_buildable_with_value: 0, closure_violations: 0, flags_missing: 0, units_floor_refusals: 0, ...emptyScenarioCensus(decl) };
   for (const source of toList(sources)) {
     const one = oneParcel(source, lookups || {});
     e1.push(...one.rows);
@@ -453,6 +530,7 @@ function materializeParcels(sources, lookups) {
     matched.processed += 1;
     matched.rows_emitted += one.rows.length;
     for (const k of ['layer2_cell_unparseable', 'status_outside_closed_set', 'numbers_without_trace', 'not_buildable_with_value', 'closure_violations', 'flags_missing', 'units_floor_refusals']) matched[k] += one.census[k];
+    addScenarioCensus(matched, one.scenario, decl);
   }
   return { rows: { e1 }, matched };
 }
@@ -688,6 +766,32 @@ function flags_missing(ctx) { count(ctx, 'flags_missing'); }
 function not_buildable_with_value(ctx) { count(ctx, 'not_buildable_with_value'); }
 function layer2_cell_unparseable(ctx) { count(ctx, 'layer2_cell_unparseable'); }
 
+/** One `{key: count}` tally, count desc then key, sliced to `cap` keys (the classify-coa-trades.js cappedTally form; R-EP, a display bound). */
+function cappedTally(tally, cap) {
+  const entries = Object.entries(tally || {}).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  const shown = entries.slice(0, cap);
+  return { shown: Object.fromEntries(shown), truncated: shown.length < entries.length };
+}
+
+/**
+ * MB-119 (task-507; Spec 132 core.11, 124a R-EP): the INFO row of the scenario census. Its value is the computed count; its detail (the stored
+ * row value) carries the five counts once and the two run-total tallies, each capped ONCE here by the declared cap setting (ctx.config, bounds
+ * checked by the runner), with its truncated flag. Every name is read from the declaration.
+ */
+function scenario_census(ctx) {
+  const decl = censusDeclaration();
+  const m = ctx.matched || {};
+  const cap = (ctx.config || {})[decl.cap_setting];
+  const detail = {};
+  for (const k of decl.counters) detail[k] = m[k] || 0;
+  for (const t of decl.tallies) {
+    const c = cappedTally(m[t.name], cap);
+    detail[t.name] = c.shown;
+    detail[t.truncated] = c.truncated;
+  }
+  ctx.report(decl.check_id, { value: detail[decl.counters[0]], detail });
+}
+
 const CHECKS = {
   rows_written,
   closure_violations,
@@ -696,6 +800,7 @@ const CHECKS = {
   flags_missing,
   not_buildable_with_value,
   layer2_cell_unparseable,
+  scenario_census,
 };
 
 /** The runner's check loop is the error boundary; the emits are copied from `ctx.matched`. */
@@ -728,6 +833,8 @@ module.exports.buildParcelRows = buildParcelRows;
 module.exports.gainRows = gainRows;
 module.exports.contentSha = contentSha;
 module.exports.censusOf = censusOf;
+module.exports.censusDeclaration = censusDeclaration;
+module.exports.scenarioCensusOf = scenarioCensusOf;
 module.exports.materializeRows = materializeRows;
 module.exports.materializeParcels = materializeParcels;
 module.exports.buildSourceSql = buildSourceSql;

@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-07T12:31:03.853Z file_sha256=a28b22b8d65f8a51a95c431b353f980e5048f27f82a60db825f714189efd3e31 prompt_sha256=546b0c81ed2b66038a1ac45d3b3cbb09561cc31d5c6123790d5a8fcd0eccacf2
+🔍 Lens review of docs/reports/lanes/2026-12-06/mcengine507/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/property/scenario-census.property.test.ts:95 "expect(sum([sum(each.slice(0, at)), sum(each.slice(at))])).toEqual(whole);" — this assertion is a tautology: `sum` is the test's own pure, additive helper and `whole` is "sum(each)", so every split compares equal whatever the module returns; the runner's per-key aggregation (`addMatched`) is never invoked, so the test named "the per-key sum over any split ... equals the sum over the whole" cannot fail on that claim — route the batches through the module (`compute` with per-batch `matched`, or the runner's add) and compare to the whole-page census, keeping only the `whole.scenarios_computed` oracle line that does exercise the export.
+
+DEFER severity=LOW — src/tests/migration-340-compute-maxbld-scenarios-max-detail-keys.infra.test.ts:40 "if (/ALTER TABLE|DROP |DELETE FROM|\bTRUNCATE\b/i.test(up)) out.push('a table altered or rows deleted');" — the guard misses `DROP` at end of line or before a tab/newline, `ALTER` of anything other than `TABLE` (e.g. `ALTER INDEX`) and `DELETE` without `FROM`, while the file header claims "no UPDATE, ALTER, DROP, DELETE or TRUNCATE" — widen to `/\b(ALTER|DROP|DELETE|TRUNCATE)\b/i` on the comment-stripped up text (and keep a RED plant for `DROP INDEX`), since a description word such as "truncated" is already handled by the word boundary.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts "const r = BATCH.rows.find((x) => x.id === id) as Json;" — the `as Json` cast hides a possible `undefined`; with a golden id absent from the batch fixture the failure surfaces later as "Cannot read properties of undefined (reading 'parcel')" or an undefined lot row instead of naming the fixture — throw `new Error(\`golden lot ${id} absent from the batch fixture\`)` when the find returns undefined.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts "for (const d of D.config.logic_variables as Json[]) if (d.name !== CAP) CONFIG[d.name] = lv[d.name].default;" — `lv[d.name]` is an unchecked read of an any-typed lookup, so a descriptor entry with no seed row fails in `beforeAll` as an untyped TypeError with no variable name in it — assert the row exists first (`if (!lv[d.name]) throw new Error(\`seed missing ${d.name}\`)`) before reading `.default`.
+
+DEFER severity=NIT — src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts "const viol = (census: Json | undefined, bt?: Json): Json => {" — the parameter named `census` shadows the module-level `census(rows)` helper defined above it, so a future edit inside `viol` that means the helper silently gets the declaration object — rename the parameter to `declaration`.
+
+DEFER severity=NIT — src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts "const census = (rows: Json[]): Json => (typeof C.scenarioCensusOf === 'function' ? C.scenarioCensusOf(rows, C.censusDeclaration()) : {});" — now that the export exists this `: {}` branch is dead scaffolding (the same shape appears in the property test), and it would silently turn a renamed export into empty results rather than a clear failure — replace the guard with a direct call once green, or assert `typeof C.scenarioCensusOf` is a function in `beforeAll`.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  123268ms (123.3s)
+📊 Tokens — total: 51924, input: 24103, output: 27821, reasoning: 26955

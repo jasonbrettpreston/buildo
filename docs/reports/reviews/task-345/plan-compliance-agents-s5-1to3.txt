@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:05:29.706Z file_sha256=235a6575cc0949c76b9cc3cf3a34fe9914d4b69e0fc7f9bf97bea2c0e5b18c72 prompt_sha256=dfc651f9b12582b45bbe0bebac86e80ef7bbfa499a1dec0eecff82dbd2cd7909
+🔍 Lens review of docs/reports/reviews/task-345/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #2 "Its count line reads 147 gaps (74 in the schema today plus 73 drawn by v3 and not in the schema): 94 with a task and 53 NO TASK." — plan §2(a) "Sum: 14 + 12 + 20 + 8 + 9 + 2 + 2 + 2 + 2 + 3 + 3 + 1 + 7 = 85." — the tag table yields 35 waiting parts plus 67 owed entries with a task (102), less the 6 task-132 Option 3 retirements, so 96 with a task and 51 NO TASK, against the 94 and 53 the count line must print; and the "74 in the schema today" figure is not derived from the plan's 85 waiting parts either; no row is named that moves the 2 — name the two rows (or fix their tags) and print the derivation of 147 / 94 / 53 in §2 before C1.
+
+BUG severity=HIGH — acceptance #3 "TG1 to TG3, P1, E-GAP and proof-slice each go red at the parent, then green." — plan §3 "TG2. Every task-N named has a card file under backlog/tasks/ (the existence read of proof-slice.logic.test.ts:46-55). No status is read, per the grounder." — TG2 has no red-at-the-parent case: at the parent no `task` key exists, so it checks an empty set and passes, and only the planted "task-99999" turns it red — make TG2 require a resolvable `task` key on every pending part and owed entry so it is red at the parent.
+
+DEFER severity=MED — acceptance #2 "The Option 3 retirements owned by task-132 and the 7 not-a-gap rows are shown separately." — plan §2 (report-schema.mjs) "It adds a count line: gaps, with a task, NO TASK, not a gap." — the count line carries a not-a-gap figure but no separate figure for the 6 Option 3 retirements owned by task-132 — add the fifth figure (or a separate block for the task-132 retirements) so both groups in the clause are shown separately.
+
+DEFER severity=MED — agents-s5-1to3 §5.1 "Compliance is only meaningful if the spec is TRUE. Run Ground-truth (§5.2) FIRST" — plan §7 "the code-review lens on the diff, the commit hook's checks, and one separate read-only grounder that also checks the diff against this plan and each acceptance line." — the output review has no reality-to-spec ground-truth pass, although this card edits Spec 126 and rests on Spec 126 §5.0 and Spec 136 fe.34 — add a §5.2 ground-truth pass over the cited spec claims against the live tree before the compliance lens runs.
+
+DEFER severity=MED — operator, 2026-12-07 "you need to use a generaotr or you will forget or miss some" — plan R4 "The owed entries come from a one-off comparison plus a hand walk. An element v3 draws without words and that nobody walked can still be missed." — the 73 owed entries are hand data and the only two-way proof, BRIEF_IDS, is itself hand-maintained, so the ruling's miss case is conceded with no generated check — make BRIEF_IDS compare against a generated v3 element list (the generated-gaps file the plan was written from) or put the residual to the operator.
+
+MET — RR-0864 "the update goes section by section, in the report's order." — plan §2 render — "Rows run in the page's section order."
+
+MET — RR-0866 "yes whole report - let's add this to task 345 - simple solution." — plan §9 — SW-FORM "RULED (RR-0866)" built as one table on the existing schema page, sections 2 to 4.
+
+MET — RR-0867 "How will these new cards work with the existing cards and tasks" — plan, section "How the new cards work with the existing cards and tasks" — six numbered lines covering task-518, task-519, task-132, task-135, task-138, task-186.
+
+MET — RR-0762 D2 "No build commit before the push" — plan §0 — "task-496 runs its database job, then task-503 folds, then the push. Then this card launches and folds."
+
+MET — acceptance #5 "The station suite passes before the output review." — plan §5 — "After all commits: the station suite before the output review."
+
+MET — acceptance #4 "Canaries a to f (fe.15) are green." — plan §3 — "Kept green: ... mcfront-proof canaries a to f (its temp copy already copies scripts/surfaces whole)."
+
+REJECT — RR-0863 "task-67 joins task-345 and takes the dead label as joined." — the plan removes task-67 from proof-slices.json:12 while the design-fit row stays "not built" — the ruling joins task-67 and takes the dead label as joined, and the pasted card note keeps task-67 live, so clearing the stale blockedBy entry breaks no pasted clause.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 5
+Rules met: none
+
+---
+⏱  136452ms (136.5s)
+📊 Tokens — total: 35938, input: 16488, output: 19450, reasoning: 18260

@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-07T12:31:03.751Z file_sha256=d0e31b5a842c0e231fa32ce6101a8cf67d537f4a0a0de18dd2229895b2e23eb6 prompt_sha256=787425c9fd43d49b03d5467c64117155571e558c94d6bd5afb3b0f711d2ee010
+🔍 Lens review of docs/reports/lanes/2026-12-06/mcengine507/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json "the scenario_census check row has observed after_write (the check-row form, as rows 0 to 6)" — the same entry earlier cites "(verdict.js:306-308, observed = observation.detail", so one word names both the row's after_write field and the code assignment that produces the detail, and the entry never says which column holds the detail object, while its sibling entries key it under rows[].value.* — name the column explicitly (the row's value, verdict.js:306-308) and drop the second use of "observed".
+
+DEFER severity=NIT — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json "the identities hold (11526 = 11502 + 24 + 0; 6 = 0 + 6; 11502 >= 38 + 6)" — the third clause cannot fail for any plausible permitted count and ties neither 38 nor 6 to the total, and the "+ 0" leaves unstated whether the 6 not_evaluated sit inside permitted or inside not_permitted, so the stated check verifies less than it appears to — state the real relation (38 inside the 11502, and where the 6 are counted) or drop the clause.
+
+DEFER severity=NIT — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json "indices 8 to 31 (each row's metric now that of the row above it)" — at index 8 the metric now equals that of the row that sat above it in the old array (inputs_nonempty), not that of its new neighbour at index 7 (scenario_census), so the phrase reads as false unless it is pinned to the old array — write "each row carries the metric of the old row one above it".
+
+REJECT — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json "Two causes, 24 differences per run block." — looks short by two because the sibling entry "the two differences per run block are index 7 (number to undefined ...) and index 8 (undefined to the same number ...)" shows the value changed at indices 7 and 8 — correct, because where both sides are objects the differ emits leaf paths (rows[].value.<key>), so the parent rows[].value key differs only at row 0, then at index 9 (text to object) and 10 to 31 (text to text), which is 24.
+
+REJECT — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json "Run 1 rewrote every old row in place: 797,215 (the committed POST's run 1 rewrote 624,325, every row it then had)." — appears twice over two keys, which looks like copy-paste dead duplication — correct, every summary.records_meta.* entry is paired with an identical pipeline_runs[].records_meta.* why, as the pre-existing summary/pipeline rows_emitted pair already was in the old file, so the duplication is the file's convention.
+
+VERDICT: PASS on code correctness
+
+The 67 entry keys and the 181 leaf counts reconcile exactly (25+4+24+15 per run block, 21 more per block, 3 top-level), every old MB-118-only entry (houseplex_min_units, gate.upstream_completed_with_changes) is removed rather than left stale, and 7,684 = 4 x 1,921, 797,215 + 7,684 = 804,899, 1,921 x 6 = 11,526, and 18 + 6 = 24 hold throughout.
+
+---
+⏱  153533ms (153.5s)
+📊 Tokens — total: 85441, input: 51438, output: 34003, reasoning: 33189

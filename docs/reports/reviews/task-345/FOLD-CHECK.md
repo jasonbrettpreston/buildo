@@ -1,0 +1,4 @@
+Checked by: Wren-Rule-P345R2
+Findings: the card was re-read whole at head 09f9783ec and its planHash recomputed from the title plus the body with the gate planHash function (sha256:34b4b9d3e3b4, the card as it stands after the round 2 post; the first stamp f1201d4a56f6 was taken before the post). All 58 CONFIRMED or CONFLICT ids of GROUNDER-PLAN.md round 2 (35 lens, 23 seat) are present in the card text as ruled, and none of the 12 rejected ids was folded. The arithmetic was recomputed from the plan tables: 96 waiting parts plus 2 existing owed entries is 98 rows, plus 73 new owed entries is 171; not a gap 23, task-132 retirements 6, gaps 142, with a task 93, NO TASK 49; owed entries by section total 75; the 63 tasked and 9 NO TASK owed entries reproduce from the section table. RR-0868 is recorded in the Description.
+Verdict: PASS
+Plan: task-345 sha256:34b4b9d3e3b4

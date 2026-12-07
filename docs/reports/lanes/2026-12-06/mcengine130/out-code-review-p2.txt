@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-06T16:02:39.115Z file_sha256=8a400e2cd4eab8944274f2494dd04a5093a10e37e481fb5127ea9729ed0d5fa2 prompt_sha256=7218cac87a49ecc2a228a560800919f472c136a80537e198d8faac5c83962d38
+🔍 Lens review of docs/reports/lanes/2026-12-06/mcengine130/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/seeds/bylaw/layer3-catalogue.json "lv(compute_maxbld_scenarios_suite_interior_gfa_share) × min(footprint_fit_m2; l2(suite_interior_share_pct) × (gfa_flat_m2 + footprint_fit_m2))" — the cap term multiplies the share cell raw, while the oracle scales it ("cap 90 = 0.45 x interior") and the cell is 45 (suite-size.json "value": 45); with no /100 the term is 45×interior and min() always picks the footprint, so the 45 % cap can never bind on any lot (cannot see whether l2 normalizes a percent cell to a ratio, the evaluator is outside this chunk) — divide the cell by 100 in both suite rows (or store it as a ratio 0.45) so the planted cap arm yields 76.5.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts "(c.fitted === null && (cat.refuse_reasons as string[]).includes(c.reason))" — a helper whose contract is to return a violation list throws a TypeError instead if refuse_reasons is absent from the catalogue, so P1 fails with an unnamed error rather than the violation it is written to report — use "((cat.refuse_reasons ?? []) as string[]).includes(c.reason)".
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts "return Object.fromEntries(Object.entries(cands).map(([id, c]) => {" — the map callback returns string[], so Object.fromEntries resolves to the any-returning overload and the declared Record<string, string> return is never checked — annotate the tuple (return [`headline:${id}`, kind] as [string, string]) or build a plain object in a loop.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts "for (const id of ['roof_pitch_a', 'half_span_b_m', 'roof_assembly_depth_a_m', ...]) expect(tag(id), id).toBe('pitched');" — the two new pitched suite rows are tagged pitched in the catalogue but are absent from this membership loop, so their tag is pinned by nothing here while the flat pair was added to the flat list — add 'suite_interior_pitched_sqm' and 'host_interior_pitched_sqm' to the pitched loop.
+
+DEFER severity=LOW — src/tests/fixtures/layer3/increment-6/suite-size.json "\"why\": \"the headline word on A0561 names ridge a ...; a copy fed the flat floor area 232.764 instead of the pitched 235.469 is red\"" — both A0561 suite lines are 51.5865 because min() picks the identical footprint 60.69 under either G, so a pitched copy fed the flat floor area cannot go red on the suite row, only on host (249.4359 vs 251.73515) — assert the host row in S3 or choose a vector whose footprint differs between roof forms.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts "const dropped = CAT(); ... delete dropped.fitted_family.headline_pairing.candidates.gfa_pitched_b_m2;" — CAT() is not in this chunk (cannot see whether it re-reads the file per call); if it memoises, these deletes and overwrites leak into the R5 describe, whose plants then run against a mutated key — clone before planting (const dropped = structuredClone(CAT())).
+
+VERDICT: PASS on code correctness
+
+---
+⏱  128343ms (128.3s)
+📊 Tokens — total: 62480, input: 34151, output: 28329, reasoning: 27494

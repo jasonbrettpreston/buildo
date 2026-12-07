@@ -9871,13 +9871,14 @@
         "mobile/src/components/auth/AccountLinkingSheet.tsx:1-89 — reaches no table"
       ],
       "gate": [
-        "mobile/app/(auth)/sign-in.tsx:194-227"
+        "mobile/src/hooks/useProviderSignIn.ts:150-176",
+        "mobile/app/(auth)/sign-in.tsx:116"
       ],
       "states": [
         "mobile/src/components/auth/AccountLinkingSheet.tsx:43-52"
       ],
       "emits": [
-        "mobile/app/(auth)/sign-in.tsx:210 — auth_account_link_shown is emitted by the PARENT, not by this component"
+        "mobile/src/hooks/useProviderSignIn.ts:166 — auth_account_link_shown is emitted by the shared sign-in hook the parent screen calls (mobile/app/(auth)/sign-in.tsx:116), not by this component"
       ]
     },
     "identity": {
@@ -9926,10 +9927,11 @@
     },
     "outputs": {
       "answer": "none",
-      "why": "It renders copy and calls two callbacks; the linkIdentity call and its telemetry live in the parent screen.",
+      "why": "It renders copy and calls two callbacks; the linkIdentity call and its telemetry live in the shared sign-in hook useProviderSignIn.ts, which the parent screen calls (sign-in.tsx:116) and whose sheet props it mounts (sign-in.tsx:587).",
       "evidence": [
         "mobile/src/components/auth/AccountLinkingSheet.tsx:64-82",
-        "mobile/app/(auth)/sign-in.tsx:164-190"
+        "mobile/src/hooks/useProviderSignIn.ts:95-148",
+        "mobile/app/(auth)/sign-in.tsx:587"
       ],
       "contract_ref": [],
       "tables": []
@@ -9955,7 +9957,7 @@
         "answer": "anon",
         "why": "It appears mid-sign-in, before a session exists — the whole point is that the user could not authenticate with the method they tried.",
         "evidence": [
-          "mobile/app/(auth)/sign-in.tsx:194-227"
+          "mobile/src/hooks/useProviderSignIn.ts:150-176"
         ]
       },
       "rls_class": {
@@ -10000,7 +10002,7 @@
         "severity": "FAIL",
         "blocking": true,
         "when": "pre",
-        "why": "The parent holds linkingExpectedEmail so a dismissed sheet followed by a different sign-in cannot link the pending identity to an unrelated user; mobile/__tests__/jwtClaims.test.ts keeps the fallback decode armed when Apple withholds the email."
+        "why": "The shared sign-in hook (useProviderSignIn.ts, which the parent screen calls) holds linkingExpectedEmail so a dismissed sheet followed by a different sign-in cannot link the pending identity to an unrelated user; mobile/__tests__/jwtClaims.test.ts keeps the fallback decode armed when Apple withholds the email."
       },
       {
         "id": "linking_a11y_label",
@@ -10027,16 +10029,16 @@
       "answer": "none",
       "why": "It renders no error of its own — it IS the rendering of one, raised by the parent from an email_exists rejection.",
       "evidence": [
-        "mobile/app/(auth)/sign-in.tsx:194-227"
+        "mobile/src/hooks/useProviderSignIn.ts:150-176"
       ]
     },
     "emits": {
       "answer": "none",
-      "why": "The three link events fire from the parent screen; the component emits nothing itself.",
+      "why": "The three link events fire from the shared sign-in hook useProviderSignIn.ts, which the parent screen calls; the component emits nothing itself.",
       "evidence": [
-        "mobile/app/(auth)/sign-in.tsx:149",
-        "mobile/app/(auth)/sign-in.tsx:170",
-        "mobile/app/(auth)/sign-in.tsx:182"
+        "mobile/src/hooks/useProviderSignIn.ts:166",
+        "mobile/src/hooks/useProviderSignIn.ts:126",
+        "mobile/src/hooks/useProviderSignIn.ts:105"
       ],
       "analytics": [],
       "ledger_events": [],
@@ -15820,7 +15822,7 @@
     "kind": "SURFACE",
     "status": "generated",
     "docs": {
-      "purpose": "The Opening page of the MaxBLD phone app, its own start-up screen (task-313 McApp card 1, the front door; RR-0499 \"1a\", RR-0503 3 A). The front door draws it while the first entitlement read has no answer: the plain wordmark \"MaxBLD\" and \"Lot Intelligence\" as two header lines; \"Connecting…\" for the whole loading state; with no network a neutral notice \"Can't reach MaxBLD\" / \"Check your connection and try again.\" and Try again; when the read fails, or is still pending after the give-up bound, a tone-error notice \"Something went wrong\" / \"Try again in a moment.\" and Try again. Once the read has answered, the person is on the Lookup (the parcel-tool Stack and its one shelf) and the page is not drawn again. Dated 2026-11-26 (task-271, McApp card 2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710, \"it belongs at the front door - why make them search first\"; prior text kept): the page also draws the no-plan page and Keep your account?. With no parcel_tool plan (status null, or an account in its deletion window) the third header line \"Welcome back\", a neutral notice \"This account has no active plan yet.\" / \"Your plan is managed on the web. It's the same MaxBLD account.\", the button \"I've set up my plan\" (a re-read; \"Tap after your plan is active.\"), Account and Log out; when the re-read still finds no plan the notice adds \"We couldn't find a plan yet. Try again in a minute.\". When the read answers 403 ACCOUNT_DELETED: \"Keep your account?\", \"It's set to be deleted on {date}.\" (the served date), \"Keep my account\" (disabled while it runs) and Log out. There is no way to sign up from the page (RR-0454 item 4).",
+      "purpose": "The Opening page of the MaxBLD phone app, its own start-up screen (task-313 McApp card 1, the front door; RR-0499 \"1a\", RR-0503 3 A). The front door draws it while the first entitlement read has no answer: the plain wordmark \"MaxBLD\" and \"Lot Intelligence\" as two header lines; \"Connecting…\" for the whole loading state; with no network a neutral notice \"Can't reach MaxBLD\" / \"Check your connection and try again.\" and Try again; when the read fails, or is still pending after the give-up bound, a tone-error notice \"Something went wrong\" / \"Try again in a moment.\" and Try again. Once the read has answered, the person is on the Lookup (the parcel-tool Stack and its one shelf) and the page is not drawn again. Dated 2026-11-26 (task-271, McApp card 2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710, \"it belongs at the front door - why make them search first\"; prior text kept): the page also draws the no-plan page and Keep your account?. With no parcel_tool plan (status null, or an account in its deletion window) the third header line \"Welcome back\", a neutral notice \"This account has no active plan yet.\" / \"Your plan is managed on the web. It's the same MaxBLD account.\", the button \"I've set up my plan\" (a re-read; \"Tap after your plan is active.\"), Account and Log out; when the re-read still finds no plan the notice adds \"We couldn't find a plan yet. Try again in a minute.\". When the read answers 403 ACCOUNT_DELETED: \"Keep your account?\", \"It's set to be deleted on {date}.\" (the served date), \"Keep my account\" (disabled while it runs) and Log out. There is no way to sign up from the page (RR-0454 item 4). Dated 2026-12-05 (task-512, McApp card 10b; RR-0785 items 1-2, MORNING-DECISIONS.md:4117, \"All of these are approved\"; prior text kept): the wordmark is two-tone in every state, \"Max\" in ink and \"BLD\" in report-wordmark, replacing the plain wordmark above; the loading state draws the large lockup (44/50, \"Lot Intelligence\" 12 below, \"Connecting…\" 16 below, centred), every other state Log in's small lockup (Small Pages v8 opening.html).",
       "data_story": "It reads one contract, GET /api/parcels/entitlement (contract_parcels_entitlement), through useParcelEntitlement (the query key the search page reads, so the search page reuses the answer). It draws no field of it: only whether the read is pending, paused (no network), in error, or has data picks the state (decideMaxbldGate in mobile/src/lib/appShell.ts). The plan is not checked here: the server 403 on the parcel routes is the plan check (RR-0503 Q1 A). It emits **no analytics event**; the redirect to the Lookup emits the DEV-only route_decision (Spec 99 §7.3). Dated 2026-11-26 (task-271, McApp card 2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710, \"it belongs at the front door - why make them search first\"; prior text kept): the read's status (null or cancelled_pending_deletion is no plan) and its 403 ACCOUNT_DELETED (AccountDeletedError) also pick the state; the Keep page draws one field of the 403, errors.403.deletes_on_display. Keep my account posts POST /api/user-profile/reactivate once and invalidates the read; Log out is authStore.signOut; Account pushes the Account tab.",
       "under_126": "**CONVERTED (task-313)** — LIST, drawn from the rows of screens.mobile_parcel_opening in scripts/surfaces/_schema/static-page.json by pageProps (PageTableBinding.tsx) through OpeningBinding.tsx and the shared SurfaceRenderer.tsx, the third screens row after the semi page and the wall. Its one mount is the MaxBLD front door MaxbldAppGate.tsx, the (app) group layout of the MaxBLD build ((app)/_layout.tsx routes on APP_PRODUCT); a converted surface owns no component (C-4), so the (app) shell shell_app_tabs owns the gate."
     },
@@ -16117,8 +16119,8 @@
         "check_id": "parcelopening_offline_not_error"
       },
       {
-        "what": "Connecting… shows for the whole loading state, not after 2 s; the wordmark is plain text; no Help & Support (RR-0503 3 A).",
-        "measured": "scripts/surfaces/_schema/static-page.json screens.mobile_parcel_opening holds no timed row, no accent role and no open_help action. task-271: the no-plan page has no sign-up way (RR-0454 item 4) and no footer links.",
+        "what": "Connecting… shows for the whole loading state, not after 2 s; the wordmark is two-tone, BLD in report-wordmark (RR-0785 item 1); no Help & Support (RR-0503 3 A).",
+        "measured": "scripts/surfaces/_schema/static-page.json screens.mobile_parcel_opening holds no timed row and no open_help action; the two-tone BLD is the accentTail of the wordmark row (OpeningBinding.tsx), drawn by SurfaceRenderer.tsx, not a row. task-271: the no-plan page has no sign-up way (RR-0454 item 4) and no footer links.",
         "check_id": "parcelopening_stable_gate"
       }
     ],

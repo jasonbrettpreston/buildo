@@ -247,7 +247,8 @@
     { "id": "numbers_without_trace", "kind": "field_coverage", "expect": { "reports": "COUNT of rows carrying a number whose trace is empty" }, "limit": "viol == 0", "severity": "FAIL", "blocking": false, "when": "post", "chains": "all", "accept_until": "none", "why": { "text": "Every number is traceable to the cells and rows it read; a bare number cannot be audited.", "liveness": { "kind": "table", "ref": "parcel_maxbld_scenarios" } } },
     { "id": "flags_missing", "kind": "field_coverage", "expect": { "reports": "COUNT of not_applicable or not_evaluated rows with no flag naming why" }, "limit": "viol == 0", "severity": "WARN", "blocking": false, "when": "post", "chains": "all", "accept_until": "none", "why": { "text": "A refusal without a named reason is an invisible answer (the disclosure posture, P5.12).", "liveness": { "kind": "table", "ref": "parcel_maxbld_scenarios" } } },
     { "id": "not_buildable_with_value", "kind": "field_coverage", "expect": { "reports": "COUNT of not_buildable rows that still carry a value" }, "limit": "viol == 0", "severity": "FAIL", "blocking": false, "when": "post", "chains": "all", "accept_until": "none", "why": { "text": "not_buildable means the geometry leaves no room; a number beside it is contradictory (blank is not zero).", "liveness": { "kind": "table", "ref": "parcel_maxbld_scenarios" } } },
-    { "id": "layer2_cell_unparseable", "kind": "field_coverage", "expect": { "reports": "COUNT of Layer 2 cells the reader could not parse into a value kind" }, "limit": "viol == 0", "severity": "FAIL", "blocking": false, "when": "post", "chains": "all", "accept_until": "none", "why": { "text": "A stored Layer 2 cell that cannot be read is an upstream contract break, never defaulted (Spec 134 I10).", "liveness": { "kind": "file", "ref": "scripts/lib/compute/maxbld/layer2-cells.js" } } }
+    { "id": "layer2_cell_unparseable", "kind": "field_coverage", "expect": { "reports": "COUNT of Layer 2 cells the reader could not parse into a value kind" }, "limit": "viol == 0", "severity": "FAIL", "blocking": false, "when": "post", "chains": "all", "accept_until": "none", "why": { "text": "A stored Layer 2 cell that cannot be read is an upstream contract break, never defaulted (Spec 134 I10).", "liveness": { "kind": "file", "ref": "scripts/lib/compute/maxbld/layer2-cells.js" } } },
+    { "id": "scenario_census", "kind": "field_coverage", "expect": { "reports": "COUNT of scenarios (lot x declared new-build type) this run computed; the detail carries the five Spec 78 P5.11 counts and the not-permitted-by-clause and not-evaluated-by-reason tallies, capped by compute_maxbld_scenarios_max_detail_keys with a truncated flag each" }, "limit": "viol == 0", "severity": "INFO", "blocking": false, "when": "post", "chains": "all", "accept_until": "none", "why": { "text": "Spec 78 P5.11 and §6.6 rule 8: a scenario that is not permitted, not buildable or not evaluated is counted, never shown; the count is descriptive (no threshold can bound it), and the dynamic-keyed breakdowns ride this row's detail, never an emit (Spec 132 core.11, 124a R-EP).", "liveness": { "kind": "file", "ref": "scripts/seeds/bylaw/building-types.json" } } }
   ],
   "invariants": "none",
   "plausibility": "none",
@@ -265,6 +266,31 @@
     },
     {
       "key": "units_floor_refusals",
+      "type": "number",
+      "consumers": []
+    },
+    {
+      "key": "scenarios_computed",
+      "type": "number",
+      "consumers": []
+    },
+    {
+      "key": "scenarios_permitted",
+      "type": "number",
+      "consumers": []
+    },
+    {
+      "key": "scenarios_not_permitted",
+      "type": "number",
+      "consumers": []
+    },
+    {
+      "key": "scenarios_not_buildable",
+      "type": "number",
+      "consumers": []
+    },
+    {
+      "key": "scenarios_not_evaluated",
       "type": "number",
       "consumers": []
     }
@@ -361,6 +387,7 @@
       { "name": "compute_maxbld_scenarios_population_parcel_ids", "min": "none", "max": "none", "on_invalid": "fail", "list_of": ["6640","30065","30554","33830","119522","120669","122034","153191","159079","169742","170105","173273","205238","216666","258388","274216","283723","304365","313999","403569","410720","427312","428050","442123","461807"] },
       { "name": "compute_maxbld_scenarios_bbox_degree_divisor", "min": 1000, "max": 80000, "on_invalid": "fail" },
       { "name": "compute_maxbld_scenarios_batch_size", "min": 50, "max": 5000, "on_invalid": "fail" },
+      { "name": "compute_maxbld_scenarios_max_detail_keys", "min": 1, "max": 200, "on_invalid": "fail" },
       { "name": "resolve_bylaws_population_zone_classes", "min": "none", "max": "none", "on_invalid": "fail", "list_of": ["R", "RD", "RS", "RT", "RM"] }
     ],
     "validation": "strict",

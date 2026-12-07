@@ -1,0 +1,55 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/appIcon.test.ts
+
+FAIL __tests__/appIcon.test.ts
+  ● the phone icon (task-313 M9) › the Android adaptive background is the paper colour #f4f1eb; the splash is the expo-splash-screen entry, paper #f4f1eb with the lockup image at imageWidth 200
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 0
+
+      Array [
+        Array [
+          "expo-splash-screen",
+          Object {
+            "backgroundColor": "#f4f1eb",
+    -       "image": "./assets/splash-lockup.png",
+    -       "imageWidth": 200,
+            "resizeMode": "contain",
+          },
+        ],
+      ]
+
+      55 |     expect(raw.splash).toBeUndefined();
+      56 |     const entries = raw.plugins.filter((p) => Array.isArray(p) && p[0] === 'expo-splash-screen');
+    > 57 |     expect(entries).toEqual([['expo-splash-screen', { backgroundColor: '#f4f1eb', resizeMode: 'contain', image: './assets/splash-lockup.png', imageWidth: 200 }]]);
+         |                     ^
+      58 |   });
+      59 |   // RR-0605 item 2: both packages at the versions SDK 58 pins (expo/bundledNativeModules.json, what `npx expo install` picks), in package.json and the
+      60 |   // lock; expo-system-ui has no app.json entry (prebuild applies it once installed); nothing hides the splash by hand (it hides on the first render).
+
+      at Object.toEqual (__tests__/appIcon.test.ts:57:21)
+
+  ● the phone icon (task-313 M9) › the splash image splash-lockup.png is a 600 x 600 PNG with alpha, not a template file
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      76 |   it('the splash image splash-lockup.png is a 600 x 600 PNG with alpha, not a template file', () => {
+      77 |     const b = read('assets/splash-lockup.png');
+    > 78 |     expect(b).not.toBeNull();
+         |                   ^
+      79 |     const h = ihdr(b!);
+      80 |     expect([h.png, h.width, h.height, h.colourType]).toEqual([true, 600, 600, 6]);
+      81 |     expect(TEMPLATE.has(sha(b!))).toBe(false);
+
+      at Object.toBeNull (__tests__/appIcon.test.ts:78:19)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 5 passed, 7 total
+Snapshots:   0 total
+Time:        0.394 s, estimated 1 s
+Ran all test suites matching __tests__/appIcon.test.ts.

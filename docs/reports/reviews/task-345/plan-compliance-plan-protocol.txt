@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:05:29.704Z file_sha256=a757bf9640910892b9ca9a91b8a8542fb02a5f20b4d125686b766d32a970a04d prompt_sha256=1723a377f85c8c89cb46344599d3b0bf955470a8d978c67eb383adbab679cfc1
+🔍 Lens review of docs/reports/reviews/task-345/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #2 "Its count line reads 147 gaps (74 in the schema today plus 73 drawn by v3 and not in the schema): 94 with a task and 53 NO TASK. The Option 3 retirements owned by task-132 and the 7 not-a-gap rows are shown separately." — plan §2 report-schema.mjs "It adds a count line: gaps, with a task, NO TASK, not a gap." — the count line has one separate bucket (not a gap, 7) but acceptance #2 requires two; the 6 Option 3 retirements tagged task-132 are excluded from the 94 and from the 53 (100 tagged rows minus 6 = 94; 60 NO TASK minus 7 = 53), so 94 + 53 + 7 = 154 against 160 rendered rows, and the plan's own tally "generated table (about 155 rows of about 100)" shows the 6 were dropped from the row count too — add a fifth count field (Option 3 retirements owned by task-132, 6) so 147 + 6 + 7 reconciles, and have E-GAP assert 147 / 94 / 53 / 6 / 7.
+
+BUG severity=HIGH — acceptance #3 "TG1 to TG3, P1, E-GAP and proof-slice each go red at the parent, then green." — plan §3 "**TG2.** Every task-N named has a card file under backlog/tasks/ ... Red plant: task-99999." — TG2 has no red-at-parent case and cannot have one: at the parent no `task` keys exist ("Red at the parent: no tags" for TG1), so the existence loop iterates over zero ids and passes vacuously, only a planted id reddens it — state TG2's parent-red mechanism, e.g. assert the tagged set is non-empty and every expected task id is present, so it fails at the parent and greens on the tree.
+
+DEFER severity=MED — operator 2026-12-07 "you need to use a generaotr or you will forget or miss some" — plan §8 R4 "The owed entries come from a one-off comparison plus a hand walk. An element v3 draws without words and that nobody walked can still be missed." — the generator rule is met for the printed table but not for the 73-element input list, which is a one-off with no checked-in script, so nothing reddens when a drawn element has no entry — land the comparison as a script with a --check over draft v3 (pub-v3/B-current.html) that fails a named test for any drawn element with no owed entry.
+
+DEFER severity=LOW — plan-protocol M-246 item 5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — plan §6 "Size (characters of diff; hand rows are a GUESS, calibrated ×1.3 to ×1.8)" — the card carries a labelled GUESS of diff characters only, no duration estimate — label §6 as the size estimate and add nothing, or state the measured hours from task-503's comparable fold.
+
+MET — card Scope 3 — plan §2(a) "(a) The `task` key goes on each remaining waiting part, inserted on its own line before `why`, so no existing line changes." — all 85 pending parts and all 75 owed entries are tagged and no `why` text is rewritten.
+MET — card Scope 4 — plan §2(d) "Retire on o1 and o2, 11 waiting parts and their 6 label parts" plus TG3 — 17 parts removed for Options 1 and 2, the 6 Option 3 parts stay tagged task-132, and RS-4 stays green through the o3 keys.
+MET — card Scope 9 — plan proof-slices.json:12 "blockedBy ["task-345", "task-67"] becomes ["task-345"]. src/tests/proof-slice.logic.test.ts:278 is re-pinned the same way." — task-67 leaves the design-fit row with RR-0863 cited.
+MET — RR-0864 — plan §2 report-schema.mjs "Rows run in the page's section order." and the §2(c) table order summary, lot, o1 to o8, footer — the update goes section by section in the report's order.
+MET — plan-protocol M-246 item 4 — plan §7 "the code-review lens on the diff, the commit hook's checks, and one separate read-only grounder that also checks the diff against this plan and each acceptance line" — the lane task takes the narrow lens set plus its separate grounder, not the nine-seat roster.
+MET — plan-protocol M-246 item 1 "the board is the plan" — plan §0 "**Head.** Board head 9a195a242. Cites are re-read there." — the plan is read off the board at the pasted head.
+MET — card Dependencies "task-503 folds first. Its 16 bindings land before the tags are written." — plan §0 "STOP at launch if task-503's 16 parts are not bound on the board" — the tag counts are conditional on the fold and the order task-496, task-503, push, this card is fixed.
+MET — acceptance #5 "The station suite passes before the output review." — plan §5 "After all commits: the station suite before the output review" — the gate is named at the right point.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 40   Unmet: 3
+Rules met: none
+
+---
+⏱  145060ms (145.1s)
+📊 Tokens — total: 47881, input: 14394, output: 33487, reasoning: 32258

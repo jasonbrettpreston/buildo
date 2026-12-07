@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "c2acdc21e2e0697d"
+    "inputs_sha256_16": "c6a7a795e5f7b396"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -1764,6 +1764,46 @@
           "unit": "m",
           "status": "planned",
           "source": "catalogue:main_wall_height_fit_pitched_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].suite_interior_sqm",
+          "name": "suite_interior_sqm",
+          "label": "Suite size (up to), basement",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:suite_interior_sqm",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].host_interior_sqm",
+          "name": "host_interior_sqm",
+          "label": "House interior floor area (whole house)",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:host_interior_sqm",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].suite_interior_pitched_sqm",
+          "name": "suite_interior_pitched_sqm",
+          "label": "Suite size (up to), basement, pitched",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:suite_interior_pitched_sqm",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].host_interior_pitched_sqm",
+          "name": "host_interior_pitched_sqm",
+          "label": "House interior floor area (whole house), pitched",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:host_interior_pitched_sqm",
           "render": "rendered"
         },
         {

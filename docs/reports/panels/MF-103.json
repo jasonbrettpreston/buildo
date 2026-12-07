@@ -26,11 +26,13 @@
     "the picture-pair index seen by the orchestrator before the card is called ready (plan section 4, RR-0581)"
   ],
   "followups": [
-    "the later half: Opening page, icon, splash image (prereg MF-103-2, RR-0575 (a) and (c))",
+    "the later half: Opening page, icon, splash image (prereg MF-103-2, RR-0575 (a) and (c)): task-512 (prereg MF-103-2, round 249)",
     "census line cites into the auth pages refreshed after task-474 and task-480 fold (plan question 4)",
     "recording the terms tick: card 9 server check (task-474, RR-0594)",
     "Confirm your email first, Email confirmed, Send a new link: task-476 (departures D8, D9)"
   ],
   "evidence": "docs/reports/lanes/2026-11-30/BL-MCAPP479/",
-  "notes": []
+  "notes": [
+    "Dated 2026-12-05 (task-512, the later half under prereg MF-103-2, round 249; lane mcapp512): the Opening page two-tone lockup (large on loading, small elsewhere), the house icon with the two-tone MaxBLD beneath it, the adaptive icon and the splash image (RR-0785, MORNING-DECISIONS.md:4117, \"All of these are approved\"; RR-0786, :4123, \"This is approved as well.\"). Plan PLAN-512-v4 on the task-512 card, reviewed by the repo review tool (plan lens set and the integration, reality-check and regression seats, two rounds); every finding ruled by separate plan grounders in docs/reports/reviews/task-512/GROUNDER-PLAN.md. OUTPUT review owed at the lane output stage after the station suite: the code-review lens on the whole task-512 diff, filed in docs/reports/lanes/2026-12-06/mcapp512/; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT."
+  ]
 }

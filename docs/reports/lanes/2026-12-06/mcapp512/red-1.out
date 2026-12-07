@@ -1,0 +1,178 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/pageTable.logic.test.ts __tests__/surfaceRenderer.smoke.test.tsx __tests__/openingScreens.golden.test.ts
+
+FAIL __tests__/openingScreens.golden.test.ts
+  ● task-512 the Opening lockup per state › the six situations: the big lockup on loading, the small lockup on the rest, the two-tone tail on every wordmark
+
+    TypeError: Cannot read properties of undefined (reading 'wordmarkBig')
+
+      202 |       const [w, tg, col] = [byId(t, 'wordmark'), byId(t, 'tagline'), byId(t, 'column')];
+      203 |       const want = size === 'big'
+    > 204 |         ? [OPENING_LOCKUP.wordmarkBig, OPENING_LOCKUP.taglineBig, OPENING_LOCKUP.columnCentre]
+          |                           ^
+      205 |         : [OPENING_LOCKUP.wordmark, OPENING_LOCKUP.tagline, LOT_MAP_LAYOUT.column];
+      206 |       expect([k, w.props.className, tg.props.className, col.props.className]).toEqual([k, ...want]);
+      207 |       expect([k, w.props.accentTail]).toEqual([k, OPENING_LOCKUP.tail]);
+
+      at Object.wordmarkBig (__tests__/openingScreens.golden.test.ts:204:27)
+
+  ● task-512 the Opening lockup per state › the loading status node has the Opening status class (16 below the tagline)
+
+    TypeError: Cannot read properties of undefined (reading 'status')
+
+      214 |   });
+      215 |   it('the loading status node has the Opening status class (16 below the tagline)', () => {
+    > 216 |     expect(nodes(openingProps(situation('loading'))).find((n) => n.props.role === 'status')!.props.className).toBe(OPENING_LOCKUP.status);
+          |                                                                                                                                   ^
+      217 |   });
+      218 |   it('the third header of no plan, still no plan and deleted keeps L.semiHeading', () => {
+      219 |     for (const k of ['no_plan', 'none', 'deleted']) {
+
+      at Object.status (__tests__/openingScreens.golden.test.ts:216:131)
+
+  ● task-512 the Opening lockup per state › the class strings: OPENING_LOCKUP as ruled; Log in's lockup, L.semiLoadingText and L.semiHeading unchanged
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: {"columnCentre": "w-full gap-6 px-4 pt-6 items-center", "status": "-mt-2 text-base font-normal text-report-muted", "tagline": "w-full -mt-5 text-[12px] leading-[16px] font-semibold tracking-[1.68px] uppercase text-report-muted", "taglineBig": "w-full text-center -mt-3 text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted", "tail": "font-black text-report-wordmark", "wordmark": "w-full text-[24px] leading-[28px] font-extrabold tracking-[-0.72px] text-report-ink", "wordmarkBig": "w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink"}
+    Received: undefined
+
+      223 |   });
+      224 |   it('the class strings: OPENING_LOCKUP as ruled; Log in\'s lockup, L.semiLoadingText and L.semiHeading unchanged', () => {
+    > 225 |     expect(OPENING_LOCKUP).toEqual({
+          |                            ^
+      226 |       wordmark: `w-full ${AUTH_PAGE.wordmark}`,
+      227 |       tagline: `w-full -mt-5 ${AUTH_PAGE.tagline}`,
+      228 |       wordmarkBig: 'w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink',
+
+      at Object.toEqual (__tests__/openingScreens.golden.test.ts:225:28)
+
+FAIL __tests__/pageTable.logic.test.ts
+  ● B8 task-512: headings, accentTail and centre › (a) absent fields: the account, wall and semi-question trees equal their committed goldens byte for byte (key order included)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "answered",
+    -   "{\"component\":\"SafeAreaView\",\"props\":{\"className\":\"flex-1 bg-report-page\",\"edges\":{\"top\":\"additive\"},\"testID\":\"parcel-semi-screen\"},\"children\":[{\"component\":\"View\",\"props\":{\"key\":\"header\",\"className\":\"min-h-[56px] w-full flex-row items-center border-b border-report-line bg-report-page px-4\"},\"children\":[{\"component\":\"Button\",\"props\":{\"key\":\"back\",\"testID\":\"parcel-semi-back\",\"variant\":\"ghost\",\"size\":\"icon\",\"className\":\"min-h-[44px] min-w-[44px] -ml-3 rounded-xl\",\"accessibilityRole\":\"button\",\"accessibilityLabel\":{\"content\":\"back.label\"},\"onPress\":{\"action\":\"back\"}},\"children\":[{\"component\":\"Icon\",\"props\":{\"key\":\"back-icon\",\"icon\":\"ChevronLeft\",\"size\":22,\"color\":\"#4d4841\"},\"children\":[]}]},{\"component\":\"Text\",\"props\":{\"key\":\"title\",\"testID\":\"parcel-semi-title\",\"className\":\"flex-1 text-[15px] leading-[20px] font-bold text-report-ink dark:text-report-ink\",\"numberOfLines\":1,\"role\":\"heading\"},\"children\":[{\"derived\":\"address\"}]}]},{\"component\":\"ScrollView\",\"props\":{\"key\":\"scroll\",\"className\":\"flex-1\",\"contentContainerStyle\":{\"paddingBottom\":106,\"alignItems\":\"center\"},\"keyboardShouldPersistTaps\":\"handled\"},\"children\":[{\"component\":\"View\",\"props\":{\"key\":\"column\",\"testID\":\"parcel-semi-column\",\"className\":\"w-full px-4\",\"style\":{\"maxWidth\":448}},\"children\":[{\"component\":\"Text\",\"props\":{\"key\":\"question\",\"testID\":\"parcel-semi-question\",\"className\":\"mt-6 mb-3 w-full text-[26px] leading-[32px] font-bold text-report-ink\",\"role\":\"header\"},\"children\":[{\"content\":\"question.title\"}]},{\"component\":\"Button\",\"props\":{\"key\":\"answer-yes\",\"testID\":\"parcel-semi-answer-yes\",\"variant\":\"outline\",\"className\":\"mt-3 h-auto sm:h-auto min-h-[48px] w-full flex-col items-start justify-start rounded-[20px] px-4 py-3 bg-report-card dark:bg-report-card border-report-ink dark:border-report-ink active:bg-report-sky dark:active:bg-report-sky\",\"role\":\"radio\",\"accessibilityState\":{\"checked\":true},\"accessibilityLabel\":{\"content\":\"answer.yes\"},\"onPress\":{\"action\":\"select\",\"parcelId\":{\"derived\":\"answer.0\"}}},\"children\":[{\"component\":\"View\",\"props\":{\"key\":\"card-row\",\"className\":\"w-full flex-row items-center gap-[14px]\"},\"children\":[{\"component\":\"View\",\"props\":{\"key\":\"card-dot\",\"className\":\"h-[22px] w-[22px] rounded-full border-[7px] border-report-ink bg-report-card\"},\"children\":[]},{\"component\":\"Text\",\"props\":{\"key\":\"card-title\",\"className\":\"flex-1 text-[15px] leading-[20px] font-normal text-report-muted\"},\"children\":[{\"content\":\"answer.yes\"}]}]}]},{\"component\":\"Button\",\"props\":{\"key\":\"answer-no\",\"testID\":\"parcel-semi-answer-no\",\"variant\":\"outline\",\"className\":\"mt-3 h-auto sm:h-auto min-h-[48px] w-full flex-col items-start justify-start rounded-[20px] px-4 py-3 bg-report-card dark:bg-report-card border-report-line dark:border-report-line active:bg-report-sky dark:active:bg-report-sky\",\"role\":\"radio\",\"accessibilityState\":{\"checked\":false},\"accessibilityLabel\":{\"content\":\"answer.no\"},\"onPress\":{\"action\":\"select\",\"parcelId\":{\"derived\":\"answer.1\"}}},\"children\":[{\"component\":\"View\",\"props\":{\"key\":\"card-row\",\"className\":\"w-full flex-row items-center gap-[14px]\"},\"children\":[{\"component\":\"View\",\"props\":{\"key\":\"card-dot\",\"className\":\"h-[22px] w-[22px] rounded-full border-2 border-report-field bg-report-card\"},\"children\":[]},{\"component\":\"Text\",\"props\":{\"key\":\"card-title\",\"className\":\"flex-1 text-[15px] leading-[20px] font-normal text-report-muted\"},\"children\":[{\"content\":\"answer.no\"}]}]}]},{\"component\":\"Button\",\"props\":{\"key\":\"answer-not_sure\",\"testID\":\"parcel-semi-answer-not_sure\",\"variant\":\"outline\",\"className\":\"mt-3 h-auto sm:h-auto min-h-[48px] w-full flex-col items-start justify-start rounded-[20px] px-4 py-3 bg-report-card dark:bg-report-card border-report-line dark:border-report-line active:bg-report-sky dark:active:bg-report-sky\",\"role\":\"radio\",\"accessibilityState\":{\"checked\":false},\"accessibilityLabel\":{\"content\":\"answer.not_sure\"},\"onPress\":{\"action\":\"select\",\"parcelId\":{\"derived\":\"answer.2\"}}},\"children\":[{\"component\":\"View\",\"props\":{\"key\":\"card-row\",\"className\":\"w-full flex-row items-center gap-[14px]\"},\"children\":[{\"component\":\"View\",\"props\":{\"key\":\"card-dot\",\"className\":\"h-[22px] w-[22px] rounded-full border-2 border-report-field bg-report-card\"},\"children\":[]},{\"component\":\"Text\",\"props\":{\"key\":\"card-title\",\"className\":\"flex-1 text-[15px] leading-[20px] font-normal text-report-muted\"},\"children\":[{\"content\":\"answer.not_sure\"}]}]}]}]}]}]}",
+    +   "{\"component\":\"SafeAreaView\",\"props\":{\"className\":\"flex-1 bg-report-page\",\"edges\":{\"top\":\"additive\"},\"testID\":\"parcel-semi-screen\"},\"children\":[{\"component\":\"View\",\"props\":{\"key\":\"header\",\"className\":\"min-h-[56px] w-full flex-row items-center border-b border-report-line bg-report-page px-4\"},\"children\":[{\"component\":\"Button\",\"props\":{\"key\":\"back\",\"testID\":\"parcel-semi-back\",\"variant\":\"ghost\",\"size\":\"icon\",\"className\":\"min-h-[44px] min-w-[44px] -ml-3 rounded-xl\",\"accessibilityRole\":\"button\",\"accessibilityLabel\":{\"content\":\"back.label\"},\"onPress\":{\"action\":\"back\"}},\"children\":[{\"component\":\"Icon\",\"props\":{\"key\":\"back-icon\",\"icon\":\"ChevronLeft\",\"size\":22,\"color\":\"#4d4841\"},\"children\":[]}]}]},{\"component\":\"ScrollView\",\"props\":{\"key\":\"scroll\",\"className\":\"flex-1\",\"contentContainerStyle\":{\"paddingBottom\":106,\"alignItems\":\"center\"},\"keyboardShouldPersistTaps\":\"handled\"},\"children\":[{\"component\":\"View\",\"props\":{\"key\":\"column\",\"testID\":\"parcel-semi-column\",\"className\":\"w-full px-4\",\"style\":{\"maxWidth\":448}},\"children\":[]}]}]}",
+      ]
+
+      196 |     expect(Object.keys(g).length).toBeGreaterThan(0);
+      197 |     for (const [name, golden] of Object.entries(g)) {
+    > 198 |       expect([name, JSON.stringify(build(f.inputs[golden.situation] as never))]).toEqual([name, JSON.stringify(golden.props)]);
+          |                                                                                  ^
+      199 |     }
+      200 |   };
+      201 |   it('(a) absent fields: the account, wall and semi-question trees equal their committed goldens byte for byte (key order included)', () => {
+
+      at toEqual (__tests__/pageTable.logic.test.ts:198:82)
+      at Object.same (__tests__/pageTable.logic.test.ts:204:5)
+
+  ● B8 task-512: headings, accentTail and centre › (b) a text row takes headings[id] and falls back to heading; key, testID and role are unchanged
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "hq"
+    Received: "head"
+
+      213 |     const named = column(pageProps(SCREEN, { ...FLAGS, ask: true }, VALUES, { ...S, headings: { question: 'hq' } }));
+      214 |     const pick = (ns: N[], k: string) => ns.find((n) => n.props.key === k)!;
+    > 215 |     expect(pick(named, 'question').props.className).toBe('hq');
+          |                                                     ^
+      216 |     expect(pick(named, 'both').props.className).toBe('head');
+      217 |     for (const k of ['question', 'both']) {
+      218 |       const [a, b] = [pick(plain, k), pick(named, k)];
+
+      at Object.toBe (__tests__/pageTable.logic.test.ts:215:53)
+
+  ● B8 task-512: headings, accentTail and centre › (c) accentTail[id] adds the prop accentTail only to that row's Text
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "acc"
+    Received: undefined
+
+      223 |   it('(c) accentTail[id] adds the prop accentTail only to that row\'s Text', () => {
+      224 |     const col = column(pageProps(SCREEN, { ...FLAGS, ask: true }, VALUES, { ...S, accentTail: { both: 'acc' } }));
+    > 225 |     expect(col.find((n) => n.props.key === 'both')!.props.accentTail).toBe('acc');
+          |                                                                       ^
+      226 |     expect(Object.hasOwn(col.find((n) => n.props.key === 'question')!.props, 'accentTail')).toBe(false);
+      227 |   });
+      228 |   it('(d) centre adds flexGrow 1 and justifyContent center to the scroll content, only when set', () => {
+
+      at Object.toBe (__tests__/pageTable.logic.test.ts:225:71)
+
+  ● B8 task-512: headings, accentTail and centre › (d) centre adds flexGrow 1 and justifyContent center to the scroll content, only when set
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 0
+
+      Object {
+        "alignItems": "center",
+    -   "flexGrow": 1,
+    -   "justifyContent": "center",
+        "paddingBottom": 7,
+      }
+
+      228 |   it('(d) centre adds flexGrow 1 and justifyContent center to the scroll content, only when set', () => {
+      229 |     const t = pageProps(SCREEN, FLAGS, VALUES, { ...S, centre: true });
+    > 230 |     expect(((t as N).children[1] as N).props.contentContainerStyle).toEqual({ paddingBottom: 7, alignItems: 'center', flexGrow: 1, justifyContent: 'center' });
+          |                                                                     ^
+      231 |   });
+      232 | });
+      233 |
+
+      at Object.toEqual (__tests__/pageTable.logic.test.ts:230:69)
+
+FAIL __tests__/surfaceRenderer.smoke.test.tsx
+  ● task-512 the accentTail split › "MaxBLD" with accentTail x: an outer Text with "Max" and a nested Text of class x holding "BLD"; getByText finds the whole word
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      226 |     render(<SurfaceRenderer tree={{ component: 'Text', props: { key: 'w', testID: 'w', className: 'big', accentTail: 'x' }, children: ['MaxBLD'] } as SurfaceTree} content={SEARCH_SLICE.content} data={data()} actions={actions()} />);
+      227 |     const all = texts();
+    > 228 |     expect(all.length).toBe(2);
+          |                        ^
+      229 |     expect(all[0]!.className).toBe('big');
+      230 |     expect(all[0]!.accentTail).toBeUndefined();
+      231 |     expect(all[1]!.className).toBe('x');
+
+      at Object.toBe (__tests__/surfaceRenderer.smoke.test.tsx:228:24)
+
+  ● task-512 the accentTail split › a content ref child is split the same way
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        undefined,
+    -   "x",
+      ]
+
+      237 |     const content = { ...SEARCH_SLICE.content, 't512.word': 'MaxBLD' };
+      238 |     render(<SurfaceRenderer tree={{ component: 'Text', props: { key: 'w', accentTail: 'x' }, children: [{ content: 't512.word' }] } as SurfaceTree} content={content} data={data()} actions={actions()} />);
+    > 239 |     expect(texts().map((t) => t.className)).toEqual([undefined, 'x']);
+          |                                             ^
+      240 |     expect(screen.getByText('MaxBLD')).toBeTruthy();
+      241 |   });
+      242 |   it('without the prop the tree is unchanged: one Text holding "MaxBLD"', () => {
+
+      at Object.toEqual (__tests__/surfaceRenderer.smoke.test.tsx:239:45)
+
+Test Suites: 3 failed, 3 total
+Tests:       9 failed, 69 passed, 78 total
+Snapshots:   0 total
+Time:        4.665 s
+Ran all test suites matching __tests__/pageTable.logic.test.ts|__tests__/surfaceRenderer.smoke.test.tsx|__tests__/openingScreens.golden.test.ts.

@@ -1,0 +1,4 @@
+Checked by: Marlin-Rule-P496
+Findings: all 52 CONFIRMED ids (20 lens, 32 seat) are folded in PLAN-496-v5, each checked against the card text and the real blocks. N1 (blocks run by absolute path, so cap_alive holds on dev and on a resume), N2 (restore leaves the table to autovacuum), N3 (the gate is sourced in a subshell) and N4 (comment and message row) are folded as ruled, and the regression#5 and regression#16 lines are intact. All 52 triage quotes match the card by grep -F. Seat report shas unchanged. No CRITICAL or HIGH finding remains. The card was re-read after the tool's post step: its only difference from the folded v5 text is the updated_date line, the five reference lines and the tool's Plan review round 1 block, so the Description, plan text, acceptance block and Files line did not move. Card hash recomputed as planHash does: 167877a5a857.
+Verdict: PASS
+Plan: task-496 sha256:167877a5a857

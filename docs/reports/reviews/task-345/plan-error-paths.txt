@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-07T16:05:29.701Z file_sha256=353a4ce91e022975fb586f9d79537bb04c0f7827504e4e3bf49adb9613382a23 prompt_sha256=63177f00775594b40bfd7f4c51dc2bcacb72a9e112fafc3c1252ee1502fb40d3
+🔍 Lens review of docs/reports/reviews/task-345/context-r3.md (model: deepseek-reasoner)
+
+BUG severity=MED — scripts/analysis/report-schema.mjs "loadInputs (:69) also reads scripts/surfaces/_schema/report-page.json." against "An absent or malformed table is a named ReportSchemaError, not a stack." — the named-error promise reads as scoped to the rendered gaps table; the read+parse of report-page.json (the file taking 158 hand edits in §6) is a separate call and a JSON syntax error there throws a raw SyntaxError at :69 unless loadInputs wraps it (cannot see the wrap) — wrap the readFileSync+JSON.parse in loadInputs and raise a ReportSchemaError naming the file.
+BUG severity=MED — Acceptance "#2 Its count line reads 147 gaps (74 in the schema today plus 73 drawn by v3 and not in the schema): 94 with a task and 53 NO TASK." vs E-GAP "The schema page holds the \"Report gaps by section\" header and the count line." — E-GAP asserts only presence, not the 147/94/53 values, and the NO TASK bracket is classified by substring (data:, held:, not a gap), so a miscount or a bracket typo ships a wrong number with no test red (fails open) — have E-GAP assert 147/94/53 and the 7 not-a-gap / 6 retirement buckets explicitly.
+DEFER severity=MED — "Each later card that closes a gap removes that gap's tag in the same commit, so the table shrinks as work lands." — a card that binds an owed element but forgets to delete its owed entry leaves a phantom gap row and an inflated count; nothing fails unless the bound brief id happens to collide with the owed id under P1 — add a check that no owed id is also a bound brief, or count owed rows against P1 in E-GAP.
+DEFER severity=LOW — "It adds a count line: gaps, with a task, NO TASK, not a gap." — the zero-gap output (a copy with every row bound) is unspecified; the section or count line may print 0 or an empty table, cannot see — acceptance pins 147 rows so no test exercises the empty case; state the zero-count behaviour and assert it once.
+DEFER severity=LOW — "TG2. Every task-N named has a card file under backlog/tasks/" with "(data: task-214)" — if TG2 scans every task-N token including ones inside a NO TASK bracket (data:, held:), a data-owner number with no card file goes red and blocks the build on a false failure — scan only the leading task token(s), skip bracketed ones.
+REJECT — "Rows run in the page's section order." and "Pending parts are grouped by (section, brief, role, task, why)." — a second `--write` looks like it could reorder or duplicate rows — grouping is deterministic from committed order, so a repeat run is a no-op against `--check`.
+
+VERDICT: PASS on error-path safety
+Paths walked: malformed report-page.json parse at loadInputs, untagged part (E-GAP), zero-gap / empty table, double-run of report-schema --write, count-line value fail-open, post-bind tag removal (phantom gap), retry/time-out (none: committed files only, no network, "No database is read."), double-submit (no runtime write or counted event; count is regenerated)   Unguarded: 2
+
+---
+⏱  48959ms (49.0s)
+📊 Tokens — total: 34921, input: 25788, output: 9133, reasoning: 8388

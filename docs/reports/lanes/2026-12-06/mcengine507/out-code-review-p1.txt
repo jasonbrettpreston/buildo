@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-07T12:31:03.721Z file_sha256=9f02f1b122410f36089b5b739be2495d3ccf42b1f06b0cee57b99c8dd055a374 prompt_sha256=f9549e21c3c1e97cee2d2790d05da151f812e32fecef525cb2aae88d25268795
+🔍 Lens review of docs/reports/lanes/2026-12-06/mcengine507/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+```
+BUG severity=<none>
+DEFER severity=NIT — docs/reference/logic-variables-registry.md:392 "Inserted by migration 340. CONSUMED by compute_maxbld_scenarios (scripts/lib/compute/compute-maxbld-scenarios.js, via ctx.config)." — the row's migration column reads "seed" and the migration-only count below stays 43, so a reader cannot tell which bucket the key falls in, and the two statements read as contradictory — reword to "seed row; migration 340 inserts it on databases that predate it" or drop the sentence
+DEFER severity=NIT — docs/reference/logic-variables-registry.md:392 "Default 50 (the load_ravines_max_detail_keys form), bounds [1, 200]." — the bounds are stated twice in the same file (column "1 – 200" and this sentence), so one can drift from the other — keep only the column and name the sibling key in prose
+REJECT — docs/reference/bylaw-layer2-input.json:5 "\"table_version\": \"c5971d8d9cb01a468b32340febd57ef623c500f27d3897b62a017459ead7c6cc\"" — a version move with "input_files": 1937 and "body_sha256" held looks like a partial regeneration — it is correct: only an existing file under scripts/seeds/bylaw changed content, so the filesHash moves while no input file is added and the regulations body is untouched, and maxbld-amendment-index.json carries the same new hash
+REJECT — docs/reports/2026-08-25-pilot1-assert-schema-assessment.md:517 "| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 25 not read; admin badges current |" — the "25 not read" figure did not move with the "+1 take effect" — correct: the one new key carries a badge (logic-variable-effect.json is regenerated in this change), so the cutover count rises by one and the not-read count is unchanged
+VERDICT: PASS on code correctness
+```
+
+---
+⏱  29345ms (29.3s)
+📊 Tokens — total: 38135, input: 32242, output: 5893, reasoning: 5419

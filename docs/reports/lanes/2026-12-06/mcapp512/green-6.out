@@ -1,0 +1,10 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/surfaceRenderer.smoke.test.tsx __tests__/openingScreens.golden.test.ts __tests__/maxbldAppGate.behaviour.test.tsx __tests__/signIn.behaviour.test.tsx
+
+
+Test Suites: 4 passed, 4 total
+Tests:       120 passed, 120 total
+Snapshots:   0 total
+Time:        1.065 s, estimated 2 s
+Ran all test suites matching __tests__/surfaceRenderer.smoke.test.tsx|__tests__/openingScreens.golden.test.ts|__tests__/maxbldAppGate.behaviour.test.tsx|__tests__/signIn.behaviour.test.tsx.

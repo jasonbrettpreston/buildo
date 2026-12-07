@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-06T16:35:22.226Z file_sha256=865f84bf10c03c7c389fb72d39b131a69ddfb020690a122460a74be9309f9089 prompt_sha256=dcbeb686908335c04333e29cc68f78b18490cefff7ae40e89930857b74a5a4a1
+🔍 Lens review of docs/reports/lanes/2026-12-06/mcapp512/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — SurfaceRenderer.tsx:213 "key: `${key}-tail-${occurrence}`" — `seen` is declared inside `brandSplit` (SurfaceRenderer.tsx:208 "const seen: string[] = []"), so each child starts at occurrence 1; a node with accentTail and two text children that each contain a brand word yields two siblings keyed `<key>-tail-1` under one parent Text, the same duplicate-key class round 1 set out to close — pass the child index into the call and key on `${key}-${childIndex}-tail-${occurrence}`.
+
+DEFER severity=LOW — authPage.ts:148 "tagline: `mt-[4px] w-full ${AUTH_PAGE.tagline}`" — cannot see AUTH_PAGE.tagline; if it already carries a margin-top (deviation 1 names a `-mt-5` in play for this line), the composed class string holds two margin-top utilities on one element and the winner is the generated CSS order, not the attribute order, so the 4 px gap is not guaranteed — strip any vertical margin from the base class or make the golden assert the composed string per line, not the class list.
+
+DEFER severity=NIT — SurfaceRenderer.tsx:235 "const accentTail = typeof n.props.accentTail === 'string' ? n.props.accentTail : null;" — every other prop of the node is passed through `resolveValue` (SurfaceRenderer.tsx:233 "props[k] = resolveValue(v, ctx);"), this one is read raw, so an accentTail written as a ref silently degrades to no two-tone instead of resolving or failing — resolve it with `resolveValue` and keep the `typeof === 'string'` guard.
+
+REJECT — SurfaceRenderer.tsx:208 "const seen: string[] = []" — an array whose pushed values are never read looks like dead data — only its length is consumed (`push` returns it) and report-no-maths (FE-05) bans the `+`/`+=` a plain counter would need, so this is the intended form, not dead code.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none (no CRIT or HIGH finding)
+
+---
+⏱  88302ms (88.3s)
+📊 Tokens — total: 61141, input: 40500, output: 20641, reasoning: 20160

@@ -6,15 +6,14 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-04T23:15:00Z'
+updated_date: '2026-12-06T19:05:00Z'
 labels:
   - McFrontend
   - R03
   - LANE-REPORT
 milestone: m-3
 dependencies:
-  - TASK-125
-  - TASK-126
+  - TASK-502
 references:
   - >-
     decision:RR-0646 RR-0652 RR-0653 RR-0654 RR-0655 RR-0656 RR-0657

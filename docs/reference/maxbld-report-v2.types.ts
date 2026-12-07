@@ -294,6 +294,10 @@ export type ReportV2Scenarios = {
     height_fit_pitched_m: number | null;
     /** Height (max) — catalogue:height_max_m (m) */
     height_max_m: number | null;
+    /** House interior floor area (whole house), pitched — catalogue:host_interior_pitched_sqm (m²) */
+    host_interior_pitched_sqm: number | null;
+    /** House interior floor area (whole house) — catalogue:host_interior_sqm (m²) */
+    host_interior_sqm: number | null;
     /** houseplex_bedrooms — catalogue:houseplex_bedrooms */
     houseplex_bedrooms: number | null;
     /** Main wall height — catalogue:main_wall_height_fit_m (m) */
@@ -378,6 +382,10 @@ export type ReportV2Scenarios = {
     storeys_fit_pitched: number | null;
     /** Storeys (max) — catalogue:storeys_max */
     storeys_max: number | null;
+    /** Suite size (up to), basement, pitched — catalogue:suite_interior_pitched_sqm (m²) */
+    suite_interior_pitched_sqm: number | null;
+    /** Suite size (up to), basement — catalogue:suite_interior_sqm (m²) */
+    suite_interior_sqm: number | null;
     /** total_floor_area_pitched_a_m2 — catalogue:total_floor_area_pitched_a_m2 (m²) */
     total_floor_area_pitched_a_m2: number | null;
     /** total_floor_area_pitched_b_m2 — catalogue:total_floor_area_pitched_b_m2 (m²) */

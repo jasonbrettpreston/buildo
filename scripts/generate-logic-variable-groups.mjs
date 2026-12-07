@@ -672,7 +672,8 @@ const GROUP_ORDER = [
       "compute_maxbld_scenarios_relief_frontage_max_m",
       "footprint_shape_factor",
       "compute_maxbld_scenarios_bbox_degree_divisor",
-      "compute_maxbld_scenarios_batch_size"
+      "compute_maxbld_scenarios_batch_size",
+      "compute_maxbld_scenarios_max_detail_keys"
     ]
   },
   {

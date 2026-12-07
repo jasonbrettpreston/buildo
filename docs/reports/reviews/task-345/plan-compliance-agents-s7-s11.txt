@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:05:29.709Z file_sha256=2a315573fb330239fd8c15ce00921d27c01214e11e067ed72b21a411454eeb95 prompt_sha256=13cd2abcc88c263acc5f2b051003704ff68a9ebdc0670e8e89e134a9a3373a30
+🔍 Lens review of docs/reports/reviews/task-345/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card AC#2 "Its count line reads 147 gaps (74 in the schema today plus 73 drawn by v3 and not in the schema): 94 with a task and 53 NO TASK. The Option 3 retirements owned by task-132 and the 7 not-a-gap rows are shown separately." — plan section 3 "The schema page holds the "Report gaps by section" header and the count line." plus section 2 "It adds a count line: gaps, with a task, NO TASK, not a gap." — the three numbers and the two separate groups are executable claims that no test or --check asserts, and the render spec has no category for the 6 Option 3 retirements, so AC#2 cannot be shown met (11.1) — make E-GAP assert the count line equals 147, 94, 53 and add the two separate groups (6 Option 3, 7 not-a-gap) to both the render spec and the test.
+
+BUG severity=HIGH — card AC#3 "TG1 to TG3, P1, E-GAP and proof-slice each go red at the parent, then green." — plan section 3 "TG2. Every task-N named has a card file under backlog/tasks/ (the existence read of proof-slice.logic.test.ts:46-55). No status is read, per the grounder." with "TG1 ... Red at the parent: no tags." — at the parent report-page.json carries no `task` key, so TG2's set of named tasks is empty and it passes vacuously, so AC#3 can never be met for TG2 and that lock is not red against its old shape (11.3) — put a non-empty tag assertion in TG2 so it is red at the parent, or strike TG2 from AC#3's red-at-parent list.
+
+DEFER severity=MED — 11.2 note "for a plan launch, it now leaves a committed record, docs/reports/reviews/<task>/FOLD-CHECK.md" and 11.2 note "for a plan launch, the plan grounder itself writes FOLD-CHECK.md, once, after the last fold of the plan" — plan C3 "The review records and MF-120.json, then the two-commit close (Spec 137 §7.2)." — FOLD-CHECK.md, which the launch gate requires, is named nowhere in the plan's paths or commits while GROUNDER-PLAN.md and TRIAGE-PLAN.md are — name docs/reports/reviews/task-345/FOLD-CHECK.md in C3 and state that the plan grounder writes it after the last fold.
+
+DEFER severity=MED — card AC#1 "The schema page shows "Report gaps by section", in report order, with a task or NO TASK on every row." with card Description "one row per gap and the task that owns it, or the words NO TASK" — plan section 2 "Pending parts are grouped by (section, brief, role, task, why). Owed entries come one per row." and "It gains the table, about 155 rows." — the 147 of AC#2 counts parts (72 waiting parts plus 2 owed plus 73 owed), grouping collapses parts into fewer rows, so the table cannot carry one row per gap and the row count is unpinned; "about 155" also does not reconcile with 147 plus 13 shown separately — say whether a row is a part or a group, pin the printed row count, and keep the count line counting parts.
+
+DEFER severity=MED — operator ruling "you need to use a generaotr or you will forget or miss some" — plan R4 "An element v3 draws without words and that nobody walked can still be missed. The table and the review are the check." and section 2 "The comparison that found the 73 elements is a one-off, and its output is hand-committed data." — the 73-entry census has no in-repo generator or check, so the generator ruling holds for the printed table only and the card's "so a gap with no task cannot be hidden or forgotten" fails for an element nobody walked — add a check that walks draft v3's drawn elements against report-page.json and fails on any element with no row or owed entry.
+
+DEFER severity=MED — 7.6 note "The task's Final Summary carries the round line and one line per CRITICAL, HIGH or MED finding." — plan C3 "The review records and MF-120.json, then the two-commit close (Spec 137 §7.2). The MF-120 queue status line is written by the orchestrator on the board, because the close commit holds records only." — C3 never requires the Final Summary round line or the one line per CRITICAL, HIGH or MED finding for the 63 round-1 findings — add the Final Summary block (round line plus one line per CRITICAL, HIGH and MED finding) to C3.
+
+MET — RR-0863 "task-67 joins task-345 and takes the dead label as joined" — plan section 2 — "proof-slices.json:12: blockedBy ["task-345", "task-67"] becomes ["task-345"]", and the proof-slice pin follows.
+MET — RR-0864 "the update goes section by section, in the report's order" — plan section 2 (c) table — owed entries and generated rows run summary, lot, o1 to o8, footer, in the report's order.
+MET — RR-0866 "What I want to know is which Task this is linked to" — plan section 2 render "section | element | waiting on | task" — every row carries its task id or NO TASK, and section 8 answers how the cards combine.
+MET — 11.1 "a data claim carries its query run" — plan section 2 "Data sources (trap 8): everything reads committed files only. No database is read." — no data claim is made, so no query is owed.
+MET — 11.4 "The failing tests ... are written INTO the plan" — plan section 3 — TG1 to TG3, P1, E-GAP and the proof-slice re-pin carry their red shapes, red plants and green conditions in the plan.
+MET — task-460 note "every rule list is off at output" — plan section 7 "Every rule list is off at output." — output review is the code-review lens, the commit hook's checks and one read-only grounder.
+REJECT — 7.3 "Round-2 always for money/pipeline-critical work" — the change is accused of running no plan round 2 — this card is schema, tests and docs, not money or pipeline data, and every listed round-1 finding is folded with none open.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 6
+Rules met: 11.4, 11.5
+
+---
+⏱  101314ms (101.3s)
+📊 Tokens — total: 48739, input: 25529, output: 23210, reasoning: 21708

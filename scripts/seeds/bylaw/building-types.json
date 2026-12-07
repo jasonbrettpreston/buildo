@@ -109,6 +109,26 @@
     "row": "units_max",
     "reason": "units_differ_from_phase2"
   },
+  "scenario_census": {
+    "$comment": "MB-119 (task-507; Spec 78 P5.11 (78:1298-1299) and §6.6 rules 1 and 8 (78:556); RR-0786 a, RR-0844 a, RR-0845): the step's scenario census, declared in data so the compute module and catalogue.js hold no name of it (Spec 133 arm L). A scenario is one lot x one entry of `types` (the six new-build types; the renovation types need an owner entry the batch holds none of, 78:742-746). P is the `permission_row` row of the entry's `permission_of` type; H is the entry's `principal_row` row (the principal envelope field). `counters` in role order: computed (the type emitted a row), permitted (P permitted), not_permitted (P not_permitted), not_buildable (P permitted and H not_buildable, once per scenario), not_evaluated (P not_evaluated, absent or outside the three words, or P permitted and H not_evaluated or absent): the five flat records_meta emits. `tallies` in role order: the not_permitted keys (P.reason: the clause, or lot_gate:<gate> as the stored row reads) and the not_evaluated keys (the reason, missing_input:absent_target for an absent row), each with its truncated flag, carried only in the detail of the INFO check row `check_id`, capped by the setting `cap_setting` (Spec 132 core.11, 124a R-EP; migration 340). `outcome_words` are the two scenario_status words (vocab.json) the census compares against. Read by scripts/lib/compute/maxbld/catalogue.js scenarioCensusViolations and the step compute censusDeclaration (fail closed: an absent or defective declaration throws).",
+    "permission_row": "permitted",
+    "counters": ["scenarios_computed", "scenarios_permitted", "scenarios_not_permitted", "scenarios_not_buildable", "scenarios_not_evaluated"],
+    "tallies": [
+      {"name": "not_permitted_by_clause", "truncated": "not_permitted_by_clause_truncated"},
+      {"name": "not_evaluated_by_reason", "truncated": "not_evaluated_by_reason_truncated"}
+    ],
+    "check_id": "scenario_census",
+    "cap_setting": "compute_maxbld_scenarios_max_detail_keys",
+    "outcome_words": {"not_permitted": "not_permitted", "not_buildable": "not_buildable"},
+    "types": [
+      {"type": "detached_house", "permission_of": "detached_house", "principal_row": "gfa_max_m2"},
+      {"type": "detached_houseplex", "permission_of": "detached_houseplex", "principal_row": "gfa_max_m2"},
+      {"type": "house_with_secondary_suite", "permission_of": "house_with_secondary_suite", "principal_row": "gfa_max_m2"},
+      {"type": "detached_house_garden_suite", "permission_of": "detached_house", "principal_row": "addon_main_gfa_m2"},
+      {"type": "detached_houseplex_garden_suite", "permission_of": "detached_houseplex", "principal_row": "addon_main_gfa_m2"},
+      {"type": "house_with_secondary_suite_garden_suite", "permission_of": "house_with_secondary_suite", "principal_row": "addon_main_gfa_m2"}
+    ]
+  },
   "gain": {
     "$comment": "D-2 a (MB-27 increment 4, operator 2026-11-11; Spec 69a M-379 dated note 2026-11-11; LC-33; Spec 78 P5.2 item 11, P5.10): the LC-33 gain of a type that names a `base_type`, computed by one generic comparison after the step's per-type loop. `fields`: each gain field is the type's catalogue row minus the base type's row of the same id (headline vs headline, same roof-form basis), NULL (not_evaluated, the non-computed row's reason propagating unchanged, or its status word) when either row is not computed or either type is not permitted. `reasons`: keyed by the releasing clause; a Phase 2 principal cell of the type that differs from the base type's is looked up by the clause (the winner unit) it carries; a mapped clause names its reason only if swapping that one cell into the base type's run changes a compared row (the \"actually bound\" test); any differing cell whose clause is not listed, and any differing roof-option cell, fails closed: the reasons row is not_evaluated with reason `fail_reason` (M-379 invariant, MB-64). The reasons row carries its closed words in `flags` (the text[] of P5.10), sorted, `none_word` when no reason binds.",
     "permission_row": "permitted",

@@ -1,0 +1,10 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/pageTable.logic.test.ts __tests__/surfaceRenderer.smoke.test.tsx __tests__/openingScreens.golden.test.ts __tests__/maxbldAppGate.behaviour.test.tsx __tests__/accountScreens.golden.test.ts __tests__/wallScreens.golden.test.ts __tests__/semiQuestionScreens.golden.test.ts __tests__/signIn.behaviour.test.tsx __tests__/daylightApp.test.ts
+
+
+Test Suites: 9 passed, 9 total
+Tests:       203 passed, 203 total
+Snapshots:   0 total
+Time:        1.976 s, estimated 5 s
+Ran all test suites matching __tests__/pageTable.logic.test.ts|__tests__/surfaceRenderer.smoke.test.tsx|__tests__/openingScreens.golden.test.ts|__tests__/maxbldAppGate.behaviour.test.tsx|__tests__/accountScreens.golden.test.ts|__tests__/wallScreens.golden.test.ts|__tests__/semiQuestionScreens.golden.test.ts|__tests__/signIn.behaviour.test.tsx|__tests__/daylightApp.test.ts.

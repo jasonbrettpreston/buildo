@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T13:19:06.304Z file_sha256=9812a12fefb802ebb1a59b036a9339e7b89b9bf9a2df569ec2ea051e15024a20 prompt_sha256=77a0a5b2916718902444228cae785a2707fe369ab5ae8afe4a3561940e7ce76c
+🔍 Lens review of docs/reports/reviews/task-496/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Scope item 3 "The checks the job must make: no existing value moved; the new rows per lot as counted at the plan stage; audit counts 0; lot 173273 reads rear_yard_fit_m 16.01136, wall_storeys_fit 2, main_wall_height_fit_m 5.236." — plan §3 "Every old row is expected to move, as in MB118 run 1, which moved all 624,325 rows" — the "no existing value moved" check is dropped outright and replaced by END_FP plus old-key-kept on an orchestrator dated note, with no operator verbatim voiding the line — keep the check or obtain an operator ruling on the card that voids it before plan-lock.
+
+BUG severity=HIGH — card Scope item 3 "audit counts 0" — plan §3 c3 "recorded only: addon_storeys_fit/fitted_storeys_above_max. This is carried from PLAN-496-v1 §1." — one (field, reason) pair is allowed a nonzero audit count, so "audit counts 0" is not enforced by the job — require 0 for that pair too, or name the operator ruling that permits it.
+
+DEFER severity=MED — card Scope item 2 "A test-stack rehearsal with the job and the real hooks (Spec 137 rule 9)" — plan §3 p0 "Then, in one transaction: DELETE, then \copy from the chosen start copy after checking its sha." — no pasted clause or ruling names wiping the test stack's 804,899 verified rows, re-applying 339 there, and leaving the stack in dev's start state ("After the rehearsal the test stack holds dev's start state with 339 applied.") — get an operator ruling for p0, or rehearse from the current test stack and record the reason.
+
+DEFER severity=MED — RR-0845 "GO-2 applies migration 340 first, then the recompute, both rehearsed together on the test stack" — plan §3 c2 "Then VACUUM FULL of parcel_maxbld_scenarios." and "It holds an ACCESS EXCLUSIVE lock on that one table for a few seconds." — a VACUUM FULL on dev's shared table is behaviour beyond the named 340 plus one recompute, and it fixes the storage figure Q1 turns on — name it in the GO scope the operator approvingly types, or leave it out of the dev run.
+
+DEFER severity=MED — card Scope item 1 "A job folder in the compute-run form (the planner block names the form: ~/Buildo-scratch/lanes-20261202/OPT-LANE-PHONE-RECORDS.md, RECORDS 4, lines 595-610)." — plan §3 "The blocks are ported from MB119-RECAP blocks/." — the named form document is never cited or checked; conformance is inferred from a precedent folder — cite RECORDS 4 lines 595-610 item by item and state met or deviated for each.
+
+DEFER severity=LOW — RR-0709 "ensure the right lane label and high prioirty in the queue" — plan §8 "Type stays build. Add the dependencies TASK-508 and TASK-130 (RR-0786 note on the card)." — the card-form step enumerates Files, type, dependencies, acceptance, tests and records, but never the lane label or queue priority, and the pasted card still reads "status: LATER" — add the label and priority change to the card-form step.
+
+REJECT — card Scope item 2 — dropped M14 order guard "The MB118-339 order guard on M14's pass (rehearse.zsh:20-21) is dropped as not relevant." — the clause's subject is the real hooks (step-validate, gate.mjs) which the plan runs, so the precedent harness's own guard is not what the clause protects.
+
+MET — RR-0845 — plan §3 c2 "340 by `scripts/migrate.js --only=340`, dry run first, only if APPLY_340=1." — 340 is applied before the single recompute pass, both inside the rehearsal.
+MET — RR-0786 c — plan §4 "There is no D7 record, loop record or recapture on dev." — one pass, no re-capture.
+MET — card Scope item 4 — plan §7 "`cd ~/Buildo-scratch/dbjobs/MB119-GO2 && export JOB_TARGET=dev GO='OPERATOR-GO MB119-GO2' && zsh -f blocks/start.zsh`" — typed GO, operator present, dblock held for the job's life.
+MET — card Scope item 3 lot 173273 — plan §3 c3 "round(rear_yard_fit_m, 5) = 16.01136, wall_storeys_fit = 2, main_wall_height_fit_m = 5.236".
+MET — card "Not in scope: production; migration 338" — plan §2 "338 is left unapplied on the test stack, because the compute does not read it".
+MET — RR-0696 item 4 — plan §3 "Folder: ~/Buildo-scratch/dbjobs/MB119-GO2." — the recompute is its own database card, split from task-486.
+MET — card Scope item 2 — plan §3 rehearse.zsh "Hooks in ~/Buildo-wt-dbj-340hk: step-validate --staged, and gate.mjs --ci --base e256c0d85".
+MET — RR-0786 b — plan §3 "ROWS_NEW 804,899 and per type 65/69/74/69/73/69" with 419 a lot — the widened 494/495/508/130/507 scope is carried.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 6
+Rules met: none
+
+---
+⏱  45888ms (45.9s)
+📊 Tokens — total: 26770, input: 16597, output: 10173, reasoning: 8860

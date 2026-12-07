@@ -1,0 +1,18 @@
+station: suite on 4ff6d0eb6 (origin/wf1/mb-rulings e256c0d85) -> /Users/brettpreston_macmini/Buildo-scratch/push-station/runs/4ff6d0eb6-20261206-131001
+== mcbylaws-gate
+   rc=0
+== step-validate-staged
+   rc=0
+== step-validate-all
+   rc=0
+== spec-split
+   rc=0
+== typecheck
+   rc=0
+== mobile-typecheck
+   rc=0
+== mobile-tests
+   rc=0
+== suite
+   rc=0
+STATION PASS 4ff6d0eb6 -> /Users/brettpreston_macmini/Buildo-scratch/push-station/pass/4ff6d0eb64893398594c46f6a80977f8abf4c440.pass

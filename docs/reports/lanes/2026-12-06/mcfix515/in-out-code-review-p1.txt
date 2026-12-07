@@ -1,0 +1,56 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:f24334e6ef642ff2c3bbcf68e696e37af139c57860aaf5ac54f53cad7c4a37a6 part 1 of 1 chunk 1 of 1
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/00-architecture/137_mcqueue.md","scripts/analysis/backlog-lane.mjs","src/tests/backlog/backlog-lane.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/00-architecture/137_mcqueue.md b/docs/specs/00-architecture/137_mcqueue.md
+index f56376c0cdd4f126096257f59bbafddfb3d2a786..084614e545a037ab9005b16f0c90cde401ead6cd 100644
+--- a/docs/specs/00-architecture/137_mcqueue.md
++++ b/docs/specs/00-architecture/137_mcqueue.md
+@@ -151,7 +151,7 @@ Dated note 2026-11-20 (M-246, prior text kept; task-399 FOLD.ADOPT, lane BL-OUTC
+ 
+ Dated note 2026-11-25 (M-246, prior text kept; RR-0477, decision-259; operator, verbatim, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2496 "batch items that touch the same files or the same kind of file and need no database step. Keep anything with a database step or its own operator question on its own card."): one card may hold several similar items under that test.
+ 
+-Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a, lane mctool483; operator, verbatim, RR-0679, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3476` "put the three practices above into the lane brief now, since they cost nothing to build", and RR-0683 (:3496) "Are your practices added to spec 08 or McLane - where do you keep these for reference?"): three lane practices, said in every generated brief (`scripts/analysis/backlog-lane.mjs`): (1) after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text and makes the board merges into the lane; (2) the orchestrator starts the separate grounder the moment the review inputs are committed, and the grounder file is checked (`node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>`) before the closing session; (3) a lane commits at a boundary, writes its next-steps file before its context runs out, and runs the station after each large commit, not once at the end. They are practices, not checks: no gate enforces them. Dated 2026-12-04 (task-498; RR-0751, verbatim "yes to both"): (4) the orchestrator runs the station suite on the last work commit, and the lane makes its review inputs only after STATION PASS on that commit; said in build and fix briefs.
++Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a, lane mctool483; operator, verbatim, RR-0679, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3476` "put the three practices above into the lane brief now, since they cost nothing to build", and RR-0683 (:3496) "Are your practices added to spec 08 or McLane - where do you keep these for reference?"): three lane practices, said in every generated brief (`scripts/analysis/backlog-lane.mjs`): (1) after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text and makes the board merges into the lane; (2) the orchestrator starts the separate grounder the moment the review inputs are committed, and the grounder file is checked (`node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>`) before the closing session; (3) a lane commits at a boundary, writes its next-steps file before its context runs out, and runs the station after each large commit, not once at the end. They are practices, not checks: no gate enforces them. Dated 2026-12-04 (task-498; RR-0751, verbatim "yes to both"): (4) the orchestrator runs the station suite on the last work commit, and the lane makes its review inputs only after STATION PASS on that commit; said in build and fix briefs. Dated note 2026-12-06 (M-246, prior text kept; task-515, lane mcfix515; operator, verbatim, RR-0820, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4327` "frozen yes - lane merges yes"): practice 1's last clause now reads "the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names", as sections 7.4 and 7.5 say.
+ 
+ ## 5. The weekly snapshot
+ 
+diff --git a/scripts/analysis/backlog-lane.mjs b/scripts/analysis/backlog-lane.mjs
+index b0f99bc04f4202eb0b0e51e9255eadfb7a33c649..562276c8b562a24b8b3312c7405eb306cb10dcf1 100644
+--- a/scripts/analysis/backlog-lane.mjs
++++ b/scripts/analysis/backlog-lane.mjs
+@@ -165,7 +165,7 @@ const { CONTEXT_SECTIONS, contextRound } = createRequire(import.meta.url)('../li
+ const MODEL_LINE = 'Model (RR-0385, decision-170): this lane is the building seat and runs on Opus; the reality-check, integration and regression seats and every grounder run on Sonnet; the review lenses are DeepSeek.'; // task-436 FINAL.1: the split in the brief (Spec 08 rule 9 dated note 2026-11-22)
+ // task-483 item 5b (RR-0679, RR-0683): the lane practices of the Spec 137 note 2026-12-02, four with task-498's practice 4 (RR-0751), text only, no check: 1 to 3 in every brief, 4 in build and fix briefs only
+ const PRACTICE_LINES = [
+-  'Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text and makes the board merges into the lane.',
++  'Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file, through the backlog CLI in its own worktree; the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names (RR-0820; Spec 137 7.4, 7.5).',
+   'Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed, and the grounder file is checked with `node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>` before the closing session.',
+   'Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary, write NEXT.md in the lane dir before the context runs out, and run the station after each large commit, not once at the end.',
+ ];
+diff --git a/src/tests/backlog/backlog-lane.logic.test.ts b/src/tests/backlog/backlog-lane.logic.test.ts
+index fc7486a51c352e7df606b8f953aa37cfd5c1c18a..5df8a8f61e3a80fa8d232bbb4694cd7c79e79f2d 100644
+--- a/src/tests/backlog/backlog-lane.logic.test.ts
++++ b/src/tests/backlog/backlog-lane.logic.test.ts
+@@ -397,11 +397,19 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
+   it('L2: every brief, build or record-only, holds lane practice lines 1 to 3; practice 4 is in build and fix briefs only', () => {
+     for (const e of [lensBrief('build', 'scripts/analysis/x.mjs, src/tests/'), lensBrief('record', 'docs/specs/00-architecture/08_agents.md')]) {
+       expect(e).toContain('Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file');
++      expect(e).toContain('the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names');
++      expect(e).not.toContain('makes the board merges into the lane');
+       expect(e).toContain('Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed');
+       expect(e).toContain('node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>');
+       expect(e).toContain('Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary');
+       expect(e).toContain('run the station after each large commit, not once at the end');
+     }
++    const specText = fs.readFileSync(path.join(ROOT, 'docs/specs/00-architecture/137_mcqueue.md'), 'utf8');
++    expect(specText.split('(M-246, prior text kept; task-515, lane mcfix515;').length - 1).toBe(1);
++    const note = specText.split('\n').find((l) => l.startsWith('Dated note 2026-12-02 (M-246, prior text kept; task-483 item 5a')) ?? '';
++    expect(note).toContain('the orchestrator sends rulings as text and makes the board merges into the lane;');
++    expect(note).toContain('RR-0820');
++    expect(note).toContain('the lane makes the board merges into its own worktree, of a board commit the orchestrator names');
+   });
+   // task-509 C2 (plan section 1(c)): the merge sentence of Spec 137 7.4 is a line of every brief; one parity assertion reads it from 7.4, so the two copies cannot drift
+   it('L3: every brief, build or record-only, holds the 7.4 merge sentence, read from Spec 137', () => {
+

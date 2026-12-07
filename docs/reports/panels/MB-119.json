@@ -1,0 +1,32 @@
+{
+  "task": "MB-119",
+  "item": "task-507: the five Spec 78 P5.11 scenario counters (scenarios_computed, scenarios_permitted, scenarios_not_permitted, scenarios_not_buildable, scenarios_not_evaluated) as flat records_meta emits, counted in the step's per-lot census pass over the six declared new-build types; the two breakdowns (not_permitted_by_clause, not_evaluated_by_reason) in the capped detail of one INFO check row scenario_census; the declaration as the scenario_census key of building-types.json; the setting compute_maxbld_scenarios_max_detail_keys (default 50, bounds 1 to 200) with migration 340 written and not applied. No row value moves; no user-facing number or page file changes.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-06",
+  "head": "prereg 1 (round 251, a8e422cdb); the build commit lands after the refused red attempt and the capture job MB119-RECAP",
+  "cards": [
+    "Operator, verbatim (RR-0786): \"This is approved as well.\"",
+    "Operator, verbatim (RR-0843): \"d and yes\" (the storage yes stands; the (d) half replaced by RR-0844)",
+    "Operator, verbatim (RR-0844): \"a\"",
+    "Operator, verbatim (RR-0845): \"yes and yes\""
+  ],
+  "plan": "The task-507 Implementation Plan (PLAN-507-v6, the folds of plan review round 1), reviewed by the repo review tool on docs/reports/reviews/task-507/context-r3.md (the plan lens set over the rule lists and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-507/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: plan section 6.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-06/mcengine507/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "MB119-RECAP: the whole-cohort witness re-capture on the test stack (migration 339 if absent and 340 applied, then undone), about 2.5 h, storage over the 1,650 MiB line reported and passing for this job (RR-0843)",
+    "task-496 (GO-2): migration 340 first, then the one recompute, rehearsed together on the test stack, then on dev on the operator's own typed GO (RR-0845, RR-0709)",
+    "task-264: the by-law lane line on the gated-lot reason (stored not_permitted:lot_gate:<gate> against the 124a CHAT-140 note and Spec 78 §6.6 rule 5)",
+    "the other Spec 78 P5.11 counters, the eight catalogue audit_counts and the not_evaluated_share WARN check (a line, not built)"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-06/mcengine507/",
+  "notes": []
+}

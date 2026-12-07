@@ -10366,6 +10366,16 @@
       "group": "Source Ingestion"
     }
   },
+  "compute_maxbld_scenarios_max_detail_keys": {
+    "default": 50,
+    "type": "number",
+    "min": 1,
+    "max": 200,
+    "description": "MB-119 (task-507; Spec 78 P5.11; Spec 132 core.11 and Spec 124a R-EP, a step-owned <slug>_max_detail_keys cap; RR-0844 a): how many keys each of the two scenario_census breakdowns (not_permitted_by_clause, not_evaluated_by_reason) carries in the detail of the scenario_census audit row of compute_maxbld_scenarios. Default 50 (the load_ravines_max_detail_keys form), bounds [1, 200]. A DISPLAY bound: the five scenario counts are always exact and each breakdown truncated flag says when it is a prefix (count desc, then key). Inserted by migration 340. CONSUMED by compute_maxbld_scenarios (scripts/lib/compute/compute-maxbld-scenarios.js, via ctx.config).",
+    "admin": {
+      "group": "Source Ingestion"
+    }
+  },
   "media_upload_max_bytes": {
     "default": 2000000,
     "type": "number",

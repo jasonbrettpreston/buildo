@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-07T16:05:29.717Z file_sha256=353a4ce91e022975fb586f9d79537bb04c0f7827504e4e3bf49adb9613382a23 prompt_sha256=c3640ccf9dcf6a9647f286a44f35fcbd120bba1444717bfcf20719568b61eca4
+🔍 Lens review of docs/reports/reviews/task-345/context-r3.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — Acceptance #2 "Its count line reads 147 gaps (74 in the schema today plus 73 drawn by v3 and not in the schema): 94 with a task and 53 NO TASK" vs plan §2(a) "After the fold there are 112 − 16 bound − 11 retired = 85 waiting parts" and "73 new owed entries" — the operator reads a total that cannot equal the rows printed (85 parts + 73 owed = 158, and the 16 bound and 11 retired are never subtracted from the 74), so the single number above the table mislabels it — compute the count from the exact grouped rows the table prints and reconcile 74 against 85 and the 94/53 split before lock.
+
+BUG severity=MED — plan "Note for task-519: you draw the strip on Options 1 to 4. Replace the o1 parts and the o2 to o4 owed entries tagged task-519 with bound parts in the same commit. The pointer is already gone." vs description "Option 2's \"Same projects as Option 1\" line." — after this card a person comparing Option 2 sees no project strip and no pointer, so the option shows no projects at all until task-519 lands — land the task-519 strip no later than this removal, or keep the pointer until the strip exists.
+
+DEFER severity=MED — plan §2(a) "NO TASK (cost wording or date) | 9 (open item 24)" and "The existing `why` texts are not rewritten." — the "waiting on" cell reads "open item 24" or "lawyer check", references the reader cannot resolve from the page, so a NO TASK row dead-ends the operator — keep the why but make the bracket carry a resolvable pointer, or record that the page expects the reader to know the item numbers.
+
+DEFER severity=LOW — plan §2 "The element name comes from the label part's page text, or from the owed entry's `why`." — owed rows may show a reason sentence in the "element" column while pending rows show a short name, so a reader scanning that column cannot rely on it being an element — verify a sample of owed rows renders an element name, not just its why.
+
+DEFER severity=LOW — description "five things draft v3 does not draw are gone:" then lists "the Lot coverage row and the Floor space index row ... the Confidence row ... the pill and the per-sq-ft line ... Option 2's ... line" (six items) and plan "report-page.json: 17 retired parts of about 200" — the summary's five, the six named items and the 17 retired parts do not agree, so a person cannot tell exactly what is removed — state one reconciled count of removed items.
+
+DEFER severity=LOW — description "a count line: gaps, with a task, NO TASK." vs Acceptance #2 "The Option 3 retirements owned by task-132 and the 7 not-a-gap rows are shown separately." — the page will show two more counted items than the design text names, so its count line departs from the approved three-part line — either keep to the three counts or have the design text updated to list all five.
+
+REJECT — plan "It prints task ids only, never their status, so a board status change cannot cause drift." — a reader cannot tell a done task from a blocked one, but this matches design "section | element | waiting on | task" which names no status column — matches the approved columns, status is design-silent and deliberately excluded.
+
+VERDICT: FAIL on the person's experience
+States checked: generated schema page populated, NO TASK row, report Options 1 and 2 after removals, Option 2 interim with no projects, schema error state (named ReportSchemaError, handled)   Dead ends found: 1
+
+---
+⏱  70718ms (70.7s)
+📊 Tokens — total: 39861, input: 25787, output: 14074, reasoning: 13248

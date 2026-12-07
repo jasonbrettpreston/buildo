@@ -1,0 +1,111 @@
+{
+ "$comment": "Pre-registration, task MF-103 (task-512, McApp card 10b, the later half of task-479 named in prereg-MF-103-1: the Opening page with the two-tone MaxBLD lockup at the mock size on the loading state and the small lockup on the other states, the house app icon with the two-tone MaxBLD beneath it, the adaptive icon and the native splash image, in Daylight; lane mcapp512), prereg 2, round 249 (claimed in ~/Buildo-scratch/ids/round-249), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109; loop-prereg.mjs soleOrWithOwnTaskFile) before any frontend path of task-512 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the newest prereg-MF-103-k.json at the PARENT of every commit that touches a frontend path. prereg-MF-103-1.json is not edited. Pre-registered by-law moves: none. No by-law, cost, engine, server, SQL or contract path is touched, so every CoA total below is copied by script from prereg-MB-118-2.json (round 248, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows of the same row MF-103, as prereg 1: FE-05 (no maths on the phone; the lockup split is a string split, no figure), FE-18 (every displayed field binds to a source; the wordmark and tagline stay the content rows of static-page.json), FE-31 (existing library components; no component is added, the two-tone tail is a nested Text drawn by the existing renderer), FE-36 (navigation is a route; no route moves). The surface moves the plan expects are in expected_other_moves.",
+ "schema": "coa-round-prereg-v1",
+ "round": 249,
+ "task": "MF-103",
+ "increment": "7",
+ "rules": [
+  "FE-05",
+  "FE-18",
+  "FE-31",
+  "FE-36"
+ ],
+ "rulings": [
+  "RR-0785 (MD:4117, \"All of these are approved - let's see the new icon\"): the Opening wordmark is two-tone; the mock large size 44/50; the three ownerless phone pages are one line on task-510; the image script under scripts/surfaces",
+  "RR-0786 (MD:4123, \"This is approved as well.\"): the icon preview ~/Buildo-scratch/mcfrontend/task-512-preview/icon-preview.html",
+  "RR-0783 (MD:4104, \"the brand MAxBld will appear beneath the icon as part of it. As well as the name beneath the app itself.\")",
+  "RR-0782 (MD:4098): task-479 later half as the next phone card",
+  "RR-0575 (MD:2971, \"(1) APP SLpash page in Daylight on MaxBLD Small Pages with one addition make the MaxBLD bigger and tighten the spacing with LOT Intelligence\")",
+  "RR-0508 (MD:2642), for the BLD colour only",
+  "RR-0546 (MD:2824, \"Every web or app page is in Dayligtht - no confusion\")",
+  "RR-0605 item 4 (MD:3110, \"4. keep system font\")"
+ ],
+ "plan_ref": "backlog task-512 Implementation Plan (PLAN-512-v4 with the folds of plan review rounds 1 and 2); docs/reports/reviews/task-512/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "commit C1: mobile/__tests__/pageTable.logic.test.ts (headings, accentTail, centre absent-field equality); mobile/__tests__/surfaceRenderer.smoke.test.tsx (the accentTail split); mobile/__tests__/openingScreens.golden.test.ts (classes per state, the two-tone wordmark)",
+  "commit C2: src/tests/surfaces/brand-images.logic.test.ts (geometry, two-tone per builder, circles, planted defects)",
+  "commit C3: mobile/__tests__/appIcon.test.ts (the splash entry with image and imageWidth, splash-lockup.png); src/tests/surfaces/brand-images.logic.test.ts (pixel facts)",
+  "commit C4: src/tests/infra/surface-registry.infra.test.ts (census and descriptor equality, unedited)"
+ ],
+ "expected_other_moves": [
+  "mobile_parcel_opening.descriptor.json and its census row: the wordmark line is two-tone; the six Opening goldens and the mobile goldens copy move with the descriptor fingerprint",
+  "overlay_account_linking_sheet.descriptor.json and its census row: why texts and evidence point at useProviderSignIn.ts; the two generated 127 pages follow",
+  "mobile/assets icon.png, adaptive-icon.png and the new splash-lockup.png from scripts/surfaces/brand-images.ts; app.json splash entry gains image and imageWidth",
+  "Spec 117 sections 5 and 6 gain dated notes"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every golden and oracle file; report-presentation.json, report-page.json and page-text.json; every server, SQL and contract file"
+}
