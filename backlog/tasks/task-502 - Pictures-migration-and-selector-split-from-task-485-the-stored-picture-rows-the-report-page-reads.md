@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-07T18:36:00Z'
+updated_date: '2026-12-07T20:09:00Z'
 labels:
   - LANE-RECORDS
   - McFrontend
@@ -14,6 +14,12 @@ labels:
 milestone: m-3
 dependencies:
   - TASK-484
+references:
+  - docs/reports/reviews/task-502/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-502/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-502/seat-integration-1.md
+  - docs/reports/reviews/task-502/seat-reality-check-1.md
+  - docs/reports/reviews/task-502/seat-regression-1.md
 priority: high
 type: build
 ordinal: 3990
@@ -501,6 +507,59 @@ Acceptance:
 - The report page is unchanged.
 
 Questions: none for the operator: Q1 is answered by RR-0877. Later, only the operator's typed GO (RR-0709) and, if the measured size is over the bound, one size ruling.
+
+Plan review round 1: 72 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-502/GROUNDER-PLAN.md; triage docs/reports/reviews/task-502/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 HIGH folded media_assets has exa
+plan-compliance-inc-1#2 MED folded a member_pitched cat
+plan-compliance-inc-1#3 MED folded A separate concept l
+plan-compliance-inc-1#4 MED folded Any other role value
+plan-compliance-inc-1#5 MED folded A mismatch is a job
+plan-compliance-inc-1#6 MED folded route.ts: the INSERT
+plan-compliance-ms-1#1 HIGH folded a pinned literal 13-
+plan-compliance-ms-1#2 MED folded the most specific ma
+plan-compliance-ms-1#3 MED folded rule NULL at two pos
+plan-compliance-plan-protocol#1 HIGH folded the :67 column list
+plan-compliance-plan-protocol#2 MED folded an insert with route
+plan-compliance-step-132#1 HIGH folded dev c3 then confirms
+plan-compliance-step-132#2 MED folded No frontage selector
+plan-compliance-step-132#3 MED folded Sets are filtered by
+plan-compliance-step-132#4 MED folded Today's upload route
+plan-compliance-surface-136#1 MED folded A concept for pitche
+plan-compliance-surface-136#4 MED folded New arm (g), the rou
+plan-engineering-eng-all#4 MED folded src/tests/surfaces/r
+plan-error-paths#3 HIGH folded The function media_a
+plan-error-paths#4 MED folded Who catches ImageSel
+plan-error-paths#5 MED folded A null or unmatched
+plan-security#1 MED folded a role 'blueprint' s
+plan-ux#1 MED folded a description that o
+plan-ux#2 MED folded The delete route del
+plan-ux#3 MED folded corner beats storeys
+plan-ux#4 MED folded storeys null, 1 and
+integration#1 HIGH folded the 11 names, then r
+integration#2 HIGH folded docs/reports/generat
+integration#3 HIGH folded the inventory pair d
+integration#4 MED folded Until task-485 reads
+integration#5 MED folded arms at :60 goes fro
+integration#6 MED folded above every claimed
+integration#7 MED folded j341.zsh sets GENSCH
+integration#8 MED folded Before the first blu
+integration#9 MED folded ImageFacts gains an
+reality-check#1 HIGH folded NEW.concept_asset_id
+reality-check#2 HIGH folded CONSTRAINT media_ass
+reality-check#3 MED folded The caller passes st
+reality-check#4 MED folded so a less specific s
+reality-check#5 MED folded ending 'role text NO
+reality-check#6 MED folded the picture tuner's
+reality-check#7 MED folded at or above edge k a
+reality-check#9 MED folded it prints the rows b
+regression#1 HIGH folded list.ts (:79), the F
+regression#2 HIGH folded each function keeps
+regression#3 MED folded The route's duplicat
+regression#4 MED folded refuses changing a c
+regression#5 MED folded the :86 regex adds r
+regression#6 MED folded It uses the concept
+regression#7 MED folded falls back to the co
+regression#10 MED folded The retired or unown
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes

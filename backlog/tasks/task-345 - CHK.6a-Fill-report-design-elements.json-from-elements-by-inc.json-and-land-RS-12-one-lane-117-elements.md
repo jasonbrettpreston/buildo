@@ -4,10 +4,11 @@ title: >-
   Report page schema: every gap in the approved report gets its task, shown in
   one generated table (summary, lot information, Options 1 to 8, footer).
   Task-67 is joined into this card.
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport345'
 created_date: '2026-11-19T20:36:00Z'
-updated_date: '2026-12-07T16:51:00Z'
+updated_date: '2026-12-07T20:17:00Z'
 labels:
   - F
   - plan:CHK.6
@@ -30,6 +31,13 @@ references:
   - docs/reports/reviews/task-345/seat-integration-2.md
   - docs/reports/reviews/task-345/seat-reality-check-2.md
   - docs/reports/reviews/task-345/seat-regression-2.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-F backlog/docs/increments/doc-1 - Increment-F-requirements.md
+  - compliance:ms-F backlog/milestones/m-0 - increment-1·a-foundations-[f].md
 priority: high
 type: build
 project: McIncrement
@@ -489,4 +497,6 @@ Dated note 2026-12-07 (orchestrator record; RR-0860, ~/Buildo-scratch/queues-202
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-345-v3 replaces v2. The operator withdrew the separate-list form (RR-0863) and ruled the simple form on the existing page schema, whole report, one pass (RR-0866), with scope = what draft v3 draws plus later rulings and two new cards for the no-task gaps, task-518 and task-519 (RR-0867). The plan was written from generated lists (~/Buildo-scratch/lanes-20261207/mcreport345/generated-gaps.tsv; his words: "you need to use a generaotr or you will forget or miss some") and the grounder Heron-Rule-P345 checked the gap list first (grounder-gap-list.txt, nine corrections, all folded). The title, type and dependencies are set with it: task-503 replaces task-62 (DONE). Task-67 joins this card.
 
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-345-v4 replaces v3 after plan review round 2 (nine lens outputs, 46 findings; three seats, 24 findings; grounder Wren-Rule-P345R2 ruled all 70, fold required). The operator approved the grounder's three recommendations (RR-0868, verbatim "TASK 345 recommendations approved."): the rows draft v3 does not draw are kept and marked not a gap, nothing is retired by this card; the size-sheet Confidence line stays NO TASK; no repo check against the v3 mock; task-132 runs behind this card. The round 2 grounder file was placed by the orchestrator byte for byte on his yes (RR-0869; the RR-0826 route) and confirmed by the grounder by sha256 29c59806e631.
+
+2026-12-07 taken on the board at lane launch (lane mcreport345, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport345, branch wf2/mcreport345), RR-0240
 <!-- SECTION:NOTES:END -->
