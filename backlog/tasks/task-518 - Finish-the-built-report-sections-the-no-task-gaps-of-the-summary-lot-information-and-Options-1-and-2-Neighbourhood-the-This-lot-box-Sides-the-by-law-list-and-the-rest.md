@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport518'
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-07T22:06:00Z'
+updated_date: '2026-12-07T22:19:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -410,4 +410,8 @@ Correction to the line above (same day, prior text kept): the §11b.3 row mobile
 2026-12-07 station run 2 on 8b742cf53: mobile-tests green (the phone block passes); suite failed 2 cases in surface-conformance C-12 (ReportPage.tsx C-8 structural findings 187, pinned 186): the planned re-pin (plan section 3, 'surface-conformance: re-pinned'), now made with a dated comment, C-8 186 -> 187, C-2b unchanged.
 
 2026-12-07 output review round 1 (lane mcreport518): STATION PASS on c48c12d3e (~/Buildo-scratch/push-station/pass/c48c12d3eadcac8fa6a0cd5c701584d5404faf4a.pass; runs 1 and 2 failed and were fixed test-only: the phone 375 px case and the planned C-12 re-pin). Context docs/reports/reviews/task-518/context-r3.md (backlog-brief.mjs). The whole-range diff (check-lane-close.mjs --review-diff task-518: 38 files, 196,197 characters) was cut by lens-input at file boundaries into three parts (p1 93,311, p2 96,475, p3 9,695 bytes with the template and context); the plan's GUESS was 80,000-110,000 in two parts, the measured range is larger (Spec 135 25,127, report-page.json 23,232, the schema page 16,771, the system map 11,628), so the part count exceeds Spec 137:209's two: reported to the orchestrator, not re-cut by hand. The code-review lens ran once per part; 14 findings (MED 6, LOW 6, NIT 2) in FINDINGS.md, none triaged: grounder owed.
+
+2026-12-07 output review round 1 fix (grounder Sonnet-Rule-O518, read at 892942eae: 10 CONFIRMED, 4 REJECTED; all four deviations ACCEPTED): one test-only fix commit over three test files. mobile/__tests__/reportPage.behaviour.test.tsx: partText throws naming the part when it is missing (p1#2); the Neighbourhood label index is hoisted and asserted 0 or more in both states (p1#3). src/tests/surfaces/report-neighbourhood-source.logic.test.ts: rs1 asserts the RS-1 gate exists (p2#1); the scripted query of facts checks it is sent the parcels statement (p2#2); key() asserts the binding is found (p2#3). src/tests/surfaces/report-page.ui.test.tsx: not-null assertions on the lot section and the row.source element, src used plainly (p3#1, p3#6); the F2 and F16 parts asserted defined before .text (p3#2); the task-518 NO_WRAP width branch widened to any w-, min-w- or max-w- class (p3#3; ReportPage.tsx lot_facts carries none). p2#4 (NIT, project.ts) piled: no src edit, so the round-1 outputs stand under the test-only round skip (ROUND2.testOnlySkip) once STATION.pass of the fix is committed.
+
+2026-12-07 dated note (deviation 4, the task-503 form): the phone behaviour block (task-518 About this lot and the footer on the phone, mobile/__tests__/reportPage.behaviour.test.tsx) is outside the web pre-commit related run, so its red is by reading (docs/reports/red-evidence/MF-121/lot-footer-red.txt) and its green is at the station (STATION PASS c48c12d3e, and the station run on the round-1 fix commit). The output review ran in three parts (lens-input cut of a 196,197-character diff), where Spec 137:209 allows two at most; the operator's once-per-card size ruling has been asked (recommended: three parts accepted for task-518 only, the RR-0830 form); the close waits on it.
 <!-- SECTION:NOTES:END -->

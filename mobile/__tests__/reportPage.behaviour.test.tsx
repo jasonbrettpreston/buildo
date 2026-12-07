@@ -384,7 +384,9 @@ describe('task-518 About this lot and the footer on the phone', () => {
   const lotTexts = (): string[] => within(screen.getByTestId('report-lot')).getAllByText(/.+/).map((n) => String(n.props.children));
   const partText = (state: string, brief: string, role: string): string => {
     const lot = view(state).sections.find((s) => s.id === 'lot');
-    return String(lot?.parts.find((p) => p.brief === brief && p.role === role)?.text);
+    const part = lot?.parts.find((p) => p.brief === brief && p.role === role);
+    if (part === undefined || part.text === undefined) throw new Error(`${state}: no lot part ${brief} ${role}`);
+    return String(part.text);
   };
   it('page_v21: "City lot record" is drawn right after the Lot size value', () => {
     show('page_v21');
@@ -395,13 +397,18 @@ describe('task-518 About this lot and the footer on the phone', () => {
   });
   it('page_v21: the Neighbourhood row shows the stored name; page_all_null: it shows the dash', () => {
     show('page_v21');
+    const label = PAGE_TEXT['lot.neighbourhood'] as string;
     let texts = lotTexts();
-    expect(texts[texts.indexOf(PAGE_TEXT['lot.neighbourhood'] as string) + 1]).toBe(partText('page_v21', 'F16', 'row.value'));
+    let at = texts.indexOf(label);
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(texts[at + 1]).toBe(partText('page_v21', 'F16', 'row.value'));
     expect(partText('page_v21', 'F16', 'row.value')).not.toBe('Not yet available');
     screen.unmount();
     show('page_all_null');
     texts = lotTexts();
-    expect(texts[texts.indexOf(PAGE_TEXT['lot.neighbourhood'] as string) + 1]).toBe('—');
+    at = texts.indexOf(label);
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(texts[at + 1]).toBe('—');
   });
   it('the footer reads "© MaxBLD", with no pending text', () => {
     show('page_v21');

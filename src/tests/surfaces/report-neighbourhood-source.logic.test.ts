@@ -38,7 +38,11 @@ const RS: Json = await import(pathToFileURL(path.join(ROOT, 'scripts/analysis/re
 const KIND = 'neighbourhoods';
 const FIELD = 'neighbourhood_name';
 const fresh = (): Json => structuredClone(RS.loadInputs(ROOT));
-const rs1 = (inputs: Json): Json => RS.evaluate(inputs).gates.find((g: Json) => g.id === 'RS-1');
+const rs1 = (inputs: Json): Json => {
+  const gate = RS.evaluate(inputs).gates.find((g: Json) => g.id === 'RS-1');
+  expect(gate, 'the RS-1 gate of report-schema.mjs').toBeDefined();
+  return gate;
+};
 const declFields = (): Json[] => (readJson('scripts/surfaces/_schema/report-v2.decl.json').sections as Json[]).flatMap((s) => s.fields as Json[]);
 const nameField = (inputs: Json): Json => inputs.decl.sections.flatMap((s: Json) => s.fields).find((f: Json) => f.name === FIELD);
 /** The parcels statement of the stored read, whitespace squashed. */
@@ -130,8 +134,18 @@ describe('(e) the F16 value part is bound, and a lot with no name shows the dash
 
 describe('(f) the stored read and the producer send the name as stored; no name, no value', () => {
   const STAMP: LotStamp = { lot_gate: null, table_version: 'T518', evaluator_version: 'T518' };
-  const key = (): string => (pageBindings().find((b) => b.field === FIELD) as { key: string }).key;
-  const facts = async (row: Json) => readLotFacts({ query: (async () => ({ rows: [row] })) as never }, 'T518-LOT');
+  const key = (): string => {
+    const binding = pageBindings().find((b) => b.field === FIELD);
+    expect(binding, `the page binding of ${FIELD}`).toBeDefined();
+    return (binding as { key: string }).key;
+  };
+  // The scripted query answers the parcels statement only; any other statement the read sends fails the case by name.
+  const facts = async (row: Json) => readLotFacts({
+    query: (async (sql: string) => {
+      expect(sql.replace(/\s+/g, ' '), 'readLotFacts sent a statement other than the parcels read').toMatch(JOIN);
+      return { rows: [row] };
+    }) as never,
+  }, 'T518-LOT');
   const project = (name: unknown) => projectStoredPage({ lot: { id: 518, parcel_id: 'T518-LOT', address: null, zoning: null, columns: { lot_size_sqm: '300', 'neighbourhoods.name': name } }, stamp: STAMP, rows: [], current: CURRENT_SEED_SHAS }).response.values;
   it('a planted parcels row with neighbourhood_name reaches the lot facts as neighbourhoods.name, and the page as stored', async () => {
     const lot = await facts(makeStoredParcelRow({ parcel_id: 'T518-LOT', neighbourhood_name: 'Annex (95)' }));

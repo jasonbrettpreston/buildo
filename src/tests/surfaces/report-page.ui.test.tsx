@@ -376,16 +376,24 @@ describe('T8 task-506: the neighbours answer wraps inside the question box at 37
 // Lot size value on every target, and at 375 px it and the neighbourhood name wrap inside their row. jsdom draws no layout, so the class case is asserted
 // (the T8 form above): from the F2.1 element and from the F16 value up to the lot section, no element fixes a width, forbids wrapping or scrolls sideways.
 describe('T8 task-518: City lot record and the neighbourhood name in About this lot', () => {
-  const NO_WRAP = /^(min-|max-)?w-(\d|\[)|^whitespace-nowrap$|^truncate$|^overflow-x-|^text-nowrap$/;
+  // Any fixed width class (w-*, min-w-*, max-w-*: w-fit, w-screen, min-w-max as well as numbers and brackets), unlike the T8 task-506 form above.
+  const NO_WRAP = /^(min-|max-)?w-|^whitespace-nowrap$|^truncate$|^overflow-x-|^text-nowrap$/;
   for (const target of TARGETS as string[]) {
     it(`${target}: City lot record follows the Lot size value inside its row, and nothing from it or the neighbourhood value up to the section stops the wrap`, () => {
       const { container } = mount(target);
-      const lot = container.querySelector('[data-section="lot_facts"]') as HTMLElement;
-      const src = lot.querySelector('[data-part="row.source"]') as HTMLElement;
-      expect(src?.textContent).toBe('City lot record');
+      const lotEl = container.querySelector('[data-section="lot_facts"]');
+      expect(lotEl, `${target}: the lot_facts section`).not.toBeNull();
+      const lot = lotEl as HTMLElement;
+      const srcEl = lot.querySelector('[data-part="row.source"]');
+      expect(srcEl, `${target}: the row.source part`).not.toBeNull();
+      const src = srcEl as HTMLElement;
+      expect(src.textContent).toBe('City lot record');
       const parts = (view(target).sections as Json[]).find((s) => s.kind === 'lot_facts')!.parts as Json[];
-      const size = parts.find((p) => p.brief === 'F2' && p.role === 'row.value') as Json;
-      const f16 = parts.find((p) => p.brief === 'F16' && p.role === 'row.value') as Json;
+      const size = parts.find((p) => p.brief === 'F2' && p.role === 'row.value') as Json | undefined;
+      const f16 = parts.find((p) => p.brief === 'F16' && p.role === 'row.value') as Json | undefined;
+      expect(size, `${target}: the F2 value part`).toBeDefined();
+      expect(f16, `${target}: the F16 value part`).toBeDefined();
+      if (!size || !f16) return;
       expect(src.previousElementSibling?.textContent ?? src.parentElement?.previousElementSibling?.textContent).toBe(size.text);
       const value = [...lot.querySelectorAll('[data-part="row.value"]')].find((e) => e.textContent === f16.text) as HTMLElement;
       expect(value, target).toBeDefined();
