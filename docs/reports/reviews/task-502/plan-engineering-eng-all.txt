@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-07T17:00:04.523Z file_sha256=47d12b495c6133a355663eabf78d264cf615cf77a0b04cb3c8b7aff443590f79 prompt_sha256=87804ab4d869bcc31435defbd4e138476d091a3ebc69eaffffc100bb9e163064
+🔍 Lens review of docs/reports/reviews/task-502/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — §3.2 Migration Rollback Safety "Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback." — PLAN-502-v2 §1 "The DOWN block is commented (manual), in the 300 form." — the reversal lives only in the job's r-restore block, so `migrate.js` rollback of 341 cannot undo the two columns, the three CHECKs, the rebuilt index or the five settings rows — write an executable `-- DOWN` that drops both columns and the three constraints, restores the 300 kind CHECK and index definition, and deletes the five logic_variables keys, leaving only the confirmation text as a comment.
+
+BUG severity=HIGH — §11 Plan Compliance Checklist "If Database Impact = YES: ... `src/tests/factories.ts` updated with new fields (§5.1)" — NONE (neither the Files line nor C2/C3 names src/tests/factories.ts) — Database Impact is YES (two columns, three CHECKs, one self-FK) yet no factories.ts update is planned, so T-M2's inserts risk the untyped inline mocks §5.1 bans — add a typed media_assets factory carrying role and blueprint_asset_id in C2 and state that T-M2 imports it.
+
+BUG severity=HIGH — §11 Cross-Layer Contracts Check "Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files (§12.10)" — PLAN-502-v2 §1 "report_image_lot_size_edge1_m2 | 92.90 | 1000" — the five band edges are literals in migration 341 and again in scripts/seeds/logic_variables.json, with no _contracts.json key and no contracts.infra.test.ts row planned — add the five keys to _contracts.json, add the consumer-mapping row to src/tests/contracts.infra.test.ts, and have T-M1 assert seed and migration agree through that source rather than by repeating the numbers.
+
+DEFER severity=MED — §5.5 Test-Layer Map "a change that adds a schema constraint AND a value-derivation AND a generated artifact needs all three of DB-replay + regression-lock + parity" — PLAN-502-v2 §2 "selectImage gains a role filter and keeps MF-38's one main image per option." — DB-replay (media-assets.db.test.ts) and parity (control-panel re-pin) are planned, but no `*.regression.test.ts` locks MF-38's one-main-image-per-option or the concept-never-returned behaviour that the C1 re-pin of :32 can quietly retire — add one regression test pinning both behaviours before the logic pin is rewritten.
+
+DEFER severity=MED — §11 "`npm run typecheck` planned after `db:generate` (§8.2)" — PLAN-502-v2 §3 "schema.ts and relations.ts gain media_assets, hand-followed for that table only." — schema.ts is hand-edited with no db:generate and no `npm run typecheck` anywhere in C0 to C3, so a hand-listing that diverges from the introspect reaches the station uncaught — add `npm run typecheck` plus a diff of the C3 listing against the test-stack introspect to C3 and to the kept-green list.
+
+DEFER severity=MED — §12.8 SQL Linting & Migration Safety "All NEW migration files must pass `sqlfluff lint --dialect postgres`" — PLAN-502-v2 §4 "Kept green: media-contract (no contract change), the admin-media infra and security tests, src-sql-ledger (no src SQL changes), control-panel after the re-pin, and logic-var-admin-declarations." — migration 341, which drops and recreates an index and rewrites a CHECK, is gated by neither sqlfluff nor validate-migration.js in any planned step — add both gates to C2 and name them in the kept-green list.
+
+DEFER severity=MED — §12.12 Property-Based Tests "Pure functions with arithmetic invariants ... MUST have at least one `fast-check` property test asserting the invariant" — PLAN-502-v2 §4 "each edge is tested one cent below, at and above it (92.89, 92.90, ... 464.52)" — the lot_size_band classifier is a pure threshold comparator whose ordering invariant (a smaller lot never lands in a higher band, five edges strictly rising) is only example-tested — add one property test under src/tests/property/ for monotonicity and the six-band partition.
+
+MET — §5.3 Red-Green Test Cycle "You MUST write and run a failing test (Red Light) BEFORE writing any feature or fix code" — PLAN-502-v2 §5 C1 "T-M1, T-M2 and T-S, red." ships before C2 writes the migration, seed and selectors.
+MET — §12.10 Real-DB Integration Tests "Every NEW migration that adds a CHECK constraint, FK with cascade, or PostGIS expression MUST land with a `*.db.test.ts` file under `src/tests/db/`" — src/tests/db/media-assets.db.test.ts (T-M2) exercises the concept-only CHECK, blueprint-concept CHECK, role default and ON DELETE SET NULL on the pinned image.
+MET — §5.2 Test File Pattern "`*.infra.test.ts` | API routes, DB queries, external calls" — src/tests/migration-341-media-assets-picture-role.infra.test.ts (T-M1) carries the migration-text assertions plus the index-without-role and third-role plants.
+MET — §5.2 parity battery "generated doc ↔ generator (the drift guard)" — C2 names each generator (generate-logic-variable-groups, generate-logic-variable-effect, generate-logic-vars-docs, rule-lists.mjs page) and re-pins control-panel.logic.test.ts.
+
+REJECT — §10.2 "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`" — accused of a frontend card editing migrations/341 and scripts/seeds — this is the split-out database card itself (RR-0477), not a frontend feature WF, and §10.2's next bullet permits a column a feature genuinely requires.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 30   Unmet: 7
+
+---
+⏱  46211ms (46.2s)
+📊 Tokens — total: 34713, input: 22995, output: 11718, reasoning: 10289

@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T17:00:04.522Z file_sha256=bf76496fef9e7980c08635f1711d8bee24f26a4d0bd975c6288c8a7ebfec728c prompt_sha256=6343b3898825572a804646705d6c1a6bbb9a4dadd5a22d41beb6bff769aa89bb
+🔍 Lens review of docs/reports/reviews/task-502/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Scope 3 "schema.ts and relations.ts gain media_assets, hand-followed for that table only. The source is the test-stack introspect after the rehearsal; dev c3 then confirms the same column set after the GO." — plan c1 / plan c3 "media_assets has exactly its 11 columns" and "14 columns" — the two counts cannot both hold: 11 catalogued columns plus role and blueprint_asset_id is 13, so c3’s post-GO assertion fails and AC #11 ("schema.ts lists media_assets as dev's c3 reports it") cannot be confirmed — restate C3 and c3 as 13 columns, or name and add the third column the migration would then need.
+DEFER severity=MED — card Scope 2 "A new pure selectConcepts returns a chosen concept set's pictures in position order." — plan "returns the most specific matching concept set's images in position order, or []" and "Placing lot_size_band last is a choice: no ruling orders it" — the specificity pick and the four-way precedence are behaviour no pasted clause names, and the card says the set is chosen, not computed — make selectConcepts take the caller's chosen set and keep precedence out of the surface, or get the order ruled before lock.
+DEFER severity=MED — AC #10 "Today's upload route still inserts a picture, and it reads 'main'." — plan T-M2 "an insert without role reads 'main'" against the index "NULLS NOT DISTINCT WHERE kind = 'report_image'" and "The upload route never writes rule" — no T-M2 case inserts a rule-NULL report_image row, so the tightened NULLS NOT DISTINCT key could start refusing today’s upload path and nothing would catch it — add T-M2 cases for rule NULL at two positions and rule NULL twice at one position.
+DEFER severity=LOW — AC #7 "picks main pictures by fitted storeys and corner" — plan T-S "the storeys member resolves to catalogue:storeys_fit through the RS-1 resolvers" — T-S enumerates edges, role filter, selectConcepts and plants, but names no case that selects a main picture by storeys and corner values — name two T-S cases, storeys_fit 2 vs 3 and is_corner_lot true vs false.
+DEFER severity=LOW — RR-0652(b) "we also need a place to load these for specific - ie detached house - pitched roof, stories, small lot size, corner lot, style" — plan Scope 1 "role: text, NOT NULL, DEFAULT 'main'" and "blueprint_asset_id: uuid NULL" — no pasted line says where a concept row’s roof form, storeys, band or corner are carried, though the new index key already includes rule — add one line naming rule as the concept set key that carries those four dimensions, and pin it in T-M1.
+REJECT — RR-0652(b) and RR-0654 item 5 (style among the concept dimensions) — the change defers and refuses "style" — not a miss: the card’s Scope 2 and AC #9 name the deferral, and RR-0652(b) itself counts "4 dimensions".
+MET — RR-0632 — plan "CONSTRAINT media_assets_blueprint_concept_only CHECK (blueprint_asset_id IS NULL OR role = 'concept')" — blueprint links exist only on concept rows, and role 'concept' is itself confined to kind report_image by the concept check.
+MET — IMG-1 b — plan edge table 92.90, 185.81, 278.71, 371.61, 464.52 — six bands over the five named edges, each value equal to sq ft x 0.09290304 rounded half-up, matching AC #4 exactly.
+MET — RR-0709 — plan "GO='OPERATOR-GO MF124-341'" — c2 to c4 run only inside the operator’s typed chain, nothing writes dev before it.
+MET — RR-0477 — plan "Not in scope: The admin upload changes, which are task-485's" — the database step stays on this card, no other card’s DB work is bundled.
+MET — RR-0731 — plan "task-502, lane mcrecords502" against card "labels: LANE-RECORDS" — the lane label is present.
+MET — card Scope 1 index clause — plan "DROP INDEX media_assets_report_order, then CREATE UNIQUE INDEX media_assets_report_order ON media_assets (scenario_key, rule, role, position) NULLS NOT DISTINCT WHERE kind = 'report_image'" — same name kept, role added, report_image only.
+MET — AC #12 — plan "Nothing on the report page changes with this card; task-485 draws the pictures." — the page is untouched and deferred.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 31   Unmet: 1
+Rules met: none
+
+---
+⏱  101249ms (101.2s)
+📊 Tokens — total: 32776, input: 11658, output: 21118, reasoning: 20027

@@ -1,0 +1,431 @@
+LIST inc-1 sha256:d84eb7eabec3f6d97e52b1dabfe6cdb9620e0fe0becd25830aba54a30a3c0e34 material sha256:42df07993a24dd31d16ff53aba57628005bea5bd0f1b8278b57af40e0b6201ad part 1 of 1
+RULE LIST inc-1 (backlog/docs/increments/doc-4 - Increment-1-requirements.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+---
+id: doc-4
+title: Increment 1 requirements
+type: specification
+created_date: '2026-11-19T04:56:00Z'
+updated_date: '2026-11-19T04:56:00Z'
+---
+# Increment 1 requirements
+
+Source: elements-by-inc.json, built.json (as of origin 154e7b13f), matrix-verified.json, current.json of the snapshot docs/reports/plan-import/raw/2026-11-19.
+
+## Built state
+The report page parts are built once and shared by every scenario: the REPORT core, the web v21 page (ReportPage, Daylight keys), the mobile binding and host, the summary, the See-details sheets, the lot-view drawing component, the picture and image selection, the ad slot, What we checked, Add lot size, the admin preview and the Daylight tokens. The two detached cards o1 and o2 bind the size, storeys, footprint and homes fields; every cost, CoA, neighbour, setback, coverage, FSI, height and wall-height part renders ruled pending text because no field is declared or served. The customer producer returns null for every lot until MB-44, so everything renders on goldens and the admin preview only. Not built: the gallery, the side view, summary photos, the units switch, the heart, share, the extra lot rows.
+counts: {"BUILT":29,"BUILT-NO-DATA":38,"NOT BUILT":11}
+
+- F-REPORT-CORE REPORT core: buildTree/assertTree/viewOf, buildPage/assertPage/pageViewOf, declaration and layout table: ON ORIGIN (origin/wf1/mb-rulings)
+- F-REPORT-WEB ReportPage (web v21 report page, Daylight keys) + ReportPageToggles client island: ON ORIGIN (origin/wf1/mb-rulings)
+- F-REPORT-MOBILE Mobile REPORT binding + host: reportProps, ReportPageHost (bottom sheet), lot route mount: ON ORIGIN (origin/wf1/mb-rulings); the customer producer answers null for every lot (miss text) until MB-44
+- F-REPORT-TREE ReportView (admin and pdf tree renderer: field list, Picture figure, ad Slot, What we checked): ON ORIGIN (origin/wf1/mb-rulings)
+- F-SUMMARY Options-at-a-glance summary (FE-41): heading + one linked item per option (label, title, Max build, value, unit): ON ORIGIN (origin/wf1/mb-rulings)
+- F-LOTVIEW Lot view panel "From above" (drawing part, server-built 0..1000 frame) + eligibility rule + one-lot reader: PARTLY: drawing component, rule and reader are ON ORIGIN; the reader is not wired into any response and the table parcel_lot_view is the pipeline task MB-109 (absent)
+- F-DETAILS-SHEET See details as a sheet with its own address (FE-43): Detail dialog, PanelLink, Back; layout key details_view: ON ORIGIN (origin/wf1/mb-rulings)
+- F-IMAGES Report image selection and the option picture (one image per option; no gallery): PARTLY: selection logic and figure are ON ORIGIN; "Not wired yet" (the server read of media sets is deferred, default images only); no image asset is drawn
+- F-ADSLOT Ad slot (R-17 disclosure, R-34 outside the card): root slots[], ad section, per-scenario slot key: PARTLY: slot and flat-roof section built; no live offers served; no houseplex slot
+- F-CHECKED What we checked (loading state): checked tree, paced lines, Skip, ready line: PARTLY: web and admin renderer built; the mobile binding maps lifecycle loading to its approved text only (no checked lines in ReportBinding)
+- F-LOTSIZE Add lot size: box C1, after-entry line C2, sheet H0 (width + depth, ft/m), POST /api/parcels/lot-size, FORM descriptors: ON ORIGIN, entry switch OFF (queue Status BUILT: the 324 DB job and the push are the next steps)
+- F-PREVIEW Admin report preview (/admin/report-preview) + internal preview producer (stored rows -> v21 page payload): ON ORIGIN (origin/wf1/mb-rulings) (admin only)
+- F-DAYLIGHT Daylight B tokens: named report-* keys on web (globals.css) and mobile (tailwind.config.js) + contrast test: ON ORIGIN (origin/wf1/mb-rulings)
+- F-LOOKUP Lookup route page hand-off: /api/parcels/lookup returns parcel payload + `page` view + meter; web report route: PARTLY: route, whitelist and meter ON ORIGIN; page = null for every customer lot; web report route answers not found while MAXBLD_WEB_LIVE is false
+
+## Scenario
+Detached house (Option 1 pitched roof, Option 2 flat roof)
+
+## Elements
+| id | element | where | status | deliverers | built |
+|---|---|---|---|---|---|
+| SUM | Summary item at the top, one per option: smaller photo + option name + Max build estimate | main | NOT-BUILT | MF-83 GAP.1 | BUILT-NO-DATA |
+| PIC | Main picture (fixed image chosen by scenario and lot type) | main | NOT-BUILT (GAP.2 READY) | MF-38 GAP.1 GAP.2 | BUILT-NO-DATA |
+| GAL | Concept photo gallery behind the main picture | main | NOT-BUILT (GAP.2 READY) | MF-83 MF-38 GAP.1 GAP.2 | NOT BUILT |
+| VIEW-A | From above (drawn from the real lot) | main | NOT-BUILT, STORED-NOT-SERVED, CONTENT-STATIC | L.12 MB-109 X:MB109-rehearse MB-88 MF-83 | BUILT-NO-DATA |
+| VIEW-S | From the side (fixed image per scenario, labels from data) | main | NOT-BUILT (GAP.2 READY) | MB-88 MF-83 GAP.1 GAP.2 | NOT BUILT |
+| B0 | Option card frame (one per visible option, fixed order) | main | text |  | BUILT |
+| B1 | Option label on the picture | main | NOT-BUILT | GAP.4 | BUILT-NO-DATA |
+| B2 | Option title on the picture | main | NOT-BOUND | MB-94 GAP.4 | BUILT-NO-DATA |
+| B3 | "Most space" tag (every option; a tie goes to the lowest option number) | main | NOT-BUILT | 1.3 GAP.11 | BUILT-NO-DATA |
+| B4 | Picture and its caption | main | not traced | MF-38 GAP.1 | BUILT-NO-DATA |
+| B5 | BY-LAW SPECIFICATIONS label | main | text |  | BUILT |
+| B6 | Max build size tile | main | STORED-NOT-SERVED, NOT-BUILT | 1.3 MB-44 MB-38 L.5b GAP.4 | BUILT |
+| B7 | Cost to build tile | main | NOT-BUILT | 1.3 MB-44 MB-86 MB-94 MB-38 | BUILT-NO-DATA |
+| B9 | Max build size details panel (opens from B6 "See details") | details | NOT-BUILT, STORED-NOT-SERVED, NOT-BOUND | 1.3 MB-44 6c.8a GAP.4 | BUILT |
+| B9.1 | Max build size | details | STORED-NOT-SERVED | 1.3 MB-44 | BUILT |
+| B9.2 | Storeys | details | STORED-NOT-SERVED | 1.3 MB-44 | BUILT |
+| B9.3 | Height | details | NOT-BOUND | 1.3 MB-44 | BUILT-NO-DATA |
+| B9.11 | Footprint (detached) | details | STORED-NOT-SERVED | 1.3 MB-44 | BUILT |
+| B9.12 | Lot coverage (detached) | details | NOT-BOUND | 1.3 MB-44 MB-88 | BUILT-NO-DATA |
+| B9.13 | Floor space index (detached) | details | NOT-BOUND | 1.3 MB-44 MB-88 | BUILT-NO-DATA |
+| B9.14 | Front setback (detached) | details | NOT-BOUND | 1.3 MB-44 | BUILT-NO-DATA |
+| B9.15 | Rear setback (detached) | details | NOT-BOUND | 1.3 MB-44 MB-88 | BUILT-NO-DATA |
+| B9.16 | Side setbacks (detached) | details | NOT-BOUND | 1.3 MB-44 MB-88 | BUILT-NO-DATA |
+| B9.17 | Building depth (detached) | details | NOT-BOUND | 1.3 MB-44 | BUILT-NO-DATA |
+| B9.18 | Main wall height (detached) | details | NOT-BOUND | 1.3 MB-44 MB-88 | BUILT-NO-DATA |
+| B9.19 | Homes (detached) | details | STORED-NOT-SERVED | 1.3 MB-44 | BUILT |
+| B10 | Cost to build details panel (opens from B7 "See details") | details | NOT-BUILT | 1.3 MB-44 MB-86 GAP.4 | BUILT-NO-DATA |
+| B10.1 | Cost to build | details | NOT-BUILT | 1.3 MB-44 MB-86 MB-94 | BUILT-NO-DATA |
+| B10.2 | Cost per sq ft | details | NOT-BUILT | 1.3 MB-44 MB-86 MB-94 | BUILT-NO-DATA |
+| B10.3 | Area priced | details | NOT-BUILT | 1.3 MB-44 MB-86 MB-94 | BUILT-NO-DATA |
+| B10.4 | Area based on | details | NOT-BUILT | 1.3 MB-44 MB-86 MB-94 | BUILT-NO-DATA |
+| B10.5 | Confidence | details | NOT-BUILT | 1.3 MB-44 MB-86 MB-94 | BUILT-NO-DATA |
+| B10.6 | Not included | details | text |  | BUILT-NO-DATA |
+| B11 | BY-LAW VARIANCES label | main | text |  | BUILT |
+| B12 | "Can you build bigger?" question | main | NOT-BUILT | 1.3 MB-44 MB-38 CO.S123 CO.2 CO.3 CO.6 MB-94 | BUILT-NO-DATA |
+| B13 | How? panel | details | text |  | BUILT-NO-DATA |
+| B14 | "Did the neighbours build bigger?" question | main | NOT-BUILT | 1.3 7.2a MF-71 GAP.7 | BUILT-NO-DATA |
+| B15 | MOST RECENT row and the project mini cards | main | NOT-BOUND | 1.3 GAP.7 | BUILT-NO-DATA |
+| B16 | Option 2 neighbours pointer | main | text |  | BUILT-NO-DATA |
+| R+18 | From above fallback line when the lot cannot be drawn (irregular shape, unclear edges, setbacks not evaluated) | main | ruled after the brief | MF-83 | BUILT |
+| A0 | Page frame (page, every scenario) | main | text |  | BUILT |
+| A1 | Page title (page, every scenario) | main | text |  | BUILT |
+| A2 | Address (page, every scenario) | main | NOT-BOUND | 1.3 | BUILT-NO-DATA |
+| C1 | Lot-size box (after the first visible option) (page, every scenario) | main | not traced | MF-19 | BUILT |
+| C2 | After-entry line (replaces C1 once a lot size is entered) (page, every scenario) | main | USER-INPUT | 6c.7 6c.6 | BUILT |
+| D1 | Ad after the flat-roof card (page, every scenario) | main | not traced | MF-61 MF-20 | BUILT-NO-DATA |
+| D2 | Ad after the houseplex card (page, every scenario) | main | not traced | MF-61 | NOT BUILT |
+| E1 | Coming soon (page, every scenario) | main | text |  | BUILT-NO-DATA |
+| F1 | About this lot (heading) (page, every scenario) | main | text |  | BUILT |
+| F2 | Lot size (page, every scenario) | main | AVAILABLE | 1.3 1.1 | BUILT |
+| F3 | Frontage × depth (page, every scenario) | main | NOT-BOUND | GAP.5 | BUILT-NO-DATA |
+| F4 | Zone (page, every scenario) | main | NOT-BOUND | GAP.5 | BUILT-NO-DATA |
+| F5 | Heritage (page, every scenario) | main | STORED-NOT-SERVED | GAP.5 | BUILT |
+| F6 | Ravine protection area (page, every scenario) | main | STORED-NOT-SERVED | GAP.5 | BUILT |
+| F7 | Corner lot (page, every scenario) | main | STORED-NOT-SERVED | GAP.5 | BUILT |
+| F8 | Backs onto a laneway (page, every scenario) | main | NOT-BOUND | GAP.5 | BUILT-NO-DATA |
+| G1 | Not-legal-advice line (page, every scenario) | main | text |  | BUILT |
+| G2 | Footer: sources and data date (page, every scenario) | main | NOT-BUILT | GAP.4 | BUILT-NO-DATA |
+| G3 | Footer: by-laws change line (page, every scenario) | main | text |  | BUILT |
+| G4 | Footer: copyright (page, every scenario) | main | text |  | BUILT-NO-DATA |
+| H0 | Add lot size sheet (page, every scenario) | main | AVAILABLE, NOT-BUILT | 1.3 6c.7 6c.6 1.1 | BUILT |
+| R+3 | Units switch (sq ft / m2 and ft / m), default imperial (page, every scenario) | main | ruled after the brief | MF-83 | NOT BUILT |
+| R+4 | See details opens as its own sheet with its own address; Back closes (page, every scenario) | details | ruled after the brief | MF-83 | BUILT |
+| R+5 | Processing screen before the report (thinking page) (page, every scenario) | main | ruled after the brief | MF-62 1.3 | BUILT |
+| R+6 | Page states: loading, error, not found, rate limited, miss (page, every scenario) | main | ruled after the brief | MF-12 MF-14 MF-74 | BUILT |
+| R+7 | Status word for a number with no row: "Not yet evaluated" (page, every scenario) | main | ruled after the brief | CO.3 | BUILT |
+| R+8 | Lot rows under About this lot: through lot, irregular, sixplex area, holding zone, exception, zoning ambiguous (page, every scenario) | main | ruled after the brief | GAP.5 | NOT BUILT |
+| R+9 | Lot rows: abuts a major street; neighbourhood details (page, every scenario) | main | ruled after the brief | GAP.5 | NOT BUILT |
+| R+11 | Heart on the option picture (favourite option) (page, every scenario) | main | ruled after the brief | MF-55 LS.4 | NOT BUILT |
+| R+12 | Share link button (page, every scenario) | main | ruled after the brief | MF-56 | NOT BUILT |
+| R+13 | FSI cap line in See details (options with headline below the by-law shape) (page, every scenario) | details | ruled after the brief | MB-88 MF-83 | NOT BUILT |
+| R+14 | See details opens with the settings note (page, every scenario) | details | ruled after the brief | MF-85 | BUILT |
+| R+15 | Heritage, ravine, corner and confidence parts and the not-evaluated reason in See details (page, every scenario) | details | ruled after the brief | MF-85 | BUILT |
+| R+16 | Gallery model slide carries no dimension labels (page, every scenario) | main | ruled after the brief |  | NOT BUILT |
+| R+17 | App chrome: bottom tab bar (Lookup, Tracked Lots, Account) and Save / Track this lot (page, every scenario) | main | ruled after the brief | LS.3 LS.4 MF-49 | BUILT-NO-DATA |
+| B9.20 | Storeys below the main walls | details | NOT-BUILT | 1.3 MB-44 |  |
+| B9.21 | Buildable width | details | NOT-BUILT | 1.3 MB-44 |  |
+| B9.22 | By-laws that apply (29): chips and clause rows | details | NOT-BUILT | 1.3 MB-44 |  |
+| B9.23 | Calculated date and by-law data version line (and Back to the report) | details | NOT-BUILT | GAP.4 |  |
+| RR.1 | Right rail (desktop, 1100 px and wider): summary list of the options | main | NOT-BUILT | MF-83 GAP.1 |  |
+| RR.2 | Right rail: "This lot" box | main | NOT-BUILT | MF-83 GAP.5 |  |
+| OS.1 | Options sheet (phone, route #options) | main | NOT-BUILT | MF-83 |  |
+| TB.1 | Phone top bar | main | NOT-BUILT | MF-83 |  |
+| TB.2 | Web top bar | main | NOT-BUILT | MF-83 LS.3 LS.4 |  |
+| G5 | Footer links | main | text |  |  |
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+What it brings: the picture rows the report page will read. The picture table (media_assets, migration 300, applied on dev 2026-11-10) gains:
+- a role, main or concept;
+- a blueprint link that only a concept may carry.
+
+The picture chooser reads the fitted storeys and the six lot-size bands, so task-485 becomes page work only.
+
+type: build
+
+What a person sees:
+- Nothing on the report page changes with this card; task-485 draws the pictures.
+- The operator sees dev/PASS.txt of job MF124-341. It shows:
+  - media_assets with role and blueprint link;
+  - every existing picture reading "main";
+  - the five lot-size band settings with his values.
+
+Scope:
+1. Migration 341 makes these changes to media_assets:
+   - role: text, NOT NULL, DEFAULT 'main', CHECK in ('main','concept'). Every existing row, and every insert by today's upload route (route.ts:156 names no role), reads 'main'.
+   - A check that only report_image rows may have role 'concept'.
+   - blueprint_asset_id: uuid NULL, REFERENCES media_assets(asset_id) ON DELETE SET NULL. A CHECK allows it only on role 'concept' (RR-0632).
+   - The kind CHECK widens to 'blueprint'. This kind is derived, not named by a ruling: it is the target row of the named link. Blueprints stay out of picture selection, because the selection index and the chooser read kind 'report_image' only.
+   - The unique index media_assets_report_order is dropped and remade under the same name on (scenario_key, rule, role, position) NULLS NOT DISTINCT WHERE kind = 'report_image'.
+   - Five logic_variables rows hold the lot-size band edges (IMG-1 b).
+   - RLS is unchanged: one admin-select policy.
+2. The chooser (report-images.json, select.ts):
+   - The storeys member becomes catalogue:storeys_fit, the fitted storeys. This is a field id row of parcel_maxbld_scenarios, not a column. The caller passes the fitted storeys of the option's own roof form: storeys_fit, or storeys_fit_pitched for the pitched key.
+   - A new selector, lot_size_band (member parcels:lot_size_sqm), comes after frontage_band.
+   - "style" joins the deferred list and is refused until a source exists.
+   - selectImage gains a role filter and keeps MF-38's one main image per option.
+   - A new pure selectConcepts returns a chosen concept set's pictures in position order.
+3. schema.ts and relations.ts gain media_assets, hand-followed for that table only. The source is the test-stack introspect after the rehearsal; dev c3 then confirms the same column set after the GO.
+4. A test-stack rehearsal with the job and the real hooks, then dev only on the operator's own typed GO.
+
+Not in scope:
+- The report page (task-485).
+- The admin upload changes, which are task-485's "a place to load them" (task-485:29): route.ts, list.ts, the F08 descriptors, the admin tests and the census.
+- The witness catalogue recapture (task-485, with its own SQL).
+- Scenario keys beyond the two Option 1 and 2 keys of row-presentation.json; each arrives with its option's card.
+- A frame column.
+- A side picture.
+- The picture files themselves: production and upload are task-485's, from dead task-126's text.
+- Production.
+
+The storage half of task-125's text is carried from a card labelled dead (task-125 :12-17, board edit 7c8ef50b9).
+
+Dependencies:
+- TASK-484 (BUILT).
+- Order, not card edges: after task-496's GO-2, the task-503 fold and the push (RR-0762 D2, RR-0856 1 B), then after task-345 (RR-0863).
+- task-485 waits on this card.
+- This card does not wait for the operator's remaining tuner sets (RR-0868).
+
+Element ids delivered: none on the page. This card supplies data for B4, GAL and BP; task-485 delivers them.
+
+Files: backlog/tasks/task-502 - Pictures-migration-and-selector-split-from-task-485-the-stored-picture-rows-the-report-page-reads.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-124-1.json, docs/reports/panels/MF-124.json, .cursor/MCFRONTEND-QUEUE.md, migrations/341_media_assets_picture_role_blueprint.sql, src/tests/migration-341-media-assets-picture-role.infra.test.ts, src/tests/db/media-assets.db.test.ts, scripts/surfaces/_schema/report-images.json, src/lib/surfaces/report-images/select.ts, src/tests/surfaces/report-image-select.logic.test.ts, scripts/seeds/logic_variables.json, docs/reference/logic-variables-registry.md, scripts/generate-logic-variable-groups.mjs, src/features/admin-controls/generated/logic-variable-groups.json, src/features/admin-controls/generated/logic-variable-effect.json, src/tests/control-panel.logic.test.ts, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/reports/generated/rule-lists-by-kind.md, src/lib/db/generated/schema.ts, src/lib/db/generated/relations.ts, docs/reports/2026-08-25-pilot1-assert-schema-assessment.md, docs/reports/2026-08-25-pilot2-load-ravines-assessment.md, docs/reports/2026-08-27-pilot3-link-massing-assessment.md, docs/reports/2026-08-28-pilot4-link-wsib-assessment.md, docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md, docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md, docs/reports/2026-08-30-pilot7-link-parcels-assessment.md, docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md, docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md, docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md, docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md, docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md, docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md, docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md, docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md, docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md, docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md, docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md, docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md, docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md, docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md, docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md, docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md, docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md, docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md, docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md, docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md, docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md, docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+
+Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
+- RR-0628 (:3218): "the main images should reflect the typ of lot but also the size of the main building for the fitted structure - 2 stories vs 3 stories etc."
+- RR-0652 (b) (:3336): "we also need a place to load these for specific - ie detached house - pitched roof, stories,  small lot size, corner lot, style - 4 dimensions (these are the concepts and then some of them may have linked blueprints."
+- RR-0654 item 5 (:3344): "5. yes" (concept image dimensions roof form, storeys, lot-size band, corner, plus style; reading at :3345).
+- IMG-1 b (:738): "Under 1000 sq ft 1000-2000,2000-3000,3000-4000, 4000-5000, 5000+".
+- RR-0632 (:3235): "the see blueprints are only for the concept drawings in the main image."
+- RR-0477 (:2496): "Keep anything with a database step or its own operator question on its own card."
+- RR-0731 (:3786): "all tasks should have lane labels".
+- RR-0732 (:3792): "yes yes (RR-0693)".
+- RR-0709 (:3654): the database run on the operator's own typed GO.
+- RR-0868 (:4601): "I need two more hours to finish the picture tuner images but can the planning begine for TASK 502 or should it wait until they are all selected". This was asked, not ruled. The grounder ruled that planning proceeds now: nothing in this card waits on the sets.
+
+
+## Acceptance criteria
+- #1 dev/PASS.txt of MF124-341 shows:
+- #2 - media_assets with role (default main) and blueprint_asset_id;
+- #3 - every earlier row reading "main" and 0 links;
+- #4 - the five band settings 92.90, 185.81, 278.71, 371.61 and 464.52.
+- #5 The db test refuses a blueprint link on a main picture and accepts one on a concept.
+- #6 The chooser test:
+- #7 - picks main pictures by fitted storeys and corner;
+- #8 - picks concepts by lot-size band at every edge;
+- #9 - refuses "style".
+- #10 Today's upload route still inserts a picture, and it reads "main".
+- #11 schema.ts lists media_assets as dev's c3 reports it.
+- #12 The report page is unchanged.
+
+
+## Implementation Plan
+#### PLAN-502-v2 (task-502, lane mcrecords502)
+Planner, read-only, 2026-12-07, board 09f9783ec. Every cite was re-read at this head. Nothing was run against any database.
+
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+#### 0. Facts this plan rests on
+- media_assets:
+  - It is created by migration 300:20-34, applied on dev 2026-11-10 (MF-37 note).
+  - It is in docs/reports/witness/_catalog.json:982-994 with 11 columns.
+  - It is absent from schema.ts, whose last change is bd4cfbad8.
+- The upload route never writes rule: the INSERT is at route.ts:156, and the duplicate check at :138 reads `rule IS NULL`.
+- The chooser is select.ts. It is pure and not wired. Today's members are in report-images.json:4-15; the pins are in the test at :32 and :48.
+- Migration numbers 339 and 340 are taken; 341 is free (~/Buildo-scratch/ids). The scorecards print "migrations count=322"; 341 moves it to 323.
+- MF ids MF-120, MF-121 and MF-122 hold owner files in ~/Buildo-scratch/ids, and MF-123 is promised to task-188. The queue file's "next free" line (.cursor/MCFRONTEND-QUEUE.md:5) is behind. This card takes MF-124, claimed by the orchestrator before launch.
+- Settings rules:
+  - Every seed key needs an admin declaration (logic-var-admin-declarations.logic.test.ts :7-12).
+  - A grouped key must be pinned in GROUP_ORDER (generate-logic-variable-groups.mjs :1395, :1405; run with --check at .husky/pre-commit:28).
+  - The 340 precedent b10aeffc1 moved the groups json, the effect json and the control-panel pin.
+
+#### 1. The migration (341_media_assets_picture_role_blueprint.sql)
+- Header: the Spec links and rulings, and "written, not applied here; the operator's typed GO applies it".
+- Statements:
+  - ALTER TABLE media_assets ADD COLUMN role text NOT NULL DEFAULT 'main' CHECK (role IN ('main','concept')).
+  - CONSTRAINT media_assets_concept_report_only CHECK (role = 'main' OR kind = 'report_image').
+  - ADD COLUMN blueprint_asset_id uuid NULL REFERENCES media_assets(asset_id) ON DELETE SET NULL.
+  - CONSTRAINT media_assets_blueprint_concept_only CHECK (blueprint_asset_id IS NULL OR role = 'concept').
+  - The kind CHECK is dropped and remade with ('report_image','ad_creative','blueprint').
+  - DROP INDEX media_assets_report_order, then CREATE UNIQUE INDEX media_assets_report_order ON media_assets (scenario_key, rule, role, position) NULLS NOT DISTINCT WHERE kind = 'report_image'. The name is kept, so the F08 descriptor text (:7) still holds.
+- Five rows are inserted into logic_variables, ON CONFLICT DO NOTHING (the 301 and 338 form):
+
+| Key | Value (m²) | Edge (sq ft) |
+|---|---|---|
+| report_image_lot_size_edge1_m2 | 92.90 | 1000 |
+| report_image_lot_size_edge2_m2 | 185.81 | 2000 |
+| report_image_lot_size_edge3_m2 | 278.71 | 3000 |
+| report_image_lot_size_edge4_m2 | 371.61 | 4000 |
+| report_image_lot_size_edge5_m2 | 464.52 | 5000 |
+
+  Rounding: sq ft × 0.09290304, rounded half-up to 2 decimals, the scale of parcels.lot_size_sqm numeric(12,2).
+- The DOWN block is commented (manual), in the 300 form.
+
+#### 2. The chooser (report-images.json, select.ts)
+- Selectors keep one member each, as today:
+  - storeys → catalogue:storeys_fit;
+  - corner → parcels:is_corner_lot;
+  - frontage_band → parcels:frontage_m (unchanged);
+  - lot_size_band → parcels:lot_size_sqm.
+- The $comment says the caller supplies the fitted storeys of the option's roof form: storeys_fit, or storeys_fit_pitched for detached_house/pitched. Both are catalogue-fields rows (:542, :1425). This keeps the test's single kind:ref split at :35-46.
+- Precedence: storeys > corner > frontage_band > lot_size_band. Placing lot_size_band last is a choice: no ruling orders it, and the order of the first three is kept.
+- bands.lot_size: ids under_1000, 1000_2000, 2000_3000, 3000_4000, 4000_5000 and 5000_plus, with the five key names above.
+- Edge rule, the same as select.ts:24-29:
+  - below edge1 is under_1000;
+  - at or above edge k and below edge k+1 is band k+1;
+  - at or above edge5 is 5000_plus.
+  - Exactly 2000 sq ft (185.81 m²) is in 2000_3000.
+- deferred becomes ["design_group","income_band","style"]. No equality with design_group is claimed.
+- select.ts:
+  - ImageSet gains role.
+  - selectImage(sets, facts, edges, cfg) gains a role filter, default 'main'.
+  - A new pure selectConcepts(...) returns the most specific matching concept set's images in position order, or [].
+  - ImageFacts gains lot_size_m2.
+  - The lot-size edges are injected and must be five finite numbers rising strictly, or the call throws.
+  - Comparisons only (FE-05).
+
+#### 3. Settings group
+- The five keys go in admin group "MaxBLD Report". This follows the MF-62 and MF-110 precedent for report settings shown in the existing Admin Control Panel; IMG-1 b's band limits are settings (MD:682).
+- This moves:
+  - GROUP_ORDER in scripts/generate-logic-variable-groups.mjs and its output logic-variable-groups.json;
+  - logic-variable-effect.json (generate-logic-variable-effect.mjs);
+  - the control-panel.logic.test.ts key list (a named re-pin);
+  - the registry (generate-logic-vars-docs.mjs).
+
+#### 4. Tests first (red at the parent, then green)
+- **T-M1** (migration-341 infra test, reads the file text):
+  - role NOT NULL DEFAULT 'main' with the two-value CHECK;
+  - the concept-only and blueprint-concept-only CHECKs;
+  - the FK ON DELETE SET NULL;
+  - the kind CHECK with blueprint;
+  - the index dropped and remade under the same name with role;
+  - the five keys with the values and rounding above;
+  - no CREATE POLICY;
+  - the seed holds the five keys with group "MaxBLD Report".
+  - Red at the parent because the file is missing. Plants, each red: an index without role; a third role.
+- **T-M2** (media-assets.db.test.ts on the pinned test image):
+  - an insert without role reads 'main';
+  - a concept with a blueprint is accepted;
+  - a blueprint link on a main picture is refused;
+  - role 'concept' on an ad_creative is refused;
+  - the same (scenario_key, rule, role, position) twice is refused;
+  - main and concept at the same position are accepted;
+  - deleting the blueprint row sets the link to NULL.
+- **T-S** (report-image-select test):
+  - :32 is re-pinned to [storeys, corner, frontage_band, lot_size_band] and deferred [design_group, income_band, style];
+  - :48 is kept, plus a new bands.lot_size check;
+  - each edge is tested one cent below, at and above it (92.89, 92.90, … 464.52);
+  - role filter: a concept never comes back from selectImage;
+  - selectConcepts returns position order, or [] when nothing matches;
+  - plants throw: a style rule, a third role, edges out of order;
+  - the storeys member resolves to catalogue:storeys_fit through the RS-1 resolvers.
+- **Kept green:** media-contract (no contract change), the admin-media infra and security tests, src-sql-ledger (no src SQL changes), control-panel after the re-pin, and logic-var-admin-declarations.
+
+#### 5. Commits and parts
+- **C0:** prereg-MF-124-1.json and panel MF-124.json, alone with the card and the queue status line.
+- **C1:** T-M1, T-M2 and T-S, red.
+- **C2:**
+  - the migration, report-images.json, select.ts and the seed;
+  - the groups generator and its json, the effect json, the control-panel re-pin and the registry;
+  - the Spec 126 §11a.7 dated note (at most 600 characters) and rule-lists-by-kind.md (rule-lists.mjs page --write);
+  - the 29 scorecards, row 1 only, each made with `node scripts/analysis/step-validate.mjs --step=<slug> --fast --write`, as in task-508.
+- **C3** (after the test-stack rehearsal): schema.ts and relations.ts gain media_assets only (14 columns and its FKs), hand-followed from the test-stack introspect. Dev c3 checks the same column set after the GO.
+- Then the station, the output review (the code lens and a separate grounder), the GO, and the close.
+
+#### 6. The job (~/Buildo-scratch/dbjobs/MF124-341; the MF51-335 _common form, built with _gen/build.zsh)
+Steps:
+1. **Orchestrator:** the plan review. It claims ids/mig-341 and MF-124 and writes the MF-124 queue row naming migration 341 (mcbylaws-id-ledger :101-108).
+2. Launch only once the order in Dependencies is met.
+3. **Lane:** C0 to C2. It builds the job folder: j341.zsh with its pins and their sources, the blocks, RUN.md and BLOCKS.sha256.
+4. **Orchestrator:**
+   - makes ~/Buildo-wt-dbj-341, detached at the C2 commit;
+   - runs the re-run-safety seat (IDEMPOTENCY-LENS.md);
+   - runs rehearse.zsh on the test stack with the real hooks, which writes REHEARSAL.pass once, last;
+   - takes a read-only introspect of media_assets on the test stack.
+5. **Lane:** C3, then the station, the output review and the grounder.
+6. **Operator** (present, readers stopped) types: `export JOB_TARGET=dev GO='OPERATOR-GO MF124-341' && zsh -f ~/Buildo-scratch/dbjobs/MF124-341/blocks/c1.zsh && … c2 … c3 … c4`
+7. **Orchestrator** reads dev/PASS.txt. **Lane:** the close records, then the fold.
+8. From launch to the fold the lane stays unfolded. No push runs meanwhile (Spec 137 §7.5).
+
+Blocks:
+- **c1** (no writes):
+  - the token and JOB_TARGET (no default), and the rehearsal gate;
+  - the pinned clean tree and the 341 blob sha;
+  - the host is loopback;
+  - 300 and 301 present, 341 absent;
+  - media_assets has exactly its 11 columns; the row count is recorded; the five keys are absent;
+  - the suite lock and the database lock are taken;
+  - a copy of the schema_migrations ledger;
+  - a fingerprint of media_assets (rows and the index definition).
+- **c2:** migrate.js --only=341 --dry-run, then --only=341 (seconds).
+- **c3** (no writes):
+  - 14 columns; role NOT NULL DEFAULT 'main';
+  - the CHECKs; kind includes blueprint; the FK;
+  - media_assets_report_order with role in its key;
+  - one policy;
+  - the row count equals c1's, every row reads role 'main', and there are 0 blueprint links;
+  - the five keys and their values;
+  - the ledger checksum equals the pinned sha;
+  - the column set equals C3's schema.ts listing.
+  - No storage figure: that would be a new block feature, and no ruling covers it.
+- **c4:** writes PASS.txt and releases the locks.
+- **r-release:** used before any write.
+- **r-restore:**
+  - refuses if any row has role 'concept', a blueprint link or kind 'blueprint';
+  - otherwise drops the two columns and constraints, restores the 300 kind CHECK and index, and deletes the five settings rows and the ledger row;
+  - the fingerprint must equal c1's.
+
+MB119-GO2 steps that do not apply: p0, the compute poll, VACUUM FULL, the census, golden 25, lot 173273, the moves, and VERIFY_FAIL=keep.
+
+#### 7. Size (estimate; ×1.3 to ×1.8 on the hand-written part)
+
+| Item | Characters |
+|---|---|
+| prereg and panel | 8,500 |
+| T-M1 | 5,000 |
+| T-M2 | 3,000 |
+| T-S | 4,500 |
+| the migration | 4,500 |
+| report-images.json | 1,500 |
+| select.ts | 2,500 |
+| the seed, 5 keys | 3,500 |
+| the registry | 2,000 |
+| groups, effect and control-panel | 1,700 |
+| the Spec note and rule-lists page | 1,000 |
+| the queue row | 800 |
+| schema.ts and relations.ts | 2,500 |
+| Hand-written total | about 41,000 raw, so 53,000 to 74,000 |
+| The 29 scorecards (task-507 measured 54,799, RR-0858) | about 55,000 |
+| **Total** | **about 108,000 to 129,000** |
+
+- Part 1 is the hand-written diff and part 2 is the 29 scorecards; each is under 80,000.
+- If the measured size is over, stop and ask once (Spec 137:209).
+
+#### 8. Storage (estimate, Options 1 and 2 only)
+- **Database:** two columns, one index and five settings rows. Negligible.
+- **Bucket:**
+  - main pictures: 2 options × storeys 2 to 4 × interior and corner = 12 files, or 24 if the phone and desktop pictures differ (RR-0831, unruled);
+  - up to 36 concepts (3 × 6 bands × 2) and up to 36 blueprints;
+  - at most about 100 files at up to 263 KB each (check/r13/png ranges from 4.8 KB to 263 KB), so about 26 MB at most.
+
+#### Known traps
+1: applies, section 5: the control-panel key list and the 29 scorecard row 1 each move once, in C2; the selector pins at :32 and :48 are re-pinned in C1 only.
+2: applies, the Files line names each generated output and its generator: the scorecards (step-validate), the registry (generate-logic-vars-docs), the groups json (generate-logic-variable-groups), the effect json (generate-logic-variable-effect), the rule-lists page (rule-lists.mjs page).
+3: applies, every commit message names queue rows (MF-124) and rulings in words.
+4: applies, section 0: every cite read at 09f9783ec; there is no line cite into report-page.json, which running task-503 changes.
+5: not applicable, this card adds or removes no page-table key, response fixture, golden or landing-sample fill; B4 stays.
+6: applies, C0 checks the chk3 component globs for the new migration-341 test file and adds its ledger row if one matches.
+7: applies, section 4: pins found by grep (report-image-select :32 and :48, the control-panel key list, media-assets T5, the 29 scorecards); the id ledger does not pin 340.
+8: applies, section 2: storeys reads field-id rows storeys_fit or storeys_fit_pitched of parcel_maxbld_scenarios, which hold values on dev after task-496 GO-2; corner and lot size come from parcels columns; the band edges from logic_variables after 341 on dev.
+9: not applicable, no capture runs; the only generated files are the scorecards, the registry and the admin group outputs.
+10: applies, the Files line is set once in the Description.
+11: applies, section 6: REHEARSAL.pass and dev/PASS.txt are each written once, last.
+12: not applicable, there is no page or admin form change in this card, so no 375px or tablet layout moves.
+13: not applicable, there is no no-value or placeholder copy: an empty choice returns null or [] and task-485 draws MF-38's empty state.
+14: applies, carried in: OPT RECORDS 3 (339 becomes 341, the file list), R5 answered by RR-0732, the storage half of dead task-125; not built: frame, side picture, admin upload, scenario keys for Options 3 to 8, suite and renovation storeys.
+
+Acceptance:
+- dev/PASS.txt of MF124-341 shows:
+  - media_assets with role (default main) and blueprint_asset_id;
+  - every earlier row reading "main" and 0 links;
+  - the five band settings 92.90, 185.81, 278.71, 371.61 and 464.52.
+- The db test refuses a blueprint link on a main picture and accepts one on a concept.
+- The chooser test:
+  - picks main pictures by fitted storeys and corner;
+  - picks concepts by lot-size band at every edge;
+  - refuses "style".
+- Today's upload route still inserts a picture, and it reads "main".
+- schema.ts lists media_assets as dev's c3 reports it.
+- The report page is unchanged.
+
+Questions: none from this card today (RR-0839; the grounder's ruling). Later, only the operator's typed GO (RR-0709) and, if the measured size is over the bound, one size ruling.
+

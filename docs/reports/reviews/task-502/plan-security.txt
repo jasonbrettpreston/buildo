@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-07T17:00:04.521Z file_sha256=66fe66d68edcd41aded9d18d4964896c8ead204fa6834ecaa948542772f34137 prompt_sha256=b392d7cfe7d47253a82564b6f062665cd2ce2175969040e962e19f88f1ebbaac
+🔍 Lens review of docs/reports/reviews/task-502/context-r1.md (model: deepseek-reasoner)
+
+Touches: admin (the media_assets RLS policy, the MaxBLD Report admin settings group, the admin upload route at route.ts:156). No money, auth, entitlements or PII.
+
+DEFER severity=MED — plan §2 "selectImage gains a role filter and keeps MF-38's one main image per option." — the stated implementation filters by role only, and the plan's own constraint media_assets_concept_report_only forces every kind 'blueprint' row to role 'main', so blueprint rows come back as main pictures, bypassing RR-0632's "the see blueprints are only for the concept drawings in the main image" and rendering the blueprint in the customer's main image slot on every option — filter on kind = 'report_image' inside selectImage, or assert the input rows are already kind-filtered, and add a test that a role 'main' kind 'blueprint' row never returns from selectImage.
+
+DEFER severity=LOW — "blueprint_asset_id uuid NULL REFERENCES media_assets(asset_id) ON DELETE SET NULL. A CHECK allows it only on role 'concept'." — the kind of the pointed-at row is unconstrained, so a concept can name an ad_creative or another concept as its blueprint and the see-blueprint control renders whatever row was named; then deleting the target silently clears the link with no trace — add a constraint (or trigger) that the target kind is 'blueprint', and treat the SET NULL as an audited event rather than a silent clear.
+
+DEFER severity=LOW — "selectImage(sets, facts, edges, cfg) gains a role filter, default 'main'." — role is a caller-supplied parameter with no closed set, so if a later route maps a request value into it (cannot see the caller, select.ts is pure and not wired) a client can pull role 'concept' rows before task-485 gates them — keep the concept read path in selectConcepts only, type role as the two literals, and test that any request-derived value is refused.
+
+REJECT — "RLS is unchanged: one admin-select policy." — the two new columns look like a fresh exposure on media_assets; not one, because the policy is table-wide, the migration adds no insert, update or public select policy, and the FK only links rows inside the same admin-only table.
+
+REJECT — "The five logic_variables rows hold the lot-size band edges (IMG-1 b)." — stored settings that steer picture selection look like a client-controlled lever; not one, no client path writes logic_variables, and the chooser throws on non-rising edges, so a bad value breaks selection for everyone instead of granting anything.
+
+VERDICT: PASS on exploitability
+Surfaces touched: admin
+
+---
+⏱  23248ms (23.2s)
+📊 Tokens — total: 32890, input: 28561, output: 4329, reasoning: 3745

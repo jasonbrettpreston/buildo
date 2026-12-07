@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T17:00:04.521Z file_sha256=83f6725a80e1e419ca022440afcaa14751946c983bbd3e8188a86ae1b481a994 prompt_sha256=1b7a0568068e38749fd2daae3c02bf2dd5c20a96f8270829894cd6e846d67fbe
+🔍 Lens review of docs/reports/reviews/task-502/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+```
+BUG severity=HIGH — Acceptance #2 "media_assets with role (default main) and blueprint_asset_id" — PLAN-502-v2 §5 "media_assets only (14 columns and its FKs)" and §6 "media_assets has exactly its 11 columns" — 11 existing columns plus role plus blueprint_asset_id is 13, so c3's 14-column check and the schema.ts listing cannot both satisfy acceptance #2 and #11 — state the count as 13, pin the 11 baseline names in c1, and have c3 compare role and blueprint_asset_id by name
+BUG severity=HIGH — RR-0628 "the main images should reflect the typ of lot but also the size of the main building for the fitted structure - 2 stories vs 3 stories etc." — PLAN-502-v2 §2 "The $comment says the caller supplies the fitted storeys of the option's roof form: storeys_fit, or storeys_fit_pitched for detached_house/pitched." — the pitched case is carried only by a $comment, the member is catalogue:storeys_fit and T-S resolves only catalogue:storeys_fit, while Option 1 is the pitched roof of the scenario — add a member or resolver test for storeys_fit_pitched on the detached_house/pitched key, not a comment
+BUG severity=MED — RR-0654 item 5 "(concept image dimensions roof form, storeys, lot-size band, corner, plus style; reading at :3345)" — PLAN-502-v2 §2 "A new pure selectConcepts(...) returns the most specific matching concept set's images in position order, or []" — only lot-size band is named as a match dimension and tested (acceptance #8), while roof form, storeys and corner have no match rule, no column in the remade index and no test — name the concept match dimensions and add one test per dimension, or record that the grounder cut them
+BUG severity=MED — card Scope 1 "Blueprints stay out of picture selection, because the selection index and the chooser read kind 'report_image' only." — PLAN-502-v2 §2 "selectImage(sets, facts, edges, cfg) gains a role filter, default 'main'." — a blueprint row takes role 'main' by default (T-M2 "an insert without role reads 'main'"), so the role filter returns it and T-S has no blueprint-kind case — filter kind inside selectImage or add a blueprint-kind rejection case to T-S
+BUG severity=MED — Acceptance #11 "schema.ts lists media_assets as dev's c3 reports it." — PLAN-502-v2 §5 "schema.ts and relations.ts gain media_assets only (14 columns and its FKs), hand-followed from the test-stack introspect. Dev c3 checks the same column set after the GO." — schema.ts is committed from test-stack evidence before the GO and no step corrects it if dev c3 differs, so the acceptance source (dev) never feeds the file — add a post-GO fix-up commit keyed on dev c3's listing before the close
+DEFER severity=LOW — Acceptance #10 "Today's upload route still inserts a picture, and it reads 'main'." — PLAN-502-v2 §4 "Kept green: media-contract (no contract change), the admin-media infra and security tests" — no test names route.ts:156 and T-M2 only tests a raw role-less insert, so the route itself is covered only indirectly by kept-green tests — name the kept-green admin-media test that inserts through the route, or add one assertion on its row's role
+DEFER severity=LOW — IMG-1 b "Under 1000 sq ft 1000-2000,2000-3000,3000-4000, 4000-5000, 5000+" — PLAN-502-v2 §1 "Rounding: sq ft × 0.09290304, rounded half-up to 2 decimals, the scale of parcels.lot_size_sqm numeric(12,2)." — a lot of 92.902 m² (999.99 sq ft) stores as 92.90 and lands in 1000_2000 although IMG-1 b puts it under 1000, a one-cent band shift at each edge — accept it in the test as a stated boundary case or compare on the sq ft value
+DEFER severity=LOW — Acceptance #7 "picks main pictures by fitted storeys and corner" — PLAN-502-v2 §2 "Precedence: storeys > corner > frontage_band > lot_size_band." — lot size becomes a tie-breaker for main pictures, a dimension the rulings name for concepts (RR-0652 b "small lot size") and acceptance #7 does not name for main pictures — state that lot_size_band only breaks main ties, or restrict it to selectConcepts
+MET — RR-0632 — PLAN-502-v2 §1 "CONSTRAINT media_assets_blueprint_concept_only CHECK (blueprint_asset_id IS NULL OR role = 'concept')" — the blueprint link is refused on anything but a concept drawing
+MET — RR-0709 — PLAN-502-v2 §6 step 6 "GO='OPERATOR-GO MF124-341'" — no dev write happens without the operator's typed GO
+MET — card Scope 1 — PLAN-502-v2 §1 "CREATE UNIQUE INDEX media_assets_report_order ON media_assets (scenario_key, rule, role, position) NULLS NOT DISTINCT WHERE kind = 'report_image'" — the index is dropped and remade under the same name with role in the key
+MET — IMG-1 b — PLAN-502-v2 §1 "92.90, 185.81, 278.71, 371.61 and 464.52" — the five edges round correctly from 1000 to 5000 sq ft and yield the six bands
+MET — Acceptance #5 — PLAN-502-v2 §4 "a concept with a blueprint is accepted; a blueprint link on a main picture is refused" — the db test covers both directions
+MET — Acceptance #9 — PLAN-502-v2 §2 "deferred becomes ["design_group","income_band","style"]" — style is refused and T-S plants a style rule
+MET — RR-0731 — card header "labels: LANE-RECORDS, McFrontend, R03" — the lane labels are present and the plan names its lane
+MET — Acceptance #12 — PLAN-502-v2 "Not in scope: The report page (task-485)." — no page file is touched, so the report page stays as doc-4 describes it
+REJECT — doc-4 F-IMAGES "one image per option; no gallery" — that selectConcepts returns a set of pictures per concept — the function is a pure data selector named in the card Scope, it is not wired, and doc-4's built state for GAL and F-IMAGES is untouched by this card
+REJECT — RR-0654 item 5 "plus style" — that deferring style drops a ruled concept dimension — acceptance #9 "refuses "style"" is the governing card clause and it requires exactly that refusal
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 6
+Rules met: F-IMAGES
+```
+
+---
+⏱  80305ms (80.3s)
+📊 Tokens — total: 32913, input: 15408, output: 17505, reasoning: 15902

@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-07T17:00:04.520Z file_sha256=66fe66d68edcd41aded9d18d4964896c8ead204fa6834ecaa948542772f34137 prompt_sha256=bd06c7a7af5b0b04ff899a6b6dcd0e1c0d70105672f22e598afa4b0447753bf7
+🔍 Lens review of docs/reports/reviews/task-502/context-r1.md (model: deepseek-reasoner)
+
+BUG/DEFER findings, one line each.
+
+DEFER severity=MED — "report_image_lot_size_edge1_m2 | 92.90 | 1000" vs design "Under 1000 sq ft 1000-2000,2000-3000,3000-4000, 4000-5000, 5000+" — the operator, who ruled the bands in square feet, will meet five settings labelled in m² only (edge1_m2 92.90) in the Control Panel and the PASS read, and has to convert each one by hand — put the square-foot edge in every admin label (for example "Lot size band edge 1, 1000 sq ft"), the stored value stays m².
+DEFER severity=MED — "role: text, NOT NULL, DEFAULT 'main', CHECK in ('main','concept')" together with "CONSTRAINT media_assets_concept_report_only CHECK (role = 'main' OR kind = 'report_image')" — because a concept role is allowed only on report_image, every blueprint row is forced to read role 'main', so the operator loading pictures in the admin list (task-485, list.ts) will see blueprints listed as main pictures — record that the admin list must filter kind = 'report_image' exactly as the chooser does, so the operator never sees a blueprint offered as a main picture.
+DEFER severity=MED — "Precedence: storeys > corner > frontage_band > lot_size_band. Placing lot_size_band last is a choice: no ruling orders it" vs design "concept image dimensions roof form, storeys, lot-size band, corner, plus style" — with the band last, a band-specific concept loses to a corner or frontage picture, so a person on a small lot can be shown a concept drawn for another lot-size band, the very thing the bands were ruled for — place lot_size_band where the reading puts it (before corner) or get the order named in the card before build.
+DEFER severity=LOW — "main pictures: 2 options × storeys 2 to 4 × interior and corner = 12 files" vs design "the main images should reflect the typ of lot but also the size of the main building for the fitted structure - 2 stories vs 3 stories etc." — only storeys 2 to 4 get a main picture, so a lot fitted for one storey or five gets no picture at all and falls to the empty state, with no fallback named here or in the design text (design silent) — state in the card that an unmatched fitted storeys value shows MF-38's empty state, so task-485 draws it and nobody thinks a picture is missing by mistake.
+REJECT — "style joins the deferred list and is refused until a source exists" vs "pitched roof, stories,  small lot size, corner lot, style - 4 dimensions" — a concept set carrying a style rule cannot be selected, which looks like the operator's named dimension being dropped — it matches the approved acceptance text "refuses \"style\"" and no source of a lot's style exists, so refusing is the ruled behaviour, not a departure.
+
+VERDICT: PASS on the person's experience
+States checked: report page (unchanged by this card, AC #12: no first view, loading, answered, error, empty, offline, back or repeat visit state is drawn here), chooser match and empty and refuse-style outcomes (drawn later by task-485), operator dev/PASS.txt (copy not pasted, cannot see)   Dead ends found: 0
+
+---
+⏱  42423ms (42.4s)
+📊 Tokens — total: 37046, input: 28570, output: 8476, reasoning: 7709

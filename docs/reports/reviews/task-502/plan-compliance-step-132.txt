@@ -1,0 +1,38 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T17:00:04.521Z file_sha256=5bbe3a5afa1fc3c0937cf3ca940346850a5561771cdf83bf0411d8569d618419 prompt_sha256=065e78cf0a326d503e7aaaecfddd7f89eb700ea9c84b1f7ff0011eb741d3e0b9
+🔍 Lens review of docs/reports/reviews/task-502/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Scope 3 "schema.ts and relations.ts gain media_assets, hand-followed for that table only. The source is the test-stack introspect after the rehearsal; dev c3 then confirms the same column set after the GO." — PLAN-502-v2 §6 c3 "14 columns; role NOT NULL DEFAULT 'main'" — the migration adds exactly two columns to an 11-column table (c1: "media_assets has exactly its 11 columns"), so 13, not 14, is correct; c3 and C3 as written would fail AC #11 and would hand-follow a wrong schema.ts — restate c3, C3 and T-M1 at 13 columns or name the third column the migration adds.
+
+DEFER severity=MED — RR-0652 (b) "detached house - pitched roof, stories,  small lot size, corner lot, style - 4 dimensions (these are the concepts and then some of them may have linked blueprints." — PLAN-502-v2 §2 "Precedence: storeys > corner > frontage_band > lot_size_band" — the concept match runs the same chain and so matches on frontage_band, a dimension the operator did not name, while roof form is not a member at all (it is left to which storeys field the caller passes) — state per selector which role it applies to, or make roof form an explicit concept member.
+
+DEFER severity=MED — card Scope 1 "Blueprints stay out of picture selection, because the selection index and the chooser read kind 'report_image' only." — PLAN-502-v2 §4 T-S "role filter: a concept never comes back from selectImage" — selectImage adds only a role guard, and under media_assets_concept_report_only a kind='blueprint' row is forced to role 'main', so nothing in select.ts or its test keeps a blueprint from being returned as a main picture — add a kind filter (or filter the set source to kind='report_image') and a T-S case where a blueprint row never comes back.
+
+DEFER severity=MED — card AC #10 "Today's upload route still inserts a picture, and it reads 'main'." — PLAN-502-v2 §4 T-M2 "an insert without role reads 'main'" — the route half of the criterion has no named test or c-block assertion, and route.ts sits in Not in scope, so the proof rests on the column default alone — add one test or a c3 assertion that runs route.ts:156's insert path or its exact column list and reads back role 'main'.
+
+DEFER severity=MED — card Scope 2 "A new pure selectConcepts returns a chosen concept set's pictures in position order." — PLAN-502-v2 §2 "A new pure selectConcepts(...) returns the most specific matching concept set's images in position order, or []" — the card has the caller choose the set, the plan makes selectConcepts rank matching sets by a specificity rule no pasted ruling or card line names — either take the set as an argument (the card form) or record a ruling and register row naming the specificity rule before implementing.
+
+DEFER severity=LOW — core.8 "A missing `logic_variables` row fails the run; `on_invalid` is `fail` for any verdict- or write-affecting variable." — PLAN-502-v2 §1 "Five rows are inserted into logic_variables, ON CONFLICT DO NOTHING (the 301 and 338 form)" — the seed table answers key, value, edge and group but not on_invalid or min/max, so the rising-strictly guard lives only in code ("or the call throws") — declare on_invalid and min/max for the five rows in the seed.
+
+DEFER severity=LOW — core.8 "Unit constants and definitional windows are pinned (min = max)." — PLAN-502-v2 §1 "Rounding: sq ft × 0.09290304, rounded half-up to 2 decimals" — the unit constant the migration uses to derive the five settings is a bare literal, not a registered pinned variable — register it pinned (min = max) or state in the plan why a one-time conversion is exempt.
+
+MET — RR-0632 — PLAN-502-v2 §1 "CONSTRAINT media_assets_blueprint_concept_only CHECK (blueprint_asset_id IS NULL OR role = 'concept')" — the link is allowed on concept rows only, with the FK ON DELETE SET NULL.
+MET — IMG-1 b — PLAN-502-v2 §1 table "report_image_lot_size_edge1_m2 | 92.90 | 1000" through "edge5_m2 | 464.52 | 5000" — six bands from five edges matching the ruled band list, and the five values match AC #4.
+MET — RR-0628 — PLAN-502-v2 §2 "storeys → catalogue:storeys_fit" with the corner, frontage_band and lot_size_band members and the selectImage role filter — main images reflect fitted storeys and lot type.
+MET — RR-0709 — PLAN-502-v2 §6 step 6 "types: `export JOB_TARGET=dev GO='OPERATOR-GO MF124-341' ...`" — dev writes only on the operator's own typed GO, after the test-stack rehearsal.
+MET — RR-0731 — card header "labels: LANE-RECORDS, McFrontend, R03" — the card carries lane labels.
+MET — RR-0477 — card Scope 1 plus the Files line migrations/341...sql — the database step stays on its own card.
+MET — card AC #12 — PLAN-502-v2 Not in scope "The report page (task-485)." with §0 "It is pure and not wired." — the report page is untouched.
+MET — core.16 — PLAN-502-v2 §3 "logic-variable-effect.json (generate-logic-variable-effect.mjs)" — each new variable gets its in-effect entry from the generator, not by hand.
+
+REJECT — RR-0652 (b) — the change is accused of deferring style, a concept dimension the operator named — card Scope 2 names the deferral ("'style' joins the deferred list and is refused until a source exists") and AC #9 asks for the refusal, so the deferral is the card's, not an omission.
+REJECT — RR-0868 — the change is accused of planning before the operator's picture tuner sets are done — the card records that this was asked, not ruled, and that the grounder ruled planning proceeds and nothing waits on the sets.
+REJECT — RR-0477 — the change is accused of batching a no-database selector split onto a card that carries a database step — the selector split reads the migration's new role column and band settings, so the files are shared and the card's database step is still alone on its own card.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 5
+Rules met: core.16, x-tooling.1
+
+---
+⏱  109236ms (109.2s)
+📊 Tokens — total: 48276, input: 25530, output: 22746, reasoning: 21211
