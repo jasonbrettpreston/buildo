@@ -3,11 +3,11 @@ id: TASK-507
 title: >-
   McEngine: count the scenarios hidden because nothing fits
   (scenarios_not_buildable), the count cut from task-130
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcengine507'
 created_date: '2026-12-04T15:53:00Z'
-updated_date: '2026-12-07T12:34:00Z'
+updated_date: '2026-12-07T12:40:00Z'
 labels:
   - McBylaws
   - LANE-ENGINE
@@ -32,6 +32,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-06/mcengine507/REPORT.md
+  - docs/reports/lanes/2026-12-06/mcengine507/TRIAGE.md
+  - docs/reports/lanes/2026-12-06/mcengine507/GROUNDER.md
 priority: high
 type: build
 ordinal: 2011
@@ -84,23 +87,23 @@ Files: scripts/seeds/bylaw/building-types.json, scripts/lib/compute/compute-maxb
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The run writes scenarios_not_buildable as Spec 78:556 and :1299 name it, for every scenario type the run computes: the six new-build types of building-types.json (the renovation types need an owner entry the batch holds none of, 78:742-746)
-- [ ] #2 Tests first: the houseplex-below-2 lot and a lot narrower than its side setbacks are counted once each; a buildable scenario is not counted
-- [ ] #3 No user-facing number and no page file changes
+- [x] #1 The run writes scenarios_not_buildable as Spec 78:556 and :1299 name it, for every scenario type the run computes: the six new-build types of building-types.json (the renovation types need an owner entry the batch holds none of, 78:742-746)
+- [x] #2 Tests first: the houseplex-below-2 lot and a lot narrower than its side setbacks are counted once each; a buildable scenario is not counted
+- [x] #3 No user-facing number and no page file changes
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -525,4 +528,14 @@ Dated note 2026-12-04 (M-246, prior text kept; RR-0786 · task-507 · Backlog; o
 2026-12-07 lane mcengine507, output review round 1 inputs (RR-0859; orchestrator decision under RR-0859, MORNING-DECISIONS.md:4561, the smallest --max in steps of 500 from 174,000 at which explained-diffs.json fits): --max 175500 (refused at 174000, 174500 and 175000), --ruling RR-0859, context docs/reports/reviews/task-507/context-r17.md, review diff 386,488 characters (check-lane-close.mjs --review-diff task-507). The tool own four parts, characters of diff: p1 64,776 (34 files: the reference files and the 29 scorecard reports), p2 139,609 (explained-diffs.json alone), p3 138,379 (17 files: the capture files with the code, migration, seeds and records), p4 43,588 (7 files: the tests and two generated admin files); total 386,352 within the file sections. Inputs in docs/reports/lanes/2026-12-06/mcengine507/in-out-code-review-p1..p4.txt.
 
 2026-12-07 lane mcengine507, output review round 1: four code-review lens outputs (out-code-review-p1..p4.txt, each call exit 0) and FINDINGS.md by rule-lists.mjs findings: 17 findings (4 MED, 6 LOW, 6 NIT, 1 with no severity: p1#1, the lens empty BUG header line); untriaged; grounder owed. The task stays RUNNING.
+
+2026-12-07 lane mcengine507, acceptance evidence: #1 the run writes scenarios_not_buildable and the four other P5.11 counters for the six new-build types (scenario-census.logic.test.ts S3, S4, S10, S13; MB119-RECAP census not_buildable 38 of 11526 computed); #2 tests first: red.out (36 of 36 red), then the landed commit C b10aeffc1 (green.out); the planted 1-unit houseplex (S3) and golden 6640 at 3.8 m frontage (S4) count once each, a buildable scenario counts 0 (S5); #3 no user-facing number and no page file changes (no page, app, report declaration or report fixture path in the diff). Station PASS on 8eb5115bd (STATION.pass), records only after it. Output review round 1: grounder Anvil-Rule-O507, 13 CONFIRMED (5 LOW, 8 NIT) all piled, 4 REJECTED, no round 2 (RR-0385).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-507 (MB-119), lane mcengine507. Build commit C b10aeffc1 on prereg 1 a8e422cdb and prereg 2 9304f4228: the five Spec 78 P5.11 scenario counters as flat records_meta emits, the INFO check row scenario_census with the two breakdowns capped by compute_maxbld_scenarios_max_detail_keys (migration 340 written, not applied on dev), the declaration in building-types.json, tests first (red.out, green.out; hooks GATE OK). Capture MB119-RECAP PASS on the test stack. Board merge 7ef25cf0b (queue row MB-119); Rule 13 refresh dbb72f266 (D-91). Station PASS on 8eb5115bd. Output review round 1 in four parts (RR-0859): 13 confirmed, all LOW or NIT, piled.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 13 pile; grounder docs/reports/lanes/2026-12-06/mcengine507/GROUNDER.md; triage docs/reports/lanes/2026-12-06/mcengine507/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
