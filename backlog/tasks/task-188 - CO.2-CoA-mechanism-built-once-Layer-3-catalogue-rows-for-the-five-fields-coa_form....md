@@ -3,11 +3,11 @@ id: TASK-188
 title: >-
   CO.2 CoA mechanism, built once: Layer 3 catalogue rows for the five fields
   (coa_form,...
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcengine188'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-07T23:31:00Z'
+updated_date: '2026-12-07T23:47:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -58,6 +58,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-07/mcengine188/REPORT.md
+  - docs/reports/lanes/2026-12-07/mcengine188/GROUNDER.md
+  - docs/reports/lanes/2026-12-07/mcengine188/TRIAGE.md
 documentation:
   - backlog/docs/increments/doc-4 - Increment-1-requirements.md
 priority: high
@@ -142,25 +145,25 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Eight new rows and two facts in the by-law catalogue.
-- [ ] #2 coa_form, coa_factor, coa_status and the three suite rows always store status not_evaluated, reason coa_factor_unfitted:<form>, value NULL.
-- [ ] #3 coa_gfa_max_m2 and coa_increment_sqm store that only where gfa_max_m2 is computed. Otherwise they carry the status of gfa_max_m2 (78:1257).
-- [ ] #4 Never a number, zero or a negative.
-- [ ] #5 The no-borrow, INV-23, unfitted-state (never computes), reachability and text-type locks each go red on their planted case and green on the build.
-- [ ] #6 Every count change is a named re-pin. The work bound becomes 2,190 by the header's derivation (397 × 5 = 1,985, × 1.10 = 2,183.5, rounded up to the next ten), set without a recorded timing (RR-0906, with RR-0904). The 100-lot first-open p95 is owed to task-524: it must be recorded on a head holding task-495 and be under 30 s (a derived figure) before reports are switched on; RR-0707's 40-second rule stays. No p95 is claimed here.
-- [ ] #7 Every generator --check is green. Spec 133 is unchanged.
-- [ ] #8 Nothing on the report page changes: each golden and the landing sample moves by the decl-fingerprint line only.
+- [x] #1 Eight new rows and two facts in the by-law catalogue.
+- [x] #2 coa_form, coa_factor, coa_status and the three suite rows always store status not_evaluated, reason coa_factor_unfitted:<form>, value NULL.
+- [x] #3 coa_gfa_max_m2 and coa_increment_sqm store that only where gfa_max_m2 is computed. Otherwise they carry the status of gfa_max_m2 (78:1257).
+- [x] #4 Never a number, zero or a negative.
+- [x] #5 The no-borrow, INV-23, unfitted-state (never computes), reachability and text-type locks each go red on their planted case and green on the build.
+- [x] #6 Every count change is a named re-pin. The work bound becomes 2,190 by the header's derivation (397 × 5 = 1,985, × 1.10 = 2,183.5, rounded up to the next ten), set without a recorded timing (RR-0906, with RR-0904). The 100-lot first-open p95 is owed to task-524: it must be recorded on a head holding task-495 and be under 30 s (a derived figure) before reports are switched on; RR-0707's 40-second rule stays. No p95 is claimed here.
+- [x] #7 Every generator --check is green. Spec 133 is unchanged.
+- [x] #8 Nothing on the report page changes: each golden and the landing sample moves by the decl-fingerprint line only.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
@@ -599,4 +602,15 @@ DATED NOTE 2026-12-07 (lane mcengine188, task-188 commit D, stage 6; no plan cha
 2026-12-07 lane mcengine188: STATION PASS on da969d998 (~/Buildo-scratch/push-station/pass/da969d998eb7c7fc1b3608e3fd81e597bccb624e.pass). Output review round 1: the code-review lens on the whole range (check-lane-close --review-diff task-188, 36 files, 131,074 characters) cut by lens-input into two parts, context context-r2.md (made from the merged card; the earlier untracked r2 built from the old card was never committed and was moved out of the worktree). The reviewers see the four lane-level deviations through the Implementation Notes section: the RS-1 text-row list, the inventory stamp, the W6 line in rows.js, and the increment3 count pin with its Files line entry. 11 findings (MED 3, LOW 6, NIT 2) listed in docs/reports/lanes/2026-12-07/mcengine188/FINDINGS.md; none triaged or folded; grounder owed.
 
 DATED NOTE 2026-12-07 (lane mcengine188, task-188 output review round 1 fix, stage 7; no plan change): the separate output grounder Sonnet-Rule-O188 confirmed out-code-review-p2#2 (MED) with fold fix, test only. coa-mechanism.logic.test.ts:128 now reads the engine reason on every planted-gfa case, the not_buildable plant included (it was forced to null). The other six confirmed ids are piled. Test only: round 1 stands with no round 2 once the station pass on the fix commit is committed as STATION.pass.
+
+2026-12-07 dated note (lane mcengine188, the close): GROUNDER.md is the third issue of the separate grounder's round 1 file (Sonnet-Rule-O188, cites at 7c06c6c97, bare Grounder header; sha256 03712a54737e), committed unedited in b5fd54eac with TRIAGE.md and STATION.pass. Acceptance 6 is ticked on what this card owns (the named re-pins and the work bound 2,190); no p95 is claimed, and the 100-lot first-open timing stays owed to task-524 (RR-0906). The dev recompute is not run here (no DB in this lane; Not in scope).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed on wf2/mcengine188 (after the board merge 28e059388 of ec9039cf9): 5d95ed2b2 A (MF-123 prereg and panel record); 1ef17af2d B (MB-120 prereg 1); da969d998 D (the build: eight catalogue rows and two facts, the rows.js fact line, the text rows of the seed, the locks, the named re-pins with the work bound 2,190, the regenerated outputs; C red evidence in the lane's red3.out); 53d5ce707 output review round 1 records (code-review lens, two parts, 11 findings); 7c06c6c97 the test-only fix of out-code-review-p2#2 (coa-mechanism.logic.test.ts:128); b5fd54eac STATION.pass of 7c06c6c97, GROUNDER.md and TRIAGE.md. Every commit through the real hooks (GATE OK, POLICY CHECKS OK). Station PASS on da969d998 and on 7c06c6c97; only records changed after it. Nine generator --check runs green at 7c06c6c97; Spec 133 unchanged. Grounder Sonnet-Rule-O188 (separate): 7 CONFIRMED, 4 REJECTED, the five deviations accepted; outcomes check: 7 ids, clean. Review round 2 skipped: test-only fix with a later station pass (08_agents.md:366). Acceptance 1 to 8 ticked; acceptance 6 claims no p95: the 100-lot first-open timing is owed to task-524 before reports are switched on (RR-0906, with RR-0904; RR-0707 stands). DoD 1 plan section 1; 2 and 3 the red file and hook tails; 4 station PASS; 5 dated rulings in the notes; 7 these shas. OPEN: DoD 9 (the card names no principles line); the dev recompute (task-504 line or a new database card, no DB in this lane); DoD 6 (the MB-120 and MF-123 queue rows) left to the orchestrator on the board. Not folded.
+
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 6 pile; grounder docs/reports/lanes/2026-12-07/mcengine188/GROUNDER.md; triage docs/reports/lanes/2026-12-07/mcengine188/TRIAGE.md
+out-code-review-p2#2 MED fixed 7c06c6c
+<!-- SECTION:FINAL_SUMMARY:END -->
