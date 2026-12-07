@@ -7,13 +7,14 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-19T20:36:00Z'
-updated_date: '2026-12-07T16:41:00Z'
+updated_date: '2026-12-07T16:51:00Z'
 labels:
   - F
   - plan:CHK.6
   - gap
   - LANE-REPORT
   - McFrontend
+  - OPT(2026-12-07)
 milestone: m-0
 dependencies:
   - TASK-503
@@ -26,6 +27,9 @@ references:
   - docs/reports/reviews/task-345/seat-integration-1.md
   - docs/reports/reviews/task-345/seat-reality-check-1.md
   - docs/reports/reviews/task-345/seat-regression-1.md
+  - docs/reports/reviews/task-345/seat-integration-2.md
+  - docs/reports/reviews/task-345/seat-reality-check-2.md
+  - docs/reports/reviews/task-345/seat-regression-2.md
 priority: high
 type: build
 project: McIncrement
@@ -383,47 +387,88 @@ Acceptance:
 
 Questions: none (OP-1 to OP-3 ruled by RR-0868).
 
-Plan review round 1: 63 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-345/GROUNDER-PLAN.md; triage docs/reports/reviews/task-345/TRIAGE-PLAN.md
-plan-compliance-agents-s5-1to3#1 HIGH folded #1 (gen-design-eleme
-plan-compliance-agents-s5-1to3#2 MED folded the new 190 is deriv
-plan-compliance-agents-s5-1to3#4 MED folded in a copy, set verif
-plan-compliance-agents-s5-1to3#6 MED folded The places a cut cou
-plan-compliance-agents-s5-1to3#7 MED folded The MF-120 queue sta
-plan-compliance-agents-s7-s11#1 HIGH folded Every rule list is o
-plan-compliance-agents-s7-s11#3 MED folded the code-review lens
-plan-compliance-inc-F#1 HIGH folded are replaced by the
-plan-compliance-inc-F#6 MED folded B9.8 to B9.10 are ta
-plan-compliance-ms-F#1 HIGH folded node scripts/analysi
-plan-compliance-ms-F#2 HIGH folded lists 190 elements d
-plan-compliance-ms-F#3 HIGH folded and #4 (D1 to D5 red
-plan-compliance-ms-F#4 HIGH folded A part is bound when
-plan-compliance-ms-F#5 MED folded owed: every reason t
-plan-compliance-ms-F#6 MED folded the orchestrator mak
-plan-compliance-plan-protocol#1 HIGH folded task-67's two-way ga
-plan-compliance-plan-protocol#2 MED folded Bound means a declar
-plan-compliance-plan-protocol#4 MED folded Until he rules, task
-plan-compliance-plan-protocol#6 MED folded the four column defi
-plan-compliance-surface-136#1 HIGH folded the two-way gate D1
-plan-compliance-surface-136#2 HIGH folded (gen-design-elements
-plan-compliance-surface-136#3 MED folded Total: 190, derived
-plan-compliance-surface-136#4 HIGH folded not linked to the pa
-plan-error-paths#1 MED folded A missing or unreada
-plan-error-paths#2 MED folded a card may credit ro
-plan-ux#1 HIGH folded Tests E1 to E12, C1
-plan-ux#2 MED folded Reasons: every disti
-plan-ux#3 MED folded the caveat sentence,
-plan-ux#5 MED folded T is the number of e
-integration#1 MED folded At a fold the page i
-integration#2 HIGH folded The separate grounde
-integration#3 MED folded loads only this modu
-integration#4 MED folded The line is matched
-reality-check#1 HIGH folded Of the owed, about 4
-reality-check#2 MED folded field-map page (gene
-regression#1 HIGH folded docs/reference/maxbl
-regression#2 MED folded The fold code does n
-regression#3 HIGH folded This is on the criti
-regression#4 MED folded check-task-files alr
-regression#6 MED folded Verified means bound
+Superseded plan review round 1: 63 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-345/GROUNDER-PLAN.md; triage docs/reports/reviews/task-345/TRIAGE-PLAN.md
+Superseded round 1 plan-compliance-agents-s5-1to3#1 HIGH folded #1 (gen-design-eleme
+Superseded round 1 plan-compliance-agents-s5-1to3#2 MED folded the new 190 is deriv
+Superseded round 1 plan-compliance-agents-s5-1to3#4 MED folded in a copy, set verif
+Superseded round 1 plan-compliance-agents-s5-1to3#6 MED folded The places a cut cou
+Superseded round 1 plan-compliance-agents-s5-1to3#7 MED folded The MF-120 queue sta
+Superseded round 1 plan-compliance-agents-s7-s11#1 HIGH folded Every rule list is o
+Superseded round 1 plan-compliance-agents-s7-s11#3 MED folded the code-review lens
+Superseded round 1 plan-compliance-inc-F#1 HIGH folded are replaced by the
+Superseded round 1 plan-compliance-inc-F#6 MED folded B9.8 to B9.10 are ta
+Superseded round 1 plan-compliance-ms-F#1 HIGH folded node scripts/analysi
+Superseded round 1 plan-compliance-ms-F#2 HIGH folded lists 190 elements d
+Superseded round 1 plan-compliance-ms-F#3 HIGH folded and #4 (D1 to D5 red
+Superseded round 1 plan-compliance-ms-F#4 HIGH folded A part is bound when
+Superseded round 1 plan-compliance-ms-F#5 MED folded owed: every reason t
+Superseded round 1 plan-compliance-ms-F#6 MED folded the orchestrator mak
+Superseded round 1 plan-compliance-plan-protocol#1 HIGH folded task-67's two-way ga
+Superseded round 1 plan-compliance-plan-protocol#2 MED folded Bound means a declar
+Superseded round 1 plan-compliance-plan-protocol#4 MED folded Until he rules, task
+Superseded round 1 plan-compliance-plan-protocol#6 MED folded the four column defi
+Superseded round 1 plan-compliance-surface-136#1 HIGH folded the two-way gate D1
+Superseded round 1 plan-compliance-surface-136#2 HIGH folded (gen-design-elements
+Superseded round 1 plan-compliance-surface-136#3 MED folded Total: 190, derived
+Superseded round 1 plan-compliance-surface-136#4 HIGH folded not linked to the pa
+Superseded round 1 plan-error-paths#1 MED folded A missing or unreada
+Superseded round 1 plan-error-paths#2 MED folded a card may credit ro
+Superseded round 1 plan-ux#1 HIGH folded Tests E1 to E12, C1
+Superseded round 1 plan-ux#2 MED folded Reasons: every disti
+Superseded round 1 plan-ux#3 MED folded the caveat sentence,
+Superseded round 1 plan-ux#5 MED folded T is the number of e
+Superseded round 1 integration#1 MED folded At a fold the page i
+Superseded round 1 integration#2 HIGH folded The separate grounde
+Superseded round 1 integration#3 MED folded loads only this modu
+Superseded round 1 integration#4 MED folded The line is matched
+Superseded round 1 reality-check#1 HIGH folded Of the owed, about 4
+Superseded round 1 reality-check#2 MED folded field-map page (gene
+Superseded round 1 regression#1 HIGH folded docs/reference/maxbl
+Superseded round 1 regression#2 MED folded The fold code does n
+Superseded round 1 regression#3 HIGH folded This is on the criti
+Superseded round 1 regression#4 MED folded check-task-files alr
+Superseded round 1 regression#6 MED folded Verified means bound
+
+Plan review round 1: 58 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-345/GROUNDER-PLAN.md; triage docs/reports/reviews/task-345/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 MED folded Derivation from gene
+plan-compliance-agents-s5-1to3#2 HIGH folded first asserts that t
+plan-compliance-agents-s5-1to3#3 MED folded The count line print
+plan-compliance-agents-s5-1to3#5 MED folded the check against dr
+plan-compliance-agents-s7-s11#1 HIGH folded E-GAP asserts the fi
+plan-compliance-agents-s7-s11#2 HIGH folded The red of TG1 and T
+plan-compliance-agents-s7-s11#4 MED folded a table row is one g
+plan-compliance-agents-s7-s11#5 MED folded compare-mock, a one-
+plan-compliance-inc-F#1 HIGH folded A row is a task-132
+plan-compliance-inc-F#2 HIGH folded It then reads every
+plan-compliance-inc-F#4 MED folded The 114 rows come fr
+plan-compliance-ms-F#1 HIGH folded Gaps: 142 = 171 - 23
+plan-compliance-ms-F#2 HIGH folded BRIEF_IDS gains the
+plan-compliance-plan-protocol#1 HIGH folded task-132 retirements
+plan-compliance-plan-protocol#2 HIGH folded matches the prefix t
+plan-compliance-plan-protocol#3 MED folded The tags were derive
+plan-compliance-surface-136#1 HIGH folded So the cost-sheet Co
+plan-compliance-surface-136#2 MED folded The row rule: a row
+plan-compliance-surface-136#3 MED folded The Neighbourhood ro
+plan-compliance-surface-136#4 MED folded P1 is the two-way ch
+plan-compliance-surface-136#5 MED folded the dropped Sources
+plan-engineering-eng-all#3 MED folded the lane writes a Se
+plan-error-paths#2 MED folded a broken JSON copy g
+plan-ux#1 HIGH folded task-503's fold bind
+plan-ux#2 MED folded B16, the Option 2 po
+integration#1 HIGH folded so with an empty lis
+integration#2 HIGH folded Drop B9.12, B9.13 an
+integration#3 MED folded Drop the Lot coverag
+integration#4 HIGH folded Delete the illustrat
+integration#5 MED folded RS-4 reads top-level
+reality-check#1 MED folded the two sheet Sides
+reality-check#3 MED folded the plant drops the
+reality-check#5 MED folded Nothing fails when r
+reality-check#7 HIGH folded blockedBy becomes an
+regression#1 HIGH folded BRIEF_IDS gains the
+regression#2 HIGH folded Drop the Lot coverag
+regression#3 HIGH folded Run the capture clea
+regression#4 MED folded design fit is the ge
+regression#5 MED folded any commit that touc
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
