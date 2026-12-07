@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport345'
 created_date: '2026-11-19T20:36:00Z'
-updated_date: '2026-12-07T20:28:00Z'
+updated_date: '2026-12-07T20:29:00Z'
 labels:
   - F
   - plan:CHK.6
@@ -507,4 +507,6 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-345-v4 replaces v
 2026-12-07 lane mcreport345, commit 1: the tags and the 73 owed entries written into report-page.json by a one-off script from the plan rule (tag rule of derive-tags.cjs, entries of plan section 2(c)); report-schema.mjs prints Report gaps by section; the count line reads 142 gaps, 93 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 171 rows; the design-fit proof row has an empty blockedBy with its reason; 32 page goldens and the landing sample re-captured (fingerprint only). Red at the parent: 9 tests failed in the refused commit (P1, TG1 x2, TG2, TG4, E-GAP x3, the design-fit pin). Judgement calls within the plan's per-section counts: the o3 eight task-132 entries are lot view values, Storeys wrong link, sheet fitted rows, Buildable width, Front yard (estimated), sheet lot rows, by-law list and Other roof form; the o4 nine are lot view values, By-law specifications, See details and count, cost tile wording, size sheet, cost sheet, Other roof form, Suite Size and by-law list; the o5 two task-485 entries are the gallery and the side picture; the o6 entry uses brief B17; the summary tile pictures use brief A4; the footer Sources entry uses brief G2.
 
 2026-12-07 deviation from plan section 4 (recorded, not re-planned): the panel record docs/reports/panels/MF-120.json lands in commit 1, not C3, because the commit gate (scripts/analysis/mcbylaws/panel.mjs runFrontend) refuses a McFrontend surface commit without it in its own tree (FAIL:P:no-record); task-497 placed its record in commit 1 the same way.
+
+2026-12-07 lane mcreport345, commit 2: one dated note in Spec 126 (522 characters, after the task-503 note of the report page notes); rule-lists.mjs page --write left rule-lists-by-kind.md unchanged (no list resolves differently), so that file has no diff.
 <!-- SECTION:NOTES:END -->
