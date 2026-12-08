@@ -898,9 +898,9 @@
         "strip": "Most recent, Swipe and the project cards on Options 1 to 4, newest first, the count min(approved plus refused, nearby_coa_cards_max), from the rows the answer counts; Option 2 its own strip",
         "empty": "no strip, no Most recent and no Swipe on a lot with no decided application nearby or an answer that reads Not yet available"
       },
-      "owner": "MF-110",
+      "owner": "MF-122",
       "status": "waits",
-      "waits_on": "the live report mount (task-287) and the test stack with migration 338; built by MF-122 (task-519), routed to MF-110 until the MF-122 queue row exists"
+      "waits_on": "the live report mount (task-287) and the test stack with migration 338; built by MF-122 (task-519)"
     }
   ],
   "bounds": [
