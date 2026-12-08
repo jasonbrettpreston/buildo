@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T17:10:00Z'
+updated_date: '2026-12-08T17:16:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -21,7 +21,6 @@ milestone: m-13
 dependencies:
   - TASK-265
   - TASK-79
-  - TASK-214
   - TASK-146
 references:
   - docs/reports/plan-import/raw/2026-11-19/sequence.json#L/ST.C1
@@ -88,4 +87,6 @@ who (plan text): lane (MB-86 owner)
 - Until the cost job runs, the page shows Not yet available (RR-0656 item 2).
 
 Dated note 2026-12-08 (RR-0934, RR-0937, RR-0940; grounder Sonnet-Rule-COSTSET, ~/Buildo-scratch/queues-20261113/grounder-costset-1208.txt.last; prior text kept). Dependencies: task-215 dropped (dead, RR-0852); task-214 added (the cohort capture is the sameness reference) and task-146 added (the live rate table is the refreshed one, RR-0934). This card is the one open-time pricing path and the report binding for every option's cost, Options 1 to 7; Option 8 waits (RR-0940). Option 4's suite-house line exists (scripts/lib/parcel-cost.js:404, migration 317). The earlier note 'Until the cost job runs, the page shows Not yet available' is superseded: the price is computed at each open and not stored (policy v2 P9, backlog/docs/doc-16 line 38). The report gap rows that name task-214 as the data source are corrected by this card in scripts/surfaces/_schema/report-page.json and regenerated, never typed. The two stale-rate tests are not added (RR-0937 item 3).
+
+Dated note 2026-12-08 (RR-0943; prior text kept). Operator, verbatim, RR-0943 (2026-12-08): 'We don't need this test or testing right now - validate later? should be straight forward - I can see teh sq footage'. The sameness test against the J10 capture is deferred (validate later), not built now; the dependency on task-214 added earlier today is dropped. This card waits on task-79 and task-146 only (task-265 is built).
 <!-- SECTION:NOTES:END -->
