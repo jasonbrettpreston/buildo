@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T21:24:54.848Z file_sha256=9519970913a2f027e560cda5cdf04fd26206d4b2b425146654467304a44f9f87 prompt_sha256=952fe95253c8ec176fdd2b0550a4892037cfcb87a9fa178841758aadb29adc83
+🔍 Lens review of docs/reports/lanes/2026-12-08/mctools527/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — src/tests/backlog/check-lane-close.logic.test.ts:141 "const bw = tmp('lcb'); g('worktree', 'add', '-q', bw, 'wf2/board'); const gb = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...a], { cwd: bw, env: o.boardEnv ?? {} });" — the helper hardcodes `-c commit.gpgsign=false` ahead of `...a` and reads its result nowhere, so the FC1 signing case ("const SIGN = { GIT_CONFIG_COUNT: '2', ... 'commit.gpgsign', 'true', ... 'gpg.program', 'false' }") never forces signing: git applies `-c` after the GIT_CONFIG_* entries, the board commit lands unsigned, and the case can only be green because it did not test what its name says (had signing been forced, `gb('commit', '-qm', 'board moves on')` would fail silently and no R9 conflict would exist to refuse) — pass the `commit.gpgsign=false` only when `boardEnv` is absent and assert `gb('commit', ...).status` is 0 so a failed board commit fails the test at its cause.
+
+DEFER severity=LOW — src/tests/backlog/backlog-fold.logic.test.ts "const at = (src: string, anchor: string, from = 0) => { if (from < 0) throw new Error(`FQ-M: the start anchor for ${anchor} is not in the capture source`); const i = src.indexOf(anchor, from); if (i < 0) throw new Error(`FQ-M: the anchor ${anchor} is not in the capture source`); return i; };" — `from < 0` is unreachable: every caller passes the default 0 or the result of `at`, which throws instead of returning -1, so this branch is dead code whose message ("the start anchor ... is not in the capture source") also names the wrong thing — delete the guard, the `i < 0` throw already names a missing anchor.
+
+DEFER severity=LOW — src/tests/backlog/backlog-fold.logic.test.ts "const cardRelOf = (b: B, task: string) => `backlog/tasks/${fs.readdirSync(path.join(b.board, 'backlog/tasks')).find((n) => n.toLowerCase().startsWith(`${task} `))}`;" — `.find` returns `string | undefined` and the template literal swallows it, so a miss silently yields "backlog/tasks/undefined", which FQ-D1b then writes into the gen-touch flag and compares against a status line, failing far from the cause with a useless path — capture the find result and throw naming `task` when it is undefined.
+
+DEFER severity=NIT — src/tests/backlog/backlog-fold.logic.test.ts "expect(rebuiltOf(rc, 0)).toEqual([...REBUILT_MEMBERS.golden!].sort());" — `REBUILT_MEMBERS.golden`, `.landing` and `.props` are read with `!` on a `Record<string, string[]>`, so a key the implementation does not export throws "undefined is not iterable" instead of naming the missing member — assert the key is present (`expect(REBUILT_MEMBERS.golden).toBeDefined()`) or default to `[]` so the failure names what is missing.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- FC1 signing case cannot force signing because `gb` always passes `-c commit.gpgsign=false`, so the case proves nothing
+- `gb('commit', ...)` status is never checked, so a failed board commit turns into a misleading downstream assertion
+- dead `if (from < 0)` guard in the FQ-M `at` helper, with a message that names the wrong cause
+
+---
+⏱  144000ms (144.0s)
+📊 Tokens — total: 60918, input: 28242, output: 32676, reasoning: 31784

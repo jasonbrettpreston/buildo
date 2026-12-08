@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T21:24:54.808Z file_sha256=0c204d6f52cdbc54d4cc4a7e9bb8f31052c512e10b42cc8eb98dec31e3ccea83 prompt_sha256=90eb59dbc58b5b2e62d850187e3d29bdfbe2ebb59c37b8a6e5044fa4d552feb6
+🔍 Lens review of docs/reports/lanes/2026-12-08/mctools527/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+```
+BUG severity=HIGH — scripts/hooks/check-lane-close.mjs:1107 "const proof = foldProof({ cwd: process.cwd(), head: boardRef, tip: 'HEAD', cardRel: boardFile })" — passes cardRel as boardFile alone while the line above reads the card as `${boardFile ?? mv.f}`; when boardFile is falsy (the reason that fallback exists) foldProof's cardEditRefusal gets a null card path, returns "cannot be read ... fail closed", and refuses a close that should pass; pass cardRel: boardFile ?? mv.f
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "return finish(r.code);" (foldNext) — landPlan returns 3 when the F11 re-read sees the board moved; foldNext then exits 3 even after earlier lanes landed, although the doc says exit 3 means a refused start (nothing merged), and logs it as "failed (exit 3)"; map a mid-run board move to 1 or a distinct code
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "} catch { /* the marker exists already */ }" (foldNext) — swallows every error from mkdirSync/writeFileSync, not only EEXIST, so a marker write that fails for another reason is unlogged and the failed lane is retried on every tick; ignore only EEXIST and log the rest
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "if (lock.refuse) { err(`backlog-fold: refused: ${lock.refuse}`); return 3; }" (main) — returns before the finally that calls writeRun, so a live fold refused for a held lock writes no dated run file, contradicting the comment "every live fold ... writes its full output to the dated file"; write the run file for this refusal too
+DEFER severity=NIT — scripts/hooks/check-lane-close.mjs:54 "import { matchesAny } from '../analysis/mcbylaws/paths.mjs'; import { foldProof } from '../analysis/backlog-fold.mjs';" — two import statements on one line breaks the one-import-per-line pattern of every neighbouring line; safe to defer because it is deliberate line-stability for the protected path
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- check-lane-close passes cardRel: boardFile instead of boardFile ?? mv.f, so foldProof fails closed and refuses a valid close when boardFile is null
+- foldNext exits 3 (documented as a refused start, nothing merged) after already landing lanes when the board moved mid-run
+- foldNext marker write swallows all errors, so a non-EEXIST failure is unlogged and the failed lane retries every tick
+```
+
+---
+⏱  171209ms (171.2s)
+📊 Tokens — total: 67058, input: 26747, output: 40311, reasoning: 39703

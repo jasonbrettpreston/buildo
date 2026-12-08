@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // task-498 C4 (RR-0716 moved task-493's D11 and D12 here with folds F11 to F16; RR-0762 D2 wide, D3 (a) yes, (b) no; RR-0725 the push check): THE FOLD COMMAND.
 //   node scripts/analysis/backlog-fold.mjs --lane <name> [--board ~/Buildo-wt-board] [--branch <b>] [--body <file>] [--dry-run]
-//   node scripts/analysis/backlog-fold.mjs --push-check [--board ~/Buildo-wt-board]
+//   node scripts/analysis/backlog-fold.mjs --push-check [--board ~/Buildo-wt-board]   |   --next [--board ~/Buildo-wt-board] [--dry-run] (task-527: each closed lane in turn)
 // A lane's finished work is merged onto the board the same way every time (the a3e3eb653 form, Spec 137 7.4): a merge commit with the board as first parent and the lane tip as second,
 // through the real hooks, after refusals R1 to R9, each before any write. Close first and grounder first: there is no fold before a lane's close (RR-0762 D3 b). A leading lane commit that
 // registers a pre-registration alone with the card (and its panel record) is folded first as its own merge (RR-0513, the forms of 83723eb63, bbfe29e1e, 43e6064b7). The generated files are
@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { args, asList, home, parseFM, readItems } from './backlog-lib.mjs';
-import { coveredBy, dirtyOutside, filesEntries, gitFreeEnv } from './rule-lists.mjs';
+import { coveredBy, dirtyOutside, filesEntries, gitFreeEnv, stationLockError } from './rule-lists.mjs';
 import { MF_PREREG_FORM_RE, PREREG_FORM_RE } from './mcbylaws/prereg-name.mjs';
 import { N_A_RE, specDiffDecision } from '../hooks/check-spec-diff.mjs';
 
@@ -135,7 +135,7 @@ export function generatedSet(show) {
 }
 const inSet = (p, w) => w.outputs.includes(p) || (w.dirs ?? []).some((d) => p.startsWith(`${d.replace(/\/+$/, '')}/`));
 
-function usage(m) { process.stderr.write(`backlog-fold: ${m}\nusage: backlog-fold.mjs --lane <name> [--board <dir>] [--branch <b>] [--body <file>] [--dry-run] | --push-check [--board <dir>]\n`); return 2; }
+function usage(m) { process.stderr.write(`backlog-fold: ${m}\nusage: backlog-fold.mjs --lane <name> [--board <dir>] [--branch <b>] [--body <file>] [--dry-run] | --push-check [--board <dir>] | --next [--board <dir>] [--dry-run]\n`); return 2; }
 
 /** --push-check (RR-0762 D2 wide; RR-0725): exit 3 while any live lane has a commit of board..tip touching a path outside docs/reports/ and backlog/; 1 naming a lane it cannot read; 0 after a clean read. */
 export function pushCheck(board) {
@@ -203,8 +203,8 @@ function planFold({ board, lane, branchArg, bodyText }) {
   { const w5 = windowRefusal({ board, head, T, win, showAt }); if (w5) return refuse(w5); }
   // R6: the card edited on the board since the branch point
   const mb = g('merge-base', head, T).stdout.trim();
-  const blob = (rev) => g('rev-parse', '--verify', '--quiet', `${rev}:${cardRel}`).stdout.trim();
-  if (blob(head) !== blob(mb)) return refuse(`R6: ${task} was edited on the board after the branch point ${mb.slice(0, 9)}: merge the board into the lane first, or fold by hand`);
+  // task-527 section 3: R6 and R9 are foldProof's parts (below windowRefusal), so the close check runs the same code; an empty card blob at either side refuses (fail closed)
+  { const r6 = cardEditRefusal({ cwd: board, head, mb, cardRel, task }); if (r6) return refuse(r6); }
   // R7: the McBylaws-Task and McFrontend-Task trailers, one id of each kind at most; the Operator-Ruling lines joined
   const bodies = g('log', '--reverse', '--format=%B%x00', `${head}..${T}`).stdout.split('\0'); // oldest first: ids and rulings in commit order
   const ids = (k) => [...new Set(bodies.flatMap((b) => [...b.matchAll(new RegExp(`^${k}:\\s*(\\S+)\\s*$`, 'gm'))].map((m) => m[1])))];
@@ -220,19 +220,19 @@ function planFold({ board, lane, branchArg, bodyText }) {
     naLine = lanesBodies.flatMap((b) => b.split('\n')).find((l) => { const m = N_A_RE.exec(l.trim()); return m && m[1].trim().length >= 10; })?.trim() ?? null;
     if (!naLine) return refuse(`R8: the lane diff touches ${sd.triggers.slice(0, 3).join(', ')} and no spec, and no lane commit carries a Spec-diff: N-A line to copy (the --body text never stands in for it)`);
   }
-  // R9: conflicts outside the generated set G
+  // R9: conflicts outside the generated set G, and (task-527 D2) a conflicted generated file whose authored members both sides changed, both before any write
   const gs = generatedSet((p) => showAt(head, p));
-  const mt = g('merge-tree', '--write-tree', '--name-only', '--no-messages', head, T);
-  if (mt.status > 1) return refuse(`R9: git merge-tree failed: ${first(mt.stderr)}`);
-  const conflicts = mt.status === 1 ? mt.stdout.split('\n').slice(1).filter(Boolean) : [];
-  const all = [...gs.set, ...gs.family];
-  const outside = conflicts.filter((p) => !all.some((w) => inSet(p, w)));
-  if (outside.length) return refuse(`R9: the merge conflicts outside the generated set: ${outside.slice(0, 5).join(', ')}${outside.length > 5 ? ', ...' : ''} (resolve by hand in a merge commit of the same form)`);
+  const r9 = mergeRefusal({ cwd: board, head, T, mb, gs });
+  if (r9.refuse) return refuse(r9.refuse);
+  const conflicts = r9.conflicts;
+  const resolved = r9.resolved; // [{ path, side }]: each conflicted generated file and the side resolveGenerated takes for it
+  // the merge-tree read and both checks are in mergeRefusal (below windowRefusal); each step resolves again on its own merge base (applyResolution)
+  // (the dry run's writers line counts resolved by side)
   // pre-registration first: the leading run of first-parent commits of mb..T that stage only prereg files, at most their panel record, and the card
   const fp = g('rev-list', '--reverse', '--first-parent', `${mb}..${T}`).stdout.split('\n').filter(Boolean);
   const steps = [];
   for (const c of fp) {
-    if (c === T) break;
+    if (c === T) break; if (walkPast({ board, c, head })) continue; // task-527 D3: a leading merge of the board (two parents, the second in the board, the tree its clean merge) is walked past
     const ps = g('diff-tree', '--no-commit-id', '--name-only', '-r', '--no-renames', c).stdout.split('\n').filter(Boolean);
     const pre = ps.filter((p) => PREREG_FORM_RE.test(p) || MF_PREREG_FORM_RE.test(p));
     const ids2 = pre.map((p) => (PREREG_FORM_RE.exec(p) ?? MF_PREREG_FORM_RE.exec(p))[1]);
@@ -251,56 +251,60 @@ function planFold({ board, lane, branchArg, bodyText }) {
   };
   const merges = [...steps.map((s, k) => ({ sha: s.sha, message: msg(k + 1, s) })), { sha: T, message: msg(null, { sha: T }) }];
   const queue = [...(mb2.length ? [`${mb2[0]} status line in the McBylaws queue`] : []), ...(mf.length ? [`${mf[0]} status line in the McFrontend queue`] : [])];
-  return { head, status: st.stdout, task, branch, T, C, merges, gs, window: live.lanes.filter(inWindow), queue, conflicts, mb, paths };
+  return { head, status: st.stdout, task, branch, T, C, merges, gs, window: live.lanes.filter(inWindow), queue, conflicts, mb, paths, resolved };
 }
 
 /** One merge step (F11): merge --no-commit, writers, the MERGE_HEAD and HEAD check, the commit through the real hooks, verifyParents. Async so INT and TERM are seen between children. */
 async function foldStep({ board, step, plan, state }) {
   const run = (argv, input) => new Promise((resolve) => {
     const c = spawn(argv[0], argv.slice(1), { cwd: board, env: gitFreeEnv(), stdio: ['pipe', 'pipe', 'pipe'] });
-    state.child = c;
+    state.child = c; const tm = boundChild(c, state, argv); // task-527 section 2: a --next child is bounded, and every child is kept for the dated output file
     let out = ''; let err = '';
     c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; });
-    c.on('error', (e) => { state.child = null; resolve({ status: 1, stdout: out, stderr: `${err}${e.message}` }); });
-    c.on('close', (code) => { state.child = null; resolve({ status: code ?? 1, stdout: out, stderr: err }); });
+    c.on('error', (e) => { state.child = null; tm.clear(); noteChild(state, argv, 1, out, `${err}${e.message}`); resolve({ status: 1, stdout: out, stderr: `${err}${e.message}` }); });
+    c.on('close', (code) => { state.child = null; tm.clear(); noteChild(state, argv, code ?? 1, out, err); resolve({ status: code ?? 1, stdout: out, stderr: err }); });
     c.stdin.end(input ?? '');
   });
   const g = (...a) => gitIn(board, ...a);
   const before = g('rev-parse', 'HEAD').stdout.trim();
   const untracked = () => new Set(g('status', '--porcelain', '--untracked-files=all').stdout.split('\n').filter((l) => l.startsWith('?? ')).map((l) => l.slice(3).replace(/^"(.*)"$/, '$1')));
   const base = untracked();
-  const made = new Set();
-  const record = () => { for (const p of untracked()) if (!base.has(p)) made.add(p); };
+  const made = new Set(); const own = new Set(); const gsH = generatedSet((p) => { const x = g('show', `HEAD:${p}`); return x.status === 0 ? x.stdout : null; }); // task-527 D1: own = the merge's staged set
+  const record = () => { for (const p of untracked()) if (!base.has(p) && madeIsOurs(p, gsH)) made.add(p); }; // task-527 D1: a new file under backlog/ or docs/reports/reviews/ outside G is another writer's
   const mergeHead = () => { const p = path.resolve(board, g('rev-parse', '--git-path', 'MERGE_HEAD').stdout.trim()); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').trim() : null; };
   const fail = (why) => {
-    // RR-0762 D3 (a): undo the command's own unfinished merge; only the paths this run made are removed, file by file (no git clean)
+    // RR-0762 D3 (a): undo the command's own unfinished merge; task-527 D1: first stage only the generated paths the writers changed (never a person's path), then abort; only the paths this run made are removed
     const lines = [`backlog-fold: FAILED at step ${step.k} (${step.sha.slice(0, 9)}): ${why}`];
     if (g('rev-parse', 'HEAD').stdout.trim() === before && mergeHead() === step.sha) {
-      const ab = g('merge', '--abort');
+      const ab = abortOwn({ board, gs: gsH, own });
       if (ab.status !== 0) {
-        lines.push(`backlog-fold: git merge --abort failed: ${first(ab.stderr, 3)}`, `git status --porcelain:\n${g('status', '--porcelain').stdout}`, `MERGE_HEAD ${mergeHead() ?? '(none)'}; recover by hand: git merge --abort (the operator)`);
+        lines.push(...(String(ab.stderr).startsWith('git add failed') ? [`backlog-fold: the generated paths could not be staged before the abort (git add: ${first(String(ab.stderr).replace(/^git add failed: /, ''))}); the merge is left as it is, MERGE_HEAD ${mergeHead() ?? '(none)'}`] : [`backlog-fold: git merge --abort refused: ${first(ab.stderr, 3)}`, `git status --porcelain:\n${g('status', '--porcelain').stdout}`, `backlog-fold: MERGE_HEAD ${mergeHead() ?? '(none)'}; a person's edit on merged path(s) outside the generated set blocks the abort: ${ab.blocking.join(', ') || '(none named)'}; recover by hand: keep that edit elsewhere, then git merge --abort`])); // round 1 fold p1#5: a failed staging is named as that
         return { code: 1, lines };
       }
       const left = [];
       for (const p of made) { try { fs.rmSync(path.join(board, p), { force: true }); } catch { left.push(p); } }
       if (left.length) { lines.push(`backlog-fold: the merge was aborted but ${left.length} path(s) the writers made could not be removed: ${left.join(', ')}; MERGE_HEAD ${mergeHead() ?? '(none)'}`); return { code: 1, lines }; }
-      lines.push(`backlog-fold: the merge was aborted; the board is back at ${before.slice(0, 9)} with a clean status`);
+      lines.push(`backlog-fold: the merge was aborted; the board is back at ${before.slice(0, 9)} with a clean status (HEAD ${g('rev-parse', 'HEAD').stdout.trim().slice(0, 9)}, MERGE_HEAD ${mergeHead() ?? 'none'}, status ${((n) => (n ? `clean but for ${n} path(s) another writer changed during the run, kept` : 'clean'))(g('status', '--porcelain', '--untracked-files=all').stdout.split('\n').filter(Boolean).length)})`);
     }
     return { code: 1, lines };
   };
-  const stop = () => (state.signal ? fail(`interrupted by ${state.signal}`) : null);
+  const stop = () => (state.signal ? fail(`interrupted by ${state.signal}`) : null); try { // round 1 fold p1#4: a throw after the merge began returns fail(), so the D1 back-out runs
   const m = await run(['git', 'merge', '--no-ff', '--no-commit', step.sha]);
   { const s = stop(); if (s) return s; } // round 1 fix p1#1: one fail() call, its lines returned
   if (mergeHead() !== step.sha) {
     if (g('rev-parse', 'HEAD').stdout.trim() !== before) return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: git merge concluded on its own (HEAD ${g('rev-parse', 'HEAD').stdout.trim()}); recover by hand (Spec 137 7.4)`] };
     return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: git merge --no-ff --no-commit ${step.sha.slice(0, 9)} did not begin a merge: ${first(m.stderr || m.stdout, 3)}`] };
   }
+  const unmerged = () => g('diff', '--name-only', '--diff-filter=U').stdout.split('\n').filter(Boolean);
+  // task-527 D1: the merge's own staged set, recorded once (the fold's own paths are this set and the generated set)
+  for (const p of [...g('diff', '--cached', '--name-only', '--no-renames').stdout.split('\n'), ...unmerged()].filter(Boolean)) own.add(p);
+  const log = [];
+  // task-527 D2: each conflicted generated file takes the side resolveGenerated chooses on this step's own merge base, before any writer reads it
+  { const rs = applyResolution({ board, sha: step.sha, gs: gsH, paths: unmerged() }); if (rs.refuse) return fail(rs.refuse); if (rs.done.length) log.push(`conflicted generated: ${rs.done.length} (board's copy ${rs.done.filter((x) => x.side === 'board').length}, lane's copy ${rs.done.filter((x) => x.side === 'lane').length})`); }
   // writers on the merged tree; a writer runs only when its output is tracked
   const show = (p) => (fs.existsSync(path.join(board, p)) ? fs.readFileSync(path.join(board, p), 'utf8') : null);
   const tracked = (p) => g('ls-files', '--', p).stdout.trim() !== '';
-  const unmerged = () => g('diff', '--name-only', '--diff-filter=U').stdout.split('\n').filter(Boolean);
   const gs = generatedSet(show);
-  const log = [];
   for (const w of gs.set) {
     if (!w.outputs.some(tracked)) continue;
     log.push(w.run.join(' '));
@@ -313,12 +317,7 @@ async function foldStep({ board, step, plan, state }) {
   const famPaths = (p) => fam.some((w) => inSet(p, w));
   const changedFam = plan.paths.filter(famPaths).length > 0 || unmerged().some(famPaths);
   if (changedFam && fam.some((w) => w.outputs.some(tracked) || (w.dirs ?? []).some(tracked))) {
-    if (gs.landing && tracked(gs.landing)) {
-      const hb = g('show', `HEAD:${gs.landing}`);
-      if (hb.status !== 0) return fail(`the landing sample ${gs.landing} cannot be read at HEAD: ${first(hb.stderr)}`);
-      fs.writeFileSync(path.join(board, gs.landing), hb.stdout); // the board's side first (no checkout or restore)
-      log.push(`landing sample ${gs.landing} from HEAD`);
-    }
+    // task-527 D4: a landing sample that merged clean keeps the merged copy (a conflicted one was resolved above); it is no longer taken from HEAD
     for (const w of fam) {
       for (const argv of [w.run, w.check]) {
         log.push(argv.join(' '));
@@ -334,7 +333,8 @@ async function foldStep({ board, step, plan, state }) {
   const UNMERGED = /^(UU|AA|DU|UD|AU|UA|DD) /;
   const pathOf = (l) => l.slice(3).replace(/^"(.*)"$/, '$1');
   // the merge leaves its result in the index, so a work-tree change now is a writer's; an untracked path is added only when this run made it
-  const changed = g('status', '--porcelain', '--untracked-files=all').stdout.split('\n').filter(Boolean).filter((l) => !UNMERGED.test(l) && (l.startsWith('?? ') ? made.has(pathOf(l)) : l[1] !== ' ')).map(pathOf);
+  // task-527 D1: a tracked path is added only inside the generated set (the merge's own paths are already in the index), so a card, review or spec edit made during the run never rides in
+  const changed = g('status', '--porcelain', '--untracked-files=all').stdout.split('\n').filter(Boolean).filter((l) => !UNMERGED.test(l) && (l.startsWith('?? ') ? made.has(pathOf(l)) : l[1] !== ' ' && allW.some((w) => inSet(pathOf(l), w)))).map(pathOf);
   const toAdd = [...new Set([...changed, ...unmerged().filter((p) => allW.some((w) => inSet(p, w)))])];
   if (toAdd.length) { const ad = g('add', '--', ...toAdd); if (ad.status !== 0) return fail(`git add failed: ${first(ad.stderr, 2)}`); }
   const left = unmerged();
@@ -355,12 +355,13 @@ async function foldStep({ board, step, plan, state }) {
   const bad = verifyParents({ sha: landed, parents, oldHead: before, step: step.sha });
   if (bad) return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: ${bad}`] };
   return { code: state.signal ? 1 : 0, sha: landed, log, lines: [`backlog-fold: step ${step.k} landed ${landed} (${step.sha.slice(0, 9)})${state.signal ? `; then interrupted by ${state.signal}` : ''}`] };
+  } catch (e) { return fail(`threw: ${first(e && e.stack ? e.stack : e, 3)}`); } // a throw out of fail() itself, or before the merge began, goes to the next layer
 }
 
 async function main() {
   const argv = process.argv.slice(2);
   const a = args(argv);
-  const known = new Set(['lane', 'board', 'branch', 'body', 'dry-run', 'push-check', '_']);
+  const known = new Set(['lane', 'board', 'branch', 'body', 'dry-run', 'push-check', 'next', '_']);
   const bad = Object.keys(a).filter((k) => !known.has(k));
   if (bad.length || a._?.length) return usage(`unknown argument(s): ${[...bad.map((k) => `--${k}`), ...(a._ ?? [])].join(' ')} (no override flag exists, RR-0672)`);
   const str = (k) => (a[k] && a[k] !== true ? String(a[k]) : null);
@@ -369,6 +370,14 @@ async function main() {
   if (a['push-check'] !== undefined) {
     if (a['push-check'] !== true || Object.keys(a).some((k) => !['push-check', 'board'].includes(k))) return usage('--push-check takes only --board');
     return pushCheck(board);
+  }
+  const state0 = { signal: null, current: null };
+  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { state0.signal = sig; if (state0.current) state0.current.signal = sig; }); // the running child finishes (it shares no signal), then the step aborts its own merge
+  if (a.next !== undefined) {
+    // task-527 section 2: --next [--board <dir>] [--dry-run]; any other flag exits 2
+    if (a.next !== true || (a['dry-run'] !== undefined && a['dry-run'] !== true) || Object.keys(a).some((k) => !['next', 'board', 'dry-run', '_'].includes(k))) return usage('--next takes only --board and --dry-run');
+    if (!fs.existsSync(board) || gitIn(board, 'rev-parse', '--git-dir').status !== 0) return usage(`the board ${board} is not a git checkout`);
+    return foldNext({ board, dry: a['dry-run'] === true, signals: state0 });
   }
   const lane = str('lane');
   if (!lane) return usage('--lane <name> is required');
@@ -381,30 +390,26 @@ async function main() {
   if (!fs.existsSync(board) || gitIn(board, 'rev-parse', '--git-dir').status !== 0) return usage(`the board ${board} is not a git checkout`);
   const p = planFold({ board, lane, branchArg, bodyText });
   if (p.refuse) { process.stderr.write(`backlog-fold: refused: ${p.refuse}\n`); return 3; }
-  const say = (m) => process.stdout.write(`${m}\n`);
-  say(`backlog-fold: lanes in the review-to-close window: ${p.window.length ? p.window.map((l) => `${l.lane} ${l.task} ${l.stage}`).join('; ') : 'none'}`);
-  say(`backlog-fold: fold ${p.task} (${p.branch} ${p.T.slice(0, 9)}, close commit ${p.C.slice(0, 9)}) into ${BOARD_BRANCH} at ${p.head.slice(0, 9)} in ${p.merges.length} merge(s)`);
-  for (const [k, m] of p.merges.entries()) say(`--- merge ${k + 1} of ${p.merges.length}: ${m.sha}\n${m.message}`);
-  const writers = [...p.gs.set.map((w) => w.run.join(' ')), ...(p.paths.some((x) => p.gs.family.some((w) => inSet(x, w))) || p.conflicts.some((x) => p.gs.family.some((w) => inSet(x, w))) ? [`landing sample from HEAD${p.gs.landing ? ` (${p.gs.landing})` : ''}`, ...p.gs.family.flatMap((w) => [w.run.join(' '), w.check.join(' ')])] : [])];
-  say(`backlog-fold: writers (each only when its output is tracked): ${writers.join('; ') || 'none'}`);
-  const queueLine = p.queue.length ? `backlog-fold: queue row owed: ${p.queue.join('; ')} (the orchestrator writes it on the board)` : 'backlog-fold: no queue row owed (the card has no MB or MF id)';
-  if (dry) { say('backlog-fold: dry run: nothing written'); say(queueLine); return 0; }
-  // F11: re-read the status and HEAD; refuse on a difference
-  if (gitIn(board, 'status', '--porcelain', '--untracked-files=all').stdout !== p.status || gitIn(board, 'rev-parse', 'HEAD').stdout.trim() !== p.head) { process.stderr.write('backlog-fold: refused: the board moved or changed while the refusals ran; run the command again\n'); return 3; }
-  const state = { signal: null, child: null };
-  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { state.signal = sig; }); // the running child finishes (it shares no signal), then the step aborts its own merge
-  let last = p.head;
-  for (const [k, m] of p.merges.entries()) {
-    const r = await foldStep({ board, step: { k: k + 1, sha: m.sha, message: m.message }, plan: p, state });
-    for (const l of r.lines) (r.code ? process.stderr : process.stdout).write(`${l}\n`);
-    if (r.code) { if (k > 0) process.stderr.write(`backlog-fold: landed before the failure: ${p.merges.slice(0, k).map((x, j) => `step ${j + 1} (${x.sha.slice(0, 9)})`).join(', ')} up to ${last}\n`); return 1; }
-    last = r.sha;
-  }
-  const after = liveLanes(board);
-  say(`backlog-fold: lanes in the review-to-close window: ${after.lanes.filter(inWindow).map((l) => `${l.lane} ${l.task} ${l.stage}`).join('; ') || 'none'}`);
-  say(`backlog-fold: station owed on ${last}`);
-  say(queueLine);
-  return 0;
+  const lines = [];
+  const say = (m) => { lines.push(m); process.stdout.write(`${m}\n`); };
+  const err = (m) => { lines.push(m); process.stderr.write(`${m}\n`); };
+  for (const m of planLines(p)) say(m);
+  if (dry) { say('backlog-fold: dry run: nothing written'); say(queueLineOf(p)); return 0; }
+  // task-527 section 2: every live fold takes the run lock and writes its full output to the dated file
+  const when = new Date();
+  const lock = takeLock(board, when.getTime());
+  if (lock.refuse) { err(`backlog-fold: refused: ${lock.refuse}`); return 3; }
+  const state = { signal: state0.signal, child: null, bounds: null, out: [] };
+  state0.current = state;
+  try {
+    const r = await landPlan({ board, p, state, say, err });
+    if (r.code) return r.code;
+    const after = liveLanes(board);
+    say(`backlog-fold: lanes in the review-to-close window: ${after.lanes.filter(inWindow).map((l) => `${l.lane} ${l.task} ${l.stage}`).join('; ') || 'none'}`);
+    say(`backlog-fold: station owed on ${r.last}`);
+    say(queueLineOf(p));
+    return 0;
+  } finally { for (const o of state.out) lines.push(o); lock.release(); writeRun({ when, lines, seen: true, summary: null }); } // round 1 fold p1#4: the child output is kept even on a throw
 }
 
 /** The four keys of the table a lane's close compares with the board's (check-lane-close.mjs:1013-1015, :1060). */
@@ -492,6 +497,260 @@ export function windowRefusal({ board, head, T, win, showAt }) {
   }
   if (hits.length) return `R5: lane(s) in the review-to-close window whose covered paths this fold changes: ${hits.map(({ w, ps }) => `${w.lane} ${w.task} ${w.stage}${w.folder ? ` (${path.relative(w.worktree, w.folder)})` : ''}: ${ps.slice(0, 5).join(', ')}${ps.length > 5 ? ', ...' : ''}`).join('; ')} (Spec 137 7.4; fold after their close)`;
   return null;
+}
+
+// ---- task-527 (RR-0936; PLAN-527-v4): the fold's own paths, the conflicted generated files, R6 and R9 as functions the close check also calls
+const inG = (p, gs) => [...gs.set, ...gs.family].some((w) => inSet(p, w));
+/** R6: the card blob at the board head against the merge base; an empty blob at either side refuses (fail closed). Returns a refusal line or null. */
+function cardEditRefusal({ cwd, head, mb, cardRel, task }) {
+  const blob = (rev) => gitIn(cwd, 'rev-parse', '--verify', '--quiet', `${rev}:${cardRel}`).stdout.trim();
+  const h = blob(head); const b = blob(mb);
+  if (!h) return `R6: ${task}: its card ${cardRel} cannot be read at the board head ${String(head).slice(0, 9)} (fail closed)`;
+  if (!b || h !== b) return `R6: ${task} was edited on the board after the branch point ${String(mb).slice(0, 9)}${b ? '' : ` (its card ${cardRel} is not at that path there)`}: merge the board into the lane first, or fold by hand`;
+  return null;
+}
+/** R9 (changes no ref, index or work tree; git merge-tree --write-tree adds unreferenced tree objects): git merge-tree of head and T; conflicts outside G refuse; each conflict inside G is resolved by resolveGenerated on the base mb, and a both-sides authored change refuses. */
+function mergeRefusal({ cwd, head, T, mb, gs }) {
+  const mt = gitIn(cwd, 'merge-tree', '--write-tree', '--name-only', '--no-messages', head, T);
+  if (mt.status > 1) return { refuse: `R9: git merge-tree failed: ${first(mt.stderr)}` };
+  const conflicts = mt.status === 1 ? [...new Set(mt.stdout.split('\n').slice(1).filter(Boolean))] : [];
+  const outside = conflicts.filter((p) => !inG(p, gs));
+  if (outside.length) return { refuse: `R9: the merge conflicts outside the generated set: ${outside.slice(0, 5).join(', ')}${outside.length > 5 ? ', ...' : ''} (resolve by hand in a merge commit of the same form)` };
+  const show = (rev, p) => { const x = gitIn(cwd, 'show', `${rev}:${p}`); return x.status === 0 ? x.stdout : null; };
+  const resolved = []; const both = [];
+  for (const p of conflicts) { const r = resolveGenerated({ path: p, gs, base: show(mb, p), head: show(head, p), lane: show(T, p) }); if (r.refuse) both.push(p); else resolved.push({ path: p, side: r.side }); }
+  if (both.length) return { refuse: `R9: the board and the lane both changed the authored members of generated file(s): ${both.slice(0, 5).join(', ')}${both.length > 5 ? ', ...' : ''} (resolve by hand in a merge commit of the same form)` };
+  return { conflicts, resolved };
+}
+/**
+ * The members each capture writer rebuilds rather than copies from the old file (report-capture.ts:26-31, report-page-capture.ts:38-43 and :142-153, the props goldens :179-199);
+ * every other member is authored. A props golden authors only `props` (its writer is the mobile binding). Test FQ-M reads the capture sources and pins this map.
+ */
+export const REBUILT_MEMBERS = { golden: ['rendered_tree', 'fingerprint'], landing: ['rendered_tree', 'fingerprint'], props: ['harness', 'spec', 'surface', 'state', 'target', 'response_fixture', 'view', 'lifecycle', 'screen', 'elapsed_ms', 'checked'], whole: [] };
+const familyOf = (p, gs) => {
+  if (gs.landing && p === gs.landing) return 'landing';
+  const dirs = (gs.family ?? []).filter((w) => w.name === 'report-capture' || w.name === 'report-page-capture').flatMap((w) => w.dirs ?? []).map((d) => d.replace(/\/+$/, ''));
+  for (const d of dirs) {
+    if (!p.startsWith(`${d}/`) || !p.endsWith('.json')) continue;
+    const rest = p.slice(d.length + 1);
+    if (/^props\/[^/]+\.json$/.test(rest)) return 'props';
+    return /^[^/]+\.[^/.]+\.json$/.test(rest) ? 'golden' : 'whole';
+  }
+  return null;
+};
+/** task-527 D2: the side a conflicted generated file takes, from the texts at the merge base, the board and the lane (null when absent): { side: 'board'|'lane' } or { refuse }. */
+export function resolveGenerated({ path: p, gs, base, head, lane }) {
+  const fam = familyOf(p, gs);
+  if (!fam) return { side: 'board' }; // any other generated output: its writer rebuilds it from the merged sources
+  const drop = new Set(REBUILT_MEMBERS[fam]);
+  const authored = (t) => {
+    if (t === null || t === undefined) return 'absent';
+    let j; try { j = JSON.parse(t); } catch { return `text ${t}`; }
+    if (!j || typeof j !== 'object' || Array.isArray(j)) return JSON.stringify(j);
+    return JSON.stringify(Object.keys(j).filter((k) => !drop.has(k)).sort().map((k) => [k, j[k]]));
+  };
+  if (authored(lane) === authored(base)) return { side: 'board' };
+  if (authored(head) === authored(base)) return { side: 'lane' };
+  return { refuse: `${p}: both the board and the lane changed its authored members (${fam})` };
+}
+/** At a step, right after git merge --no-commit: each unmerged path of G takes its side (git show and git add; a path absent on that side is removed). No checkout or restore. */
+function applyResolution({ board, sha, gs, paths }) {
+  const g = (...a) => gitIn(board, ...a);
+  const mb = g('merge-base', 'HEAD', sha);
+  if (mb.status !== 0) return { refuse: `git merge-base HEAD ${sha.slice(0, 9)} failed: ${first(mb.stderr)}` };
+  const show = (rev, p) => { const x = g('show', `${rev}:${p}`); return x.status === 0 ? x.stdout : null; };
+  const done = [];
+  for (const p of paths.filter((x) => inG(x, gs))) {
+    const texts = { base: show(mb.stdout.trim(), p), head: show('HEAD', p), lane: show(sha, p) };
+    const r = resolveGenerated({ path: p, gs, ...texts });
+    if (r.refuse) return { refuse: `the conflicted generated file ${r.refuse}; the plan did not refuse it, so the board moved since the plan; no writer ran` };
+    const text = r.side === 'board' ? texts.head : texts.lane;
+    const abs = path.join(board, p);
+    if (text === null) {
+      const rm = g('rm', '--cached', '-q', '--ignore-unmatch', '--', p);
+      if (rm.status !== 0) return { refuse: `git rm --cached ${p} failed: ${first(rm.stderr)}` };
+      fs.rmSync(abs, { force: true });
+    } else {
+      fs.mkdirSync(path.dirname(abs), { recursive: true }); fs.writeFileSync(abs, text);
+      const ad = g('add', '--', p);
+      if (ad.status !== 0) return { refuse: `git add ${p} failed: ${first(ad.stderr)}` };
+    }
+    done.push({ path: p, side: r.side });
+  }
+  return { done };
+}
+/** task-527 D1: a new untracked path is the run's own unless it is under backlog/ or docs/reports/reviews/ and outside G (another board writer's file). */
+const madeIsOurs = (p, gs) => inG(p, gs) || !(p.startsWith('backlog/') || p.startsWith('docs/reports/reviews/'));
+/** task-527 D1: stage the generated paths whose work tree differs from the index (deletions included), then git merge --abort. On a refusal, `blocking` names the merge's own paths outside G still unstaged (a person's edit). */
+function abortOwn({ board, gs, own }) {
+  const g = (...a) => gitIn(board, ...a);
+  const dirty = () => g('diff', '--name-only', '--no-renames').stdout.split('\n').filter(Boolean);
+  const mine = [...new Set(dirty().filter((p) => inG(p, gs)))];
+  if (mine.length) { const ad = g('add', '-A', '--', ...mine); if (ad.status !== 0) return { status: ad.status, stderr: `git add failed: ${ad.stderr}`, blocking: [] }; }
+  const ab = g('merge', '--abort');
+  if (ab.status === 0) return { status: 0, stderr: '', blocking: [] };
+  return { status: ab.status, stderr: ab.stderr, blocking: [...new Set(dirty().filter((p) => own.has(p) && !inG(p, gs)))] };
+}
+
+/** task-527 D3: a first-parent commit is walked past when it has two parents, its second parent is an ancestor of the board head, and its tree equals git merge-tree of its parents. */
+function walkPast({ board, c, head }) {
+  const ps = gitIn(board, 'rev-list', '--parents', '-n', '1', c).stdout.trim().split(' ').slice(1);
+  if (ps.length !== 2) return false;
+  if (gitIn(board, 'merge-base', '--is-ancestor', ps[1], head).status !== 0) return false;
+  const mt = gitIn(board, 'merge-tree', '--write-tree', ps[0], ps[1]);
+  if (mt.status !== 0) return false;
+  return mt.stdout.split('\n')[0].trim() === gitIn(board, 'rev-parse', `${c}^{tree}`).stdout.trim();
+}
+
+// ---- task-527 section 2: --next, the run lock, the dated output file and the summary line (never pushes, never writes queue rows, never runs the station)
+/** Derived constants (no ruling gives them; pending the operator's view, a no changes the constants only): the lock age before an unreadable lock is taken over, and the child bounds of a --next run. */
+export const LOCK_STALE_MS = 60 * 1000;
+export const CHILD_MAX_MS = { child: 30 * 60 * 1000, commit: 60 * 60 * 1000 };
+const FOLDS = () => home('~/Buildo-scratch/folds');
+const pad = (n) => String(n).padStart(2, '0');
+const stamp = (d) => ({ day: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, hms: `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}` });
+const ageOf = (p, now) => { try { return `${Math.round((now - fs.statSync(p).mtimeMs) / 1000)} s`; } catch { return 'unknown age'; } };
+const startOf = (pid) => spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], { encoding: 'utf8' }).stdout?.trim() ?? '';
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+const gitPath = (board, k) => path.resolve(board, gitIn(board, 'rev-parse', '--git-path', k).stdout.trim());
+/** Bound one child of a --next run: on expiry state.signal is TIMEOUT, the child gets SIGTERM and after 10 seconds SIGKILL; the step's stop() path then backs the merge out (D1). */
+function boundChild(c, state, argv) {
+  if (!state.bounds) return { clear: () => {} };
+  const ms = argv[0] === 'git' && argv[1] === 'commit' ? state.bounds.commit : state.bounds.child;
+  let kill = null;
+  const t = setTimeout(() => { state.signal = 'TIMEOUT'; c.kill('SIGTERM'); kill = setTimeout(() => c.kill('SIGKILL'), 10 * 1000); }, ms);
+  return { clear: () => { clearTimeout(t); if (kill) clearTimeout(kill); } };
+}
+/** Every child's argv, exit code and full output, kept for the dated output file. */
+const noteChild = (state, argv, code, out, err) => { state.out?.push(`$ ${argv.join(' ')}\nexit ${code}\n${out}${err ? `${out && !out.endsWith('\n') ? '\n' : ''}${err}` : ''}`); };
+/** The run lock <board git dir>/backlog-fold.lock: one exclusive create holding the pid and its ps start time. Taken over when the text holds no pid and the file is older than LOCK_STALE_MS; a pid with no start time is held while that pid is alive (round 1 fold p1#2, grounder Sonnet-Rule-OG527); taken over too when the pid is dead, or when the pid's start time differs (a recycled pid). */
+export function takeLock(board, now = Date.now()) {
+  const p = gitPath(board, 'backlog-fold.lock');
+  const mine = `${process.pid} ${startOf(process.pid)}\n`;
+  for (let i = 0; i < 3; i++) {
+    try { fs.writeFileSync(p, mine, { flag: 'wx' }); return { path: p, release: () => { try { if (fs.readFileSync(p, 'utf8') === mine) fs.rmSync(p, { force: true }); } catch { /* already gone */ } } }; } catch (e) { if (e.code !== 'EEXIST') return { refuse: `N4: the run lock ${p} cannot be written (${e.code ?? e.message})` }; }
+    let text = ''; try { text = fs.readFileSync(p, 'utf8'); } catch { text = ''; }
+    const m = /^(\d+)(?: (.+))?$/.exec(text.trim());
+    if (!m) { if (now - (fs.existsSync(p) ? fs.statSync(p).mtimeMs : 0) <= LOCK_STALE_MS) return { refuse: `N4: the run lock ${p} is held (no pid read yet, ${ageOf(p, now)} old)` }; }
+    else if (alive(Number(m[1])) && (m[2] === undefined || startOf(Number(m[1])) === m[2].trim())) return { refuse: `N4: the run lock ${p} is held by pid ${m[1]} (${ageOf(p, now)} old): another fold is running` };
+    fs.rmSync(p, { force: true }); // taken over: dead, recycled or unreadable and old
+  }
+  return { refuse: `N4: the run lock ${p} could not be taken` };
+}
+/** The start refusals of --next: a merge or index lock on the board, the operator's STOP file (RR-0945 item 1), a station suite on the board (rule-lists.mjs stationLockError, fail closed). */
+export function startRefusal(board, now = Date.now()) {
+  const stop = path.join(board, '.board', 'STOP');
+  if (fs.existsSync(stop)) return `N8: the operator's hold file ${stop} exists (${ageOf(stop, now)} old); no fold starts until it is removed`;
+  for (const k of ['MERGE_HEAD', 'index.lock']) { const p = gitPath(board, k); if (fs.existsSync(p)) return `N3: ${p} exists (${ageOf(p, now)} old): ${k === 'MERGE_HEAD' ? 'a merge is in progress on the board' : 'another git command holds the index'}`; }
+  const st = stationLockError(board);
+  if (st) return `N6: ${st}`;
+  return null;
+}
+const markerOf = (l) => path.join(FOLDS(), 'failed', `${l.lane}-${String(l.tip).slice(0, 9)}.txt`);
+/** The close commit time of a lane (the R4 search: the first commit of head..tip whose card is finished), for the order oldest first. */
+function closeTime(board, head, l) {
+  const range = gitIn(board, 'rev-list', '--reverse', `${head}..${l.tip}`).stdout.split('\n').filter(Boolean);
+  const C = range.find((c) => { const x = gitIn(board, 'show', `${c}:${l.cardFile}`); return x.status === 0 && FINISHED.includes(statusOf(x.stdout)); });
+  return C ? Number(gitIn(board, 'log', '-1', '--format=%ct', C).stdout.trim()) : Number.MAX_SAFE_INTEGER;
+}
+/** Land a plan: the F11 re-read, then each merge step through the real hooks. Returns { code, last, lines }. */
+async function landPlan({ board, p, state, say, err }) {
+  if (gitIn(board, 'status', '--porcelain', '--untracked-files=all').stdout !== p.status || gitIn(board, 'rev-parse', 'HEAD').stdout.trim() !== p.head) { err('backlog-fold: refused: the board moved or changed while the refusals ran; run the command again'); return { code: 3, last: p.head }; }
+  let last = p.head;
+  for (const [k, m] of p.merges.entries()) {
+    const r = await foldStep({ board, step: { k: k + 1, sha: m.sha, message: m.message }, plan: p, state });
+    for (const l of r.lines) (r.code ? err : say)(l);
+    if (r.code) { if (k > 0) err(`backlog-fold: landed before the failure: ${p.merges.slice(0, k).map((x, j) => `step ${j + 1} (${x.sha.slice(0, 9)})`).join(', ')} up to ${last}`); return { code: 1, last }; }
+    last = r.sha;
+  }
+  return { code: 0, last };
+}
+/** The plan lines printed for a fold (live and dry alike). */
+function planLines(p) {
+  const out = [`backlog-fold: lanes in the review-to-close window: ${p.window.length ? p.window.map((l) => `${l.lane} ${l.task} ${l.stage}`).join('; ') : 'none'}`];
+  out.push(`backlog-fold: fold ${p.task} (${p.branch} ${p.T.slice(0, 9)}, close commit ${p.C.slice(0, 9)}) into ${BOARD_BRANCH} at ${p.head.slice(0, 9)} in ${p.merges.length} merge(s)`);
+  for (const [k, m] of p.merges.entries()) out.push(`--- merge ${k + 1} of ${p.merges.length}: ${m.sha}\n${m.message}`);
+  const resolvedLine = `conflicted generated: ${p.resolved.length} (board's copy ${p.resolved.filter((x) => x.side === 'board').length}, lane's copy ${p.resolved.filter((x) => x.side === 'lane').length})`; // task-527 D2, in place of "landing sample from HEAD"
+  const writers = [...(p.resolved.length ? [resolvedLine] : []), ...p.gs.set.map((w) => w.run.join(' ')), ...(p.paths.some((x) => p.gs.family.some((w) => inSet(x, w))) || p.conflicts.some((x) => p.gs.family.some((w) => inSet(x, w))) ? p.gs.family.flatMap((w) => [w.run.join(' '), w.check.join(' ')]) : [])];
+  out.push(`backlog-fold: writers (each only when its output is tracked): ${writers.join('; ') || 'none'}`);
+  return out;
+}
+const queueLineOf = (p) => (p.queue.length ? `backlog-fold: queue row owed: ${p.queue.join('; ')} (the orchestrator writes it on the board)` : 'backlog-fold: no queue row owed (the card has no MB or MF id)');
+/** Write the dated output file and the one summary line (a run with no candidate writes only its summary line). */
+function writeRun({ when, lines, seen, summary }) {
+  const s = stamp(when);
+  let file = null;
+  try {
+    fs.mkdirSync(FOLDS(), { recursive: true });
+    if (seen) { const dir = path.join(FOLDS(), s.day); fs.mkdirSync(dir, { recursive: true }); file = path.join(dir, `fold-${s.hms}-${process.pid}.txt`); fs.writeFileSync(file, `${lines.join('\n')}\n`, { flag: 'wx' }); }
+    if (summary !== null) fs.appendFileSync(path.join(FOLDS(), 'fold-next.log'), `${when.toISOString()} ${summary}${file ? ` (${file})` : ''}\n`);
+  } catch (e) { process.stderr.write(`backlog-fold: the run output could not be written (${e.code ?? e.message})\n`); }
+  return file;
+}
+/**
+ * --next: fold each closed lane in turn (stage "closed, fold owed"), oldest close first, each on the then-current board, through the real hooks; a refused candidate is skipped and logged;
+ * the first failure is backed out (D1), its marker written, and the run stops. Exit 3 for a refused start (nothing merged), 1 for a failure, 0 otherwise.
+ */
+export async function foldNext({ board, dry = false, childMaxMs = CHILD_MAX_MS, now = () => new Date(), signals = { signal: null } }) {
+  const lines = []; const refusals = []; let landed = 0; let seen = false;
+  const say = (m) => { lines.push(m); process.stdout.write(`${m}\n`); };
+  const err = (m) => { lines.push(m); process.stderr.write(`${m}\n`); };
+  const when = now();
+  const finish = (code) => { if (!dry) writeRun({ when, lines, seen, summary: `exit ${code} landed ${landed}${refusals.length ? `; refused: ${refusals.join(' | ')}` : ''}` }); return code; };
+  const start = startRefusal(board, when.getTime());
+  if (start) { refusals.push(start); err(`backlog-fold: refused: ${start}`); return finish(3); }
+  const lock = dry ? null : takeLock(board, when.getTime());
+  if (lock?.refuse) { refusals.push(lock.refuse); err(`backlog-fold: refused: ${lock.refuse}`); return finish(3); }
+  try {
+    const live = liveLanes(board);
+    for (const e of live.errors) { refusals.push(`cannot read lane ${e.lane}: ${e.error}`); err(`backlog-fold: cannot read lane ${e.lane} (${e.worktree}): ${e.error}; skipped`); }
+    const head = gitIn(board, 'rev-parse', 'HEAD').stdout.trim();
+    const cands = live.lanes.filter((l) => l.stage === 'closed, fold owed').map((l) => ({ ...l, at: closeTime(board, head, l) })).sort((a, b) => a.at - b.at || a.lane.localeCompare(b.lane));
+    seen = cands.length > 0;
+    for (const l of cands) {
+      if (fs.existsSync(markerOf(l))) { say(`backlog-fold: ${l.lane} skipped: it failed at its tip ${l.tip.slice(0, 9)} (${markerOf(l)}); it is tried again when its tip changes`); continue; }
+      const p = planFold({ board, lane: l.lane, branchArg: null, bodyText: null });
+      if (p.refuse) {
+        if (/^R[12]:/.test(p.refuse)) { refusals.push(p.refuse); err(`backlog-fold: refused: ${p.refuse}`); return finish(3); }
+        refusals.push(`${l.lane}: ${p.refuse}`); err(`backlog-fold: ${l.lane} skipped: ${p.refuse}`); continue;
+      }
+      for (const m of planLines(p)) say(m);
+      if (dry) { say('backlog-fold: dry run: nothing written'); continue; }
+      const state = { signal: signals.signal, child: null, bounds: childMaxMs, out: [] };
+      signals.current = state;
+      const r = await landPlan({ board, p, state, say, err });
+      for (const o of state.out) lines.push(o);
+      if (r.code) {
+        if (r.code === 1) try { fs.mkdirSync(path.dirname(markerOf(l)), { recursive: true }); fs.writeFileSync(markerOf(l), `${lines.join('\n')}\n`, { flag: 'wx' }); } catch { /* the marker exists already */ }
+        refusals.push(`${l.lane}: ${[...lines].reverse().find((x) => x.startsWith('backlog-fold: FAILED')) ?? `failed (exit ${r.code})`}`); return finish(r.code);
+      }
+      landed++;
+      say(`backlog-fold: ${l.lane} landed ${p.task} at ${r.last}`); say(`backlog-fold: station owed on ${r.last}`); say(queueLineOf(p));
+    }
+    return finish(0);
+  } catch (e) { // round 1 fold p1#4: a throw that escapes foldStep's own back-out is kept, said and counted
+    for (const o of signals.current?.out ?? []) lines.push(o);
+    const why = `threw: ${first(e && e.stack ? e.stack : e, 3)}`;
+    err(`backlog-fold: ${why}`); refusals.push(why);
+    return finish(1);
+  } finally { lock?.release?.(); }
+}
+
+/**
+ * task-527 section 3 (RR-0936 item 3; grounder point 5): the fold a lane's close proves; it changes no ref, index or work tree (git merge-tree --write-tree adds unreferenced tree objects), with every git call through gitIn (gitFreeEnv, so a hook's GIT_INDEX_FILE never reaches it).
+ * R6 (the card blob at the board head against the merge base; empty at either side refuses) and R9 (merge-tree conflicts outside G, a both-sides authored change inside it), the code planFold runs.
+ * Returns one refusal line or null. check-lane-close.mjs imports it; this file never imports the close check.
+ */
+export function foldProof({ cwd, head, tip, cardRel }) {
+  const mbR = gitIn(cwd, 'merge-base', head, tip);
+  if (mbR.status !== 0) return `the merge base of ${head} and ${tip} cannot be read (${first(mbR.stderr) || 'no output'}; fail closed)`;
+  const mb = mbR.stdout.trim();
+  const task = /^(task-\d+)/i.exec(path.posix.basename(String(cardRel ?? '')))?.[1]?.toLowerCase() ?? String(cardRel);
+  const r6 = cardEditRefusal({ cwd, head, mb, cardRel, task });
+  if (r6) return r6;
+  const gs = generatedSet((p) => { const x = gitIn(cwd, 'show', `${head}:${p}`); return x.status === 0 ? x.stdout : null; });
+  const r9 = mergeRefusal({ cwd, head, T: tip, mb, gs });
+  return r9.refuse ?? null;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().then((c) => { process.exitCode = c; }, (e) => { process.stderr.write(`backlog-fold: ${e && e.stack ? e.stack.split('\n').slice(0, 3).join(' ') : e}\n`); process.exitCode = 1; });

@@ -3,11 +3,11 @@ id: TASK-527
 title: >-
   TOOLS.FOLDQ - the fold lands closed lanes by itself, backs out cleanly, and
   its four failures of 2026-12-08 are fixed
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctools527'
 created_date: '2026-12-08T17:22:00Z'
-updated_date: '2026-12-08T19:24:00Z'
+updated_date: '2026-12-08T21:34:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -26,6 +26,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-08/mctools527/REPORT.md
+  - docs/reports/lanes/2026-12-08/mctools527/GROUNDER.md
+  - docs/reports/lanes/2026-12-08/mctools527/TRIAGE.md
 priority: high
 type: fix
 ordinal: 3990
@@ -64,14 +67,14 @@ Files: scripts/analysis/backlog-fold.mjs, src/tests/backlog/backlog-fold.logic.t
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
@@ -480,4 +483,38 @@ Dated note 2026-12-08 (orchestrator; a proposal for the planner and the plan gro
 Dated note 2026-12-08 (operator feedback, verbatim: 'how do you stay on track and follow your own rules above - most likely you will forget about this in 10 minutes and then make the same mistake - does the tooling card runnning help with this.' and, on a saved note as the answer: 'the memory wouldn't help at all - please !!'). The orchestrator's reading, for the planner and the plan grounder to rule, not yet approved scope: the practices that failed today must be enforced by the tools, not remembered. Proposed as acceptance items: (E1) after each landing the fold itself runs the launch dry run on every waiting card that has a review folder and writes the result (card, refusal count, first refusal) into the board status file, so the true state is printed, never recalled; (E2) the refresh of a waiting plan's records is a tool step (plan-prep refresh, route grounder Sonnet-Route-P519), run by the fold, with moved cites done mechanically and only a changed rule list's new findings sent to a grounder; (E3) the launch output prints the push state and the waiting cards' state so a launch is never reported ready without them; (E4) no step of a fold, a refresh or a placement needs a file copied by hand. Measured today: four folds made the gate refuse tasks 519 (43 lines), 521 (48), 485 (32), 132 (21).
 
 2026-12-08 taken on the board at lane launch (lane mctools527, worktree /Users/brettpreston_macmini/Buildo-wt-mctools527, branch wf2/mctools527), RR-0240
+
+2026-12-08 lane mctools527, commit 1: D1, D4 and D2 land together (deviation from plan section 6, which puts D2 with D3 in commit 2): the F20 re-pin and FQ-D4c take a conflicted landing sample through resolveGenerated, so D4's removal of the HEAD write cannot be green without D2; commit 2 then carries D3 alone. Red evidence in the lane folder (red-1.out).
+
+2026-12-08 commit 1 landed 72834f5e4 (D1, D2, D4; red: lane folder red-1.out, 12 failed; green: green-1.out, 65 passed). Commit 2: D3, the leading board merge walked past (FQ-D3, FQ-D3b).
+
+2026-12-08 commit 2 landed ed25e6971 (D3; red: red-2.out, 2 failed, FAIL:C:no-rules; green: green-2.out, 67 passed). Commit 3: --next, the run lock, the dated output file and summary line, the child bounds, the launchd job com.maxbld.board-fold, FQ-E4, and the Spec 137 7.4 text (a) and (b).
+
+2026-12-08 commit 3 landed 1ca9a6158 (--next, run lock, output, launchd job, FQ-E4, Spec 137 7.4 (a) and (b); red: red-3.out, 15 failed; green: green-3.out, 84 passed; FQ-N3b was green before the change: git refuses the board-ff fast-forward under MERGE_HEAD, so board-ff.zsh needs no change). Commit 4: the close proves the fold (protected path, its own commit before the close), FC1 to FC8, FQ-CIRC, Spec 137 7.2 (c).
+
+2026-12-08 commit 4 landed 0ae137d7e (protected path, its own commit: the close proves the fold; red: red-4.out, 4 failed (FC1, FC4, FC7, FC8); green: green-4.out, 413 passed). Commit 5: practice 1 in Spec 137 (note on 137_mcqueue.md:154) and in the brief (backlog-lane.mjs:168), L2 gains the assertions.
+
+2026-12-08 commit 5 landed 5036f0d13 (practice 1 in Spec 137 and the brief; red: red-5.out, L2 failed; green: green-5.out, 132 passed). Review range measured before the station: check-lane-close.mjs --review-diff task-527 = 138,742 characters (8 files: code and spec 71,223, tests 67,505), under the 160,000 stop; nothing moved to task-528.
+
+2026-12-08 review round 1 inputs: STATION PASS afaa2c981; context-r3.md; code-review lens in two parts (lens-input), 13 findings (p1: 6, p2: 7) listed in docs/reports/lanes/2026-12-08/mctools527/FINDINGS.md. Grounder owed: a separate grounder rules every finding in docs/reports/lanes/2026-12-08/mctools527/GROUNDER.md; the lane rules none.
+
+2026-12-08 session 2: grounder Sonnet-Rule-OG527 ruled the 13 round-1 findings (8 CONFIRMED, 5 REJECTED). Fold commit A: out-code-review-p1#2 (a lock holding a live pid with no start time is held; FQ-N4c), p1#5 (a failed git add before the abort is named as that; FQ-D1e), p1#6 (comment wording). GROUNDER.md is not placed until the folds, the station and round 2 are done (orchestrator route ruling).
+
+2026-12-08 fold A landed e541b5447 (red: red-6.out, FQ-D1e and FQ-N4c failed; green: green-6.out). Fold commit B: out-code-review-p1#4 (a throw after the merge began backs out through fail(); main and foldNext keep the child output and the summary names the throw; FQ-O3; injection: a lane directory at the seed writer's path makes the step's generatedSet read throw EISDIR after the merge began, the grounder's getter trick not used).
+
+2026-12-08 fold B landed 16f3e2018 (red: red-7.out, FQ-O3 failed with the board left mid-merge; green: green-7.out). Fold commit C, tests only: out-code-review-p2#1 (FQ-E4 runs its own exit-1 shapes and is the first block of the file), p2#2 (the source filter exempts only the refusal return shape; planted line), p2#4 (a missing FQ-M anchor throws naming it), p2#6 (the FC board commits pass commit.gpgsign=false; FC1 signing case). Red: the new cases with the old helpers.
+
+2026-12-08 fold C landed 19b6b1770 (tests only; red: red-8.out; green: green-8.out). Proving merge 9aeaa8c2a of board commit 90559fdb9, no conflict. STATION PASS 9aeaa8c2a. Round 2 inputs on the whole range (146,044 characters, context-r4.md), same names: 9 findings (p1: 5, p2: 4) in docs/reports/lanes/2026-12-08/mctools527/FINDINGS.md; round 1 outputs kept in the lane scratch folder round1/. Round 2 grounder owed; GROUNDER.md is placed once, last.
+
+2026-12-08 close (lane mctools527): round 2 grounder Sonnet-Rule-OG527 at 3d2899386: 4 CONFIRMED all LOW, piled (p1#2, p1#3, p1#4, p2#2; for task-528, listed to the orchestrator), 5 REJECTED. GROUNDER.md placed once by save-report (6e035466f). STATION PASS on 9aeaa8c2a, after which only records changed. The card holds its acceptance in the Description (no acceptance checklist to tick); the evidence per item is in the Final Summary. DoD 6 (queue row) is the orchestrator's; DoD 9 and 10 left open (the card names no principles; the close-out reply is the hand-back).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 8 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261208/mctools527/GROUNDER-527-final.md (round 1 as issued by Sonnet-Rule-OG527 at bc3566451, sha256 246e1bfc1c78, never placed in the lane folder); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261208/mctools527/TRIAGE-r1.md (fixes e541b5447, 16f3e2018, 19b6b1770; STATION PASS on 9aeaa8c2a)
+
+task-527: commits 72834f5e4 (D1, D2, D4), ed25e6971 (D3), 1ca9a6158 (--next, run lock, output, launchd job, E4, Spec 137 7.4), 0ae137d7e (the close proves the fold, protected path), 5036f0d13 (practice 1), afaa2c981 and bc3566451 (review round 1 records), e541b5447, 16f3e2018, 19b6b1770 (round 1 fixes), 9aeaa8c2a (board merge 90559fdb9; STATION PASS ~/Buildo-scratch/push-station/pass/9aeaa8c2a7af96cd2287c42bb515014c0cd8f977.pass), 3d2899386 (round 2 records), a4a6c299b, 6e035466f; hooks green on every work commit, red then green per test (lane scratch red-N.out, green-N.out). Acceptance evidence: 1 FQ-D1, FQ-D1b, FQ-D1c, FQ-D1d; 2 FQ-D2 (107 conflicts), FQ-D2b to D2d, FQ-M; 3 FQ-D3, FQ-D3b; 4 FQ-D4, FQ-D4b, FQ-D4c; 5 FQ-N1 to FQ-N11, FQ-N3b, FQ-N4b, FQ-N4c, FQ-N6b, FQ-O, FQ-O2, FQ-O3; 6 FC1 to FC8, FQ-CIRC; 7 FQ-E4, FQ-D1e. Open facts, not passes: --next has never run on the real board; the launchd job com.maxbld.board-fold is not loaded (the operator loads it once after the fold); the second-layer catch in foldNext (a throw out of fail itself) has no test; the lock takeover race the grounder noted (two ticks on the same stale lock) is not fixed; the three derived constants (child bounds 30 and 60 minutes, lock age 60 seconds) are pending the operator's view.
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 4 pile; grounder docs/reports/lanes/2026-12-08/mctools527/GROUNDER.md; triage docs/reports/lanes/2026-12-08/mctools527/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
