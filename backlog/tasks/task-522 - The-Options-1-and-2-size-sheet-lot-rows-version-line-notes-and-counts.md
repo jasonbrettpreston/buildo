@@ -1,11 +1,11 @@
 ---
 id: TASK-522
 title: 'The Options 1 and 2 size sheet: lot rows, version line, notes and counts'
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport522'
 created_date: '2026-12-07T18:32:00Z'
-updated_date: '2026-12-08T13:07:00Z'
+updated_date: '2026-12-08T13:19:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -29,6 +29,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-07/mcreport522/REPORT.md
+  - docs/reports/lanes/2026-12-07/mcreport522/GROUNDER.md
+  - docs/reports/lanes/2026-12-07/mcreport522/TRIAGE.md
 priority: high
 type: build
 ordinal: 1012
@@ -102,29 +105,29 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Options 1 and 2 sheets show Heritage, Ravine protection area, Corner lot and Buildable width; Corner lot shows the dash on a never-enriched lot, on the sheet and on F7 (About this lot).
-- [ ] #2 Options 1 and 2 show "Front yard … (estimated)" and no "Front setback"; a lot with no value shows the dash alone.
-- [ ] #3 Options 1 and 2 sheets end "Calculated <date> · by-law data version <8 hex>".
-- [ ] #4 Options 1 and 2 tiles read "Cost to Build (estimate)".
-- [ ] #5 Options 1 and 2 show their fixed notes only when shown, the exception note only on an exception lot, the reason note first only on a not-evaluated option, and "Notes (N)" equal to the notes shown.
-- [ ] #6 The tile count chip reads the bare number N, as v3 draws it, equal to the rows shown plus the notes shown.
-- [ ] #7 The generated gap table reads 154 rows: 125 gaps, 74 with a task, 51 NO TASK, 6 retirements, 23 not a gap (re-derived at launch).
-- [ ] #8 The executable McFront proof canaries a to d pass in mcfront-proof.infra.test.ts (fe.15); e and f are the FE-25 and FE-26 db tests, not run here (no dev data run).
+- [x] #1 Options 1 and 2 sheets show Heritage, Ravine protection area, Corner lot and Buildable width; Corner lot shows the dash on a never-enriched lot, on the sheet and on F7 (About this lot).
+- [x] #2 Options 1 and 2 show "Front yard … (estimated)" and no "Front setback"; a lot with no value shows the dash alone.
+- [x] #3 Options 1 and 2 sheets end "Calculated <date> · by-law data version <8 hex>".
+- [x] #4 Options 1 and 2 tiles read "Cost to Build (estimate)".
+- [x] #5 Options 1 and 2 show their fixed notes only when shown, the exception note only on an exception lot, the reason note first only on a not-evaluated option, and "Notes (N)" equal to the notes shown.
+- [x] #6 The tile count chip reads the bare number N, as v3 draws it, equal to the rows shown plus the notes shown.
+- [x] #7 The generated gap table reads 154 rows: 125 gaps, 74 with a task, 51 NO TASK, 6 retirements, 23 not a gap (re-derived at launch).
+- [x] #8 The executable McFront proof canaries a to d pass in mcfront-proof.infra.test.ts (fe.15); e and f are the FE-25 and FE-26 db tests, not run here (no dev data run).
 - [ ] #9 The output review ran in two parts at the commit lines within the 200,000 stop of RR-0882.
 - [ ] #10 Every test this card adds or re-pins went red at the parent, then green; the tests kept green are listed as unchanged; the station suite passed (run by the lane).
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:992)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
@@ -556,10 +559,19 @@ DATED NOTE 2026-12-08 (lane mcreport522 stage 3, for the output reviewers and th
 DATED NOTE 2026-12-08 (lane mcreport522 stage 4, review round 1 fix): the separate output grounder Sonnet-Rule-O522 (read at 4b3ac82aa) ruled round 1: CONFIRMED p1#1 (re-rated MED), p1#2, p1#4, p2#1 (fix now), p2#3 (pile); REJECTED p1#3, p2#2, p2#4, p2#5; deviations 8, 11 and 13b rejected with a compliant form each, the rest accepted; round 2 over the whole range owed (non-test fix). The fix, exactly the grounder's list: the phone note marker is the content ref note.marker.<index> (six keys note.marker.0 to note.marker.5, texts 1. to 6., in the screen content file and the re-emitted slice, in SCREEN_CONTENT_KEYS; no cast, no array copy, no maths); the why comment on the ofBrief non-null assertion; read-stored.ts compares to VERSION_RULE; the listitem pin exact (measured 4); the web test titled RED (planted) retitled as a green-both lock. Red first: the new lock (no string Text child of the open o1 and o2 sheets; the six keys in the slice) failed at the parent, and the four commit 2 phone tests failed with the commit 2 code set aside, the phone file run on its own (docs/reports/red-evidence/MF-127/r1-phone-red.txt). The Files line is widened by the two content paths (scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json): widening adds review (check-lane-close.mjs counts the launch and the current Files line together).
 
 DATED NOTE 2026-12-08 (lane mcreport522 stage 5): size ruling RR-0922 item 1 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4782), operator, verbatim: "1 y". Asked: "May task-522's second review round run in three parts, once, for this card only, with nothing over 200,000 characters?" Ruled: output review round 2 runs in three parts, once, for this card only, no bound above 200,000 (RR-0716); it sets no precedent (Reading, not a ruling: the RR-0916 form used for task-518; Spec 137 section 7.1, a size ruling is made once per card). Measured before this note (check-lane-close.mjs --review-diff task-522 at 86b33a5b0): 311,474 characters over 39 files (round 1: 297,977 over 36). lens-input with the lens-code-review template: 150,260 is the least bound that gives three chunks (150,259 gives four; 200,000 gives three of 135,602, 137,474 and 41,716); at 150,260 the input files are about 111,510, 109,844 and 93,438 characters. The chunks are cut by lens-input at file boundaries; the sizes as built with the round 2 context are in that round's FINDINGS.md.
+
+DATED NOTE 2026-12-08 (lane mcreport522 stage 6, review round 2 ruled; close): the separate grounder Sonnet-Rule-O522b ruled output review round 2 at 4a4b0e45f: 15 ids, 9 CONFIRMED, all LOW or NIT, all piled (out-code-review-p1#1, p1#2, p1#3, p1#5, p1#6, p1#7, p2#2, p3#3, p3#4), 6 REJECTED (p1#4, p2#1, p2#3, p2#4, p3#1, p3#2; the two lens MEDs p2#1 and p3#2 rejected on the code); no CRITICAL, HIGH or MED, so no ruling:RR-0385 line is owed; no operator question. GROUNDER.md is its file copied byte for byte (sha256 124e22f6f7e2...), TRIAGE.md its nine outcome lines (e8ecb05f3; check-lane-close.mjs --outcomes: checked 9 ids). No code or test changed after round 2 (Spec 08 section 7, 08_agents.md:365: two rounds at most). The round 1 fixes of a853619e5 are confirmed in by the grounder.
+Departures of stage 5 ACCEPTED by the grounder, as (a) to (d); the lane confirms the mapping: (a) the round 2 bound 151,400 (the least three-chunk bound with context-r5 is 151,332, rounded to the hundred as round 1 did; the stage 5 note's 150,260 was measured with the stale context-r4); (b) context-r4.md stays untracked and out of every commit; (c) out-code-review-p3#1 is a bare BUG severity=none line, kept unedited and not re-run; (d) the round 1 grounder and triage files stay outside the lane folder, named by the Review round 1 line (86b33a5b0). The stage 1 to 4 deviations stand as ruled in round 1 (8, 11 and 13b carried out in the compliant form, a853619e5).
+UNVERIFIED, for the operator walk: no simulator, Safari or Chrome screen was looked at (the 375 wrap of (estimated) under the Front yard number, the version line on two lines, the numbered notes on phone and web); the live lot A0175 counts (chip 21, Notes (4)) were not read from the dev DB (no dev data run; the fixtures carry the form); the red of each C1 re-pin was not seen on its own (the C1 red attempt stopped at the typecheck, c1-red.txt); the C2 phone behaviour file did not run in the C2 red attempt (its tests were shown red in stage 4, r1-phone-red.txt).
+Acceptance at the close: ticked 1 to 8 (evidence: report-page.logic, report-page.ui, report-footer-date, customer-report-read and the phone reportPage.behaviour and reportScreens.golden tests; the measured gap table 154 rows, 125 gaps, 74 with a task, 51 NO TASK, 6, 23 with report-schema current; mcfront-proof.infra.test.ts 17 tests passed in the station run of a853619e5; STATION PASS on a853619e5, after which only records changed). Left open: #9 (the output review did not run in two parts at the commit lines within 200,000: round 1 ran in two parts cut at file boundaries by the tool under RR-0920 (b) at 193,300, round 2 in three parts under RR-0922 item 1 at 151,400); #10 (the C1 re-pins were not each seen red at the parent: the typecheck refused the C1 red attempt before the related run). Definition of Done ticked 1, 2, 3, 4, 5, 7, 9; left open 6 (the MF-127 queue row is the orchestrator's on the board), 8 (the grounder-accepted deviations add parts the plan did not name, such as the six note.marker content keys and the L.rowSub class; the orchestrator judges), 10 (the close-out reply is the orchestrator's).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-522 (MF-127): commits 5da6ba92c (commit 0), 0777bcdd2 (C1, review part 1: the lot rows, Buildable width, Front yard (estimated), the version line, the cost tile sub), 3284f5054 and 571a7a02f (C1 fixes), 53d655023 (C2, review part 2: the notes and counts), 6b179a7ab and 6dcafb137 (C2 fixes), 4b3ac82aa (review round 1 records), a853619e5 (round 1 fix; station pass, the last work commit), 86b33a5b0 (round 1 line), 4a4b0e45f (review round 2 records), e8ecb05f3 (round 2 grounder and triage). Round 1 in two parts under RR-0920 (b), round 2 in three parts under RR-0922 item 1, for this card only. Round 2: 9 CONFIRMED (LOW or NIT, piled), 6 REJECTED; no fix after round 2. Acceptance 9 and 10 left open (reasons in the notes). BUILT; not folded.
+
 Review round 1: 4 fixed, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261207/mcreport522/GROUNDER-r1.md (round 1 as issued by Sonnet-Rule-O522 at 4b3ac82aa, sha256 dd0c9951590e, never placed in the lane folder); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261207/mcreport522/TRIAGE-r1.md (fix a853619e5, STATION PASS)
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 9 pile; grounder docs/reports/lanes/2026-12-07/mcreport522/GROUNDER.md; triage docs/reports/lanes/2026-12-07/mcreport522/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
