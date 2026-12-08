@@ -400,8 +400,31 @@ const SCENARIO_COST_LINES = Object.freeze([
   { id: 'scenario:detached_house/gfa_flat_m2', buildingType: 'detached_house', fieldId: 'gfa_flat_m2' },
   { id: 'scenario:detached_house/gfa_pitched_m2', buildingType: 'detached_house', fieldId: 'gfa_pitched_m2' }, // pitched a and b share it
   { id: 'scenario:detached_houseplex/gfa_max_m2', buildingType: 'detached_houseplex', fieldId: 'gfa_max_m2' }, // HOUSEPLEX rate
-  // Increment 4 closed: the suite house, priced on FB (migration 317; plan §4b, MB-94 (b)). Later scenarios add a line when their increment closes.
+  // Increment 4 closed: the suite house, priced on FB (migration 317; plan §4b, MB-94 (b)).
   { id: 'scenario:house_with_secondary_suite/gfa_max_m2', buildingType: 'house_with_secondary_suite', fieldId: 'gfa_max_m2' },
+  // task-79 (migration 343; increments 3 to 6 closed). Part A, Option 5 (RR-0937): the house on
+  // main_gfa_with_suite_sqm and the garden suite on suite_gfa_sqm, for each garden-suite type.
+  { id: 'scenario:detached_house_garden_suite/main_gfa_with_suite_sqm', buildingType: 'detached_house_garden_suite', fieldId: 'main_gfa_with_suite_sqm' },
+  { id: 'scenario:detached_house_garden_suite/suite_gfa_sqm', buildingType: 'detached_house_garden_suite', fieldId: 'suite_gfa_sqm' },
+  { id: 'scenario:detached_houseplex_garden_suite/main_gfa_with_suite_sqm', buildingType: 'detached_houseplex_garden_suite', fieldId: 'main_gfa_with_suite_sqm' },
+  { id: 'scenario:detached_houseplex_garden_suite/suite_gfa_sqm', buildingType: 'detached_houseplex_garden_suite', fieldId: 'suite_gfa_sqm' },
+  { id: 'scenario:house_with_secondary_suite_garden_suite/main_gfa_with_suite_sqm', buildingType: 'house_with_secondary_suite_garden_suite', fieldId: 'main_gfa_with_suite_sqm' },
+  { id: 'scenario:house_with_secondary_suite_garden_suite/suite_gfa_sqm', buildingType: 'house_with_secondary_suite_garden_suite', fieldId: 'suite_gfa_sqm' },
+  // Part R, Option 7 (RR-0940, RR-0942, RR-0944): back, back and up, expand envelope, gut job, basement
+  // renovation, basement underpinning; no new-basement line. Renovation rows exist only with an owner
+  // record (task-97), so until then every R line states no_area_row.
+  { id: 'scenario:renovation_addition/reno_back_gfa_m2', buildingType: 'renovation_addition', fieldId: 'reno_back_gfa_m2' }, // before the FSI-room and envelope-room caps
+  { id: 'scenario:renovation_addition/reno_addition_gfa_m2', buildingType: 'renovation_addition', fieldId: 'reno_addition_gfa_m2' },
+  { id: 'scenario:renovation_expand/reno_expand_gain_m2', buildingType: 'renovation_expand', fieldId: 'reno_expand_gain_m2' },
+  { id: 'scenario:renovation_interior/reno_existing_gfa_m2', buildingType: 'renovation_interior', fieldId: 'reno_existing_gfa_m2' },
+  { id: 'scenario:renovation_basement_finish/reno_basement_finish_m2', buildingType: 'renovation_basement_finish', fieldId: 'reno_basement_finish_m2' },
+  { id: 'scenario:renovation_basement_underpinned/reno_basement_underpinned_m2', buildingType: 'renovation_basement_underpinned', fieldId: 'reno_basement_underpinned_m2' },
+  // Part H (RR-0631, RR-0794): the other roof form of Options 3 and 4 (pitched a and b share gfa_pitched_m2).
+  { id: 'scenario:detached_houseplex/gfa_flat_m2', buildingType: 'detached_houseplex', fieldId: 'gfa_flat_m2' },
+  { id: 'scenario:detached_houseplex/gfa_pitched_m2', buildingType: 'detached_houseplex', fieldId: 'gfa_pitched_m2' },
+  { id: 'scenario:house_with_secondary_suite/gfa_flat_m2', buildingType: 'house_with_secondary_suite', fieldId: 'gfa_flat_m2' },
+  { id: 'scenario:house_with_secondary_suite/gfa_pitched_m2', buildingType: 'house_with_secondary_suite', fieldId: 'gfa_pitched_m2' },
+  // The laneway lines of Option 6 wait for MB-107 (no laneway type or Layer 3 row yet); Option 8 waits (RR-0940).
 ]);
 
 /** The Layer 3 flag that makes a computed area a lower bound (catalogue lexicon `headline_lower_bound_`). */

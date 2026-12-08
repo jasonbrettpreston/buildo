@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T20:12:40.236Z file_sha256=99d37a27dec0eceed937e441cb4933f1c94bed3770e58745737b5b8913bf2623 prompt_sha256=bd01e3cfd68573ecd27b0323809eaa755a0a494a0750e96909844f897082fd17
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcrecords79/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 13241 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 26787 chars, answer 0 chars, 30s
+DEFER severity=MED — pasted context, task-79 C3 note "gains the 16 SCENARIO_COST_LINES entries (A 6, R 6, H 4; RATE_CONFIDENCE unchanged)" — five archetypes (LANE_GARDEN, ADD, INT, BAS, BAS_UNDERPIN) become priceable with no RATE_CONFIDENCE entry, and the spec says their rate confidence "is null"; a missing key reads undefined, not null, and JSON.stringify drops it, so a line can be emitted with the rate-confidence field absent instead of null — confirm the lookup coerces with `?? null` or add the explicit null entries, and pin it in a test.
+DEFER severity=LOW — scripts/lib/parcel-cost.js "id: 'scenario:renovation_expand/reno_expand_gain_m2', buildingType: 'renovation_expand'" — also renovation_interior, renovation_basement_finish, renovation_basement_underpinned and the three `*_garden_suite` values are new buildingType strings; if the Layer 3 scenario catalogue lacks any of them the line never matches and is dead — cannot see the catalogue, grounder to confirm each buildingType exists there before the ids are ever computed.
+DEFER severity=LOW — migrations/343_mb86_scenario_cost_lines_inc5_inc6.sql "ON CONFLICT (id) DO NOTHING;" — if a row with the same id already exists with a different archetype or base_confidence (a rehearsal or a hand edit), re-apply keeps the wrong row silently and the SCENARIO_ROWS parity fails later with no pointer to the cause — make the no-op deliberate by also asserting the existing row set after the insert, or scope the conflict target and note the assumption in the header.
+DEFER severity=LOW — docs/reports/panels/MB-94.json "\"head\": \"prereg 2 (round 262) and this record in commit 0 (records only); the tests land red first, then the code\"" — the `head` field held a commit sha in the prior record ("head": "696449b83") and now holds prose, so any consumer or check that parses `head` as a sha breaks — keep `head` a sha (or empty) and move the sentence to `notes`.
+DEFER severity=NIT — migrations/343_mb86_scenario_cost_lines_inc5_inc6.sql filename "343_mb86_scenario_cost_lines_inc5_inc6" — the file inserts the lines of increments 3 to 6 and belongs to task-79/MB-94, so the name understates the scope and names a different task — rename to the increments and task the header states, before the operator DB job, since the name is quoted in the card and prereg.
+REJECT — src/tests/compute-parcel-cost-scenario.logic.test.ts "expect(res.scenarioCounts).toMatchObject({ parcels: 1, priced: 1, at_least: 1, refused: 19, exceed_coa: 1, gfa_computed_cost_missing: 0 });" — refused 3 to 19 looks like a hand-written pin that could be off by one — 1 priced + 1 at_least + 19 refused = 21, exactly the SCENARIO_ROWS length (5 prior + 16 added), so the counter is consistent with the array.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none, no CRIT or HIGH findings
+
+---
+⏱  43941ms (43.9s)
+📊 Tokens — total: 37092, input: 25690, output: 11402, reasoning: 10625
