@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-08T17:49:00Z'
-updated_date: '2026-12-08T23:36:00Z'
+updated_date: '2026-12-08T23:41:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -435,12 +435,35 @@ Known traps:
 - Refresh commits: not inside the fold's lock.
 Operator questions: none.
 
-Plan review round 1: 33 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-528/GROUNDER-PLAN.md; triage docs/reports/reviews/task-528/TRIAGE-PLAN.md
-plan-error-paths#1 HIGH folded The trigger is per c
-plan-error-paths#2 MED folded Each child is spawne
-plan-error-paths#3 MED folded the launch dry run i
-plan-error-paths#4 MED folded --remake writes ever
-plan-error-paths#5 MED folded One exported lock de
+Superseded plan review round 1: 33 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-528/GROUNDER-PLAN.md; triage docs/reports/reviews/task-528/TRIAGE-PLAN.md
+Superseded round 1 plan-error-paths#1 HIGH folded The trigger is per c
+Superseded round 1 plan-error-paths#2 MED folded Each child is spawne
+Superseded round 1 plan-error-paths#3 MED folded the launch dry run i
+Superseded round 1 plan-error-paths#4 MED folded --remake writes ever
+Superseded round 1 plan-error-paths#5 MED folded One exported lock de
+Superseded round 1 integration#1 MED folded The grounder brief p
+Superseded round 1 integration#2 MED folded applyResolution (:55
+Superseded round 1 integration#3 MED folded Any new CONFIRMED or
+Superseded round 1 integration#4 MED folded Each child is regist
+Superseded round 1 reality-check#1 HIGH folded Today that is task-5
+Superseded round 1 reality-check#2 HIGH folded so after a perfect c
+Superseded round 1 reality-check#3 MED folded a from-line inside a
+Superseded round 1 reality-check#4 MED folded On the task-519 shap
+Superseded round 1 reality-check#7 MED folded Only a review past f
+Superseded round 1 regression#1 MED folded a landing merge is f
+Superseded round 1 regression#2 HIGH folded the quote (squashed,
+Superseded round 1 regression#3 MED folded It refuses a changed
+Superseded round 1 regression#4 MED folded plan-prep post (:853
+Superseded round 1 regression#5 MED folded It keeps every GROUN
+Superseded round 1 regression#6 MED folded The refresh is a sep
+Superseded round 1 regression#7 MED folded The v1 is-ancestor s
+Superseded round 1 regression#8 MED folded There is no parent-p
+
+Plan review round 1: 31 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-528/GROUNDER-PLAN.md; triage docs/reports/reviews/task-528/TRIAGE-PLAN.md
+plan-error-paths#1 HIGH folded either the fresh cle
+plan-error-paths#2 MED folded If the winner's reco
+plan-error-paths#4 MED folded is held too, never r
+plan-error-paths#5 MED folded must be the same nam
 integration#1 MED folded The grounder brief p
 integration#2 MED folded applyResolution (:55
 integration#3 MED folded Any new CONFIRMED or
