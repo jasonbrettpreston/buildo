@@ -241,6 +241,8 @@ export type ReportV2Scenarios = {
     coa: {
       /** Did the neighbours build bigger — coa_neighbours:answer */
       nbr_answer: string | null;
+      /** Most recent nearby projects — coa_neighbours:projects */
+      nbr_projects: string | null;
     };
     /** coa_factor — catalogue:coa_factor */
     coa_factor: number | null;

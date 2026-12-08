@@ -424,7 +424,8 @@ const AD_KIND_SECTION = 'ad';
 const FILLS = ['count', 'details', 'notes'];
 const FILL_ROW = 'size.row.label';
 const FILL_NOTE = 'size.panel.notes';
-const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings'];
+// task-519 (MF-122; RR-0667 ASK 2): + projects, the neighbours project cards by option section id (validProjects), never values.
+const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects'];
 
 // MF-83 group 2 (FE-42): the lot-view drawing, built by the server in a fixed 0..1000 frame. The client draws coordinates and does no geometry (Rule 16). The state is
 // closed; an entry that is not exactly valid is DROPPED WHOLE (fail closed: the panel is left out, never half drawn). Ruled fallback lines are content keys in the table.
@@ -439,6 +440,52 @@ export const validDrawing = (d: unknown, cfg: Json): d is LotDrawing => {
   if (!Array.isArray(x.edges) || x.edges.length !== (x.outline as unknown[]).length) return false;
   if (!x.edges.every((e: Json) => e !== null && typeof e === 'object' && (cfg.classes as unknown[]).includes(e.class) && Array.isArray(e.line) && e.line.length === cfg.edge_ends && e.line.every(isPt))) return false;
   return (x.envelope === undefined || isRing(x.envelope)) && (x.footprint === undefined || isRing(x.footprint));
+};
+// task-519 (MF-122; RR-0667 ASK 2 "ensure we an existing component"; fe.42): the neighbours project cards of one option section, built and formatted by
+// the server (project.ts) and checked here in the validDrawing form: closed keys, the required keys present, every leaf a non-empty string, a decision
+// that is a content key the page texts hold. An invalid card is DROPPED WHOLE; an option whose region is not a non-empty string, or whose cards are all
+// dropped, has none (no strip: fe.41). No cost and no link can travel: the card keys are closed.
+export interface ProjectCardLine { label: string; from: string; to: string }
+export interface ProjectCard { address: string; decision: string; date?: string; desc?: string; area?: string; lines?: ProjectCardLine[] }
+export interface OptionProjects { region: string; cards: ProjectCard[] }
+const CARD_KEYS = ['address', 'decision', 'date', 'desc', 'area', 'lines'];
+const CARD_LINE_KEYS = ['label', 'from', 'to'];
+const CARD_DECISIONS = ['nbr.decision.approved', 'nbr.decision.refused'];
+/** The fixed page texts the card parts draw (the arrow, its screen-reader word, the permit floor-area label). */
+const CARD_TEXT_KEYS = ['nbr.arrow', 'nbr.arrow_sr', 'nbr.permit_area'];
+const leaf = (v: unknown): boolean => typeof v === 'string' && v !== '';
+const closed = (x: unknown, keys: string[]): x is Json => x !== null && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).every((k) => keys.includes(k));
+export const validProjectCard = (c: unknown, texts: Json): c is ProjectCard => {
+  if (!closed(c, CARD_KEYS) || !leaf(c.address) || !CARD_DECISIONS.includes(c.decision) || !leaf(texts[c.decision])) return false;
+  for (const k of ['date', 'desc', 'area']) if (c[k] !== undefined && !leaf(c[k])) return false;
+  if (c.lines === undefined) return true;
+  return Array.isArray(c.lines) && c.lines.length > 0 && c.lines.every((l: unknown) => closed(l, CARD_LINE_KEYS) && CARD_LINE_KEYS.every((k) => leaf(l[k])));
+};
+export const validProjects = (o: unknown, texts: Json): OptionProjects | null => {
+  if (!closed(o, ['region', 'cards']) || !leaf(o.region) || !Array.isArray(o.cards)) return null;
+  // A card dropped here is not silent: the producer runs this same check before it sends and counts each drop in its lineage (project.ts lineage.projects).
+  const cards = (o.cards as unknown[]).flatMap((c) => (validProjectCard(c, texts) ? [c] : []));
+  return cards.length ? { region: String(o.region), cards } : null;
+};
+/** task-519: the built parts of one option's cards, card n under brief <brief>.n: the address, the decision, the month and year, the description, each line as
+ *  label, from, the arrow (hidden from assistive tech) and its screen-reader word, to; then the floor area label and value. Every value part carries the table
+ *  part's field and rule (assertPage: one declared field). */
+const cardParts = (pr: OptionProjects, p: Json, texts: Json): Json[] => {
+  const base = (role: string, brief: string): Json => ({ role, brief });
+  const val = (role: string, brief: string, text: string): Json => ({ ...base(role, brief), kind: 'value', field: p.field, rule: p.rule, text });
+  const con = (role: string, brief: string, content: string): Json => ({ ...base(role, brief), kind: 'content', content, text: String(texts[content]) });
+  const out: Json[] = [{ ...base('nbr.region', String(p.brief)), kind: 'content', content: p.region, text: pr.region }];
+  const numbered: ProjectCard[] = [];
+  pr.cards.forEach((c) => {
+    // the card's number is the length push returns (1 for the first card), so the brief B15.n is built with no arithmetic (FE-05, report-no-maths)
+    const b = `${String(p.brief)}.${numbered.push(c)}`;
+    out.push(val('nbr.card.address', b, c.address), con('nbr.card.decision', b, c.decision));
+    if (c.date !== undefined) out.push(val('nbr.card.date', b, c.date));
+    if (c.desc !== undefined) out.push(val('nbr.card.desc', b, c.desc));
+    for (const l of c.lines ?? []) out.push(val('nbr.card.row.label', b, l.label), val('nbr.card.row.from', b, l.from), con('nbr.card.row.arrow', b, 'nbr.arrow'), con('nbr.card.row.arrow_sr', b, 'nbr.arrow_sr'), val('nbr.card.row.to', b, l.to));
+    if (c.area !== undefined) out.push(con('nbr.card.area_label', b, 'nbr.permit_area'), val('nbr.card.area', b, c.area));
+  });
+  return out;
 };
 const pageValidators = new WeakMap<object, any>();
 const pageValidatorOf = (pageSchema: Json, treeSchema: Json): any => {
@@ -492,6 +539,14 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
     if (!(T.sections as Json[]).some((x) => x.id === k && x.kind === 'option')) out.push(`RR-PAGE drawings ${k}: not an option section id`);
     else if (validDrawing(d, T.drawing)) drawings.set(k, d);
   }
+  // task-519 (MF-122): valid project cards by option section id; an invalid card is dropped whole, a non-option key or a non-object is a defect.
+  const rawProjects: unknown = response?.projects;
+  const projects = new Map<string, OptionProjects>();
+  if (rawProjects !== undefined && (rawProjects === null || typeof rawProjects !== 'object' || Array.isArray(rawProjects))) out.push('RR-PAGE response: projects is not an object');
+  else for (const [k, o] of Object.entries((rawProjects ?? {}) as Json)) {
+    if (!(T.sections as Json[]).some((x) => x.id === k && x.kind === 'option')) out.push(`RR-PAGE projects ${k}: not an option section id`);
+    else { const v = validProjects(o, texts); if (v) projects.set(k, v); }
+  }
   const keys = new Set<string>();
   const built: [Json, Json | null][] = []; // [table section, built section or null], in table order
   for (const s of T.sections as Json[]) {
@@ -510,7 +565,7 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
     }
     const shown = on(s.when, String(s.id));
     const partsShown: boolean[] = [];
-    const parts = (s.parts as Json[]).map((p): Json => {
+    const parts = (s.parts as Json[]).map((p): Json | Json[] => {
       const at = `${String(s.id)}.${String(p.role)}`;
       const need = p.needs === undefined || (Array.isArray(p.needs) && drawings.has(String(s.id)) && p.needs.includes(drawings.get(String(s.id))!.state));
       partsShown.push(on(p.when, at) && need);
@@ -524,6 +579,21 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
         if (typeof p.option !== 'string' || !(T.sections as Json[]).some((x) => x.id === p.option && x.kind === 'option')) out.push(`RR-PAGE ${at}: a ref part names an option section id`);
         if (!(Array.isArray(T.kinds?.option) && T.kinds.option.includes(p.ref))) out.push(`RR-PAGE ${at}: ref ${String(p.ref)} is not a role of the option kind`);
         return { ...base, kind: 'ref', option: p.option, ref: p.ref, text: '' };
+      }
+      // task-519 (MF-122): the project cards part, field-only in the table (field nbr_projects, rule neighbours_cards, region the strip-name content key): the
+      // projection never sends a value for its key; it builds the strip name and every card's parts from response.projects, or none (fe.41).
+      if (p.projects === true) {
+        if (s.kind !== 'option') out.push(`RR-PAGE ${at}: a projects part is only in an option section`);
+        oneField(fields, p.field, at, out);
+        if (typeof p.key !== 'string' || p.key === '') out.push(`RR-PAGE ${at}: a projects part has no key`);
+        else if (keys.has(p.key)) out.push(`RR-PAGE ${p.key}: duplicate key`);
+        keys.add(String(p.key));
+        if (values[p.key] !== undefined) out.push(`RR-PAGE ${String(p.key)}: a projects part takes no value (the cards travel under projects)`);
+        if (typeof p.region !== 'string' || !leaf(texts[p.region])) out.push(`RR-CONTENT ${at}: no page text for the region ${String(p.region)}`);
+        // task-519 review round 1 fold (grounder Sonnet-Rule-OG519, p4#2): the card's fixed texts are checked like the region, so none ships as the word undefined.
+        for (const k of CARD_TEXT_KEYS) if (!leaf(texts[k])) out.push(`RR-CONTENT ${at}: no page text ${k}`);
+        const pr = projects.get(String(s.id));
+        return pr ? cardParts(pr, p, texts) : [];
       }
       if (p.field !== undefined) {
         const f = oneField(fields, p.field, at, out);
@@ -547,7 +617,7 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
       if (typeof t !== 'string' || t === '') out.push(`RR-CONTENT ${at}: no pending text for ${String(p.pending)}`);
       return { ...base, kind: 'pending', pending: p.pending, text: String(t) };
     });
-    built.push([s, shown ? { kind: s.kind, id: s.id, ...(s.scenario !== undefined ? { scenario: s.scenario } : {}), parts: parts.filter((_, i) => partsShown[i]) } : null]);
+    built.push([s, shown ? { kind: s.kind, id: s.id, ...(s.scenario !== undefined ? { scenario: s.scenario } : {}), parts: parts.flatMap((x, i) => (partsShown[i] ? (Array.isArray(x) ? x : [x]) : [])) } : null]);
   }
   for (const k of Object.keys(values)) if (!keys.has(k)) out.push(`RR-PAGE ${k}: not a key of the page table`);
   // Which options show is the server's: `hidden` (option section ids the server hides: report-presentation.json states.hidden) and `not_evaluated`
@@ -653,7 +723,11 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
   const fields = fieldsOf(ctx.decl);
   const ad = ctx.adContract;
   // task-522 (MF-127 commit 2): a table part with a fill is a content part, its fill is one of FILLS and its page text holds {count}.
+  // task-519 (MF-122): a table part with projects is only in an option section.
   for (const ts of (Array.isArray(T.sections) ? T.sections : []) as Json[]) for (const p of (Array.isArray(ts?.parts) ? ts.parts : []) as Json[]) {
+    if (p?.projects !== undefined && ts?.kind !== 'option') out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a projects part is only in an option section`);
+    // task-519 review round 1 fold (grounder Sonnet-Rule-OG519, p4#6): any projects value but true would build an ordinary value part showing the dash.
+    if (p?.projects !== undefined && p.projects !== true) out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a projects part must have projects: true`);
     if (p?.fill === undefined) continue;
     const at = `${String(ts.id)}.${String(p.role)}`;
     if (p.content === undefined) out.push(`RR-PAGE ${at}: a fill part is a content part`);

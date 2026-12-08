@@ -293,12 +293,15 @@ describe('E-GAP the Report gaps by section table', () => {
   // prior pin: 139 gaps, 90 with a task, 49 NO TASK, 6 retirements, 23 not a gap over 168 rows.
   // task-522 (MF-127 commit 2, dated 2026-12-07): the o1 and o2 size.count and notes_h tags are closed and the two five-notes owed entries rewritten to note 1,
   // NO TASK (4 rows); prior pin: 129 gaps, 80 with a task, 49 NO TASK, 6 retirements, 23 not a gap over 158 rows.
-  it('the schema page holds the section, its count line and 154 rows; the face Sides rows read task-520 and no row reads task-518', () => {
+  // task-519 (MF-122 C1, dated 2026-12-08): the six task-519 rows are closed (o1 Swipe and projects, the o2 pointer B16, the o2, o3 and o4 Project strip owed
+  // entries); prior pin: 125 gaps, 74 with a task, 51 NO TASK, 6 retirements, 23 not a gap over 154 rows.
+  it('the schema page holds the section, its count line and 148 rows; the face Sides rows read task-520 and no row reads task-518 or task-519', () => {
     const text = page();
     expect(text).toContain('## Report gaps by section');
-    expect(text).toContain('125 gaps, 74 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 154 rows.');
+    expect(text).toContain('119 gaps, 68 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 148 rows.');
     const rows = gapRows(text);
-    expect(rows).toHaveLength(154);
+    expect(rows).toHaveLength(148);
+    expect(rows.filter((r) => r.includes('task-519'))).toEqual([]);
     expect(rows.filter((r) => /^\| o[12] \| Sides \|/.test(r))).toEqual([expect.stringMatching(/\| task-520 \|$/), expect.stringMatching(/\| task-520 \|$/)]);
     expect(rows.filter((r) => r.includes('| Neighbourhood |') || r.includes('| City lot record |') || r.includes('| G4 copyright |'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-518'))).toEqual([]);

@@ -24,9 +24,10 @@
 import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
 import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
 import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
-import { CONFIDENCE_ORDER, DATA_DATE_RULE, EXCEPTION_NOTE_RULE, exceptionNote, NEIGHBOURS_RULE, PAGE_RULES, VERSION_RULE, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES, versionLine } from './format';
+import { CONFIDENCE_ORDER, DATA_DATE_RULE, EXCEPTION_NOTE_RULE, exceptionNote, formatCardValue, monthYear, NEIGHBOURS_CARDS_RULE, NEIGHBOURS_RULE, PAGE_RULES, VERSION_RULE, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES, versionLine } from './format';
+import { validProjects, type OptionProjects, type ProjectCard, type ProjectCardLine } from '@/lib/surfaces/report/core';
 import neighboursContract from '../../../scripts/surfaces/_schema/coa-neighbours-contract.json';
-import type { NeighbourResult } from './neighbours';
+import type { NeighbourCard, NeighbourResult } from './neighbours';
 import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
 // task-491 (MF-108; RR-0705, RR-0706): feet per metre for the length rule len_ft_m_paren, the pinned parcels_m_to_ft read once in geometry.ts (one reader, fe.44).
 import { M_TO_FT } from '@/lib/parcels/geometry';
@@ -79,6 +80,9 @@ export interface Lineage {
   user_inputs_not_evaluated: string[];
   /** task-506: why the neighbours answer shows or not: `not_read` (no read on this path), `read`, `bad` (the keys named), `unavailable` (thrown or timed out). */
   neighbours: { status: 'not_read' | 'read' | 'bad' | 'unavailable'; bad: string[] };
+  /** task-519 (MF-122): what the project cards builder left off, per option with a read answer: cards (no address, or refused by validProjects), lines
+   *  (an item decision unknown or pending, no target word, a value refused, equal from and to, a granted item on a Refused card) and dates (after the DB today). */
+  projects: Record<string, { cards_dropped: number; lines_dropped: number; dates_dropped: number }>;
   fields: LineageField[];
 }
 /** ST.P1: one stored record row's own stamp parts (parcel_report_records), beyond the per-row shas the long form also carries. */
@@ -86,12 +90,13 @@ export interface RecordStamp { layer2_evaluator_version: string | null; settings
 /** ST.P1: the record stamps of one lot and the current value of each part (the evaluator version is the lot stamp's own). */
 export interface RecordCheck { stamps: RecordStamp[]; current: { settings_sha: string; building_types_sha: string; shape_sha: string; input_stamp: string | null } }
 /** task-484 (MF-106): `flags` carries the producer's page flags (most_space_<option id>, one per option section of the table). */
-export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean> }
+/** task-519 (MF-122; RR-0667 ASK 2): `projects` carries the neighbours project cards of each option that has 1 or more valid cards (sent only then). */
+export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean>; projects?: Record<string, OptionProjects> }
 /** task-506 (MF-110 stage 2): one lot's neighbours read (read-stored.ts readCoaNeighbours, read at open, never stored). `read`: the family results with
- *  each family's reach in metres (by family id) and the since date (ISO, or null for all years); `bad`: the setting, centroid or pattern keys that are
+ *  each family's reach in metres (by family id), the since date (ISO, or null for all years) and the DB today (ISO; task-519: a card dated after it shows no date); `bad`: the setting, centroid or pattern keys that are
  *  missing or out of bounds; `unavailable`: the read threw or passed its time limit (the caller logged it). */
 export type CoaNeighboursRead =
-  | { status: 'read'; result: NeighbourResult; reach_m: Record<string, number>; since: string | null }
+  | { status: 'read'; result: NeighbourResult; reach_m: Record<string, number>; since: string | null; today: string }
   | { status: 'bad'; bad: string[] }
   | { status: 'unavailable' };
 /** task-506: `neighbours` is absent on a read that takes none (the Tracked Lots list): every family option then reads Not yet available. */
@@ -160,8 +165,11 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
       // task-518 (MF-121, FE-66): the neighbourhoods source binds the text rule and the name column only (the name as stored, never formatted otherwise).
       if (kind === 'neighbourhoods' && (p.rule !== 'text' || name !== 'name')) throw new Error(`MB-93: the neighbourhoods source binds the text rule and the name column only (${p.field})`);
       // task-506 (MF-110 stage 2, FE-65): the neighbours_answer rule and the coa_neighbours source go together, each only with the other (the data_date form).
-      if ((kind === 'coa_neighbours') !== (p.rule === NEIGHBOURS_RULE)) throw new Error(`MB-93: the ${NEIGHBOURS_RULE} rule binds the coa_neighbours source only, and that source only that rule (${p.field})`);
+      // task-519 (MF-122, dated 2026-12-08; prior form: the one rule neighbours_answer): the source pairs with its two rules, neighbours_answer with the member
+      // answer and neighbours_cards with the member projects, and each rule with that source only.
+      if ((kind === 'coa_neighbours') !== (p.rule === NEIGHBOURS_RULE || p.rule === NEIGHBOURS_CARDS_RULE)) throw new Error(`MB-93: the ${NEIGHBOURS_RULE} rule binds the coa_neighbours source only (and ${NEIGHBOURS_CARDS_RULE} too), and that source only those rules (${p.field})`);
       if (kind === 'coa_neighbours' && !NEIGHBOUR_MEMBERS.includes(name)) throw new Error(`MB-93: page field ${p.field} names a coa_neighbours member the contract does not hold: ${name}`);
+      if (kind === 'coa_neighbours' && (p.rule === NEIGHBOURS_CARDS_RULE) !== (name === 'projects')) throw new Error(`MB-93: the ${NEIGHBOURS_CARDS_RULE} rule binds the member projects only, and that member only that rule (${p.field})`);
       // task-484 (MF-106, FE-64): the data_date rule and the by-law results source go together, each only with the other.
       // task-522 (MF-127, FE-64 dated note: the second member table_version): the guard is dispatched on rule: the source binds data_date or version_line
       // only, data_date the column resolved_at only and version_line the column table_version only.
@@ -172,7 +180,7 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
       if (p.rule === EXCEPTION_NOTE_RULE && (kind !== 'parcels' || name !== 'exception_number')) throw new Error(`MB-93: the ${EXCEPTION_NOTE_RULE} rule binds the parcels column exception_number only (${p.field})`);
       if (kind !== 'user_input') {
         const rule = String(p.rule);
-        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE || rule === VERSION_RULE || rule === EXCEPTION_NOTE_RULE || rule === NEIGHBOURS_RULE;
+        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE || rule === VERSION_RULE || rule === EXCEPTION_NOTE_RULE || rule === NEIGHBOURS_RULE || rule === NEIGHBOURS_CARDS_RULE;
         if (!known) throw new Error(`MB-93: page field ${p.field} has a rule the preview cannot format: ${rule}`);
         if (rule === 'reason_text' && p.field !== 'permitted') throw new Error(`MB-93: the reason_text rule binds the permitted field only (${p.field})`);
       }
@@ -289,6 +297,82 @@ function neighbourAnswers(n: CoaNeighboursRead | undefined): Record<string, stri
   }
   return out;
 }
+/** task-519 (MF-122): the options whose strip draws the project cards: the flags nbr_cards_<o> of the page table's closed flag list, in its order. */
+export const CARD_OPTIONS: readonly string[] = flagOptions('nbr_cards_');
+/** task-519: the card page texts the producer fills ({label} of the strip name; {what} of a variance line). */
+const CARD_TEXT = { region: String(PAGE_TEXT['nbr.region'] ?? ''), allowed: String(PAGE_TEXT['nbr.var.allowed'] ?? ''), asked: String(PAGE_TEXT['nbr.var.asked'] ?? '') };
+if (!CARD_TEXT.region.includes('{label}')) throw new Error('MF-122: the page text nbr.region has no {label}');
+if (!CARD_TEXT.allowed.includes('{what}') || !CARD_TEXT.asked.includes('{what}')) throw new Error('MF-122: the page text nbr.var.allowed or nbr.var.asked has no {what}');
+/** The decisions of a granted item and of a refused item (the migration 252 vocabulary); any other item decision (unknown, pending) gives no line. */
+const GRANTED = ['approved', 'approved_with_conditions'];
+const REFUSED_ITEM = 'refused';
+/** One stored text, trimmed with every whitespace run made one space, or null when nothing is left. */
+const clean = (v: unknown): string | null => {
+  if (typeof v !== 'string') return null;
+  const t = v.replace(/\s+/g, ' ').trim();
+  return t === '' ? null : t;
+};
+type CardCounts = { cards_dropped: number; lines_dropped: number; dates_dropped: number };
+/**
+ * task-519 (pure, total: never throws): one neighbours card in the form the page sends, or null when it has no address. Each variance line is labelled by
+ * the ITEM's own decision ("<what> allowed" for a granted item, "<what> asked" for a refused one; RR-0655 item 2) and kept only with a target word, both
+ * values formatted and different; a granted item on a Refused card is left off (point (c)). The date is left off after `today`; the floor area of the linked
+ * permit only when it rounds to 1 m² or more (RR-0657). Every line or date left off is counted.
+ */
+export function projectCard(card: NeighbourCard, today: string, counts: CardCounts): ProjectCard | null {
+  const address = clean(card.address);
+  if (address === null) return null;
+  const out: ProjectCard = { address, decision: card.decision_class === 'approved' ? 'nbr.decision.approved' : 'nbr.decision.refused' };
+  if (card.decision_date !== null) {
+    if (card.decision_date > today) counts.dates_dropped += 1;
+    else {
+      // task-519 review round 1 fold (grounder Sonnet-Rule-OG519, p4#4): a value that is not a real day is left off and counted, as every date left off is.
+      const d = monthYear(card.decision_date, formatDateDmyFixed);
+      if (d !== null) out.date = d;
+      else counts.dates_dropped += 1;
+    }
+  }
+  const desc = clean(card.description);
+  if (desc !== null) out.desc = desc;
+  const lines: ProjectCardLine[] = [];
+  for (const v of Array.isArray(card.variances) ? card.variances : []) {
+    const granted = GRANTED.includes(v.decision);
+    const word = PAGE_TEXT[`nbr.target.${v.target}`];
+    const from = formatCardValue(v.unit, v.required_value, SQFT_PER_M2, M_TO_FT);
+    const to = formatCardValue(v.unit, v.proposed_value, SQFT_PER_M2, M_TO_FT);
+    const ok = (granted || v.decision === REFUSED_ITEM) && !(granted && card.decision_class === 'refused') && typeof word === 'string' && word !== '' && from !== null && to !== null && from !== to;
+    if (!ok) { counts.lines_dropped += 1; continue; }
+    lines.push({ label: fillText(granted ? CARD_TEXT.allowed : CARD_TEXT.asked, { what: word as string }), from: from as string, to: to as string });
+  }
+  if (lines.length) out.lines = lines;
+  const area = card.floor_area_sqm !== null && Number.isFinite(card.floor_area_sqm) && Math.round(card.floor_area_sqm) >= 1 ? formatPageRule('area_sqft_m2_paren', card.floor_area_sqm, SQFT_PER_M2)?.value : undefined;
+  if (typeof area === 'string') out.area = area;
+  return out;
+}
+/** task-519: the option label text of the strip name (page text option.<o>.label). */
+const optionLabel = (o: string): string => String(PAGE_TEXT[`option.${o}.label`] ?? '');
+/**
+ * task-519 (pure, total): the project cards of each strip option from one neighbours read, newest first as selectNeighbours keeps them (at most cards_max),
+ * checked by validProjects (the same check buildPage runs), so the nbr_cards flags follow the list actually sent. An option with no read answer, or with no
+ * valid card, has none; each card left off is counted in the lineage.
+ */
+function neighbourProjects(n: CoaNeighboursRead | undefined, answers: Record<string, string>): { projects: Record<string, OptionProjects>; counts: Lineage['projects'] } {
+  const projects: Record<string, OptionProjects> = {};
+  const counts: Lineage['projects'] = {};
+  if (n?.status !== 'read') return { projects, counts };
+  for (const o of CARD_OPTIONS) {
+    const fr = n.result[NEIGHBOUR_CONTRACT.options[o] as string];
+    if (answers[o] === undefined || !fr || 'bad' in fr) continue;
+    const c: CardCounts = { cards_dropped: 0, lines_dropped: 0, dates_dropped: 0 };
+    const cards = fr.cards.flatMap((x) => { const k = projectCard(x, n.today, c); if (k === null) c.cards_dropped += 1; return k === null ? [] : [k]; });
+    const label = optionLabel(o);
+    const v = label === '' ? null : validProjects({ region: fillText(CARD_TEXT.region, { label }), cards }, PAGE_TEXT);
+    c.cards_dropped += cards.length - (v?.cards.length ?? 0);
+    counts[o] = c;
+    if (v) projects[o] = v;
+  }
+  return { projects, counts };
+}
 const isTextRule = (r: string): boolean => (TEXT_RULES as readonly string[]).includes(r);
 /** The weakest confidence word among a stored row's readings (M-481); null when no reading carries one (the page then shows the dash, never a guess). */
 const weakestConfidence = (r: StoredRow): string | null => {
@@ -392,6 +476,8 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   const answers = neighbourAnswers(input.neighbours);
   for (const b of BINDINGS) {
     if (b.source.kind === 'coa_neighbours') {
+      // task-519 (MF-122): the member projects never takes a value (its cards travel under response.projects).
+      if (b.source.member !== 'answer') continue;
       // task-506: the server-written answer of a family option; no answer sends no value, and the flag pair shows Not yet available instead.
       const a = answers[b.section];
       if (a !== undefined) values[b.key] = a;
@@ -470,6 +556,10 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     flags[`nbr_read_${o}`] = answers[o] !== undefined;
     flags[`nbr_unread_${o}`] = answers[o] === undefined;
   }
+  // task-519 (MF-122; fe.41): the strip flag of Options 1 to 4, a total function of the cards actually sent: true only when the answer is read and the
+  // validated card list of the option holds 1 or more cards. Nothing is stored.
+  const nbr = neighbourProjects(input.neighbours, answers);
+  for (const o of CARD_OPTIONS) flags[`nbr_cards_${o}`] = answers[o] !== undefined && (nbr.projects[o]?.cards.length ?? 0) > 0;
   // task-522 (MF-127; fe.41): the Front yard "(estimated)" flag of Options 1 and 2, a total function of the sent values: true only when the option's
   // Front yard value is sent (a null value sends no key, so a dash row gives false). Nothing is stored (Not in scope: a stored flag for a later card).
   for (const o of YARD_OPTIONS) flags[`yard_${o}`] = typeof values[`${o}.row.front`] === 'string' && values[`${o}.row.front`] !== '';
@@ -505,6 +595,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     unbound_types: distinct(stored.map((r) => (boundTypes.has(r.building_type) ? null : r.building_type))),
     user_inputs_not_evaluated: distinct(BINDINGS.map((b) => (b.source.kind === 'user_input' ? b.field : null))),
     neighbours: input.neighbours === undefined ? { status: 'not_read', bad: [] } : input.neighbours.status === 'bad' ? { status: 'bad', bad: [...input.neighbours.bad] } : { status: input.neighbours.status, bad: [] },
+    projects: nbr.counts,
     fields: stored
       .filter((r) => r.field_id === PERMITTED_FIELD || BOUND_FIELDS.has(r.field_id))
       .map((r) => ({
@@ -518,5 +609,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
         increment: r.increment === null ? null : String(r.increment),
       })),
   };
-  return { response: { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated, flags }, lineage };
+  const response: PageResponse = { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated, flags };
+  if (Object.keys(nbr.projects).length) response.projects = nbr.projects;
+  return { response, lineage };
 }

@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Size bound: 127000 (RR-0947)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T20:27:11.259Z file_sha256=a369e49f9d608550b39b51592cb9d1598b76e5c1246e8296b48addd7facf5ed3 prompt_sha256=d0fd134a3d1d1c2c546c51ac466977124fa970f5a637cc475cf35a8d3a225ce1
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcreport519/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12092 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 25969 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 38959 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 52368 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 65289 chars, answer 707 chars, 75s
+BUG/DEFER/REJECT findings only; no CRIT or HIGH found in this chunk.
+
+```
+DEFER severity=MED — src/lib/report-projection/read-stored.ts:306 "today: r?.today ?? ''" — when the reach row is absent the DB today becomes the empty string, and project.ts compares "card.decision_date > today" so every ISO day is greater than '' and every card date is silently dropped and miscounted as "after today" (dates_dropped), with no log and no bad key — make today nullable (string | null) and, when it is missing, either leave dates off with a distinct lineage reason or push a bad key; do not default to ''.
+DEFER severity=LOW — src/lib/report-projection/project.ts "const optionLabel = (o: string): string => String(PAGE_TEXT[`option.${o}.label`] ?? '');" with "const v = label === '' ? null : validProjects(...)" — a missing option.<o>.label page text silently suppresses the whole strip for that option (every card counted dropped, nothing logged, no defect), unlike the sibling CARD_TEXT guard that throws at import — add the label key to the import-time check (or a defect/log) so a missing text fails loudly.
+DEFER severity=LOW — src/lib/report-projection/neighbours.ts "decisions: ['approved', 'approved_with_conditions', 'refused']" vs src/lib/report-projection/project.ts "const GRANTED = ['approved', 'approved_with_conditions'];" — the migration 252 decision vocabulary is now restated in two modules with no shared constant and no pinning test, so a new granted decision kept by the read would silently vanish from every card line (only lines_dropped moves) — export one decision list and derive both VARIANCE_KEEP and GRANTED/REFUSED_ITEM from it.
+DEFER severity=NIT — src/tests/surfaces/report-neighbours-source.logic.test.ts "const p = (rule: string, member: string): Json => ({ sections:" — the member parameter is never read in the helper body (the member comes from f(member) at the call site), so the signature misleads and trips noUnusedParameters-style checks — drop the parameter and the member arguments at the three call sites.
+DEFER severity=NIT — src/lib/report-projection/format.ts "const t = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));" inside isIsoDay — Date.UTC maps years 0 to 99 onto 1900+year, so a genuinely valid ISO day in years 0000 to 0099 ("0026-01-01") is reported as not a real day and monthYear returns null — set the year explicitly with t.setUTCFullYear(Number(m[1])) after construction, or reject only years outside the intended range.
+REJECT — src/lib/report-projection/project.ts "lines.push({ label: fillText(granted ? CARD_TEXT.allowed : CARD_TEXT.asked, { what: word as string }), from: from as string, to: to as string });" — the two "as string" casts look like unsafe assertions hiding null — they are reached only when "ok" has already proven typeof word === 'string' && word !== '' && from !== null && to !== null, so no null can be pushed and the label/from/to types are correct.
+```
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none at CRIT/HIGH; the closest is the today "" fallback (DEFER MED in read-stored.ts) which would silently strip every card date.
+
+---
+⏱  77249ms (77.2s)
+📊 Tokens — total: 57187, input: 37885, output: 19302, reasoning: 18496

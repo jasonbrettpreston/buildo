@@ -101,16 +101,21 @@ describe('MF-110 selectNeighbours and neighbourSettings (task-487 A2a, A2b)', ()
     const rows = [
       row({
         decision_date: '2025-08-01',
-        variances: [variance(), variance({ retired_at: '2025-01-01T00:00:00Z' }), variance({ target_status: 'unmapped', target: 'unmapped' }), variance({ parse_status: 'no_required_value' }), variance({ proposed_unit: 'sqm' }), variance({ decision: 'refused' }), variance({ decision: 'unknown' })],
+        variances: [variance(), variance({ retired_at: '2025-01-01T00:00:00Z' }), variance({ target_status: 'unmapped', target: 'unmapped' }), variance({ parse_status: 'no_required_value' }), variance({ proposed_unit: 'sqm' }), variance({ decision: 'refused', target: 'side_setback_m', required_value: 1.2, proposed_value: 0.9 }), variance({ decision: 'unknown' }), variance({ decision: 'pending' }), variance()],
         permits: [{ permit_num: 'P1', residential_sqm: 320 }],
       }),
       row({ decision_date: '2025-07-01', variances: [variance({ decision: 'approved_with_conditions', target: 'fsi', required_unit: 'ratio', proposed_unit: 'ratio', required_value: 0.6, proposed_value: 0.75 })], permits: [] }),
       row({ decision_date: '2025-06-01', variances: [variance({ retired_at: '2025-02-01T00:00:00Z' })], permits: [{ permit_num: 'P3', residential_sqm: 0 }, { permit_num: 'P3', residential_sqm: null }] }),
     ];
     const r = fam(selectNeighbours(input(rows)), 'detached');
-    expect(r.cards[0]?.variances).toEqual([{ target: 'height_m', required_value: 10, proposed_value: 10.9, unit: 'm' }]);
+    // task-519 (MF-122 C1; dated 2026-12-08; RR-0655 item 2 "Add it? if we have it", RR-0867 item 3 "scope - yes"): a refused item is kept and carries its decision
+    // refused (the card prints "<what> asked"), every kept item carries its own decision, an item whose decision is unknown or pending is still left off, and a
+    // duplicate item (the same target, values and units as an earlier kept item: the planted second variance()) is left off, the first kept. The old pin, "a
+    // refused item is left off", was task-487's reading of RR-0655 item 2; prior pins: cards[0] [{ target: 'height_m', required_value: 10, proposed_value: 10.9,
+    // unit: 'm' }], cards[1] [{ target: 'fsi', required_value: 0.6, proposed_value: 0.75, unit: 'ratio' }], cards[2] []; the planted refused item was variance({ decision: 'refused' }).
+    expect(r.cards[0]?.variances).toEqual([{ target: 'height_m', required_value: 10, proposed_value: 10.9, unit: 'm', decision: 'approved' }, { target: 'side_setback_m', required_value: 1.2, proposed_value: 0.9, unit: 'm', decision: 'refused' }]);
     expect(r.cards[0]?.floor_area_sqm).toBe(320);
-    expect(r.cards[1]?.variances).toEqual([{ target: 'fsi', required_value: 0.6, proposed_value: 0.75, unit: 'ratio' }]);
+    expect(r.cards[1]?.variances).toEqual([{ target: 'fsi', required_value: 0.6, proposed_value: 0.75, unit: 'ratio', decision: 'approved_with_conditions' }]);
     expect(r.cards[1]?.floor_area_sqm).toBeNull();
     expect(r.cards[2]?.variances).toEqual([]);
     expect(r.cards[2]?.floor_area_sqm).toBeNull();

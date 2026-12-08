@@ -108,6 +108,10 @@
       "nbr_unread_o5": false,
       "nbr_read_o7": true,
       "nbr_unread_o7": false,
+      "nbr_cards_o1": false,
+      "nbr_cards_o2": false,
+      "nbr_cards_o3": false,
+      "nbr_cards_o4": false,
       "yard_o1": true,
       "yard_o2": true,
       "sheet_o1": true,
@@ -1287,27 +1291,6 @@
             "key": "o1.nbr.answer",
             "rule": "neighbours_answer",
             "text": "—"
-          },
-          {
-            "role": "nbr.recent",
-            "brief": "B15",
-            "kind": "content",
-            "content": "row.most_recent",
-            "text": "Most recent"
-          },
-          {
-            "role": "nbr.swipe",
-            "brief": "B15",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "nbr.projects",
-            "brief": "B15",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
           }
         ]
       },
@@ -2151,13 +2134,6 @@
             "key": "o2.nbr.answer",
             "rule": "neighbours_answer",
             "text": "—"
-          },
-          {
-            "role": "nbr.pointer",
-            "brief": "B16",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
           }
         ]
       },
@@ -5107,51 +5083,6 @@
                               "part": "o1.105.nbr.answer"
                             }
                           ]
-                        },
-                        {
-                          "component": "View",
-                          "props": {
-                            "key": "o1-nbr-recent",
-                            "className": "mt-[4px] flex-row items-center justify-between border-t border-report-outer-border pt-[10px]"
-                          },
-                          "children": [
-                            {
-                              "component": "Text",
-                              "props": {
-                                "key": "o1-nbr-recent-text",
-                                "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-report-dim"
-                              },
-                              "children": [
-                                {
-                                  "part": "o1.106.nbr.recent"
-                                }
-                              ]
-                            },
-                            {
-                              "component": "Text",
-                              "props": {
-                                "key": "o1-nbr-swipe",
-                                "className": "text-[12px] leading-[16px] font-normal text-report-quiet text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
-                              },
-                              "children": [
-                                {
-                                  "part": "o1.107.nbr.swipe"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "component": "Text",
-                          "props": {
-                            "key": "o1-nbr-projects",
-                            "className": "mb-[8px] text-[13px] leading-[18px] font-normal text-report-quiet text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
-                          },
-                          "children": [
-                            {
-                              "part": "o1.108.nbr.projects"
-                            }
-                          ]
                         }
                       ]
                     }
@@ -6038,18 +5969,6 @@
                           "children": [
                             {
                               "part": "o2.106.nbr.answer"
-                            }
-                          ]
-                        },
-                        {
-                          "component": "Text",
-                          "props": {
-                            "key": "o2-nbr-pointer",
-                            "className": "mb-[8px] text-[13px] leading-[18px] font-normal text-report-quiet text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
-                          },
-                          "children": [
-                            {
-                              "part": "o2.107.nbr.pointer"
                             }
                           ]
                         }

@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+Size bound: 127000 (RR-0947)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T20:27:11.204Z file_sha256=8a3a46232b8c14a303b188a2ee390e900f2fca3a0c0be1f8aee6ab24dca8c6f4 prompt_sha256=c5942054c471ecbad2f60cc20b545ae67512841c5c582c69b5524bd0896fc923
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcreport519/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12773 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 26140 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 38336 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 51220 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 63747 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 75709 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 88201 chars, answer 0 chars, 105s
+DEFER severity=LOW — scripts/surfaces/report-page-capture.ts:66 "const STRIP_OPTIONS = ((reportCtx.page as Json).flags as string[]).flatMap((f) => (f.startsWith('nbr_cards_') ? [f.slice('nbr_cards_'.length)] : []));" — double unchecked cast to string[]; the response fixture's flags is an object map ("nbr_unread_o5": false), so if the page's flags ever has that shape this throws TypeError at module load and the cast hides it from tsc — guard with Array.isArray and filter to strings, or type the page's flags field.
+
+DEFER severity=LOW — scripts/surfaces/report-page-capture.ts:84 "if (mustValues && p.kind === 'value' && !isCardBrief(p.brief)) throw" — the exemption keys on the brief alone, so any clone (and any future option) whose value part carries brief B15 silently escapes the unfilled throw; today only the clone filter keeps it honest — pass the clone id into filled and require STRIP_OPTIONS.includes(id) && isCardBrief(p.brief).
+
+DEFER severity=LOW — src/components/report/ReportPage.tsx:339 "{one(s, 'nbr.recent') ? (" against src/components/report/ReportPage.tsx:276 "if (!region || cards.length === 0) return null;" — the Most recent/Swipe header renders on the nbr.recent part alone while the strip itself returns null with zero cards, so a section that carries nbr.recent but no nbr.card.* parts draws an orphan header and Swipe (AC 5) — gate the header on the same cards.length check, ideally inside Strip.
+
+DEFER severity=LOW — src/components/report/ReportPage.tsx:234 "const [froms, arrows, words, tos] = [of('nbr.card.row.from'), of('nbr.card.row.arrow'), of('nbr.card.row.arrow_sr'), of('nbr.card.row.to')];" — line parts are paired by position across four separately filtered arrays, so one card line that loses a from/to/arrow part shifts every later line's values under the wrong label with no error — group parts per line index (or emit one row part per line from buildPage) instead of index-matching.
+
+DEFER severity=LOW — scripts/surfaces/report-page-capture.ts:172 "const flags = Object.fromEntries(Object.entries(r.flags as Json).map(([k, v]) => [k, k.startsWith('nbr_cards_') ? false : v]));" — page_all_null now dereferences r.flags unconditionally where the prior state touched values only; a response fixture with no flags gives "Cannot convert undefined or null to object" — use Object.entries((r.flags as Json) ?? {}) and default the key.
+
+REJECT — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json "role": "nbr.region", "brief": "B15", "kind": "content", "text": "Most recent nearby projects, Option 4" — the o4 region part is missing the "content": "nbr.region" key that o1/o2/o3 carry, which looks like a lost binding — correct: o4 is a clone and filled() rebuilds any part it fills as { role, brief, kind: 'content', text }, which is the same shape the pre-existing clone fills (cost rows, bigger.answer) already produce.
+
+REJECT — src/components/report/ReportPage.tsx:51 "const T = ({ p, className = '', as = 'span', id, hidden }: { ... id?: string; hidden?: boolean }): ReactElement | null =>" — a prop named hidden that renders aria-hidden={hidden ? 'true' : undefined} instead of the HTML hidden attribute reads like the arrow would disappear — correct per the adjacent comment: the glyph stays visible and only assistive tech skips it, with the arrow_sr word carrying the meaning.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking (four LOW findings above)
+- STRIP_OPTIONS / flags shape is cast, not checked
+- Strip header and Strip body gate on different conditions
+
+---
+⏱  112322ms (112.3s)
+📊 Tokens — total: 63868, input: 37168, output: 26700, reasoning: 25770

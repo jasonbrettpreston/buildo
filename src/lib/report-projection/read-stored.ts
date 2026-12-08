@@ -303,7 +303,8 @@ export async function queryCoaNeighbours(db: Queryable, lot: LotFacts): Promise<
   const rows = (await db.query<NeighbourRow>(NEIGHBOURS_SQL, [lot.id, largest, approved, refused])).rows;
   const result = selectNeighbours({ ...base, rows });
   const bad = badOf(result);
-  return bad.length ? { status: 'bad', bad } : { status: 'read', result, reach_m, since: settings.since };
+  // task-519 (MF-122): the DB today the bounds check already read (REACH_SQL) travels with the read, so a card dated after it shows no date.
+  return bad.length ? { status: 'bad', bad } : { status: 'read', result, reach_m, since: settings.since, today: r?.today ?? '' };
 }
 
 /** Every bad key a selection names, once each. */

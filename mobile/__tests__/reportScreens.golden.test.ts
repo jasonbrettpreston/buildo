@@ -352,7 +352,9 @@ describe('MF-48 mobile REPORT props goldens', () => {
     expect(nodes(page).filter((x) => x.component === 'SvgPolygon').map((x) => x.props.points)).toEqual(['100,100 900,100 900,900 100,900', '200,200 800,200 800,800 200,800']);
     for (const r of refs(page, 'part')) expect(typeof resolveValue({ part: r }, ctxOf(drawn))).toBe('string');
     expect(nodes(reportProps(fixture('lot_view_shape')).page).filter((x) => x.component === 'SvgPolygon')).toHaveLength(1);
-    expect(nodes(reportProps(viewOf('page_v21')).page).filter((x) => x.component === 'Svg')).toEqual([]);
+    // task-519 (MF-122; dated 2026-12-08): page_v21 now draws the strip chevron (an Svg) on Options 1 to 4, so the no-drawing case counts lot-view Svgs only;
+    // prior pin: nodes(...).filter((x) => x.component === 'Svg') equal to [].
+    expect(nodes(reportProps(viewOf('page_v21')).page).filter((x) => x.component === 'Svg' && String(x.props.key).endsWith('-lotview-svg'))).toEqual([]);
   });
   it('OUTPUT fold CR MED-1 / LOW-1: a served (not pending) notes count shows its chip when collapsed and none when expanded, without a throw; an unknown details value throws', () => {
     const v = clone(viewOf('page_v21'));
@@ -395,5 +397,63 @@ describe('task-497 the two faces on the phone (T8)', () => {
       const wide = face ? nodes(face).map((n) => String(n.props.className ?? '')).filter((c) => /(^|\s)(w-\[|min-w-|md:)/.test(c)) : [];
       expect([id, view, wide]).toEqual([id, view, []]);
     }
+  });
+});
+
+// task-519 (MF-122 C2; RR-0794 draft v3, the operator 2026-11-10 "swieable sideways will work better"; RR-0667 ASK 2, existing pieces only): the neighbours
+// project strip on the phone. A horizontal ScrollView (the REPORT set's ScrollView) named by the nbr.region part, of View and Text cards, one per brief B15.n;
+// the card is 80% of the screen with v3's 280 px cap and the row's gap and end padding leave the next card in view; the description Text holds the whole City
+// text on three lines with no added label; Swipe and its Svg chevron are hidden from assistive tech; nbr.scroll (the pointer word) is marked, not drawn.
+describe('T8 task-519 the neighbours project strip', () => {
+  const v = viewOf('page_v21');
+  const page = reportProps(v).page;
+  const partOf = (r: unknown): { role: string; text: string } | undefined => {
+    const ref = (r as { part?: string } | null)?.part;
+    if (typeof ref !== 'string') return undefined;
+    const [id, at] = ref.split('.');
+    return v.sections.find((x) => x.id === id)?.parts[Number(at)];
+  };
+  const byTest = (t: string): PropsNode | undefined => nodes(page).find((n) => n.props.testID === t);
+  it('Options 1 to 4: a horizontal ScrollView named by nbr.region, holding one View row of View cards, one per B15.n', () => {
+    for (const id of ['o1', 'o2', 'o3', 'o4']) {
+      const sv = byTest(`report-${id}-nbr-strip`);
+      expect(sv?.component).toBe('ScrollView');
+      expect(sv?.props.horizontal).toBe(true);
+      expect(partOf(sv?.props.accessibilityLabel)).toEqual(expect.objectContaining({ role: 'nbr.region', text: `Most recent nearby projects, Option ${id.slice(1)}` }));
+      const row = sv?.children[0] as PropsNode;
+      expect([row.component, String(row.props.className).split(' ')]).toEqual(['View', expect.arrayContaining(['flex-row', 'gap-[10px]', 'pr-[24px]'])]);
+      const briefs = [...new Set((v.sections.find((x) => x.id === id)?.parts ?? []).filter((p) => p.role.startsWith('nbr.card.')).map((p) => p.brief))];
+      expect(row.children.map((c) => (c as PropsNode).props.testID)).toEqual(briefs.map((b) => `report-${id}-nbr-card-${b}`));
+      for (const c of row.children as PropsNode[]) expect(String(c.props.className).split(' ')).toEqual(expect.arrayContaining(['w-[80vw]', 'max-w-[280px]']));
+    }
+    for (const id of ['o5', 'o6', 'o7', 'o8']) expect([id, byTest(`report-${id}-nbr-strip`)]).toEqual([id, undefined]);
+  });
+  it('the description Text holds the raw City text, numberOfLines 3 and no added accessibilityLabel', () => {
+    const descs = nodes(page).filter((n) => n.component === 'Text' && partOf(n.children[0])?.role === 'nbr.card.desc');
+    expect(descs.length).toBeGreaterThan(0);
+    for (const d of descs) {
+      expect(d.props.numberOfLines).toBe(3);
+      expect(d.props.accessibilityLabel).toBeUndefined();
+      expect(partOf(d.children[0])?.text).toMatch(/^Construct /);
+    }
+  });
+  it('Swipe sits beside an Svg chevron of two SvgLines, the pair hidden from assistive tech; the arrow is read as its word', () => {
+    const row = nodes(page).find((n) => n.props.key === 'o1-nbr-swipe-row') as PropsNode;
+    expect([row.props.accessibilityElementsHidden, row.props.importantForAccessibility]).toEqual([true, 'no-hide-descendants']);
+    const [word, svg] = row.children as PropsNode[];
+    expect([partOf(word?.children[0])?.text, svg?.component, (svg?.children as PropsNode[]).map((c) => c.component)]).toEqual(['Swipe', 'Svg', ['SvgLine', 'SvgLine']]);
+    const arrows = nodes(page).filter((n) => n.component === 'Text' && partOf(n.children[0])?.role === 'nbr.card.row.arrow');
+    expect(arrows.length).toBeGreaterThan(0);
+    for (const a of arrows) expect(partOf(a.props.accessibilityLabel)).toEqual(expect.objectContaining({ role: 'nbr.card.row.arrow_sr', text: 'to' }));
+  });
+  it('the binding throws nothing on v21 and places every strip part (nbr.scroll marked, nbr.region consumed, every B15.n placed); no strip parts on a view without them', () => {
+    expect(() => reportProps(v)).not.toThrow();
+    expect(nodes(page).some((n) => n.component === 'Text' && partOf(n.children[0])?.role === 'nbr.scroll')).toBe(false);
+    expect(UNSHOWN.option).toContainEqual({ role: 'nbr.scroll', whenPending: false });
+    const planted = clone(v);
+    const o1 = planted.sections.find((x) => x.id === 'o1')!;
+    o1.parts.push({ role: 'nbr.card.address', brief: 'B15.99', kind: 'value', text: 'x' });
+    o1.parts = o1.parts.filter((p) => p.role !== 'nbr.region');
+    expect(() => reportProps(planted)).toThrow(/part o1\.\d+\.nbr\.card\.address of a option section is not placed/);
   });
 });

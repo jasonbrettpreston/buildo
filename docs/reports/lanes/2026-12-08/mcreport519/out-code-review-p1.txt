@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+Size bound: 127000 (RR-0947)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T20:27:11.117Z file_sha256=a42f3276e5cf8396d4a7bbe579efd340ee68181011f558f59cc333d589f4bc5f prompt_sha256=19a133d9b4f59277736c1574cdf5825ec1d392307843bc58a57101fa3aee85bc
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcreport519/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 13127 chars, answer 0 chars, 15s
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx:568 "const off = { ...v, sections: v.sections.map((s) => ({ ...s, parts: s.parts.filter((p) => !/^nbr\.(recent|swipe|scroll|region|card\.)/.test(p.role)) })) } as PageView;" — the test titled "the strip flags off" never turns `nbr_cards_o1..o4` off, it only drops parts, and the regex omits `nbr.projects`, so the fixture is not the "flags off" state its title names (a renderer gated on the flag or on the projects part can still draw) — build the fixture by setting the four flags false and also filtering `nbr.projects`, so the case fails for the reason claimed.
+
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx:568 "as PageView" — an unchecked cast on a spread-built object can hide a section/part shape mismatch (it is exactly the kind of widening casts are for suppressing) — construct the filtered view through the declared PageView type (or a small typed helper) rather than asserting it, so a shape drift is a type error.
+
+NIT — mobile/__tests__/reportPage.behaviour.test.tsx:551 "const o1Text = (brief: string, role: string): string => String(view('page_v21').sections.find((x) => x.id === 'o1')?.parts.find((p) => p.brief === brief && p.role === role)?.text);" — a missing part yields the literal string "undefined" and the assertion then searches for that text instead of failing loudly — throw when the part is absent (or take `?.text ?? ''` and assert non-empty) so a missing part is an obvious failure.
+
+REJECT — docs/reference/maxbld-report-v2-schema.md:46 "119 gaps, 68 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 148 rows." — the new totals look like an unexplained drop — they reconcile: the six removed table rows are all gaps with tasks, 125-6=119, 74-6=68, 119=68+51, and 119+6+23=148, matching the prior 125/74/51/6/23 over 154.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking in this chunk (findings are LOW/NIT and safe to defer)
+- test "flags off" case does not turn the flags off and leaves nbr.projects in the fixture
+- unchecked `as PageView` cast and `String(undefined)` coercion in the test helper
+
+---
+⏱  26847ms (26.8s)
+📊 Tokens — total: 42998, input: 36455, output: 6543, reasoning: 5933

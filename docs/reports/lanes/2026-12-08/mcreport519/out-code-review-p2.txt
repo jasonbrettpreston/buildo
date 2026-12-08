@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Size bound: 127000 (RR-0947)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T20:27:11.153Z file_sha256=0753b258b82262c11b8996600a3575063885dd7310c76d1b2466d082f81afc87 prompt_sha256=55af3ea112b0a076c2bde2bd32cedd301deeac5bc4bbe75cbf5259914a74f6cd
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcreport519/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 13162 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 26345 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 39065 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 52196 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 64714 chars, answer 0 chars, 75s
+DEFER severity=MED — mobile/__tests__/reportScreens.golden.test.ts:356 "expect(nodes(reportProps(viewOf('page_v21')).page).filter((x) => x.component === 'Svg' && String(x.props.key).endsWith('-lotview-svg'))).toEqual([]);" — the pin now counts only lot-view Svgs, so any other stray Svg drawn on v21 (the regression the pin existed to catch) passes silently and the assertion is near-vacuous — filter out the known chevron keys instead (e.g. `x.component === 'Svg' && !String(x.props.key).endsWith('-nbr-chevron')`) and expect [].
+DEFER severity=MED — mobile/src/components/surfaces/ReportBinding.tsx:233 "mine.forEach((x) => P.used.add(x.i));" — every card part of a brief is marked placed before it is known to be drawn, so a second `nbr.card.address`, a `nbr.card.area` with no `area_label`, or a `nbr.card.row.from` beyond the label count is consumed silently and the existing "is not placed" guard never fires — add to `P.used` inside `txt`/`of` only when the part is actually emitted, and let the unplaced throw name the rest.
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx:237 "const [froms, arrows, words, tos] = [of('nbr.card.row.from'), of('nbr.card.row.arrow'), of('nbr.card.row.arrow_sr'), of('nbr.card.row.to')];" — the per-line pairing is by ordinal in each role list (`froms[k]`, `arrows[k]`, `tos[k]` against the k-th label), so one line missing a from/arrow silently pairs the next line's value with the wrong label, no error and no test covers it — assert equal counts per card before pairing, or pair by an explicit per-line sub-key.
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx:251 "...txt(area[0], `${id}-${b}-area-label`, L.cardDate)" — the permit floor-area label is styled with `L.cardDate` (muted, normal weight) while every other label on the card uses `L.cardLabel` (semibold, ink), a pattern break against the neighbour `txt(li, ..., L.cardLabel)` — give the label its own key or use `L.cardLabel`.
+DEFER severity=LOW — mobile/__tests__/reportScreens.golden.test.ts "o1.parts = o1.parts.filter((p) => p.role !== 'nbr.region');" — removing the region makes strip return [] at once, so every pre-existing card part of o1 is unplaced and the thrown message may be B15.1's address, which the regex `part o1\.\d+\.nbr\.card\.address` still matches; the test therefore does not prove the planted B15.99 part is the one reported — assert the specific index/role of the plant (for example plant a role with the existing brief) so the failure names it.
+NIT severity=NIT — mobile/__tests__/reportScreens.golden.test.ts "const o1 = planted.sections.find((x) => x.id === 'o1')!;" — non-null assertion in the new test, while the production code added in the same commit exists to avoid one ("so no index is looked up again (no non-null assertion)") — use an explicit expect/find guard so a renamed fixture fails as a test error, not undefined access.
+REJECT — mobile/src/components/surfaces/ReportBinding.tsx:254 "...txt(of('nbr.card.area')[0], `${id}-${b}-area-value`, L.cardValue)" — an unguarded `[0]` on a possibly empty list looks like an undefined index bug — `txt` takes `number | undefined` and returns [] on undefined, and index 0 passes the `i === undefined` test, so no crash and no lost first line.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking; the MED items are a weakened golden pin and a placement guard bypassed by marking undrawn card parts used
+
+---
+⏱  79057ms (79.1s)
+📊 Tokens — total: 56816, input: 37759, output: 19057, reasoning: 18113

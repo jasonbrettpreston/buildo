@@ -554,3 +554,35 @@ describe('task-474: the server sends the landing option rows (report.options)', 
     expect(items(l.report.options as View).length).toBeLessThanOrEqual(LANDING_OPTION_ROWS);
   });
 });
+
+// task-519 (MF-122 C2; RR-0668 "the landing page the numbers just need to match asample report", RR-0667 reply 6 "none of the options should have Not yet or
+// Not yet available", RR-0794 draft v3): the landing sample draws the named sample's four project cards on Options 1 to 4 (o4 is cloned from o1 and keeps its
+// copied strip), their count equal to the answer's counts (3 approved, 1 refused); a clone beyond o4 (Options 5 to 8) carries no strip role and no "Not yet" text.
+describe('task-519 the landing sample project strip', () => {
+  const STRIP = /^nbr\.(recent|swipe|scroll|region|card\.)/;
+  it('Options 1 to 4: four cards, newest first, 3 Approved and 1 Refused as the answer says; each strip named for its own option', () => {
+    const opts = sampleView().sections.filter((x) => x.kind === 'option');
+    for (const id of ['o1', 'o2', 'o3', 'o4']) {
+      const ps = opts.find((x) => x.id === id)?.parts ?? [];
+      expect(ps.filter((p) => p.role === 'nbr.card.address').map((p) => p.text), id).toEqual(['12 Sample Avenue', '18 Sample Avenue', '25 Sample Avenue', '31 Sample Avenue']);
+      const decisions = ps.filter((p) => p.role === 'nbr.card.decision').map((p) => p.text);
+      expect([decisions.filter((d) => d === 'Approved').length, decisions.filter((d) => d === 'Refused').length], id).toEqual([3, 1]);
+      expect(ps.find((p) => p.role === 'nbr.answer')?.text, id).toContain('At least 3 nearby applications');
+      expect(ps.find((p) => p.role === 'nbr.answer')?.text, id).toContain('1 were refused');
+      expect(ps.find((p) => p.role === 'nbr.region')?.text, id).toBe(`Most recent nearby projects, Option ${id.slice(1)}`);
+      expect(ps.filter((p) => /not yet/i.test(p.text)), id).toEqual([]);
+    }
+  });
+  it('a clone beyond o4 has no strip role and no "Not yet" text', () => {
+    for (const x of sampleView().sections.filter((y) => y.kind === 'option' && ['o5', 'o6', 'o7', 'o8'].includes(y.id))) {
+      expect(x.parts.filter((p) => STRIP.test(p.role)).map((p) => p.role), x.id).toEqual([]);
+      expect(x.parts.filter((p) => /not yet/i.test(p.text)), x.id).toEqual([]);
+    }
+  });
+  it('the landing response sends the four strip flags true and the same four cards on o1 to o4', () => {
+    const r = rj(LANDING_SAMPLE).response_fixture;
+    expect(['o1', 'o2', 'o3', 'o4'].map((o) => r.flags[`nbr_cards_${o}`])).toEqual([true, true, true, true]);
+    expect(Object.keys(r.projects)).toEqual(['o1', 'o2', 'o3', 'o4']);
+    for (const o of ['o2', 'o3', 'o4']) expect(r.projects[o].cards, o).toEqual(r.projects.o1.cards);
+  });
+});

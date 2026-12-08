@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pageViewOf, type PageView, type ViewImage } from '../../lib/surfaces/report/core';
+import { buildPage, pageViewOf, type PageView, type ViewImage } from '../../lib/surfaces/report/core';
 import { reportCtx } from '../../lib/surfaces/report/data';
 import { ReportPage } from '../../components/report/ReportPage';
 import { pickFooterText } from '../../components/surfaces/web/footerNode';
@@ -487,5 +487,80 @@ describe('task-522 commit 2 the Options 1 and 2 notes list and count', () => {
     cleanup();
     const r = render(<ReportPage view={pageViewOf(t, { target: 'web' }, reportCtx) as PageView} footer={FOOTER} />);
     expect((r.container.querySelector('#o1-size') as HTMLElement).querySelector('ol')).toBeNull();
+  });
+});
+
+// task-519 (MF-122 C2; RR-0794 draft v3, the operator 2026-11-10 "swieable sideways will work better"; plan section 3 Layout, trap 12): the neighbours project
+// strip on the web, admin and pdf targets. jsdom draws no layout, so the 375 px, tablet and wide cases are the class case (the search-web-binding.ui.test.tsx (g)
+// form): one sideways row with no wrapping and no breakpoint class, each card 80% of the row with v3's 280 px cap, the row scrolling inside the option card.
+describe('T7 task-519: the neighbours project strip', () => {
+  const STRIP = (c: HTMLElement, id: string): HTMLElement | null => c.querySelector(`#${id} [data-strip]`);
+  for (const target of TARGETS as string[]) {
+    it(`${target}: Options 1 to 4 draw the strip, every built strip part by data-part with its text; the region is named by nbr.region and focusable`, () => {
+      const { container } = mount(target);
+      for (const s of view(target).sections as Json[]) {
+        if (s.kind !== 'option') continue;
+        const strip = STRIP(container, s.id);
+        const cards = (s.parts as Json[]).filter((p) => String(p.role).startsWith('nbr.card.') || p.role === 'nbr.region');
+        if (!['o1', 'o2', 'o3', 'o4'].includes(s.id)) { expect([s.id, strip, cards.length]).toEqual([s.id, null, 0]); continue; }
+        expect(strip, `${target} ${s.id}`).not.toBeNull();
+        const card = container.querySelector(`#${s.id}`) as HTMLElement;
+        for (const p of cards) expect([...card.querySelectorAll(`[data-part="${p.role}"]`)].some((e) => e.textContent === p.text), `${s.id} ${p.role} ${p.text}`).toBe(true);
+        const region = (s.parts as Json[]).find((p) => p.role === 'nbr.region') as Json;
+        expect([strip?.getAttribute('role'), strip?.getAttribute('tabindex')]).toEqual(['region', '0']);
+        expect(container.querySelector(`#${strip?.getAttribute('aria-labelledby') ?? 'none'}`)?.textContent).toBe(region.text);
+        expect(strip?.querySelectorAll('article[data-card]')).toHaveLength(new Set(cards.filter((p) => p.role !== 'nbr.region').map((p) => p.brief)).size);
+      }
+    });
+  }
+  it('one sideways row at every width: the row is flex-nowrap, items-start and scrolls sideways, with no breakpoint, wrap or stack class; a card is 80% wide with a 280 px cap and never shrinks', () => {
+    const { container } = mount('web');
+    const strip = STRIP(container, 'o1') as HTMLElement;
+    const row = String(strip.className).split(' ');
+    expect(row).toEqual(expect.arrayContaining(['flex', 'flex-nowrap', 'items-start', 'overflow-x-auto', 'snap-x']));
+    expect(row.filter((c) => /^(sm|md|lg|xl|2xl):|^flex-wrap$|^flex-col$|^grid$/.test(c))).toEqual([]);
+    for (const a of [...strip.querySelectorAll('article[data-card]')]) expect(String(a.className).split(' ')).toEqual(expect.arrayContaining(['w-[80%]', 'max-w-[280px]', 'shrink-0', 'snap-start']));
+    const box = strip.closest('section[aria-labelledby]') as HTMLElement;
+    expect(box.contains(strip)).toBe(true);
+    expect(strip.closest('article[data-section="option"]')?.id).toBe('o1');
+  });
+  it('375 px stress: eight lines and a 3,000-character description still draw one row of one card; the description node holds the whole text, clamped by a class only', () => {
+    const r = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'v21.web.json'), 'utf8')).response_fixture as Json;
+    const desc = 'Construct a rear addition. '.repeat(112).trim();
+    expect(desc.length).toBeGreaterThan(3000);
+    const lines = Array.from({ length: 8 }, (_, i) => ({ label: `Height allowed`, from: `${i}.0 ft (0.0${i} m)`, to: `${i + 1}.0 ft (0.0${i + 1} m)` }));
+    r.projects = { o1: { region: 'Most recent nearby projects, Option 1', cards: [{ address: '1 Long Ave', decision: 'nbr.decision.approved', desc, lines }] } };
+    const v = pageViewOf(buildPage(r, reportCtx), { target: 'web' }, reportCtx) as PageView;
+    const { container } = render(<ReportPage view={v} footer={FOOTER} />);
+    const strip = STRIP(container, 'o1') as HTMLElement;
+    expect(strip.querySelectorAll('article[data-card]')).toHaveLength(1);
+    expect(strip.querySelectorAll('[data-card-line]')).toHaveLength(8);
+    const d = strip.querySelector('[data-part="nbr.card.desc"]') as HTMLElement;
+    expect(d.textContent).toBe(desc);
+    expect(String(d.className).split(' ')).toContain('line-clamp-3');
+    expect(d.getAttribute('aria-label')).toBeNull();
+  });
+  it('Swipe (touch) and Scroll (pointer) sit beside a chevron svg, all hidden from assistive tech; the arrow is hidden and its word is read', () => {
+    const { container } = mount('web');
+    const o1 = container.querySelector('#o1') as HTMLElement;
+    const sw = o1.querySelector('[data-swipe]') as HTMLElement;
+    expect(sw.getAttribute('aria-hidden')).toBe('true');
+    expect([...sw.children].map((e) => e.getAttribute('data-part') ?? e.tagName.toLowerCase())).toEqual(['nbr.swipe', 'nbr.scroll', 'svg']);
+    expect([sw.querySelector('[data-part="nbr.swipe"]')?.className, sw.querySelector('[data-part="nbr.scroll"]')?.className]).toEqual(['hidden pointer-coarse:inline', 'pointer-coarse:hidden']);
+    expect([...o1.querySelectorAll('[data-part="nbr.card.row.arrow"]')].every((e) => e.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect([...o1.querySelectorAll('[data-part="nbr.card.row.arrow_sr"]')].every((e) => e.className === 'sr-only' && e.textContent === 'to')).toBe(true);
+  });
+  it('no link and no cost in the strip', () => {
+    const { container } = mount('web');
+    for (const id of ['o1', 'o2', 'o3', 'o4']) {
+      const strip = STRIP(container, id) as HTMLElement;
+      expect(strip.querySelectorAll('a, [href]')).toHaveLength(0);
+      expect(strip.textContent ?? '').not.toMatch(/\$/);
+    }
+  });
+  it('no strip without cards: a golden whose strip flags are false draws no strip, no Most recent and no Swipe', () => {
+    const t = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'entry_off.web.json'), 'utf8')).rendered_tree as Json;
+    const { container } = render(<ReportPage view={pageViewOf(t, { target: 'web' }, reportCtx) as PageView} footer={FOOTER} />);
+    expect(container.querySelectorAll('[data-strip], [data-swipe], [data-part="nbr.recent"]')).toHaveLength(0);
   });
 });

@@ -1,0 +1,436 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:1672424f2da20a3704d34084a791309f94ae434726237fb8e3f9e518c1f10292 part 1 of 1 chunk 5 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/report-page.logic.test.ts","src/tests/surfaces/report-page.ui.test.tsx","src/tests/surfaces/report-projects-part.logic.test.ts","src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/web-landing.logic.test.ts","tests/e2e/scenarios.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
+index 1776d6d25faf6f5504494162c6991866211f89fc..635b86fea45027eb879f36562437eb80c506c44e 100644
+--- a/src/tests/surfaces/report-page.logic.test.ts
++++ b/src/tests/surfaces/report-page.logic.test.ts
+@@ -40,13 +40,16 @@ const placedIds = (t: Json): string[] => {
+   for (const x of [...t.frames, ...t.owed] as Json[]) placed.add(x.brief);
+   return [...placed].sort();
+ };
+-// The 63 element ids of fields/REPORT-LAYOUT-BRIEF-v4.md (A0..H0), copied as a closed list: the brief is outside the repo.
++// The element ids of fields/REPORT-LAYOUT-BRIEF-v4.md (A0..H0), copied as a closed list: the brief is outside the repo. (task-519 review round 1 fold, grounder
++// Sonnet-Rule-OG519 p5#6, dated 2026-12-08: the count is dropped; it read 63 and the list moves with every card, B16 retired by task-519.)
+ const BRIEF_IDS = ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B9.1', 'B9.2', 'B9.3', 'B9.4', 'B9.5', 'B9.6', 'B9.7', 'B9.8', 'B9.9', 'B9.10',
+   'B9.11', 'B9.12', 'B9.13', 'B9.14', 'B9.15', 'B9.16', 'B9.17', 'B9.18', 'B9.19', 'B10', 'B10.1', 'B10.2', 'B10.3', 'B10.4', 'B10.5', 'B10.6', 'B11', 'B12', 'B13',
+-  'B14', 'B15', 'B16', 'B17', 'B18', 'C1', 'C2', 'D1', 'D2', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'G1', 'G2', 'G3', 'G4', 'H0',
++  'B14', 'B15', 'B17', 'B18', 'C1', 'C2', 'D1', 'D2', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'G1', 'G2', 'G3', 'G4', 'H0',
+   // task-484 (MF-106), dated 2026-12-01: E1 (Coming soon) is retired (RR-0604 item 4, RR-0605 item 7, RR-0634: all eight options are drawn); the address
+   // (A2) and Frontage × depth (F3) are drawn from more than one part: A2.1 the space, A2.2 the street, A2.3 the city; F3.1 frontage, F3.2 the "×", F3.3 depth.
+   'A2.1', 'A2.2', 'A2.3', 'F3.1', 'F3.2', 'F3.3',
++  // task-519 (MF-122 C1), dated 2026-12-08: B16 (the o2 pointer "Same projects as Option 1") is retired: draft v3 draws Option 2's own strip (RR-0794
++  // "obviously the current one", RR-0867 item 3 "scope - yes"), which supersedes the one-card reading of the brief; prior list: B14, B15, B16, B17 above.
+   // task-489 (MF-106; RR-0738 Q-B), dated 2026-12-04: task-128's About this lot rows, beyond the v4 brief: F9 through lot, F10 irregular, F11 sixplex area,
+   // F12 holding zone, F13 exception number, F14 zoning ambiguous, F15 abuts a major street, F16 neighbourhood (Not yet available, RR-0742 item 2).
+   'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16',
+@@ -158,11 +161,13 @@ describe('TG2 task-345: every task a tag names has a card on the board', () => {
+ // prior pin: { summary: 3, lot: 1, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 75 entries.
+ // task-522 (MF-127 commit 1, dated 2026-12-07): the owed entries R+15, B9.21 and B9.14.1 of Options 1 and 2 are closed (bound rows), so 74 -> 68, o1 10 -> 7,
+ // o2 11 -> 8; prior pin: { summary: 3, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 74 entries.
+-describe('TG4 task-345: the 68 owed entries by section', () => {
+-  const PINNED = { summary: 3, options: 1, o1: 7, o2: 8, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
+-  it('the owed list holds 68 entries, pinned by section', () => {
++// task-519 (MF-122 C1, dated 2026-12-08): the B15 owed entries (Project strip) of o2, o3 and o4 are closed (the strip parts), so 68 -> 65, o2 8 -> 7, o3 15 -> 14,
++// o4 15 -> 14; prior pin: { summary: 3, options: 1, o1: 7, o2: 8, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 68 entries.
++describe('TG4 task-345: the 65 owed entries by section', () => {
++  const PINNED = { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
++  it('the owed list holds 65 entries, pinned by section', () => {
+     expect(owedBySection(table())).toEqual(PINNED);
+-    expect((table().owed as Json[]).length).toBe(68);
++    expect((table().owed as Json[]).length).toBe(65);
+   });
+   it('dropping one owed entry breaks the pin', () => {
+     const t = clone(table());
+@@ -1162,7 +1167,8 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
+       expect((s.parts as Json[]).filter((p) => p.role === 'var_label').length, s.id).toBe(1);
+     }
+     for (const f of FAMILY) expect(table().flags).toEqual(expect.arrayContaining([`nbr_read_${f}`, `nbr_unread_${f}`]));
+-    expect((table().flags as string[]).filter((f) => f.startsWith('nbr_'))).toHaveLength(12);
++    // task-519 (MF-122 C1, dated 2026-12-08): + nbr_cards_o1 to nbr_cards_o4 (the strip flags); prior pin 12.
++    expect((table().flags as string[]).filter((f) => f.startsWith('nbr_'))).toHaveLength(16);
+   });
+   it('the pair shows exactly one part on every option, read or unread', () => {
+     for (const read of [true, false]) {
+@@ -1187,7 +1193,8 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
+   });
+   it('the projection always sends the pair: with no neighbours read every family option is unread, so Not yet available shows', () => {
+     const { response: pr } = projectStoredPage({ lot: { id: 1, parcel_id: 'P', address: null, zoning: null, columns: {} }, stamp: makeLotStamp(), rows: [], current: CURRENT_SEED_SHAS });
+-    expect(Object.fromEntries(Object.entries(pr.flags).filter(([k]) => k.startsWith('nbr_')))).toEqual(nbrFlags(false));
++    // task-519 (MF-122 C1, dated 2026-12-08): + the four strip flags, false with no read; prior pin: nbrFlags(false) alone.
++    expect(Object.fromEntries(Object.entries(pr.flags).filter(([k]) => k.startsWith('nbr_')))).toEqual({ ...nbrFlags(false), nbr_cards_o1: false, nbr_cards_o2: false, nbr_cards_o3: false, nbr_cards_o4: false });
+     expect(Object.keys(pr.values).filter((k) => k.endsWith('.nbr.answer'))).toEqual([]);
+   });
+   it('Can you build bigger? reads Not yet available on Options 4 to 8 (RR-0762 D2) and not yet estimated on Options 1 to 3', () => {
+@@ -1231,3 +1238,50 @@ describe('task-503 N1 and N4: the Option 5 and Option 6 names and the side label
+     }
+   });
+ });
++
++// task-519 (MF-122 C1; RR-0867 item 2 "Approved new task s", RR-0794 draft v3, RR-0667 reply 6, RR-0655 item 2): the neighbours project strip of Options 1 to 4.
++describe('T5 task-519 the project strip on Options 1 to 4', () => {
++  const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
++  const STRIP = ['nbr.recent', 'nbr.swipe', 'nbr.scroll', 'nbr.projects'];
++  it('o1 to o4 carry the strip after the answer pair, each part on nbr_cards_<o>; o2 has no nbr.pointer; Options 5 to 8 have no strip', () => {
++    for (const id of ['o1', 'o2', 'o3', 'o4']) {
++      const ps = sec(table(), id);
++      const at = ps.findIndex((p) => p.role === 'nbr.recent');
++      expect(ps.slice(at).map((p) => [p.role, p.content ?? p.field, p.when]), id).toEqual([
++        ['nbr.recent', 'row.most_recent', `nbr_cards_${id}`], ['nbr.swipe', 'nbr.swipe_touch', `nbr_cards_${id}`], ['nbr.scroll', 'nbr.swipe_pointer', `nbr_cards_${id}`], ['nbr.projects', 'nbr_projects', `nbr_cards_${id}`],
++      ]);
++      expect(ps[at - 1]?.role, id).toBe('nbr.answer');
++      expect(ps.some((p) => p.role === 'nbr.pointer'), id).toBe(false);
++    }
++    for (const id of ['o5', 'o6', 'o7', 'o8']) expect(sec(table(), id).filter((p) => STRIP.includes(p.role)), id).toEqual([]);
++    expect(((table().kinds as Json).option as string[]).includes('nbr.pointer')).toBe(false);
++    expect((table().flags as string[]).filter((x) => x.startsWith('nbr_cards_'))).toEqual(['nbr_cards_o1', 'nbr_cards_o2', 'nbr_cards_o3', 'nbr_cards_o4']);
++  });
++  it('the words: Most recent, Swipe (touch) and Scroll (pointer), the arrow and its screen-reader word, Approved and Refused; no "Not yet" text in the strip', () => {
++    const t = pageTexts();
++    expect(['row.most_recent', 'nbr.swipe_touch', 'nbr.swipe_pointer', 'nbr.arrow', 'nbr.arrow_sr', 'nbr.decision.approved', 'nbr.decision.refused', 'nbr.permit_area'].map((k) => t[k]))
++      .toEqual(['Most recent', 'Swipe', 'Scroll', '→', 'to', 'Approved', 'Refused', 'Floor area on the City permit']);
++    expect([t['nbr.region'], t['nbr.var.allowed'], t['nbr.var.asked']]).toEqual(['Most recent nearby projects, {label}', '{what} allowed', '{what} asked']);
++  });
++  it('every target of the target map has a word; no two words are equal, none equals the permit label, and no word holds a digit', () => {
++    const targets = (JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/lib/coa-notices/target-map.json'), 'utf8')).entries as Json[]).map((e) => String(e.target));
++    expect(targets).toHaveLength(22);
++    const t = pageTexts();
++    const words = targets.map((x) => t[`nbr.target.${x}`]);
++    for (const [i, w] of words.entries()) expect(typeof w === 'string' && w !== '' && !/\d/.test(w), targets[i]).toBe(true);
++    expect(new Set(words).size).toBe(22);
++    expect(words).not.toContain(t['nbr.permit_area']);
++    expect(Object.keys(t).filter((k) => k.startsWith('nbr.target.')).sort()).toEqual(targets.map((x) => `nbr.target.${x}`).sort());
++  });
++  it('every card dropped (or no projects sent) with the flags false: no strip parts on o1 to o4; the answer sentence still built', () => {
++    const r = clone(response());
++    delete r.projects;
++    for (const o of ['o1', 'o2', 'o3', 'o4']) r.flags[`nbr_cards_${o}`] = false;
++    const tree = buildPage(r, reportCtx);
++    for (const id of ['o1', 'o2', 'o3', 'o4']) {
++      const ps = ((tree.sections as Json[]).find((x) => x.id === id) as Json).parts as Json[];
++      expect(ps.filter((p) => STRIP.includes(p.role) || p.role === 'nbr.region' || String(p.role).startsWith('nbr.card.')), id).toEqual([]);
++      expect(ps.filter((p) => p.role === 'nbr.answer'), id).toHaveLength(1);
++    }
++  });
++});
+diff --git a/src/tests/surfaces/report-page.ui.test.tsx b/src/tests/surfaces/report-page.ui.test.tsx
+index a7f2d3463ac7c069a2a75d69a3e54866b06cb0b9..604f30db7a47b43866872753359a887070e9cf6d 100644
+--- a/src/tests/surfaces/report-page.ui.test.tsx
++++ b/src/tests/surfaces/report-page.ui.test.tsx
+@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest';
+ import { act, cleanup, fireEvent, render } from '@testing-library/react';
+ import fs from 'node:fs';
+ import path from 'node:path';
+-import { pageViewOf, type PageView, type ViewImage } from '../../lib/surfaces/report/core';
++import { buildPage, pageViewOf, type PageView, type ViewImage } from '../../lib/surfaces/report/core';
+ import { reportCtx } from '../../lib/surfaces/report/data';
+ import { ReportPage } from '../../components/report/ReportPage';
+ import { pickFooterText } from '../../components/surfaces/web/footerNode';
+@@ -489,3 +489,78 @@ describe('task-522 commit 2 the Options 1 and 2 notes list and count', () => {
+     expect((r.container.querySelector('#o1-size') as HTMLElement).querySelector('ol')).toBeNull();
+   });
+ });
++
++// task-519 (MF-122 C2; RR-0794 draft v3, the operator 2026-11-10 "swieable sideways will work better"; plan section 3 Layout, trap 12): the neighbours project
++// strip on the web, admin and pdf targets. jsdom draws no layout, so the 375 px, tablet and wide cases are the class case (the search-web-binding.ui.test.tsx (g)
++// form): one sideways row with no wrapping and no breakpoint class, each card 80% of the row with v3's 280 px cap, the row scrolling inside the option card.
++describe('T7 task-519: the neighbours project strip', () => {
++  const STRIP = (c: HTMLElement, id: string): HTMLElement | null => c.querySelector(`#${id} [data-strip]`);
++  for (const target of TARGETS as string[]) {
++    it(`${target}: Options 1 to 4 draw the strip, every built strip part by data-part with its text; the region is named by nbr.region and focusable`, () => {
++      const { container } = mount(target);
++      for (const s of view(target).sections as Json[]) {
++        if (s.kind !== 'option') continue;
++        const strip = STRIP(container, s.id);
++        const cards = (s.parts as Json[]).filter((p) => String(p.role).startsWith('nbr.card.') || p.role === 'nbr.region');
++        if (!['o1', 'o2', 'o3', 'o4'].includes(s.id)) { expect([s.id, strip, cards.length]).toEqual([s.id, null, 0]); continue; }
++        expect(strip, `${target} ${s.id}`).not.toBeNull();
++        const card = container.querySelector(`#${s.id}`) as HTMLElement;
++        for (const p of cards) expect([...card.querySelectorAll(`[data-part="${p.role}"]`)].some((e) => e.textContent === p.text), `${s.id} ${p.role} ${p.text}`).toBe(true);
++        const region = (s.parts as Json[]).find((p) => p.role === 'nbr.region') as Json;
++        expect([strip?.getAttribute('role'), strip?.getAttribute('tabindex')]).toEqual(['region', '0']);
++        expect(container.querySelector(`#${strip?.getAttribute('aria-labelledby') ?? 'none'}`)?.textContent).toBe(region.text);
++        expect(strip?.querySelectorAll('article[data-card]')).toHaveLength(new Set(cards.filter((p) => p.role !== 'nbr.region').map((p) => p.brief)).size);
++      }
++    });
++  }
++  it('one sideways row at every width: the row is flex-nowrap, items-start and scrolls sideways, with no breakpoint, wrap or stack class; a card is 80% wide with a 280 px cap and never shrinks', () => {
++    const { container } = mount('web');
++    const strip = STRIP(container, 'o1') as HTMLElement;
++    const row = String(strip.className).split(' ');
++    expect(row).toEqual(expect.arrayContaining(['flex', 'flex-nowrap', 'items-start', 'overflow-x-auto', 'snap-x']));
++    expect(row.filter((c) => /^(sm|md|lg|xl|2xl):|^flex-wrap$|^flex-col$|^grid$/.test(c))).toEqual([]);
++    for (const a of [...strip.querySelectorAll('article[data-card]')]) expect(String(a.className).split(' ')).toEqual(expect.arrayContaining(['w-[80%]', 'max-w-[280px]', 'shrink-0', 'snap-start']));
++    const box = strip.closest('section[aria-labelledby]') as HTMLElement;
++    expect(box.contains(strip)).toBe(true);
++    expect(strip.closest('article[data-section="option"]')?.id).toBe('o1');
++  });
++  it('375 px stress: eight lines and a 3,000-character description still draw one row of one card; the description node holds the whole text, clamped by a class only', () => {
++    const r = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'v21.web.json'), 'utf8')).response_fixture as Json;
++    const desc = 'Construct a rear addition. '.repeat(112).trim();
++    expect(desc.length).toBeGreaterThan(3000);
++    const lines = Array.from({ length: 8 }, (_, i) => ({ label: `Height allowed`, from: `${i}.0 ft (0.0${i} m)`, to: `${i + 1}.0 ft (0.0${i + 1} m)` }));
++    r.projects = { o1: { region: 'Most recent nearby projects, Option 1', cards: [{ address: '1 Long Ave', decision: 'nbr.decision.approved', desc, lines }] } };
++    const v = pageViewOf(buildPage(r, reportCtx), { target: 'web' }, reportCtx) as PageView;
++    const { container } = render(<ReportPage view={v} footer={FOOTER} />);
++    const strip = STRIP(container, 'o1') as HTMLElement;
++    expect(strip.querySelectorAll('article[data-card]')).toHaveLength(1);
++    expect(strip.querySelectorAll('[data-card-line]')).toHaveLength(8);
++    const d = strip.querySelector('[data-part="nbr.card.desc"]') as HTMLElement;
++    expect(d.textContent).toBe(desc);
++    expect(String(d.className).split(' ')).toContain('line-clamp-3');
++    expect(d.getAttribute('aria-label')).toBeNull();
++  });
++  it('Swipe (touch) and Scroll (pointer) sit beside a chevron svg, all hidden from assistive tech; the arrow is hidden and its word is read', () => {
++    const { container } = mount('web');
++    const o1 = container.querySelector('#o1') as HTMLElement;
++    const sw = o1.querySelector('[data-swipe]') as HTMLElement;
++    expect(sw.getAttribute('aria-hidden')).toBe('true');
++    expect([...sw.children].map((e) => e.getAttribute('data-part') ?? e.tagName.toLowerCase())).toEqual(['nbr.swipe', 'nbr.scroll', 'svg']);
++    expect([sw.querySelector('[data-part="nbr.swipe"]')?.className, sw.querySelector('[data-part="nbr.scroll"]')?.className]).toEqual(['hidden pointer-coarse:inline', 'pointer-coarse:hidden']);
++    expect([...o1.querySelectorAll('[data-part="nbr.card.row.arrow"]')].every((e) => e.getAttribute('aria-hidden') === 'true')).toBe(true);
++    expect([...o1.querySelectorAll('[data-part="nbr.card.row.arrow_sr"]')].every((e) => e.className === 'sr-only' && e.textContent === 'to')).toBe(true);
++  });
++  it('no link and no cost in the strip', () => {
++    const { container } = mount('web');
++    for (const id of ['o1', 'o2', 'o3', 'o4']) {
++      const strip = STRIP(container, id) as HTMLElement;
++      expect(strip.querySelectorAll('a, [href]')).toHaveLength(0);
++      expect(strip.textContent ?? '').not.toMatch(/\$/);
++    }
++  });
++  it('no strip without cards: a golden whose strip flags are false draws no strip, no Most recent and no Swipe', () => {
++    const t = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'entry_off.web.json'), 'utf8')).rendered_tree as Json;
++    const { container } = render(<ReportPage view={pageViewOf(t, { target: 'web' }, reportCtx) as PageView} footer={FOOTER} />);
++    expect(container.querySelectorAll('[data-strip], [data-swipe], [data-part="nbr.recent"]')).toHaveLength(0);
++  });
++});
+diff --git a/src/tests/surfaces/report-projects-part.logic.test.ts b/src/tests/surfaces/report-projects-part.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c40961c814192a5a60ca9cb8854b41adca10aedc
+--- /dev/null
++++ b/src/tests/surfaces/report-projects-part.logic.test.ts
+@@ -0,0 +1,140 @@
++// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (the register row of the neighbours project cards, FE-67; FE-41 a part with no
++//            data gives no part; FE-42 a server structure is checked and dropped whole when invalid; FE-34 the one page contract);
++//            docs/specs/02-web-admin/126_maxbld_surface_standard.md item 9 and its dated note of 2026-12-08 (the strip).
++//
++// MF-122 (task-519 C1; RR-0867 item 2 "Approved new task s", RR-0667 ASK 2 "ensure we an existing component", RR-0794 draft v3). The lock of the
++// project cards part: the response key projects, validProjects in the validDrawing form (closed keys, required keys, non-empty string leaves, a decision
++// that is a page-text content key; an invalid card is dropped whole), and buildPage's projects part (the strip name, then every card's parts under brief
++// B15.n, each value part with field nbr_projects and rule neighbours_cards; no card, no part). Every plant is a copy changed in memory. No DB, no network.
++import { describe, expect, it } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++import { ReportRenderError, assertPage, buildPage, validProjectCard, validProjects } from '../../lib/surfaces/report/core';
++import { reportCtx } from '../../lib/surfaces/report/data';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
++const ROOT = process.cwd();
++const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
++const texts = (): Json => (reportCtx.content as Json).page as Json;
++const table = (): Json => reportCtx.page as Json;
++const withPage = (page: Json): typeof reportCtx => ({ ...reportCtx, page }) as typeof reportCtx;
++const problemsOf = (fn: () => unknown): string[] => {
++  try { fn(); } catch (e) { if (e instanceof ReportRenderError) return e.problems; throw e; }
++  return [];
++};
++/** The v21 web golden's response with no projects member and every strip flag set as given. */
++const base = (on: boolean): Json => {
++  const r = clone(JSON.parse(fs.readFileSync(path.join(ROOT, 'src/tests/fixtures/report-page/v21.web.json'), 'utf8')).response_fixture as Json);
++  delete r.projects;
++  for (const o of ['o1', 'o2', 'o3', 'o4']) r.flags[`nbr_cards_${o}`] = on;
++  return r;
++};
++const card = (n: number, o: Json = {}): Json => ({ address: `${n} Planted Ave`, decision: 'nbr.decision.approved', date: 'Mar 2026', desc: 'Construct a rear addition.', ...o });
++const LINE = { label: 'Height allowed', from: '32.8 ft (10.00 m)', to: '35.8 ft (10.90 m)' };
++const strip = (cards: Json[], region = 'Most recent nearby projects, Option 1'): Json => ({ region, cards });
++const parts = (tree: Json, id: string): Json[] => ((tree.sections as Json[]).find((s) => s.id === id)?.parts ?? []) as Json[];
++const roles = (ps: Json[]): string[] => ps.map((p) => p.role);
++const STRIP_ROLES = ['nbr.recent', 'nbr.swipe', 'nbr.scroll', 'nbr.region'];
++
++describe('MF-122 validProjects: the card check (the validDrawing form)', () => {
++  it('a full card and a card with only the address and decision are valid', () => {
++    expect(validProjectCard(card(1, { area: '3,444 sq ft (320 m²)', lines: [LINE] }), texts())).toBe(true);
++    expect(validProjectCard({ address: '1 A St', decision: 'nbr.decision.refused' }, texts())).toBe(true);
++  });
++  it('RED (planted): an extra key (cost, href), a number leaf, an empty string, an unknown content key, an empty or malformed line each drop the card whole', () => {
++    for (const bad of [card(1, { cost: '$1' }), card(1, { href: 'https://x' }), card(1, { date: 2026 }), card(1, { desc: '' }), card(1, { address: '' }), card(1, { decision: 'nbr.decision.maybe' }),
++      card(1, { decision: 'Approved' }), card(1, { lines: [] }), card(1, { lines: [{ ...LINE, to: '' }] }), card(1, { lines: [{ ...LINE, cost: '$' }] }), card(1, { lines: 'Height' })]) {
++      expect(validProjectCard(bad, texts()), JSON.stringify(bad)).toBe(false);
++    }
++    const kept = validProjects(strip([card(1), card(2, { cost: '$1' }), card(3)]), texts());
++    expect(kept?.cards.map((c) => c.address)).toEqual(['1 Planted Ave', '3 Planted Ave']);
++  });
++  it('an empty or missing region, an extra key, or every card dropped gives no strip (null)', () => {
++    expect(validProjects(strip([card(1)], ''), texts())).toBeNull();
++    expect(validProjects({ cards: [card(1)] }, texts())).toBeNull();
++    expect(validProjects({ ...strip([card(1)]), extra: 'x' }, texts())).toBeNull();
++    expect(validProjects(strip([card(1, { href: 'x' })]), texts())).toBeNull();
++    expect(validProjects(strip([]), texts())).toBeNull();
++  });
++});
++
++describe('MF-122 the projects part in buildPage', () => {
++  it('projects is a response key: a response with projects builds; a non-object projects or a non-option key is a defect', () => {
++    expect(() => buildPage({ ...base(true), projects: { o1: strip([card(1)]) } }, reportCtx)).not.toThrow();
++    expect(problemsOf(() => buildPage({ ...base(true), projects: [] }, reportCtx))).toContain('RR-PAGE response: projects is not an object');
++    expect(problemsOf(() => buildPage({ ...base(true), projects: { lot: strip([card(1)]) } }, reportCtx))).toContain('RR-PAGE projects lot: not an option section id');
++  });
++  it('the table entry is field-only (one binding: field nbr_projects, rule neighbours_cards), with the strip name under its own key region', () => {
++    for (const o of ['o1', 'o2', 'o3', 'o4']) {
++      const p = (parts(table(), o).find((x) => x.role === 'nbr.projects') ?? {}) as Json;
++      expect(p, o).toEqual({ role: 'nbr.projects', brief: 'B15', field: 'nbr_projects', rule: 'neighbours_cards', key: `${o}.nbr.projects`, projects: true, region: 'nbr.region', when: `nbr_cards_${o}` });
++    }
++  });
++  it('a card with two lines builds its parts in order under B15.1, the region first; every card value part carries field nbr_projects and rule neighbours_cards; assertPage passes', () => {
++    const tree = buildPage({ ...base(true), projects: { o1: strip([card(1, { lines: [LINE, { label: 'Side yard asked', from: '3.9 ft (1.20 m)', to: '3.0 ft (0.90 m)' }], area: '3,444 sq ft (320 m²)' })]) } }, reportCtx);
++    const ps = parts(tree, 'o1').filter((p) => String(p.role).startsWith('nbr.') && !['nbr.q', 'nbr.answer'].includes(p.role));
++    expect(roles(ps)).toEqual([...STRIP_ROLES, 'nbr.card.address', 'nbr.card.decision', 'nbr.card.date', 'nbr.card.desc',
++      'nbr.card.row.label', 'nbr.card.row.from', 'nbr.card.row.arrow', 'nbr.card.row.arrow_sr', 'nbr.card.row.to',
++      'nbr.card.row.label', 'nbr.card.row.from', 'nbr.card.row.arrow', 'nbr.card.row.arrow_sr', 'nbr.card.row.to', 'nbr.card.area_label', 'nbr.card.area']);
++    expect(ps.find((p) => p.role === 'nbr.region')).toMatchObject({ brief: 'B15', kind: 'content', content: 'nbr.region', text: 'Most recent nearby projects, Option 1' });
++    const cardParts = ps.filter((p) => String(p.role).startsWith('nbr.card.'));
++    expect(new Set(cardParts.map((p) => p.brief))).toEqual(new Set(['B15.1']));
++    for (const p of cardParts.filter((x) => x.kind === 'value')) expect([p.field, p.rule], p.role).toEqual(['nbr_projects', 'neighbours_cards']);
++    expect(cardParts.filter((p) => p.kind === 'content').map((p) => p.text)).toEqual(['Approved', '→', 'to', '→', 'to', 'Floor area on the City permit']);
++    expect(cardParts.filter((p) => p.role === 'nbr.card.row.label').map((p) => p.text)).toEqual(['Height allowed', 'Side yard asked']);
++    expect(() => assertPage(tree, reportCtx)).not.toThrow();
++  });
++  it('ten cards build B15.1 to B15.10, in the order sent', () => {
++    const tree = buildPage({ ...base(true), projects: { o3: strip(Array.from({ length: 10 }, (_, i) => card(i + 1)), 'Most recent nearby projects, Option 3') } }, reportCtx);
++    const addr = parts(tree, 'o3').filter((p) => p.role === 'nbr.card.address');
++    expect(addr.map((p) => p.brief)).toEqual(Array.from({ length: 10 }, (_, i) => `B15.${i + 1}`));
++    expect(addr.map((p) => p.text)).toEqual(Array.from({ length: 10 }, (_, i) => `${i + 1} Planted Ave`));
++    expect(() => assertPage(tree, reportCtx)).not.toThrow();
++  });
++  it('a card with no date and no description stays, without those parts', () => {
++    const tree = buildPage({ ...base(true), projects: { o2: strip([{ address: '9 A St', decision: 'nbr.decision.refused' }]) } }, reportCtx);
++    expect(roles(parts(tree, 'o2').filter((p) => String(p.role).startsWith('nbr.card.')))).toEqual(['nbr.card.address', 'nbr.card.decision']);
++  });
++  it('no projects, an empty list, every card dropped, or an empty region: no strip parts, no Most recent, no Swipe (the flags false or the list absent)', () => {
++    const none = (tree: Json, o: string): string[] => roles(parts(tree, o)).filter((r) => STRIP_ROLES.includes(r) || r.startsWith('nbr.card.'));
++    expect(none(buildPage(base(false), reportCtx), 'o1')).toEqual([]);
++    for (const projects of [undefined, {}, { o1: strip([]) }, { o1: strip([card(1, { cost: '$' })]) }, { o1: strip([card(1)], '') }]) {
++      const tree = buildPage({ ...base(false), ...(projects ? { projects } : {}) }, reportCtx);
++      expect(none(tree, 'o1'), JSON.stringify(projects)).toEqual([]);
++    }
++    const flagOnly = buildPage({ ...base(true), projects: { o1: strip([card(1, { href: 'x' })]) } }, reportCtx);
++    expect(roles(parts(flagOnly, 'o1')).filter((r) => r.startsWith('nbr.card.') || r === 'nbr.region')).toEqual([]);
++  });
++  it('RED (planted): a value sent under the projects key, a projects part outside an option section, and a region with no page text are defects', () => {
++    const v = base(true);
++    v.values['o1.nbr.projects'] = 'x';
++    expect(problemsOf(() => buildPage(v, reportCtx)).some((p) => p.startsWith('RR-PAGE o1.nbr.projects: a projects part takes no value'))).toBe(true);
++    const t = clone(table());
++    const p = ((t.sections as Json[]).find((s) => s.id === 'o1') as Json).parts.find((x: Json) => x.role === 'nbr.projects');
++    ((t.sections as Json[]).find((s) => s.id === 'lot') as Json).parts.push({ ...p, role: 'row.label', key: 'lot.nbr.projects' });
++    expect(problemsOf(() => buildPage(base(true), withPage(t)))).toContain('RR-PAGE lot.row.label: a projects part is only in an option section');
++    expect(problemsOf(() => assertPage(buildPage(base(false), reportCtx), withPage(t)))).toContain('RR-PAGE lot.row.label: a projects part is only in an option section');
++    const r = clone(table());
++    ((r.sections as Json[]).find((s) => s.id === 'o2') as Json).parts.find((x: Json) => x.role === 'nbr.projects').region = 'no.such.key';
++    expect(problemsOf(() => buildPage(base(true), withPage(r)))).toContain('RR-CONTENT o2.nbr.projects: no page text for the region no.such.key');
++  });
++  // task-519 output review round 1 fold (grounder Sonnet-Rule-OG519, out-code-review-p4#2, MED): the arrow, its screen-reader word and the permit floor-area label are
++  // checked like the region, so a page text set missing one never ships the word undefined as card text.
++  it('RED (planted): a page text set missing nbr.arrow, nbr.arrow_sr or nbr.permit_area is one RR-CONTENT defect per key, and no card is built', () => {
++    const withTexts = (drop: string): typeof reportCtx => ({ ...reportCtx, content: { ...reportCtx.content, page: Object.fromEntries(Object.entries(texts()).filter(([k]) => k !== drop)) } }) as typeof reportCtx;
++    const r = { ...base(true), projects: { o1: strip([card(1, { lines: [LINE], area: '3,444 sq ft (320 m²)' })]) } };
++    for (const k of ['nbr.arrow', 'nbr.arrow_sr', 'nbr.permit_area']) {
++      const ps = problemsOf(() => buildPage(r, withTexts(k)));
++      expect(ps, k).toContain(`RR-CONTENT o1.nbr.projects: no page text ${k}`);
++      expect(ps.filter((x) => x.startsWith('RR-CONTENT o1.nbr.projects')), k).toHaveLength(1);
++    }
++  });
++  // task-519 output review round 1 fold (grounder Sonnet-Rule-OG519, out-code-review-p4#6, LOW): a projects value other than true on an option part is a defect, not
++  // an ordinary value part that shows the dash.
++  it('RED (planted): a projects part whose projects is not true (the string yes on the o1 table part) fails assertPage', () => {
++    const t = clone(table());
++    ((t.sections as Json[]).find((s) => s.id === 'o1') as Json).parts.find((x: Json) => x.role === 'nbr.projects').projects = 'yes';
++    expect(problemsOf(() => assertPage(buildPage(base(false), reportCtx), withPage(t)))).toContain('RR-PAGE o1.nbr.projects: a projects part must have projects: true');
++    expect(problemsOf(() => assertPage(buildPage(base(false), reportCtx), reportCtx))).toEqual([]);
++  });
++});
+diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
+index 2b2ea49769d6891b6e3374331aad735023408b63..4ada9671a03b1040a9b83e7c9f6aeb87edaf4e70 100644
+--- a/src/tests/surfaces/surface-conformance.logic.test.ts
++++ b/src/tests/surfaces/surface-conformance.logic.test.ts
+@@ -53,7 +53,10 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
+   // part is one dd holding the value and its sub parts; re-measured in the station run on 3284f5054: C-2b 97 -> 98, C-8 187 -> 190; prior pin { C-2b 97, C-8 187 }.
+   // task-522 (MF-127 commit 2, dated 2026-12-07): the size sheet notes are an ol of li parts (Notes) in place of one p: re-measured in the station run on
+   // 6b179a7ab: C-8 190 -> 192, C-2b unchanged; prior pin { C-2b 98, C-8 190 }.
+-  'src/components/report/ReportPage.tsx': { 'C-2b': 98, 'C-8': 192 },
++  // task-519 (dated 2026-12-08; MF-122, the neighbours project strip from existing pieces, RR-0667 ASK 2): the Swipe and Scroll words with a chevron svg (a span, the svg
++  // and its path; aria-hidden and the stroke attributes) and the strip (its sr-only name, the scroll row, one article per card with its address, decision, date,
++  // description, line and area parts) add hand-built elements; re-measured after station run 2 on e455fc411: C-2b 98 -> 103, C-8 192 -> 214; prior pin { C-2b 98, C-8 192 }.
++  'src/components/report/ReportPage.tsx': { 'C-2b': 103, 'C-8': 214 },
+   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
+   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 0, 'C-8': 1 },
+ };
+diff --git a/src/tests/surfaces/web-landing.logic.test.ts b/src/tests/surfaces/web-landing.logic.test.ts
+index 10da08cbee7e4f851ea4536b26e9b858108a68b5..5725975716393730c7e8c9901b68f9d4f25fd66b 100644
+--- a/src/tests/surfaces/web-landing.logic.test.ts
++++ b/src/tests/surfaces/web-landing.logic.test.ts
+@@ -554,3 +554,35 @@ describe('task-474: the server sends the landing option rows (report.options)',
+     expect(items(l.report.options as View).length).toBeLessThanOrEqual(LANDING_OPTION_ROWS);
+   });
+ });
++
++// task-519 (MF-122 C2; RR-0668 "the landing page the numbers just need to match asample report", RR-0667 reply 6 "none of the options should have Not yet or
++// Not yet available", RR-0794 draft v3): the landing sample draws the named sample's four project cards on Options 1 to 4 (o4 is cloned from o1 and keeps its
++// copied strip), their count equal to the answer's counts (3 approved, 1 refused); a clone beyond o4 (Options 5 to 8) carries no strip role and no "Not yet" text.
++describe('task-519 the landing sample project strip', () => {
++  const STRIP = /^nbr\.(recent|swipe|scroll|region|card\.)/;
++  it('Options 1 to 4: four cards, newest first, 3 Approved and 1 Refused as the answer says; each strip named for its own option', () => {
++    const opts = sampleView().sections.filter((x) => x.kind === 'option');
++    for (const id of ['o1', 'o2', 'o3', 'o4']) {
++      const ps = opts.find((x) => x.id === id)?.parts ?? [];
++      expect(ps.filter((p) => p.role === 'nbr.card.address').map((p) => p.text), id).toEqual(['12 Sample Avenue', '18 Sample Avenue', '25 Sample Avenue', '31 Sample Avenue']);
++      const decisions = ps.filter((p) => p.role === 'nbr.card.decision').map((p) => p.text);
++      expect([decisions.filter((d) => d === 'Approved').length, decisions.filter((d) => d === 'Refused').length], id).toEqual([3, 1]);
++      expect(ps.find((p) => p.role === 'nbr.answer')?.text, id).toContain('At least 3 nearby applications');
++      expect(ps.find((p) => p.role === 'nbr.answer')?.text, id).toContain('1 were refused');
++      expect(ps.find((p) => p.role === 'nbr.region')?.text, id).toBe(`Most recent nearby projects, Option ${id.slice(1)}`);
++      expect(ps.filter((p) => /not yet/i.test(p.text)), id).toEqual([]);
++    }
++  });
++  it('a clone beyond o4 has no strip role and no "Not yet" text', () => {
++    for (const x of sampleView().sections.filter((y) => y.kind === 'option' && ['o5', 'o6', 'o7', 'o8'].includes(y.id))) {
++      expect(x.parts.filter((p) => STRIP.test(p.role)).map((p) => p.role), x.id).toEqual([]);
++      expect(x.parts.filter((p) => /not yet/i.test(p.text)), x.id).toEqual([]);
++    }
++  });
++  it('the landing response sends the four strip flags true and the same four cards on o1 to o4', () => {
++    const r = rj(LANDING_SAMPLE).response_fixture;
++    expect(['o1', 'o2', 'o3', 'o4'].map((o) => r.flags[`nbr_cards_${o}`])).toEqual([true, true, true, true]);
++    expect(Object.keys(r.projects)).toEqual(['o1', 'o2', 'o3', 'o4']);
++    for (const o of ['o2', 'o3', 'o4']) expect(r.projects[o].cards, o).toEqual(r.projects.o1.cards);
++  });
++});
+diff --git a/tests/e2e/scenarios.json b/tests/e2e/scenarios.json
+index e4dd108188ed4869d548ce550dd124ef5cbeffc8..2e3d20a483134d8458d165962880cbf91dfb2583 100644
+--- a/tests/e2e/scenarios.json
++++ b/tests/e2e/scenarios.json
+@@ -888,6 +888,19 @@
+       "owner": "MF-44",
+       "status": "waits",
+       "waits_on": "SEMI-B: migration 320 (parcel_lot_form) applied on the test stack by the orchestrator DB job; the mobile question page built"
++    },
++    {
++      "id": "L-REPORT-NEIGHBOURS",
++      "count": 25,
++      "how": "open the report of random lots whose neighbours read returns decided applications and read Options 1 to 4 (the report_neighbours row, task-519)",
++      "where": "lots with 1 or more decided coa_applications rows of the option family within its reach (migration 338 settings)",
++      "expect": {
++        "strip": "Most recent, Swipe and the project cards on Options 1 to 4, newest first, the count min(approved plus refused, nearby_coa_cards_max), from the rows the answer counts; Option 2 its own strip",
++        "empty": "no strip, no Most recent and no Swipe on a lot with no decided application nearby or an answer that reads Not yet available"
++      },
++      "owner": "MF-122",
++      "status": "waits",
++      "waits_on": "the live report mount (task-287) and the test stack with migration 338; built by MF-122 (task-519)"
+     }
+   ],
+   "bounds": [
+

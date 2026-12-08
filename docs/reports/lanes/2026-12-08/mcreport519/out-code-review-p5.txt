@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+Size bound: 127000 (RR-0947)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T20:27:11.305Z file_sha256=c6df6a87fb7d44d0eee0b3e8c214f830e417c36afd5b2f8896d8d6d5b41a67de prompt_sha256=a90bdb6ea7127cdcf7935523470d46bfcffff2833bdc4ad262582492252a1111
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcreport519/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12898 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 27480 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 41150 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 54946 chars, answer 0 chars, 60s
+DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx "expect([...o1.querySelectorAll('[data-part=\"nbr.card.row.arrow\"]')].every((e) => e.getAttribute('aria-hidden') === 'true')).toBe(true);" — `Array.prototype.every` is true on an empty list, so a renderer that draws no arrow (or drops the arrow element) still passes this assertion — assert the node count first, e.g. `expect([...o1.querySelectorAll('[data-part="nbr.card.row.arrow"]')]).toHaveLength(4)` before the every.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx "expect([...o1.querySelectorAll('[data-part=\"nbr.card.row.arrow_sr\"]')].every((e) => e.className === 'sr-only' && e.textContent === 'to')).toBe(true);" — same vacuous-every: a card with no screen-reader word passes, although the arrow is aria-hidden and the sr-only word is the only accessible text — assert a non-zero length (or `new Set(...)` of texts) alongside the every.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts "const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];" — the `as Json` on a `.find` result hides a real undefined and makes a missing section fail as a TypeError rather than as the assertion it stands for, while the neighbouring new file uses "const parts = (tree: Json, id: string): Json[] => ((tree.sections as Json[]).find((s) => s.id === id)?.parts ?? []) as Json[];" — use the `?.parts ?? []` form.
+
+DEFER severity=NIT — src/tests/surfaces/report-page.logic.test.ts "expect((table().flags as string[]).filter((x) => x.startsWith('nbr_cards_'))).toEqual(['nbr_cards_o1', 'nbr_cards_o2', 'nbr_cards_o3', 'nbr_cards_o4']);" — this pins the insertion order of the flags array as well as its members, so an order-preserving-equivalent generator change fails the test for no behaviour change — sort, or compare `new Set(...)` / `expect.arrayContaining` plus a length.
+
+DEFER severity=NIT — src/tests/surfaces/web-landing.logic.test.ts "expect(Object.keys(r.projects)).toEqual(['o1', 'o2', 'o3', 'o4']);" — key order is asserted as the contract, and `r.projects` being absent fails as a TypeError on the next line rather than as an assertion — assert `r.projects` is an object and compare sorted keys.
+
+REJECT — src/tests/surfaces/report-page.logic.test.ts "const PINNED = { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };" — the three single decrements look short against 68, and `toBe(65)` reads as a possible off-by-one — the sum is 3+1+7+7+14+14+6+1+4+7+1 = 65, matching the comment's o2 -1, o3 -1, o4 -1, so the pin is correct.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  72376ms (72.4s)
+📊 Tokens — total: 46305, input: 27569, output: 18736, reasoning: 17925

@@ -126,3 +126,51 @@ export function exceptionNote(number: unknown, text: string): string | null {
   const n = number.trim();
   return text.replace('{number}', () => n);
 }
+
+/** task-519 (MF-122; the coa_neighbours contract rules neighbours_cards -> coa_neighbours, member projects): the page rule of the neighbours project cards. It
+ *  binds the coa_neighbours member projects only (project.ts pageBindings); the producer sends the cards under the response key projects, never as a value. */
+export const NEIGHBOURS_CARDS_RULE = 'neighbours_cards';
+/** The variance units of the stored items (migrations/252_coa_notice_variances.sql chk_cnv_required_unit), each with its card form. */
+export const CARD_UNITS = ['m', 'cm', 'm2', 'pct', 'ratio', 'storeys', 'spaces', 'units'] as const;
+const CM_PER_M = 100;
+/** True when s is YYYY-MM-DD naming a real calendar day. */
+const isIsoDay = (s: string): boolean => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return false;
+  const t = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return t.getUTCFullYear() === Number(m[1]) && t.getUTCMonth() === Number(m[2]) - 1 && t.getUTCDate() === Number(m[3]);
+};
+/** task-519 (pure): the month and year of a decision date ("Mar 2026", as draft v3 draws the card), or null when the value is not a real ISO day. The day
+ *  form is PASSED IN (dmy, the D Mon YYYY Toronto day of the footer date; this file imports nothing); midday UTC keeps the same calendar day in Toronto. */
+export function monthYear(iso: unknown, dmy: (d: Date) => string): string | null {
+  if (typeof iso !== 'string' || !isIsoDay(iso)) return null;
+  const day = formatDataDate(`${iso}T12:00:00Z`, dmy);
+  const parts = day === null ? [] : day.split(' ');
+  return parts.length === 3 ? `${parts[1]} ${parts[2]}` : null;
+}
+/** task-519 (pure): one stored variance value in its card form, or null when it is refused (a non-finite or negative number, an unknown unit, a non-whole
+ *  count). Lengths by the ONE length rule (len_ft_m_paren; cm are metres first) and areas by the one area rule (area_sqft_m2_paren), both units (RR-0705,
+ *  RR-0706); a percentage to one decimal, half-up, a trailing .0 left off ("45%", "52.5%"); a ratio to two decimals ("0.75"); storeys, spaces and units whole. */
+export function formatCardValue(unit: string, v: number, sqftPerM2: number, ftPerM: number): string | null {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) return null;
+  switch (unit) {
+    case 'm':
+      return formatPageRule('len_ft_m_paren', v, sqftPerM2, ftPerM)?.value ?? null;
+    case 'cm':
+      return formatPageRule('len_ft_m_paren', v / CM_PER_M, sqftPerM2, ftPerM)?.value ?? null;
+    case 'm2':
+      return formatPageRule('area_sqft_m2_paren', v, sqftPerM2)?.value ?? null;
+    case 'pct': {
+      const tenths = Math.round(v * 10);
+      return `${tenths % 10 === 0 ? grouped(tenths / 10) : decimals(tenths, 1)}%`;
+    }
+    case 'ratio':
+      return decimals(Math.round(v * 100), 2);
+    case 'storeys':
+    case 'spaces':
+    case 'units':
+      return Number.isInteger(v) ? grouped(v) : null;
+    default:
+      return null;
+  }
+}

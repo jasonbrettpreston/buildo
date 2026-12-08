@@ -1,0 +1,819 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:49cdece087206ec3cb3fbe4868b97d3e1cf8bf5d0f8a78e404dbefeac57be399 part 1 of 1 chunk 4 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/lib/report-projection/format.ts","src/lib/report-projection/neighbours.ts","src/lib/report-projection/project.ts","src/lib/report-projection/read-stored.ts","src/lib/surfaces/report/core.ts","src/tests/admin-report-preview-live.logic.test.ts","src/tests/customer-report-read.logic.test.ts","src/tests/format.logic.test.ts","src/tests/property/report-card-format.property.test.ts","src/tests/report-neighbours.logic.test.ts","src/tests/report-schema.logic.test.ts","src/tests/surfaces/report-neighbours-source.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/lib/report-projection/format.ts b/src/lib/report-projection/format.ts
+index c25be596113aab0ff5d3d2a2bbff46e051fcc3e0..c950bf4f4d81572878deb5901952a318aeb614a8 100644
+--- a/src/lib/report-projection/format.ts
++++ b/src/lib/report-projection/format.ts
+@@ -126,3 +126,51 @@ export function exceptionNote(number: unknown, text: string): string | null {
+   const n = number.trim();
+   return text.replace('{number}', () => n);
+ }
++
++/** task-519 (MF-122; the coa_neighbours contract rules neighbours_cards -> coa_neighbours, member projects): the page rule of the neighbours project cards. It
++ *  binds the coa_neighbours member projects only (project.ts pageBindings); the producer sends the cards under the response key projects, never as a value. */
++export const NEIGHBOURS_CARDS_RULE = 'neighbours_cards';
++/** The variance units of the stored items (migrations/252_coa_notice_variances.sql chk_cnv_required_unit), each with its card form. */
++export const CARD_UNITS = ['m', 'cm', 'm2', 'pct', 'ratio', 'storeys', 'spaces', 'units'] as const;
++const CM_PER_M = 100;
++/** True when s is YYYY-MM-DD naming a real calendar day. */
++const isIsoDay = (s: string): boolean => {
++  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
++  if (!m) return false;
++  const t = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
++  return t.getUTCFullYear() === Number(m[1]) && t.getUTCMonth() === Number(m[2]) - 1 && t.getUTCDate() === Number(m[3]);
++};
++/** task-519 (pure): the month and year of a decision date ("Mar 2026", as draft v3 draws the card), or null when the value is not a real ISO day. The day
++ *  form is PASSED IN (dmy, the D Mon YYYY Toronto day of the footer date; this file imports nothing); midday UTC keeps the same calendar day in Toronto. */
++export function monthYear(iso: unknown, dmy: (d: Date) => string): string | null {
++  if (typeof iso !== 'string' || !isIsoDay(iso)) return null;
++  const day = formatDataDate(`${iso}T12:00:00Z`, dmy);
++  const parts = day === null ? [] : day.split(' ');
++  return parts.length === 3 ? `${parts[1]} ${parts[2]}` : null;
++}
++/** task-519 (pure): one stored variance value in its card form, or null when it is refused (a non-finite or negative number, an unknown unit, a non-whole
++ *  count). Lengths by the ONE length rule (len_ft_m_paren; cm are metres first) and areas by the one area rule (area_sqft_m2_paren), both units (RR-0705,
++ *  RR-0706); a percentage to one decimal, half-up, a trailing .0 left off ("45%", "52.5%"); a ratio to two decimals ("0.75"); storeys, spaces and units whole. */
++export function formatCardValue(unit: string, v: number, sqftPerM2: number, ftPerM: number): string | null {
++  if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) return null;
++  switch (unit) {
++    case 'm':
++      return formatPageRule('len_ft_m_paren', v, sqftPerM2, ftPerM)?.value ?? null;
++    case 'cm':
++      return formatPageRule('len_ft_m_paren', v / CM_PER_M, sqftPerM2, ftPerM)?.value ?? null;
++    case 'm2':
++      return formatPageRule('area_sqft_m2_paren', v, sqftPerM2)?.value ?? null;
++    case 'pct': {
++      const tenths = Math.round(v * 10);
++      return `${tenths % 10 === 0 ? grouped(tenths / 10) : decimals(tenths, 1)}%`;
++    }
++    case 'ratio':
++      return decimals(Math.round(v * 100), 2);
++    case 'storeys':
++    case 'spaces':
++    case 'units':
++      return Number.isInteger(v) ? grouped(v) : null;
++    default:
++      return null;
++  }
++}
+diff --git a/src/lib/report-projection/neighbours.ts b/src/lib/report-projection/neighbours.ts
+index e85de1c9f5dd466e8f2213f8c9d5dd8d8c56da51..a900a790a4ad4ef2e057cf49e47c3d39e2b32906 100644
+--- a/src/lib/report-projection/neighbours.ts
++++ b/src/lib/report-projection/neighbours.ts
+@@ -79,15 +79,19 @@ export interface NeighbourCard {
+   description: string | null;
+   decision_class: NeighbourClass;
+   decision_date: string | null;
+-  variances: { target: string; required_value: number; proposed_value: number; unit: string }[];
++  /** Each kept item carries its own decision (task-519: the card line reads allowed or asked by the item, not by the application). */
++  variances: { target: string; required_value: number; proposed_value: number; unit: string; decision: string }[];
+   floor_area_sqm: number | null;
+ }
+ 
+ export interface NeighbourFamilyResult { approved: number; refused: number; cards: NeighbourCard[] }
+ export type NeighbourResult = Record<string, NeighbourFamilyResult | { bad: string[] }>;
+ 
+-/** The variance items RR-0655 item 2 keeps: live, mapped to a target, a parsed pair in one unit, and the item granted (the migration 252 vocabulary). */
+-const VARIANCE_KEEP = { targetStatus: 'mapped', parseStatus: 'pair', decisions: ['approved', 'approved_with_conditions'] } as const;
++/** The variance items RR-0655 item 2 keeps: live, mapped to a target, a parsed pair in one unit, and the item granted (the migration 252 vocabulary).
++ *  Dated note 2026-12-08 (MF-122 · task-519 C1, prior text kept; RR-0655 item 2 "Add it? if we have it", RR-0867 item 3 "scope - yes"): a refused
++ *  item is kept too, so the card can print "<what> asked"; the old list (approved, approved_with_conditions) was task-487's reading of RR-0655
++ *  item 2. An item whose decision is unknown or pending is still left off. */
++const VARIANCE_KEEP = { targetStatus: 'mapped', parseStatus: 'pair', decisions: ['approved', 'approved_with_conditions', 'refused'] } as const;
+ 
+ /** The linked permits, or none when the row carries no permits array. */
+ function permitsOf(row: NeighbourRow): NeighbourPermit[] {
+@@ -124,15 +128,21 @@ function newestFirst(a: NeighbourRow, b: NeighbourRow): number {
+   return a.application_number < b.application_number ? -1 : a.application_number > b.application_number ? 1 : 0;
+ }
+ 
++/** The kept items in read order. A duplicate item (the same target, values and units as an earlier kept item) is left off, the first kept: the
++ *  read carries no item ordinal (task-519 point (f)). */
+ function keptVariances(row: NeighbourRow): NeighbourCard['variances'] {
+   const out: NeighbourCard['variances'] = [];
++  const seen = new Set<string>();
+   for (const v of row.variances) {
+     if (v.retired_at !== null) continue;
+     if (v.target_status !== VARIANCE_KEEP.targetStatus || v.parse_status !== VARIANCE_KEEP.parseStatus) continue;
+     if (!(VARIANCE_KEEP.decisions as readonly string[]).includes(v.decision)) continue;
+     if (v.required_unit === null || v.required_unit !== v.proposed_unit) continue;
+     if (v.required_value === null || v.proposed_value === null || !Number.isFinite(v.required_value) || !Number.isFinite(v.proposed_value)) continue;
+-    out.push({ target: v.target, required_value: v.required_value, proposed_value: v.proposed_value, unit: v.required_unit });
++    const key = JSON.stringify([v.target, v.required_value, v.required_unit, v.proposed_value, v.proposed_unit]);
++    if (seen.has(key)) continue;
++    seen.add(key);
++    out.push({ target: v.target, required_value: v.required_value, proposed_value: v.proposed_value, unit: v.required_unit, decision: v.decision });
+   }
+   return out;
+ }
+diff --git a/src/lib/report-projection/project.ts b/src/lib/report-projection/project.ts
+index 82ced2a5df1474ab28531abbe52bf63cd58712e8..27ba1f14d1d3c97bc8540c3ca16478288efa4c47 100644
+--- a/src/lib/report-projection/project.ts
++++ b/src/lib/report-projection/project.ts
+@@ -24,9 +24,10 @@
+ import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
+ import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
+ import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
+-import { CONFIDENCE_ORDER, DATA_DATE_RULE, EXCEPTION_NOTE_RULE, exceptionNote, NEIGHBOURS_RULE, PAGE_RULES, VERSION_RULE, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES, versionLine } from './format';
++import { CONFIDENCE_ORDER, DATA_DATE_RULE, EXCEPTION_NOTE_RULE, exceptionNote, formatCardValue, monthYear, NEIGHBOURS_CARDS_RULE, NEIGHBOURS_RULE, PAGE_RULES, VERSION_RULE, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES, versionLine } from './format';
++import { validProjects, type OptionProjects, type ProjectCard, type ProjectCardLine } from '@/lib/surfaces/report/core';
+ import neighboursContract from '../../../scripts/surfaces/_schema/coa-neighbours-contract.json';
+-import type { NeighbourResult } from './neighbours';
++import type { NeighbourCard, NeighbourResult } from './neighbours';
+ import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
+ // task-491 (MF-108; RR-0705, RR-0706): feet per metre for the length rule len_ft_m_paren, the pinned parcels_m_to_ft read once in geometry.ts (one reader, fe.44).
+ import { M_TO_FT } from '@/lib/parcels/geometry';
+@@ -79,6 +80,9 @@ export interface Lineage {
+   user_inputs_not_evaluated: string[];
+   /** task-506: why the neighbours answer shows or not: `not_read` (no read on this path), `read`, `bad` (the keys named), `unavailable` (thrown or timed out). */
+   neighbours: { status: 'not_read' | 'read' | 'bad' | 'unavailable'; bad: string[] };
++  /** task-519 (MF-122): what the project cards builder left off, per option with a read answer: cards (no address, or refused by validProjects), lines
++   *  (an item decision unknown or pending, no target word, a value refused, equal from and to, a granted item on a Refused card) and dates (after the DB today). */
++  projects: Record<string, { cards_dropped: number; lines_dropped: number; dates_dropped: number }>;
+   fields: LineageField[];
+ }
+ /** ST.P1: one stored record row's own stamp parts (parcel_report_records), beyond the per-row shas the long form also carries. */
+@@ -86,12 +90,13 @@ export interface RecordStamp { layer2_evaluator_version: string | null; settings
+ /** ST.P1: the record stamps of one lot and the current value of each part (the evaluator version is the lot stamp's own). */
+ export interface RecordCheck { stamps: RecordStamp[]; current: { settings_sha: string; building_types_sha: string; shape_sha: string; input_stamp: string | null } }
+ /** task-484 (MF-106): `flags` carries the producer's page flags (most_space_<option id>, one per option section of the table). */
+-export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean> }
++/** task-519 (MF-122; RR-0667 ASK 2): `projects` carries the neighbours project cards of each option that has 1 or more valid cards (sent only then). */
++export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean>; projects?: Record<string, OptionProjects> }
+ /** task-506 (MF-110 stage 2): one lot's neighbours read (read-stored.ts readCoaNeighbours, read at open, never stored). `read`: the family results with
+- *  each family's reach in metres (by family id) and the since date (ISO, or null for all years); `bad`: the setting, centroid or pattern keys that are
++ *  each family's reach in metres (by family id), the since date (ISO, or null for all years) and the DB today (ISO; task-519: a card dated after it shows no date); `bad`: the setting, centroid or pattern keys that are
+  *  missing or out of bounds; `unavailable`: the read threw or passed its time limit (the caller logged it). */
+ export type CoaNeighboursRead =
+-  | { status: 'read'; result: NeighbourResult; reach_m: Record<string, number>; since: string | null }
++  | { status: 'read'; result: NeighbourResult; reach_m: Record<string, number>; since: string | null; today: string }
+   | { status: 'bad'; bad: string[] }
+   | { status: 'unavailable' };
+ /** task-506: `neighbours` is absent on a read that takes none (the Tracked Lots list): every family option then reads Not yet available. */
+@@ -160,8 +165,11 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
+       // task-518 (MF-121, FE-66): the neighbourhoods source binds the text rule and the name column only (the name as stored, never formatted otherwise).
+       if (kind === 'neighbourhoods' && (p.rule !== 'text' || name !== 'name')) throw new Error(`MB-93: the neighbourhoods source binds the text rule and the name column only (${p.field})`);
+       // task-506 (MF-110 stage 2, FE-65): the neighbours_answer rule and the coa_neighbours source go together, each only with the other (the data_date form).
+-      if ((kind === 'coa_neighbours') !== (p.rule === NEIGHBOURS_RULE)) throw new Error(`MB-93: the ${NEIGHBOURS_RULE} rule binds the coa_neighbours source only, and that source only that rule (${p.field})`);
++      // task-519 (MF-122, dated 2026-12-08; prior form: the one rule neighbours_answer): the source pairs with its two rules, neighbours_answer with the member
++      // answer and neighbours_cards with the member projects, and each rule with that source only.
++      if ((kind === 'coa_neighbours') !== (p.rule === NEIGHBOURS_RULE || p.rule === NEIGHBOURS_CARDS_RULE)) throw new Error(`MB-93: the ${NEIGHBOURS_RULE} rule binds the coa_neighbours source only (and ${NEIGHBOURS_CARDS_RULE} too), and that source only those rules (${p.field})`);
+       if (kind === 'coa_neighbours' && !NEIGHBOUR_MEMBERS.includes(name)) throw new Error(`MB-93: page field ${p.field} names a coa_neighbours member the contract does not hold: ${name}`);
++      if (kind === 'coa_neighbours' && (p.rule === NEIGHBOURS_CARDS_RULE) !== (name === 'projects')) throw new Error(`MB-93: the ${NEIGHBOURS_CARDS_RULE} rule binds the member projects only, and that member only that rule (${p.field})`);
+       // task-484 (MF-106, FE-64): the data_date rule and the by-law results source go together, each only with the other.
+       // task-522 (MF-127, FE-64 dated note: the second member table_version): the guard is dispatched on rule: the source binds data_date or version_line
+       // only, data_date the column resolved_at only and version_line the column table_version only.
+@@ -172,7 +180,7 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
+       if (p.rule === EXCEPTION_NOTE_RULE && (kind !== 'parcels' || name !== 'exception_number')) throw new Error(`MB-93: the ${EXCEPTION_NOTE_RULE} rule binds the parcels column exception_number only (${p.field})`);
+       if (kind !== 'user_input') {
+         const rule = String(p.rule);
+-        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE || rule === VERSION_RULE || rule === EXCEPTION_NOTE_RULE || rule === NEIGHBOURS_RULE;
++        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE || rule === VERSION_RULE || rule === EXCEPTION_NOTE_RULE || rule === NEIGHBOURS_RULE || rule === NEIGHBOURS_CARDS_RULE;
+         if (!known) throw new Error(`MB-93: page field ${p.field} has a rule the preview cannot format: ${rule}`);
+         if (rule === 'reason_text' && p.field !== 'permitted') throw new Error(`MB-93: the reason_text rule binds the permitted field only (${p.field})`);
+       }
+@@ -289,6 +297,82 @@ function neighbourAnswers(n: CoaNeighboursRead | undefined): Record<string, stri
+   }
+   return out;
+ }
++/** task-519 (MF-122): the options whose strip draws the project cards: the flags nbr_cards_<o> of the page table's closed flag list, in its order. */
++export const CARD_OPTIONS: readonly string[] = flagOptions('nbr_cards_');
++/** task-519: the card page texts the producer fills ({label} of the strip name; {what} of a variance line). */
++const CARD_TEXT = { region: String(PAGE_TEXT['nbr.region'] ?? ''), allowed: String(PAGE_TEXT['nbr.var.allowed'] ?? ''), asked: String(PAGE_TEXT['nbr.var.asked'] ?? '') };
++if (!CARD_TEXT.region.includes('{label}')) throw new Error('MF-122: the page text nbr.region has no {label}');
++if (!CARD_TEXT.allowed.includes('{what}') || !CARD_TEXT.asked.includes('{what}')) throw new Error('MF-122: the page text nbr.var.allowed or nbr.var.asked has no {what}');
++/** The decisions of a granted item and of a refused item (the migration 252 vocabulary); any other item decision (unknown, pending) gives no line. */
++const GRANTED = ['approved', 'approved_with_conditions'];
++const REFUSED_ITEM = 'refused';
++/** One stored text, trimmed with every whitespace run made one space, or null when nothing is left. */
++const clean = (v: unknown): string | null => {
++  if (typeof v !== 'string') return null;
++  const t = v.replace(/\s+/g, ' ').trim();
++  return t === '' ? null : t;
++};
++type CardCounts = { cards_dropped: number; lines_dropped: number; dates_dropped: number };
++/**
++ * task-519 (pure, total: never throws): one neighbours card in the form the page sends, or null when it has no address. Each variance line is labelled by
++ * the ITEM's own decision ("<what> allowed" for a granted item, "<what> asked" for a refused one; RR-0655 item 2) and kept only with a target word, both
++ * values formatted and different; a granted item on a Refused card is left off (point (c)). The date is left off after `today`; the floor area of the linked
++ * permit only when it rounds to 1 m² or more (RR-0657). Every line or date left off is counted.
++ */
++export function projectCard(card: NeighbourCard, today: string, counts: CardCounts): ProjectCard | null {
++  const address = clean(card.address);
++  if (address === null) return null;
++  const out: ProjectCard = { address, decision: card.decision_class === 'approved' ? 'nbr.decision.approved' : 'nbr.decision.refused' };
++  if (card.decision_date !== null) {
++    if (card.decision_date > today) counts.dates_dropped += 1;
++    else {
++      // task-519 review round 1 fold (grounder Sonnet-Rule-OG519, p4#4): a value that is not a real day is left off and counted, as every date left off is.
++      const d = monthYear(card.decision_date, formatDateDmyFixed);
++      if (d !== null) out.date = d;
++      else counts.dates_dropped += 1;
++    }
++  }
++  const desc = clean(card.description);
++  if (desc !== null) out.desc = desc;
++  const lines: ProjectCardLine[] = [];
++  for (const v of Array.isArray(card.variances) ? card.variances : []) {
++    const granted = GRANTED.includes(v.decision);
++    const word = PAGE_TEXT[`nbr.target.${v.target}`];
++    const from = formatCardValue(v.unit, v.required_value, SQFT_PER_M2, M_TO_FT);
++    const to = formatCardValue(v.unit, v.proposed_value, SQFT_PER_M2, M_TO_FT);
++    const ok = (granted || v.decision === REFUSED_ITEM) && !(granted && card.decision_class === 'refused') && typeof word === 'string' && word !== '' && from !== null && to !== null && from !== to;
++    if (!ok) { counts.lines_dropped += 1; continue; }
++    lines.push({ label: fillText(granted ? CARD_TEXT.allowed : CARD_TEXT.asked, { what: word as string }), from: from as string, to: to as string });
++  }
++  if (lines.length) out.lines = lines;
++  const area = card.floor_area_sqm !== null && Number.isFinite(card.floor_area_sqm) && Math.round(card.floor_area_sqm) >= 1 ? formatPageRule('area_sqft_m2_paren', card.floor_area_sqm, SQFT_PER_M2)?.value : undefined;
++  if (typeof area === 'string') out.area = area;
++  return out;
++}
++/** task-519: the option label text of the strip name (page text option.<o>.label). */
++const optionLabel = (o: string): string => String(PAGE_TEXT[`option.${o}.label`] ?? '');
++/**
++ * task-519 (pure, total): the project cards of each strip option from one neighbours read, newest first as selectNeighbours keeps them (at most cards_max),
++ * checked by validProjects (the same check buildPage runs), so the nbr_cards flags follow the list actually sent. An option with no read answer, or with no
++ * valid card, has none; each card left off is counted in the lineage.
++ */
++function neighbourProjects(n: CoaNeighboursRead | undefined, answers: Record<string, string>): { projects: Record<string, OptionProjects>; counts: Lineage['projects'] } {
++  const projects: Record<string, OptionProjects> = {};
++  const counts: Lineage['projects'] = {};
++  if (n?.status !== 'read') return { projects, counts };
++  for (const o of CARD_OPTIONS) {
++    const fr = n.result[NEIGHBOUR_CONTRACT.options[o] as string];
++    if (answers[o] === undefined || !fr || 'bad' in fr) continue;
++    const c: CardCounts = { cards_dropped: 0, lines_dropped: 0, dates_dropped: 0 };
++    const cards = fr.cards.flatMap((x) => { const k = projectCard(x, n.today, c); if (k === null) c.cards_dropped += 1; return k === null ? [] : [k]; });
++    const label = optionLabel(o);
++    const v = label === '' ? null : validProjects({ region: fillText(CARD_TEXT.region, { label }), cards }, PAGE_TEXT);
++    c.cards_dropped += cards.length - (v?.cards.length ?? 0);
++    counts[o] = c;
++    if (v) projects[o] = v;
++  }
++  return { projects, counts };
++}
+ const isTextRule = (r: string): boolean => (TEXT_RULES as readonly string[]).includes(r);
+ /** The weakest confidence word among a stored row's readings (M-481); null when no reading carries one (the page then shows the dash, never a guess). */
+ const weakestConfidence = (r: StoredRow): string | null => {
+@@ -392,6 +476,8 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+   const answers = neighbourAnswers(input.neighbours);
+   for (const b of BINDINGS) {
+     if (b.source.kind === 'coa_neighbours') {
++      // task-519 (MF-122): the member projects never takes a value (its cards travel under response.projects).
++      if (b.source.member !== 'answer') continue;
+       // task-506: the server-written answer of a family option; no answer sends no value, and the flag pair shows Not yet available instead.
+       const a = answers[b.section];
+       if (a !== undefined) values[b.key] = a;
+@@ -470,6 +556,10 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+     flags[`nbr_read_${o}`] = answers[o] !== undefined;
+     flags[`nbr_unread_${o}`] = answers[o] === undefined;
+   }
++  // task-519 (MF-122; fe.41): the strip flag of Options 1 to 4, a total function of the cards actually sent: true only when the answer is read and the
++  // validated card list of the option holds 1 or more cards. Nothing is stored.
++  const nbr = neighbourProjects(input.neighbours, answers);
++  for (const o of CARD_OPTIONS) flags[`nbr_cards_${o}`] = answers[o] !== undefined && (nbr.projects[o]?.cards.length ?? 0) > 0;
+   // task-522 (MF-127; fe.41): the Front yard "(estimated)" flag of Options 1 and 2, a total function of the sent values: true only when the option's
+   // Front yard value is sent (a null value sends no key, so a dash row gives false). Nothing is stored (Not in scope: a stored flag for a later card).
+   for (const o of YARD_OPTIONS) flags[`yard_${o}`] = typeof values[`${o}.row.front`] === 'string' && values[`${o}.row.front`] !== '';
+@@ -505,6 +595,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+     unbound_types: distinct(stored.map((r) => (boundTypes.has(r.building_type) ? null : r.building_type))),
+     user_inputs_not_evaluated: distinct(BINDINGS.map((b) => (b.source.kind === 'user_input' ? b.field : null))),
+     neighbours: input.neighbours === undefined ? { status: 'not_read', bad: [] } : input.neighbours.status === 'bad' ? { status: 'bad', bad: [...input.neighbours.bad] } : { status: input.neighbours.status, bad: [] },
++    projects: nbr.counts,
+     fields: stored
+       .filter((r) => r.field_id === PERMITTED_FIELD || BOUND_FIELDS.has(r.field_id))
+       .map((r) => ({
+@@ -518,5 +609,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+         increment: r.increment === null ? null : String(r.increment),
+       })),
+   };
+-  return { response: { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated, flags }, lineage };
++  const response: PageResponse = { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated, flags };
++  if (Object.keys(nbr.projects).length) response.projects = nbr.projects;
++  return { response, lineage };
+ }
+diff --git a/src/lib/report-projection/read-stored.ts b/src/lib/report-projection/read-stored.ts
+index b660439318d5fc59dffd1bb42f55a39c08f96275..fa126a6f859eeb8846f14aecfaf7cc8434d98b54 100644
+--- a/src/lib/report-projection/read-stored.ts
++++ b/src/lib/report-projection/read-stored.ts
+@@ -303,7 +303,8 @@ export async function queryCoaNeighbours(db: Queryable, lot: LotFacts): Promise<
+   const rows = (await db.query<NeighbourRow>(NEIGHBOURS_SQL, [lot.id, largest, approved, refused])).rows;
+   const result = selectNeighbours({ ...base, rows });
+   const bad = badOf(result);
+-  return bad.length ? { status: 'bad', bad } : { status: 'read', result, reach_m, since: settings.since };
++  // task-519 (MF-122): the DB today the bounds check already read (REACH_SQL) travels with the read, so a card dated after it shows no date.
++  return bad.length ? { status: 'bad', bad } : { status: 'read', result, reach_m, since: settings.since, today: r?.today ?? '' };
+ }
+ 
+ /** Every bad key a selection names, once each. */
+diff --git a/src/lib/surfaces/report/core.ts b/src/lib/surfaces/report/core.ts
+index e8e1437ab668b4c76a1e36bd9f9e1a9ca37b4b2d..01a69c051dacb233ba0216712f8aea11f8443cc4 100644
+--- a/src/lib/surfaces/report/core.ts
++++ b/src/lib/surfaces/report/core.ts
+@@ -424,7 +424,8 @@ const AD_KIND_SECTION = 'ad';
+ const FILLS = ['count', 'details', 'notes'];
+ const FILL_ROW = 'size.row.label';
+ const FILL_NOTE = 'size.panel.notes';
+-const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings'];
++// task-519 (MF-122; RR-0667 ASK 2): + projects, the neighbours project cards by option section id (validProjects), never values.
++const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects'];
+ 
+ // MF-83 group 2 (FE-42): the lot-view drawing, built by the server in a fixed 0..1000 frame. The client draws coordinates and does no geometry (Rule 16). The state is
+ // closed; an entry that is not exactly valid is DROPPED WHOLE (fail closed: the panel is left out, never half drawn). Ruled fallback lines are content keys in the table.
+@@ -440,6 +441,52 @@ export const validDrawing = (d: unknown, cfg: Json): d is LotDrawing => {
+   if (!x.edges.every((e: Json) => e !== null && typeof e === 'object' && (cfg.classes as unknown[]).includes(e.class) && Array.isArray(e.line) && e.line.length === cfg.edge_ends && e.line.every(isPt))) return false;
+   return (x.envelope === undefined || isRing(x.envelope)) && (x.footprint === undefined || isRing(x.footprint));
+ };
++// task-519 (MF-122; RR-0667 ASK 2 "ensure we an existing component"; fe.42): the neighbours project cards of one option section, built and formatted by
++// the server (project.ts) and checked here in the validDrawing form: closed keys, the required keys present, every leaf a non-empty string, a decision
++// that is a content key the page texts hold. An invalid card is DROPPED WHOLE; an option whose region is not a non-empty string, or whose cards are all
++// dropped, has none (no strip: fe.41). No cost and no link can travel: the card keys are closed.
++export interface ProjectCardLine { label: string; from: string; to: string }
++export interface ProjectCard { address: string; decision: string; date?: string; desc?: string; area?: string; lines?: ProjectCardLine[] }
++export interface OptionProjects { region: string; cards: ProjectCard[] }
++const CARD_KEYS = ['address', 'decision', 'date', 'desc', 'area', 'lines'];
++const CARD_LINE_KEYS = ['label', 'from', 'to'];
++const CARD_DECISIONS = ['nbr.decision.approved', 'nbr.decision.refused'];
++/** The fixed page texts the card parts draw (the arrow, its screen-reader word, the permit floor-area label). */
++const CARD_TEXT_KEYS = ['nbr.arrow', 'nbr.arrow_sr', 'nbr.permit_area'];
++const leaf = (v: unknown): boolean => typeof v === 'string' && v !== '';
++const closed = (x: unknown, keys: string[]): x is Json => x !== null && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).every((k) => keys.includes(k));
++export const validProjectCard = (c: unknown, texts: Json): c is ProjectCard => {
++  if (!closed(c, CARD_KEYS) || !leaf(c.address) || !CARD_DECISIONS.includes(c.decision) || !leaf(texts[c.decision])) return false;
++  for (const k of ['date', 'desc', 'area']) if (c[k] !== undefined && !leaf(c[k])) return false;
++  if (c.lines === undefined) return true;
++  return Array.isArray(c.lines) && c.lines.length > 0 && c.lines.every((l: unknown) => closed(l, CARD_LINE_KEYS) && CARD_LINE_KEYS.every((k) => leaf(l[k])));
++};
++export const validProjects = (o: unknown, texts: Json): OptionProjects | null => {
++  if (!closed(o, ['region', 'cards']) || !leaf(o.region) || !Array.isArray(o.cards)) return null;
++  // A card dropped here is not silent: the producer runs this same check before it sends and counts each drop in its lineage (project.ts lineage.projects).
++  const cards = (o.cards as unknown[]).flatMap((c) => (validProjectCard(c, texts) ? [c] : []));
++  return cards.length ? { region: String(o.region), cards } : null;
++};
++/** task-519: the built parts of one option's cards, card n under brief <brief>.n: the address, the decision, the month and year, the description, each line as
++ *  label, from, the arrow (hidden from assistive tech) and its screen-reader word, to; then the floor area label and value. Every value part carries the table
++ *  part's field and rule (assertPage: one declared field). */
++const cardParts = (pr: OptionProjects, p: Json, texts: Json): Json[] => {
++  const base = (role: string, brief: string): Json => ({ role, brief });
++  const val = (role: string, brief: string, text: string): Json => ({ ...base(role, brief), kind: 'value', field: p.field, rule: p.rule, text });
++  const con = (role: string, brief: string, content: string): Json => ({ ...base(role, brief), kind: 'content', content, text: String(texts[content]) });
++  const out: Json[] = [{ ...base('nbr.region', String(p.brief)), kind: 'content', content: p.region, text: pr.region }];
++  const numbered: ProjectCard[] = [];
++  pr.cards.forEach((c) => {
++    // the card's number is the length push returns (1 for the first card), so the brief B15.n is built with no arithmetic (FE-05, report-no-maths)
++    const b = `${String(p.brief)}.${numbered.push(c)}`;
++    out.push(val('nbr.card.address', b, c.address), con('nbr.card.decision', b, c.decision));
++    if (c.date !== undefined) out.push(val('nbr.card.date', b, c.date));
++    if (c.desc !== undefined) out.push(val('nbr.card.desc', b, c.desc));
++    for (const l of c.lines ?? []) out.push(val('nbr.card.row.label', b, l.label), val('nbr.card.row.from', b, l.from), con('nbr.card.row.arrow', b, 'nbr.arrow'), con('nbr.card.row.arrow_sr', b, 'nbr.arrow_sr'), val('nbr.card.row.to', b, l.to));
++    if (c.area !== undefined) out.push(con('nbr.card.area_label', b, 'nbr.permit_area'), val('nbr.card.area', b, c.area));
++  });
++  return out;
++};
+ const pageValidators = new WeakMap<object, any>();
+ const pageValidatorOf = (pageSchema: Json, treeSchema: Json): any => {
+   let v = pageValidators.get(pageSchema);
+@@ -492,6 +539,14 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
+     if (!(T.sections as Json[]).some((x) => x.id === k && x.kind === 'option')) out.push(`RR-PAGE drawings ${k}: not an option section id`);
+     else if (validDrawing(d, T.drawing)) drawings.set(k, d);
+   }
++  // task-519 (MF-122): valid project cards by option section id; an invalid card is dropped whole, a non-option key or a non-object is a defect.
++  const rawProjects: unknown = response?.projects;
++  const projects = new Map<string, OptionProjects>();
++  if (rawProjects !== undefined && (rawProjects === null || typeof rawProjects !== 'object' || Array.isArray(rawProjects))) out.push('RR-PAGE response: projects is not an object');
++  else for (const [k, o] of Object.entries((rawProjects ?? {}) as Json)) {
++    if (!(T.sections as Json[]).some((x) => x.id === k && x.kind === 'option')) out.push(`RR-PAGE projects ${k}: not an option section id`);
++    else { const v = validProjects(o, texts); if (v) projects.set(k, v); }
++  }
+   const keys = new Set<string>();
+   const built: [Json, Json | null][] = []; // [table section, built section or null], in table order
+   for (const s of T.sections as Json[]) {
+@@ -510,7 +565,7 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
+     }
+     const shown = on(s.when, String(s.id));
+     const partsShown: boolean[] = [];
+-    const parts = (s.parts as Json[]).map((p): Json => {
++    const parts = (s.parts as Json[]).map((p): Json | Json[] => {
+       const at = `${String(s.id)}.${String(p.role)}`;
+       const need = p.needs === undefined || (Array.isArray(p.needs) && drawings.has(String(s.id)) && p.needs.includes(drawings.get(String(s.id))!.state));
+       partsShown.push(on(p.when, at) && need);
+@@ -525,6 +580,21 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
+         if (!(Array.isArray(T.kinds?.option) && T.kinds.option.includes(p.ref))) out.push(`RR-PAGE ${at}: ref ${String(p.ref)} is not a role of the option kind`);
+         return { ...base, kind: 'ref', option: p.option, ref: p.ref, text: '' };
+       }
++      // task-519 (MF-122): the project cards part, field-only in the table (field nbr_projects, rule neighbours_cards, region the strip-name content key): the
++      // projection never sends a value for its key; it builds the strip name and every card's parts from response.projects, or none (fe.41).
++      if (p.projects === true) {
++        if (s.kind !== 'option') out.push(`RR-PAGE ${at}: a projects part is only in an option section`);
++        oneField(fields, p.field, at, out);
++        if (typeof p.key !== 'string' || p.key === '') out.push(`RR-PAGE ${at}: a projects part has no key`);
++        else if (keys.has(p.key)) out.push(`RR-PAGE ${p.key}: duplicate key`);
++        keys.add(String(p.key));
++        if (values[p.key] !== undefined) out.push(`RR-PAGE ${String(p.key)}: a projects part takes no value (the cards travel under projects)`);
++        if (typeof p.region !== 'string' || !leaf(texts[p.region])) out.push(`RR-CONTENT ${at}: no page text for the region ${String(p.region)}`);
++        // task-519 review round 1 fold (grounder Sonnet-Rule-OG519, p4#2): the card's fixed texts are checked like the region, so none ships as the word undefined.
++        for (const k of CARD_TEXT_KEYS) if (!leaf(texts[k])) out.push(`RR-CONTENT ${at}: no page text ${k}`);
++        const pr = projects.get(String(s.id));
++        return pr ? cardParts(pr, p, texts) : [];
++      }
+       if (p.field !== undefined) {
+         const f = oneField(fields, p.field, at, out);
+         if (f && kindOf(f) === AD_KIND) out.push(`RR-FIELD ${String(p.field)}: an ad_slot field is a section, never a part (R-34)`);
+@@ -547,7 +617,7 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
+       if (typeof t !== 'string' || t === '') out.push(`RR-CONTENT ${at}: no pending text for ${String(p.pending)}`);
+       return { ...base, kind: 'pending', pending: p.pending, text: String(t) };
+     });
+-    built.push([s, shown ? { kind: s.kind, id: s.id, ...(s.scenario !== undefined ? { scenario: s.scenario } : {}), parts: parts.filter((_, i) => partsShown[i]) } : null]);
++    built.push([s, shown ? { kind: s.kind, id: s.id, ...(s.scenario !== undefined ? { scenario: s.scenario } : {}), parts: parts.flatMap((x, i) => (partsShown[i] ? (Array.isArray(x) ? x : [x]) : [])) } : null]);
+   }
+   for (const k of Object.keys(values)) if (!keys.has(k)) out.push(`RR-PAGE ${k}: not a key of the page table`);
+   // Which options show is the server's: `hidden` (option section ids the server hides: report-presentation.json states.hidden) and `not_evaluated`
+@@ -653,7 +723,11 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
+   const fields = fieldsOf(ctx.decl);
+   const ad = ctx.adContract;
+   // task-522 (MF-127 commit 2): a table part with a fill is a content part, its fill is one of FILLS and its page text holds {count}.
++  // task-519 (MF-122): a table part with projects is only in an option section.
+   for (const ts of (Array.isArray(T.sections) ? T.sections : []) as Json[]) for (const p of (Array.isArray(ts?.parts) ? ts.parts : []) as Json[]) {
++    if (p?.projects !== undefined && ts?.kind !== 'option') out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a projects part is only in an option section`);
++    // task-519 review round 1 fold (grounder Sonnet-Rule-OG519, p4#6): any projects value but true would build an ordinary value part showing the dash.
++    if (p?.projects !== undefined && p.projects !== true) out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a projects part must have projects: true`);
+     if (p?.fill === undefined) continue;
+     const at = `${String(ts.id)}.${String(p.role)}`;
+     if (p.content === undefined) out.push(`RR-PAGE ${at}: a fill part is a content part`);
+diff --git a/src/tests/admin-report-preview-live.logic.test.ts b/src/tests/admin-report-preview-live.logic.test.ts
+index e056ff8a715f3981098d973b88f73ae06f9f1cb3..58e484b1af6d5e020d379dfaaadb07e3738b7da3 100644
+--- a/src/tests/admin-report-preview-live.logic.test.ts
++++ b/src/tests/admin-report-preview-live.logic.test.ts
+@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
+ 
+ vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }));
+ 
+-import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE } from '@/lib/report-projection/format';
++import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE, NEIGHBOURS_RULE, NEIGHBOURS_CARDS_RULE, VERSION_RULE } from '@/lib/report-projection/format';
+ import { M_TO_FT, SQM_TO_SQFT } from '@/lib/parcels/geometry';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+ import { CURRENT_BUILDING_TYPES_SHA, settingsShaOf } from '@/lib/report-projection/settings-sha';
+@@ -137,7 +137,9 @@ describe('F: the FE-05 server formatter (outside the no-maths directories)', ()
+     // column table_version only); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE].
+     // task-522 (MF-127 commit 2; dated 2026-12-07): + exception_note, the size sheet exception note (format.ts EXCEPTION_NOTE_RULE, the parcels column
+     // exception_number only); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE].
+-    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE, 'exception_note'].sort()); // K2: the closed text rules and the reason rule (project.ts)
++    // task-519 (MF-122 C1; dated 2026-12-08): + neighbours_cards, the rule of the neighbours project cards (format.ts NEIGHBOURS_CARDS_RULE, the coa_neighbours
++    // member projects only; never a value); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE, 'exception_note'].
++    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE, 'exception_note', NEIGHBOURS_CARDS_RULE].sort()); // K2: the closed text rules and the reason rule (project.ts)
+     for (const r of PAGE.fe05_flagged_rules as string[]) expect(bound.has(r)).toBe(false);
+   });
+   it('formats square feet to literal expected strings (FIX.AREA-FACTOR: the phone no longer types the factor, so its helper is not the oracle) and matches the mobile m2 helper', async () => {
+diff --git a/src/tests/customer-report-read.logic.test.ts b/src/tests/customer-report-read.logic.test.ts
+index 8b1ec2036ec630986f228ca0130797742b830e4b..e37a769cc2372257e33472bcff9e1296fc161a4e 100644
+--- a/src/tests/customer-report-read.logic.test.ts
++++ b/src/tests/customer-report-read.logic.test.ts
+@@ -78,8 +78,10 @@ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+ import { buildPage } from '@/lib/surfaces/report/core';
+ import { reportCtx } from '@/lib/surfaces/report/data';
+ import { GET } from '@/app/api/parcels/lookup/route';
+-import type { StoredRow, LotStamp } from '@/lib/report-projection/project';
+-import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, makeNeighbourRow, makeNeighbourSettingRows, neighboursPoolAnswer, NO_NEIGHBOUR_SETTINGS, type NeighboursWorld, type StoredParcelRow } from './factories';
++import { projectStoredPage, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
++import { selectNeighbours, type NeighbourFamily, type NeighbourPermit, type NeighbourVariance } from '@/lib/report-projection/neighbours';
++import NEIGHBOURS_CONTRACT from '../../scripts/surfaces/_schema/coa-neighbours-contract.json';
++import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, makeNeighbourRow, makeNeighbourSettingRows, makeCoaNoticeVariance, makeCoaNeighbourPermit, neighboursPoolAnswer, NO_NEIGHBOUR_SETTINGS, type NeighboursWorld, type StoredParcelRow } from './factories';
+ 
+ type Json = Record<string, unknown>;
+ const ROOT = path.resolve(__dirname, '..', '..');
+@@ -158,7 +160,9 @@ const use = (lot: Lot): void => { poolQuery.mockImplementation(script(lot)); };
+ // ---- the expected page, HAND-WRITTEN (not read from the admin producer): 248.05 m2 = 2,670 sq ft, 120 m2 = 1,292 sq ft, 395.6 m2 = 4,258 sq ft ----
+ // (the same strings as the committed report goldens under src/tests/fixtures/report-page/ and the formatter pins in admin-report-preview-live.logic.test.ts)
+ /** task-506 (MF-110 stage 2): the neighbours flag pair of the six family options when no answer is written (each pair a total function of one answer). */
+-const NBR_UNREAD: Record<string, boolean> = Object.fromEntries(['o1', 'o2', 'o3', 'o4', 'o5', 'o7'].flatMap((o) => [[`nbr_read_${o}`, false], [`nbr_unread_${o}`, true]]));
++// task-519 (MF-122 C1; dated 2026-12-08): + the four strip flags nbr_cards_o1 to nbr_cards_o4, false when no answer is written (no strip); prior pin: the
++// twelve read/unread flags only, Object.fromEntries(['o1', 'o2', 'o3', 'o4', 'o5', 'o7'].flatMap((o) => [[nbr_read_o, false], [nbr_unread_o, true]])).
++const NBR_UNREAD: Record<string, boolean> = { ...Object.fromEntries(['o1', 'o2', 'o3', 'o4', 'o5', 'o7'].flatMap((o) => [[`nbr_read_${o}`, false], [`nbr_unread_${o}`, true]])), nbr_cards_o1: false, nbr_cards_o2: false, nbr_cards_o3: false, nbr_cards_o4: false };
+ const EXPECTED_CURRENT = {
+   page: 'v21',
+   values: {
+@@ -448,6 +452,111 @@ describe('T6n task-506 (MF-110 stage 2): the answer to "Did the neighbours build
+   });
+ });
+ 
++// task-519 (MF-122 C1; RR-0867 item 2, RR-0655 item 2 "Add it? if we have it", RR-0657 "yes leave off", RR-0685 and RR-0686 Q5, RR-0705, RR-0706): the
++// neighbours project cards in the customer read: response.projects for Options 1 to 4 (never a value), the strip flags nbr_cards_<o> from the list sent, and
++// the lineage counts of what the builder left off. The rows are planted with the typed factories (makeNeighbourRow, makeCoaNoticeVariance, makeCoaNeighbourPermit).
++describe('T2 task-519 (MF-122): the neighbours project cards in the customer read', () => {
++  beforeEach(() => { live.on = true; });
++  type Card = { address: string; decision: string; date?: string; desc?: string; area?: string; lines?: { label: string; from: string; to: string }[] };
++  type Resp = { values: Json; flags: Record<string, boolean>; projects?: Record<string, { region: string; cards: Card[] }> };
++  const world = (rows: ReturnType<typeof makeNeighbourRow>[], cardsMax = 10): NeighboursWorld => ({ settings: makeNeighbourSettingRows({ nearby_coa_cards_max: cardsMax }), centroid: { lat: 43.7, lng: -79.4 }, today: '2026-12-04', rows });
++  /** One stored variance item as the neighbours read hands it over, from the typed notice-variance row. */
++  const item = (o: Partial<ReturnType<typeof makeCoaNoticeVariance>> = {}): NeighbourVariance => {
++    const v = makeCoaNoticeVariance({ target: 'height_m', decision: 'approved', required_value: 10, required_unit: 'm', proposed_value: 10.9, proposed_unit: 'm', ...o });
++    return { target: v.target, target_status: v.target_status, parse_status: v.parse_status, decision: v.decision, required_value: v.required_value, required_unit: v.required_unit, proposed_value: v.proposed_value, proposed_unit: v.proposed_unit, retired_at: null };
++  };
++  const permit = (sqm: number | null): NeighbourPermit => { const p = makeCoaNeighbourPermit({ residential_sqm: sqm }); return { permit_num: p.permit_num, residential_sqm: p.residential_sqm, work: p.work }; };
++  const read = async (lot: Lot): Promise<Resp> => {
++    poolQuery.mockImplementation(script(lot));
++    return (await readCustomerPageResponse(REF)) as unknown as Resp;
++  };
++  const one = async (row: Partial<ReturnType<typeof makeNeighbourRow>>): Promise<Card | undefined> => (await read({ ...CURRENT_LOT, neighbours: world([makeNeighbourRow(row)]) })).projects?.o1?.cards[0];
++  it('cards on Options 1 to 4, newest first, at most cards_max, Option 2 equal to Option 1; each count is min(approved plus refused, cards_max) of the same rows', async () => {
++    const det = Array.from({ length: 12 }, (_, i) => makeNeighbourRow({ application_number: `D${i}`, address: `${i + 1} Det Ave`, decision_date: `2025-${String(i + 1).padStart(2, '0')}-01`, decision: i % 3 === 0 ? 'Refused' : 'Approved' }));
++    const plex = [makeNeighbourRow({ application_number: 'H1', address: '1 Plex Ave', structure_type: '3+ Unit - Detached' })];
++    const suite = [makeNeighbourRow({ application_number: 'S1', address: '1 Suite Ave', structure_type: '2 Unit - Detached' }), makeNeighbourRow({ application_number: 'S2', address: '2 Suite Ave', structure_type: '2 Unit - Detached', decision_date: '2024-06-01' })];
++    const r = await read({ ...CURRENT_LOT, neighbours: world([...det, ...plex, ...suite], 10) });
++    const p = r.projects ?? {};
++    expect(Object.keys(p).sort()).toEqual(['o1', 'o2', 'o3', 'o4']);
++    expect(p.o1?.cards.map((c) => c.address)).toEqual(['12 Det Ave', '11 Det Ave', '10 Det Ave', '9 Det Ave', '8 Det Ave', '7 Det Ave', '6 Det Ave', '5 Det Ave', '4 Det Ave', '3 Det Ave']);
++    expect(p.o2?.cards).toEqual(p.o1?.cards);
++    expect([p.o1?.region, p.o2?.region, p.o4?.region]).toEqual(['Most recent nearby projects, Option 1', 'Most recent nearby projects, Option 2', 'Most recent nearby projects, Option 4']);
++    expect([p.o3?.cards.length, p.o4?.cards.map((c) => c.address)]).toEqual([1, ['2 Suite Ave', '1 Suite Ave']]);
++    expect(p.o1?.cards[0]).toMatchObject({ decision: 'nbr.decision.approved', date: 'Dec 2025' });
++    expect(p.o1?.cards[2]).toMatchObject({ decision: 'nbr.decision.refused', date: 'Oct 2025' });
++    for (const o of ['o1', 'o2', 'o3', 'o4']) expect(r.flags[`nbr_cards_${o}`], o).toBe(true);
++    const three = await read({ ...CURRENT_LOT, neighbours: world(det, 3) });
++    expect(three.projects?.o1?.cards).toHaveLength(3);
++    expect(String(three.values['o1.nbr.answer'])).toContain('At least 8 nearby applications');
++    expect(Object.keys(r.values).filter((k) => k.endsWith('.nbr.projects'))).toEqual([]);
++  });
++  it('each line is labelled by the ITEM decision: an Approved card prints "allowed" and "asked"; both units by the one length and area rules; the floor area of the linked permit', async () => {
++    const c = await one({ decision_date: '2026-03-10', variances: [item(), item({ target: 'side_setback_m', decision: 'refused', required_value: 1.2, proposed_value: 0.9 })], permits: [permit(320)] });
++    expect(c).toEqual({
++      address: '12 Test Ave', decision: 'nbr.decision.approved', date: 'Mar 2026', desc: 'To construct a new two-storey detached house.', area: '3,444 sq ft (320 m²)',
++      lines: [{ label: 'Height allowed', from: '32.8 ft (10.00 m)', to: '35.8 ft (10.90 m)' }, { label: 'Side yard asked', from: '3.9 ft (1.20 m)', to: '3.0 ft (0.90 m)' }],
++    });
++  });
++  it('a Refused card: its refused items print "asked" and a granted item on it is left off', async () => {
++    const c = await one({ decision: 'Refused', variances: [item({ target: 'rear_setback_m', decision: 'refused', required_value: 7.5, proposed_value: 6 }), item({ decision: 'approved' })] });
++    expect(c?.decision).toBe('nbr.decision.refused');
++    expect(c?.lines).toEqual([{ label: 'Rear yard asked', from: '24.6 ft (7.50 m)', to: '19.7 ft (6.00 m)' }]);
++  });
++  it('an item whose decision is unknown or pending, a target with no word, a non-whole storey count, equal from and to strings, and a duplicate item: each line is left off; the card stays', async () => {
++    const c = await one({ variances: [item({ decision: 'unknown' }), item({ decision: 'pending' }), item({ target: 'no_such_target' }), item({ target: 'height_storeys', required_unit: 'storeys', proposed_unit: 'storeys', required_value: 2, proposed_value: 2.5 }),
++      item({ required_value: 10, proposed_value: 10.001 }), item({ target: 'fsi', required_unit: 'ratio', proposed_unit: 'ratio', required_value: 0.6, proposed_value: 0.75 }), item({ target: 'fsi', required_unit: 'ratio', proposed_unit: 'ratio', required_value: 0.6, proposed_value: 0.75 })] });
++    expect(c?.address).toBe('12 Test Ave');
++    expect(c?.lines).toEqual([{ label: 'Floor space index allowed', from: '0.60', to: '0.75' }]);
++  });
++  it('no line when nothing is stored, an empty description left off, no floor area without a linked permit or under 1 m²; no cost and no link travel', async () => {
++    for (const permits of [[], [permit(0.4)], [permit(null)]]) {
++      const c = await one({ description: '   ', variances: [], permits });
++      expect(c).toEqual({ address: '12 Test Ave', decision: 'nbr.decision.approved', date: 'May 2024' });
++    }
++  });
++  it('a decision date after the DB today: the date is left off, the card stays', async () => {
++    const c = await one({ decision_date: '2027-01-15' });
++    expect(c?.date).toBeUndefined();
++    expect(c?.address).toBe('12 Test Ave');
++  });
++  it('every card addressless: no projects, every strip flag false, and the answer sentence still served', async () => {
++    const r = await read({ ...CURRENT_LOT, neighbours: world([makeNeighbourRow({ address: null }), makeNeighbourRow({ application_number: 'B2', address: '  ' })]) });
++    expect(r.projects).toBeUndefined();
++    for (const o of ['o1', 'o2', 'o3', 'o4']) expect(r.flags[`nbr_cards_${o}`], o).toBe(false);
++    expect(String(r.values['o1.nbr.answer'])).toContain('At least 2 nearby applications');
++  });
++  it('bad settings or a thrown read: no projects and every strip flag false; the report still serves', async () => {
++    for (const nb of [NO_NEIGHBOUR_SETTINGS, 'throws' as const]) {
++      const r = await read({ ...CURRENT_LOT, neighbours: nb });
++      expect(r.projects).toBeUndefined();
++      expect(r.flags).toMatchObject({ nbr_cards_o1: false, nbr_cards_o2: false, nbr_cards_o3: false, nbr_cards_o4: false });
++      expect(r.values['o1.size.value']).toBe('2,670');
++    }
++  });
++  // task-519 output review round 1 fold (grounder Sonnet-Rule-OG519, out-code-review-p4#4, LOW): a decision date that is not a real day is left off and counted too.
++  it('a decision date that is not a real day (1999-02-30): no date on the card, counted in dates_dropped', () => {
++    const c = NEIGHBOURS_CONTRACT as unknown as { families: Array<Omit<NeighbourFamily, 'reach_m'>>; patterns: { approved: string; refused: string } };
++    const result = selectNeighbours({ rows: [makeNeighbourRow({ decision_date: '1999-02-30' })], families: c.families.map((f) => ({ ...f, reach_m: 400 })), approved: c.patterns.approved, refused: c.patterns.refused, since: null, cardsMax: 10, subjectId: 1 });
++    const { response, lineage } = projectStoredPage({ lot: { id: 1, parcel_id: 'P', address: null, zoning: null, columns: {} }, stamp: makeLotStamp(), rows: [], current: CURRENT_SEED_SHAS, neighbours: { status: 'read', result, reach_m: { detached: 400, houseplex: 400, secondary_suite: 400, rear_suite: 400, renovation_expand: 400 }, since: null, today: '2026-12-04' } });
++    expect(response.projects?.o1?.cards[0]?.date).toBeUndefined();
++    expect(response.projects?.o1?.cards[0]?.address).toBe('12 Test Ave');
++    expect(lineage.projects.o1).toEqual({ cards_dropped: 0, lines_dropped: 0, dates_dropped: 1 });
++  });
++  it('the lineage counts the cards, lines and dates the builder left off, per strip option', () => {
++    const c = NEIGHBOURS_CONTRACT as unknown as { families: Array<Omit<NeighbourFamily, 'reach_m'>>; patterns: { approved: string; refused: string } };
++    const rows = [
++      makeNeighbourRow({ application_number: 'L1', address: null }),
++      makeNeighbourRow({ application_number: 'L2', decision: 'Refused', decision_date: '2027-02-01', variances: [item(), item({ decision: 'unknown' }), item({ target: 'side_setback_m', decision: 'refused', required_value: 1.2, proposed_value: 0.9 })] }),
++    ];
++    const result = selectNeighbours({ rows, families: c.families.map((f) => ({ ...f, reach_m: 400 })), approved: c.patterns.approved, refused: c.patterns.refused, since: null, cardsMax: 10, subjectId: 1 });
++    const { response, lineage } = projectStoredPage({ lot: { id: 1, parcel_id: 'P', address: null, zoning: null, columns: {} }, stamp: makeLotStamp(), rows: [], current: CURRENT_SEED_SHAS, neighbours: { status: 'read', result, reach_m: { detached: 400, houseplex: 400, secondary_suite: 400, rear_suite: 400, renovation_expand: 400 }, since: null, today: '2026-12-04' } });
++    // the unknown item never reaches the builder (selectNeighbours keeps granted and refused items only); the granted item on the Refused card is counted here.
++    expect(lineage.projects.o1).toEqual({ cards_dropped: 1, lines_dropped: 1, dates_dropped: 1 });
++    expect(response.projects?.o1?.cards).toEqual([{ address: '12 Test Ave', decision: 'nbr.decision.refused', desc: 'To construct a new two-storey detached house.', lines: [{ label: 'Side yard asked', from: '3.9 ft (1.20 m)', to: '3.0 ft (0.90 m)' }] }]);
++    expect(lineage.projects.o3).toEqual({ cards_dropped: 0, lines_dropped: 0, dates_dropped: 0 });
++  });
++});
++
+ describe('T6 scope: W holds no user check, meters nothing and writes nothing', () => {
+   const FILES = ['src/lib/parcels/report-page.ts', 'src/lib/parcels/report-compute.ts', ...fs.readdirSync(path.join(ROOT, 'src/lib/report-projection')).filter((f) => f.endsWith('.ts')).map((f) => `src/lib/report-projection/${f}`)];
+   const BAD_IMPORT = /entitlement|usage|openReport|consumer-lookup|api\/parcels\/lookup(?!\/types)|parcel-tool|report-preview-live|@\/lib\/admin|@\/app\/admin|@\/app\/api\/admin|auth\//;
+diff --git a/src/tests/format.logic.test.ts b/src/tests/format.logic.test.ts
+index 4c5cc748c5421d6029bb314aeb0d662c900e7efb..91e403143b5dcae5d833d691a94e6b72f04113da 100644
+--- a/src/tests/format.logic.test.ts
++++ b/src/tests/format.logic.test.ts
+@@ -13,6 +13,10 @@ import {
+   sanitizeTelHref,
+   sanitizeWebsite,
+ } from '@/features/leads/lib/format';
++import { formatCardValue, monthYear } from '@/lib/report-projection/format';
++import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
++import { M_TO_FT } from '@/lib/parcels/geometry';
++import { SQFT_PER_M2 } from '@/lib/report-projection/project';
+ 
+ describe('formatDistance', () => {
+   it('formats sub-1km distances in meters, rounded', () => {
+@@ -219,3 +223,30 @@ describe('sanitizeTelHref', () => {
+     expect(sanitizeTelHref(undefined)).toBeNull();
+   });
+ });
++
++// task-519 (MF-122 C1; RR-0705 "we need a standardized approach", RR-0706; docs/specs/02-web-admin/126_maxbld_surface_standard.md item 9 dated note 2026-12-08):
++// the neighbours project card forms of src/lib/report-projection/format.ts. Lengths and areas reuse len_ft_m_paren and area_sqft_m2_paren (pinned in their own
++// tests); one row per unit family here, and the month and year of a decision date.
++describe('task-519 the project card formats (monthYear, formatCardValue)', () => {
++  const v = (unit: string, n: number): string | null => formatCardValue(unit, n, SQFT_PER_M2, M_TO_FT);
++  it('monthYear: the month and year of an ISO day ("Mar 2026"); not a real day, or not a string, is null', () => {
++    expect(monthYear('2026-03-10', formatDateDmyFixed)).toBe('Mar 2026');
++    expect(monthYear('2025-09-01', formatDateDmyFixed)).toBe('Sep 2025');
++    expect(monthYear('2025-12-31', formatDateDmyFixed)).toBe('Dec 2025');
++    for (const bad of ['2026-02-30', '2026-13-01', '10 Mar 2026', '', null, 20260310]) expect(monthYear(bad, formatDateDmyFixed), String(bad)).toBeNull();
++  });
++  it('one row per unit family: m and cm (the length rule), m2 (the area rule), pct one decimal half-up with no trailing .0, ratio two decimals, whole counts', () => {
++    expect(v('m', 10)).toBe('32.8 ft (10.00 m)');
++    expect(v('cm', 120)).toBe('3.9 ft (1.20 m)');
++    expect(v('cm', 120)).toBe(v('m', 1.2));
++    expect(v('m2', 320)).toBe('3,444 sq ft (320 m²)');
++    expect([v('pct', 45), v('pct', 52.25), v('pct', 33.34), v('pct', 0)]).toEqual(['45%', '52.3%', '33.3%', '0%']);
++    expect([v('ratio', 0.6), v('ratio', 0.756), v('ratio', 1)]).toEqual(['0.60', '0.76', '1.00']);
++    expect([v('storeys', 3), v('spaces', 2), v('units', 1200)]).toEqual(['3', '2', '1,200']);
++  });
++  it('refused: a non-whole storey, space or unit count, a negative or non-finite value, and an unknown unit give null', () => {
++    for (const u of ['storeys', 'spaces', 'units']) expect(v(u, 2.5), u).toBeNull();
++    for (const n of [-1, Number.NaN, Number.POSITIVE_INFINITY]) expect(v('m', n), String(n)).toBeNull();
++    expect(v('sqm', 10)).toBeNull();
++  });
++});
+diff --git a/src/tests/property/report-card-format.property.test.ts b/src/tests/property/report-card-format.property.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..bf50bb215a128776d2e77b93e887d1a2b592e8d8
+--- /dev/null
++++ b/src/tests/property/report-card-format.property.test.ts
+@@ -0,0 +1,47 @@
++// 🔗 SPEC LINK: docs/specs/00_engineering_standards.md §12.12 Property-based tests ("unit conversions ... MUST have at least one fast-check property test");
++//              docs/specs/02-web-admin/126_maxbld_surface_standard.md item 9 dated note 2026-12-08 (the neighbours project cards, task-519).
++//
++// task-519 (MF-122 C1; RR-0705 "we need a standardized approach", RR-0706): formatCardValue and monthYear of src/lib/report-projection/format.ts.
++// Invariants, for generated inputs:
++//   - total: every unit of the closed list and every finite non-negative value gives a string or null, never a throw; a count is null exactly when it is not whole;
++//   - bounded: a percentage, ratio or count string has the fixed shape of its form;
++//   - the cm-to-m round trip: a value in cm prints exactly what the same length in metres prints;
++//   - monthYear of an ISO day is the month word and the year of that day.
++import { describe, expect, it } from 'vitest';
++import * as fc from 'fast-check';
++import { CARD_UNITS, formatCardValue, monthYear } from '@/lib/report-projection/format';
++import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
++import { M_TO_FT } from '@/lib/parcels/geometry';
++import { SQFT_PER_M2 } from '@/lib/report-projection/project';
++
++const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
++const v = (unit: string, n: number): string | null => formatCardValue(unit, n, SQFT_PER_M2, M_TO_FT);
++const value = fc.double({ min: 0, max: 100_000, noNaN: true, noDefaultInfinity: true });
++
++describe('the project card formats (property)', () => {
++  it('total and bounded: every closed unit gives a string of its shape or null, never a throw; a count is null exactly when it is not whole', () => {
++    fc.assert(fc.property(fc.constantFrom(...CARD_UNITS), value, (unit, n) => {
++      const s = v(unit, n);
++      if (unit === 'pct') return s !== null && /^\d{1,3}(,\d{3})*(\.\d)?%$/.test(s);
++      if (unit === 'ratio') return s !== null && /^\d{1,3}(,\d{3})*\.\d{2}$/.test(s);
++      if (unit === 'storeys' || unit === 'spaces' || unit === 'units') return Number.isInteger(n) ? s !== null && /^\d{1,3}(,\d{3})*$/.test(s) : s === null;
++      return s !== null && s.length > 0;
++    }));
++  });
++  it('a whole count prints its digits grouped', () => {
++    fc.assert(fc.property(fc.integer({ min: 0, max: 10_000_000 }), (n) => (v('units', n) ?? '').replace(/,/g, '') === String(n)));
++  });
++  it('the cm-to-m round trip: centimetres print the same text as the same length in metres', () => {
++    fc.assert(fc.property(fc.integer({ min: 0, max: 10_000_000 }), (cm) => v('cm', cm) === v('m', cm / 100)));
++  });
++  it('monthYear of an ISO day is that day\'s month word and year', () => {
++    fc.assert(fc.property(fc.date({ min: new Date(Date.UTC(1990, 0, 1)), max: new Date(Date.UTC(2099, 11, 31)), noInvalidDate: true }), (d) => {
++      const iso = d.toISOString().slice(0, 10);
++      const [y, m] = iso.split('-');
++      return monthYear(iso, formatDateDmyFixed) === `${MONTHS[Number(m) - 1]} ${Number(y)}`;
++    }));
++  });
++  it('refused: a negative or non-finite value is null for every unit', () => {
++    for (const u of CARD_UNITS) for (const n of [-0.5, Number.NaN, Number.NEGATIVE_INFINITY]) expect(v(u, n), `${u} ${n}`).toBeNull();
++  });
++});
+diff --git a/src/tests/report-neighbours.logic.test.ts b/src/tests/report-neighbours.logic.test.ts
+index becd8314eeb65cb7aa26c5dd49e2cd28b0c02168..7248975c00e863a1f233869428dcde1f27f13b3e 100644
+--- a/src/tests/report-neighbours.logic.test.ts
++++ b/src/tests/report-neighbours.logic.test.ts
+@@ -101,16 +101,21 @@ describe('MF-110 selectNeighbours and neighbourSettings (task-487 A2a, A2b)', ()
+     const rows = [
+       row({
+         decision_date: '2025-08-01',
+-        variances: [variance(), variance({ retired_at: '2025-01-01T00:00:00Z' }), variance({ target_status: 'unmapped', target: 'unmapped' }), variance({ parse_status: 'no_required_value' }), variance({ proposed_unit: 'sqm' }), variance({ decision: 'refused' }), variance({ decision: 'unknown' })],
++        variances: [variance(), variance({ retired_at: '2025-01-01T00:00:00Z' }), variance({ target_status: 'unmapped', target: 'unmapped' }), variance({ parse_status: 'no_required_value' }), variance({ proposed_unit: 'sqm' }), variance({ decision: 'refused', target: 'side_setback_m', required_value: 1.2, proposed_value: 0.9 }), variance({ decision: 'unknown' }), variance({ decision: 'pending' }), variance()],
+         permits: [{ permit_num: 'P1', residential_sqm: 320 }],
+       }),
+       row({ decision_date: '2025-07-01', variances: [variance({ decision: 'approved_with_conditions', target: 'fsi', required_unit: 'ratio', proposed_unit: 'ratio', required_value: 0.6, proposed_value: 0.75 })], permits: [] }),
+       row({ decision_date: '2025-06-01', variances: [variance({ retired_at: '2025-02-01T00:00:00Z' })], permits: [{ permit_num: 'P3', residential_sqm: 0 }, { permit_num: 'P3', residential_sqm: null }] }),
+     ];
+     const r = fam(selectNeighbours(input(rows)), 'detached');
+-    expect(r.cards[0]?.variances).toEqual([{ target: 'height_m', required_value: 10, proposed_value: 10.9, unit: 'm' }]);
++    // task-519 (MF-122 C1; dated 2026-12-08; RR-0655 item 2 "Add it? if we have it", RR-0867 item 3 "scope - yes"): a refused item is kept and carries its decision
++    // refused (the card prints "<what> asked"), every kept item carries its own decision, an item whose decision is unknown or pending is still left off, and a
++    // duplicate item (the same target, values and units as an earlier kept item: the planted second variance()) is left off, the first kept. The old pin, "a
++    // refused item is left off", was task-487's reading of RR-0655 item 2; prior pins: cards[0] [{ target: 'height_m', required_value: 10, proposed_value: 10.9,
++    // unit: 'm' }], cards[1] [{ target: 'fsi', required_value: 0.6, proposed_value: 0.75, unit: 'ratio' }], cards[2] []; the planted refused item was variance({ decision: 'refused' }).
++    expect(r.cards[0]?.variances).toEqual([{ target: 'height_m', required_value: 10, proposed_value: 10.9, unit: 'm', decision: 'approved' }, { target: 'side_setback_m', required_value: 1.2, proposed_value: 0.9, unit: 'm', decision: 'refused' }]);
+     expect(r.cards[0]?.floor_area_sqm).toBe(320);
+-    expect(r.cards[1]?.variances).toEqual([{ target: 'fsi', required_value: 0.6, proposed_value: 0.75, unit: 'ratio' }]);
++    expect(r.cards[1]?.variances).toEqual([{ target: 'fsi', required_value: 0.6, proposed_value: 0.75, unit: 'ratio', decision: 'approved_with_conditions' }]);
+     expect(r.cards[1]?.floor_area_sqm).toBeNull();
+     expect(r.cards[2]?.variances).toEqual([]);
+     expect(r.cards[2]?.floor_area_sqm).toBeNull();
+diff --git a/src/tests/report-schema.logic.test.ts b/src/tests/report-schema.logic.test.ts
+index 93e2ef6be1644ce70b9fa67c779d3f21df757d53..3bd246eaf207d431ad86790945113ed7a813316c 100644
+--- a/src/tests/report-schema.logic.test.ts
++++ b/src/tests/report-schema.logic.test.ts
+@@ -293,12 +293,15 @@ describe('E-GAP the Report gaps by section table', () => {
+   // prior pin: 139 gaps, 90 with a task, 49 NO TASK, 6 retirements, 23 not a gap over 168 rows.
+   // task-522 (MF-127 commit 2, dated 2026-12-07): the o1 and o2 size.count and notes_h tags are closed and the two five-notes owed entries rewritten to note 1,
+   // NO TASK (4 rows); prior pin: 129 gaps, 80 with a task, 49 NO TASK, 6 retirements, 23 not a gap over 158 rows.
+-  it('the schema page holds the section, its count line and 154 rows; the face Sides rows read task-520 and no row reads task-518', () => {
++  // task-519 (MF-122 C1, dated 2026-12-08): the six task-519 rows are closed (o1 Swipe and projects, the o2 pointer B16, the o2, o3 and o4 Project strip owed
++  // entries); prior pin: 125 gaps, 74 with a task, 51 NO TASK, 6 retirements, 23 not a gap over 154 rows.
++  it('the schema page holds the section, its count line and 148 rows; the face Sides rows read task-520 and no row reads task-518 or task-519', () => {
+     const text = page();
+     expect(text).toContain('## Report gaps by section');
+-    expect(text).toContain('125 gaps, 74 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 154 rows.');
++    expect(text).toContain('119 gaps, 68 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 148 rows.');
+     const rows = gapRows(text);
+-    expect(rows).toHaveLength(154);
++    expect(rows).toHaveLength(148);
++    expect(rows.filter((r) => r.includes('task-519'))).toEqual([]);
+     expect(rows.filter((r) => /^\| o[12] \| Sides \|/.test(r))).toEqual([expect.stringMatching(/\| task-520 \|$/), expect.stringMatching(/\| task-520 \|$/)]);
+     expect(rows.filter((r) => r.includes('| Neighbourhood |') || r.includes('| City lot record |') || r.includes('| G4 copyright |'))).toEqual([]);
+     expect(rows.filter((r) => r.includes('task-518'))).toEqual([]);
+diff --git a/src/tests/surfaces/report-neighbours-source.logic.test.ts b/src/tests/surfaces/report-neighbours-source.logic.test.ts
+index bb61f0a32f853668d096adbba54ea5b7ca9dd1f4..6861aab1105c706262368bc685f793bcdba43601 100644
+--- a/src/tests/surfaces/report-neighbours-source.logic.test.ts
++++ b/src/tests/surfaces/report-neighbours-source.logic.test.ts
+@@ -66,7 +66,8 @@ export function contractProblems(c: Json): string[] {
+   }
+   for (const id of ids) if (!opts.some(([, v]) => v === id)) out.push(`family ${id} answers no option`);
+   const rules = Object.entries((c.rules ?? {}) as Record<string, string>);
+-  if (JSON.stringify(rules) !== JSON.stringify([['neighbours_answer', 'coa_neighbours']])) out.push(`rules ${JSON.stringify(rules)} are not neighbours_answer with coa_neighbours only`);
++  // task-519 (MF-122 C1; dated 2026-12-08): + neighbours_cards, the rule of the project cards, with coa_neighbours only; prior pin: [['neighbours_answer', 'coa_neighbours']].
++  if (JSON.stringify(rules) !== JSON.stringify([['neighbours_answer', 'coa_neighbours'], ['neighbours_cards', 'coa_neighbours']])) out.push(`rules ${JSON.stringify(rules)} are not neighbours_answer with coa_neighbours only (and neighbours_cards with coa_neighbours only)`);
+   if (JSON.stringify(c.settings) !== JSON.stringify(NEIGHBOUR_SETTING_KEYS)) out.push('settings are not NEIGHBOUR_SETTING_KEYS');
+   return out;
+ }
+@@ -123,7 +124,8 @@ describe('MF-110 coa_neighbours: the source and its contract (task-500 commit 3)
+   });
+ 
+   it('the rule neighbours_answer is named with coa_neighbours only; another source or a second rule is refused', () => {
+-    expect(readJson(CONTRACT).rules).toEqual({ neighbours_answer: 'coa_neighbours' });
++    // task-519 (MF-122 C1; dated 2026-12-08): + neighbours_cards; prior pin: { neighbours_answer: 'coa_neighbours' }.
++    expect(readJson(CONTRACT).rules).toEqual({ neighbours_answer: 'coa_neighbours', neighbours_cards: 'coa_neighbours' });
+     const c = readJson(CONTRACT);
+     c.rules.neighbours_answer = 'parcels';
+     expect(contractProblems(c).join('\n')).toContain('neighbours_answer with coa_neighbours only');
+@@ -189,8 +191,30 @@ describe('MF-110 the projection pairing (task-506 commit 2)', () => {
+     expect(() => pageBindings(page('int'), fields('coa_neighbours:answer'))).toThrow(/neighbours_answer rule binds the coa_neighbours source only/);
+     expect(() => pageBindings(page('neighbours_answer'), fields('coa_neighbours:cards'))).toThrow(/a coa_neighbours member the contract does not hold: cards/);
+   });
+-  it('on the committed page table the source binds exactly the six family options, one value part each', () => {
+-    const keys = pageBindings().filter((x) => x.source.kind === 'coa_neighbours').map((x) => x.key);
+-    expect(keys).toEqual(Object.keys(readJson(CONTRACT).options).map((o) => `${o}.nbr.answer`));
++  // task-519 (MF-122 C1; dated 2026-12-08): + the four projects keys of Options 1 to 4 (the member projects, rule neighbours_cards); prior pin: the six answer
++  // keys only, Object.keys(contract.options).map((o) => o.nbr.answer).
++  it('on the committed page table the source binds exactly the six family options, one value part each, and the four strip options their projects part', () => {
++    const b = pageBindings().filter((x) => x.source.kind === 'coa_neighbours');
++    expect(b.filter((x) => x.rule === 'neighbours_answer').map((x) => x.key)).toEqual(Object.keys(readJson(CONTRACT).options).map((o) => `${o}.nbr.answer`));
++    expect(b.filter((x) => x.rule === 'neighbours_cards').map((x) => [x.key, x.source])).toEqual(['o1', 'o2', 'o3', 'o4'].map((o) => [`${o}.nbr.projects`, { kind: 'coa_neighbours', member: 'projects' }]));
++    expect(b).toHaveLength(10);
++  });
++  it('task-519: the members are answer and projects; the rule neighbours_cards pairs with the member projects only, both ways', () => {
++    expect(readJson(CONTRACT).members).toEqual(['answer', 'projects']);
++    const p = (rule: string, member: string): Json => ({ sections: [{ id: 'o1', kind: 'option', scenario: 'detached_house/pitched', parts: [{ role: 'nbr.projects', field: 'nbr_projects', rule, key: 'o1.nbr.projects', projects: true }] }] });
++    const f = (member: string): Json[] => [{ name: 'nbr_projects', source: `coa_neighbours:${member}`, path: 'scenarios.cards[].coa.nbr_projects' }];
++    expect(pageBindings(p('neighbours_cards', 'projects'), f('projects')).map((x) => x.source)).toEqual([{ kind: 'coa_neighbours', member: 'projects' }]);
++    expect(() => pageBindings(p('neighbours_cards', 'answer'), f('answer'))).toThrow(/neighbours_cards rule binds the member projects only/);
++    expect(() => pageBindings(p('neighbours_answer', 'projects'), f('projects'))).toThrow(/neighbours_cards rule binds the member projects only/);
++    expect(() => pageBindings(p('neighbours_cards', 'projects'), [{ name: 'nbr_projects', source: 'parcels:lot_size_sqm', path: 'x' }])).toThrow(/neighbours_answer rule binds the coa_neighbours source only/);
++  });
++  it('task-519: the contract templates name every card text, and every one is a page text (nbr.target.<target> one per target of the target map)', () => {
++    const texts = readJson('scripts/surfaces/_schema/report-v2-seed/page-text.json').texts as Record<string, string>;
++    const tpl: string[] = readJson(CONTRACT).templates;
++    const card = ['nbr.region', 'nbr.decision.approved', 'nbr.decision.refused', 'nbr.swipe_touch', 'nbr.swipe_pointer', 'nbr.var.allowed', 'nbr.var.asked', 'nbr.arrow', 'nbr.arrow_sr', 'nbr.permit_area'];
++    expect(tpl).toEqual(expect.arrayContaining([...card, 'nbr.target.<target>']));
++    for (const k of card) expect(typeof texts[k] === 'string' && texts[k] !== '', k).toBe(true);
++    const targets = (readJson('scripts/lib/coa-notices/target-map.json').entries as Json[]).map((e) => String(e.target));
++    for (const t of targets) expect(typeof texts[`nbr.target.${t}`] === 'string' && texts[`nbr.target.${t}`] !== '', t).toBe(true);
+   });
+ });
+

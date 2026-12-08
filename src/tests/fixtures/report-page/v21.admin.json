@@ -108,6 +108,10 @@
       "nbr_unread_o5": false,
       "nbr_read_o7": true,
       "nbr_unread_o7": false,
+      "nbr_cards_o1": true,
+      "nbr_cards_o2": true,
+      "nbr_cards_o3": true,
+      "nbr_cards_o4": true,
       "yard_o1": true,
       "yard_o2": true,
       "sheet_o1": true,
@@ -117,6 +121,240 @@
       "exception_o1": true,
       "exception_o2": true,
       "width_o2": true
+    },
+    "projects": {
+      "o1": {
+        "region": "Most recent nearby projects, Option 1",
+        "cards": [
+          {
+            "address": "12 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Mar 2026",
+            "desc": "Construct a two-storey rear addition.",
+            "lines": [
+              {
+                "label": "Height allowed",
+                "from": "32.8 ft (10.00 m)",
+                "to": "35.8 ft (10.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "18 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Jan 2026",
+            "desc": "Construct a second-storey addition.",
+            "lines": [
+              {
+                "label": "Side yard allowed",
+                "from": "3.9 ft (1.20 m)",
+                "to": "3.0 ft (0.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "25 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Nov 2025",
+            "desc": "Construct a new detached house.",
+            "area": "3,444 sq ft (320 m²)",
+            "lines": [
+              {
+                "label": "Floor space index allowed",
+                "from": "0.60",
+                "to": "0.75"
+              }
+            ]
+          },
+          {
+            "address": "31 Sample Avenue",
+            "decision": "nbr.decision.refused",
+            "date": "Aug 2025",
+            "desc": "Construct a rear deck and addition.",
+            "lines": [
+              {
+                "label": "Rear yard asked",
+                "from": "24.6 ft (7.50 m)",
+                "to": "19.7 ft (6.00 m)"
+              }
+            ]
+          }
+        ]
+      },
+      "o2": {
+        "region": "Most recent nearby projects, Option 2",
+        "cards": [
+          {
+            "address": "12 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Mar 2026",
+            "desc": "Construct a two-storey rear addition.",
+            "lines": [
+              {
+                "label": "Height allowed",
+                "from": "32.8 ft (10.00 m)",
+                "to": "35.8 ft (10.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "18 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Jan 2026",
+            "desc": "Construct a second-storey addition.",
+            "lines": [
+              {
+                "label": "Side yard allowed",
+                "from": "3.9 ft (1.20 m)",
+                "to": "3.0 ft (0.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "25 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Nov 2025",
+            "desc": "Construct a new detached house.",
+            "area": "3,444 sq ft (320 m²)",
+            "lines": [
+              {
+                "label": "Floor space index allowed",
+                "from": "0.60",
+                "to": "0.75"
+              }
+            ]
+          },
+          {
+            "address": "31 Sample Avenue",
+            "decision": "nbr.decision.refused",
+            "date": "Aug 2025",
+            "desc": "Construct a rear deck and addition.",
+            "lines": [
+              {
+                "label": "Rear yard asked",
+                "from": "24.6 ft (7.50 m)",
+                "to": "19.7 ft (6.00 m)"
+              }
+            ]
+          }
+        ]
+      },
+      "o3": {
+        "region": "Most recent nearby projects, Option 3",
+        "cards": [
+          {
+            "address": "12 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Mar 2026",
+            "desc": "Construct a two-storey rear addition.",
+            "lines": [
+              {
+                "label": "Height allowed",
+                "from": "32.8 ft (10.00 m)",
+                "to": "35.8 ft (10.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "18 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Jan 2026",
+            "desc": "Construct a second-storey addition.",
+            "lines": [
+              {
+                "label": "Side yard allowed",
+                "from": "3.9 ft (1.20 m)",
+                "to": "3.0 ft (0.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "25 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Nov 2025",
+            "desc": "Construct a new detached house.",
+            "area": "3,444 sq ft (320 m²)",
+            "lines": [
+              {
+                "label": "Floor space index allowed",
+                "from": "0.60",
+                "to": "0.75"
+              }
+            ]
+          },
+          {
+            "address": "31 Sample Avenue",
+            "decision": "nbr.decision.refused",
+            "date": "Aug 2025",
+            "desc": "Construct a rear deck and addition.",
+            "lines": [
+              {
+                "label": "Rear yard asked",
+                "from": "24.6 ft (7.50 m)",
+                "to": "19.7 ft (6.00 m)"
+              }
+            ]
+          }
+        ]
+      },
+      "o4": {
+        "region": "Most recent nearby projects, Option 4",
+        "cards": [
+          {
+            "address": "12 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Mar 2026",
+            "desc": "Construct a two-storey rear addition.",
+            "lines": [
+              {
+                "label": "Height allowed",
+                "from": "32.8 ft (10.00 m)",
+                "to": "35.8 ft (10.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "18 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Jan 2026",
+            "desc": "Construct a second-storey addition.",
+            "lines": [
+              {
+                "label": "Side yard allowed",
+                "from": "3.9 ft (1.20 m)",
+                "to": "3.0 ft (0.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "25 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Nov 2025",
+            "desc": "Construct a new detached house.",
+            "area": "3,444 sq ft (320 m²)",
+            "lines": [
+              {
+                "label": "Floor space index allowed",
+                "from": "0.60",
+                "to": "0.75"
+              }
+            ]
+          },
+          {
+            "address": "31 Sample Avenue",
+            "decision": "nbr.decision.refused",
+            "date": "Aug 2025",
+            "desc": "Construct a rear deck and addition.",
+            "lines": [
+              {
+                "label": "Rear yard asked",
+                "from": "24.6 ft (7.50 m)",
+                "to": "19.7 ft (6.00 m)"
+              }
+            ]
+          }
+        ]
+      }
     }
   },
   "rendered_tree": {
@@ -1291,16 +1529,314 @@
           {
             "role": "nbr.swipe",
             "brief": "B15",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "nbr.swipe_touch",
+            "text": "Swipe"
           },
           {
-            "role": "nbr.projects",
+            "role": "nbr.scroll",
             "brief": "B15",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
+            "kind": "content",
+            "content": "nbr.swipe_pointer",
+            "text": "Scroll"
+          },
+          {
+            "role": "nbr.region",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.region",
+            "text": "Most recent nearby projects, Option 1"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "12 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Mar 2026"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a two-storey rear addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Height allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "32.8 ft (10.00 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "35.8 ft (10.90 m)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "18 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Jan 2026"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a second-storey addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Side yard allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3.9 ft (1.20 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3.0 ft (0.90 m)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "25 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Nov 2025"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a new detached house."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Floor space index allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "0.60"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "0.75"
+          },
+          {
+            "role": "nbr.card.area_label",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.permit_area",
+            "text": "Floor area on the City permit"
+          },
+          {
+            "role": "nbr.card.area",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3,444 sq ft (320 m²)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "31 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.decision.refused",
+            "text": "Refused"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Aug 2025"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a rear deck and addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Rear yard asked"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "24.6 ft (7.50 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "19.7 ft (6.00 m)"
           }
         ]
       },
@@ -2146,11 +2682,323 @@
             "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
           },
           {
-            "role": "nbr.pointer",
-            "brief": "B16",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
+            "role": "nbr.recent",
+            "brief": "B15",
+            "kind": "content",
+            "content": "row.most_recent",
+            "text": "Most recent"
+          },
+          {
+            "role": "nbr.swipe",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.swipe_touch",
+            "text": "Swipe"
+          },
+          {
+            "role": "nbr.scroll",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.swipe_pointer",
+            "text": "Scroll"
+          },
+          {
+            "role": "nbr.region",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.region",
+            "text": "Most recent nearby projects, Option 2"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "12 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Mar 2026"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a two-storey rear addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Height allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "32.8 ft (10.00 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "35.8 ft (10.90 m)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "18 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Jan 2026"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a second-storey addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Side yard allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3.9 ft (1.20 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3.0 ft (0.90 m)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "25 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Nov 2025"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a new detached house."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Floor space index allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "0.60"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "0.75"
+          },
+          {
+            "role": "nbr.card.area_label",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.permit_area",
+            "text": "Floor area on the City permit"
+          },
+          {
+            "role": "nbr.card.area",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3,444 sq ft (320 m²)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "31 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.decision.refused",
+            "text": "Refused"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Aug 2025"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a rear deck and addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Rear yard asked"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "24.6 ft (7.50 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "19.7 ft (6.00 m)"
           }
         ]
       },
@@ -2709,6 +3557,325 @@
             "key": "o3.nbr.answer",
             "rule": "neighbours_answer",
             "text": "At least 3 nearby applications to build bigger were approved within 3,280.8 ft (1,000.00 m), some with conditions. 1 were refused."
+          },
+          {
+            "role": "nbr.recent",
+            "brief": "B15",
+            "kind": "content",
+            "content": "row.most_recent",
+            "text": "Most recent"
+          },
+          {
+            "role": "nbr.swipe",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.swipe_touch",
+            "text": "Swipe"
+          },
+          {
+            "role": "nbr.scroll",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.swipe_pointer",
+            "text": "Scroll"
+          },
+          {
+            "role": "nbr.region",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.region",
+            "text": "Most recent nearby projects, Option 3"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "12 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Mar 2026"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a two-storey rear addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Height allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "32.8 ft (10.00 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "35.8 ft (10.90 m)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "18 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Jan 2026"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a second-storey addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Side yard allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3.9 ft (1.20 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3.0 ft (0.90 m)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "25 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Nov 2025"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a new detached house."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Floor space index allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "0.60"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "0.75"
+          },
+          {
+            "role": "nbr.card.area_label",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.permit_area",
+            "text": "Floor area on the City permit"
+          },
+          {
+            "role": "nbr.card.area",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3,444 sq ft (320 m²)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "31 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.decision.refused",
+            "text": "Refused"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Aug 2025"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a rear deck and addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Rear yard asked"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "24.6 ft (7.50 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "19.7 ft (6.00 m)"
           }
         ]
       },
@@ -2824,6 +3991,325 @@
             "key": "o4.nbr.answer",
             "rule": "neighbours_answer",
             "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
+          },
+          {
+            "role": "nbr.recent",
+            "brief": "B15",
+            "kind": "content",
+            "content": "row.most_recent",
+            "text": "Most recent"
+          },
+          {
+            "role": "nbr.swipe",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.swipe_touch",
+            "text": "Swipe"
+          },
+          {
+            "role": "nbr.scroll",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.swipe_pointer",
+            "text": "Scroll"
+          },
+          {
+            "role": "nbr.region",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.region",
+            "text": "Most recent nearby projects, Option 4"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "12 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Mar 2026"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a two-storey rear addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Height allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "32.8 ft (10.00 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "35.8 ft (10.90 m)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "18 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Jan 2026"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a second-storey addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Side yard allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3.9 ft (1.20 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3.0 ft (0.90 m)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "25 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Nov 2025"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a new detached house."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Floor space index allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "0.60"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "0.75"
+          },
+          {
+            "role": "nbr.card.area_label",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.permit_area",
+            "text": "Floor area on the City permit"
+          },
+          {
+            "role": "nbr.card.area",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3,444 sq ft (320 m²)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "31 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.decision.refused",
+            "text": "Refused"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Aug 2025"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a rear deck and addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Rear yard asked"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "24.6 ft (7.50 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "19.7 ft (6.00 m)"
           }
         ]
       },
@@ -3623,14 +5109,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "fdcd3cb50ddbd9b2",
+    "response_fixture": "31d5a5cf84129b4b",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
-      "scripts/surfaces/_schema/report-presentation.json": "ff780e4ad9939283",
+      "scripts/surfaces/_schema/report-presentation.json": "a4432d9c76f45115",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "c308d79f2105e749",
-      "scripts/surfaces/_schema/report-page.json": "b0dea5f089c4748e",
+      "scripts/surfaces/_schema/report-v2.decl.json": "349144934eb5af3c",
+      "scripts/surfaces/_schema/report-page.json": "4bc8b4084c7f0e04",
       "scripts/surfaces/_schema/report-page.schema.json": "5505454beea950e9"
     }
   }

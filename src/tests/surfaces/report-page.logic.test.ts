@@ -40,13 +40,16 @@ const placedIds = (t: Json): string[] => {
   for (const x of [...t.frames, ...t.owed] as Json[]) placed.add(x.brief);
   return [...placed].sort();
 };
-// The 63 element ids of fields/REPORT-LAYOUT-BRIEF-v4.md (A0..H0), copied as a closed list: the brief is outside the repo.
+// The element ids of fields/REPORT-LAYOUT-BRIEF-v4.md (A0..H0), copied as a closed list: the brief is outside the repo. (task-519 review round 1 fold, grounder
+// Sonnet-Rule-OG519 p5#6, dated 2026-12-08: the count is dropped; it read 63 and the list moves with every card, B16 retired by task-519.)
 const BRIEF_IDS = ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B9.1', 'B9.2', 'B9.3', 'B9.4', 'B9.5', 'B9.6', 'B9.7', 'B9.8', 'B9.9', 'B9.10',
   'B9.11', 'B9.12', 'B9.13', 'B9.14', 'B9.15', 'B9.16', 'B9.17', 'B9.18', 'B9.19', 'B10', 'B10.1', 'B10.2', 'B10.3', 'B10.4', 'B10.5', 'B10.6', 'B11', 'B12', 'B13',
-  'B14', 'B15', 'B16', 'B17', 'B18', 'C1', 'C2', 'D1', 'D2', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'G1', 'G2', 'G3', 'G4', 'H0',
+  'B14', 'B15', 'B17', 'B18', 'C1', 'C2', 'D1', 'D2', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'G1', 'G2', 'G3', 'G4', 'H0',
   // task-484 (MF-106), dated 2026-12-01: E1 (Coming soon) is retired (RR-0604 item 4, RR-0605 item 7, RR-0634: all eight options are drawn); the address
   // (A2) and Frontage × depth (F3) are drawn from more than one part: A2.1 the space, A2.2 the street, A2.3 the city; F3.1 frontage, F3.2 the "×", F3.3 depth.
   'A2.1', 'A2.2', 'A2.3', 'F3.1', 'F3.2', 'F3.3',
+  // task-519 (MF-122 C1), dated 2026-12-08: B16 (the o2 pointer "Same projects as Option 1") is retired: draft v3 draws Option 2's own strip (RR-0794
+  // "obviously the current one", RR-0867 item 3 "scope - yes"), which supersedes the one-card reading of the brief; prior list: B14, B15, B16, B17 above.
   // task-489 (MF-106; RR-0738 Q-B), dated 2026-12-04: task-128's About this lot rows, beyond the v4 brief: F9 through lot, F10 irregular, F11 sixplex area,
   // F12 holding zone, F13 exception number, F14 zoning ambiguous, F15 abuts a major street, F16 neighbourhood (Not yet available, RR-0742 item 2).
   'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16',
@@ -158,11 +161,13 @@ describe('TG2 task-345: every task a tag names has a card on the board', () => {
 // prior pin: { summary: 3, lot: 1, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 75 entries.
 // task-522 (MF-127 commit 1, dated 2026-12-07): the owed entries R+15, B9.21 and B9.14.1 of Options 1 and 2 are closed (bound rows), so 74 -> 68, o1 10 -> 7,
 // o2 11 -> 8; prior pin: { summary: 3, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 74 entries.
-describe('TG4 task-345: the 68 owed entries by section', () => {
-  const PINNED = { summary: 3, options: 1, o1: 7, o2: 8, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
-  it('the owed list holds 68 entries, pinned by section', () => {
+// task-519 (MF-122 C1, dated 2026-12-08): the B15 owed entries (Project strip) of o2, o3 and o4 are closed (the strip parts), so 68 -> 65, o2 8 -> 7, o3 15 -> 14,
+// o4 15 -> 14; prior pin: { summary: 3, options: 1, o1: 7, o2: 8, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 68 entries.
+describe('TG4 task-345: the 65 owed entries by section', () => {
+  const PINNED = { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
+  it('the owed list holds 65 entries, pinned by section', () => {
     expect(owedBySection(table())).toEqual(PINNED);
-    expect((table().owed as Json[]).length).toBe(68);
+    expect((table().owed as Json[]).length).toBe(65);
   });
   it('dropping one owed entry breaks the pin', () => {
     const t = clone(table());
@@ -1162,7 +1167,8 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
       expect((s.parts as Json[]).filter((p) => p.role === 'var_label').length, s.id).toBe(1);
     }
     for (const f of FAMILY) expect(table().flags).toEqual(expect.arrayContaining([`nbr_read_${f}`, `nbr_unread_${f}`]));
-    expect((table().flags as string[]).filter((f) => f.startsWith('nbr_'))).toHaveLength(12);
+    // task-519 (MF-122 C1, dated 2026-12-08): + nbr_cards_o1 to nbr_cards_o4 (the strip flags); prior pin 12.
+    expect((table().flags as string[]).filter((f) => f.startsWith('nbr_'))).toHaveLength(16);
   });
   it('the pair shows exactly one part on every option, read or unread', () => {
     for (const read of [true, false]) {
@@ -1187,7 +1193,8 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
   });
   it('the projection always sends the pair: with no neighbours read every family option is unread, so Not yet available shows', () => {
     const { response: pr } = projectStoredPage({ lot: { id: 1, parcel_id: 'P', address: null, zoning: null, columns: {} }, stamp: makeLotStamp(), rows: [], current: CURRENT_SEED_SHAS });
-    expect(Object.fromEntries(Object.entries(pr.flags).filter(([k]) => k.startsWith('nbr_')))).toEqual(nbrFlags(false));
+    // task-519 (MF-122 C1, dated 2026-12-08): + the four strip flags, false with no read; prior pin: nbrFlags(false) alone.
+    expect(Object.fromEntries(Object.entries(pr.flags).filter(([k]) => k.startsWith('nbr_')))).toEqual({ ...nbrFlags(false), nbr_cards_o1: false, nbr_cards_o2: false, nbr_cards_o3: false, nbr_cards_o4: false });
     expect(Object.keys(pr.values).filter((k) => k.endsWith('.nbr.answer'))).toEqual([]);
   });
   it('Can you build bigger? reads Not yet available on Options 4 to 8 (RR-0762 D2) and not yet estimated on Options 1 to 3', () => {
@@ -1228,6 +1235,53 @@ describe('task-503 N1 and N4: the Option 5 and Option 6 names and the side label
     for (const id of ['o1', 'o2']) {
       const ps = ((table().sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
       expect(ps.filter((p) => p.role === 'side.row.label' && p.brief === 'B9.18').map((p) => p.content), id).toEqual(['side.walls']);
+    }
+  });
+});
+
+// task-519 (MF-122 C1; RR-0867 item 2 "Approved new task s", RR-0794 draft v3, RR-0667 reply 6, RR-0655 item 2): the neighbours project strip of Options 1 to 4.
+describe('T5 task-519 the project strip on Options 1 to 4', () => {
+  const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
+  const STRIP = ['nbr.recent', 'nbr.swipe', 'nbr.scroll', 'nbr.projects'];
+  it('o1 to o4 carry the strip after the answer pair, each part on nbr_cards_<o>; o2 has no nbr.pointer; Options 5 to 8 have no strip', () => {
+    for (const id of ['o1', 'o2', 'o3', 'o4']) {
+      const ps = sec(table(), id);
+      const at = ps.findIndex((p) => p.role === 'nbr.recent');
+      expect(ps.slice(at).map((p) => [p.role, p.content ?? p.field, p.when]), id).toEqual([
+        ['nbr.recent', 'row.most_recent', `nbr_cards_${id}`], ['nbr.swipe', 'nbr.swipe_touch', `nbr_cards_${id}`], ['nbr.scroll', 'nbr.swipe_pointer', `nbr_cards_${id}`], ['nbr.projects', 'nbr_projects', `nbr_cards_${id}`],
+      ]);
+      expect(ps[at - 1]?.role, id).toBe('nbr.answer');
+      expect(ps.some((p) => p.role === 'nbr.pointer'), id).toBe(false);
+    }
+    for (const id of ['o5', 'o6', 'o7', 'o8']) expect(sec(table(), id).filter((p) => STRIP.includes(p.role)), id).toEqual([]);
+    expect(((table().kinds as Json).option as string[]).includes('nbr.pointer')).toBe(false);
+    expect((table().flags as string[]).filter((x) => x.startsWith('nbr_cards_'))).toEqual(['nbr_cards_o1', 'nbr_cards_o2', 'nbr_cards_o3', 'nbr_cards_o4']);
+  });
+  it('the words: Most recent, Swipe (touch) and Scroll (pointer), the arrow and its screen-reader word, Approved and Refused; no "Not yet" text in the strip', () => {
+    const t = pageTexts();
+    expect(['row.most_recent', 'nbr.swipe_touch', 'nbr.swipe_pointer', 'nbr.arrow', 'nbr.arrow_sr', 'nbr.decision.approved', 'nbr.decision.refused', 'nbr.permit_area'].map((k) => t[k]))
+      .toEqual(['Most recent', 'Swipe', 'Scroll', '→', 'to', 'Approved', 'Refused', 'Floor area on the City permit']);
+    expect([t['nbr.region'], t['nbr.var.allowed'], t['nbr.var.asked']]).toEqual(['Most recent nearby projects, {label}', '{what} allowed', '{what} asked']);
+  });
+  it('every target of the target map has a word; no two words are equal, none equals the permit label, and no word holds a digit', () => {
+    const targets = (JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/lib/coa-notices/target-map.json'), 'utf8')).entries as Json[]).map((e) => String(e.target));
+    expect(targets).toHaveLength(22);
+    const t = pageTexts();
+    const words = targets.map((x) => t[`nbr.target.${x}`]);
+    for (const [i, w] of words.entries()) expect(typeof w === 'string' && w !== '' && !/\d/.test(w), targets[i]).toBe(true);
+    expect(new Set(words).size).toBe(22);
+    expect(words).not.toContain(t['nbr.permit_area']);
+    expect(Object.keys(t).filter((k) => k.startsWith('nbr.target.')).sort()).toEqual(targets.map((x) => `nbr.target.${x}`).sort());
+  });
+  it('every card dropped (or no projects sent) with the flags false: no strip parts on o1 to o4; the answer sentence still built', () => {
+    const r = clone(response());
+    delete r.projects;
+    for (const o of ['o1', 'o2', 'o3', 'o4']) r.flags[`nbr_cards_${o}`] = false;
+    const tree = buildPage(r, reportCtx);
+    for (const id of ['o1', 'o2', 'o3', 'o4']) {
+      const ps = ((tree.sections as Json[]).find((x) => x.id === id) as Json).parts as Json[];
+      expect(ps.filter((p) => STRIP.includes(p.role) || p.role === 'nbr.region' || String(p.role).startsWith('nbr.card.')), id).toEqual([]);
+      expect(ps.filter((p) => p.role === 'nbr.answer'), id).toHaveLength(1);
     }
   });
 });

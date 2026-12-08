@@ -13,6 +13,10 @@ import {
   sanitizeTelHref,
   sanitizeWebsite,
 } from '@/features/leads/lib/format';
+import { formatCardValue, monthYear } from '@/lib/report-projection/format';
+import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
+import { M_TO_FT } from '@/lib/parcels/geometry';
+import { SQFT_PER_M2 } from '@/lib/report-projection/project';
 
 describe('formatDistance', () => {
   it('formats sub-1km distances in meters, rounded', () => {
@@ -217,5 +221,32 @@ describe('sanitizeTelHref', () => {
     expect(sanitizeTelHref('')).toBeNull();
     expect(sanitizeTelHref(null)).toBeNull();
     expect(sanitizeTelHref(undefined)).toBeNull();
+  });
+});
+
+// task-519 (MF-122 C1; RR-0705 "we need a standardized approach", RR-0706; docs/specs/02-web-admin/126_maxbld_surface_standard.md item 9 dated note 2026-12-08):
+// the neighbours project card forms of src/lib/report-projection/format.ts. Lengths and areas reuse len_ft_m_paren and area_sqft_m2_paren (pinned in their own
+// tests); one row per unit family here, and the month and year of a decision date.
+describe('task-519 the project card formats (monthYear, formatCardValue)', () => {
+  const v = (unit: string, n: number): string | null => formatCardValue(unit, n, SQFT_PER_M2, M_TO_FT);
+  it('monthYear: the month and year of an ISO day ("Mar 2026"); not a real day, or not a string, is null', () => {
+    expect(monthYear('2026-03-10', formatDateDmyFixed)).toBe('Mar 2026');
+    expect(monthYear('2025-09-01', formatDateDmyFixed)).toBe('Sep 2025');
+    expect(monthYear('2025-12-31', formatDateDmyFixed)).toBe('Dec 2025');
+    for (const bad of ['2026-02-30', '2026-13-01', '10 Mar 2026', '', null, 20260310]) expect(monthYear(bad, formatDateDmyFixed), String(bad)).toBeNull();
+  });
+  it('one row per unit family: m and cm (the length rule), m2 (the area rule), pct one decimal half-up with no trailing .0, ratio two decimals, whole counts', () => {
+    expect(v('m', 10)).toBe('32.8 ft (10.00 m)');
+    expect(v('cm', 120)).toBe('3.9 ft (1.20 m)');
+    expect(v('cm', 120)).toBe(v('m', 1.2));
+    expect(v('m2', 320)).toBe('3,444 sq ft (320 m²)');
+    expect([v('pct', 45), v('pct', 52.25), v('pct', 33.34), v('pct', 0)]).toEqual(['45%', '52.3%', '33.3%', '0%']);
+    expect([v('ratio', 0.6), v('ratio', 0.756), v('ratio', 1)]).toEqual(['0.60', '0.76', '1.00']);
+    expect([v('storeys', 3), v('spaces', 2), v('units', 1200)]).toEqual(['3', '2', '1,200']);
+  });
+  it('refused: a non-whole storey, space or unit count, a negative or non-finite value, and an unknown unit give null', () => {
+    for (const u of ['storeys', 'spaces', 'units']) expect(v(u, 2.5), u).toBeNull();
+    for (const n of [-1, Number.NaN, Number.POSITIVE_INFINITY]) expect(v('m', n), String(n)).toBeNull();
+    expect(v('sqm', 10)).toBeNull();
   });
 });

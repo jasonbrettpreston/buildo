@@ -78,8 +78,10 @@ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { buildPage } from '@/lib/surfaces/report/core';
 import { reportCtx } from '@/lib/surfaces/report/data';
 import { GET } from '@/app/api/parcels/lookup/route';
-import type { StoredRow, LotStamp } from '@/lib/report-projection/project';
-import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, makeNeighbourRow, makeNeighbourSettingRows, neighboursPoolAnswer, NO_NEIGHBOUR_SETTINGS, type NeighboursWorld, type StoredParcelRow } from './factories';
+import { projectStoredPage, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
+import { selectNeighbours, type NeighbourFamily, type NeighbourPermit, type NeighbourVariance } from '@/lib/report-projection/neighbours';
+import NEIGHBOURS_CONTRACT from '../../scripts/surfaces/_schema/coa-neighbours-contract.json';
+import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, makeNeighbourRow, makeNeighbourSettingRows, makeCoaNoticeVariance, makeCoaNeighbourPermit, neighboursPoolAnswer, NO_NEIGHBOUR_SETTINGS, type NeighboursWorld, type StoredParcelRow } from './factories';
 
 type Json = Record<string, unknown>;
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -158,7 +160,9 @@ const use = (lot: Lot): void => { poolQuery.mockImplementation(script(lot)); };
 // ---- the expected page, HAND-WRITTEN (not read from the admin producer): 248.05 m2 = 2,670 sq ft, 120 m2 = 1,292 sq ft, 395.6 m2 = 4,258 sq ft ----
 // (the same strings as the committed report goldens under src/tests/fixtures/report-page/ and the formatter pins in admin-report-preview-live.logic.test.ts)
 /** task-506 (MF-110 stage 2): the neighbours flag pair of the six family options when no answer is written (each pair a total function of one answer). */
-const NBR_UNREAD: Record<string, boolean> = Object.fromEntries(['o1', 'o2', 'o3', 'o4', 'o5', 'o7'].flatMap((o) => [[`nbr_read_${o}`, false], [`nbr_unread_${o}`, true]]));
+// task-519 (MF-122 C1; dated 2026-12-08): + the four strip flags nbr_cards_o1 to nbr_cards_o4, false when no answer is written (no strip); prior pin: the
+// twelve read/unread flags only, Object.fromEntries(['o1', 'o2', 'o3', 'o4', 'o5', 'o7'].flatMap((o) => [[nbr_read_o, false], [nbr_unread_o, true]])).
+const NBR_UNREAD: Record<string, boolean> = { ...Object.fromEntries(['o1', 'o2', 'o3', 'o4', 'o5', 'o7'].flatMap((o) => [[`nbr_read_${o}`, false], [`nbr_unread_${o}`, true]])), nbr_cards_o1: false, nbr_cards_o2: false, nbr_cards_o3: false, nbr_cards_o4: false };
 const EXPECTED_CURRENT = {
   page: 'v21',
   values: {
@@ -445,6 +449,111 @@ describe('T6n task-506 (MF-110 stage 2): the answer to "Did the neighbours build
     const r = (await read({ ...CURRENT_LOT, neighbours: world(rowsOf(3, 1)) })) as unknown as Json;
     const page = buildPage({ ...r, hidden: ['o1'] }, reportCtx);
     expect((page.sections as Json[]).some((x) => x.id === 'o1')).toBe(false);
+  });
+});
+
+// task-519 (MF-122 C1; RR-0867 item 2, RR-0655 item 2 "Add it? if we have it", RR-0657 "yes leave off", RR-0685 and RR-0686 Q5, RR-0705, RR-0706): the
+// neighbours project cards in the customer read: response.projects for Options 1 to 4 (never a value), the strip flags nbr_cards_<o> from the list sent, and
+// the lineage counts of what the builder left off. The rows are planted with the typed factories (makeNeighbourRow, makeCoaNoticeVariance, makeCoaNeighbourPermit).
+describe('T2 task-519 (MF-122): the neighbours project cards in the customer read', () => {
+  beforeEach(() => { live.on = true; });
+  type Card = { address: string; decision: string; date?: string; desc?: string; area?: string; lines?: { label: string; from: string; to: string }[] };
+  type Resp = { values: Json; flags: Record<string, boolean>; projects?: Record<string, { region: string; cards: Card[] }> };
+  const world = (rows: ReturnType<typeof makeNeighbourRow>[], cardsMax = 10): NeighboursWorld => ({ settings: makeNeighbourSettingRows({ nearby_coa_cards_max: cardsMax }), centroid: { lat: 43.7, lng: -79.4 }, today: '2026-12-04', rows });
+  /** One stored variance item as the neighbours read hands it over, from the typed notice-variance row. */
+  const item = (o: Partial<ReturnType<typeof makeCoaNoticeVariance>> = {}): NeighbourVariance => {
+    const v = makeCoaNoticeVariance({ target: 'height_m', decision: 'approved', required_value: 10, required_unit: 'm', proposed_value: 10.9, proposed_unit: 'm', ...o });
+    return { target: v.target, target_status: v.target_status, parse_status: v.parse_status, decision: v.decision, required_value: v.required_value, required_unit: v.required_unit, proposed_value: v.proposed_value, proposed_unit: v.proposed_unit, retired_at: null };
+  };
+  const permit = (sqm: number | null): NeighbourPermit => { const p = makeCoaNeighbourPermit({ residential_sqm: sqm }); return { permit_num: p.permit_num, residential_sqm: p.residential_sqm, work: p.work }; };
+  const read = async (lot: Lot): Promise<Resp> => {
+    poolQuery.mockImplementation(script(lot));
+    return (await readCustomerPageResponse(REF)) as unknown as Resp;
+  };
+  const one = async (row: Partial<ReturnType<typeof makeNeighbourRow>>): Promise<Card | undefined> => (await read({ ...CURRENT_LOT, neighbours: world([makeNeighbourRow(row)]) })).projects?.o1?.cards[0];
+  it('cards on Options 1 to 4, newest first, at most cards_max, Option 2 equal to Option 1; each count is min(approved plus refused, cards_max) of the same rows', async () => {
+    const det = Array.from({ length: 12 }, (_, i) => makeNeighbourRow({ application_number: `D${i}`, address: `${i + 1} Det Ave`, decision_date: `2025-${String(i + 1).padStart(2, '0')}-01`, decision: i % 3 === 0 ? 'Refused' : 'Approved' }));
+    const plex = [makeNeighbourRow({ application_number: 'H1', address: '1 Plex Ave', structure_type: '3+ Unit - Detached' })];
+    const suite = [makeNeighbourRow({ application_number: 'S1', address: '1 Suite Ave', structure_type: '2 Unit - Detached' }), makeNeighbourRow({ application_number: 'S2', address: '2 Suite Ave', structure_type: '2 Unit - Detached', decision_date: '2024-06-01' })];
+    const r = await read({ ...CURRENT_LOT, neighbours: world([...det, ...plex, ...suite], 10) });
+    const p = r.projects ?? {};
+    expect(Object.keys(p).sort()).toEqual(['o1', 'o2', 'o3', 'o4']);
+    expect(p.o1?.cards.map((c) => c.address)).toEqual(['12 Det Ave', '11 Det Ave', '10 Det Ave', '9 Det Ave', '8 Det Ave', '7 Det Ave', '6 Det Ave', '5 Det Ave', '4 Det Ave', '3 Det Ave']);
+    expect(p.o2?.cards).toEqual(p.o1?.cards);
+    expect([p.o1?.region, p.o2?.region, p.o4?.region]).toEqual(['Most recent nearby projects, Option 1', 'Most recent nearby projects, Option 2', 'Most recent nearby projects, Option 4']);
+    expect([p.o3?.cards.length, p.o4?.cards.map((c) => c.address)]).toEqual([1, ['2 Suite Ave', '1 Suite Ave']]);
+    expect(p.o1?.cards[0]).toMatchObject({ decision: 'nbr.decision.approved', date: 'Dec 2025' });
+    expect(p.o1?.cards[2]).toMatchObject({ decision: 'nbr.decision.refused', date: 'Oct 2025' });
+    for (const o of ['o1', 'o2', 'o3', 'o4']) expect(r.flags[`nbr_cards_${o}`], o).toBe(true);
+    const three = await read({ ...CURRENT_LOT, neighbours: world(det, 3) });
+    expect(three.projects?.o1?.cards).toHaveLength(3);
+    expect(String(three.values['o1.nbr.answer'])).toContain('At least 8 nearby applications');
+    expect(Object.keys(r.values).filter((k) => k.endsWith('.nbr.projects'))).toEqual([]);
+  });
+  it('each line is labelled by the ITEM decision: an Approved card prints "allowed" and "asked"; both units by the one length and area rules; the floor area of the linked permit', async () => {
+    const c = await one({ decision_date: '2026-03-10', variances: [item(), item({ target: 'side_setback_m', decision: 'refused', required_value: 1.2, proposed_value: 0.9 })], permits: [permit(320)] });
+    expect(c).toEqual({
+      address: '12 Test Ave', decision: 'nbr.decision.approved', date: 'Mar 2026', desc: 'To construct a new two-storey detached house.', area: '3,444 sq ft (320 m²)',
+      lines: [{ label: 'Height allowed', from: '32.8 ft (10.00 m)', to: '35.8 ft (10.90 m)' }, { label: 'Side yard asked', from: '3.9 ft (1.20 m)', to: '3.0 ft (0.90 m)' }],
+    });
+  });
+  it('a Refused card: its refused items print "asked" and a granted item on it is left off', async () => {
+    const c = await one({ decision: 'Refused', variances: [item({ target: 'rear_setback_m', decision: 'refused', required_value: 7.5, proposed_value: 6 }), item({ decision: 'approved' })] });
+    expect(c?.decision).toBe('nbr.decision.refused');
+    expect(c?.lines).toEqual([{ label: 'Rear yard asked', from: '24.6 ft (7.50 m)', to: '19.7 ft (6.00 m)' }]);
+  });
+  it('an item whose decision is unknown or pending, a target with no word, a non-whole storey count, equal from and to strings, and a duplicate item: each line is left off; the card stays', async () => {
+    const c = await one({ variances: [item({ decision: 'unknown' }), item({ decision: 'pending' }), item({ target: 'no_such_target' }), item({ target: 'height_storeys', required_unit: 'storeys', proposed_unit: 'storeys', required_value: 2, proposed_value: 2.5 }),
+      item({ required_value: 10, proposed_value: 10.001 }), item({ target: 'fsi', required_unit: 'ratio', proposed_unit: 'ratio', required_value: 0.6, proposed_value: 0.75 }), item({ target: 'fsi', required_unit: 'ratio', proposed_unit: 'ratio', required_value: 0.6, proposed_value: 0.75 })] });
+    expect(c?.address).toBe('12 Test Ave');
+    expect(c?.lines).toEqual([{ label: 'Floor space index allowed', from: '0.60', to: '0.75' }]);
+  });
+  it('no line when nothing is stored, an empty description left off, no floor area without a linked permit or under 1 m²; no cost and no link travel', async () => {
+    for (const permits of [[], [permit(0.4)], [permit(null)]]) {
+      const c = await one({ description: '   ', variances: [], permits });
+      expect(c).toEqual({ address: '12 Test Ave', decision: 'nbr.decision.approved', date: 'May 2024' });
+    }
+  });
+  it('a decision date after the DB today: the date is left off, the card stays', async () => {
+    const c = await one({ decision_date: '2027-01-15' });
+    expect(c?.date).toBeUndefined();
+    expect(c?.address).toBe('12 Test Ave');
+  });
+  it('every card addressless: no projects, every strip flag false, and the answer sentence still served', async () => {
+    const r = await read({ ...CURRENT_LOT, neighbours: world([makeNeighbourRow({ address: null }), makeNeighbourRow({ application_number: 'B2', address: '  ' })]) });
+    expect(r.projects).toBeUndefined();
+    for (const o of ['o1', 'o2', 'o3', 'o4']) expect(r.flags[`nbr_cards_${o}`], o).toBe(false);
+    expect(String(r.values['o1.nbr.answer'])).toContain('At least 2 nearby applications');
+  });
+  it('bad settings or a thrown read: no projects and every strip flag false; the report still serves', async () => {
+    for (const nb of [NO_NEIGHBOUR_SETTINGS, 'throws' as const]) {
+      const r = await read({ ...CURRENT_LOT, neighbours: nb });
+      expect(r.projects).toBeUndefined();
+      expect(r.flags).toMatchObject({ nbr_cards_o1: false, nbr_cards_o2: false, nbr_cards_o3: false, nbr_cards_o4: false });
+      expect(r.values['o1.size.value']).toBe('2,670');
+    }
+  });
+  // task-519 output review round 1 fold (grounder Sonnet-Rule-OG519, out-code-review-p4#4, LOW): a decision date that is not a real day is left off and counted too.
+  it('a decision date that is not a real day (1999-02-30): no date on the card, counted in dates_dropped', () => {
+    const c = NEIGHBOURS_CONTRACT as unknown as { families: Array<Omit<NeighbourFamily, 'reach_m'>>; patterns: { approved: string; refused: string } };
+    const result = selectNeighbours({ rows: [makeNeighbourRow({ decision_date: '1999-02-30' })], families: c.families.map((f) => ({ ...f, reach_m: 400 })), approved: c.patterns.approved, refused: c.patterns.refused, since: null, cardsMax: 10, subjectId: 1 });
+    const { response, lineage } = projectStoredPage({ lot: { id: 1, parcel_id: 'P', address: null, zoning: null, columns: {} }, stamp: makeLotStamp(), rows: [], current: CURRENT_SEED_SHAS, neighbours: { status: 'read', result, reach_m: { detached: 400, houseplex: 400, secondary_suite: 400, rear_suite: 400, renovation_expand: 400 }, since: null, today: '2026-12-04' } });
+    expect(response.projects?.o1?.cards[0]?.date).toBeUndefined();
+    expect(response.projects?.o1?.cards[0]?.address).toBe('12 Test Ave');
+    expect(lineage.projects.o1).toEqual({ cards_dropped: 0, lines_dropped: 0, dates_dropped: 1 });
+  });
+  it('the lineage counts the cards, lines and dates the builder left off, per strip option', () => {
+    const c = NEIGHBOURS_CONTRACT as unknown as { families: Array<Omit<NeighbourFamily, 'reach_m'>>; patterns: { approved: string; refused: string } };
+    const rows = [
+      makeNeighbourRow({ application_number: 'L1', address: null }),
+      makeNeighbourRow({ application_number: 'L2', decision: 'Refused', decision_date: '2027-02-01', variances: [item(), item({ decision: 'unknown' }), item({ target: 'side_setback_m', decision: 'refused', required_value: 1.2, proposed_value: 0.9 })] }),
+    ];
+    const result = selectNeighbours({ rows, families: c.families.map((f) => ({ ...f, reach_m: 400 })), approved: c.patterns.approved, refused: c.patterns.refused, since: null, cardsMax: 10, subjectId: 1 });
+    const { response, lineage } = projectStoredPage({ lot: { id: 1, parcel_id: 'P', address: null, zoning: null, columns: {} }, stamp: makeLotStamp(), rows: [], current: CURRENT_SEED_SHAS, neighbours: { status: 'read', result, reach_m: { detached: 400, houseplex: 400, secondary_suite: 400, rear_suite: 400, renovation_expand: 400 }, since: null, today: '2026-12-04' } });
+    // the unknown item never reaches the builder (selectNeighbours keeps granted and refused items only); the granted item on the Refused card is counted here.
+    expect(lineage.projects.o1).toEqual({ cards_dropped: 1, lines_dropped: 1, dates_dropped: 1 });
+    expect(response.projects?.o1?.cards).toEqual([{ address: '12 Test Ave', decision: 'nbr.decision.refused', desc: 'To construct a new two-storey detached house.', lines: [{ label: 'Side yard asked', from: '3.9 ft (1.20 m)', to: '3.0 ft (0.90 m)' }] }]);
+    expect(lineage.projects.o3).toEqual({ cards_dropped: 0, lines_dropped: 0, dates_dropped: 0 });
   });
 });
 

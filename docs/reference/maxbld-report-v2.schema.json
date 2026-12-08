@@ -1075,12 +1075,23 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "nbr_answer"
+                  "nbr_answer",
+                  "nbr_projects"
                 ],
                 "properties": {
                   "nbr_answer": {
                     "description": "Did the neighbours build bigger",
                     "x-source": "coa_neighbours:answer",
+                    "x-status": "live",
+                    "x-render": "rendered",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "nbr_projects": {
+                    "description": "Most recent nearby projects",
+                    "x-source": "coa_neighbours:projects",
                     "x-status": "live",
                     "x-render": "rendered",
                     "type": [

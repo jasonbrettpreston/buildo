@@ -108,6 +108,10 @@
       "nbr_unread_o5": false,
       "nbr_read_o7": true,
       "nbr_unread_o7": false,
+      "nbr_cards_o1": true,
+      "nbr_cards_o2": true,
+      "nbr_cards_o3": true,
+      "nbr_cards_o4": true,
       "yard_o1": true,
       "yard_o2": true,
       "sheet_o1": true,
@@ -117,6 +121,240 @@
       "exception_o1": true,
       "exception_o2": true,
       "width_o2": true
+    },
+    "projects": {
+      "o1": {
+        "region": "Most recent nearby projects, Option 1",
+        "cards": [
+          {
+            "address": "12 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Mar 2026",
+            "desc": "Construct a two-storey rear addition.",
+            "lines": [
+              {
+                "label": "Height allowed",
+                "from": "32.8 ft (10.00 m)",
+                "to": "35.8 ft (10.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "18 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Jan 2026",
+            "desc": "Construct a second-storey addition.",
+            "lines": [
+              {
+                "label": "Side yard allowed",
+                "from": "3.9 ft (1.20 m)",
+                "to": "3.0 ft (0.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "25 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Nov 2025",
+            "desc": "Construct a new detached house.",
+            "area": "3,444 sq ft (320 m²)",
+            "lines": [
+              {
+                "label": "Floor space index allowed",
+                "from": "0.60",
+                "to": "0.75"
+              }
+            ]
+          },
+          {
+            "address": "31 Sample Avenue",
+            "decision": "nbr.decision.refused",
+            "date": "Aug 2025",
+            "desc": "Construct a rear deck and addition.",
+            "lines": [
+              {
+                "label": "Rear yard asked",
+                "from": "24.6 ft (7.50 m)",
+                "to": "19.7 ft (6.00 m)"
+              }
+            ]
+          }
+        ]
+      },
+      "o2": {
+        "region": "Most recent nearby projects, Option 2",
+        "cards": [
+          {
+            "address": "12 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Mar 2026",
+            "desc": "Construct a two-storey rear addition.",
+            "lines": [
+              {
+                "label": "Height allowed",
+                "from": "32.8 ft (10.00 m)",
+                "to": "35.8 ft (10.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "18 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Jan 2026",
+            "desc": "Construct a second-storey addition.",
+            "lines": [
+              {
+                "label": "Side yard allowed",
+                "from": "3.9 ft (1.20 m)",
+                "to": "3.0 ft (0.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "25 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Nov 2025",
+            "desc": "Construct a new detached house.",
+            "area": "3,444 sq ft (320 m²)",
+            "lines": [
+              {
+                "label": "Floor space index allowed",
+                "from": "0.60",
+                "to": "0.75"
+              }
+            ]
+          },
+          {
+            "address": "31 Sample Avenue",
+            "decision": "nbr.decision.refused",
+            "date": "Aug 2025",
+            "desc": "Construct a rear deck and addition.",
+            "lines": [
+              {
+                "label": "Rear yard asked",
+                "from": "24.6 ft (7.50 m)",
+                "to": "19.7 ft (6.00 m)"
+              }
+            ]
+          }
+        ]
+      },
+      "o3": {
+        "region": "Most recent nearby projects, Option 3",
+        "cards": [
+          {
+            "address": "12 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Mar 2026",
+            "desc": "Construct a two-storey rear addition.",
+            "lines": [
+              {
+                "label": "Height allowed",
+                "from": "32.8 ft (10.00 m)",
+                "to": "35.8 ft (10.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "18 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Jan 2026",
+            "desc": "Construct a second-storey addition.",
+            "lines": [
+              {
+                "label": "Side yard allowed",
+                "from": "3.9 ft (1.20 m)",
+                "to": "3.0 ft (0.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "25 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Nov 2025",
+            "desc": "Construct a new detached house.",
+            "area": "3,444 sq ft (320 m²)",
+            "lines": [
+              {
+                "label": "Floor space index allowed",
+                "from": "0.60",
+                "to": "0.75"
+              }
+            ]
+          },
+          {
+            "address": "31 Sample Avenue",
+            "decision": "nbr.decision.refused",
+            "date": "Aug 2025",
+            "desc": "Construct a rear deck and addition.",
+            "lines": [
+              {
+                "label": "Rear yard asked",
+                "from": "24.6 ft (7.50 m)",
+                "to": "19.7 ft (6.00 m)"
+              }
+            ]
+          }
+        ]
+      },
+      "o4": {
+        "region": "Most recent nearby projects, Option 4",
+        "cards": [
+          {
+            "address": "12 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Mar 2026",
+            "desc": "Construct a two-storey rear addition.",
+            "lines": [
+              {
+                "label": "Height allowed",
+                "from": "32.8 ft (10.00 m)",
+                "to": "35.8 ft (10.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "18 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Jan 2026",
+            "desc": "Construct a second-storey addition.",
+            "lines": [
+              {
+                "label": "Side yard allowed",
+                "from": "3.9 ft (1.20 m)",
+                "to": "3.0 ft (0.90 m)"
+              }
+            ]
+          },
+          {
+            "address": "25 Sample Avenue",
+            "decision": "nbr.decision.approved",
+            "date": "Nov 2025",
+            "desc": "Construct a new detached house.",
+            "area": "3,444 sq ft (320 m²)",
+            "lines": [
+              {
+                "label": "Floor space index allowed",
+                "from": "0.60",
+                "to": "0.75"
+              }
+            ]
+          },
+          {
+            "address": "31 Sample Avenue",
+            "decision": "nbr.decision.refused",
+            "date": "Aug 2025",
+            "desc": "Construct a rear deck and addition.",
+            "lines": [
+              {
+                "label": "Rear yard asked",
+                "from": "24.6 ft (7.50 m)",
+                "to": "19.7 ft (6.00 m)"
+              }
+            ]
+          }
+        ]
+      }
     },
     "hidden": [
       "o1"
@@ -1259,11 +1497,323 @@
             "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
           },
           {
-            "role": "nbr.pointer",
-            "brief": "B16",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
+            "role": "nbr.recent",
+            "brief": "B15",
+            "kind": "content",
+            "content": "row.most_recent",
+            "text": "Most recent"
+          },
+          {
+            "role": "nbr.swipe",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.swipe_touch",
+            "text": "Swipe"
+          },
+          {
+            "role": "nbr.scroll",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.swipe_pointer",
+            "text": "Scroll"
+          },
+          {
+            "role": "nbr.region",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.region",
+            "text": "Most recent nearby projects, Option 2"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "12 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Mar 2026"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a two-storey rear addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Height allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "32.8 ft (10.00 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "35.8 ft (10.90 m)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "18 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Jan 2026"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a second-storey addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Side yard allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3.9 ft (1.20 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3.0 ft (0.90 m)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "25 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Nov 2025"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a new detached house."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Floor space index allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "0.60"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "0.75"
+          },
+          {
+            "role": "nbr.card.area_label",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.permit_area",
+            "text": "Floor area on the City permit"
+          },
+          {
+            "role": "nbr.card.area",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3,444 sq ft (320 m²)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "31 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.decision.refused",
+            "text": "Refused"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Aug 2025"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a rear deck and addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Rear yard asked"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "24.6 ft (7.50 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "19.7 ft (6.00 m)"
           }
         ]
       },
@@ -1849,6 +2399,325 @@
             "key": "o3.nbr.answer",
             "rule": "neighbours_answer",
             "text": "At least 3 nearby applications to build bigger were approved within 3,280.8 ft (1,000.00 m), some with conditions. 1 were refused."
+          },
+          {
+            "role": "nbr.recent",
+            "brief": "B15",
+            "kind": "content",
+            "content": "row.most_recent",
+            "text": "Most recent"
+          },
+          {
+            "role": "nbr.swipe",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.swipe_touch",
+            "text": "Swipe"
+          },
+          {
+            "role": "nbr.scroll",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.swipe_pointer",
+            "text": "Scroll"
+          },
+          {
+            "role": "nbr.region",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.region",
+            "text": "Most recent nearby projects, Option 3"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "12 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Mar 2026"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a two-storey rear addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Height allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "32.8 ft (10.00 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "35.8 ft (10.90 m)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "18 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Jan 2026"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a second-storey addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Side yard allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3.9 ft (1.20 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3.0 ft (0.90 m)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "25 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Nov 2025"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a new detached house."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Floor space index allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "0.60"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "0.75"
+          },
+          {
+            "role": "nbr.card.area_label",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.permit_area",
+            "text": "Floor area on the City permit"
+          },
+          {
+            "role": "nbr.card.area",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3,444 sq ft (320 m²)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "31 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.decision.refused",
+            "text": "Refused"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Aug 2025"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a rear deck and addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Rear yard asked"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "24.6 ft (7.50 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "19.7 ft (6.00 m)"
           }
         ]
       },
@@ -1964,6 +2833,325 @@
             "key": "o4.nbr.answer",
             "rule": "neighbours_answer",
             "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
+          },
+          {
+            "role": "nbr.recent",
+            "brief": "B15",
+            "kind": "content",
+            "content": "row.most_recent",
+            "text": "Most recent"
+          },
+          {
+            "role": "nbr.swipe",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.swipe_touch",
+            "text": "Swipe"
+          },
+          {
+            "role": "nbr.scroll",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.swipe_pointer",
+            "text": "Scroll"
+          },
+          {
+            "role": "nbr.region",
+            "brief": "B15",
+            "kind": "content",
+            "content": "nbr.region",
+            "text": "Most recent nearby projects, Option 4"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "12 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Mar 2026"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a two-storey rear addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Height allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "32.8 ft (10.00 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.1",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.1",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "35.8 ft (10.90 m)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "18 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Jan 2026"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a second-storey addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Side yard allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3.9 ft (1.20 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.2",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.2",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3.0 ft (0.90 m)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "25 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.decision.approved",
+            "text": "Approved"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Nov 2025"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a new detached house."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Floor space index allowed"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "0.60"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "0.75"
+          },
+          {
+            "role": "nbr.card.area_label",
+            "brief": "B15.3",
+            "kind": "content",
+            "content": "nbr.permit_area",
+            "text": "Floor area on the City permit"
+          },
+          {
+            "role": "nbr.card.area",
+            "brief": "B15.3",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "3,444 sq ft (320 m²)"
+          },
+          {
+            "role": "nbr.card.address",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "31 Sample Avenue"
+          },
+          {
+            "role": "nbr.card.decision",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.decision.refused",
+            "text": "Refused"
+          },
+          {
+            "role": "nbr.card.date",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Aug 2025"
+          },
+          {
+            "role": "nbr.card.desc",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Construct a rear deck and addition."
+          },
+          {
+            "role": "nbr.card.row.label",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "Rear yard asked"
+          },
+          {
+            "role": "nbr.card.row.from",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "24.6 ft (7.50 m)"
+          },
+          {
+            "role": "nbr.card.row.arrow",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.arrow",
+            "text": "→"
+          },
+          {
+            "role": "nbr.card.row.arrow_sr",
+            "brief": "B15.4",
+            "kind": "content",
+            "content": "nbr.arrow_sr",
+            "text": "to"
+          },
+          {
+            "role": "nbr.card.row.to",
+            "brief": "B15.4",
+            "kind": "value",
+            "field": "nbr_projects",
+            "rule": "neighbours_cards",
+            "text": "19.7 ft (6.00 m)"
           }
         ]
       },
@@ -4178,14 +5366,652 @@
                           ]
                         },
                         {
-                          "component": "Text",
+                          "component": "View",
                           "props": {
-                            "key": "o2-nbr-pointer",
-                            "className": "mb-[8px] text-[13px] leading-[18px] font-normal text-report-quiet text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                            "key": "o2-nbr-recent",
+                            "className": "mt-[4px] flex-row items-center justify-between border-t border-report-outer-border pt-[10px]"
                           },
                           "children": [
                             {
-                              "part": "o2.107.nbr.pointer"
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-nbr-recent-text",
+                                "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-report-dim"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.107.nbr.recent"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "View",
+                              "props": {
+                                "key": "o2-nbr-swipe-row",
+                                "className": "flex-row items-center gap-[4px]",
+                                "accessibilityElementsHidden": true,
+                                "importantForAccessibility": "no-hide-descendants"
+                              },
+                              "children": [
+                                {
+                                  "component": "Text",
+                                  "props": {
+                                    "key": "o2-nbr-swipe",
+                                    "className": "text-[12px] leading-[16px] font-normal text-report-quiet"
+                                  },
+                                  "children": [
+                                    {
+                                      "part": "o2.108.nbr.swipe"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "component": "Svg",
+                                  "props": {
+                                    "key": "o2-nbr-chevron",
+                                    "viewBox": "0 0 24 24",
+                                    "width": "14",
+                                    "height": "14"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "SvgLine",
+                                      "props": {
+                                        "key": "o2-nbr-chevron-a",
+                                        "x1": "9",
+                                        "y1": "6",
+                                        "x2": "15",
+                                        "y2": "12",
+                                        "stroke": "#655f55",
+                                        "strokeWidth": "2"
+                                      },
+                                      "children": []
+                                    },
+                                    {
+                                      "component": "SvgLine",
+                                      "props": {
+                                        "key": "o2-nbr-chevron-b",
+                                        "x1": "15",
+                                        "y1": "12",
+                                        "x2": "9",
+                                        "y2": "18",
+                                        "stroke": "#655f55",
+                                        "strokeWidth": "2"
+                                      },
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "ScrollView",
+                          "props": {
+                            "key": "o2-nbr-strip",
+                            "testID": "report-o2-nbr-strip",
+                            "horizontal": true,
+                            "showsHorizontalScrollIndicator": false,
+                            "accessibilityLabel": {
+                              "part": "o2.110.nbr.region"
+                            },
+                            "className": "mx-[-2px]"
+                          },
+                          "children": [
+                            {
+                              "component": "View",
+                              "props": {
+                                "key": "o2-nbr-strip-row",
+                                "className": "flex-row items-start gap-[10px] pr-[24px]"
+                              },
+                              "children": [
+                                {
+                                  "component": "View",
+                                  "props": {
+                                    "key": "o2-B15.1",
+                                    "testID": "report-o2-nbr-card-B15.1",
+                                    "className": "w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o2-B15.1-address",
+                                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o2.111.nbr.card.address"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o2-B15.1-meta",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.1-decision",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.112.nbr.card.decision"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.1-date",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.113.nbr.card.date"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o2-B15.1-desc",
+                                        "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                        "numberOfLines": 3
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o2.114.nbr.card.desc"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o2-B15.1-line-115",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.1-label-115",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.115.nbr.card.row.label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.1-from-115",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.116.nbr.card.row.from"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.1-arrow-115",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                            "accessibilityLabel": {
+                                              "part": "o2.118.nbr.card.row.arrow_sr"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.117.nbr.card.row.arrow"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.1-to-115",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.119.nbr.card.row.to"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "component": "View",
+                                  "props": {
+                                    "key": "o2-B15.2",
+                                    "testID": "report-o2-nbr-card-B15.2",
+                                    "className": "w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o2-B15.2-address",
+                                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o2.120.nbr.card.address"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o2-B15.2-meta",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.2-decision",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.121.nbr.card.decision"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.2-date",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.122.nbr.card.date"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o2-B15.2-desc",
+                                        "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                        "numberOfLines": 3
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o2.123.nbr.card.desc"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o2-B15.2-line-124",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.2-label-124",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.124.nbr.card.row.label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.2-from-124",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.125.nbr.card.row.from"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.2-arrow-124",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                            "accessibilityLabel": {
+                                              "part": "o2.127.nbr.card.row.arrow_sr"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.126.nbr.card.row.arrow"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.2-to-124",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.128.nbr.card.row.to"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "component": "View",
+                                  "props": {
+                                    "key": "o2-B15.3",
+                                    "testID": "report-o2-nbr-card-B15.3",
+                                    "className": "w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o2-B15.3-address",
+                                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o2.129.nbr.card.address"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o2-B15.3-meta",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.3-decision",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.130.nbr.card.decision"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.3-date",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.131.nbr.card.date"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o2-B15.3-desc",
+                                        "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                        "numberOfLines": 3
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o2.132.nbr.card.desc"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o2-B15.3-line-133",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.3-label-133",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.133.nbr.card.row.label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.3-from-133",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.134.nbr.card.row.from"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.3-arrow-133",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                            "accessibilityLabel": {
+                                              "part": "o2.136.nbr.card.row.arrow_sr"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.135.nbr.card.row.arrow"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.3-to-133",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.137.nbr.card.row.to"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o2-B15.3-area",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.3-area-label",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.138.nbr.card.area_label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.3-area-value",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.139.nbr.card.area"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "component": "View",
+                                  "props": {
+                                    "key": "o2-B15.4",
+                                    "testID": "report-o2-nbr-card-B15.4",
+                                    "className": "w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o2-B15.4-address",
+                                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o2.140.nbr.card.address"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o2-B15.4-meta",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.4-decision",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.141.nbr.card.decision"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.4-date",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.142.nbr.card.date"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o2-B15.4-desc",
+                                        "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                        "numberOfLines": 3
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o2.143.nbr.card.desc"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o2-B15.4-line-144",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.4-label-144",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.144.nbr.card.row.label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.4-from-144",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.145.nbr.card.row.from"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.4-arrow-144",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                            "accessibilityLabel": {
+                                              "part": "o2.147.nbr.card.row.arrow_sr"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.146.nbr.card.row.arrow"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o2-B15.4-to-144",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o2.148.nbr.card.row.to"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -4788,6 +6614,656 @@
                               "part": "o3.71.nbr.answer"
                             }
                           ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o3-nbr-recent",
+                            "className": "mt-[4px] flex-row items-center justify-between border-t border-report-outer-border pt-[10px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o3-nbr-recent-text",
+                                "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-report-dim"
+                              },
+                              "children": [
+                                {
+                                  "part": "o3.72.nbr.recent"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "View",
+                              "props": {
+                                "key": "o3-nbr-swipe-row",
+                                "className": "flex-row items-center gap-[4px]",
+                                "accessibilityElementsHidden": true,
+                                "importantForAccessibility": "no-hide-descendants"
+                              },
+                              "children": [
+                                {
+                                  "component": "Text",
+                                  "props": {
+                                    "key": "o3-nbr-swipe",
+                                    "className": "text-[12px] leading-[16px] font-normal text-report-quiet"
+                                  },
+                                  "children": [
+                                    {
+                                      "part": "o3.73.nbr.swipe"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "component": "Svg",
+                                  "props": {
+                                    "key": "o3-nbr-chevron",
+                                    "viewBox": "0 0 24 24",
+                                    "width": "14",
+                                    "height": "14"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "SvgLine",
+                                      "props": {
+                                        "key": "o3-nbr-chevron-a",
+                                        "x1": "9",
+                                        "y1": "6",
+                                        "x2": "15",
+                                        "y2": "12",
+                                        "stroke": "#655f55",
+                                        "strokeWidth": "2"
+                                      },
+                                      "children": []
+                                    },
+                                    {
+                                      "component": "SvgLine",
+                                      "props": {
+                                        "key": "o3-nbr-chevron-b",
+                                        "x1": "15",
+                                        "y1": "12",
+                                        "x2": "9",
+                                        "y2": "18",
+                                        "stroke": "#655f55",
+                                        "strokeWidth": "2"
+                                      },
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "ScrollView",
+                          "props": {
+                            "key": "o3-nbr-strip",
+                            "testID": "report-o3-nbr-strip",
+                            "horizontal": true,
+                            "showsHorizontalScrollIndicator": false,
+                            "accessibilityLabel": {
+                              "part": "o3.75.nbr.region"
+                            },
+                            "className": "mx-[-2px]"
+                          },
+                          "children": [
+                            {
+                              "component": "View",
+                              "props": {
+                                "key": "o3-nbr-strip-row",
+                                "className": "flex-row items-start gap-[10px] pr-[24px]"
+                              },
+                              "children": [
+                                {
+                                  "component": "View",
+                                  "props": {
+                                    "key": "o3-B15.1",
+                                    "testID": "report-o3-nbr-card-B15.1",
+                                    "className": "w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o3-B15.1-address",
+                                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o3.76.nbr.card.address"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o3-B15.1-meta",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.1-decision",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.77.nbr.card.decision"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.1-date",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.78.nbr.card.date"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o3-B15.1-desc",
+                                        "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                        "numberOfLines": 3
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o3.79.nbr.card.desc"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o3-B15.1-line-80",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.1-label-80",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.80.nbr.card.row.label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.1-from-80",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.81.nbr.card.row.from"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.1-arrow-80",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                            "accessibilityLabel": {
+                                              "part": "o3.83.nbr.card.row.arrow_sr"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.82.nbr.card.row.arrow"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.1-to-80",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.84.nbr.card.row.to"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "component": "View",
+                                  "props": {
+                                    "key": "o3-B15.2",
+                                    "testID": "report-o3-nbr-card-B15.2",
+                                    "className": "w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o3-B15.2-address",
+                                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o3.85.nbr.card.address"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o3-B15.2-meta",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.2-decision",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.86.nbr.card.decision"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.2-date",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.87.nbr.card.date"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o3-B15.2-desc",
+                                        "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                        "numberOfLines": 3
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o3.88.nbr.card.desc"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o3-B15.2-line-89",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.2-label-89",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.89.nbr.card.row.label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.2-from-89",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.90.nbr.card.row.from"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.2-arrow-89",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                            "accessibilityLabel": {
+                                              "part": "o3.92.nbr.card.row.arrow_sr"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.91.nbr.card.row.arrow"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.2-to-89",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.93.nbr.card.row.to"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "component": "View",
+                                  "props": {
+                                    "key": "o3-B15.3",
+                                    "testID": "report-o3-nbr-card-B15.3",
+                                    "className": "w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o3-B15.3-address",
+                                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o3.94.nbr.card.address"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o3-B15.3-meta",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.3-decision",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.95.nbr.card.decision"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.3-date",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.96.nbr.card.date"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o3-B15.3-desc",
+                                        "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                        "numberOfLines": 3
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o3.97.nbr.card.desc"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o3-B15.3-line-98",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.3-label-98",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.98.nbr.card.row.label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.3-from-98",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.99.nbr.card.row.from"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.3-arrow-98",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                            "accessibilityLabel": {
+                                              "part": "o3.101.nbr.card.row.arrow_sr"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.100.nbr.card.row.arrow"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.3-to-98",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.102.nbr.card.row.to"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o3-B15.3-area",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.3-area-label",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.103.nbr.card.area_label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.3-area-value",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.104.nbr.card.area"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "component": "View",
+                                  "props": {
+                                    "key": "o3-B15.4",
+                                    "testID": "report-o3-nbr-card-B15.4",
+                                    "className": "w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o3-B15.4-address",
+                                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o3.105.nbr.card.address"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o3-B15.4-meta",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.4-decision",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.106.nbr.card.decision"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.4-date",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.107.nbr.card.date"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o3-B15.4-desc",
+                                        "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                        "numberOfLines": 3
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o3.108.nbr.card.desc"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o3-B15.4-line-109",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.4-label-109",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.109.nbr.card.row.label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.4-from-109",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.110.nbr.card.row.from"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.4-arrow-109",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                            "accessibilityLabel": {
+                                              "part": "o3.112.nbr.card.row.arrow_sr"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.111.nbr.card.row.arrow"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o3-B15.4-to-109",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o3.113.nbr.card.row.to"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -5087,6 +7563,656 @@
                           "children": [
                             {
                               "part": "o4.13.nbr.answer"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o4-nbr-recent",
+                            "className": "mt-[4px] flex-row items-center justify-between border-t border-report-outer-border pt-[10px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o4-nbr-recent-text",
+                                "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-report-dim"
+                              },
+                              "children": [
+                                {
+                                  "part": "o4.14.nbr.recent"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "View",
+                              "props": {
+                                "key": "o4-nbr-swipe-row",
+                                "className": "flex-row items-center gap-[4px]",
+                                "accessibilityElementsHidden": true,
+                                "importantForAccessibility": "no-hide-descendants"
+                              },
+                              "children": [
+                                {
+                                  "component": "Text",
+                                  "props": {
+                                    "key": "o4-nbr-swipe",
+                                    "className": "text-[12px] leading-[16px] font-normal text-report-quiet"
+                                  },
+                                  "children": [
+                                    {
+                                      "part": "o4.15.nbr.swipe"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "component": "Svg",
+                                  "props": {
+                                    "key": "o4-nbr-chevron",
+                                    "viewBox": "0 0 24 24",
+                                    "width": "14",
+                                    "height": "14"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "SvgLine",
+                                      "props": {
+                                        "key": "o4-nbr-chevron-a",
+                                        "x1": "9",
+                                        "y1": "6",
+                                        "x2": "15",
+                                        "y2": "12",
+                                        "stroke": "#655f55",
+                                        "strokeWidth": "2"
+                                      },
+                                      "children": []
+                                    },
+                                    {
+                                      "component": "SvgLine",
+                                      "props": {
+                                        "key": "o4-nbr-chevron-b",
+                                        "x1": "15",
+                                        "y1": "12",
+                                        "x2": "9",
+                                        "y2": "18",
+                                        "stroke": "#655f55",
+                                        "strokeWidth": "2"
+                                      },
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "ScrollView",
+                          "props": {
+                            "key": "o4-nbr-strip",
+                            "testID": "report-o4-nbr-strip",
+                            "horizontal": true,
+                            "showsHorizontalScrollIndicator": false,
+                            "accessibilityLabel": {
+                              "part": "o4.17.nbr.region"
+                            },
+                            "className": "mx-[-2px]"
+                          },
+                          "children": [
+                            {
+                              "component": "View",
+                              "props": {
+                                "key": "o4-nbr-strip-row",
+                                "className": "flex-row items-start gap-[10px] pr-[24px]"
+                              },
+                              "children": [
+                                {
+                                  "component": "View",
+                                  "props": {
+                                    "key": "o4-B15.1",
+                                    "testID": "report-o4-nbr-card-B15.1",
+                                    "className": "w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o4-B15.1-address",
+                                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o4.18.nbr.card.address"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o4-B15.1-meta",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.1-decision",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.19.nbr.card.decision"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.1-date",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.20.nbr.card.date"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o4-B15.1-desc",
+                                        "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                        "numberOfLines": 3
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o4.21.nbr.card.desc"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o4-B15.1-line-22",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.1-label-22",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.22.nbr.card.row.label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.1-from-22",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.23.nbr.card.row.from"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.1-arrow-22",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                            "accessibilityLabel": {
+                                              "part": "o4.25.nbr.card.row.arrow_sr"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.24.nbr.card.row.arrow"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.1-to-22",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.26.nbr.card.row.to"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "component": "View",
+                                  "props": {
+                                    "key": "o4-B15.2",
+                                    "testID": "report-o4-nbr-card-B15.2",
+                                    "className": "w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o4-B15.2-address",
+                                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o4.27.nbr.card.address"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o4-B15.2-meta",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.2-decision",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.28.nbr.card.decision"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.2-date",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.29.nbr.card.date"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o4-B15.2-desc",
+                                        "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                        "numberOfLines": 3
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o4.30.nbr.card.desc"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o4-B15.2-line-31",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.2-label-31",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.31.nbr.card.row.label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.2-from-31",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.32.nbr.card.row.from"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.2-arrow-31",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                            "accessibilityLabel": {
+                                              "part": "o4.34.nbr.card.row.arrow_sr"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.33.nbr.card.row.arrow"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.2-to-31",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.35.nbr.card.row.to"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "component": "View",
+                                  "props": {
+                                    "key": "o4-B15.3",
+                                    "testID": "report-o4-nbr-card-B15.3",
+                                    "className": "w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o4-B15.3-address",
+                                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o4.36.nbr.card.address"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o4-B15.3-meta",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.3-decision",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.37.nbr.card.decision"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.3-date",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.38.nbr.card.date"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o4-B15.3-desc",
+                                        "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                        "numberOfLines": 3
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o4.39.nbr.card.desc"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o4-B15.3-line-40",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.3-label-40",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.40.nbr.card.row.label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.3-from-40",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.41.nbr.card.row.from"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.3-arrow-40",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                            "accessibilityLabel": {
+                                              "part": "o4.43.nbr.card.row.arrow_sr"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.42.nbr.card.row.arrow"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.3-to-40",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.44.nbr.card.row.to"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o4-B15.3-area",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.3-area-label",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.45.nbr.card.area_label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.3-area-value",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.46.nbr.card.area"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "component": "View",
+                                  "props": {
+                                    "key": "o4-B15.4",
+                                    "testID": "report-o4-nbr-card-B15.4",
+                                    "className": "w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]"
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o4-B15.4-address",
+                                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o4.47.nbr.card.address"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o4-B15.4-meta",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.4-decision",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.48.nbr.card.decision"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.4-date",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.49.nbr.card.date"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "Text",
+                                      "props": {
+                                        "key": "o4-B15.4-desc",
+                                        "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                        "numberOfLines": 3
+                                      },
+                                      "children": [
+                                        {
+                                          "part": "o4.50.nbr.card.desc"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "component": "View",
+                                      "props": {
+                                        "key": "o4-B15.4-line-51",
+                                        "className": "flex-row flex-wrap gap-x-[4px]"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.4-label-51",
+                                            "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.51.nbr.card.row.label"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.4-from-51",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.52.nbr.card.row.from"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.4-arrow-51",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-muted",
+                                            "accessibilityLabel": {
+                                              "part": "o4.54.nbr.card.row.arrow_sr"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.53.nbr.card.row.arrow"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "component": "Text",
+                                          "props": {
+                                            "key": "o4-B15.4-to-51",
+                                            "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
+                                          },
+                                          "children": [
+                                            {
+                                              "part": "o4.55.nbr.card.row.to"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
