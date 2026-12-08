@@ -14,7 +14,7 @@ const G = (cwd: string, ...a: string[]) => run('git', ['-c', 'commit.gpgsign=fal
 const write = (root: string, rel: string, text: string) => { fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), text); };
 // task-527 D1: gen-fail rewrites a generated path the merge did not touch and fails; gen-person edits a merged path outside the generated set and fails; gen-touch makes three
 // edits of other board writers mid-run (another card, a new review file, a spec file outside the generated set) and goes on
-const GEN = "import fs from 'node:fs';\nconst F = process.env.FLAGS;\nif (fs.existsSync(F + '/gen-fail')) { fs.writeFileSync('docs/gen.md', 'GEN touched\\n'); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-person')) { fs.writeFileSync('src/x.ts', 'person edit\\n'); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-touch')) { fs.appendFileSync(fs.readFileSync(F + '/gen-touch', 'utf8').trim(), '\\nedited mid-run\\n'); fs.mkdirSync('docs/reports/reviews/task-9', { recursive: true }); fs.writeFileSync('docs/reports/reviews/task-9/seat.md', 'seat\\n'); fs.appendFileSync('docs/spec.md', 'edit\\n'); }\nif (fs.existsSync(process.env.FLAGS + '/gen-new')) { fs.writeFileSync('docs/new-output.txt', 'made by the writer\\n'); fs.writeFileSync(process.env.FLAGS + '/gen-started', 'x'); const t = Date.now(); while (Date.now() - t < 3000) { /* sleep */ } }\nif (fs.existsSync(process.env.FLAGS + '/gen-conclude')) { const { spawnSync } = await import('node:child_process'); spawnSync('git', ['-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-m', 'concluded by something else'], { stdio: 'inherit' }); }\nfs.writeFileSync('docs/gen.md', 'GEN ' + fs.readFileSync('docs/src.txt', 'utf8'));\n";
+const GEN = "import fs from 'node:fs';\nconst F = process.env.FLAGS;\nif (fs.existsSync(F + '/gen-fail')) { fs.writeFileSync('docs/gen.md', 'GEN touched\\n'); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-lock')) { fs.writeFileSync('docs/gen.md', 'GEN locked\\n'); fs.writeFileSync('.git/index.lock', ''); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-person')) { fs.writeFileSync('src/x.ts', 'person edit\\n'); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-touch')) { fs.appendFileSync(fs.readFileSync(F + '/gen-touch', 'utf8').trim(), '\\nedited mid-run\\n'); fs.mkdirSync('docs/reports/reviews/task-9', { recursive: true }); fs.writeFileSync('docs/reports/reviews/task-9/seat.md', 'seat\\n'); fs.appendFileSync('docs/spec.md', 'edit\\n'); }\nif (fs.existsSync(process.env.FLAGS + '/gen-new')) { fs.writeFileSync('docs/new-output.txt', 'made by the writer\\n'); fs.writeFileSync(process.env.FLAGS + '/gen-started', 'x'); const t = Date.now(); while (Date.now() - t < 3000) { /* sleep */ } }\nif (fs.existsSync(process.env.FLAGS + '/gen-conclude')) { const { spawnSync } = await import('node:child_process'); spawnSync('git', ['-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-m', 'concluded by something else'], { stdio: 'inherit' }); }\nfs.writeFileSync('docs/gen.md', 'GEN ' + fs.readFileSync('docs/src.txt', 'utf8'));\n";
 // the hook recorders: each call is logged; a flag file makes the pre-commit refuse (always, from its Nth call, on a policy path, or, task-527 prereg-gate, a non-pre-registration path while HEAD holds no pre-registration: the FAIL:C:no-rules of cite-arms.mjs) or sleep
 const PRE = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho pre >> "${flags}/calls"\nn=$(grep -c pre "${flags}/calls")\n[ -f "${flags}/sleep" ] && sleep 3\n[ -f "${flags}/refuse" ] && { echo "HOOK: refused by the fixture pre-commit"; exit 1; }\n[ -f "${flags}/refuse-at" ] && [ "$n" -ge "$(cat "${flags}/refuse-at")" ] && { echo "HOOK: refused at call $n"; exit 1; }\nif [ -f "${flags}/prereg-gate" ] && [ -z "$(git ls-tree -r --name-only HEAD | grep 'coa-expected/prereg-')" ]; then p=$(git diff --cached --name-only | grep -vE 'coa-expected/prereg-|^docs/reports/panels/|^backlog/' | head -1); [ -n "$p" ] && { echo "FAIL:C:no-rules $p"; exit 1; }; fi\nif [ -f "${flags}/policy" ]; then p=$(git diff --cached --name-only | grep -E '^scripts/steps/|coa-expected/prereg-' | head -1); [ -n "$p" ] && { echo "POLICY: refused $p"; exit 1; }; fi\nexit 0\n`;
 const MSG = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho msg >> "${flags}/calls"\nexit 0\n`;
@@ -667,6 +667,19 @@ describe('task-527 D1: the fold stages its own writers\' changes before it undoe
   }, 60000);
 });
 
+// round 1 fold out-code-review-p1#5 (grounder Sonnet-Rule-OG527, LOW): a failed git add before the abort is said as that, not as a person's edit
+describe('task-527 D1 round 1 fold: the staging failure is named', () => {
+  it('FQ-D1e: a writer leaves .git/index.lock and fails: the stderr names git add, not a person\'s edit, and holds no hand step (exit 1)', () => {
+    const b = makeBoard(); closedLane(b);
+    fs.writeFileSync(path.join(b.flags, 'gen-lock'), '');
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(r.stderr).toMatch(/the generated paths could not be staged before the abort \(git add: /);
+    expect(r.stderr).not.toContain("a person's edit");
+    expect(handLines(r.stderr)).toEqual([]);
+  }, 60000);
+});
+
 describe('task-527 D4: a cleanly merged landing sample keeps the fills the lane added', () => {
   const NEED = 'size.row.value#R+15';
   it('FQ-D4: the lane adds the fill and the board leaves the sample alone: exit 0 and the fill is at HEAD (task-522, 9cb835a0d)', () => {
@@ -932,6 +945,21 @@ describe('task-527 section 2: --next, the run lock and the output', () => {
     }
     fs.writeFileSync(lock, '');
     expect(next(b).status).toBe(3);
+  }, 60000);
+  // round 1 fold out-code-review-p1#2 (grounder Sonnet-Rule-OG527, MED): a pid with no start time is held while that pid is alive
+  it('FQ-N4c: a lock holding only a live pid, 5 minutes old, is held (exit 3 naming the pid, the lock stays); one holding only a dead pid is taken over', () => {
+    const b = makeBoard(); const lock = path.join(b.board, '.git/backlog-fold.lock');
+    const old = new Date(Date.now() - 5 * 60 * 1000);
+    fs.writeFileSync(lock, `${process.pid}\n`); fs.utimesSync(lock, old, old);
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(new RegExp(`N4: the run lock .* is held by pid ${process.pid}`));
+    expect(fs.existsSync(lock)).toBe(true);
+    const dead = run('node', ['-e', 'process.stdout.write(String(process.pid))']).stdout.trim();
+    fs.writeFileSync(lock, `${dead}\n`); fs.utimesSync(lock, old, old);
+    const s = next(b);
+    expect(s.status, s.stdout + s.stderr).toBe(0);
+    expect(fs.existsSync(lock)).toBe(false);
   }, 60000);
   it('FQ-N5: a failed fold writes its marker once, backs out clean and stops (exit 1, the second lane untouched); the failed lane is skipped until its tip changes', () => {
     const b = makeBoard(); const { n1, n2 } = twoClosed(b); const old = headOf(b.board);

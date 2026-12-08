@@ -278,7 +278,7 @@ async function foldStep({ board, step, plan, state }) {
     if (g('rev-parse', 'HEAD').stdout.trim() === before && mergeHead() === step.sha) {
       const ab = abortOwn({ board, gs: gsH, own });
       if (ab.status !== 0) {
-        lines.push(`backlog-fold: git merge --abort refused: ${first(ab.stderr, 3)}`, `git status --porcelain:\n${g('status', '--porcelain').stdout}`, `backlog-fold: MERGE_HEAD ${mergeHead() ?? '(none)'}; a person's edit on merged path(s) outside the generated set blocks the abort: ${ab.blocking.join(', ') || '(none named)'}; recover by hand: keep that edit elsewhere, then git merge --abort`);
+        lines.push(...(String(ab.stderr).startsWith('git add failed') ? [`backlog-fold: the generated paths could not be staged before the abort (git add: ${first(String(ab.stderr).replace(/^git add failed: /, ''))}); the merge is left as it is, MERGE_HEAD ${mergeHead() ?? '(none)'}`] : [`backlog-fold: git merge --abort refused: ${first(ab.stderr, 3)}`, `git status --porcelain:\n${g('status', '--porcelain').stdout}`, `backlog-fold: MERGE_HEAD ${mergeHead() ?? '(none)'}; a person's edit on merged path(s) outside the generated set blocks the abort: ${ab.blocking.join(', ') || '(none named)'}; recover by hand: keep that edit elsewhere, then git merge --abort`])); // round 1 fold p1#5: a failed staging is named as that
         return { code: 1, lines };
       }
       const left = [];
@@ -509,7 +509,7 @@ function cardEditRefusal({ cwd, head, mb, cardRel, task }) {
   if (!b || h !== b) return `R6: ${task} was edited on the board after the branch point ${String(mb).slice(0, 9)}${b ? '' : ` (its card ${cardRel} is not at that path there)`}: merge the board into the lane first, or fold by hand`;
   return null;
 }
-/** R9 (read-only): git merge-tree of head and T; conflicts outside G refuse; each conflict inside G is resolved by resolveGenerated on the base mb, and a both-sides authored change refuses. */
+/** R9 (changes no ref, index or work tree; git merge-tree --write-tree adds unreferenced tree objects): git merge-tree of head and T; conflicts outside G refuse; each conflict inside G is resolved by resolveGenerated on the base mb, and a both-sides authored change refuses. */
 function mergeRefusal({ cwd, head, T, mb, gs }) {
   const mt = gitIn(cwd, 'merge-tree', '--write-tree', '--name-only', '--no-messages', head, T);
   if (mt.status > 1) return { refuse: `R9: git merge-tree failed: ${first(mt.stderr)}` };
@@ -623,16 +623,16 @@ function boundChild(c, state, argv) {
 }
 /** Every child's argv, exit code and full output, kept for the dated output file. */
 const noteChild = (state, argv, code, out, err) => { state.out?.push(`$ ${argv.join(' ')}\nexit ${code}\n${out}${err ? `${out && !out.endsWith('\n') ? '\n' : ''}${err}` : ''}`); };
-/** The run lock <board git dir>/backlog-fold.lock: one exclusive create holding the pid and its ps start time. Taken over when empty or unparseable and older than LOCK_STALE_MS, when the pid is dead, or when the pid's start time differs (a recycled pid). */
+/** The run lock <board git dir>/backlog-fold.lock: one exclusive create holding the pid and its ps start time. Taken over when the text holds no pid and the file is older than LOCK_STALE_MS; a pid with no start time is held while that pid is alive (round 1 fold p1#2, grounder Sonnet-Rule-OG527); taken over too when the pid is dead, or when the pid's start time differs (a recycled pid). */
 export function takeLock(board, now = Date.now()) {
   const p = gitPath(board, 'backlog-fold.lock');
   const mine = `${process.pid} ${startOf(process.pid)}\n`;
   for (let i = 0; i < 3; i++) {
     try { fs.writeFileSync(p, mine, { flag: 'wx' }); return { path: p, release: () => { try { if (fs.readFileSync(p, 'utf8') === mine) fs.rmSync(p, { force: true }); } catch { /* already gone */ } } }; } catch (e) { if (e.code !== 'EEXIST') return { refuse: `N4: the run lock ${p} cannot be written (${e.code ?? e.message})` }; }
     let text = ''; try { text = fs.readFileSync(p, 'utf8'); } catch { text = ''; }
-    const m = /^(\d+) (.+)$/.exec(text.trim());
+    const m = /^(\d+)(?: (.+))?$/.exec(text.trim());
     if (!m) { if (now - (fs.existsSync(p) ? fs.statSync(p).mtimeMs : 0) <= LOCK_STALE_MS) return { refuse: `N4: the run lock ${p} is held (no pid read yet, ${ageOf(p, now)} old)` }; }
-    else if (alive(Number(m[1])) && startOf(Number(m[1])) === m[2].trim()) return { refuse: `N4: the run lock ${p} is held by pid ${m[1]} (${ageOf(p, now)} old): another fold is running` };
+    else if (alive(Number(m[1])) && (m[2] === undefined || startOf(Number(m[1])) === m[2].trim())) return { refuse: `N4: the run lock ${p} is held by pid ${m[1]} (${ageOf(p, now)} old): another fold is running` };
     fs.rmSync(p, { force: true }); // taken over: dead, recycled or unreadable and old
   }
   return { refuse: `N4: the run lock ${p} could not be taken` };
@@ -732,7 +732,7 @@ export async function foldNext({ board, dry = false, childMaxMs = CHILD_MAX_MS, 
 }
 
 /**
- * task-527 section 3 (RR-0936 item 3; grounder point 5): the fold a lane's close proves, read-only, with every git call through gitIn (gitFreeEnv, so a hook's GIT_INDEX_FILE never reaches it).
+ * task-527 section 3 (RR-0936 item 3; grounder point 5): the fold a lane's close proves; it changes no ref, index or work tree (git merge-tree --write-tree adds unreferenced tree objects), with every git call through gitIn (gitFreeEnv, so a hook's GIT_INDEX_FILE never reaches it).
  * R6 (the card blob at the board head against the merge base; empty at either side refuses) and R9 (merge-tree conflicts outside G, a both-sides authored change inside it), the code planFold runs.
  * Returns one refusal line or null. check-lane-close.mjs imports it; this file never imports the close check.
  */
