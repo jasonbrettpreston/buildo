@@ -89,7 +89,9 @@ describe('MF-83 1b the Daylight B report colours (D-1 a, "the same result")', ()
     const css = read('src/app/globals.css');
     expect(/--shadow-report-card:\s*([^;]+);/.exec(css)?.[1]).toBe('0 1px 2px rgba(70,50,20,.05), 0 10px 28px -6px rgba(70,50,20,.10), 0 28px 60px -24px rgba(70,50,20,.14)');
     const w = read('src/components/report/ReportPage.tsx');
-    expect(w.split('shadow-report-card').length - 1).toBe(2);
+    // task-521 (MF-126, dated 2026-12-08; v3 :272 the box carries --sh-2): + the This lot box (aside data-rail, from 1100 px), 2 -> 3; prior pin 2.
+    expect(w.split('shadow-report-card').length - 1).toBe(3);
+    expect(/data-rail[^\n]*shadow-report-card/.test(w)).toBe(true);
     expect(/data-section="option"[^\n]*shadow-report-card/.test(w)).toBe(true);
     expect(/data-section="lot_size"[^\n]*shadow-report-card/.test(w)).toBe(true);
     const tw = read('mobile/tailwind.config.js');

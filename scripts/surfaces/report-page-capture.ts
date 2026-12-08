@@ -115,6 +115,8 @@ export const applyIllustrative = (tree: Json, ill: Json): Json => {
     if (x === lastOpt) out.push(...options.filter((o) => o.from !== undefined && !byId.has(o.id)).map(clone));
   }
   // The summary: one item per option section, in order, in the shape of the first sized item (label, title, max, value, unit).
+  // task-521 (MF-126; plan finding F7): the parts after the items (the This lot box and the phone options sheet: list.heading, lot.*, close) are dropped here on
+  // purpose: the landing sample draws neither the box nor the sheet, so its view and its option rows are unchanged.
   const opts = out.filter((x) => x.kind === 'option');
   const sections = out.map((x) => {
     if (x.kind !== 'summary') return x;

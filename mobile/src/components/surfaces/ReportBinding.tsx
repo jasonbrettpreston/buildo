@@ -24,7 +24,7 @@
 // carries one heart Button in a row above the picture (top right of the card, not on the image): selected on the favourite, busy and disabled while a press
 // runs, named by the content texts heart.mark / heart.marked with the option's label part; the press is the closed `heart` action with the option id. A
 // failed press draws the heart.failed line on that frame; a failed Tracked Lots read draws the heart.unloaded line where the heart would be.
-import { REPORT_CARD as CARD, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+import { REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 import slice from '@/generated/surfaces/mobile_parcel_detail.json';
 // task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
 import type { ListWords, StoryRow } from '@/lib/buildFrame';
@@ -63,8 +63,11 @@ const DETAIL_VIEWS = ['inline', 'sheet']; // report-layout.json closed.details_v
  * the sheet's input error until the input exists (MF-19). */
 // task-519 (MF-122; dated 2026-12-08, prior list: option size.count only): + nbr.scroll, the strip's pointer word (Scroll): the phone is a touch screen and
 // draws Swipe only.
+// task-521 (MF-126; dated 2026-12-08): + summary lot.heading, lot.label, lot.value and lot.all, the This lot box parts: the box is wide web only (v3 :270);
+// the phone's options sheet draws the list heading, the items and Close (optionsBody).
 export const UNSHOWN: Record<string, { role: string; whenPending: boolean }[]> = {
   option: [{ role: 'size.count', whenPending: true }, { role: 'nbr.scroll', whenPending: false }],
+  summary: [{ role: 'lot.heading', whenPending: false }, { role: 'lot.label', whenPending: false }, { role: 'lot.value', whenPending: false }, { role: 'lot.all', whenPending: false }],
   sheet: [{ role: 'error', whenPending: true }],
 };
 
@@ -422,11 +425,11 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
       };
       out = node('View', { key: s.id, testID: `report-${s.id}`, className: L.summary }, [
         ...P.text('heading', `${s.id}-heading`, L.summaryHeading, { role: 'header' }),
-        ...ids.map((o) => node('View', { key: `${s.id}-${o}`, testID: `report-${s.id}-${o}`, className: L.summaryItem }, [
-          ...cell(o, 'item.label', L.summaryLabel), ...cell(o, 'item.title', L.summaryTitle),
-          node('View', { key: `${s.id}-${o}-size`, className: L.summarySize }, [...cell(o, 'item.max', L.summaryMax), ...cell(o, 'item.value', L.summaryValue), ...cell(o, 'item.unit', L.summaryMax)]),
-        ])),
+        ...summaryItems(s, P, ids, cell),
       ]);
+      // task-521 (MF-126): the list heading and Close are placed by the options sheet tree (optionsBody), not on the page.
+      P.mark('list.heading');
+      P.mark('close');
       break;
     }
     case 'lot_size':
@@ -468,6 +471,35 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
   }
   P.done();
   return out;
+}
+
+/** MF-83 (FE-41): the summary's option items, one View per option, its label, title and size line (the cells the caller places). task-521 (MF-126; fe.31):
+ *  ONE item form, drawn on the page and in the options sheet. */
+function summaryItems(s: PageSection, P: ReturnType<typeof picker>, ids: string[], cell: (o: string, role: string, cls: string) => PropsNode[], at = s.id): PropsNode[] {
+  return ids.map((o) => node('View', { key: `${at}-${o}`, testID: `report-${at}-${o}`, className: L.summaryItem }, [
+    ...cell(o, 'item.label', L.summaryLabel), ...cell(o, 'item.title', L.summaryTitle),
+    node('View', { key: `${at}-${o}-size`, className: L.summarySize }, [...cell(o, 'item.max', L.summaryMax), ...cell(o, 'item.value', L.summaryValue), ...cell(o, 'item.unit', L.summaryMax)]),
+  ]));
+}
+
+/** task-521 (MF-126; RR-0867 item 3, RR-0794: draft v3 B-current.html:2079-2085): the phone options sheet body, from the summary's own parts: the list heading
+ *  ("8 Possibilities"), the drawn option items in the summary's item form (text rows, no jump: Question 2, ruled) and Close. None when the summary holds no
+ *  list heading. Its other parts (the heading and the box parts) are placed by the page tree or are web only. */
+function optionsBody(s: PageSection): PropsNode | null {
+  const P = picker(s);
+  if (!P.has('list.heading')) return null;
+  const ids = [...new Set(s.parts.flatMap((p) => (p.option === undefined ? [] : [p.option])))];
+  const cell = (o: string, role: string, cls: string): PropsNode[] => {
+    const i = s.parts.findIndex((p) => p.option === o && p.role === role);
+    if (i < 0) return [];
+    return [node('Text', { key: `options-${o}-${role}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [P.ref(i)])];
+  };
+  return node('View', { key: 'options', testID: 'report-options-body', className: L.sheet }, [
+    ...P.text('list.heading', 'options-heading', L.sheetTitle, { role: 'header' }),
+    node('View', { key: 'options-list', className: L.summary }, summaryItems(s, P, ids, cell, 'options')),
+    node('Button', { key: 'options-close', testID: 'report-options-close', className: L.cancel, accessibilityRole: 'button', onPress: { action: 'close_options' } },
+      P.text('close', 'options-close-label', L.cancelText)),
+  ]);
 }
 
 /** The Add lot size sheet body (H0). MF-19 plan v3 (operator 2026-11-15, amendment "b"): the lot width (frontage) and depth, one ft / m switch and the link to the
@@ -518,7 +550,7 @@ function sheetBody(s: PageSection): PropsNode {
 }
 
 /** The page tree and the sheet body tree of one view, for the given UI state. */
-export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState | null = null): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null } {
+export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState | null = null): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null; options: PropsNode | null } {
   if (!DETAILS.includes(view.layout.details)) throw new Error(`ReportBinding: unknown layout details ${String(view.layout.details)}`); // OUTPUT fold CR LOW-1
   if (view.layout.details_view !== undefined && !DETAIL_VIEWS.includes(view.layout.details_view)) throw new Error(`ReportBinding: unknown layout details_view ${String(view.layout.details_view)}`);
   const expanded = view.layout.details === EXPANDED;
@@ -533,7 +565,9 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
   const page = node('ScrollView', { key: 'report', testID: 'report-page', className: L.scroll }, [
     node('View', { key: 'report-column', className: L.column }, view.sections.filter((s) => s.kind !== 'sheet').map((s) => section(s, ui, expanded, sheetMode, details, heartOf(s)))),
   ]);
-  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0] ?? null };
+  // task-521 (MF-126): the options sheet body, from the summary (none with no summary: no drawn option).
+  const summary = view.sections.find((s) => s.kind === 'summary');
+  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0] ?? null, options: summary ? optionsBody(summary) : null };
 }
 
 /** A lifecycle state (no page view): the approved text, never a blank or the dash; loading adds a spinner. No new copy (D-6).
@@ -655,7 +689,17 @@ const trackButton = (state: TrackState): PropsNode[] => {
   }, [node('Text', { key: 'track-label', className: done ? L.trackedText : L.trackText }, [{ content: done ? 'tracked.text' : 'track.text' }])])];
 };
 
-export function backProps(title = false, track: TrackState | null = null): PropsNode {
+/** task-521 (MF-126; v3 B-current.html:1079): with options (a drawn page whose summary holds the list heading) the bar's address Text sits, unchanged, in a
+ *  Button that opens the options sheet (spoken hint options.hint, the plan's capitalisation of v3's "show all options"), with the down chevron (Question 1
+ *  PENDING: the recommended default; a no removes the Icon node). Without it, or with no address, the bar is today's. */
+export function backProps(title = false, track: TrackState | null = null, options = false): PropsNode {
+  const titleText = node('Text', { key: 'title', testID: 'report-title', className: L.barTitle, numberOfLines: 1, role: 'heading' }, [{ derived: 'address' }]);
+  const titleNodes = !title ? [] : options
+    ? [node('Button', { key: 'options-open', testID: 'report-options-open', className: L.barOptions, accessibilityRole: 'button', accessibilityHint: { content: 'options.hint' }, onPress: { action: 'open_options' } }, [
+      titleText,
+      node('Icon', { key: 'options-chevron', icon: 'ChevronDown', size: CHEVRON.size, color: CHEVRON.color, 'aria-hidden': true }),
+    ])]
+    : [titleText];
   return node('SafeAreaView', { key: 'report-top', className: L.top, edges: { top: 'additive' } }, [
     node('View', { key: 'report-bar', className: L.bar }, [
       node('Button', { key: 'back', testID: 'report-back', className: L.back, accessibilityRole: 'button', onPress: { action: 'back' } }, [
@@ -663,7 +707,7 @@ export function backProps(title = false, track: TrackState | null = null): Props
       ]),
       // task-267 (PLAN-267-v2 section 3, O6; RR-0486 "it may not be the users lot"): the bar names the lot (data.derived.address, the stored display
       // address of the answer); with no address there is no title node at all.
-      ...(title ? [node('Text', { key: 'title', testID: 'report-title', className: L.barTitle, numberOfLines: 1, role: 'heading' }, [{ derived: 'address' }])] : []),
+      ...titleNodes,
       ...(track === null ? [] : trackButton(track)),
     ]),
     ...(track === 'failed' ? [node('Text', { key: 'track-failed', testID: 'report-track-failed', className: L.trackFailed, role: 'alert' }, [{ content: 'track.failed' }])] : []),
@@ -721,7 +765,7 @@ const NOTE_MARKER_KEYS = ['note.marker.0', 'note.marker.1', 'note.marker.2', 'no
 export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
 /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS)
+export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS)
 
 /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or

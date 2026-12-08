@@ -43,7 +43,8 @@ const refs = (v: unknown, kind: string): string[] => {
   if (Object.keys(o).length === 1 && kind in o) return [String(o[kind])];
   return Object.values(o).flatMap((x) => refs(x, kind));
 };
-const both = (r: { page: PropsNode; sheet: PropsNode | null; detail?: PropsNode | null }): PropsNode[] => [r.page, ...(r.sheet ? [r.sheet] : []), ...(r.detail ? [r.detail] : [])]; // MF-83: + the See details sheet tree
+// task-521 (MF-126, dated 2026-12-08): + the options sheet tree, so T1 totality and T4 run over the page, sheet, detail and options trees.
+const both = (r: { page: PropsNode; sheet: PropsNode | null; detail?: PropsNode | null; options?: PropsNode | null }): PropsNode[] => [r.page, ...(r.sheet ? [r.sheet] : []), ...(r.detail ? [r.detail] : []), ...(r.options ? [r.options] : [])]; // MF-83: + the See details sheet tree
 const optionIds = (v: PageView): string[] => v.sections.filter((s) => s.kind === 'option').map((s) => s.id);
 const uiAll = (v: PageView, panel: 'size' | 'cost' | null, how: boolean): ReportUi => ({
   panel: Object.fromEntries(optionIds(v).map((id) => [id, panel])), how: Object.fromEntries(optionIds(v).map((id) => [id, how])),
@@ -264,11 +265,16 @@ describe('MF-48 mobile REPORT props goldens', () => {
   it('T4: the REPORT layout rules hold on every golden tree and every UI state', () => {
     // MF-48 Stage B (dated 2026-11-12): + SafeAreaView, the Back bar's top safe area (the SEARCH and LIST form, edges {top: additive}).
     // task-492 C2 (dated 2026-12-03; fold F7; RR-0708 reading): + SvgXml, the loading animation's engine strings (prior pin ended at 'SvgLine').
-    expect(bindings.mapping.mobile.REPORT).toEqual(['ScrollView', 'View', 'Text', 'Button', 'Input', 'ActivityIndicator', 'SafeAreaView', 'Svg', 'SvgPolygon', 'SvgLine', 'SvgXml']);
+    // task-521 (MF-126, dated 2026-12-08; RR-0922 item 2, the phone icon table gains the down chevron; draft v3 B-current.html:1079): + Icon, the bar chevron
+    // beside the address (the closed Icon component SEARCH and LIST already map); prior pin ended at 'SvgXml'.
+    expect(bindings.mapping.mobile.REPORT).toEqual(['ScrollView', 'View', 'Text', 'Button', 'Input', 'ActivityIndicator', 'SafeAreaView', 'Svg', 'SvgPolygon', 'SvgLine', 'SvgXml', 'Icon']);
     expect(['back', reportLayoutProblems(backProps()), textProblems(backProps(), 'back')]).toEqual(['back', [], []]);
     expect(['back+title', reportLayoutProblems(backProps(true)), textProblems(backProps(true), 'back')]).toEqual(['back+title', [], []]); // task-267: the bar names the lot
     // task-269 (PLAN-269-v6 M6): the bar's Track this lot in its three states keeps the REPORT layout rules (a 44 px Button, sized and coloured Text, refs only).
     for (const t of ['track', 'tracked', 'failed'] as const) expect([t, reportLayoutProblems(backProps(true, t)), textProblems(backProps(true, t), 'back')]).toEqual([t, [], []]);
+    // task-521 (MF-126): the address button (44 px, a hint ref, no literal text) and its chevron Icon node (RR-0922 item 2; the heart's form, ReportBinding.tsx).
+    expect(['back+options', reportLayoutProblems(backProps(true, null, true)), textProblems(backProps(true, null, true), 'back')]).toEqual(['back+options', [], []]);
+    expect(nodes(backProps(true, null, false)).some((n) => n.props.testID === 'report-options-open')).toBe(false);
     for (const n of Object.keys(goldens)) {
       const p = goldens[n]!.props as Json;
       for (const t of 'page' in p ? both(p as { page: PropsNode; sheet: PropsNode | null }) : [p as unknown as PropsNode]) expect([n, reportLayoutProblems(t)]).toEqual([n, []]);
@@ -455,5 +461,20 @@ describe('T8 task-519 the neighbours project strip', () => {
     o1.parts.push({ role: 'nbr.card.address', brief: 'B15.99', kind: 'value', text: 'x' });
     o1.parts = o1.parts.filter((p) => p.role !== 'nbr.region');
     expect(() => reportProps(planted)).toThrow(/part o1\.\d+\.nbr\.card\.address of a option section is not placed/);
+  });
+});
+
+// task-521 (MF-126): the This lot box parts are wide web only, so the phone lists them as not drawn; list.heading and close are placed by the options sheet.
+describe('task-521 the summary box parts on the phone', () => {
+  it('UNSHOWN.summary lists lot.heading, lot.label, lot.value and lot.all, never when pending only', () => {
+    expect(UNSHOWN.summary).toEqual([{ role: 'lot.heading', whenPending: false }, { role: 'lot.label', whenPending: false }, { role: 'lot.value', whenPending: false }, { role: 'lot.all', whenPending: false }]);
+  });
+  it('every page state builds an options tree whose refs resolve, and the page tree places no box part', () => {
+    for (const n of PAGE_STATES) {
+      const r = reportProps(viewOf(n));
+      expect([n, r.options === null]).toEqual([n, false]);
+      for (const ref of refs(r.options as PropsNode, 'part')) expect(typeof resolveValue({ part: ref }, ctxOf(viewOf(n)))).toBe('string');
+      expect(refs(r.page, 'part').filter((x) => /^summary\.\d+\.(lot\.|list\.heading|close)/.test(x))).toEqual([]);
+    }
   });
 });

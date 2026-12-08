@@ -64,6 +64,21 @@ describe('A12 (1) focus stays in the open sheet and returns to its opener (2.4.3
   }
 });
 
+// task-521 (MF-126, dated 2026-12-08): the sections sit in an inner column beside the This lot box, so the containment walks every level up to the
+// data-report-page root: the box (a sibling of the column, not of the dialog) is inert while the sheet is open and restored on close.
+describe('task-521 the This lot box is inert while the Add lot size sheet is open', () => {
+  it('opening makes the box inert; Cancel lifts it', () => {
+    const { container } = mount();
+    const { dlg, opener } = parts(container);
+    const rail = container.querySelector('aside[data-rail]') as HTMLElement;
+    expect(rail.querySelectorAll('a').length).toBeGreaterThan(0);
+    fireEvent.click(opener);
+    expect(rail.hasAttribute('inert')).toBe(true);
+    fireEvent.click(dlg.querySelector('button[data-toggle="sheet-close"]') as HTMLElement);
+    expect(rail.hasAttribute('inert')).toBe(false);
+  });
+});
+
 describe('A12 (2) the sheet scrolls within the viewport at 200 % zoom (1.4.4, 1.4.10)', () => {
   it('the dialog is capped at the dynamic viewport height and scrolls; no unbounded height', () => {
     const { container } = mount();

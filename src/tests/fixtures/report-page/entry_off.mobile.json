@@ -469,6 +469,90 @@
             "option": "o8",
             "ref": "size.value",
             "text": "Not yet available"
+          },
+          {
+            "role": "list.heading",
+            "brief": "RR.2",
+            "kind": "content",
+            "content": "summary.possibilities",
+            "text": "8 Possibilities"
+          },
+          {
+            "role": "lot.heading",
+            "brief": "RR.2",
+            "kind": "content",
+            "content": "summary.lot_h",
+            "text": "This lot"
+          },
+          {
+            "role": "lot.label",
+            "brief": "F2",
+            "kind": "ref",
+            "ref": "row.label",
+            "text": "Lot size"
+          },
+          {
+            "role": "lot.value",
+            "brief": "F2",
+            "kind": "ref",
+            "ref": "row.value",
+            "text": "3,057 sq ft · 284 m²"
+          },
+          {
+            "role": "lot.label",
+            "brief": "F3",
+            "kind": "ref",
+            "ref": "row.label",
+            "text": "Frontage × depth"
+          },
+          {
+            "role": "lot.value",
+            "brief": "F3.1",
+            "kind": "ref",
+            "ref": "row.value",
+            "text": "—"
+          },
+          {
+            "role": "lot.value",
+            "brief": "F3.2",
+            "kind": "ref",
+            "ref": "row.value",
+            "text": " × "
+          },
+          {
+            "role": "lot.value",
+            "brief": "F3.3",
+            "kind": "ref",
+            "ref": "row.value",
+            "text": "—"
+          },
+          {
+            "role": "lot.label",
+            "brief": "F4",
+            "kind": "ref",
+            "ref": "row.label",
+            "text": "Zone"
+          },
+          {
+            "role": "lot.value",
+            "brief": "F4",
+            "kind": "ref",
+            "ref": "row.value",
+            "text": "—"
+          },
+          {
+            "role": "lot.all",
+            "brief": "RR.2",
+            "kind": "content",
+            "content": "summary.lot_all",
+            "text": "All lot details"
+          },
+          {
+            "role": "close",
+            "brief": "OS.1",
+            "kind": "content",
+            "content": "summary.close",
+            "text": "Close"
           }
         ]
       },
@@ -3427,11 +3511,11 @@
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
-      "scripts/surfaces/_schema/report-presentation.json": "a4432d9c76f45115",
+      "scripts/surfaces/_schema/report-presentation.json": "6d7d35b183b10fb7",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "349144934eb5af3c",
-      "scripts/surfaces/_schema/report-page.json": "4bc8b4084c7f0e04",
-      "scripts/surfaces/_schema/report-page.schema.json": "5505454beea950e9"
+      "scripts/surfaces/_schema/report-v2.decl.json": "f0edcf471e0ae90a",
+      "scripts/surfaces/_schema/report-page.json": "1834eae84f553fe3",
+      "scripts/surfaces/_schema/report-page.schema.json": "c26b307892789d77"
     }
   }
 }

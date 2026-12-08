@@ -21,7 +21,13 @@ const setPanel = (root: Element, btn: HTMLButtonElement, open: boolean): void =>
 // MF-19 accessibility fold A12 (WCAG 2.4.3, 2.4.11): while the sheet is open every sibling of the dialog is inert (on top of the native modal, and
 // the only containment where showModal is missing), and on ANY close (Cancel, Escape, the backdrop, the dialog's own close) inert is lifted and
 // focus returns to the Add lot size button.
-const siblingsOf = (dlg: HTMLDialogElement): Element[] => [...(dlg.parentElement?.children ?? [])].filter((e) => e !== dlg);
+// task-521 (MF-126): the sections sit in an inner column beside the This lot box, so the siblings are taken at every level from the dialog up to the
+// data-report-page root (the box is a sibling of the column, and is inert too); prior form: the dialog's own siblings only.
+const siblingsOf = (dlg: HTMLDialogElement): Element[] => {
+  const out: Element[] = [];
+  for (let el: Element = dlg; el.parentElement && !el.hasAttribute('data-report-page'); el = el.parentElement) out.push(...[...el.parentElement.children].filter((e) => e !== el));
+  return out;
+};
 const restore = (root: Element, dlg: HTMLDialogElement): void => {
   for (const s of siblingsOf(dlg)) s.removeAttribute('inert');
   (root.querySelector(`[data-toggle="sheet"][aria-controls="${dlg.id}"]`) as HTMLElement | null)?.focus();

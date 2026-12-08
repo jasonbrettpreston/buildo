@@ -39,6 +39,7 @@ describe('the v21 page, four layout rows', () => {
       expect(kinds).toEqual((view(target).sections as Json[]).map((s) => s.kind));
       const text = [container.textContent ?? '', ...[...container.querySelectorAll('[placeholder]')].map((e) => e.getAttribute('placeholder'))].join('\n');
       for (const s of view(target).sections as Json[]) for (const p of s.parts as Json[]) {
+        if (p.role === 'close') continue; // task-521 (MF-126, dated 2026-12-08): Close is the phone options sheet's; the web has no options sheet
         if (p.role === 'copyright') continue; // MF-91 (RR-0273): the web copyright is the shared footer's "© MaxBLD", not the G4 pending part (the mobile binding keeps it)
         if (p.role === 'size.count' && p.kind === 'pending') continue; // the notes chip is left out while its count is pending (plan fold F2; listed)
         // task-522 (MF-127 commit 2, dated 2026-12-07): the chip is a filled content part now; an expanded row draws no See details button, so no chip (PanelButton).
@@ -562,5 +563,88 @@ describe('T7 task-519: the neighbours project strip', () => {
     const t = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'entry_off.web.json'), 'utf8')).rendered_tree as Json;
     const { container } = render(<ReportPage view={pageViewOf(t, { target: 'web' }, reportCtx) as PageView} footer={FOOTER} />);
     expect(container.querySelectorAll('[data-strip], [data-swipe], [data-part="nbr.recent"]')).toHaveLength(0);
+  });
+});
+
+// task-521 (MF-126; RR-0867 item 3, RR-0794: draft v3 B-current.html:270-278 and :1585-1595): the This lot box. jsdom draws no layout, so the widths are the class
+// case (the search-web-binding.ui.test.tsx (g) form): the box is hidden below 68.75rem (1100 px) and a sticky grid from it; below it every root class is today's.
+describe('task-521 the This lot box (wide web)', () => {
+  const TODAY_ROOT = 'mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink';
+  const WIDE = 'min-[68.75rem]:';
+  const rootOf = (c: HTMLElement): HTMLElement => c.querySelector('[data-report-page]') as HTMLElement;
+  const railOf = (c: HTMLElement): HTMLElement => c.querySelector('aside[data-rail]') as HTMLElement;
+  it('the box (data-rail, no data-section) shows the heading, eight links #o1 to #o8 and the three lot rows whose value parts equal About this lot', () => {
+    const { container } = mount('web');
+    const rail = railOf(container);
+    expect(rail.hasAttribute('data-section')).toBe(false);
+    expect(rail.querySelector('h2')?.textContent).toBe('8 Possibilities');
+    expect([...rail.querySelectorAll('a[data-item]')].map((a) => a.getAttribute('href'))).toEqual(['#o1', '#o2', '#o3', '#o4', '#o5', '#o6', '#o7', '#o8']);
+    const lot = container.querySelector('[data-section="lot_facts"]') as HTMLElement;
+    const rows = [...rail.querySelectorAll('dl > div')] as HTMLElement[];
+    const lotRow = (label: string): string | undefined => ([...lot.querySelectorAll(':scope > div > div')] as HTMLElement[]).find((r) => r.firstElementChild?.textContent === label)?.lastElementChild?.firstChild?.textContent ?? undefined;
+    expect(rows.map((r) => r.querySelector('dt')?.textContent)).toEqual(['Lot size', 'Frontage × depth', 'Zone']);
+    for (const r of rows) {
+      const label = r.querySelector('dt')?.textContent as string;
+      const lotValues = ([...lot.querySelectorAll(':scope > div > div')] as HTMLElement[]).find((x) => x.firstElementChild?.textContent === label)?.querySelectorAll('[data-part="row.value"]') ?? [];
+      expect(r.querySelector('dd')?.textContent, label).toBe([...lotValues].map((v) => v.textContent).join(''));
+    }
+    expect(lotRow('Lot size')).toBeDefined();
+    expect(rail.textContent?.includes('City lot record')).toBe(false); // the City lot record line stays only in About this lot
+  });
+  it('the box rows have the same text and href as the summary items, row by row', () => {
+    const { container } = mount('web');
+    const sum = [...container.querySelectorAll('[data-section="summary"] a[data-item]')] as HTMLAnchorElement[];
+    const box = [...railOf(container).querySelectorAll('a[data-item]')] as HTMLAnchorElement[];
+    expect(box.map((a) => [a.getAttribute('href'), a.textContent])).toEqual(sum.map((a) => [a.getAttribute('href'), a.textContent]));
+    expect(box).toHaveLength(8);
+  });
+  it('All lot details points at #lot, the lot_facts section', () => {
+    const { container } = mount('web');
+    const link = railOf(container).querySelector('a[data-rail-link]') as HTMLAnchorElement;
+    expect([link.textContent, link.getAttribute('href')]).toEqual(['All lot details', '#lot']);
+    expect(container.querySelector('#lot')?.getAttribute('data-section')).toBe('lot_facts');
+    expect(link.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+  });
+  it('the class strings: the box is hidden and, from min-[68.75rem]:, a sticky grid 24 px from the top; the root gains the two columns there only', () => {
+    const { container } = mount('web');
+    const rail = railOf(container).className.split(' ');
+    expect(rail[0]).toBe('hidden');
+    for (const c of ['grid', 'sticky', 'top-6', 'self-start', 'max-h-[calc(100vh-48px)]', 'overflow-auto', 'p-6', 'shadow-report-card', 'bg-report-card']) expect(rail, c).toContain(WIDE + c);
+    const root = rootOf(container).className.split(' ');
+    for (const c of ['max-w-[814px]', 'grid-cols-[minmax(0,430px)_320px]', 'gap-x-16']) expect(root, c).toContain(WIDE + c);
+  });
+  it('375 px and 900 px: the root class string, without the min-[68.75rem]: classes, is today\'s; the box is hidden there and the column is unchanged', () => {
+    const { container } = mount('web');
+    const below = rootOf(container).className.split(' ').filter((c) => !c.startsWith(WIDE)).join(' ');
+    expect(below).toBe(TODAY_ROOT); // 375 and 900 px are both below the one step (68.75rem), so they read the same classes
+    expect(railOf(container).className.split(' ').filter((c) => !c.startsWith(WIDE))).toEqual(['hidden']);
+    const col = container.querySelector('[data-report-column]') as HTMLElement;
+    expect(col.className).toBe('grid min-w-0 gap-6');
+    expect([...col.querySelectorAll(':scope > [data-section]')].length).toBe(view('web').sections.length);
+  });
+  it('every box link is min-h-11 (44 px)', () => {
+    const { container } = mount('web');
+    const links = [...railOf(container).querySelectorAll('a')] as HTMLAnchorElement[];
+    expect(links.length).toBe(9);
+    for (const a of links) expect(a.className.split(' '), a.textContent ?? '').toContain('min-h-11');
+  });
+  it('a summary with no list.heading draws no box, and the root keeps today\'s class string', () => {
+    const v = view('web');
+    const cut = { ...v, sections: v.sections.map((s) => (s.kind === 'summary' ? { ...s, parts: s.parts.filter((p) => p.role !== 'list.heading') } : s)) } as PageView;
+    const { container } = render(<ReportPage view={cut} footer={FOOTER} />);
+    expect(railOf(container)).toBeNull();
+    expect(rootOf(container).className).toBe(TODAY_ROOT);
+  });
+  it('a lot value with nothing stored shows the dash in the box, as in About this lot, never a sample', () => {
+    const v = view('web');
+    const lot = v.sections.find((s) => s.kind === 'lot_facts') as Json;
+    const zone = (lot.parts as Json[]).find((p) => p.role === 'row.value' && p.brief === 'F4');
+    const dash = String((reportCtx.content as Json).states.null_value);
+    const sum = v.sections.find((s) => s.kind === 'summary') as Json;
+    expect((sum.parts as Json[]).find((p) => p.role === 'lot.value' && p.brief === 'F4')?.text).toBe(zone?.text);
+    const { container } = mount('web');
+    const zoneRow = ([...railOf(container).querySelectorAll('dl > div')] as HTMLElement[]).find((r) => r.querySelector('dt')?.textContent === 'Zone');
+    expect(zoneRow?.querySelector('dd')?.textContent).toBe(zone?.text);
+    expect(zone?.text).toBe(dash); // the web golden stores no zone
   });
 });
