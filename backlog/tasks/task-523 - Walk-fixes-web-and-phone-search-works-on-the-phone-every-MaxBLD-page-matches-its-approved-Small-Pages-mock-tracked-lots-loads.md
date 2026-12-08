@@ -3,10 +3,11 @@ id: TASK-523
 title: >-
   Walk fixes, web and phone: search works on the phone, every MaxBLD page
   matches its approved Small Pages mock, tracked lots loads
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcphone523'
 created_date: '2026-12-07T20:35:00Z'
-updated_date: '2026-12-08T00:50:00Z'
+updated_date: '2026-12-08T00:53:00Z'
 labels:
   - LANE-PHONE
   - McFrontend
@@ -21,6 +22,17 @@ references:
   - docs/reports/reviews/task-523/seat-integration-1.md
   - docs/reports/reviews/task-523/seat-reality-check-1.md
   - docs/reports/reviews/task-523/seat-regression-1.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: fix
 ordinal: 1013
@@ -679,4 +691,6 @@ Appended (no sentence replaced):
 - Trap 11: "(the one Account commit writes account-red.txt and web-account-red.txt, both saved before the code)" was inserted after "each red-evidence file is written once by its commit".
 
 Not changed: the Description, the Files line, the Acceptance lines, the Questions line, and every other v5 sentence. Traps 2, 7 and 9 name no C3 or C4 separately and are unchanged. The acceptance line "Each commit carries its red evidence…" still holds with the Account commit carrying two files.
+
+2026-12-08 taken on the board at lane launch (lane mcphone523, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone523, branch wf2/mcphone523), RR-0240
 <!-- SECTION:NOTES:END -->
