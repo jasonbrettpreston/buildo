@@ -270,7 +270,10 @@ describe('named cases (plan v3 §7; must-survive rows 7-17)', () => {
     const kinds = new Map<string, Map<string, string>>();
     for (const k of all) {
       for (const n of nodes(at(k))) {
-        const key = String(n.props.testID ?? n.props.key ?? n.component);
+        // task-523 round-1 fix (out-code-review-p1#4, dated 2026-12-08): a node with neither testID nor key has no identity across situations, so it is
+        // skipped; it fell into one bucket per component and compared unrelated nodes. Prior: String(n.props.testID ?? n.props.key ?? n.component).
+        if (n.props.testID === undefined && n.props.key === undefined) continue;
+        const key = String(n.props.testID ?? n.props.key);
         const got = [...new Set(tokens(n).map(KIND).filter((x): x is string => x !== null))].sort().join(',');
         const m = kinds.get(key) ?? new Map<string, string>();
         m.set(k, got);

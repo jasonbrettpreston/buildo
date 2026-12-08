@@ -76,33 +76,40 @@ export const LOT_MAP_LAYOUT = {
   helpLink: S.report,
   helpLinkText: S.reportText,
   // task-523 (the Account commit, C3; RR-0914, RR-0918; Small Pages v8 account.html): the Account tab's own keys; no existing key is edited.
-  // .screen (:62): 24 top, 16 sides; sections 32 apart (gap 24 plus .section ~ .section 8, :67), so the column gap is 32.
-  accountColumn: 'w-full gap-8 px-4 pt-6',
+  // Round-1 fix (out-code-review-p1#1, dated 2026-12-08): every Account key writes the mock's px in brackets, because NativeWind's inlineRem is 14
+  // (mobile/metro.config.js passes none; the nativewind metro default is 14), so a rem step draws 7/8 of its web size (gap-8 drew 28, px-4 14, pt-6 21,
+  // text-base leading-6 14/21, text-xs 10.5); the authPage.ts -my-[8px] form. Prior keys, kept as text: 'w-full gap-8 px-4 pt-6', 'w-full gap-3',
+  // text-xs leading-4, gap-3 py-3, text-base leading-6, and the notice's -mb-2.
+  // .screen (:62): 24 top, 16 sides; sections 32 apart (gap 24 plus .section ~ .section 8, :67), so the column gap is 32. Named departure: the shared
+  // 56 bar (semiTop px-4) draws its title 14 in, 2 left of the column's 16; the bar key is shared with the other pages and is not changed here.
+  accountColumn: 'w-full gap-[32px] px-[16px] pt-[24px]',
   // .top h1 (:72, :89-90): 700 22/28, ink, one line, in the 56 bar.
   accountBarTitle: 'flex-1 text-[22px] leading-[28px] font-bold text-report-ink',
-  // the payment-failed banner is not a .section, so the first section sits 24 under it (the column gap 32 less 8).
-  accountNoticeError: `${S.noticeError} -mb-2`,
+  // the payment-failed banner is not a .section, so the first section sits 24 under it (the column gap 32 less 8); it is the mock's first child of
+  // .screen (account.html:346), 24 under the bar, so the shared notice's mt-3 is left off here (round-1 fix; prior: ${S.noticeError} -mb-2, which drew
+  // the banner 10.5 lower). The shared notice's radius and padding stay as on the other pages.
+  accountNoticeError: `${S.noticeError.split(' ').filter((c) => c !== 'mt-3').join(' ')} -mb-[8px]`,
   // .section (:66): 12 between the label, the rows and the small line.
-  accountSection: 'w-full gap-3',
+  accountSection: 'w-full gap-[12px]',
   // .sec-h (:82): 600 12/16, .06em (0.72 px at 12), uppercase, soft.
-  accountSecH: 'text-xs leading-4 font-semibold uppercase tracking-[0.72px] text-report-soft',
+  accountSecH: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.72px] text-report-soft',
   // .rows (:180-185): hairlines between and under the rows, no outer box; a row 52 tall, 12 padding, label muted 16/24 left, value 600 16/24 right.
   accountRows: 'w-full border-b border-report-line',
-  accountRow: 'min-h-[52px] w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3',
-  accountRowLabel: 'text-base leading-6 text-report-muted',
-  accountRowValue: 'shrink text-right text-base leading-6 font-semibold text-report-ink',
+  accountRow: 'min-h-[52px] w-full flex-row items-center justify-between gap-[12px] border-t border-report-line py-[12px]',
+  accountRowLabel: 'text-[16px] leading-[24px] text-report-muted',
+  accountRowValue: 'shrink text-right text-[16px] leading-[24px] font-semibold text-report-ink',
   // .rows > a (:181): the link row, ink label, the chevron right (:186, soft, 18); 52 tall as 14 + 24 + 14, with the one listed touch token
   // min-h-[44px] (C-9m: a Button carries exactly one min-h- token of touch_targets.mobile).
-  accountLinkRow: 'min-h-[44px] h-auto w-full flex-row items-center justify-between gap-3 rounded-none border-t border-report-line px-0 py-[14px]',
-  accountLinkText: 'text-base leading-6 font-normal text-report-ink',
+  accountLinkRow: 'min-h-[44px] h-auto w-full flex-row items-center justify-between gap-[12px] rounded-none border-t border-report-line px-0 py-[14px]',
+  accountLinkText: 'text-[16px] leading-[24px] font-normal text-report-ink',
   // .small (:77): 13/18 in t3.
   accountNote: 'text-[13px] leading-[18px] text-report-muted',
   // .btn.g (:129, :131): Log out, ink 600 16/24, underlined 4 below in soft, 44 tall, no padding, on the left axis.
   accountTextButton: 'min-h-[44px] h-auto self-start rounded-none px-0',
-  accountTextButtonText: 'text-base leading-6 font-semibold text-report-ink underline',
+  accountTextButtonText: 'text-[16px] leading-[24px] font-semibold text-report-ink underline',
   // .btn.d (:130-131): Delete account, the error red, 44 tall, no padding, on the left axis, last.
   accountDangerButton: 'min-h-[44px] h-auto self-start rounded-none px-0',
-  accountDangerButtonText: 'text-base leading-6 font-semibold text-report-no',
+  accountDangerButtonText: 'text-[16px] leading-[24px] font-semibold text-report-no',
 } as const;
 
 /** Map colours (react-native-maps takes colour values, not classes): the Daylight twins. Amber is report-amber; the stroke is report-amber-ink (v8 draws #b45309, which has no report token: OPERATOR item). */

@@ -71,7 +71,7 @@
             "props": {
               "key": "column",
               "testID": "parcel-account-column",
-              "className": "w-full gap-8 px-4 pt-6",
+              "className": "w-full gap-[32px] px-[16px] pt-[24px]",
               "style": {
                 "maxWidth": 448
               }
@@ -134,7 +134,7 @@
                   "testID": "parcel-account-delete_failed",
                   "icon": "AlertTriangle",
                   "iconClassName": "text-report-no",
-                  "className": "mt-3 rounded-xl bg-report-no-fill border-report-no-ring -mb-2"
+                  "className": "rounded-xl bg-report-no-fill border-report-no-ring -mb-[8px]"
                 },
                 "children": [
                   {

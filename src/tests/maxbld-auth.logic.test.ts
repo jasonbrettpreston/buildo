@@ -369,20 +369,14 @@ describe('task-474 step 5c: Create account as Small Pages v8 draws it', () => {
     expect(/<input id="mx-name" type="text" placeholder="Your name or team"/.test(h)).toBe(true);
     expect(set(/<p id="mx-password-h" class="([^"]+)"/.exec(h)?.[1] ?? '')).toBe(set('text-[13px]/[18px] text-report-soft'));
   });
-  // task-523 C5 (RR-0889 the terms tick box, RR-0918; create-account.html:121 .sw input 22 px, ink): the box is a real input made by hand (appearance-none,
-  // 22 px, the ink fill when ticked) with the white tick an aria-hidden sibling, because the native box drew the system blue on the walk; the label stays
-  // the 44 px hit target. Prior pin: the native box 'h-[22px] w-[22px] flex-none accent-report-ink'.
+  // task-523 C5 (RR-0889 the terms tick box, RR-0918; create-account.html:121 .sw input 22 px, ink) and the round-1 fix (deviation 13, dated
+  // 2026-12-08): the named check rendered this native box ticked in Chromium 147 with the built CSS (accent-color var(--color-report-ink)) and read an
+  // ink fill (#1d1b18) with a white tick (lane evidence terms-native-ticked-chromium.json), so the native box stands, as create-account.html:121 draws it.
+  // Prior pin (C5), kept as text: a hand-drawn appearance-none input with peer, checked:bg-report-ink and an aria-hidden svg tick in text-report-card.
   it('the terms box sits between the hint and the button, the box first, its links bold and underlined', () => {
     const h = html('signup');
-    const m = /<label for="mx-terms" class="([^"]+)"><span class="([^"]+)"><input id="mx-terms" type="checkbox" class="([^"]+)"[^>]*\/><svg aria-hidden="true"[^>]*class="([^"]+)"[^>]*>[\s\S]*?<\/svg><\/span><span>I agree to the <a class="([^"]+)" href="\/terms">Terms of Service<\/a> and <a class="([^"]+)" href="\/privacy">Privacy Policy<\/a>/.exec(h);
-    expect([set(m?.[1] ?? ''), set(m?.[5] ?? ''), set(m?.[6] ?? '')]).toEqual([set('flex min-h-[44px] items-center gap-3 text-[14px]/[20px] text-report-muted'), INLINE, INLINE]);
-    const box = (m?.[3] ?? '').split(/\s+/);
-    for (const c of ['peer', 'appearance-none', 'h-[22px]', 'w-[22px]', 'checked:bg-report-ink', 'checked:border-report-ink', 'focus-visible:outline-2']) expect([c, box.includes(c)]).toEqual([c, true]);
-    expect(box.some((c) => /blue|accent-/.test(c))).toBe(false);
-    const tick = (m?.[4] ?? '').split(/\s+/);
-    for (const c of ['pointer-events-none', 'hidden', 'peer-checked:block', 'text-report-card']) // the white tick in the report card white (FE-61: no text-white)
-      expect([c, tick.includes(c)]).toEqual([c, true]);
-    expect(/<input id="mx-terms"[^>]*(hidden|display:\s*none)/.test(h)).toBe(false);
+    const m = /<label for="mx-terms" class="([^"]+)"><input id="mx-terms" type="checkbox" class="([^"]+)"[^>]*\/><span>I agree to the <a class="([^"]+)" href="\/terms">Terms of Service<\/a> and <a class="([^"]+)" href="\/privacy">Privacy Policy<\/a>\.<\/span><\/label>/.exec(h);
+    expect([set(m?.[1] ?? ''), set(m?.[2] ?? ''), set(m?.[3] ?? ''), set(m?.[4] ?? '')]).toEqual([set('flex min-h-[44px] items-center gap-3 text-[14px]/[20px] text-report-muted'), set('h-[22px] w-[22px] flex-none accent-report-ink'), INLINE, INLINE]);
     const at = (x: string): number => h.indexOf(x);
     expect(at('id="mx-password-h"') < at('id="mx-terms"') && at('id="mx-terms"') < at('<button type="submit"')).toBe(true);
     expect(h).not.toMatch(/<button type="submit"[^>]*disabled=""/);

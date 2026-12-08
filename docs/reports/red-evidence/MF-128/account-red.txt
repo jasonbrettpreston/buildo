@@ -19,3 +19,11 @@ Tests:       13 failed, 41 passed, 54 total
 == root: the commit attempt with only the tests staged, refused by the pre-commit related run (page-arm P5) ==
  FAIL  src/tests/surfaces/page-arm.logic.test.ts > P5 task-523: rows items are checked > RED: an unknown label key, an unknown value name, an unknown var path, an unknown item flag and an unknown contract each give a finding
  FAIL  src/tests/surfaces/page-arm.logic.test.ts > P5 task-523: rows items are checked > the real Account screen has rows sections and no finding
+
+== task-523 round-1 fix (dated 2026-12-08): tests edited first; code at HEAD 840f623f1; phone jest on the HEAD code ==
+Named cases: p1#1 (the px sweep; red), p1#3 (the failed tracked read logged; red), deviation 4 plan_only pastDue false (test-only lock, green on HEAD),
+p1#4 and p1#6 (test-only, green on HEAD).
+  ● the Account rules (named cases) › sections are 32 apart (gap-[32px] on the column; mock .screen gap 24 + .section ~ .section 8, account.html:62, :67); the payment-failed notice sits 24 above the first section
+  ● the Account tab (T8) › a failed tracked read is logged once with the read name and no email; a good read logs nothing
+Test Suites: 2 failed, 2 passed, 4 total
+Tests:       2 failed, 76 passed, 78 total

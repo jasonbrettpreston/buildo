@@ -4,3 +4,7 @@ task-523 C5 red evidence (web title, terms box, list bullets). Tests edited firs
  FAIL  src/tests/maxbld-auth.logic.test.ts > task-474 step 5c: Create account as Small Pages v8 draws it > the terms box sits between the hint and the button, the box first, its links bold and underlined
  FAIL  src/tests/maxbld-auth.logic.test.ts > task-523 C5 the MaxBLD tab title > the parcel-tool layout title is landingMetadata().title, the literal MaxBLD Lot Intelligence; the icon stays; the root title is unchanged
  FAIL  src/tests/surfaces/static-page.logic.test.ts > task-523 C5 the Terms and Privacy list bullets > every body list of web_terms and web_privacy carries list-disc ps-6 marker:text-report-soft; the Contents list stays decimal
+
+== task-523 round-1 fix (dated 2026-12-08, deviation 13): the terms-box pin re-pinned to the native box first; the commit attempt with only the test staged, refused by the pre-commit related run (code at HEAD 840f623f1, the hand-drawn box) ==
+ FAIL  src/tests/maxbld-auth.logic.test.ts > task-474 step 5c: Create account as Small Pages v8 draws it > the terms box sits between the hint and the button, the box first, its links bold and underlined
+The named check (before any edit): the prior native markup ticked in Chromium 147 with the built CSS: accent-color rgb(29, 27, 24), fill #1d1b18 (374 of 484 px), tick #ffffff (lane evidence terms-native-ticked-chromium.json and .png).

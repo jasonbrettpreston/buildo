@@ -129,12 +129,23 @@ describe('the Account rules (named cases)', () => {
       derived: { email: 'owner@example.test' },
     });
   });
-  it('sections are 32 apart (gap-8 on the column; mock .screen gap 24 + .section ~ .section 8, account.html:62, :67); the payment-failed notice sits 24 above the first section', () => {
+  // task-523 round-1 fix (out-code-review-p1#1, dated 2026-12-08): NativeWind's inlineRem is 14 (mobile/metro.config.js passes none; nativewind
+  // metro default 14), so gap-8, px-4 and pt-6 drew 28, 14 and 21; the mock's px are written in brackets (the authPage.ts -my-[8px] form).
+  // Prior pins, kept as text: toContain('gap-8') and the notice's '-mb-2'.
+  it('sections are 32 apart (gap-[32px] on the column; mock .screen gap 24 + .section ~ .section 8, account.html:62, :67); the payment-failed notice sits 24 above the first section', () => {
     const t = accountProps(situation('past_due'));
     const col = nodes(t).find((n) => n.props.testID === 'parcel-account-column')!;
-    expect(String(col.props.className).split(/\s+/)).toContain('gap-8');
+    expect(String(col.props.className).split(/\s+/)).toEqual(expect.arrayContaining(['gap-[32px]', 'px-[16px]', 'pt-[24px]']));
     const notice = col.children[0] as PropsNode;
-    expect([notice.props.testID, String(notice.props.className).split(/\s+/).includes('-mb-2')]).toEqual(['parcel-account-past_due', true]);
+    const nc = String(notice.props.className).split(/\s+/);
+    expect([notice.props.testID, nc.includes('-mb-[8px]'), nc.includes('mt-3')]).toEqual(['parcel-account-past_due', true, false]); // 24 under the bar as the mock's first .banner
+    const sec = nodes(t).find((n) => n.props.testID === 'parcel-account-plan_rows')!;
+    expect(String(sec.props.className).split(/\s+/)).toContain('gap-[12px]');
+    // every Account key draws the mock's px: no rem-scaled spacing or type token (gap-N, p*-N, m*-N, text-xs/sm/base, leading-N; a 0 is not scaled) is
+    // left on the page except the two shared keys, named departures: the shared bar's px-4 (semiTop, 14) and the shared notice text's text-sm (12.25/17.5).
+    const remScaled = /^-?(gap|p[xytblr]?|m[xytblr]?)-([1-9]\d*(\.\d+)?|0\.\d+)$|^text-(xs|sm|base|lg)$|^leading-\d+$/;
+    const used = nodes(t).flatMap((n) => String(n.props.className ?? '').split(/\s+/)).filter((c) => remScaled.test(c));
+    expect(used.sort()).toEqual(['px-4', 'text-sm']);
     expect(contentOf(t)).toContain('account.past_due');
     expect(C['account.past_due']).toBe('Payment failed. Update your card on the web. You keep access while we retry.');
   });
@@ -167,6 +178,9 @@ describe('the Account rules (named cases)', () => {
     expect(ids(half).filter((x) => x.startsWith('parcel-account-row-'))).toEqual(['parcel-account-row-email', 'parcel-account-row-period_end', 'parcel-account-row-tracked']);
     const pdo = accountProps(situation('plan_only')); // the partial golden is a past_due plan_only
     expect((nodes(pdo).find((n) => n.props.testID === 'parcel-account-column')!.children[0] as PropsNode).props.testID).toBe('parcel-account-past_due');
+    // task-523 round-1 fix (deviation 4 condition, dated 2026-12-08): the in-memory plan_only with no failed payment draws no notice and keeps the web line.
+    const pon = accountProps({ ...situation('plan_only'), pastDue: false });
+    expect([nodes(pon).filter((n) => n.component === 'Alert').length, contentOf(pon).includes('account.plan.managed')]).toEqual([0, true]);
   });
   it('no tracked read leaves out the Tracked Lots row; no email leaves out Email and PROFILE; no_plan keeps its sentence and draws no Tracked Lots row', () => {
     expect(ids(accountProps({ ...situation('plan'), trackedCount: null }))).not.toContain('parcel-account-row-tracked');

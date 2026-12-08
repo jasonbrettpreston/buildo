@@ -90,7 +90,6 @@ export const TRACKED_LIST_SQL = `SELECT t.parcel_id, t.jurisdiction, t.favourite
 const LOT_EXISTS_SQL = 'SELECT 1 FROM parcels WHERE parcel_id = $1';
 const ADD_SQL = 'INSERT INTO user_tracked_lots (user_id, parcel_id) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING parcel_id';
 const REMOVE_SQL = 'DELETE FROM user_tracked_lots WHERE user_id = $1 AND parcel_id = $2';
-/** MF-106: the favourite write. $1 = uid, $2 = parcel id, $3 = the option id or null. */
 /** task-523 (the Account commit, C4; RR-0914, RR-0918; account.html:272 Tracked Lots | 3): the number of lots the uid tracks, for the web Account row.
  *  The primary key (user_id, parcel_id) and the parcels foreign key (migration 335) make COUNT(*) equal the phone list's length; no DISTINCT. A failed
  *  read throws (the caller leaves the row out and logs it). Nothing on the Tracked Lots page reads it. */
@@ -100,6 +99,7 @@ export async function countTrackedLots(db: Queryable, uid: string): Promise<numb
   return Number(res.rows[0]?.n ?? '0');
 }
 
+/** MF-106: the favourite write. $1 = uid, $2 = parcel id, $3 = the option id or null. */
 export const FAVOURITE_SQL = 'UPDATE user_tracked_lots SET favourite_scenario_key = $3 WHERE user_id = $1 AND parcel_id = $2 RETURNING parcel_id, favourite_scenario_key';
 
 interface ListRow {

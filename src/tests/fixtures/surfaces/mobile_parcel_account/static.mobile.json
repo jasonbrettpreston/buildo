@@ -71,7 +71,7 @@
             "props": {
               "key": "column",
               "testID": "parcel-account-column",
-              "className": "w-full gap-8 px-4 pt-6",
+              "className": "w-full gap-[32px] px-[16px] pt-[24px]",
               "style": {
                 "maxWidth": 448
               }

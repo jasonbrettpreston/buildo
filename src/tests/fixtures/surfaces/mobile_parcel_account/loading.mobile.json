@@ -57,7 +57,7 @@
             "props": {
               "key": "column",
               "testID": "parcel-account-column",
-              "className": "w-full gap-8 px-4 pt-6",
+              "className": "w-full gap-[32px] px-[16px] pt-[24px]",
               "style": {
                 "maxWidth": 448
               }
@@ -82,14 +82,14 @@
                 "props": {
                   "key": "links",
                   "testID": "parcel-account-links",
-                  "className": "w-full gap-3"
+                  "className": "w-full gap-[12px]"
                 },
                 "children": [
                   {
                     "component": "Text",
                     "props": {
                       "key": "links-heading",
-                      "className": "text-xs leading-4 font-semibold uppercase tracking-[0.72px] text-report-soft",
+                      "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-[0.72px] text-report-soft",
                       "role": "header"
                     },
                     "children": [
@@ -111,7 +111,7 @@
                           "key": "help",
                           "testID": "parcel-account-help",
                           "variant": "ghost",
-                          "className": "min-h-[44px] h-auto w-full flex-row items-center justify-between gap-3 rounded-none border-t border-report-line px-0 py-[14px]",
+                          "className": "min-h-[44px] h-auto w-full flex-row items-center justify-between gap-[12px] rounded-none border-t border-report-line px-0 py-[14px]",
                           "accessibilityRole": "button",
                           "accessibilityLabel": {
                             "content": "account.help"
@@ -126,7 +126,7 @@
                             "component": "Text",
                             "props": {
                               "key": "help-text",
-                              "className": "text-base leading-6 font-normal text-report-ink"
+                              "className": "text-[16px] leading-[24px] font-normal text-report-ink"
                             },
                             "children": [
                               {
@@ -152,7 +152,7 @@
                           "key": "terms",
                           "testID": "parcel-account-terms",
                           "variant": "ghost",
-                          "className": "min-h-[44px] h-auto w-full flex-row items-center justify-between gap-3 rounded-none border-t border-report-line px-0 py-[14px]",
+                          "className": "min-h-[44px] h-auto w-full flex-row items-center justify-between gap-[12px] rounded-none border-t border-report-line px-0 py-[14px]",
                           "accessibilityRole": "button",
                           "accessibilityLabel": {
                             "content": "account.terms"
@@ -167,7 +167,7 @@
                             "component": "Text",
                             "props": {
                               "key": "terms-text",
-                              "className": "text-base leading-6 font-normal text-report-ink"
+                              "className": "text-[16px] leading-[24px] font-normal text-report-ink"
                             },
                             "children": [
                               {
@@ -193,7 +193,7 @@
                           "key": "privacy",
                           "testID": "parcel-account-privacy",
                           "variant": "ghost",
-                          "className": "min-h-[44px] h-auto w-full flex-row items-center justify-between gap-3 rounded-none border-t border-report-line px-0 py-[14px]",
+                          "className": "min-h-[44px] h-auto w-full flex-row items-center justify-between gap-[12px] rounded-none border-t border-report-line px-0 py-[14px]",
                           "accessibilityRole": "button",
                           "accessibilityLabel": {
                             "content": "account.privacy"
@@ -208,7 +208,7 @@
                             "component": "Text",
                             "props": {
                               "key": "privacy-text",
-                              "className": "text-base leading-6 font-normal text-report-ink"
+                              "className": "text-[16px] leading-[24px] font-normal text-report-ink"
                             },
                             "children": [
                               {
@@ -252,7 +252,7 @@
                     "component": "Text",
                     "props": {
                       "key": "sign_out-text",
-                      "className": "text-base leading-6 font-semibold text-report-ink underline"
+                      "className": "text-[16px] leading-[24px] font-semibold text-report-ink underline"
                     },
                     "children": [
                       {
@@ -287,7 +287,7 @@
                     "component": "Text",
                     "props": {
                       "key": "delete-text",
-                      "className": "text-base leading-6 font-semibold text-report-no"
+                      "className": "text-[16px] leading-[24px] font-semibold text-report-no"
                     },
                     "children": [
                       {

@@ -305,7 +305,9 @@ describe('B9 task-523: rows, looks and a content bar title', () => {
     expect([out!.props.variant, out!.props.className, (out!.children[0] as N).props.className]).toEqual(['link', 'lt min-h-[44px]', 'ltt']);
     expect([del!.props.variant, del!.props.className, (del!.children[0] as N).props.className, del!.props.onPress]).toEqual(['ghost', 'ld min-h-[44px]', 'ldt', { action: 'push', route: '/x' }]);
   });
-  it('RED: a rows section with no styles.rows throws; a look with no styles.looks throws', () => {
+  // task-523 round-1 fix (out-code-review-p1#6, dated 2026-12-08): the title names the real key, appearances (FE-61 refuses a look key). Prior title:
+  // 'RED: a rows section with no styles.rows throws; a look with no styles.looks throws'.
+  it('RED: a rows section with no styles.rows throws; an appearance with no styles.appearances throws', () => {
     expect(() => pageProps(ROWS, { counted: true }, { route: '/x' }, { ...ST, rows: undefined })).toThrow(/rows/);
     expect(() => pageProps({ ...ROWS, sections: ROWS.sections.slice(3) }, {}, { route: '/x' }, { ...ST, appearances: undefined })).toThrow(/appearance/);
   });
