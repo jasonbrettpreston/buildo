@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+Size bound: 193300 (RR-0920)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T02:14:42.023Z file_sha256=b8aa224d05879fb0e65fc65e4e23910837314bcf68762d7ba93609aec3e961df prompt_sha256=a662b62856a2ba4ab41b858a3d244dd6d4ebf9977c9828e81259011767497f1f
+🔍 Lens review of docs/reports/lanes/2026-12-07/mcreport522/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12293 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 24057 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 35406 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 46974 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 58656 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 69721 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 80699 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 91247 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 102531 chars, answer 0 chars, 135s
+[deepseek-review] deepseek-reasoner working… reasoning 112705 chars, answer 0 chars, 150s
+[deepseek-review] deepseek-reasoner working… reasoning 123330 chars, answer 0 chars, 165s
+[deepseek-review] deepseek-reasoner working… reasoning 133722 chars, answer 0 chars, 180s
+[deepseek-review] deepseek-reasoner working… reasoning 144480 chars, answer 0 chars, 195s
+DEFER severity=LOW — src/lib/report-projection/read-stored.ts:41 "(b.rule === 'version_line' ? ['resolved_at', b.source.column] : [b.source.column])" — the rule name is hardcoded here while format.ts exports VERSION_RULE and project.ts imports it; a rename of VERSION_RULE would silently stop resolving resolved_at and every version line would show the dash, with the companion test computing the same literal so it would stay green — import VERSION_RULE from './format' and compare b.rule to it.
+
+DEFER severity=LOW — src/lib/surfaces/report/core.ts:573 "const counts: Record<string, number> = { notes: notes.length, details: [...labels, ...notes].length };" — assertPage accepts fill 'count' on any section (FILLS is shared) but the option fill only knows notes/details, so a table edit putting fill 'count' on an option part passes assertPage, the loop pushes "... is not an option fill" to out and returns [p] unfilled, leaving the literal "{count}" in the built text — restrict 'count' to the summary section in the assertPage check (ts.kind) or throw from the fill loop instead of pushing.
+
+DEFER severity=LOW — src/lib/report-projection/project.ts:126 "Object.freeze(((reportPage as unknown as { flags: string[] }).flags).flatMap((f) => ..." — the cast asserts flags is an array but nothing checks it, so a table edit that drops or renames flags crashes the module at import with a bare "undefined is not a function (flatMap)", unlike the named load errors thrown for SIZE_VER and NOTE_EXCEPTION a few lines below — guard Array.isArray(flags) and throw a named MF-127 error.
+
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json:146 "\"size.panel.ver\": \"Checked against Zoning By-law 569-2013, November 2026.\"" — these option-level values are the retired strings (also re-adding "size.count": "5 notes", the old notes text and "cost.sub"), while the same parts are now content/fill parts whose text comes from the page texts and the built count (the rendered_tree below shows "Calculated 11 Nov 2026 ..." and counts 17/21); they are dead at best and re-overwrite the filled values at worst, and I cannot see which option ids these two entries are — drop them or retarget them to the new line and counts.
+
+DEFER severity=NIT — src/tests/admin-report-preview-live.logic.test.ts:139 "NEIGHBOURS_RULE, VERSION_RULE, 'exception_note'].sort()" — the version rule is pinned through VERSION_RULE but the exception rule is a bare literal, so a rename of EXCEPTION_NOTE_RULE would not fail this pin; import and use EXCEPTION_NOTE_RULE.
+
+REJECT — src/lib/report-projection/format.ts:117 "hex.length < VERSION_HEX" — looks like a too-loose check (any 8+ char hex passes, not exactly 64) — correct: table_version is 32-byte hex from encode(...,'hex') and the contract is only "the first 8 hex", so a shorter-but-valid value is best rejected (returns null, the dash) rather than sliced.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none (no BUG/CRIT/HIGH findings; the four DEFERs are bounded fragility and fixture issues)
+
+---
+⏱  208195ms (208.2s)
+📊 Tokens — total: 97180, input: 54683, output: 42497, reasoning: 41707
