@@ -53,7 +53,10 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
   // part is one dd holding the value and its sub parts; re-measured in the station run on 3284f5054: C-2b 97 -> 98, C-8 187 -> 190; prior pin { C-2b 97, C-8 187 }.
   // task-522 (MF-127 commit 2, dated 2026-12-07): the size sheet notes are an ol of li parts (Notes) in place of one p: re-measured in the station run on
   // 6b179a7ab: C-8 190 -> 192, C-2b unchanged; prior pin { C-2b 98, C-8 190 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 98, 'C-8': 192 },
+  // task-519 (dated 2026-12-08; MF-122, the neighbours project strip from existing pieces, RR-0667 ASK 2): the Swipe and Scroll words with a chevron svg (a span, the svg
+  // and its path; aria-hidden and the stroke attributes) and the strip (its sr-only name, the scroll row, one article per card with its address, decision, date,
+  // description, line and area parts) add hand-built elements; re-measured after station run 2 on e455fc411: C-2b 98 -> 103, C-8 192 -> 214; prior pin { C-2b 98, C-8 192 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 103, 'C-8': 214 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 0, 'C-8': 1 },
 };

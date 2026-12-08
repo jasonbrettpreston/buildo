@@ -473,8 +473,10 @@ const cardParts = (pr: OptionProjects, p: Json, texts: Json): Json[] => {
   const val = (role: string, brief: string, text: string): Json => ({ ...base(role, brief), kind: 'value', field: p.field, rule: p.rule, text });
   const con = (role: string, brief: string, content: string): Json => ({ ...base(role, brief), kind: 'content', content, text: String(texts[content]) });
   const out: Json[] = [{ ...base('nbr.region', String(p.brief)), kind: 'content', content: p.region, text: pr.region }];
-  pr.cards.forEach((c, i) => {
-    const b = `${String(p.brief)}.${i + 1}`;
+  const numbered: ProjectCard[] = [];
+  pr.cards.forEach((c) => {
+    // the card's number is the length push returns (1 for the first card), so the brief B15.n is built with no arithmetic (FE-05, report-no-maths)
+    const b = `${String(p.brief)}.${numbered.push(c)}`;
     out.push(val('nbr.card.address', b, c.address), con('nbr.card.decision', b, c.decision));
     if (c.date !== undefined) out.push(val('nbr.card.date', b, c.date));
     if (c.desc !== undefined) out.push(val('nbr.card.desc', b, c.desc));

@@ -230,20 +230,24 @@ function strip(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
   if (ri === undefined) return [];
   P.used.add(ri);
   const id = s.id;
-  const all = s.parts.flatMap((p, i) => (p.role.startsWith('nbr.card.') ? [i] : []));
-  const briefs = [...new Set(all.map((i) => String(s.parts[i]!.brief)))];
+  // each card part with its index, so no index is looked up again (no non-null assertion)
+  const all = s.parts.flatMap((p, i) => (p.role.startsWith('nbr.card.') ? [{ i, p }] : []));
+  const briefs = [...new Set(all.map((x) => String(x.p.brief)))];
   const card = (b: string): PropsNode => {
-    const mine = all.filter((i) => String(s.parts[i]!.brief) === b);
-    mine.forEach((i) => P.used.add(i));
-    const of = (role: string): number[] => mine.filter((i) => s.parts[i]!.role === role);
+    const mine = all.filter((x) => String(x.p.brief) === b);
+    mine.forEach((x) => P.used.add(x.i));
+    const of = (role: string): number[] => mine.flatMap((x) => (x.p.role === role ? [x.i] : []));
     const txt = (i: number | undefined, key: string, cls: string, extra: Record<string, unknown> = {}): PropsNode[] => (i === undefined ? [] : [node('Text', { key, className: cls, ...extra }, [P.ref(i)])]);
     const [froms, arrows, words, tos] = [of('nbr.card.row.from'), of('nbr.card.row.arrow'), of('nbr.card.row.arrow_sr'), of('nbr.card.row.to')];
-    const lines = of('nbr.card.row.label').map((li, k) => node('View', { key: `${id}-${b}-line-${li}`, className: L.cardLine }, [
-      ...txt(li, `${id}-${b}-label-${li}`, L.cardLabel),
-      ...txt(froms[k], `${id}-${b}-from-${li}`, L.cardValue),
-      ...txt(arrows[k], `${id}-${b}-arrow-${li}`, L.cardArrow, words[k] === undefined ? {} : { accessibilityLabel: P.ref(words[k]!) }),
-      ...txt(tos[k], `${id}-${b}-to-${li}`, L.cardValue),
-    ]));
+    const lines = of('nbr.card.row.label').map((li, k) => {
+      const word = words[k];
+      return node('View', { key: `${id}-${b}-line-${li}`, className: L.cardLine }, [
+        ...txt(li, `${id}-${b}-label-${li}`, L.cardLabel),
+        ...txt(froms[k], `${id}-${b}-from-${li}`, L.cardValue),
+        ...txt(arrows[k], `${id}-${b}-arrow-${li}`, L.cardArrow, word === undefined ? {} : { accessibilityLabel: P.ref(word) }),
+        ...txt(tos[k], `${id}-${b}-to-${li}`, L.cardValue),
+      ]);
+    });
     const area = of('nbr.card.area_label');
     return node('View', { key: `${id}-${b}`, testID: `report-${id}-nbr-card-${b}`, className: L.card }, [
       ...txt(of('nbr.card.address')[0], `${id}-${b}-address`, L.cardAddress),
