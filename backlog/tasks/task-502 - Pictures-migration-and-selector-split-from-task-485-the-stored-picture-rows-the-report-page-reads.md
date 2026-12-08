@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords502'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-07T20:47:00Z'
+updated_date: '2026-12-07T20:49:00Z'
 labels:
   - LANE-RECORDS
   - McFrontend
@@ -581,4 +581,6 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-502-v2 posted. Th
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-502-v3 posted, the fold of plan review round 1. The plan grounder Plover-Rule-P502 ruled 87 findings (69 confirmed, 3 conflict, 15 rejected; docs/reports/reviews/task-502/GROUNDER-PLAN.md). The planner folded them (F1 to F16) with the operator's rulings RR-0873, RR-0874 (three kinds of picture; none to five blueprints per concept) and RR-0877 (concepts by corner lot, then storeys, then lot size, then styling); the grounder's fold check step 1 passed all 72 folds with twelve sentence edits, applied (~/Buildo-scratch/lanes-20261207/mcrecords502/grounder-foldcheck-step1.txt, planner-handback-v3b.txt). Planning only: no build commit before the push (RR-0762 D2); this card launches after task-345 folds.
 
 2026-12-07 taken on the board at lane launch (lane mcrecords502, worktree /Users/brettpreston_macmini/Buildo-wt-mcrecords502, branch wf2/mcrecords502), RR-0240
+
+2026-12-07 commit 0 (lane mcrecords502): prereg-MF-124-1.json (round 254, claimed in ~/Buildo-scratch/ids/round-254 by mkdir; every CoA total copied by script from prereg-MB-119-2.json, round 252) and panel record MF-124.json, alone with this card, before any frontend path moves. chk3 component globs: the three new test files are tests (isTest) and the migration is no client component, so no ledger row is owed (chk3-nothing-new.mjs:23).
 <!-- SECTION:NOTES:END -->

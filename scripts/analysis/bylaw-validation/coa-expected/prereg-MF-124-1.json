@@ -1,0 +1,108 @@
+{
+ "$comment": "Pre-registration, task MF-124 (task-502, the pictures migration and selector split from task-485: media_assets gains role and concept_asset_id (migration 341, written, not applied here), the chooser picks main pictures by corner lot then fitted storeys and concepts by corner lot then storeys then lot-size band (RR-0877); lane mcrecords502), prereg 1, round 254 (claimed in ~/Buildo-scratch/ids/round-254 by the lane by mkdir), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-502 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-124-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine, binding or declaration path is touched (report-v2.decl.json is untouched, so the report goldens do not move), so every CoA total below is copied by script from prereg-MB-119-2.json (round 252, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05 (no maths in the UI: the chooser compares, never computes), FE-06 (honest display: no match is null or [] and task-485 draws the MF-38 empty state), FE-18 (every selector member binds to a source in the closed set), FE-27 (parcels is a source: is_corner_lot, frontage_m, lot_size_sqm). The surface moves the plan expects are in expected_other_moves.",
+ "schema": "coa-round-prereg-v1",
+ "round": 254,
+ "task": "MF-124",
+ "increment": "1",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-18",
+  "FE-27"
+ ],
+ "rulings": [
+  "RR-0874 (MD:4613, \"The three images are the main image (generated from the picture tuner - creating now), 3D concepts - which will be professional photos and then the blueprints which may go with some of these 3D concepts. May have more than one blueprint with a #D concept photo or none. Maximum five\"): the role column and the blueprint link, at most five per concept",
+  "RR-0877 (MD:4619, \"between size and corner lot.  Corner lot would come first. ... With the 3D concept - images it would be corner lot, X stories, this size and then styling\"): the main and concept selector orders",
+  "RR-0873 (MD:4611): concepts stored apart from the main image, with fields for blueprints",
+  "RR-0632 (MD:3235, \"the see blueprints are only for the concept drawings in the main image.\"): blueprints link to concepts only",
+  "IMG-1 b (MD:738, \"Under 1000 sq ft 1000-2000,2000-3000,3000-4000, 4000-5000, 5000+\"): six lot-size bands, five edges stored as settings",
+  "RR-0628 (MD:3218): main images reflect the fitted storeys (storeys_fit)",
+  "RR-0709 (MD:3654): the database run happens only on the operator own typed GO"
+ ],
+ "plan_ref": "backlog task-502 Implementation Plan (PLAN-502-v3, plan review round 1); docs/reports/reviews/task-502/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "commit 1: migration-341-media-assets-picture-role.infra.test.ts (the migration text and its plants), media-assets.db.test.ts arms (f) and (g) with the 13-column and index re-pins (live DB, skipped without the harness), report-image-select.logic.test.ts (main order corner, storeys, frontage_band; concept order corner, storeys, lot_size_band; every band edge; roles; selectConcepts), report-image-select.regression.test.ts (one main image per option), report-image-lot-band.property.test.ts (partition and monotonicity); red first by a refused commit (FE-05, FE-18, FE-27)"
+ ],
+ "expected_other_moves": [
+  "scripts/surfaces/_schema/report-images.json: selectors reordered to corner, storeys, frontage_band (storeys member catalogue:storeys_fit, member_pitched catalogue:storeys_fit_pitched); concept_selectors corner, storeys, lot_size_band; bands.lot_size with five edge key names; deferred gains style",
+  "src/lib/surfaces/report-images/select.ts: role filter, selectConcepts, lot-size bands; still pure and not wired, so no page tree changes",
+  "migrations/341_media_assets_picture_role_blueprint.sql (written, not applied here) and five seed rows in admin group MaxBLD Report; the generated settings files follow their generators",
+  "src/lib/db/generated/schema.ts and relations.ts gain media_assets; the two 127 surface files follow generate-surface-registry.mjs",
+  "Spec 126 gains one dated note at 11a.7; rule-lists-by-kind.md follows its generator; the 29 step scorecards move rows 1 and 53 only"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line moves; floors-172.json unchanged",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; the report declaration and its report goldens; every built page tree on every target"
+}
