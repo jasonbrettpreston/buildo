@@ -352,7 +352,9 @@ describe('MF-48 mobile REPORT props goldens', () => {
     expect(nodes(page).filter((x) => x.component === 'SvgPolygon').map((x) => x.props.points)).toEqual(['100,100 900,100 900,900 100,900', '200,200 800,200 800,800 200,800']);
     for (const r of refs(page, 'part')) expect(typeof resolveValue({ part: r }, ctxOf(drawn))).toBe('string');
     expect(nodes(reportProps(fixture('lot_view_shape')).page).filter((x) => x.component === 'SvgPolygon')).toHaveLength(1);
-    expect(nodes(reportProps(viewOf('page_v21')).page).filter((x) => x.component === 'Svg')).toEqual([]);
+    // task-519 (MF-122; dated 2026-12-08): page_v21 now draws the strip chevron (an Svg) on Options 1 to 4, so the no-drawing case counts lot-view Svgs only;
+    // prior pin: nodes(...).filter((x) => x.component === 'Svg') equal to [].
+    expect(nodes(reportProps(viewOf('page_v21')).page).filter((x) => x.component === 'Svg' && String(x.props.key).endsWith('-lotview-svg'))).toEqual([]);
   });
   it('OUTPUT fold CR MED-1 / LOW-1: a served (not pending) notes count shows its chip when collapsed and none when expanded, without a throw; an unknown details value throws', () => {
     const v = clone(viewOf('page_v21'));
@@ -447,6 +449,7 @@ describe('T8 task-519 the neighbours project strip', () => {
   it('the binding throws nothing on v21 and places every strip part (nbr.scroll marked, nbr.region consumed, every B15.n placed); no strip parts on a view without them', () => {
     expect(() => reportProps(v)).not.toThrow();
     expect(nodes(page).some((n) => n.component === 'Text' && partOf(n.children[0])?.role === 'nbr.scroll')).toBe(false);
+    expect(UNSHOWN.option).toContainEqual({ role: 'nbr.scroll', whenPending: false });
     const planted = clone(v);
     const o1 = planted.sections.find((x) => x.id === 'o1')!;
     o1.parts.push({ role: 'nbr.card.address', brief: 'B15.99', kind: 'value', text: 'x' });

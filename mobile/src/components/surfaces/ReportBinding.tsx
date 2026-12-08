@@ -61,8 +61,10 @@ const DETAILS = [EXPANDED, 'collapsed']; // report-layout.json closed.details
 const DETAIL_VIEWS = ['inline', 'sheet']; // report-layout.json closed.details_view (MF-83, FE-43)
 /** Parts the v21 page does not show, by section kind and role, with when (web parity, ReportPage.tsx): the count chip while its count is pending;
  * the sheet's input error until the input exists (MF-19). */
+// task-519 (MF-122; dated 2026-12-08, prior list: option size.count only): + nbr.scroll, the strip's pointer word (Scroll): the phone is a touch screen and
+// draws Swipe only.
 export const UNSHOWN: Record<string, { role: string; whenPending: boolean }[]> = {
-  option: [{ role: 'size.count', whenPending: true }],
+  option: [{ role: 'size.count', whenPending: true }, { role: 'nbr.scroll', whenPending: false }],
   sheet: [{ role: 'error', whenPending: true }],
 };
 
@@ -354,7 +356,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ...P.text('nbr.answer', `${id}-nbr-answer`, L.qaAnswer),
     ...(P.has('nbr.recent') ? [node('View', { key: `${id}-nbr-recent`, className: L.recent }, [
       ...P.text('nbr.recent', `${id}-nbr-recent-text`, L.recentText),
-      // task-519 (MF-122): the phone is a touch screen, so it draws Swipe (nbr.scroll, the pointer word, is marked) with the chevron; both hidden from assistive tech.
+      // task-519 (MF-122): the phone is a touch screen, so it draws Swipe (nbr.scroll, the pointer word, is a declared unshown role) with the chevron; both hidden from assistive tech.
       node('View', { key: `${id}-nbr-swipe-row`, className: L.swipeRow, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' }, [
         ...P.text('nbr.swipe', `${id}-nbr-swipe`, L.swipe),
         node('Svg', { key: `${id}-nbr-chevron`, viewBox: '0 0 24 24', width: L.chevronSize, height: L.chevronSize }, [
@@ -365,7 +367,6 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ])] : []),
     ...strip(s, P),
   ]));
-  P.mark('nbr.scroll');
 
   const out = node('View', { key: id, testID: `report-${id}`, className: L.option }, [
     node('View', { key: `${id}-top`, className: L.optionTop }, [

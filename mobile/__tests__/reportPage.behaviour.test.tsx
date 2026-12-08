@@ -558,14 +558,16 @@ describe('task-519 the neighbours project strip (phone)', () => {
     expect(cards.length).toBeGreaterThan(1);
     expect(within(cards[0]!).getByText(o1Text('B15.1', 'nbr.card.address'))).toBeTruthy();
     expect(within(cards[0]!).getByText(o1Text('B15.1', 'nbr.card.desc')).props.numberOfLines).toBe(3);
-    expect(within(option).getByText('Swipe')).toBeTruthy();
-    expect(within(option).queryByText('Scroll')).toBeNull();
+    // the Swipe word sits in a View hidden from assistive tech, so it is found with the hidden elements included
+    expect(within(option).getByText('Swipe', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(option).queryByText('Scroll', { includeHiddenElements: true })).toBeNull();
+    expect(within(option).queryByText('Swipe')).toBeNull();
   });
   it('no strip without cards: the strip flags off draw no ScrollView strip and no Swipe', () => {
     const v = view('page_v21');
     const off = { ...v, sections: v.sections.map((s) => ({ ...s, parts: s.parts.filter((p) => !/^nbr\.(recent|swipe|scroll|region|card\.)/.test(p.role)) })) } as PageView;
     render(<ReportPageHost view={off} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
     expect(screen.queryByTestId('report-o1-nbr-strip')).toBeNull();
-    expect(screen.queryByText('Swipe')).toBeNull();
+    expect(screen.queryByText('Swipe', { includeHiddenElements: true })).toBeNull();
   });
 });

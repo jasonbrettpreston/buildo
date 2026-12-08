@@ -167,7 +167,13 @@ export const MOBILE_PAGE_STATES: Record<string, (r: Json) => Json> = {
   page_option_hidden: (r) => ({ ...r, hidden: ['o1'] }),
   page_not_evaluated: (r) => ({ ...r, not_evaluated: ['o2'] }),
   page_no_ad: (r) => ({ ...r, values: Object.fromEntries(Object.entries(r.values as Json).map(([k, v]) => [k, k.startsWith(AD_PREFIX) ? null : v])) }),
-  page_all_null: (r) => ({ ...r, values: Object.fromEntries(Object.keys(r.values as Json).map((k) => [k, null])) }),
+  // task-519 (MF-122; dated 2026-12-08): every value null also sends no project cards and the strip flags false (a card is a value too); prior form: the values only.
+  page_all_null: (r) => {
+    const rest: Json = { ...r };
+    delete rest.projects;
+    const flags = Object.fromEntries(Object.entries(r.flags as Json).map(([k, v]) => [k, k.startsWith('nbr_cards_') ? false : v]));
+    return { ...rest, flags, values: Object.fromEntries(Object.keys(r.values as Json).map((k) => [k, null])) };
+  },
 };
 export const MOBILE_LIFECYCLE_STATES = ['loading', 'miss', 'error'];
 // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 11.5; approved mock MOCK-LOADING-ENDINGS-v3, RR-0491): the loading screen states. Each golden carries the
