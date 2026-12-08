@@ -4,10 +4,11 @@ title: >-
   TOOLS.REFRESH - after a fold the tool refreshes each waiting plan's review
   records (moved line cites, re-made rule list lenses, successor file names);
   only new findings go to a grounder
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mctools528'
 created_date: '2026-12-08T17:49:00Z'
-updated_date: '2026-12-08T23:41:00Z'
+updated_date: '2026-12-08T23:42:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -19,6 +20,14 @@ references:
   - docs/reports/reviews/task-528/seat-integration-1.md
   - docs/reports/reviews/task-528/seat-reality-check-1.md
   - docs/reports/reviews/task-528/seat-regression-1.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: fix
 ordinal: 3995
@@ -494,4 +503,6 @@ Dated note 2026-12-08 (orchestrator; carried from task-527 by the size ruling of
 (5) Next to move here if task-527's measured review stop trips: FQ-N3b, FQ-N10, then FC7 and FC8.
 
 Dated note 2026-12-08 (orchestrator, not a ruling; planner hand-back ~/Buildo-scratch/lanes-20261208/planners/planner-528.txt.last): PLAN-528-v1 is on the card. Note (5) above is moot: FQ-N3b, FQ-N10, FC7 and FC8 landed in task-527. Carried here from task-527's close: the R6 base for a lane whose commit 0 already landed (item C; grounder Sonnet-Rule-F519; the task-519 hand fold of RR-0961), the successor names (item B; grounder Sonnet-Rule-R79; the one-time copy of RR-0958), and the four round 2 low findings. Left, named for a later card only on the operator's word: a test for a throw out of the fold's own failure path, and the dead-run-lock takeover race. The planner's questions Q1 (the scheduled job never calls the review model), Q3 (one function picks the cards and writes the status file) and Q4 (no shell guard in the push checks; RR-0370) go to the plan grounder.
+
+2026-12-08 taken on the board at lane launch (lane mctools528, worktree /Users/brettpreston_macmini/Buildo-wt-mctools528, branch wf2/mctools528), RR-0240
 <!-- SECTION:NOTES:END -->
