@@ -1,14 +1,19 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:626c9f21d8c19975fbddfb3ed2dc9ecdf5a3edf3ea6c6cc571f5b1b9bbbebdfd part 1 of 1 chunk 5 of 5
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:1672424f2da20a3704d34084a791309f94ae434726237fb8e3f9e518c1f10292 part 1 of 1 chunk 5 of 5
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/report-page.logic.test.ts","src/tests/surfaces/report-page.ui.test.tsx","src/tests/surfaces/report-projects-part.logic.test.ts","src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/web-landing.logic.test.ts","tests/e2e/scenarios.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
 diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
-index 1776d6d25faf6f5504494162c6991866211f89fc..d710769e9e129483a141275a7443edeccb74d63c 100644
+index 1776d6d25faf6f5504494162c6991866211f89fc..635b86fea45027eb879f36562437eb80c506c44e 100644
 --- a/src/tests/surfaces/report-page.logic.test.ts
 +++ b/src/tests/surfaces/report-page.logic.test.ts
-@@ -43,10 +43,12 @@ const placedIds = (t: Json): string[] => {
- // The 63 element ids of fields/REPORT-LAYOUT-BRIEF-v4.md (A0..H0), copied as a closed list: the brief is outside the repo.
+@@ -40,13 +40,16 @@ const placedIds = (t: Json): string[] => {
+   for (const x of [...t.frames, ...t.owed] as Json[]) placed.add(x.brief);
+   return [...placed].sort();
+ };
+-// The 63 element ids of fields/REPORT-LAYOUT-BRIEF-v4.md (A0..H0), copied as a closed list: the brief is outside the repo.
++// The element ids of fields/REPORT-LAYOUT-BRIEF-v4.md (A0..H0), copied as a closed list: the brief is outside the repo. (task-519 review round 1 fold, grounder
++// Sonnet-Rule-OG519 p5#6, dated 2026-12-08: the count is dropped; it read 63 and the list moves with every card, B16 retired by task-519.)
  const BRIEF_IDS = ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B9.1', 'B9.2', 'B9.3', 'B9.4', 'B9.5', 'B9.6', 'B9.7', 'B9.8', 'B9.9', 'B9.10',
    'B9.11', 'B9.12', 'B9.13', 'B9.14', 'B9.15', 'B9.16', 'B9.17', 'B9.18', 'B9.19', 'B10', 'B10.1', 'B10.2', 'B10.3', 'B10.4', 'B10.5', 'B10.6', 'B11', 'B12', 'B13',
 -  'B14', 'B15', 'B16', 'B17', 'B18', 'C1', 'C2', 'D1', 'D2', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'G1', 'G2', 'G3', 'G4', 'H0',
@@ -21,7 +26,7 @@ index 1776d6d25faf6f5504494162c6991866211f89fc..d710769e9e129483a141275a7443edec
    // task-489 (MF-106; RR-0738 Q-B), dated 2026-12-04: task-128's About this lot rows, beyond the v4 brief: F9 through lot, F10 irregular, F11 sixplex area,
    // F12 holding zone, F13 exception number, F14 zoning ambiguous, F15 abuts a major street, F16 neighbourhood (Not yet available, RR-0742 item 2).
    'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16',
-@@ -158,11 +160,13 @@ describe('TG2 task-345: every task a tag names has a card on the board', () => {
+@@ -158,11 +161,13 @@ describe('TG2 task-345: every task a tag names has a card on the board', () => {
  // prior pin: { summary: 3, lot: 1, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 75 entries.
  // task-522 (MF-127 commit 1, dated 2026-12-07): the owed entries R+15, B9.21 and B9.14.1 of Options 1 and 2 are closed (bound rows), so 74 -> 68, o1 10 -> 7,
  // o2 11 -> 8; prior pin: { summary: 3, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 74 entries.
@@ -39,7 +44,7 @@ index 1776d6d25faf6f5504494162c6991866211f89fc..d710769e9e129483a141275a7443edec
    });
    it('dropping one owed entry breaks the pin', () => {
      const t = clone(table());
-@@ -1162,7 +1166,8 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
+@@ -1162,7 +1167,8 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
        expect((s.parts as Json[]).filter((p) => p.role === 'var_label').length, s.id).toBe(1);
      }
      for (const f of FAMILY) expect(table().flags).toEqual(expect.arrayContaining([`nbr_read_${f}`, `nbr_unread_${f}`]));
@@ -49,7 +54,7 @@ index 1776d6d25faf6f5504494162c6991866211f89fc..d710769e9e129483a141275a7443edec
    });
    it('the pair shows exactly one part on every option, read or unread', () => {
      for (const read of [true, false]) {
-@@ -1187,7 +1192,8 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
+@@ -1187,7 +1193,8 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
    });
    it('the projection always sends the pair: with no neighbours read every family option is unread, so Not yet available shows', () => {
      const { response: pr } = projectStoredPage({ lot: { id: 1, parcel_id: 'P', address: null, zoning: null, columns: {} }, stamp: makeLotStamp(), rows: [], current: CURRENT_SEED_SHAS });
@@ -59,7 +64,7 @@ index 1776d6d25faf6f5504494162c6991866211f89fc..d710769e9e129483a141275a7443edec
      expect(Object.keys(pr.values).filter((k) => k.endsWith('.nbr.answer'))).toEqual([]);
    });
    it('Can you build bigger? reads Not yet available on Options 4 to 8 (RR-0762 D2) and not yet estimated on Options 1 to 3', () => {
-@@ -1231,3 +1237,50 @@ describe('task-503 N1 and N4: the Option 5 and Option 6 names and the side label
+@@ -1231,3 +1238,50 @@ describe('task-503 N1 and N4: the Option 5 and Option 6 names and the side label
      }
    });
  });
@@ -204,10 +209,10 @@ index a7f2d3463ac7c069a2a75d69a3e54866b06cb0b9..604f30db7a47b43866872753359a8870
 +});
 diff --git a/src/tests/surfaces/report-projects-part.logic.test.ts b/src/tests/surfaces/report-projects-part.logic.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..99ee38c467dc8515744ee570b91dab869ea295a8
+index 0000000000000000000000000000000000000000..c40961c814192a5a60ca9cb8854b41adca10aedc
 --- /dev/null
 +++ b/src/tests/surfaces/report-projects-part.logic.test.ts
-@@ -0,0 +1,121 @@
+@@ -0,0 +1,140 @@
 +// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (the register row of the neighbours project cards, FE-67; FE-41 a part with no
 +//            data gives no part; FE-42 a server structure is checked and dropped whole when invalid; FE-34 the one page contract);
 +//            docs/specs/02-web-admin/126_maxbld_surface_standard.md item 9 and its dated note of 2026-12-08 (the strip).
@@ -327,6 +332,25 @@ index 0000000000000000000000000000000000000000..99ee38c467dc8515744ee570b91dab86
 +    const r = clone(table());
 +    ((r.sections as Json[]).find((s) => s.id === 'o2') as Json).parts.find((x: Json) => x.role === 'nbr.projects').region = 'no.such.key';
 +    expect(problemsOf(() => buildPage(base(true), withPage(r)))).toContain('RR-CONTENT o2.nbr.projects: no page text for the region no.such.key');
++  });
++  // task-519 output review round 1 fold (grounder Sonnet-Rule-OG519, out-code-review-p4#2, MED): the arrow, its screen-reader word and the permit floor-area label are
++  // checked like the region, so a page text set missing one never ships the word undefined as card text.
++  it('RED (planted): a page text set missing nbr.arrow, nbr.arrow_sr or nbr.permit_area is one RR-CONTENT defect per key, and no card is built', () => {
++    const withTexts = (drop: string): typeof reportCtx => ({ ...reportCtx, content: { ...reportCtx.content, page: Object.fromEntries(Object.entries(texts()).filter(([k]) => k !== drop)) } }) as typeof reportCtx;
++    const r = { ...base(true), projects: { o1: strip([card(1, { lines: [LINE], area: '3,444 sq ft (320 m²)' })]) } };
++    for (const k of ['nbr.arrow', 'nbr.arrow_sr', 'nbr.permit_area']) {
++      const ps = problemsOf(() => buildPage(r, withTexts(k)));
++      expect(ps, k).toContain(`RR-CONTENT o1.nbr.projects: no page text ${k}`);
++      expect(ps.filter((x) => x.startsWith('RR-CONTENT o1.nbr.projects')), k).toHaveLength(1);
++    }
++  });
++  // task-519 output review round 1 fold (grounder Sonnet-Rule-OG519, out-code-review-p4#6, LOW): a projects value other than true on an option part is a defect, not
++  // an ordinary value part that shows the dash.
++  it('RED (planted): a projects part whose projects is not true (the string yes on the o1 table part) fails assertPage', () => {
++    const t = clone(table());
++    ((t.sections as Json[]).find((s) => s.id === 'o1') as Json).parts.find((x: Json) => x.role === 'nbr.projects').projects = 'yes';
++    expect(problemsOf(() => assertPage(buildPage(base(false), reportCtx), withPage(t)))).toContain('RR-PAGE o1.nbr.projects: a projects part must have projects: true');
++    expect(problemsOf(() => assertPage(buildPage(base(false), reportCtx), reportCtx))).toEqual([]);
 +  });
 +});
 diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts

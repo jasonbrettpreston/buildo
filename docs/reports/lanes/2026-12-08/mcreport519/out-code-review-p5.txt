@@ -1,34 +1,26 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-Size bound: 124700 (RR-0947)
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T19:59:30.097Z file_sha256=50f87ba77447f179291a61fa6d0f218147cf292a83f7a58014235c2f328e4953 prompt_sha256=6030eff0e3bbfd1c8962925b11ad5a535f80ef606cbcc713597999696ee7f162
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+Size bound: 127000 (RR-0947)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T20:27:11.305Z file_sha256=c6df6a87fb7d44d0eee0b3e8c214f830e417c36afd5b2f8896d8d6d5b41a67de prompt_sha256=a90bdb6ea7127cdcf7935523470d46bfcffff2833bdc4ad262582492252a1111
 🔍 Lens review of docs/reports/lanes/2026-12-08/mcreport519/in-out-code-review-p5.txt (model: deepseek-reasoner)
 
-[deepseek-review] deepseek-reasoner working… reasoning 12969 chars, answer 0 chars, 15s
-[deepseek-review] deepseek-reasoner working… reasoning 26873 chars, answer 0 chars, 30s
-[deepseek-review] deepseek-reasoner working… reasoning 39732 chars, answer 0 chars, 45s
-[deepseek-review] deepseek-reasoner working… reasoning 52604 chars, answer 0 chars, 60s
-[deepseek-review] deepseek-reasoner working… reasoning 64280 chars, answer 0 chars, 75s
-[deepseek-review] deepseek-reasoner working… reasoning 76439 chars, answer 0 chars, 90s
-[deepseek-review] deepseek-reasoner working… reasoning 89841 chars, answer 0 chars, 105s
-DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts:1242 "const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];" — the `.find` result is cast to Json before `.parts`, so a missing section id yields `undefined.parts` (raw TypeError) instead of a readable assertion failure; the sibling helper `parts` in report-projects-part.logic.test.ts uses `?.parts ?? []` — reuse that form here.
+[deepseek-review] deepseek-reasoner working… reasoning 12898 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 27480 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 41150 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 54946 chars, answer 0 chars, 60s
+DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx "expect([...o1.querySelectorAll('[data-part=\"nbr.card.row.arrow\"]')].every((e) => e.getAttribute('aria-hidden') === 'true')).toBe(true);" — `Array.prototype.every` is true on an empty list, so a renderer that draws no arrow (or drops the arrow element) still passes this assertion — assert the node count first, e.g. `expect([...o1.querySelectorAll('[data-part="nbr.card.row.arrow"]')]).toHaveLength(4)` before the every.
 
-DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx:543 "expect(box.contains(strip)).toBe(true);" — `box` is `strip.closest('section[aria-labelledby]')`, so `box.contains(strip)` is true by construction (it can only check box is non-null, and throws a raw TypeError when null) — assert `expect(box).not.toBeNull()` instead.
+DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx "expect([...o1.querySelectorAll('[data-part=\"nbr.card.row.arrow_sr\"]')].every((e) => e.className === 'sr-only' && e.textContent === 'to')).toBe(true);" — same vacuous-every: a card with no screen-reader word passes, although the arrow is aria-hidden and the sr-only word is the only accessible text — assert a non-zero length (or `new Set(...)` of texts) alongside the every.
 
-DEFER severity=LOW — src/tests/surfaces/report-projects-part.logic.test.ts:110 "((r.sections as Json[]).find((s) => s.id === 'o2') as Json).parts.find((x: Json) => x.role === 'nbr.projects').region = 'no.such.key';" — two unchecked lookups chained; if the o2 section or its nbr.projects part is absent the RED test throws a TypeError rather than exercising the planted defect — read via the `parts` helper and assert the part exists first.
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts "const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];" — the `as Json` on a `.find` result hides a real undefined and makes a missing section fail as a TypeError rather than as the assertion it stands for, while the neighbouring new file uses "const parts = (tree: Json, id: string): Json[] => ((tree.sections as Json[]).find((s) => s.id === id)?.parts ?? []) as Json[];" — use the `?.parts ?? []` form.
 
-DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx:508 "const region = (s.parts as Json[]).find((p) => p.role === 'nbr.region') as Json;" — unchecked cast, and `region.text` two lines later throws if the region part is missing, hiding a real null behind `as` — assert the find result is defined before reading `.text`.
+DEFER severity=NIT — src/tests/surfaces/report-page.logic.test.ts "expect((table().flags as string[]).filter((x) => x.startsWith('nbr_cards_'))).toEqual(['nbr_cards_o1', 'nbr_cards_o2', 'nbr_cards_o3', 'nbr_cards_o4']);" — this pins the insertion order of the flags array as well as its members, so an order-preserving-equivalent generator change fails the test for no behaviour change — sort, or compare `new Set(...)` / `expect.arrayContaining` plus a length.
 
-DEFER severity=MED — src/tests/surfaces/report-projects-part.logic.test.ts:71 "expect(problemsOf(() => buildPage({ ...base(true), projects: [] }, reportCtx))).toContain('RR-PAGE response: projects is not an object');" — an array is `typeof 'object'`, so this assertion only holds if core.ts rejects arrays explicitly (cannot see core.ts) — grounder to confirm the guard is `Array.isArray`, not `typeof === 'object'`.
+DEFER severity=NIT — src/tests/surfaces/web-landing.logic.test.ts "expect(Object.keys(r.projects)).toEqual(['o1', 'o2', 'o3', 'o4']);" — key order is asserted as the contract, and `r.projects` being absent fails as a TypeError on the next line rather than as an assertion — assert `r.projects` is an object and compare sorted keys.
 
-DEFER severity=NIT — src/tests/surfaces/report-page.logic.test.ts:44 "// The 63 element ids of fields/REPORT-LAYOUT-BRIEF-v4.md (A0..H0), copied as a closed list: the brief is outside the repo." — with B16 now removed from the list on the next line the closed list is 62 ids (it was not 63 before either), so the count in this comment is wrong — update or drop the number.
-
-REJECT — src/tests/surfaces/report-page.logic.test.ts:1247 "expect(ps.slice(at).map((p) => [p.role, p.content ?? p.field, p.when]), id).toEqual([...])" — `slice(at)` looks unsafe when `at` is -1 (a missing nbr.recent) — it is correct: `slice(-1)` yields a one-element array that fails the four-element `toEqual`, so a missing anchor fails loudly rather than passing.
+REJECT — src/tests/surfaces/report-page.logic.test.ts "const PINNED = { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };" — the three single decrements look short against 68, and `toBe(65)` reads as a possible off-by-one — the sum is 3+1+7+7+14+14+6+1+4+7+1 = 65, matching the comment's o2 -1, o3 -1, o4 -1, so the pin is correct.
 
 VERDICT: PASS on code correctness
 
-Top 3 defects (if FAIL):
-- none (no CRIT/HIGH found in the chunk; the items above are test hygiene only)
-
 ---
-⏱  118235ms (118.2s)
-📊 Tokens — total: 54960, input: 26191, output: 28769, reasoning: 27968
+⏱  72376ms (72.4s)
+📊 Tokens — total: 46305, input: 27569, output: 18736, reasoning: 17925

@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport519'
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-08T20:26:00Z'
+updated_date: '2026-12-08T20:29:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -754,6 +754,8 @@ DATED NOTE 2026-12-08 (lane mcreport519, output review round 1): size ruling RR-
 2026-12-08 output review round 1 fold, red first: the three fold tests (report-projects-part.logic: the arrow, arrow word and permit label texts, and projects not true; customer-report-read T2: a decision date that is not a real day) staged with this card against the code before the fold; the refused commit is red-r1.out in the lane folder.
 
 2026-12-08 output review round 1 fold (grounder Sonnet-Rule-OG519, its four CONFIRMED findings, in its order): (1) p4#2 MED, core.ts: the arrow, arrow word and permit label texts are checked like the region, one RR-CONTENT defect per missing key; (2) p4#6 LOW, core.ts assertPage: a projects value other than true is an RR-PAGE defect; (3) p4#4 LOW, project.ts: a decision date that is not a real day is counted in dates_dropped; (4) p5#6 NIT, report-page.logic: the count dropped from the brief-ids comment. Red first: red-r1.out (three tests failing on their assertions). The 23 rejected findings are not folded. Every page golden and the landing stay current (capture --check).
+
+2026-12-08 output review round 2 inputs and outputs committed (same names, the brief's round 2 form): five parts under a bound of 127,000 (RR-0947), 22 findings (MED 3, LOW 15, NIT 4, no CRITICAL or HIGH) listed untriaged in FINDINGS.md; the round 2 grounder is owed (the same grounder, RR-0359). STATION PASS on fa852b89a before the inputs; nothing changed since but records.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
