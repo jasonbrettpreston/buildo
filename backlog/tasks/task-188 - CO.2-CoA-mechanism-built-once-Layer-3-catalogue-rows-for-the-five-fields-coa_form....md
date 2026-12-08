@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine188'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-07T22:07:00Z'
+updated_date: '2026-12-07T22:22:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -563,4 +563,6 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): the dependency edge to
 2026-12-07 taken on the board at lane launch (lane mcengine188, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine188, branch wf2/mcengine188), RR-0240
 
 DATED NOTE 2026-12-07 evening (board record; RR-0904, operator, verbatim: "1"; RR-0906, operator, verbatim, confirming it: "1 was for task 188 - selecting option one"): task-188 proceeds now and raises the work bound 1,870 → 2,190 without the recorded 100-lot first-open figure. The timing becomes a check that must pass before reports are switched on; task-524 carries it, measured on the real route. RR-0906 replaces RR-0902's parking of task-188; the 40-second rule RR-0707 stands. The §3 gate and acceptance #6 of PLAN-188-v3 are set aside by this word (PLAN-188-v4). The grounder's note (a) at docs/reports/reviews/task-188/GROUNDER-PLAN.md:114 stays as history. Lane mcengine188 had built nothing. Next: a grounder re-read of the changed text and a re-stamp of GROUNDER-PLAN.md and FOLD-CHECK.md (RR-0359), then the lane merges this named board commit.
+
+2026-12-07 lane mcengine188, session 2 (stage 2): board commit ec9039cf9 merged (28e059388, plan v4). Launch bases re-read at 28e059388 and equal to the plan: catalogue rows 154 (facts 27), switchboard 200, determinism 373, customer compute 419, runner-plan 2 x 419, runtime-loader 25 x 419, work guard W3 runs 5, bound 1,870, measured 1,865, W1 evaluated_per_lot 1,100 and runner_calls_per_lot 5,000, header :8-9 '1,695 x 1.10 = 1,864.5, rounded up'; the cited rule lines 131:78, 131:90, 78:1198-1205, :1244, :1246-1251, :1257, :1259, :1502 and 69a:486 read as the plan quotes them; every section 6 --check green at launch; coa-expected/** protected (mcbylaws/protected-paths.json:38), no entry names MB-27L2-G-STOR.json; the witness fingerprint reads the step, descriptor, notes and compute files only (witness-chain.mjs:170-181), so rows.js and the catalogue owe no recapture. Commit A: prereg-MF-123-1.json (round 256, claimed in ~/Buildo-scratch/ids/round-256) and docs/reports/panels/MF-123.json.
 <!-- SECTION:NOTES:END -->
