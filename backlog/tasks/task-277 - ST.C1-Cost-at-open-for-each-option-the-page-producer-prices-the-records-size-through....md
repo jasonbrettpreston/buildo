@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T17:16:00Z'
+updated_date: '2026-12-08T18:12:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -89,4 +89,6 @@ who (plan text): lane (MB-86 owner)
 Dated note 2026-12-08 (RR-0934, RR-0937, RR-0940; grounder Sonnet-Rule-COSTSET, ~/Buildo-scratch/queues-20261113/grounder-costset-1208.txt.last; prior text kept). Dependencies: task-215 dropped (dead, RR-0852); task-214 added (the cohort capture is the sameness reference) and task-146 added (the live rate table is the refreshed one, RR-0934). This card is the one open-time pricing path and the report binding for every option's cost, Options 1 to 7; Option 8 waits (RR-0940). Option 4's suite-house line exists (scripts/lib/parcel-cost.js:404, migration 317). The earlier note 'Until the cost job runs, the page shows Not yet available' is superseded: the price is computed at each open and not stored (policy v2 P9, backlog/docs/doc-16 line 38). The report gap rows that name task-214 as the data source are corrected by this card in scripts/surfaces/_schema/report-page.json and regenerated, never typed. The two stale-rate tests are not added (RR-0937 item 3).
 
 Dated note 2026-12-08 (RR-0943; prior text kept). Operator, verbatim, RR-0943 (2026-12-08): 'We don't need this test or testing right now - validate later? should be straight forward - I can see teh sq footage'. The sameness test against the J10 capture is deferred (validate later), not built now; the dependency on task-214 added earlier today is dropped. This card waits on task-79 and task-146 only (task-265 is built).
+
+Dated note 2026-12-08 (task-79, PLAN-79-v5 section 8 O1; plan review ruled by grounder Sonnet-Rule-PG79, fold check PASS, evidence commit 5a9c86111): the line definitions for the other-roof-form block (Options 3 and 4) and the six renovation costs are on task-79; this card prices them at open and binds them. It corrects the o1 to o8 'task-214' rows in report-page.json (o8 :189 keeps its text until Option 8 is released, RR-0940, but its owner reading task-214 is stale under RR-0943). Show Back and Expand with their own size and a 'before limits' word where the engine records that a limit binds (renovation.js:96): Back and Expand envelope are priced before the FSI and envelope limits that Back and up carries, so where a limit binds Back can price above Back and up. That wording is this card's page text; whether it can read that word from a stored row is UNVERIFIED; a capped back-only row would be a later engine card, not built. No operator question.
 <!-- SECTION:NOTES:END -->

@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T18:04:00Z'
+updated_date: '2026-12-08T18:07:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -37,6 +37,11 @@ references:
   - >-
     ~/Buildo-scratch/lanes-20261117/inc-plan/5/BUILD-PASS.md#L1
     sha256=1f5e65442637
+  - docs/reports/reviews/task-79/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-79/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-79/seat-integration-1.md
+  - docs/reports/reviews/task-79/seat-reality-check-1.md
+  - docs/reports/reviews/task-79/seat-regression-1.md
 documentation:
   - backlog/docs/increments/doc-7 - Increment-5-requirements.md
 priority: high
@@ -402,6 +407,28 @@ Acceptance:
 - Every R line states no_area_row on a lot with no owner record.
 - No report page part can bind the stored cost menu.
 - The cost key file is unchanged. Every --check is green.
+
+Plan review round 1: 50 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-79/GROUNDER-PLAN.md; triage docs/reports/reviews/task-79/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#4 MED folded pin 13 parcel_cost_l
+plan-compliance-agents-s5-1to3#7 MED folded Back is priced on re
+plan-compliance-bylaw-133-p1#1 MED folded Back is priced on re
+plan-compliance-bylaw-133-p2#2 MED folded Back is priced on re
+plan-compliance-bylaw-133-p3#7 MED folded pin 13 parcel_cost_l
+plan-compliance-inc-5#3 MED folded Back is priced on re
+plan-compliance-ms-5#6 MED folded the page price is no
+plan-compliance-ms-5#7 MED folded Back is priced on re
+plan-compliance-plan-protocol#1 MED folded Back is priced on re
+plan-compliance-step-132#3 MED folded the livable area of
+plan-engineering-eng-all#2 MED folded npm run sql:lint (sq
+plan-error-paths#1 MED folded The code of C3 is on
+integration#1 MED folded COST-9 (parcel-cost-
+integration#2 MED folded status parity (parce
+integration#3 MED folded the :150 count re-pi
+integration#4 MED folded Warn window: between
+regression#1 MED folded COST-9 (parcel-cost-
+regression#2 MED folded status parity (parce
+regression#3 MED folded expect(ids).toHaveLe
+regression#4 MED folded Structural lock: eve
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
