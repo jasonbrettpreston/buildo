@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T17:24:49.031Z file_sha256=b342a317bc0c0a6c80f36eff2ae7fcc7049191a9c19ea6fb933940da0779f2c2 prompt_sha256=45eb1706364dd67c56c1a3f92f82b47d85ad1c13c19dc223fe6d2a5db125136d
+🔍 Lens review of docs/reports/reviews/task-79/in-plan-compliance-bylaw-133-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0944 "for renovations - we have back, back and up, expand envelope, gut job, basement reno and basement underpinning - (disregard new basement) - 6 cost to builds" — Plan §3 "If Q2 is no, the Back line is left out of this card. Part R is then five lines" — the plan lets the card ship five renovation lines against a ruling that names six, and Q2 is not pasted anywhere — rule Q2 with the operator before plan-lock, or bind Back to reno_back_gfa_m2 as RR-0944 names it and delete the 15-line branch
+
+BUG severity=HIGH — Part H rests on RR-0631 and a grounder answer that are not pasted; the only pasted design ruling is RR-0794 "obviously the current one" — Plan §4 "RR-0631 asks the engine to price" and "Part H: the other roof form of Options 3 and 4, four lines" — four of the sixteen lines are added on no pasted operator words, which the "nothing added that the card or ruling did not name" walk forbids — paste RR-0631 and the Part H approval into the context, or split Part H to its own card with its own ruling
+
+BUG severity=HIGH — RR-0938 "yes the lanesuite suite pricing in option 6 is the same - let's do them both." — Plan §2 "Option 6 (Q1): no laneway line, because no laneway type or Layer 3 row exists" — the plan defers the very Option 6 the ruling ordered built with Option 5, and RR-0060 "I think we hold on the laneway suite" is earlier yet is never recorded as superseding RR-0938 on this card — obtain one operator line against RR-0938 and record the deferral, or keep the Option 5 half unbuilt too
+
+BUG severity=HIGH — AC#3 "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — Plan §8 O1 "writes the Description and the Files line;" — no write_scope is declared anywhere in the plan, so the brief's front-matter write_scope clause is unmet — add write_scope to O1 covering every Files-line path (parcel-cost.js, migration 343, the two logic tests, Spec 88, the inventory pair, the 29 reports)
+
+DEFER severity=MED — AC#7 "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116) — Plan §8 "C4: the 29 reports, written once and last." — the enumerated commits C1 to C4 carry no OUTPUT panel record although docs/reports/panels/MB-94.json is on the Files line — name a commit (or extend C4) that lands docs/reports/panels/MB-94.json and state it is never a loop round
+
+DEFER severity=MED — AC#4 "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334) — Plan §8 "runs plan review." — the plan names no lens set for the PLAN panel, so a single generic pass cannot be excluded — list the lens set beside "runs plan review" in O1, as was done for the output review
+
+DEFER severity=MED — RR-0934 "Just ensure we are using the most up to date cost table (we had a previous one) - we have had issues before using older versions" — Plan §0 "No database run." with "Not added (RR-0937 item 3): the two stale-rate tests." — nothing in the card reads the live archetype_cost_rates rows, so the rates taken from migration 205 and 298 and pinned in RATES are unverified against the table in force — have the planner record one read-only SELECT of the live rate rows (or a dated read record) in §0
+
+DEFER severity=LOW — AC#5 "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458) — Plan §8 "a separate grounder, close BUILT." — the fold grounder's re-execution of every claim (cites, counts, sha256) is not written into its scope — state that scope in the O1 note so the fold is validated by re-execution, not by reading
+
+MET — RR-0937 — Plan §2 — house cost prices main_gfa_with_suite_sqm and suite cost prices suite_gfa_sqm, and no house-plus-suite total line is built ("none for the house-plus-suite total")
+MET — RR-0944 "disregard new basement" — Plan §3 "No line names renovation_basement_new (RR-0944 "disregard new basement")."
+MET — RR-0940 "Option 8 should wait." — Plan §4 "The Option 8 sixplex inner block waits (RR-0940)."
+MET — RR-0942 "1. yes" — Plan §3 "Part R: Option 7, six lines (RR-0944; joined from task-208)"
+MET — RR-0943 "We don't need this test or testing right now" — Plan §0 "The J10 capture and the sameness check are deferred (RR-0943)"
+MET — AC#1 "Pre-register the task's `rules[]` and expected moves" — Plan §8 "C1: prereg-MB-94-2.json alone, with the task file."
+MET — AC#2 "are written INTO the plan and reviewed at PLAN altitude" — Plan §6 — the failing tests are enumerated (G1 to G7, R1 to R8, H1 to H3) inside the plan
+
+REJECT — AC#8 "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72) — accused of starting frontend work with no queue row — not a real issue: Plan known trap 12 "no page, sheet or admin form changes in this card", and no file under a frontend glob is on the Files line
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 4
+Rules met: none
+
+---
+⏱  42893ms (42.9s)
+📊 Tokens — total: 40851, input: 30827, output: 10024, reasoning: 8635

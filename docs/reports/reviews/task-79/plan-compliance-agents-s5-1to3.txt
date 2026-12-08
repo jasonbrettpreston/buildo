@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T17:24:49.031Z file_sha256=4da269c897a900d6bf3c8aa886aea25dbec0f91a84494f2c3c898e810135cfc3 prompt_sha256=e0a37902ef9201316044f1c213d43910c9c421bc9d6cc28381f383694c598599
+🔍 Lens review of docs/reports/reviews/task-79/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0938 "yes the lanesuite suite pricing in option 6 is the same - let's do them both." — PLAN-79-v3 §2 "Option 6 (Q1): no laneway line, because no laneway type or Layer 3 row exists" — half the ruling is delivered (Option 5 only) and no pasted ruling supersedes RR-0938, the deferral rests on the planner's own Q1 — obtain the operator's supersession naming RR-0938, or add the laneway line
+BUG severity=HIGH — RR-0940 "We should inlcude option 7 as well because the increment creating it is complete.  Option 8 should wait." — PLAN-79-v3 §4 "Part H: other roof form, four lines" and "No card owns these lines today." — four of the sixteen lines, plus their migration rows and tests, are added on a grounder's reading ("The standard puts every new line definition on task-79") and no pasted operator ruling names the other-roof-form lines — put Part H to the operator before plan-lock, or drop the four H lines from this card
+BUG severity=HIGH — acceptance #3 "`write_scope` declared in the brief" (docs/specs/00-architecture/08_agents.md:144 "The brief file opens with a front-matter block") — NONE, the string write_scope appears nowhere in PLAN-79-v3 and §8 O1 only "writes the Description and the Files line" — the lane's 39-path territory and 29 generated reports are left without a declared write scope — add a write_scope block equal to the Files line plus the lane report directory to the brief and the plan
+DEFER severity=MED — 5.2 "HARD DEPENDENCY: Compliance is only meaningful if the spec is TRUE. Run **Ground-truth (§5.2) FIRST**; a stale spec makes compliance-checking a check against fiction" — PLAN-79-v3 "No database run." and "src/tests/db/pricing-tables.db.test.ts:94 pins 13 rows on a live DB. The lane reads it at C2." — the one live-DB claim this card rides is pushed past plan altitude to C2 — read it now, or record it as a named plan-gate ground-truth item
+DEFER severity=MED — RR-0934 "Just ensure we are using the most up to date cost table (we had a previous one) - we have had issues before using older versions" — PLAN-79-v3 §6 "RATES gains LANE_GARDEN 5382, ADD 4306, INT 3229, BAS 753 and BAS_UNDERPIN 1615, each with adjustment 1 and base 100 (205)." with §12 "The rate refresh (MB-90, task-146)" unbuilt — no check is reported that migration 205 (and 298 for HOUSEPLEX) still hold the latest archetype_cost_rates rows, and the tests pin those numbers — name the drift check against later rate migrations, or report it as none
+DEFER severity=MED — acceptance #7 "OUTPUT panel record committed with the work (R-KM)" — PLAN-79-v3 §8 "Then: the station on C4, the output review (one part), a separate grounder, close BUILT. No push." — docs/reports/panels/MB-94.json sits in the Files line but no commit C1 to C4 or step writes it, and the close stages only the lane report dir, review context dir, task files and decision records — name the step and the commit that writes the panel record
+DEFER severity=MED — 5.3 "for each finding, is the premise true, is the ruling already settled, does the fix cost less than the risk?" — PLAN-79-v3 §3 "Q2 asks whether Back is priced on it as stored." against "16 scenario cost line definitions" and "(15 if Q2 is no)" — the Back line's basis is unadjudicated, so the row count, migration rows and tests are undecided at plan-lock — get Q2 answered before lock, or split the Back line to its own card
+
+MET — acceptance #1 — PLAN-79-v3 §8 C1 "prereg-MB-94-2.json alone, with the task file." with "rules [\"M-67\"]; zero scorer moves" — the prereg names its rules and expected moves and is committed first
+MET — acceptance #2 — PLAN-79-v3 §6 "In src/tests/parcel-cost-scenario.logic.test.ts: DB_ROWS gains the 16 rows" — the failing tests are written into the plan for plan-altitude review
+MET — acceptance #6 — PLAN-79-v3 §8 "C2: the §6 tests, red, with red.out in the lane dir." then "C3: parcel-cost.js, migration 343 ... green.out" — red first, then green, on the tip
+MET — 5.3 "Rejected findings are written to the plan *with reasons*" — PLAN-79-v3 "Known traps" "3: not applicable, no capture golden moves and the hand-authored cost key is left byte-equal." — each trap 1 to 14 carries a verdict and a reason
+MET — dated note 2026-11-20 (task-366 COMPLY.2) "a `GROUNDER.md` whose `Grounder:` is not the `Lane:`" — PLAN-79-v3 §8 "a separate grounder, close BUILT" — a grounder separate from the lane is named before the close
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 7
+Rules met: none
+
+---
+⏱  93442ms (93.4s)
+📊 Tokens — total: 40301, input: 18584, output: 21717, reasoning: 20455

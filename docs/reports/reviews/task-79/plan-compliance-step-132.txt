@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T17:24:49.027Z file_sha256=ce6e43d0fc39f3c740f757af82e044a5fb4b28ecdc22315fec575359fb36e401 prompt_sha256=d0f98c1e31feaf554d4bfa6ef58dc21f69b611551d6f6f9df04e8caea00a622f
+🔍 Lens review of docs/reports/reviews/task-79/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0934 "update the spec in this card with the direction P9's and update the spec itself as well" — plan §0 "The spec text is task-526's, not this card's" — the operator ordered the P9 spec update in this card, and the plan moves all of it (Spec 88 besides one note, Spec 135 FE-39, Spec 69a P9, policy doc status) to task-526, calling the earlier reading orchestrator-only — keep the four dated spec notes in this card as its Implementation Notes already read, or obtain and record an operator ruling that supersedes RR-0934
+BUG severity=HIGH — RR-0938 "yes the lanesuite suite pricing in option 6 is the same - let's do them both." — plan §2 "Option 6 (Q1): no laneway line, because no laneway type or Layer 3 row exists" — the operator answered the Option 6 question on 2026-12-08 and the plan re-opens it as Q1 and defers on the earlier RR-0060 ("I think we hold on the laneway suite") and MB-107, so the ordered Option 6 pair is not delivered — build the laneway-suite line set, or show a dated ruling after RR-0938 that holds it
+DEFER severity=MED — RR-0944 "we have back, back and up, expand envelope, gut job, basement reno and basement underpinning - (disregard new basement) - 6 cost to builds" — plan §3 "If Q2 is no, the Back line is left out of this card. Part R is then five lines" — the ruling names six costs and the plan makes Back conditional on a planner-raised Q2, so the card can close with five — price Back on reno_back_gfa_m2 as stored (per R1/R1b) and state the uncapped basis in the Spec 88 note, or get Q2 answered before plan-lock
+DEFER severity=MED — RR-0940 "We should inlcude option 7 as well because the increment creating it is complete. Option 8 should wait." — plan §4 "The standard puts every new line definition on task-79 (grounder answers 1 and 4)." — Part H's four other-roof-form lines rest on a grounder answer and RR-0631, which is not pasted, while the operator's pasted rulings name Options 5, 6 and 7 only — obtain an operator ruling naming the Options 3 and 4 inner-block lines, or drop Part H from this card
+DEFER severity=MED — MB-94 note "Later scenarios (garden / laneway, renovation) get their line when their increment closes, never before their rows exist." — plan §0 "Today the step reads no owner entry, so no lot has them" — Part R adds six renovation lines while no lot has a renovation row, and the plan argues the note's condition from catalogue rows only — have the operator ratify that "their rows exist" means the layer3 catalogue rows, or hold Part R until task-97's owner record lands
+DEFER severity=MED — AC #7 "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116) — plan §8 "Then: the station on C4, the output review (one part), a separate grounder, close BUILT. No push." — the commit list C1 to C4 has no commit for the OUTPUT panel record — name the commit that carries the panel record, beside C4 or as C5
+DEFER severity=LOW — x-rulings.4 "each set of rulings (a review-page export or a chat ruling with its quote, and any later amendment with its quote) is committed verbatim as `docs/reports/decisions/<date>-<slug>.json`" — plan §8 "writes the dated notes" — cannot see a docs/reports/decisions path or a decision-log --check in the plan, so the RR-0932, RR-0937, RR-0938, RR-0940, RR-0942, RR-0943, RR-0944 citations cannot be shown to resolve — cite the log stems these rulings live in, or run decision-log.mjs --check at C1
+DEFER severity=LOW — RR-0937 "The total cost of the house + Garden suite does not have a home yet on the report.  3. No not required yet." — plan §5 "Not added (RR-0937 item 3): the two stale-rate tests." — the pasted ruling does not carry item 3's question, so the exclusion of the stale-rate tests hangs on an unresolved citation — paste the item-3 question with the ruling, or cite a ruling that names the tests
+
+MET — RR-0937 — plan §2 "No line is built for gfa_max_m2 or main_gfa_without_suite_sqm of an add-on type, and none for the house-plus-suite total (RR-0937)" — field names validated against the report and the house-plus-suite total left unbuilt
+MET — RR-0943 — plan §0 "The J10 capture and the sameness check are deferred (RR-0943)" — the test and sameness check are deferred as ordered, and §9 keeps the migration off the capture cards
+MET — RR-0940 — plan §12 "The Option 8 sixplex inner block and cost (RR-0940)" — Option 7 lines are included and Option 8 waits
+MET — RR-0477 — plan §9 "Migration 343 is written, never applied by the lane." — the database step sits on its own rehearsal and GO card pair, dev only on the typed GO (RR-0709)
+MET — RR-0794 — plan §2 "Draft v3 (B-current.html:1345-1347, :1756-1758)" — the boxes and field names are read from the approved draft v3
+MET — M-67 — plan §1 "M-67 (69a:127): Layer 3 produces sizes only." — no layer 3 change, and the prereg carries rules ["M-67"]
+
+REJECT — core.8 — the change writes cost rates as literals in parcel-cost.js — no rate is written: the plan reads the live archetype_cost_rates row ("Rates are read live at each step run (compute-parcel-cost-estimates.js:92-98)") and adds only id, archetype and priced-field definitions
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 6
+Rules met: core.8, core.15, x-validate.1, x-tooling.1, x-captures.3
+
+---
+⏱  97759ms (97.8s)
+📊 Tokens — total: 50800, input: 28596, output: 22204, reasoning: 20729

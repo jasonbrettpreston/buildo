@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-08T17:24:49.028Z file_sha256=48dfb5b31be128dbaa31481cb8af0b0f189731430f8efcfb8e9c5df063e681d1 prompt_sha256=f175eba63e06720fba0e20d3e5ba5fbc04768c3bd3b6f610ddd784482bd1bbc1
+🔍 Lens review of docs/reports/reviews/task-79/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 3.2 Migration Rollback Safety "Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback." — plan §7 "a comment-only DOWN;" — migration 343 inserts 16 parcel_cost_lines rows and its DOWN reverses none of them, and because a stored row whose line definition is gone halts the step (plan §0 "an unknown parcel_cost_lines id halts the step (:437-439)"), a code-only rollback leaves a database that halts — write the DOWN as `DELETE FROM parcel_cost_lines WHERE id IN (<the 16 ids>)` or carry the operator's explicit no-DOWN ruling as a comment in the file.
+
+BUG severity=HIGH — 12.8 SQL Linting & Migration Safety "All NEW migration files must pass `sqlfluff lint --dialect postgres`." — plan §7 "scripts/validate-migrations.sh and scripts/check-migration-down-comments.sh run green." — the C3 gate list names only the two shell validators, so migration 343 ships with no sqlfluff gate, which §11 Database/Migration Check also requires — add `sqlfluff lint --dialect postgres migrations/343_mb86_scenario_cost_lines_inc5_inc6.sql` to the C3 gates and confirm the rule's name `scripts/validate-migration.js` is the validator actually run.
+
+DEFER severity=MED — 5.3 Red-Green Test Cycle "For new API routes and database mutations, the failing test MUST be an `.infra.test.ts` that exercises the **unhappy path**" — plan §6 "C2: the §6 tests, red, with red.out in the lane dir." naming only parcel-cost-scenario.logic.test.ts and compute-parcel-cost-scenario.logic.test.ts — the row-inserting migration's only in-lane proof is a SQL-string read ("The parity test reads 298, 317 and 343"), so an apply-time syntax or FK failure on 343 is caught only by the separate rehearsal card — name one .infra/db test that applies 343 to the test image, or state that the §9 rehearsal card runs before push and is the accepted proof.
+
+DEFER severity=MED — 5.1 Typed Factories Only "Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`." — plan §3 "What the tests plant (§6): synthetic stored renovation rows, the shape an owner record will produce (building_type, field_id, status, value, reason, flags, content_sha)." — the R-part tests plant per-lot row literals and the plan names no factory or typed row builder — name the factory or row builder in src/tests/factories.ts that produces each planted row, adding it if none exists.
+
+DEFER severity=LOW — 11 Pre-Review Self-Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist ... Output PASS/FAIL per item in the response BEFORE running tests." — plan §8 "Then: the station on C4, the output review (one part), a separate grounder, close BUILT." — the green-light sequence names no self-skeptical PASS/FAIL list although this item is marked "always applies, every WF" — add the 5-10 item self-check to C3's exit criteria before the station run.
+
+MET — 9.3 Idempotent Scripts — plan §7 "16 rows (15 if Q2 is no), INSERT ... ON CONFLICT (id) DO NOTHING;" — the migration is re-runnable without duplicate-key failure.
+MET — 4.2 Parameterization — plan §7 "INSERT ... ON CONFLICT (id) DO NOTHING;" — static SQL, no string concatenation or dynamic order by.
+MET — 5.2 Parity battery — plan §6 "The parity test reads 298, 317 and 343." — the SQL surface and the TS line list are pinned to agree.
+MET — 5.3 Red-Green — plan §8 "C2: the §6 tests, red, with red.out in the lane dir." — failing tests are run and recorded before C3 writes any code.
+MET — 11 If Database Impact = YES — plan §7 "schema.ts, relations.ts, the report schema and the page goldens do not move." — no schema regeneration, so the typecheck-after-db:generate item does not bind.
+
+REJECT — 10.2 Boundary Rules During Frontend Phase "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — accused of editing scripts/lib/parcel-cost.js and migrations/343 — this is a Spec 88 pipeline cost card, not a frontend WF, so the frontend-phase freeze does not bind it.
+REJECT — 12.12 Property-Based Tests "Pure functions with arithmetic invariants ... MUST have at least one `fast-check` property test" — accused of adding price arithmetic with no property test — the plan only adds data entries to SCENARIO_COST_LINES, lineCost and its arithmetic are unchanged, so no new pure function is introduced.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 21   Unmet: 2
+
+---
+⏱  40223ms (40.2s)
+📊 Tokens — total: 35983, input: 26061, output: 9922, reasoning: 8754
