@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+Size bound: 124700 (RR-0947)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T19:59:29.907Z file_sha256=a42f3276e5cf8396d4a7bbe579efd340ee68181011f558f59cc333d589f4bc5f prompt_sha256=030ba843e6ac9c56157ab1dd8f3c40ec9727a037136cc0f95c8af9ab17fd19ab
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcreport519/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 11767 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 24310 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 36595 chars, answer 0 chars, 45s
+DEFER severity=MED — mobile/__tests__/reportPage.behaviour.test.tsx:568 "const off = { ...v, sections: v.sections.map((s) => ({ ...s, parts: s.parts.filter((p) => !/^nbr\.(recent|swipe|scroll|region|card\.)/.test(p.role)) })) } as PageView;" — the test and its comment claim "a view whose strip flags are off", but the four nbr_cards_o1..o4 flags are never touched and the filter leaves the nbr.projects strip part (a delivered role: "the roles nbr.recent, nbr.swipe, nbr.scroll and nbr.projects") in place, so the flag gate of acceptance criterion 5 is not exercised, only part removal — build the off view by setting nbr_cards_o1..o4 false (the way the capture's page_all_null state does) and include nbr.projects in the filter.
+
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx:553 "render(<View style={{ width: 375 }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);" — nothing in the test is width-sensitive (strip.props.horizontal, the testids and the text lookups are all set regardless of width), so the case named "375 px" would pass identically at 1200 px and does not discriminate the sideways scroll of acceptance criterion 6 — assert a width-bearing value (the card style from REPORT_CARD, w-[80vw] max-w-[280px], or the snap/flex keys) inside the strip.
+
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx:551 "const o1Text = (brief: string, role: string): string => String(view('page_v21').sections.find((x) => x.id === 'o1')?.parts.find((p) => p.brief === brief && p.role === role)?.text);" — the two optional chains plus String() turn a missing section, brief or role into the literal text "undefined", so a broken fixture fails as a text mismatch ("Unable to find an element with the text: undefined") instead of naming what is missing — drop String() and let the helper throw (or assert the part exists) so the failure names the brief and role.
+
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx:568 "})) } as PageView;" — the unchecked cast asserts the filtered object is still a PageView without the compiler checking it, so if PageView gains a required member the test keeps compiling against a hand-built shape — type the mapped value as PageView via the existing section/part types, or keep the cast only with a comment stating why it is needed.
+
+REJECT — docs/reference/maxbld-report-v2.schema.json:1091 "\"nbr_projects\"" — a required field typed string|null that the producer never fills looks like dead contract surface — FE-67 records it as the deliberate field-only page part ("the producer never sends a value for its key: it sends the cards under the response key `projects`"), and null is the declared no-value state.
+
+REJECT — mobile/__tests__/reportPage.behaviour.test.tsx:559 "within(cards[0]!.getByText(o1Text('B15.1', 'nbr.card.address'))).toBeTruthy();" — the non-null assertion on a possibly-undefined element looks like a null hidden at compile time — it is guarded at runtime by getAllByTestId (throws on none) and by "expect(cards.length).toBeGreaterThan(1)" on the preceding line, so the element cannot be absent here.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  56988ms (57.0s)
+📊 Tokens — total: 48118, input: 35781, output: 12337, reasoning: 11493

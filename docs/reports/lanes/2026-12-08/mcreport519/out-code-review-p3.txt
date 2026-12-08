@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+Size bound: 124700 (RR-0947)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T19:59:29.993Z file_sha256=8a3a46232b8c14a303b188a2ee390e900f2fca3a0c0be1f8aee6ab24dca8c6f4 prompt_sha256=61b1fd11f14bb99f9b13c186e0c6bc6297d18f3fdc9574a0827c1ee7416e080a
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcreport519/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12036 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 25110 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 36699 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 47906 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 59335 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 70953 chars, answer 0 chars, 90s
+DEFER severity=MED — scripts/surfaces/report-page-capture.ts "const parts = (t.parts as Json[]).filter((p) => STRIP_OPTIONS.includes(o.id) || !isStripRole(p.role))" — the filter drops nbr.recent, nbr.swipe, nbr.scroll, nbr.region and every nbr.card.* role but not the nbr.projects marker part (brief B15, kind value), so a non-strip clone keeps an unfilled value part and only the widened "/^B15(\.\d+)?$/" exemption in filled() keeps the throw silent — add 'nbr.projects' to STRIP_ROLES and narrow isCardBrief to /^B15\.\d+$/ so the exemption covers card parts only.
+
+DEFER severity=MED — scripts/surfaces/report-page-capture.ts "const flags = Object.fromEntries(Object.entries(r.flags as Json).map(([k, v]) => [k, k.startsWith('nbr_cards_') ? false : v]));" — r.flags is cast unchecked, so a response without a flags object makes page_all_null throw a TypeError inside the state transform, with no catch in the file — default it with "(r.flags ?? {}) as Record<string, Json>".
+
+DEFER severity=LOW — scripts/surfaces/report-page-capture.ts "const STRIP_OPTIONS = ((reportCtx.page as Json).flags as string[]).flatMap((f) => (f.startsWith('nbr_cards_') ? [f.slice('nbr_cards_'.length)] : []));" — two unchecked casts evaluated at module load: if flags is absent, flatMap on undefined throws on import and every capture in the file dies before any check runs, and no clone gets a strip — guard with Array.isArray before flatMap.
+
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json "role": "nbr.region", "brief": "B15", "kind": "content", "text": "Most recent nearby projects, Option 4" — the o4 region part lacks the "content": "nbr.region" key that the same part carries on o1, o2 and o3, because the added fill goes through filled() whose return "{ role: p.role, brief: p.brief, kind: 'content', text }" drops content/field/rule, so the committed golden differs in shape between options — return { ...p, text } so a filled part keeps its content key.
+
+DEFER severity=LOW — src/components/report/ReportPage.tsx "{one(s, 'nbr.recent') ? (" — the "Most recent" and "Swipe" header is gated on nbr.recent alone while the row below is gated on nbr.region plus cards.length in Strip, two conditions for one feature, so a section holding only one of the two renders a header with no strip (or a strip whose label is missing) — compute the strip presence once and gate both on it.
+
+DEFER severity=LOW — src/components/report/ReportPage.tsx "<T p={of('nbr.card.address')[0]} as=\"h4\"" — T declares "p: Part" yet the new call sites index arrays and can pass undefined at runtime, which makes the "if (!p) return null" guard unreachable per the declared type and lets a later refactor remove it safely-looking — type the prop "p: Part | undefined".
+
+VERDICT: PASS on code correctness
+
+---
+⏱  94809ms (94.8s)
+📊 Tokens — total: 57083, input: 36494, output: 20589, reasoning: 19816

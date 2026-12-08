@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+Size bound: 124700 (RR-0947)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T19:59:30.049Z file_sha256=03bfcf091ca078f2816fa97c1f86b36508ef4b0bb2396b4a1347d3423a2ec563 prompt_sha256=378454a099825cd621cb3419b92fbda3fdedf019865933756a24c628d45661a9
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcreport519/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 11304 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 23630 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 35355 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 46987 chars, answer 0 chars, 60s
+BUG severity=HIGH — src/lib/report-projection/read-stored.ts "return bad.length ? { status: 'bad', bad } : { status: 'read', result, reach_m, since: settings.since, today: r?.today ?? '' };" — when the REACH_SQL row is absent `today` becomes `''`, and `if (card.decision_date > today)` in project.ts is then true for every ISO day, so every card on every option loses its date while the read still claims to be good; the field is also typed `string` and unchecked (a pg `date` would be a Date and compare as NaN, keeping future dates) — fix: treat a missing or non-ISO `today` as `bad` (logged) or assert `/^\d{4}-\d{2}-\d{2}$/` before returning `read`, never default to `''`
+BUG severity=MED — src/lib/surfaces/report/core.ts "const con = (role: string, brief: string, content: string): Json => ({ ...base(role, brief), kind: 'content', content, text: String(texts[content]) });" — only `p.region` is checked ("if (typeof p.region !== 'string' || !leaf(texts[p.region]))"), so a missing `nbr.arrow`, `nbr.arrow_sr` or `nbr.permit_area` page text ships the literal string "undefined" onto the page instead of being reported — fix: `leaf(texts['nbr.arrow'])`, `leaf(texts['nbr.arrow_sr'])`, `leaf(texts['nbr.permit_area'])` in the projects branch, pushing an RR-CONTENT defect for each miss
+DEFER severity=MED — src/lib/surfaces/report/core.ts "if (!closed(c, CARD_KEYS) || !leaf(c.address) || !CARD_DECISIONS.includes(c.decision) || !leaf(texts[c.decision])) return false;" — `leaf` returns a plain `boolean`, not a predicate, so `c.decision` stays un-narrowed, and the neighbour at the drawing validator widens the same way: "(cfg.classes as unknown[]).includes(e.class)"; cannot see `Json`'s value type, so if it is `unknown` this does not typecheck — make `CARD_DECISIONS` a `readonly unknown[]` (or cast `c.decision as string`) exactly as the drawing validator does
+DEFER severity=LOW — src/lib/report-projection/project.ts "else { const d = monthYear(card.decision_date, formatDateDmyFixed); if (d !== null) out.date = d; }" — a stored decision_date that is not a real ISO day loses the date with no increment, contradicting the doc line "Every line or date left off is counted" and under-reporting `lineage.projects[o].dates_dropped` — fix: add an else that increments `counts.dates_dropped`
+DEFER severity=LOW — src/lib/report-projection/project.ts "const fr = n.result[NEIGHBOUR_CONTRACT.options[o] as string];" — the unchecked `as string` yields `n.result["undefined"]` when an `nbr_cards_<o>` flag option is absent from the contract's options map, so that option silently gets no cards and a false flag with nothing counted or logged — fix: read `const fam = NEIGHBOUR_CONTRACT.options[o]; if (typeof fam !== 'string') continue;` (or count it) before indexing `n.result`
+DEFER severity=LOW — src/lib/surfaces/report/core.ts "if (p.projects === true) {" against "if (p?.projects !== undefined && ts?.kind !== 'option') out.push(...)" — buildPage accepts only the literal `true` while assertPage refuses any non-undefined value, so `projects: "yes"` is reported by assertPage but silently built as an ordinary value part by buildPage — fix: use one test in both places (`p.projects !== undefined`, with `projects === true` required inside the branch)
+DEFER severity=LOW — src/lib/report-projection/project.ts "if (!CARD_TEXT.region.includes('{label}')) throw new Error('MF-122: the page text nbr.region has no {label}');" — a module-scope throw fires at import of the projection, so a drifted page text turns the whole report route into an unlogged failure instead of the in-function MB-93 throws that callers handle — fix: move both checks into `projectStoredPage`/`projectCard` (or log before throwing)
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- read-stored.ts returns `today: r?.today ?? ''`, which silently strips every card date and is unchecked in type
+- core.ts ships the literal "undefined" when `nbr.arrow`, `nbr.arrow_sr` or `nbr.permit_area` is missing, because only `p.region` is validated
+- core.ts `CARD_DECISIONS.includes(c.decision)` is not narrowed by the boolean `leaf`, inconsistent with the `as unknown[]` widening the drawing validator needs
+
+---
+⏱  72272ms (72.3s)
+📊 Tokens — total: 51734, input: 36493, output: 15241, reasoning: 14094

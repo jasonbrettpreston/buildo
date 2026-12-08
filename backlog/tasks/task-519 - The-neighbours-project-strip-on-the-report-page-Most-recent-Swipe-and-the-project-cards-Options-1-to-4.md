@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport519'
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-08T19:46:00Z'
+updated_date: '2026-12-08T20:02:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -746,4 +746,8 @@ Pass v3e (the v3d sentence replaced by the grounder's Head-sentence ruling, quot
 Dated note 2026-12-08 (task-519, after the station suite on e455fc411 failed, fail file ~/Buildo-scratch/push-station/fail/e455fc4114d3961d101e2b579ace364f7c65347d.fail): src/tests/surfaces/surface-conformance.logic.test.ts joins the Files line by this note: its C-12 pin of the web report renderer counts the hand-built elements the strip adds (re-measured C-2b 98 to 103, C-8 192 to 214, dated comment, prior pin kept). The Description changes only by that one Files entry.
 
 2026-12-08 station run 3 on d0107b84f failed at suite (2 of the web suite; fail file ~/Buildo-scratch/push-station/fail/d0107b84fdb26f77662343730f6c1d44c56dcb48.fail): report-no-maths over the binding modules found the literal 3 (numberOfLines of the card description) in ReportBinding.tsx, and the McFront proof canary b runs that lock; the count moves to the constants file as REPORT_CARD.descLines (the REPORT_HEART form). A copy of the no-maths scanner finds nothing in ReportBinding.tsx, core.ts and ReportPage.tsx.
+
+DATED NOTE 2026-12-08 (lane mcreport519, output review round 1): size ruling RR-0947 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4975), operator, verbatim: "519 yes". Asked: may the task-519 output review run in five parts over the whole change, nothing exempt (the review tool has no per-card exemption). Ruled: yes; this card's one size ruling (AC 9), in place of the exemption of RR-0946 item 1 (:4967, "1 y"). Measured: check-lane-close.mjs --review-diff task-519 at 634abee9f prints 323,546 characters over 42 files (319,992 at e455fc411 before the three station fixes). lens-input cut it at file boundaries into five chunks under a bound of 124,700 (the least hundred that gives five; 120,000, the default, gives six); the review tool runs once per part with --max-chars 124700 --ruling RR-0947. STATION PASS on 634abee9f (~/Buildo-scratch/push-station/pass/634abee9fa8c83f63aab397130978a399a920612.pass) before the inputs were made (RR-0751).
+
+2026-12-08 output review round 1 inputs and outputs committed: the code-review lens on the whole range in five parts (RR-0947), 27 findings (HIGH 1, MED 7, LOW 18, NIT 1) listed untriaged in docs/reports/lanes/2026-12-08/mcreport519/FINDINGS.md; grounder owed (a separate grounder rules every finding before any fix or fold, RR-0359).
 <!-- SECTION:NOTES:END -->

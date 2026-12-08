@@ -1,0 +1,703 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:62182335a272d5404782db4182f33b176af9b0cb734c360dc71129726b6fe092 part 1 of 1 chunk 2 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/__tests__/reportScreens.golden.test.ts","mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/constants/reportPage.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-122-1.json","scripts/surfaces/_schema/coa-neighbours-contract.json","scripts/surfaces/_schema/report-page.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/report-v2-seed/page-text.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/__tests__/reportScreens.golden.test.ts b/mobile/__tests__/reportScreens.golden.test.ts
+index 6505454089aeb0e8733120f861553a51d12a85e6..43379072fd22ad671df4bb9f1b624a372e4b28b3 100644
+--- a/mobile/__tests__/reportScreens.golden.test.ts
++++ b/mobile/__tests__/reportScreens.golden.test.ts
+@@ -352,7 +352,9 @@ describe('MF-48 mobile REPORT props goldens', () => {
+     expect(nodes(page).filter((x) => x.component === 'SvgPolygon').map((x) => x.props.points)).toEqual(['100,100 900,100 900,900 100,900', '200,200 800,200 800,800 200,800']);
+     for (const r of refs(page, 'part')) expect(typeof resolveValue({ part: r }, ctxOf(drawn))).toBe('string');
+     expect(nodes(reportProps(fixture('lot_view_shape')).page).filter((x) => x.component === 'SvgPolygon')).toHaveLength(1);
+-    expect(nodes(reportProps(viewOf('page_v21')).page).filter((x) => x.component === 'Svg')).toEqual([]);
++    // task-519 (MF-122; dated 2026-12-08): page_v21 now draws the strip chevron (an Svg) on Options 1 to 4, so the no-drawing case counts lot-view Svgs only;
++    // prior pin: nodes(...).filter((x) => x.component === 'Svg') equal to [].
++    expect(nodes(reportProps(viewOf('page_v21')).page).filter((x) => x.component === 'Svg' && String(x.props.key).endsWith('-lotview-svg'))).toEqual([]);
+   });
+   it('OUTPUT fold CR MED-1 / LOW-1: a served (not pending) notes count shows its chip when collapsed and none when expanded, without a throw; an unknown details value throws', () => {
+     const v = clone(viewOf('page_v21'));
+@@ -397,3 +399,61 @@ describe('task-497 the two faces on the phone (T8)', () => {
+     }
+   });
+ });
++
++// task-519 (MF-122 C2; RR-0794 draft v3, the operator 2026-11-10 "swieable sideways will work better"; RR-0667 ASK 2, existing pieces only): the neighbours
++// project strip on the phone. A horizontal ScrollView (the REPORT set's ScrollView) named by the nbr.region part, of View and Text cards, one per brief B15.n;
++// the card is 80% of the screen with v3's 280 px cap and the row's gap and end padding leave the next card in view; the description Text holds the whole City
++// text on three lines with no added label; Swipe and its Svg chevron are hidden from assistive tech; nbr.scroll (the pointer word) is marked, not drawn.
++describe('T8 task-519 the neighbours project strip', () => {
++  const v = viewOf('page_v21');
++  const page = reportProps(v).page;
++  const partOf = (r: unknown): { role: string; text: string } | undefined => {
++    const ref = (r as { part?: string } | null)?.part;
++    if (typeof ref !== 'string') return undefined;
++    const [id, at] = ref.split('.');
++    return v.sections.find((x) => x.id === id)?.parts[Number(at)];
++  };
++  const byTest = (t: string): PropsNode | undefined => nodes(page).find((n) => n.props.testID === t);
++  it('Options 1 to 4: a horizontal ScrollView named by nbr.region, holding one View row of View cards, one per B15.n', () => {
++    for (const id of ['o1', 'o2', 'o3', 'o4']) {
++      const sv = byTest(`report-${id}-nbr-strip`);
++      expect(sv?.component).toBe('ScrollView');
++      expect(sv?.props.horizontal).toBe(true);
++      expect(partOf(sv?.props.accessibilityLabel)).toEqual(expect.objectContaining({ role: 'nbr.region', text: `Most recent nearby projects, Option ${id.slice(1)}` }));
++      const row = sv?.children[0] as PropsNode;
++      expect([row.component, String(row.props.className).split(' ')]).toEqual(['View', expect.arrayContaining(['flex-row', 'gap-[10px]', 'pr-[24px]'])]);
++      const briefs = [...new Set((v.sections.find((x) => x.id === id)?.parts ?? []).filter((p) => p.role.startsWith('nbr.card.')).map((p) => p.brief))];
++      expect(row.children.map((c) => (c as PropsNode).props.testID)).toEqual(briefs.map((b) => `report-${id}-nbr-card-${b}`));
++      for (const c of row.children as PropsNode[]) expect(String(c.props.className).split(' ')).toEqual(expect.arrayContaining(['w-[80vw]', 'max-w-[280px]']));
++    }
++    for (const id of ['o5', 'o6', 'o7', 'o8']) expect([id, byTest(`report-${id}-nbr-strip`)]).toEqual([id, undefined]);
++  });
++  it('the description Text holds the raw City text, numberOfLines 3 and no added accessibilityLabel', () => {
++    const descs = nodes(page).filter((n) => n.component === 'Text' && partOf(n.children[0])?.role === 'nbr.card.desc');
++    expect(descs.length).toBeGreaterThan(0);
++    for (const d of descs) {
++      expect(d.props.numberOfLines).toBe(3);
++      expect(d.props.accessibilityLabel).toBeUndefined();
++      expect(partOf(d.children[0])?.text).toMatch(/^Construct /);
++    }
++  });
++  it('Swipe sits beside an Svg chevron of two SvgLines, the pair hidden from assistive tech; the arrow is read as its word', () => {
++    const row = nodes(page).find((n) => n.props.key === 'o1-nbr-swipe-row') as PropsNode;
++    expect([row.props.accessibilityElementsHidden, row.props.importantForAccessibility]).toEqual([true, 'no-hide-descendants']);
++    const [word, svg] = row.children as PropsNode[];
++    expect([partOf(word?.children[0])?.text, svg?.component, (svg?.children as PropsNode[]).map((c) => c.component)]).toEqual(['Swipe', 'Svg', ['SvgLine', 'SvgLine']]);
++    const arrows = nodes(page).filter((n) => n.component === 'Text' && partOf(n.children[0])?.role === 'nbr.card.row.arrow');
++    expect(arrows.length).toBeGreaterThan(0);
++    for (const a of arrows) expect(partOf(a.props.accessibilityLabel)).toEqual(expect.objectContaining({ role: 'nbr.card.row.arrow_sr', text: 'to' }));
++  });
++  it('the binding throws nothing on v21 and places every strip part (nbr.scroll marked, nbr.region consumed, every B15.n placed); no strip parts on a view without them', () => {
++    expect(() => reportProps(v)).not.toThrow();
++    expect(nodes(page).some((n) => n.component === 'Text' && partOf(n.children[0])?.role === 'nbr.scroll')).toBe(false);
++    expect(UNSHOWN.option).toContainEqual({ role: 'nbr.scroll', whenPending: false });
++    const planted = clone(v);
++    const o1 = planted.sections.find((x) => x.id === 'o1')!;
++    o1.parts.push({ role: 'nbr.card.address', brief: 'B15.99', kind: 'value', text: 'x' });
++    o1.parts = o1.parts.filter((p) => p.role !== 'nbr.region');
++    expect(() => reportProps(planted)).toThrow(/part o1\.\d+\.nbr\.card\.address of a option section is not placed/);
++  });
++});
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index eee91969502b603002e8b122b8fe06684b5f2169..8d75bb73bf4531ce1f54597b0be988b096c9b968 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -24,7 +24,7 @@
+ // carries one heart Button in a row above the picture (top right of the card, not on the image): selected on the favourite, busy and disabled while a press
+ // runs, named by the content texts heart.mark / heart.marked with the option's label part; the press is the closed `heart` action with the option id. A
+ // failed press draws the heart.failed line on that frame; a failed Tracked Lots read draws the heart.unloaded line where the heart would be.
+-import { REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
++import { REPORT_CARD as CARD, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+ import slice from '@/generated/surfaces/mobile_parcel_detail.json';
+ // task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
+ import type { ListWords, StoryRow } from '@/lib/buildFrame';
+@@ -61,8 +61,10 @@ const DETAILS = [EXPANDED, 'collapsed']; // report-layout.json closed.details
+ const DETAIL_VIEWS = ['inline', 'sheet']; // report-layout.json closed.details_view (MF-83, FE-43)
+ /** Parts the v21 page does not show, by section kind and role, with when (web parity, ReportPage.tsx): the count chip while its count is pending;
+  * the sheet's input error until the input exists (MF-19). */
++// task-519 (MF-122; dated 2026-12-08, prior list: option size.count only): + nbr.scroll, the strip's pointer word (Scroll): the phone is a touch screen and
++// draws Swipe only.
+ export const UNSHOWN: Record<string, { role: string; whenPending: boolean }[]> = {
+-  option: [{ role: 'size.count', whenPending: true }],
++  option: [{ role: 'size.count', whenPending: true }, { role: 'nbr.scroll', whenPending: false }],
+   sheet: [{ role: 'error', whenPending: true }],
+ };
+ 
+@@ -218,6 +220,52 @@ function notesList(s: PageSection, P: ReturnType<typeof picker>, id: string): Pr
+   }))];
+ }
+ 
++/** task-519 (MF-122; RR-0794 draft v3, the operator 2026-11-10 "swieable sideways will work better"; RR-0667 ASK 2, existing pieces only): the neighbours
++ *  project strip, a horizontal ScrollView (the REPORT set's ScrollView, its horizontal prop) named by the nbr.region part, of View and Text cards: one card per
++ *  brief B15.n in the order built. A card's lines are its label/from/arrow/screen-reader word/to parts read in step; the arrow Text is read as its word (the
++ *  word part is its accessibilityLabel). The description Text holds the whole City text, three lines on screen. A card is about 80% of the screen with v3's
++ *  280 px cap; the row's gap and end padding leave the next card in view. No region part, no strip. */
++function strip(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
++  const ri = P.one('nbr.region');
++  if (ri === undefined) return [];
++  P.used.add(ri);
++  const id = s.id;
++  // each card part with its index, so no index is looked up again (no non-null assertion)
++  const all = s.parts.flatMap((p, i) => (p.role.startsWith('nbr.card.') ? [{ i, p }] : []));
++  const briefs = [...new Set(all.map((x) => String(x.p.brief)))];
++  const card = (b: string): PropsNode => {
++    const mine = all.filter((x) => String(x.p.brief) === b);
++    mine.forEach((x) => P.used.add(x.i));
++    const of = (role: string): number[] => mine.flatMap((x) => (x.p.role === role ? [x.i] : []));
++    const txt = (i: number | undefined, key: string, cls: string, extra: Record<string, unknown> = {}): PropsNode[] => (i === undefined ? [] : [node('Text', { key, className: cls, ...extra }, [P.ref(i)])]);
++    const [froms, arrows, words, tos] = [of('nbr.card.row.from'), of('nbr.card.row.arrow'), of('nbr.card.row.arrow_sr'), of('nbr.card.row.to')];
++    const lines = of('nbr.card.row.label').map((li, k) => {
++      const word = words[k];
++      return node('View', { key: `${id}-${b}-line-${li}`, className: L.cardLine }, [
++        ...txt(li, `${id}-${b}-label-${li}`, L.cardLabel),
++        ...txt(froms[k], `${id}-${b}-from-${li}`, L.cardValue),
++        ...txt(arrows[k], `${id}-${b}-arrow-${li}`, L.cardArrow, word === undefined ? {} : { accessibilityLabel: P.ref(word) }),
++        ...txt(tos[k], `${id}-${b}-to-${li}`, L.cardValue),
++      ]);
++    });
++    const area = of('nbr.card.area_label');
++    return node('View', { key: `${id}-${b}`, testID: `report-${id}-nbr-card-${b}`, className: L.card }, [
++      ...txt(of('nbr.card.address')[0], `${id}-${b}-address`, L.cardAddress),
++      node('View', { key: `${id}-${b}-meta`, className: L.cardMeta }, [
++        ...txt(of('nbr.card.decision')[0], `${id}-${b}-decision`, L.cardDecision),
++        ...txt(of('nbr.card.date')[0], `${id}-${b}-date`, L.cardDate),
++      ]),
++      ...txt(of('nbr.card.desc')[0], `${id}-${b}-desc`, L.cardDesc, { numberOfLines: CARD.descLines }),
++      ...lines,
++      ...(area.length ? [node('View', { key: `${id}-${b}-area`, className: L.cardLine }, [...txt(area[0], `${id}-${b}-area-label`, L.cardDate), ...txt(of('nbr.card.area')[0], `${id}-${b}-area-value`, L.cardValue)])] : []),
++    ]);
++  };
++  return [node('ScrollView', {
++    key: `${id}-nbr-strip`, testID: `report-${id}-nbr-strip`, horizontal: true, showsHorizontalScrollIndicator: false, accessibilityLabel: P.ref(ri),
++    className: L.strip,
++  }, [node('View', { key: `${id}-nbr-strip-row`, className: L.stripRow }, briefs.map(card))])];
++}
++
+ /** MF-106: the heart row of one option frame (none without the host's heart state). */
+ function heartRow(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
+   if (heart === null) return [];
+@@ -312,10 +360,16 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+     ...P.text('nbr.answer', `${id}-nbr-answer`, L.qaAnswer),
+     ...(P.has('nbr.recent') ? [node('View', { key: `${id}-nbr-recent`, className: L.recent }, [
+       ...P.text('nbr.recent', `${id}-nbr-recent-text`, L.recentText),
+-      ...P.text('nbr.swipe', `${id}-nbr-swipe`, L.swipe),
++      // task-519 (MF-122): the phone is a touch screen, so it draws Swipe (nbr.scroll, the pointer word, is a declared unshown role) with the chevron; both hidden from assistive tech.
++      node('View', { key: `${id}-nbr-swipe-row`, className: L.swipeRow, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' }, [
++        ...P.text('nbr.swipe', `${id}-nbr-swipe`, L.swipe),
++        node('Svg', { key: `${id}-nbr-chevron`, viewBox: '0 0 24 24', width: L.chevronSize, height: L.chevronSize }, [
++          node('SvgLine', { key: `${id}-nbr-chevron-a`, x1: '9', y1: '6', x2: '15', y2: '12', stroke: H.soft, strokeWidth: '2' }),
++          node('SvgLine', { key: `${id}-nbr-chevron-b`, x1: '15', y1: '12', x2: '9', y2: '18', stroke: H.soft, strokeWidth: '2' }),
++        ]),
++      ]),
+     ])] : []),
+-    ...P.text('nbr.projects', `${id}-nbr-projects`, L.pointer),
+-    ...P.text('nbr.pointer', `${id}-nbr-pointer`, L.pointer),
++    ...strip(s, P),
+   ]));
+ 
+   const out = node('View', { key: id, testID: `report-${id}`, className: L.option }, [
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index e2b01ce06437708c35231c49b2e81bab6b76bc4c..b9c81c1736b4be547467aa9e82b5583369c7c7dc 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -30,6 +30,9 @@ export const REPORT_HEX = {
+   field: '#8a8172',
+ } as const;
+ 
++/** task-519 (MF-122): the project card description's lines on screen (a prop, not a class; the Text holds the whole City text). */
++export const REPORT_CARD = { descLines: 3 } as const;
++
+ /** MF-106 (task-484 commit 5): the heart icon's size (a prop, not a class) and its two colours, twins of report-amber-ink and report-muted. */
+ export const REPORT_HEART = { size: 22, on: REPORT_HEX.amberInk, off: REPORT_HEX.muted, none: 'transparent' } as const;
+ 
+@@ -169,7 +172,22 @@ export const REPORT_PAGE_LAYOUT = {
+   recent: 'mt-[4px] flex-row items-center justify-between border-t border-report-outer-border pt-[10px]',
+   recentText: 'text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-report-dim',
+   swipe: 'text-[12px] leading-[16px] font-normal text-report-quiet',
+-  pointer: 'mb-[8px] text-[13px] leading-[18px] font-normal text-report-quiet',
++  // task-519 (MF-122; draft v3 B-current.html :181, outside the repo: a card 80% wide with a 280 px cap): the neighbours project strip. The Swipe word and its
++  // chevron (a 14 px svg, a prop, not a class); the horizontal ScrollView and its row (the gap and the end padding leave the next card in view); the card.
++  swipeRow: 'flex-row items-center gap-[4px]',
++  chevronSize: '14',
++  strip: 'mx-[-2px]',
++  stripRow: 'flex-row items-start gap-[10px] pr-[24px]',
++  card: 'w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]',
++  cardAddress: 'text-[14px] leading-[20px] font-semibold text-report-ink',
++  cardMeta: 'flex-row flex-wrap gap-x-[4px]',
++  cardDecision: 'text-[13px] leading-[18px] font-semibold text-report-muted',
++  cardDate: 'text-[13px] leading-[18px] font-normal text-report-muted',
++  cardDesc: 'text-[13px] leading-[18px] font-normal text-report-muted',
++  cardLine: 'flex-row flex-wrap gap-x-[4px]',
++  cardLabel: 'text-[13px] leading-[18px] font-semibold text-report-ink',
++  cardValue: 'text-[13px] leading-[18px] font-normal text-report-ink tabular-nums',
++  cardArrow: 'text-[13px] leading-[18px] font-normal text-report-muted',
+   // lot-size box, ad, lists, legal, footer
+   box: 'gap-[10px] rounded-[14px] bg-report-card px-[24px] py-[16px] shadow-report-card',
+   boxTitle: 'text-[17px] leading-[24px] font-semibold text-report-ink',
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-122-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-122-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f4fcc920103066703d97eeef72d269e1ef9b231
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-122-1.json
+@@ -0,0 +1,117 @@
++{
++ "$comment": "Pre-registration, task MF-122 (task-519, card S: the neighbours project strip on the report page, Most recent, Swipe and the project cards on Options 1 to 4; lane mcreport519), prereg 1, round 263 (claimed in ~/Buildo-scratch/ids/round-263 by the lane by mkdir), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-519 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-122-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine or catalogue path is touched (the cards come from the stored CoA neighbours read that already exists; no SQL text changes), so every CoA total below is copied by script from prereg-MF-128-1.json (round 259, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05 (no maths in the UI: every card text and count is made by the server), FE-06 (honest display: no strip when there is no card or the answer reads Not yet available), FE-18 (every displayed field binds to a source in the closed set: coa_neighbours, member projects), FE-31 (reuse: the strip is built from existing pieces), FE-34 (the page contract: report-page.json is the one page table), FE-41 (a part with no data gives no part), FE-42 (a server structure is checked and dropped whole when invalid), FE-54 (an unhandled state is a FAIL), FE-65 (the coa_neighbours source: the contract holds the members and the page-text template keys). FE-44 stays out: it reads OWED in Spec 135. Dated note 2026-12-08: the card is Cross-Domain (CLAUDE.md Domain Rules); its scripts/surfaces edits are the front end own generator inputs (fe.02, Spec 136:37). The register row this card adds is the next free id, FE-67 (claimed in ~/Buildo-scratch/ids/FE-67 by the lane), named in words in commit messages until RULED. The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 263,
++ "task": "MF-122",
++ "increment": "1",
++ "rules": [
++  "FE-05",
++  "FE-06",
++  "FE-18",
++  "FE-31",
++  "FE-34",
++  "FE-41",
++  "FE-42",
++  "FE-54",
++  "FE-65"
++ ],
++ "rulings": [
++  "RR-0867 (MD:4599) item 2 (\"Approved new task s\"): this card; item 3 (\"scope - yes\"): scope = what draft v3 draws plus later rulings",
++  "RR-0865 (MD:4596 area): the card for the neighbours project cards, most recent and swipe",
++  "RR-0667 (MD:3418) ASK 2 (\"ensure we an existing component\"): the cards travel under the response key projects and are drawn by existing pieces; reply 6: no Not yet text on the options",
++  "RR-0668 (MD:3423): the landing numbers match a sample report",
++  "RR-0655 (MD:3348) item 2 (\"Add it? if we have it\"): the variance asked and allowed line shows when stored",
++  "RR-0657 (MD:3356, \"yes leave off\"): no floor area line when no permit is linked",
++  "RR-0685 (MD:3533) and RR-0686 (MD:3539) Q5: at most 10 cards (nearby_coa_cards_max)",
++  "RR-0705 (MD:3635) and RR-0706 (MD:3639): one length rule and one area rule, both units",
++  "RR-0794 (MD:4171, \"obviously the current one\"): the approved design is draft v3",
++  "RR-0868 (MD:4601): task-345 retires nothing; the order of the report cards stands"
++ ],
++ "plan_ref": "backlog task-519 Implementation Plan (PLAN-519-v3, plan review round 1 and its fold check); docs/reports/reviews/task-519/GROUNDER-PLAN.md, TRIAGE-PLAN.md, FOLD-CHECK.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "C1 (the server half): report-projects-part.logic (new, the register row lock), customer-report-read.logic, format.logic, property report-card-format (new), report-neighbours-source.logic, report-page.logic, report-neighbours.logic, admin-report-preview-live.logic, report-schema.logic; red first by a refused commit",
++  "C2 (the renderers): report-page.ui, web-landing.logic, the phone reportScreens.golden and reportPage.behaviour; red first by a refused commit"
++ ],
++ "expected_other_moves": [
++  "coa-neighbours-contract.json gains the member projects, the rule neighbours_cards and the card template keys",
++  "Spec 135 gains the register row for the project cards (FE-67) with its lock and red evidence; Spec 136 and surface-rule-map.json follow their generator; Spec 126 item 9 gains one dated note",
++  "report-page.json: the flags nbr_cards_o1 to nbr_cards_o4, the strip parts on o1 to o4, o2 nbr.pointer deleted (B16 retired), the six task-519 tags and owed entries removed; page-text.json gains the card texts and the 22 target words",
++  "report-v2.decl.json gains the field nbr_projects; report-presentation.json and the schema reference docs regenerated; the gap table prints six rows fewer",
++  "the page goldens and response fixtures gain the four flags (and v21 the projects member) by hand and their trees by capture; the landing sample shows four cards on Options 1 to 4; tests/e2e/scenarios.json gains report_neighbours (WAITS)"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; every by-law number on the page"
++}
+diff --git a/scripts/surfaces/_schema/coa-neighbours-contract.json b/scripts/surfaces/_schema/coa-neighbours-contract.json
+index 68cc7c056801b2a607503778bc5f1d55c1cc48da..3cc305794834ec043b4c8e44f64aefcd15464924 100644
+--- a/scripts/surfaces/_schema/coa-neighbours-contract.json
++++ b/scripts/surfaces/_schema/coa-neighbours-contract.json
+@@ -1,9 +1,10 @@
+ {
+-  "$comment": "The coa_neighbours contract (Spec 126 items 9, 12 and 13 with the dated note of 2026-12-04, items 14 to 18; binding-sources.json names this file for the source coa_neighbours; the Spec 135 register row for the source is its lock, src/tests/surfaces/report-neighbours-source.logic.test.ts). MF-110 (task-500 commit 3; RR-0667, operator, verbatim: \"ASK 1 approved.\", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3418). members: the ids a report field may name as coa_neighbours:<member> (RS-1, scripts/analysis/report-schema.mjs). rules: each format rule and the one source it pairs with. families: the five neighbour families, one entry per id in the classifier spelling (scripts/lib/coa-scope-classifier.js:277 and :285; src/lib/classification/scope.ts:401), data for src/lib/report-projection/neighbours.ts selectNeighbours, which holds no family literal; each family names the setting key of its reach. options: the report option each family answers (Options 6 and 8 have none, the PLAN-487-v1 Q6 default approved by RR-0667 DEFAULTS). patterns: approved and refused, matched case-insensitively, refused tested first (RR-0686 Q4). templates: the page-text keys of the answer; their texts land in page-text.json with the page answer (task-506). settings: the seven setting key names (migration 338; neighbours.ts NEIGHBOUR_SETTING_KEYS). No report field binds to this source yet.",
++  "$comment": "The coa_neighbours contract (Spec 126 items 9, 12 and 13 with the dated note of 2026-12-04, items 14 to 18; binding-sources.json names this file for the source coa_neighbours; the Spec 135 register row for the source is its lock, src/tests/surfaces/report-neighbours-source.logic.test.ts). MF-110 (task-500 commit 3; RR-0667, operator, verbatim: \"ASK 1 approved.\", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3418). members: the ids a report field may name as coa_neighbours:<member> (RS-1, scripts/analysis/report-schema.mjs). rules: each format rule and the one source it pairs with. families: the five neighbour families, one entry per id in the classifier spelling (scripts/lib/coa-scope-classifier.js:277 and :285; src/lib/classification/scope.ts:401), data for src/lib/report-projection/neighbours.ts selectNeighbours, which holds no family literal; each family names the setting key of its reach. options: the report option each family answers (Options 6 and 8 have none, the PLAN-487-v1 Q6 default approved by RR-0667 DEFAULTS). patterns: approved and refused, matched case-insensitively, refused tested first (RR-0686 Q4). templates: the page-text keys of the answer; their texts land in page-text.json with the page answer (task-506). settings: the seven setting key names (migration 338; neighbours.ts NEIGHBOUR_SETTING_KEYS). No report field binds to this source yet. Dated note 2026-12-08 (MF-122, task-519 C1; RR-0867 item 2 \"Approved new task s\", RR-0667 ASK 2 \"ensure we an existing component\"; prior text kept): the member projects (the project cards of an option, sent under the response key projects, never a value) and the rule neighbours_cards join; each rule pairs with coa_neighbours only, neighbours_answer with the member answer and neighbours_cards with the member projects; templates gain the card texts (nbr.region, nbr.decision.*, nbr.swipe_touch, nbr.swipe_pointer, nbr.var.allowed, nbr.var.asked, nbr.arrow, nbr.arrow_sr, nbr.permit_area and one nbr.target.<target> word per target of scripts/lib/coa-notices/target-map.json).",
+   "version": 1,
+-  "members": ["answer"],
++  "members": ["answer", "projects"],
+   "rules": {
+-    "neighbours_answer": "coa_neighbours"
++    "neighbours_answer": "coa_neighbours",
++    "neighbours_cards": "coa_neighbours"
+   },
+   "families": [
+     {
+@@ -77,7 +78,18 @@
+     "nbr.answer.none_approved",
+     "nbr.answer.zero",
+     "nbr.since",
+-    "nbr.family.<id>"
++    "nbr.family.<id>",
++    "nbr.region",
++    "nbr.decision.approved",
++    "nbr.decision.refused",
++    "nbr.swipe_touch",
++    "nbr.swipe_pointer",
++    "nbr.var.allowed",
++    "nbr.var.asked",
++    "nbr.arrow",
++    "nbr.arrow_sr",
++    "nbr.permit_area",
++    "nbr.target.<target>"
+   ],
+   "settings": {
+     "reachDetached": "nearby_coa_reach_m_detached",
+diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
+index accf3956bb64ea1a7246bf5cc0113e5073904b8a..d3a719450bb8520a4a7d072484820273bc97b59d 100644
+--- a/scripts/surfaces/_schema/report-page.json
++++ b/scripts/surfaces/_schema/report-page.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2). Dated note 2026-12-06 (task-503, MF-113; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; prior text kept): task-495 stores the pitched fitted rows, so Option 1 binds them on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m), and its face Width and Front read the base rows Option 2 reads (front_rear_wall_width_m, front_setback_used_m). A pitched row that is not computed sends no key and the page draws the null dash (RR-0730 Q3). Sides, Coverage, FSI and the version line stay pending. Dated note 2026-12-07 (task-345, MF-120; RR-0866 \"yes whole report - let's add this to task 345 - simple solution\", RR-0867, RR-0868 \"TASK 345 recommendations approved.\"): every waiting part and every owed entry carries `task`, the card that owns the gap or the words NO TASK, optionally followed by a bracket; NO TASK (not a gap: ...) marks a row draft v3 does not draw, kept by RR-0868 OP-1, and (retire: ...) a row its task retires. Every owed entry carries its `section` and a why written Name: reason. The 73 elements draft v3 draws that the table lacks are owed entries. report-schema.mjs prints them all as the Report gaps by section table; a card that closes a gap removes its tag or owed entry in the same commit. Dated note 2026-12-07 (MF-121, task-518 commit 1b; RR-0866 \"We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap.\"; RR-0867 item 1; RR-0868 nothing retired; prior text kept): About this lot F16 (Neighbourhood) is bound to neighbourhood_name (source neighbourhoods:name, rule text; a lot with no name shows the dash); F2.1 (City lot record) is a content part after the F2 value, role row.source with the existing page text sheet.now, so kinds.lot_facts gains row.source; the footer G4 copyright is the content footer.copyright, the shared footer's own words. Their task-518 tags and the F2.1 owed entry are removed. The other task-518 tags follow the split of card F (RR-0864, RR-0871; the orchestrator's Reading at MORNING-DECISIONS.md:4621): the face Sides parts (B9.16) and the By-laws that apply owed entries (B9.22) of Options 1 and 2 read task-520; the summary owed entries RR.2 and OS.1 read task-521; the Options 1 and 2 size-sheet items (R+15, B9.21, B9.14.1, B9 notes owed; B6 size.count, B7 cost.sub, B9 size.panel.notes_h and size.panel.ver parts) read task-522. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0867 item 3 \"scope - yes\" and RR-0794 \"obviously the current one\", draft v3 B-current.html:1806 and :1812, both cited as a Reading of what v3 draws; prior text kept): this note supersedes \"Sides, Coverage, FSI and the version line stay pending\" and \"B9.16 and the version line read Not yet available\" for the version line only: the o1 and o2 size.panel.ver parts bind the declared field bylaw_version (source bylaw_resolution_lots:table_version, rule version_line, the FE-64 second member by dated note). Options 1 and 2 gain, first in the size sheet, the three lot rows (brief R+15: Heritage, Ravine protection area, Corner lot, rule yes_no over the declared parcels fields), the Buildable width row (B9.21, front_rear_wall_width_m) after Footprint, and the Front yard label (row.front_yard replaces row.front_setback) with one content part of the new option role size.row.sub (brief B9.14.1, content row.estimated \"(estimated)\") drawn after the B9.14 value, joined by brief only, shown only when the page flag yard_o1 or yard_o2 is true (the producer sets it when the Front yard value is sent; nothing is stored). The tile cost.sub is the content tile.cost.sub. Their task-522 owed entries and tags are removed (B9.23 closes). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0867 item 3 Reading, RR-0794: draft v3 B-current.html:1810 and :1845; prior text kept): the Options 1 and 2 size sheet notes are a list of size.panel.notes parts in the v3 order: the reason value part first (when reason_<o>: a worded not-evaluated reason), on Option 2 the narrowest note (when width_o2: a wall width is sent), the three fixed notes (when sheet_<o>: the option is shown) and the exception note (one value part bound to exception_number, rule exception_note, when exception_<o>: shown and an exception number is sent). The page flags sheet_o1, sheet_o2, reason_o1, reason_o2, exception_o1, exception_o2 and width_o2 are the producer's (nothing is stored). The fill mechanism of the summary is widened to the option sections: size.count (fill details: the built size.row.label parts and size.panel.notes parts of that section) and size.panel.notes_h (fill notes: its built size.panel.notes parts; a notes count of 0 leaves the heading out). Their task-522 owed entries and tags are removed; the five-notes owed entries keep note 1 only (NO TASK).",
++  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2). Dated note 2026-12-06 (task-503, MF-113; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; prior text kept): task-495 stores the pitched fitted rows, so Option 1 binds them on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m), and its face Width and Front read the base rows Option 2 reads (front_rear_wall_width_m, front_setback_used_m). A pitched row that is not computed sends no key and the page draws the null dash (RR-0730 Q3). Sides, Coverage, FSI and the version line stay pending. Dated note 2026-12-07 (task-345, MF-120; RR-0866 \"yes whole report - let's add this to task 345 - simple solution\", RR-0867, RR-0868 \"TASK 345 recommendations approved.\"): every waiting part and every owed entry carries `task`, the card that owns the gap or the words NO TASK, optionally followed by a bracket; NO TASK (not a gap: ...) marks a row draft v3 does not draw, kept by RR-0868 OP-1, and (retire: ...) a row its task retires. Every owed entry carries its `section` and a why written Name: reason. The 73 elements draft v3 draws that the table lacks are owed entries. report-schema.mjs prints them all as the Report gaps by section table; a card that closes a gap removes its tag or owed entry in the same commit. Dated note 2026-12-07 (MF-121, task-518 commit 1b; RR-0866 \"We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap.\"; RR-0867 item 1; RR-0868 nothing retired; prior text kept): About this lot F16 (Neighbourhood) is bound to neighbourhood_name (source neighbourhoods:name, rule text; a lot with no name shows the dash); F2.1 (City lot record) is a content part after the F2 value, role row.source with the existing page text sheet.now, so kinds.lot_facts gains row.source; the footer G4 copyright is the content footer.copyright, the shared footer's own words. Their task-518 tags and the F2.1 owed entry are removed. The other task-518 tags follow the split of card F (RR-0864, RR-0871; the orchestrator's Reading at MORNING-DECISIONS.md:4621): the face Sides parts (B9.16) and the By-laws that apply owed entries (B9.22) of Options 1 and 2 read task-520; the summary owed entries RR.2 and OS.1 read task-521; the Options 1 and 2 size-sheet items (R+15, B9.21, B9.14.1, B9 notes owed; B6 size.count, B7 cost.sub, B9 size.panel.notes_h and size.panel.ver parts) read task-522. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0867 item 3 \"scope - yes\" and RR-0794 \"obviously the current one\", draft v3 B-current.html:1806 and :1812, both cited as a Reading of what v3 draws; prior text kept): this note supersedes \"Sides, Coverage, FSI and the version line stay pending\" and \"B9.16 and the version line read Not yet available\" for the version line only: the o1 and o2 size.panel.ver parts bind the declared field bylaw_version (source bylaw_resolution_lots:table_version, rule version_line, the FE-64 second member by dated note). Options 1 and 2 gain, first in the size sheet, the three lot rows (brief R+15: Heritage, Ravine protection area, Corner lot, rule yes_no over the declared parcels fields), the Buildable width row (B9.21, front_rear_wall_width_m) after Footprint, and the Front yard label (row.front_yard replaces row.front_setback) with one content part of the new option role size.row.sub (brief B9.14.1, content row.estimated \"(estimated)\") drawn after the B9.14 value, joined by brief only, shown only when the page flag yard_o1 or yard_o2 is true (the producer sets it when the Front yard value is sent; nothing is stored). The tile cost.sub is the content tile.cost.sub. Their task-522 owed entries and tags are removed (B9.23 closes). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0867 item 3 Reading, RR-0794: draft v3 B-current.html:1810 and :1845; prior text kept): the Options 1 and 2 size sheet notes are a list of size.panel.notes parts in the v3 order: the reason value part first (when reason_<o>: a worded not-evaluated reason), on Option 2 the narrowest note (when width_o2: a wall width is sent), the three fixed notes (when sheet_<o>: the option is shown) and the exception note (one value part bound to exception_number, rule exception_note, when exception_<o>: shown and an exception number is sent). The page flags sheet_o1, sheet_o2, reason_o1, reason_o2, exception_o1, exception_o2 and width_o2 are the producer's (nothing is stored). The fill mechanism of the summary is widened to the option sections: size.count (fill details: the built size.row.label parts and size.panel.notes parts of that section) and size.panel.notes_h (fill notes: its built size.panel.notes parts; a notes count of 0 leaves the heading out). Their task-522 owed entries and tags are removed; the five-notes owed entries keep note 1 only (NO TASK). Dated note 2026-12-08 (MF-122, task-519 C1; RR-0867 item 2 \"Approved new task s\", RR-0794 \"obviously the current one\" (draft v3), RR-0667 ASK 2 and reply 6, RR-0655 item 2, RR-0657, RR-0685 and RR-0686 Q5; prior text kept): the neighbours project strip of Options 1 to 4. Under the answer pair each of o1 to o4 carries, shown only when the producer flag nbr_cards_<o> is true (the answer is read and 1 or more validated cards are sent; nothing is stored): nbr.recent (row.most_recent), nbr.swipe (nbr.swipe_touch, Swipe, drawn on touch) and nbr.scroll (nbr.swipe_pointer, Scroll, drawn on a pointer), and the field-only part nbr.projects (field nbr_projects, rule neighbours_cards, projects: true, region: the content key of the strip name). The producer never sends a value for its key: the cards travel under the response key projects (core.ts validProjects, in the validDrawing form), and buildPage builds the strip name (nbr.region) and every card part under brief B15.n (nbr.card.*). The o1 Swipe and project parts lose their task-519 tags; the o2 pointer (B16, Same projects as Option 1) is deleted, so Option 2 draws its own strip; the B15 owed entries of o2, o3 and o4 are removed. kinds.option gains nbr.scroll, nbr.region and the card roles and loses nbr.pointer. pending.classified has no user on the page after this card.",
+   "layout": "v21",
+   "pending_texts": {
+     "estimated": "pending.estimated",
+@@ -30,6 +30,10 @@
+     "nbr_unread_o5",
+     "nbr_read_o7",
+     "nbr_unread_o7",
++    "nbr_cards_o1",
++    "nbr_cards_o2",
++    "nbr_cards_o3",
++    "nbr_cards_o4",
+     "yard_o1",
+     "yard_o2",
+     "sheet_o1",
+@@ -182,12 +186,6 @@
+       "task": "NO TASK (wording, open item 19)",
+       "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19"
+     },
+-    {
+-      "brief": "B15",
+-      "section": "o2",
+-      "task": "task-519",
+-      "why": "Project strip: Most recent, Swipe and the project mini cards; coa_applications rows are stored and not read by the page"
+-    },
+     {
+       "brief": "GAL",
+       "section": "o3",
+@@ -254,12 +252,6 @@
+       "task": "task-132",
+       "why": "Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; roof_form_headline and the flat and pitched rows; held by RR-0793"
+     },
+-    {
+-      "brief": "B15",
+-      "section": "o3",
+-      "task": "task-519",
+-      "why": "Project strip: Most recent, Swipe and the project mini cards; coa_applications rows are stored and not read by the page"
+-    },
+     {
+       "brief": "R+15.C",
+       "section": "o3",
+@@ -344,12 +336,6 @@
+       "task": "task-132",
+       "why": "By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page"
+     },
+-    {
+-      "brief": "B15",
+-      "section": "o4",
+-      "task": "task-519",
+-      "why": "Project strip: Most recent, Swipe and the project mini cards; coa_applications rows are stored and not read by the page"
+-    },
+     {
+       "brief": "R+15.C",
+       "section": "o4",
+@@ -544,9 +530,21 @@
+       "nbr.answer",
+       "nbr.recent",
+       "nbr.swipe",
++      "nbr.scroll",
+       "nbr.projects",
++      "nbr.region",
++      "nbr.card.address",
++      "nbr.card.decision",
++      "nbr.card.date",
++      "nbr.card.desc",
++      "nbr.card.row.label",
++      "nbr.card.row.from",
++      "nbr.card.row.arrow",
++      "nbr.card.row.arrow_sr",
++      "nbr.card.row.to",
++      "nbr.card.area_label",
++      "nbr.card.area",
+       "tag",
+-      "nbr.pointer",
+       "unit.badge",
+       "unit.label",
+       "unit.sub",
+@@ -1618,21 +1616,30 @@
+         {
+           "role": "nbr.recent",
+           "brief": "B15",
+-          "content": "row.most_recent"
++          "content": "row.most_recent",
++          "when": "nbr_cards_o1"
+         },
+         {
+           "role": "nbr.swipe",
+           "brief": "B15",
+-          "pending": "estimated",
+-          "task": "task-519",
+-          "why": "open item 19 (\"Swipe ›\")"
++          "content": "nbr.swipe_touch",
++          "when": "nbr_cards_o1"
++        },
++        {
++          "role": "nbr.scroll",
++          "brief": "B15",
++          "content": "nbr.swipe_pointer",
++          "when": "nbr_cards_o1"
+         },
+         {
+           "role": "nbr.projects",
+           "brief": "B15",
+-          "pending": "classified",
+-          "task": "task-519",
+-          "why": "CoA project fields: no report field declared (brief: undeclared); open items 9, 10, 12; variance codes on origin (height_m, side_setback_m, fsi, units in required_unit/proposed_unit) need an owed server words rule"
++          "field": "nbr_projects",
++          "rule": "neighbours_cards",
++          "key": "o1.nbr.projects",
++          "projects": true,
++          "region": "nbr.region",
++          "when": "nbr_cards_o1"
+         }
+       ]
+     },
+@@ -2416,11 +2423,32 @@
+           "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
+         },
+         {
+-          "role": "nbr.pointer",
+-          "brief": "B16",
+-          "pending": "classified",
+-          "task": "task-519",
+-          "why": "open item 14"
++          "role": "nbr.recent",
++          "brief": "B15",
++          "content": "row.most_recent",
++          "when": "nbr_cards_o2"
++        },
++        {
++          "role": "nbr.swipe",
++          "brief": "B15",
++          "content": "nbr.swipe_touch",
++          "when": "nbr_cards_o2"
++        },
++        {
++          "role": "nbr.scroll",
++          "brief": "B15",
++          "content": "nbr.swipe_pointer",
++          "when": "nbr_cards_o2"
++        },
++        {
++          "role": "nbr.projects",
++          "brief": "B15",
++          "field": "nbr_projects",
++          "rule": "neighbours_cards",
++          "key": "o2.nbr.projects",
++          "projects": true,
++          "region": "nbr.region",
++          "when": "nbr_cards_o2"
+         }
+       ]
+     },
+@@ -2931,6 +2959,34 @@
+           "when": "nbr_unread_o3",
+           "task": "NO TASK (not a gap: fallback text beside a bound value)",
+           "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
++        },
++        {
++          "role": "nbr.recent",
++          "brief": "B15",
++          "content": "row.most_recent",
++          "when": "nbr_cards_o3"
++        },
++        {
++          "role": "nbr.swipe",
++          "brief": "B15",
++          "content": "nbr.swipe_touch",
++          "when": "nbr_cards_o3"
++        },
++        {
++          "role": "nbr.scroll",
++          "brief": "B15",
++          "content": "nbr.swipe_pointer",
++          "when": "nbr_cards_o3"
++        },
++        {
++          "role": "nbr.projects",
++          "brief": "B15",
++          "field": "nbr_projects",
++          "rule": "neighbours_cards",
++          "key": "o3.nbr.projects",
++          "projects": true,
++          "region": "nbr.region",
++          "when": "nbr_cards_o3"
+         }
+       ]
+     },
+@@ -3037,6 +3093,34 @@
+           "when": "nbr_unread_o4",
+           "task": "NO TASK (not a gap: fallback text beside a bound value)",
+           "why": "task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506)"
++        },
++        {
++          "role": "nbr.recent",
++          "brief": "B15",
++          "content": "row.most_recent",
++          "when": "nbr_cards_o4"
++        },
++        {
++          "role": "nbr.swipe",
++          "brief": "B15",
++          "content": "nbr.swipe_touch",
++          "when": "nbr_cards_o4"
++        },
++        {
++          "role": "nbr.scroll",
++          "brief": "B15",
++          "content": "nbr.swipe_pointer",
++          "when": "nbr_cards_o4"
++        },
++        {
++          "role": "nbr.projects",
++          "brief": "B15",
++          "field": "nbr_projects",
++          "rule": "neighbours_cards",
++          "key": "o4.nbr.projects",
++          "projects": true,
++          "region": "nbr.region",
++          "when": "nbr_cards_o4"
+         }
+       ]
+     },
+diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
+index 8f1a3dbf4c7dc054be3890b7a361dacc27a9534e..f7f9bcea6d78effb46563d393301c9af33b3ffdf 100644
+--- a/scripts/surfaces/_schema/report-presentation.json
++++ b/scripts/surfaces/_schema/report-presentation.json
+@@ -335,6 +335,38 @@
+     "nbr.family.rear_suite": "garden suite",
+     "nbr.family.renovation_expand": "addition",
+     "row.most_recent": "Most recent",
++    "nbr.region": "Most recent nearby projects, {label}",
++    "nbr.decision.approved": "Approved",
++    "nbr.decision.refused": "Refused",
++    "nbr.swipe_touch": "Swipe",
++    "nbr.swipe_pointer": "Scroll",
++    "nbr.var.allowed": "{what} allowed",
++    "nbr.var.asked": "{what} asked",
++    "nbr.arrow": "→",
++    "nbr.arrow_sr": "to",
++    "nbr.permit_area": "Floor area on the City permit",
++    "nbr.target.height_m": "Height",
++    "nbr.target.side_setback_m": "Side yard",
++    "nbr.target.building_depth_m": "Building depth",
++    "nbr.target.fsi": "Floor space index",
++    "nbr.target.rear_setback_m": "Rear yard",
++    "nbr.target.gfa_m2": "Floor area",
++    "nbr.target.lot_coverage_pct": "Lot coverage",
++    "nbr.target.height_storeys": "Storeys",
++    "nbr.target.main_wall_height_m": "Main wall height",
++    "nbr.target.front_setback_m": "Front yard",
++    "nbr.target.side_setback_street_m": "Street side yard",
++    "nbr.target.building_length_m": "Building length",
++    "nbr.target.required_lot_area_m2": "Lot area",
++    "nbr.target.required_lot_frontage_m": "Lot frontage",
++    "nbr.target.front_soft_landscaping_pct": "Front soft landscaping",
++    "nbr.target.front_landscaping_pct": "Front landscaping",
++    "nbr.target.rear_soft_landscaping_pct": "Rear soft landscaping",
++    "nbr.target.parking_spaces": "Parking spaces",
++    "nbr.target.driveway_width_m": "Driveway width",
++    "nbr.target.dwelling_units_max": "Units",
++    "nbr.target.platform_area_m2": "Platform area",
++    "nbr.target.encroachment_m": "Encroachment",
+     "ls.title": "Know your exact lot size?",
+     "ls.body": "Survey data is more accurate than our estimate. Add lot size and every option is recalculated.",
+     "ls.button": "Add lot size",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index ca8168a7b4cd7745ad2cdf90101d99dad574a642..b4ea72981573f7acd27e299c133e1c981c88bad9 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit. Dated note 2026-12-06 (task-503, MF-113; prior text kept; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; RR-0772 \"yes Question: shall Option 6 become\"; RR-0732 \"4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House.\"; RR-0794 \"obviously the current one\" and RR-0797 \"Go\", the approved draft v3 B-current.html:1105, :1176): option.o5.title \"Garden Suite + Detached House\" (capital H; prior \"Garden Suite + Detached house\"), option.o6.title \"Laneway Suite + Detached House\" (prior \"Laneway Suite\"), and side.walls \"Main wall height\" (prior \"Walls\"), the From the side label of the walls row Options 1 and 2 share. The landing sample keeps its own names (RR-0777 c). Dated note 2026-12-07 (task-518, MF-121; RR-0867 item 1; prior text kept): footer.copyright \"© MaxBLD\", the report footer's G4 copyright on the phone: the shared web footer's own words (SEARCH_CONTENT through pickFooterText, src/components/surfaces/web/footerNode.ts), and a test holds the two equal so they cannot drift. The City lot record words (F2.1) reuse the existing sheet.now; the Neighbourhood label reuses lot.neighbourhood. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0794, draft v3 B-current.html:1806 and :1812; RR-0867 item 3 Reading; open-questions.md:1087 \"Final: cost tile keeps its \"Cost to Build (estimate)\" label\"; prior text kept): row.front_setback \"Front setback\" is replaced by row.front_yard \"Front yard\" with row.estimated \"(estimated)\" after the value; row.buildable_width \"Buildable width\"; tile.cost.sub \"(estimate)\"; panel.size.ver \"Calculated {date} · by-law data version {version}\", filled by the producer (the footer.data_as_of form). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0794, draft v3 B-current.html:1810 and :1845, the fixed notes; RR-0867 item 3 Reading; prior text kept): the size sheet notes panel.note.front_estimated, panel.note.simple_box and panel.note.storeys (every shown Option 1 and 2), panel.note.narrowest (Option 2 when it shows a wall width) and panel.note.exception \"This lot is in zoning exception area x{number}; some of its rules may replace the base rules.\" (v3 wording, the default pending RR-0742 item 3; the producer fills {number}); panel.notes_h \"Notes ({count})\" and tile.size.count \"{count}\" (the bare number v3 draws on the chip), filled by the page build from the built parts (fill notes, fill details).",
++  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit. Dated note 2026-12-06 (task-503, MF-113; prior text kept; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; RR-0772 \"yes Question: shall Option 6 become\"; RR-0732 \"4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House.\"; RR-0794 \"obviously the current one\" and RR-0797 \"Go\", the approved draft v3 B-current.html:1105, :1176): option.o5.title \"Garden Suite + Detached House\" (capital H; prior \"Garden Suite + Detached house\"), option.o6.title \"Laneway Suite + Detached House\" (prior \"Laneway Suite\"), and side.walls \"Main wall height\" (prior \"Walls\"), the From the side label of the walls row Options 1 and 2 share. The landing sample keeps its own names (RR-0777 c). Dated note 2026-12-07 (task-518, MF-121; RR-0867 item 1; prior text kept): footer.copyright \"© MaxBLD\", the report footer's G4 copyright on the phone: the shared web footer's own words (SEARCH_CONTENT through pickFooterText, src/components/surfaces/web/footerNode.ts), and a test holds the two equal so they cannot drift. The City lot record words (F2.1) reuse the existing sheet.now; the Neighbourhood label reuses lot.neighbourhood. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0794, draft v3 B-current.html:1806 and :1812; RR-0867 item 3 Reading; open-questions.md:1087 \"Final: cost tile keeps its \"Cost to Build (estimate)\" label\"; prior text kept): row.front_setback \"Front setback\" is replaced by row.front_yard \"Front yard\" with row.estimated \"(estimated)\" after the value; row.buildable_width \"Buildable width\"; tile.cost.sub \"(estimate)\"; panel.size.ver \"Calculated {date} · by-law data version {version}\", filled by the producer (the footer.data_as_of form). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0794, draft v3 B-current.html:1810 and :1845, the fixed notes; RR-0867 item 3 Reading; prior text kept): the size sheet notes panel.note.front_estimated, panel.note.simple_box and panel.note.storeys (every shown Option 1 and 2), panel.note.narrowest (Option 2 when it shows a wall width) and panel.note.exception \"This lot is in zoning exception area x{number}; some of its rules may replace the base rules.\" (v3 wording, the default pending RR-0742 item 3; the producer fills {number}); panel.notes_h \"Notes ({count})\" and tile.size.count \"{count}\" (the bare number v3 draws on the chip), filled by the page build from the built parts (fill notes, fill details). Dated note 2026-12-08 (MF-122, task-519 C1; RR-0867 item 2, RR-0794 draft v3, RR-0655 item 2, RR-0657; prior text kept): the neighbours project cards add their texts after row.most_recent: the strip name nbr.region (the producer fills {label} with the option label), the decision words, the words Swipe (touch) and Scroll (pointer) of draft v3, the variance line forms nbr.var.allowed and nbr.var.asked (the producer fills {what} with the item target word), the arrow and its screen-reader word, the permit floor-area label, and one nbr.target.<target> word for each of the 22 targets of scripts/lib/coa-notices/target-map.json (content keys, for the walk). pending.classified has no user on the page after this card.",
+   "texts": {
+     "page.title": "The Building Possibilities Report",
+     "spec.label": "By-law specifications",
+@@ -55,6 +55,38 @@
+     "nbr.family.rear_suite": "garden suite",
+     "nbr.family.renovation_expand": "addition",
+     "row.most_recent": "Most recent",
++    "nbr.region": "Most recent nearby projects, {label}",
++    "nbr.decision.approved": "Approved",
++    "nbr.decision.refused": "Refused",
++    "nbr.swipe_touch": "Swipe",
++    "nbr.swipe_pointer": "Scroll",
++    "nbr.var.allowed": "{what} allowed",
++    "nbr.var.asked": "{what} asked",
++    "nbr.arrow": "→",
++    "nbr.arrow_sr": "to",
++    "nbr.permit_area": "Floor area on the City permit",
++    "nbr.target.height_m": "Height",
++    "nbr.target.side_setback_m": "Side yard",
++    "nbr.target.building_depth_m": "Building depth",
++    "nbr.target.fsi": "Floor space index",
++    "nbr.target.rear_setback_m": "Rear yard",
++    "nbr.target.gfa_m2": "Floor area",
++    "nbr.target.lot_coverage_pct": "Lot coverage",
++    "nbr.target.height_storeys": "Storeys",
++    "nbr.target.main_wall_height_m": "Main wall height",
++    "nbr.target.front_setback_m": "Front yard",
++    "nbr.target.side_setback_street_m": "Street side yard",
++    "nbr.target.building_length_m": "Building length",
++    "nbr.target.required_lot_area_m2": "Lot area",
++    "nbr.target.required_lot_frontage_m": "Lot frontage",
++    "nbr.target.front_soft_landscaping_pct": "Front soft landscaping",
++    "nbr.target.front_landscaping_pct": "Front landscaping",
++    "nbr.target.rear_soft_landscaping_pct": "Rear soft landscaping",
++    "nbr.target.parking_spaces": "Parking spaces",
++    "nbr.target.driveway_width_m": "Driveway width",
++    "nbr.target.dwelling_units_max": "Units",
++    "nbr.target.platform_area_m2": "Platform area",
++    "nbr.target.encroachment_m": "Encroachment",
+     "ls.title": "Know your exact lot size?",
+     "ls.body": "Survey data is more accurate than our estimate. Add lot size and every option is recalculated.",
+     "ls.button": "Add lot size",
+

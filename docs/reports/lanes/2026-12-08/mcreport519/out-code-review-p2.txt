@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Size bound: 124700 (RR-0947)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T19:59:29.941Z file_sha256=0753b258b82262c11b8996600a3575063885dd7310c76d1b2466d082f81afc87 prompt_sha256=a59d3e673eace0cba122e3d58dc7b75f1a361ec97cb0327fec2bc78793de815a
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcreport519/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 13541 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 27283 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 39770 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 52072 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 63880 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 75973 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 88443 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 100505 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 113186 chars, answer 0 chars, 135s
+DEFER severity=MED — ReportBinding.tsx "mine.forEach((x) => P.used.add(x.i));" — every card part of the brief is marked consumed before anything is drawn, so a `nbr.card.*` role the renderer never renders (an unpaired `row.from` with no label, or an `nbr.card.area` value whose `area_label` is absent, see "const area = of('nbr.card.area_label');") is silently swallowed instead of tripping the not-placed guard — mark only the indices actually rendered (li, froms[k], arrows[k], words[k], tos[k], address/decision/date/desc/area) and let an unmatched card role throw.
+
+DEFER severity=LOW — ReportBinding.tsx "const [froms, arrows, words, tos] = [of('nbr.card.row.from'), of('nbr.card.row.arrow'), of('nbr.card.row.arrow_sr'), of('nbr.card.row.to')];" — these four arrays plus the label list are filtered independently, so nothing guarantees equal length; if a card emits an arrow without a matching `arrow_sr`, "const word = words[k];" labels the wrong arrow with the wrong screen-reader word — pair by line index from the builder, or assert the five arrays share length before the map.
+
+DEFER severity=LOW — ReportBinding.tsx "accessibilityLabel: P.ref(word)" — a part ref object is handed to accessibilityLabel, which is correct only if SurfaceRenderer resolves part refs on that prop (it is passed through verbatim to RN otherwise); same at "accessibilityLabel: P.ref(ri)" on the ScrollView, so confirm the renderer resolves it rather than forwarding the object.
+
+DEFER severity=LOW — reportPage.ts "card: 'w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]'," — the sibling border token in this file is `report-outer-border` ("recent: 'mt-[4px] flex-row items-center justify-between border-t border-report-outer-border pt-[10px]'"), so `report-tile-border` reads as an unverified token and, if absent from the theme, generates no border color — confirm the token exists or use the established `border-report-outer-border`.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  137730ms (137.7s)
+📊 Tokens — total: 68785, input: 37085, output: 31700, reasoning: 31183
