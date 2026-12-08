@@ -288,7 +288,7 @@ async function foldStep({ board, step, plan, state }) {
     }
     return { code: 1, lines };
   };
-  const stop = () => (state.signal ? fail(`interrupted by ${state.signal}`) : null);
+  const stop = () => (state.signal ? fail(`interrupted by ${state.signal}`) : null); try { // round 1 fold p1#4: a throw after the merge began returns fail(), so the D1 back-out runs
   const m = await run(['git', 'merge', '--no-ff', '--no-commit', step.sha]);
   { const s = stop(); if (s) return s; } // round 1 fix p1#1: one fail() call, its lines returned
   if (mergeHead() !== step.sha) {
@@ -355,6 +355,7 @@ async function foldStep({ board, step, plan, state }) {
   const bad = verifyParents({ sha: landed, parents, oldHead: before, step: step.sha });
   if (bad) return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: ${bad}`] };
   return { code: state.signal ? 1 : 0, sha: landed, log, lines: [`backlog-fold: step ${step.k} landed ${landed} (${step.sha.slice(0, 9)})${state.signal ? `; then interrupted by ${state.signal}` : ''}`] };
+  } catch (e) { return fail(`threw: ${first(e && e.stack ? e.stack : e, 3)}`); } // a throw out of fail() itself, or before the merge began, goes to the next layer
 }
 
 async function main() {
@@ -398,18 +399,17 @@ async function main() {
   const when = new Date();
   const lock = takeLock(board, when.getTime());
   if (lock.refuse) { err(`backlog-fold: refused: ${lock.refuse}`); return 3; }
+  const state = { signal: state0.signal, child: null, bounds: null, out: [] };
+  state0.current = state;
   try {
-    const state = { signal: state0.signal, child: null, bounds: null, out: [] };
-    state0.current = state;
     const r = await landPlan({ board, p, state, say, err });
-    for (const o of state.out) lines.push(o);
     if (r.code) return r.code;
     const after = liveLanes(board);
     say(`backlog-fold: lanes in the review-to-close window: ${after.lanes.filter(inWindow).map((l) => `${l.lane} ${l.task} ${l.stage}`).join('; ') || 'none'}`);
     say(`backlog-fold: station owed on ${r.last}`);
     say(queueLineOf(p));
     return 0;
-  } finally { lock.release(); writeRun({ when, lines, seen: true, summary: null }); }
+  } finally { for (const o of state.out) lines.push(o); lock.release(); writeRun({ when, lines, seen: true, summary: null }); } // round 1 fold p1#4: the child output is kept even on a throw
 }
 
 /** The four keys of the table a lane's close compares with the board's (check-lane-close.mjs:1013-1015, :1060). */
@@ -722,12 +722,17 @@ export async function foldNext({ board, dry = false, childMaxMs = CHILD_MAX_MS, 
       for (const o of state.out) lines.push(o);
       if (r.code) {
         if (r.code === 1) try { fs.mkdirSync(path.dirname(markerOf(l)), { recursive: true }); fs.writeFileSync(markerOf(l), `${lines.join('\n')}\n`, { flag: 'wx' }); } catch { /* the marker exists already */ }
-        refusals.push(`${l.lane}: failed (exit ${r.code})`); return finish(r.code);
+        refusals.push(`${l.lane}: ${[...lines].reverse().find((x) => x.startsWith('backlog-fold: FAILED')) ?? `failed (exit ${r.code})`}`); return finish(r.code);
       }
       landed++;
       say(`backlog-fold: ${l.lane} landed ${p.task} at ${r.last}`); say(`backlog-fold: station owed on ${r.last}`); say(queueLineOf(p));
     }
     return finish(0);
+  } catch (e) { // round 1 fold p1#4: a throw that escapes foldStep's own back-out is kept, said and counted
+    for (const o of signals.current?.out ?? []) lines.push(o);
+    const why = `threw: ${first(e && e.stack ? e.stack : e, 3)}`;
+    err(`backlog-fold: ${why}`); refusals.push(why);
+    return finish(1);
   } finally { lock?.release?.(); }
 }
 

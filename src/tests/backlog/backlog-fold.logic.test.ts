@@ -1052,6 +1052,24 @@ describe('task-527 section 2: --next, the run lock and the output', () => {
     expect(fold(c).status).toBe(0);
     expect(dated(c).join('\n')).toContain('$ git commit -F -\nexit 0');
   }, 120000);
+  // round 1 fold out-code-review-p1#4 (grounder Sonnet-Rule-OG527, MED): a throw after the merge began backs out like any failure, and its output is kept.
+  // The injection: the lane adds a directory at the path of the seed writer, so the step's own read of the generated set (generatedSet over the merged work tree) throws EISDIR after
+  // git merge --no-commit began; the grounder's getter trick was not used (a getter read in boundChild runs after the child is spawned, so the child would outlive the back-out)
+  const throwingLane = (b: B) => closedLane(b, { files: { 'src/x.ts': '2\n', 'scripts/surfaces/_schema/seed-report-v2.mjs/x.txt': 'a directory where a file is read\n' }, trailers: 'Spec-diff: N-A a fixture directory with no behaviour\n' });
+  it('FQ-O3: a throw after the merge began, under --next and under --lane: exit 1, no MERGE_HEAD, HEAD at the old head, a clean status, the dated file holds the git merge argv and its exit code, and the failure names the throw', () => {
+    const b = makeBoard(); const l = throwingLane(b); const before = stateOf(b);
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    unchanged(b, before);
+    expect(dated(b).join('\n')).toContain(`$ git merge --no-ff --no-commit ${headOf(l.wt)}\nexit 0`);
+    expect(summary(b).at(-1)).toMatch(/exit 1 landed 0; refused: t1: backlog-fold: FAILED at step 1 \([0-9a-f]{9}\): threw: .*EISDIR/);
+    const c = makeBoard(); const m = throwingLane(c); const before2 = stateOf(c);
+    const s = fold(c);
+    expect(s.status, s.stdout + s.stderr).toBe(1);
+    unchanged(c, before2);
+    expect(s.stderr).toMatch(/FAILED at step 1 \([0-9a-f]{9}\): threw: .*EISDIR/);
+    expect(dated(c).join('\n')).toContain(`$ git merge --no-ff --no-commit ${headOf(m.wt)}\nexit 0`);
+  }, 120000);
   it('FQ-O2: a run where every candidate is refused (R6 for each) writes the dated file and names each reason in the summary line', () => {
     const b = makeBoard(); const n1 = take(b, card(b, 'A'), 'n1'); const n2 = take(b, card(b, 'B'), 'n2');
     work(n1, { 'src/n1.ts': '1\n' }); work(n2, { 'src/n2.ts': '1\n' }); close(n1); close(n2);

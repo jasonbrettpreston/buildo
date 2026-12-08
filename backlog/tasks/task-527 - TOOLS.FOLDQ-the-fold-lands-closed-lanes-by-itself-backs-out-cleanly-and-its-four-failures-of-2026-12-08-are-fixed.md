@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools527'
 created_date: '2026-12-08T17:22:00Z'
-updated_date: '2026-12-08T20:55:00Z'
+updated_date: '2026-12-08T21:01:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -496,4 +496,6 @@ Dated note 2026-12-08 (operator feedback, verbatim: 'how do you stay on track an
 2026-12-08 review round 1 inputs: STATION PASS afaa2c981; context-r3.md; code-review lens in two parts (lens-input), 13 findings (p1: 6, p2: 7) listed in docs/reports/lanes/2026-12-08/mctools527/FINDINGS.md. Grounder owed: a separate grounder rules every finding in docs/reports/lanes/2026-12-08/mctools527/GROUNDER.md; the lane rules none.
 
 2026-12-08 session 2: grounder Sonnet-Rule-OG527 ruled the 13 round-1 findings (8 CONFIRMED, 5 REJECTED). Fold commit A: out-code-review-p1#2 (a lock holding a live pid with no start time is held; FQ-N4c), p1#5 (a failed git add before the abort is named as that; FQ-D1e), p1#6 (comment wording). GROUNDER.md is not placed until the folds, the station and round 2 are done (orchestrator route ruling).
+
+2026-12-08 fold A landed e541b5447 (red: red-6.out, FQ-D1e and FQ-N4c failed; green: green-6.out). Fold commit B: out-code-review-p1#4 (a throw after the merge began backs out through fail(); main and foldNext keep the child output and the summary names the throw; FQ-O3; injection: a lane directory at the seed writer's path makes the step's generatedSet read throw EISDIR after the merge began, the grounder's getter trick not used).
 <!-- SECTION:NOTES:END -->
