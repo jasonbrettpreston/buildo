@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords79'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T20:21:00Z'
+updated_date: '2026-12-08T20:49:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -472,4 +472,6 @@ Dated note 2026-12-08 (RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-
 2026-12-08 output grounder (lane mcrecords79): the separate grounder Sonnet-Rule-OG79, launched by the orchestrator, ruled the 11 round 1 findings at 67d8f4488: 2 CONFIRMED (out-code-review-p2#5 LOW, out-code-review-p2#6 NIT), 9 REJECTED (the MED out-code-review-p1#1 rejected: scripts/lib/parcel-cost.js:581 coerces the rate confidence with ?? null). Its file is saved byte for byte as docs/reports/lanes/2026-12-08/mcrecords79/GROUNDER.md by rule-lists.mjs save-report (sha256 c1cf3a54f540..., 8,262 bytes). Both folds are test-only, in src/tests/parcel-cost-scenario.logic.test.ts.
 
 2026-12-08 round 1 folds (lane mcrecords79), test-only, as GROUNDER.md rules them: out-code-review-p2#5 (LOW) an H4 case prices scenario:house_with_secondary_suite/gfa_flat_m2 on FB, 200 m2 = $968,800.00, area_confidence high; out-code-review-p2#6 (NIT) the key test count reads 25 * NEW_ROWS.length. Nothing the grounder rejected is folded. The H4 case is coverage on green code: it passes now; the proof of the lock is the structural and parity tests.
+
+2026-12-08 round 1 outcomes (lane mcrecords79): STATION PASS on the test-only fold commit 4759c8823 (run 4759c8823-20261208-153746), its pass file copied as STATION.pass, the form the close check reads for the test-only skip of review round 2 (08_agents.md:366). TRIAGE.md: out-code-review-p2#5 and out-code-review-p2#6 fixed:4759c8823. The board head wf2/board is still d7895f848, merged in ea5dec242, so no new board merge was made. Owed before the close: the grounder re-issues the four verdict lines whose cited test lines the H4 insert moved down by four (out-code-review-p1#5 :411 -> :415, out-code-review-p2#1 :365 -> :369, out-code-review-p2#2 :382 -> :386, out-code-review-p2#3 :371 -> :375); every verdict unchanged.
 <!-- SECTION:NOTES:END -->
