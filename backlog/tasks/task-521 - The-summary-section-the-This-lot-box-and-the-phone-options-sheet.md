@@ -4,7 +4,7 @@ title: 'The summary section: the This-lot box and the phone options sheet'
 status: LATER
 assignee: []
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-08T17:43:00Z'
+updated_date: '2026-12-08T22:54:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -318,6 +318,7 @@ plan-compliance-ms-1#3 MED folded min-[68.75rem]:max-w
 plan-compliance-plan-protocol#1 HIGH folded Web red and green, p
 plan-compliance-plan-protocol#5 MED folded the same with src/te
 plan-compliance-surface-136#1 MED folded It labels that readi
+plan-compliance-surface-136#3 MED folded from the mobile fold
 plan-engineering-eng-all#2 HIGH folded their green is the s
 plan-ux#1 MED folded until then C1 builds
 integration#1 HIGH folded already take item id
