@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T16:58:00Z'
+updated_date: '2026-12-08T17:13:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -27,6 +27,7 @@ labels:
   - comp:FIT
   - R11
   - LANE-RECORDS
+  - COST
 milestone: m-6
 dependencies:
   - TASK-62
@@ -96,4 +97,6 @@ Field names validated against the approved report draft v3 of 2026-11-30 (~/Buil
 Not to be read by the report: the stored menu lines parcel.costMenu.menu.garden_suite.total and laneway_suite.total (scripts/surfaces/_schema/report-v2.decl.json, the cost section). They are the older stored lines of the first cost menu: priced on the earlier size fields max_garden_suite_gfa_sqm and max_laneway_suite_gfa_sqm (scripts/lib/parcel-cost.js:104-105), with the neighbourhood premium included (parcel-cost.js:237-249; the customer basis is without it, Spec 88 dated note 2026-11-12), and stored per lot. The rate table itself is the same one (archetype_cost_rates); the rate in force is the live row read at the open, never a copy or an earlier capture.
 Stale in this card, kept as prior text: "captured by the J10 run" (the capture stays for the cohort only, as the sameness check) and "The House-cost basis on the card is STILL OPEN (Q-5-COST)" (settled above: computed, on main_gfa_with_suite_sqm). Still true: one SCENARIO_COST_LINES entry and one parcel_cost_lines row per line (the line definitions stay stored).
 Reading (the orchestrator's, not a ruling): "update the spec in this card ... and update the spec itself" means this card carries the spec text (the dated notes drafted by grounder Sonnet-Rule-P9 for Spec 88, Spec 135 FE-39, Spec 69a P9 and the policy doc status; ~/Buildo-scratch/queues-20261113/grounder-p9-1208.txt.last); the grounder had recommended task-90 as the carrier. The plan is written next; Files line and scope are set at the plan stage. Grounders: Sonnet-Rule-C79 (~/Buildo-scratch/queues-20261113/grounder-cost79-1208.txt.last), Sonnet-Rule-P9.
+
+Dated note 2026-12-08 (RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-scratch/queues-20261113/grounder-costset-1208.txt.last; prior text kept). Operator, verbatim, RR-0942: '1. yes' to: 'Join task-208's Option 7 lines into task-79 (same file, same lane, one larger card)?' This card now also carries the Option 7 renovation cost line definitions (joined: task-208). The spec text moved to its own record card task-526 (PLAN-79-v1 O0).
 <!-- SECTION:NOTES:END -->

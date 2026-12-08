@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T15:53:00Z'
+updated_date: '2026-12-08T17:13:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -27,6 +27,7 @@ labels:
   - comp:DN
   - R09
   - LANE-ENGINE
+  - COST
 milestone: m-8
 dependencies:
   - TASK-207
@@ -89,3 +90,9 @@ who (plan text): lane
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-08 (RR-0934, RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-scratch/queues-20261113/grounder-costset-1208.txt.last; prior text kept). Operator, verbatim, RR-0940: 'We should inlcude option 7 as well because the increment creating it is complete.' RR-0942: '1. yes' to joining this card's Option 7 line definitions into task-79 (one file, one lane, RR-0544). The HELD text and 'the choice among a, b, c stays with the operator' are superseded: the price is computed at each open from the owner-entered record and is not stored (policy v2 P9). The line definitions are planned on task-79; this card builds nothing more and is closed as joined when task-79's plan carries them.
+<!-- SECTION:NOTES:END -->

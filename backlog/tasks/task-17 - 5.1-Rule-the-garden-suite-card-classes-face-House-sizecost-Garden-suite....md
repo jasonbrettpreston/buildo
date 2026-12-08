@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T14:45:00Z'
+updated_date: '2026-12-08T17:10:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -20,6 +20,8 @@ labels:
   - comp:DN
   - comp:REN
   - R07
+  - COST
+  - LANE-RECORDS
 milestone: m-6
 dependencies: []
 references:
@@ -75,3 +77,9 @@ element ids delivered: RULING
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-08 (RR-0937; grounder Sonnet-Rule-COSTSET, ~/Buildo-scratch/queues-20261113/grounder-costset-1208.txt.last): the cost face is answered: House: Cost to Build and Garden suite: Cost to Build, as the approved draft v3 of 2026-11-30 draws them. The classes and the flag and refuse texts remain open.
+<!-- SECTION:NOTES:END -->
