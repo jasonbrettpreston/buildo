@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools528'
 created_date: '2026-12-08T17:49:00Z'
-updated_date: '2026-12-08T23:42:00Z'
+updated_date: '2026-12-08T23:47:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -505,4 +505,6 @@ Dated note 2026-12-08 (orchestrator; carried from task-527 by the size ruling of
 Dated note 2026-12-08 (orchestrator, not a ruling; planner hand-back ~/Buildo-scratch/lanes-20261208/planners/planner-528.txt.last): PLAN-528-v1 is on the card. Note (5) above is moot: FQ-N3b, FQ-N10, FC7 and FC8 landed in task-527. Carried here from task-527's close: the R6 base for a lane whose commit 0 already landed (item C; grounder Sonnet-Rule-F519; the task-519 hand fold of RR-0961), the successor names (item B; grounder Sonnet-Rule-R79; the one-time copy of RR-0958), and the four round 2 low findings. Left, named for a later card only on the operator's word: a test for a throw out of the fold's own failure path, and the dead-run-lock takeover race. The planner's questions Q1 (the scheduled job never calls the review model), Q3 (one function picks the cards and writes the status file) and Q4 (no shell guard in the push checks; RR-0370) go to the plan grounder.
 
 2026-12-08 taken on the board at lane launch (lane mctools528, worktree /Users/brettpreston_macmini/Buildo-wt-mctools528, branch wf2/mctools528), RR-0240
+
+2026-12-08 lane mctools528 commit 1 (C): foldBase (backlog-fold.mjs, after walkPast) reads git merge-base --all and takes the base on the lane tip's first-parent chain; R6, R9, applyResolution, the walk and foldProof read it, R8 keeps the plain base; cardEditRefusal with several bases requires the landing merge and no board card edit before it. Tests FQ-C1, FQ-C1 (generated), FQ-C1 (R8), FQ-C1b to FQ-C1e, FQ-C1r, FQ-C1r2; red evidence red-1.out in the lane folder.
 <!-- SECTION:NOTES:END -->

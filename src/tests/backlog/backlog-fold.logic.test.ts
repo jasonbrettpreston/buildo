@@ -1106,3 +1106,118 @@ describe('task-527 section 2: --next, the run lock and the output', () => {
   }, 120000);
 });
 
+
+// task-528 C (grounder Sonnet-Rule-F519; PLAN-528-v3 section 1): a lane whose leading pre-registration step already landed has two merge bases with the board (the board commit it merged and
+// its own commit 0); the fold reads the base on the lane's first-parent chain for R6, R9, the generated-file resolution and the walk, and R8 keeps the plain base
+describe('task-528 C: the fold base for a lane whose leading pre-registration step landed', () => {
+  const P = (id: string) => `scripts/analysis/bylaw-validation/coa-expected/prereg-${id}-1.json`;
+  const card = (cwd: string, task: string, note: string) => { const e = backlog(cwd, ['task', 'edit', task, '--append-notes', note]); expect(e.status, e.stdout + e.stderr).toBe(0); };
+  // later: the commit is dated an hour ahead, so git merge-base (one base) prints it, as it printed the board commit d7895f848 (14:35) over commit 0 36847260e (12:36) for task-519
+  const commitBoard = (b: B, files: Record<string, string>, msg: string, later = false) => { for (const [k, v] of Object.entries(files)) write(b.board, k, v); G(b.board, 'add', '-A'); const when = `${Math.floor(Date.now() / 1000) + 3600} +0000`; const e = run('git', ['-c', 'commit.gpgsign=false', 'commit', '-q', '-m', msg], { cwd: b.board, env: { ...ID, ...(later ? { GIT_COMMITTER_DATE: when, GIT_AUTHOR_DATE: when } : {}) } }); expect(e.status, e.stdout + e.stderr).toBe(0); return headOf(b.board); };
+  const preCalls = (b: B) => (fs.existsSync(path.join(b.flags, 'calls')) ? fs.readFileSync(path.join(b.flags, 'calls'), 'utf8') : '').split('\n').filter((x) => x === 'pre').length;
+  // the task-519 shape: c0 is a pre-registration alone with the card; the board adds B1; the lane merges B1, works and closes
+  const shape = (b: B, workFiles: Record<string, string> = { 'src/x.ts': '2\n' }, trailers = '') => {
+    const l = take(b, b.task, 't1');
+    card(l.wt, l.task, 'prereg one'); const c0 = work(l, { [P('MF-7')]: '{}\n' }, 'commit 0');
+    const B1 = commitBoard(b, { 'docs/later.txt': 'later\n' }, 'a later board commit', true);
+    { const e = G(l.wt, 'merge', '-q', '--no-ff', '-m', `Merge wf2/board into wf2/t1\n\nTask: ${l.task}\n`, 'wf2/board'); expect(e.status, e.stdout + e.stderr).toBe(0); }
+    work(l, workFiles, 'work', trailers); close(l);
+    return { l, c0, B1, T: headOf(l.wt) };
+  };
+  // run 1 lands step 1 and the fixture pre-commit refuses step 2
+  const landStep1 = (b: B, c0: string) => {
+    fs.writeFileSync(path.join(b.flags, 'refuse-at'), String(preCalls(b) + 2));
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    fs.rmSync(path.join(b.flags, 'refuse-at'));
+    const s1 = headOf(b.board);
+    expect(parents(b.board, s1)[1]).toBe(c0);
+    expect(stateOf(b).status).toBe('');
+    return s1;
+  };
+  const handLand = (b: B, sha: string, task: string) => { const e = G(b.board, 'merge', '-q', '--no-ff', '-m', `Merge ${sha.slice(0, 9)} by hand\n\nTask: ${task}\n`, sha); expect(e.status, e.stdout + e.stderr).toBe(0); return headOf(b.board); };
+  it('FQ-C1: run 2 after a landed step 1 folds the rest in one merge, parents [s1, T] (today: R6, edited on the board after the branch point)', () => {
+    const b = makeBoard(); const { c0, T } = shape(b);
+    const s1 = landStep1(b, c0);
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/in 1 merge\(s\)/);
+    expect(parents(b.board)).toEqual([s1, T]);
+    expect(stateOf(b).status).toBe(''); expect(stateOf(b).merge).toBe(false);
+  }, 120000);
+  it('FQ-C1 (generated): after step 1 the board and the lane both changed docs/gen.md: the plan takes the board\'s copy as mergeRefusal names it, and the fold lands it regenerated', () => {
+    const b = makeBoard(); const { c0, T } = shape(b, { 'src/x.ts': '2\n', 'docs/gen.md': 'lane hand\n' });
+    landStep1(b, c0);
+    const E = commitBoard(b, { 'docs/gen.md': 'board hand\n' }, 'the board edits its generated file');
+    const d = fold(b, ['--dry-run']);
+    expect(d.status, d.stdout + d.stderr).toBe(0);
+    expect(d.stdout).toMatch(/conflicted generated: 1 \(board's copy 1, lane's copy 0\)/);
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(parents(b.board)).toEqual([E, T]);
+    expect(fs.readFileSync(path.join(b.board, 'docs/gen.md'), 'utf8')).toBe('GEN source one\n');
+  }, 120000);
+  it('FQ-C1 (R8): a hand-landed step 1 and a merged board commit: a scripts/steps path with no spec and no N-A line is refused at R8; with a lane N-A line it folds', () => {
+    const b = makeBoard(); const x = shape(b, { 'scripts/steps/a.mjs': 'a\n' });
+    handLand(b, x.c0, x.l.task);
+    refused(fold(b), /R8: the lane diff touches scripts\/steps\/a\.mjs and no spec/);
+    const c = makeBoard(); const y = shape(c, { 'scripts/steps/a.mjs': 'a\n' }, 'Spec-diff: N-A the step file is a fixture with no behaviour\n');
+    const h = handLand(c, y.c0, y.l.task);
+    const r = fold(c);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(parents(c.board)).toEqual([h, y.T]);
+  }, 120000);
+  it('FQ-C1b: the board edits the card after step 1 landed: refused at R6', () => {
+    const b = makeBoard(); const { c0 } = shape(b);
+    landStep1(b, c0);
+    card(b.board, b.task, 'an orchestrator note on the board'); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'board edit');
+    const before = stateOf(b);
+    refused(fold(b), /R6: task-\d+ was edited on the board after the branch point/);
+    unchanged(b, before);
+  }, 120000);
+  it('FQ-C1c: the board edits the card before a hand landing of step 1 that keeps the lane\'s card: refused at R6, naming the edit before the landing', () => {
+    const b = makeBoard(); const { c0, l } = shape(b);
+    card(b.board, b.task, 'an orchestrator note on the board'); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'board edit');
+    const cardRel = cardRelOf(b, b.task);
+    G(b.board, 'merge', '-q', '--no-ff', '--no-commit', c0);
+    write(b.board, cardRel, G(b.board, 'show', `${c0}:${cardRel}`).stdout);
+    G(b.board, 'add', '-A'); { const e = G(b.board, 'commit', '-q', '-m', `Merge c0 by hand over the board edit\n\nTask: ${l.task}\n`); expect(e.status, e.stdout + e.stderr).toBe(0); }
+    expect(G(b.board, 'rev-parse', `HEAD:${cardRel}`).stdout).toBe(G(b.board, 'rev-parse', `${c0}:${cardRel}`).stdout);
+    refused(fold(b), /R6: task-\d+ was edited on the board at [0-9a-f]{9} before the landing [0-9a-f]{9} of [0-9a-f]{9}/);
+  }, 120000);
+  it('FQ-C1d: no merge base: foldBase is null and foldProof refuses naming "cannot be read"', async () => {
+    const m = await import(SCRIPT) as { foldBase: (a: { cwd: string; head: string; T: string }) => string | null; foldProof: (a: { cwd: string; head: string; tip: string; cardRel: string }) => string | null };
+    const d = tmp('nobase'); G(d, 'init', '-q'); write(d, 'a.txt', 'a\n'); G(d, 'add', '-A'); G(d, 'commit', '-q', '-m', 'a');
+    const a = headOf(d); const o = G(d, 'commit-tree', `${a}^{tree}`, '-m', 'an unrelated root').stdout.trim();
+    expect(m.foldBase({ cwd: d, head: a, T: o })).toBeNull();
+    expect(m.foldProof({ cwd: d, head: a, tip: o, cardRel: 'backlog/tasks/task-1 - x.md' })).toMatch(/cannot be read/);
+  });
+  it('FQ-C1e: a landed code commit c1 after c0: the fold base is c1 and the plan is one merge with no pre-registration step', async () => {
+    const m = await import(SCRIPT) as { foldBase: (a: { cwd: string; head: string; T: string }) => string | null };
+    const b = makeBoard(); const l = take(b, b.task, 't1');
+    card(l.wt, l.task, 'prereg one'); work(l, { [P('MF-7')]: '{}\n' }, 'commit 0'); const c1 = work(l, { 'src/x.ts': '2\n' }, 'commit 1');
+    commitBoard(b, { 'docs/later.txt': 'later\n' }, 'a later board commit');
+    { const e = G(l.wt, 'merge', '-q', '--no-ff', '-m', `Merge wf2/board into wf2/t1\n\nTask: ${l.task}\n`, 'wf2/board'); expect(e.status, e.stdout + e.stderr).toBe(0); }
+    work(l, { 'src/y.ts': 'y\n' }); close(l);
+    const h = handLand(b, c1, l.task); const T = headOf(l.wt);
+    expect(m.foldBase({ cwd: b.board, head: h, T })).toBe(c1);
+    const d = fold(b, ['--dry-run']);
+    expect(d.status, d.stdout + d.stderr).toBe(0);
+    expect(d.stdout).toMatch(/in 1 merge\(s\)/); expect(d.stdout).not.toMatch(/step 1, the pre-registration/);
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(parents(b.board)).toEqual([h, T]);
+  }, 120000);
+  const has = (...s: string[]) => s.every((x) => G(ROOT, 'cat-file', '-e', `${x}^{commit}`).status === 0);
+  const cardAt = (rev: string, id: string) => G(ROOT, 'ls-tree', '-r', '--name-only', rev, 'backlog/tasks').stdout.split('\n').find((n) => n.startsWith(`backlog/tasks/${id} `)) ?? '';
+  it.skipIf(!has('90559fdb9', '2f6949fbd', '36847260e'))('FQ-C1r: real history, task-519: foldBase is 36847260e for 90559fdb9 and 2f6949fbd, and foldProof returns null (reads only)', async () => {
+    const m = await import(SCRIPT) as { foldBase: (a: { cwd: string; head: string; T: string }) => string | null; foldProof: (a: { cwd: string; head: string; tip: string; cardRel: string }) => string | null };
+    expect(m.foldBase({ cwd: ROOT, head: '90559fdb9', T: '2f6949fbd' })).toMatch(/^36847260e/);
+    expect(m.foldProof({ cwd: ROOT, head: '90559fdb9', tip: '2f6949fbd', cardRel: cardAt('2f6949fbd', 'task-519') })).toBeNull();
+  });
+  it.skipIf(!has('104c3cd9a', '0aec8e62d', '2c9dfe072'))('FQ-C1r2: real history, task-79: foldBase is 2c9dfe072 for 104c3cd9a and 0aec8e62d, and foldProof returns null (reads only)', async () => {
+    const m = await import(SCRIPT) as { foldBase: (a: { cwd: string; head: string; T: string }) => string | null; foldProof: (a: { cwd: string; head: string; tip: string; cardRel: string }) => string | null };
+    expect(m.foldBase({ cwd: ROOT, head: '104c3cd9a', T: '0aec8e62d' })).toMatch(/^2c9dfe072/);
+    expect(m.foldProof({ cwd: ROOT, head: '104c3cd9a', tip: '0aec8e62d', cardRel: cardAt('0aec8e62d', 'task-79') })).toBeNull();
+  });
+});

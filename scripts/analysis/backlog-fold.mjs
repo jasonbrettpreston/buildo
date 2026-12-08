@@ -202,9 +202,9 @@ function planFold({ board, lane, branchArg, bodyText }) {
   const win = live.lanes.filter((l) => l.lane !== lane && inWindow(l));
   { const w5 = windowRefusal({ board, head, T, win, showAt }); if (w5) return refuse(w5); }
   // R6: the card edited on the board since the branch point
-  const mb = g('merge-base', head, T).stdout.trim();
+  const mb = g('merge-base', head, T).stdout.trim(); const fb = foldBase({ cwd: board, head, T }); if (!fb) return refuse(`R6: the merge base of ${head.slice(0, 9)} and ${T.slice(0, 9)} cannot be read (no merge base; fail closed)`); // task-528 C: R6, R9 and the walk take the fold base; R8 keeps mb
   // task-527 section 3: R6 and R9 are foldProof's parts (below windowRefusal), so the close check runs the same code; an empty card blob at either side refuses (fail closed)
-  { const r6 = cardEditRefusal({ cwd: board, head, mb, cardRel, task }); if (r6) return refuse(r6); }
+  { const r6 = cardEditRefusal({ cwd: board, head, mb: fb, cardRel, task, T }); if (r6) return refuse(r6); }
   // R7: the McBylaws-Task and McFrontend-Task trailers, one id of each kind at most; the Operator-Ruling lines joined
   const bodies = g('log', '--reverse', '--format=%B%x00', `${head}..${T}`).stdout.split('\0'); // oldest first: ids and rulings in commit order
   const ids = (k) => [...new Set(bodies.flatMap((b) => [...b.matchAll(new RegExp(`^${k}:\\s*(\\S+)\\s*$`, 'gm'))].map((m) => m[1])))];
@@ -222,14 +222,14 @@ function planFold({ board, lane, branchArg, bodyText }) {
   }
   // R9: conflicts outside the generated set G, and (task-527 D2) a conflicted generated file whose authored members both sides changed, both before any write
   const gs = generatedSet((p) => showAt(head, p));
-  const r9 = mergeRefusal({ cwd: board, head, T, mb, gs });
+  const r9 = mergeRefusal({ cwd: board, head, T, mb: fb, gs });
   if (r9.refuse) return refuse(r9.refuse);
   const conflicts = r9.conflicts;
   const resolved = r9.resolved; // [{ path, side }]: each conflicted generated file and the side resolveGenerated takes for it
   // the merge-tree read and both checks are in mergeRefusal (below windowRefusal); each step resolves again on its own merge base (applyResolution)
   // (the dry run's writers line counts resolved by side)
   // pre-registration first: the leading run of first-parent commits of mb..T that stage only prereg files, at most their panel record, and the card
-  const fp = g('rev-list', '--reverse', '--first-parent', `${mb}..${T}`).stdout.split('\n').filter(Boolean);
+  const fp = g('rev-list', '--reverse', '--first-parent', `${fb}..${T}`).stdout.split('\n').filter(Boolean);
   const steps = [];
   for (const c of fp) {
     if (c === T) break; if (walkPast({ board, c, head })) continue; // task-527 D3: a leading merge of the board (two parents, the second in the board, the tree its clean merge) is walked past
@@ -501,12 +501,30 @@ export function windowRefusal({ board, head, T, win, showAt }) {
 
 // ---- task-527 (RR-0936; PLAN-527-v4): the fold's own paths, the conflicted generated files, R6 and R9 as functions the close check also calls
 const inG = (p, gs) => [...gs.set, ...gs.family].some((w) => inSet(p, w));
-/** R6: the card blob at the board head against the merge base; an empty blob at either side refuses (fail closed). Returns a refusal line or null. */
-function cardEditRefusal({ cwd, head, mb, cardRel, task }) {
+/**
+ * R6: the card blob at the board head against the merge base; an empty blob at either side refuses (fail closed). Returns a refusal line or null.
+ * task-528 C (grounder Sonnet-Rule-F519): with T given and several merge bases, mb is the fold base, and a landing merge must be found (the first-parent commit of the head whose second
+ * parent is mb) with no first-parent commit of B..<landing>^1 touching the card for every other base B, so a hand landing never hides a board card edit. Any doubt refuses.
+ */
+function cardEditRefusal({ cwd, head, mb, cardRel, task, T = null }) {
   const blob = (rev) => gitIn(cwd, 'rev-parse', '--verify', '--quiet', `${rev}:${cardRel}`).stdout.trim();
   const h = blob(head); const b = blob(mb);
   if (!h) return `R6: ${task}: its card ${cardRel} cannot be read at the board head ${String(head).slice(0, 9)} (fail closed)`;
   if (!b || h !== b) return `R6: ${task} was edited on the board after the branch point ${String(mb).slice(0, 9)}${b ? '' : ` (its card ${cardRel} is not at that path there)`}: merge the board into the lane first, or fold by hand`;
+  if (T === null) return null;
+  const bases = mergeBases(cwd, head, T);
+  if (bases === null) return `R6: ${task}: the merge bases of ${String(head).slice(0, 9)} and ${String(T).slice(0, 9)} cannot be read (fail closed)`;
+  if (bases.length < 2) return null;
+  const fp = gitIn(cwd, 'rev-list', '--first-parent', '--parents', head);
+  if (fp.status !== 0) return `R6: ${task}: the first-parent chain of the board head cannot be read (${first(fp.stderr) || 'no output'}; fail closed)`;
+  const landing = fp.stdout.split('\n').map((l) => l.trim().split(' ')).find((ps) => ps[2] === mb)?.[0] ?? null;
+  if (!landing) return `R6: ${task}: the fold base ${String(mb).slice(0, 9)} is one of ${bases.length} merge bases and no first-parent merge of the board head lands it, so no board edit of the card can be proved kept (fail closed): fold by hand`;
+  for (const B of bases.filter((x) => x !== mb)) {
+    const lg = gitIn(cwd, 'log', '--first-parent', '--format=%H', `${B}..${landing}^1`, '--', cardRel);
+    if (lg.status !== 0) return `R6: ${task}: the board history of its card before the landing ${landing.slice(0, 9)} cannot be read (${first(lg.stderr) || 'no output'}; fail closed)`;
+    const hit = lg.stdout.split('\n').filter(Boolean);
+    if (hit.length) return `R6: ${task} was edited on the board at ${hit[0].slice(0, 9)} before the landing ${landing.slice(0, 9)} of ${String(mb).slice(0, 9)}, which may have overwritten that edit: merge the board into the lane first, or fold by hand`;
+  }
   return null;
 }
 /** R9 (changes no ref, index or work tree; git merge-tree --write-tree adds unreferenced tree objects): git merge-tree of head and T; conflicts outside G refuse; each conflict inside G is resolved by resolveGenerated on the base mb, and a both-sides authored change refuses. */
@@ -556,12 +574,12 @@ export function resolveGenerated({ path: p, gs, base, head, lane }) {
 /** At a step, right after git merge --no-commit: each unmerged path of G takes its side (git show and git add; a path absent on that side is removed). No checkout or restore. */
 function applyResolution({ board, sha, gs, paths }) {
   const g = (...a) => gitIn(board, ...a);
-  const mb = g('merge-base', 'HEAD', sha);
-  if (mb.status !== 0) return { refuse: `git merge-base HEAD ${sha.slice(0, 9)} failed: ${first(mb.stderr)}` };
+  const fb = foldBase({ cwd: board, head: 'HEAD', T: sha }); // task-528 C: the step resolves on the fold base, the one mergeRefusal named
+  if (!fb) return { refuse: `the merge base of HEAD and ${sha.slice(0, 9)} cannot be read (fail closed)` };
   const show = (rev, p) => { const x = g('show', `${rev}:${p}`); return x.status === 0 ? x.stdout : null; };
   const done = [];
   for (const p of paths.filter((x) => inG(x, gs))) {
-    const texts = { base: show(mb.stdout.trim(), p), head: show('HEAD', p), lane: show(sha, p) };
+    const texts = { base: show(fb, p), head: show('HEAD', p), lane: show(sha, p) };
     const r = resolveGenerated({ path: p, gs, ...texts });
     if (r.refuse) return { refuse: `the conflicted generated file ${r.refuse}; the plan did not refuse it, so the board moved since the plan; no writer ran` };
     const text = r.side === 'board' ? texts.head : texts.lane;
@@ -600,6 +618,26 @@ function walkPast({ board, c, head }) {
   const mt = gitIn(board, 'merge-tree', '--write-tree', ps[0], ps[1]);
   if (mt.status !== 0) return false;
   return mt.stdout.split('\n')[0].trim() === gitIn(board, 'rev-parse', `${c}^{tree}`).stdout.trim();
+}
+/** task-528 C: every merge base of head and T (git merge-base --all), or null when git fails for another reason than no base; [] when there is none. */
+function mergeBases(cwd, head, T) {
+  const r = gitIn(cwd, 'merge-base', '--all', head, T);
+  if (r.status !== 0 && (r.status !== 1 || r.stderr.trim())) return null;
+  return r.stdout.split('\n').map((x) => x.trim()).filter(Boolean);
+}
+/**
+ * task-528 C (grounder Sonnet-Rule-F519; PLAN-528-v3 section 1): the base the fold reads for R6, R9, the resolution of conflicted generated files and the pre-registration walk.
+ * No base: null (refused, fail closed). One base: it (today's result). Several (a lane whose leading step already landed, with a board commit merged into the lane): the base on T's
+ * first-parent chain nearest T; when none lies on that chain, the one `git merge-base head T` prints. R8 keeps the plain base.
+ */
+export function foldBase({ cwd, head, T }) {
+  const bases = mergeBases(cwd, head, T);
+  if (!bases || !bases.length) return null;
+  if (bases.length === 1) return bases[0];
+  const chain = gitIn(cwd, 'rev-list', '--first-parent', T);
+  if (chain.status === 0) { const set = new Set(bases); const hit = chain.stdout.split('\n').map((x) => x.trim()).find((c) => set.has(c)); if (hit) return hit; }
+  const one = gitIn(cwd, 'merge-base', head, T);
+  return one.status === 0 && one.stdout.trim() ? one.stdout.trim() : null;
 }
 
 // ---- task-527 section 2: --next, the run lock, the dated output file and the summary line (never pushes, never writes queue rows, never runs the station)
@@ -742,11 +780,10 @@ export async function foldNext({ board, dry = false, childMaxMs = CHILD_MAX_MS, 
  * Returns one refusal line or null. check-lane-close.mjs imports it; this file never imports the close check.
  */
 export function foldProof({ cwd, head, tip, cardRel }) {
-  const mbR = gitIn(cwd, 'merge-base', head, tip);
-  if (mbR.status !== 0) return `the merge base of ${head} and ${tip} cannot be read (${first(mbR.stderr) || 'no output'}; fail closed)`;
-  const mb = mbR.stdout.trim();
+  const mb = foldBase({ cwd, head, T: tip }); // task-528 C: the close proves the base the fold reads
+  if (!mb) return `the merge base of ${head} and ${tip} cannot be read (no merge base, or git failed; fail closed)`;
   const task = /^(task-\d+)/i.exec(path.posix.basename(String(cardRel ?? '')))?.[1]?.toLowerCase() ?? String(cardRel);
-  const r6 = cardEditRefusal({ cwd, head, mb, cardRel, task });
+  const r6 = cardEditRefusal({ cwd, head, mb, cardRel, task, T: tip });
   if (r6) return r6;
   const gs = generatedSet((p) => { const x = gitIn(cwd, 'show', `${head}:${p}`); return x.status === 0 ? x.stdout : null; });
   const r9 = mergeRefusal({ cwd, head, T: tip, mb, gs });
