@@ -3,11 +3,11 @@ id: TASK-79
 title: >-
   5.6 Garden-suite cost lines: one SCENARIO_COST_LINES entry + one
   parcel_cost_lines row...
-status: LATER
+status: RUNNING
 assignee:
-  - '@lane'
+  - '@lane-mcrecords79'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T18:07:00Z'
+updated_date: '2026-12-08T19:12:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -42,6 +42,16 @@ references:
   - docs/reports/reviews/task-79/seat-integration-1.md
   - docs/reports/reviews/task-79/seat-reality-check-1.md
   - docs/reports/reviews/task-79/seat-regression-1.md
+  - compliance:bylaw-133 docs/specs/01-pipeline/133_bylaw_handbook.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-5 backlog/docs/increments/doc-7 - Increment-5-requirements.md
+  - >-
+    compliance:ms-5 backlog/milestones/m-6 -
+    increment-5-garden-suite-add-on-[5].md
 documentation:
   - backlog/docs/increments/doc-7 - Increment-5-requirements.md
 priority: high
@@ -442,4 +452,6 @@ Stale in this card, kept as prior text: "captured by the J10 run" (the capture s
 Reading (the orchestrator's, not a ruling): "update the spec in this card ... and update the spec itself" means this card carries the spec text (the dated notes drafted by grounder Sonnet-Rule-P9 for Spec 88, Spec 135 FE-39, Spec 69a P9 and the policy doc status; ~/Buildo-scratch/queues-20261113/grounder-p9-1208.txt.last); the grounder had recommended task-90 as the carrier. The plan is written next; Files line and scope are set at the plan stage. Grounders: Sonnet-Rule-C79 (~/Buildo-scratch/queues-20261113/grounder-cost79-1208.txt.last), Sonnet-Rule-P9.
 
 Dated note 2026-12-08 (RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-scratch/queues-20261113/grounder-costset-1208.txt.last; prior text kept). Operator, verbatim, RR-0942: '1. yes' to: 'Join task-208's Option 7 lines into task-79 (same file, same lane, one larger card)?' This card now also carries the Option 7 renovation cost line definitions (joined: task-208). The spec text moved to its own record card task-526 (PLAN-79-v1 O0).
+
+2026-12-08 taken on the board at lane launch (lane mcrecords79, worktree /Users/brettpreston_macmini/Buildo-wt-mcrecords79, branch wf2/mcrecords79), RR-0240
 <!-- SECTION:NOTES:END -->
