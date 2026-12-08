@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport522'
 created_date: '2026-12-07T18:32:00Z'
-updated_date: '2026-12-08T00:00:00Z'
+updated_date: '2026-12-08T00:12:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -540,4 +540,6 @@ DATED NOTE 2026-12-07 (lane mcreport522, commit 0): prereg-MF-127-1.json, round 
 DATED NOTE 2026-12-07 (lane mcreport522, commit 1, review part 1): built as planned, with these recorded deviations for the grounder. (1) The declared field is bylaw_version with path parcel.bylaw_results.bylaw_version (RS-0 needs the path leaf to equal the name; source bylaw_resolution_lots:table_version as planned). (2) The phone join of the size.row.sub part extends picker.rows (the k-th label with the k-th value) with the optional source role of groupRows, joined by the one shared brief predicate ofBrief, instead of moving the size sheet onto groupRows: groupRows joins every value part by brief, and the size sheet has two labels of brief B9.2 (Storeys, Storeys below the main walls) and three of R+15, so groupRows would put two or three values on one label (the stop clause, one value per label, is kept this way; no second pairing form: rows keeps its pairing and the sub join is the groupRows source form). (3) The versionLine tests sit in report-footer-date.logic.test.ts (the FE-64 lock) rather than src/tests/format.logic.test.ts, which tests the lead-feed formatter of another module. (4) The new rows use the existing class factValueCol for the value column and one new class L.rowSub. (5) The props member of the five page props goldens is set by the scratch run tools/props.ts (the task-518 precedent; REPRODUCED x5 at HEAD before writing). (6) Gap table measured after commit 1: 158 rows, 129 gaps, 80 with a task, 49 NO TASK, 6 retirements, 23 not a gap; TG4 68 (o1 7, o2 8).
 
 DATED NOTE 2026-12-07 (lane mcreport522): the station suite on 0777bcdd2 failed one phone test of commit 1 (the tile test read the first two texts, and the pending cost badge is drawn first); fixed in a test-only commit that reads the label and its sub-line where the label is.
+
+DATED NOTE 2026-12-07 (lane mcreport522): the station suite on 3284f5054 failed two checks of commit 1: the §2.3 non-null assertion ceiling of ReportBinding.tsx (the new rows join line lacked its why comment; added, the groupRows form) and the C-12 structural pin of ReportPage.tsx (the Front yard row value cell holds the value and its sub part: C-2b 97 -> 98, C-8 187 -> 190, re-measured and re-pinned with a dated comment, the task-497 and task-518 form; the plan said the conformance pin would only gain a staging comment, so this re-pin is a recorded deviation).
 <!-- SECTION:NOTES:END -->

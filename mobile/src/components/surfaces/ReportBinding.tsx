@@ -101,6 +101,7 @@ function picker(s: PageSection) {
       if (vi !== undefined) used.add(vi);
       const cell = (i: number, cls: string, tag: string): PropsNode => node('Text', { key: `${key}-${tag}-${i}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [ref(i)]);
       const vcells = vi === undefined ? [] : [cell(vi, vc, 'v')];
+      // li comes from at(label), which only returns indexes of s.parts, so the part exists (§2.3 why).
       const mineSrc = ss.filter(ofBrief(String(s.parts[li]!.brief)));
       const right = source && mineSrc.length > 0
         ? [node('View', { key: `${key}-c-${li}`, className: source.col }, [...vcells, ...line(mineSrc, `${key}-s-${mineSrc[0]}`, source.cls)])]
