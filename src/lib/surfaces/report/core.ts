@@ -451,6 +451,8 @@ export interface OptionProjects { region: string; cards: ProjectCard[] }
 const CARD_KEYS = ['address', 'decision', 'date', 'desc', 'area', 'lines'];
 const CARD_LINE_KEYS = ['label', 'from', 'to'];
 const CARD_DECISIONS = ['nbr.decision.approved', 'nbr.decision.refused'];
+/** The fixed page texts the card parts draw (the arrow, its screen-reader word, the permit floor-area label). */
+const CARD_TEXT_KEYS = ['nbr.arrow', 'nbr.arrow_sr', 'nbr.permit_area'];
 const leaf = (v: unknown): boolean => typeof v === 'string' && v !== '';
 const closed = (x: unknown, keys: string[]): x is Json => x !== null && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).every((k) => keys.includes(k));
 export const validProjectCard = (c: unknown, texts: Json): c is ProjectCard => {
@@ -588,6 +590,8 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
         keys.add(String(p.key));
         if (values[p.key] !== undefined) out.push(`RR-PAGE ${String(p.key)}: a projects part takes no value (the cards travel under projects)`);
         if (typeof p.region !== 'string' || !leaf(texts[p.region])) out.push(`RR-CONTENT ${at}: no page text for the region ${String(p.region)}`);
+        // task-519 review round 1 fold (grounder Sonnet-Rule-OG519, p4#2): the card's fixed texts are checked like the region, so none ships as the word undefined.
+        for (const k of CARD_TEXT_KEYS) if (!leaf(texts[k])) out.push(`RR-CONTENT ${at}: no page text ${k}`);
         const pr = projects.get(String(s.id));
         return pr ? cardParts(pr, p, texts) : [];
       }
@@ -722,6 +726,8 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
   // task-519 (MF-122): a table part with projects is only in an option section.
   for (const ts of (Array.isArray(T.sections) ? T.sections : []) as Json[]) for (const p of (Array.isArray(ts?.parts) ? ts.parts : []) as Json[]) {
     if (p?.projects !== undefined && ts?.kind !== 'option') out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a projects part is only in an option section`);
+    // task-519 review round 1 fold (grounder Sonnet-Rule-OG519, p4#6): any projects value but true would build an ordinary value part showing the dash.
+    if (p?.projects !== undefined && p.projects !== true) out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a projects part must have projects: true`);
     if (p?.fill === undefined) continue;
     const at = `${String(ts.id)}.${String(p.role)}`;
     if (p.content === undefined) out.push(`RR-PAGE ${at}: a fill part is a content part`);

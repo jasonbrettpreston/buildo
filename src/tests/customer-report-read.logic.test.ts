@@ -533,6 +533,15 @@ describe('T2 task-519 (MF-122): the neighbours project cards in the customer rea
       expect(r.values['o1.size.value']).toBe('2,670');
     }
   });
+  // task-519 output review round 1 fold (grounder Sonnet-Rule-OG519, out-code-review-p4#4, LOW): a decision date that is not a real day is left off and counted too.
+  it('a decision date that is not a real day (1999-02-30): no date on the card, counted in dates_dropped', () => {
+    const c = NEIGHBOURS_CONTRACT as unknown as { families: Array<Omit<NeighbourFamily, 'reach_m'>>; patterns: { approved: string; refused: string } };
+    const result = selectNeighbours({ rows: [makeNeighbourRow({ decision_date: '1999-02-30' })], families: c.families.map((f) => ({ ...f, reach_m: 400 })), approved: c.patterns.approved, refused: c.patterns.refused, since: null, cardsMax: 10, subjectId: 1 });
+    const { response, lineage } = projectStoredPage({ lot: { id: 1, parcel_id: 'P', address: null, zoning: null, columns: {} }, stamp: makeLotStamp(), rows: [], current: CURRENT_SEED_SHAS, neighbours: { status: 'read', result, reach_m: { detached: 400, houseplex: 400, secondary_suite: 400, rear_suite: 400, renovation_expand: 400 }, since: null, today: '2026-12-04' } });
+    expect(response.projects?.o1?.cards[0]?.date).toBeUndefined();
+    expect(response.projects?.o1?.cards[0]?.address).toBe('12 Test Ave');
+    expect(lineage.projects.o1).toEqual({ cards_dropped: 0, lines_dropped: 0, dates_dropped: 1 });
+  });
   it('the lineage counts the cards, lines and dates the builder left off, per strip option', () => {
     const c = NEIGHBOURS_CONTRACT as unknown as { families: Array<Omit<NeighbourFamily, 'reach_m'>>; patterns: { approved: string; refused: string } };
     const rows = [

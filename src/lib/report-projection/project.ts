@@ -325,7 +325,12 @@ export function projectCard(card: NeighbourCard, today: string, counts: CardCoun
   const out: ProjectCard = { address, decision: card.decision_class === 'approved' ? 'nbr.decision.approved' : 'nbr.decision.refused' };
   if (card.decision_date !== null) {
     if (card.decision_date > today) counts.dates_dropped += 1;
-    else { const d = monthYear(card.decision_date, formatDateDmyFixed); if (d !== null) out.date = d; }
+    else {
+      // task-519 review round 1 fold (grounder Sonnet-Rule-OG519, p4#4): a value that is not a real day is left off and counted, as every date left off is.
+      const d = monthYear(card.decision_date, formatDateDmyFixed);
+      if (d !== null) out.date = d;
+      else counts.dates_dropped += 1;
+    }
   }
   const desc = clean(card.description);
   if (desc !== null) out.desc = desc;

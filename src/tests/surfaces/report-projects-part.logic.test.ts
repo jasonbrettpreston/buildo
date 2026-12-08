@@ -118,4 +118,23 @@ describe('MF-122 the projects part in buildPage', () => {
     ((r.sections as Json[]).find((s) => s.id === 'o2') as Json).parts.find((x: Json) => x.role === 'nbr.projects').region = 'no.such.key';
     expect(problemsOf(() => buildPage(base(true), withPage(r)))).toContain('RR-CONTENT o2.nbr.projects: no page text for the region no.such.key');
   });
+  // task-519 output review round 1 fold (grounder Sonnet-Rule-OG519, out-code-review-p4#2, MED): the arrow, its screen-reader word and the permit floor-area label are
+  // checked like the region, so a page text set missing one never ships the word undefined as card text.
+  it('RED (planted): a page text set missing nbr.arrow, nbr.arrow_sr or nbr.permit_area is one RR-CONTENT defect per key, and no card is built', () => {
+    const withTexts = (drop: string): typeof reportCtx => ({ ...reportCtx, content: { ...reportCtx.content, page: Object.fromEntries(Object.entries(texts()).filter(([k]) => k !== drop)) } }) as typeof reportCtx;
+    const r = { ...base(true), projects: { o1: strip([card(1, { lines: [LINE], area: '3,444 sq ft (320 m²)' })]) } };
+    for (const k of ['nbr.arrow', 'nbr.arrow_sr', 'nbr.permit_area']) {
+      const ps = problemsOf(() => buildPage(r, withTexts(k)));
+      expect(ps, k).toContain(`RR-CONTENT o1.nbr.projects: no page text ${k}`);
+      expect(ps.filter((x) => x.startsWith('RR-CONTENT o1.nbr.projects')), k).toHaveLength(1);
+    }
+  });
+  // task-519 output review round 1 fold (grounder Sonnet-Rule-OG519, out-code-review-p4#6, LOW): a projects value other than true on an option part is a defect, not
+  // an ordinary value part that shows the dash.
+  it('RED (planted): a projects part whose projects is not true (the string yes on the o1 table part) fails assertPage', () => {
+    const t = clone(table());
+    ((t.sections as Json[]).find((s) => s.id === 'o1') as Json).parts.find((x: Json) => x.role === 'nbr.projects').projects = 'yes';
+    expect(problemsOf(() => assertPage(buildPage(base(false), reportCtx), withPage(t)))).toContain('RR-PAGE o1.nbr.projects: a projects part must have projects: true');
+    expect(problemsOf(() => assertPage(buildPage(base(false), reportCtx), reportCtx))).toEqual([]);
+  });
 });

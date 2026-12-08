@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport519'
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-08T20:02:00Z'
+updated_date: '2026-12-08T20:13:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -750,4 +750,8 @@ Dated note 2026-12-08 (task-519, after the station suite on e455fc411 failed, fa
 DATED NOTE 2026-12-08 (lane mcreport519, output review round 1): size ruling RR-0947 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4975), operator, verbatim: "519 yes". Asked: may the task-519 output review run in five parts over the whole change, nothing exempt (the review tool has no per-card exemption). Ruled: yes; this card's one size ruling (AC 9), in place of the exemption of RR-0946 item 1 (:4967, "1 y"). Measured: check-lane-close.mjs --review-diff task-519 at 634abee9f prints 323,546 characters over 42 files (319,992 at e455fc411 before the three station fixes). lens-input cut it at file boundaries into five chunks under a bound of 124,700 (the least hundred that gives five; 120,000, the default, gives six); the review tool runs once per part with --max-chars 124700 --ruling RR-0947. STATION PASS on 634abee9f (~/Buildo-scratch/push-station/pass/634abee9fa8c83f63aab397130978a399a920612.pass) before the inputs were made (RR-0751).
 
 2026-12-08 output review round 1 inputs and outputs committed: the code-review lens on the whole range in five parts (RR-0947), 27 findings (HIGH 1, MED 7, LOW 18, NIT 1) listed untriaged in docs/reports/lanes/2026-12-08/mcreport519/FINDINGS.md; grounder owed (a separate grounder rules every finding before any fix or fold, RR-0359).
+
+2026-12-08 output review round 1 fold, red first: the three fold tests (report-projects-part.logic: the arrow, arrow word and permit label texts, and projects not true; customer-report-read T2: a decision date that is not a real day) staged with this card against the code before the fold; the refused commit is red-r1.out in the lane folder.
+
+2026-12-08 output review round 1 fold (grounder Sonnet-Rule-OG519, its four CONFIRMED findings, in its order): (1) p4#2 MED, core.ts: the arrow, arrow word and permit label texts are checked like the region, one RR-CONTENT defect per missing key; (2) p4#6 LOW, core.ts assertPage: a projects value other than true is an RR-PAGE defect; (3) p4#4 LOW, project.ts: a decision date that is not a real day is counted in dates_dropped; (4) p5#6 NIT, report-page.logic: the count dropped from the brief-ids comment. Red first: red-r1.out (three tests failing on their assertions). The 23 rejected findings are not folded. Every page golden and the landing stay current (capture --check).
 <!-- SECTION:NOTES:END -->
