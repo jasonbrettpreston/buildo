@@ -1,0 +1,709 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:91923a1668b36e86d8b900feb97347e814979d5344a21bf194abb3ed8f21201a part 1 of 1 chunk 2 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/backlog/backlog-fold.logic.test.ts","src/tests/backlog/backlog-lane.logic.test.ts","src/tests/backlog/check-lane-close.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/backlog/backlog-fold.logic.test.ts b/src/tests/backlog/backlog-fold.logic.test.ts
+index 1d3de30189af226a7eadfe1270431ecb8fa78cbb..81f26940b1e0c0a4d6991e14e6dced7ed61f1ef4 100644
+--- a/src/tests/backlog/backlog-fold.logic.test.ts
++++ b/src/tests/backlog/backlog-fold.logic.test.ts
+@@ -12,16 +12,18 @@ const ID = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME:
+ const SCRIPT = path.join(ROOT, 'scripts/analysis/backlog-fold.mjs');
+ const G = (cwd: string, ...a: string[]) => run('git', ['-c', 'commit.gpgsign=false', ...a], { cwd, env: ID });
+ const write = (root: string, rel: string, text: string) => { fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), text); };
+-const GEN = "import fs from 'node:fs';\nif (fs.existsSync(process.env.FLAGS + '/gen-new')) { fs.writeFileSync('docs/new-output.txt', 'made by the writer\\n'); fs.writeFileSync(process.env.FLAGS + '/gen-started', 'x'); const t = Date.now(); while (Date.now() - t < 3000) { /* sleep */ } }\nif (fs.existsSync(process.env.FLAGS + '/gen-conclude')) { const { spawnSync } = await import('node:child_process'); spawnSync('git', ['-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-m', 'concluded by something else'], { stdio: 'inherit' }); }\nfs.writeFileSync('docs/gen.md', 'GEN ' + fs.readFileSync('docs/src.txt', 'utf8'));\n";
+-// the hook recorders: each call is logged; a flag file makes the pre-commit refuse (always, from its Nth call, or on a policy path) or sleep
+-const PRE = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho pre >> "${flags}/calls"\nn=$(grep -c pre "${flags}/calls")\n[ -f "${flags}/sleep" ] && sleep 3\n[ -f "${flags}/refuse" ] && { echo "HOOK: refused by the fixture pre-commit"; exit 1; }\n[ -f "${flags}/refuse-at" ] && [ "$n" -ge "$(cat "${flags}/refuse-at")" ] && { echo "HOOK: refused at call $n"; exit 1; }\nif [ -f "${flags}/policy" ]; then p=$(git diff --cached --name-only | grep -E '^scripts/steps/|coa-expected/prereg-' | head -1); [ -n "$p" ] && { echo "POLICY: refused $p"; exit 1; }; fi\nexit 0\n`;
++// task-527 D1: gen-fail rewrites a generated path the merge did not touch and fails; gen-person edits a merged path outside the generated set and fails; gen-touch makes three
++// edits of other board writers mid-run (another card, a new review file, a spec file outside the generated set) and goes on
++const GEN = "import fs from 'node:fs';\nconst F = process.env.FLAGS;\nif (fs.existsSync(F + '/gen-fail')) { fs.writeFileSync('docs/gen.md', 'GEN touched\\n'); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-person')) { fs.writeFileSync('src/x.ts', 'person edit\\n'); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-touch')) { fs.appendFileSync(fs.readFileSync(F + '/gen-touch', 'utf8').trim(), '\\nedited mid-run\\n'); fs.mkdirSync('docs/reports/reviews/task-9', { recursive: true }); fs.writeFileSync('docs/reports/reviews/task-9/seat.md', 'seat\\n'); fs.appendFileSync('docs/spec.md', 'edit\\n'); }\nif (fs.existsSync(process.env.FLAGS + '/gen-new')) { fs.writeFileSync('docs/new-output.txt', 'made by the writer\\n'); fs.writeFileSync(process.env.FLAGS + '/gen-started', 'x'); const t = Date.now(); while (Date.now() - t < 3000) { /* sleep */ } }\nif (fs.existsSync(process.env.FLAGS + '/gen-conclude')) { const { spawnSync } = await import('node:child_process'); spawnSync('git', ['-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-m', 'concluded by something else'], { stdio: 'inherit' }); }\nfs.writeFileSync('docs/gen.md', 'GEN ' + fs.readFileSync('docs/src.txt', 'utf8'));\n";
++// the hook recorders: each call is logged; a flag file makes the pre-commit refuse (always, from its Nth call, on a policy path, or, task-527 prereg-gate, a non-pre-registration path while HEAD holds no pre-registration: the FAIL:C:no-rules of cite-arms.mjs) or sleep
++const PRE = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho pre >> "${flags}/calls"\nn=$(grep -c pre "${flags}/calls")\n[ -f "${flags}/sleep" ] && sleep 3\n[ -f "${flags}/refuse" ] && { echo "HOOK: refused by the fixture pre-commit"; exit 1; }\n[ -f "${flags}/refuse-at" ] && [ "$n" -ge "$(cat "${flags}/refuse-at")" ] && { echo "HOOK: refused at call $n"; exit 1; }\nif [ -f "${flags}/prereg-gate" ] && [ -z "$(git ls-tree -r --name-only HEAD | grep 'coa-expected/prereg-')" ]; then p=$(git diff --cached --name-only | grep -vE 'coa-expected/prereg-|^docs/reports/panels/|^backlog/' | head -1); [ -n "$p" ] && { echo "FAIL:C:no-rules $p"; exit 1; }; fi\nif [ -f "${flags}/policy" ]; then p=$(git diff --cached --name-only | grep -E '^scripts/steps/|coa-expected/prereg-' | head -1); [ -n "$p" ] && { echo "POLICY: refused $p"; exit 1; }; fi\nexit 0\n`;
+ const MSG = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho msg >> "${flags}/calls"\nexit 0\n`;
+ 
+ type B = { board: string; base: string; flags: string; task: string; env: Record<string, string> };
+ // speed fix after the station FAIL (task-498, RR-0751): the board is built ONCE per variant and copied per case (fs.cpSync, links kept), not re-made by git init, backlog init and commits;
+ // the hooks find their flag folder in the repository's own git dir, so a copy needs no rewrite
+ const BOARDS = new Map<string, { dir: string; task: string }>();
+-function buildBoard(o: { report?: boolean }) {
++function buildBoard(o: { report?: boolean; many?: boolean }) {
+   const board = makeProject();
+   G(board, 'symbolic-ref', 'HEAD', 'refs/heads/wf2/board');
+   G(board, 'config', 'user.name', 't'); G(board, 'config', 'user.email', 't@t');
+@@ -30,15 +32,15 @@ function buildBoard(o: { report?: boolean }) {
+   write(board, 'scripts/gen.mjs', GEN);
+   write(board, 'docs/src.txt', 'source one\n'); write(board, 'docs/gen.md', 'GEN source one\n');
+   write(board, 'src/x.ts', 'export const x = 1;\n');
+-  if (o.report) plantReport(board);
++  if (o.report) plantReport(board, o.many === true);
+   const task = mk(board, 'Fold me', ['-d', 'Files: src/x.ts', '--type', 'build', '-l', 'LANE-RECORDS']);
+   fs.mkdirSync(path.join(board, '.git/fixture-flags'));
+   for (const [n, t] of [['pre-commit', PRE('$F')], ['commit-msg', MSG('$F')]] as [string, string][]) { const h = path.join(board, '.git/hooks', n); fs.writeFileSync(h, t); fs.chmodSync(h, 0o755); }
+   G(board, 'add', '-A'); G(board, 'commit', '-q', '-m', 'fixture');
+   return { dir: board, task };
+ }
+-function makeBoard(o: { report?: boolean } = {}): B {
+-  const key = o.report ? 'report' : 'plain';
++function makeBoard(o: { report?: boolean; many?: boolean } = {}): B {
++  const key = o.report ? (o.many ? 'report-many' : 'report') : 'plain';
+   let t = BOARDS.get(key);
+   if (!t) { t = buildBoard(o); BOARDS.set(key, t); }
+   const base = tmp('fold'); const board = path.join(base, 'board');
+@@ -64,7 +66,10 @@ const close = (l: L, o: { grounder?: boolean; trailers?: string } = {}) => {
+   return G(l.wt, 'rev-parse', 'HEAD').stdout.trim();
+ };
+ const closedLane = (b: B, o: { trailers?: string; files?: Record<string, string> } = {}) => { const l = take(b, b.task, 't1'); work(l, o.files ?? { 'src/x.ts': 'export const x = 2;\n' }, 'work', o.trailers ?? ''); close(l); return l; };
+-const fold = (b: B, extra: string[] = [], lane = 't1') => run('node', [SCRIPT, '--lane', lane, '--board', b.board, ...extra], { env: b.env });
++// task-527 E4: the stderr of every exit-1 run of this file is kept; FQ-E4 (last) reads it
++const FAILS: string[] = [];
++const record = (r: { status: number | null; stdout: string; stderr: string }) => { if (r.status === 1) FAILS.push(r.stderr); return r; };
++const fold = (b: B, extra: string[] = [], lane = 't1') => record(run('node', [SCRIPT, '--lane', lane, '--board', b.board, ...extra], { env: b.env }));
+ const headOf = (cwd: string) => G(cwd, 'rev-parse', 'HEAD').stdout.trim();
+ const stateOf = (b: B) => ({ head: headOf(b.board), status: G(b.board, 'status', '--porcelain', '--untracked-files=all').stdout, merge: fs.existsSync(path.join(b.board, '.git/MERGE_HEAD')) });
+ const parents = (cwd: string, rev = 'HEAD') => G(cwd, 'rev-list', '--parents', '-n', '1', rev).stdout.trim().split(' ').slice(1);
+@@ -73,18 +78,34 @@ const refused = (r: { status: number | null; stdout: string; stderr: string }, r
+ 
+ // the report family stubs at the real paths (the .ts ones run through the repo's node_modules linked into the fixture)
+ const stubWriter = (name: string, out: Record<string, string>) => `import fs from 'node:fs';\nconst a = process.argv.slice(2).join(' ');\nfs.appendFileSync(process.env.STUB_LOG, '${name}' + (a ? ' ' + a : '') + '\\n');\nconst f = process.env.FLAGS;\nif (a.includes('--check')) { if (fs.existsSync(f + '/check-fail-${name}')) { console.error('${name}: check FAIL'); process.exit(1); } } else {\n${Object.entries(out).map(([p, t]) => `  fs.mkdirSync(${JSON.stringify(path.posix.dirname(p))}, { recursive: true }); fs.writeFileSync(${JSON.stringify(p)}, ${JSON.stringify(t)});`).join('\n')}\n  if (fs.existsSync(f + '/new-${name}')) fs.writeFileSync('scripts/surfaces/_schema/new-output.json', '{}\\n');\n}\n`;
+-function plantReport(board: string) {
++// task-527: the stub writers JSON.parse their inputs as the real ones do (seed-report-v2.mjs:113, report-capture.ts:25, report-page-capture.ts:37) and rebuild only rendered_tree and
++// fingerprint; the page stub throws the real report-page-capture.ts:77 text when the landing sample's response_fixture.need names a fill its illustrative.common lacks
++const J = (o: unknown) => `${JSON.stringify(o, null, 2)}\n`;
++type Obj = Record<string, unknown>;
++const rebuilt = (j: Obj, from: string): Obj => ({ ...j, rendered_tree: { built: j[from] ?? null }, fingerprint: 'fp' });
++const LANDING = 'scripts/surfaces/web_landing.sample.json';
++const RG = 'src/tests/fixtures/surfaces/report'; const PG = 'src/tests/fixtures/report-page';
++const DECL = 'scripts/surfaces/_schema/report-v2.decl.json'; const SCHEMA_MD = 'docs/reference/report.md';
++const sampleOf = (o: Obj = {}) => J(rebuilt({ harness: 'h', address: '1 Main', illustrative: { common: { a: 'x' } }, response_fixture: { r: 1 }, rendered_tree: null, fingerprint: null, ...o }, 'illustrative'));
++const goldenOf = (state: string, target: string, o: Obj = {}) => J(rebuilt({ harness: 'h', state, target, response_fixture: { r: 1 }, rendered_tree: null, fingerprint: null, ...o }, 'response_fixture'));
++// the task-188 shape (conflicts-188-3.txt): 18 report states and 8 page states, four targets each, 104 goldens
++const REPORT_STATES = ['ad_slot_absent', 'ad_slot_present', 'at_least', 'error', 'images_empty', 'images_present', 'loading', 'loading_checked', 'loading_checked_gated', 'miss', 'not_buildable', 'not_evaluated', 'not_modelled', 'not_permitted', 'permitted', 'variant_flat', 'variant_pitched_a', 'variant_pitched_b'];
++const PAGE_STATES = ['entered', 'entered_used', 'entry_off', 'lot_view_drawn', 'lot_view_edges', 'lot_view_shape', 'lot_view_unevaluated', 'v21'];
++const TARGETS = ['admin', 'mobile', 'pdf', 'web'];
++const goldensOf = (many: boolean) => [...(many ? REPORT_STATES : ['permitted']).flatMap((s) => (many ? TARGETS : ['web']).map((t) => ({ rel: `${RG}/${s}.${t}.json`, s, t }))), ...(many ? PAGE_STATES : ['v21']).flatMap((s) => (many ? TARGETS : ['web']).map((t) => ({ rel: `${PG}/${s}.${t}.json`, s, t })))];
++const REBUILD = "const J2 = (o) => JSON.stringify(o, null, 2) + '\\n';\nconst rb = (j, from) => ({ ...j, rendered_tree: { built: j[from] ?? null }, fingerprint: 'fp' });\nconst dirAll = (d) => { for (const n of fsx.readdirSync(d)) if (n.endsWith('.json')) { const p = d + '/' + n; fsx.writeFileSync(p, J2(rb(JSON.parse(fsx.readFileSync(p, 'utf8')), 'response_fixture'))); } };\n";
++function plantReport(board: string, many = false) {
+   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(board, 'node_modules'));
+-  write(board, 'scripts/surfaces/_schema/seed-report-v2.mjs', `// the real script names its outputs as outFiles['report-v2.decl.json'] = ... (read by the fold)\n${stubWriter('seed-report-v2', { 'scripts/surfaces/_schema/report-v2.decl.json': JSON.stringify({ outputs: { markdown: 'docs/reference/report.md' } }) + '\n' })}`);
+-  write(board, 'scripts/surfaces/_schema/report-v2.decl.json', JSON.stringify({ outputs: { markdown: 'docs/reference/report.md' } }) + '\n');
+-  write(board, 'scripts/analysis/report-schema.mjs', stubWriter('report-schema', { 'docs/reference/report.md': 'REPORT generated\n' }));
+-  write(board, 'docs/reference/report.md', 'REPORT generated\n');
+-  write(board, 'scripts/surfaces/report-checks.mjs', "export const GOLDEN_DIR = 'src/tests/fixtures/surfaces/report';\n");
+-  write(board, 'scripts/surfaces/report-capture.ts', stubWriter('report-capture', { 'src/tests/fixtures/surfaces/report/a.json': '{"golden":1}\n' }));
+-  write(board, 'src/tests/fixtures/surfaces/report/a.json', '{"golden":1}\n');
+-  write(board, 'scripts/surfaces/report-page-capture.ts', `export const PAGE_GOLDEN_DIR = 'src/tests/fixtures/report-page';\nexport const LANDING_SAMPLE = 'scripts/surfaces/web_landing.sample.json';\nimport fs2 from 'node:fs';\nif (!process.argv.includes('--check')) fs2.appendFileSync(process.env.STUB_LOG as string, 'page sees landing ' + fs2.readFileSync('scripts/surfaces/web_landing.sample.json', 'utf8'));\n${stubWriter('report-page-capture', { 'src/tests/fixtures/report-page/v21.web.json': '{"page":1}\n', 'scripts/surfaces/web_landing.sample.json': '{"landing":"rebuilt"}\n' })}`);
+-  write(board, 'src/tests/fixtures/report-page/v21.web.json', '{"page":1}\n');
+-  write(board, 'scripts/surfaces/web_landing.sample.json', '{"landing":"rebuilt"}\n');
++  const declText = JSON.stringify({ outputs: { markdown: SCHEMA_MD } }) + '\n';
++  write(board, 'scripts/surfaces/_schema/seed-report-v2.mjs', `// the real script names its outputs as outFiles['report-v2.decl.json'] = ... (read by the fold)\nimport fs0 from 'node:fs';\nif (!process.argv.includes('--check')) JSON.parse(fs0.readFileSync(${JSON.stringify(DECL)}, 'utf8'));\n${stubWriter('seed-report-v2', { [DECL]: declText })}`);
++  write(board, DECL, declText);
++  write(board, 'scripts/analysis/report-schema.mjs', stubWriter('report-schema', { [SCHEMA_MD]: 'REPORT generated\n' }));
++  write(board, SCHEMA_MD, 'REPORT generated\n');
++  write(board, 'scripts/surfaces/report-checks.mjs', `export const GOLDEN_DIR = '${RG}';\n`);
++  write(board, 'scripts/surfaces/report-capture.ts', `import fsx from 'node:fs';\n${REBUILD}if (!process.argv.includes('--check')) dirAll(${JSON.stringify(RG)});\n${stubWriter('report-capture', {})}`);
++  write(board, 'scripts/surfaces/report-page-capture.ts', `export const PAGE_GOLDEN_DIR = '${PG}';\nexport const LANDING_SAMPLE = '${LANDING}';\nimport fsx from 'node:fs';\n${REBUILD}if (!process.argv.includes('--check')) {\n  const j = JSON.parse(fsx.readFileSync(LANDING_SAMPLE, 'utf8'));\n  fsx.appendFileSync(process.env.STUB_LOG as string, 'page sees landing ' + JSON.stringify(j.rendered_tree) + '\\n');\n  const need = j.response_fixture?.need ?? (fsx.existsSync('scripts/surfaces/need.txt') ? fsx.readFileSync('scripts/surfaces/need.txt', 'utf8').trim() : undefined);\n  if (need && !j.illustrative?.common?.[need]) throw new Error('landing sample: o4.size.row.value (R+15) is a cloned value left unfilled');\n  fsx.writeFileSync(LANDING_SAMPLE, J2(rb(j, 'illustrative')));\n  dirAll(PAGE_GOLDEN_DIR);\n}\n${stubWriter('report-page-capture', {})}`);
++  for (const g of goldensOf(many)) write(board, g.rel, goldenOf(g.s, g.t));
++  write(board, LANDING, sampleOf());
+   write(board, 'scripts/surfaces/_schema/report-v2-seed/.keep', '');
+ }
+ 
+@@ -318,18 +339,29 @@ describe('task-498 C4: the fold and its failures', () => {
+     const s = fold(c);
+     expect(s.stdout).toContain('no queue row owed (the card has no MB or MF id)');
+   });
+-  it('F20: the report family runs in order (landing sample from the board, seed, schema, capture, page capture, each with its --check) and every changed output is staged', () => {
++  // task-527 D4 re-pin: the stub samples are JSON with members; a sample whose only difference is rendered_tree takes the board's copy, resolved before the family writers run
++  it('F20: the report family runs in order (the conflicted landing sample resolved to the board\'s copy, seed, schema, capture, page capture, each with its --check) and every changed output is staged', () => {
+     const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
+-    work(l, { 'src/x.ts': '2\n', 'docs/reference/report.md': 'REPORT lane\n', 'scripts/surfaces/web_landing.sample.json': '{"landing":"lane"}\n' }); close(l);
+-    write(b.board, 'docs/reference/report.md', 'REPORT board\n'); write(b.board, 'scripts/surfaces/web_landing.sample.json', '{"landing":"board"}\n'); G(b.board, 'commit', '-qam', 'board report edit');
++    const lane = JSON.parse(sampleOf()) as Obj; const board = JSON.parse(sampleOf()) as Obj;
++    work(l, { 'src/x.ts': '2\n', [SCHEMA_MD]: 'REPORT lane\n', [LANDING]: J({ ...lane, rendered_tree: { lane: 1 } }) }); close(l);
++    write(b.board, SCHEMA_MD, 'REPORT board\n'); write(b.board, LANDING, J({ ...board, rendered_tree: { board: 1 } })); G(b.board, 'commit', '-qam', 'board report edit');
+     const r = fold(b);
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+     const log = fs.readFileSync(b.env.STUB_LOG!, 'utf8').split('\n').filter(Boolean);
+-    expect(log).toEqual(['seed-report-v2 --write', 'seed-report-v2 --check', 'report-schema --write', 'report-schema --check', 'report-capture', 'report-capture --check', 'page sees landing {"landing":"board"}', 'report-page-capture', 'report-page-capture --check']);
+-    expect(G(b.board, 'show', 'HEAD:docs/reference/report.md').stdout).toBe('REPORT generated\n');
+-    expect(G(b.board, 'show', 'HEAD:scripts/surfaces/web_landing.sample.json').stdout).toBe('{"landing":"rebuilt"}\n');
++    expect(log).toEqual(['seed-report-v2 --write', 'seed-report-v2 --check', 'report-schema --write', 'report-schema --check', 'report-capture', 'report-capture --check', 'page sees landing {"board":1}', 'report-page-capture', 'report-page-capture --check']);
++    expect(G(b.board, 'show', `HEAD:${SCHEMA_MD}`).stdout).toBe('REPORT generated\n');
++    expect(G(b.board, 'show', `HEAD:${LANDING}`).stdout).toBe(sampleOf());
+     expect(stateOf(b).status).toBe('');
+-  });
++  }, 120000);
++  it('F20 (task-527): a landing sample whose address differs on both sides is refused in R9 before any write (exit 3, no writer ran)', () => {
++    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
++    work(l, { 'src/x.ts': '2\n', [LANDING]: sampleOf({ address: '2 Lane St' }) }); close(l);
++    write(b.board, LANDING, sampleOf({ address: '3 Board St' })); G(b.board, 'commit', '-qam', 'board sample edit');
++    const before = stateOf(b);
++    refused(fold(b), new RegExp(`R9: .*${LANDING.replace(/\./g, '\\.')}`));
++    expect(fs.existsSync(b.env.STUB_LOG!)).toBe(false);
++    unchanged(b, before);
++  }, 120000);
+   it('F20b: a writer that makes a new untracked output, then a failing --check: exit 1, the merge aborted, the new output removed, the full status empty, HEAD unchanged', () => {
+     const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
+     work(l, { 'src/x.ts': '2\n', 'docs/reference/report.md': 'REPORT lane\n' }); close(l);
+@@ -574,3 +606,446 @@ describe('task-516 part C: R5 narrowed to what a window lane covers', () => {
+     unchanged(b, before);
+   });
+ });
++
++// task-527 (RR-0936 "yes to all  - if this will solve the proble"; plan PLAN-527-v4 section 1): each failure of 2026-12-08 is a test red before the fix and green after
++const cardRelOf = (b: B, task: string) => `backlog/tasks/${fs.readdirSync(path.join(b.board, 'backlog/tasks')).find((n) => n.toLowerCase().startsWith(`${task} `))}`;
++const statusLines = (b: B) => G(b.board, 'status', '--porcelain', '--untracked-files=all').stdout.split('\n').filter(Boolean).map((l) => l.replace(/"/g, '')).sort();
++const handLines = (s: string) => s.split('\n').filter((l) => l.includes('by hand'));
++describe('task-527 D1: the fold stages its own writers\' changes before it undoes its merge', () => {
++  it('FQ-D1: the lane edits docs/src.txt and hand-edits docs/gen.md, a family check fails: exit 1, the board at its old head with a clean status and no MERGE_HEAD, no operator command', () => {
++    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
++    work(l, { 'docs/src.txt': 'source lane\n', 'docs/gen.md': 'GEN a hand edit\n', [SCHEMA_MD]: 'REPORT lane\n' }); close(l);
++    fs.writeFileSync(path.join(b.flags, 'check-fail-report-capture'), '');
++    const before = stateOf(b);
++    const r = fold(b);
++    expect(r.status, r.stdout + r.stderr).toBe(1);
++    expect(r.stderr).not.toContain('git merge --abort failed');
++    expect(handLines(r.stderr)).toEqual([]);
++    unchanged(b, before);
++  }, 120000);
++  it('FQ-D1b: a writer edits another card, makes a review file and edits a spec outside the generated set mid-run; a check fails: all three stay as they were made; on success none is in the fold commit', () => {
++    const setup = () => {
++      const b = makeBoard({ report: true });
++      const other = mk(b.board, 'Other card', ['-d', 'Files: src/y.ts', '--type', 'build']); write(b.board, 'docs/spec.md', 'spec\n'); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'other card and spec');
++      const l = take(b, b.task, 't1'); work(l, { 'src/x.ts': '2\n', [SCHEMA_MD]: 'REPORT lane\n' }); close(l);
++      fs.writeFileSync(path.join(b.flags, 'gen-touch'), cardRelOf(b, other));
++      return { b, card: cardRelOf(b, other) };
++    };
++    const { b, card } = setup();
++    fs.writeFileSync(path.join(b.flags, 'check-fail-report-capture'), '');
++    const head = headOf(b.board);
++    const r = fold(b);
++    expect(r.status, r.stdout + r.stderr).toBe(1);
++    expect(headOf(b.board)).toBe(head);
++    expect(fs.existsSync(path.join(b.board, '.git/MERGE_HEAD'))).toBe(false);
++    expect(statusLines(b)).toEqual([` M ${card}`, ' M docs/spec.md', '?? docs/reports/reviews/task-9/seat.md'].sort());
++    expect(fs.readFileSync(path.join(b.board, 'docs/reports/reviews/task-9/seat.md'), 'utf8')).toBe('seat\n');
++    const s = setup();
++    const ok = fold(s.b);
++    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
++    const inCommit = G(s.b.board, 'diff', '--name-only', 'HEAD^1', 'HEAD').stdout.split('\n').filter(Boolean);
++    for (const p of [s.card, 'docs/spec.md', 'docs/reports/reviews/task-9/seat.md']) expect(inCommit).not.toContain(p);
++    expect(statusLines(s.b)).toEqual([` M ${s.card}`, ' M docs/spec.md', '?? docs/reports/reviews/task-9/seat.md'].sort());
++  }, 120000);
++  it('FQ-D1c: a writer rewrites a tracked generated path the merge did not touch, then fails: the status after is clean (acceptance 1)', () => {
++    const b = makeBoard(); closedLane(b);
++    fs.writeFileSync(path.join(b.flags, 'gen-fail'), '');
++    const before = stateOf(b);
++    const r = fold(b);
++    expect(r.status, r.stdout + r.stderr).toBe(1);
++    unchanged(b, before);
++  }, 60000);
++  it('FQ-D1d: a person\'s edit on a merged path outside the generated set, then a failure: exit 1, the abort refused, MERGE_HEAD left, and the one hand line names the path', () => {
++    const b = makeBoard(); closedLane(b);
++    fs.writeFileSync(path.join(b.flags, 'gen-person'), '');
++    const r = fold(b);
++    expect(r.status, r.stdout + r.stderr).toBe(1);
++    expect(fs.existsSync(path.join(b.board, '.git/MERGE_HEAD'))).toBe(true);
++    const hand = handLines(r.stderr);
++    expect(hand.length).toBe(1);
++    expect(hand[0]).toContain('src/x.ts');
++  }, 60000);
++});
++
++describe('task-527 D4: a cleanly merged landing sample keeps the fills the lane added', () => {
++  const NEED = 'size.row.value#R+15';
++  it('FQ-D4: the lane adds the fill and the board leaves the sample alone: exit 0 and the fill is at HEAD (task-522, 9cb835a0d)', () => {
++    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
++    work(l, { 'src/x.ts': '2\n', 'scripts/surfaces/need.txt': `${NEED}\n`, [LANDING]: sampleOf({ illustrative: { common: { a: 'x', [NEED]: '1,200 sq ft' } } }) }); close(l);
++    const r = fold(b);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(r.stderr).not.toContain('cloned value left unfilled');
++    expect(JSON.parse(G(b.board, 'show', `HEAD:${LANDING}`).stdout).illustrative.common[NEED]).toBe('1,200 sq ft');
++    expect(stateOf(b).status).toBe('');
++  }, 120000);
++  it('FQ-D4b: the sample merges clean (the lane changes illustrative, the board response_fixture); the merged copy is kept and the writer\'s throw decides: exit 1 and the board backed out clean', () => {
++    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
++    work(l, { 'src/x.ts': '2\n', [LANDING]: sampleOf({ illustrative: { common: { a: 'x', b: 'y' } } }) }); close(l);
++    write(b.board, LANDING, sampleOf({ response_fixture: { r: 1, need: 'zz' } })); G(b.board, 'commit', '-qam', 'board needs zz');
++    const before = stateOf(b);
++    const r = fold(b);
++    expect(r.status, r.stdout + r.stderr).toBe(1);
++    expect(r.stderr).toContain('cloned value left unfilled');
++    unchanged(b, before);
++  }, 120000);
++  it('FQ-D4c: a conflicted sample where only the lane changed an authored member takes the lane\'s copy', () => {
++    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
++    work(l, { 'src/x.ts': '2\n', [LANDING]: J({ ...(JSON.parse(sampleOf({ illustrative: { common: { a: 'x', [NEED]: 'lane fill' } } })) as Obj), fingerprint: 'fp-lane' }) }); close(l);
++    write(b.board, LANDING, J({ ...(JSON.parse(sampleOf()) as Obj), fingerprint: 'fp-board' })); G(b.board, 'commit', '-qam', 'board fingerprint');
++    const r = fold(b);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(G(b.board, 'show', `HEAD:${LANDING}`).stdout).toBe(sampleOf({ illustrative: { common: { a: 'x', [NEED]: 'lane fill' } } }));
++  }, 120000);
++});
++
++describe('task-527 D2: conflicted generated files are resolved before any writer reads them', () => {
++  it('FQ-D2: the task-188 shape (104 goldens, the decl json, the schema md and the landing sample, 107 conflicts) takes the board\'s copy, regenerates, and the writers exit 0', () => {
++    const b = makeBoard({ report: true, many: true }); const l = take(b, b.task, 't1');
++    const side = (who: string) => {
++      const files: Record<string, string> = {};
++      for (const g of goldensOf(true)) files[g.rel] = J({ ...(JSON.parse(goldenOf(g.s, g.t)) as Obj), rendered_tree: { [who]: 1 } });
++      files[DECL] = JSON.stringify({ outputs: { markdown: SCHEMA_MD }, v: who }) + '\n';
++      files[SCHEMA_MD] = `REPORT ${who}\n`;
++      files[LANDING] = J({ ...(JSON.parse(sampleOf()) as Obj), rendered_tree: { [who]: 1 } });
++      return files;
++    };
++    work(l, { 'src/x.ts': '2\n', ...side('lane') }); close(l);
++    for (const [k, v] of Object.entries(side('board'))) write(b.board, k, v);
++    G(b.board, 'commit', '-qam', 'board regenerates');
++    const T = headOf(l.wt); const old = headOf(b.board);
++    const r = fold(b);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(r.stdout).toContain("conflicted generated: 107 (board's copy 107, lane's copy 0)");
++    expect(parents(b.board)).toEqual([old, T]);
++    expect(G(b.board, 'grep', '-n', '-e', '^<<<<<<<', 'HEAD').stdout).toBe('');
++    expect(G(b.board, 'show', `HEAD:${RG}/permitted.web.json`).stdout).toBe(goldenOf('permitted', 'web'));
++    expect(stateOf(b).status).toBe('');
++  }, 240000);
++  it('FQ-D2b: a golden whose response_fixture both sides changed is refused in R9 (exit 3, nothing written), dry and live alike; a lane-only authored change takes the lane\'s copy', () => {
++    const rel = `${RG}/permitted.web.json`;
++    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
++    work(l, { 'src/x.ts': '2\n', [rel]: goldenOf('permitted', 'web', { response_fixture: { r: 'lane' } }) }); close(l);
++    write(b.board, rel, goldenOf('permitted', 'web', { response_fixture: { r: 'board' } })); G(b.board, 'commit', '-qam', 'board golden');
++    const before = stateOf(b);
++    const dr = fold(b, ['--dry-run']); const live = fold(b);
++    refused(live, new RegExp(`R9: .*${rel.replace(/\./g, '\\.')}`));
++    expect(dr.status).toBe(3); expect(dr.stderr).toBe(live.stderr);
++    expect(fs.existsSync(b.env.STUB_LOG!)).toBe(false);
++    unchanged(b, before);
++    const c = makeBoard({ report: true }); const m = take(c, c.task, 't1');
++    work(m, { 'src/x.ts': '2\n', [rel]: J({ ...(JSON.parse(goldenOf('permitted', 'web', { response_fixture: { r: 'lane' } })) as Obj), fingerprint: 'fp-lane' }) }); close(m);
++    write(c.board, rel, J({ ...(JSON.parse(goldenOf('permitted', 'web')) as Obj), fingerprint: 'fp-board' })); G(c.board, 'commit', '-qam', 'board fingerprint');
++    const r = fold(c);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(G(c.board, 'show', `HEAD:${rel}`).stdout).toBe(goldenOf('permitted', 'web', { response_fixture: { r: 'lane' } }));
++  }, 120000);
++  type Res = (a: { path: string; gs: unknown; base: string | null; head: string | null; lane: string | null }) => { side?: string; refuse?: string };
++  it('FQ-D2c: a props golden both sides changed in view takes the board\'s copy; one both changed in props is refused; a page golden both changed in rendered_tree takes the board\'s copy', async () => {
++    const { resolveGenerated } = await import(SCRIPT) as { resolveGenerated: Res };
++    const gs = { set: [], landing: 'L.json', family: [{ name: 'report-capture', outputs: [], dirs: ['R'] }, { name: 'report-page-capture', outputs: ['L.json'], dirs: ['P'] }] };
++    const props = (o: Obj) => J({ harness: 'h', state: 'page_v21', target: 'mobile', view: { v: 0 }, props: { p: 0 }, ...o });
++    expect(resolveGenerated({ path: 'P/props/page_v21.mobile.json', gs, base: props({}), head: props({ view: { v: 'board' } }), lane: props({ view: { v: 'lane' } }) })).toEqual({ side: 'board' });
++    expect(resolveGenerated({ path: 'P/props/page_v21.mobile.json', gs, base: props({}), head: props({ props: { p: 'board' } }), lane: props({ props: { p: 'lane' } }) }).refuse).toMatch(/both/);
++    expect(resolveGenerated({ path: 'P/v21.web.json', gs, base: goldenOf('v21', 'web'), head: J({ ...(JSON.parse(goldenOf('v21', 'web')) as Obj), rendered_tree: 'board' }), lane: J({ ...(JSON.parse(goldenOf('v21', 'web')) as Obj), rendered_tree: 'lane' }) })).toEqual({ side: 'board' });
++    expect(resolveGenerated({ path: 'R/states.json', gs, base: '{"a":1}\n', head: '{"a":2}\n', lane: '{"a":3}\n' }).refuse).toMatch(/both/);
++    expect(resolveGenerated({ path: 'docs/reference/report.md', gs, base: 'a\n', head: 'b\n', lane: 'c\n' })).toEqual({ side: 'board' });
++  });
++  it('FQ-D2d: a golden that conflicts only at the final merge (a pre-registration step first) folds in two merges with the golden regenerated', () => {
++    const rel = `${RG}/permitted.web.json`;
++    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
++    work(l, { 'scripts/analysis/bylaw-validation/coa-expected/prereg-MF-7-1.json': '{}\n' }, 'commit 0');
++    work(l, { 'src/x.ts': '2\n', [rel]: J({ ...(JSON.parse(goldenOf('permitted', 'web')) as Obj), rendered_tree: 'lane' }) }); close(l);
++    write(b.board, rel, J({ ...(JSON.parse(goldenOf('permitted', 'web')) as Obj), rendered_tree: 'board' })); G(b.board, 'commit', '-qam', 'board golden');
++    const old = headOf(b.board);
++    const r = fold(b);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(parents(b.board, 'HEAD~1')[0]).toBe(old);
++    expect(G(b.board, 'show', `HEAD:${rel}`).stdout).toBe(goldenOf('permitted', 'web'));
++    expect(stateOf(b).status).toBe('');
++  }, 120000);
++  // FQ-M: REBUILT_MEMBERS equals what each writer builds and does not copy from the old file, read from the capture sources (read, never changed)
++  const topKeys = (body: string) => { const out: string[] = []; let depth = 0; let cur = ''; for (const ch of body) { if ('{[('.includes(ch)) depth++; if ('}])'.includes(ch)) depth--; if (ch === ',' && depth === 0) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out.map((s) => s.trim()).filter(Boolean).map((s) => { const m = /^(\.\.\.)?(\w+)\s*(?::\s*([\s\S]+))?$/.exec(s); return { key: m?.[1] ? `...${m[2]}` : m?.[2] ?? s, expr: m?.[3]?.trim() ?? m?.[2] ?? '' }; }); };
++  const objAfter = (src: string, at: number) => { const i = src.indexOf('{', at); let d = 0; for (let k = i; k < src.length; k++) { if (src[k] === '{') d++; if (src[k] === '}') { d--; if (d === 0) return src.slice(i + 1, k); } } return ''; };
++  it('FQ-M: REBUILT_MEMBERS equals the members each capture writer rebuilds (report, page, landing sample: rendered_tree and fingerprint; props: every written key except props)', async () => {
++    const { REBUILT_MEMBERS } = await import(SCRIPT) as { REBUILT_MEMBERS: Record<string, string[]> };
++    const rc = fs.readFileSync(path.join(ROOT, 'scripts/surfaces/report-capture.ts'), 'utf8');
++    const pc = fs.readFileSync(path.join(ROOT, 'scripts/surfaces/report-page-capture.ts'), 'utf8');
++    const rebuiltOf = (src: string, from: number) => topKeys(objAfter(src, src.indexOf('const next = {', from))).filter((e) => e.expr !== `g.${e.key}`).map((e) => e.key).sort();
++    expect(rebuiltOf(rc, 0)).toEqual([...REBUILT_MEMBERS.golden!].sort());
++    expect(rebuiltOf(pc, pc.indexOf('export const capturePages'))).toEqual([...REBUILT_MEMBERS.golden!].sort());
++    expect(rebuiltOf(pc, pc.indexOf('export const captureLandingSample'))).toEqual([...REBUILT_MEMBERS.landing!].sort());
++    const head = topKeys(objAfter(pc, pc.indexOf('const head = {', pc.indexOf('export const captureMobileViews')))).map((e) => e.key);
++    const views = pc.slice(pc.indexOf('export const captureMobileViews'));
++    const written = new Set<string>();
++    for (const m of views.matchAll(/JSON\.stringify\(\{/g)) for (const e of topKeys(objAfter(views, m.index!))) for (const k of e.key === '...head' ? head : [e.key]) written.add(k);
++    expect(written.has('props')).toBe(true);
++    expect([...written].filter((k) => k !== 'props').sort()).toEqual([...REBUILT_MEMBERS.props!].sort());
++  });
++});
++
++describe('task-527 D3: a leading board merge is walked past to the pre-registration steps', () => {
++  const P = (id: string) => `scripts/analysis/bylaw-validation/coa-expected/prereg-${id}-1.json`;
++  // the lane's first commit merges a later board commit (git merge, a clean merge), then two pre-registration commits with the card, then the work and the close
++  const leadingMerge = (b: B) => {
++    const l = take(b, b.task, 't1');
++    write(b.board, 'docs/later.txt', 'later\n'); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'a later board commit');
++    { const e = G(l.wt, 'merge', '-q', '--no-ff', '-m', `Merge wf2/board into wf2/t1\n\nTask: ${l.task}\n`, 'wf2/board'); expect(e.status, e.stdout + e.stderr).toBe(0); }
++    return l;
++  };
++  const card = (l: L, note: string) => { const e = backlog(l.wt, ['task', 'edit', l.task, '--append-notes', note]); expect(e.status, e.stdout + e.stderr).toBe(0); };
++  it('FQ-D3: three merges, parents [old, c0], [s1, c1], [s2, T], exit 0, through a gate that refuses a non-pre-registration path while HEAD holds none (task-188 at 0a045bb4d, 13fcaa2b3, be89b3751)', () => {
++    const b = makeBoard(); const l = leadingMerge(b);
++    card(l, 'prereg one'); const c0 = work(l, { [P('MF-7')]: '{}\n', 'docs/reports/panels/MF-7.json': '{}\n' }, 'commit 0');
++    card(l, 'prereg two'); const c1 = work(l, { [P('MB-8')]: '{}\n' }, 'commit 1');
++    work(l, { 'src/x.ts': '2\n' }); close(l);
++    fs.writeFileSync(path.join(b.flags, 'prereg-gate'), '');
++    const T = headOf(l.wt); const old = headOf(b.board);
++    const r = fold(b);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    const s1 = G(b.board, 'rev-parse', 'HEAD~2').stdout.trim(); const s2 = G(b.board, 'rev-parse', 'HEAD~1').stdout.trim();
++    expect(parents(b.board, s1)).toEqual([old, c0]); expect(parents(b.board, s2)).toEqual([s1, c1]); expect(parents(b.board)).toEqual([s2, T]);
++    expect(stateOf(b).status).toBe('');
++  }, 120000);
++  it('FQ-D3b: a leading merge carrying a hand change, a leading merge of a branch not in the board, and a leading octopus merge each stop the walk (one merge planned)', () => {
++    const plan = (b: B) => { const r = fold(b, ['--dry-run']); expect(r.status, r.stdout + r.stderr).toBe(0); return /in (\d+) merge\(s\)/.exec(r.stdout)?.[1]; };
++    const finish = (l: L) => { work(l, { [P('MF-7')]: '{}\n' }, 'commit 0'); work(l, { 'src/x.ts': '2\n' }); close(l); };
++    // control: the clean leading merge is walked past
++    const a = makeBoard(); finish(leadingMerge(a)); expect(plan(a)).toBe('2');
++    // a hand change inside the merge
++    const b = makeBoard(); const l = take(b, b.task, 't1');
++    write(b.board, 'docs/later.txt', 'later\n'); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'later');
++    G(l.wt, 'merge', '-q', '--no-ff', '--no-commit', 'wf2/board'); write(l.wt, 'src/hand.ts', 'hand\n'); G(l.wt, 'add', '-A'); { const e = G(l.wt, 'commit', '-q', '-m', `Merge with a hand change\n\nTask: ${l.task}\n`); expect(e.status, e.stdout + e.stderr).toBe(0); }
++    finish(l); expect(plan(b)).toBe('1');
++    // a branch not in the board
++    const c = makeBoard(); const m = take(c, c.task, 't1');
++    G(m.wt, 'branch', 'side'); G(m.wt, 'worktree', 'add', '-q', path.join(c.base, 'side'), 'side'); write(path.join(c.base, 'side'), 'docs/side.txt', 'side\n'); G(path.join(c.base, 'side'), 'add', '-A'); G(path.join(c.base, 'side'), 'commit', '-q', '-m', `side\n\nTask: ${m.task}\n`);
++    { const e = G(m.wt, 'merge', '-q', '--no-ff', '-m', `Merge side\n\nTask: ${m.task}\n`, 'side'); expect(e.status, e.stdout + e.stderr).toBe(0); }
++    finish(m); expect(plan(c)).toBe('1');
++    // an octopus merge (three parents) whose tree equals the clean merge of the first two
++    const d = makeBoard(); const n = take(d, d.task, 't1');
++    for (const k of ['b0', 'b1']) { write(d.board, `docs/${k}.txt`, `${k}\n`); G(d.board, 'add', '-A'); G(d.board, 'commit', '-q', '-m', k); }
++    const b1 = headOf(d.board); const b0 = G(d.board, 'rev-parse', 'HEAD~1').stdout.trim();
++    const oc = G(n.wt, 'commit-tree', `${b1}^{tree}`, '-p', 'HEAD', '-p', b1, '-p', b0, '-m', `octopus\n\nTask: ${n.task}\n`).stdout.trim();
++    { const e = G(n.wt, 'merge', '-q', '--ff-only', oc); expect(e.status, e.stdout + e.stderr).toBe(0); }
++    finish(n); expect(plan(d)).toBe('1');
++  }, 120000);
++});
++
++describe('task-527 section 0: the cited lines of backlog-fold.mjs stay where Spec 137 7.4 and the brief cite them', () => {
++  it('FQ-L: line 292 is the git merge --no-ff --no-commit call and lines 208 to 212 collect the McBylaws-Task and McFrontend-Task trailers', () => {
++    const lines = fs.readFileSync(SCRIPT, 'utf8').split('\n');
++    expect(lines[291]).toContain("run(['git', 'merge', '--no-ff', '--no-commit', step.sha])");
++    expect(lines[207]).toMatch(/^\s*\/\/ R7: the McBylaws-Task and McFrontend-Task trailers/);
++    expect(lines.slice(207, 212).join('\n')).toContain("ids('McBylaws-Task')");
++    expect(lines[211]).toContain('R7: the lane commits name');
++  });
++});
++
++// task-527 section 2: --next folds each closed lane in turn, takes the run lock, writes its full output to a dated file and one summary line per run; it never pushes and never writes queue rows
++describe('task-527 section 2: --next, the run lock and the output', () => {
++  const next = (b: B, extra: string[] = []) => record(run('node', [SCRIPT, '--next', '--board', b.board, ...extra], { env: b.env }));
++  const folds = (b: B) => path.join(b.base, 'Buildo-scratch/folds');
++  const summary = (b: B) => { const p = path.join(folds(b), 'fold-next.log'); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').split('\n').filter(Boolean) : []; };
++  const dated = (b: B) => { const out: string[] = []; if (!fs.existsSync(folds(b))) return out; for (const d of fs.readdirSync(folds(b)).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x))) for (const f of fs.readdirSync(path.join(folds(b), d))) out.push(fs.readFileSync(path.join(folds(b), d, f), 'utf8')); return out; };
++  const card = (b: B, title: string) => { const t = mk(b.board, title, ['-d', 'Files: src/y.ts', '--type', 'build']); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', title); return t; };
++  // a close with a set committer time, so the order oldest close first is testable
++  const closeAt = (l: L, when: string) => {
++    write(l.wt, `${LD(l.name)}/TASK`, `${l.task}\n`); write(l.wt, `${LD(l.name)}/GROUNDER.md`, `Grounder: Oak\nLane: ${l.name}\n`);
++    { const e = backlog(l.wt, ['task', 'edit', l.task, '-s', 'BUILT']); expect(e.status, e.stdout + e.stderr).toBe(0); }
++    G(l.wt, 'add', '-A'); { const e = run('git', ['-c', 'commit.gpgsign=false', 'commit', '-q', '-m', `close\n\nTask: ${l.task}\n`], { cwd: l.wt, env: { ...ID, GIT_COMMITTER_DATE: when } }); expect(e.status, e.stdout + e.stderr).toBe(0); }
++  };
++  const twoClosed = (b: B) => {
++    const n1 = take(b, card(b, 'A'), 'n1'); const n2 = take(b, card(b, 'B'), 'n2');
++    work(n1, { 'src/n1.ts': '1\n' }); work(n2, { 'src/n2.ts': '1\n' });
++    closeAt(n2, '2026-12-08T09:00:00'); closeAt(n1, '2026-12-08T10:00:00');
++    return { n1, n2 };
++  };
++  it('FQ-N1: two closed lanes fold in the order of their close commits, oldest first, each a merge of the board and its tip; the owed station and queue lines are printed and no queue file changes', () => {
++    const b = makeBoard(); const { n1, n2 } = twoClosed(b); const old = headOf(b.board);
++    const r = next(b);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    const first = G(b.board, 'rev-parse', 'HEAD~1').stdout.trim();
++    expect(parents(b.board, first)).toEqual([old, headOf(n2.wt)]);
++    expect(parents(b.board)).toEqual([first, headOf(n1.wt)]);
++    expect(r.stdout).toContain(`station owed on ${headOf(b.board)}`);
++    expect(r.stdout).toContain('no queue row owed');
++    expect(stateOf(b).status).toBe('');
++    expect(summary(b).at(-1)).toMatch(/ exit 0 landed 2/);
++    expect(fs.existsSync(path.join(b.board, '.git/backlog-fold.lock'))).toBe(false);
++  }, 120000);
++  it('FQ-N2: a lane refused at R5 is skipped and logged, exit 0; when the window lane leaves the window the next run folds it', () => {
++    const b = makeBoard();
++    const w = take(b, card(b, 'W'), 'w1'); write(w.wt, `${LD('w1')}/TASK`, `${w.task}\n`); work(w, { 'src/w.ts': 'w\n' });
++    { const e = backlog(b.board, ['task', 'edit', w.task, '-d', 'Files: src/y.ts, src/x.ts']); expect(e.status).toBe(0); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'w covers x'); }
++    closedLane(b); write(w.wt, `${LD('w1')}/in-out-code-review-p1.txt`, 'input\n');
++    const old = headOf(b.board);
++    const r = next(b);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(r.stderr).toMatch(/t1 skipped: R5: /);
++    expect(headOf(b.board)).toBe(old);
++    expect(summary(b).at(-1)).toMatch(/exit 0 landed 0; refused: t1: R5: /);
++    fs.rmSync(path.join(w.wt, `${LD('w1')}/in-out-code-review-p1.txt`));
++    const s = next(b);
++    expect(s.status, s.stdout + s.stderr).toBe(0);
++    expect(summary(b).at(-1)).toMatch(/ exit 0 landed 1/);
++  }, 120000);
++  it('FQ-N3: a MERGE_HEAD on the board means no start: exit 3, nothing merged, the reason and its age in the summary line', () => {
++    const b = makeBoard(); closedLane(b); const old = headOf(b.board);
++    fs.writeFileSync(path.join(b.board, '.git/MERGE_HEAD'), `${old}\n`);
++    const r = next(b);
++    expect(r.status, r.stdout + r.stderr).toBe(3);
++    expect(headOf(b.board)).toBe(old);
++    expect(summary(b).at(-1)).toMatch(/exit 3 landed 0; refused: N3: .*MERGE_HEAD exists \(\d+ s old\)/);
++  }, 60000);
++  it('FQ-N3b: board-ff.zsh on a board holding a MERGE_HEAD with its remote ahead changes neither HEAD, the index nor MERGE_HEAD', () => {
++    const b = makeBoard(); const l = closedLane(b);
++    const remote = path.join(b.base, 'remote.git'); G(b.base, 'clone', '-q', '--bare', b.board, remote);
++    const ahead = G(remote, 'commit-tree', 'HEAD^{tree}', '-p', 'HEAD', '-m', 'ahead').stdout.trim(); G(remote, 'update-ref', 'refs/heads/wf1/mb-rulings', ahead);
++    G(b.board, 'remote', 'add', 'origin', remote);
++    { const e = G(b.board, 'merge', '--no-ff', '--no-commit', l.branch); expect(e.status, e.stdout + e.stderr).toBe(0); }
++    const before = { head: headOf(b.board), index: G(b.board, 'diff', '--cached', '--name-only').stdout, mh: fs.readFileSync(path.join(b.board, '.git/MERGE_HEAD'), 'utf8') };
++    const r = run('zsh', ['-f', path.join(ROOT, 'scripts/board/board-ff.zsh')], { env: { ...b.env, BOARD_ROOT: b.board, BOARD_STATUS_FILE: path.join(b.base, 'ff-status.txt') } });
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect({ head: headOf(b.board), index: G(b.board, 'diff', '--cached', '--name-only').stdout, mh: fs.readFileSync(path.join(b.board, '.git/MERGE_HEAD'), 'utf8') }).toEqual(before);
++    expect(G(b.board, 'rev-parse', 'origin/wf1/mb-rulings').stdout.trim()).toBe(ahead);
++  }, 60000);
++  const pidStart = (pid: number) => run('ps', ['-o', 'lstart=', '-p', String(pid)]).stdout.trim();
++  it('FQ-N4: a held run lock (a live pid with its own start time) stops a second fold: exit 3 naming the pid and the age, for --next and --lane alike', () => {
++    const b = makeBoard(); closedLane(b); const old = headOf(b.board);
++    const lock = path.join(b.board, '.git/backlog-fold.lock'); fs.writeFileSync(lock, `${process.pid} ${pidStart(process.pid)}\n`);
++    const r = next(b);
++    expect(r.status, r.stdout + r.stderr).toBe(3);
++    expect(summary(b).at(-1)).toMatch(new RegExp(`refused: N4: the run lock .* is held by pid ${process.pid} \\(\\d+ s old\\)`));
++    const f = fold(b);
++    expect(f.status, f.stdout + f.stderr).toBe(3);
++    expect(f.stderr).toMatch(/N4: the run lock .* is held by pid/);
++    expect(headOf(b.board)).toBe(old); expect(fs.existsSync(lock)).toBe(true);
++  }, 60000);
++  it('FQ-N4b: an empty lock past the age, an unparseable lock past the age, and a live pid with a different start time are each taken over; a fresh empty lock is held', () => {
++    const b = makeBoard(); const lock = path.join(b.board, '.git/backlog-fold.lock');
++    const old = new Date(Date.now() - 5 * 60 * 1000);
++    for (const text of ['', 'garbage\n', `${process.pid} Mon Jan  1 00:00:00 2001\n`]) {
++      fs.writeFileSync(lock, text); if (!text.startsWith(String(process.pid))) fs.utimesSync(lock, old, old);
++      const r = next(b);
++      expect(r.status, `${JSON.stringify(text)}: ${r.stdout}${r.stderr}`).toBe(0);
++      expect(fs.existsSync(lock)).toBe(false);
++    }
++    fs.writeFileSync(lock, '');
++    expect(next(b).status).toBe(3);
++  }, 60000);
++  it('FQ-N5: a failed fold writes its marker once, backs out clean and stops (exit 1, the second lane untouched); the failed lane is skipped until its tip changes', () => {
++    const b = makeBoard(); const { n1, n2 } = twoClosed(b); const old = headOf(b.board);
++    fs.writeFileSync(path.join(b.flags, 'refuse'), '');
++    const r = next(b);
++    expect(r.status, r.stdout + r.stderr).toBe(1);
++    expect(stateOf(b).head).toBe(old); expect(stateOf(b).merge).toBe(false); expect(stateOf(b).status).toBe('');
++    const marker = path.join(folds(b), 'failed', `n2-${headOf(n2.wt).slice(0, 9)}.txt`);
++    expect(fs.existsSync(marker)).toBe(true);
++    expect(fs.readFileSync(marker, 'utf8')).toContain('HOOK: refused by the fixture pre-commit');
++    fs.rmSync(path.join(b.flags, 'refuse'));
++    const s = next(b);
++    expect(s.status, s.stdout + s.stderr).toBe(0);
++    expect(s.stdout).toMatch(/n2 skipped: it failed at its tip/);
++    expect(parents(b.board)).toEqual([old, headOf(n1.wt)]);
++  }, 120000);
++  const SUITE = (b: B) => path.join(b.base, 'Buildo-scratch/SUITE.lock');
++  it('FQ-N6: a station suite lock naming the board stops the start (exit 3, N6 after the fold\'s own prefix); one naming another worktree does not', () => {
++    const b = makeBoard(); closedLane(b); const old = headOf(b.board);
++    fs.mkdirSync(path.dirname(SUITE(b)), { recursive: true }); fs.writeFileSync(SUITE(b), `owner push-station suite abc1234 ${b.board} 2026-12-08T10:00:00\n`);
++    const r = next(b);
++    expect(r.status, r.stdout + r.stderr).toBe(3);
++    expect(r.stderr).toMatch(/^backlog-fold: refused: N6: a station run is in progress/m);
++    expect(headOf(b.board)).toBe(old);
++    fs.writeFileSync(SUITE(b), `owner push-station suite abc1234 ${path.join(b.base, 'elsewhere')} 2026-12-08T10:00:00\n`);
++    expect(next(b).status).toBe(0);
++  }, 120000);
++  it('FQ-N6b: an unreadable station lock and one not in the push station\'s form are refusals, not "no lock"', () => {
++    const b = makeBoard(); closedLane(b);
++    fs.mkdirSync(SUITE(b), { recursive: true });
++    const r = next(b); expect(r.status).toBe(3); expect(r.stderr).toMatch(/N6: the station lock .* cannot be read/);
++    fs.rmSync(SUITE(b), { recursive: true }); fs.writeFileSync(SUITE(b), 'someone else\n');
++    const s = next(b); expect(s.status).toBe(3); expect(s.stderr).toMatch(/N6: the station lock .* is not in the form/);
++  }, 60000);
++  it('FQ-N7: the launchd job runs --next every 1200 s with node@24, not at load, with PATH holding node@24/bin and /opt/homebrew/bin', () => {
++    const t = fs.readFileSync(path.join(ROOT, 'scripts/board/launchd/com.maxbld.board-fold.plist'), 'utf8');
++    expect(t).toContain('<key>ProgramArguments</key><array><string>/opt/homebrew/opt/node@24/bin/node</string><string>/Users/brettpreston_macmini/Buildo-wt-board/scripts/analysis/backlog-fold.mjs</string><string>--next</string></array>');
++    expect(t).toContain('<key>StartInterval</key><integer>1200</integer>');
++    expect(t).toContain('<key>RunAtLoad</key><false/>');
++    const env = /<key>EnvironmentVariables<\/key><dict><key>PATH<\/key><string>([^<]+)<\/string><\/dict>/.exec(t)?.[1] ?? '';
++    expect(env.split(':')).toEqual(expect.arrayContaining(['/opt/homebrew/opt/node@24/bin', '/opt/homebrew/bin']));
++  });
++  it('FQ-N8: the operator\'s STOP file means no start (exit 3, N8 with its age in the summary line)', () => {
++    const b = makeBoard(); closedLane(b); const old = headOf(b.board);
++    write(b.board, '.board/STOP', '');
++    const r = next(b);
++    expect(r.status, r.stdout + r.stderr).toBe(3);
++    expect(headOf(b.board)).toBe(old);
++    expect(summary(b).at(-1)).toMatch(/refused: N8: the operator's hold file .*STOP exists \(\d+ s old\)/);
++  }, 60000);
++  it('FQ-N9: --next --dry-run prints the plan and writes nothing (no output file, no summary line, no lock)', () => {
++    const b = makeBoard(); closedLane(b); const before = stateOf(b);
++    const r = next(b, ['--dry-run']);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(r.stdout).toContain('dry run: nothing written');
++    expect(fs.existsSync(folds(b))).toBe(false);
++    unchanged(b, before);
++    expect(next(b, ['--lane', 't1']).status).toBe(2);
++  }, 60000);
++  it('FQ-N10: a modified docs/reports/reviews file at start gives exit 3 with R2 named in the summary line', () => {
++    const b = makeBoard(); write(b.board, 'docs/reports/reviews/task-9/seat.md', 'seat\n'); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'a review file');
++    closedLane(b); write(b.board, 'docs/reports/reviews/task-9/seat.md', 'edited\n');
++    const r = next(b);
++    expect(r.status, r.stdout + r.stderr).toBe(3);
++    expect(summary(b).at(-1)).toMatch(/exit 3 landed 0; refused: R2: .*docs\/reports\/reviews\/task-9\/seat\.md/);
++  }, 60000);
++  it('FQ-N11: a child that runs past its bound is ended (TIMEOUT), the merge backed out, the marker written and the lock released (exit 1)', async () => {
++    const b = makeBoard(); const l = closedLane(b); const before = stateOf(b);
++    fs.writeFileSync(path.join(b.flags, 'gen-new'), '');
++    const m = await import(SCRIPT) as { foldNext: (a: { board: string; childMaxMs: { child: number; commit: number } }) => Promise<number> };
++    const keep = { HOME: process.env.HOME, FLAGS: process.env.FLAGS, STUB_LOG: process.env.STUB_LOG };
++    Object.assign(process.env, { HOME: b.base, FLAGS: b.flags, STUB_LOG: b.env.STUB_LOG });
++    let code: number;
++    try { code = await m.foldNext({ board: b.board, childMaxMs: { child: 1000, commit: 60000 } }); } finally { for (const [k, v] of Object.entries(keep)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
++    expect(code).toBe(1);
++    unchanged(b, before);
++    expect(fs.existsSync(path.join(b.base, 'Buildo-scratch/folds/failed', `t1-${headOf(l.wt).slice(0, 9)}.txt`))).toBe(true);
++    expect(fs.existsSync(path.join(b.board, '.git/backlog-fold.lock'))).toBe(false);
++  }, 60000);
++  it('FQ-O: the dated output file holds every child\'s argv, exit code and full output (a failing check\'s text included); a --lane live run writes the same file', () => {
++    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1'); work(l, { 'src/x.ts': '2\n', [SCHEMA_MD]: 'REPORT lane\n' }); close(l);
++    fs.writeFileSync(path.join(b.flags, 'check-fail-report-capture'), '');
++    const r = next(b);
++    expect(r.status, r.stdout + r.stderr).toBe(1);
++    const text = dated(b).join('\n');
++    expect(text).toContain('$ npx tsx scripts/surfaces/report-capture.ts --check\nexit 1\n');
++    expect(text).toContain('report-capture: check FAIL');
++    expect(text).toContain('$ node scripts/surfaces/_schema/seed-report-v2.mjs --write\nexit 0');
++    const c = makeBoard(); closedLane(c);
++    expect(fold(c).status).toBe(0);
++    expect(dated(c).join('\n')).toContain('$ git commit -F -\nexit 0');
++  }, 120000);
++  it('FQ-O2: a run where every candidate is refused (R6 for each) writes the dated file and names each reason in the summary line', () => {
++    const b = makeBoard(); const n1 = take(b, card(b, 'A'), 'n1'); const n2 = take(b, card(b, 'B'), 'n2');
++    work(n1, { 'src/n1.ts': '1\n' }); work(n2, { 'src/n2.ts': '1\n' }); close(n1); close(n2);
++    for (const t of [n1.task, n2.task]) backlog(b.board, ['task', 'edit', t, '--append-notes', 'a board note']);
++    G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'board notes');
++    const r = next(b);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(dated(b).length).toBe(1);
++    const line = summary(b).at(-1) ?? '';
++    expect(line).toMatch(/landed 0; refused: n\d: R6: .* \| n\d: R6: /);
++  }, 120000);
++});
++
++// task-527 E4 (RR-0945 item 3): after the merge began, a fold failure prints a hand step only in four named cases
++describe('task-527 E4: no fold failure after the merge began prints a hand step but the four named cases', () => {
++  const ALLOWED = [/recover by hand with a corrective merge commit of the same form/, /git merge concluded on its own .*recover by hand/, /the merge was concluded by something else .*recover by hand/, /a person's edit on merged path\(s\) outside the generated set blocks the abort: .*recover by hand/];
++  it('FQ-E4: every exit-1 run of this file prints "by hand" only on the four lines named; every "by hand" text of the source is one of them or an exit-3 refusal (R5, R6, R7, R9)', () => {
++    expect(FAILS.length).toBeGreaterThan(5);
++    expect(FAILS.flatMap((s) => s.split('\n')).filter((l) => l.includes('by hand') && !ALLOWED.some((re) => re.test(l)))).toEqual([]);
++    expect(FAILS.some((s) => ALLOWED[3]!.test(s))).toBe(true);
++    const src = fs.readFileSync(SCRIPT, 'utf8').split('\n').filter((l) => l.includes('by hand') && !/^\s*\/\//.test(l));
++    const SRC = [/recover by hand with a corrective merge commit of the same form/, /git merge concluded on its own.*recover by hand/, /the merge was concluded by something else.*recover by hand/, /blocks the abort: .*recover by hand/, /\bR[5679]: /];
++    expect(src.filter((l) => !SRC.some((re) => re.test(l)))).toEqual([]);
++  });
++});
+diff --git a/src/tests/backlog/backlog-lane.logic.test.ts b/src/tests/backlog/backlog-lane.logic.test.ts
+index 572e2ce6b79c12ad0fa98d391f61efc4d60dfd5f..7af14d10558425510d90cdb64ddf2bee077abe2d 100644
+--- a/src/tests/backlog/backlog-lane.logic.test.ts
++++ b/src/tests/backlog/backlog-lane.logic.test.ts
+@@ -399,6 +399,7 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
+       expect(e).toContain('Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file');
+       expect(e).toContain('the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names');
+       expect(e).not.toContain('makes the board merges into the lane');
++      expect(e).toContain('of a board commit the orchestrator names, and its proving merge comes before its last station run; a later merge needs a new close (RR-0820'); // task-527 section 4 (d)
+       expect(e).toContain('Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed');
+       expect(e).toContain('node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>');
+       expect(e).toContain('Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary');
+@@ -410,6 +411,7 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
+     expect(note).toContain('the orchestrator sends rulings as text and makes the board merges into the lane;');
+     expect(note).toContain('RR-0820');
+     expect(note).toContain('the lane makes the board merges into its own worktree, of a board commit the orchestrator names');
++    expect(note).toContain('Dated note 2026-12-08 (M-246, prior text kept; task-527, lane mctools527;'); expect(note).toContain('and its proving merge comes before its last station run; a later merge needs a new close'); // task-527 section 4 (d)
+   });
+   // task-509 C2 (plan section 1(c)): the merge sentence of Spec 137 7.4 is a line of every brief; one parity assertion reads it from 7.4, so the two copies cannot drift
+   it('L3: every brief, build or record-only, holds the 7.4 merge sentence, read from Spec 137', () => {
+diff --git a/src/tests/backlog/check-lane-close.logic.test.ts b/src/tests/backlog/check-lane-close.logic.test.ts
+index 860f2342a09c4e0ef1bfac0c6371a0795be3aee3..2517d69e3b15d9f3787e3f006064212a27ac5f8b 100644
+--- a/src/tests/backlog/check-lane-close.logic.test.ts
++++ b/src/tests/backlog/check-lane-close.logic.test.ts
+@@ -76,6 +76,7 @@ type Opts = {
+   split?: { max: number; skip?: string; alter?: (diff: string) => string; lens?: boolean; plain?: boolean };
+   tagAtHead?: string; folded?: boolean; afterFold?: Record<string, string>; beforeType?: string; noBoard?: boolean; finalTaskPath?: string; laneDelete?: string[]; otherType?: string; otherAssignees?: string[]; diffCfg?: string[]; finalMilestone?: string; finalFiles?: string;
+   // task-399 outcome records: triage text builder (default: fixed with the lane commit, ruling for a CONFLICT), Final Summary (default: the exact block; false: none), the lens line, a prior round line, a revert commit, the other task
++  board?: Record<string, string>; boardCard?: 'edit' | 'rename'; // task-527: commits on wf2/board after the lane work (files, or the card edited or renamed)
+   mergeHead?: 'same' | 'other'; // task-453 S3: .git/MERGE_HEAD names a commit whose task file blob is the staged one (same) or the launch commit (other)
+   triage?: (c: TriageCtx) => string; summary?: false | ((block: string[]) => string[]); finding?: string; priorRound?: boolean; priorLine?: string; valMarker?: boolean; revertLane?: boolean; otherStatus?: string; otherExtra?: string; cli?: boolean; noDecision?: boolean; notesBlock?: boolean;
+   // task-438: eng adds the engineering list; engAs names its output files by that seat (default engineering); engTpl is the template its REVIEW header names; noEngBase leaves lens-engineering.md out
+@@ -136,6 +137,13 @@ function scenario(o: Opts = {}) {
+   const laneWork = o.laneWork ?? { 'src/a.ts': `${AFILE}// lane work\n` };
+   if (Object.keys(laneWork).length || o.laneDelete) { for (const [f, t] of Object.entries(laneWork)) w(f, t); for (const p of o.laneDelete ?? []) fs.rmSync(path.join(d, p)); g('add', '-A'); g('commit', '-qm', 'lane work'); }
+   const laneSha = g('rev-parse', 'HEAD').stdout.trim();
++  if (o.board || o.boardCard) {
++    const bw = tmp('lcb'); g('worktree', 'add', '-q', bw, 'wf2/board'); const gb = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: bw });
++    for (const [f2, t2] of Object.entries(o.board ?? {})) { fs.mkdirSync(path.dirname(path.join(bw, f2)), { recursive: true }); fs.writeFileSync(path.join(bw, f2), t2); }
++    if (o.boardCard === 'edit') fs.appendFileSync(path.join(bw, TASK), '\nan orchestrator note on the board\n');
++    if (o.boardCard === 'rename') gb('mv', TASK, 'backlog/tasks/task-7 - Renamed.md');
++    gb('add', '-A'); gb('commit', '-qm', 'board moves on');
++  }
+   if (o.revertLane) g('commit', '--allow-empty', '-qm', `Revert lane work\n\nThis reverts commit ${laneSha}.`);
+   if (o.tagAtHead) g('tag', o.tagAtHead);
+   if (o.folded) g('branch', '-f', 'wf2/board', 'HEAD');
+@@ -2026,3 +2034,68 @@ describe('task-498 round 2: the Validation default and the lens-input helper', (
+     }
+   });
+ });
++
++// task-527 section 3 (RR-0936 item 3, grounder point 5): a lane's close proves its fold. Unless the board ref is an ancestor of HEAD, foldProof (backlog-fold.mjs, the R9 and R6 code
++// planFold uses) refuses a merge-tree conflict with the board head outside the generated set, a both-sides authored change, and a card edited on the board since the branch point
++describe('close check: the close proves the fold (task-527 section 3)', () => {
++  const PROOF = /the close proves the fold/;
++  it('FC1: the board changed the line of src/a.ts the lane changed: refused, naming the path, the board sha and the remedy', () => {
++    const r = scenario({ board: { 'src/a.ts': `${AFILE}// board work\n` } });
++    refused(r, /the close proves the fold .*R9: the merge conflicts outside the generated set: src\/a\.ts.*merge the board into the lane, then close again/);
++  });
++  it('FC2: a board change to a generated file only (the rule-lists page) and to another hand file is accepted', () => {
++    const r = scenario({ board: { 'docs/reports/generated/rule-lists-by-kind.md': 'regenerated on the board\n', 'src/long.ts': 'export const board = 1;\n' } });
++    expect(r.status, r.stderr).toBe(0);
++    expect(r.stderr).not.toMatch(PROOF);
++  });
++  it('FC3: HEAD already contains the board: no proof is run, the close passes', () => {
++    const r = scenario({ folded: true });
++    expect(r.status, r.stderr).toBe(0);
++    expect(r.stderr).not.toMatch(PROOF);
++  });
++  it('FC4: the card was edited on the board since the branch point: refused as R6', () => {
++    const r = scenario({ boardCard: 'edit' });
++    refused(r, /the close proves the fold .*R6: task-7 was edited on the board after the branch point.*merge the board into the lane, then close again/);
++  });
++  it('FC5: a fold-merge commit (the staged task file is MERGE_HEAD\'s blob) is skipped, so a board conflict does not refuse it', () => {
++    const r = scenario({ board: { 'src/a.ts': `${AFILE}// board work\n` }, mergeHead: 'same' });
++    expect(r.stderr).not.toMatch(PROOF);
++  });
++  it('FC6: a lane cut from an older board with no conflict and no card edit still closes', () => {
++    const r = scenario({ board: { 'docs/b.md': '# B\nlater board text\n' } });
++    expect(r.status, r.stderr).toBe(0);
++  });
++  type FP = (a: { cwd: string; head: string; tip: string; cardRel: string }) => string | null;
++  const proofRepo = () => {
++    const d = tmp('fp'); const g = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: d });
++    const w = (f: string, t: string) => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), t); };
++    g('init', '-q', '.'); w(TASK, 'card\n'); w('src/a.ts', 'a\n'); g('add', '-A'); g('commit', '-qm', 'base'); g('branch', 'board');
++    w('src/a.ts', 'lane\n'); g('add', '-A'); g('commit', '-qm', 'lane');
++    return { d, g, w };
++  };
++  it('FC7: the board renamed the card since the branch point: foldProof refuses it as edited (and the close is refused)', async () => {
++    const { foldProof } = await import(path.join(ROOT, 'scripts/analysis/backlog-fold.mjs')) as { foldProof: FP };
++    const { d, g } = proofRepo();
++    const bw = tmp('fpb'); g('worktree', 'add', '-q', bw, 'board');
++    run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'mv', TASK, 'backlog/tasks/task-7 - Renamed.md'], { cwd: bw }); run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'rename'], { cwd: bw });
++    expect(foldProof({ cwd: d, head: 'board', tip: 'HEAD', cardRel: 'backlog/tasks/task-7 - Renamed.md' })).toMatch(/R6: .*was edited on the board after the branch point/);
++    expect(foldProof({ cwd: d, head: 'board', tip: 'HEAD', cardRel: 'backlog/tasks/task-9 - None.md' })).toMatch(/R6: .*cannot be read at the board head .*fail closed/);
++    expect(scenario({ boardCard: 'rename' }).status).toBe(1);
++  });
++  it('FC8: the proof runs with GIT_INDEX_FILE set, as in the hook, and answers from the lane (no conflict here, a conflict when the board edits the same line)', () => {
++    const { d, g, w } = proofRepo();
++    const call = (env: Record<string, string>) => run('node', ['--input-type=module', '-e', `import { foldProof } from ${JSON.stringify(path.join(ROOT, 'scripts/analysis/backlog-fold.mjs'))}; process.stdout.write(String(foldProof({ cwd: process.cwd(), head: 'board', tip: 'HEAD', cardRel: ${JSON.stringify(TASK)} })));`], { cwd: d, env });
++    const bogus = { GIT_INDEX_FILE: path.join(d, '.git/no-such-index'), GIT_DIR: path.join(d, '.git') };
++    expect(call(bogus).stdout).toBe('null');
++    const bw = tmp('fpb'); g('worktree', 'add', '-q', bw, 'board'); fs.writeFileSync(path.join(bw, 'src/a.ts'), 'board\n'); run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qam', 'board'], { cwd: bw });
++    w('unrelated.txt', 'x\n');
++    const a = call({}); const b = call(bogus);
++    expect(a.stdout).toMatch(/R9: the merge conflicts outside the generated set: src\/a\.ts/);
++    expect(b.stdout).toBe(a.stdout);
++  });
++  it('FQ-CIRC: the two modules load in either order, and backlog-fold.mjs holds no static import of check-lane-close.mjs', () => {
++    const fold = path.join(ROOT, 'scripts/analysis/backlog-fold.mjs'); const clc = path.join(ROOT, 'scripts/hooks/check-lane-close.mjs');
++    for (const [x, y] of [[fold, clc], [clc, fold]]) { const r = run('node', ['--input-type=module', '-e', `await import(${JSON.stringify(x)}); await import(${JSON.stringify(y)}); process.stdout.write('ok');`], { cwd: tmp('circ') }); expect(r.stdout, r.stderr).toBe('ok'); }
++    expect(fs.readFileSync(fold, 'utf8')).not.toMatch(/^import [^\n]*check-lane-close\.mjs/m);
++  });
++});
+

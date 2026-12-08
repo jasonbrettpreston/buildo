@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools527'
 created_date: '2026-12-08T17:22:00Z'
-updated_date: '2026-12-08T20:16:00Z'
+updated_date: '2026-12-08T20:41:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -492,4 +492,6 @@ Dated note 2026-12-08 (operator feedback, verbatim: 'how do you stay on track an
 2026-12-08 commit 4 landed 0ae137d7e (protected path, its own commit: the close proves the fold; red: red-4.out, 4 failed (FC1, FC4, FC7, FC8); green: green-4.out, 413 passed). Commit 5: practice 1 in Spec 137 (note on 137_mcqueue.md:154) and in the brief (backlog-lane.mjs:168), L2 gains the assertions.
 
 2026-12-08 commit 5 landed 5036f0d13 (practice 1 in Spec 137 and the brief; red: red-5.out, L2 failed; green: green-5.out, 132 passed). Review range measured before the station: check-lane-close.mjs --review-diff task-527 = 138,742 characters (8 files: code and spec 71,223, tests 67,505), under the 160,000 stop; nothing moved to task-528.
+
+2026-12-08 review round 1 inputs: STATION PASS afaa2c981; context-r3.md; code-review lens in two parts (lens-input), 13 findings (p1: 6, p2: 7) listed in docs/reports/lanes/2026-12-08/mctools527/FINDINGS.md. Grounder owed: a separate grounder rules every finding in docs/reports/lanes/2026-12-08/mctools527/GROUNDER.md; the lane rules none.
 <!-- SECTION:NOTES:END -->

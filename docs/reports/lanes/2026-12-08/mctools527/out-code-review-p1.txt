@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T20:38:00.507Z file_sha256=67a9800de7b488ab970f212298a9c19be85ffc98bade58d6f363f85f4e92e96c prompt_sha256=438aa7d28b4b8ab5cea234456f51211de650c8dbee72ca130b00637da2067b70
+🔍 Lens review of docs/reports/lanes/2026-12-08/mctools527/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — scripts/hooks/check-lane-close.mjs:1108 "const proof = foldProof({ cwd: process.cwd(), head: boardRef, tip: 'HEAD', cardRel: boardFile })" — boardFile is nullable, the line above it reads "const lx = git(['show', `${L}:${boardFile ?? mv.f}`]);", so when it is null foldProof resolves 'HEAD:null', finds no blob and returns the fail-closed R6 refusal ("its card null cannot be read") for every such close — pass `cardRel: boardFile ?? mv.f`, as the neighbouring line already does.
+
+BUG severity=MED — scripts/analysis/backlog-fold.mjs:476 "if (!m) { if (now - (fs.existsSync(p) ? fs.statSync(p).mtimeMs : 0) <= LOCK_STALE_MS) return" — a lock written as `${process.pid} ${startOf(process.pid)}` with an empty start time (ps failed) never matches /^(\d+) (.+)$/, so a live holder's lock is treated as unreadable and removed once older than LOCK_STALE_MS, letting two folds run at once — when the pid parses but the start time is empty, treat the lock as held while the pid is alive instead of taking it over.
+
+DEFER severity=MED — scripts/analysis/backlog-fold.mjs "live.lanes.filter((l) => l.stage === 'closed, fold owed')" — this stage string is defined only in liveLanes (cannot see it), and the spec text in this same change calls the same state "closed with the fold owed" (137_mcqueue.md 7.5), so a literal mismatch makes --next select no candidates, fold nothing and exit 0 with only the summary line, a silent dead branch — verify the literal against liveLanes and log the candidate count in the summary so an empty selection is visible.
+
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "for (const o of state.out) lines.push(o);" — it runs only after `await landPlan(...)` resolves, so when landPlan throws the `finally { lock.release(); writeRun({ when, lines, seen: true, summary: null }); }` writes the dated file without any child output, losing exactly the output needed to diagnose the throw — copy state.out into lines inside the finally before writeRun.
+
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "a person's edit on merged path(s) outside the generated set blocks the abort: ${ab.blocking.join(', ') || '(none named)'}" — abortOwn also returns a non-zero status when its own `git add -A -- ...mine` fails, and the message then blames "a person's edit" with "(none named)", sending the operator after the wrong cause — distinguish abortOwn's add failure (git add path) from the merge --abort refusal before printing that line.
+
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "the fold a lane's close proves, read-only, with every git call through gitIn" — foldProof goes through mergeRefusal which runs "git merge-tree --write-tree", and that writes tree objects, so the close check is not read-only and now runs a full merge-tree on every commit through the pre-commit hook while the board head is not an ancestor of HEAD — either drop the read-only claim or use the non-writing merge-tree form, and note the per-commit cost (107-conflict case in this card).
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- check-lane-close passes the nullable boardFile straight into foldProof, which fails closed and refuses every close whose card path came from mv.f
+- takeLock takes over a live fold's lock after 60 s whenever the holder's ps start time could not be read
+- the 'closed, fold owed' stage literal is unverified and, if it differs from liveLanes' value, --next becomes a silent no-op that exits 0
+
+---
+⏱  170348ms (170.3s)
+📊 Tokens — total: 66572, input: 25589, output: 40983, reasoning: 40104
