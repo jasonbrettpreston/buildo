@@ -7,6 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-12-08T17:22:00Z'
+updated_date: '2026-12-08T17:35:00Z'
 labels:
   - LANE-TOOLS
 dependencies: []
@@ -57,4 +58,6 @@ Files: scripts/analysis/backlog-fold.mjs, src/tests/backlog/backlog-fold.logic.t
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-08 (orchestrator; a proposal for the planner and the plan grounder to rule, not part of the approved draft): on 2026-12-08 a re-pointed plan review file for task-519 could not be placed: save-report refuses an existing name (trap 11) and the session may not copy it by hand; the operator placed it (RR-0941, commit 649103546), and a re-made single lens then needed a whole new round. Consider whether this card, or a later one, gives the review tool a step that re-points moved cites and re-makes one lens after a fold. Operator on closing, verbatim: 'the lane is responsible for folding' (RR-0931).
+
+Dated note 2026-12-08 (operator feedback, verbatim: 'how do you stay on track and follow your own rules above - most likely you will forget about this in 10 minutes and then make the same mistake - does the tooling card runnning help with this.' and, on a saved note as the answer: 'the memory wouldn't help at all - please !!'). The orchestrator's reading, for the planner and the plan grounder to rule, not yet approved scope: the practices that failed today must be enforced by the tools, not remembered. Proposed as acceptance items: (E1) after each landing the fold itself runs the launch dry run on every waiting card that has a review folder and writes the result (card, refusal count, first refusal) into the board status file, so the true state is printed, never recalled; (E2) the refresh of a waiting plan's records is a tool step (plan-prep refresh, route grounder Sonnet-Route-P519), run by the fold, with moved cites done mechanically and only a changed rule list's new findings sent to a grounder; (E3) the launch output prints the push state and the waiting cards' state so a launch is never reported ready without them; (E4) no step of a fold, a refresh or a placement needs a file copied by hand. Measured today: four folds made the gate refuse tasks 519 (43 lines), 521 (48), 485 (32), 132 (21).
 <!-- SECTION:NOTES:END -->
