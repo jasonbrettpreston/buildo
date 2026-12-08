@@ -359,7 +359,9 @@ describe('MF-48 mobile REPORT props goldens', () => {
     const count = v.sections.find((s) => s.id === 'o1')!.parts.find((p) => p.role === 'size.count')!;
     count.kind = 'value';
     count.text = '3';
-    expect(refs(reportProps(v).page, 'part').filter((r) => r.endsWith('.size.count'))).toHaveLength(1);
+    // task-522 (MF-127 commit 2, dated 2026-12-07): Options 1 and 2 serve their filled count chip now, so the planted o1 chip is counted on o1 alone; prior pin:
+    // every served size.count ref (only the planted one was served).
+    expect(refs(reportProps(v).page, 'part').filter((r) => r.startsWith('o1.') && r.endsWith('.size.count'))).toHaveLength(1);
     const wide = { ...v, layout: { ...v.layout, details: 'expanded' } };
     expect(refs(reportProps(wide).page, 'part').filter((r) => r.endsWith('.size.count'))).toEqual([]);
     expect(() => reportProps({ ...v, layout: { ...v.layout, details: 'weird' } })).toThrow('ReportBinding: unknown layout details weird');

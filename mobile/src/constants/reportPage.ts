@@ -144,12 +144,17 @@ export const REPORT_PAGE_LAYOUT = {
   panelH: 'my-[4px] text-[14px] leading-[20px] font-semibold text-report-muted',
   panelP: 'mb-[4px] text-[14px] leading-[20px] font-normal text-report-muted',
   panelH5: 'mb-2 mt-4 text-[13px] leading-[18px] font-semibold uppercase tracking-wider text-report-soft',
-  panelNotes: 'text-[14px] leading-[20px] font-normal text-report-ink',
+  // task-522 (MF-127 commit 2): a numbered note row of the size sheet (the marker, then the note text, which takes the rest of the row and wraps).
+  panelNotes: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
+  noteRow: 'flex-row items-start gap-[6px] py-[2px]',
+  noteMarker: 'text-[14px] leading-[20px] font-normal text-report-ink tabular-nums',
   panelNote: 'mb-[8px] text-[13px] leading-[18px] font-normal text-report-quiet',
   panelVer: 'mt-[10px] text-[13px] leading-[18px] font-normal text-report-soft',
   row: 'flex-row justify-between gap-[12px] border-b border-report-line py-[8px]',
   rowLabel: 'flex-1 text-[14px] leading-[20px] font-normal text-report-muted',
   rowValue: 'text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums',
+  // task-522 (MF-127): the sub text under a size-sheet row value (Front yard "(estimated)"), wrapping under the number at 375 px.
+  rowSub: 'text-right text-[12px] leading-[16px] font-normal text-report-quiet',
   hide: 'mb-[8px] mt-[12px] min-h-[44px] w-full rounded-[12px] border border-report-line bg-transparent h-auto shadow-none opacity-100 active:bg-report-line',
   hideText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
   // the variables box

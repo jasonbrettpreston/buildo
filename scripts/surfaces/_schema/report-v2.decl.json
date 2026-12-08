@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "04710effaf394be2"
+    "inputs_sha256_16": "2ef633763694b4a7"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -76,6 +76,16 @@
           "source": "bylaw_resolution_lots:resolved_at",
           "render": "rendered",
           "note": "MF-106: the report footer Data as of date (RR-0661 Q2), formatted by the producer (rule data_date); no by-law results row sends no value"
+        },
+        {
+          "path": "parcel.bylaw_results.bylaw_version",
+          "name": "bylaw_version",
+          "label": "By-law data version",
+          "type": "text",
+          "status": "live",
+          "source": "bylaw_resolution_lots:table_version",
+          "render": "rendered",
+          "note": "MF-127: the Options 1 and 2 size sheet version line (Calculated <date> · by-law data version <first 8 hex>), formatted by the producer (rule version_line) with resolved_at of the same row; no by-law results row sends no value"
         }
       ]
     },

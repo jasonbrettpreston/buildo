@@ -251,7 +251,9 @@ describe('C5 a gated lot is the deliberate all-not-evaluated page', () => {
     const r = (await computeCustomerPageResponse(REF)) as { values: Json; not_evaluated: string[] };
     expect(r).not.toBeNull();
     expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
-    expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason'))).toEqual([]);
+    // task-522 (MF-127 commit 1, dated 2026-12-07): the size-sheet lot rows (Heritage, Ravine, Corner) and the version line are lot facts, sent on a gated or
+    // not-evaluated option too (no option number); prior filter: every option key but the reason.
+    expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason') && !/\.(row\.(heritage|ravine|corner)|size\.ver)$/.test(k))).toEqual([]);
   }, SLOW);
 });
 

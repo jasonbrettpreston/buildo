@@ -18,7 +18,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useHeart, useTrackedLotWrites } from '@/hooks/useTrackedLots';
 import { ReportPageHost, REPORT_UI } from '@/components/surfaces/ReportPageHost';
 import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
-import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, type HeartState, type LifecycleState, type PageView } from '@/components/surfaces/ReportBinding';
+import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, reportProps, type HeartState, type LifecycleState, type PageView, type PropsNode } from '@/components/surfaces/ReportBinding';
 import { ReportPageViewSchema } from '@/lib/schemas';
 
 // The published mock has no __esModule flag, so its `default` is spread under one for the default import.
@@ -88,10 +88,11 @@ describe('MF-48 behaviour (parity with the web ReportPageToggles)', () => {
   it('See details opens its panel, the other panel of the option closes, the label flips, Hide details closes; o2 is not affected', () => {
     show('page_v21');
     expect(screen.queryByTestId('report-o1-size-panel')).toBeNull();
-    expect(label('report-o1-size-open')).toBe('See details');
+    // task-522 (MF-127 commit 2, dated 2026-12-07): the button carries the served count chip (17 rows and 4 notes on the v21 exception lot); prior pin 'See details'.
+    expect(label('report-o1-size-open')).toBe('See details|21');
     fireEvent.press(screen.getByTestId('report-o1-size-open'));
     expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
-    expect(label('report-o1-size-open')).toBe('Hide details');
+    expect(label('report-o1-size-open')).toBe('Hide details|21'); // task-522 commit 2 (dated 2026-12-07): + the chip; prior pin 'Hide details'
     expect(screen.getByTestId('report-o1-size-open').props.accessibilityState).toMatchObject({ expanded: true });
     fireEvent.press(screen.getByTestId('report-o1-cost-open'));
     expect(screen.queryByTestId('report-o1-size-panel')).toBeNull();
@@ -430,5 +431,115 @@ describe('task-518 About this lot and the footer on the phone', () => {
     const parsed = ReportPageViewSchema.parse(view('page_v21'));
     const lot = parsed.sections.find((s) => s.id === 'lot');
     expect(lot?.parts.filter((p) => p.brief === 'F2.1').map((p) => [p.role, p.kind, p.text])).toEqual([['row.source', 'content', 'City lot record']]);
+  });
+});
+
+// task-522 (MF-127 commit 1, dated 2026-12-07; RR-0867 item 3 and RR-0794 as a Reading of draft v3): the Options 1 and 2 size sheet on the phone. The
+// "(estimated)" sub part sits under the Front yard value in the same row (joined by brief only); the k-th label keeps the k-th value; the tiles read
+// "Cost to Build" and "(estimate)"; a closed panel with a sub part builds without throwing (the totality walk).
+describe('task-522 the Options 1 and 2 size sheet rows (phone)', () => {
+  const texts = (id: string): string[] => within(screen.getByTestId(id)).getAllByText(/.+/).map((t) => String(t.props.children));
+  it('the tiles read Cost to Build and (estimate)', () => {
+    show('page_v21');
+    // the pending cost badge is drawn first; the label and its sub-line follow it
+    for (const o of ['o1', 'o2']) { const t = texts(`report-${o}-cost-tile`); const i = t.indexOf('Cost to Build'); expect(t.slice(i, i + 2)).toEqual(['Cost to Build', '(estimate)']); }
+  });
+  it('the open sheet: the three lot rows first, Front yard then (estimated), Buildable width after Footprint, no Front setback, the version line', () => {
+    show('page_v21');
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    const t = texts('report-o1-size-panel');
+    const at = (s: string): number => t.indexOf(s);
+    expect(at('Heritage')).toBeLessThan(at('Max build size'));
+    expect([at('Heritage') < at('Ravine protection area'), at('Ravine protection area') < at('Corner lot')]).toEqual([true, true]);
+    expect(t[at('Front yard') + 2]).toBe('(estimated)');
+    expect(t[at('Footprint') + 2]).toBe('Buildable width');
+    expect(t).not.toContain('Front setback');
+    expect(t).toContain('Calculated 11 Nov 2026 · by-law data version 4e7ea5d1');
+  });
+  it('a sub part never shifts the k-th label and k-th value pairing of later rows', () => {
+    show('page_v21');
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    const t = texts('report-o1-size-panel');
+    // the row after Front yard (value, "(estimated)") is Rear setback with its own value, not "(estimated)"
+    expect(t[at(t, 'Front yard') + 3]).toBe('Rear setback');
+    expect(t[at(t, 'Rear setback') + 1]).not.toBe('(estimated)');
+  });
+  it('the closed panel with a sub part builds without throwing; the view schema keeps role and brief of the new parts', () => {
+    expect(() => show('page_v21')).not.toThrow();
+    const v = ReportPageViewSchema.parse(view('page_v21'));
+    const o1 = (v.sections as Array<{ id: string; parts: Array<{ role: string; brief: string }> }>).find((s) => s.id === 'o1');
+    expect(o1?.parts.filter((p) => p.role === 'size.row.sub').map((p) => p.brief)).toEqual(['B9.14.1']);
+  });
+});
+const at = (t: string[], s: string): number => t.indexOf(s);
+
+// task-522 (MF-127 commit 2, dated 2026-12-07; RR-0794 and RR-0867 item 3 as a Reading of draft v3 B-current.html:1810 and :1845): the size sheet notes on
+// the phone are a numbered list (markers 1. to N., in the v3 order; the list role and the listitem role), the chip reads the bare count, and a closed panel
+// marks every note part (the totality walk).
+describe('task-522 commit 2 the Options 1 and 2 notes and count (phone)', () => {
+  const texts = (id: string): string[] => within(screen.getByTestId(id)).getAllByText(/.+/).map((t) => String(t.props.children));
+  const withO1 = (f: (ps: PageView['sections'][number]['parts']) => PageView['sections'][number]['parts']): PageView => {
+    const v = structuredClone(view('page_v21'));
+    const s = v.sections.find((x) => x.id === 'o1');
+    if (s) s.parts = f(s.parts);
+    return v;
+  };
+  it('the open o2 sheet: Notes (5), then markers 1. to 5. each before its note, in the v3 order; the chip reads 22', () => {
+    show('page_v21');
+    expect(texts('report-o2-size-open')).toContain('22');
+    fireEvent.press(screen.getByTestId('report-o2-size-open'));
+    const t = texts('report-o2-size-notes');
+    expect(t.filter((x, i) => i % 2 === 0)).toEqual(['1.', '2.', '3.', '4.', '5.']);
+    expect(t.filter((x, i) => i % 2 === 1)).toEqual([
+      'The front and rear walls are taken at the narrowest width of the lot.', 'The front yard depth is estimated; a survey confirms it.',
+      'The house is worked out as a simple box on the lot.', 'Storeys are counted from the height and a minimum ceiling height.',
+      'This lot is in zoning exception area x604; some of its rules may replace the base rules.',
+    ]);
+    expect(texts('report-o2-size-panel')).toContain('Notes (5)');
+  });
+  it('the notes container carries the role list and each note row the role listitem', () => {
+    show('page_v21');
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    const list = screen.getByTestId('report-o1-size-notes');
+    expect(list.props.role).toBe('list');
+    // round 1 fix (2026-12-08, out-code-review-p1#4; prior pin: at least 4): exactly 4, measured (one composite per note row; Notes (4) on the v21 o1 sheet).
+    expect(list.findAll((n) => n.props.role === 'listitem' && typeof n.type !== 'string').length).toBe(4);
+  });
+  // task-522 round 1 fix (dated 2026-12-08; output grounder Sonnet-Rule-O522, out-code-review-p1#1 and deviation 8): the binding header (every shown
+  // text is a ref, never a string) and Spec 136 fe.33 hold on the open size sheets, the note markers included: each marker is the content ref
+  // note.marker.<place>, and the six marker keys (the most notes one option carries is six) are in the slice with the texts 1. to 6.
+  it('LOCK: no Text child of the open o1 and o2 size sheets is a string; the markers are the content refs note.marker.0 to N-1, whose six keys are in the slice', () => {
+    const v = view('page_v21');
+    const walk = (n: unknown, f: (x: PropsNode) => unknown[]): unknown[] => {
+      if (typeof n !== 'object' || n === null || !('component' in n)) return [];
+      const x = n as PropsNode;
+      return [...f(x), ...(x.children as unknown[]).flatMap((c) => walk(c, f))];
+    };
+    const strings = (x: PropsNode): unknown[] => (x.component === 'Text' ? (x.children as unknown[]).filter((c) => typeof c === 'string') : []);
+    const markers = (x: PropsNode): unknown[] => (x.children as unknown[]).flatMap((c) => (typeof c === 'object' && c !== null && 'content' in c && String((c as { content: string }).content).startsWith('note.marker.') ? [(c as { content: string }).content] : []));
+    const expected: Record<string, string[]> = {
+      o1: ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3'],
+      o2: ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3', 'note.marker.4'],
+    };
+    for (const id of ['o1', 'o2']) {
+      const p = reportProps(v, { panel: { [id]: 'size' }, how: {} });
+      const trees = [p.page, p.sheet, p.detail];
+      expect([id, trees.flatMap((t) => walk(t, strings))]).toEqual([id, []]);
+      expect([id, trees.flatMap((t) => walk(t, markers))]).toEqual([id, expected[id]]);
+    }
+    expect(Object.fromEntries(Object.entries(REPORT_SLICE.content as Record<string, string>).filter(([k]) => k.startsWith('note.marker.')))).toEqual({
+      'note.marker.0': '1.', 'note.marker.1': '2.', 'note.marker.2': '3.', 'note.marker.3': '4.', 'note.marker.4': '5.', 'note.marker.5': '6.',
+    });
+  });
+  it('RED: a closed panel with two notes builds without throwing (every note part is marked, not the first only)', () => {
+    const v = withO1((ps) => ps.flatMap((p) => (p.role === 'size.panel.notes' ? [p, { ...p }] : [p])));
+    expect(() => render(<ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />)).not.toThrow();
+  });
+  it('a not-evaluated option with no worded reason marks no Notes heading and draws no notes list', () => {
+    const v = withO1((ps) => ps.filter((p) => p.role !== 'size.panel.notes' && p.role !== 'size.panel.notes_h'));
+    render(<ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    expect(texts('report-o1-size-panel').some((x) => x.startsWith('Notes ('))).toBe(false);
+    expect(screen.queryByTestId('report-o1-size-notes')).toBeNull();
   });
 });

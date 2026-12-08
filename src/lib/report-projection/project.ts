@@ -24,7 +24,7 @@
 import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
 import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
 import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
-import { CONFIDENCE_ORDER, DATA_DATE_RULE, NEIGHBOURS_RULE, PAGE_RULES, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES } from './format';
+import { CONFIDENCE_ORDER, DATA_DATE_RULE, EXCEPTION_NOTE_RULE, exceptionNote, NEIGHBOURS_RULE, PAGE_RULES, VERSION_RULE, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES, versionLine } from './format';
 import neighboursContract from '../../../scripts/surfaces/_schema/coa-neighbours-contract.json';
 import type { NeighbourResult } from './neighbours';
 import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
@@ -122,6 +122,13 @@ const NEIGHBOUR_CONTRACT = neighboursContract as unknown as { members: string[];
 const NEIGHBOUR_MEMBERS: readonly string[] = NEIGHBOUR_CONTRACT.members;
 /** task-506: the family options, the keys of the contract's option map, in its order: each gets the flag pair nbr_read_<o> / nbr_unread_<o>. */
 export const NEIGHBOUR_OPTIONS: readonly string[] = Object.freeze(Object.keys(NEIGHBOUR_CONTRACT.options));
+/** task-522 (MF-127): the options whose size sheet draws Front yard with "(estimated)": the flags yard_<o> of the page table's closed flag list, in its order. */
+const flagOptions = (prefix: string): readonly string[] => Object.freeze(((reportPage as unknown as { flags: string[] }).flags).flatMap((f) => (f.startsWith(prefix) ? [f.slice(prefix.length)] : [])));
+export const YARD_OPTIONS: readonly string[] = flagOptions('yard_');
+/** task-522 (MF-127 commit 2): the options whose size sheet carries the notes list: the flags sheet_<o>, reason_<o> and exception_<o> of the page table's
+ *  closed flag list, in its order; WIDTH_OPTIONS the options with the narrowest note (width_<o>: Option 2 only, draft v3 B-current.html:1845). */
+export const SHEET_OPTIONS: readonly string[] = flagOptions('sheet_');
+export const WIDTH_OPTIONS: readonly string[] = flagOptions('width_');
 
 const declFields = (): Json[] => {
   const out: Json[] = [];
@@ -156,10 +163,16 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
       if ((kind === 'coa_neighbours') !== (p.rule === NEIGHBOURS_RULE)) throw new Error(`MB-93: the ${NEIGHBOURS_RULE} rule binds the coa_neighbours source only, and that source only that rule (${p.field})`);
       if (kind === 'coa_neighbours' && !NEIGHBOUR_MEMBERS.includes(name)) throw new Error(`MB-93: page field ${p.field} names a coa_neighbours member the contract does not hold: ${name}`);
       // task-484 (MF-106, FE-64): the data_date rule and the by-law results source go together, each only with the other.
-      if ((kind === 'bylaw_resolution_lots') !== (p.rule === DATA_DATE_RULE)) throw new Error(`MB-93: the ${DATA_DATE_RULE} rule binds the bylaw_resolution_lots source only, and that source only that rule (${p.field})`);
+      // task-522 (MF-127, FE-64 dated note: the second member table_version): the guard is dispatched on rule: the source binds data_date or version_line
+      // only, data_date the column resolved_at only and version_line the column table_version only.
+      if ((kind === 'bylaw_resolution_lots') !== (p.rule === DATA_DATE_RULE || p.rule === VERSION_RULE)) throw new Error(`MB-93: the ${DATA_DATE_RULE} and ${VERSION_RULE} rules bind the bylaw_resolution_lots source only, and that source only those rules (${p.field})`);
+      if (p.rule === DATA_DATE_RULE && name !== 'resolved_at') throw new Error(`MB-93: the ${DATA_DATE_RULE} rule binds the column resolved_at only (${p.field})`);
+      if (p.rule === VERSION_RULE && name !== 'table_version') throw new Error(`MB-93: the ${VERSION_RULE} rule binds the column table_version only (${p.field})`);
+      // task-522 (MF-127 commit 2): the exception_note rule binds the parcels column exception_number only (the F13 value, filled into the note page text).
+      if (p.rule === EXCEPTION_NOTE_RULE && (kind !== 'parcels' || name !== 'exception_number')) throw new Error(`MB-93: the ${EXCEPTION_NOTE_RULE} rule binds the parcels column exception_number only (${p.field})`);
       if (kind !== 'user_input') {
         const rule = String(p.rule);
-        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE || rule === NEIGHBOURS_RULE;
+        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE || rule === VERSION_RULE || rule === EXCEPTION_NOTE_RULE || rule === NEIGHBOURS_RULE;
         if (!known) throw new Error(`MB-93: page field ${p.field} has a rule the preview cannot format: ${rule}`);
         if (rule === 'reason_text' && p.field !== 'permitted') throw new Error(`MB-93: the reason_text rule binds the permitted field only (${p.field})`);
       }
@@ -220,6 +233,12 @@ const STATUS_TEXT = (presentation as unknown as { status_text: Record<string, st
 /** task-484 (MF-106): the footer's Data as of page text; the producer fills {date} (FE-05: the server formats). */
 const DATA_AS_OF = String((presentation as unknown as { page: Record<string, string> }).page['footer.data_as_of'] ?? '');
 if (!DATA_AS_OF.includes('{date}')) throw new Error('MF-106: the page text footer.data_as_of has no {date}');
+/** task-522 (MF-127): the size sheet's version line page text; the producer fills {date} and {version} (FE-05: the server writes the line). */
+const SIZE_VER = String((presentation as unknown as { page: Record<string, string> }).page['panel.size.ver'] ?? '');
+if (!SIZE_VER.includes('{date}') || !SIZE_VER.includes('{version}')) throw new Error('MF-127: the page text panel.size.ver has no {date} or no {version}');
+/** task-522 (MF-127 commit 2; v3 wording, the default pending RR-0742 item 3): the size sheet's exception note page text; the producer fills {number}. */
+const NOTE_EXCEPTION = String((presentation as unknown as { page: Record<string, string> }).page['panel.note.exception'] ?? '');
+if (!NOTE_EXCEPTION.includes('{number}')) throw new Error('MF-127: the page text panel.note.exception has no {number}');
 /** task-506 (MF-110 stage 2; Spec 126 items 13, 17 and 18; RR-0667 DEFAULTS): the three answer sentences, the since slot and the family words, page
  *  texts the producer fills (FE-05: the server writes the sentence). Each sentence prints {reach} with {since} right after it (item 12: the reach and any
  *  date window are always printed). */
@@ -389,9 +408,22 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
       continue;
     }
     if (b.source.kind === 'bylaw_resolution_lots') {
+      if (b.rule === VERSION_RULE) {
+        // task-522 (MF-127): the size sheet's version line reads both columns of the lot's one by-law results row; either absent sends no value (the dash).
+        const line = versionLine(lot.columns.resolved_at, lot.columns.table_version, SIZE_VER, formatDateDmyFixed);
+        if (line !== null) values[b.key] = line;
+        continue;
+      }
       // task-484 (MF-106, FE-64; RR-0661 Q2): the lot's by-law results date in the footer; no results row (null) sends no value (the ruled dash).
       const date = formatDataDate(lot.columns[b.source.column], formatDateDmyFixed); // task-484 round 1 fix (G8-2): the report's D Mon YYYY form
       if (date !== null) values[b.key] = DATA_AS_OF.replace('{date}', () => date);
+      continue;
+    }
+    if (b.rule === EXCEPTION_NOTE_RULE && b.source.kind === 'parcels') {
+      // task-522 (MF-127 commit 2): the size sheet's exception note from the lot's exception number as stored, sent for a shown option only (a gated or
+      // not-evaluated option shows no note but its reason); none sends no value (the flag leaves it out).
+      const note = shownPermitted.has(b.section) ? exceptionNote(lot.columns[b.source.column], NOTE_EXCEPTION) : null;
+      if (note !== null) values[b.key] = note;
       continue;
     }
     if (b.source.kind === 'neighbourhoods') {
@@ -438,6 +470,19 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     flags[`nbr_read_${o}`] = answers[o] !== undefined;
     flags[`nbr_unread_${o}`] = answers[o] === undefined;
   }
+  // task-522 (MF-127; fe.41): the Front yard "(estimated)" flag of Options 1 and 2, a total function of the sent values: true only when the option's
+  // Front yard value is sent (a null value sends no key, so a dash row gives false). Nothing is stored (Not in scope: a stored flag for a later card).
+  for (const o of YARD_OPTIONS) flags[`yard_${o}`] = typeof values[`${o}.row.front`] === 'string' && values[`${o}.row.front`] !== '';
+  // task-522 (MF-127 commit 2; RR-0794, draft v3 B-current.html:1810 and :1845): the notes flags of the size sheet, each a total function of the option's
+  // shown_as and the sent values (nothing is stored): sheet when the option is shown; reason when its not-evaluated reason sentence is sent; exception when
+  // shown and the exception note is sent; width (Option 2) when its Buildable width value is sent (a null value sends no key, so a dash row gives false).
+  const sent = (o: string, rule: string): boolean => BINDINGS.some((b) => b.section === o && b.rule === rule && typeof values[b.key] === 'string' && values[b.key] !== '');
+  for (const o of SHEET_OPTIONS) {
+    flags[`sheet_${o}`] = options[o]?.shown_as === 'shown';
+    flags[`reason_${o}`] = sent(o, 'reason_text');
+    flags[`exception_${o}`] = flags[`sheet_${o}`] === true && sent(o, EXCEPTION_NOTE_RULE);
+  }
+  for (const o of WIDTH_OPTIONS) flags[`width_${o}`] = typeof values[`${o}.row.buildable_width`] === 'string' && values[`${o}.row.buildable_width`] !== '';
 
   const boundTypes = new Set(OPTIONS.map((o) => o.building_type));
   const lineage: Lineage = {

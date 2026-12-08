@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+Size bound: 151400 (RR-0922)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T13:08:22.149Z file_sha256=155103050016fc6d79d57eed6b407cda822a9987a7daefcd2a350b4ba7ab2def prompt_sha256=f5931188c719817a80f8bcb81b5c69702847e3d89e8009203e25b68e969df4c6
+🔍 Lens review of docs/reports/lanes/2026-12-07/mcreport522/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 13634 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 27803 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 41209 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 54416 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 67544 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 81377 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 95236 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 109500 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 122611 chars, answer 0 chars, 135s
+BUG severity=none
+
+DEFER severity=MED — src/lib/surfaces/report/core.ts "const FILLS = ['count', 'details', 'notes'];" — assertPage accepts `fill: count` on any content part, but the widened option fill only knows `const counts: Record<string, number> = { notes: notes.length, details: [...labels, ...notes].length };`, so an option part with fill `count` passes the load check and only reports "fill count is not an option fill" at build, where the literal `{count}` can reach the page if that report is not thrown — restrict FILLS per section (or include `count` in `counts` for option sections and make assertPage reject `count` off the summary).
+
+DEFER severity=LOW — src/lib/surfaces/report/core.ts "if (t.kind !== 'option' || !x) continue;" — the same reload check iterates every table section ("for (const ts of (Array.isArray(T.sections) ? T.sections : []) as Json[])"), so a `fill: details` or `fill: notes` part on the summary section passes assertPage but is never filled here and keeps its literal `{count}` — scope the assertPage fill check to the section kinds the build loop actually fills.
+
+DEFER severity=LOW — src/lib/report-projection/project.ts "const flagOptions = (prefix: string): readonly string[] => Object.freeze(((reportPage as unknown as { flags: string[] }).flags).flatMap((f) => (f.startsWith(prefix) ? [f.slice(prefix.length)] : [])));" — an unchecked double cast with no load-time guard: if the page table's flags list loses or renames `yard_`, `sheet_` or `width_`, the three option lists are silently empty and the flags are never emitted, with no named error, unlike the neighbouring load checks in the same file that throw (`MF-127: the page text panel.size.ver has no {date} or no {version}`) — add a named throw when a derived list is empty, as the neighbours of this helper do.
+
+REJECT — src/lib/report-projection/format.ts "if (date === null || typeof hex !== 'string' || !/^[0-9a-f]+$/.test(hex) || hex.length < VERSION_HEX) return null;" — the length test looks like it should require the full 64 hex characters — it is correct: only the first 8 are drawn (VERSION_HEX is a slice length, not a maths rule) and `encode(l.table_version, 'hex')` already yields lowercase 64, so a shorter value is unreadable input, not a truncation bug.
+
+REJECT — src/lib/report-projection/project.ts "if ((kind === 'bylaw_resolution_lots') !== (p.rule === DATA_DATE_RULE || p.rule === VERSION_RULE))" — the two column guards that follow look redundant with this source/rule pairing guard — they are not: this line only checks the pair, and the next two lines check which column each rule is on (`resolved_at` vs `table_version`), and the two tests "the guard refuses data_date on table_version, version_line on resolved_at" exercise exactly that gap.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  140775ms (140.8s)
+📊 Tokens — total: 75220, input: 40638, output: 34582, reasoning: 33851

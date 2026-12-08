@@ -21,6 +21,7 @@
             "opt_aor_gfa_sqm": null
           },
           "bylaw_results": {
+            "bylaw_version": null,
             "resolved_at": null
           },
           "costMenu": {

@@ -23,6 +23,7 @@ import { logError } from '@/lib/logger';
 import neighboursContract from '../../../scripts/surfaces/_schema/coa-neighbours-contract.json';
 import logicSeed from '../../../scripts/seeds/logic_variables.json';
 import { NEIGHBOUR_REACH_KEYS, NEIGHBOUR_SETTING_KEYS, neighbourSettings, selectNeighbours, type NeighbourCondition, type NeighbourFamily, type NeighbourResult, type NeighbourRow, type NeighbourSettingRow } from './neighbours';
+import { VERSION_RULE } from './format';
 import { CURRENT_SEED_SHAS, type SeedShas } from './seed-shas';
 import { pageBindings, projectStoredPage, RECORD_SHAPE_SHA, type CoaNeighboursRead, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
 import { CURRENT_BUILDING_TYPES_SHA } from './settings-sha';
@@ -36,14 +37,21 @@ export interface Queryable {
  *  witnesses it; no interpolated text), so every bound column must be in its select list: a new parcels-sourced page field fails here at load. */
 const PARCEL_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'parcels' ? [b.source.column] : [])))];
 /** task-484 (MF-106, FE-64): the by-law results columns the page binds (the footer's Data as of date), read inside the same parcels statement. */
-const RESOLUTION_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'bylaw_resolution_lots' ? [b.source.column] : [])))];
+// task-522 (MF-127): the version line (rule version_line) reads both columns of the one row, so resolved_at is read whenever a version_line binding exists,
+// even if the footer binding ever goes.
+const RESOLUTION_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'bylaw_resolution_lots' ? (b.rule === VERSION_RULE ? ['resolved_at', b.source.column] : [b.source.column]) : [])))];
 /** task-518 (MF-121, FE-66): the neighbourhoods columns the page binds (the About this lot Neighbourhood row), read inside the same parcels statement. */
 const NEIGHBOURHOOD_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'neighbourhoods' ? [b.source.column] : [])))];
 // K2: a heritage / ravine yes-no column is NOT NULL DEFAULT false, so a never-enriched lot would read "No"; the lineage column nulls it (the page then shows the dash).
 // task-484 (MF-106): + the bare address number and street, frontage and depth (the report shell binds them; RR-0646).
 // task-489 (MF-106): through lot (centreline lineage), irregular (frontage_m) and zoning ambiguous (zoning_base_source_id) are guarded the same way; the
 // exception number is read as text (plain digits); sixplex, holding and on_policy_road are read bare (on_policy_road per RR-0742 item 1 and RR-0746).
-const PARCEL_SQL = `SELECT id, parcel_id, zoning_zn_string, lot_size_sqm, is_corner_lot, frontage_m, depth_m, address_number, linear_name_full,
+// task-522 (MF-127), dated 2026-12-07: corner lot (NOT NULL DEFAULT false, migration 174) is guarded by the centreline lineage too, the through-lot form, so a
+// lot the centreline step has not enriched reads the dash on the size sheet and on About this lot (F7), never a false No. This ends the deferral of
+// task-484 and task-489, which left the read bare as a scope call. The lot's by-law results table_version (bytea since migration 295) is read as hex
+// from the same one row as resolved_at (parcel_id is the key of bylaw_resolution_lots) for the size sheet's version line.
+const PARCEL_SQL = `SELECT id, parcel_id, zoning_zn_string, lot_size_sqm, frontage_m, depth_m, address_number, linear_name_full,
+       CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_corner_lot END AS is_corner_lot,
        CASE WHEN heritage_dataset_version_when_enriched IS NULL THEN NULL ELSE is_heritage_designated END AS is_heritage_designated,
        CASE WHEN ravine_dataset_version_when_enriched IS NULL THEN NULL ELSE is_in_ravine_protection_area END AS is_in_ravine_protection_area,
        CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_through_lot END AS is_through_lot,
@@ -52,13 +60,14 @@ const PARCEL_SQL = `SELECT id, parcel_id, zoning_zn_string, lot_size_sqm, is_cor
        exception_number::text AS exception_number, in_sixplex_area, zoning_holding, on_policy_road,
        NULLIF(TRIM(COALESCE(address_number, '') || ' ' || COALESCE(linear_name_full, '')), '') AS address,
        (SELECT l.resolved_at FROM bylaw_resolution_lots l WHERE l.parcel_id = parcels.id) AS resolved_at,
+       (SELECT encode(l.table_version, 'hex') FROM bylaw_resolution_lots l WHERE l.parcel_id = parcels.id) AS table_version,
        (SELECT n.name FROM neighbourhoods n WHERE n.id = parcels.neighbourhood_id) AS neighbourhood_name
   FROM parcels WHERE parcel_id = $1 LIMIT 1`;
 const PARCEL_SELECTED = ['lot_size_sqm', 'is_corner_lot', 'is_heritage_designated', 'is_in_ravine_protection_area', 'zoning_zn_string', 'frontage_m', 'depth_m', 'address_number', 'linear_name_full',
   'is_through_lot', 'is_irregular', 'in_sixplex_area', 'zoning_holding', 'exception_number', 'zoning_is_ambiguous', 'on_policy_road'];
 for (const c of PARCEL_COLUMNS) if (!PARCEL_SELECTED.includes(c)) throw new Error(`MB-93: page field source parcels:${c} is not in the static parcels read`);
 // task-484 (MF-106): the lot's by-law results row (bylaw_resolution_lots, keyed by parcels.id; at most one per lot) gives the footer date.
-const RESOLUTION_SELECTED = ['resolved_at'];
+const RESOLUTION_SELECTED = ['resolved_at', 'table_version'];
 for (const c of RESOLUTION_COLUMNS) if (!RESOLUTION_SELECTED.includes(c)) throw new Error(`MB-93: page field source bylaw_resolution_lots:${c} is not in the static parcels read`);
 // task-518 (MF-121, FE-66; RR-0866): the lot's neighbourhood name, on the serial key neighbourhoods.id (migration 013:5) = parcels.neighbourhood_id (196:8; null
 // outside every polygon, 196:23); at most one row (a primary key). Read as neighbourhood_name; the lot facts key it `neighbourhoods.name`.

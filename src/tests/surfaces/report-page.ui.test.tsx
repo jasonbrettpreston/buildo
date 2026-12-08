@@ -41,6 +41,8 @@ describe('the v21 page, four layout rows', () => {
       for (const s of view(target).sections as Json[]) for (const p of s.parts as Json[]) {
         if (p.role === 'copyright') continue; // MF-91 (RR-0273): the web copyright is the shared footer's "© MaxBLD", not the G4 pending part (the mobile binding keeps it)
         if (p.role === 'size.count' && p.kind === 'pending') continue; // the notes chip is left out while its count is pending (plan fold F2; listed)
+        // task-522 (MF-127 commit 2, dated 2026-12-07): the chip is a filled content part now; an expanded row draws no See details button, so no chip (PanelButton).
+        if (L[target].details === 'expanded' && p.role === 'size.count') continue;
         if (L[target].details === 'expanded' && TOGGLE_ROLES.includes(p.role)) continue; // expanded rows draw every panel open, so no toggle labels
         expect(text.includes(p.text), `${s.id} ${p.role}`).toBe(true);
       }
@@ -404,4 +406,86 @@ describe('T8 task-518: City lot record and the neighbourhood name in About this 
       }
     });
   }
+});
+
+// task-522 (MF-127 commit 1, dated 2026-12-07; RR-0867 item 3 and RR-0794 as a Reading of draft v3): the Options 1 and 2 size sheet on the web. The sub part
+// B9.14.1 "(estimated)" is drawn under the Front yard value, in the same row (joined by brief only); the version line is the last text of the sheet before
+// the hide button; a dash value draws no "(estimated)" (the flag yard_<o> false leaves the part out).
+describe('task-522 the Options 1 and 2 size sheet rows', () => {
+  for (const target of TARGETS as string[]) {
+    it(`${target}: Front yard shows the value then (estimated) in one row, and the version line is the sheet's last text`, () => {
+      const { container } = mount(target);
+      const rows = ([...container.querySelectorAll('[data-panel] dl > div')] as HTMLElement[]).filter((d) => d.querySelector('dt')?.textContent === 'Front yard');
+      expect(rows.length).toBeGreaterThanOrEqual(2);
+      for (const r of rows.slice(0, 2)) {
+        const parts = [...r.querySelectorAll('dd [data-part]')].map((e) => [(e as HTMLElement).dataset.part, e.textContent]);
+        expect(parts).toEqual([['size.row.value', expect.any(String)], ['size.row.sub', '(estimated)']]);
+      }
+      expect(container.textContent).not.toContain('Front setback');
+      const vers = [...container.querySelectorAll('[data-part="size.panel.ver"]')].map((e) => e.textContent);
+      expect(vers.slice(0, 2)).toEqual(['Calculated 11 Nov 2026 · by-law data version 4e7ea5d1', 'Calculated 11 Nov 2026 · by-law data version 4e7ea5d1']);
+      for (const v of [...container.querySelectorAll('[data-part="size.panel.ver"]')].slice(0, 2)) {
+        const next = v.nextElementSibling;
+        expect(next === null || next.tagName === 'BUTTON').toBe(true);
+      }
+    });
+  }
+  it('375 px: the sub text is a block under the number (it wraps), and the version line is a plain paragraph that wraps', () => {
+    const { container } = mount('mobile');
+    const sub = container.querySelector('[data-part="size.row.sub"]') as HTMLElement;
+    expect(sub.className).toContain('block');
+    expect(sub.className).not.toContain('whitespace-nowrap');
+    const ver = container.querySelector('[data-part="size.panel.ver"]') as HTMLElement;
+    expect(ver.tagName).toBe('P');
+    expect(ver.className).not.toContain('whitespace-nowrap');
+  });
+  it('a lot with no Front yard value and no version shows the dash alone: no (estimated), the dash on the version line', () => {
+    const t = structuredClone(tree('web'));
+    for (const s of t.sections as Json[]) {
+      if (s.id !== 'o1' && s.id !== 'o2') continue;
+      s.parts = (s.parts as Json[]).filter((p) => p.role !== 'size.row.sub');
+      for (const p of s.parts as Json[]) if (p.key === `${s.id}.row.front` || p.key === `${s.id}.size.ver`) p.text = '—';
+    }
+    const { container } = render(<ReportPage view={pageViewOf(t, { target: 'web' }, reportCtx) as PageView} footer={FOOTER} />);
+    expect(container.querySelector('[data-part="size.row.sub"]')).toBeNull();
+    expect([...container.querySelectorAll('[data-part="size.panel.ver"]')].slice(0, 2).map((e) => e.textContent)).toEqual(['—', '—']);
+  });
+});
+
+// task-522 (MF-127 commit 2, dated 2026-12-07; RR-0794 and RR-0867 item 3 as a Reading of draft v3 B-current.html:1810 and :1845): the notes are an ordered
+// list (the browser numbers them) in the v3 order, and every target draws as many sheet rows plus notes as the count says.
+describe('task-522 commit 2 the Options 1 and 2 notes list and count', () => {
+  for (const target of TARGETS as string[]) {
+    it(`${target}: the o1 and o2 notes are an ol with one li per note part, in table order; rows plus notes equal the count`, () => {
+      const { container } = mount(target);
+      for (const id of ['o1', 'o2']) {
+        const s = (view(target).sections as Json[]).find((x) => x.id === id) as Json;
+        const notes = (s.parts as Json[]).filter((p) => p.role === 'size.panel.notes').map((p) => p.text);
+        const count = (s.parts as Json[]).find((p) => p.role === 'size.count')?.text;
+        const panel = container.querySelector(`#${id}-size`) as HTMLElement;
+        const ol = panel.querySelector('ol') as HTMLElement;
+        expect([ol.className.includes('list-decimal'), [...ol.querySelectorAll('li')].map((e) => e.textContent)], `${target} ${id}`).toEqual([true, notes]);
+        expect(String([...panel.querySelectorAll('dl > div'), ...ol.querySelectorAll('li')].length), `${target} ${id}`).toBe(count);
+      }
+    });
+  }
+  // round 1 fix (2026-12-08, output grounder deviation 11; prior title: RED (planted): with the pending skip removed, ...): it plants nothing, so it is
+  // stated as a survive-the-fix lock (green both ways, Spec 08 11.3).
+  it('LOCK (green both): the pending Option 3 chip is a pending part and is not drawn', () => {
+    const { container } = mount('web');
+    const o3 = (view('web').sections as Json[]).find((x) => x.id === 'o3') as Json;
+    const chip = (o3.parts as Json[]).find((p) => p.role === 'size.count') as Json;
+    expect(chip.kind).toBe('pending');
+    expect(container.querySelector('#o3-size-open [data-part="size.count"], [data-section] a[href="#o3/size"] [data-part="size.count"]')).toBeNull();
+  });
+  it('a chip is drawn with its bare number on the collapsed web row; an option with no notes draws no list', () => {
+    const { container } = mount('web');
+    const chips = [...container.querySelectorAll('[data-part="size.count"]')].map((e) => e.textContent);
+    expect(chips.slice(0, 2)).toEqual(['21', '22']);
+    const t = structuredClone(tree('web'));
+    for (const s of t.sections as Json[]) if (s.id === 'o1') s.parts = (s.parts as Json[]).filter((p) => p.role !== 'size.panel.notes' && p.role !== 'size.panel.notes_h');
+    cleanup();
+    const r = render(<ReportPage view={pageViewOf(t, { target: 'web' }, reportCtx) as PageView} footer={FOOTER} />);
+    expect((r.container.querySelector('#o1-size') as HTMLElement).querySelector('ol')).toBeNull();
+  });
 });

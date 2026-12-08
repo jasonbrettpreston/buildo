@@ -50,7 +50,9 @@ describe('K2 yes/no page rule (formatter pattern, no new component)', () => {
     for (const m of ['in_sixplex_area', 'is_irregular', 'is_through_lot', 'on_policy_road', 'zoning_is_ambiguous']) expect(YES_NO_LOT.filter((c) => c !== m), m).not.toEqual(got);
   });
   it('task-489: on_policy_road true sends Yes, false No; a null in any new yes/no row sends nothing (the dash)', () => {
-    const bound = pageBindings().filter((x) => x.rule === 'yes_no');
+    // task-522 (MF-127 commit 1, dated 2026-12-07): the size sheets of Options 1 and 2 bind the same three lot columns, so byCol is filtered to the lot
+    // section (as the tests above are); prior form: every yes_no binding of the page.
+    const bound = pageBindings().filter((x) => x.section === 'lot' && x.rule === 'yes_no');
     const byCol = Object.fromEntries(bound.map((x) => [(x.source as Json).column, x.key]));
     const v = run({ on_policy_road: true, is_through_lot: false, is_irregular: null, in_sixplex_area: null, zoning_is_ambiguous: null }, []);
     expect(v[byCol.on_policy_road as string]).toBe('Yes');
@@ -58,6 +60,13 @@ describe('K2 yes/no page rule (formatter pattern, no new component)', () => {
     for (const c of ['is_irregular', 'in_sixplex_area', 'zoning_is_ambiguous']) expect(v[byCol[c] as string], c).toBeUndefined();
     expect(run({ on_policy_road: false }, [])[byCol.on_policy_road as string]).toBe('No');
     expect(run({ on_policy_road: null }, [])[byCol.on_policy_road as string]).toBeUndefined();
+  });
+  // task-522 (MF-127 commit 1, dated 2026-12-07): the o1 and o2 size-sheet lot rows read the same parcels columns with yes_no, one key per option row.
+  it('task-522: the o1 and o2 Heritage, Ravine and Corner rows send Yes or No per option row, and nothing for null', () => {
+    const v = run({ is_heritage_designated: true, is_in_ravine_protection_area: false, is_corner_lot: null }, []);
+    for (const o of ['o1', 'o2']) {
+      expect([v[`${o}.row.heritage`], v[`${o}.row.ravine`], v[`${o}.row.corner`]], o).toEqual(['Yes', 'No', undefined]);
+    }
   });
   it('task-489: the CASE-guarded members are read through their lineage column; a bare read is refused (planted)', () => {
     const src = fs.readFileSync(path.join(ROOT, 'src/lib/report-projection/read-stored.ts'), 'utf8').replace(/\s+/g, ' ');

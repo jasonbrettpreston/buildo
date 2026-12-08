@@ -8,7 +8,8 @@
 // row decides whether the details start open (`details: expanded`, no toggles) or closed with toggles. Every shown text is a ref, never a string:
 //   {"part": "<section id>.<part index>.<role>"}   one part of the view (SurfaceRenderer resolves it; a role mismatch throws);
 //   {"part": "<section id>.ad.value|disclosure"}   the two shown texts of an ad section;
-//   {"content": "states.lifecycle.<state>"}        an approved lifecycle text (report-presentation.json; lifecycleProps).
+//   {"content": "states.lifecycle.<state>"}        an approved lifecycle text (report-presentation.json; lifecycleProps);
+//   {"content": "note.marker.<place>"}             a size sheet note marker (task-522 round 1 fix: 1. to 6., the screen content file).
 // A pending part shows its ruled text in its own slot with REPORT_PENDING appended last (MF-57 D-E). Nothing is skipped silently: an unknown
 // section kind throws, and so does any part of the view that is neither placed nor a declared unshown role (UNSHOWN). FE-05: no numeric literal but
 // 0 and 1, no arithmetic.
@@ -88,15 +89,26 @@ function picker(s: PageSection) {
       used.add(i);
       return node('Text', { key: `${key}-${i}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [ref(i)]);
     });
-  /** Label/value rows: the k-th label with the k-th value. */
-  const rows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row): PropsNode[] => {
+  /** The parts whose brief is the brief b or a sub-id of it (F3 -> F3.1; B9.14 -> B9.14.1): the one join by brief of groupRows and rows. The index i
+   *  comes from at(), which returns only indexes of s.parts, so the part exists (the non-null assertion; Eng Standards 2.3). */
+  const ofBrief = (b: string) => (i: number): boolean => { const vb = String(s.parts[i]!.brief); return vb === b || vb.startsWith(`${b}.`); };
+  /** Label/value rows: the k-th label with the k-th value. task-522 (MF-127): `source` names a role whose parts (B9.14.1 "(estimated)") sit under the
+   *  row's value, joined to the row by brief only (the groupRows source form); the k-th pairing of label and value is kept, so a sub part never shifts it. */
+  const rows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row, source?: { role: string; col: string; cls: string }): PropsNode[] => {
     const vs = at(value);
+    const ss = source ? at(source.role) : [];
     return at(label).map((li, k) => {
       used.add(li);
       const vi = vs[k];
       if (vi !== undefined) used.add(vi);
       const cell = (i: number, cls: string, tag: string): PropsNode => node('Text', { key: `${key}-${tag}-${i}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [ref(i)]);
-      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [cell(li, lc, 'l'), ...(vi === undefined ? [] : [cell(vi, vc, 'v')])]);
+      const vcells = vi === undefined ? [] : [cell(vi, vc, 'v')];
+      // li comes from at(label), which only returns indexes of s.parts, so the part exists (§2.3 why).
+      const mineSrc = ss.filter(ofBrief(String(s.parts[li]!.brief)));
+      const right = source && mineSrc.length > 0
+        ? [node('View', { key: `${key}-c-${li}`, className: source.col }, [...vcells, ...line(mineSrc, `${key}-s-${mineSrc[0]}`, source.cls)])]
+        : vcells;
+      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [cell(li, lc, 'l'), ...right]);
     });
   };
   /** task-484 (MF-106): ONE Text node of several parts in table order (the address; a row value of several parts), joined with nothing of its own: the
@@ -117,7 +129,7 @@ function picker(s: PageSection) {
       // li comes from at(label), which only returns indexes of s.parts, so the part exists (§2.3 why).
       const b = String(s.parts[li]!.brief);
       // vi and si come from at(), which only returns indexes of s.parts, so the part exists (§2.3 why).
-      const ofRow = (i: number): boolean => { const vb = String(s.parts[i]!.brief); return vb === b || vb.startsWith(`${b}.`); };
+      const ofRow = ofBrief(b);
       const mine = vs.filter(ofRow);
       const mineSrc = ss.filter(ofRow);
       const lcell = node('Text', { key: `${key}-l-${li}`, className: isPending(s.parts[li]) ? `${lc} ${REPORT_PENDING}` : lc }, [ref(li)]);
@@ -187,6 +199,25 @@ function faces(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
     ]));
 }
 
+/** task-522 (MF-127 commit 2; RR-0794: draft v3 B-current.html:1810 and :1845 number the notes): the size sheet notes as a numbered list, a View with the
+ *  role list and one row per size.panel.notes part (role listitem): its marker, then the note's part. No part, no list. Round 1 fix (2026-12-08, output
+ *  grounder Sonnet-Rule-O522, out-code-review-p1#1; prior text: the marker was the note's place written as the length of the notes up to it, a string
+ *  cast to Ref): the marker is the content ref note.marker.<index> (1. to 6. in the screen content file; no numeral, no maths, FE-05), a key picked in
+ *  code as states.lifecycle is; a seventh note is an unknown content key and throws (fails closed). */
+function notesList(s: PageSection, P: ReturnType<typeof picker>, id: string): PropsNode[] {
+  const all = P.at('size.panel.notes');
+  if (all.length === 0) return [];
+  return [node('View', { key: `${id}-size-notes`, testID: `report-${id}-size-notes`, role: 'list' }, all.map((p, i) => {
+    P.used.add(p);
+    // the marker is the one text of the notes list that is not a part: a content ref keyed by the note's index (every shown text is a ref).
+    const marker: Ref = { content: `note.marker.${i}` };
+    return node('View', { key: `${id}-size-note-${p}`, className: L.noteRow, role: 'listitem' }, [
+      node('Text', { key: `${id}-size-note-${p}-n`, className: L.noteMarker }, [marker]),
+      node('Text', { key: `${id}-size-note-${p}-t`, className: isPending(s.parts[p]) ? `${L.panelNotes} ${REPORT_PENDING}` : L.panelNotes }, [P.ref(p)]),
+    ]);
+  }))];
+}
+
 /** MF-106: the heart row of one option frame (none without the host's heart state). */
 function heartRow(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
   if (heart === null) return [];
@@ -240,9 +271,9 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ...P.text('size.panel.h', `${id}-size-h`, L.panelH),
     ...P.text('size.panel.why', `${id}-size-why`, L.panelP),
     ...P.text('size.panel.notes_h', `${id}-size-notes-h`, L.panelH5),
-    ...P.text('size.panel.notes', `${id}-size-notes`, L.panelNotes),
+    ...notesList(s, P, id),
     ...P.text('size.panel.all', `${id}-size-all`, L.panelH5),
-    ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue),
+    ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue, L.row, { role: 'size.row.sub', col: L.factValueCol, cls: L.rowSub }),
     ...P.text('size.panel.ver', `${id}-size-ver`, L.panelVer),
     ...hide('size'),
   ]));
@@ -254,8 +285,9 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ...hide('cost'),
   ]));
   // A closed panel's parts are part of the view but not drawn until opened: mark them so the totality check holds for the closed tree.
-  if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.notes', 'size.panel.all', 'size.panel.ver']) P.mark(r);
-  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value') P.used.add(i); });
+  if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.all', 'size.panel.ver']) P.mark(r);
+  // task-522 (MF-127 commit 2): every size.panel.notes part of a closed panel is marked, not the first only (the notes are a list).
+  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub' || p.role === 'size.panel.notes') P.used.add(i); });
   if (!isOpen('cost')) for (const r of ['cost.panel.h', 'cost.panel.note', 'cost.panel.ver']) P.mark(r);
   if (!isOpen('cost')) s.parts.forEach((p, i) => { if (p.role === 'cost.row.label' || p.role === 'cost.row.value') P.used.add(i); });
 
@@ -630,10 +662,12 @@ export function storyRowsOf(page: PageView | null | undefined): StoryRow[] | nul
 }
 
 /** The lifecycle content keys the host needs (report-presentation.json states.lifecycle): the screen passes their texts in. */
+/** task-522 round 1 fix (MF-127): the size sheet note markers 1. to 6. (notesList; six is the most notes the page table puts on one option, o2). */
+const NOTE_MARKER_KEYS = ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3', 'note.marker.4', 'note.marker.5'];
 export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
 /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', ...STORY_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS)
+export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS)
 
 /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or

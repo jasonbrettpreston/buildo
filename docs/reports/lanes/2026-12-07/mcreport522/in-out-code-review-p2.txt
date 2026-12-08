@@ -1,0 +1,1849 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:9344bba54ee17d50593757aa77b7c8386cd9f33fb4cf881fd9ad2407059079b8 part 1 of 1 chunk 2 of 3
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/__tests__/reportScreens.golden.test.ts","mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/constants/reportPage.ts","mobile/src/generated/surfaces/mobile_parcel_detail.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-127-1.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/report-page.json","scripts/surfaces/_schema/report-page.schema.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/report-v2-seed/page-text.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/_schema/seed-report-v2.mjs","scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/components/report/ReportPage.tsx"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/__tests__/reportScreens.golden.test.ts b/mobile/__tests__/reportScreens.golden.test.ts
+index d2ed12d2b98044bb800bf404a3e01a32a9a04349..6505454089aeb0e8733120f861553a51d12a85e6 100644
+--- a/mobile/__tests__/reportScreens.golden.test.ts
++++ b/mobile/__tests__/reportScreens.golden.test.ts
+@@ -359,7 +359,9 @@ describe('MF-48 mobile REPORT props goldens', () => {
+     const count = v.sections.find((s) => s.id === 'o1')!.parts.find((p) => p.role === 'size.count')!;
+     count.kind = 'value';
+     count.text = '3';
+-    expect(refs(reportProps(v).page, 'part').filter((r) => r.endsWith('.size.count'))).toHaveLength(1);
++    // task-522 (MF-127 commit 2, dated 2026-12-07): Options 1 and 2 serve their filled count chip now, so the planted o1 chip is counted on o1 alone; prior pin:
++    // every served size.count ref (only the planted one was served).
++    expect(refs(reportProps(v).page, 'part').filter((r) => r.startsWith('o1.') && r.endsWith('.size.count'))).toHaveLength(1);
+     const wide = { ...v, layout: { ...v.layout, details: 'expanded' } };
+     expect(refs(reportProps(wide).page, 'part').filter((r) => r.endsWith('.size.count'))).toEqual([]);
+     expect(() => reportProps({ ...v, layout: { ...v.layout, details: 'weird' } })).toThrow('ReportBinding: unknown layout details weird');
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index 3533a601d8109443ff51018f7be1bfcf8c0a8b3f..eee91969502b603002e8b122b8fe06684b5f2169 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -8,7 +8,8 @@
+ // row decides whether the details start open (`details: expanded`, no toggles) or closed with toggles. Every shown text is a ref, never a string:
+ //   {"part": "<section id>.<part index>.<role>"}   one part of the view (SurfaceRenderer resolves it; a role mismatch throws);
+ //   {"part": "<section id>.ad.value|disclosure"}   the two shown texts of an ad section;
+-//   {"content": "states.lifecycle.<state>"}        an approved lifecycle text (report-presentation.json; lifecycleProps).
++//   {"content": "states.lifecycle.<state>"}        an approved lifecycle text (report-presentation.json; lifecycleProps);
++//   {"content": "note.marker.<place>"}             a size sheet note marker (task-522 round 1 fix: 1. to 6., the screen content file).
+ // A pending part shows its ruled text in its own slot with REPORT_PENDING appended last (MF-57 D-E). Nothing is skipped silently: an unknown
+ // section kind throws, and so does any part of the view that is neither placed nor a declared unshown role (UNSHOWN). FE-05: no numeric literal but
+ // 0 and 1, no arithmetic.
+@@ -88,15 +89,26 @@ function picker(s: PageSection) {
+       used.add(i);
+       return node('Text', { key: `${key}-${i}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [ref(i)]);
+     });
+-  /** Label/value rows: the k-th label with the k-th value. */
+-  const rows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row): PropsNode[] => {
++  /** The parts whose brief is the brief b or a sub-id of it (F3 -> F3.1; B9.14 -> B9.14.1): the one join by brief of groupRows and rows. The index i
++   *  comes from at(), which returns only indexes of s.parts, so the part exists (the non-null assertion; Eng Standards 2.3). */
++  const ofBrief = (b: string) => (i: number): boolean => { const vb = String(s.parts[i]!.brief); return vb === b || vb.startsWith(`${b}.`); };
++  /** Label/value rows: the k-th label with the k-th value. task-522 (MF-127): `source` names a role whose parts (B9.14.1 "(estimated)") sit under the
++   *  row's value, joined to the row by brief only (the groupRows source form); the k-th pairing of label and value is kept, so a sub part never shifts it. */
++  const rows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row, source?: { role: string; col: string; cls: string }): PropsNode[] => {
+     const vs = at(value);
++    const ss = source ? at(source.role) : [];
+     return at(label).map((li, k) => {
+       used.add(li);
+       const vi = vs[k];
+       if (vi !== undefined) used.add(vi);
+       const cell = (i: number, cls: string, tag: string): PropsNode => node('Text', { key: `${key}-${tag}-${i}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [ref(i)]);
+-      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [cell(li, lc, 'l'), ...(vi === undefined ? [] : [cell(vi, vc, 'v')])]);
++      const vcells = vi === undefined ? [] : [cell(vi, vc, 'v')];
++      // li comes from at(label), which only returns indexes of s.parts, so the part exists (§2.3 why).
++      const mineSrc = ss.filter(ofBrief(String(s.parts[li]!.brief)));
++      const right = source && mineSrc.length > 0
++        ? [node('View', { key: `${key}-c-${li}`, className: source.col }, [...vcells, ...line(mineSrc, `${key}-s-${mineSrc[0]}`, source.cls)])]
++        : vcells;
++      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [cell(li, lc, 'l'), ...right]);
+     });
+   };
+   /** task-484 (MF-106): ONE Text node of several parts in table order (the address; a row value of several parts), joined with nothing of its own: the
+@@ -117,7 +129,7 @@ function picker(s: PageSection) {
+       // li comes from at(label), which only returns indexes of s.parts, so the part exists (§2.3 why).
+       const b = String(s.parts[li]!.brief);
+       // vi and si come from at(), which only returns indexes of s.parts, so the part exists (§2.3 why).
+-      const ofRow = (i: number): boolean => { const vb = String(s.parts[i]!.brief); return vb === b || vb.startsWith(`${b}.`); };
++      const ofRow = ofBrief(b);
+       const mine = vs.filter(ofRow);
+       const mineSrc = ss.filter(ofRow);
+       const lcell = node('Text', { key: `${key}-l-${li}`, className: isPending(s.parts[li]) ? `${lc} ${REPORT_PENDING}` : lc }, [ref(li)]);
+@@ -187,6 +199,25 @@ function faces(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
+     ]));
+ }
+ 
++/** task-522 (MF-127 commit 2; RR-0794: draft v3 B-current.html:1810 and :1845 number the notes): the size sheet notes as a numbered list, a View with the
++ *  role list and one row per size.panel.notes part (role listitem): its marker, then the note's part. No part, no list. Round 1 fix (2026-12-08, output
++ *  grounder Sonnet-Rule-O522, out-code-review-p1#1; prior text: the marker was the note's place written as the length of the notes up to it, a string
++ *  cast to Ref): the marker is the content ref note.marker.<index> (1. to 6. in the screen content file; no numeral, no maths, FE-05), a key picked in
++ *  code as states.lifecycle is; a seventh note is an unknown content key and throws (fails closed). */
++function notesList(s: PageSection, P: ReturnType<typeof picker>, id: string): PropsNode[] {
++  const all = P.at('size.panel.notes');
++  if (all.length === 0) return [];
++  return [node('View', { key: `${id}-size-notes`, testID: `report-${id}-size-notes`, role: 'list' }, all.map((p, i) => {
++    P.used.add(p);
++    // the marker is the one text of the notes list that is not a part: a content ref keyed by the note's index (every shown text is a ref).
++    const marker: Ref = { content: `note.marker.${i}` };
++    return node('View', { key: `${id}-size-note-${p}`, className: L.noteRow, role: 'listitem' }, [
++      node('Text', { key: `${id}-size-note-${p}-n`, className: L.noteMarker }, [marker]),
++      node('Text', { key: `${id}-size-note-${p}-t`, className: isPending(s.parts[p]) ? `${L.panelNotes} ${REPORT_PENDING}` : L.panelNotes }, [P.ref(p)]),
++    ]);
++  }))];
++}
++
+ /** MF-106: the heart row of one option frame (none without the host's heart state). */
+ function heartRow(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
+   if (heart === null) return [];
+@@ -240,9 +271,9 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+     ...P.text('size.panel.h', `${id}-size-h`, L.panelH),
+     ...P.text('size.panel.why', `${id}-size-why`, L.panelP),
+     ...P.text('size.panel.notes_h', `${id}-size-notes-h`, L.panelH5),
+-    ...P.text('size.panel.notes', `${id}-size-notes`, L.panelNotes),
++    ...notesList(s, P, id),
+     ...P.text('size.panel.all', `${id}-size-all`, L.panelH5),
+-    ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue),
++    ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue, L.row, { role: 'size.row.sub', col: L.factValueCol, cls: L.rowSub }),
+     ...P.text('size.panel.ver', `${id}-size-ver`, L.panelVer),
+     ...hide('size'),
+   ]));
+@@ -254,8 +285,9 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+     ...hide('cost'),
+   ]));
+   // A closed panel's parts are part of the view but not drawn until opened: mark them so the totality check holds for the closed tree.
+-  if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.notes', 'size.panel.all', 'size.panel.ver']) P.mark(r);
+-  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value') P.used.add(i); });
++  if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.all', 'size.panel.ver']) P.mark(r);
++  // task-522 (MF-127 commit 2): every size.panel.notes part of a closed panel is marked, not the first only (the notes are a list).
++  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub' || p.role === 'size.panel.notes') P.used.add(i); });
+   if (!isOpen('cost')) for (const r of ['cost.panel.h', 'cost.panel.note', 'cost.panel.ver']) P.mark(r);
+   if (!isOpen('cost')) s.parts.forEach((p, i) => { if (p.role === 'cost.row.label' || p.role === 'cost.row.value') P.used.add(i); });
+ 
+@@ -630,10 +662,12 @@ export function storyRowsOf(page: PageView | null | undefined): StoryRow[] | nul
+ }
+ 
+ /** The lifecycle content keys the host needs (report-presentation.json states.lifecycle): the screen passes their texts in. */
++/** task-522 round 1 fix (MF-127): the size sheet note markers 1. to 6. (notesList; six is the most notes the page table puts on one option, o2). */
++const NOTE_MARKER_KEYS = ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3', 'note.marker.4', 'note.marker.5'];
+ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
+ /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
+  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
+-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', ...STORY_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS)
++export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS)
+ 
+ /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
+  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index 562353e723d9f5188174da114faa06be6fa4e529..e2b01ce06437708c35231c49b2e81bab6b76bc4c 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -144,12 +144,17 @@ export const REPORT_PAGE_LAYOUT = {
+   panelH: 'my-[4px] text-[14px] leading-[20px] font-semibold text-report-muted',
+   panelP: 'mb-[4px] text-[14px] leading-[20px] font-normal text-report-muted',
+   panelH5: 'mb-2 mt-4 text-[13px] leading-[18px] font-semibold uppercase tracking-wider text-report-soft',
+-  panelNotes: 'text-[14px] leading-[20px] font-normal text-report-ink',
++  // task-522 (MF-127 commit 2): a numbered note row of the size sheet (the marker, then the note text, which takes the rest of the row and wraps).
++  panelNotes: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
++  noteRow: 'flex-row items-start gap-[6px] py-[2px]',
++  noteMarker: 'text-[14px] leading-[20px] font-normal text-report-ink tabular-nums',
+   panelNote: 'mb-[8px] text-[13px] leading-[18px] font-normal text-report-quiet',
+   panelVer: 'mt-[10px] text-[13px] leading-[18px] font-normal text-report-soft',
+   row: 'flex-row justify-between gap-[12px] border-b border-report-line py-[8px]',
+   rowLabel: 'flex-1 text-[14px] leading-[20px] font-normal text-report-muted',
+   rowValue: 'text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums',
++  // task-522 (MF-127): the sub text under a size-sheet row value (Front yard "(estimated)"), wrapping under the number at 375 px.
++  rowSub: 'text-right text-[12px] leading-[16px] font-normal text-report-quiet',
+   hide: 'mb-[8px] mt-[12px] min-h-[44px] w-full rounded-[12px] border border-report-line bg-transparent h-auto shadow-none opacity-100 active:bg-report-line',
+   hideText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+   // the variables box
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_detail.json b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+index 8e54e23855b7f64b70cc281e5149e7f82f388a7c..79af872fd27228cee89a3973d9c34a3f9e455d6d 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_detail.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 10f703071ca67dd8)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 04d6aebe6ab7ea4c)",
+   "surface": "mobile_parcel_detail",
+   "config": {},
+   "content": {
+@@ -18,6 +18,12 @@
+     "heart.marked": "Your favourite, {label}",
+     "heart.failed": "We couldn't save your favourite. Try again.",
+     "heart.unloaded": "Your saved choice could not be loaded.",
++    "note.marker.0": "1.",
++    "note.marker.1": "2.",
++    "note.marker.2": "3.",
++    "note.marker.3": "4.",
++    "note.marker.4": "5.",
++    "note.marker.5": "6.",
+     "build.report_name": "The Building Possibilities Report",
+     "build.tm": "™",
+     "build.wordmark": "MaxBLD",
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-127-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-127-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b8bd7fbdc0e3ad6d70f691752010fb53a26ac158
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-127-1.json
+@@ -0,0 +1,111 @@
++{
++ "$comment": "Pre-registration, task MF-127 (task-522, card S: the Options 1 and 2 size sheet: the three lot rows, Buildable width, Front yard (estimated), the version line, the fixed notes, the exception note and the counts; lane mcreport522), prereg 1, round 258 (claimed in ~/Buildo-scratch/ids/round-258 by the lane by mkdir), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-522 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-127-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine or catalogue path is touched (the new reads are the lot by-law results table_version and the corner lineage guard, never a by-law number), so every CoA total below is copied by script from prereg-MF-121-1.json (round 255, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05 (no maths in the UI: both counts are made by the server with array lengths), FE-15 (the McFront proof canaries a to d run here; e and f are the db tests, not run), FE-18 (every displayed field binds to a source in the closed set), FE-34 (the page contract: report-page.json is the one page table; its fill widened to the option sheets), FE-41 (the fill mechanism, widened by dated note), FE-64 (the by-law results source kind; its second member table_version by dated note). No FE id is taken (Next free id FE-67 unchanged). The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 258,
++ "task": "MF-127",
++ "increment": "1",
++ "rules": [
++  "FE-05",
++  "FE-15",
++  "FE-18",
++  "FE-34",
++  "FE-41",
++  "FE-64"
++ ],
++ "rulings": [
++  "RR-0882 (MD:4631, \"one card\"): the size ruling for task-522: one card in two review parts at the commit lines, stop 200,000",
++  "RR-0864 (MD:4589, \"If we need multiple cards - let's build it by section - summary, lot information, section 1 etc.\"): section cards; the split of task-518 into task-518 and task-522 is the orchestrator Reading under it (MD:4621), not an operator ruling",
++  "RR-0867 (MD:4599) item 3 (\"scope - yes\"): scope = what draft v3 draws plus later rulings; v3 draws \"(estimated)\", the version line, the fixed notes and the counts",
++  "RR-0794 (MD:4170, \"obviously the current one\"): the approved design is draft v3 (B-current.html: the lot rows :1806, the notes :1810 and :1845, the version line :1812)",
++  "RR-0868 (MD:4601): the rows v3 does not draw are kept and marked not a gap; nothing retired",
++  "RR-0871 (MD:4607): Sides and the By-laws that apply list are task-520's",
++  "RR-0742 (MD:3845) item 3: not answered; the exception sentence is built in v3 wording as the default, pending it"
++ ],
++ "plan_ref": "backlog task-522 Implementation Plan (PLAN-522-v2, plan review round 1); docs/reports/reviews/task-522/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "commit 1 (review part 1): report-footer-date (the bylaw_resolution_lots field list, the guard dispatched on rule), format.logic (versionLine, Toronto day, first 8 hex, property), customer-report-read (resolution columns, EXPECTED_CURRENT and EXPECTED_GATED with the lot rows, buildable width, version line and yard flags), report-shell-fields (the corner CASE in GUARDED_READS), report-honest-k2b (byCol by section), admin-report-preview-live (version_line), report-page.logic (O1_SIZE, O2_SIZE, test (c), the brief pattern, the yard and width dashes, E-GAP 158 rows, TG4 68), report-page.ui and the mobile behaviour test (the sub part, 375 px, the closed panel); red first by a refused commit",
++  "commit 2 (review part 2): report-page.logic (the fill: 17 rows, chip 21, Notes (4) and (3); the not-evaluated option; the property; E-GAP 154 rows), report-no-maths (the rows plus notes plant), format.logic (exceptionNote), customer-report-read (the sheet, reason, exception and width flags), admin-report-preview-live (exception_note), report-page.ui and the mobile behaviour test (the numbered notes list, the closed panel with notes); red first by a refused commit"
++ ],
++ "expected_other_moves": [
++  "Spec 135: dated notes on FE-64 (the second member table_version; two rules data_date and version_line), FE-41 and FE-34 (the fill widened to the option sheets); no new id; Spec 136 and surface-rule-map.json follow their generator",
++  "report-v2.decl.json gains the field bylaw_version (source bylaw_resolution_lots:table_version, rule version_line); report-presentation.json regenerated by the seed; the report goldens move by the decl hash only",
++  "read-stored.ts: the one static parcels statement gains the table_version subselect and the corner lineage CASE; src-sql-ledger.json follows its generator",
++  "report-page.json: o1 and o2 gain the three lot rows (R+15), Buildable width (B9.21), Front yard with (estimated) (B9.14.1), the version line, the cost sub text, the notes, the count and the Notes heading; their task-522 tags and owed entries removed or rewritten; page-text.json gains the new keys and loses row.front_setback",
++  "the page goldens gain the new value keys and flags in each response fixture by hand and their trees by capture; the landing sample illustrative block moves by hand; the schema reference page prints the gap table over 158 then 154 rows"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; every by-law number on the page"
++}
+diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
+index 0d6f0eba946e6579c0c204553afe292bbcee91b5..d8e73a62f3d94278c7e61b408b355ff44d6fcd18 100644
+--- a/scripts/steps/_schema/src-sql-ledger.json
++++ b/scripts/steps/_schema/src-sql-ledger.json
+@@ -3164,10 +3164,10 @@
+         "39b91759afd4bb88",
+         "468788336305f8a3",
+         "69f9cf13615dc89b",
++        "7029821b7173133a",
+         "7bbcde9cfab6c79c",
+         "83cc21ad31fee961",
+         "a46081a556fda027",
+-        "afd50dd8c516bc24",
+         "b16b431979fc3e05",
+         "b1b705ee13f829a0",
+         "dce09c98d406bb8b",
+@@ -3182,7 +3182,8 @@
+         ],
+         "bylaw_resolution_lots": [
+           "parcel_id",
+-          "resolved_at"
++          "resolved_at",
++          "table_version"
+         ],
+         "coa_applications": [
+           "address",
+diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
+index 42b831c65c1fe61a6681d14e8410dc2a4409ef8a..accf3956bb64ea1a7246bf5cc0113e5073904b8a 100644
+--- a/scripts/surfaces/_schema/report-page.json
++++ b/scripts/surfaces/_schema/report-page.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2). Dated note 2026-12-06 (task-503, MF-113; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; prior text kept): task-495 stores the pitched fitted rows, so Option 1 binds them on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m), and its face Width and Front read the base rows Option 2 reads (front_rear_wall_width_m, front_setback_used_m). A pitched row that is not computed sends no key and the page draws the null dash (RR-0730 Q3). Sides, Coverage, FSI and the version line stay pending. Dated note 2026-12-07 (task-345, MF-120; RR-0866 \"yes whole report - let's add this to task 345 - simple solution\", RR-0867, RR-0868 \"TASK 345 recommendations approved.\"): every waiting part and every owed entry carries `task`, the card that owns the gap or the words NO TASK, optionally followed by a bracket; NO TASK (not a gap: ...) marks a row draft v3 does not draw, kept by RR-0868 OP-1, and (retire: ...) a row its task retires. Every owed entry carries its `section` and a why written Name: reason. The 73 elements draft v3 draws that the table lacks are owed entries. report-schema.mjs prints them all as the Report gaps by section table; a card that closes a gap removes its tag or owed entry in the same commit. Dated note 2026-12-07 (MF-121, task-518 commit 1b; RR-0866 \"We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap.\"; RR-0867 item 1; RR-0868 nothing retired; prior text kept): About this lot F16 (Neighbourhood) is bound to neighbourhood_name (source neighbourhoods:name, rule text; a lot with no name shows the dash); F2.1 (City lot record) is a content part after the F2 value, role row.source with the existing page text sheet.now, so kinds.lot_facts gains row.source; the footer G4 copyright is the content footer.copyright, the shared footer's own words. Their task-518 tags and the F2.1 owed entry are removed. The other task-518 tags follow the split of card F (RR-0864, RR-0871; the orchestrator's Reading at MORNING-DECISIONS.md:4621): the face Sides parts (B9.16) and the By-laws that apply owed entries (B9.22) of Options 1 and 2 read task-520; the summary owed entries RR.2 and OS.1 read task-521; the Options 1 and 2 size-sheet items (R+15, B9.21, B9.14.1, B9 notes owed; B6 size.count, B7 cost.sub, B9 size.panel.notes_h and size.panel.ver parts) read task-522.",
++  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2). Dated note 2026-12-06 (task-503, MF-113; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; prior text kept): task-495 stores the pitched fitted rows, so Option 1 binds them on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m), and its face Width and Front read the base rows Option 2 reads (front_rear_wall_width_m, front_setback_used_m). A pitched row that is not computed sends no key and the page draws the null dash (RR-0730 Q3). Sides, Coverage, FSI and the version line stay pending. Dated note 2026-12-07 (task-345, MF-120; RR-0866 \"yes whole report - let's add this to task 345 - simple solution\", RR-0867, RR-0868 \"TASK 345 recommendations approved.\"): every waiting part and every owed entry carries `task`, the card that owns the gap or the words NO TASK, optionally followed by a bracket; NO TASK (not a gap: ...) marks a row draft v3 does not draw, kept by RR-0868 OP-1, and (retire: ...) a row its task retires. Every owed entry carries its `section` and a why written Name: reason. The 73 elements draft v3 draws that the table lacks are owed entries. report-schema.mjs prints them all as the Report gaps by section table; a card that closes a gap removes its tag or owed entry in the same commit. Dated note 2026-12-07 (MF-121, task-518 commit 1b; RR-0866 \"We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap.\"; RR-0867 item 1; RR-0868 nothing retired; prior text kept): About this lot F16 (Neighbourhood) is bound to neighbourhood_name (source neighbourhoods:name, rule text; a lot with no name shows the dash); F2.1 (City lot record) is a content part after the F2 value, role row.source with the existing page text sheet.now, so kinds.lot_facts gains row.source; the footer G4 copyright is the content footer.copyright, the shared footer's own words. Their task-518 tags and the F2.1 owed entry are removed. The other task-518 tags follow the split of card F (RR-0864, RR-0871; the orchestrator's Reading at MORNING-DECISIONS.md:4621): the face Sides parts (B9.16) and the By-laws that apply owed entries (B9.22) of Options 1 and 2 read task-520; the summary owed entries RR.2 and OS.1 read task-521; the Options 1 and 2 size-sheet items (R+15, B9.21, B9.14.1, B9 notes owed; B6 size.count, B7 cost.sub, B9 size.panel.notes_h and size.panel.ver parts) read task-522. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0867 item 3 \"scope - yes\" and RR-0794 \"obviously the current one\", draft v3 B-current.html:1806 and :1812, both cited as a Reading of what v3 draws; prior text kept): this note supersedes \"Sides, Coverage, FSI and the version line stay pending\" and \"B9.16 and the version line read Not yet available\" for the version line only: the o1 and o2 size.panel.ver parts bind the declared field bylaw_version (source bylaw_resolution_lots:table_version, rule version_line, the FE-64 second member by dated note). Options 1 and 2 gain, first in the size sheet, the three lot rows (brief R+15: Heritage, Ravine protection area, Corner lot, rule yes_no over the declared parcels fields), the Buildable width row (B9.21, front_rear_wall_width_m) after Footprint, and the Front yard label (row.front_yard replaces row.front_setback) with one content part of the new option role size.row.sub (brief B9.14.1, content row.estimated \"(estimated)\") drawn after the B9.14 value, joined by brief only, shown only when the page flag yard_o1 or yard_o2 is true (the producer sets it when the Front yard value is sent; nothing is stored). The tile cost.sub is the content tile.cost.sub. Their task-522 owed entries and tags are removed (B9.23 closes). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0867 item 3 Reading, RR-0794: draft v3 B-current.html:1810 and :1845; prior text kept): the Options 1 and 2 size sheet notes are a list of size.panel.notes parts in the v3 order: the reason value part first (when reason_<o>: a worded not-evaluated reason), on Option 2 the narrowest note (when width_o2: a wall width is sent), the three fixed notes (when sheet_<o>: the option is shown) and the exception note (one value part bound to exception_number, rule exception_note, when exception_<o>: shown and an exception number is sent). The page flags sheet_o1, sheet_o2, reason_o1, reason_o2, exception_o1, exception_o2 and width_o2 are the producer's (nothing is stored). The fill mechanism of the summary is widened to the option sections: size.count (fill details: the built size.row.label parts and size.panel.notes parts of that section) and size.panel.notes_h (fill notes: its built size.panel.notes parts; a notes count of 0 leaves the heading out). Their task-522 owed entries and tags are removed; the five-notes owed entries keep note 1 only (NO TASK).",
+   "layout": "v21",
+   "pending_texts": {
+     "estimated": "pending.estimated",
+@@ -29,7 +29,16 @@
+     "nbr_read_o5",
+     "nbr_unread_o5",
+     "nbr_read_o7",
+-    "nbr_unread_o7"
++    "nbr_unread_o7",
++    "yard_o1",
++    "yard_o2",
++    "sheet_o1",
++    "sheet_o2",
++    "reason_o1",
++    "reason_o2",
++    "exception_o1",
++    "exception_o2",
++    "width_o2"
+   ],
+   "drawing": {
+     "frame": 1000,
+@@ -107,24 +116,6 @@
+       "task": "task-485",
+       "why": "Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures)"
+     },
+-    {
+-      "brief": "R+15",
+-      "section": "o1",
+-      "task": "task-522",
+-      "why": "Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet"
+-    },
+-    {
+-      "brief": "B9.21",
+-      "section": "o1",
+-      "task": "task-522",
+-      "why": "Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet"
+-    },
+-    {
+-      "brief": "B9.14.1",
+-      "section": "o1",
+-      "task": "task-522",
+-      "why": "Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker"
+-    },
+     {
+       "brief": "B9.22",
+       "section": "o1",
+@@ -134,8 +125,8 @@
+     {
+       "brief": "B9",
+       "section": "o1",
+-      "task": "task-522",
+-      "why": "Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part)"
++      "task": "NO TASK (no stored field holds the floor-area limit sentence)",
++      "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound"
+     },
+     {
+       "brief": "R+15.C",
+@@ -167,24 +158,6 @@
+       "task": "task-485",
+       "why": "Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures)"
+     },
+-    {
+-      "brief": "R+15",
+-      "section": "o2",
+-      "task": "task-522",
+-      "why": "Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet"
+-    },
+-    {
+-      "brief": "B9.21",
+-      "section": "o2",
+-      "task": "task-522",
+-      "why": "Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet"
+-    },
+-    {
+-      "brief": "B9.14.1",
+-      "section": "o2",
+-      "task": "task-522",
+-      "why": "Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker"
+-    },
+     {
+       "brief": "B9.22",
+       "section": "o2",
+@@ -194,8 +167,8 @@
+     {
+       "brief": "B9",
+       "section": "o2",
+-      "task": "task-522",
+-      "why": "Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part)"
++      "task": "NO TASK (no stored field holds the floor-area limit sentence)",
++      "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound"
+     },
+     {
+       "brief": "R+15.C",
+@@ -553,6 +526,7 @@
+       "size.panel.all",
+       "size.row.label",
+       "size.row.value",
++      "size.row.sub",
+       "size.panel.ver",
+       "size.panel.hide",
+       "cost.panel.h",
+@@ -1179,9 +1153,8 @@
+         {
+           "role": "size.count",
+           "brief": "B6",
+-          "pending": "estimated",
+-          "task": "task-522",
+-          "why": "disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour)"
++          "content": "tile.size.count",
++          "fill": "details"
+         },
+         {
+           "role": "cost.badge",
+@@ -1198,9 +1171,7 @@
+         {
+           "role": "cost.sub",
+           "brief": "B7",
+-          "pending": "estimated",
+-          "task": "task-522",
+-          "why": "open item 19 (\"(estimate)\", W9)"
++          "content": "tile.cost.sub"
+         },
+         {
+           "role": "cost.value",
+@@ -1234,22 +1205,84 @@
+         {
+           "role": "size.panel.notes_h",
+           "brief": "B9",
+-          "pending": "estimated",
+-          "task": "task-522",
+-          "why": "notes_h: disclosure_count no report field declared (brief: undeclared)"
++          "content": "panel.notes_h",
++          "fill": "notes"
+         },
+         {
+           "role": "size.panel.notes",
+           "brief": "B9",
+           "field": "permitted",
+           "rule": "reason_text",
+-          "key": "o1.panel.reason"
++          "key": "o1.panel.reason",
++          "when": "reason_o1"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.front_estimated",
++          "when": "sheet_o1"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.simple_box",
++          "when": "sheet_o1"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.storeys",
++          "when": "sheet_o1"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "field": "exception_number",
++          "rule": "exception_note",
++          "key": "o1.panel.exception",
++          "when": "exception_o1"
+         },
+         {
+           "role": "size.panel.all",
+           "brief": "B9",
+           "content": "panel.all_numbers"
+         },
++        {
++          "role": "size.row.label",
++          "brief": "R+15",
++          "content": "lot.heritage"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "R+15",
++          "field": "is_heritage_designated",
++          "rule": "yes_no",
++          "key": "o1.row.heritage"
++        },
++        {
++          "role": "size.row.label",
++          "brief": "R+15",
++          "content": "lot.ravine"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "R+15",
++          "field": "is_in_ravine_protection_area",
++          "rule": "yes_no",
++          "key": "o1.row.ravine"
++        },
++        {
++          "role": "size.row.label",
++          "brief": "R+15",
++          "content": "lot.corner"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "R+15",
++          "field": "is_corner_lot",
++          "rule": "yes_no",
++          "key": "o1.row.corner"
++        },
+         {
+           "role": "size.row.label",
+           "brief": "B9.1",
+@@ -1310,6 +1343,18 @@
+           "rule": "area_sqft_m2_paren",
+           "key": "o1.row.footprint"
+         },
++        {
++          "role": "size.row.label",
++          "brief": "B9.21",
++          "content": "row.buildable_width"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "B9.21",
++          "field": "front_rear_wall_width_m",
++          "rule": "len_ft_m_paren",
++          "key": "o1.row.buildable_width"
++        },
+         {
+           "role": "size.row.label",
+           "brief": "B9.12",
+@@ -1337,7 +1382,7 @@
+         {
+           "role": "size.row.label",
+           "brief": "B9.14",
+-          "content": "row.front_setback"
++          "content": "row.front_yard"
+         },
+         {
+           "role": "size.row.value",
+@@ -1346,6 +1391,12 @@
+           "rule": "len_ft_m_paren",
+           "key": "o1.row.front"
+         },
++        {
++          "role": "size.row.sub",
++          "brief": "B9.14.1",
++          "content": "row.estimated",
++          "when": "yard_o1"
++        },
+         {
+           "role": "size.row.label",
+           "brief": "B9.15",
+@@ -1409,9 +1460,9 @@
+         {
+           "role": "size.panel.ver",
+           "brief": "B9",
+-          "pending": "available",
+-          "task": "task-522",
+-          "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108"
++          "field": "bylaw_version",
++          "rule": "version_line",
++          "key": "o1.size.ver"
+         },
+         {
+           "role": "size.panel.hide",
+@@ -1896,9 +1947,8 @@
+         {
+           "role": "size.count",
+           "brief": "B6",
+-          "pending": "estimated",
+-          "task": "task-522",
+-          "why": "disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour)"
++          "content": "tile.size.count",
++          "fill": "details"
+         },
+         {
+           "role": "cost.badge",
+@@ -1915,9 +1965,7 @@
+         {
+           "role": "cost.sub",
+           "brief": "B7",
+-          "pending": "estimated",
+-          "task": "task-522",
+-          "why": "open item 19 (\"(estimate)\", W9)"
++          "content": "tile.cost.sub"
+         },
+         {
+           "role": "cost.value",
+@@ -1951,22 +1999,90 @@
+         {
+           "role": "size.panel.notes_h",
+           "brief": "B9",
+-          "pending": "estimated",
+-          "task": "task-522",
+-          "why": "notes_h: disclosure_count no report field declared (brief: undeclared)"
++          "content": "panel.notes_h",
++          "fill": "notes"
+         },
+         {
+           "role": "size.panel.notes",
+           "brief": "B9",
+           "field": "permitted",
+           "rule": "reason_text",
+-          "key": "o2.panel.reason"
++          "key": "o2.panel.reason",
++          "when": "reason_o2"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.narrowest",
++          "when": "width_o2"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.front_estimated",
++          "when": "sheet_o2"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.simple_box",
++          "when": "sheet_o2"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.storeys",
++          "when": "sheet_o2"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "field": "exception_number",
++          "rule": "exception_note",
++          "key": "o2.panel.exception",
++          "when": "exception_o2"
+         },
+         {
+           "role": "size.panel.all",
+           "brief": "B9",
+           "content": "panel.all_numbers"
+         },
++        {
++          "role": "size.row.label",
++          "brief": "R+15",
++          "content": "lot.heritage"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "R+15",
++          "field": "is_heritage_designated",
++          "rule": "yes_no",
++          "key": "o2.row.heritage"
++        },
++        {
++          "role": "size.row.label",
++          "brief": "R+15",
++          "content": "lot.ravine"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "R+15",
++          "field": "is_in_ravine_protection_area",
++          "rule": "yes_no",
++          "key": "o2.row.ravine"
++        },
++        {
++          "role": "size.row.label",
++          "brief": "R+15",
++          "content": "lot.corner"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "R+15",
++          "field": "is_corner_lot",
++          "rule": "yes_no",
++          "key": "o2.row.corner"
++        },
+         {
+           "role": "size.row.label",
+           "brief": "B9.1",
+@@ -2027,6 +2143,18 @@
+           "rule": "area_sqft_m2_paren",
+           "key": "o2.row.footprint"
+         },
++        {
++          "role": "size.row.label",
++          "brief": "B9.21",
++          "content": "row.buildable_width"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "B9.21",
++          "field": "front_rear_wall_width_m",
++          "rule": "len_ft_m_paren",
++          "key": "o2.row.buildable_width"
++        },
+         {
+           "role": "size.row.label",
+           "brief": "B9.12",
+@@ -2054,7 +2182,7 @@
+         {
+           "role": "size.row.label",
+           "brief": "B9.14",
+-          "content": "row.front_setback"
++          "content": "row.front_yard"
+         },
+         {
+           "role": "size.row.value",
+@@ -2063,6 +2191,12 @@
+           "rule": "len_ft_m_paren",
+           "key": "o2.row.front"
+         },
++        {
++          "role": "size.row.sub",
++          "brief": "B9.14.1",
++          "content": "row.estimated",
++          "when": "yard_o2"
++        },
+         {
+           "role": "size.row.label",
+           "brief": "B9.15",
+@@ -2126,9 +2260,9 @@
+         {
+           "role": "size.panel.ver",
+           "brief": "B9",
+-          "pending": "available",
+-          "task": "task-522",
+-          "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108"
++          "field": "bylaw_version",
++          "rule": "version_line",
++          "key": "o2.size.ver"
+         },
+         {
+           "role": "size.panel.hide",
+diff --git a/scripts/surfaces/_schema/report-page.schema.json b/scripts/surfaces/_schema/report-page.schema.json
+index d16daa31945238af5a7cda215b93a07b7cd322f8..8e28cff981e5f163dbaa4b383ca90f422797abfe 100644
+--- a/scripts/surfaces/_schema/report-page.schema.json
++++ b/scripts/surfaces/_schema/report-page.schema.json
+@@ -24,7 +24,7 @@
+         "parts": { "type": "array", "items": { "$ref": "#/$defs/part" } }
+       }
+     },
+-    "brief": { "type": "string", "pattern": "^[A-H][0-9]+([.][0-9]+)?$" },
++    "brief": { "type": "string", "pattern": "^([A-H][0-9]+([.][0-9]+){0,2}|R[+][0-9]+)$" },
+     "part": {
+       "type": "object",
+       "additionalProperties": false,
+diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
+index 6673a5875da813a90a83a56895cf7bb83cbba150..8f1a3dbf4c7dc054be3890b7a361dacc27a9534e 100644
+--- a/scripts/surfaces/_schema/report-presentation.json
++++ b/scripts/surfaces/_schema/report-presentation.json
+@@ -286,7 +286,16 @@
+     "tile.size.label": "Max Build Size",
+     "btn.see_details": "See details",
+     "tile.cost.label": "Cost to Build",
++    "tile.cost.sub": "(estimate)",
+     "panel.size.h": "Max build size details",
++    "panel.size.ver": "Calculated {date} · by-law data version {version}",
++    "panel.notes_h": "Notes ({count})",
++    "panel.note.narrowest": "The front and rear walls are taken at the narrowest width of the lot.",
++    "panel.note.front_estimated": "The front yard depth is estimated; a survey confirms it.",
++    "panel.note.simple_box": "The house is worked out as a simple box on the lot.",
++    "panel.note.storeys": "Storeys are counted from the height and a minimum ceiling height.",
++    "panel.note.exception": "This lot is in zoning exception area x{number}; some of its rules may replace the base rules.",
++    "tile.size.count": "{count}",
+     "panel.all_numbers": "All the numbers",
+     "panel.settings_note": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ.",
+     "row.max_build_size": "Max build size",
+@@ -294,9 +303,11 @@
+     "row.wall_storeys": "Storeys below the main walls",
+     "row.height": "Height",
+     "row.footprint": "Footprint",
++    "row.buildable_width": "Buildable width",
+     "row.coverage": "Lot coverage",
+     "row.fsi": "Floor space index",
+-    "row.front_setback": "Front setback",
++    "row.front_yard": "Front yard",
++    "row.estimated": "(estimated)",
+     "row.rear_setback": "Rear setback",
+     "row.side_setbacks": "Side setbacks",
+     "row.depth": "Building depth",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index 78d905bc0d04556afc69ea06d66729cb0b0810b2..ca8168a7b4cd7745ad2cdf90101d99dad574a642 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -1,12 +1,21 @@
+ {
+-  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit. Dated note 2026-12-06 (task-503, MF-113; prior text kept; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; RR-0772 \"yes Question: shall Option 6 become\"; RR-0732 \"4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House.\"; RR-0794 \"obviously the current one\" and RR-0797 \"Go\", the approved draft v3 B-current.html:1105, :1176): option.o5.title \"Garden Suite + Detached House\" (capital H; prior \"Garden Suite + Detached house\"), option.o6.title \"Laneway Suite + Detached House\" (prior \"Laneway Suite\"), and side.walls \"Main wall height\" (prior \"Walls\"), the From the side label of the walls row Options 1 and 2 share. The landing sample keeps its own names (RR-0777 c). Dated note 2026-12-07 (task-518, MF-121; RR-0867 item 1; prior text kept): footer.copyright \"© MaxBLD\", the report footer's G4 copyright on the phone: the shared web footer's own words (SEARCH_CONTENT through pickFooterText, src/components/surfaces/web/footerNode.ts), and a test holds the two equal so they cannot drift. The City lot record words (F2.1) reuse the existing sheet.now; the Neighbourhood label reuses lot.neighbourhood.",
++  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit. Dated note 2026-12-06 (task-503, MF-113; prior text kept; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; RR-0772 \"yes Question: shall Option 6 become\"; RR-0732 \"4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House.\"; RR-0794 \"obviously the current one\" and RR-0797 \"Go\", the approved draft v3 B-current.html:1105, :1176): option.o5.title \"Garden Suite + Detached House\" (capital H; prior \"Garden Suite + Detached house\"), option.o6.title \"Laneway Suite + Detached House\" (prior \"Laneway Suite\"), and side.walls \"Main wall height\" (prior \"Walls\"), the From the side label of the walls row Options 1 and 2 share. The landing sample keeps its own names (RR-0777 c). Dated note 2026-12-07 (task-518, MF-121; RR-0867 item 1; prior text kept): footer.copyright \"© MaxBLD\", the report footer's G4 copyright on the phone: the shared web footer's own words (SEARCH_CONTENT through pickFooterText, src/components/surfaces/web/footerNode.ts), and a test holds the two equal so they cannot drift. The City lot record words (F2.1) reuse the existing sheet.now; the Neighbourhood label reuses lot.neighbourhood. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0794, draft v3 B-current.html:1806 and :1812; RR-0867 item 3 Reading; open-questions.md:1087 \"Final: cost tile keeps its \"Cost to Build (estimate)\" label\"; prior text kept): row.front_setback \"Front setback\" is replaced by row.front_yard \"Front yard\" with row.estimated \"(estimated)\" after the value; row.buildable_width \"Buildable width\"; tile.cost.sub \"(estimate)\"; panel.size.ver \"Calculated {date} · by-law data version {version}\", filled by the producer (the footer.data_as_of form). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0794, draft v3 B-current.html:1810 and :1845, the fixed notes; RR-0867 item 3 Reading; prior text kept): the size sheet notes panel.note.front_estimated, panel.note.simple_box and panel.note.storeys (every shown Option 1 and 2), panel.note.narrowest (Option 2 when it shows a wall width) and panel.note.exception \"This lot is in zoning exception area x{number}; some of its rules may replace the base rules.\" (v3 wording, the default pending RR-0742 item 3; the producer fills {number}); panel.notes_h \"Notes ({count})\" and tile.size.count \"{count}\" (the bare number v3 draws on the chip), filled by the page build from the built parts (fill notes, fill details).",
+   "texts": {
+     "page.title": "The Building Possibilities Report",
+     "spec.label": "By-law specifications",
+     "tile.size.label": "Max Build Size",
+     "btn.see_details": "See details",
+     "tile.cost.label": "Cost to Build",
++    "tile.cost.sub": "(estimate)",
+     "panel.size.h": "Max build size details",
++    "panel.size.ver": "Calculated {date} · by-law data version {version}",
++    "panel.notes_h": "Notes ({count})",
++    "panel.note.narrowest": "The front and rear walls are taken at the narrowest width of the lot.",
++    "panel.note.front_estimated": "The front yard depth is estimated; a survey confirms it.",
++    "panel.note.simple_box": "The house is worked out as a simple box on the lot.",
++    "panel.note.storeys": "Storeys are counted from the height and a minimum ceiling height.",
++    "panel.note.exception": "This lot is in zoning exception area x{number}; some of its rules may replace the base rules.",
++    "tile.size.count": "{count}",
+     "panel.all_numbers": "All the numbers",
+     "panel.settings_note": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ.",
+     "row.max_build_size": "Max build size",
+@@ -14,9 +23,11 @@
+     "row.wall_storeys": "Storeys below the main walls",
+     "row.height": "Height",
+     "row.footprint": "Footprint",
++    "row.buildable_width": "Buildable width",
+     "row.coverage": "Lot coverage",
+     "row.fsi": "Floor space index",
+-    "row.front_setback": "Front setback",
++    "row.front_yard": "Front yard",
++    "row.estimated": "(estimated)",
+     "row.rear_setback": "Rear setback",
+     "row.side_setbacks": "Side setbacks",
+     "row.depth": "Building depth",
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index e9b9c9297fcdeb530f492626407d3d3f597e3ed9..cf396e51ebf8321ff94505be46fe488e9717618b 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "04710effaf394be2"
++    "inputs_sha256_16": "2ef633763694b4a7"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+@@ -76,6 +76,16 @@
+           "source": "bylaw_resolution_lots:resolved_at",
+           "render": "rendered",
+           "note": "MF-106: the report footer Data as of date (RR-0661 Q2), formatted by the producer (rule data_date); no by-law results row sends no value"
++        },
++        {
++          "path": "parcel.bylaw_results.bylaw_version",
++          "name": "bylaw_version",
++          "label": "By-law data version",
++          "type": "text",
++          "status": "live",
++          "source": "bylaw_resolution_lots:table_version",
++          "render": "rendered",
++          "note": "MF-127: the Options 1 and 2 size sheet version line (Calculated <date> · by-law data version <first 8 hex>), formatted by the producer (rule version_line) with resolved_at of the same row; no by-law results row sends no value"
+         }
+       ]
+     },
+diff --git a/scripts/surfaces/_schema/seed-report-v2.mjs b/scripts/surfaces/_schema/seed-report-v2.mjs
+index fa4087d04522138627f8a12e12fa7c14ee42bcca..4b35fcfb576d0065cf7719ef606ef2b7af057319 100644
+--- a/scripts/surfaces/_schema/seed-report-v2.mjs
++++ b/scripts/surfaces/_schema/seed-report-v2.mjs
+@@ -484,6 +484,9 @@ for (const [name, label] of [['address_number', 'Street number'], ['linear_name_
+ // MF-106 (task-484, the footer date commit; RR-0661 Q2, RR-0664; register row FE-64): the footer's Data as of date binds the lot's by-law results row
+ // (bylaw_resolution_lots.resolved_at, the date the loading screen shows as By-law results dated), the one source of its kind in binding-sources.json.
+ idSec.fields.push({ path: 'parcel.bylaw_results.resolved_at', name: 'resolved_at', label: 'Data as of', type: 'text', status: 'live', source: 'bylaw_resolution_lots:resolved_at', render: 'rendered', note: 'MF-106: the report footer Data as of date (RR-0661 Q2), formatted by the producer (rule data_date); no by-law results row sends no value' });
++// MF-127 (task-522 commit 1; RR-0867 item 3 Reading, RR-0794: draft v3 B-current.html:1812 draws the size sheet's version line; register row FE-64, its second member by
++// dated note): the version line binds the lot's by-law results table_version (the same one row as resolved_at), formatted by the producer (rule version_line).
++idSec.fields.push({ path: 'parcel.bylaw_results.bylaw_version', name: 'bylaw_version', label: 'By-law data version', type: 'text', status: 'live', source: 'bylaw_resolution_lots:table_version', render: 'rendered', note: 'MF-127: the Options 1 and 2 size sheet version line (Calculated <date> · by-law data version <first 8 hex>), formatted by the producer (rule version_line) with resolved_at of the same row; no by-law results row sends no value' });
+ // MF-121 (task-518 commit 1a; RR-0866, RR-0867 item 1; register row FE-66): the About this lot Neighbourhood row binds the lot's stored neighbourhood name
+ // (neighbourhoods.name of the row whose id is parcels.neighbourhood_id), the one source of its kind in binding-sources.json; outside every polygon it is null.
+ lotSec.fields.push({ path: 'parcel.neighbourhood.neighbourhood_name', name: 'neighbourhood_name', label: 'Neighbourhood', type: 'text', status: 'live', source: 'neighbourhoods:name', render: 'rendered', note: 'MF-121: About this lot, the neighbourhood name as stored (rule text); a lot outside every neighbourhood polygon sends no value (the dash)' });
+diff --git a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+index 62bf7f886f1b35f889f711553a9f5e2cfcc3053c..0d501e6d9b2d57c4dcde9f6bb658ff4554bf50ae 100644
+--- a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
++++ b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+@@ -11,6 +11,12 @@
+   "heart.marked": "Your favourite, {label}",
+   "heart.failed": "We couldn't save your favourite. Try again.",
+   "heart.unloaded": "Your saved choice could not be loaded.",
++  "note.marker.0": "1.",
++  "note.marker.1": "2.",
++  "note.marker.2": "3.",
++  "note.marker.3": "4.",
++  "note.marker.4": "5.",
++  "note.marker.5": "6.",
+   "build.report_name": "The Building Possibilities Report",
+   "build.tm": "™",
+   "build.wordmark": "MaxBLD",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index 53c8553ea42e4c65f9b104997be4da81b3b8efdf..b47903d7e2b8d36c65ba62663b5582779dce01f2 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -45,10 +45,7 @@
+       "unit.badge": "High",
+       "unit.sub": "Av. size per unit (incl. basement)",
+       "tag": "Most space",
+-      "size.count": "5 notes",
+-      "size.panel.notes_h": "5 notes",
+-      "size.panel.notes": "Setbacks are measured from the lot lines; height is measured to the top of the roof.",
+-      "size.panel.ver": "Checked against Zoning By-law 569-2013, November 2026.",
++      "size.panel.ver": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1",
+       "size.row.value#B9.6": "Yes",
+       "size.row.value#B9.8": "Flat",
+       "size.row.value#B9.14": "19.7 ft (6.00 m)",
+@@ -59,7 +56,6 @@
+       "above.row.value#B9.16": "3.0 ft (0.90 m)",
+       "above.row.value#B17": "26.9 ft (8.20 m)",
+       "cost.badge": "Medium",
+-      "cost.sub": "(estimate)",
+       "cost.row.value#B10.4": "Max build size",
+       "cost.row.value#B10.5": "Medium",
+       "cost.row.value#B10.6": "Land, permits, design fees and HST",
+@@ -69,7 +65,9 @@
+       "nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+       "nbr.swipe": "Swipe ›",
+       "nbr.projects": "12 Sample Ave: approved, 2025",
+-      "nbr.pointer": "See the nearby approvals"
++      "nbr.pointer": "See the nearby approvals",
++      "size.row.value#R+15": "No",
++      "size.row.value#B9.21": "19.1 ft (5.81 m)"
+     },
+     "options": [
+       {
+@@ -144,7 +142,12 @@
+           "cost.row.value#B10.1": "$2,068,500",
+           "cost.row.value#B10.2": "$500 / sq ft",
+           "cost.row.value#B10.3": "4,137 sq ft",
+-          "bigger.answer": "Up to 4,560 sq ft with a minor variance."
++          "bigger.answer": "Up to 4,560 sq ft with a minor variance.",
++          "size.panel.ver": "Checked against Zoning By-law 569-2013, November 2026.",
++          "cost.sub": "(estimate)",
++          "size.count": "5 notes",
++          "size.panel.notes_h": "5 notes",
++          "size.panel.notes": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
+         }
+       },
+       {
+@@ -295,7 +298,12 @@
+           "cost.row.value#B10.1": "$2,710,000",
+           "cost.row.value#B10.2": "$500 / sq ft",
+           "cost.row.value#B10.3": "5,420 sq ft",
+-          "bigger.answer": "Up to 5,900 sq ft with a minor variance."
++          "bigger.answer": "Up to 5,900 sq ft with a minor variance.",
++          "size.panel.ver": "Checked against Zoning By-law 569-2013, November 2026.",
++          "cost.sub": "(estimate)",
++          "size.count": "5 notes",
++          "size.panel.notes_h": "5 notes",
++          "size.panel.notes": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
+         }
+       }
+     ],
+@@ -353,7 +361,8 @@
+       "o3.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+       "o4.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+       "o5.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+-      "o7.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
++      "o7.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
++      "o2.row.buildable_width": "19.1 ft (5.81 m)"
+     },
+     "not_evaluated": [
+       "o1"
+@@ -371,7 +380,16 @@
+       "nbr_read_o5": true,
+       "nbr_unread_o5": false,
+       "nbr_read_o7": true,
+-      "nbr_unread_o7": false
++      "nbr_unread_o7": false,
++      "yard_o1": false,
++      "yard_o2": true,
++      "sheet_o1": false,
++      "sheet_o2": true,
++      "reason_o1": false,
++      "reason_o2": false,
++      "exception_o1": false,
++      "exception_o2": false,
++      "width_o2": true
+     }
+   },
+   "rendered_tree": {
+@@ -964,7 +982,8 @@
+             "role": "size.count",
+             "brief": "B6",
+             "kind": "content",
+-            "text": "5 notes"
++            "content": "tile.size.count",
++            "text": "17"
+           },
+           {
+             "role": "cost.badge",
+@@ -983,6 +1002,7 @@
+             "role": "cost.sub",
+             "brief": "B7",
+             "kind": "content",
++            "content": "tile.cost.sub",
+             "text": "(estimate)"
+           },
+           {
+@@ -1019,23 +1039,50 @@
+             "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
+           },
+           {
+-            "role": "size.panel.notes_h",
++            "role": "size.panel.all",
+             "brief": "B9",
+             "kind": "content",
+-            "text": "5 notes"
++            "content": "panel.all_numbers",
++            "text": "All the numbers"
+           },
+           {
+-            "role": "size.panel.notes",
+-            "brief": "B9",
++            "role": "size.row.label",
++            "brief": "R+15",
+             "kind": "content",
+-            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
++            "content": "lot.heritage",
++            "text": "Heritage"
+           },
+           {
+-            "role": "size.panel.all",
+-            "brief": "B9",
++            "role": "size.row.value",
++            "brief": "R+15",
+             "kind": "content",
+-            "content": "panel.all_numbers",
+-            "text": "All the numbers"
++            "text": "No"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.ravine",
++            "text": "Ravine protection area"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.corner",
++            "text": "Corner lot"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
+           },
+           {
+             "role": "size.row.label",
+@@ -1102,6 +1149,19 @@
+             "kind": "content",
+             "text": "1,292 sq ft (120 m²)"
+           },
++          {
++            "role": "size.row.label",
++            "brief": "B9.21",
++            "kind": "content",
++            "content": "row.buildable_width",
++            "text": "Buildable width"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.21",
++            "kind": "content",
++            "text": "19.1 ft (5.81 m)"
++          },
+           {
+             "role": "size.row.label",
+             "brief": "B9.12",
+@@ -1132,8 +1192,8 @@
+             "role": "size.row.label",
+             "brief": "B9.14",
+             "kind": "content",
+-            "content": "row.front_setback",
+-            "text": "Front setback"
++            "content": "row.front_yard",
++            "text": "Front yard"
+           },
+           {
+             "role": "size.row.value",
+@@ -1210,7 +1270,7 @@
+             "role": "size.panel.ver",
+             "brief": "B9",
+             "kind": "content",
+-            "text": "Checked against Zoning By-law 569-2013, November 2026."
++            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
+           },
+           {
+             "role": "size.panel.hide",
+@@ -1621,7 +1681,8 @@
+             "role": "size.count",
+             "brief": "B6",
+             "kind": "content",
+-            "text": "5 notes"
++            "content": "tile.size.count",
++            "text": "21"
+           },
+           {
+             "role": "cost.badge",
+@@ -1640,6 +1701,7 @@
+             "role": "cost.sub",
+             "brief": "B7",
+             "kind": "content",
++            "content": "tile.cost.sub",
+             "text": "(estimate)"
+           },
+           {
+@@ -1679,13 +1741,36 @@
+             "role": "size.panel.notes_h",
+             "brief": "B9",
+             "kind": "content",
+-            "text": "5 notes"
++            "content": "panel.notes_h",
++            "text": "Notes (4)"
+           },
+           {
+             "role": "size.panel.notes",
+             "brief": "B9",
+             "kind": "content",
+-            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
++            "content": "panel.note.narrowest",
++            "text": "The front and rear walls are taken at the narrowest width of the lot."
++          },
++          {
++            "role": "size.panel.notes",
++            "brief": "B9",
++            "kind": "content",
++            "content": "panel.note.front_estimated",
++            "text": "The front yard depth is estimated; a survey confirms it."
++          },
++          {
++            "role": "size.panel.notes",
++            "brief": "B9",
++            "kind": "content",
++            "content": "panel.note.simple_box",
++            "text": "The house is worked out as a simple box on the lot."
++          },
++          {
++            "role": "size.panel.notes",
++            "brief": "B9",
++            "kind": "content",
++            "content": "panel.note.storeys",
++            "text": "Storeys are counted from the height and a minimum ceiling height."
+           },
+           {
+             "role": "size.panel.all",
+@@ -1694,6 +1779,45 @@
+             "content": "panel.all_numbers",
+             "text": "All the numbers"
+           },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.heritage",
++            "text": "Heritage"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.ravine",
++            "text": "Ravine protection area"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.corner",
++            "text": "Corner lot"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
++          },
+           {
+             "role": "size.row.label",
+             "brief": "B9.1",
+@@ -1771,6 +1895,19 @@
+             "rule": "area_sqft_m2_paren",
+             "text": "1,292 sq ft (120 m²)"
+           },
++          {
++            "role": "size.row.label",
++            "brief": "B9.21",
++            "kind": "content",
++            "content": "row.buildable_width",
++            "text": "Buildable width"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.21",
++            "kind": "content",
++            "text": "19.1 ft (5.81 m)"
++          },
+           {
+             "role": "size.row.label",
+             "brief": "B9.12",
+@@ -1801,8 +1938,8 @@
+             "role": "size.row.label",
+             "brief": "B9.14",
+             "kind": "content",
+-            "content": "row.front_setback",
+-            "text": "Front setback"
++            "content": "row.front_yard",
++            "text": "Front yard"
+           },
+           {
+             "role": "size.row.value",
+@@ -1810,6 +1947,13 @@
+             "kind": "content",
+             "text": "19.7 ft (6.00 m)"
+           },
++          {
++            "role": "size.row.sub",
++            "brief": "B9.14.1",
++            "kind": "content",
++            "content": "row.estimated",
++            "text": "(estimated)"
++          },
+           {
+             "role": "size.row.label",
+             "brief": "B9.15",
+@@ -1882,7 +2026,7 @@
+             "role": "size.panel.ver",
+             "brief": "B9",
+             "kind": "content",
+-            "text": "Checked against Zoning By-law 569-2013, November 2026."
++            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
+           },
+           {
+             "role": "size.panel.hide",
+@@ -2745,7 +2889,8 @@
+             "role": "size.count",
+             "brief": "B6",
+             "kind": "content",
+-            "text": "5 notes"
++            "content": "tile.size.count",
++            "text": "17"
+           },
+           {
+             "role": "cost.badge",
+@@ -2764,6 +2909,7 @@
+             "role": "cost.sub",
+             "brief": "B7",
+             "kind": "content",
++            "content": "tile.cost.sub",
+             "text": "(estimate)"
+           },
+           {
+@@ -2800,23 +2946,50 @@
+             "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
+           },
+           {
+-            "role": "size.panel.notes_h",
++            "role": "size.panel.all",
+             "brief": "B9",
+             "kind": "content",
+-            "text": "5 notes"
++            "content": "panel.all_numbers",
++            "text": "All the numbers"
+           },
+           {
+-            "role": "size.panel.notes",
+-            "brief": "B9",
++            "role": "size.row.label",
++            "brief": "R+15",
+             "kind": "content",
+-            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
++            "content": "lot.heritage",
++            "text": "Heritage"
+           },
+           {
+-            "role": "size.panel.all",
+-            "brief": "B9",
++            "role": "size.row.value",
++            "brief": "R+15",
+             "kind": "content",
+-            "content": "panel.all_numbers",
+-            "text": "All the numbers"
++            "text": "No"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.ravine",
++            "text": "Ravine protection area"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.corner",
++            "text": "Corner lot"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
+           },
+           {
+             "role": "size.row.label",
+@@ -2883,6 +3056,19 @@
+             "kind": "content",
+             "text": "1,292 sq ft (120 m²)"
+           },
++          {
++            "role": "size.row.label",
++            "brief": "B9.21",
++            "kind": "content",
++            "content": "row.buildable_width",
++            "text": "Buildable width"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.21",
++            "kind": "content",
++            "text": "19.1 ft (5.81 m)"
++          },
+           {
+             "role": "size.row.label",
+             "brief": "B9.12",
+@@ -2913,8 +3099,8 @@
+             "role": "size.row.label",
+             "brief": "B9.14",
+             "kind": "content",
+-            "content": "row.front_setback",
+-            "text": "Front setback"
++            "content": "row.front_yard",
++            "text": "Front yard"
+           },
+           {
+             "role": "size.row.value",
+@@ -2991,7 +3177,7 @@
+             "role": "size.panel.ver",
+             "brief": "B9",
+             "kind": "content",
+-            "text": "Checked against Zoning By-law 569-2013, November 2026."
++            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
+           },
+           {
+             "role": "size.panel.hide",
+@@ -3381,7 +3567,8 @@
+             "role": "size.count",
+             "brief": "B6",
+             "kind": "content",
+-            "text": "5 notes"
++            "content": "tile.size.count",
++            "text": "17"
+           },
+           {
+             "role": "cost.badge",
+@@ -3400,6 +3587,7 @@
+             "role": "cost.sub",
+             "brief": "B7",
+             "kind": "content",
++            "content": "tile.cost.sub",
+             "text": "(estimate)"
+           },
+           {
+@@ -3436,23 +3624,50 @@
+             "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
+           },
+           {
+-            "role": "size.panel.notes_h",
++            "role": "size.panel.all",
+             "brief": "B9",
+             "kind": "content",
+-            "text": "5 notes"
++            "content": "panel.all_numbers",
++            "text": "All the numbers"
+           },
+           {
+-            "role": "size.panel.notes",
+-            "brief": "B9",
++            "role": "size.row.label",
++            "brief": "R+15",
+             "kind": "content",
+-            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
++            "content": "lot.heritage",
++            "text": "Heritage"
+           },
+           {
+-            "role": "size.panel.all",
+-            "brief": "B9",
++            "role": "size.row.value",
++            "brief": "R+15",
+             "kind": "content",
+-            "content": "panel.all_numbers",
+-            "text": "All the numbers"
++            "text": "No"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.ravine",
++            "text": "Ravine protection area"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.corner",
++            "text": "Corner lot"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
+           },
+           {
+             "role": "size.row.label",
+@@ -3519,6 +3734,19 @@
+             "kind": "content",
+             "text": "640 sq ft (59 m²)"
+           },
++          {
++            "role": "size.row.label",
++            "brief": "B9.21",
++            "kind": "content",
++            "content": "row.buildable_width",
++            "text": "Buildable width"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.21",
++            "kind": "content",
++            "text": "19.1 ft (5.81 m)"
++          },
+           {
+             "role": "size.row.label",
+             "brief": "B9.12",
+@@ -3549,8 +3777,8 @@
+             "role": "size.row.label",
+             "brief": "B9.14",
+             "kind": "content",
+-            "content": "row.front_setback",
+-            "text": "Front setback"
++            "content": "row.front_yard",
++            "text": "Front yard"
+           },
+           {
+             "role": "size.row.value",
+@@ -3627,7 +3855,7 @@
+             "role": "size.panel.ver",
+             "brief": "B9",
+             "kind": "content",
+-            "text": "Checked against Zoning By-law 569-2013, November 2026."
++            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
+           },
+           {
+             "role": "size.panel.hide",
+@@ -4017,7 +4245,8 @@
+             "role": "size.count",
+             "brief": "B6",
+             "kind": "content",
+-            "text": "5 notes"
++            "content": "tile.size.count",
++            "text": "17"
+           },
+           {
+             "role": "cost.badge",
+@@ -4036,6 +4265,7 @@
+             "role": "cost.sub",
+             "brief": "B7",
+             "kind": "content",
++            "content": "tile.cost.sub",
+             "text": "(estimate)"
+           },
+           {
+@@ -4072,23 +4302,50 @@
+             "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
+           },
+           {
+-            "role": "size.panel.notes_h",
++            "role": "size.panel.all",
+             "brief": "B9",
+             "kind": "content",
+-            "text": "5 notes"
++            "content": "panel.all_numbers",
++            "text": "All the numbers"
+           },
+           {
+-            "role": "size.panel.notes",
+-            "brief": "B9",
++            "role": "size.row.label",
++            "brief": "R+15",
+             "kind": "content",
+-            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
++            "content": "lot.heritage",
++            "text": "Heritage"
+           },
+           {
+-            "role": "size.panel.all",
+-            "brief": "B9",
++            "role": "size.row.value",
++            "brief": "R+15",
+             "kind": "content",
+-            "content": "panel.all_numbers",
+-            "text": "All the numbers"
++            "text": "No"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.ravine",
++            "text": "Ravine protection area"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.corner",
++            "text": "Corner lot"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
+           },
+           {
+             "role": "size.row.label",
+@@ -4155,6 +4412,19 @@
+             "kind": "content",
+             "text": "590 sq ft (55 m²)"
+           },
++          {
++            "role": "size.row.label",
++            "brief": "B9.21",
++            "kind": "content",
++            "content": "row.buildable_width",
++            "text": "Buildable width"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.21",
++            "kind": "content",
++            "text": "19.1 ft (5.81 m)"
++          },
+           {
+             "role": "size.row.label",
+             "brief": "B9.12",
+@@ -4185,8 +4455,8 @@
+             "role": "size.row.label",
+             "brief": "B9.14",
+             "kind": "content",
+-            "content": "row.front_setback",
+-            "text": "Front setback"
++            "content": "row.front_yard",
++            "text": "Front yard"
+           },
+           {
+             "role": "size.row.value",
+@@ -4263,7 +4533,7 @@
+             "role": "size.panel.ver",
+             "brief": "B9",
+             "kind": "content",
+-            "text": "Checked against Zoning By-law 569-2013, November 2026."
++            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
+           },
+           {
+             "role": "size.panel.hide",
+@@ -4653,7 +4923,8 @@
+             "role": "size.count",
+             "brief": "B6",
+             "kind": "content",
+-            "text": "5 notes"
++            "content": "tile.size.count",
++            "text": "17"
+           },
+           {
+             "role": "cost.badge",
+@@ -4672,6 +4943,7 @@
+             "role": "cost.sub",
+             "brief": "B7",
+             "kind": "content",
++            "content": "tile.cost.sub",
+             "text": "(estimate)"
+           },
+           {
+@@ -4708,23 +4980,50 @@
+             "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
+           },
+           {
+-            "role": "size.panel.notes_h",
++            "role": "size.panel.all",
+             "brief": "B9",
+             "kind": "content",
+-            "text": "5 notes"
++            "content": "panel.all_numbers",
++            "text": "All the numbers"
+           },
+           {
+-            "role": "size.panel.notes",
+-            "brief": "B9",
++            "role": "size.row.label",
++            "brief": "R+15",
+             "kind": "content",
+-            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
++            "content": "lot.heritage",
++            "text": "Heritage"
+           },
+           {
+-            "role": "size.panel.all",
+-            "brief": "B9",
++            "role": "size.row.value",
++            "brief": "R+15",
+             "kind": "content",
+-            "content": "panel.all_numbers",
+-            "text": "All the numbers"
++            "text": "No"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.ravine",
++            "text": "Ravine protection area"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.corner",
++            "text": "Corner lot"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
+           },
+           {
+             "role": "size.row.label",
+@@ -4791,6 +5090,19 @@
+             "kind": "content",
+             "text": "320 sq ft (30 m²)"
+           },
++          {
++            "role": "size.row.label",
++            "brief": "B9.21",
++            "kind": "content",
++            "content": "row.buildable_width",
++            "text": "Buildable width"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.21",
++            "kind": "content",
++            "text": "19.1 ft (5.81 m)"
++          },
+           {
+             "role": "size.row.label",
+             "brief": "B9.12",
+@@ -4821,8 +5133,8 @@
+             "role": "size.row.label",
+             "brief": "B9.14",
+             "kind": "content",
+-            "content": "row.front_setback",
+-            "text": "Front setback"
++            "content": "row.front_yard",
++            "text": "Front yard"
+           },
+           {
+             "role": "size.row.value",
+@@ -4899,7 +5211,7 @@
+             "role": "size.panel.ver",
+             "brief": "B9",
+             "kind": "content",
+-            "text": "Checked against Zoning By-law 569-2013, November 2026."
++            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
+           },
+           {
+             "role": "size.panel.hide",
+@@ -5820,15 +6132,15 @@
+     ]
+   },
+   "fingerprint": {
+-    "response_fixture": "5627fa50e65c58aa",
++    "response_fixture": "e2ed4b2c3c5154df",
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
+-      "scripts/surfaces/_schema/report-presentation.json": "948f59d434cf14ca",
++      "scripts/surfaces/_schema/report-presentation.json": "ff780e4ad9939283",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "c7314fa3bdb75a27",
+-      "scripts/surfaces/_schema/report-page.json": "cb958da96e840911",
+-      "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
++      "scripts/surfaces/_schema/report-v2.decl.json": "5da1582756803c5b",
++      "scripts/surfaces/_schema/report-page.json": "b0dea5f089c4748e",
++      "scripts/surfaces/_schema/report-page.schema.json": "5505454beea950e9"
+     }
+   }
+ }
+diff --git a/src/components/report/ReportPage.tsx b/src/components/report/ReportPage.tsx
+index fe5037cf5c9595fe1c3dbd2f41caa73e16e0320a..2a11051470085b49924bb02839c6935c21b35b05 100644
+--- a/src/components/report/ReportPage.tsx
++++ b/src/components/report/ReportPage.tsx
+@@ -57,21 +57,43 @@ const T = ({ p, className = '', as = 'span', id }: { p: Part; className?: string
+   );
+ };
+ 
+-const Rows = ({ s, label, value }: { s: PageSection; label: string; value: string }): ReactElement => {
++// task-522 (MF-127): `sub` names a role whose parts (B9.14.1 "(estimated)") are drawn under the row's value, joined to the row by brief only (ofRow);
++// the k-th label keeps the k-th value, so a sub part never shifts the pairing of later rows.
++const Rows = ({ s, label, value, sub }: { s: PageSection; label: string; value: string; sub?: string }): ReactElement => {
+   const ls = all(s, label);
+   const vs = all(s, value);
++  const ss = sub ? all(s, sub) : [];
+   return (
+     <dl className="m-0 grid">
+-      {ls.map((l, i) => (
+-        <div key={`${l.brief}-${l.role}-${l.text}`} className="flex justify-between gap-3 border-b border-report-line py-2">
+-          <T p={l} as="dt" className="text-[14px]/[20px] text-report-muted" />
+-          <T p={vs[i]} as="dd" className="m-0 text-right text-[14px]/[20px] font-semibold tabular-nums" />
+-        </div>
+-      ))}
++      {ls.map((l, i) => {
++        const mine = ss.filter(ofRow(l));
++        return (
++          <div key={`${l.brief}-${l.role}-${l.text}`} className="flex justify-between gap-3 border-b border-report-line py-2">
++            <T p={l} as="dt" className="text-[14px]/[20px] text-report-muted" />
++            {mine.length === 0 ? (
++              <T p={vs[i]} as="dd" className="m-0 text-right text-[14px]/[20px] font-semibold tabular-nums" />
++            ) : (
++              <dd className="m-0 text-right">
++                <T p={vs[i]} className="block text-[14px]/[20px] font-semibold tabular-nums" />
++                {mine.map((x, j) => <T key={`${x.brief}-${j}`} p={x} className="block text-[12px]/[16px] font-normal text-report-quiet" />)}
++              </dd>
++            )}
++          </div>
++        );
++      })}
+     </dl>
+   );
+ };
+ 
++// task-522 (MF-127 commit 2; RR-0794: draft v3 B-current.html:1810 and :1845 number the notes): the size sheet notes, every size.panel.notes part in table
++// order, as an ordered list the browser numbers; no part, no list.
++const Notes = ({ ps }: { ps: PagePart[] }): ReactElement | null =>
++  ps.length === 0 ? null : (
++    <ol className="m-0 list-decimal pl-5">
++      {ps.map((p, i) => <T key={`${p.brief}-${i}`} p={p} as="li" className="text-[14px]/[20px] text-report-ink" />)}
++    </ol>
++  );
++
+ const Badge = ({ p }: { p: Part }): ReactElement | null =>
+   p ? <T p={p} className="absolute -top-[11px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-report-tile px-2 py-[2px] text-[11px]/[16px] font-semibold text-report-dim shadow-[0_0_0_1px_var(--color-report-line)]" /> : null;
+ 
+@@ -141,9 +163,9 @@ const SizePanel = ({ s, id, open }: { s: PageSection; id: string; open: boolean
+     <T p={one(s, 'size.panel.h')} as="h4" className="my-1 text-[14px]/[20px] font-semibold text-report-muted" />
+     <T p={one(s, 'size.panel.why')} as="p" className="mb-1 mt-0 text-[14px]/[20px] text-report-muted" />
+     <H5 p={one(s, 'size.panel.notes_h')} />
+-    <T p={one(s, 'size.panel.notes')} as="p" className="m-0 text-[14px]/[20px] text-report-ink" />
++    <Notes ps={all(s, 'size.panel.notes')} />
+     <H5 p={one(s, 'size.panel.all')} />
+-    <Rows s={s} label="size.row.label" value="size.row.value" />
++    <Rows s={s} label="size.row.label" value="size.row.value" sub="size.row.sub" />
+     <T p={one(s, 'size.panel.ver')} as="p" className="mb-0 mt-[10px] text-[13px]/[18px] text-report-soft" />
+     <HideButton p={one(s, 'size.panel.hide')} open={open} />
+   </div>
+

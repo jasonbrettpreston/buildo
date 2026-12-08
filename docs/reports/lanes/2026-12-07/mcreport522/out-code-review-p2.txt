@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+Size bound: 151400 (RR-0922)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T13:08:22.101Z file_sha256=233cacd98b9266f3bb4637ce3bcdbe1f183b4dbe18e6c6a64935d00a290660f9 prompt_sha256=4262703496eb99cb21ec41e4784d36f648c93258c1d42e030873d649cc607931
+🔍 Lens review of docs/reports/lanes/2026-12-07/mcreport522/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 13360 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 27632 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 41028 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 54638 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 68699 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 82526 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 95842 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 110330 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 124139 chars, answer 0 chars, 135s
+[deepseek-review] deepseek-reasoner working… reasoning 137650 chars, answer 0 chars, 150s
+[deepseek-review] deepseek-reasoner working… reasoning 151601 chars, answer 0 chars, 165s
+[deepseek-review] deepseek-reasoner working… reasoning 165367 chars, answer 0 chars, 180s
+DEFER severity=MED — mobile/src/components/surfaces/ReportBinding.tsx "const right = source && mineSrc.length > 0 ? [node('View', { key: `${key}-c-${li}`, className: source.col }, [...vcells, ...line(mineSrc, `${key}-s-${mineSrc[0]}`, source.cls)])]" — rows registers li and vi in `used` (used.add(li); if (vi !== undefined) used.add(vi)) but never registers the `mineSrc` indexes it draws through `line(...)`, so if `line()` does not mark them the open size sheet leaves the size.row.sub part unplaced and the UNSHOWN totality check throws (the closed-panel path marks size.row.sub, the open path does not) — add `for (const i of mineSrc) used.add(i);` before building `right`, or confirm `line()` itself adds to `used` (as groupRows would then rely on).
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx "/** The lifecycle content keys the host needs (report-presentation.json states.lifecycle): the screen passes their texts in. */" — the new `const NOTE_MARKER_KEYS = [...]` is inserted between this JSDoc and `export const LIFECYCLE_CONTENT_KEYS`, so the doc now documents the marker keys and LIFECYCLE_CONTENT_KEYS loses its doc — move the lifecycle comment down to sit directly above `LIFECYCLE_CONTENT_KEYS`.
+
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json "size.panel.ver": "Checked against Zoning By-law 569-2013, November 2026." — the diff relocates the old common ver/count/notes strings into the o1 and o2 blocks while the rendered_tree shows the new values ("Calculated 11 Nov 2026 · by-law data version 4e7ea5d1", "17", "Notes (4)"), and the plan says the common size.count, size.panel.notes_h and size.panel.notes fills are deleted because they overwrite the built count and every note; here "size.count": "5 notes" and the single old note text are preserved — confirm these per-option entries are inert, otherwise they contradict the captured tree; per the plan they should be deleted, not relocated.
+
+DEFER severity=LOW — scripts/surfaces/_schema/report-page.json "field": "exception_number" — the o1/o2 exception note parts bind `field: exception_number`, but the only field the diff adds to report-v2.decl.json is bylaw_version ("path": "parcel.bylaw_results.bylaw_version"); cannot see whether exception_number is already declared — confirm it is declared, otherwise buildPage treats the exception note as an undeclared field (pending) and it never renders.
+
+NIT — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json "size.row.value#R+15": "No" — one fill keyed by brief R+15 feeds all three R+15 value rows (Heritage, Ravine, Corner lot), so the fixture cannot express differing Yes/No per row and would hide a server that sent the wrong per-row value; the row values have distinct page keys (o1.row.heritage, o1.row.ravine, o1.row.corner) the sample could key on instead.
+
+REJECT — mobile/src/components/surfaces/ReportBinding.tsx "const mineSrc = ss.filter(ofBrief(String(s.parts[li]!.brief)));" — the `!` looks like a null-hiding assertion — it is justified because li comes from at(label) and ofBrief receives only indexes of s.parts, and the why comment cites Eng Standards 2.3 as the file does for the other indexes.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none confirmed; the MED defer to resolve is whether the open size-sheet `size.row.sub` parts are registered in `used` (via `line()` or an explicit loop), else the totality check throws.
+
+---
+⏱  190200ms (190.2s)
+📊 Tokens — total: 92577, input: 43963, output: 48614, reasoning: 47701

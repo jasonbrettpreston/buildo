@@ -94,7 +94,10 @@ interface Lot { parcel: StoredParcelRow | null; stamp: LotStamp | null; present:
 // task-489 (MF-106; RR-0738, RR-0742 item 1), dated 2026-12-04: a planted row for task-128's seven lot fields (the exception number as the read returns it, text);
 // prior row: the factory defaults only (they are null, so a lot without them sends no key).
 // task-518 (MF-121 commit 1b, dated 2026-12-07): + neighbourhood_name, the stored name with its City number kept as stored; prior row without it.
-const PARCEL_ROW = makeStoredParcelRow({ parcel_id: REF, is_through_lot: false, is_irregular: true, in_sixplex_area: true, zoning_holding: '(H)', exception_number: '1234', zoning_is_ambiguous: false, on_policy_road: true, neighbourhood_name: 'Annex (95)' });
+const PARCEL_ROW = makeStoredParcelRow({ parcel_id: REF, is_through_lot: false, is_irregular: true, in_sixplex_area: true, zoning_holding: '(H)', exception_number: '1234', zoning_is_ambiguous: false, on_policy_road: true, neighbourhood_name: 'Annex (95)',
+  // task-522 (MF-127 commit 1, dated 2026-12-07): the lot's by-law results row (resolved_at and its table_version as hex), read inside the same statement for
+  // the size sheet version line; prior row without them (no footer date was sent).
+  resolved_at: '2026-11-11T15:00:00Z', table_version: `ab12cd34${'0'.repeat(56)}` });
 const STAMP = makeLotStamp();
 /** One stored scenario row, current by default (the shas the page core is checked against). */
 const row = (field_id: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow => makeStoredScenarioRow({ field_id, status, value, ...CURRENT_SEED_SHAS, settings_sha: 'S-CUR', ...extra });
@@ -183,10 +186,17 @@ const EXPECTED_CURRENT = {
     // task-489: the seven lot fields from the planted row; 1234 in plain digits (rule text), never 1,234
     'lot.through.value': 'No', 'lot.irregular.value': 'Yes', 'lot.sixplex.value': 'Yes', 'lot.holding.value': '(H)', 'lot.exception.value': '1234', 'lot.ambiguous.value': 'No', 'lot.major_street.value': 'Yes',
     'lot.neighbourhood.value': 'Annex (95)', // task-518 (MF-121), dated 2026-12-07: the stored name as stored (rule text); prior pin without it
+    // task-522 (MF-127 commit 1, dated 2026-12-07; prior pin without these keys): the Options 1 and 2 size-sheet Corner lot rows (the planted false; heritage and
+    // ravine are null, the dash), Buildable width from the stored front_rear_wall_width_m (8 m = 26.2 ft, one row for both options), the version line and
+    // the footer date from the planted by-law results row.
+    'o1.row.corner': 'No', 'o2.row.corner': 'No', 'o1.row.buildable_width': '26.2 ft (8.00 m)', 'o2.row.buildable_width': '26.2 ft (8.00 m)',
+    'o1.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', 'o2.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', 'footer.date': 'Data as of 11 Nov 2026',
+    // task-522 (MF-127 commit 2, dated 2026-12-07; prior pin without these keys): the size sheet exception note of both options from the planted exception number.
+    'o1.panel.exception': 'This lot is in zoning exception area x1234; some of its rules may replace the base rules.', 'o2.panel.exception': 'This lot is in zoning exception area x1234; some of its rules may replace the base rules.',
   },
   hidden: [],
   not_evaluated: ['o3', 'o4'], // task-484: + o4 (no stored house_with_secondary_suite row in these rows)
-  flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true, ...NBR_UNREAD }, // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size); task-506, dated 2026-12-04: + the 12 neighbours flags (no settings stored: every family option unread), prior pin without them
+  flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true, ...NBR_UNREAD, yard_o1: true, yard_o2: true, sheet_o1: true, sheet_o2: true, reason_o1: false, reason_o2: false, exception_o1: true, exception_o2: true, width_o2: true }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (both shown, an exception lot, a wall width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (both Front yard values sent); prior pin without them // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size); task-506, dated 2026-12-04: + the 12 neighbours flags (no settings stored: every family option unread), prior pin without them
 };
 const EXPECTED_GATED = {
   page: 'v21',
@@ -197,10 +207,12 @@ const EXPECTED_GATED = {
     // task-489: the seven lot fields from the planted row; 1234 in plain digits (rule text), never 1,234
     'lot.through.value': 'No', 'lot.irregular.value': 'Yes', 'lot.sixplex.value': 'Yes', 'lot.holding.value': '(H)', 'lot.exception.value': '1234', 'lot.ambiguous.value': 'No', 'lot.major_street.value': 'Yes',
     'lot.neighbourhood.value': 'Annex (95)', // task-518 (MF-121), dated 2026-12-07: the stored name as stored (rule text); prior pin without it
+    // task-522 (MF-127 commit 1, dated 2026-12-07; prior pin without these keys): the lot rows and the version line are lot facts, sent on a gated lot too.
+    'o1.row.corner': 'No', 'o2.row.corner': 'No', 'o1.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', 'o2.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', 'footer.date': 'Data as of 11 Nov 2026',
   },
   hidden: [],
   not_evaluated: ['o1', 'o2', 'o3', 'o4'], // task-484: + o4 (house_with_secondary_suite has no stored row here)
-  flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false, ...NBR_UNREAD }, // task-484: no tag on a gated lot; task-506, dated 2026-12-04: + the 12 neighbours flags, prior pin without them
+  flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false, ...NBR_UNREAD, yard_o1: false, yard_o2: false, sheet_o1: false, sheet_o2: false, reason_o1: true, reason_o2: true, exception_o1: false, exception_o2: false, width_o2: false }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (not shown, the worded reason, no width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (no Front yard value on a gated lot) // task-484: no tag on a gated lot; task-506, dated 2026-12-04: + the 12 neighbours flags, prior pin without them
 };
 const OLD_SHA = 'f'.repeat(64);
 /** W followed by the one miss rule (what the lookup flow serves). */
@@ -358,7 +370,9 @@ describe('T5b gated with stored rows that are stale or absent: still no option n
     use({ ...GATED_LOT, rows: ROWS({ catalogue_sha: OLD_SHA }) });
     const r = (await readCustomerPageResponse(REF)) as { values: Json; not_evaluated: string[] };
     expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
-    expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason'))).toEqual([]);
+    // task-522 (MF-127 commit 1, dated 2026-12-07): the size-sheet lot rows (Heritage, Ravine, Corner) and the version line are lot facts, sent on a gated or
+    // not-evaluated option too (no option number); prior filter: every option key but the reason.
+    expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason') && !/\.(row\.(heritage|ravine|corner)|size\.ver)$/.test(k))).toEqual([]);
   });
   it('no record row on a gated lot serves the same page', async () => {
     use({ ...GATED_LOT, present: false, rows: [] });
@@ -662,7 +676,10 @@ describe('T11 fe.27: a parcels column the page binds but the static parcels read
     // task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): the lot facts also carry the by-law results columns the page binds (the footer
     // date, read inside the same parcels statement); prior pin: the parcels columns only.
     const resolutionColumns = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'bylaw_resolution_lots' ? [b.source.column] : [])))];
-    expect(resolutionColumns).toEqual(['resolved_at']);
+    // task-522 (MF-127 commit 1, dated 2026-12-07): + table_version, the second member (the size sheet version line); prior pin ['resolved_at'].
+    expect([...resolutionColumns].sort()).toEqual(['resolved_at', 'table_version']);
+    // the 8 hex the line shows is the start of the table_version read for the same planted lot
+    expect(String(lot?.columns.table_version).startsWith('ab12cd34')).toBe(true);
     // task-518 (MF-121 commit 1b, dated 2026-12-07; RR-0866): + neighbourhoods.name, the lot's neighbourhood name read inside the same statement and keyed
     // with its table prefix; prior pin: the parcels and by-law results columns only.
     expect(Object.keys(lot?.columns ?? {}).sort()).toEqual([...parcelsColumns(), ...resolutionColumns, 'neighbourhoods.name'].sort());

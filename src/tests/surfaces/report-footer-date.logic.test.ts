@@ -19,7 +19,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pageBindings, projectStoredPage, type LotStamp } from '@/lib/report-projection/project';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
-import { formatDataDate } from '@/lib/report-projection/format';
+import { formatDataDate, versionLine } from '@/lib/report-projection/format';
+import fc from 'fast-check';
 import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON and an untyped .mjs module under test
@@ -104,5 +105,54 @@ describe("(e) the stored read takes the date from the lot's own by-law results r
     const sql = /const PARCEL_SQL = `([\s\S]*?)`;/.exec(src)?.[1] ?? '';
     expect(sql).toMatch(/\(SELECT l\.resolved_at FROM bylaw_resolution_lots l WHERE l\.parcel_id = parcels\.id\) AS resolved_at/);
     expect(sql).not.toMatch(/\$\{/);
+  });
+});
+
+// task-522 (MF-127), dated 2026-12-07: the FE-64 source kind gains its second member, table_version, bound by bylaw_version with the rule version_line (the
+// size sheet line "Calculated <date> · by-law data version <8 hex>", draft v3 B-current.html:1812; RR-0867 item 3 and RR-0794 as a Reading). The guard is
+// dispatched on rule: data_date binds resolved_at only, version_line binds table_version only, and the source binds no other rule.
+describe('(f) task-522: the version line, the second member of the by-law results source', () => {
+  const declOf = (): Json[] => (readJson('scripts/surfaces/_schema/report-v2.decl.json').sections as Json[]).flatMap((s) => s.fields as Json[]);
+  const pageWith = (part: Json): Json => ({ sections: [{ kind: 'option', id: 'o1', scenario: 'detached_house/pitched', parts: [part] }] });
+  const fields = (src: string): Json[] => [{ name: 'f1', source: src, path: 'parcel.bylaw_results.f1' }];
+  it('the exact list of bylaw_resolution_lots field names in the declaration', () => {
+    expect(declOf().filter((f) => String(f.source).startsWith(`${KIND}:`)).map((f) => f.name).sort()).toEqual(['bylaw_version', 'resolved_at']);
+    expect(declOf().find((f) => f.name === 'bylaw_version')?.source).toBe(`${KIND}:table_version`);
+  });
+  it('the committed o1 and o2 size.panel.ver parts bind bylaw_version with the version_line rule', () => {
+    const vs = pageBindings().filter((b) => b.field === 'bylaw_version');
+    expect(vs.map((b) => [b.section, b.rule, b.key])).toEqual([['o1', 'version_line', 'o1.size.ver'], ['o2', 'version_line', 'o2.size.ver']]);
+  });
+  it('RED: the guard refuses data_date on table_version, version_line on resolved_at, version_line on parcels and a text rule on the source', () => {
+    expect(() => pageBindings(pageWith({ role: 'size.panel.ver', field: 'f1', rule: 'data_date', key: 'k' }), fields(`${KIND}:table_version`))).toThrow(/data_date rule binds the column resolved_at only/);
+    expect(() => pageBindings(pageWith({ role: 'size.panel.ver', field: 'f1', rule: 'version_line', key: 'k' }), fields(`${KIND}:resolved_at`))).toThrow(/version_line rule binds the column table_version only/);
+    expect(() => pageBindings(pageWith({ role: 'size.panel.ver', field: 'f1', rule: 'version_line', key: 'k' }), fields('parcels:is_corner_lot'))).toThrow(/bind the bylaw_resolution_lots source only/);
+    expect(() => pageBindings(pageWith({ role: 'size.panel.ver', field: 'f1', rule: 'text', key: 'k' }), fields(`${KIND}:table_version`))).toThrow(/bind the bylaw_resolution_lots source only/);
+  });
+  const HEX = '4e7ea5d17e90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a';
+  const lotV = (resolved: unknown, hex: unknown) => ({ id: 522, parcel_id: 'T522-LOT', address: null, zoning: null, columns: { lot_size_sqm: '300', resolved_at: resolved, table_version: hex } });
+  it('versionLine: the v3 line from the date and the first 8 hex; a 04:30 UTC row reads the Toronto day', () => {
+    const text = readJson('scripts/surfaces/_schema/report-presentation.json').page['panel.size.ver'];
+    expect(text).toBe('Calculated {date} · by-law data version {version}');
+    expect(versionLine('2026-11-11T15:00:00Z', HEX, text, formatDateDmyFixed)).toBe('Calculated 11 Nov 2026 · by-law data version 4e7ea5d1');
+    expect(versionLine('2026-11-12T04:30:00Z', HEX, text, formatDateDmyFixed)).toBe('Calculated 11 Nov 2026 · by-law data version 4e7ea5d1');
+    for (const [d, h] of [[null, HEX], ['2026-11-11T15:00:00Z', null], [null, null], ['not a date', HEX], ['2026-11-11T15:00:00Z', 'zz']] as const) expect(versionLine(d, h, text, formatDateDmyFixed)).toBeNull();
+  });
+  it('versionLine property: for any 64-hex input the version is its first 8 characters; a null date or hex gives null', () => {
+    fc.assert(fc.property(fc.stringMatching(/^[0-9a-f]{64}$/), (h) => {
+      expect(versionLine('2026-11-11T15:00:00Z', h, '{version}', formatDateDmyFixed)).toBe(h.slice(0, 8));
+      expect(versionLine(null, h, '{version}', formatDateDmyFixed)).toBeNull();
+      expect(versionLine('2026-11-11T15:00:00Z', null, '{version}', formatDateDmyFixed)).toBeNull();
+    }));
+  });
+  it('the producer fills o1.size.ver and o2.size.ver from the lot row; no by-law results row sends no value', () => {
+    const { response } = projectStoredPage({ lot: lotV(new Date('2026-11-11T15:00:00Z'), HEX), stamp: STAMP, rows: [], current: CURRENT_SEED_SHAS });
+    expect([response.values['o1.size.ver'], response.values['o2.size.ver']]).toEqual(['Calculated 11 Nov 2026 · by-law data version 4e7ea5d1', 'Calculated 11 Nov 2026 · by-law data version 4e7ea5d1']);
+    const none = projectStoredPage({ lot: lotV(null, null), stamp: STAMP, rows: [], current: CURRENT_SEED_SHAS }).response;
+    expect(['o1.size.ver', 'o2.size.ver'].some((k) => Object.hasOwn(none.values, k))).toBe(false);
+  });
+  it('one static parcels statement reads the table_version of the same row as hex', () => {
+    const sql = /const PARCEL_SQL = `([\s\S]*?)`;/.exec(read('src/lib/report-projection/read-stored.ts'))?.[1] ?? '';
+    expect(sql).toMatch(/\(SELECT encode\(l\.table_version, 'hex'\) FROM bylaw_resolution_lots l WHERE l\.parcel_id = parcels\.id\) AS table_version/);
   });
 });

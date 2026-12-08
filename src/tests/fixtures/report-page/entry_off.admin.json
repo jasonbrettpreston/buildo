@@ -74,7 +74,17 @@
       "lot.ambiguous.value": "No",
       "lot.major_street.value": "Yes",
       "sheet.record": "3,057 sq ft · 284 m²",
-      "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed"
+      "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed",
+      "o1.row.heritage": "No",
+      "o1.row.ravine": "No",
+      "o1.row.corner": "No",
+      "o1.row.buildable_width": "19.1 ft (5.81 m)",
+      "o1.size.ver": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1",
+      "o2.row.heritage": "No",
+      "o2.row.ravine": "No",
+      "o2.row.corner": "No",
+      "o2.row.buildable_width": "26.9 ft (8.20 m)",
+      "o2.size.ver": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
     },
     "flags": {
       "lot_size_entry_open": false,
@@ -91,7 +101,16 @@
       "nbr_read_o5": false,
       "nbr_unread_o5": true,
       "nbr_read_o7": false,
-      "nbr_unread_o7": true
+      "nbr_unread_o7": true,
+      "yard_o1": true,
+      "yard_o2": true,
+      "sheet_o1": true,
+      "sheet_o2": true,
+      "reason_o1": false,
+      "reason_o2": false,
+      "exception_o1": false,
+      "exception_o2": false,
+      "width_o2": true
     }
   },
   "rendered_tree": {
@@ -700,9 +719,9 @@
           {
             "role": "size.count",
             "brief": "B6",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "tile.size.count",
+            "text": "20"
           },
           {
             "role": "cost.badge",
@@ -721,9 +740,9 @@
           {
             "role": "cost.sub",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "tile.cost.sub",
+            "text": "(estimate)"
           },
           {
             "role": "cost.value",
@@ -763,18 +782,30 @@
           {
             "role": "size.panel.notes_h",
             "brief": "B9",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "panel.notes_h",
+            "text": "Notes (3)"
           },
           {
             "role": "size.panel.notes",
             "brief": "B9",
-            "kind": "value",
-            "field": "permitted",
-            "key": "o1.panel.reason",
-            "rule": "reason_text",
-            "text": "—"
+            "kind": "content",
+            "content": "panel.note.front_estimated",
+            "text": "The front yard depth is estimated; a survey confirms it."
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.simple_box",
+            "text": "The house is worked out as a simple box on the lot."
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.storeys",
+            "text": "Storeys are counted from the height and a minimum ceiling height."
           },
           {
             "role": "size.panel.all",
@@ -782,6 +813,54 @@
             "kind": "content",
             "content": "panel.all_numbers",
             "text": "All the numbers"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.heritage",
+            "text": "Heritage"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "value",
+            "field": "is_heritage_designated",
+            "key": "o1.row.heritage",
+            "rule": "yes_no",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.ravine",
+            "text": "Ravine protection area"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "value",
+            "field": "is_in_ravine_protection_area",
+            "key": "o1.row.ravine",
+            "rule": "yes_no",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.corner",
+            "text": "Corner lot"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "value",
+            "field": "is_corner_lot",
+            "key": "o1.row.corner",
+            "rule": "yes_no",
+            "text": "No"
           },
           {
             "role": "size.row.label",
@@ -865,6 +944,22 @@
           },
           {
             "role": "size.row.label",
+            "brief": "B9.21",
+            "kind": "content",
+            "content": "row.buildable_width",
+            "text": "Buildable width"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.21",
+            "kind": "value",
+            "field": "front_rear_wall_width_m",
+            "key": "o1.row.buildable_width",
+            "rule": "len_ft_m_paren",
+            "text": "19.1 ft (5.81 m)"
+          },
+          {
+            "role": "size.row.label",
             "brief": "B9.12",
             "kind": "content",
             "content": "row.coverage",
@@ -895,8 +990,8 @@
             "role": "size.row.label",
             "brief": "B9.14",
             "kind": "content",
-            "content": "row.front_setback",
-            "text": "Front setback"
+            "content": "row.front_yard",
+            "text": "Front yard"
           },
           {
             "role": "size.row.value",
@@ -906,6 +1001,13 @@
             "key": "o1.row.front",
             "rule": "len_ft_m_paren",
             "text": "14.3 ft (4.37 m)"
+          },
+          {
+            "role": "size.row.sub",
+            "brief": "B9.14.1",
+            "kind": "content",
+            "content": "row.estimated",
+            "text": "(estimated)"
           },
           {
             "role": "size.row.label",
@@ -988,9 +1090,11 @@
           {
             "role": "size.panel.ver",
             "brief": "B9",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "bylaw_version",
+            "key": "o1.size.ver",
+            "rule": "version_line",
+            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
           },
           {
             "role": "size.panel.hide",
@@ -1434,9 +1538,9 @@
           {
             "role": "size.count",
             "brief": "B6",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "tile.size.count",
+            "text": "21"
           },
           {
             "role": "cost.badge",
@@ -1455,9 +1559,9 @@
           {
             "role": "cost.sub",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "tile.cost.sub",
+            "text": "(estimate)"
           },
           {
             "role": "cost.value",
@@ -1497,18 +1601,37 @@
           {
             "role": "size.panel.notes_h",
             "brief": "B9",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "panel.notes_h",
+            "text": "Notes (4)"
           },
           {
             "role": "size.panel.notes",
             "brief": "B9",
-            "kind": "value",
-            "field": "permitted",
-            "key": "o2.panel.reason",
-            "rule": "reason_text",
-            "text": "—"
+            "kind": "content",
+            "content": "panel.note.narrowest",
+            "text": "The front and rear walls are taken at the narrowest width of the lot."
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.front_estimated",
+            "text": "The front yard depth is estimated; a survey confirms it."
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.simple_box",
+            "text": "The house is worked out as a simple box on the lot."
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.storeys",
+            "text": "Storeys are counted from the height and a minimum ceiling height."
           },
           {
             "role": "size.panel.all",
@@ -1516,6 +1639,54 @@
             "kind": "content",
             "content": "panel.all_numbers",
             "text": "All the numbers"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.heritage",
+            "text": "Heritage"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "value",
+            "field": "is_heritage_designated",
+            "key": "o2.row.heritage",
+            "rule": "yes_no",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.ravine",
+            "text": "Ravine protection area"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "value",
+            "field": "is_in_ravine_protection_area",
+            "key": "o2.row.ravine",
+            "rule": "yes_no",
+            "text": "No"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.corner",
+            "text": "Corner lot"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "value",
+            "field": "is_corner_lot",
+            "key": "o2.row.corner",
+            "rule": "yes_no",
+            "text": "No"
           },
           {
             "role": "size.row.label",
@@ -1599,6 +1770,22 @@
           },
           {
             "role": "size.row.label",
+            "brief": "B9.21",
+            "kind": "content",
+            "content": "row.buildable_width",
+            "text": "Buildable width"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.21",
+            "kind": "value",
+            "field": "front_rear_wall_width_m",
+            "key": "o2.row.buildable_width",
+            "rule": "len_ft_m_paren",
+            "text": "26.9 ft (8.20 m)"
+          },
+          {
+            "role": "size.row.label",
             "brief": "B9.12",
             "kind": "content",
             "content": "row.coverage",
@@ -1629,8 +1816,8 @@
             "role": "size.row.label",
             "brief": "B9.14",
             "kind": "content",
-            "content": "row.front_setback",
-            "text": "Front setback"
+            "content": "row.front_yard",
+            "text": "Front yard"
           },
           {
             "role": "size.row.value",
@@ -1640,6 +1827,13 @@
             "key": "o2.row.front",
             "rule": "len_ft_m_paren",
             "text": "19.7 ft (6.00 m)"
+          },
+          {
+            "role": "size.row.sub",
+            "brief": "B9.14.1",
+            "kind": "content",
+            "content": "row.estimated",
+            "text": "(estimated)"
           },
           {
             "role": "size.row.label",
@@ -1722,9 +1916,11 @@
           {
             "role": "size.panel.ver",
             "brief": "B9",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "bylaw_version",
+            "key": "o2.size.ver",
+            "rule": "version_line",
+            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
           },
           {
             "role": "size.panel.hide",
@@ -3251,15 +3447,15 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "1bb0967053b480fe",
+    "response_fixture": "782c793f06cac273",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
-      "scripts/surfaces/_schema/report-presentation.json": "948f59d434cf14ca",
+      "scripts/surfaces/_schema/report-presentation.json": "ff780e4ad9939283",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "c7314fa3bdb75a27",
-      "scripts/surfaces/_schema/report-page.json": "cb958da96e840911",
-      "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
+      "scripts/surfaces/_schema/report-v2.decl.json": "5da1582756803c5b",
+      "scripts/surfaces/_schema/report-page.json": "b0dea5f089c4748e",
+      "scripts/surfaces/_schema/report-page.schema.json": "5505454beea950e9"
     }
   }
 }

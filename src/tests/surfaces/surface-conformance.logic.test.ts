@@ -49,7 +49,11 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
   // (a div, its label and its rows) adds hand-built elements; re-measured on the changed tree: C-2b 94 -> 97, C-8 181 -> 186; prior pin { C-2b 94, C-8 181 }.
   // task-518 (dated 2026-12-07; MF-121, plan section 3 "surface-conformance: re-pinned"; RR-0867 item 1): the lot row's source line (F2.1 City lot record,
   // one T under the row value) adds one hand-built element; re-measured in station run 2 on 8b742cf53: C-8 186 -> 187, C-2b unchanged; prior pin { C-2b 97, C-8 186 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 97, 'C-8': 187 },
+  // task-522 (dated 2026-12-07; MF-127 commit 1, the Front yard (estimated) sub part under the row value, joined by brief): the row value cell of a row with a sub
+  // part is one dd holding the value and its sub parts; re-measured in the station run on 3284f5054: C-2b 97 -> 98, C-8 187 -> 190; prior pin { C-2b 97, C-8 187 }.
+  // task-522 (MF-127 commit 2, dated 2026-12-07): the size sheet notes are an ol of li parts (Notes) in place of one p: re-measured in the station run on
+  // 6b179a7ab: C-8 190 -> 192, C-2b unchanged; prior pin { C-2b 98, C-8 190 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 98, 'C-8': 192 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 0, 'C-8': 1 },
 };

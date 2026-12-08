@@ -115,7 +115,10 @@ describe('S1 the field-table check on the committed shell', () => {
 // false when its lot was never checked is read through its lineage column (null: the dash); the exception number is read as text (plain digits).
 const READ_STORED = fs.readFileSync(path.join(process.cwd(), 'src/lib/report-projection/read-stored.ts'), 'utf8');
 const PARCEL_SQL = (/const PARCEL_SQL = `([^`]*)`/.exec(READ_STORED) ?? [])[1] ?? '';
+// task-522 (MF-127 commit 1, dated 2026-12-07; the Corner lot lineage guard of card Scope 2): corner lot joins the guarded reads (the through-lot form), ending
+// the deferral of task-484 and task-489, so a never-enriched lot reads the dash on F7 and on the o1 and o2 size-sheet Corner lot rows. Prior list: four reads.
 const GUARDED_READS = [
+  'CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_corner_lot END AS is_corner_lot',
   'CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_through_lot END AS is_through_lot',
   'CASE WHEN frontage_m IS NULL THEN NULL ELSE is_irregular END AS is_irregular',
   'CASE WHEN zoning_base_source_id IS NULL THEN NULL ELSE zoning_is_ambiguous END AS zoning_is_ambiguous',
@@ -137,9 +140,12 @@ describe('task-489 the parcels read of the About this lot rows', () => {
     expect(PARCEL_SQL.replace(/\s+/g, ' ')).toContain('(SELECT n.name FROM neighbourhoods n WHERE n.id = parcels.neighbourhood_id) AS neighbourhood_name');
   });
   it('RED (planted): a bare read of a guarded column, or a bare exception_number, fails the same check', () => {
-    for (const [r, col] of [[GUARDED_READS[0], 'is_through_lot'], [GUARDED_READS[1], 'is_irregular'], [GUARDED_READS[2], 'zoning_is_ambiguous'], [GUARDED_READS[3], 'exception_number']] as const) {
-      const planted = PARCEL_SQL.replace(/\s+/g, ' ').replace(r as string, col);
-      expect(lotReadProblems(planted), col).toEqual([`missing read: ${r as string}`]);
+    // task-522 (dated 2026-12-07): paired by name, not by index (the corner read is first in GUARDED_READS now).
+    const byName = (col: string): string => GUARDED_READS.find((g) => g.endsWith(` AS ${col}`)) as string;
+    for (const col of ['is_corner_lot', 'is_through_lot', 'is_irregular', 'zoning_is_ambiguous', 'exception_number']) {
+      const r = byName(col);
+      const planted = PARCEL_SQL.replace(/\s+/g, ' ').replace(r, col);
+      expect(lotReadProblems(planted), col).toEqual([`missing read: ${r}`]);
     }
   });
   // task-518 (MF-121 commit 1b, dated 2026-12-07; RR-0866): F16 is bound to the stored neighbourhood name (rule text), so F8 (the laneway row, RR-0661 Q3)

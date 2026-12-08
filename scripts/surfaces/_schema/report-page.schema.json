@@ -24,7 +24,7 @@
         "parts": { "type": "array", "items": { "$ref": "#/$defs/part" } }
       }
     },
-    "brief": { "type": "string", "pattern": "^[A-H][0-9]+([.][0-9]+)?$" },
+    "brief": { "type": "string", "pattern": "^([A-H][0-9]+([.][0-9]+){0,2}|R[+][0-9]+)$" },
     "part": {
       "type": "object",
       "additionalProperties": false,

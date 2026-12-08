@@ -1,0 +1,10 @@
+# TRIAGE mcreport522 (task-522), output round 2
+out-code-review-p1#1 pile:"a naming nit in a test helper; the arities differ so a swap cannot compile, no behaviour at stake"
+out-code-review-p1#2 pile:"a diagnostics gap in a test; the assertion still fails when the label is missing, nothing passes silently"
+out-code-review-p1#3 pile:"the not.toThrow test could pass vacuously after a section rename, but the other o1 test still fails then; LOW, test only"
+out-code-review-p1#5 pile:"an unchecked cast in a test gives a bare TypeError on a malformed node; the test still fails, trees are green"
+out-code-review-p1#6 pile:"the duplicated test helper is style only; the comma-join claim is false for the current tree, pins pass"
+out-code-review-p1#7 pile:"the schema reference row names only the missing row, not a null table_version; docs only, the code and FE-64 are right"
+out-code-review-p2#2 pile:"the lifecycle JSDoc sits above the marker const after the round 1 fix; comment placement only, no behaviour"
+out-code-review-p3#3 pile:"a fill details or notes part on the summary would keep a literal {count}; no table part is placed so, an authoring error"
+out-code-review-p3#4 pile:"a flag list emptied by a table edit is silent, same as round 1 p2#3 piled; the flags are carried by fixtures and pins"
