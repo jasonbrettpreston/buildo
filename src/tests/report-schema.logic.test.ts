@@ -70,6 +70,25 @@ describe('RS-1 closed binding set and members', () => {
     field(inp, 'scenarios.cards[].gfa_flat_m2').unit = 'm';
     expect(gate(inp, 'RS-1').failing.join('\n')).toContain('gfa_flat_m2');
   });
+  // task-188 (MB-120; Spec 78:1198, :1202): the one text-row list (report-v2-seed/text-rows.json) lets a listed row with a unit be typed text;
+  // every other row with a unit must still be typed number, and the unit check is unchanged.
+  it('accepts the listed text row coa_form typed text (unit ratio), and FAILs it once it is off the text-row list', () => {
+    const inp = fresh();
+    expect(inp.text_rows).toEqual(['coa_form', 'coa_status', 'suite_coa_status']);
+    expect(field(inp, 'scenarios.cards[].coa_form').type).toBe('text');
+    expect(gate(inp, 'RS-1').failing.join('\n')).not.toContain('coa_form');
+    inp.text_rows = inp.text_rows.filter((id: string) => id !== 'coa_form');
+    const g = gate(inp, 'RS-1');
+    expect(g.state).toBe('FAIL');
+    expect(g.failing.join('\n')).toContain('scenarios.cards[].coa_form: type text ≠ number (row coa_form has unit ratio)');
+  });
+  it('FAILs an unlisted row with a unit typed text (gfa_flat_m2 as text)', () => {
+    const inp = fresh();
+    field(inp, 'scenarios.cards[].gfa_flat_m2').type = 'text';
+    const g = gate(inp, 'RS-1');
+    expect(g.state).toBe('FAIL');
+    expect(g.failing.join('\n')).toContain('scenarios.cards[].gfa_flat_m2: type text ≠ number (row gfa_flat_m2 has unit m2)');
+  });
   // task-500 (MF-110 commit 3; RR-0667 "ASK 1 approved."): the coa_neighbours source resolves its members in its contract file.
   it('accepts coa_neighbours:answer and FAILs two planted members the coa_neighbours contract does not list', () => {
     const plant = (member: string): Json => {

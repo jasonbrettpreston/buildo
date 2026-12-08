@@ -242,6 +242,16 @@ export type ReportV2Scenarios = {
       /** Did the neighbours build bigger — coa_neighbours:answer */
       nbr_answer: string | null;
     };
+    /** coa_factor — catalogue:coa_factor */
+    coa_factor: number | null;
+    /** coa_form — catalogue:coa_form */
+    coa_form: string | null;
+    /** coa_gfa_max_m2 — catalogue:coa_gfa_max_m2 (m²) */
+    coa_gfa_max_m2: number | null;
+    /** coa_increment_sqm — catalogue:coa_increment_sqm (m²) */
+    coa_increment_sqm: number | null;
+    /** coa_status — catalogue:coa_status */
+    coa_status: string | null;
     /** depth_fit_m — catalogue:depth_fit_m (m) */
     depth_fit_m: number | null;
     /** Building depth (fitted, pitched) — catalogue:depth_fit_pitched_m (m) */
@@ -382,6 +392,12 @@ export type ReportV2Scenarios = {
     storeys_fit_pitched: number | null;
     /** Storeys (max) — catalogue:storeys_max */
     storeys_max: number | null;
+    /** suite_coa_gfa_sqm — catalogue:suite_coa_gfa_sqm (m²) */
+    suite_coa_gfa_sqm: number | null;
+    /** suite_coa_increment_sqm — catalogue:suite_coa_increment_sqm (m²) */
+    suite_coa_increment_sqm: number | null;
+    /** suite_coa_status — catalogue:suite_coa_status */
+    suite_coa_status: string | null;
     /** Suite size (up to), basement, pitched — catalogue:suite_interior_pitched_sqm (m²) */
     suite_interior_pitched_sqm: number | null;
     /** Suite size (up to), basement — catalogue:suite_interior_sqm (m²) */

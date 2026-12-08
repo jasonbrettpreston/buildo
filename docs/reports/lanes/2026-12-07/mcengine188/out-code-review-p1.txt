@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-07T23:21:40.191Z file_sha256=d873b7563101ab3ea3d97074d54b63829ee142723478fdaab039c3c5d14d87c0 prompt_sha256=cafa778dd54222138fd70b16e8367031ab617762e9be3ab4da10c4d19d424135
+🔍 Lens review of docs/reports/lanes/2026-12-07/mcengine188/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12084 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 24871 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 37107 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 49221 chars, answer 0 chars, 60s
+DEFER severity=MED — scripts/lib/compute/maxbld/rows.js:361 "for (const f of Object.values(fixed.factDecls)) if (isObject(f) && isObject(f.by_type)" — the guards cover each entry but not the container, so a path where fixed.factDecls is absent throws a TypeError from Object.values instead of leaving the fact absent and failing closed — hoist "const factDecls = isObject(fixed.factDecls) ? fixed.factDecls : {};" and loop over Object.values(factDecls), matching the guarded neighbour form "const btRow = findById(isObject(seeds.buildingTypes) ? seeds.buildingTypes.rows : null, inputs.buildingType || 'detached_house');"
+
+DEFER severity=MED — scripts/lib/compute/maxbld/rows.js:361 "has(f.by_type, inputs.buildingType)" — the line above defaults the type to detached_house but this one does not, so a run reaching l3Env with no inputs.buildingType still gets bt_units_floor from detached_house and gets no coa fact at all, reading missing_input instead of not_evaluated:coa_factor_unfitted:single — bind the type once, "const bt = inputs.buildingType || 'detached_house';", and use bt in both lines
+
+DEFER severity=LOW — scripts/surfaces/_schema/seed-report-v2.mjs:132 "if (TEXT_ROWS.has(rowOf(name))) return ['text'];" beside line 79 "TEXT_ROWS.has(r.id)" and report-schema.mjs:173 "const textRows = new Set(inputs.text_rows ?? []);" with line 199 "!textRows.has(p.ref)" — the one shared list is consulted in three key spaces (raw row id twice, rowOf-normalised id once, which strips _sqm to _m2), so any listed row id ending in _sqm is typed text by one consumer and typed by unit by the other — look the list up by the catalogue row id in all three places, or normalise in one helper both files call
+
+DEFER severity=LOW — scripts/lib/compute/maxbld/rows.js:362 "an unmapped type or a non-object value leaves the fact absent, so it reads missing_input and fails closed" — the absence is silent, so a typo in a by_type key (for example detached_houseplex_garden_suite misspelt) is indistinguishable from the designed unfitted absence and shows up only as a wrong reason word — add one load or test time check that every fact's by_type covers every building type the rows are declared on, rather than logging per row in this hot path
+
+DEFER severity=LOW — scripts/analysis/report-schema.mjs:98 "text_rows: readJson(root, TEXT_ROWS_PATH)," — every other input is located through the declaration ("catalogue: readJson(root, decl.inputs.catalogue),"), and this path is declared a second time in seed-report-v2.mjs:48 "const textRowsPath = path.join(SEED_DIR, 'text-rows.json');", so the two copies can drift with no gate catching it; the new export TEXT_ROWS_PATH also has no consumer inside this diff (cannot see other importers) — list the path under decl.inputs and read it from there
+
+DEFER severity=NIT — src/tests/report-schema.logic.test.ts:75 "expect(inp.text_rows).toEqual(['coa_form', 'coa_status', 'suite_coa_status']);" — an exact-array assertion on the data file inside the RS-1 gate suite, so any future row legitimately added to text-rows.json fails a gate test whose failure text names the list, not RS-1 — assert the three ids are contained, or move the exact-content check to a seed test
+
+REJECT — scripts/seeds/bylaw/vocab.json:475 "not_applicable_reason": ["no_coa_form", "no_suite"], — looks like dead data with no row emitting it — it is declared data only by M-341 (no emitter until the later cards) and stays reachable through the closed reason list, so it is not dead code to remove
+
+REJECT — scripts/seeds/bylaw/layer3-catalogue.json:392 "@@ -388,0 +389 @@ suite_coa_increment_sqm ... expression":"coa_unfitted_m2" — looks like a copy-paste of suite_coa_gfa_sqm's expression — both rows must hold NULL with the same unfitted reason until task-276 fits u, so the identical fact read stores the ruled answer
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- n/a (PASS); the MED items above are the fail-closed guard and the building-type default in the one new rows.js line
+
+---
+⏱  73810ms (73.8s)
+📊 Tokens — total: 54139, input: 36860, output: 17279, reasoning: 16230

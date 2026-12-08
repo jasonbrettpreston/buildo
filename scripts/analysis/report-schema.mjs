@@ -40,6 +40,8 @@ export const DECL_PATH = 'scripts/surfaces/_schema/report-v2.decl.json';
 export const DECL_SCHEMA_PATH = 'scripts/surfaces/_schema/report-v2.decl.schema.json';
 export const GENERATOR = 'scripts/analysis/report-schema.mjs';
 export const PAGE_PATH = 'scripts/surfaces/_schema/report-page.json';
+// task-188 (MB-120; Spec 78:1198, :1202): the one list of catalogue rows typed text although they carry a unit; seed-report-v2.mjs reads it too
+export const TEXT_ROWS_PATH = 'scripts/surfaces/_schema/report-v2-seed/text-rows.json';
 export class ReportSchemaError extends Error {}
 
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -93,6 +95,7 @@ export function loadInputs(root) {
     inputContract: readInputContract(root, readJson(root, decl.inputs.binding_sources)),
     neighboursContract: readNeighboursContract(root, readJson(root, decl.inputs.binding_sources)),
     catalogue: readJson(root, decl.inputs.catalogue),
+    text_rows: readJson(root, TEXT_ROWS_PATH),
     spec78: readText(root, decl.inputs.spec78),
     consumer: {
       whitelist: (desc.inputs && desc.inputs.field_whitelist) || [],
@@ -167,6 +170,7 @@ export function evaluate(inputs) {
   // RS-1 the closed binding set (Spec 126 11a.1, Spec 128 Rule 20, Spec 135 FE-18): kind in binding-sources.json, member resolves
   const bad1 = [];
   const UNIT = { m2: 'm²', m: 'm' };
+  const textRows = new Set(inputs.text_rows ?? []);
   const pcols = new Set(inputs.parcels_columns);
   const member = (where, role, kind, ref) => {
     const src = bs[kind];
@@ -192,7 +196,7 @@ export function evaluate(inputs) {
     if (f.via) { const v = parseSource(f.via); if (!v || v.kind !== 'content') bad1.push(`${f.path}: via ${f.via} is not a content member`); else member(f.path, 'via', v.kind, v.ref); }
     if (row) {
       if (f.name !== p.ref) bad1.push(`${f.path}: payload key "${f.name}" is not the catalogue row id "${p.ref}"`);
-      if (row.unit && f.type !== 'number') bad1.push(`${f.path}: type ${f.type} ≠ number (row ${p.ref} has unit ${row.unit})`);
+      if (row.unit && f.type !== 'number' && !textRows.has(p.ref)) bad1.push(`${f.path}: type ${f.type} ≠ number (row ${p.ref} has unit ${row.unit})`);
       if ((UNIT[row.unit] || null) !== (f.unit || null)) bad1.push(`${f.path}: unit ${f.unit || '∅'} ≠ row ${p.ref} unit ${row.unit || '∅'}`);
     }
   }

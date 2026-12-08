@@ -1,0 +1,420 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:2e6f38e6dd53f34f1e3b9cc727a67e5beff139b58a21896a4fe0162079ab6985 part 1 of 1 chunk 2 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/steps/compute_maxbld_scenarios/coa-mechanism.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment5-work-guard.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/runtime-loader.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/steps/compute_maxbld_scenarios/coa-mechanism.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/coa-mechanism.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..427d4811f2b70b7b5567197145b08aa1cab9a157
+--- /dev/null
++++ b/src/tests/steps/compute_maxbld_scenarios/coa-mechanism.logic.test.ts
+@@ -0,0 +1,247 @@
++// SPEC LINK: docs/specs/01-pipeline/78_optimal_lot_configuration.md P5.10a (:1198-1205, :1244-1251), INV-23 (:1257, :1502);
++//            docs/specs/01-pipeline/131_lot_configuration_policy.md LC-60 (:90), Q-4 (:78); docs/specs/01-pipeline/69a_mcbylaw_register.md M-65, M-341; MB-120
++//
++// MB-120 (task-188, joined task-189 and task-190) · the CoA answer rows per option, not evaluated until the CoA factor is fitted.
++// RED FIRST on the parent (no CoA rows, no facts, no per-type map line in rows.js, no text-row list, no vocab list).
++// Rulings: RR-0696 item 7 "build the CoA answer rows now, each option Not yet evaluated until the CoA factor is fitted";
++// RR-0697 "8. a 10 a" (the size row is coa_gfa_max_m2); LC-60 (131:90); Q-4 (131:78, keep the rear-suite CoA).
++// Hand key: src/tests/fixtures/layer3/increment-6/coa-rows.json (never an engine run).
++//   K1 the hand key per type and row; the planted gfa_max_m2 cases; never borrowed.  K2 the real catalogue over golden-25.
++//   L1 no non-CoA row reads a CoA row or fact (INV-23, first half).  L2 the size row is gfa_max_m2 x u; the suite size rows read the fact only.
++//   L3 the unfitted state: every map value an object, no lv(u_*), no size row ever computed.  R1 reachability, the map over a caller
++//   entry, an unmapped type fails closed.  V1 the vocab list.  T1 the word rows typed text.  P the stub product ratio x m2 = m2.
++import { beforeAll, describe, expect, it } from 'vitest';
++import path from 'node:path';
++import { goldenLots, parcelInput, seeds, META, req, ROOT, readJson, type Json } from './golden25-harness';
++
++const LONG = 600_000;
++const K = readJson('src/tests/fixtures/layer3/increment-6/coa-rows.json');
++const P = K.principal_types as string[];
++const G = K.garden_types as string[];
++const PR = K.principal_rows as string[];
++const GR = K.garden_rows as string[];
++const SIZE = K.size_rows as string[];
++const ALL_ROWS = [...PR, ...GR];
++const FACT_IDS = Object.keys(K.facts);
++const unfitted = (t: string): string => `${K.unfitted}${K.forms[t]}`;
++const clone = (x: unknown): Json => JSON.parse(JSON.stringify(x));
++
++let S: Json;
++let R: Json;
++let LOTS: Map<string, Json>;
++const btOf = (s: Json, t: string): Json => (s.buildingTypes.rows as Json[]).find((b) => b.id === t) as Json;
++const full = (input: Json, s: Json): Json => Object.fromEntries((S.buildParcelRows(input, s, META) as Json[]).map((r) => [r.field_id, r])) as Json;
++const inputOf = (lot: string, t: string, s: Json): Json => parcelInput(LOTS.get(lot) as Json, btOf(s, t));
++const runOne = (id: string, input: Json, s: Json, extra: Json = {}): Json => R.runRow(id, { ...input, seeds: s, ...extra }) as Json;
++
++/** K1/K2: every way the stored rows of one type differ from the hand key (an empty list: they match). */
++function keyBreaches(t: string, r: Json): string[] {
++  const out: string[] = [];
++  const rows = P.includes(t) ? PR : GR;
++  const gfa = r.gfa_max_m2;
++  for (const id of rows) {
++    const got = r[id];
++    if (!got) { out.push(`${t} ${id} not stored`); continue; }
++    if (got.value !== null) out.push(`${t} ${id} value ${got.value}`);
++    const carries = SIZE.includes(id) && gfa && gfa.status !== 'computed';
++    const want = carries ? { status: gfa.status, reason: gfa.reason ?? null } : { status: 'not_evaluated', reason: unfitted(t) };
++    if (got.status !== want.status || (got.reason ?? null) !== want.reason) out.push(`${t} ${id} ${got.status}:${got.reason} wanted ${want.status}:${want.reason}`);
++  }
++  return out;
++}
++/** Every identifier an expression reads (row ids, facts, lv/l2 names). */
++const refs = (expr: unknown): string[] => (typeof expr === 'string' ? expr.match(/[A-Za-z_][A-Za-z0-9_]*/g) ?? [] : []);
++const isCoa = (id: string): boolean => /^(suite_)?coa_/.test(id) || FACT_IDS.includes(id);
++/** L1: every non-CoA row (or revision) that reads a CoA row or fact. */
++function inv23Breaches(cat: Json): string[] {
++  const out: string[] = [];
++  for (const row of cat.rows as Json[]) {
++    if (isCoa(row.id)) continue;
++    for (const e of [row.expression, ...((row.revisions ?? []) as Json[]).map((v) => v.expression)]) for (const id of refs(e)) if (isCoa(id)) out.push(`${row.id} reads ${id}`);
++  }
++  return out;
++}
++/** L2: the CoA expressions differ from the key (the size row exactly gfa_max_m2 x u; the suite size rows the fact only). */
++function shapeBreaches(cat: Json): string[] {
++  const out: string[] = [];
++  for (const id of ALL_ROWS) {
++    const row = (cat.rows as Json[]).find((x) => x.id === id);
++    if (!row) { out.push(`${id} absent`); continue; }
++    if (row.expression !== K.expressions[id]) out.push(`${id} expression ${row.expression}`);
++    if ((row.revisions ?? []).length) out.push(`${id} has a revision`);
++  }
++  return out;
++}
++/** L3: the unfitted state is the only state: every per-type value an object with a not_evaluated reason, no lv(u_*) anywhere. */
++function unfittedBreaches(cat: Json): string[] {
++  const out: string[] = [];
++  for (const fid of FACT_IDS) {
++    const f = (cat.facts as Json[]).find((x) => x.id === fid);
++    if (!f) { out.push(`fact ${fid} absent`); continue; }
++    if (f.unit !== K.facts[fid]) out.push(`fact ${fid} unit ${f.unit}`);
++    for (const t of [...P, ...G]) {
++      const v = f.by_type?.[t];
++      if (!(v && typeof v === 'object' && v.not_evaluated === unfitted(t))) out.push(`fact ${fid} ${t} ${JSON.stringify(v)}`);
++    }
++  }
++  for (const row of cat.rows as Json[]) for (const e of [row.expression, ...((row.revisions ?? []) as Json[]).map((v) => v.expression)]) if (/lv\(u_/.test(String(e))) out.push(`${row.id} reads lv(u_*)`);
++  for (const id of [...K.word_rows, ...GR]) {
++    const row = (cat.rows as Json[]).find((x) => x.id === id);
++    if (row && refs(row.expression).some((x) => !FACT_IDS.includes(x))) out.push(`${id} reads more than the facts`);
++  }
++  return out;
++}
++/** R1: the CoA ids a lock checks that the engine does not materialise for each type the row lists. */
++function unreached(cat: Json, s: Json): string[] {
++  const out: string[] = [];
++  for (const id of ALL_ROWS) {
++    const row = (cat.rows as Json[]).find((x) => x.id === id);
++    const types = (row?.building_type ?? (PR.includes(id) ? P : G)) as string[];
++    for (const t of types) if (!(id in full(inputOf('A0175', t, s), s))) out.push(`${id} on ${t}`);
++  }
++  return out;
++}
++
++beforeAll(() => {
++  S = req(path.join(ROOT, 'scripts/lib/compute/compute-max' + 'bld-scenarios.js')) as Json;
++  R = req(path.join(ROOT, 'scripts/lib/compute/maxbld/rows.js')) as Json;
++  LOTS = goldenLots();
++});
++
++describe('K1: the hand key (coa-rows.json)', () => {
++  it('A0175 on each of the six new-build types: every CoA row not_evaluated with its own form, value NULL', () => {
++    const s = seeds();
++    for (const t of [...P, ...G]) expect([t, keyBreaches(t, full(inputOf('A0175', t, s), s))]).toEqual([t, []]);
++  });
++  it('never borrowed: a planted multiplex word on house_with_secondary_suite is red', () => {
++    const s = seeds();
++    for (const f of s.catalogue.facts as Json[]) if (f.by_type?.house_with_secondary_suite) f.by_type.house_with_secondary_suite = { not_evaluated: unfitted('detached_houseplex') };
++    expect(keyBreaches('house_with_secondary_suite', full(inputOf('A0175', 'house_with_secondary_suite', s), s)).length).toBeGreaterThan(0);
++  });
++  it.each((K.k1_planted_gfa as Json[]).map((c) => [c.case, c] as [string, Json]))('%s:the size and increment rows on a planted gfa_max_m2, value NULL, never 0; coa_status stays unfitted', (_n, c: Json) => {
++    const s = seeds();
++    for (const t of P) {
++      const input = inputOf('A0175', t, s);
++      for (const id of SIZE) {
++        const r = runOne(id, input, s, { rows: { gfa_max_m2: c.gfa } });
++        const reason = c.reason === 'unfitted' ? unfitted(t) : c.reason;
++        expect([t, id, r.status, r.value, c.status === 'not_buildable' ? null : r.reason]).toEqual([t, id, c.status, null, reason]);
++      }
++      const st = runOne('coa_status', input, s, { rows: { gfa_max_m2: c.gfa } });
++      expect([t, st.status, st.reason, st.value]).toEqual([t, 'not_evaluated', unfitted(t), null]);
++    }
++  });
++});
++
++describe('K2: the real catalogue over golden-25', () => {
++  it('every lot and the six new-build types: the word rows unfitted; the size rows unfitted where gfa_max_m2 is computed, else its status', () => {
++    const s = seeds();
++    const sizeStatus = new Map<string, number>();
++    for (const lot of [...LOTS.keys()].sort()) {
++      for (const t of [...P, ...G]) {
++        const r = full(inputOf(lot, t, s), s);
++        expect([lot, t, keyBreaches(t, r)]).toEqual([lot, t, []]);
++        if (P.includes(t)) { const k = `${t} ${r.coa_gfa_max_m2.status}:${r.coa_gfa_max_m2.reason}`; sizeStatus.set(k, (sizeStatus.get(k) ?? 0) + 1); }
++        else expect([lot, t, r.suite_coa_status.reason]).toEqual([lot, t, `${K.unfitted}suite`]);
++      }
++    }
++    // the size-row status per type: 24 lots computed gfa (unfitted), A0166 carries its not_evaluated reason
++    expect(Object.fromEntries([...sizeStatus].sort())).toEqual(Object.fromEntries(P.flatMap((t) => [[`${t} not_evaluated:${unfitted(t)}`, 24], [`${t} not_evaluated:unlimited_in_arithmetic`, 1]]).sort()));
++    for (const t of P) expect([t, full(inputOf(K.k2.lot_not_evaluated, t, s), s).gfa_max_m2.status]).toEqual([t, 'not_evaluated']);
++  }, LONG);
++  it('the not_buildable line: A0175 with a 3 m frontage gives gfa_max_m2 not_buildable, the size rows not_buildable, the word rows unfitted', () => {
++    const s = seeds();
++    for (const t of P) {
++      const input = inputOf(K.k2.not_buildable_plant.lot, t, s);
++      const r = full({ ...input, geometry: { ...input.geometry, lot_frontage_m: K.k2.not_buildable_plant.lot_frontage_m } }, s);
++      expect([t, r.gfa_max_m2.status]).toEqual([t, 'not_buildable']);
++      for (const id of SIZE) expect([t, id, r[id].status, r[id].value]).toEqual([t, id, 'not_buildable', null]);
++      expect([t, keyBreaches(t, r)]).toEqual([t, []]);
++    }
++  });
++});
++
++describe('L1, L2: INV-23 (Spec 78:1257, :1502)', () => {
++  it('L1: no non-CoA row or revision reads a CoA row or fact; a planted gfa_max_m2 reading coa_increment_sqm is red', () => {
++    const cat = readJson('scripts/seeds/bylaw/layer3-catalogue.json');
++    expect((cat.rows as Json[]).filter((r) => !isCoa(r.id)).length).toBeGreaterThan(150);
++    expect(inv23Breaches(cat)).toEqual([]);
++    const bad = clone(cat);
++    const g = (bad.rows as Json[]).find((r) => r.id === 'gfa_max_m2') as Json;
++    g.expression = `${g.expression} + coa_increment_sqm`;
++    expect(inv23Breaches(bad)).toEqual(['gfa_max_m2 reads coa_increment_sqm']);
++  });
++  it('L2: coa_gfa_max_m2 is exactly gfa_max_m2 x coa_factor_u; the suite size rows read coa_unfitted_m2 only (a shape lock: no suite AOR yet)', () => {
++    const cat = readJson('scripts/seeds/bylaw/layer3-catalogue.json');
++    expect(shapeBreaches(cat)).toEqual([]);
++    for (const plant of ['addon_main_gfa_m2 × coa_factor_u', 'gfa_max_m2 × 1.2']) {
++      const bad = clone(cat);
++      ((bad.rows as Json[]).find((r) => r.id === 'coa_gfa_max_m2') as Json).expression = plant;
++      expect(shapeBreaches(bad)).toEqual([`coa_gfa_max_m2 expression ${plant}`]);
++    }
++    const bad = clone(cat);
++    ((bad.rows as Json[]).find((r) => r.id === 'suite_coa_gfa_sqm') as Json).expression = 'coa_unfitted_m2 + suite_gfa_m2';
++    expect(shapeBreaches(bad).length).toBe(1);
++  });
++});
++
++describe('L3: the unfitted state ("applies" and any number unreachable while u is unfitted)', () => {
++  it('every per-type value of both facts is a {not_evaluated} object with its form; no lv(u_*); the word and suite rows read the facts only', () => {
++    expect(unfittedBreaches(readJson('scripts/seeds/bylaw/layer3-catalogue.json'))).toEqual([]);
++  });
++  it('planted: a number for one type\'s coa_factor_u is red; fed through the caller with the map removed, the size row computes (so the lock is what stops it)', () => {
++    const cat = readJson('scripts/seeds/bylaw/layer3-catalogue.json');
++    const bad = clone(cat);
++    ((bad.facts as Json[]).find((f) => f.id === 'coa_factor_u') as Json).by_type.detached_house = K.stub.fact_ratio;
++    expect(unfittedBreaches(bad)).toEqual([`fact coa_factor_u detached_house ${K.stub.fact_ratio}`]);
++    const s = seeds();
++    delete ((s.catalogue.facts as Json[]).find((f) => f.id === 'coa_factor_u') as Json).by_type;
++    const r = runOne('coa_gfa_max_m2', inputOf('A0175', 'detached_house', s), s, { facts: { coa_factor_u: K.stub.fact_ratio }, rows: { gfa_max_m2: { status: 'computed', value: K.stub.gfa_m2, unit: 'm2' } } });
++    expect([r.status, r.unit, Math.abs(r.value - K.stub.product_m2) < 1e-9]).toEqual(['computed', 'm2', true]);
++  });
++});
++
++describe('R1: reachability, the map over a caller entry, an unmapped type', () => {
++  it('every CoA row the locks check is materialised by the step for each type it lists; a deleted row is red', () => {
++    const s = seeds();
++    expect(unreached(s.catalogue, s)).toEqual([]);
++    const bad = seeds();
++    bad.catalogue.rows = (bad.catalogue.rows as Json[]).filter((r) => r.id !== 'coa_status');
++    expect(unreached(bad.catalogue, bad)).toEqual(P.map((t) => `coa_status on ${t}`));
++  });
++  it('a caller-supplied coa_factor_u is ignored (the map wins); an unmapped type reads missing_input and is red against the key', () => {
++    const s = seeds();
++    const input = inputOf('A0175', 'detached_house', s);
++    const r = runOne('coa_status', input, s, { facts: { coa_factor_u: K.stub.fact_ratio } });
++    expect([r.status, r.reason, r.value]).toEqual(['not_evaluated', unfitted('detached_house'), null]);
++    const bad = seeds();
++    for (const f of bad.catalogue.facts as Json[]) if (f.by_type) delete f.by_type.detached_house;
++    const rb = full(input, bad);
++    expect([rb.coa_status.status, rb.coa_status.reason]).toEqual(['not_evaluated', 'missing_input:coa_factor_u']);
++    expect(keyBreaches('detached_house', rb).length).toBeGreaterThan(0);
++  });
++});
++
++describe('V1, T1: the vocab list (data only) and the word rows typed text', () => {
++  it('V1: vocab layer3.not_applicable_reason is exactly [no_coa_form, no_suite]', () => {
++    expect(readJson('scripts/seeds/bylaw/vocab.json').layer3.not_applicable_reason).toEqual(K.not_applicable_reason);
++  });
++  it('T1: in the generated catalogue fields coa_form, coa_status and suite_coa_status are text; the size rows are numbers in m2', () => {
++    const fields = readJson('scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json').fields as Json[];
++    const typeOf = (id: string) => fields.find((f) => f.name === id)?.type;
++    for (const id of K.text_rows as string[]) expect([id, typeOf(id)]).toEqual([id, 'text']);
++    for (const id of ['coa_gfa_max_m2', 'coa_increment_sqm', 'suite_coa_gfa_sqm', 'suite_coa_increment_sqm']) expect([id, typeOf(id), fields.find((f) => f.name === id)?.unit]).toEqual([id, 'number', 'm²']);
++  });
++});
++
++describe('the catalogue checks accept the new key and rows', () => {
++  it('validateCatalogue = [] with the two facts (by_type) and the eight rows, each behind an on formula switch at increment 6', () => {
++    const s = seeds();
++    const C = req(path.join(ROOT, 'scripts/lib/compute/maxbld/catalogue.js')) as Json;
++    expect(C.validateCatalogue(s, ['1', '2', '3', '4', '5', '6'])).toEqual([]);
++    for (const id of ALL_ROWS) {
++      const r = (s.catalogue.rows as Json[]).find((x) => x.id === id) as Json;
++      expect([id, r.increment, r.form, r.envelope, r.building_type, r.switch, (s.switchboard.rows as Json[]).find((x) => x.id === `formula:${id}`)?.state]).toEqual([id, '6', 'expr', false, PR.includes(id) ? P : G, `formula:${id}`, 'on']);
++    }
++  });
++});
+diff --git a/src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts
+index 2b807c5cd4ec3664b3484f003ae591e782c7f314..b37557c61cfc77031ec309d6734d0833df80542a 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts
+@@ -70,11 +70,11 @@ describe('MB-31 determinism, G68-11 (waits B5)', () => {
+     SEEDS = loadSeeds();
+   });
+ 
+-  it('two calls on the same parcel give three hundred and seventy-three equal rows', () => {
++  it('two calls on the same parcel give three hundred and ninety-seven equal rows', () => {
+     const a = S.buildParcelRows(makeParcel(false), SEEDS, META);
+     const b = S.buildParcelRows(makeParcel(false), SEEDS, META);
+-    expect(a).toHaveLength(373); // MB-117 (task-130, RR-0708, named re-pin): +4 rows per parcel (the 4 suite rows x house_with_secondary_suite); was 369 // MB-116 (task-495, RR-0708, named re-pin): +30 rows per parcel (10 pitched rows x the 3 principal types); was 339 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +27 rows per parcel (9 catalogue rows x the 3 garden-suite types); was 312 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel (3 rows x 3 types); was 303 // MB-27 increment 5 Part B (B5B-6, named re-pin): +27 rows per parcel (9 catalogue rows x the 3 add-on types: P2 a / P3 a rows addon_suite_rear_m, addon_total_cov_a_m2, addon_unit_cap_gate; D-65 rows addon_pitched_b_raw_m2, addon_main_footprint_min_pitched_b_a_m2, four rafter-span candidates); was 276 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +16 (5 fitted rows x 3 types + units_fit on the houseplex); was 149 // MB-27 increment 4 (D-8 a named move; Spec 69a M-379 dated note 2026-11-11): +47 house_with_secondary_suite rows (the 47 increment-1/2 rows list it); was 102 // MB-27 inc3 E8 (DL-21 a): 47 house rows plus 47 houseplex rows (every row lists both types) plus 8 houseplex-only rows; was 47 // MB-27 switch-on (operator D-5): the three GFA form rows are shown with their switches on; was 44 (D3 a), was 10
+-    expect(b).toHaveLength(373);
++    expect(a).toHaveLength(397); // MB-120 (task-188, RR-0696, RR-0697, named re-pin): +24 rows per parcel (5 CoA rows x the 3 principal types + 3 rear-suite CoA rows x the 3 garden-suite types); was 373 // MB-117 (task-130, RR-0708, named re-pin): +4 rows per parcel (the 4 suite rows x house_with_secondary_suite); was 369 // MB-116 (task-495, RR-0708, named re-pin): +30 rows per parcel (10 pitched rows x the 3 principal types); was 339 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +27 rows per parcel (9 catalogue rows x the 3 garden-suite types); was 312 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel (3 rows x 3 types); was 303 // MB-27 increment 5 Part B (B5B-6, named re-pin): +27 rows per parcel (9 catalogue rows x the 3 add-on types: P2 a / P3 a rows addon_suite_rear_m, addon_total_cov_a_m2, addon_unit_cap_gate; D-65 rows addon_pitched_b_raw_m2, addon_main_footprint_min_pitched_b_a_m2, four rafter-span candidates); was 276 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +16 (5 fitted rows x 3 types + units_fit on the houseplex); was 149 // MB-27 increment 4 (D-8 a named move; Spec 69a M-379 dated note 2026-11-11): +47 house_with_secondary_suite rows (the 47 increment-1/2 rows list it); was 102 // MB-27 inc3 E8 (DL-21 a): 47 house rows plus 47 houseplex rows (every row lists both types) plus 8 houseplex-only rows; was 47 // MB-27 switch-on (operator D-5): the three GFA form rows are shown with their switches on; was 44 (D3 a), was 10
++    expect(b).toHaveLength(397);
+     const pick = (rows: Json[]) => rows.map((r) => [r.field_id, r.status, r.value, r.reason, r.content_sha]);
+     expect(pick(a)).toEqual(pick(b));
+   });
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts
+index 0158a867df2768017b7fb72774d30f25376137b1..67dd8860723f924bc00e1e83e1115fc0254d1c99 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts
+@@ -68,11 +68,11 @@ describe('the step: one row per (building_type, field), the house unchanged', ()
+       { seeds: s, vocab: s.vocab, layer2Classes: [], permissionKeys: {}, texts: {} });
+     const keys = (out.rows.e1 as Json[]).map((r) => `${r.building_type}|${r.field_id}`);
+     expect(keys.length).toBe(new Set(keys).size);
+-    expect((out.rows.e1 as Json[]).filter((r) => r.building_type === "detached_house")).toHaveLength(65); // MB-116 (task-495, RR-0708, named re-pin): +10 pitched rows on the three principal types; was 55 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types; was 52 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +5 fitted rows on the house; was 47 // not 2 x 47 (the per-type loop)
++    expect((out.rows.e1 as Json[]).filter((r) => r.building_type === "detached_house")).toHaveLength(70); // MB-120 (task-188, named re-pin): +5 CoA rows (coa_form, coa_factor, coa_gfa_max_m2, coa_increment_sqm, coa_status) on the three principal types; was 65 // MB-116 (task-495, RR-0708, named re-pin): +10 pitched rows on the three principal types; was 55 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types; was 52 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +5 fitted rows on the house; was 47 // not 2 x 47 (the per-type loop)
+   });
+   it('detached_house: the same 47 field ids and content shas as the increment-2 seeds (green on both trees; the house never moves)', () => {
+     const rows = (S.buildParcelRows(PARCEL, seeds(), META) as Json[]).filter((r) => r.building_type === 'detached_house');
+-    expect(rows).toHaveLength(65); // MB-116 (task-495, RR-0708, named re-pin): +10 pitched rows on the three principal types; was 55 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types; was 52 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): the 47 increment-1..4 house rows plus the 5 fitted rows (flat card); was 47
++    expect(rows).toHaveLength(70); // MB-120 (task-188, named re-pin): +5 CoA rows (coa_form, coa_factor, coa_gfa_max_m2, coa_increment_sqm, coa_status) on the three principal types; was 65 // MB-116 (task-495, RR-0708, named re-pin): +10 pitched rows on the three principal types; was 55 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types; was 52 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): the 47 increment-1..4 house rows plus the 5 fitted rows (flat card); was 47
+   });
+ });
+ 
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment5-work-guard.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment5-work-guard.logic.test.ts
+index 613f1f3c9e419db49e16caa9347a684ee1042b36..9a2e613b95f1ecfbf4f2efc77547b129b0241498 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment5-work-guard.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment5-work-guard.logic.test.ts
+@@ -11,13 +11,18 @@
+ //      5 more stored rows on A0175's six types). The bound and the assertions are unchanged; the O3 100-lot timing belongs to task-496.
+ // MB-117 (task-130, named re-pin) · measured text refreshed: 373 x 5 = 1,865 (+4: the four suite rows on house_with_secondary_suite);
+ //      bound 1,870 kept (5 row-runs of room, one more stored row on A0175's six types).
++// MB-120 (task-188, named re-pin; RR-0906, with RR-0904) · measured text refreshed: 397 x 5 = 1,985 (+24: the eight CoA rows on A0175's six types);
++//      bound 1,870 -> 2,190 (1,985 x 1.10 = 2,183.5, rounded up to the next ten; 205 row-runs of room, which is 41 more stored rows on
++//      A0175's six types); counts, not time: set WITHOUT a recorded 100-lot first-open timing; that timing is owed to task-524 (it carries
++//      O3; task-496 never did), to be recorded on a head holding task-495 and under 30 s (derived: RR-0750 item 2's 35 s less 5 s) before
++//      reports are switched on; RR-0707's 40 s stays.
+ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+ import path from 'node:path';
+ import { ROOT, req, readJson, seeds, goldenLots, parcelInput, type Json } from './golden25-harness';
+ 
+ const LONG = 1_800_000;
+ const W1 = { evaluated_per_type: 400, evaluated_per_lot: 1_100, runner_calls_per_lot: 5_000 };
+-const W3 = { runs: 5, rows_times_runs: 1_870, measured: 1_865 }; // measured: 373 stored rows (A0175, six types) x 5 runs after MB-117 (+4: the four suite rows on house_with_secondary_suite); 369 (A0175, six types) x 5 runs after MB-116 (+30: 10 pitched rows x 3 principal types); 339 x 5 = 1,695 after MB-115; 312 x 5 = 1,560 before
++const W3 = { runs: 5, rows_times_runs: 2_190, measured: 1_985 }; // measured: 397 stored rows (A0175, six types) x 5 runs after MB-120 (+24: the eight CoA rows; bound 1,870 -> 2,190 set without a recorded first-open timing, owed to task-524 before reports are switched on; RR-0906); 373 stored rows (A0175, six types) x 5 runs after MB-117 (+4: the four suite rows on house_with_secondary_suite); 369 (A0175, six types) x 5 runs after MB-116 (+30: 10 pitched rows x 3 principal types); 339 x 5 = 1,695 after MB-115; 312 x 5 = 1,560 before
+ let S: Json;
+ let SPLIT: Json;
+ let R: Json;
+diff --git a/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts
+index b427b2f43af2e79c19d22dd014cafaf3085f8dd3..5819efa931523824566b3d9796d5f8b1c9897f59 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts
+@@ -45,7 +45,8 @@ const PINNED_SHA: Record<string, string> = {
+   // re-pinned 2026-12-04 (MB-116 (task-495, RR-0708, named re-pin), hash fields only): the ten pitched rows of fitted_family.pitched on the three principal types, two refuse words, seven audit_counts entries, the Option 5 audit text re-pointed; was catalogue: '16544a661ead73f747839d43ff5e53942b4a940b9558b46c00cd815925fead33'
+   // re-pinned 2026-12-04 (MB-118 (task-508, RR-0758, named re-pin), hash fields only): the increment 3 floor revision of gfa_max_m2 and the houseplex_min_units setting; was catalogue: 'a22ca41e65a1fbb28d79dff30be3a936bfc98adb32ebb71ec99ea3805f4c73f3'
+   // re-pinned 2026-12-06 (MB-117 (task-130, RR-0708, named re-pin), hash fields only): the four increment-6 suite rows on house_with_secondary_suite, the key fitted_family.headline_pairing (RR-0799, RR-0804) and the updated fitted_family.pitched.$comment sentence; was catalogue: 'c4d8cd8a9e04c28325108349c6b5443e800f41dd4505c73194c14a6369192159'
+-  catalogue: '6eecc98e2be8946c1d90e06d9663555bb47c3de7ea50dd9d6ef244d73e8c1d76', // re-pinned 2026-11-16 (MB-27 increment 6, hash fields only): 21 renovation rows, 11 facts, 3 settings entries (the relief setting citation corrected, PANEL-71-3-4); // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 8d8bd376…
++  // re-pinned 2026-12-07 (MB-120 (task-188, RR-0696, RR-0697, named re-pin), hash fields only): the two CoA facts coa_factor_u and coa_unfitted_m2 with their per-type map (by_type) and the eight increment-6 CoA rows (five on the three principal types, three on the three garden-suite types); was catalogue: '6eecc98e2be8946c1d90e06d9663555bb47c3de7ea50dd9d6ef244d73e8c1d76'
++  catalogue: '8e9734ee6ebe4d47ed4d82b82d1a6c35f6829ec15f4835a90dd6b7580a480b86', // re-pinned 2026-11-16 (MB-27 increment 6, hash fields only): 21 renovation rows, 11 facts, 3 settings entries (the relief setting citation corrected, PANEL-71-3-4); // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 8d8bd376…
+   // re-pinned 2026-11-04 (MB-27 switchboard confidence, operator Q-CONF a 'Q CONF a' and 'RP-10 approved, switchboard pin approved, shape low yes'): schema switchboard-v2; every reading row gained confidence and evidence; the seven increment-2 register readings C1-C7 joined as reading rows (M-481).
+   // re-pinned 2026-11-04 (MB-27 increment-2 rows, operator RP-K "pre approved ..." (inc2/open-questions.md:543), version and hash fields only): 39 formula switches (37 rows, 2 revisions; M-378, M-476), four off by "Q-default a".
+   // re-pinned 2026-11-06 (MB-27 the switch-on, operator RP-SW "all recommended" (D-9) and RP-SW2 "a", version and hash fields only): the four Q-DEFAULT switches off -> on, their reason text; was 4aa44e44
+@@ -60,7 +61,8 @@ const PINNED_SHA: Record<string, string> = {
+   // re-pinned 2026-12-04 (MB-116 (task-495, RR-0708, named re-pin), hash fields only): ten formula switches of the pitched rows and the two readings reading:pitched_fit_kept_slope (medium) and reading:pitched_fit_attic_recount (medium-low); was switchboard: 'dc890dce6d091b1732ea63e31d42054fac1a03260c37e8ccfb021b0a847d2eba'
+   // re-pinned 2026-12-04 (MB-118 (task-508, RR-0758, named re-pin), hash fields only): the formula switch formula:unit_count:increment_3; was switchboard: '24f76eae13c08d99c60ee7ba0d9617fc8291db80d5fb4fb490573c5e80f72ba8'
+   // re-pinned 2026-12-06 (MB-117 (task-130, RR-0708, named re-pin), hash fields only): the four formula switches of the suite rows; was switchboard: 'fcb7adb67745e796bced535448fee5cf4f61c375076ddd502db3ffea11d7ba5c'
+-  switchboard: '54143d2bef56e2ee43390e5cbad326f4d1519c230e992bee94fe1447aa3d80c6', // re-pinned 2026-11-16 (MB-27 increment 6 Part B, hash fields only): 6 renovation building_type switches, 21 formula switches, 10 reading rows (reading:reno_relief_71_4_not_applied_inc6 added, PANEL-71-3-4); was 341ed1c0…; // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 19b54942…
++  // re-pinned 2026-12-07 (MB-120 (task-188, RR-0696, RR-0697, named re-pin), hash fields only): the eight formula switches of the CoA rows; was switchboard: '54143d2bef56e2ee43390e5cbad326f4d1519c230e992bee94fe1447aa3d80c6'
++  switchboard: '1e06507da81c7a516fc4b02bc35563a394d458fa472f5143799504648f48c51e', // re-pinned 2026-11-16 (MB-27 increment 6 Part B, hash fields only): 6 renovation building_type switches, 21 formula switches, 10 reading rows (reading:reno_relief_71_4_not_applied_inc6 added, PANEL-71-3-4); was 341ed1c0…; // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 19b54942…
+   // re-pinned 2026-11-08 (MB-27 inc3 E8, DL-21 a, E1C-S, hash fields only): the detached_houseplex type; was buildingType
+   // re-pinned 2026-11-11 (MB-27 increment 4 (D-8 a named move, E1C-S, hash fields only; Spec 69a M-379 dated note 2026-11-11)): the house_with_secondary_suite type, units_floor per type and the units_floor_census declaration (E7) and the gain declaration (D-2 a); was buildingTypes: '05398a754244b841d7a49a4b6516e3e8bb0766ee71150946f63a6bcd29f9a936'
+   // re-pinned 2026-11-13 (MB-27 increment 5, lane B5B-2, hash fields only; BUILD-PLAN C2 two-structure read, item 11 (b)): the three add-on types (addon_of) and the suite_read declaration; was buildingTypes: 'cf6a21410bfac5044a5e842cfbb4cd57f0f55e386f088bdc52433e11a7568c19'
+@@ -123,10 +125,18 @@ describe('MB-31 catalogue invariants (B8)', () => {
+   // Q-K-ASSERT a (M-457): the ten increment-1 rows in their pinned order, then the 37 increment-2 rows
+   it('schema + ten increment-1 rows in the pinned order, then the 37 increment-2 rows, all detached_house', () => {
+     expect(CAT.schema).toBe('layer3-catalogue-v1');
+-    expect(CAT.rows).toHaveLength(154); // MB-117 (task-130, RR-0708, named re-pin): +4 suite rows (suite_interior_sqm, host_interior_sqm and their pitched copies) on house_with_secondary_suite, increment 6; was 150 // MB-116 (task-495, RR-0708, named re-pin): +10 pitched rows (two per-run inputs, seven pitched members, the floor above the main walls) on the three principal types; was 140 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +9 rows (seven Option 5 fitted copies, two house-plus-suite totals) on the three garden-suite types; was 131 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types; was 128 // MB-27 increment 6 (named re-pin): +21 renovation rows (reno_*); was 107; B5B-6 (named re-pin): +9 rows (3 from P2 a / P3 a, 6 D-65 candidate and allocation rows); was 98 // MB-27 increment 5 (lane B5B-2b): +33 suite rows per parcel (11 addon_ rows x the 3 add-on types); // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +6 increment-5 rows (5 on all three types, units_fit on the houseplex); was 55 // MB-27 inc3 E8 rows (operator 2026-11-08 E8 ruling): +8 houseplex rows (basement_livable_m2, basement_units, units_flat, units_pitched_a, units_pitched_b, unit_count, houseplex_bedrooms, unit_area_m2); was 47
++    expect(CAT.rows).toHaveLength(162); // MB-120 (task-188, RR-0696, RR-0697, named re-pin): +8 CoA rows (coa_form, coa_factor, coa_gfa_max_m2, coa_increment_sqm, coa_status on the three principal types; suite_coa_gfa_sqm, suite_coa_increment_sqm, suite_coa_status on the three garden-suite types), increment 6; was 154 // MB-117 (task-130, RR-0708, named re-pin): +4 suite rows (suite_interior_sqm, host_interior_sqm and their pitched copies) on house_with_secondary_suite, increment 6; was 150 // MB-116 (task-495, RR-0708, named re-pin): +10 pitched rows (two per-run inputs, seven pitched members, the floor above the main walls) on the three principal types; was 140 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +9 rows (seven Option 5 fitted copies, two house-plus-suite totals) on the three garden-suite types; was 131 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types; was 128 // MB-27 increment 6 (named re-pin): +21 renovation rows (reno_*); was 107; B5B-6 (named re-pin): +9 rows (3 from P2 a / P3 a, 6 D-65 candidate and allocation rows); was 98 // MB-27 increment 5 (lane B5B-2b): +33 suite rows per parcel (11 addon_ rows x the 3 add-on types); // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +6 increment-5 rows (5 on all three types, units_fit on the houseplex); was 55 // MB-27 inc3 E8 rows (operator 2026-11-08 E8 ruling): +8 houseplex rows (basement_livable_m2, basement_units, units_flat, units_pitched_a, units_pitched_b, unit_count, houseplex_bedrooms, unit_area_m2); was 47
+     expect(CAT.rows.slice(0, 10).map((r: Json) => r.id)).toEqual(ROW_IDS);
+     for (const [i, row] of CAT.rows.entries()) {
+-      if (i >= 150) { // MB-117 (task-130, RR-0708, named re-pin): rows 150 to 153 are increment 6 and list house_with_secondary_suite only
++      if (i >= 159) { // MB-120 (task-188, RR-0696, RR-0697, named re-pin): rows 159 to 161 are the rear-suite CoA rows, increment 6, on the three garden-suite types
++        expect(row.increment).toBe('6');
++        expect(row.id).toBe(['suite_coa_gfa_sqm', 'suite_coa_increment_sqm', 'suite_coa_status'][i - 159]);
++        expect(row.building_type).toEqual(['detached_house_garden_suite', 'detached_houseplex_garden_suite', 'house_with_secondary_suite_garden_suite']);
++      } else if (i >= 154) { // MB-120 (task-188, RR-0696, RR-0697, named re-pin): rows 154 to 158 are the CoA rows, increment 6, on the three principal types
++        expect(row.increment).toBe('6');
++        expect(row.id).toBe(['coa_form', 'coa_factor', 'coa_gfa_max_m2', 'coa_increment_sqm', 'coa_status'][i - 154]);
++        expect(row.building_type).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite']);
++      } else if (i >= 150) { // (bounded to i < 154 by MB-120 (task-188, RR-0696, RR-0697, named re-pin)) MB-117 (task-130, RR-0708, named re-pin): rows 150 to 153 are increment 6 and list house_with_secondary_suite only
+         expect(row.increment).toBe('6');
+         expect(row.building_type).toEqual(['house_with_secondary_suite']);
+       } else if (i >= 140) { // MB-116 (task-495, RR-0708, named re-pin): rows 140 to 149 are increment 5 and list the three principal types
+diff --git a/src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts
+index 93c44b8ea43e70af07725ba702e2933a722d6d17..c75ae00d8a2b83f6b80f9b0f5f7a7dd7509a1641 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts
+@@ -113,7 +113,7 @@ describe('MB-35 b4 STOP: the real descriptor through the runner (no DB)', () =>
+     const prepareValue = (req(path.join(ROOT, 'node_modules/pg/lib/utils.js')) as Json).prepareValue as (v: unknown) => unknown;
+     const src = goldenSource();
+     const rows = S.materializeRows(src.rows, { config: seedConfig(), lookups: src.lookups }).rows.e1 as Json[];
+-    expect(rows.length).toBe(2 * 419); // MB-117 (task-130, RR-0708, named re-pin): +4 rows per parcel; was 2 * 415 // MB-116 (task-495, RR-0708, named re-pin): +30 rows per parcel (10 pitched rows x 3 principal types); was 2 * 385 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +51 rows per parcel (27 catalogue + 24 split outputs); was 2 * 334 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel; was 2 * 325 // B5B-6 (named re-pin): +27 rows per parcel; was 2 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 2 * 153
++    expect(rows.length).toBe(2 * 443); // MB-120 (task-188, RR-0696, RR-0697, named re-pin): +24 rows per parcel; was 2 * 419 // MB-117 (task-130, RR-0708, named re-pin): +4 rows per parcel; was 2 * 415 // MB-116 (task-495, RR-0708, named re-pin): +30 rows per parcel (10 pitched rows x 3 principal types); was 2 * 385 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +51 rows per parcel (27 catalogue + 24 split outputs); was 2 * 334 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel; was 2 * 325 // B5B-6 (named re-pin): +27 rows per parcel; was 2 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 2 * 153
+     const bad: string[] = [];
+     for (const r of rows) {
+       for (const c of jsonbCols) {
+@@ -140,7 +140,7 @@ describe('MB-35 b4 STOP: the real descriptor through the runner (no DB)', () =>
+     expect(pool.sql.some((t) => /^\s*DELETE/i.test(t))).toBe(false);
+     expect(pool.sql.some((t) => /^\s*INSERT INTO parcel_maxbld_scenarios/i.test(t))).toBe(true);
+     expect(out.matched.processed).toBe(2);
+-    expect(out.matched.rows_emitted).toBe(2 * 419); // MB-117 (task-130, RR-0708, named re-pin): +4 rows per parcel; was 2 * 415 // MB-116 (task-495, RR-0708, named re-pin): +30 rows per parcel; was 2 * 385 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +51 rows per parcel; was 2 * 334 // task-486 E1: +9 rows per parcel; was 2 * 325 // B5B-6: was 2 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 2 * 153
+-    expect(out.written.e1.scanned).toBe(2 * 419); // MB-117 (task-130, RR-0708, named re-pin): +4 rows per parcel; was 2 * 415 // MB-116 (task-495, RR-0708, named re-pin): +30 rows per parcel; was 2 * 385 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +51 rows per parcel; was 2 * 334 // task-486 E1: +9 rows per parcel; was 2 * 325 // B5B-6: was 2 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 2 * 153
++    expect(out.matched.rows_emitted).toBe(2 * 443); // MB-120 (task-188, RR-0696, RR-0697, named re-pin): +24 rows per parcel; was 2 * 419 // MB-117 (task-130, RR-0708, named re-pin): +4 rows per parcel; was 2 * 415 // MB-116 (task-495, RR-0708, named re-pin): +30 rows per parcel; was 2 * 385 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +51 rows per parcel; was 2 * 334 // task-486 E1: +9 rows per parcel; was 2 * 325 // B5B-6: was 2 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 2 * 153
++    expect(out.written.e1.scanned).toBe(2 * 443); // MB-120 (task-188, RR-0696, RR-0697, named re-pin): +24 rows per parcel; was 2 * 419 // MB-117 (task-130, RR-0708, named re-pin): +4 rows per parcel; was 2 * 415 // MB-116 (task-495, RR-0708, named re-pin): +30 rows per parcel; was 2 * 385 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +51 rows per parcel; was 2 * 334 // task-486 E1: +9 rows per parcel; was 2 * 325 // B5B-6: was 2 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 2 * 153
+   });
+ });
+diff --git a/src/tests/steps/compute_maxbld_scenarios/runtime-loader.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/runtime-loader.logic.test.ts
+index 68c4c67e0019529484a4d12dc74c66286eff0036..0de29aab07eb2328243387540e28c66374cc54f0 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/runtime-loader.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/runtime-loader.logic.test.ts
+@@ -119,7 +119,7 @@ describe('(b) the golden 25 through the runtime loader reproduce the McProof key
+   it('every stated house value and status, with settings_sha set on every row', () => {
+     const out = S.materializeRows(ROWS, { config: CONFIG, lookups: RAW }) as Json;
+     const rows = out.rows.e1 as Json[];
+-    expect(rows.length).toBe(25 * 419); // MB-117 (task-130, RR-0708, named re-pin): +4 rows per parcel; was 25 * 415 // MB-116 (task-495, RR-0708, named re-pin): +30 rows per parcel (10 pitched rows x 3 principal types); was 25 * 385 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +51 rows per parcel (27 catalogue + 24 split outputs); was 25 * 334 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel; was 25 * 325 // B5B-6 (named re-pin): +27 rows per parcel; was 25 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 25 * 153
++    expect(rows.length).toBe(25 * 443); // MB-120 (task-188, RR-0696, RR-0697, named re-pin): +24 rows per parcel; was 25 * 419 // MB-117 (task-130, RR-0708, named re-pin): +4 rows per parcel; was 25 * 415 // MB-116 (task-495, RR-0708, named re-pin): +30 rows per parcel (10 pitched rows x 3 principal types); was 25 * 385 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +51 rows per parcel (27 catalogue + 24 split outputs); was 25 * 334 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +9 rows per parcel; was 25 * 325 // B5B-6 (named re-pin): +27 rows per parcel; was 25 * 298 // MB-27 increment 5 (lane B5B-1, FIT-a): +16 fitted rows per parcel (5 x 3 types + units_fit); was 25 * 153
+     let compared = 0;
+     for (const e of expected) {
+       const house = new Map(rows.filter((r) => r.parcel_id === e.parcel_id && r.building_type === 'detached_house').map((r) => [r.field_id, r]));
+diff --git a/src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts
+index b3f0bb1a03cf5f2fbd2ee75824c34df198d49fae..0d04cf5bac5dbd329123431833d7f223b681dbf4 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts
+@@ -36,11 +36,12 @@ describe('MB-31 switchboard data (M-378)', () => {
+     CAT = readJson('scripts/seeds/bylaw/layer3-catalogue.json');
+   });
+ 
+-  it('schema, two hundred rows, unique ids, closed kind/state vocabularies', () => {
++  it('schema, two hundred and eight rows, unique ids, closed kind/state vocabularies; the eight CoA formula switches by name', () => {
+     expect(SW.schema).toBe('switchboard-v2'); // Q-CONF a (switchboard confidence): was 'switchboard-v1'
+-    expect(SW.rows).toHaveLength(200); // MB-117 (task-130, RR-0708, named re-pin): +4 formula switches of the suite rows (formula:suite_interior_sqm, formula:host_interior_sqm and the pitched two); was 196 // MB-118 (task-508, RR-0758, named re-pin): +1 formula switch formula:unit_count:increment_3 (the houseplex unit floor revision of gfa_max_m2); was 195 // MB-116 (task-495, RR-0708, named re-pin): +10 formula switches of the pitched rows and +2 reading rows reading:pitched_fit_kept_slope, reading:pitched_fit_attic_recount; was 183 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +9 formula switches of the Option 5 rows and +1 reading row reading:option5_total_is_house_plus_suite; was 173 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +3 formula switches; was 170 // MB-27 increment 6 (named re-pin): +6 building_type, +21 formula, +10 reading switches (the 71(4) not-applied reading, PANEL-71-3-4); was 133; B5B-6 (named re-pin): +9 formula switches for the nine rows; was 124 // MB-27 increment 5 Part B (lane B5B-4): +formula:buildable_width_m:increment_5 (narrow lot); was 123 // MB-27 increment 5 (lane B5B-2, BUILD-PLAN C2 add-on types, item 11 (b)): +3 building_type:<class>_garden_suite; was 83 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +1 reading:fitted_house_storey_rule (C16, medium), +6 formula switches of the fitted rows (storeys_fit, footprint_fit_m2, depth_fit_m, upper_storey_depth_fit_m, height_fit_m, units_fit); was 76 // MB-27 increment 4 (D-8 a named move; Spec 69a M-379, M-344, M-481 dated notes 2026-11-11): +1 building_type:house_with_secondary_suite, +1 reading:suite_fsi_release_848 (D-1 b), +1 formula:units_max:increment_4 (E7); was 73 // MB-27 inc3 E8 (DL-21 a move 2): +1 building_type:detached_houseplex, +6 confidence readings (C8, C9, C10, C13, C14 x2), +8 formula switches of the houseplex rows (E8 rows); was 58 // Q-K-ASSERT a (M-378, M-476): 37 increment-2 row switches and 2 revision switches; was 19 (Q-CONF a), was 12
++    expect(SW.rows).toHaveLength(208); // MB-120 (task-188, RR-0696, RR-0697, named re-pin): +8 formula switches of the CoA rows (formula:coa_form, formula:coa_factor, formula:coa_gfa_max_m2, formula:coa_increment_sqm, formula:coa_status, formula:suite_coa_gfa_sqm, formula:suite_coa_increment_sqm, formula:suite_coa_status); was 200 // MB-117 (task-130, RR-0708, named re-pin): +4 formula switches of the suite rows (formula:suite_interior_sqm, formula:host_interior_sqm and the pitched two); was 196 // MB-118 (task-508, RR-0758, named re-pin): +1 formula switch formula:unit_count:increment_3 (the houseplex unit floor revision of gfa_max_m2); was 195 // MB-116 (task-495, RR-0708, named re-pin): +10 formula switches of the pitched rows and +2 reading rows reading:pitched_fit_kept_slope, reading:pitched_fit_attic_recount; was 183 // MB-115 (task-494, RR-0708, RR-0716, named re-pin): +9 formula switches of the Option 5 rows and +1 reading row reading:option5_total_is_house_plus_suite; was 173 // task-486 E1 (MB-113, RR-0654 item 1, named re-pin): +3 fitted rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m on the three principal types: +3 formula switches; was 170 // MB-27 increment 6 (named re-pin): +6 building_type, +21 formula, +10 reading switches (the 71(4) not-applied reading, PANEL-71-3-4); was 133; B5B-6 (named re-pin): +9 formula switches for the nine rows; was 124 // MB-27 increment 5 Part B (lane B5B-4): +formula:buildable_width_m:increment_5 (narrow lot); was 123 // MB-27 increment 5 (lane B5B-2, BUILD-PLAN C2 add-on types, item 11 (b)): +3 building_type:<class>_garden_suite; was 83 // MB-27 increment 5 (lane B5B-1, FIT-a / FD-1..FD-6 a, AR-7 b; the fitted rows on the row alone): +1 reading:fitted_house_storey_rule (C16, medium), +6 formula switches of the fitted rows (storeys_fit, footprint_fit_m2, depth_fit_m, upper_storey_depth_fit_m, height_fit_m, units_fit); was 76 // MB-27 increment 4 (D-8 a named move; Spec 69a M-379, M-344, M-481 dated notes 2026-11-11): +1 building_type:house_with_secondary_suite, +1 reading:suite_fsi_release_848 (D-1 b), +1 formula:units_max:increment_4 (E7); was 73 // MB-27 inc3 E8 (DL-21 a move 2): +1 building_type:detached_houseplex, +6 confidence readings (C8, C9, C10, C13, C14 x2), +8 formula switches of the houseplex rows (E8 rows); was 58 // Q-K-ASSERT a (M-378, M-476): 37 increment-2 row switches and 2 revision switches; was 19 (Q-CONF a), was 12
+     const ids = SW.rows.map((r: Json) => r.id);
+     expect(new Set(ids).size).toBe(ids.length);
++    expect(ids.slice(200)).toEqual(['coa_form', 'coa_factor', 'coa_gfa_max_m2', 'coa_increment_sqm', 'coa_status', 'suite_coa_gfa_sqm', 'suite_coa_increment_sqm', 'suite_coa_status'].map((id) => `formula:${id}`)); // MB-120 (task-188, RR-0696, RR-0697, named re-pin)
+     for (const row of SW.rows) {
+       expect(KINDS).toContain(row.kind);
+       expect(['on', 'off']).toContain(row.state);
+

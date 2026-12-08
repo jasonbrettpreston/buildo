@@ -1,0 +1,42 @@
+{
+  "$comment": "MB-120 (task-188) hand key for the CoA answer rows, written from the rule text and never from an engine run: Spec 78:1198-1205 (the row names, text words and the never-borrowed rule), Spec 78:1246-1250 and M-65 (the form map D -> single, H/S -> multiplex, 2 -> single_suite), Spec 131:78 and Spec 78:1203-1205 (Q-4: the rear-suite CoA kept, form word suite), Spec 131:90 (LC-60: every CoA form ships not_evaluated:coa_factor_unfitted:<form>), Spec 78:1257 and :1502 (INV-23: the CoA tier apart; the size row is the as-of-right figure x u or NULL with its reason). RR-0697: the size row is named coa_gfa_max_m2. The size and increment rows store the unfitted reason only where gfa_max_m2 is computed; otherwise they carry the status of gfa_max_m2 (not_buildable first, then not_evaluated with its own reason). Never a number, never 0.",
+  "forms": {
+    "detached_house": "single",
+    "detached_houseplex": "multiplex",
+    "house_with_secondary_suite": "single_suite",
+    "detached_house_garden_suite": "suite",
+    "detached_houseplex_garden_suite": "suite",
+    "house_with_secondary_suite_garden_suite": "suite"
+  },
+  "principal_types": ["detached_house", "detached_houseplex", "house_with_secondary_suite"],
+  "garden_types": ["detached_house_garden_suite", "detached_houseplex_garden_suite", "house_with_secondary_suite_garden_suite"],
+  "principal_rows": ["coa_form", "coa_factor", "coa_gfa_max_m2", "coa_increment_sqm", "coa_status"],
+  "garden_rows": ["suite_coa_gfa_sqm", "suite_coa_increment_sqm", "suite_coa_status"],
+  "size_rows": ["coa_gfa_max_m2", "coa_increment_sqm"],
+  "word_rows": ["coa_form", "coa_factor", "coa_status", "suite_coa_status"],
+  "text_rows": ["coa_form", "coa_status", "suite_coa_status"],
+  "facts": { "coa_factor_u": "ratio", "coa_unfitted_m2": "m2" },
+  "unfitted": "coa_factor_unfitted:",
+  "expressions": {
+    "coa_form": "coa_factor_u",
+    "coa_factor": "coa_factor_u",
+    "coa_gfa_max_m2": "gfa_max_m2 × coa_factor_u",
+    "coa_increment_sqm": "coa_gfa_max_m2 − gfa_max_m2",
+    "coa_status": "coa_factor_u",
+    "suite_coa_gfa_sqm": "coa_unfitted_m2",
+    "suite_coa_increment_sqm": "coa_unfitted_m2",
+    "suite_coa_status": "coa_factor_u"
+  },
+  "k1_planted_gfa": [
+    { "case": "COA-K1-GFA-NB", "gfa": { "status": "not_buildable", "value": null, "clauses": ["10.20.40.40(1)"] }, "status": "not_buildable", "reason": null },
+    { "case": "COA-K1-GFA-NE", "gfa": { "status": "not_evaluated", "value": null, "reason": "planted_gfa_reason" }, "status": "not_evaluated", "reason": "planted_gfa_reason" },
+    { "case": "COA-K1-SIZE", "gfa": { "status": "computed", "value": 200, "unit": "m2" }, "status": "not_evaluated", "reason": "unfitted" }
+  ],
+  "k2": {
+    "lot_not_evaluated": "A0166",
+    "not_buildable_plant": { "lot": "A0175", "lot_frontage_m": 3 },
+    "note": "no golden-25 principal line has a not_buildable gfa_max_m2 (the key expected.jsonl holds none), so the not_buildable line plants a 3 m frontage on A0175"
+  },
+  "stub": { "fact_ratio": 1.2, "gfa_m2": 200, "product_m2": 240 },
+  "not_applicable_reason": ["no_coa_form", "no_suite"]
+}

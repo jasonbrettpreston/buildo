@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-07T23:21:40.191Z file_sha256=8f74293874a1c8291b55e6ee5f822f3d1c53a63c56fe9881af51262db764b947 prompt_sha256=e74a8bef26ac4397ae3c075cc1f2e2ca49a8c9bbabdfbe721d5a4cf71da97d43
+🔍 Lens review of docs/reports/lanes/2026-12-07/mcengine188/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12388 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 25044 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 38188 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 51034 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 63593 chars, answer 0 chars, 75s
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/coa-mechanism.logic.test.ts "const btOf = (s: Json, t: string): Json => (s.buildingTypes.rows as Json[]).find((b) => b.id === t) as Json;" — find() returns undefined when a type is absent but the `as Json` cast hides it, so inputOf feeds undefined to parcelInput and the failure surfaces far from its cause — assert the lookup or throw a named error on a missing building type.
+
+DEFER severity=MED — src/tests/steps/compute_maxbld_scenarios/coa-mechanism.logic.test.ts "expect([t, id, r.status, r.value, c.status === 'not_buildable' ? null : r.reason]).toEqual([t, id, c.status, null, reason]);" — for the not_buildable plant the actual reason is hardcoded to null while the expected slot is `reason` (= c.reason), so the engine's reason is never checked there and the case is self-contradictory if the fixture reason is non-null — assert `r.reason` directly against the fixture value.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/coa-mechanism.logic.test.ts "S = req(path.join(ROOT, 'scripts/lib/compute/compute-max' + 'bld-scenarios.js')) as Json;" — the split string literal obscures the module path with no comment on why, which invites a scanner dodge reading — restore the single literal or comment the reason for the split.
+
+DEFER severity=NIT — src/tests/steps/compute_maxbld_scenarios/coa-mechanism.logic.test.ts "'%s:the size and increment rows on a planted gfa_max_m2, value NULL, never 0; coa_status stays unfitted'" — the `%s:` has no space so case names render as "case:the size..." — use `'%s: the size...'`.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts "it('detached_house: the same 47 field ids and content shas as the increment-2 seeds (green on both trees; the house never moves)', () => {" alongside "expect(rows).toHaveLength(70);" — the test title still claims 47 field ids while the assertion is now 70, a misleading name for the pin — update the title to 70 (or to the borrowed-sha intent).
+
+REJECT — src/tests/steps/compute_maxbld_scenarios/coa-mechanism.logic.test.ts "const carries = SIZE.includes(id) && gfa && gfa.status !== 'computed';" — the union-typed (boolean | Json | undefined) condition looks like a type defect — it is only used as a ternary condition, which TypeScript accepts, and short-circuiting on SIZE/include is intended, so no error.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking; the above are test-lock and typing-tidiness items (LOW/MED), not CRIT/HIGH.
+
+---
+⏱  82727ms (82.7s)
+📊 Tokens — total: 47547, input: 27555, output: 19992, reasoning: 19290

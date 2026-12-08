@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "2ef633763694b4a7"
+    "inputs_sha256_16": "75d901de59261d17"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -1824,6 +1824,82 @@
           "unit": "m²",
           "status": "planned",
           "source": "catalogue:host_interior_pitched_sqm",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].coa_form",
+          "name": "coa_form",
+          "label": "coa_form",
+          "type": "text",
+          "status": "planned",
+          "source": "catalogue:coa_form",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].coa_factor",
+          "name": "coa_factor",
+          "label": "coa_factor",
+          "type": "number",
+          "status": "planned",
+          "source": "catalogue:coa_factor",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].coa_gfa_max_m2",
+          "name": "coa_gfa_max_m2",
+          "label": "coa_gfa_max_m2",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:coa_gfa_max_m2",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].coa_increment_sqm",
+          "name": "coa_increment_sqm",
+          "label": "coa_increment_sqm",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:coa_increment_sqm",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].coa_status",
+          "name": "coa_status",
+          "label": "coa_status",
+          "type": "text",
+          "status": "planned",
+          "source": "catalogue:coa_status",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].suite_coa_gfa_sqm",
+          "name": "suite_coa_gfa_sqm",
+          "label": "suite_coa_gfa_sqm",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:suite_coa_gfa_sqm",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].suite_coa_increment_sqm",
+          "name": "suite_coa_increment_sqm",
+          "label": "suite_coa_increment_sqm",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:suite_coa_increment_sqm",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].suite_coa_status",
+          "name": "suite_coa_status",
+          "label": "suite_coa_status",
+          "type": "text",
+          "status": "planned",
+          "source": "catalogue:suite_coa_status",
           "render": "rendered"
         },
         {

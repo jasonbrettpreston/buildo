@@ -8,13 +8,13 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 ## Totals
 
-241 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+249 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
 
 | Source | Fields |
 |---|---|
 | `ad_slot` | 4 |
 | `bylaw_resolution_lots` | 2 |
-| `catalogue` | 154 |
+| `catalogue` | 162 |
 | `coa_neighbours` | 1 |
 | `content` | 35 |
 | `neighbourhoods` | 1 |
@@ -420,6 +420,14 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | House interior floor area (whole house) | `scenarios.cards[].host_interior_sqm` | number | m² | planned | rendered | `catalogue:host_interior_sqm` |  |
 | Suite size (up to), basement, pitched | `scenarios.cards[].suite_interior_pitched_sqm` | number | m² | planned | rendered | `catalogue:suite_interior_pitched_sqm` |  |
 | House interior floor area (whole house), pitched | `scenarios.cards[].host_interior_pitched_sqm` | number | m² | planned | rendered | `catalogue:host_interior_pitched_sqm` |  |
+| coa_form | `scenarios.cards[].coa_form` | text |  | planned | rendered | `catalogue:coa_form` |  |
+| coa_factor | `scenarios.cards[].coa_factor` | number |  | planned | rendered | `catalogue:coa_factor` |  |
+| coa_gfa_max_m2 | `scenarios.cards[].coa_gfa_max_m2` | number | m² | planned | rendered | `catalogue:coa_gfa_max_m2` |  |
+| coa_increment_sqm | `scenarios.cards[].coa_increment_sqm` | number | m² | planned | rendered | `catalogue:coa_increment_sqm` |  |
+| coa_status | `scenarios.cards[].coa_status` | text |  | planned | rendered | `catalogue:coa_status` |  |
+| suite_coa_gfa_sqm | `scenarios.cards[].suite_coa_gfa_sqm` | number | m² | planned | rendered | `catalogue:suite_coa_gfa_sqm` |  |
+| suite_coa_increment_sqm | `scenarios.cards[].suite_coa_increment_sqm` | number | m² | planned | rendered | `catalogue:suite_coa_increment_sqm` |  |
+| suite_coa_status | `scenarios.cards[].suite_coa_status` | text |  | planned | rendered | `catalogue:suite_coa_status` |  |
 | Status reason (plain words) | `scenarios.cards[].status_text` | text |  | proposed | rendered | `content:status_text` | PRESENTATION: closed reason → sentence (vocab), for not_* states in admin / headline fallback |
 | Per-field trust tier | `scenarios.cards[].field_trust` | jsonb |  | proposed | payload_only | `content:field_trust` | per-field trust (O-17); not generated yet: the catalogue rows carry no trust tier |
 | Trust label (plain words) | `scenarios.cards[].trust_label` | text |  | proposed | rendered | `content:trust_label` | PRESENTATION: high → "By-law derived", disclosed → "By-law derived, see notes", low → "Estimate", CoA → "Precedent estimate" |
