@@ -88,10 +88,11 @@ describe('MF-48 behaviour (parity with the web ReportPageToggles)', () => {
   it('See details opens its panel, the other panel of the option closes, the label flips, Hide details closes; o2 is not affected', () => {
     show('page_v21');
     expect(screen.queryByTestId('report-o1-size-panel')).toBeNull();
-    expect(label('report-o1-size-open')).toBe('See details');
+    // task-522 (MF-127 commit 2, dated 2026-12-07): the button carries the served count chip (17 rows and 4 notes on the v21 exception lot); prior pin 'See details'.
+    expect(label('report-o1-size-open')).toBe('See details|21');
     fireEvent.press(screen.getByTestId('report-o1-size-open'));
     expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
-    expect(label('report-o1-size-open')).toBe('Hide details');
+    expect(label('report-o1-size-open')).toBe('Hide details|21'); // task-522 commit 2 (dated 2026-12-07): + the chip; prior pin 'Hide details'
     expect(screen.getByTestId('report-o1-size-open').props.accessibilityState).toMatchObject({ expanded: true });
     fireEvent.press(screen.getByTestId('report-o1-cost-open'));
     expect(screen.queryByTestId('report-o1-size-panel')).toBeNull();
