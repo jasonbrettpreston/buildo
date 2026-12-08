@@ -15,8 +15,8 @@ const write = (root: string, rel: string, text: string) => { fs.mkdirSync(path.d
 // task-527 D1: gen-fail rewrites a generated path the merge did not touch and fails; gen-person edits a merged path outside the generated set and fails; gen-touch makes three
 // edits of other board writers mid-run (another card, a new review file, a spec file outside the generated set) and goes on
 const GEN = "import fs from 'node:fs';\nconst F = process.env.FLAGS;\nif (fs.existsSync(F + '/gen-fail')) { fs.writeFileSync('docs/gen.md', 'GEN touched\\n'); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-person')) { fs.writeFileSync('src/x.ts', 'person edit\\n'); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-touch')) { fs.appendFileSync(fs.readFileSync(F + '/gen-touch', 'utf8').trim(), '\\nedited mid-run\\n'); fs.mkdirSync('docs/reports/reviews/task-9', { recursive: true }); fs.writeFileSync('docs/reports/reviews/task-9/seat.md', 'seat\\n'); fs.appendFileSync('docs/spec.md', 'edit\\n'); }\nif (fs.existsSync(process.env.FLAGS + '/gen-new')) { fs.writeFileSync('docs/new-output.txt', 'made by the writer\\n'); fs.writeFileSync(process.env.FLAGS + '/gen-started', 'x'); const t = Date.now(); while (Date.now() - t < 3000) { /* sleep */ } }\nif (fs.existsSync(process.env.FLAGS + '/gen-conclude')) { const { spawnSync } = await import('node:child_process'); spawnSync('git', ['-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-m', 'concluded by something else'], { stdio: 'inherit' }); }\nfs.writeFileSync('docs/gen.md', 'GEN ' + fs.readFileSync('docs/src.txt', 'utf8'));\n";
-// the hook recorders: each call is logged; a flag file makes the pre-commit refuse (always, from its Nth call, or on a policy path) or sleep
-const PRE = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho pre >> "${flags}/calls"\nn=$(grep -c pre "${flags}/calls")\n[ -f "${flags}/sleep" ] && sleep 3\n[ -f "${flags}/refuse" ] && { echo "HOOK: refused by the fixture pre-commit"; exit 1; }\n[ -f "${flags}/refuse-at" ] && [ "$n" -ge "$(cat "${flags}/refuse-at")" ] && { echo "HOOK: refused at call $n"; exit 1; }\nif [ -f "${flags}/policy" ]; then p=$(git diff --cached --name-only | grep -E '^scripts/steps/|coa-expected/prereg-' | head -1); [ -n "$p" ] && { echo "POLICY: refused $p"; exit 1; }; fi\nexit 0\n`;
+// the hook recorders: each call is logged; a flag file makes the pre-commit refuse (always, from its Nth call, on a policy path, or, task-527 prereg-gate, a non-pre-registration path while HEAD holds no pre-registration: the FAIL:C:no-rules of cite-arms.mjs) or sleep
+const PRE = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho pre >> "${flags}/calls"\nn=$(grep -c pre "${flags}/calls")\n[ -f "${flags}/sleep" ] && sleep 3\n[ -f "${flags}/refuse" ] && { echo "HOOK: refused by the fixture pre-commit"; exit 1; }\n[ -f "${flags}/refuse-at" ] && [ "$n" -ge "$(cat "${flags}/refuse-at")" ] && { echo "HOOK: refused at call $n"; exit 1; }\nif [ -f "${flags}/prereg-gate" ] && [ -z "$(git ls-tree -r --name-only HEAD | grep 'coa-expected/prereg-')" ]; then p=$(git diff --cached --name-only | grep -vE 'coa-expected/prereg-|^docs/reports/panels/|^backlog/' | head -1); [ -n "$p" ] && { echo "FAIL:C:no-rules $p"; exit 1; }; fi\nif [ -f "${flags}/policy" ]; then p=$(git diff --cached --name-only | grep -E '^scripts/steps/|coa-expected/prereg-' | head -1); [ -n "$p" ] && { echo "POLICY: refused $p"; exit 1; }; fi\nexit 0\n`;
 const MSG = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho msg >> "${flags}/calls"\nexit 0\n`;
 
 type B = { board: string; base: string; flags: string; task: string; env: Record<string, string> };
@@ -778,6 +778,54 @@ describe('task-527 D2: conflicted generated files are resolved before any writer
     expect(written.has('props')).toBe(true);
     expect([...written].filter((k) => k !== 'props').sort()).toEqual([...REBUILT_MEMBERS.props!].sort());
   });
+});
+
+describe('task-527 D3: a leading board merge is walked past to the pre-registration steps', () => {
+  const P = (id: string) => `scripts/analysis/bylaw-validation/coa-expected/prereg-${id}-1.json`;
+  // the lane's first commit merges a later board commit (git merge, a clean merge), then two pre-registration commits with the card, then the work and the close
+  const leadingMerge = (b: B) => {
+    const l = take(b, b.task, 't1');
+    write(b.board, 'docs/later.txt', 'later\n'); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'a later board commit');
+    { const e = G(l.wt, 'merge', '-q', '--no-ff', '-m', `Merge wf2/board into wf2/t1\n\nTask: ${l.task}\n`, 'wf2/board'); expect(e.status, e.stdout + e.stderr).toBe(0); }
+    return l;
+  };
+  const card = (l: L, note: string) => { const e = backlog(l.wt, ['task', 'edit', l.task, '--append-notes', note]); expect(e.status, e.stdout + e.stderr).toBe(0); };
+  it('FQ-D3: three merges, parents [old, c0], [s1, c1], [s2, T], exit 0, through a gate that refuses a non-pre-registration path while HEAD holds none (task-188 at 0a045bb4d, 13fcaa2b3, be89b3751)', () => {
+    const b = makeBoard(); const l = leadingMerge(b);
+    card(l, 'prereg one'); const c0 = work(l, { [P('MF-7')]: '{}\n', 'docs/reports/panels/MF-7.json': '{}\n' }, 'commit 0');
+    card(l, 'prereg two'); const c1 = work(l, { [P('MB-8')]: '{}\n' }, 'commit 1');
+    work(l, { 'src/x.ts': '2\n' }); close(l);
+    fs.writeFileSync(path.join(b.flags, 'prereg-gate'), '');
+    const T = headOf(l.wt); const old = headOf(b.board);
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    const s1 = G(b.board, 'rev-parse', 'HEAD~2').stdout.trim(); const s2 = G(b.board, 'rev-parse', 'HEAD~1').stdout.trim();
+    expect(parents(b.board, s1)).toEqual([old, c0]); expect(parents(b.board, s2)).toEqual([s1, c1]); expect(parents(b.board)).toEqual([s2, T]);
+    expect(stateOf(b).status).toBe('');
+  }, 120000);
+  it('FQ-D3b: a leading merge carrying a hand change, a leading merge of a branch not in the board, and a leading octopus merge each stop the walk (one merge planned)', () => {
+    const plan = (b: B) => { const r = fold(b, ['--dry-run']); expect(r.status, r.stdout + r.stderr).toBe(0); return /in (\d+) merge\(s\)/.exec(r.stdout)?.[1]; };
+    const finish = (l: L) => { work(l, { [P('MF-7')]: '{}\n' }, 'commit 0'); work(l, { 'src/x.ts': '2\n' }); close(l); };
+    // control: the clean leading merge is walked past
+    const a = makeBoard(); finish(leadingMerge(a)); expect(plan(a)).toBe('2');
+    // a hand change inside the merge
+    const b = makeBoard(); const l = take(b, b.task, 't1');
+    write(b.board, 'docs/later.txt', 'later\n'); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'later');
+    G(l.wt, 'merge', '-q', '--no-ff', '--no-commit', 'wf2/board'); write(l.wt, 'src/hand.ts', 'hand\n'); G(l.wt, 'add', '-A'); { const e = G(l.wt, 'commit', '-q', '-m', `Merge with a hand change\n\nTask: ${l.task}\n`); expect(e.status, e.stdout + e.stderr).toBe(0); }
+    finish(l); expect(plan(b)).toBe('1');
+    // a branch not in the board
+    const c = makeBoard(); const m = take(c, c.task, 't1');
+    G(m.wt, 'branch', 'side'); G(m.wt, 'worktree', 'add', '-q', path.join(c.base, 'side'), 'side'); write(path.join(c.base, 'side'), 'docs/side.txt', 'side\n'); G(path.join(c.base, 'side'), 'add', '-A'); G(path.join(c.base, 'side'), 'commit', '-q', '-m', `side\n\nTask: ${m.task}\n`);
+    { const e = G(m.wt, 'merge', '-q', '--no-ff', '-m', `Merge side\n\nTask: ${m.task}\n`, 'side'); expect(e.status, e.stdout + e.stderr).toBe(0); }
+    finish(m); expect(plan(c)).toBe('1');
+    // an octopus merge (three parents) whose tree equals the clean merge of the first two
+    const d = makeBoard(); const n = take(d, d.task, 't1');
+    for (const k of ['b0', 'b1']) { write(d.board, `docs/${k}.txt`, `${k}\n`); G(d.board, 'add', '-A'); G(d.board, 'commit', '-q', '-m', k); }
+    const b1 = headOf(d.board); const b0 = G(d.board, 'rev-parse', 'HEAD~1').stdout.trim();
+    const oc = G(n.wt, 'commit-tree', `${b1}^{tree}`, '-p', 'HEAD', '-p', b1, '-p', b0, '-m', `octopus\n\nTask: ${n.task}\n`).stdout.trim();
+    { const e = G(n.wt, 'merge', '-q', '--ff-only', oc); expect(e.status, e.stdout + e.stderr).toBe(0); }
+    finish(n); expect(plan(d)).toBe('1');
+  }, 120000);
 });
 
 describe('task-527 section 0: the cited lines of backlog-fold.mjs stay where Spec 137 7.4 and the brief cite them', () => {

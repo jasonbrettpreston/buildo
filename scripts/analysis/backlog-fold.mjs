@@ -232,7 +232,7 @@ function planFold({ board, lane, branchArg, bodyText }) {
   const fp = g('rev-list', '--reverse', '--first-parent', `${mb}..${T}`).stdout.split('\n').filter(Boolean);
   const steps = [];
   for (const c of fp) {
-    if (c === T) break;
+    if (c === T) break; if (walkPast({ board, c, head })) continue; // task-527 D3: a leading merge of the board (two parents, the second in the board, the tree its clean merge) is walked past
     const ps = g('diff-tree', '--no-commit-id', '--name-only', '-r', '--no-renames', c).stdout.split('\n').filter(Boolean);
     const pre = ps.filter((p) => PREREG_FORM_RE.test(p) || MF_PREREG_FORM_RE.test(p));
     const ids2 = pre.map((p) => (PREREG_FORM_RE.exec(p) ?? MF_PREREG_FORM_RE.exec(p))[1]);
@@ -586,6 +586,16 @@ function abortOwn({ board, gs, own }) {
   const ab = g('merge', '--abort');
   if (ab.status === 0) return { status: 0, stderr: '', blocking: [] };
   return { status: ab.status, stderr: ab.stderr, blocking: [...new Set(dirty().filter((p) => own.has(p) && !inG(p, gs)))] };
+}
+
+/** task-527 D3: a first-parent commit is walked past when it has two parents, its second parent is an ancestor of the board head, and its tree equals git merge-tree of its parents. */
+function walkPast({ board, c, head }) {
+  const ps = gitIn(board, 'rev-list', '--parents', '-n', '1', c).stdout.trim().split(' ').slice(1);
+  if (ps.length !== 2) return false;
+  if (gitIn(board, 'merge-base', '--is-ancestor', ps[1], head).status !== 0) return false;
+  const mt = gitIn(board, 'merge-tree', '--write-tree', ps[0], ps[1]);
+  if (mt.status !== 0) return false;
+  return mt.stdout.split('\n')[0].trim() === gitIn(board, 'rev-parse', `${c}^{tree}`).stdout.trim();
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().then((c) => { process.exitCode = c; }, (e) => { process.stderr.write(`backlog-fold: ${e && e.stack ? e.stack.split('\n').slice(0, 3).join(' ') : e}\n`); process.exitCode = 1; });

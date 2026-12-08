@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools527'
 created_date: '2026-12-08T17:22:00Z'
-updated_date: '2026-12-08T19:35:00Z'
+updated_date: '2026-12-08T19:44:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -482,4 +482,6 @@ Dated note 2026-12-08 (operator feedback, verbatim: 'how do you stay on track an
 2026-12-08 taken on the board at lane launch (lane mctools527, worktree /Users/brettpreston_macmini/Buildo-wt-mctools527, branch wf2/mctools527), RR-0240
 
 2026-12-08 lane mctools527, commit 1: D1, D4 and D2 land together (deviation from plan section 6, which puts D2 with D3 in commit 2): the F20 re-pin and FQ-D4c take a conflicted landing sample through resolveGenerated, so D4's removal of the HEAD write cannot be green without D2; commit 2 then carries D3 alone. Red evidence in the lane folder (red-1.out).
+
+2026-12-08 commit 1 landed 72834f5e4 (D1, D2, D4; red: lane folder red-1.out, 12 failed; green: green-1.out, 65 passed). Commit 2: D3, the leading board merge walked past (FQ-D3, FQ-D3b).
 <!-- SECTION:NOTES:END -->
