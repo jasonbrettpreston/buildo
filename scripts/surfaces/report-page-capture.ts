@@ -61,6 +61,13 @@ export const LANDING_SAMPLE = 'scripts/surfaces/parcel_product/F06/surfaces/web_
 // option sections in order (one item per option, the shape of the first sized item). It throws on a key that names no part, a cloned value left
 // unfilled, or any part left pending or empty ("—"). capturePages never calls this: the real report page and its goldens are unchanged.
 type Fills = Record<string, string>;
+// task-519 (MF-122 C2; RR-0794 draft v3 draws the strip on Options 1 to 4 only, RR-0867 item 3): the strip options are the page table's nbr_cards_<o> flags. A clone whose
+// id is not one of them drops the strip roles from its copy (Options 5 to 8 draw no strip); a clone that is one of them (o4, cloned from o1) keeps the copied strip, and
+// its card value parts (brief B15 or B15.n), which carry their built text, are exempt from the "cloned value left unfilled" throw.
+const STRIP_OPTIONS = ((reportCtx.page as Json).flags as string[]).flatMap((f) => (f.startsWith('nbr_cards_') ? [f.slice('nbr_cards_'.length)] : []));
+const STRIP_ROLES = ['nbr.recent', 'nbr.swipe', 'nbr.scroll', 'nbr.region'];
+const isStripRole = (role: unknown): boolean => STRIP_ROLES.includes(String(role)) || String(role).startsWith('nbr.card.');
+const isCardBrief = (brief: unknown): boolean => /^B15(\.\d+)?$/.test(String(brief));
 const fillOf = (p: Json, own: Fills, common: Fills, used: Set<string>, tag: string): string | undefined => {
   for (const [src, pre] of [[own, tag], [common, 'common']] as Array<[Fills, string]>) {
     for (const k of [`${String(p.role)}#${String(p.brief)}`, String(p.role)]) {
@@ -74,7 +81,7 @@ const filled = (sec: Json, own: Fills, common: Fills, used: Set<string>, mustVal
   parts: (sec.parts as Json[]).map((p) => {
     const text = fillOf(p, own, common, used, String(sec.id));
     if (text !== undefined) return { role: p.role, brief: p.brief, kind: 'content', text };
-    if (mustValues && p.kind === 'value') throw new Error(`landing sample: ${String(sec.id)}.${String(p.role)} (${String(p.brief)}) is a cloned value left unfilled`);
+    if (mustValues && p.kind === 'value' && !isCardBrief(p.brief)) throw new Error(`landing sample: ${String(sec.id)}.${String(p.role)} (${String(p.brief)}) is a cloned value left unfilled`);
     return p;
   }),
 });
@@ -90,7 +97,7 @@ export const applyIllustrative = (tree: Json, ill: Json): Json => {
   const clone = (o: (typeof options)[number]): Json => {
     const t = byId.get(String(o.from));
     if (t?.kind !== 'option') throw new Error(`landing sample: ${o.id} is cloned from ${String(o.from)}, which is not a built option`);
-    const parts = (t.parts as Json[]).map((p) => (typeof p.key === 'string' ? { ...p, key: p.key.replace(`${String(o.from)}.`, `${o.id}.`) } : { ...p }));
+    const parts = (t.parts as Json[]).filter((p) => STRIP_OPTIONS.includes(o.id) || !isStripRole(p.role)).map((p) => (typeof p.key === 'string' ? { ...p, key: p.key.replace(`${String(o.from)}.`, `${o.id}.`) } : { ...p }));
     return filled({ ...t, id: o.id, scenario: o.scenario ?? t.scenario, parts }, o.parts, common, used, true);
   };
   const own = (id: string): Fills | undefined => options.find((o) => o.id === id && o.from === undefined)?.parts;

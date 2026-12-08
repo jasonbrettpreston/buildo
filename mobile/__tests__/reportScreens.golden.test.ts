@@ -397,3 +397,60 @@ describe('task-497 the two faces on the phone (T8)', () => {
     }
   });
 });
+
+// task-519 (MF-122 C2; RR-0794 draft v3, the operator 2026-11-10 "swieable sideways will work better"; RR-0667 ASK 2, existing pieces only): the neighbours
+// project strip on the phone. A horizontal ScrollView (the REPORT set's ScrollView) named by the nbr.region part, of View and Text cards, one per brief B15.n;
+// the card is 80% of the screen with v3's 280 px cap and the row's gap and end padding leave the next card in view; the description Text holds the whole City
+// text on three lines with no added label; Swipe and its Svg chevron are hidden from assistive tech; nbr.scroll (the pointer word) is marked, not drawn.
+describe('T8 task-519 the neighbours project strip', () => {
+  const v = viewOf('page_v21');
+  const page = reportProps(v).page;
+  const partOf = (r: unknown): { role: string; text: string } | undefined => {
+    const ref = (r as { part?: string } | null)?.part;
+    if (typeof ref !== 'string') return undefined;
+    const [id, at] = ref.split('.');
+    return v.sections.find((x) => x.id === id)?.parts[Number(at)];
+  };
+  const byTest = (t: string): PropsNode | undefined => nodes(page).find((n) => n.props.testID === t);
+  it('Options 1 to 4: a horizontal ScrollView named by nbr.region, holding one View row of View cards, one per B15.n', () => {
+    for (const id of ['o1', 'o2', 'o3', 'o4']) {
+      const sv = byTest(`report-${id}-nbr-strip`);
+      expect(sv?.component).toBe('ScrollView');
+      expect(sv?.props.horizontal).toBe(true);
+      expect(partOf(sv?.props.accessibilityLabel)).toEqual(expect.objectContaining({ role: 'nbr.region', text: `Most recent nearby projects, Option ${id.slice(1)}` }));
+      const row = sv?.children[0] as PropsNode;
+      expect([row.component, String(row.props.className).split(' ')]).toEqual(['View', expect.arrayContaining(['flex-row', 'gap-[10px]', 'pr-[24px]'])]);
+      const briefs = [...new Set((v.sections.find((x) => x.id === id)?.parts ?? []).filter((p) => p.role.startsWith('nbr.card.')).map((p) => p.brief))];
+      expect(row.children.map((c) => (c as PropsNode).props.testID)).toEqual(briefs.map((b) => `report-${id}-nbr-card-${b}`));
+      for (const c of row.children as PropsNode[]) expect(String(c.props.className).split(' ')).toEqual(expect.arrayContaining(['w-[80vw]', 'max-w-[280px]']));
+    }
+    for (const id of ['o5', 'o6', 'o7', 'o8']) expect([id, byTest(`report-${id}-nbr-strip`)]).toEqual([id, undefined]);
+  });
+  it('the description Text holds the raw City text, numberOfLines 3 and no added accessibilityLabel', () => {
+    const descs = nodes(page).filter((n) => n.component === 'Text' && partOf(n.children[0])?.role === 'nbr.card.desc');
+    expect(descs.length).toBeGreaterThan(0);
+    for (const d of descs) {
+      expect(d.props.numberOfLines).toBe(3);
+      expect(d.props.accessibilityLabel).toBeUndefined();
+      expect(partOf(d.children[0])?.text).toMatch(/^Construct /);
+    }
+  });
+  it('Swipe sits beside an Svg chevron of two SvgLines, the pair hidden from assistive tech; the arrow is read as its word', () => {
+    const row = nodes(page).find((n) => n.props.key === 'o1-nbr-swipe-row') as PropsNode;
+    expect([row.props.accessibilityElementsHidden, row.props.importantForAccessibility]).toEqual([true, 'no-hide-descendants']);
+    const [word, svg] = row.children as PropsNode[];
+    expect([partOf(word?.children[0])?.text, svg?.component, (svg?.children as PropsNode[]).map((c) => c.component)]).toEqual(['Swipe', 'Svg', ['SvgLine', 'SvgLine']]);
+    const arrows = nodes(page).filter((n) => n.component === 'Text' && partOf(n.children[0])?.role === 'nbr.card.row.arrow');
+    expect(arrows.length).toBeGreaterThan(0);
+    for (const a of arrows) expect(partOf(a.props.accessibilityLabel)).toEqual(expect.objectContaining({ role: 'nbr.card.row.arrow_sr', text: 'to' }));
+  });
+  it('the binding throws nothing on v21 and places every strip part (nbr.scroll marked, nbr.region consumed, every B15.n placed); no strip parts on a view without them', () => {
+    expect(() => reportProps(v)).not.toThrow();
+    expect(nodes(page).some((n) => n.component === 'Text' && partOf(n.children[0])?.role === 'nbr.scroll')).toBe(false);
+    const planted = clone(v);
+    const o1 = planted.sections.find((x) => x.id === 'o1')!;
+    o1.parts.push({ role: 'nbr.card.address', brief: 'B15.99', kind: 'value', text: 'x' });
+    o1.parts = o1.parts.filter((p) => p.role !== 'nbr.region');
+    expect(() => reportProps(planted)).toThrow(/part o1\.\d+\.nbr\.card\.address of a option section is not placed/);
+  });
+});

@@ -100,6 +100,10 @@
       "nbr_unread_o5": true,
       "nbr_read_o7": false,
       "nbr_unread_o7": true,
+      "nbr_cards_o1": false,
+      "nbr_cards_o2": false,
+      "nbr_cards_o3": false,
+      "nbr_cards_o4": false,
       "yard_o1": true,
       "yard_o2": true,
       "sheet_o1": true,
@@ -1434,27 +1438,6 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
-          },
-          {
-            "role": "nbr.recent",
-            "brief": "B15",
-            "kind": "content",
-            "content": "row.most_recent",
-            "text": "Most recent"
-          },
-          {
-            "role": "nbr.swipe",
-            "brief": "B15",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "nbr.projects",
-            "brief": "B15",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
           }
         ]
       },
@@ -2287,13 +2270,6 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
-          },
-          {
-            "role": "nbr.pointer",
-            "brief": "B16",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
           }
         ]
       },
@@ -3758,14 +3734,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "4a826ccd982e507c",
+    "response_fixture": "231088adcebdaf9d",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
-      "scripts/surfaces/_schema/report-presentation.json": "ff780e4ad9939283",
+      "scripts/surfaces/_schema/report-presentation.json": "a4432d9c76f45115",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "c308d79f2105e749",
-      "scripts/surfaces/_schema/report-page.json": "b0dea5f089c4748e",
+      "scripts/surfaces/_schema/report-v2.decl.json": "349144934eb5af3c",
+      "scripts/surfaces/_schema/report-page.json": "4bc8b4084c7f0e04",
       "scripts/surfaces/_schema/report-page.schema.json": "5505454beea950e9"
     }
   }

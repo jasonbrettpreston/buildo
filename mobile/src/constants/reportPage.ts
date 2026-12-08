@@ -169,7 +169,22 @@ export const REPORT_PAGE_LAYOUT = {
   recent: 'mt-[4px] flex-row items-center justify-between border-t border-report-outer-border pt-[10px]',
   recentText: 'text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-report-dim',
   swipe: 'text-[12px] leading-[16px] font-normal text-report-quiet',
-  pointer: 'mb-[8px] text-[13px] leading-[18px] font-normal text-report-quiet',
+  // task-519 (MF-122; draft v3 B-current.html :181, outside the repo: a card 80% wide with a 280 px cap): the neighbours project strip. The Swipe word and its
+  // chevron (a 14 px svg, a prop, not a class); the horizontal ScrollView and its row (the gap and the end padding leave the next card in view); the card.
+  swipeRow: 'flex-row items-center gap-[4px]',
+  chevronSize: '14',
+  strip: 'mx-[-2px]',
+  stripRow: 'flex-row items-start gap-[10px] pr-[24px]',
+  card: 'w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]',
+  cardAddress: 'text-[14px] leading-[20px] font-semibold text-report-ink',
+  cardMeta: 'flex-row flex-wrap gap-x-[4px]',
+  cardDecision: 'text-[13px] leading-[18px] font-semibold text-report-muted',
+  cardDate: 'text-[13px] leading-[18px] font-normal text-report-muted',
+  cardDesc: 'text-[13px] leading-[18px] font-normal text-report-muted',
+  cardLine: 'flex-row flex-wrap gap-x-[4px]',
+  cardLabel: 'text-[13px] leading-[18px] font-semibold text-report-ink',
+  cardValue: 'text-[13px] leading-[18px] font-normal text-report-ink tabular-nums',
+  cardArrow: 'text-[13px] leading-[18px] font-normal text-report-muted',
   // lot-size box, ad, lists, legal, footer
   box: 'gap-[10px] rounded-[14px] bg-report-card px-[24px] py-[16px] shadow-report-card',
   boxTitle: 'text-[17px] leading-[24px] font-semibold text-report-ink',

@@ -79,15 +79,19 @@ export interface NeighbourCard {
   description: string | null;
   decision_class: NeighbourClass;
   decision_date: string | null;
-  variances: { target: string; required_value: number; proposed_value: number; unit: string }[];
+  /** Each kept item carries its own decision (task-519: the card line reads allowed or asked by the item, not by the application). */
+  variances: { target: string; required_value: number; proposed_value: number; unit: string; decision: string }[];
   floor_area_sqm: number | null;
 }
 
 export interface NeighbourFamilyResult { approved: number; refused: number; cards: NeighbourCard[] }
 export type NeighbourResult = Record<string, NeighbourFamilyResult | { bad: string[] }>;
 
-/** The variance items RR-0655 item 2 keeps: live, mapped to a target, a parsed pair in one unit, and the item granted (the migration 252 vocabulary). */
-const VARIANCE_KEEP = { targetStatus: 'mapped', parseStatus: 'pair', decisions: ['approved', 'approved_with_conditions'] } as const;
+/** The variance items RR-0655 item 2 keeps: live, mapped to a target, a parsed pair in one unit, and the item granted (the migration 252 vocabulary).
+ *  Dated note 2026-12-08 (MF-122 · task-519 C1, prior text kept; RR-0655 item 2 "Add it? if we have it", RR-0867 item 3 "scope - yes"): a refused
+ *  item is kept too, so the card can print "<what> asked"; the old list (approved, approved_with_conditions) was task-487's reading of RR-0655
+ *  item 2. An item whose decision is unknown or pending is still left off. */
+const VARIANCE_KEEP = { targetStatus: 'mapped', parseStatus: 'pair', decisions: ['approved', 'approved_with_conditions', 'refused'] } as const;
 
 /** The linked permits, or none when the row carries no permits array. */
 function permitsOf(row: NeighbourRow): NeighbourPermit[] {
@@ -124,15 +128,21 @@ function newestFirst(a: NeighbourRow, b: NeighbourRow): number {
   return a.application_number < b.application_number ? -1 : a.application_number > b.application_number ? 1 : 0;
 }
 
+/** The kept items in read order. A duplicate item (the same target, values and units as an earlier kept item) is left off, the first kept: the
+ *  read carries no item ordinal (task-519 point (f)). */
 function keptVariances(row: NeighbourRow): NeighbourCard['variances'] {
   const out: NeighbourCard['variances'] = [];
+  const seen = new Set<string>();
   for (const v of row.variances) {
     if (v.retired_at !== null) continue;
     if (v.target_status !== VARIANCE_KEEP.targetStatus || v.parse_status !== VARIANCE_KEEP.parseStatus) continue;
     if (!(VARIANCE_KEEP.decisions as readonly string[]).includes(v.decision)) continue;
     if (v.required_unit === null || v.required_unit !== v.proposed_unit) continue;
     if (v.required_value === null || v.proposed_value === null || !Number.isFinite(v.required_value) || !Number.isFinite(v.proposed_value)) continue;
-    out.push({ target: v.target, required_value: v.required_value, proposed_value: v.proposed_value, unit: v.required_unit });
+    const key = JSON.stringify([v.target, v.required_value, v.required_unit, v.proposed_value, v.proposed_unit]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ target: v.target, required_value: v.required_value, proposed_value: v.proposed_value, unit: v.required_unit, decision: v.decision });
   }
   return out;
 }

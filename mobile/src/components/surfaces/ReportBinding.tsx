@@ -218,6 +218,48 @@ function notesList(s: PageSection, P: ReturnType<typeof picker>, id: string): Pr
   }))];
 }
 
+/** task-519 (MF-122; RR-0794 draft v3, the operator 2026-11-10 "swieable sideways will work better"; RR-0667 ASK 2, existing pieces only): the neighbours
+ *  project strip, a horizontal ScrollView (the REPORT set's ScrollView, its horizontal prop) named by the nbr.region part, of View and Text cards: one card per
+ *  brief B15.n in the order built. A card's lines are its label/from/arrow/screen-reader word/to parts read in step; the arrow Text is read as its word (the
+ *  word part is its accessibilityLabel). The description Text holds the whole City text, three lines on screen. A card is about 80% of the screen with v3's
+ *  280 px cap; the row's gap and end padding leave the next card in view. No region part, no strip. */
+function strip(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
+  const ri = P.one('nbr.region');
+  if (ri === undefined) return [];
+  P.used.add(ri);
+  const id = s.id;
+  const all = s.parts.flatMap((p, i) => (p.role.startsWith('nbr.card.') ? [i] : []));
+  const briefs = [...new Set(all.map((i) => String(s.parts[i]!.brief)))];
+  const card = (b: string): PropsNode => {
+    const mine = all.filter((i) => String(s.parts[i]!.brief) === b);
+    mine.forEach((i) => P.used.add(i));
+    const of = (role: string): number[] => mine.filter((i) => s.parts[i]!.role === role);
+    const txt = (i: number | undefined, key: string, cls: string, extra: Record<string, unknown> = {}): PropsNode[] => (i === undefined ? [] : [node('Text', { key, className: cls, ...extra }, [P.ref(i)])]);
+    const [froms, arrows, words, tos] = [of('nbr.card.row.from'), of('nbr.card.row.arrow'), of('nbr.card.row.arrow_sr'), of('nbr.card.row.to')];
+    const lines = of('nbr.card.row.label').map((li, k) => node('View', { key: `${id}-${b}-line-${li}`, className: L.cardLine }, [
+      ...txt(li, `${id}-${b}-label-${li}`, L.cardLabel),
+      ...txt(froms[k], `${id}-${b}-from-${li}`, L.cardValue),
+      ...txt(arrows[k], `${id}-${b}-arrow-${li}`, L.cardArrow, words[k] === undefined ? {} : { accessibilityLabel: P.ref(words[k]!) }),
+      ...txt(tos[k], `${id}-${b}-to-${li}`, L.cardValue),
+    ]));
+    const area = of('nbr.card.area_label');
+    return node('View', { key: `${id}-${b}`, testID: `report-${id}-nbr-card-${b}`, className: L.card }, [
+      ...txt(of('nbr.card.address')[0], `${id}-${b}-address`, L.cardAddress),
+      node('View', { key: `${id}-${b}-meta`, className: L.cardMeta }, [
+        ...txt(of('nbr.card.decision')[0], `${id}-${b}-decision`, L.cardDecision),
+        ...txt(of('nbr.card.date')[0], `${id}-${b}-date`, L.cardDate),
+      ]),
+      ...txt(of('nbr.card.desc')[0], `${id}-${b}-desc`, L.cardDesc, { numberOfLines: 3 }),
+      ...lines,
+      ...(area.length ? [node('View', { key: `${id}-${b}-area`, className: L.cardLine }, [...txt(area[0], `${id}-${b}-area-label`, L.cardDate), ...txt(of('nbr.card.area')[0], `${id}-${b}-area-value`, L.cardValue)])] : []),
+    ]);
+  };
+  return [node('ScrollView', {
+    key: `${id}-nbr-strip`, testID: `report-${id}-nbr-strip`, horizontal: true, showsHorizontalScrollIndicator: false, accessibilityLabel: P.ref(ri),
+    className: L.strip,
+  }, [node('View', { key: `${id}-nbr-strip-row`, className: L.stripRow }, briefs.map(card))])];
+}
+
 /** MF-106: the heart row of one option frame (none without the host's heart state). */
 function heartRow(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
   if (heart === null) return [];
@@ -312,11 +354,18 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ...P.text('nbr.answer', `${id}-nbr-answer`, L.qaAnswer),
     ...(P.has('nbr.recent') ? [node('View', { key: `${id}-nbr-recent`, className: L.recent }, [
       ...P.text('nbr.recent', `${id}-nbr-recent-text`, L.recentText),
-      ...P.text('nbr.swipe', `${id}-nbr-swipe`, L.swipe),
+      // task-519 (MF-122): the phone is a touch screen, so it draws Swipe (nbr.scroll, the pointer word, is marked) with the chevron; both hidden from assistive tech.
+      node('View', { key: `${id}-nbr-swipe-row`, className: L.swipeRow, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' }, [
+        ...P.text('nbr.swipe', `${id}-nbr-swipe`, L.swipe),
+        node('Svg', { key: `${id}-nbr-chevron`, viewBox: '0 0 24 24', width: L.chevronSize, height: L.chevronSize }, [
+          node('SvgLine', { key: `${id}-nbr-chevron-a`, x1: '9', y1: '6', x2: '15', y2: '12', stroke: H.soft, strokeWidth: '2' }),
+          node('SvgLine', { key: `${id}-nbr-chevron-b`, x1: '15', y1: '12', x2: '9', y2: '18', stroke: H.soft, strokeWidth: '2' }),
+        ]),
+      ]),
     ])] : []),
-    ...P.text('nbr.projects', `${id}-nbr-projects`, L.pointer),
-    ...P.text('nbr.pointer', `${id}-nbr-pointer`, L.pointer),
+    ...strip(s, P),
   ]));
+  P.mark('nbr.scroll');
 
   const out = node('View', { key: id, testID: `report-${id}`, className: L.option }, [
     node('View', { key: `${id}-top`, className: L.optionTop }, [

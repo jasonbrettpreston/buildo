@@ -1,0 +1,20 @@
+# MF-122 (task-519 C1): red evidence for the neighbours project cards register row lock
+# A refused commit attempt with only the C1 tests and the task file staged, the C1 code set aside at the parent (lane mcreport519, 2026-12-08; message: test(126_maxbld_surface_standard): task-519 C1 tests, red first (the project cards lock and its pins)).
+# The pre-commit typecheck refused it: core.ts has no validProjects or validProjectCard, format.ts no formatCardValue, monthYear, CARD_UNITS or NEIGHBOURS_CARDS_RULE, and the read and the response carry no today or projects yet (the lock src/tests/surfaces/report-projects-part.logic.test.ts). Excerpt of the hook output:
+
+> buildo@0.1.0 typecheck
+> tsc --noEmit
+
+src/tests/admin-report-preview-live.logic.test.ts(24,105): error TS2724: '"@/lib/report-projection/format"' has no exported member named 'NEIGHBOURS_CARDS_RULE'. Did you mean 'NEIGHBOURS_RULE'?
+src/tests/customer-report-read.logic.test.ts(543,348): error TS2353: Object literal may only specify known properties, and 'today' does not exist in type '{ status: "read"; result: NeighbourResult; reach_m: Record<string, number>; since: string | null; }'.
+src/tests/customer-report-read.logic.test.ts(545,20): error TS2339: Property 'projects' does not exist on type 'Lineage'.
+src/tests/customer-report-read.logic.test.ts(546,21): error TS2339: Property 'projects' does not exist on type 'PageResponse'.
+src/tests/customer-report-read.logic.test.ts(547,20): error TS2339: Property 'projects' does not exist on type 'Lineage'.
+src/tests/format.logic.test.ts(16,10): error TS2305: Module '"@/lib/report-projection/format"' has no exported member 'formatCardValue'.
+src/tests/format.logic.test.ts(16,27): error TS2305: Module '"@/lib/report-projection/format"' has no exported member 'monthYear'.
+src/tests/property/report-card-format.property.test.ts(12,10): error TS2305: Module '"@/lib/report-projection/format"' has no exported member 'CARD_UNITS'.
+src/tests/property/report-card-format.property.test.ts(12,22): error TS2305: Module '"@/lib/report-projection/format"' has no exported member 'formatCardValue'.
+src/tests/property/report-card-format.property.test.ts(12,39): error TS2305: Module '"@/lib/report-projection/format"' has no exported member 'monthYear'.
+src/tests/surfaces/report-projects-part.logic.test.ts(12,52): error TS2305: Module '"../../lib/surfaces/report/core"' has no exported member 'validProjectCard'.
+src/tests/surfaces/report-projects-part.logic.test.ts(12,70): error TS2305: Module '"../../lib/surfaces/report/core"' has no exported member 'validProjects'.
+src/tests/surfaces/report-projects-part.logic.test.ts(50,29): error TS7006: Parameter 'c' implicitly has an 'any' type.

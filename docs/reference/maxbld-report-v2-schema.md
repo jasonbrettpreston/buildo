@@ -8,14 +8,14 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 ## Totals
 
-249 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+250 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
 
 | Source | Fields |
 |---|---|
 | `ad_slot` | 4 |
 | `bylaw_resolution_lots` | 2 |
 | `catalogue` | 162 |
-| `coa_neighbours` | 1 |
+| `coa_neighbours` | 2 |
 | `content` | 35 |
 | `neighbourhoods` | 1 |
 | `parcels` | 42 |
@@ -41,7 +41,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
 
-125 gaps, 74 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 154 rows.
+119 gaps, 68 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 148 rows.
 
 | Section | Element | Waiting on | Task |
 |---|---|---|---|
@@ -67,8 +67,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o1 | Can you build bigger? | coa_status / coa_gfa_sqm: no report field declared (brief: undeclared) | NO TASK (data: task-188) |
 | o1 | How? | open item 19 (How? steps; lawyer check owed) | NO TASK (How? steps, open item 19) |
 | o1 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
-| o1 | Most recent | open item 19 ("Swipe ›") | task-519 |
-| o1 | Most recent | CoA project fields: no report field declared (brief: undeclared); open items 9, 10, 12; variance codes on origin (height_m, side_setback_m, fsi, units in required_unit/proposed_unit) need an owed server words rule | task-519 |
 | o1 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
 | o1 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
 | o1 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
@@ -94,7 +92,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o2 | Can you build bigger? | coa_status / coa_gfa_sqm: no report field declared (brief: undeclared) | NO TASK (data: task-188) |
 | o2 | How? | open item 19 (How? steps; lawyer check owed) | NO TASK (How? steps, open item 19) |
 | o2 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
-| o2 | B16 nbr.pointer | open item 14 | task-519 |
 | o2 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-485 |
 | o2 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
 | o2 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
@@ -102,7 +99,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o2 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound | NO TASK (no stored field holds the floor-area limit sentence) |
 | o2 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
 | o2 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
-| o2 | Project strip | Project strip: Most recent, Swipe and the project mini cards; coa_applications rows are stored and not read by the page | task-519 |
 | o3 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-132 |
 | o3 | Cost to Build | MB-86 area_confidence not on origin; open item 1 | task-132 (retire: v3 draws no such row) |
 | o3 | Cost to Build | open item 19 ("(estimate)", W9) | task-132 |
@@ -137,7 +133,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o3 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-132 |
 | o3 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-132 |
 | o3 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; roof_form_headline and the flat and pitched rows; held by RR-0793 | task-132 |
-| o3 | Project strip | Project strip: Most recent, Swipe and the project mini cards; coa_applications rows are stored and not read by the page | task-519 |
 | o3 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
 | o3 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
 | o4 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
@@ -155,7 +150,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o4 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; held by RR-0793 | task-132 |
 | o4 | Suite Size | Suite Size: the Suite Size (up to) tile and its See details; suite_interior_sqm is declared and not placed (task-289 holds the suite drawing data) | task-132, task-289 |
 | o4 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-132 |
-| o4 | Project strip | Project strip: Most recent, Swipe and the project mini cards; coa_applications rows are stored and not read by the page | task-519 |
 | o4 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
 | o4 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
 | o5 | Max Build Size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135, task-78 |
@@ -442,6 +436,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | Label | Path | Type | Unit | Status | Render | Source | Note |
 |---|---|---|---|---|---|---|---|
 | Did the neighbours build bigger | `scenarios.cards[].coa.nbr_answer` | text |  | live | rendered | `coa_neighbours:answer` | MF-110: the decided Committee of Adjustment applications of the option family within its reach, approved and refused, with the reach in both units (Spec 126 items 13, 17, 18); no answer (settings, centroid or read missing) shows Not yet available |
+| Most recent nearby projects | `scenarios.cards[].coa.nbr_projects` | text |  | live | rendered | `coa_neighbours:projects` | MF-122: the newest decided Committee of Adjustment applications of the option family within its reach, at most nearby_coa_cards_max (the same rows the answer counts, Spec 126 item 9): address, Approved or Refused, month and year, the City description, one line per stored variance item (allowed or asked by the item decision, both units), the permit floor area when linked; no cost, no link. No card: no strip |
 
 ## Disclosures, gates and trust (text, not only codes) (`disclosures`)
 

@@ -543,3 +543,29 @@ describe('task-522 commit 2 the Options 1 and 2 notes and count (phone)', () => 
     expect(screen.queryByTestId('report-o1-size-notes')).toBeNull();
   });
 });
+
+// task-519 (MF-122 C2; RR-0794 draft v3, the operator 2026-11-10 "swieable sideways will work better"): the neighbours project strip on the phone at 375 px. The
+// strip is a horizontal ScrollView inside the option card (it scrolls sideways inside it); each card is a View of Text parts; a view whose strip flags are
+// off draws no strip and no Swipe.
+describe('task-519 the neighbours project strip (phone)', () => {
+  const o1Text = (brief: string, role: string): string => String(view('page_v21').sections.find((x) => x.id === 'o1')?.parts.find((p) => p.brief === brief && p.role === role)?.text);
+  it('375 px: the strip of Option 1 renders as a horizontal ScrollView inside the option card, its cards inside it, the address and the description shown', () => {
+    render(<View style={{ width: 375 }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);
+    const option = screen.getByTestId('report-o1');
+    const strip = within(option).getByTestId('report-o1-nbr-strip');
+    expect(strip.props.horizontal).toBe(true);
+    const cards = within(strip).getAllByTestId(/^report-o1-nbr-card-B15\.\d+$/);
+    expect(cards.length).toBeGreaterThan(1);
+    expect(within(cards[0]!).getByText(o1Text('B15.1', 'nbr.card.address'))).toBeTruthy();
+    expect(within(cards[0]!).getByText(o1Text('B15.1', 'nbr.card.desc')).props.numberOfLines).toBe(3);
+    expect(within(option).getByText('Swipe')).toBeTruthy();
+    expect(within(option).queryByText('Scroll')).toBeNull();
+  });
+  it('no strip without cards: the strip flags off draw no ScrollView strip and no Swipe', () => {
+    const v = view('page_v21');
+    const off = { ...v, sections: v.sections.map((s) => ({ ...s, parts: s.parts.filter((p) => !/^nbr\.(recent|swipe|scroll|region|card\.)/.test(p.role)) })) } as PageView;
+    render(<ReportPageHost view={off} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+    expect(screen.queryByTestId('report-o1-nbr-strip')).toBeNull();
+    expect(screen.queryByText('Swipe')).toBeNull();
+  });
+});

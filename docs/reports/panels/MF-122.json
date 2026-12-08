@@ -1,0 +1,31 @@
+{
+  "task": "MF-122",
+  "item": "task-519 (card S, RR-0867 item 2): the neighbours project strip on the report page, Options 1 to 4: Most recent, Swipe on touch or Scroll on a pointer with a chevron, and a sideways row of project cards from the same rows the answer counts (at most nearby_coa_cards_max); each card the address, Approved or Refused with the month and year, the City description, one line per stored variance item labelled by the item decision in both units, and the permit floor area when linked; no cost, no link. Option 2 draws its own strip (B16 retired).",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-08",
+  "head": "prereg-MF-122-1 (round 263) in commit 0 (36847260e, records only); the server half, the renderers, the goldens and the landing in the work commit (C1 and C2 as one, card notes deviation 1)",
+  "cards": [
+    "Operator, verbatim (RR-0867, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4599): \"2. Approved new task s - add the McLane and rpiority and all above 3. scope - yes.\"",
+    "Operator, verbatim (RR-0667, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3418): \"ASK 2 : Approved - ensure we an existing component - if this is what is planned as opposed to creating one as per our policy\"",
+    "Operator, verbatim (RR-0794, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4171): \"obviously the current one\" (the approved design is draft v3)."
+  ],
+  "plan": "The task-519 Implementation Plan (PLAN-519-v3, the fold of plan review round 1), reviewed by the repo review tool on docs/reports/reviews/task-519/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-519/GROUNDER-PLAN.md.",
+  "output": "OUTPUT review owed at the lane output stage, after the full station suite (RR-0751): the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-08/mcreport519/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "task-132: reads the o3 and o4 strip parts as kept, the nbr_ flag pin as 16 and o4 with no nbr.pointer",
+    "the McTest row L-REPORT-NEIGHBOURS is routed to MF-110 until the MF-122 queue row exists",
+    "a direction check of a variance pair against its bound is a later card line (the pipeline guard, Spec 129:172 C14)"
+  ],
+  "notes": [
+    "Dated note 2026-12-08 (task-519 work commit; Spec 126:782 \"Adding a source or a member needs a register row and a panel.\"; register row FE-67): the panel record of the member projects of the source kind coa_neighbours and its rule neighbours_cards. The cards travel under the response key projects, checked by validProjects in the validDrawing form; the projects part is field-only and never takes a value; the strip flags nbr_cards_o1 to o4 follow the validated list sent."
+  ]
+}

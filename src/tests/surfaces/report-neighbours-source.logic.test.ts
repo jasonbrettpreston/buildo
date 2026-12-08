@@ -66,7 +66,8 @@ export function contractProblems(c: Json): string[] {
   }
   for (const id of ids) if (!opts.some(([, v]) => v === id)) out.push(`family ${id} answers no option`);
   const rules = Object.entries((c.rules ?? {}) as Record<string, string>);
-  if (JSON.stringify(rules) !== JSON.stringify([['neighbours_answer', 'coa_neighbours']])) out.push(`rules ${JSON.stringify(rules)} are not neighbours_answer with coa_neighbours only`);
+  // task-519 (MF-122 C1; dated 2026-12-08): + neighbours_cards, the rule of the project cards, with coa_neighbours only; prior pin: [['neighbours_answer', 'coa_neighbours']].
+  if (JSON.stringify(rules) !== JSON.stringify([['neighbours_answer', 'coa_neighbours'], ['neighbours_cards', 'coa_neighbours']])) out.push(`rules ${JSON.stringify(rules)} are not neighbours_answer with coa_neighbours only (and neighbours_cards with coa_neighbours only)`);
   if (JSON.stringify(c.settings) !== JSON.stringify(NEIGHBOUR_SETTING_KEYS)) out.push('settings are not NEIGHBOUR_SETTING_KEYS');
   return out;
 }
@@ -123,7 +124,8 @@ describe('MF-110 coa_neighbours: the source and its contract (task-500 commit 3)
   });
 
   it('the rule neighbours_answer is named with coa_neighbours only; another source or a second rule is refused', () => {
-    expect(readJson(CONTRACT).rules).toEqual({ neighbours_answer: 'coa_neighbours' });
+    // task-519 (MF-122 C1; dated 2026-12-08): + neighbours_cards; prior pin: { neighbours_answer: 'coa_neighbours' }.
+    expect(readJson(CONTRACT).rules).toEqual({ neighbours_answer: 'coa_neighbours', neighbours_cards: 'coa_neighbours' });
     const c = readJson(CONTRACT);
     c.rules.neighbours_answer = 'parcels';
     expect(contractProblems(c).join('\n')).toContain('neighbours_answer with coa_neighbours only');
@@ -189,8 +191,30 @@ describe('MF-110 the projection pairing (task-506 commit 2)', () => {
     expect(() => pageBindings(page('int'), fields('coa_neighbours:answer'))).toThrow(/neighbours_answer rule binds the coa_neighbours source only/);
     expect(() => pageBindings(page('neighbours_answer'), fields('coa_neighbours:cards'))).toThrow(/a coa_neighbours member the contract does not hold: cards/);
   });
-  it('on the committed page table the source binds exactly the six family options, one value part each', () => {
-    const keys = pageBindings().filter((x) => x.source.kind === 'coa_neighbours').map((x) => x.key);
-    expect(keys).toEqual(Object.keys(readJson(CONTRACT).options).map((o) => `${o}.nbr.answer`));
+  // task-519 (MF-122 C1; dated 2026-12-08): + the four projects keys of Options 1 to 4 (the member projects, rule neighbours_cards); prior pin: the six answer
+  // keys only, Object.keys(contract.options).map((o) => o.nbr.answer).
+  it('on the committed page table the source binds exactly the six family options, one value part each, and the four strip options their projects part', () => {
+    const b = pageBindings().filter((x) => x.source.kind === 'coa_neighbours');
+    expect(b.filter((x) => x.rule === 'neighbours_answer').map((x) => x.key)).toEqual(Object.keys(readJson(CONTRACT).options).map((o) => `${o}.nbr.answer`));
+    expect(b.filter((x) => x.rule === 'neighbours_cards').map((x) => [x.key, x.source])).toEqual(['o1', 'o2', 'o3', 'o4'].map((o) => [`${o}.nbr.projects`, { kind: 'coa_neighbours', member: 'projects' }]));
+    expect(b).toHaveLength(10);
+  });
+  it('task-519: the members are answer and projects; the rule neighbours_cards pairs with the member projects only, both ways', () => {
+    expect(readJson(CONTRACT).members).toEqual(['answer', 'projects']);
+    const p = (rule: string, member: string): Json => ({ sections: [{ id: 'o1', kind: 'option', scenario: 'detached_house/pitched', parts: [{ role: 'nbr.projects', field: 'nbr_projects', rule, key: 'o1.nbr.projects', projects: true }] }] });
+    const f = (member: string): Json[] => [{ name: 'nbr_projects', source: `coa_neighbours:${member}`, path: 'scenarios.cards[].coa.nbr_projects' }];
+    expect(pageBindings(p('neighbours_cards', 'projects'), f('projects')).map((x) => x.source)).toEqual([{ kind: 'coa_neighbours', member: 'projects' }]);
+    expect(() => pageBindings(p('neighbours_cards', 'answer'), f('answer'))).toThrow(/neighbours_cards rule binds the member projects only/);
+    expect(() => pageBindings(p('neighbours_answer', 'projects'), f('projects'))).toThrow(/neighbours_cards rule binds the member projects only/);
+    expect(() => pageBindings(p('neighbours_cards', 'projects'), [{ name: 'nbr_projects', source: 'parcels:lot_size_sqm', path: 'x' }])).toThrow(/neighbours_answer rule binds the coa_neighbours source only/);
+  });
+  it('task-519: the contract templates name every card text, and every one is a page text (nbr.target.<target> one per target of the target map)', () => {
+    const texts = readJson('scripts/surfaces/_schema/report-v2-seed/page-text.json').texts as Record<string, string>;
+    const tpl: string[] = readJson(CONTRACT).templates;
+    const card = ['nbr.region', 'nbr.decision.approved', 'nbr.decision.refused', 'nbr.swipe_touch', 'nbr.swipe_pointer', 'nbr.var.allowed', 'nbr.var.asked', 'nbr.arrow', 'nbr.arrow_sr', 'nbr.permit_area'];
+    expect(tpl).toEqual(expect.arrayContaining([...card, 'nbr.target.<target>']));
+    for (const k of card) expect(typeof texts[k] === 'string' && texts[k] !== '', k).toBe(true);
+    const targets = (readJson('scripts/lib/coa-notices/target-map.json').entries as Json[]).map((e) => String(e.target));
+    for (const t of targets) expect(typeof texts[`nbr.target.${t}`] === 'string' && texts[`nbr.target.${t}`] !== '', t).toBe(true);
   });
 });

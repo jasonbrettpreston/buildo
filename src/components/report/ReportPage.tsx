@@ -47,11 +47,12 @@ const Line = ({ ps }: { ps: PagePart[] }): ReactElement => (
   <>{ps.map((p, i) => <Fragment key={`${p.brief}-${i}`}><T p={p} /></Fragment>)}</>
 );
 
-const T = ({ p, className = '', as = 'span', id }: { p: Part; className?: string; as?: 'span' | 'div' | 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'dt' | 'dd' | 'li'; id?: string }): ReactElement | null => {
+// task-519 (MF-122): `hidden` hides a part from assistive tech only (the strip's Swipe or Scroll word and the variance arrow; the arrow's screen-reader word is its own part).
+const T = ({ p, className = '', as = 'span', id, hidden }: { p: Part; className?: string; as?: 'span' | 'div' | 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'dt' | 'dd' | 'li'; id?: string; hidden?: boolean }): ReactElement | null => {
   if (!p) return null;
   const Tag = as;
   return (
-    <Tag id={id} data-part={p.role} data-kind={p.kind} data-pending={pending(p) ? 'true' : undefined} className={pending(p) ? `${className} ${PENDING}` : className}>
+    <Tag id={id} aria-hidden={hidden ? 'true' : undefined} data-part={p.role} data-kind={p.kind} data-pending={pending(p) ? 'true' : undefined} className={pending(p) ? `${className} ${PENDING}` : className}>
       {p.text}
     </Tag>
   );
@@ -221,6 +222,56 @@ const Face = ({ s, view }: { s: PageSection; view: 'above' | 'side' }): ReactEle
   );
 };
 
+// task-519 (MF-122; RR-0794 draft v3, the operator 2026-11-10 "swieable sideways will work better"; RR-0667 ASK 2, existing pieces only): the neighbours
+// project strip. The strip name (nbr.region) names a focusable scroll region; the cards are the parts of one brief B15.n each, in the order built; a card's
+// lines are its label/from/arrow/screen-reader word/to parts, read in step. One sideways row at every width (flex-nowrap, no breakpoint class): at 375 px a
+// card is 80% of the row (v3's 280 px cap) so the next card peeks; the row scrolls inside the option card, with a right-edge fade. The description is the
+// whole City text, clamped to three lines by a class only. No cost and no link: a card part is only ever a text.
+const CHEVRON_PATH = 'm9 18 6-6-6-6';
+const ProjectCard = ({ ps }: { ps: PagePart[] }): ReactElement => {
+  const of = (role: string): PagePart[] => ps.filter((p) => p.role === role);
+  const [froms, arrows, words, tos] = [of('nbr.card.row.from'), of('nbr.card.row.arrow'), of('nbr.card.row.arrow_sr'), of('nbr.card.row.to')];
+  return (
+    <article data-card={ps[0]?.brief} className="grid w-[80%] max-w-[280px] shrink-0 snap-start content-start gap-1 rounded-xl border border-report-tile-border bg-report-card p-3 text-[13px]/[18px] text-report-ink">
+      <T p={of('nbr.card.address')[0]} as="h4" className="m-0 text-[14px]/[20px] font-semibold" />
+      <div className="flex flex-wrap gap-x-1 text-report-muted">
+        <T p={of('nbr.card.decision')[0]} className="font-semibold" />
+        <T p={of('nbr.card.date')[0]} />
+      </div>
+      <T p={of('nbr.card.desc')[0]} as="p" className="m-0 line-clamp-3 text-report-muted" />
+      {of('nbr.card.row.label').map((l, i) => (
+        <p key={`${l.brief}-${i}`} data-card-line className="m-0 flex flex-wrap gap-x-1">
+          <T p={l} className="font-semibold" />
+          <T p={froms[i]} className="tabular-nums" />
+          <T p={arrows[i]} hidden />
+          <T p={words[i]} className="sr-only" />
+          <T p={tos[i]} className="tabular-nums" />
+        </p>
+      ))}
+      {of('nbr.card.area_label').length ? (
+        <p className="m-0 flex flex-wrap gap-x-1">
+          <T p={of('nbr.card.area_label')[0]} className="text-report-muted" />
+          <T p={of('nbr.card.area')[0]} className="font-semibold tabular-nums" />
+        </p>
+      ) : null}
+    </article>
+  );
+};
+const Strip = ({ s, labelId }: { s: PageSection; labelId: string }): ReactElement | null => {
+  const region = one(s, 'nbr.region');
+  const cards = s.parts.filter((p) => p.role.startsWith('nbr.card.'));
+  if (!region || cards.length === 0) return null;
+  const briefs = [...new Set(cards.map((p) => p.brief))];
+  return (
+    <>
+      <T p={region} id={labelId} className="sr-only" />
+      <div role="region" aria-labelledby={labelId} tabIndex={0} data-strip className="flex flex-nowrap items-start gap-[10px] overflow-x-auto snap-x snap-mandatory pb-1 [mask-image:linear-gradient(to_right,black_88%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber">
+        {briefs.map((b) => <ProjectCard key={b} ps={cards.filter((p) => p.brief === b)} />)}
+      </div>
+    </>
+  );
+};
+
 const Option = ({ s, open, image, sheet, heart }: { s: PageSection; open: boolean; image: ViewImage | undefined; sheet: boolean; heart?: ReportHeart | undefined }): ReactElement => {
   const id = (x: string): string => `${s.id}-${x}`;
   const how = one(s, 'bigger.how');
@@ -286,10 +337,15 @@ const Option = ({ s, open, image, sheet, heart }: { s: PageSection; open: boolea
             {one(s, 'nbr.recent') ? (
               <div className="mt-1 flex items-center justify-between border-t border-report-outer-border pt-[10px] text-[12px]/[16px] font-semibold uppercase tracking-[.05em] text-report-dim">
                 <T p={one(s, 'nbr.recent')} />
-                <T p={one(s, 'nbr.swipe')} className="font-normal normal-case tracking-normal text-report-quiet" />
+                {/* task-519 (MF-122): Swipe on a touch screen, Scroll on a pointer (a CSS media variant, no script), with a chevron; hidden from assistive tech. */}
+                <span aria-hidden="true" data-swipe className="inline-flex items-center gap-1 font-normal normal-case tracking-normal text-report-quiet">
+                  <T p={one(s, 'nbr.swipe')} className="hidden pointer-coarse:inline" />
+                  <T p={one(s, 'nbr.scroll')} className="pointer-coarse:hidden" />
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[14px] fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={CHEVRON_PATH} /></svg>
+                </span>
               </div>
             ) : <></>}
-            <T p={one(s, 'nbr.projects') ?? one(s, 'nbr.pointer')} as="p" className="mb-2 mt-0 text-[13px]/[18px] text-report-quiet" />
+            <Strip s={s} labelId={id('strip')} />
           </QA>
         ) : null}
       </div>

@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "75d901de59261d17"
+    "inputs_sha256_16": "634aaae1ee155dfc"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -1954,6 +1954,16 @@
           "source": "coa_neighbours:answer",
           "render": "rendered",
           "note": "MF-110: the decided Committee of Adjustment applications of the option family within its reach, approved and refused, with the reach in both units (Spec 126 items 13, 17, 18); no answer (settings, centroid or read missing) shows Not yet available"
+        },
+        {
+          "path": "scenarios.cards[].coa.nbr_projects",
+          "name": "nbr_projects",
+          "label": "Most recent nearby projects",
+          "type": "text",
+          "status": "live",
+          "source": "coa_neighbours:projects",
+          "render": "rendered",
+          "note": "MF-122: the newest decided Committee of Adjustment applications of the option family within its reach, at most nearby_coa_cards_max (the same rows the answer counts, Spec 126 item 9): address, Approved or Refused, month and year, the City description, one line per stored variance item (allowed or asked by the item decision, both units), the permit floor area when linked; no cost, no link. No card: no strip"
         }
       ]
     },
