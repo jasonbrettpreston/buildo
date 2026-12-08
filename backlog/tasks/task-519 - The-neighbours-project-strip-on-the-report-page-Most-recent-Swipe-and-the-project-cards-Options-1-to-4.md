@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport519'
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-08T17:34:00Z'
+updated_date: '2026-12-08T17:36:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -728,4 +728,6 @@ Pass v3e (the v3d sentence replaced by the grounder's Head-sentence ruling, quot
 - v3d 88 (Head): "- Head: ad881c00853907880760ebda58c7457a4c318cc7 (the board head of this fold). The head at launch is the one that binds; every cite is re-read there. No code path changed between v2's head 09f9783ec and ad881c008 (git diff --stat over src, mobile, scripts, docs/specs, docs/reference, migrations and tests is empty), and the cites below were re-read at ad881c008."
 
 2026-12-08 taken on the board at lane launch (lane mcreport519, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport519, branch wf2/mcreport519), RR-0240
+
+2026-12-08 commit 0 (lane mcreport519): prereg-MF-122-1.json, round 263 (claimed in ~/Buildo-scratch/ids/round-263 by the lane by mkdir), committed alone with this card before any frontend path moves; its CoA totals are copied by script from prereg-MF-128-1.json (round 259, the newest prereg on this tip). The register row of this card is FE-67, the next free id read from Spec 135:17 at launch (task-518 took FE-66), claimed in ~/Buildo-scratch/ids/FE-67 by the lane. Launch head 4302fe57d (task-518 and task-522 folded): the plan cites are launch-time pointers and are re-read at this head before use.
 <!-- SECTION:NOTES:END -->
