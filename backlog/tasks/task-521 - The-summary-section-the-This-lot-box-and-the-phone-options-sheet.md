@@ -4,7 +4,7 @@ title: 'The summary section: the This-lot box and the phone options sheet'
 status: LATER
 assignee: []
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-08T03:09:00Z'
+updated_date: '2026-12-08T03:12:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -13,6 +13,12 @@ dependencies:
   - TASK-518
   - TASK-519
   - TASK-522
+references:
+  - docs/reports/reviews/task-521/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-521/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-521/seat-integration-1.md
+  - docs/reports/reviews/task-521/seat-reality-check-1.md
+  - docs/reports/reviews/task-521/seat-regression-1.md
 priority: medium
 type: build
 ordinal: 1011
@@ -300,6 +306,42 @@ Acceptance:
 6. Canaries a to f pass (fe.15).
 7. Every named test went red, then green; the station suite passed; the review ran in at most two parts of about 80,000 characters, or the size ruling is recorded.
 Questions: 1. Phone bar chevron: may the closed phone icon table gain one icon, the down chevron v3 draws beside the address (:1079)? This is the form in which the clock icon was approved (RR-0575). Recommended: yes. PENDING the operator's answer to Question 1: until then C1 builds the recommended default, a ChevronDown beside the address (an additive entry in the ICONS line of SurfaceRenderer.tsx, drawn as the Icon node the heart uses, aria-hidden); a no removes that entry and that node and leaves the bar button with the address and the spoken hint only.
+
+Plan review round 1: 79 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-521/GROUNDER-PLAN.md; triage docs/reports/reviews/task-521/TRIAGE-PLAN.md
+plan-compliance-inc-1#2 HIGH folded so the lane runs the
+plan-compliance-mobile-98#1 HIGH folded the failing output o
+plan-compliance-mobile-99-p1#1 HIGH folded Only a phone file th
+plan-compliance-mobile-99-p2#1 HIGH folded npx jest __tests__/r
+plan-compliance-ms-1#2 HIGH folded npx jest __tests__/r
+plan-compliance-ms-1#3 MED folded min-[68.75rem]:max-w
+plan-compliance-plan-protocol#1 HIGH folded Web red and green, p
+plan-compliance-plan-protocol#5 MED folded the same with src/te
+plan-compliance-surface-136#1 MED folded It labels that readi
+plan-engineering-eng-all#2 HIGH folded their green is the s
+plan-ux#1 MED folded until then C1 builds
+integration#1 HIGH folded already take item id
+integration#2 HIGH folded the count of shadow-
+integration#3 MED folded a lot ref has a ref
+integration#4 MED folded A view without list.
+integration#5 MED folded task-523 (mcphone523
+integration#6 MED folded the Files line (edit
+integration#7 MED folded baseline is task-522
+integration#8 MED folded Files that the runni
+reality-check#1 HIGH folded which is unique in A
+reality-check#2 HIGH folded the resolve loop, be
+reality-check#3 MED folded the landing sample m
+reality-check#4 MED folded (the declared field
+reality-check#5 MED folded padding 24 (p-6; v3
+reality-check#6 MED folded Its title is the exi
+reality-check#7 MED folded UNSHOWN gains a summ
+regression#1 HIGH folded assertPage rule text
+regression#2 MED folded siblingsOf in Report
+regression#3 MED folded It states the one de
+regression#4 MED folded the lane takes two c
+regression#5 MED folded The host wraps the o
+regression#6 MED folded (testID report-optio
+regression#7 MED folded open, one listener t
+regression#8 MED folded the page tree's summ
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -310,4 +352,6 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-521-v1 posted. Ca
 DATED NOTE 2026-12-07 night (board record by the orchestrator): PLAN-521-v2 posted as the planner handed it back (read at board head 1df4b4432, task-518 folded at 0362782ac), replacing the v1 draft. No plan review has run on this text yet: the plan-prep review, the seats and a separate grounder come next (RR-0359). The planner's two questions (the phone bar chevron, RR-0575 form; whether sheet rows jump to their option) go to the grounder first (RR-0839); the plan builds without either. Launch order: after task-522 and task-519 fold (the plan's section 0).
 
 DATED NOTE 2026-12-07 night (board record by the orchestrator): PLAN-521-v4 posted as the planner handed it back (read at board head a54c4f006), replacing v2. It folds F1 to F24 of the plan grounder's round 1 ruling (docs/reports/reviews/task-521/GROUNDER-PLAN.md, sha256 5bd025d1e0db, 66 confirmed, 37 rejected) and the grounder's rulings E1, E2, E4, E5 and E8 on the planner's objections (RR-0359). One question is pending for the operator (the phone bar down chevron, RR-0575 form); the recommended default is built meanwhile and a no removes it. Dependencies gain task-519 and task-522. A separate fold check of this text comes next, then the plan-prep post and the launch gate. Launch order: after task-522 and task-519 fold (RR-0921).
+
+DATED NOTE 2026-12-07 night (board record by the orchestrator; a correction, prior text kept): the count in the PLAN-521-v4 posting note above is wrong. The plan grounder's round 1 ruling holds 79 confirmed and 24 rejected, not 66 and 37 (the grounder's own count error in its hand-back, corrected by the grounder at its fold check; the placed file was always right). The evidence commit a54c4f006 carries the same wrong count in its message.
 <!-- SECTION:NOTES:END -->
