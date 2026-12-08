@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T02:17:45.620Z file_sha256=d504d77f8af0e44628f32f5165733f96d892d0167ba9679f135b7b8b938d89ba prompt_sha256=cac942f625d8da7f8dd8133ea6cb9525157d363932219c7542093adb268d835a
+🔍 Lens review of docs/reports/reviews/task-521/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #7 "Every named test went red, then green; the station suite passed" — plan "The phone tests are outside the web related run. Their red is by reading, recorded in the same file; their green is at the station (task-518 deviation 4 form)." — clause unmet: the two named phone tests (reportPage.behaviour.test.tsx, reportScreens.golden.test.ts) never run red, only green, and no pasted ruling permits that deviation — fix: execute both phone test files in the red commit before C1's code lands, or record an operator deviation ruling on the card.
+BUG severity=HIGH — mobile-99 §6.5 "A render gate condition ... MUST evaluate to the same value across consecutive renders unless an *intentional* state transition occurred." plus §8.3 "Each render gate condition (per §6.5) MUST have a test asserting that toggling `isFetching` does NOT flip the gate." and the dated note "no gate reads isFetching (reportScreen.gateStability.behaviour)" — plan "While the report is still loading, the address is plain text." — clause unmet: the new text-to-button swap on the report screen names no stable signal and adds no gate-stability case, and reportScreen.gateStability.behaviour is on no Files line — fix: state the swap reads the fast read's settled data, add a case to reportScreen.gateStability.behaviour and list that file.
+DEFER severity=LOW — AC #3 "Close, a swipe down, a tap on the backdrop or the Android Back button closes it." — plan "Close, the sheet's onClose and Android Back each close it" — the swipe-down and backdrop paths are asserted only through onClose, so a dead gesture path passes green — fix: assert one backdrop press and one swipe dismissal as their own cases.
+DEFER severity=LOW — RR-0871 "A lable the lane and priority aw aell as everything else" — card front matter "status: LATER · milestone: m-3 · assignee: none · labels: LANE-REPORT, McFrontend" (no priority is recorded) — the plan's C0 records step adds no lane or priority record, so half of that ruling is unaddressed — fix: record the lane and priority on the card in C0.
+MET — mobile-99 §2.1 (MMKV) — plan "The sheet's open flag is screen state in ReportPageHost: it starts closed on every visit (Spec 99) and is never persisted." — no new Layer 4a blob, no new persisted field.
+MET — mobile-99 §B5 / §3.4c — plan "it starts closed on every visit ... and is never persisted" — no new store, so clearLocalSessionState needs no new reset call and §8.5 is untouched.
+MET — mobile-99 §4 B1 (query-key registry) — plan "4. Data sources: none new." — no new server query, so the registry needs no row.
+MET — mobile-99 §3 — plan "Lot size, Frontage × depth and Zone are refs to the lot section's parts." — refs only, no new mobile field or Layer 3 mirror of a Layer 1 field.
+MET — mobile-99 §5.1 — plan "SurfaceRenderer.tsx gains the open_options and close_options actions" and "using the existing bottom-sheet pattern" — no routing useEffect is added outside AuthGate / AppLayout.
+REJECT — mobile-99 §3 — adding fields without a matrix row — the box and sheet render page parts passed as props and the plan adds no store, MMKV blob or persisted value, so there is nothing for §3 to row.
+REJECT — mobile-99 §5.1 — a third routing authority via the "All lot details" link and the sheet — the links are in-page anchors (#lot, #o1 to #o8) and the sheet is local host state, no router.replace or routing effect is added.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 2
+Rules met: none
+
+---
+⏱  66366ms (66.4s)
+📊 Tokens — total: 45420, input: 32229, output: 13191, reasoning: 12299

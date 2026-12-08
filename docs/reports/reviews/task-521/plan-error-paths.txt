@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-08T02:17:45.622Z file_sha256=bb307f8385f0a0e1cea15146dd2c20b8bc5e4610d09e2fd042435af27475810a prompt_sha256=1229e313e53fdf1261b9e5ac39877677bd10bb51aba892baa91b51cdb9349ebf
+🔍 Lens review of docs/reports/reviews/task-521/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=MED — "With no drawn option the summary, and with it the box, is left out (the existing rule at core.ts:588). About this lot still shows." — the empty case is named for the web box only; on the phone a drawn page with zero option items leaves the bar address a button (the test only gates it on "a drawn page") and ReportBinding builds the sheet from summary parts that are absent, so the sheet may open empty or with a "0 Possibilities" title — name the phone empty path (address stays plain text, sheet not built, same core.ts:588 rule) and add it to the reportPage.behaviour rows
+DEFER severity=LOW — "#3 ... Close, a swipe down, the backdrop or Android Back closes it." — a fast second tap on the bar address lands on the backdrop that mounts with the sheet and immediately closes it, so the double tap reads as a dead press — gate the backdrop press for the first few hundred ms or ignore close_options while the sheet is still mounting
+REJECT — "a null lot value shows About this lot's own dash, never a sample" — a missing lot value in the box looks like an unhandled empty state — it is the lot section's own dash ref, so the box cannot show a wrong or sample value
+REJECT — "The sheet's open flag is screen state in ReportPageHost: it starts closed on every visit (Spec 99) and is never persisted." — a repeat open or close could stack or leave the sheet open on return — open/close are separate boolean actions, so a second open is a no-op and every visit starts closed
+REJECT — "Close, the sheet's onClose and Android Back each close it" plus "mounted only while open (ReportPageHost.tsx:130-142)" — Back with the sheet closed might be swallowed and trap the user — the Back handling mounts with the sheet, so a closed sheet leaves Back to the screen
+REJECT — "The lookup route checks every page part with a strict schema (lookup/types.ts:162-176) ... Any new key in the built page would break every lookup." — the six new roles might be refused by the strict parse on every lookup — the built part is a plain ref with no new key, and parcels-lookup-page.logic.test.ts is kept green with the regenerated fixtures, so a role refusal goes red
+
+VERDICT: PASS on error-path safety
+Paths walked: web box lot refs, null lot value, zero drawn options on the web box, zero drawn options on the phone, hidden option versus count, open/close repeat and double tap, Android Back closed and open, assertPage text mismatch, landing drop of post-item summary parts, strict lookup parse of the built page, no new fetch so no new retry or timeout   Unguarded: 1
+
+---
+⏱  58940ms (58.9s)
+📊 Tokens — total: 38956, input: 28422, output: 10534, reasoning: 9933

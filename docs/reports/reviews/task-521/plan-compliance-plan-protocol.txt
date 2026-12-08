@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T02:17:45.620Z file_sha256=693c6c328ce58a2a022b86cc2d432b0e60f38657429404ab338e9fc395dfd773 prompt_sha256=acbe07a243de9a1c22491c2dbf749eef3cab095eb1f26fedf4c3d079dbfba8b9
+🔍 Lens review of docs/reports/reviews/task-521/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #7 "Every named test went red, then green; the station suite passed" — plan section 3 "The phone tests are outside the web related run. Their red is by reading, recorded in the same file; their green is at the station (task-518 deviation 4 form)." — two of the four named test files (reportPage.behaviour.test.tsx, reportScreens.golden.test.ts) never actually went red, so "went red" is unmet as planned, and the "task-518 deviation 4 form" is named, not pasted — run both phone test files red before C1 staging and put the failing output in docs/reports/red-evidence/MF-126/summary-box-red.txt, or paste the operator words that waive red for them.
+BUG severity=MED — plan-protocol section 5 item 5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — plan NONE (no estimate line in section 0, section 3 commits C0/C1/C2, or the Files block) — the card's plan carries no estimate at all — add one estimate line to the plan labelled MEASURED with its source or GUESS.
+BUG severity=MED — Scope 6 "a dated note on the FE-41 row (prior text kept), giving the operator's words RR-0867 item 3 and RR-0794" — plan C1 "C1 records: Spec 135 FE-41 dated note; MF-126 panel first written" and section 1 "The dated note (C1) adds the rail and the phone sheet under RR-0867 item 3." — only RR-0867 item 3 is stated for the note, RR-0794's words are never said to go into it — state in C1 that the dated note quotes both RR-0867 item 3 and RR-0794 verbatim.
+DEFER severity=MED — plan-protocol section 3 "Rulings: only when a search of the record finds none; the search is quoted." — plan Questions 2 "Sheet rows: the phone summary rows do not jump to their option today (no scroll host)." and F9 "no jump yet (no scroll host), ReportBinding.tsx:329" — Question 2 rests on code evidence only, no quoted search of the decision record for an existing ruling on sheet-row jumps — quote the MORNING-DECISIONS search that shows no ruling, or the ruling that governs it.
+DEFER severity=MED — plan-protocol section 2 step D "red-first tests named, exact commands" — plan "refused by the pre-commit related run" and "their green is at the station" — no exact command is given for any of the four named test files, only prose names of runs — list the exact command per test file for the red run and the green run.
+DEFER severity=LOW — acceptance #3 "Close, a swipe down, a tap on the backdrop or the Android Back button closes it" — plan test list "Close, the sheet's onClose and Android Back each close it" — swipe down and backdrop close have no named red-first test — name one test asserting both paths, or cite the existing BottomSheet test that pins them.
+
+MET — acceptance #5 — plan TG4 "74 entries, summary 3 at this head; becomes −2 entries, summary 1" and E-GAP "168 rows, 139 gaps, 90 with a task at this head; becomes −2 each" — both owed rows leave the gap table by an explicit re-pin, not prose.
+MET — Scope 2 (refs, no copied value) — plan test "assertPage given a lot ref whose text differs (a copied value), each refused with RR-PAGE".
+MET — Scope 3 (pattern after task-522) — plan F6 "this card adds `[A-Z]{2}[.][0-9]+` after that" and section 0 "report-page.schema.json (task-522 rewrites :27)".
+MET — acceptance #3 (plain address while loading) — plan test "the bar address is a button only on a drawn page".
+MET — acceptance #4 (hidden option) — plan test "'8 Possibilities', and '7 Possibilities' with o2 hidden".
+MET — protected-files ruling (RR-0866 / RR-0867 item 1 sign-off) — plan C1 "Spec 135 FE-41 dated note" plus regeneration via the named generators only, no hand edit of the protected goldens.
+MET — acceptance #1 (box texts equal About this lot's) — plan F11 "The ref wins (FE-18; RR-0706 "They all get the same treatment even the About the Lot")" with the lot-part refs in Scope 1.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 3
+Rules met: none
+
+---
+⏱  102269ms (102.3s)
+📊 Tokens — total: 34781, input: 13385, output: 21396, reasoning: 20335

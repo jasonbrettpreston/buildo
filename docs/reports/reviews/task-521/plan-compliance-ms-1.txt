@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T02:17:45.607Z file_sha256=21a34ba32ab29389ae9771ea3ad41976bebbe73083b2753b8da948778f8e5436 prompt_sha256=a2a439fb532166f02a0689d85ed9b33e4da53142bb4755f5f550845215234099
+🔍 Lens review of docs/reports/reviews/task-521/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Increment objectives "Increment 1 adds the detached house core numbers only; cases are the 25 golden cases" — plan "the page gets a second column on the right with a sticky box", and Rulings "this card adds nothing to the path to a working report and blocks nothing on it" — a summary rail and phone sheet are neither core numbers (increment 1) nor clause-required refinements (increment 2), so the card sits outside both pasted increment objectives — fix: get the operator's word placing presentation cards in a later increment (or an increment-1 exception) before plan-lock.
+
+BUG severity=HIGH — AC#7 "Every named test went red, then green" — plan "The phone tests are outside the web related run. Their red is by reading, recorded in the same file." — red by reading is not a red run, so AC#7 is unmet for reportPage.behaviour.test.tsx and reportScreens.golden.test.ts, and the pasted note allows no deviation for red (only for review size) — fix: run both mobile suites red at the station before the code lands and store the failing output in docs/reports/red-evidence/MF-126/.
+
+DEFER severity=MED — AC#2 "Below 1100 px the web page is as before (one column, no box)" — plan "The root gains `min-[68.75rem]:grid-cols-[minmax(0,430px)_320px] gap-x-8 max-w-[782px]`" — gap-x-8 and max-w-[782px] carry no min-[68.75rem]: prefix, so they take effect below 1100 px where AC#2 requires the page unchanged, and the 375 px test checks only the column — fix: prefix both utilities and add a 900 px assertion that the root class string is unchanged.
+
+DEFER severity=MED — RR-0864 "If we need multipl cards - let's build it by section - summary, lot information, section 1 etc." — plan "lot.label and lot.value parts that point at About this lot's built parts F2, F3, F3.1, F3.2, F3.3 and F4", and Rulings "the orchestrator's reading recorded there, not the operator's words" — lot information content and its page-table roles are built inside the summary card on a reading only, crossing the section cut the operator gave — fix: record the operator's word for the box's home, or put the lot roles under the lot information card's section.
+
+DEFER severity=LOW — Files line "scripts/surfaces/_schema/surface-rule-map.json" — NONE — the Files line names surface-rule-map.json but no C0, C1 or C2 step writes or regenerates it, while RR.2 and OS.1 leave the owed list and the element-id pattern widens — fix: name its writer in C1 or drop it from the Files line by dated note.
+
+DEFER severity=LOW — Description layout "the address stays on one line in the bar" — plan "The bar button is flex-1 min-h-[44px] around the existing barTitle text (:52)" — once the bar title sits inside a flex-1 button nothing asserts the address still draws on one line at 375 px — fix: add a numberOfLines assertion for the bar title at 375 px in reportPage.behaviour.test.tsx.
+
+REJECT — FE-41 — the plan adds a dated note to a protected spec row so the wide-web rail sits under it — the pasted Implementation Note records the planner-check grounder's sign-off for protected-file edits by RR-0866 and RR-0867 item 1, and RR-0867 item 3 sets scope as what v3 draws.
+
+MET — AC#5 — plan "E-GAP report-schema.logic.test.ts:273-278: 168 rows, 139 gaps, 90 with a task at this head; becomes −2 each" — both owed rows leave in the one work commit.
+MET — AC#6 — plan "canaries a to f (mcfront-proof.infra.test.ts)" — kept green unchanged.
+MET — AC#4 — plan "'8 Possibilities', and '7 Possibilities' with o2 hidden" — hidden option out of list and count, and the null dash is About this lot's own.
+MET — AC#1 — plan "assertPage requires its text to equal that lot part's text" — box lot texts are refs, never copies.
+MET — Dependencies — plan "STOP if task-518 is not folded" with "Data sources: none new" — fold order and no data run as the card requires.
+MET — Scope 3 — plan "this card adds `[A-Z]{2}[.][0-9]+` after that" — two-letter ids admitted after task-522's widening.
+MET — Project objectives "we need one plan - we can only execute one plan" — plan "PLAN-521-v2" — one plan governs the card.
+MET — AC#7 size half — plan "Spec 137:209: about 80,000 characters per review part, two parts at most" — the review size clause is stated.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 35   Unmet: 2
+Rules met: none
+
+---
+⏱  90309ms (90.3s)
+📊 Tokens — total: 30532, input: 11619, output: 18913, reasoning: 17762

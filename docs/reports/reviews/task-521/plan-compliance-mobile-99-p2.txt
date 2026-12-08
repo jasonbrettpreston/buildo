@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T02:17:45.620Z file_sha256=ec2cfeb3315b625accd02e00e4b3c383c3d5edc7aaee2e76d5705470440f69d6 prompt_sha256=ec255079637d19ce8f377992304c54992bbde02bec2fc4d7c65e388fda5f65e8
+🔍 Lens review of docs/reports/reviews/task-521/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC#7 "Every named test went red, then green; the station suite passed" — PLAN-521-v2 §3 "The phone tests are outside the web related run. Their red is by reading, recorded in the same file" — the two phone test files are named by the card yet their red is asserted from reading, not from an observed failing run, and the "task-518 deviation 4 form" relied on is not pasted here — run reportPage.behaviour.test.tsx and reportScreens.golden.test.ts at the pre-C1 commit and commit the failing output to docs/reports/red-evidence/MF-126/summary-box-red.txt, or record the deviation ruling on this card.
+DEFER severity=MED — card Scope 4 "The summary's option-item markup is shared by the summary and the box" — PLAN-521-v2 §3 "the box (data-rail, no data-section) shows the heading, eight links #o1 to #o8" — no step names one option-item markup used by both draws and the ui test only counts the box's links, so a second copy can drift — name the shared option-item component in Scope 4 and assert in report-page.ui.test.tsx that the summary and the box render it.
+DEFER severity=MED — Spec 99 §10 "This spec is a dependency of: every future mobile WF that adds state, a store, or a router" — PLAN-521-v2 Scope 5 "ReportPageHost.tsx holds the sheet's open state" and its Dependencies line naming only task-518, task-519 and task-522 — the plan adds mobile state but does not carry Spec 99 as a dependency — add Spec 99 to the Dependencies line and say which pasted state rule the open flag satisfies.
+DEFER severity=LOW — AC#4 "A lot value with nothing stored shows the dash in the box, as in About this lot" — PLAN-521-v2 §6 trap 13 "a null lot value shows About this lot's own dash, never a sample" — the dash is stated as design only and no named test carries a null lot value — add a null-lot-value case to report-page.ui.test.tsx and the phone sheet test.
+DEFER severity=LOW — card Layout "Close and the bar button are 44 px targets" — PLAN-521-v2 §5 "Close uses the existing cancel class (:210)" and §3 "every box link is min-h-11" — the bar button and the box links are pinned, nothing pins the sheet's Close target — assert min-h-11 on the Close pressable in reportPage.behaviour.test.tsx.
+DEFER severity=LOW — AC#3 "Close, a swipe down, the backdrop or Android Back closes it" — PLAN-521-v2 §3 "Close, the sheet's onClose and Android Back each close it" — swipe down and backdrop are named by no step and no test, they ride on the shared sheet unasserted — add a swipe-down and a backdrop case, or record that the shared sheet's onClose covers both.
+DEFER severity=LOW — AC#1 "In the admin report preview (web target) at 1280 px, a sticky box on the right shows" — PLAN-521-v2 §3 "the class strings carry `hidden` and the `min-[68.75rem]:` forms" — the 1280 px observation is replaced by a class-string assertion and C2 records no preview check at that width — add a 1280 px capture to the C2 evidence or a page golden at 1280.
+MET — RR-0871 — PLAN-521-v2 Dependencies "task-518 folded (the parent); task-519 and task-522 fold before this card" — the card runs after its parent, as the ruling asks.
+MET — RR-0359 — PLAN-521-v2 Implementation Notes "No plan review has run on this text yet" and "the plan builds without either" — nothing is folded before the grounder rules on the two questions.
+MET — card Scope 3 — PLAN-521-v2 §3 "RR.2 and OS.1 pass; RR, R.2 and RRR.2 fail" — the element-id pattern admits two-letter ids after task-522's widening.
+MET — card Scope 2 — PLAN-521-v2 §3 "assertPage given a lot ref whose text differs (a copied value), each refused with RR-PAGE" — the built part is checked against the lot part's own text, so no value is copied.
+MET — AC#5 — PLAN-521-v2 §3 "168 rows, 139 gaps, 90 with a task at this head" — the two owed rows leave the gap table and the counts are re-derived at launch.
+MET — Spec 99 §10 out-of-scope files — PLAN-521-v2 Files line names no `mobile/src/store/*.ts`, no `mobile/app/**/_layout.tsx`, no `(onboarding)/*.tsx` — the plan stays outside the files §10 reserves to other WFs.
+REJECT — Spec 99 §9.4a and §9.8 (P0) — leaving the isFetching strip and the deep-equal-before-set unlanded — the list says "this Spec 99 only authorizes the work; it does not perform it", and `mobile/app/(app)/_layout.tsx:202` and `mobile/src/store/filterStore.ts:78` are not on this plan's Files line.
+REJECT — Spec 99 §9.15 — breaking the atomic-selector lint by adding component code — the sheet's open flag is host state, not a store read, and no zero-arg store read is added.
+REJECT — RR-0794 — showing both units in the box where v3 :1592 shows sq ft only — the pasted card requires the opposite: "each exactly the text About this lot shows".
+REJECT — RR-0867 item 3 — dropping the web shell, top bar and web options sheet from scope — the pasted card already excludes them: "The web address bar, top bar and tab bar, and a web options sheet."
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 1
+Rules met: none
+
+---
+⏱  129523ms (129.5s)
+📊 Tokens — total: 44008, input: 16047, output: 27961, reasoning: 26611

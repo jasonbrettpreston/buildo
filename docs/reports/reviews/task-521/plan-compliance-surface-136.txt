@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T02:17:45.617Z file_sha256=202a489621c7e48cc5bdc0d24519a4c07abcd96a88728e04086178b8c57e9f8f prompt_sha256=6fad178910cc02a0584415bde21d9968aa8483e385da3220bc59f013ed2e9fdc
+🔍 Lens review of docs/reports/reviews/task-521/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=CRIT — fe.41 "It shows at the top on every target; the wide-web rail is NOT in this row." — PLAN-521-v2 §1 "The dated note (C1) adds the rail and the phone sheet under RR-0867 item 3." — the rail and the phone sheet are built on a dated note this same plan writes in C1, with no operator words naming them; the card itself records RR-0871 as "the orchestrator's reading recorded there, not the operator's words" and RR-0867 item 3 is only "3. scope - yes", so a RULED clause that excludes the rail is being amended by the change it governs — fix: get an operator ruling (RR form) naming the rail and the phone sheet on task-521 before C1, or move both off this card and leave RR.2 and OS.1 in the gap table.
+
+BUG severity=HIGH — fe.34 "each part is one shown text bound to a declared field (the server-formatted string as sent; a number throws), a content:page text, or a ruled pending text" — Scope 3 "The element-id pattern of report-page.schema.json admits two-letter ids (RR.2, OS.1), added after task-522's widening." — the one page contract must also admit the new `from` key (closed to "lot") and the six new summary roles, and no step names that widening, so C1 would add parts the contract does not describe — fix: add a schema step for `from` and the six roles, fail-closed, with a RED plant for an unknown `from` value and an unknown summary role.
+
+DEFER severity=MED — fe.43 "See details opens as its own sheet on web and mobile, by a second CLOSED layout key details_view (inline or sheet) in report-layout.json" — §5 "the box is an `<aside data-rail aria-labelledby>` drawn `hidden` and, from `min-[68.75rem]:`, `grid sticky top-6 self-start`" — per-target placement (rail on web at 1100, sheet on phone) is hard-coded in components and report-layout.json is not on the Files line, against the closed layout-key pattern fe.43 sets — fix: add one closed layout key for the options placement and read it, or record why this placement is not a layout key.
+
+DEFER severity=MED — fe.07 "mobile, web, admin and PDF render the same declaration; parity compares each target's real output" — §5 "the four lot.* roles are listed as not drawn on the phone" — the phone then renders a different summary declaration from web, and no pasted clause authorises a per-target omission of declared parts — fix: keep the lot rows out of the summary section on every target (About this lot already carries them) or get a ruling for the phone omission.
+
+DEFER severity=MED — fe.61 "Every MaxBLD web page draws from ONE class table, and it is Daylight (the report-* tokens of globals.css)" — §5 "Box look (v3 :271-277): card, rounded 24, padding 20, the card shadow; headings 12/16 semibold uppercase in the soft text colour" — the look is written as raw values plus new arbitrary classes (`min-[68.75rem]:grid-cols-[minmax(0,430px)_320px]`, `max-h-[calc(100vh-48px)]`) with no report-* token named, so the one class table is not shown to be used — fix: name the report-* token class for each look value in §5, as the rest of the report page does.
+
+DEFER severity=MED — fe.41 "the heading is a content template filled with the count of items (a derived value, server-built)" — "Kept green, unchanged: ... :208-219 (summary links and \"8 options\")" beside the new "{count} Possibilities" — one count is shown on the same page under two names, "8 options" and "8 Possibilities", and no pasted clause authorises two count headings — fix: fill a single heading text used by both places, and re-pin the "8 options" test.
+
+DEFER severity=LOW — fe.44 "The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths ... the default is imperial" — F11 "v3's box (:1592) shows sq ft only and metres only. The ref wins (FE-18; RR-0706 ...)" — the box shows both units joined by "·" with no toggle, while the ruled default is one unit and the units card is out of scope — fix: show the default (imperial) part only, or record a dated deviation with the operator words that allow the joined form.
+
+MET — fe.41 — PLAN-521-v2 Scope 1 "list.heading, content summary.possibilities \"{count} Possibilities\", filled with the same count as the summary heading" — heading is a content template with a server-built count, and the hidden-option case is pinned ("7 Possibilities" with o2 hidden).
+MET — fe.18 — Scope 2 "In the built page it is an ordinary ref part (no new key)" and Scope 1 "so no value is copied (FE-18)" — lot values are refs into the lot section's built parts, no new key in the built page.
+MET — fe.57 — §5 "Close and the bar button are 44 px targets" / "the bar button is flex-1 min-h-[44px]" and the UI test "every box link is min-h-11".
+MET — fe.15 — Acceptance #6 "Canaries a to f pass (fe.15)" and C1 "Kept green, unchanged: ... canaries a to f (mcfront-proof.infra.test.ts)".
+MET — fe.45 — §4 "The sheet's open flag is screen state in ReportPageHost" and §1 "device state may stay client-side": open state is device state, values are server-projected.
+MET — fe.36 — "The sheet is disclosure; the box links are hash routes", with the two close actions in SurfaceRenderer, no view swapped by state.
+MET — fe.33 — Scope 5 "accessibilityHint \"Show all options\"" with the pin "SCREEN_CONTENT_KEYS, which gains options.hint": every new string comes from content.
+MET — fe.09 — C1 "Spec 135 FE-41 dated note" with "The lock stays report-page.logic.test.ts": the register row keeps a resolving Lock column.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 2
+Rules met: fe.05, fe.06, fe.09, fe.10, fe.15, fe.16, fe.18, fe.29, fe.30, fe.33, fe.36, fe.45, fe.55, fe.56, fe.57
+
+---
+⏱  80924ms (80.9s)
+📊 Tokens — total: 36858, input: 20870, output: 15988, reasoning: 14459

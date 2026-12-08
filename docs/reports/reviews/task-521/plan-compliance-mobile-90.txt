@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T02:17:45.618Z file_sha256=860951f73e9c6959d595b94ead02d92d5069f475542a36c08fe38e00e5f532e0 prompt_sha256=45c239602670ed3e1457c0d58cdd12e1c82b10e69e7f276787290e04658f77dc
+🔍 Lens review of docs/reports/reviews/task-521/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 90 §9 "Touch targets for all interactive elements MUST be a minimum of `44px` by `44px`." — plan §5 "Close uses the existing cancel class (:210)" — the phone sheet's Close control gets no 44 px step and no named test, only reuse of an existing text-cancel class, while the bar button beside it does get min-h-[44px]; the card's own line "Close and the bar button are 44 px targets" is therefore unmet for Close — pin min-h-[44px] and a min width on the Close pressable and state the 44 px assertion in the golden layout check (backProps(true, null, true)).
+
+BUG severity=MED — Spec 90 §2 "Tablet (iPad/Android): UI must be responsive. Use NativeWind breakpoints (e.g., `md:flex-row`) to convert stacked mobile cards into side-by-side or grid layouts." — plan Description "Tablet (phone app): the same sheet." — the plan keeps the 375 px geometry unchanged on tablet and names no NativeWind breakpoint anywhere for the sheet or the report content, so the responsive clause has no step — name the md: behaviour for the sheet (bounded width or side region) or record a dated exception on the card.
+
+BUG severity=MED — RR-0867 item 3 "scope = what v3 draws plus later rulings" — plan §6 "the web options sheet route #options (:2131-2137) ... the bar's "Option N of 8" while scrolling (:2125-2129). No gap row and not in the page table: gaps with no home, named for the board." — four v3-drawn items (web shell, #options sheet, "Option N of 8", the 688/736 px columns) are left unbuilt and kept out of the gap table on the card's own "Not in scope" list, and no later operator ruling pasted narrows that scope — obtain a dated operator ruling narrowing scope, or add gap rows for the dropped v3 items.
+
+BUG severity=MED — card layout "the address stays on one line in the bar" — plan §5 "The bar button is flex-1 min-h-[44px] around the existing barTitle text (:52)." — barTitle is wrapped in a flex-1 pressable with no single-line constraint named, and the 375 px case is named only as "a 375 px case in the reportChecked.behaviour.test.tsx:77 form" without saying it asserts one line — pin numberOfLines={1} on barTitle and state that assertion in the 375 px case.
+
+DEFER severity=LOW — card AC #3 "Close, a swipe down, the backdrop or Android Back closes it" — plan §3 "Close, the sheet's onClose and Android Back each close it" — neither the swipe-down gesture nor the backdrop tap is a named case; both are assumed to fall through onClose — name both in reportPage.behaviour.test.tsx or record that the inherited BottomSheet handlers cover them.
+
+DEFER severity=LOW — card AC #4 "A lot value with nothing stored shows the dash in the box, as in About this lot." — plan §4 "a null shows the dash" — no named test exercises a null lot value in the box; the ref-by-identity mechanism implies it but nothing pins it — add a null-lot-row case to report-page.logic.test.ts or report-page.ui.test.tsx.
+
+DEFER severity=LOW — Spec 90 §14 "Tactile Feedback: Use `expo-haptics` on major interactions." — plan §3 "the press opens the sheet (testID report-options)" — no haptic is named on the bar press or on Close — add one expo-haptics call at sheet open, or record why the disclosure press is not a major interaction.
+
+REJECT — RR-0871 "The summary box and the phone sheet moving to this card is the orchestrator's reading recorded there, not the operator's words." — the card is accused of building two surfaces on an orchestrator's reading alone — RR-0864 "let's build it by section - summary, lot information, section 1 etc." together with RR-0794 (v3 approved) and RR-0867 item 3 put the summary section's v3 content in scope whatever the assignment route.
+
+MET — Spec 90 §3 "MUST NOT perform complex data mutation, geographic PostGIS math, or algorithmic sorting" — plan §4 "Lot size, Frontage × depth and Zone are refs to the lot section's parts" — the box and sheet render server-built parts, no client computation added.
+
+MET — Spec 90 §7 "All Zustand stores, MMKV blobs, TanStack Query keys, and cross-layer bridges MUST conform to Spec 99" — plan §4 "The sheet's open flag is screen state in ReportPageHost: it starts closed on every visit (Spec 99) and is never persisted." — disclosure state is host-local and not persisted.
+
+MET — Spec 90 §13 "Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema" and §7 "The Next.js `src/app/api/*` routes are the absolute source of truth" — plan F5 "Hence `from` lives in the page table only, and the built part is a plain ref." — no new response key, lookup strict parse unchanged.
+
+MET — Spec 90 §9 44 px (box links) — plan §3 "every box link is min-h-11" — the web box links are pinned at 44 px by a named test.
+
+MET — Spec 90 §5 "NO Inline `renderItem`" — plan §5 "The list is a ScrollView with a new class `max-h-[60vh]`" — no FlashList/FlatList renderItem is added by this card.
+
+MET — Spec 90 §2 dated note 2026-11-30 "the MaxBLD phone app is Daylight only" — plan §5 "the host's BottomSheet with the existing backdrop and colours" — no new theme values are introduced, existing light values are reused.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 7
+Rules met: none
+
+---
+⏱  58072ms (58.1s)
+📊 Tokens — total: 27609, input: 15682, output: 11927, reasoning: 10586

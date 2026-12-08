@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-08T02:17:45.622Z file_sha256=bb307f8385f0a0e1cea15146dd2c20b8bc5e4610d09e2fd042435af27475810a prompt_sha256=beac49d6f94b7274dde64578cc6ab7c81a37b2c62073c5512bb2392f371ae0aa
+🔍 Lens review of docs/reports/reviews/task-521/context-r1.md (model: deepseek-reasoner)
+
+```
+BUG severity=HIGH — Plan Question 1 "If no, the bar shows the address with the spoken hint only." vs design "the address in the top bar becomes a button (v3 :1079)" and "While the report is still loading, the address is plain text." — on a drawn report the address looks exactly like the loading screen's plain text, so a sighted person has no cue that it opens the options sheet, and v3's down chevron beside the address (:1079) is dropped by default — answer Question 1 yes and build the down chevron beside the address on drawn pages only, with the address alone on loading
+DEFER severity=MED — Plan F3 "summary.heading reads "{count} options" (report-presentation.json:378); v3's box and sheet read "8 Possibilities" (:1587, :2082)" — at 1280 px one screen shows the same eight options as "8 options" at the top and "8 Possibilities" in the box, two names for one list 430 px apart — named in section 6 as not built; the design's cover draws no heading, so the top label is a built invention standing beside a design label
+DEFER severity=MED — Plan section 6 "With no drawn option the summary, and with it the box, is left out (the existing rule at core.ts:588). About this lot still shows." — on a report that draws no option the whole wide-web rail vanishes, so the person loses This lot (Lot size, Frontage × depth, Zone) in the rail even though those values exist, and the page changes shape for that lot alone — the This lot rows do not depend on options; design silent on a zero-option report
+DEFER severity=LOW — Plan Question 2 "the phone summary rows do not jump to their option today (no scroll host). Should the sheet rows match that for now (text rows, Close to return)" — a tap on a phone sheet row does nothing, while this card's web box rows are links to #o1 to #o8, so the same list behaves differently by target with no visible cue — design silent on phone row taps; Question 2 asks, and Close, backdrop, swipe and Back all return
+DEFER severity=LOW — Plan section 6 "v3 web shell (address bar below 768 :1079, top bar from 768 :250, tab bar), the web options sheet route #options (:2131-2137)" — on web between 768 and 1099 px the person gets neither v3's top bar nor the options sheet, so the design's sheet has no home in that band and only the summary lists the options — named as not built with a reason; the summary stays, so no dead end
+DEFER severity=LOW — Plan section 5 "Close uses the existing cancel class (:210)" vs design "Close and the bar button are 44 px targets" — cannot see from the plan that Close reaches 44 px; the bar button is pinned "flex-1 min-h-[44px]" but Close's height rests on a class the plan does not state — fe.57 wants 44 px; one test on the drawn Close settles it
+REJECT — Plan F11 "v3's box (:1592) shows sq ft only and metres only. The ref wins (FE-18; RR-0706" — the box shows "3,057 sq ft · 284 m²" where the design's box shows one unit — the row must equal About this lot by FE-18 and the operator ruled the same treatment for About the Lot (RR-0706, report-page.json:2), so the departure is ruled, not drift
+```
+
+VERDICT: FAIL on the person's experience
+States checked: web preview at 1280 with box drawn, 1100+ sticky scrolled, 768 to 1099, below 768, preview before the summary draws, phone loading (address plain), phone drawn bar closed, sheet open, sheet closed by Close, backdrop, Android Back, swipe down, tablet, hidden option, all options hidden, null lot value dash, repeat visit (sheet starts closed)
+Dead ends found: 0
+
+---
+⏱  60525ms (60.5s)
+📊 Tokens — total: 40196, input: 28421, output: 11775, reasoning: 10884

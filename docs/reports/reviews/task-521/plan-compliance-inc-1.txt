@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T02:17:45.615Z file_sha256=6b5663fc64819c48b8790ade69204860a56a6c62bdce68b8e730192797183ce0 prompt_sha256=f582d767cf7fa654b05641710d29fc00ef9d76d6b7058245a3a5411c33ed7bb4
+🔍 Lens review of docs/reports/reviews/task-521/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR.1 "| RR.1 | Right rail (desktop, 1100 px and wider): summary list of the options | main | NOT-BUILT | MF-83 GAP.1 |" — plan scope 4 "the right-hand box at 68.75rem (1100 px) and wider, drawn from the summary parts" — the box's one-row-per-option list is exactly RR.1's pasted element, yet the card declares "Element ids delivered: RR.2, OS.1" and the pins retire two rows, so RR.1 gets built while its owed row stays — add RR.1 to the delivered ids, retire its owed entry and re-derive TG4/E-GAP at minus three, or record which card owns RR.1
+BUG severity=HIGH — acceptance #7 "Every named test went red, then green; the station suite passed" — plan C1 "The phone tests are outside the web related run. Their red is by reading, recorded in the same file" — the four named phone tests never go red by running, so criterion #7 is unmet as written — run the phone test groups red before C1 lands, or paste on the card the deviation ruling the plan is leaning on
+BUG severity=MED — OS.1 "| OS.1 | Options sheet (phone, route #options) | main | NOT-BUILT | MF-83 |" — plan scope 5 "ReportPageHost.tsx holds the sheet's open state, using the existing bottom-sheet pattern" — the pasted element names a #options route, the plan delivers host state only, with no address — give the phone sheet the #options address on the R+4 detail-sheet pattern, or record a dated ruling that #options is web-only and amend the OS.1 wording
+BUG severity=MED — scope 1 "The summary vocabulary gains those six roles." — plan "TG4 report-page.logic.test.ts:158-162: 74 entries, summary 3 at this head; becomes −2 entries, summary 1" — six parts are added to the summary section, so its entry count cannot fall from three to one — state the expected count as three minus the two owed rows plus the added parts, re-derived at launch
+BUG severity=MED — F3 "| F3 | Frontage × depth (page, every scenario) | main | NOT-BOUND | GAP.5 | BUILT-NO-DATA |" — plan scope 1 "point at About this lot's built parts F2, F3, F3.1, F3.2, F3.3 and F4" — F3.1, F3.2 and F3.3 appear nowhere in the pasted element table and F3 itself is NOT-BOUND, so the assertPage text equality has no defined source part — name the label and value parts that carry the frontage × depth row and confirm each is built, or drop the sub-ids
+DEFER severity=MED — acceptance #4 "A lot value with nothing stored shows the dash in the box, as in About this lot." — plan trap 13 "a null lot value shows About this lot's own dash, never a sample" — no named test exercises a null lot value in the box, only a trap statement and the ref mechanism — add a null Lot size case to report-page.logic.test.ts or the box UI test
+DEFER severity=LOW — acceptance #3 "Close, a swipe down, the backdrop or Android Back closes it" — plan "Close, the sheet's onClose and Android Back each close it" — swipe down and backdrop appear in no plan step and no test, only implied by the reused BottomSheet — name the BottomSheet props that fire on swipe and backdrop and assert each in reportPage.behaviour.test.tsx
+DEFER severity=NIT — card layout "the address stays on one line in the bar" — plan "The bar button is flex-1 min-h-[44px] around the existing barTitle text (:52)" — no step pins the address to one line — state barTitle's single-line prop (or add numberOfLines={1}) in scope 5
+REJECT — RR-0864 — accused of folding the lot information section into the summary card via the This lot refs — not a real issue: RR.2 is the pasted right-rail "This lot" element retagged to this card, and every lot value is a ref with no copied text
+MET — FE-41 — plan scope 1 "matched by role and element id, so no value is copied (FE-18)" — every item stays a reference and the summary stays at the top at every width
+MET — fe.18 — plan F5 "In the built page it is an ordinary ref part (no new key)" — refs only, no new field
+MET — fe.31 — plan section 5 "the host's BottomSheet with the existing backdrop and colours" — existing components, bindings and the shared summary markup are reused
+MET — fe.34 — plan F5 "Any new key in the built page would break every lookup" — one page contract kept, `from` lives in the page table only
+MET — fe.36 — plan "The sheet is disclosure; the box links are hash routes" — local state is disclosure only and the bar button carries the hint "Show all options"
+MET — fe.45 — plan section 4 "The sheet's open flag is screen state in ReportPageHost" — device state stays client-side and is never persisted
+MET — fe.57 — plan "every box link is min-h-11" and "The bar button is flex-1 min-h-[44px]" — 44 px targets named for the box links and the bar button
+MET — acceptance #2 — plan F1 "the cover summary (:1087) shows at every width" with the "hidden" and "min-[68.75rem]:" forms — one column below 1100 px, summary at the top at every width
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 27   Unmet: 8
+Rules met: FE-41, fe.18, fe.31, fe.34, fe.36, fe.45, fe.57
+
+---
+⏱  100612ms (100.6s)
+📊 Tokens — total: 36607, input: 15369, output: 21238, reasoning: 19900
