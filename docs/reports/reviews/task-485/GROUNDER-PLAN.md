@@ -137,4 +137,4 @@ regression#11 CONFIRMED mobile/src/constants/reportPage.ts:112 "optionTop: 'gap-
 regression#12 CONFIRMED src/app/api/admin/media/types.ts:46 "export const MediaDeleteMetaSchema = z.object({ object_removed: z.boolean() });" LOW because one flag covers several objects; fold F12 sets object_removed false if any removal fails, logs each at stage media_delete_remove, and writes one media_delete audit row per blueprint.
 regression#13 CONFIRMED src/lib/surfaces/report-images/select.ts:21 "const PLACEHOLDER = /[{}]/;" LOW because an alt with a brace blanks a whole key; fold F12 adds a pattern to the alt request property that refuses braces, pinned in media-contract.logic.
 regression#14 CONFIRMED src/lib/supabase/admin.ts:31 "createSupabaseJsClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, secretKey, {" LOW because ruled once at integration#11 (fold F8).
-Plan: task-485 sha256:6380028294a5
+Plan: task-485 sha256:f393ecfe5edc
