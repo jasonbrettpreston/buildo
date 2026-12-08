@@ -102,7 +102,7 @@ describe('MB-86 golden-25 cost answer key (blind seat, plan v2 §5.1)', () => {
     const other = got.filter((g) => !keyLines.has(g.line));
     expect(onKey.map((g) => `${g.parcel_id}|${g.line}`).sort()).toEqual(KEY.rows.map((k: Json) => `${k.parcel_id}|${k.line}`).sort());
     // task-79: the 16 new lines have no stored row in the 25-lot fixture; the key file stays byte-equal.
-    expect(other).toHaveLength(25 * 16);
+    expect(other).toHaveLength(25 * NEW_ROWS.length);
     expect(new Set(other.map((g) => g.line))).toEqual(new Set(NEW_IDS));
     for (const g of other) expect({ status: g.status, reason: g.reason, total: g.total }, `${g.parcel_id} ${g.line}`).toEqual({ status: 'not_evaluated', reason: 'no_area_row', total: undefined });
   });
@@ -338,6 +338,10 @@ describe('task-79 Part H: the other roof form of Options 3 and 4 (RR-0631, RR-07
   });
   it('H2 house_with_secondary_suite gfa_pitched_m2 200 m2 on FB = $968,800.00', () => {
     const l = run([row('house_with_secondary_suite', 'gfa_pitched_m2')]).lines['scenario:house_with_secondary_suite/gfa_pitched_m2'];
+    expect(l).toMatchObject({ status: 'computed', total: 968800, area_confidence: 'high', rate_inputs: { archetype: 'FB' } });
+  });
+  it('H4 house_with_secondary_suite gfa_flat_m2 200 m2 on FB = $968,800.00', () => {
+    const l = run([row('house_with_secondary_suite', 'gfa_flat_m2')]).lines['scenario:house_with_secondary_suite/gfa_flat_m2'];
     expect(l).toMatchObject({ status: 'computed', total: 968800, area_confidence: 'high', rate_inputs: { archetype: 'FB' } });
   });
   it('H3 a not_buildable pitched row keeps its reason and has no number', () => {

@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords79'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T20:20:00Z'
+updated_date: '2026-12-08T20:21:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -470,4 +470,6 @@ Dated note 2026-12-08 (RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-
 2026-12-08 output review round 1 outputs (lane mcrecords79): out-code-review-p1.txt (5 findings) and out-code-review-p2.txt (6 findings), both VERDICT: PASS on code correctness; 11 findings, 0 CRITICAL, 0 HIGH, 1 MED, 8 LOW, 2 NIT, listed untriaged in docs/reports/lanes/2026-12-08/mcrecords79/FINDINGS.md. Grounder owed: a separate grounder rules every finding in GROUNDER.md before any fold (RR-0359).
 
 2026-12-08 output grounder (lane mcrecords79): the separate grounder Sonnet-Rule-OG79, launched by the orchestrator, ruled the 11 round 1 findings at 67d8f4488: 2 CONFIRMED (out-code-review-p2#5 LOW, out-code-review-p2#6 NIT), 9 REJECTED (the MED out-code-review-p1#1 rejected: scripts/lib/parcel-cost.js:581 coerces the rate confidence with ?? null). Its file is saved byte for byte as docs/reports/lanes/2026-12-08/mcrecords79/GROUNDER.md by rule-lists.mjs save-report (sha256 c1cf3a54f540..., 8,262 bytes). Both folds are test-only, in src/tests/parcel-cost-scenario.logic.test.ts.
+
+2026-12-08 round 1 folds (lane mcrecords79), test-only, as GROUNDER.md rules them: out-code-review-p2#5 (LOW) an H4 case prices scenario:house_with_secondary_suite/gfa_flat_m2 on FB, 200 m2 = $968,800.00, area_confidence high; out-code-review-p2#6 (NIT) the key test count reads 25 * NEW_ROWS.length. Nothing the grounder rejected is folded. The H4 case is coverage on green code: it passes now; the proof of the lock is the structural and parity tests.
 <!-- SECTION:NOTES:END -->
