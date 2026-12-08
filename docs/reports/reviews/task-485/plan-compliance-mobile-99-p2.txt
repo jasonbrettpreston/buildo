@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T02:26:40.929Z file_sha256=f09652ac102fa71c63741d3833f946a8b96493d292205fc27354066887bc21e7 prompt_sha256=c2af29dce77b462fa43612e296b508d7c36b7a5dcb5b10531366ede54f5aeb24
+🔍 Lens review of docs/reports/reviews/task-485/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 126 §4 item 4 "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" — PLAN-485-v3 §3 "Phone: SurfaceRenderer COMPONENTS and bindings.json mapping.mobile.REPORT gain `Image` (reading (d))" — the new mobile component kind and binding rest on a reading of MF-38 O-1 b whose text is not in the pasted context, and §0 states "No new-kind ruling under Spec 126 §4 item 4" is claimed, so the required operator ruling is nowhere shown — paste the MF-38 O-1 b ruling verbatim or obtain the operator ruling, or draw the picture through the existing `${id}-picture` view so no new component kind or binding is added.
+DEFER severity=MED — AC #6 "Today's uploads still insert" — PLAN-485-v3 §3 "FROM media_assets WHERE kind = 'report_image' AND role = 'main'" — an insert that omits role stores NULL and is then invisible to this strict predicate, and the plan states no insert default for role and no test for a role-omitting upload — state that the 341 column is NOT NULL DEFAULT 'main' (or read with COALESCE(role,'main') = 'main') and add an arm that inserts with no role and reads it as main.
+DEFER severity=MED — AC #4 "The phone app and the web page draw the same chosen picture in a 204 px box and in the summary tile" — PLAN-485-v3 trap 8 "readOrComputeLot returns NOTHING while MAXBLD_WEB_LIVE is false (report-record.ts:146)" — the only stated carrier of picture_facts is the LotOutcome returned by readOrComputeLot, so while the flag is false the phone app receives no images and the phone half of AC #4 cannot hold, and the plan does not state the flag value for the phone path — state the flag state for the phone build, or carry picture_facts on the mobile page path independent of the flag, with a test for each.
+DEFER severity=MED — AC #2 "a sixth place and a link to a non-concept are refused with a message" — PLAN-485-v3 §2 "A trigger refusal returns 409 NOT_A_CONCEPT; a taken place returns 409 POSITION_TAKEN." — the plan supplies status codes only and adds only "the confirm sentence" to the F08 content, with no user-visible message text for either refusal — name the refusal strings in the F08 content and assert them in admin-media.infra.
+DEFER severity=LOW — AC #6 "the page table, response fixtures and page goldens are otherwise unchanged" — PLAN-485-v3 trap 5 "no response fixture, page golden or landing fill moves" against C4 "the five props goldens, which gain the summary tile" — the plan both promises no page golden moves and rewrites five props goldens, so the AC's otherwise unchanged cannot be checked as written — list the golden files that move and confirm each moves only to add the summary tile.
+DEFER severity=LOW — card Scope 3 "One indexed read of the main rows" — PLAN-485-v3 §3 "WHERE kind = 'report_image' AND role = 'main' AND scenario_key = ANY($1)" — no index on (kind, role, scenario_key) is named or shown to survive after 341, so indexed is asserted and not established, and an added index is a migration that RR-0477 puts on its own card — name the index the read uses, or state that the index is a migration on its own card.
+MET — RR-0920 (d) "yes picture card concept carousel and see blueprint can move to a new card - ensure it runs right after and is labeled with the right lane and priority" — PLAN-485-v3 §5 — task-525 gets ordinal 1013, LANE-REPORT, priority high, depends on task-485, and runs right after this card.
+MET — RR-0874 "Maximum five" — PLAN-485-v3 §2 — "blueprint: position 1 to 5, the bound of 341's CHECK".
+MET — RR-0877 "Corner lot would come first" — PLAN-485-v3 §2 — main rule_keys [corner, storeys, frame], corner matched before storeys.
+MET — RR-0915 "just phone and desktop" — PLAN-485-v3 §2 — "frames = {ids [phone, desktop], page phone}".
+MET — AC #7 "NO TASK: side-elevation drawing part kind unruled (task-497 card :62; Spec 126:75)" — PLAN-485-v3 §5 — C4 writes the exact tag text for VIEW-S and keeps it off task-525.
+MET — AC #3 "never another storey count" — PLAN-485-v3 §4 — "a lot whose fitted storeys are 3 never gets the 2-storey picture".
+MET — AC #5 "A picture failure never fails the report" — PLAN-485-v3 §3 — "A database or signing error is logged and gives {}".
+MET — mobile-99 §10 Out-of-Scope Files "All `mobile/src/store/*.ts`" — PLAN-485-v3 Files — no file under mobile/src/store, mobile/app/**/_layout.tsx, mobile/app/(onboarding), useUserProfile.ts or stateDebug.ts is touched.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 6
+Rules met: none
+
+---
+⏱  178388ms (178.4s)
+📊 Tokens — total: 63826, input: 23860, output: 39966, reasoning: 38747

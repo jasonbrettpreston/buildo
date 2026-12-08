@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-08T02:26:40.917Z file_sha256=6f7f91cc499844e0e5be924463d120e6892a80971f47ee4f08d87fe01b22be8c prompt_sha256=be76cd0d48aa40510cbf1a726d425d6344df24d90c0c2e5a2457a9102375fbad
+🔍 Lens review of docs/reports/reviews/task-485/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 10.3 API Route Discipline "Business logic belongs in `src/lib/`, not in route handlers." — plan §2 "The server builds the rule in rule_keys order and never takes client JSON for it." — rule derivation, role derivation from kind and the duplicate-check SQL are all planned inside route.ts, so the clause is unmet — extract a buildRule/buildMediaRow function into src/lib/media/ and have the upload handler only validate, call it, and return.
+BUG severity=HIGH — 2.1 The "Unhappy Path" Test Mandate / 11 "Unhappy-path test cases listed: 400, 404, 500 (§2.1)" — plan §4 C1 "a main picture without storeys gives 400; a blueprint at place 6 gives 400; a link to a non-concept gives 409" — no 500 case and no forced deepest-layer failure is planned for the two modified admin routes, so the mandate is unmet — add a test that makes the INSERT or trigger throw and asserts a 500 with a human message and no raw err.message.
+BUG severity=MED — 10.2 "If a `src/lib/` module is imported by both API routes and frontend components, any modification requires `npx vitest related` to verify no API regression." — plan §3 "project.ts: projectStoredPage also returns `picture_facts` (pictureFactsOf of its lot and rows)." — read-stored.ts, project.ts, select.ts and src/lib/media/contract.ts are modified with no vitest related step planned — add `npx vitest related` for each modified shared module to the C4 gates.
+BUG severity=MED — 10.3 "New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route." — plan §2 "request_schema gains role (main | concept), corner, storeys (an integer, at least 1), frame, lot_size_band and concept_asset_id." with the interface kept at "src/app/api/admin/media/types.ts" — the request/response contract stays route-local — define the interfaces in src/lib/media/types.ts and import them into the route and list module.
+DEFER severity=MED — 12.11 Footgun Lint Gate "silent-catch-fallback — bans `try/catch { return [] / null / emptyResult() }`." — plan §3 "A database or signing error is logged and gives {}." — the planned catch returns an empty record inside src/lib, which is the banned shape unless suppressed — plan the `// ast-grep-disable-next-line silent-catch-fallback` line with its one-line justification, or return a typed result the caller maps.
+DEFER severity=LOW — 11 "375px viewport test in test plan" — plan §4 C3 "report-page.ui: the box is h-[204px]; the summary tile shows the image, aria-hidden with alt "", or an empty tile" — the 375 px layout is described in §6 but no viewport assertion appears in the test plan — add a 375 px case to report-page.ui.test.tsx covering the 204 px box and the 76 × 54 tile.
+DEFER severity=LOW — 5.1 "You MUST always import typed factories from `src/tests/factories.ts`." — plan §4 C1 "a new arm (h) inserts each role through the route" — role, concept_asset_id and frame values enter the tests but no factories.ts update is planned — add the new fields to the media_assets factory and use it in the db arms.
+REJECT — 4.1 Route Guarding — adding mutating admin paths (rule INSERT, blueprint-first delete) without restating the guard — the plan keeps the lock "401 and 403 are unchanged" and the source scan already pins verifyAdminAuth as the first statement.
+MET — 5.3 Red-Green Test Cycle — plan §5 "C1: the admin and chooser tests, red. Evidence goes to docs/reports/red-evidence/MF-129/." — failing tests precede green code in C1→C2 and C3→C4.
+MET — 5.5 Test-Layer Map (parity battery) — plan trap 2 "Generated outputs and their generators:" — every generated artifact names its generator command.
+MET — 4.1 admin audit in the mutation's transaction — plan §2 "a concept's blueprints are locked with FOR UPDATE and deleted first, one audit row each, then the concept."
+MET — 4.2 Parameterization — plan §3 "SELECT asset_id, scenario_key, rule, position, alt, mime FROM media_assets WHERE kind = 'report_image' AND role = 'main' AND scenario_key = ANY($1) ORDER BY scenario_key, position" — bound parameters, no concatenation.
+MET — 12.10 Real-DB Integration Tests — plan §4 "the arms count goes from 7 to 8." — the db replay arm covers the new role inserts on the test stack.
+MET — 6.1 logError Mandate — plan §3 "An ImageSelectError on one key is logged with logError, and that option gets no picture."
+MET — 2.3 Assumption Documentation — plan §3 "a value that is not a finite number becomes null" — no non-null assertion on unvalidated nested values.
+MET — 4.3 Frontend Security (no secret in client) — plan §3 "It is its own narrowly scoped server factory." — the secret key stays in src/lib/supabase, pinned by the new security test.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 18   Unmet: 6
+
+---
+⏱  57970ms (58.0s)
+📊 Tokens — total: 39849, input: 27543, output: 12306, reasoning: 11073

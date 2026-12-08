@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T02:26:40.933Z file_sha256=42d162bfd2b655e2fe1207fdcf48817a61af653f2e8607f0aa9dc29cff764c43 prompt_sha256=6298512fdd6c03999f3677117fd6195932f469ff087fbd37344d3b3e52e2a706
+🔍 Lens review of docs/reports/reviews/task-485/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 126 §4 item 4 "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" — plan §0 reading (d) "the card adds `Image` to the closed mobile COMPONENTS table (SurfaceRenderer.tsx:31) and to bindings.json mapping.mobile.REPORT, read as covered by MF-38 O-1 b. No new-kind ruling under Spec 126 §4 item 4 ... is claimed." — a new component kind and a new binding are built on a reading, with the ruling expressly not obtained — get the operator ruling (or draw with a ruled kind) before C3/C4, and drop the "no ruling claimed" justification.
+
+BUG severity=HIGH — task card acceptance #6 "Today's uploads still insert and read 'main'; the page table, response fixtures and page goldens are otherwise unchanged" — plan §3 "request_schema gains role (main | concept), corner, storeys (an integer, at least 1), frame, lot_size_band and concept_asset_id" with §4 "a main picture without storeys gives 400" — the plan never states what an upload that names no role reads as (server default) nor that the rows migration 341 already holds carry role 'main', while the read is "WHERE kind = 'report_image' AND role = 'main'" — state the server default role = 'main', whether storeys is optional, and add a no-role insert arm plus a check that pre-existing rows read main.
+
+BUG severity=MED — Spec 98 §5 dated note 2026-11-24 (task-462) "the phone typecheck and phone tests also run before every push, as steps `mobile-typecheck` and `mobile-tests` of `.husky/pre-push-checks.sh`" — plan section 5 "Gates and board settings" lists only "Launch gate: task-502 is folded", "Migration 341 on dev has run", "Board settings" — the card changes mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/constants/reportPage.ts and mobile/__tests__, yet neither pre-push phone step is named in any commit gate — add `mobile-typecheck` and `mobile-tests` to the C1 to C4 gate list.
+
+BUG severity=MED — Spec 98 §5 dated note 2026-11-29 (task-467) "a phone build counts as built with no local patch only when it is made in a fresh worktree that never held mobile/ios ... the sha256 list of the files under mobile/ios ... taken before and after pod install and the simulator build shows no difference" — task card acceptance #4 "The phone app and the web page draw the same chosen picture in a 204 px box and in the summary tile", plan §4 "mobile reportPage.behaviour: the Image's accessibilityLabel is the alt" — the phone half of #4 is evidenced only by Jest, with no build step and no fresh-worktree sha256 proof named — add the fresh-worktree prebuild, pod install and simulator build proof as the phone gate for #4.
+
+BUG severity=MED — task card acceptance #6 "the page table, response fixtures and page goldens are otherwise unchanged" — plan trap 9 "The five props goldens are rewritten in C4 by the lane's scratch run of reportProps(view)" against its own trap 5 "so no response fixture, page golden or landing fill moves" — the plan rewrites five props goldens and denies any golden moves in the same document, with no card clause authorizing the rewrite — name the single cause (the A4 removal) and reconcile trap 5 with C4, or drop the props-golden rewrite.
+
+DEFER severity=LOW — Spec 98 §2.2 Step 3 "tests must run against production-volume data" — plan trap 8 "pictures: media_assets main rows ... rows exist only after the operator's upload" — no step verifies the 204 px box and the summary tile against a real uploaded picture before close, so acceptance #4 is proven on fixtures only — add a post-upload look at one real main row (phone and summary tile) before the close.
+
+MET — task card acceptance #3 — plan §4 "a lot whose fitted storeys are 3 never gets the 2-storey picture; a corner lot gets the corner set" — storey and corner selection are pinned by tests, not by comments.
+
+MET — task card acceptance #5 — plan §3 "An ImageSelectError on one key is logged with logError, and that option gets no picture. A database or signing error is logged and gives {}" — the failure path is isolated and never fails the report.
+
+MET — task card acceptance #7 — plan C4 "VIEW-S tagged \"NO TASK: side-elevation drawing part kind unruled (task-497 card :62; Spec 126:75)\"" — the string matches the acceptance wording exactly, and A4, B4, GAL and BP moves are each stated.
+
+MET — task card acceptance #2 — plan §2 "[asset_id]/route.ts: a concept's blueprints are locked with FOR UPDATE and deleted first, one audit row each, then the concept" and "a blueprint at place 6 gives 400; a link to a non-concept gives 409" — place bound, refusal and cascade are all specified.
+
+REJECT — RR-0877 "Corner lot would come first" versus plan §2 "Main sets get a `frame` rule key ... that filters before the main list is matched" — frame is a filter, not a ranking dimension; dropping other-frame sets before matching does not reorder corner then storeys, so this is not a real issue.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 5
+Rules met: none
+
+---
+⏱  83108ms (83.1s)
+📊 Tokens — total: 36850, input: 19083, output: 17767, reasoning: 16503

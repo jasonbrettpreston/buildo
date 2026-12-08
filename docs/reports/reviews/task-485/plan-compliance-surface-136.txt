@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T02:26:40.915Z file_sha256=34de075418c885a41239c0052113bfad2823dc1b03baa8c0aea0d3bb821cab06 prompt_sha256=4735769d3c9af320d8e61b76ddb014fffff899f2554c51af110a57d2938e3114
+🔍 Lens review of docs/reports/reviews/task-485/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.46 "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" — PLAN-485-v3 §0 reading (d) "the card adds `Image` to the closed mobile COMPONENTS table (SurfaceRenderer.tsx:31) and to bindings.json mapping.mobile.REPORT ... No new-kind ruling under Spec 126 §4 item 4 ... is claimed" — a new component kind and a new binding are built on a lane reading of a queue row, and fe.31's dated note says the same words, so no operator ruling covers Image — obtain the Image-kind ruling (or show it already sits inside §11b.5) before plan-lock.
+
+BUG severity=HIGH — fe.18 "every displayed field binds to a source in the closed set catalogue / content / user_input / ad_slot (and external_embed, the fifth source, by FE-21)" — PLAN-485-v3 §3 "The result is injected as PageView.images, outside the tree" and "the result is a Record of ViewImage, carrying the declared field, the label and caption_default" — the displayed picture carries no source from the closed set and no binding kind, although fe.31 says "every value through a binding kind" and FE-64/65/66 each added a source kind by ruling — add a source kind with resolver and ruling to binding-sources.json, or draw the picture as the ruled FE-29 image node carrying field and source.
+
+BUG severity=HIGH — task-485 acceptance #6 "Today's uploads still insert and read 'main'" — PLAN-485-v3 §2 "main: requires [scenario_key, position, corner, storeys, frame]" with §3 "WHERE kind = 'report_image' AND role = 'main'" and §4 "a main picture without storeys gives 400" — today's upload names neither role nor storeys, so the planned 400 refuses its insert and the role filter cannot read it, and the plan states no route default or 341 column default — state the default that makes a role-less row read main and reconcile the storeys-required 400 with #6.
+
+DEFER severity=MED — fe.31 "one props golden per reachable state per declared target, each covers a state or check, every state covered" — Known traps 9 "The five props goldens are rewritten in C4 ... they gain the summary tile" — the reachable picture-present state gets no props golden, only the five existing states gain a tile — add a props golden with images present, or record why that state is not a page-table state.
+
+DEFER severity=MED — fe.31 "every string from content (listed exempt files only)" — PLAN-485-v3 §2 "A trigger refusal returns 409 NOT_A_CONCEPT; a taken place returns 409 POSITION_TAKEN" — the operator-facing refusal words have no named content field, only the codes — name the content keys in admin_media_upload.content.json and assert the rendered string in C1.
+
+DEFER severity=MED — fe.63 "top right of the option card and not on its picture (RR-0652)" — PLAN-485-v3 §6 "The heart, title and tag stay where they are" with "The picture box spans the option frame at 204 px high" — the plan never says the heart is kept off the new picture that now fills the option frame — place the box below the heart and assert the separation in the option golden.
+
+DEFER severity=MED — fe.07 "mobile, web, admin and PDF render the same declaration; parity compares each target's real output" — PLAN-485-v3 §7 "Pictures in the pdf and the admin preview. No producer yet; the web live route is MF-44's." — the picture rides outside the parity-checked declaration, so admin and PDF real output diverge with no pasted ruling recording it — record those targets as owed in the page table with a ruling, or carry the picture inside the parity carrier.
+
+DEFER severity=LOW — fe.15 "the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria" — PLAN-485-v3 "Acceptance:" (seven items, ending "The gap table shows A4 and B4 closed ...") — the plan's acceptance block carries no canary a-f — add canaries a-f to the acceptance block, or state where the executable proof is held for this card.
+
+MET — fe.11 — PLAN-485-v3 §4 "The admin goldens are rewritten by hand by the lane in C2, the MF-37 form" — the admin half is MF-37, a Phase 2 admin task, so no task outside Phase 0-2
+MET — fe.14 — PLAN-485-v3 §3 "passes the client to the existing createMediaStorage seam" — the back-end machinery is reused, no new library
+MET — fe.47 — PLAN-485-v3 §3 "the TTL and timeout from readMediaLimits" with trap 8 "media_signed_url_ttl_seconds" — the signer tunables are registered data, not thresholds
+MET — fe.54 — PLAN-485-v3 §3 "A database or signing error is logged and gives {}" with acceptance #5 "it is logged and the box stays empty" — the failure state is declared
+MET — fe.55 — PLAN-485-v3 §2 "The F08 descriptors and content gain the new fields" — the admin library is descriptor plus CONTRACT, not a parallel data path
+MET — fe.56 — PLAN-485-v3 §4 "Plants, each red: `AND role` removed from the duplicate check; no blueprint-first delete; a raw rule accepted; frame not filtered" with C1 and C3 red evidence — each new lock is proven red
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 74   Unmet: 7
+Rules met: fe.11, fe.14, fe.47, fe.54, fe.55, fe.56
+
+---
+⏱  127066ms (127.1s)
+📊 Tokens — total: 53875, input: 25457, output: 28418, reasoning: 27089

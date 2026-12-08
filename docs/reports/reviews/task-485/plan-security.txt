@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-08T02:26:40.937Z file_sha256=3394e64a1460f001c0363f6590d5d407b2ef62b874a99dad1f516bec26ffd7de prompt_sha256=4102c337ed1cd1d6dca1cea5e7fd3835cda61a99fd38528a4cc11bad51cad904
+🔍 Lens review of docs/reports/reviews/task-485/context-r2.md (model: deepseek-reasoner)
+
+Touches: admin, auth (a new storage signing seam for customer report images; admin upload/delete/list routes).
+
+DEFER severity=MED — src/lib/supabase/report-media-signer.ts "It is its own narrowly scoped server factory. It reads the existing secret key variable and passes the client to the existing createMediaStorage seam." — any later client-side import of this module (ReportPage.tsx is a component that could gain an import) pulls the service-role key into the browser bundle, giving full DB and bucket admin to whoever loads it — add `import 'server-only'` as the first line of the module so a client import fails the build, and import it only from the lookup route chain.
+
+DEFER severity=MED — src/lib/supabase/report-media-signer.ts "It refuses any path outside `report_image/` and `blueprint/`." — a stored path of `report_image/../ad_creative/x.png` passes a naive prefix test and the storage sign call resolves the traversal, minting a URL for an object outside the two allowed folders — normalise the path, reject any segment equal to `..` or an empty segment and any leading `/` before the prefix check.
+
+DEFER severity=MED — src/lib/report-projection/pictures.ts "A database or signing error is logged and gives {}." — if the logged error object carries the signed string, a 600 s bearer credential for the private bucket lands in log storage read by a wider group than the bucket's admin policies — log the asset path and error code only, never the signed URL or token.
+
+DEFER severity=LOW — src/tests/fixtures/report-page/props "the five props goldens, from the scratch run" — a scratch run against dev would commit a real signed URL, a live bearer credential, into the repo fixtures — pin a placeholder URL string and assert URL shape, never the token.
+
+REJECT — src/app/api/admin/media/route.ts "The server builds the rule in rule_keys order and never takes client JSON for it." — looks like a forgery surface where a caller sets corner/storeys/frame to make its picture win selection — the rule is server-built and a raw `rule` is refused by the additionalProperties false schema, so there is nothing to forge.
+
+REJECT — src/app/api/admin/media/[asset_id]/route.ts "a concept's blueprints are locked with FOR UPDATE and deleted first, one audit row each, then the concept." — looks like a race where a blueprint inserted after the child delete survives its concept — the FOR UPDATE row lock conflicts with the KEY SHARE lock a concurrent blueprint insert takes on the parent, so the insert waits and then fails its foreign key.
+
+VERDICT: PASS on exploitability
+Surfaces touched: admin, auth
+
+---
+⏱  34201ms (34.2s)
+📊 Tokens — total: 40036, input: 33807, output: 6229, reasoning: 5645
