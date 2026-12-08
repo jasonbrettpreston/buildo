@@ -1,0 +1,1564 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:d6b8353308558d94d35a8e998aaf412bd87b2d855cf3516ec721aa4153f89370 part 1 of 1 chunk 1 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-field-inventory.json","docs/reference/maxbld-report-field-inventory.md","docs/reports/panels/MF-128.json","docs/reports/red-evidence/MF-128/account-red.txt","docs/reports/red-evidence/MF-128/opening-red.txt","docs/reports/red-evidence/MF-128/search-red.txt","docs/reports/red-evidence/MF-128/web-account-red.txt","docs/reports/red-evidence/MF-128/web-red.txt","docs/specs/00-architecture/117_maxbld_brand.md","docs/specs/03-mobile/100_mobile_parcel_cost_tool.md","mobile/__tests__/accountPage.behaviour.test.tsx","mobile/__tests__/accountScreens.golden.test.ts","mobile/__tests__/fixtures/account.situations.json","mobile/__tests__/openingScreens.golden.test.ts","mobile/__tests__/pageTable.logic.test.ts","mobile/__tests__/parcelScreens.golden.test.ts","mobile/app/(app)/parcel-tool/account.tsx","mobile/src/components/surfaces/AccountBinding.tsx","mobile/src/components/surfaces/OpeningBinding.tsx","mobile/src/components/surfaces/PageTableBinding.tsx","mobile/src/components/surfaces/SearchBinding.tsx","mobile/src/constants/authPage.ts","mobile/src/constants/lotMap.ts","mobile/src/constants/parcelSearch.ts","mobile/src/generated/surfaces/mobile_parcel_account.json","mobile/tailwind.config.js","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-128-1.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/census/contracts.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/maxbld-report-field-inventory.json b/docs/reference/maxbld-report-field-inventory.json
+index c2af7c62c26bb8b90d1a900d2f4ea159696d7c8a..53f9af514dfacc1e81456fbad03ab28653aef2cb 100644
+--- a/docs/reference/maxbld-report-field-inventory.json
++++ b/docs/reference/maxbld-report-field-inventory.json
+@@ -194,7 +194,7 @@
+     },
+     {
+       "path": "scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json",
+-      "sha256": "60668a28a0677f7c"
++      "sha256": "df2314bcb71ba87e"
+     }
+   ],
+   "logic_variables": [],
+diff --git a/docs/reference/maxbld-report-field-inventory.md b/docs/reference/maxbld-report-field-inventory.md
+index 1ca81b2f5b5170bde966ac1d66d7dda5c0a9b953..dcb79a10a3e43a2db65918b272a4e10b88279597 100644
+--- a/docs/reference/maxbld-report-field-inventory.md
++++ b/docs/reference/maxbld-report-field-inventory.md
+@@ -107,4 +107,4 @@ none
+ - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
+ - `scripts/seeds/logic_variables.json` sha256 `0633fc6586b8804b`
+ - `scripts/surfaces/_schema/report-fields.decl.json` sha256 `5886ad04955c0fa3`
+-- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `60668a28a0677f7c`
++- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `df2314bcb71ba87e`
+diff --git a/docs/reports/panels/MF-128.json b/docs/reports/panels/MF-128.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..168de2976feb2dcb57e931babe9ebf5c7072c709
+--- /dev/null
++++ b/docs/reports/panels/MF-128.json
+@@ -0,0 +1,27 @@
++{
++  "task": "MF-128",
++  "item": "task-523, the walk fixes on web and phone (RR-0889, RR-0890, RR-0891; scope RR-0918): search works on the phone (the LinkingContext render error), the lockup gap, the reports-left pill; splash and Connecting; the Account page rebuilt to its mock on phone and web; the web title, the terms tick box and the list bullets.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-08",
++  "head": "prereg-MF-128-1 (round 259) in commit 0 (9117ea584, records only); search in C1; splash and Connecting in C2; the Account commit (C3 and C4) and C5 (review part 2)",
++  "cards": [
++    "Operator, verbatim (RR-0918, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4736): \"proceed - Still in the plan: search on the phone, splash and Connecting, the look-up page, the Account page rebuilt to its mock on phone and web, the web title, the terms tick box and the list bullets\".",
++    "Operator, verbatim (RR-0917, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4732): \"proceed without the tracked lot portion\"."
++  ],
++  "plan": "The task-523 Implementation Plan (PLAN-523-v6, the fold of plan review round 1 and its fold check), reviewed by the repo review tool on docs/reports/reviews/task-523/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-523/GROUNDER-PLAN.md.",
++  "output": "OUTPUT review owed at the lane output stage, after the full station suite (RR-0751): the code-review lens on the whole task diff in two parts at the commit lines, filed in docs/reports/lanes/2026-12-08/mcphone523/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "DeepSeek output lens set (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "the later Account card: the editable Full name, the Notifications row and the Monthly extra-report limit row (RR-0639 (b) pending)",
++    "the Tracked Lots page, working and matching a design (RR-0917)"
++  ],
++  "notes": []
++}
+diff --git a/docs/reports/red-evidence/MF-128/account-red.txt b/docs/reports/red-evidence/MF-128/account-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..656f21fa90f481ab548896b99857ef7f9eb44a3e
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-128/account-red.txt
+@@ -0,0 +1,21 @@
++task-523 Account commit (C3, phone) red evidence. Tests edited first; code at HEAD 2af3646d0.
++
++== phone: mobile jest accountScreens.golden, pageTable.logic, accountPage.behaviour on the HEAD code (the pre-commit hook does not run phone tests) ==
++  ● B9 task-523: rows, looks and a content bar title › a content bar title: a heading Text with the content ref, numberOfLines 1
++  ● B9 task-523: rows, looks and a content bar title › a link row: a Button with the label, ChevronRight and onPress {action, page}
++  ● B9 task-523: rows, looks and a content bar title › a rows section: heading, the list of label-left value-right rows read as one item, then the note
++  ● B9 task-523: rows, looks and a content bar title › an item under a false flag is left out; a section with no shown item draws no list
++  ● B9 task-523: rows, looks and a content bar title › RED: a rows section with no styles.rows throws; a look with no styles.looks throws
++  ● B9 task-523: rows, looks and a content bar title › the text look draws the link variant, the danger look the ghost variant, each with its own classes
++  ● the Account rules (named cases) › a count of 0 draws the row with 0; used above limit prints as served; plan_only leaves out a null row and keeps the web line; no notice parts remain
++  ● the Account rules (named cases) › plan: the bar title, PROFILE with Email, PLAN rows in the mock order, the web line, HELP & LEGAL link rows, Log out text, Delete red text last
++  ● the Account rules (named cases) › sections are 32 apart (gap-8 on the column; mock .screen gap 24 + .section ~ .section 8, account.html:62, :67); the payment-failed notice sits 24 above the first section
++  ● the Account rules (named cases) › the quoted lines equal the content
++  ● the Account rules (named cases) › the rows: label left, value right, one item each; the link rows carry ChevronRight and open their page; Log out is text and Delete red text
++  ● the Account tab (T8) › a plan: the session email, the served date, count and tracked count as rows, the web line, no plan name
++  ● the Account tab (T8) › past_due: the payment-failed line first; no email and a failed tracked read leave their rows out
++Tests:       13 failed, 41 passed, 54 total
++
++== root: the commit attempt with only the tests staged, refused by the pre-commit related run (page-arm P5) ==
++ FAIL  src/tests/surfaces/page-arm.logic.test.ts > P5 task-523: rows items are checked > RED: an unknown label key, an unknown value name, an unknown var path, an unknown item flag and an unknown contract each give a finding
++ FAIL  src/tests/surfaces/page-arm.logic.test.ts > P5 task-523: rows items are checked > the real Account screen has rows sections and no finding
+diff --git a/docs/reports/red-evidence/MF-128/opening-red.txt b/docs/reports/red-evidence/MF-128/opening-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..131af72594d05948bb2c81ecfa8d2b7c12893387
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-128/opening-red.txt
+@@ -0,0 +1,10 @@
++task-523 C2 red evidence (splash and Connecting). Tests edited first; code at HEAD b8f752df5.
++
++== phone: mobile jest openingScreens.golden and pageTable.logic on the HEAD code (the pre-commit hook does not run phone tests) ==
++  ● task-512 the Opening lockup per state › task-523: loading has edges {} and paddingBottom 0; every other state keeps the top edge and LOT_MAP_BOTTOM_PADDING
++  ● task-512 the Opening lockup per state › the class strings: OPENING_LOCKUP as ruled; Log in's lockup, L.semiLoadingText and L.semiHeading unchanged
++  ● B8 task-512: headings, accentTail and centre › (e) task-523: safeTop false gives edges {}; absent or true keeps the top edge
++Tests:       3 failed, 41 passed, 44 total
++
++== root: the commit attempt with only brand-images.logic.test.ts staged, refused by the pre-commit typecheck ==
++src/tests/surfaces/brand-images.logic.test.ts(40,61): error TS2339: Property 'bldWeight' does not exist on type '{ pxPerPt: number; imageWidth: number; canvas: number; circleDp: number; wordmarkPt: nu
+diff --git a/docs/reports/red-evidence/MF-128/search-red.txt b/docs/reports/red-evidence/MF-128/search-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..43d0bc614d9c5e05b6d6b4c29d3cf4c021dff182
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-128/search-red.txt
+@@ -0,0 +1,15 @@
++task-523 C1 red evidence (search, phone and web). Tests edited first; code at HEAD 0cbd65e5a.
++
++== phone: mobile jest __tests__/parcelScreens.golden.test.ts on the HEAD code (the pre-commit hook does not run phone tests) ==
++  ● named cases (plan v3 §7; must-survive rows 7-17) › task-480 items 1 to 7: the placeholder colour, one 44 px slot at the right (the glass at rest, the spinner while fetching), the header at rest and open, the sizes
++  ● named cases (plan v3 §7; must-survive rows 7-17) › task-523: no variable, container, pressable or animation token first appears after the first render, on any key; the input keeps its place
++  ● named cases (plan v3 §7; must-survive rows 7-17) › task-523: the reports-left pill is the screen child before the legal line, open or closed; any one field absent draws none
++Tests:       3 failed, 20 passed, 23 total
++    +   "parcel-search-box: {\"ambiguous\":\"variables\",\"empty\":\"variables\",\"error\":\"\",\"loading\":\"\",\"miss\":\"variables\",\"rate_limited\":\"\",\"redirect\":\"variables\",\"reports_left\":\"\",\"schema_drift\":\"\",\"static\":\"\",\"suggest\":\"variables\",\"unauthorized\":\"\",\"rate_
++
++== root: the commit attempt with only the tests staged, refused by the pre-commit related run ==
++ FAIL  src/tests/surfaces/search-reports-left.logic.test.ts > A.6 (b): the new state binds exactly the three served values > the pill sits at the bottom: on mobile after the scroll and directly before the legal line; on web the last child of the column
++ FAIL  src/tests/surfaces/search-web-binding.ui.test.tsx > (e) the reports-left line renders the v8 copy from the served fields only > the new state shows exactly "6 of 10 reports left until 9 Dec 2026" with no placeholder left, and an undrawn state shows no such line
++ FAIL  src/tests/surfaces/search-web-binding.ui.test.tsx > (h) task-480 items 1, 3, 4 and 7: the classes > the placeholder colour; the lockup at rest and open; the reports-left line; the drop-down, its rows and its lines
++ Test Files  2 failed (2)
++      Tests  3 failed | 33 passed (36)
+diff --git a/docs/reports/red-evidence/MF-128/web-account-red.txt b/docs/reports/red-evidence/MF-128/web-account-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..75f2033042454e73f2a38294aaddd5db60d62698
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-128/web-account-red.txt
+@@ -0,0 +1,15 @@
++task-523 Account commit (C4, web) red evidence. Tests edited first; code at HEAD 2af3646d0.
++
++== root: the commit attempt with only the tests staged, refused by the pre-commit related run ==
++ FAIL  src/tests/surfaces/static-web-binding.ui.test.tsx > (g) task-468 the act form buttons (FE-60) > the billing acts carry the rotated chevron inside their one submit button; the other acts carry none
++ FAIL  src/tests/surfaces/static-web-binding.ui.test.tsx > (g2) task-468 the web_account goldens render (T5, T8) > task-523: the miss golden has no count row; hit carries the four plan rows in the mock order
++ FAIL  src/tests/surfaces/static-web-binding.ui.test.tsx > (g2) task-468 the web_account goldens render (T5, T8) > the seven goldens equal a fresh tree and render Daylight, every string present, no raw ref, Log out a form, every control 44 px
++ FAIL  src/tests/surfaces/web-account.logic.test.ts > (a) the state of each stored status, no row, a deleted profile and a thrown read > a plan key read that throws leaves only the plan name out
++ FAIL  src/tests/surfaces/web-account.logic.test.ts > (d) the plan name and the two count lines > a tracked count read that throws leaves its row out, is logged with the uid, and the page still answers
++ FAIL  src/tests/surfaces/web-account.logic.test.ts > (d) the plan name and the two count lines > an active user with counts is hit and carries the four rows (counted is the reports_used value)
++ FAIL  src/tests/surfaces/web-account.logic.test.ts > (d) the plan name and the two count lines > hit and error: Plan, Current period ends, Reports used and Tracked Lots are fact rows in the mock order; no count sentence remains
++ FAIL  src/tests/surfaces/web-account.logic.test.ts > (d) the plan name and the two count lines > miss shows no count rows; no reset date leaves the period row out and keeps reports used
++ FAIL  src/tests/surfaces/web-account.logic.test.ts > (d) the plan name and the two count lines > the reports used row equals the phone row template filled with the same numbers; the period end the served date
++ FAIL  src/tests/surfaces/web-subscribe.ui.test.tsx > task-474 session 19 the Account page rows, labels and Delete account > Email and Plan are fact rows: Email in the profile dl, Plan first in the plan dl
++ FAIL  src/tests/surfaces/web-subscribe.ui.test.tsx > task-474 session 19 the Account page rows, labels and Delete account > rendered: the labels Email and Plan in their dt beside the stored value; no "Email: " or "Plan: " line is left
++      Tests  13 failed | 151 passed (164)
+diff --git a/docs/reports/red-evidence/MF-128/web-red.txt b/docs/reports/red-evidence/MF-128/web-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..0307319488b07c3df1152da90bc793f7cefa2005
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-128/web-red.txt
+@@ -0,0 +1,6 @@
++task-523 C5 red evidence (web title, terms box, list bullets). Tests edited first; code at HEAD d413d0252.
++
++== root: the commit attempt with only the tests staged, refused by the pre-commit related run ==
++ FAIL  src/tests/maxbld-auth.logic.test.ts > task-474 step 5c: Create account as Small Pages v8 draws it > the terms box sits between the hint and the button, the box first, its links bold and underlined
++ FAIL  src/tests/maxbld-auth.logic.test.ts > task-523 C5 the MaxBLD tab title > the parcel-tool layout title is landingMetadata().title, the literal MaxBLD Lot Intelligence; the icon stays; the root title is unchanged
++ FAIL  src/tests/surfaces/static-page.logic.test.ts > task-523 C5 the Terms and Privacy list bullets > every body list of web_terms and web_privacy carries list-disc ps-6 marker:text-report-soft; the Contents list stays decimal
+diff --git a/docs/specs/00-architecture/117_maxbld_brand.md b/docs/specs/00-architecture/117_maxbld_brand.md
+index 8efaddb59383575f090f208358497b3be7256558..b70e93ea638ec4d037d2710e0f5df1d1d2435f0f 100644
+--- a/docs/specs/00-architecture/117_maxbld_brand.md
++++ b/docs/specs/00-architecture/117_maxbld_brand.md
+@@ -195,6 +195,8 @@ Both real surfaces (mobile, Spec 74 web tokens) are dark-mode-only today — the
+ 
+ > Dated note 2026-12-05 (M-246, prior text kept; MF-103 · McFrontend queue · lane mcapp512, task-512 commit C3; RR-0575 (c), `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2971`, operator, verbatim: "I want to use a new icon - the one located beside Lot Intelligence on MaxBLD Lot Inteeligence artifact and landing page with the \"MaxBLD\" logo beneath the 2 dimensional house"; RR-0783, `:4104`, operator, verbatim: "The MaxBLD logo goes beneath it - this is the apple icon - the brand MAxBld will appear beneath the icon as part of it. As well as the name beneath the app itself."; RR-0786, `:4123`, operator, verbatim: "This is approved as well."; RR-0785 item 4, `:4117`): the phone icon is the approved preview (`~/Buildo-scratch/mcfrontend/task-512-preview/icon-preview.html:27-32`): the landing-v11 house (path only, no square), stroke #b45309, above "Max" #1d1b18 and "BLD" #b45309 at 170 px weight 800, on the paper #f4f1eb, no border. RR-0575 (c) and RR-0783 govern placement; RR-0508 (`:2642`) is cited for the BLD colour only, the landing-v11 `--wm` #b45309; RR-0509 (`:2646`, "just the icon with out the name") replaced RR-0508 and is superseded on the name by RR-0783, so this note supersedes the task-313 note above for the icon (the house mark alone) and the interim line of section 7 that left the splash without an image (prior text kept). Files, all made by `scripts/surfaces/brand-images.ts` (RR-0785 item 4): `mobile/assets/icon.png` 1024 opaque on paper; `adaptive-icon.png` 1024 transparent, the same stack scaled 0.71 about the centre so it stays inside a 626 px circle (626 = 66/108 x 1024, Android's adaptive-icon safe zone, a platform guideline outside the repo); `splash-lockup.png` 600 transparent, the Opening's large two-tone lockup at 3 px per pt, named in the `expo-splash-screen` entry of `mobile/app.json` with `imageWidth` 200, so the iOS launch screen now paints the paper colour too. The images are rasterised by the Chromium the repo declares (playwright) in the macOS system face at weight 800, the face of the approved preview; sharp only converts and flattens (task-512 binding note 4). The clear-space rule above holds on the icon (every ink pixel inside [123, 901]), checked with the circles by the brand images logic test. favicon.png and the monochrome and dark or tinted variants are not made here.
+ 
++> Dated note 2026-12-08 (M-246, prior text kept; MF-128 · McFrontend queue · lane mcphone523, task-523; RR-0896, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4679`, operator, verbatim: "1 - APP - SPLASH - REduced the spacing between MaxBLD and Lot Intelligence and slightly reduce the font size of lot Intelligence 2- APP - SPLASH - Should Exactly match"; RR-0901, `:4694`, operator, verbatim: "reduce the font size of connecting"): on the phone splash and the Opening loading state "Lot Intelligence" is 12/16 at 1.92 px tracking, 2 under the wordmark (prior: 14/20, 12 below), and "Connecting…" is 13/20, 16 below (the earlier size is replaced); the native splash image (`mobile/assets/splash-lockup.png`, drawn by `scripts/surfaces/brand-images.ts`) and the Connecting frame draw the same lockup in the same place, centred on the window in the loading state. On the web pages under `src/app/(maxbld)/parcel-tool/layout.tsx` a page with no title of its own reads "MaxBLD Lot Intelligence" in the tab (RR-0918, `:4736`, "the web title"). The 2026-12-05 note above is kept as written; its 14/20 and 12 below are replaced by these values.
++
+ **Not designed yet.** `mobile/assets/{icon,adaptive-icon,splash-icon,favicon}.png` exist today under the Buildo name/scheme and were not evaluated for reuse (art review, not text grounding — out of scope for this pass).
+ 
+ ### Requirements for the eventual mark
+diff --git a/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md b/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
+index 63d292f1e12c7ea4e9784237d8d1d29ca45e5dab..4427414824b840630ce18c133b83880c22246e36 100644
+--- a/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
++++ b/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
+@@ -150,6 +150,7 @@ Everything else in `parcels` — zoning internals, bylaw fields, heritage/ravine
+ > Dated note 2026-12-01 (M-246, prior text kept; task-480 commit 5, item 8 and the two ruled strings · MF-102 · lane mcapp480; RR-0516, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2677, operator, verbatim: "1 y 2 y 3 on enter and when the city is typed."; RR-0577, :2982, "Question 2 - The mock draws - approved."; RR-0651 items 3 and 5, :3327): the outside-Toronto line shows while typing as soon as a listed city follows a comma or a non-M postal code is typed (the rows are hidden then), and after Enter; no comma, or a city not on the list, shows nothing until Enter. Its sentence reads "MaxBLD covers Toronto addresses only." (prior: "Lots are only available in Toronto."). The search pages' legal line reads "This is an estimate, not 100% accurate." (prior: the D-1 a short line, which every other web footer keeps); the MF-72 lawyer check owes a recheck of the shorter line (MF-102 queue row).
+ 
+ > Dated note 2026-12-01 (M-246, prior text kept; task-480 commit 6, items 1 to 7 · MF-102 · lane mcapp480; the phone walk of 2026-11-26, `~/Buildo-scratch/lanes-20261126/PHONE-WALK-FINDINGS-20261126.md`:4; RR-0517, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2681, the accepted mock screens 1 and 2; RR-0575, :2969, the clock icon; RR-0651 item 1, :3327, report-soft): the search page reads "Search Toronto Addresses" (prior: "Enter a Toronto address", RR-0313) in report-soft; the glass sits in one 44 px slot at the right of the bar (the spinner takes the slot while fetching); the lockup is larger and the tagline smaller, with more air around the box; the reports-left line is smaller and farther, still "until {reset}"; Recent searches is a titled list, a clock, the address and a hairline per row, newest first; the estimate line is pinned above the navigation bar, outside the scroll, in every state; the suggestions hang with more air under the typed entry. The web search page draws the same items (Spec 126 §11b.3 dated note of this date).
++> Dated note 2026-12-07 (M-246, prior text kept; task-523 C1 · MF-128 · lane mcphone523; RR-0896, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:4679, operator, verbatim: "the 9 of 10 reports needs to more to the bottom of the page above the This is an estimate - within a bubble" and "(c) Reduce the spacing between lot intelligence and MaxBLD"; RR-0890, the phone walk, the "Couldn't find a LinkingContext context" error; the accepted Small Pages Version 7 search.html:38, :41-42, :48-49): the reports-left line is now a small pill at the bottom of the page, directly above the estimate line (10 apart) on the phone and last in the column above the footer on the web, drawn whenever the entitlement read answered with all three fields, the drop-down open included; it replaces the placement "under the box" of the notes above (the copy "{left} of {allowance} reports left until {reset}" is unchanged). The lockup gap is 2 (prior 6, task-480). The closed search box draws the mock's light shadow sh-1 and the open box the card shadow sh-2 (prior: no shadow closed), so the phone box carries its shadow from the first render and opening the drop-down no longer raises the render error.
+ 
+ > Dated note 2026-12-01 (M-246, prior text kept; task-480 commit 7, items 12 and 13 · MF-102 · lane mcapp480; RR-0516 item 2, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2677, operator, verbatim: "1 y 2 y 3 on enter and when the city is typed."; RR-0517, :2681, the accepted mock screens 3 and 4; RR-0576, the by-law dates line only with View report; the phone walk `~/Buildo-scratch/lanes-20261126/PHONE-WALK-FINDINGS-20261126.md`:4): the no-report screen is a centred message, "No report for this lot yet." over "This lot is not counted against your reports.", under a round tile with a document mark, with no check lines and no label, and Back to search at the bottom above the navigation bar; a miss that arrives after the lines began draws the same screen (RR-0516 item 2 replaces RR-0492 item 2 for a miss; an error keeps its lines and Try again). On the loading screen the label and lines scroll, and the end area is pinned above the navigation bar: while the lines play nothing is pinned; when the report is ready the pinned block holds the ready line, View report and, under it, the by-law dates line at 10/14; the give-up and a failure pin the failure sentence and Try again.
+ 
+@@ -186,6 +187,7 @@ Everything else in `parcels` — zoning internals, bylaw fields, heritage/ravine
+ > Dated note 2026-11-20 (M-246, prior text kept; SRCH.LEGAL task-389; operator, verbatim: "1 a 2 b 3 a 4 a 5 c 6 accept" (C3 b: the legal line at the bottom as in v8 search.html:267-269), "Phone retires yes and web search yes"; timing: orchestrator recommendation item 5 ("Do the legal-line move (389) now as a small code change", MORNING-DECISIONS.md:1421), approved by the operator with "approved [the five items pasted] - remember the app is not beign used - we are in development" (:1422); record `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md` entries of 2026-11-20): the placement of the legal line `search.legal` in the 2026-11-10 note ("directly under the address input") is replaced: it is the last block of the search page, after the reports-left line, chips, notices and every result block; still every state, one content key, text unchanged. The reports-left line (SRCH.A6) stays right after the input. The web search page already shows the sentence once, in the footer (MF-91), and is unchanged. Locks: `mobile/__tests__/parcelScreens.golden.test.ts` (MF-58 legal-line test) and the ten moved mobile goldens.
+ 
+ > Dated note 2026-11-19 (RR-0313, prior text kept; MF-35 follow-up · lane BL-BOX, task-356 SRCH.A6; operator, verbatim: "c. can't we put in the search box. Enter a Toronto address" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1216, decision-98), and on the outside-Toronto notice, "yes." (:1223, RR-0314, decision-99)): the search placeholder `search.input.placeholder` now reads "Enter a Toronto address", replacing "Enter lot address" (note above, kept). Content only: one value in `scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json`, read by the app and the web (FE-07); the generated slice and the goldens regenerated by their scripts. The notice `search.outside_toronto` ("Lots are only available in Toronto.") still shows for an address outside Toronto and the reports-left slot is unchanged. Departs from small-pages-v8 (`search.html:265`, `:278`, `:318` draw "Enter lot address"): the 2026-11-19 words are newer; the scratch mock still owes the same change (loose end, task-343).
++> Dated note 2026-12-07 (M-246, prior text kept; task-523 C1, RR-0896): the reports-left line of this note no longer sits under the box; it is the pill above the estimate line (the 2026-12-07 note after the task-480 note above).
+ 
+ > Dated note 2026-11-25 (M-246, prior text kept; McFixV2.1 · task-465 · MF-35; operator, verbatim: "your typed search does not execute until you press enter or select an address. And if you press enter with an incomplete address - you get the error" (RR-0483, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2523`); "1 inside" and "6. Open that lot - they need to press enter - after filling out the address in the search box." (RR-0485, `:2533`); "465 Mock  approved" (RR-0487, `:2543`; the mock `~/Buildo-scratch/lanes-20261125/mcfixv2-465/MOCK-465-approved.html`, sha256 05b387fa3304, "replaces the approved search page design where the two differ", `:2544`); "correct" (RR-0495, `:2579`, dropping the type-more line)): **the search box the Google way.** (a) Nothing opens while typing: `unique` and the map kinds (`multi_parcel`, `unlinked`, `intersection`) open only on Enter (the field's `onSubmitEditing`, the renderer action `submit`) or a tap on a drop-down row; this replaces in part the 2026-09-16 match-type rule "unique -> navigate straight to the lot" (`mobile/src/lib/parcelSearchMatch.ts`, dated note above `buildSearchSituation`). A submitted text is queried at once (no debounce wait); a chip tap runs its saved address the same way. (b) The address list as radio cards with an amber SELECT (the 2026-11-10 note above, D17 a) is replaced on both targets: while typing the matching addresses drop under the box as rows (address only, the typed part bold), each a tap that opens its page; no title, no count badge, no Select. (c) RR-0442 (the 2026-11-24 note above) is kept and narrowed: an exact match opens on Enter or a tap. After Enter: several matches keep the rows with "More than one address matches. Tap the one you mean."; nothing found, a too-short entry and a one-row partial address show "No lot found for <the typed text>" with "Check the house number and street name." (RR-0443 c is kept: the close row stays under the line); an address outside Toronto shows "Outside Toronto" with "Lots are only available in Toronto." in the drop-down, not a red banner. A no-comma outside address still reaches the server and reads No lot found (the stated limitation, unchanged). The refine line ("Add a house number to narrow it down.", task-450 Q8.1 B) keeps its timing and shows with the rows while typing too. The prompt line "Type at least {min} characters to search." is dropped (RR-0495); {min} still fills the field's accessibility hint. (d) "We dont need a clear search" (task-330) is kept: no clear (x); the rows clear on the first delete, and the box is empty when the page regains focus after it opened a page. (e) The legal line (RR-0320, task-389) keeps its words and its place at the bottom; it, the reports-left line and the recent-search chips are smaller and quieter, and the chips show at rest only, the count line only while the drop-down is closed. (f) The semi question page reads "Is this a semi?" with the answers Yes, No and Not sure (the 2026-11-13 note above quotes the prior question; the full-width heading of the semi mock approval and Continue at 48 px, RR-0321, are kept); the question is 26/32 bold and the answers 15/20. (h) No area line under the rows (P35-D15 b, kept): the mock's districts are examples, not read from the address data. The typing state is declared as `partial` with the golden `suggest`. Not changed: the server, the meter, the compute (tasks 267, 343). Locks: `mobile/__tests__/parcelSearchScreen.behaviour.test.tsx` (T1-T17), `mobile/__tests__/parcelSearchMatch.test.ts`, `mobile/__tests__/parcelScreens.golden.test.ts`, and the web parity lock search-parity.golden.test.ts and the semi design test semi-question-design.logic.test.ts (both under the web test folder).
+ 
+diff --git a/mobile/__tests__/accountPage.behaviour.test.tsx b/mobile/__tests__/accountPage.behaviour.test.tsx
+index 3a204fa3340e512be3c171a14bc1999316e8b6c4..b88083b87c9415ead5dcc91a470181a117ed90fe 100644
+--- a/mobile/__tests__/accountPage.behaviour.test.tsx
++++ b/mobile/__tests__/accountPage.behaviour.test.tsx
+@@ -21,7 +21,11 @@ let mockEnt: Ent = { data: undefined, isError: false, refetch: jest.fn() };
+ jest.mock('@/hooks/useParcelLookup', () => ({ useParcelEntitlement: () => mockEnt }));
+ const mockOrder: string[] = [];
+ const mockSignOut = jest.fn(async () => { mockOrder.push('signOut'); });
+-jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: unknown) => unknown) => sel({ signOut: mockSignOut }) }));
++// task-523 (the Account commit): the screen also reads the session email (authStore user) and the tracked read (useTrackedLots).
++let mockUser: { email?: string | null } | null = { email: 'owner@example.test' };
++jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: unknown) => unknown) => sel({ signOut: mockSignOut, user: mockUser }) }));
++let mockTracked: { data?: unknown; isError: boolean } = { data: undefined, isError: false };
++jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => mockTracked }));
+ const mockOpen = jest.fn(async () => undefined);
+ jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpen(...(a as [])) }));
+ const mockFetch = jest.fn();
+@@ -37,6 +41,7 @@ beforeEach(() => {
+   mockRouter.push.mockClear(); mockRouter.back.mockClear(); mockRouter.replace.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(true);
+   mockSignOut.mockClear(); mockOpen.mockClear(); mockFetch.mockReset(); mockOrder.length = 0;
+   mockEnt = { data: undefined, isError: false, refetch: jest.fn(async () => undefined) };
++  mockUser = { email: 'owner@example.test' }; mockTracked = { data: undefined, isError: false };
+ });
+ 
+ const everyStateButtons = () => {
+@@ -44,15 +49,29 @@ const everyStateButtons = () => {
+ };
+ 
+ describe('the Account tab (T8)', () => {
+-  it('a plan: the served count and date, the web line, no plan name', () => {
++  // task-523 (the Account commit): the rows of account.html:262-282 (prior: '3 of 20 reports used' and 'Your count resets on 5 Dec 2026.' as sentences).
++  it('a plan: the session email, the served date, count and tracked count as rows, the web line, no plan name', () => {
+     mockEnt = { ...mockEnt, data: PLAN };
++    mockTracked = { data: { lots: [], count: 3, jurisdiction: null }, isError: false };
+     render(<Account />);
+-    expect(screen.getByText('3 of 20 reports used')).toBeTruthy();
+-    expect(screen.getByText('Your count resets on 5 Dec 2026.')).toBeTruthy();
++    expect(screen.getByText('owner@example.test')).toBeTruthy();
++    expect(screen.getByText('5 Dec 2026')).toBeTruthy();
++    expect(screen.getByText('3 of 20')).toBeTruthy();
++    expect(screen.getByText('Tracked Lots')).toBeTruthy();
++    expect(screen.getByText('3')).toBeTruthy();
++    expect(screen.queryByText('3 of 20 reports used')).toBeNull();
+     expect(screen.getByText('Your plan is managed on the web.')).toBeTruthy();
+     expect(screen.queryByText(/basic/i)).toBeNull();
+     everyStateButtons();
+   });
++  it('past_due: the payment-failed line first; no email and a failed tracked read leave their rows out', () => {
++    mockEnt = { ...mockEnt, data: { ...PLAN, status: 'past_due' } };
++    mockUser = { email: null }; mockTracked = { data: undefined, isError: true };
++    render(<Account />);
++    expect(screen.getByText('Payment failed. Update your card on the web. You keep access while we retry.')).toBeTruthy();
++    expect([screen.queryByText('Email'), screen.queryByText('Tracked Lots'), screen.queryByTestId('parcel-account-profile')]).toEqual([null, null, null]);
++    expect(screen.getByText('3 of 20')).toBeTruthy();
++  });
+   it('no plan: the no-plan line', () => {
+     mockEnt = { ...mockEnt, data: NONE };
+     render(<Account />);
+diff --git a/mobile/__tests__/accountScreens.golden.test.ts b/mobile/__tests__/accountScreens.golden.test.ts
+index a1c9eef8e5f90966bef237d24ee9ea4ec3425bf6..ef01448eb4e30366a919e501470a5321d905dfcc 100644
+--- a/mobile/__tests__/accountScreens.golden.test.ts
++++ b/mobile/__tests__/accountScreens.golden.test.ts
+@@ -38,7 +38,10 @@ const refs = (v: unknown, kind: string): string[] => {
+ };
+ const ALL = [...Object.values(fixture.goldens).map((g) => g.situation), ...fixture.named];
+ 
+-/** The layout rules on one tree: mapped components, keyed children, 44 px Buttons, no derived names (the Account page declares none). */
++/** task-523 (the Account commit, C3): the one derived name the page declares, the session email (descriptor deviations). Prior: none. */
++const DERIVED = ['email'];
++/** The layout rules on one tree: mapped components, keyed children, 44 px Buttons, no derived name the page does not declare (task-523: + email;
++ *  prior: none). */
+ export function accountProblems(t: PropsNode): string[] {
+   const out: string[] = [];
+   const allowed = bindings.mapping.mobile.LIST!;
+@@ -50,7 +53,7 @@ export function accountProblems(t: PropsNode): string[] {
+     for (const c of n.children) if (isNode(c)) walk(c, n);
+   };
+   walk(t, null);
+-  for (const name of refs(t, 'derived')) out.push(`derived name ${name} is not declared`);
++  for (const name of refs(t, 'derived')) if (!DERIVED.includes(name)) out.push(`derived name ${name} is not declared`);
+   return out;
+ }
+ 
+@@ -105,17 +108,72 @@ describe('the Account rules (named cases)', () => {
+     for (const k of ['loading', 'plan', 'plan_only', 'no_plan']) expect([k, buttons(accountProps(situation(k)))]).toEqual([k, LINKS]);
+     expect(buttons(accountProps(situation('failed')))).toEqual([['parcel-account-retry', { action: 'retry' }], ...LINKS]);
+   });
+-  it('plan: the served count and date as contract refs, and no plan name', () => {
++  // task-523 (the Account commit, C3; RR-0914, RR-0918; account.html:262-282): the plan state is the mock's rows, not the notice (prior: the served
++  // count and date as one notice of three lines, "{used} of {limit} reports used", "Your count resets on {date}.", and the web line).
++  const ids = (t: PropsNode): string[] => nodes(t).map((n) => String(n.props.testID ?? '')).filter((x) => x !== '');
++  const contentOf = (t: PropsNode): string[] => refs(t, 'content');
++  it('plan: the bar title, PROFILE with Email, PLAN rows in the mock order, the web line, HELP & LEGAL link rows, Log out text, Delete red text last', () => {
+     const t = accountProps(situation('plan'));
+-    expect(refs(t, 'contract')).toEqual(['contract_parcels_entitlement.reportsUsed', 'contract_parcels_entitlement.reportsLimit', 'contract_parcels_entitlement.resetsOnDisplay']);
+-    expect(accountData(situation('plan'))).toEqual({ contract: { contract_parcels_entitlement: { reportsUsed: 1, reportsLimit: 20, resetsOnDisplay: '5 Dec 2026' } }, derived: {} });
++    const bar = t.children[0] as PropsNode;
++    expect([bar.props.key, (bar.children[0] as PropsNode).props.role, (bar.children[0] as PropsNode).children]).toEqual(['top', 'heading', [{ content: 'account.title' }]]);
++    const col = nodes(t).find((n) => n.props.testID === 'parcel-account-column')!;
++    expect(col.children.map((c) => (c as PropsNode).props.testID)).toEqual(['parcel-account-profile', 'parcel-account-plan_rows', 'parcel-account-links', 'parcel-account-sign_out', 'parcel-account-delete']);
++    expect(ids(t).filter((x) => x.startsWith('parcel-account-row-'))).toEqual(['parcel-account-row-email', 'parcel-account-row-period_end', 'parcel-account-row-reports_used', 'parcel-account-row-tracked']);
++    expect(refs(t, 'contract')).toEqual(['contract_parcels_entitlement.resetsOnDisplay', 'contract_parcels_entitlement.reportsUsed', 'contract_parcels_entitlement.reportsLimit', 'contract_parcels_tracked.count']);
++    expect(refs(t, 'derived')).toEqual(['email']);
++    expect(contentOf(t)).toEqual(expect.arrayContaining(['account.profile.heading', 'account.plan.heading', 'account.plan.managed', 'account.links.heading']));
++    expect(contentOf(t)).not.toContain('account.plan.used');
+     expect(Object.values(C).join(' ')).not.toMatch(/basic|pro plan|trial/i);
++    expect(accountData(situation('plan'))).toEqual({
++      contract: { contract_parcels_entitlement: { reportsUsed: 1, reportsLimit: 20, resetsOnDisplay: '5 Dec 2026' }, contract_parcels_tracked: { count: 3 } },
++      derived: { email: 'owner@example.test' },
++    });
+   });
+-  it('plan_only draws only "Your plan is managed on the web."; never a count and never "no active plan"', () => {
+-    const t = accountProps(situation('plan_only'));
+-    expect(refs(t, 'contract')).toEqual([]);
+-    expect(refs(t, 'content')).toContain('account.plan.managed');
+-    expect(refs(t, 'content')).not.toContain('account.no_plan.text');
++  it('sections are 32 apart (gap-8 on the column; mock .screen gap 24 + .section ~ .section 8, account.html:62, :67); the payment-failed notice sits 24 above the first section', () => {
++    const t = accountProps(situation('past_due'));
++    const col = nodes(t).find((n) => n.props.testID === 'parcel-account-column')!;
++    expect(String(col.props.className).split(/\s+/)).toContain('gap-8');
++    const notice = col.children[0] as PropsNode;
++    expect([notice.props.testID, String(notice.props.className).split(/\s+/).includes('-mb-2')]).toEqual(['parcel-account-past_due', true]);
++    expect(contentOf(t)).toContain('account.past_due');
++    expect(C['account.past_due']).toBe('Payment failed. Update your card on the web. You keep access while we retry.');
++  });
++  it('the rows: label left, value right, one item each; the link rows carry ChevronRight and open their page; Log out is text and Delete red text', () => {
++    const t = accountProps(situation('plan'));
++    const row = nodes(t).find((n) => n.props.testID === 'parcel-account-row-reports_used')!;
++    expect([row.component, row.props.accessible, row.children.map((c) => (c as PropsNode).component)]).toEqual(['View', true, ['Text', 'Text']]);
++    expect((row.children[1] as PropsNode).children).toEqual([{ text: { content: 'account.plan.used_value' }, vars: { used: { contract: 'contract_parcels_entitlement.reportsUsed' }, limit: { contract: 'contract_parcels_entitlement.reportsLimit' } } }]);
++    for (const id of ['help', 'terms', 'privacy']) {
++      const b = nodes(t).find((n) => n.props.testID === `parcel-account-${id}`)!;
++      expect([id, b.component, b.props.onPress, nodes(b).some((n) => n.component === 'Icon' && n.props.icon === 'ChevronRight')]).toEqual([id, 'Button', { action: 'open_page', page: id }, true]);
++    }
++    const out = nodes(t).find((n) => n.props.testID === 'parcel-account-sign_out')!;
++    const del = nodes(t).find((n) => n.props.testID === 'parcel-account-delete')!;
++    expect([out.props.variant, del.props.variant]).toEqual(['link', 'ghost']);
++    expect(String((del.children[0] as PropsNode).props.className)).toContain('text-report-no');
++    expect(String((out.children[0] as PropsNode).props.className)).toContain('underline');
++  });
++  it('a count of 0 draws the row with 0; used above limit prints as served; plan_only leaves out a null row and keeps the web line; no notice parts remain', () => {
++    expect(accountData({ ...situation('plan'), trackedCount: 0 }).contract.contract_parcels_tracked).toEqual({ count: 0 });
++    expect(ids(accountProps({ ...situation('plan'), trackedCount: 0 }))).toContain('parcel-account-row-tracked');
++    expect(accountData({ ...situation('plan'), reportsUsed: 12, reportsLimit: 10 }).contract.contract_parcels_entitlement).toMatchObject({ reportsUsed: 12, reportsLimit: 10 });
++    const po = accountProps(situation('plan_only'));
++    expect(ids(po).filter((x) => x.startsWith('parcel-account-row-'))).toEqual(['parcel-account-row-email', 'parcel-account-row-tracked']);
++    expect(refs(po, 'contract')).toEqual(['contract_parcels_tracked.count']);
++    expect(contentOf(po)).toContain('account.plan.managed');
++    expect(contentOf(po)).not.toContain('account.no_plan.text');
++    expect(nodes(po).filter((n) => n.component === 'Alert').map((n) => n.props.testID)).toEqual(['parcel-account-past_due']); // only the payment-failed line; the old plan_only notice is gone
++    const half = accountProps({ ...situation('plan_only'), resetsOnDisplay: '9 Dec 2026' });
++    expect(ids(half).filter((x) => x.startsWith('parcel-account-row-'))).toEqual(['parcel-account-row-email', 'parcel-account-row-period_end', 'parcel-account-row-tracked']);
++    const pdo = accountProps(situation('plan_only')); // the partial golden is a past_due plan_only
++    expect((nodes(pdo).find((n) => n.props.testID === 'parcel-account-column')!.children[0] as PropsNode).props.testID).toBe('parcel-account-past_due');
++  });
++  it('no tracked read leaves out the Tracked Lots row; no email leaves out Email and PROFILE; no_plan keeps its sentence and draws no Tracked Lots row', () => {
++    expect(ids(accountProps({ ...situation('plan'), trackedCount: null }))).not.toContain('parcel-account-row-tracked');
++    const ne = accountProps({ ...situation('plan'), email: null });
++    expect([ids(ne).includes('parcel-account-profile'), contentOf(ne).includes('account.profile.heading')]).toEqual([false, false]);
++    const np = accountProps({ ...situation('no_plan'), trackedCount: 3 });
++    expect([contentOf(np).includes('account.no_plan.text'), ids(np).includes('parcel-account-row-tracked'), ids(np).includes('parcel-account-plan_rows')]).toEqual([true, false, false]);
+   });
+   it('accountKind: loading, failed, no_plan (null and cancelled_pending_deletion), plan, plan_only', () => {
+     const r = (o: Record<string, unknown>) => ({ status: 'active', reportsUsed: 1, reportsLimit: 20, resetsOnDisplay: '5 Dec 2026', ...o }) as never;
+@@ -140,8 +198,13 @@ describe('the Account rules (named cases)', () => {
+     expect(refs(accountProps(situation('delete_failed')), 'content')).toContain('account.delete_page.failed');
+   });
+   it('the quoted lines equal the content', () => {
+-    expect([C['account.title'], C['account.loading'], C['account.plan.used'], C['account.plan.resets'], C['account.plan.managed'], C['account.no_plan.text']])
+-      .toEqual(['Account', 'Loading your plan…', '{used} of {limit} reports used', 'Your count resets on {date}.', 'Your plan is managed on the web.', 'This account has no active plan yet.']);
++    // task-523 (the Account commit): the plan lines are the mock's rows (account.html:263-276); prior pin: account.plan.used '{used} of {limit} reports
++    // used' and account.plan.resets 'Your count resets on {date}.', deleted with the notice that drew them.
++    expect([C['account.title'], C['account.loading'], C['account.plan.managed'], C['account.no_plan.text']])
++      .toEqual(['Account', 'Loading your plan…', 'Your plan is managed on the web.', 'This account has no active plan yet.']);
++    expect([C['account.profile.heading'], C['account.profile.email'], C['account.plan.heading'], C['account.plan.period_end'], C['account.plan.period_end_value'], C['account.plan.used_label'], C['account.plan.used_value'], C['account.plan.tracked'], C['account.links.heading']])
++      .toEqual(['Profile', 'Email', 'Plan', 'Current period ends', '{date}', 'Reports used', '{used} of {limit}', 'Tracked Lots', 'Help & legal']);
++    expect([C['account.plan.used'], C['account.plan.resets']]).toEqual([undefined, undefined]);
+     expect([C['account.help'], C['account.terms'], C['account.privacy'], C['account.sign_out'], C['account.delete']]).toEqual(['Help & Support', 'Terms of Service', 'Privacy Policy', 'Log out', 'Delete account']);
+     expect([C['account.delete_page.what'], C['account.delete_page.window'], C['account.delete_page.failed'], C['account.delete_page.keep']])
+       .toEqual(['This deletes your profile and Tracked Lots.', "Log back in within 30 days to keep it. After that it can't be undone.", "We couldn't delete your account. Try again.", 'Keep my account']);
+diff --git a/mobile/__tests__/fixtures/account.situations.json b/mobile/__tests__/fixtures/account.situations.json
+index 74c5f6e8f7b6220cbcb35c0a14a9855a7a23d860..912919811f654388dca5a8fe0cf506eadcd78b28 100644
+--- a/mobile/__tests__/fixtures/account.situations.json
++++ b/mobile/__tests__/fixtures/account.situations.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "task-271 McApp card 2: the situations of mobile_parcel_account (the Account tab and the Delete account page, two mounts of one surface). Each committed golden names its state and its situation; scripts/surfaces/account-golden-capture.ts writes src/tests/fixtures/surfaces/mobile_parcel_account/<golden>.mobile.json from them and mobile/__tests__/accountScreens.golden.test.ts asserts the same equality.",
++  "$comment": "task-271 McApp card 2: the situations of mobile_parcel_account (the Account tab and the Delete account page, two mounts of one surface). Each committed golden names its state and its situation; scripts/surfaces/account-golden-capture.ts writes src/tests/fixtures/surfaces/mobile_parcel_account/<golden>.mobile.json from them and mobile/__tests__/accountScreens.golden.test.ts asserts the same equality. task-523 (the Account commit): every input carries the session email, the tracked count and pastDue (null, null, false where the state draws none); past_due is a named case. The partial golden (plan_only) is a past_due plan whose counts are not all served, so the payment-failed line is in a committed golden (as the web draws past_due as partial).",
+   "goldens": {
+     "loading": {
+       "state": "loading",
+@@ -35,53 +35,87 @@
+       "kind": "loading",
+       "reportsUsed": null,
+       "reportsLimit": null,
+-      "resetsOnDisplay": null
++      "resetsOnDisplay": null,
++      "email": null,
++      "trackedCount": null,
++      "pastDue": false
+     },
+     "plan": {
+       "kind": "plan",
+       "reportsUsed": 1,
+       "reportsLimit": 20,
+-      "resetsOnDisplay": "5 Dec 2026"
++      "resetsOnDisplay": "5 Dec 2026",
++      "email": "owner@example.test",
++      "trackedCount": 3,
++      "pastDue": false
+     },
+     "plan_only": {
+       "kind": "plan_only",
+       "reportsUsed": null,
+       "reportsLimit": null,
+-      "resetsOnDisplay": null
++      "resetsOnDisplay": null,
++      "email": "owner@example.test",
++      "trackedCount": 3,
++      "pastDue": true
+     },
+     "no_plan": {
+       "kind": "no_plan",
+       "reportsUsed": null,
+       "reportsLimit": null,
+-      "resetsOnDisplay": null
++      "resetsOnDisplay": null,
++      "email": "owner@example.test",
++      "trackedCount": null,
++      "pastDue": false
+     },
+     "failed": {
+       "kind": "failed",
+       "reportsUsed": null,
+       "reportsLimit": null,
+-      "resetsOnDisplay": null
++      "resetsOnDisplay": null,
++      "email": null,
++      "trackedCount": null,
++      "pastDue": false
+     },
+     "confirm": {
+       "kind": "confirm",
+       "reportsUsed": null,
+       "reportsLimit": null,
+-      "resetsOnDisplay": null
++      "resetsOnDisplay": null,
++      "email": null,
++      "trackedCount": null,
++      "pastDue": false
+     },
+     "delete_failed": {
+       "kind": "delete_failed",
+       "reportsUsed": null,
+       "reportsLimit": null,
+-      "resetsOnDisplay": null
++      "resetsOnDisplay": null,
++      "email": null,
++      "trackedCount": null,
++      "pastDue": false
+     },
+     "deleting": {
+       "kind": "confirm",
+       "reportsUsed": null,
+       "reportsLimit": null,
+       "resetsOnDisplay": null,
+-      "deleting": true
++      "deleting": true,
++      "email": null,
++      "trackedCount": null,
++      "pastDue": false
++    },
++    "past_due": {
++      "kind": "plan",
++      "reportsUsed": 4,
++      "reportsLimit": 10,
++      "resetsOnDisplay": "9 Dec 2026",
++      "email": "owner@example.test",
++      "trackedCount": 3,
++      "pastDue": true
+     }
+   },
+   "named": [
+-    "deleting"
++    "deleting",
++    "past_due"
+   ]
+ }
+diff --git a/mobile/__tests__/openingScreens.golden.test.ts b/mobile/__tests__/openingScreens.golden.test.ts
+index 40ce097b18d4f0a9dd86bcf885985bc20aa4e84b..4ac9dff2aafe4ade2e49feef611838527c5cc6f0 100644
+--- a/mobile/__tests__/openingScreens.golden.test.ts
++++ b/mobile/__tests__/openingScreens.golden.test.ts
+@@ -12,7 +12,7 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ import { OPENING_SLICE, openingData, openingProps, type OpeningSituation } from '@/components/surfaces/OpeningBinding';
+ import type { PropsNode } from '@/components/surfaces/SearchBinding';
+-import { LOT_MAP_LAYOUT } from '@/constants/lotMap';
++import { LOT_MAP_BOTTOM_PADDING, LOT_MAP_LAYOUT } from '@/constants/lotMap';
+ import { AUTH_PAGE, OPENING_LOCKUP } from '@/constants/authPage';
+ 
+ type Json = Record<string, unknown>;
+@@ -210,7 +210,7 @@ describe('task-512 the Opening lockup per state', () => {
+       expect([k, scroll(t).props.contentContainerStyle]).toEqual([k, { paddingBottom: expect.any(Number), alignItems: 'center', ...centred }]);
+       // The column has no gap (PARCEL_SEARCH_LAYOUT.column), so each line carries its own top margin: small mt-6 (as before) then 4 px, big 0 then 12 px (opening.html:84-87); the new keys are px classes because NativeWind's rem is 14 here.
+       const margins = (n: PropsNode) => String(n.props.className).split(/\s+/).filter((c) => /^-?m[tby]-/.test(c));
+-      expect([k, w.props.className === LOT_MAP_LAYOUT.semiHeading, margins(w), margins(tg)]).toEqual([k, false, size === 'big' ? [] : ['mt-6'], [size === 'big' ? 'mt-[12px]' : 'mt-[4px]']]);
++      expect([k, w.props.className === LOT_MAP_LAYOUT.semiHeading, margins(w), margins(tg)]).toEqual([k, false, size === 'big' ? ['mt-[36px]'] : ['mt-6'], [size === 'big' ? 'mt-[2px]' : 'mt-[4px]']]); // task-523 C2: big mt-[36px] then 2 px (prior: 0 then 12 px)
+     }
+   });
+   it('the loading status node has the Opening status class (16 below the tagline)', () => {
+@@ -222,13 +222,30 @@ describe('task-512 the Opening lockup per state', () => {
+       expect([k, third.props.className]).toEqual([k, LOT_MAP_LAYOUT.semiHeading]);
+     }
+   });
++  // task-523 C2 (dated 2026-12-07; RR-0896 item 2, the Connecting frame matches the native splash): in the loading state only, the lockup is centred on the
++  // window: no top safe-area inset (edges {}) and no bottom padding; offline, error, no_plan and deleted keep LOT_MAP_BOTTOM_PADDING and the top edge. The
++  // window centring is a derived departure from opening.html:62-65 (the mock's screen padding puts its lockup about 22 above the centre), not a mock number.
++  it('task-523: loading has edges {} and paddingBottom 0; every other state keeps the top edge and LOT_MAP_BOTTOM_PADDING', () => {
++    const scrollOf = (t: PropsNode): PropsNode => (t.children as PropsNode[]).find((c) => c.props.key === 'scroll') as PropsNode;
++    const load = openingProps(situation('loading'));
++    expect(load.props.edges).toEqual({});
++    expect((scrollOf(load).props.contentContainerStyle as Record<string, unknown>).paddingBottom).toBe(0);
++    for (const k of ['offline', 'error', 'no_plan', 'deleted']) {
++      const t = openingProps(situation(k));
++      expect([k, t.props.edges, (scrollOf(t).props.contentContainerStyle as Record<string, unknown>).paddingBottom]).toEqual([k, { top: 'additive' }, LOT_MAP_BOTTOM_PADDING]);
++    }
++  });
+   it('the class strings: OPENING_LOCKUP as ruled; Log in\'s lockup, L.semiLoadingText and L.semiHeading unchanged', () => {
+     expect(OPENING_LOCKUP).toEqual({
+       wordmark: `mt-6 w-full ${AUTH_PAGE.wordmark}`,
+       tagline: `mt-[4px] w-full ${AUTH_PAGE.tagline}`,
+-      wordmarkBig: 'w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink',
+-      taglineBig: 'w-full text-center mt-[12px] text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted',
+-      status: 'mt-[16px] text-base font-normal text-report-muted',
++      // task-523 C2 (dated 2026-12-07; RR-0896 items 1 and 2, RR-0901 "reduce the font size of connecting"; Small Pages v7 opening.html:87 .wm.big gap 2,
++      // .t 12/16 at .16em, :89 .lead.conn 13/20). Prior pins kept as text: wordmarkBig with no top margin; taglineBig 'mt-[12px] text-[14px] leading-[20px]
++      // ... tracking-[2.24px]'; status 'mt-[16px] text-base'. wordmarkBig mt-[36px] equals the status block (16 + 20), so the wordmark sits on the window
++      // centre as the native splash draws it; it holds only while the status line keeps its 20 pt line.
++      wordmarkBig: 'w-full text-center mt-[36px] text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink',
++      taglineBig: 'w-full text-center mt-[2px] text-[12px] leading-[16px] font-semibold tracking-[1.92px] uppercase text-report-muted',
++      status: 'mt-[16px] text-[13px] leading-[20px] font-normal text-report-muted',
+       tail: 'font-black text-report-wordmark',
+       columnCentre: 'w-full px-4 items-center',
+     });
+diff --git a/mobile/__tests__/pageTable.logic.test.ts b/mobile/__tests__/pageTable.logic.test.ts
+index 367aa7512fc3c8fe21b168019269b37444e5a028..2885f18bb5df289124309308ff79093df42ea0cc 100644
+--- a/mobile/__tests__/pageTable.logic.test.ts
++++ b/mobile/__tests__/pageTable.logic.test.ts
+@@ -232,8 +232,81 @@ describe('B8 task-512: headings, accentTail and centre', () => {
+     expect(col.find((n) => n.props.key === 'both')!.props.accentTail).toBe('acc');
+     expect(Object.hasOwn(col.find((n) => n.props.key === 'question')!.props, 'accentTail')).toBe(false);
+   });
++  // task-523 C2 (dated 2026-12-07; RR-0896 item 2 "Should Exactly match"): safeTop false gives an explicit empty edges record (react-native-safe-area-context
++  // 5.11.1 reads a missing edges prop as all four edges additive, SafeAreaView.tsx:26-28, and an empty record as all four off, :38-43); never an omitted prop.
++  it('(e) task-523: safeTop false gives edges {}; absent or true keeps the top edge', () => {
++    expect((pageProps(SCREEN, FLAGS, VALUES, S) as N).props.edges).toEqual({ top: 'additive' });
++    expect((pageProps(SCREEN, FLAGS, VALUES, { ...S, safeTop: true }) as N).props.edges).toEqual({ top: 'additive' });
++    const off = pageProps(SCREEN, FLAGS, VALUES, { ...S, safeTop: false }) as N;
++    expect(Object.hasOwn(off.props, 'edges')).toBe(true);
++    expect(off.props.edges).toEqual({});
++  });
+   it('(d) centre adds flexGrow 1 and justifyContent center to the scroll content, only when set', () => {
+     const t = pageProps(SCREEN, FLAGS, VALUES, { ...S, centre: true });
+     expect(((t as N).children[1] as N).props.contentContainerStyle).toEqual({ paddingBottom: 7, alignItems: 'center', flexGrow: 1, justifyContent: 'center' });
+   });
+ });
++
++// task-523 (the Account commit, C3; RR-0914, RR-0918; account.html:180-186 .rows, :82 .sec-h, :129-130 .btn.g/.btn.d, :89-90 .top h1): the rows kind,
++// the text and danger looks of a button row, and a bar title from a content key.
++describe('B9 task-523: rows, looks and a content bar title', () => {
++  const RS = {
++    section: 'rs', heading: 'rh', list: 'rl', row: 'rr min-h-[52px]', label: 'rla', value: 'rva', link: 'rk min-h-[44px]', linkText: 'rkt', chevronSize: 18, chevronColor: '#111', note: 'rn',
++  };
++  const ROWS: PageScreen = {
++    prefix: 'p', contract: 'c1', binding: 'mobile/src/components/surfaces/X.tsx', platforms: ['mobile'],
++    sections: [
++      { kind: 'bar', id: 'top', parts: [{ role: 'title', content: 'page.title' }] },
++      { kind: 'rows', id: 'plan', heading: 'plan.h', note: 'plan.note', items: [
++        { id: 'used', label: 'used.l', value: { content: 'used.v', vars: { used: 'u', limit: 'l' } } },
++        { id: 'count', label: 'count.l', when: 'counted', value: { contract: 'c2.count' } },
++        { id: 'email', label: 'email.l', value: { derived: 'email' } },
++      ] },
++      { kind: 'rows', id: 'links', items: [{ id: 'help', label: 'help.l', action: 'open_page', page: 'help' }] },
++      { kind: 'button', id: 'out', variant: 'outline', appearance: 'text', label: 'out.l', content: 'out.c', action: 'sign_out' },
++      { kind: 'button', id: 'del', variant: 'outline', appearance: 'danger', label: 'del.l', content: 'del.c', action: 'push', target: 'route' },
++    ],
++  };
++  const ST: PageStyles = { ...S, barTitle: 'bt', rows: RS, appearances: { text: { className: 'lt min-h-[44px]', text: 'ltt' }, danger: { className: 'ld min-h-[44px]', text: 'ldt' } } };
++  const t = () => pageProps(ROWS, { counted: true }, { route: '/x' }, ST);
++  it('a content bar title: a heading Text with the content ref, numberOfLines 1', () => {
++    const bar = (t() as N).children[0] as N;
++    expect(bar.children).toEqual([{ component: 'Text', props: { key: 'title', testID: 'p-title', className: 'bt', numberOfLines: 1, role: 'heading' }, children: [{ content: 'page.title' }] }]);
++  });
++  it('a rows section: heading, the list of label-left value-right rows read as one item, then the note', () => {
++    const plan = column(t())[0]!;
++    expect([plan.component, plan.props.testID, plan.props.className, (plan.children as N[]).map((c) => c.props.key)]).toEqual(['View', 'p-plan', 'rs', ['plan-heading', 'plan-list', 'plan-note']]);
++    const list = (plan.children as N[])[1]!;
++    expect([list.props.className, (list.children as N[]).map((r) => r.props.testID)]).toEqual(['rl', ['p-row-used', 'p-row-count', 'p-row-email']]);
++    const used = (list.children as N[])[0]!;
++    expect(used).toEqual({ component: 'View', props: { key: 'used', testID: 'p-row-used', className: 'rr min-h-[52px]', accessible: true }, children: [
++      { component: 'Text', props: { key: 'used-label', className: 'rla' }, children: [{ content: 'used.l' }] },
++      { component: 'Text', props: { key: 'used-value', className: 'rva' }, children: [{ text: { content: 'used.v' }, vars: { used: { contract: 'c1.u' }, limit: { contract: 'c1.l' } } }] },
++    ] });
++    expect(((list.children as N[])[1]!.children[1] as N).children).toEqual([{ contract: 'c2.count' }]);
++    expect(((list.children as N[])[2]!.children[1] as N).children).toEqual([{ derived: 'email' }]);
++  });
++  it('an item under a false flag is left out; a section with no shown item draws no list', () => {
++    const off = pageProps(ROWS, { counted: false }, { route: '/x' }, ST);
++    expect(((column(off)[0]!.children as N[])[1]!.children as N[]).map((r) => r.props.key)).toEqual(['used', 'email']);
++    const empty: PageScreen = { ...ROWS, sections: [{ kind: 'rows', id: 'e', heading: 'h', items: [{ id: 'c', label: 'l', when: 'counted', value: { contract: 'c2.count' } }] }] };
++    const bare = (((pageProps(empty, { counted: false }, {}, ST) as N).children[0] as N).children[0] as N).children as N[]; // no bar: the scroll is the first child
++    expect((bare[0]!.children as N[]).map((c) => c.props.key)).toEqual(['e-heading']);
++  });
++  it('a link row: a Button with the label, ChevronRight and onPress {action, page}', () => {
++    const help = ((column(t())[1]!.children as N[])[0]!.children as N[])[0]!;
++    expect(help).toEqual({ component: 'Button', props: { key: 'help', testID: 'p-help', variant: 'ghost', className: 'rk min-h-[44px]', accessibilityRole: 'button', accessibilityLabel: { content: 'help.l' }, onPress: { action: 'open_page', page: 'help' } }, children: [
++      { component: 'Text', props: { key: 'help-text', className: 'rkt' }, children: [{ content: 'help.l' }] },
++      { component: 'Icon', props: { key: 'help-icon', icon: 'ChevronRight', size: 18, color: '#111' }, children: [] },
++    ] });
++  });
++  it('the text look draws the link variant, the danger look the ghost variant, each with its own classes', () => {
++    const [, , out, del] = column(t());
++    expect([out!.props.variant, out!.props.className, (out!.children[0] as N).props.className]).toEqual(['link', 'lt min-h-[44px]', 'ltt']);
++    expect([del!.props.variant, del!.props.className, (del!.children[0] as N).props.className, del!.props.onPress]).toEqual(['ghost', 'ld min-h-[44px]', 'ldt', { action: 'push', route: '/x' }]);
++  });
++  it('RED: a rows section with no styles.rows throws; a look with no styles.looks throws', () => {
++    expect(() => pageProps(ROWS, { counted: true }, { route: '/x' }, { ...ST, rows: undefined })).toThrow(/rows/);
++    expect(() => pageProps({ ...ROWS, sections: ROWS.sections.slice(3) }, {}, { route: '/x' }, { ...ST, appearances: undefined })).toThrow(/appearance/);
++  });
++});
+diff --git a/mobile/__tests__/parcelScreens.golden.test.ts b/mobile/__tests__/parcelScreens.golden.test.ts
+index c6e3970c19edac77a6ad0c6494dbcff0b93707d7..b3e6a1408381c8bbdc4b1b77c5dff7d6c9e56caa 100644
+--- a/mobile/__tests__/parcelScreens.golden.test.ts
++++ b/mobile/__tests__/parcelScreens.golden.test.ts
+@@ -221,8 +221,11 @@ describe('named cases (plan v3 §7; must-survive rows 7-17)', () => {
+       expect([k, inGo.component, inGo.component === 'Icon' ? inGo.props.icon : inGo.props.testID]).toEqual(s.isFetching ? [k, 'ActivityIndicator', 'parcel-search-spinner'] : [k, 'Icon', 'Search']);
+       expect([k, (byTestID(t, 'parcel-search-input') as PropsNode).props.placeholderTextColor]).toEqual([k, '#655f55']);
+       const header = nodes(t).find((n) => n.props.key === 'header') as PropsNode;
+-      expect([k, tokens(header).filter((x) => /^(pt|pb|gap)-/.test(x))]).toEqual([k, s.showCount ? ['gap-[6px]', 'pt-[96px]', 'pb-[36px]'] : ['gap-[6px]', 'pt-[44px]', 'pb-[24px]']]);
+-      expect([k, tokens(byTestID(t, 'parcel-search-box') as PropsNode).includes('shadow-report-card')]).toEqual([k, !s.showCount]);
++      // task-523 C1 (dated 2026-12-07; RR-0896 (3)(c); mock search.html:38 .wm gap 2px; prior pin gap-[6px] at rest and open, task-480 commit 6).
++      expect([k, tokens(header).filter((x) => /^(pt|pb|gap)-/.test(x))]).toEqual([k, s.showCount ? ['gap-[2px]', 'pt-[96px]', 'pb-[36px]'] : ['gap-[2px]', 'pt-[44px]', 'pb-[24px]']]);
++      // task-523 C1 (the LinkingContext render error, RR-0890 (3)(b)): exactly one shadow token on the box in every situation, the mock's closed sh-1
++      // (search.html:41) and the open sh-2 (:42); prior pin: shadow-report-card open only, no shadow closed.
++      expect([k, tokens(byTestID(t, 'parcel-search-box') as PropsNode).filter((x) => x.startsWith('shadow-'))]).toEqual([k, s.showCount ? ['shadow-report-small'] : ['shadow-report-card']]);
+     }
+     const st = at('reports_left');
+     const wm = nodes(st).find((n) => n.props.key === 'wordmark') as PropsNode;
+@@ -230,14 +233,69 @@ describe('named cases (plan v3 §7; must-survive rows 7-17)', () => {
+     expect(tokens(nodes(st).find((n) => n.props.key === 'tagline') as PropsNode)).toEqual(expect.arrayContaining(['text-[9px]', 'leading-[12px]', 'font-semibold', 'tracking-[0.18em]', 'text-report-soft']));
+     expect(tokens(nodes(st).find((n) => n.props.key === 'column') as PropsNode)).toContain('px-[20px]');
+     expect(tokens(nodes(st).find((n) => n.props.key === 'bar') as PropsNode)).toContain('pl-[20px]');
+-    expect(tokens(byTestID(st, 'parcel-search-reports-left') as PropsNode)).toEqual(expect.arrayContaining(['mt-[28px]', 'text-[11px]', 'leading-[15px]', 'text-report-soft']));
++    // task-523 C1 (RR-0896 (3)(b): "within a bubble ... More visible than this is an estimate line"; mock search.html:48 .count); prior pin mt-[28px] 11/15 report-soft.
++    expect(tokens(byTestID(st, 'parcel-search-reports-left') as PropsNode)).toEqual(['self-center', 'rounded-full', 'border', 'border-report-button-border', 'bg-report-card', 'px-[14px]', 'py-[6px]', 'text-[12px]', 'leading-[16px]', 'font-semibold', 'text-report-muted']);
+     expect(tokens(nodes(at('static')).find((n) => n.props.key === 'recent') as PropsNode)).toContain('mt-[40px]');
+     expect(tokens(byTestID(at('static'), 'parcel-search-recent-title') as PropsNode)).toEqual(expect.arrayContaining(['text-[11px]', 'leading-[15px]', 'font-semibold', 'uppercase', 'tracking-[0.1em]', 'text-report-soft']));
+     const sug = at('suggest');
+     expect(tokens(byTestID(sug, 'parcel-search-drop') as PropsNode)).toEqual(expect.arrayContaining(['pt-[10px]', 'pb-[6px]']));
+     expect(tokens(byTestID(sug, 'parcel-candidate-100102') as PropsNode)).toEqual(expect.arrayContaining(['py-[16px]', 'px-[20px]']));
+     expect(tokens(nodes(at('miss')).find((n) => n.props.key === 'miss') as PropsNode)).toEqual(expect.arrayContaining(['px-[20px]', 'pt-[14px]', 'pb-[12px]']));
+-    expect(tokens(byTestID(st, 'parcel-search-legal') as PropsNode)).toEqual(expect.arrayContaining(['pt-[16px]', 'pb-[12px]', 'text-[11px]', 'leading-[15px]', 'text-report-soft']));
++    // task-523 C1 (mock search.html:49 .count + .legal { margin-top:10px; padding-top:0 }); prior pin pt-[16px].
++    expect(tokens(byTestID(st, 'parcel-search-legal') as PropsNode)).toEqual(expect.arrayContaining(['mt-[10px]', 'pt-0', 'pb-[12px]', 'text-[11px]', 'leading-[15px]', 'text-report-soft']));
++    expect(tokens(byTestID(st, 'parcel-search-legal') as PropsNode)).not.toContain('pt-[16px]');
++  });
++  // task-523 C1 (dated 2026-12-07; RR-0890 (3)(b), the phone walk "Couldn't find a LinkingContext context"): NativeWind upgrades a component whose
++  // first render lacked a variable, container, pressable or animation token, and in development its upgrade warning reads the LinkingContext getter,
++  // which throws. The guard is static over the props trees, so it covers a production build too.
++  it('task-523: no variable, container, pressable or animation token first appears after the first render, on any key; the input keeps its place', () => {
++    const KIND = (x: string): string | null => {
++      const bare = x.replace(/^(dark:|sm:|md:|lg:)+/, '');
++      if (/^(active|hover|focus|focus-visible|disabled|pressed):/.test(bare)) return 'pressable';
++      if (/^(group|peer|@container)/.test(bare)) return 'container';
++      if (/^(animate-|transition|duration-|ease-|delay-)/.test(bare)) return 'animation';
++      if (/^(shadow|ring|translate-|-translate-|rotate-|-rotate-|scale-|skew-|space-|divide-|backdrop-|blur|brightness-|contrast-|grayscale|invert|saturate-|sepia|drop-shadow|gradient-|from-|via-|to-)/.test(bare)) return 'variables';
++      return null;
++    };
++    const keyPath = (t: PropsNode, want: (n: PropsNode) => boolean): string[] | null => {
++      const go = (n: PropsNode, trail: string[]): string[] | null => {
++        const here = [...trail, String(n.props.key ?? n.component)];
++        if (want(n)) return here;
++        for (const c of n.children.filter(isNode)) { const r = go(c, here); if (r) return r; }
++        return null;
++      };
++      return go(t, []);
++    };
++    const all = [...Object.values(goldens).map((g) => g.situation as string), ...NAMED_CASES];
++    const kinds = new Map<string, Map<string, string>>();
++    for (const k of all) {
++      for (const n of nodes(at(k))) {
++        const key = String(n.props.testID ?? n.props.key ?? n.component);
++        const got = [...new Set(tokens(n).map(KIND).filter((x): x is string => x !== null))].sort().join(',');
++        const m = kinds.get(key) ?? new Map<string, string>();
++        m.set(k, got);
++        kinds.set(key, m);
++      }
++    }
++    const differ = [...kinds.entries()].filter(([, m]) => new Set(m.values()).size > 1).map(([key, m]) => `${key}: ${JSON.stringify(Object.fromEntries(m))}`);
++    expect(differ).toEqual([]);
++    const inputAt = all.map((k) => keyPath(at(k), (n) => n.props.testID === 'parcel-search-input')?.join('/'));
++    expect(new Set(inputAt)).toEqual(new Set(['SafeAreaView/scroll/column/box/bar/input']));
++  });
++  // task-523 C1 (RR-0896 (3)(b); mock search.html:149-150, :175-176): the pill sits after the scroll, directly before the estimate line, also with the
++  // drop-down open; drawn whenever the read answered with all three fields, and not when any one is absent (in-memory situations built here).
++  it('task-523: the reports-left pill is the screen child before the legal line, open or closed; any one field absent draws none', () => {
++    const base = situations.reports_left as SearchSituation;
++    const kidsOf = (s: SearchSituation): string[] => (searchProps(s).children as PropsNode[]).map((c) => String(c.props.testID ?? c.props.key));
++    expect(kidsOf(base)).toEqual(['scroll', 'parcel-search-reports-left', 'parcel-search-legal']);
++    expect(kidsOf({ ...base, showCount: false })).toEqual(['scroll', 'parcel-search-reports-left', 'parcel-search-legal']);
++    expect(nodes(searchProps({ ...base, showCount: false })).filter((n) => n.props.testID === 'parcel-search-reports-left')).toHaveLength(1);
++    for (const drop of ['reportsLeft', 'reportsLimit', 'resetsOnDisplay'] as const) {
++      const e = { ...(base.entitlement as Record<string, unknown>) };
++      delete e[drop];
++      const s = { ...base, entitlement: e } as unknown as SearchSituation;
++      expect([drop, kidsOf(s)]).toEqual([drop, ['scroll', 'parcel-search-legal']]);
++    }
+   });
+   it('the field shows the raw input at once while everything else reads the debounced query (row 22); Enter fires submit (task-465)', () => {
+     const input = byTestID(at('typing_ahead'), 'parcel-search-input') as PropsNode;
+@@ -327,9 +385,10 @@ describe('MF-58 the legal line on the search page (ruling 2026-11-10 items 16 an
+       const ks = keys(t);
+       const sk = screenKeys(t);
+       expect([k, nodes(t).filter((n) => n.props.key === 'legal').length, ks.includes('legal')]).toEqual([k, 1, false]);
+-      expect([k, sk]).toEqual([k, ['scroll', 'legal']]);
+-      expect([k, ks.includes('reports-left')]).toEqual([k, k === 'reports_left']); // only the reports_left situation carries an entitlement
+-      if (ks.includes('reports-left')) expect([k, ks[ks.indexOf('box') + 1]]).toEqual([k, 'reports-left']); // task-465: the pill is now the box
++      // task-523 C1 (dated 2026-12-07; RR-0896 (3)(b)): the reports-left pill is a screen child between the scroll and the legal line, so the line stays
++      // the last child; prior pins kept as text: screen children ['scroll', 'legal'] in every case and the line in the column right after the box.
++      expect([k, sk]).toEqual([k, k === 'reports_left' ? ['scroll', 'reports-left', 'legal'] : ['scroll', 'legal']]); // only reports_left carries an entitlement
++      expect([k, ks.includes('reports-left')]).toEqual([k, false]);
+       const legal = t.children.find((c) => isNode(c) && c.props.key === 'legal') as PropsNode;
+       expect([k, legal.component, legal.props.testID, legal.children]).toEqual([k, 'Text', 'parcel-search-legal', [{ content: 'search.legal' }]]);
+     }
+diff --git a/mobile/app/(app)/parcel-tool/account.tsx b/mobile/app/(app)/parcel-tool/account.tsx
+index 27189b5a238b3f9ed398f8e05dff44a188af89cd..9e951d87279b53cd44096c0acb946e848e916a44 100644
+--- a/mobile/app/(app)/parcel-tool/account.tsx
++++ b/mobile/app/(app)/parcel-tool/account.tsx
+@@ -8,11 +8,15 @@
+ // and reports used, delete account, support links; prior text: the placeholder that said "Your MaxBLD account settings will live here."): the tab is the
+ // first mount of the converted surface, on the wall host's shape. It reads the entitlement read (useParcelEntitlement), picks the state with accountKind and
+ // draws the rows of screens.mobile_parcel_account through the shared SurfaceRenderer. The lead settings screen (S-036) is still not reused (OD5).
++// Dated 2026-12-08 (task-523, the Account commit, C3; RR-0914, RR-0918; account.html:262-282): the tab also reads the session email (the auth store user)
++// and the existing tracked read (useTrackedLots, its count field only), for the Email and Tracked Lots rows; while that read loads or after it failed the
++// row is left out and the rest of the page draws.
+ import { useMemo } from 'react';
+ import { useRouter } from 'expo-router';
+ import { SurfaceRenderer, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
+ import { ACCOUNT_SLICE, accountData, accountKind, accountProps } from '@/components/surfaces/AccountBinding';
+ import { useParcelEntitlement } from '@/hooks/useParcelLookup';
++import { useTrackedLots } from '@/hooks/useTrackedLots';
+ import { useAuthStore } from '@/store/authStore';
+ import { openMaxbldPage } from '@/lib/maxbldHelp';
+ 
+@@ -21,13 +25,18 @@ const NOOP = (): void => undefined;
+ export default function ParcelAccountScreen() {
+   const router = useRouter();
+   const signOut = useAuthStore((s) => s.signOut);
++  const email = useAuthStore((s) => s.user?.email ?? null);
+   const { data, isError, refetch } = useParcelEntitlement();
++  const tracked = useTrackedLots();
+   const kind = accountKind({ data, isError });
+   const s = {
+     kind,
+     reportsUsed: data?.reportsUsed ?? null,
+     reportsLimit: data?.reportsLimit ?? null,
+     resetsOnDisplay: data?.resetsOnDisplay ?? null,
++    email: typeof email === 'string' && email !== '' ? email : null,
++    trackedCount: tracked.data?.count ?? null,
++    pastDue: data?.status === 'past_due',
+   };
+   const actions = useMemo<SurfaceActions>(
+     () => ({
+diff --git a/mobile/src/components/surfaces/AccountBinding.tsx b/mobile/src/components/surfaces/AccountBinding.tsx
+index 98f51c7929ca8a961074b50fefccede957a963ab..4470cd9a33bb58652c063fbeeb4e3eb2e6471966 100644
+--- a/mobile/src/components/surfaces/AccountBinding.tsx
++++ b/mobile/src/components/surfaces/AccountBinding.tsx
+@@ -23,10 +23,13 @@ export const ACCOUNT_SLICE: { surface: string; config: Record<string, number>; c
+ };
+ 
+ /** The closed list of flag names a `when` of the rows may name. account is on for every state of the Account tab (the rows it shows in all of them); confirm
+- *  is the Delete account page; delete_failed its failure line. */
+-export const ACCOUNT_FLAG_NAMES = ['account', 'loading', 'plan', 'plan_only', 'no_plan', 'failed', 'confirm', 'delete_failed'] as const;
+-/** The closed lists of the other names the rows may use (read by the S-page arm of scripts/surfaces/surface-validate.mjs; data, not logic). */
+-export const ACCOUNT_VALUE_NAMES = ['route', 'go'] as const;
++ *  is the Delete account page; delete_failed its failure line. task-523 (the Account commit, C3; RR-0914, RR-0918; account.html:262-282): past_due (the
++ *  payment-failed line, state 4), email (PROFILE and its Email row), planned (the PLAN rows, plan or plan_only), period_end and reports_used (each row
++ *  only while its served value is there) and tracked (the Tracked Lots row while the tracked read answered). */
++export const ACCOUNT_FLAG_NAMES = ['account', 'loading', 'plan', 'plan_only', 'no_plan', 'failed', 'confirm', 'delete_failed', 'past_due', 'email', 'planned', 'period_end', 'reports_used', 'tracked'] as const;
++/** The closed lists of the other names the rows may use (read by the S-page arm of scripts/surfaces/surface-validate.mjs; data, not logic). task-523:
++ *  + email, the session email drawn as a derived value. */
++export const ACCOUNT_VALUE_NAMES = ['route', 'go', 'email'] as const;
+ export const ACCOUNT_VAR_PATHS = ['reportsUsed', 'reportsLimit', 'resetsOnDisplay'] as const;
+ export const ACCOUNT_CHOICES: Record<string, readonly string[]> = {};
+ export const ACCOUNT_CONTRACT = 'contract_parcels_entitlement';
+@@ -35,8 +38,13 @@ export const ACCOUNT_CONTRACT = 'contract_parcels_entitlement';
+ export const DELETE_ACCOUNT_ROUTE = '/(app)/parcel-tool/delete-account';
+ 
+ export type AccountKind = 'loading' | 'plan' | 'plan_only' | 'no_plan' | 'failed' | 'confirm' | 'delete_failed';
+-/** One render: its state, the three served fields of the entitlement read, and (Delete account page) whether the delete is running. */
+-export type AccountSituation = { kind: AccountKind; reportsUsed: number | null; reportsLimit: number | null; resetsOnDisplay: string | null; deleting?: boolean };
++/** One render: its state, the three served fields of the entitlement read, and (Delete account page) whether the delete is running. task-523: + the
++ *  session email (null: no row), the tracked count of GET /api/parcels/tracked (null while it loads or after it failed: no row) and pastDue (status
++ *  past_due); optional, as the Delete account page (delete-account.tsx) supplies none of them and draws none of their rows. */
++export type AccountSituation = {
++  kind: AccountKind; reportsUsed: number | null; reportsLimit: number | null; resetsOnDisplay: string | null; deleting?: boolean;
++  email?: string | null; trackedCount?: number | null; pastDue?: boolean;
++};
+ 
+ /** The served read the Account tab reads (a subset of ParcelToolEntitlement). */
+ export type AccountRead = { status: string | null; reportsUsed: number | null; reportsLimit: number | null; resetsOnDisplay: string | null };
+@@ -55,11 +63,19 @@ export function accountKind(read: { data: AccountRead | undefined; isError: bool
+ 
+ /** The typed per-platform class table: the wall's (the MF-53 layout table, mobile/src/constants/lotMap.ts); the rows never carry a class. */
+ const STYLES: PageStyles = {
+-  screen: L.screen, scroll: L.scroll, column: L.column, bottomPadding: LOT_MAP_BOTTOM_PADDING, maxWidth: SEARCH_MAX_WIDTH,
++  screen: L.screen, scroll: L.scroll, column: L.accountColumn, bottomPadding: LOT_MAP_BOTTOM_PADDING, maxWidth: SEARCH_MAX_WIDTH,
+   bar: L.semiTop, back: L.semiBack, backIconSize: Z.backIcon, iconColor: H.icon,
+   status: L.semiLoadingText, heading: L.semiHeading,
++  // task-523 (C3): the Account's own column (sections 32 apart), bar title, rows and appearances (lotMap.ts account* keys); the error notice sits 24 above the
++  // first section (the payment-failed banner is not a .section, account.html:67). Prior: L.column and L.noticeError, the title a heading text row.
++  barTitle: L.accountBarTitle,
++  rows: {
++    section: L.accountSection, heading: L.accountSecH, list: L.accountRows, row: L.accountRow, label: L.accountRowLabel, value: L.accountRowValue,
++    link: L.accountLinkRow, linkText: L.accountLinkText, chevronSize: Z.rowChevron, chevronColor: H.rowChevron, note: L.accountNote,
++  },
++  appearances: { text: { className: L.accountTextButton, text: L.accountTextButtonText }, danger: { className: L.accountDangerButton, text: L.accountDangerButtonText } },
+   notice: {
+-    error: { box: L.noticeError, icon: L.noticeIcon, text: L.noticeText, title: L.noticeHeading },
++    error: { box: L.accountNoticeError, icon: L.noticeIcon, text: L.noticeText, title: L.noticeHeading },
+     neutral: { box: L.notice, icon: L.noticeIconNeutral, text: L.noticeTextNeutral, title: L.noticeHeading, small: 'text-xs font-normal text-report-muted' },
+   },
+   card: { idle: L.semiCard, checked: L.semiCardChecked, row: L.semiCardRow, dotIdle: L.semiDot, dotChecked: L.semiDotChecked, text: L.semiCardText },
+@@ -72,18 +88,31 @@ const STYLES: PageStyles = {
+ /** The props tree of one render. Delete account (the Account tab) pushes the Delete account page; on that page Delete account is disabled (go null) while it runs. */
+ export function accountProps(s: AccountSituation): PropsNode {
+   const confirm = s.kind === 'confirm' || s.kind === 'delete_failed';
++  const planned = s.kind === 'plan' || s.kind === 'plan_only';
+   return pageProps(ACCOUNT_SLICE.page, {
+     account: !confirm,
+     loading: s.kind === 'loading', plan: s.kind === 'plan', plan_only: s.kind === 'plan_only', no_plan: s.kind === 'no_plan', failed: s.kind === 'failed',
+     confirm, delete_failed: s.kind === 'delete_failed',
+-  }, { route: DELETE_ACCOUNT_ROUTE, go: s.deleting === true ? null : 'go' }, STYLES);
++    past_due: planned && s.pastDue === true, email: !confirm && (s.email ?? null) !== null, planned,
++    period_end: planned && s.resetsOnDisplay !== null, reports_used: planned && s.reportsUsed !== null && s.reportsLimit !== null,
++    tracked: planned && (s.trackedCount ?? null) !== null,
++  }, { route: DELETE_ACCOUNT_ROUTE, go: s.deleting === true ? null : 'go', email: s.email ?? null }, STYLES);
+ }
+ 
+ export type AccountBindingData = { contract: Record<string, unknown>; derived: Record<string, unknown> };
+ 
+-/** The values the rows' vars resolve against: the three served fields of the entitlement read. */
++/** The contract the Tracked Lots row reads its count from (GET /api/parcels/tracked, the count field only). */
++export const ACCOUNT_TRACKED_SOURCE = 'contract_parcels_tracked';
++
++/** The values the rows' vars resolve against: the three served fields of the entitlement read; task-523: + the tracked count and the session email. */
+ export function accountData(s: AccountSituation): AccountBindingData {
+-  return { contract: { [ACCOUNT_CONTRACT]: { reportsUsed: s.reportsUsed, reportsLimit: s.reportsLimit, resetsOnDisplay: s.resetsOnDisplay } }, derived: {} };
++  return {
++    contract: {
++      [ACCOUNT_CONTRACT]: { reportsUsed: s.reportsUsed, reportsLimit: s.reportsLimit, resetsOnDisplay: s.resetsOnDisplay },
++      [ACCOUNT_TRACKED_SOURCE]: { count: s.trackedCount ?? null },
++    },
++    derived: { email: s.email ?? null },
++  };
+ }
+ 
+ /** The Account tab route, where Keep my account returns when the Delete account page has no history. */
+diff --git a/mobile/src/components/surfaces/OpeningBinding.tsx b/mobile/src/components/surfaces/OpeningBinding.tsx
+index 5b56c1e97b11c6b325eb4b42300af709aba3ec05..0924cfc55ff88a8c9d7714d81c097c32c5e741a0 100644
+--- a/mobile/src/components/surfaces/OpeningBinding.tsx
++++ b/mobile/src/components/surfaces/OpeningBinding.tsx
+@@ -60,7 +60,10 @@ const STYLES: PageStyles = {
+ const SMALL: PageStyles = { ...STYLES, headings: { wordmark: O.wordmark, tagline: O.tagline }, accentTail: { wordmark: O.tail } };
+ /** task-512: the loading state (the splash state the launch screen hands to): the large lockup at 44/50, Lot Intelligence 12 below, Connecting… 16 below,
+  *  the column centred in the screen. */
+-const LOADING: PageStyles = { ...SMALL, headings: { wordmark: O.wordmarkBig, tagline: O.taglineBig }, status: O.status, column: O.columnCentre, centre: true };
++// task-523 C2 (dated 2026-12-07; RR-0896 item 2): only LOADING drops the bottom padding and the top safe-area edge, so the lockup is centred on the window as
++// the native splash draws it (a derived departure from opening.html:62-65, not a mock number); offline, error, no_plan and deleted keep LOT_MAP_BOTTOM_PADDING
++// and the top edge. Prior: LOADING kept both.
++const LOADING: PageStyles = { ...SMALL, headings: { wordmark: O.wordmarkBig, tagline: O.taglineBig }, status: O.status, column: O.columnCentre, centre: true, bottomPadding: 0, safeTop: false };
+ 
+ /** The props tree of one render. Try again (offline and error) is the retry action: the mount refetches the entitlement read. task-271: I've set up my plan
+  *  is the retry action too; Account pushes the Account tab; Keep my account is disabled (keep null) while it runs. */
+diff --git a/mobile/src/components/surfaces/PageTableBinding.tsx b/mobile/src/components/surfaces/PageTableBinding.tsx
+index 5b6f14e5bcfa25a6d19b1353763633350944e723..c392841478a81749ff790d5b64953b6615e1870d 100644
+--- a/mobile/src/components/surfaces/PageTableBinding.tsx
++++ b/mobile/src/components/surfaces/PageTableBinding.tsx
+@@ -18,10 +18,18 @@ type PageChild = PageNode | Ref | Template;
+ type Gate = { when?: string; platforms?: ReadonlyArray<'web' | 'mobile'> };
+ // task-480 commit 2 (item 9; RR-0516 "1 y"): a bar part is Back or the title: one value name, drawn after Back as a derived ref (the value never enters the
+ // tree as text, FE-18), only while the value is a non-empty string (no title node at all otherwise, as the report bar).
+-type BarPart = { role: 'back'; icon: string; content: string; action: string } | { role: 'title'; value: string };
++// task-523 (the Account commit, C3; account.html:262 the top bar "Account"): a title part may instead name a content key, drawn always (a fixed word).
++type BarPart = { role: 'back'; icon: string; content: string; action: string } | { role: 'title'; value: string } | { role: 'title'; content: string };
+ // task-271 (PLAN-271-v2 M8; RR-0525 "3 yes", MORNING-DECISIONS.md:2718): an optional page (help, terms, privacy) the open_page action carries.
+-type ButtonRow = { variant: 'default' | 'outline'; label: string; content: string; action: string; idle?: string; target?: string; busy?: string; page?: 'help' | 'terms' | 'privacy' };
++// task-523 (C3; account.html:129-130 .btn.g, .btn.d): an optional appearance (named so as not to revive the retired page key look, FE-61), text (the tertiary Log out) or danger (Delete account in the error red), drawn
++// on the vendored Button's link and ghost variants with the binding's appearance classes; absent, the row draws exactly as before.
++type ButtonRow = { variant: 'default' | 'outline'; appearance?: 'text' | 'danger'; label: string; content: string; action: string; idle?: string; target?: string; busy?: string; page?: 'help' | 'terms' | 'privacy' };
+ type NoticePart = ({ role: 'text' | 'title' | 'small'; content: string; vars?: Record<string, string> } | ({ role: 'button'; id: string } & Omit<ButtonRow, 'idle' | 'target' | 'busy'>)) & { when?: string };
++// task-523 (C3; account.html:180-186 .rows, :82 .sec-h): one group of plain rows under an optional section label, with an optional small line under
++// them. A fact item is label left, value right, read as one item; its value is a content template over the screen contract's paths, a contract path
++// (another contract's field) or a derived value name. A link item is a full-width row with the label and ChevronRight that opens its page.
++type RowValue = { content: string; vars?: Record<string, string> } | { contract: string } | { derived: string };
++type RowItem = { id: string; label: string; when?: string } & ({ value: RowValue } | { action: 'open_page'; page: 'help' | 'terms' | 'privacy' });
+ export type PageSection = Gate & (
+   | { kind: 'bar'; id: string; parts: BarPart[] }
+   | { kind: 'status'; id: string; content: string }
+@@ -29,6 +37,7 @@ export type PageSection = Gate & (
+   | { kind: 'notice'; id: string; tone: 'error' | 'neutral'; icon: string; parts: NoticePart[] }
+   | { kind: 'choices'; id: string; list: string; select: string; content: string; action: string; arg: string }
+   | ({ kind: 'button'; id: string } & ButtonRow)
++  | { kind: 'rows'; id: string; heading?: string; note?: string; items: RowItem[] }
+ );
+ export type PageScreen = { prefix: string; contract: string; binding: string; platforms?: ReadonlyArray<'web' | 'mobile'>; sections: PageSection[] };
+ export type PageValues = Record<string, string | readonly string[] | null>;
+@@ -45,10 +54,17 @@ export type PageStyles = {
+   accentTail?: Record<string, string>;
+   /** task-512: the scroll content grows and centres its column (the Opening loading state, opening.html:64). */
+   centre?: boolean;
++  /** task-523 C2: false drops the top safe-area edge with an explicit empty record (the Opening loading state, centred on the window as the native
++   *  splash); absent or true keeps { top: 'additive' }. An omitted edges prop would be read as all four edges (react-native-safe-area-context 5.11.1). */
++  safeTop?: boolean;
+   /** task-452 (RR-0466): `title` and `small` are the classes of a notice text part with that role; a table that leaves them unset draws every part with `text`. */
+   notice: Record<'error' | 'neutral', { box: string; icon: string; text: string; title?: string; small?: string }>;
+   card: { idle: string; checked: string; row: string; dotIdle: string; dotChecked: string; text: string };
+   button: Record<'default' | 'outline', { className: string; busyClassName: string; text: string }>;
++  /** task-523: the classes of the rows kind; a table that leaves them unset cannot draw one (the builder throws). */
++  rows?: { section: string; heading: string; list: string; row: string; label: string; value: string; link: string; linkText: string; chevronSize: number; chevronColor: string; note: string };
++  /** task-523: the classes of the text and danger appearances of a button row; a row with one and no entry throws. */
++  appearances?: Record<'text' | 'danger', { className: string; text: string }>;
+ };
+ 
+ const node = (component: string, props: Record<string, unknown>, children: PageChild[] = []): PageNode => ({ component, props, children });
+@@ -75,8 +91,10 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
+   const testID = (id: string): string => `${screen.prefix}-${id}`;
+ 
+   const button = (id: string, b: ButtonRow): PageNode => {
+-    const st = styles.button[b.variant];
+-    const base = { key: id, testID: testID(id), variant: b.variant };
++    const look = b.appearance === undefined ? undefined : styles.appearances?.[b.appearance];
++    if (b.appearance !== undefined && look === undefined) throw new Error(`page table: the appearance ${b.appearance} has no classes`);
++    const st = look === undefined ? styles.button[b.variant] : { className: look.className, busyClassName: look.className, text: look.text };
++    const base = { key: id, testID: testID(id), variant: b.appearance === undefined ? b.variant : b.appearance === 'text' ? 'link' : 'ghost' };
+     // task-271 M8: the page field is added here once, so the plain button and the in-notice button both carry it.
+     const press = b.page === undefined ? { action: b.action } : { action: b.action, page: b.page };
+     if (b.target === undefined) {
+@@ -100,6 +118,10 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
+     switch (s.kind) {
+       case 'bar':
+         return [node('View', { key: s.id, className: styles.bar }, s.parts.flatMap((p): PageNode[] => {
++          if (p.role === 'title' && 'content' in p) {
++            if (styles.barTitle === undefined) throw new Error('page table: a bar title needs the barTitle class');
++            return [node('Text', { key: 'title', testID: testID('title'), className: styles.barTitle, numberOfLines: 1, role: 'heading' }, [content(p.content)])];
++          }
+           if (p.role === 'title') {
+             const v = str(p.value);
+             if (styles.barTitle === undefined) throw new Error('page table: a bar title needs the barTitle class'); // round 1 p3#1: checked before the empty return
+@@ -156,12 +178,37 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
+       }
+       case 'button':
+         return [button(s.id, s)];
++      case 'rows': {
++        const r = styles.rows;
++        if (r === undefined) throw new Error('page table: a rows section needs the rows classes');
++        const items = s.items.filter((it) => on(it.when)).map((it): PageNode => {
++          if ('action' in it) {
++            return node('Button', { key: it.id, testID: testID(it.id), variant: 'ghost', className: r.link, accessibilityRole: 'button', accessibilityLabel: content(it.label), onPress: { action: it.action, page: it.page } }, [
++              node('Text', { key: `${it.id}-text`, className: r.linkText }, [content(it.label)]),
++              node('Icon', { key: `${it.id}-icon`, icon: 'ChevronRight', size: r.chevronSize, color: r.chevronColor }),
++            ]);
++          }
++          const v = it.value;
++          const child: PageChild = 'content' in v
++            ? (v.vars === undefined ? content(v.content) : { text: content(v.content), vars: Object.fromEntries(Object.entries(v.vars).map(([k, path]) => [k, { contract: `${screen.contract}.${path}` }])) })
++            : v;
++          return node('View', { key: it.id, testID: testID(`row-${it.id}`), className: r.row, accessible: true }, [
++            node('Text', { key: `${it.id}-label`, className: r.label }, [content(it.label)]),
++            node('Text', { key: `${it.id}-value`, className: r.value }, [child]),
++          ]);
++        });
++        return [node('View', { key: s.id, testID: testID(s.id), className: r.section }, [
++          ...(s.heading === undefined ? [] : [node('Text', { key: `${s.id}-heading`, className: r.heading, role: 'header' }, [content(s.heading)])]),
++          ...(items.length === 0 ? [] : [node('View', { key: `${s.id}-list`, className: r.list }, items)]),
++          ...(s.note === undefined ? [] : [node('Text', { key: `${s.id}-note`, className: r.note }, [content(s.note)])]),
++        ])];
++      }
+     }
+   };
+ 
+   const shown = screen.sections.filter(drawn);
+   const navigate = typeof values.navigate === 'string' ? values.navigate : null;
+-  return node('SafeAreaView', { className: styles.screen, edges: { top: 'additive' }, testID: testID('screen'), ...(navigate !== null && navigate !== '' ? { navigate } : {}) }, [
++  return node('SafeAreaView', { className: styles.screen, edges: styles.safeTop === false ? {} : { top: 'additive' }, testID: testID('screen'), ...(navigate !== null && navigate !== '' ? { navigate } : {}) }, [
+     ...shown.filter((s) => s.kind === 'bar').flatMap(section),
+     node('ScrollView', {
+       key: 'scroll',
+diff --git a/mobile/src/components/surfaces/SearchBinding.tsx b/mobile/src/components/surfaces/SearchBinding.tsx
+index d4e0df0d72548d2b594d8c7ca3a8c45f8ffd02ce..7168d491345bde197888c9d56982ada0d7d23101 100644
+--- a/mobile/src/components/surfaces/SearchBinding.tsx
++++ b/mobile/src/components/surfaces/SearchBinding.tsx
+@@ -114,8 +114,10 @@ const legal = (): PropsNode => node('Text', { key: 'legal', testID: 'parcel-sear
+  * read (reportsLeft, reportsLimit; resetsOnDisplay, the Toronto date written by the server, RR-0310) and printed as served. Drawn only when the read answered with all
+  * three; loading, a failed read and no plan draw no line (v8 draws none).
+  */
++// task-523 C1 (dated 2026-12-07; RR-0896 (3)(b)): the pill is drawn whenever the read answered with all three fields, the drop-down open included;
++// prior condition kept as text: s.showCount && reportsLeftShown(s.entitlement).
+ const reportsLeft = (s: SearchSituation): PropsNode[] =>
+-  s.showCount && reportsLeftShown(s.entitlement)
++  reportsLeftShown(s.entitlement)
+     ? [node('Text', { key: 'reports-left', testID: 'parcel-search-reports-left', className: L.allowance }, [{
+       text: content('search.reports_left'),
+       vars: { left: entitlement('reportsLeft'), allowance: entitlement('reportsLimit'), reset: entitlement('resetsOnDisplay') },
+@@ -256,10 +258,11 @@ export function searchProps(s: SearchSituation): PropsNode {
+     }, [node('View', { key: 'column', testID: 'parcel-search-column', className: L.searchColumn, style: { maxWidth: SEARCH_MAX_WIDTH } }, [
+       header(s),
+       box(s),
+-      ...reportsLeft(s),
+       ...chips(s),
+       ...notices(s),
+     ])]),
++    // task-523 C1 (RR-0896 (3)(b); mock search.html:149-150): the pill sits after the scroll, directly above the legal line (prior: under the box).
++    ...reportsLeft(s),
+     legal(),
+   ]);
+ }
+@@ -271,7 +274,7 @@ export function searchData(s: SearchSituation): BindingData {
+   return {
+     contract: {
+       [CONTRACT]: { candidates: s.candidates, errors: { '429': { retryAfterSeconds: s.errors.retryAfterSeconds } } },
+-      ...(s.showCount && reportsLeftShown(s.entitlement) ? { [ENTITLEMENT]: { reportsLeft: s.entitlement.reportsLeft, reportsLimit: s.entitlement.reportsLimit, resetsOnDisplay: s.entitlement.resetsOnDisplay } } : {}),
++      ...(reportsLeftShown(s.entitlement) ? { [ENTITLEMENT]: { reportsLeft: s.entitlement.reportsLeft, reportsLimit: s.entitlement.reportsLimit, resetsOnDisplay: s.entitlement.resetsOnDisplay } } : {}),
+     },
+     derived: {
+       input: s.input,
+diff --git a/mobile/src/constants/authPage.ts b/mobile/src/constants/authPage.ts
+index 57239a5902b0d5ba098afe2a08e0163159e9a825..6d8059f5690c234c53bf89bd68424814ef17dc57 100644
+--- a/mobile/src/constants/authPage.ts
++++ b/mobile/src/constants/authPage.ts
+@@ -146,12 +146,16 @@ export const OPENING_LOCKUP = {
+   /** Every state but loading: Log in's small lockup (.wm, opening.html:84-86, :299), 24/28 at mt-6 below the column top as before (21 px at NativeWind's rem of 14, kept by deviation 1), the tagline 4 below. */
+   wordmark: `mt-6 w-full ${AUTH_PAGE.wordmark}`,
+   tagline: `mt-[4px] w-full ${AUTH_PAGE.tagline}`,
+-  /** Loading (.wm.big, opening.html:87): 44/50 800 at -0.03em, centred (:64, :263-264). */
+-  wordmarkBig: 'w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink',
+-  /** Lot Intelligence 14/20 600 at 0.16em in capitals, 12 below the wordmark (.wm.big gap var(--sp-3)). */
+-  taglineBig: 'w-full text-center mt-[12px] text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted',
+-  /** Connecting… 16 below the tagline (opening.html:65, :273). */
+-  status: 'mt-[16px] text-base font-normal text-report-muted',
++  /** Loading (.wm.big, opening.html:87): 44/50 800 at -0.03em, centred (:64, :263-264). task-523 C2 (dated 2026-12-07; RR-0896 item 2 "Should Exactly
++   *  match" the splash): mt-[36px] equals the status block below (16 + 20), so the wordmark sits on the window centre as the native splash draws it; it
++   *  holds only while the status line keeps its 20 pt line (the mock's hold class keeps that space, opening.html:88). Prior: no top margin. */
++  wordmarkBig: 'w-full text-center mt-[36px] text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink',
++  /** Lot Intelligence 12/16 600 at 0.16em (1.92 px) in capitals, 2 below the wordmark (Small Pages v7 .wm.big gap 2px, .t 12/16; RR-0896 item 1).
++   *  task-523 C2; prior value kept as text: 'mt-[12px] text-[14px] leading-[20px] ... tracking-[2.24px]'. */
++  taglineBig: 'w-full text-center mt-[2px] text-[12px] leading-[16px] font-semibold tracking-[1.92px] uppercase text-report-muted',
++  /** Connecting… 13/20, 16 below the tagline (opening.html:65, :89 .lead.conn; RR-0901 "reduce the font size of connecting"). task-523 C2; prior
++   *  'mt-[16px] text-base font-normal text-report-muted'. */
++  status: 'mt-[16px] text-[13px] leading-[20px] font-normal text-report-muted',
+   /** BLD of the wordmark: the mock draws it in a <b> at 900 in --amber-wm (report-wordmark #b45309, mobile/tailwind.config.js). */
+   tail: 'font-black text-report-wordmark',
+   /** The loading column: the parcel-tool column (PARCEL_SEARCH_LAYOUT.column) with its children centred. */
+diff --git a/mobile/src/constants/lotMap.ts b/mobile/src/constants/lotMap.ts
+index 69c4bf83d6259c9cf049f8bfd03e0fe40a7524e5..58434be137ba4e39a40a9580a07a522ec9639923 100644
+--- a/mobile/src/constants/lotMap.ts
++++ b/mobile/src/constants/lotMap.ts
+@@ -75,6 +75,34 @@ export const LOT_MAP_LAYOUT = {
+   helpPrompt: 'text-xs font-normal text-report-soft',
+   helpLink: S.report,
+   helpLinkText: S.reportText,
++  // task-523 (the Account commit, C3; RR-0914, RR-0918; Small Pages v8 account.html): the Account tab's own keys; no existing key is edited.
++  // .screen (:62): 24 top, 16 sides; sections 32 apart (gap 24 plus .section ~ .section 8, :67), so the column gap is 32.
++  accountColumn: 'w-full gap-8 px-4 pt-6',
++  // .top h1 (:72, :89-90): 700 22/28, ink, one line, in the 56 bar.
++  accountBarTitle: 'flex-1 text-[22px] leading-[28px] font-bold text-report-ink',
++  // the payment-failed banner is not a .section, so the first section sits 24 under it (the column gap 32 less 8).
++  accountNoticeError: `${S.noticeError} -mb-2`,
++  // .section (:66): 12 between the label, the rows and the small line.
++  accountSection: 'w-full gap-3',
++  // .sec-h (:82): 600 12/16, .06em (0.72 px at 12), uppercase, soft.
++  accountSecH: 'text-xs leading-4 font-semibold uppercase tracking-[0.72px] text-report-soft',
++  // .rows (:180-185): hairlines between and under the rows, no outer box; a row 52 tall, 12 padding, label muted 16/24 left, value 600 16/24 right.
++  accountRows: 'w-full border-b border-report-line',
++  accountRow: 'min-h-[52px] w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3',
++  accountRowLabel: 'text-base leading-6 text-report-muted',
++  accountRowValue: 'shrink text-right text-base leading-6 font-semibold text-report-ink',
++  // .rows > a (:181): the link row, ink label, the chevron right (:186, soft, 18); 52 tall as 14 + 24 + 14, with the one listed touch token
++  // min-h-[44px] (C-9m: a Button carries exactly one min-h- token of touch_targets.mobile).
++  accountLinkRow: 'min-h-[44px] h-auto w-full flex-row items-center justify-between gap-3 rounded-none border-t border-report-line px-0 py-[14px]',
++  accountLinkText: 'text-base leading-6 font-normal text-report-ink',
++  // .small (:77): 13/18 in t3.
++  accountNote: 'text-[13px] leading-[18px] text-report-muted',
++  // .btn.g (:129, :131): Log out, ink 600 16/24, underlined 4 below in soft, 44 tall, no padding, on the left axis.
++  accountTextButton: 'min-h-[44px] h-auto self-start rounded-none px-0',
++  accountTextButtonText: 'text-base leading-6 font-semibold text-report-ink underline',
++  // .btn.d (:130-131): Delete account, the error red, 44 tall, no padding, on the left axis, last.
++  accountDangerButton: 'min-h-[44px] h-auto self-start rounded-none px-0',
++  accountDangerButtonText: 'text-base leading-6 font-semibold text-report-no',
+ } as const;
+ 
+ /** Map colours (react-native-maps takes colour values, not classes): the Daylight twins. Amber is report-amber; the stroke is report-amber-ink (v8 draws #b45309, which has no report token: OPERATOR item). */
+@@ -88,10 +116,11 @@ export const LOT_MAP_HEX = {
+   check: '#1d1b18', // report-ink
+   onPrimary: '#1d1b18', // report-ink on amber
+   primary: '#f59e0b', // report-amber
++  rowChevron: '#655f55', // report-soft (task-523: account.html:186 .rows .chev)
+ } as const;
+ 
+ /** Numbers (FE-05: none in the binding). */
+-export const LOT_MAP_SIZES = { mapHeight: 280, lotStroke: 2, icon: 16, noticeIcon: 14, backIcon: 22 } as const;
++export const LOT_MAP_SIZES = { mapHeight: 280, lotStroke: 2, icon: 16, noticeIcon: 14, backIcon: 22, rowChevron: 18 } as const; // task-523: + rowChevron (account.html:261 the 18 px chevron)
+ /** The initial region is the server's start view padded by this factor, so the outlines never touch the frame. */
+ export const LOT_MAP_REGION_PAD = 1.4;
+ /** The scroll content's bottom padding: the S-004 shelf plus 24, as the search page. */
+diff --git a/mobile/src/constants/parcelSearch.ts b/mobile/src/constants/parcelSearch.ts
+index 6f95bd66732241a724c75daff7744297286c75a4..1d3331206eeb9755eae19b8649e2c5c7a06dc18b 100644
+--- a/mobile/src/constants/parcelSearch.ts
++++ b/mobile/src/constants/parcelSearch.ts
+@@ -256,9 +256,10 @@ export const PARCEL_SEARCH_LAYOUT = {
+   column: 'w-full px-4',
+   /** task-480 item 3 (mock .screen sides 20): the search page's own column. */
+   searchColumn: 'w-full px-[20px]',
+-  /** The lockup: 96 above, 36 below, gap 6 (mock .wm); with the drop-down open 44 above and 24 below (mock :163), keyed on showCount. */
+-  header: 'items-center gap-[6px] pt-[96px] pb-[36px]',
+-  headerOpen: 'items-center gap-[6px] pt-[44px] pb-[24px]',
++  /** The lockup: 96 above, 36 below, gap 2 (mock .wm); with the drop-down open 44 above and 24 below (mock :163), keyed on showCount.
++   *  task-523 C1 (dated 2026-12-07; RR-0896 (3)(c) "Reduce the spacing between lot intelligence and MaxBLD"; Small Pages v7 search.html:38 gap 2px): prior gap-[6px]. */
++  header: 'items-center gap-[2px] pt-[96px] pb-[36px]',
++  headerOpen: 'items-center gap-[2px] pt-[44px] pb-[24px]',
+   /** 800 40/44 (mock .wm .w): the system face, so 800 shows on iPhone and falls to bold elsewhere (no font load exists). */
+   wordmark: 'text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-ink',
+   wordmarkAccent: 'text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-amber-ink',
+@@ -266,8 +267,12 @@ export const PARCEL_SEARCH_LAYOUT = {
+   pill: 'flex-row items-center gap-1 rounded-full border border-report-field bg-report-card py-1 pl-4 pr-1',
+   // task-465 (McFixV2.1; RR-0483, RR-0487 approved mock MOCK-465-approved.html .box/.bar/.drop/.rowi/.msg/.hint): the box is one object; closed it is
+   // a pill, open the drop-down hangs from it under a thin grey line. rounded-[26px] (not rounded-full, which turns a tall box into a capsule).
+-  box: 'w-full overflow-hidden rounded-[26px] border border-report-field bg-report-card',
+-  /** task-480 item 3 (mock .box.open): the open box lifts (the closed shadow is 6 percent in the mock and is not drawn). */
++  // task-523 C1 (dated 2026-12-07; RR-0890 (3)(b), the walk "Couldn't find a LinkingContext context"): the closed box carries the mock's sh-1
++  // (search.html:41, tailwind report-small), so the shadow variable is set on the first render and NativeWind never upgrades the box when the drop-down
++  // opens (its development upgrade warning reads the LinkingContext getter, which throws). Prior closed value kept as text: no shadow token.
++  box: 'w-full overflow-hidden rounded-[26px] border border-report-field bg-report-card shadow-report-small',
++  /** task-480 item 3 (mock .box.open): the open box lifts to the card shadow (mock sh-2). task-523: the closed box now draws sh-1 (prior comment: "the closed
++   *  shadow is 6 percent in the mock and is not drawn"). */
+   boxOpen: 'w-full overflow-hidden rounded-[26px] border border-report-field bg-report-card shadow-report-card',
+   bar: 'min-h-[52px] flex-row items-center gap-2 py-1 pl-[20px] pr-[6px]',
+   /** task-480 item 2 (mock .go): one 44 px slot at the right edge of the box, always: the glass at rest, the spinner while fetching. */
+@@ -289,9 +294,13 @@ export const PARCEL_SEARCH_LAYOUT = {
+     'flex-1 h-[44px] min-h-[44px] rounded-none border-0 bg-transparent dark:bg-transparent px-0 py-0 text-[16px] font-normal text-report-ink shadow-none placeholder:text-report-soft',
+   /** MF-58: the legal line under the address input (ruling 2026-11-10 items 16 and 5); 13/18 muted as small pages v8 (.legal).
+    *  task-465 (finding 6, mock .legal): smaller and quieter, 11/15 in report-soft (the mock's #8a8172 is under WCAG AA on the page; report-soft is 5.61:1). */
+-  legal: 'pt-[16px] pb-[12px] px-[20px] text-center text-[11px] leading-[15px] font-normal text-report-soft', // task-480 item 6 (mock .legal): pinned after the scroll, above the shelf
++  // task-523 C1 (mock search.html:49 .count + .legal { margin-top:10px; padding-top:0 }): the line sits 10 under the pill; prior 'pt-[16px] pb-[12px] ...'.
++  legal: 'mt-[10px] pt-0 pb-[12px] px-[20px] text-center text-[11px] leading-[15px] font-normal text-report-soft', // task-480 item 6 (mock .legal): pinned after the scroll, above the shelf
+   /** SRCH.A6 (task-320): the reports-left line under the box, v8 .small: one small centred muted line. task-465 (mock .count): 12/16 in report-soft. */
+-  allowance: 'mt-[28px] text-center text-[11px] leading-[15px] font-normal text-report-soft', // task-480 item 4 (mock .count)
++  // task-523 C1 (dated 2026-12-07; RR-0896 (3)(b) "above the This is an estimate - within a bubble ... More visible than this is an estimate line";
++  // Small Pages v7 search.html:48 .count, 600 12/16, padding 6 14, a 1 px line border, card fill): the pill. Prior value kept as text:
++  // 'mt-[28px] text-center text-[11px] leading-[15px] font-normal text-report-soft' under the box.
++  allowance: 'self-center rounded-full border border-report-button-border bg-report-card px-[14px] py-[6px] text-[12px] leading-[16px] font-semibold text-report-muted',
+   /** task-480 item 5 (mock .recent, .rrow; RR-0575): the titled list of recent searches, 40 above; each row a Button (the 44 px floor) reaching the mock's
+    *  46 px by padding (13 + 20 + 13), the clock, gap 12, the address 14/20 in report-muted; a hairline above every row but the first. */
+   recent: 'mt-[40px] w-full',
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_account.json b/mobile/src/generated/surfaces/mobile_parcel_account.json
+index 1506262961a57bf1397b1857e5d1108f6fd73d2b..652a1d26ea191696dd4c0fe4ecb7e8eef7635969 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_account.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_account.json
+@@ -1,16 +1,24 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 4de311bd49fa4a60)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 19ee46c82327e089)",
+   "surface": "mobile_parcel_account",
+   "config": {},
+   "content": {
+     "account.title": "Account",
+     "account.loading": "Loading your plan…",
+-    "account.plan.used": "{used} of {limit} reports used",
+-    "account.plan.resets": "Your count resets on {date}.",
++    "account.past_due": "Payment failed. Update your card on the web. You keep access while we retry.",
++    "account.profile.heading": "Profile",
++    "account.profile.email": "Email",
++    "account.plan.heading": "Plan",
++    "account.plan.period_end": "Current period ends",
++    "account.plan.period_end_value": "{date}",
++    "account.plan.used_label": "Reports used",
++    "account.plan.used_value": "{used} of {limit}",
++    "account.plan.tracked": "Tracked Lots",
+     "account.plan.managed": "Your plan is managed on the web.",
+     "account.no_plan.text": "This account has no active plan yet.",
+     "account.failed.text": "We couldn't load your plan.",
+     "account.retry": "Try again",
++    "account.links.heading": "Help & legal",
+     "account.help": "Help & Support",
+     "account.terms": "Terms of Service",
+     "account.privacy": "Privacy Policy",
+@@ -44,11 +52,28 @@
+         ]
+       },
+       {
+-        "kind": "text",
+-        "id": "title",
++        "kind": "bar",
++        "id": "top",
+         "when": "account",
+-        "role": "header",
+-        "content": "account.title"
++        "parts": [
++          {
++            "role": "title",
++            "content": "account.title"
++          }
++        ]
++      },
++      {
++        "kind": "notice",
++        "id": "past_due",
++        "when": "past_due",
++        "tone": "error",
++        "icon": "AlertTriangle",
++        "parts": [
++          {
++            "role": "text",
++            "content": "account.past_due"
++          }
++        ]
+       },
+       {
+         "kind": "status",
+@@ -57,43 +82,57 @@
+         "content": "account.loading"
+       },
+       {
+-        "kind": "notice",
+-        "id": "plan",
+-        "when": "plan",
+-        "tone": "neutral",
+-        "icon": "Info",
+-        "parts": [
+-          {
+-            "role": "title",
+-            "content": "account.plan.used",
+-            "vars": {
+-              "used": "reportsUsed",
+-              "limit": "reportsLimit"
+-            }
+-          },
++        "kind": "rows",
++        "id": "profile",
++        "when": "email",
++        "heading": "account.profile.heading",
++        "items": [
+           {
+-            "role": "small",
+-            "content": "account.plan.resets",
+-            "vars": {
+-              "date": "resetsOnDisplay"
++            "id": "email",
++            "label": "account.profile.email",
++            "value": {
++              "derived": "email"
+             }
+-          },
+-          {
+-            "role": "text",
+-            "content": "account.plan.managed"
+           }
+         ]
+       },
+       {
+-        "kind": "notice",
+-        "id": "plan_only",
+-        "when": "plan_only",
+-        "tone": "neutral",
+-        "icon": "Info",
+-        "parts": [
++        "kind": "rows",
++        "id": "plan_rows",
++        "when": "planned",
++        "heading": "account.plan.heading",
++        "note": "account.plan.managed",
++        "items": [
+           {
+-            "role": "text",
+-            "content": "account.plan.managed"
++            "id": "period_end",
++            "label": "account.plan.period_end",
++            "when": "period_end",
++            "value": {
++              "content": "account.plan.period_end_value",
++              "vars": {
++                "date": "resetsOnDisplay"
++              }
++            }
++          },
++          {
++            "id": "reports_used",
++            "label": "account.plan.used_label",
++            "when": "reports_used",
++            "value": {
++              "content": "account.plan.used_value",
++              "vars": {
++                "used": "reportsUsed",
++                "limit": "reportsLimit"
++              }
++            }
++          },
++          {
++            "id": "tracked",
++            "label": "account.plan.tracked",
++            "when": "tracked",
++            "value": {
++              "contract": "contract_parcels_tracked.count"
++            }
+           }
+         ]
+       },
+@@ -136,34 +175,30 @@
+         ]
+       },
+       {
+-        "kind": "button",
+-        "id": "help",
++        "kind": "rows",
++        "id": "links",
+         "when": "account",
+-        "variant": "outline",
+-        "label": "account.help",
+-        "content": "account.help",
+-        "action": "open_page",
+-        "page": "help"
+-      },
+-      {
+-        "kind": "button",
+-        "id": "terms",
+-        "when": "account",
+-        "variant": "outline",
+-        "label": "account.terms",
+-        "content": "account.terms",
+-        "action": "open_page",
+-        "page": "terms"
+-      },
+-      {
+-        "kind": "button",
+-        "id": "privacy",
+-        "when": "account",
+-        "variant": "outline",
+-        "label": "account.privacy",
+-        "content": "account.privacy",
+-        "action": "open_page",
+-        "page": "privacy"
++        "heading": "account.links.heading",
++        "items": [
++          {
++            "id": "help",
++            "label": "account.help",
++            "action": "open_page",
++            "page": "help"
++          },
++          {
++            "id": "terms",
++            "label": "account.terms",
++            "action": "open_page",
++            "page": "terms"
++          },
++          {
++            "id": "privacy",
++            "label": "account.privacy",
++            "action": "open_page",
++            "page": "privacy"
++          }
++        ]
+       },
+       {
+         "kind": "button",
+@@ -172,7 +207,8 @@
+         "variant": "outline",
+         "label": "account.sign_out",
+         "content": "account.sign_out",
+-        "action": "sign_out"
++        "action": "sign_out",
++        "appearance": "text"
+       },
+       {
+         "kind": "button",
+@@ -182,7 +218,8 @@
+         "label": "account.delete",
+         "content": "account.delete",
+         "action": "push",
+-        "target": "route"
++        "target": "route",
++        "appearance": "danger"
+       },
+       {
+         "kind": "text",
+diff --git a/mobile/tailwind.config.js b/mobile/tailwind.config.js
+index 3abb14979bafb1ff23f96e511d27d1aa371ab555..cd6c20752b5b647d95d78111e523ba3a9819a612 100644
+--- a/mobile/tailwind.config.js
++++ b/mobile/tailwind.config.js
+@@ -64,6 +64,7 @@ module.exports = {
+       boxShadow: {
+         'report-card': '0 10px 28px -6px rgba(70,50,20,0.10)',
+         // task-474: twins of --shadow-report-small (--sh-1) and --shadow-report-deep (--sh-3), the main layer of each (one shadow in React Native).
++        // task-523 C1 (dated 2026-12-07): report-small is now drawn by the closed search box (mock search.html:41 sh-1), so the box carries a shadow from its first render.
+         'report-small': '0 1px 2px rgba(70,50,20,0.06)',
+         'report-deep': '0 24px 64px -12px rgba(70,50,20,0.22)',
+       },
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-128-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-128-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4cc12245b89b842444108f702d1b1c49d98ade57
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-128-1.json
+@@ -0,0 +1,108 @@
++{
++ "$comment": "Pre-registration, task MF-128 (task-523, the walk fixes on web and phone: search works on the phone, splash and Connecting, the look-up page, the Account page rebuilt to its mock on phone and web, the web title, the terms tick box and the list bullets; lane mcphone523), prereg 1, round 259 (claimed in ~/Buildo-scratch/ids/round-259 by the lane by mkdir), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-128-k.json at the PARENT of every commit that touches a frontend path. This file lands after C1 was first attempted: C1 was refused by the commit-msg gate (FAIL:C:no-rules) and is re-committed on top of this one. Pre-registered by-law moves: none. No by-law, engine or catalogue path is touched, so every CoA total below is copied by script from prereg-MF-121-1.json (round 255, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05 (no maths in the UI: every count is served), FE-07 (phone and web carry the same refs), FE-18 (every displayed field binds to a source in the closed set), FE-31 (a MaxBLD page is descriptor + content + library components configured by schema), FE-32 (contract is a binding kind: the entitlement and tracked counts). No FE id is taken. The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 259,
++ "task": "MF-128",
++ "increment": "1",
++ "rules": [
++  "FE-05",
++  "FE-07",
++  "FE-18",
++  "FE-31",
++  "FE-32"
++ ],
++ "rulings": [
++  "RR-0918 (MD:4736, \"proceed - Still in the plan: search on the phone, splash and Connecting, the look-up page, the Account page rebuilt to its mock on phone and web, the web title, the terms tick box and the list bullets\"): the scope of task-523",
++  "RR-0896 (MD:4679): the splash, Connecting and search page changes of the Small Pages review",
++  "RR-0914 part a (MD:4720): the Account page matches its mock",
++  "RR-0917 (MD:4732, \"proceed without the tracked lot portion\"): the Tracked Lots page is out of this card"
++ ],
++ "plan_ref": "backlog task-523 Implementation Plan (PLAN-523-v6, plan review round 1 and its fold check); docs/reports/reviews/task-523/GROUNDER-PLAN.md, TRIAGE-PLAN.md, FOLD-CHECK.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "C1: parcelScreens.golden (phone), search-reports-left.logic, search-web-binding.ui",
++  "C2: brand-images.logic, openingScreens.golden (phone), pageTable.logic (phone)",
++  "Account commit (C3 and C4): accountScreens.golden, accountPage.behaviour, pageTable.logic (phone); page-arm.logic, web-account.logic, web-subscribe.ui, static-web-binding.ui, surface-conformance.logic, surface-validate.logic",
++  "C5: maxbld-auth.logic, static-page.logic; red first by a refused commit or the phone jest run on the HEAD code"
++ ],
++ "expected_other_moves": [
++  "search, opening and account goldens (phone and web) regenerated by their capture scripts; the mobile copies by emit-mobile-surfaces.mjs",
++  "static-page.json and its schema: screen rows on mobile_parcel_account and the web_account rows; the account content and descriptors; contract_parcels_tracked gains the Account as a reader; the census shards and the two 127 registry pages follow",
++  "mobile/assets/splash-lockup.png regenerated by brand-images.ts --write",
++  "Spec 100 and Spec 117 dated notes"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; every by-law number on the page"
++}
+diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
+index 0d6f0eba946e6579c0c204553afe292bbcee91b5..dca0590e871ec3f40c7e1f154507669df752592a 100644
+--- a/scripts/steps/_schema/src-sql-ledger.json
++++ b/scripts/steps/_schema/src-sql-ledger.json
+@@ -2766,7 +2766,7 @@
+     },
+     "src/lib/parcels/tracked.ts": {
+       "class": "static",
+-      "statements": 5,
++      "statements": 6,
+       "interpolated": 0,
+       "unparsed": [],
+       "skipped": 0,
+@@ -2774,6 +2774,7 @@
+       "fingerprints": [
+         "09d7bb27724b974f",
+         "24f75c8cd0febb51",
++        "4454e84013214375",
+         "51a87947710e6df4",
+         "d4c384af55436561",
+         "eb499c4f834e346c"
+diff --git a/scripts/surfaces/_schema/census/contracts.json b/scripts/surfaces/_schema/census/contracts.json
+index 11615e4bdeb62b505a2b38cf70d958305a8accc5..fa41c125773e44c018e27f05e876ff1f0c4d1654 100644
+--- a/scripts/surfaces/_schema/census/contracts.json
++++ b/scripts/surfaces/_schema/census/contracts.json
+@@ -23825,12 +23825,13 @@
+     },
+     "sharing": {
+       "answer": "sole",
+-      "why": "The Tracked Lots page of the phone (S-072, mobile_tracked_lots) and the report's Track this lot button (to read whether a lot is tracked) read it; both through the one query key parcel-tracked.",
++      "why": "The Tracked Lots page of the phone (S-072, mobile_tracked_lots) and the report's Track this lot button (to read whether a lot is tracked) read it; both through the one query key parcel-tracked. task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282): the phone Account tab (S-073, mobile_parcel_account) also reads it through the same query key, for its count field only (the Tracked Lots row); while the read loads or after it failed the row is left out.",
+       "evidence": [
+         "PLAN-269-v6 M1, M6"
+       ],
+       "surfaces": [
+-        "mobile_tracked_lots"
++        "mobile_tracked_lots",
++        "mobile_parcel_account"
+       ]
+     },
+     "a11y": {
+@@ -23870,7 +23871,8 @@
+         "GET"
+       ],
+       "consumers": [
+-        "mobile_tracked_lots"
++        "mobile_tracked_lots",
++        "mobile_parcel_account"
+       ],
+       "writes_audit_row": false,
+       "consumers_verified": [],
+

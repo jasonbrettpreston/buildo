@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Size bound: 180000 (RR-0920)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T02:20:20.674Z file_sha256=07e4738d6d428bb11230e0addc720e753b7f1d9c2b546cd44edaefe89431cdca prompt_sha256=6fe6eeb9cf93c15f619b1160274629dc0e7e4a803bc63a7a4bf135df471c6c35
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcphone523/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 11361 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 22716 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 34898 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 46816 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 58832 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 70696 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 81700 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 93261 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 103225 chars, answer 2198 chars, 135s
+DEFER severity=MED — mobile/src/constants/lotMap.ts "accountColumn: 'w-full gap-8 px-4 pt-6'" — the comment above claims 24 top, 16 sides and sections 32 apart, but at the rem this repo pins ("the new keys are px classes because NativeWind's rem is 14 here", openingScreens.golden.test.ts) gap-8 is 28, px-4 is 14 and pt-6 is 21, and the neighbour keys that need an exact number are written in px (accountNote: 'text-[13px] leading-[18px]'), so AC #6's "32 apart" is not reached while accountScreens.golden only pins the class name — write the column in px classes (gap-[32px] px-[16px] pt-[24px], accountSection gap-[12px], accountNoticeError -mb-[8px]) or state the true values.
+
+DEFER severity=LOW — mobile/src/components/surfaces/OpeningBinding.tsx "the large lockup at 44/50, Lot Intelligence 12 below, Connecting… 16 below, the column centred in the screen" — the doc comment on LOADING now contradicts the const it documents (taglineBig became mt-[2px] at 12/16, status 13/20), so the next reader is told 12 below — update it to 2 below and 13/20 and note that only this state drops the bottom padding and the top edge.
+
+DEFER severity=LOW — mobile/app/(app)/parcel-tool/account.tsx "const tracked = useTrackedLots();" — the read's failure is never read (the test mock even carries isError: true) and nothing logs it, so a failed tracked read disappears on the phone while the web twin logs it with the uid — log the failure or the omitted row the way countTrackedLots does, or state that the hook logs internally.
+
+DEFER severity=LOW — mobile/__tests__/parcelScreens.golden.test.ts "const key = String(n.props.testID ?? n.props.key ?? n.component);" — nodes with neither testID nor key collapse into one bucket named by component, so a token on one unkeyed Text is compared against every other unkeyed Text and the first-render guard can both miss a late-appearing token and flag an unrelated one — skip unkeyed nodes or key the bucket by path (keyPath already does this for the input).
+
+DEFER severity=NIT — mobile/app/(app)/parcel-tool/account.tsx "email: typeof email === 'string' && email !== '' ? email : null" — the typeof guard is redundant on a string | null selector, and the empty-string normalisation exists only here while AccountBinding's flag "email: !confirm && (s.email ?? null) !== null" accepts '' and would draw an empty Email row plus the PROFILE heading — normalise once in AccountBinding, or say why both places carry it.
+
+DEFER severity=NIT — mobile/__tests__/pageTable.logic.test.ts "it('RED: a rows section with no styles.rows throws; a look with no styles.looks throws', () => {" — the title names styles.looks while the field, the type key and the thrown message are appearances / "the appearance ... has no classes" — rename the case so the red evidence and the message agree.
+
+DEFER severity=NIT — docs/specs/03-mobile/100_mobile_parcel_cost_tool.md "+> Dated note 2026-12-07 (M-246, prior text kept; task-523 C1 · MF-128 · lane mcphone523;" — both added notes sit directly under the note above with no blank line, so each pair renders as one paragraph, unlike the Spec 117 hunk of the same commit which keeps the blank line — insert the blank line before each new note.
+
+REJECT — mobile/__tests__/parcelScreens.golden.test.ts "const s = { ...base, entitlement: e } as unknown as SearchSituation;" — a double cast over an entitlement with a field deleted looks like a type hole — it is correct: the case exists to render an entitlement missing one of the three fields, which SearchSituation forbids by type, and the assertion is that no pill is drawn.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none, verdict is PASS
+
+---
+⏱  136478ms (136.5s)
+📊 Tokens — total: 81904, input: 52635, output: 29269, reasoning: 28318
