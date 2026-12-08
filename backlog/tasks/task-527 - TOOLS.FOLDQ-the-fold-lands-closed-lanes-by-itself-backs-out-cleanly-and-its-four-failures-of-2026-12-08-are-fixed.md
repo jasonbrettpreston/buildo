@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools527'
 created_date: '2026-12-08T17:22:00Z'
-updated_date: '2026-12-08T19:44:00Z'
+updated_date: '2026-12-08T19:51:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -484,4 +484,6 @@ Dated note 2026-12-08 (operator feedback, verbatim: 'how do you stay on track an
 2026-12-08 lane mctools527, commit 1: D1, D4 and D2 land together (deviation from plan section 6, which puts D2 with D3 in commit 2): the F20 re-pin and FQ-D4c take a conflicted landing sample through resolveGenerated, so D4's removal of the HEAD write cannot be green without D2; commit 2 then carries D3 alone. Red evidence in the lane folder (red-1.out).
 
 2026-12-08 commit 1 landed 72834f5e4 (D1, D2, D4; red: lane folder red-1.out, 12 failed; green: green-1.out, 65 passed). Commit 2: D3, the leading board merge walked past (FQ-D3, FQ-D3b).
+
+2026-12-08 commit 2 landed ed25e6971 (D3; red: red-2.out, 2 failed, FAIL:C:no-rules; green: green-2.out, 67 passed). Commit 3: --next, the run lock, the dated output file and summary line, the child bounds, the launchd job com.maxbld.board-fold, FQ-E4, and the Spec 137 7.4 text (a) and (b).
 <!-- SECTION:NOTES:END -->

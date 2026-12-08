@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // task-498 C4 (RR-0716 moved task-493's D11 and D12 here with folds F11 to F16; RR-0762 D2 wide, D3 (a) yes, (b) no; RR-0725 the push check): THE FOLD COMMAND.
 //   node scripts/analysis/backlog-fold.mjs --lane <name> [--board ~/Buildo-wt-board] [--branch <b>] [--body <file>] [--dry-run]
-//   node scripts/analysis/backlog-fold.mjs --push-check [--board ~/Buildo-wt-board]
+//   node scripts/analysis/backlog-fold.mjs --push-check [--board ~/Buildo-wt-board]   |   --next [--board ~/Buildo-wt-board] [--dry-run] (task-527: each closed lane in turn)
 // A lane's finished work is merged onto the board the same way every time (the a3e3eb653 form, Spec 137 7.4): a merge commit with the board as first parent and the lane tip as second,
 // through the real hooks, after refusals R1 to R9, each before any write. Close first and grounder first: there is no fold before a lane's close (RR-0762 D3 b). A leading lane commit that
 // registers a pre-registration alone with the card (and its panel record) is folded first as its own merge (RR-0513, the forms of 83723eb63, bbfe29e1e, 43e6064b7). The generated files are
@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { args, asList, home, parseFM, readItems } from './backlog-lib.mjs';
-import { coveredBy, dirtyOutside, filesEntries, gitFreeEnv } from './rule-lists.mjs';
+import { coveredBy, dirtyOutside, filesEntries, gitFreeEnv, stationLockError } from './rule-lists.mjs';
 import { MF_PREREG_FORM_RE, PREREG_FORM_RE } from './mcbylaws/prereg-name.mjs';
 import { N_A_RE, specDiffDecision } from '../hooks/check-spec-diff.mjs';
 
@@ -135,7 +135,7 @@ export function generatedSet(show) {
 }
 const inSet = (p, w) => w.outputs.includes(p) || (w.dirs ?? []).some((d) => p.startsWith(`${d.replace(/\/+$/, '')}/`));
 
-function usage(m) { process.stderr.write(`backlog-fold: ${m}\nusage: backlog-fold.mjs --lane <name> [--board <dir>] [--branch <b>] [--body <file>] [--dry-run] | --push-check [--board <dir>]\n`); return 2; }
+function usage(m) { process.stderr.write(`backlog-fold: ${m}\nusage: backlog-fold.mjs --lane <name> [--board <dir>] [--branch <b>] [--body <file>] [--dry-run] | --push-check [--board <dir>] | --next [--board <dir>] [--dry-run]\n`); return 2; }
 
 /** --push-check (RR-0762 D2 wide; RR-0725): exit 3 while any live lane has a commit of board..tip touching a path outside docs/reports/ and backlog/; 1 naming a lane it cannot read; 0 after a clean read. */
 export function pushCheck(board) {
@@ -258,11 +258,11 @@ function planFold({ board, lane, branchArg, bodyText }) {
 async function foldStep({ board, step, plan, state }) {
   const run = (argv, input) => new Promise((resolve) => {
     const c = spawn(argv[0], argv.slice(1), { cwd: board, env: gitFreeEnv(), stdio: ['pipe', 'pipe', 'pipe'] });
-    state.child = c;
+    state.child = c; const tm = boundChild(c, state, argv); // task-527 section 2: a --next child is bounded, and every child is kept for the dated output file
     let out = ''; let err = '';
     c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; });
-    c.on('error', (e) => { state.child = null; resolve({ status: 1, stdout: out, stderr: `${err}${e.message}` }); });
-    c.on('close', (code) => { state.child = null; resolve({ status: code ?? 1, stdout: out, stderr: err }); });
+    c.on('error', (e) => { state.child = null; tm.clear(); noteChild(state, argv, 1, out, `${err}${e.message}`); resolve({ status: 1, stdout: out, stderr: `${err}${e.message}` }); });
+    c.on('close', (code) => { state.child = null; tm.clear(); noteChild(state, argv, code ?? 1, out, err); resolve({ status: code ?? 1, stdout: out, stderr: err }); });
     c.stdin.end(input ?? '');
   });
   const g = (...a) => gitIn(board, ...a);
@@ -360,7 +360,7 @@ async function foldStep({ board, step, plan, state }) {
 async function main() {
   const argv = process.argv.slice(2);
   const a = args(argv);
-  const known = new Set(['lane', 'board', 'branch', 'body', 'dry-run', 'push-check', '_']);
+  const known = new Set(['lane', 'board', 'branch', 'body', 'dry-run', 'push-check', 'next', '_']);
   const bad = Object.keys(a).filter((k) => !known.has(k));
   if (bad.length || a._?.length) return usage(`unknown argument(s): ${[...bad.map((k) => `--${k}`), ...(a._ ?? [])].join(' ')} (no override flag exists, RR-0672)`);
   const str = (k) => (a[k] && a[k] !== true ? String(a[k]) : null);
@@ -369,6 +369,14 @@ async function main() {
   if (a['push-check'] !== undefined) {
     if (a['push-check'] !== true || Object.keys(a).some((k) => !['push-check', 'board'].includes(k))) return usage('--push-check takes only --board');
     return pushCheck(board);
+  }
+  const state0 = { signal: null, current: null };
+  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { state0.signal = sig; if (state0.current) state0.current.signal = sig; }); // the running child finishes (it shares no signal), then the step aborts its own merge
+  if (a.next !== undefined) {
+    // task-527 section 2: --next [--board <dir>] [--dry-run]; any other flag exits 2
+    if (a.next !== true || (a['dry-run'] !== undefined && a['dry-run'] !== true) || Object.keys(a).some((k) => !['next', 'board', 'dry-run', '_'].includes(k))) return usage('--next takes only --board and --dry-run');
+    if (!fs.existsSync(board) || gitIn(board, 'rev-parse', '--git-dir').status !== 0) return usage(`the board ${board} is not a git checkout`);
+    return foldNext({ board, dry: a['dry-run'] === true, signals: state0 });
   }
   const lane = str('lane');
   if (!lane) return usage('--lane <name> is required');
@@ -381,31 +389,27 @@ async function main() {
   if (!fs.existsSync(board) || gitIn(board, 'rev-parse', '--git-dir').status !== 0) return usage(`the board ${board} is not a git checkout`);
   const p = planFold({ board, lane, branchArg, bodyText });
   if (p.refuse) { process.stderr.write(`backlog-fold: refused: ${p.refuse}\n`); return 3; }
-  const say = (m) => process.stdout.write(`${m}\n`);
-  say(`backlog-fold: lanes in the review-to-close window: ${p.window.length ? p.window.map((l) => `${l.lane} ${l.task} ${l.stage}`).join('; ') : 'none'}`);
-  say(`backlog-fold: fold ${p.task} (${p.branch} ${p.T.slice(0, 9)}, close commit ${p.C.slice(0, 9)}) into ${BOARD_BRANCH} at ${p.head.slice(0, 9)} in ${p.merges.length} merge(s)`);
-  for (const [k, m] of p.merges.entries()) say(`--- merge ${k + 1} of ${p.merges.length}: ${m.sha}\n${m.message}`);
-  const resolvedLine = `conflicted generated: ${p.resolved.length} (board's copy ${p.resolved.filter((x) => x.side === 'board').length}, lane's copy ${p.resolved.filter((x) => x.side === 'lane').length})`; // task-527 D2, in place of "landing sample from HEAD"
-  const writers = [...(p.resolved.length ? [resolvedLine] : []), ...p.gs.set.map((w) => w.run.join(' ')), ...(p.paths.some((x) => p.gs.family.some((w) => inSet(x, w))) || p.conflicts.some((x) => p.gs.family.some((w) => inSet(x, w))) ? p.gs.family.flatMap((w) => [w.run.join(' '), w.check.join(' ')]) : [])];
-  say(`backlog-fold: writers (each only when its output is tracked): ${writers.join('; ') || 'none'}`);
-  const queueLine = p.queue.length ? `backlog-fold: queue row owed: ${p.queue.join('; ')} (the orchestrator writes it on the board)` : 'backlog-fold: no queue row owed (the card has no MB or MF id)';
-  if (dry) { say('backlog-fold: dry run: nothing written'); say(queueLine); return 0; }
-  // F11: re-read the status and HEAD; refuse on a difference
-  if (gitIn(board, 'status', '--porcelain', '--untracked-files=all').stdout !== p.status || gitIn(board, 'rev-parse', 'HEAD').stdout.trim() !== p.head) { process.stderr.write('backlog-fold: refused: the board moved or changed while the refusals ran; run the command again\n'); return 3; }
-  const state = { signal: null, child: null };
-  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { state.signal = sig; }); // the running child finishes (it shares no signal), then the step aborts its own merge
-  let last = p.head;
-  for (const [k, m] of p.merges.entries()) {
-    const r = await foldStep({ board, step: { k: k + 1, sha: m.sha, message: m.message }, plan: p, state });
-    for (const l of r.lines) (r.code ? process.stderr : process.stdout).write(`${l}\n`);
-    if (r.code) { if (k > 0) process.stderr.write(`backlog-fold: landed before the failure: ${p.merges.slice(0, k).map((x, j) => `step ${j + 1} (${x.sha.slice(0, 9)})`).join(', ')} up to ${last}\n`); return 1; }
-    last = r.sha;
-  }
-  const after = liveLanes(board);
-  say(`backlog-fold: lanes in the review-to-close window: ${after.lanes.filter(inWindow).map((l) => `${l.lane} ${l.task} ${l.stage}`).join('; ') || 'none'}`);
-  say(`backlog-fold: station owed on ${last}`);
-  say(queueLine);
-  return 0;
+  const lines = [];
+  const say = (m) => { lines.push(m); process.stdout.write(`${m}\n`); };
+  const err = (m) => { lines.push(m); process.stderr.write(`${m}\n`); };
+  for (const m of planLines(p)) say(m);
+  if (dry) { say('backlog-fold: dry run: nothing written'); say(queueLineOf(p)); return 0; }
+  // task-527 section 2: every live fold takes the run lock and writes its full output to the dated file
+  const when = new Date();
+  const lock = takeLock(board, when.getTime());
+  if (lock.refuse) { err(`backlog-fold: refused: ${lock.refuse}`); return 3; }
+  try {
+    const state = { signal: state0.signal, child: null, bounds: null, out: [] };
+    state0.current = state;
+    const r = await landPlan({ board, p, state, say, err });
+    for (const o of state.out) lines.push(o);
+    if (r.code) return r.code;
+    const after = liveLanes(board);
+    say(`backlog-fold: lanes in the review-to-close window: ${after.lanes.filter(inWindow).map((l) => `${l.lane} ${l.task} ${l.stage}`).join('; ') || 'none'}`);
+    say(`backlog-fold: station owed on ${r.last}`);
+    say(queueLineOf(p));
+    return 0;
+  } finally { lock.release(); writeRun({ when, lines, seen: true, summary: null }); }
 }
 
 /** The four keys of the table a lane's close compares with the board's (check-lane-close.mjs:1013-1015, :1060). */
@@ -596,6 +600,135 @@ function walkPast({ board, c, head }) {
   const mt = gitIn(board, 'merge-tree', '--write-tree', ps[0], ps[1]);
   if (mt.status !== 0) return false;
   return mt.stdout.split('\n')[0].trim() === gitIn(board, 'rev-parse', `${c}^{tree}`).stdout.trim();
+}
+
+// ---- task-527 section 2: --next, the run lock, the dated output file and the summary line (never pushes, never writes queue rows, never runs the station)
+/** Derived constants (no ruling gives them; pending the operator's view, a no changes the constants only): the lock age before an unreadable lock is taken over, and the child bounds of a --next run. */
+export const LOCK_STALE_MS = 60 * 1000;
+export const CHILD_MAX_MS = { child: 30 * 60 * 1000, commit: 60 * 60 * 1000 };
+const FOLDS = () => home('~/Buildo-scratch/folds');
+const pad = (n) => String(n).padStart(2, '0');
+const stamp = (d) => ({ day: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, hms: `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}` });
+const ageOf = (p, now) => { try { return `${Math.round((now - fs.statSync(p).mtimeMs) / 1000)} s`; } catch { return 'unknown age'; } };
+const startOf = (pid) => spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], { encoding: 'utf8' }).stdout?.trim() ?? '';
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+const gitPath = (board, k) => path.resolve(board, gitIn(board, 'rev-parse', '--git-path', k).stdout.trim());
+/** Bound one child of a --next run: on expiry state.signal is TIMEOUT, the child gets SIGTERM and after 10 seconds SIGKILL; the step's stop() path then backs the merge out (D1). */
+function boundChild(c, state, argv) {
+  if (!state.bounds) return { clear: () => {} };
+  const ms = argv[0] === 'git' && argv[1] === 'commit' ? state.bounds.commit : state.bounds.child;
+  let kill = null;
+  const t = setTimeout(() => { state.signal = 'TIMEOUT'; c.kill('SIGTERM'); kill = setTimeout(() => c.kill('SIGKILL'), 10 * 1000); }, ms);
+  return { clear: () => { clearTimeout(t); if (kill) clearTimeout(kill); } };
+}
+/** Every child's argv, exit code and full output, kept for the dated output file. */
+const noteChild = (state, argv, code, out, err) => { state.out?.push(`$ ${argv.join(' ')}\nexit ${code}\n${out}${err ? `${out && !out.endsWith('\n') ? '\n' : ''}${err}` : ''}`); };
+/** The run lock <board git dir>/backlog-fold.lock: one exclusive create holding the pid and its ps start time. Taken over when empty or unparseable and older than LOCK_STALE_MS, when the pid is dead, or when the pid's start time differs (a recycled pid). */
+export function takeLock(board, now = Date.now()) {
+  const p = gitPath(board, 'backlog-fold.lock');
+  const mine = `${process.pid} ${startOf(process.pid)}\n`;
+  for (let i = 0; i < 3; i++) {
+    try { fs.writeFileSync(p, mine, { flag: 'wx' }); return { path: p, release: () => { try { if (fs.readFileSync(p, 'utf8') === mine) fs.rmSync(p, { force: true }); } catch { /* already gone */ } } }; } catch (e) { if (e.code !== 'EEXIST') return { refuse: `N4: the run lock ${p} cannot be written (${e.code ?? e.message})` }; }
+    let text = ''; try { text = fs.readFileSync(p, 'utf8'); } catch { text = ''; }
+    const m = /^(\d+) (.+)$/.exec(text.trim());
+    if (!m) { if (now - (fs.existsSync(p) ? fs.statSync(p).mtimeMs : 0) <= LOCK_STALE_MS) return { refuse: `N4: the run lock ${p} is held (no pid read yet, ${ageOf(p, now)} old)` }; }
+    else if (alive(Number(m[1])) && startOf(Number(m[1])) === m[2].trim()) return { refuse: `N4: the run lock ${p} is held by pid ${m[1]} (${ageOf(p, now)} old): another fold is running` };
+    fs.rmSync(p, { force: true }); // taken over: dead, recycled or unreadable and old
+  }
+  return { refuse: `N4: the run lock ${p} could not be taken` };
+}
+/** The start refusals of --next: a merge or index lock on the board, the operator's STOP file (RR-0945 item 1), a station suite on the board (rule-lists.mjs stationLockError, fail closed). */
+export function startRefusal(board, now = Date.now()) {
+  const stop = path.join(board, '.board', 'STOP');
+  if (fs.existsSync(stop)) return `N8: the operator's hold file ${stop} exists (${ageOf(stop, now)} old); no fold starts until it is removed`;
+  for (const k of ['MERGE_HEAD', 'index.lock']) { const p = gitPath(board, k); if (fs.existsSync(p)) return `N3: ${p} exists (${ageOf(p, now)} old): ${k === 'MERGE_HEAD' ? 'a merge is in progress on the board' : 'another git command holds the index'}`; }
+  const st = stationLockError(board);
+  if (st) return `N6: ${st}`;
+  return null;
+}
+const markerOf = (l) => path.join(FOLDS(), 'failed', `${l.lane}-${String(l.tip).slice(0, 9)}.txt`);
+/** The close commit time of a lane (the R4 search: the first commit of head..tip whose card is finished), for the order oldest first. */
+function closeTime(board, head, l) {
+  const range = gitIn(board, 'rev-list', '--reverse', `${head}..${l.tip}`).stdout.split('\n').filter(Boolean);
+  const C = range.find((c) => { const x = gitIn(board, 'show', `${c}:${l.cardFile}`); return x.status === 0 && FINISHED.includes(statusOf(x.stdout)); });
+  return C ? Number(gitIn(board, 'log', '-1', '--format=%ct', C).stdout.trim()) : Number.MAX_SAFE_INTEGER;
+}
+/** Land a plan: the F11 re-read, then each merge step through the real hooks. Returns { code, last, lines }. */
+async function landPlan({ board, p, state, say, err }) {
+  if (gitIn(board, 'status', '--porcelain', '--untracked-files=all').stdout !== p.status || gitIn(board, 'rev-parse', 'HEAD').stdout.trim() !== p.head) { err('backlog-fold: refused: the board moved or changed while the refusals ran; run the command again'); return { code: 3, last: p.head }; }
+  let last = p.head;
+  for (const [k, m] of p.merges.entries()) {
+    const r = await foldStep({ board, step: { k: k + 1, sha: m.sha, message: m.message }, plan: p, state });
+    for (const l of r.lines) (r.code ? err : say)(l);
+    if (r.code) { if (k > 0) err(`backlog-fold: landed before the failure: ${p.merges.slice(0, k).map((x, j) => `step ${j + 1} (${x.sha.slice(0, 9)})`).join(', ')} up to ${last}`); return { code: 1, last }; }
+    last = r.sha;
+  }
+  return { code: 0, last };
+}
+/** The plan lines printed for a fold (live and dry alike). */
+function planLines(p) {
+  const out = [`backlog-fold: lanes in the review-to-close window: ${p.window.length ? p.window.map((l) => `${l.lane} ${l.task} ${l.stage}`).join('; ') : 'none'}`];
+  out.push(`backlog-fold: fold ${p.task} (${p.branch} ${p.T.slice(0, 9)}, close commit ${p.C.slice(0, 9)}) into ${BOARD_BRANCH} at ${p.head.slice(0, 9)} in ${p.merges.length} merge(s)`);
+  for (const [k, m] of p.merges.entries()) out.push(`--- merge ${k + 1} of ${p.merges.length}: ${m.sha}\n${m.message}`);
+  const resolvedLine = `conflicted generated: ${p.resolved.length} (board's copy ${p.resolved.filter((x) => x.side === 'board').length}, lane's copy ${p.resolved.filter((x) => x.side === 'lane').length})`; // task-527 D2, in place of "landing sample from HEAD"
+  const writers = [...(p.resolved.length ? [resolvedLine] : []), ...p.gs.set.map((w) => w.run.join(' ')), ...(p.paths.some((x) => p.gs.family.some((w) => inSet(x, w))) || p.conflicts.some((x) => p.gs.family.some((w) => inSet(x, w))) ? p.gs.family.flatMap((w) => [w.run.join(' '), w.check.join(' ')]) : [])];
+  out.push(`backlog-fold: writers (each only when its output is tracked): ${writers.join('; ') || 'none'}`);
+  return out;
+}
+const queueLineOf = (p) => (p.queue.length ? `backlog-fold: queue row owed: ${p.queue.join('; ')} (the orchestrator writes it on the board)` : 'backlog-fold: no queue row owed (the card has no MB or MF id)');
+/** Write the dated output file and the one summary line (a run with no candidate writes only its summary line). */
+function writeRun({ when, lines, seen, summary }) {
+  const s = stamp(when);
+  let file = null;
+  try {
+    fs.mkdirSync(FOLDS(), { recursive: true });
+    if (seen) { const dir = path.join(FOLDS(), s.day); fs.mkdirSync(dir, { recursive: true }); file = path.join(dir, `fold-${s.hms}-${process.pid}.txt`); fs.writeFileSync(file, `${lines.join('\n')}\n`, { flag: 'wx' }); }
+    if (summary !== null) fs.appendFileSync(path.join(FOLDS(), 'fold-next.log'), `${when.toISOString()} ${summary}${file ? ` (${file})` : ''}\n`);
+  } catch (e) { process.stderr.write(`backlog-fold: the run output could not be written (${e.code ?? e.message})\n`); }
+  return file;
+}
+/**
+ * --next: fold each closed lane in turn (stage "closed, fold owed"), oldest close first, each on the then-current board, through the real hooks; a refused candidate is skipped and logged;
+ * the first failure is backed out (D1), its marker written, and the run stops. Exit 3 for a refused start (nothing merged), 1 for a failure, 0 otherwise.
+ */
+export async function foldNext({ board, dry = false, childMaxMs = CHILD_MAX_MS, now = () => new Date(), signals = { signal: null } }) {
+  const lines = []; const refusals = []; let landed = 0; let seen = false;
+  const say = (m) => { lines.push(m); process.stdout.write(`${m}\n`); };
+  const err = (m) => { lines.push(m); process.stderr.write(`${m}\n`); };
+  const when = now();
+  const finish = (code) => { if (!dry) writeRun({ when, lines, seen, summary: `exit ${code} landed ${landed}${refusals.length ? `; refused: ${refusals.join(' | ')}` : ''}` }); return code; };
+  const start = startRefusal(board, when.getTime());
+  if (start) { refusals.push(start); err(`backlog-fold: refused: ${start}`); return finish(3); }
+  const lock = dry ? null : takeLock(board, when.getTime());
+  if (lock?.refuse) { refusals.push(lock.refuse); err(`backlog-fold: refused: ${lock.refuse}`); return finish(3); }
+  try {
+    const live = liveLanes(board);
+    for (const e of live.errors) { refusals.push(`cannot read lane ${e.lane}: ${e.error}`); err(`backlog-fold: cannot read lane ${e.lane} (${e.worktree}): ${e.error}; skipped`); }
+    const head = gitIn(board, 'rev-parse', 'HEAD').stdout.trim();
+    const cands = live.lanes.filter((l) => l.stage === 'closed, fold owed').map((l) => ({ ...l, at: closeTime(board, head, l) })).sort((a, b) => a.at - b.at || a.lane.localeCompare(b.lane));
+    seen = cands.length > 0;
+    for (const l of cands) {
+      if (fs.existsSync(markerOf(l))) { say(`backlog-fold: ${l.lane} skipped: it failed at its tip ${l.tip.slice(0, 9)} (${markerOf(l)}); it is tried again when its tip changes`); continue; }
+      const p = planFold({ board, lane: l.lane, branchArg: null, bodyText: null });
+      if (p.refuse) {
+        if (/^R[12]:/.test(p.refuse)) { refusals.push(p.refuse); err(`backlog-fold: refused: ${p.refuse}`); return finish(3); }
+        refusals.push(`${l.lane}: ${p.refuse}`); err(`backlog-fold: ${l.lane} skipped: ${p.refuse}`); continue;
+      }
+      for (const m of planLines(p)) say(m);
+      if (dry) { say('backlog-fold: dry run: nothing written'); continue; }
+      const state = { signal: signals.signal, child: null, bounds: childMaxMs, out: [] };
+      signals.current = state;
+      const r = await landPlan({ board, p, state, say, err });
+      for (const o of state.out) lines.push(o);
+      if (r.code) {
+        if (r.code === 1) try { fs.mkdirSync(path.dirname(markerOf(l)), { recursive: true }); fs.writeFileSync(markerOf(l), `${lines.join('\n')}\n`, { flag: 'wx' }); } catch { /* the marker exists already */ }
+        refusals.push(`${l.lane}: failed (exit ${r.code})`); return finish(r.code);
+      }
+      landed++;
+      say(`backlog-fold: ${l.lane} landed ${p.task} at ${r.last}`); say(`backlog-fold: station owed on ${r.last}`); say(queueLineOf(p));
+    }
+    return finish(0);
+  } finally { lock?.release?.(); }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().then((c) => { process.exitCode = c; }, (e) => { process.stderr.write(`backlog-fold: ${e && e.stack ? e.stack.split('\n').slice(0, 3).join(' ') : e}\n`); process.exitCode = 1; });

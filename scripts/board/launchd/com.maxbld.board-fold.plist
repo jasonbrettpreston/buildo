@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Host-specific (absolute paths for this Mac). Copy to ~/Library/LaunchAgents and load once, by the operator (task-527, RR-0936 item 2): the fold's --next mode every 20 minutes; it never pushes and never writes queue rows. -->
+<plist version="1.0"><dict>
+<key>Label</key><string>com.maxbld.board-fold</string>
+<key>ProgramArguments</key><array><string>/opt/homebrew/opt/node@24/bin/node</string><string>/Users/brettpreston_macmini/Buildo-wt-board/scripts/analysis/backlog-fold.mjs</string><string>--next</string></array>
+<key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/opt/node@24/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
+<key>StartInterval</key><integer>1200</integer>
+<key>RunAtLoad</key><false/>
+<key>StandardOutPath</key><string>/Users/brettpreston_macmini/Buildo-wt-board/.board/board-fold.out</string>
+<key>StandardErrorPath</key><string>/Users/brettpreston_macmini/Buildo-wt-board/.board/board-fold.out</string>
+</dict></plist>

@@ -66,7 +66,10 @@ const close = (l: L, o: { grounder?: boolean; trailers?: string } = {}) => {
   return G(l.wt, 'rev-parse', 'HEAD').stdout.trim();
 };
 const closedLane = (b: B, o: { trailers?: string; files?: Record<string, string> } = {}) => { const l = take(b, b.task, 't1'); work(l, o.files ?? { 'src/x.ts': 'export const x = 2;\n' }, 'work', o.trailers ?? ''); close(l); return l; };
-const fold = (b: B, extra: string[] = [], lane = 't1') => run('node', [SCRIPT, '--lane', lane, '--board', b.board, ...extra], { env: b.env });
+// task-527 E4: the stderr of every exit-1 run of this file is kept; FQ-E4 (last) reads it
+const FAILS: string[] = [];
+const record = (r: { status: number | null; stdout: string; stderr: string }) => { if (r.status === 1) FAILS.push(r.stderr); return r; };
+const fold = (b: B, extra: string[] = [], lane = 't1') => record(run('node', [SCRIPT, '--lane', lane, '--board', b.board, ...extra], { env: b.env }));
 const headOf = (cwd: string) => G(cwd, 'rev-parse', 'HEAD').stdout.trim();
 const stateOf = (b: B) => ({ head: headOf(b.board), status: G(b.board, 'status', '--porcelain', '--untracked-files=all').stdout, merge: fs.existsSync(path.join(b.board, '.git/MERGE_HEAD')) });
 const parents = (cwd: string, rev = 'HEAD') => G(cwd, 'rev-list', '--parents', '-n', '1', rev).stdout.trim().split(' ').slice(1);
@@ -835,5 +838,214 @@ describe('task-527 section 0: the cited lines of backlog-fold.mjs stay where Spe
     expect(lines[207]).toMatch(/^\s*\/\/ R7: the McBylaws-Task and McFrontend-Task trailers/);
     expect(lines.slice(207, 212).join('\n')).toContain("ids('McBylaws-Task')");
     expect(lines[211]).toContain('R7: the lane commits name');
+  });
+});
+
+// task-527 section 2: --next folds each closed lane in turn, takes the run lock, writes its full output to a dated file and one summary line per run; it never pushes and never writes queue rows
+describe('task-527 section 2: --next, the run lock and the output', () => {
+  const next = (b: B, extra: string[] = []) => record(run('node', [SCRIPT, '--next', '--board', b.board, ...extra], { env: b.env }));
+  const folds = (b: B) => path.join(b.base, 'Buildo-scratch/folds');
+  const summary = (b: B) => { const p = path.join(folds(b), 'fold-next.log'); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').split('\n').filter(Boolean) : []; };
+  const dated = (b: B) => { const out: string[] = []; if (!fs.existsSync(folds(b))) return out; for (const d of fs.readdirSync(folds(b)).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x))) for (const f of fs.readdirSync(path.join(folds(b), d))) out.push(fs.readFileSync(path.join(folds(b), d, f), 'utf8')); return out; };
+  const card = (b: B, title: string) => { const t = mk(b.board, title, ['-d', 'Files: src/y.ts', '--type', 'build']); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', title); return t; };
+  // a close with a set committer time, so the order oldest close first is testable
+  const closeAt = (l: L, when: string) => {
+    write(l.wt, `${LD(l.name)}/TASK`, `${l.task}\n`); write(l.wt, `${LD(l.name)}/GROUNDER.md`, `Grounder: Oak\nLane: ${l.name}\n`);
+    { const e = backlog(l.wt, ['task', 'edit', l.task, '-s', 'BUILT']); expect(e.status, e.stdout + e.stderr).toBe(0); }
+    G(l.wt, 'add', '-A'); { const e = run('git', ['-c', 'commit.gpgsign=false', 'commit', '-q', '-m', `close\n\nTask: ${l.task}\n`], { cwd: l.wt, env: { ...ID, GIT_COMMITTER_DATE: when } }); expect(e.status, e.stdout + e.stderr).toBe(0); }
+  };
+  const twoClosed = (b: B) => {
+    const n1 = take(b, card(b, 'A'), 'n1'); const n2 = take(b, card(b, 'B'), 'n2');
+    work(n1, { 'src/n1.ts': '1\n' }); work(n2, { 'src/n2.ts': '1\n' });
+    closeAt(n2, '2026-12-08T09:00:00'); closeAt(n1, '2026-12-08T10:00:00');
+    return { n1, n2 };
+  };
+  it('FQ-N1: two closed lanes fold in the order of their close commits, oldest first, each a merge of the board and its tip; the owed station and queue lines are printed and no queue file changes', () => {
+    const b = makeBoard(); const { n1, n2 } = twoClosed(b); const old = headOf(b.board);
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    const first = G(b.board, 'rev-parse', 'HEAD~1').stdout.trim();
+    expect(parents(b.board, first)).toEqual([old, headOf(n2.wt)]);
+    expect(parents(b.board)).toEqual([first, headOf(n1.wt)]);
+    expect(r.stdout).toContain(`station owed on ${headOf(b.board)}`);
+    expect(r.stdout).toContain('no queue row owed');
+    expect(stateOf(b).status).toBe('');
+    expect(summary(b).at(-1)).toMatch(/ exit 0 landed 2/);
+    expect(fs.existsSync(path.join(b.board, '.git/backlog-fold.lock'))).toBe(false);
+  }, 120000);
+  it('FQ-N2: a lane refused at R5 is skipped and logged, exit 0; when the window lane leaves the window the next run folds it', () => {
+    const b = makeBoard();
+    const w = take(b, card(b, 'W'), 'w1'); write(w.wt, `${LD('w1')}/TASK`, `${w.task}\n`); work(w, { 'src/w.ts': 'w\n' });
+    { const e = backlog(b.board, ['task', 'edit', w.task, '-d', 'Files: src/y.ts, src/x.ts']); expect(e.status).toBe(0); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'w covers x'); }
+    closedLane(b); write(w.wt, `${LD('w1')}/in-out-code-review-p1.txt`, 'input\n');
+    const old = headOf(b.board);
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stderr).toMatch(/t1 skipped: R5: /);
+    expect(headOf(b.board)).toBe(old);
+    expect(summary(b).at(-1)).toMatch(/exit 0 landed 0; refused: t1: R5: /);
+    fs.rmSync(path.join(w.wt, `${LD('w1')}/in-out-code-review-p1.txt`));
+    const s = next(b);
+    expect(s.status, s.stdout + s.stderr).toBe(0);
+    expect(summary(b).at(-1)).toMatch(/ exit 0 landed 1/);
+  }, 120000);
+  it('FQ-N3: a MERGE_HEAD on the board means no start: exit 3, nothing merged, the reason and its age in the summary line', () => {
+    const b = makeBoard(); closedLane(b); const old = headOf(b.board);
+    fs.writeFileSync(path.join(b.board, '.git/MERGE_HEAD'), `${old}\n`);
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(headOf(b.board)).toBe(old);
+    expect(summary(b).at(-1)).toMatch(/exit 3 landed 0; refused: N3: .*MERGE_HEAD exists \(\d+ s old\)/);
+  }, 60000);
+  it('FQ-N3b: board-ff.zsh on a board holding a MERGE_HEAD with its remote ahead changes neither HEAD, the index nor MERGE_HEAD', () => {
+    const b = makeBoard(); const l = closedLane(b);
+    const remote = path.join(b.base, 'remote.git'); G(b.base, 'clone', '-q', '--bare', b.board, remote);
+    const ahead = G(remote, 'commit-tree', 'HEAD^{tree}', '-p', 'HEAD', '-m', 'ahead').stdout.trim(); G(remote, 'update-ref', 'refs/heads/wf1/mb-rulings', ahead);
+    G(b.board, 'remote', 'add', 'origin', remote);
+    { const e = G(b.board, 'merge', '--no-ff', '--no-commit', l.branch); expect(e.status, e.stdout + e.stderr).toBe(0); }
+    const before = { head: headOf(b.board), index: G(b.board, 'diff', '--cached', '--name-only').stdout, mh: fs.readFileSync(path.join(b.board, '.git/MERGE_HEAD'), 'utf8') };
+    const r = run('zsh', ['-f', path.join(ROOT, 'scripts/board/board-ff.zsh')], { env: { ...b.env, BOARD_ROOT: b.board, BOARD_STATUS_FILE: path.join(b.base, 'ff-status.txt') } });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect({ head: headOf(b.board), index: G(b.board, 'diff', '--cached', '--name-only').stdout, mh: fs.readFileSync(path.join(b.board, '.git/MERGE_HEAD'), 'utf8') }).toEqual(before);
+    expect(G(b.board, 'rev-parse', 'origin/wf1/mb-rulings').stdout.trim()).toBe(ahead);
+  }, 60000);
+  const pidStart = (pid: number) => run('ps', ['-o', 'lstart=', '-p', String(pid)]).stdout.trim();
+  it('FQ-N4: a held run lock (a live pid with its own start time) stops a second fold: exit 3 naming the pid and the age, for --next and --lane alike', () => {
+    const b = makeBoard(); closedLane(b); const old = headOf(b.board);
+    const lock = path.join(b.board, '.git/backlog-fold.lock'); fs.writeFileSync(lock, `${process.pid} ${pidStart(process.pid)}\n`);
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(summary(b).at(-1)).toMatch(new RegExp(`refused: N4: the run lock .* is held by pid ${process.pid} \\(\\d+ s old\\)`));
+    const f = fold(b);
+    expect(f.status, f.stdout + f.stderr).toBe(3);
+    expect(f.stderr).toMatch(/N4: the run lock .* is held by pid/);
+    expect(headOf(b.board)).toBe(old); expect(fs.existsSync(lock)).toBe(true);
+  }, 60000);
+  it('FQ-N4b: an empty lock past the age, an unparseable lock past the age, and a live pid with a different start time are each taken over; a fresh empty lock is held', () => {
+    const b = makeBoard(); const lock = path.join(b.board, '.git/backlog-fold.lock');
+    const old = new Date(Date.now() - 5 * 60 * 1000);
+    for (const text of ['', 'garbage\n', `${process.pid} Mon Jan  1 00:00:00 2001\n`]) {
+      fs.writeFileSync(lock, text); if (!text.startsWith(String(process.pid))) fs.utimesSync(lock, old, old);
+      const r = next(b);
+      expect(r.status, `${JSON.stringify(text)}: ${r.stdout}${r.stderr}`).toBe(0);
+      expect(fs.existsSync(lock)).toBe(false);
+    }
+    fs.writeFileSync(lock, '');
+    expect(next(b).status).toBe(3);
+  }, 60000);
+  it('FQ-N5: a failed fold writes its marker once, backs out clean and stops (exit 1, the second lane untouched); the failed lane is skipped until its tip changes', () => {
+    const b = makeBoard(); const { n1, n2 } = twoClosed(b); const old = headOf(b.board);
+    fs.writeFileSync(path.join(b.flags, 'refuse'), '');
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(stateOf(b).head).toBe(old); expect(stateOf(b).merge).toBe(false); expect(stateOf(b).status).toBe('');
+    const marker = path.join(folds(b), 'failed', `n2-${headOf(n2.wt).slice(0, 9)}.txt`);
+    expect(fs.existsSync(marker)).toBe(true);
+    expect(fs.readFileSync(marker, 'utf8')).toContain('HOOK: refused by the fixture pre-commit');
+    fs.rmSync(path.join(b.flags, 'refuse'));
+    const s = next(b);
+    expect(s.status, s.stdout + s.stderr).toBe(0);
+    expect(s.stdout).toMatch(/n2 skipped: it failed at its tip/);
+    expect(parents(b.board)).toEqual([old, headOf(n1.wt)]);
+  }, 120000);
+  const SUITE = (b: B) => path.join(b.base, 'Buildo-scratch/SUITE.lock');
+  it('FQ-N6: a station suite lock naming the board stops the start (exit 3, N6 after the fold\'s own prefix); one naming another worktree does not', () => {
+    const b = makeBoard(); closedLane(b); const old = headOf(b.board);
+    fs.mkdirSync(path.dirname(SUITE(b)), { recursive: true }); fs.writeFileSync(SUITE(b), `owner push-station suite abc1234 ${b.board} 2026-12-08T10:00:00\n`);
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/^backlog-fold: refused: N6: a station run is in progress/m);
+    expect(headOf(b.board)).toBe(old);
+    fs.writeFileSync(SUITE(b), `owner push-station suite abc1234 ${path.join(b.base, 'elsewhere')} 2026-12-08T10:00:00\n`);
+    expect(next(b).status).toBe(0);
+  }, 120000);
+  it('FQ-N6b: an unreadable station lock and one not in the push station\'s form are refusals, not "no lock"', () => {
+    const b = makeBoard(); closedLane(b);
+    fs.mkdirSync(SUITE(b), { recursive: true });
+    const r = next(b); expect(r.status).toBe(3); expect(r.stderr).toMatch(/N6: the station lock .* cannot be read/);
+    fs.rmSync(SUITE(b), { recursive: true }); fs.writeFileSync(SUITE(b), 'someone else\n');
+    const s = next(b); expect(s.status).toBe(3); expect(s.stderr).toMatch(/N6: the station lock .* is not in the form/);
+  }, 60000);
+  it('FQ-N7: the launchd job runs --next every 1200 s with node@24, not at load, with PATH holding node@24/bin and /opt/homebrew/bin', () => {
+    const t = fs.readFileSync(path.join(ROOT, 'scripts/board/launchd/com.maxbld.board-fold.plist'), 'utf8');
+    expect(t).toContain('<key>ProgramArguments</key><array><string>/opt/homebrew/opt/node@24/bin/node</string><string>/Users/brettpreston_macmini/Buildo-wt-board/scripts/analysis/backlog-fold.mjs</string><string>--next</string></array>');
+    expect(t).toContain('<key>StartInterval</key><integer>1200</integer>');
+    expect(t).toContain('<key>RunAtLoad</key><false/>');
+    const env = /<key>EnvironmentVariables<\/key><dict><key>PATH<\/key><string>([^<]+)<\/string><\/dict>/.exec(t)?.[1] ?? '';
+    expect(env.split(':')).toEqual(expect.arrayContaining(['/opt/homebrew/opt/node@24/bin', '/opt/homebrew/bin']));
+  });
+  it('FQ-N8: the operator\'s STOP file means no start (exit 3, N8 with its age in the summary line)', () => {
+    const b = makeBoard(); closedLane(b); const old = headOf(b.board);
+    write(b.board, '.board/STOP', '');
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(headOf(b.board)).toBe(old);
+    expect(summary(b).at(-1)).toMatch(/refused: N8: the operator's hold file .*STOP exists \(\d+ s old\)/);
+  }, 60000);
+  it('FQ-N9: --next --dry-run prints the plan and writes nothing (no output file, no summary line, no lock)', () => {
+    const b = makeBoard(); closedLane(b); const before = stateOf(b);
+    const r = next(b, ['--dry-run']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toContain('dry run: nothing written');
+    expect(fs.existsSync(folds(b))).toBe(false);
+    unchanged(b, before);
+    expect(next(b, ['--lane', 't1']).status).toBe(2);
+  }, 60000);
+  it('FQ-N10: a modified docs/reports/reviews file at start gives exit 3 with R2 named in the summary line', () => {
+    const b = makeBoard(); write(b.board, 'docs/reports/reviews/task-9/seat.md', 'seat\n'); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'a review file');
+    closedLane(b); write(b.board, 'docs/reports/reviews/task-9/seat.md', 'edited\n');
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(summary(b).at(-1)).toMatch(/exit 3 landed 0; refused: R2: .*docs\/reports\/reviews\/task-9\/seat\.md/);
+  }, 60000);
+  it('FQ-N11: a child that runs past its bound is ended (TIMEOUT), the merge backed out, the marker written and the lock released (exit 1)', async () => {
+    const b = makeBoard(); const l = closedLane(b); const before = stateOf(b);
+    fs.writeFileSync(path.join(b.flags, 'gen-new'), '');
+    const m = await import(SCRIPT) as { foldNext: (a: { board: string; childMaxMs: { child: number; commit: number } }) => Promise<number> };
+    const keep = { HOME: process.env.HOME, FLAGS: process.env.FLAGS, STUB_LOG: process.env.STUB_LOG };
+    Object.assign(process.env, { HOME: b.base, FLAGS: b.flags, STUB_LOG: b.env.STUB_LOG });
+    let code: number;
+    try { code = await m.foldNext({ board: b.board, childMaxMs: { child: 1000, commit: 60000 } }); } finally { for (const [k, v] of Object.entries(keep)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
+    expect(code).toBe(1);
+    unchanged(b, before);
+    expect(fs.existsSync(path.join(b.base, 'Buildo-scratch/folds/failed', `t1-${headOf(l.wt).slice(0, 9)}.txt`))).toBe(true);
+    expect(fs.existsSync(path.join(b.board, '.git/backlog-fold.lock'))).toBe(false);
+  }, 60000);
+  it('FQ-O: the dated output file holds every child\'s argv, exit code and full output (a failing check\'s text included); a --lane live run writes the same file', () => {
+    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1'); work(l, { 'src/x.ts': '2\n', [SCHEMA_MD]: 'REPORT lane\n' }); close(l);
+    fs.writeFileSync(path.join(b.flags, 'check-fail-report-capture'), '');
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    const text = dated(b).join('\n');
+    expect(text).toContain('$ npx tsx scripts/surfaces/report-capture.ts --check\nexit 1\n');
+    expect(text).toContain('report-capture: check FAIL');
+    expect(text).toContain('$ node scripts/surfaces/_schema/seed-report-v2.mjs --write\nexit 0');
+    const c = makeBoard(); closedLane(c);
+    expect(fold(c).status).toBe(0);
+    expect(dated(c).join('\n')).toContain('$ git commit -F -\nexit 0');
+  }, 120000);
+  it('FQ-O2: a run where every candidate is refused (R6 for each) writes the dated file and names each reason in the summary line', () => {
+    const b = makeBoard(); const n1 = take(b, card(b, 'A'), 'n1'); const n2 = take(b, card(b, 'B'), 'n2');
+    work(n1, { 'src/n1.ts': '1\n' }); work(n2, { 'src/n2.ts': '1\n' }); close(n1); close(n2);
+    for (const t of [n1.task, n2.task]) backlog(b.board, ['task', 'edit', t, '--append-notes', 'a board note']);
+    G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'board notes');
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(dated(b).length).toBe(1);
+    const line = summary(b).at(-1) ?? '';
+    expect(line).toMatch(/landed 0; refused: n\d: R6: .* \| n\d: R6: /);
+  }, 120000);
+});
+
+// task-527 E4 (RR-0945 item 3): after the merge began, a fold failure prints a hand step only in four named cases
+describe('task-527 E4: no fold failure after the merge began prints a hand step but the four named cases', () => {
+  const ALLOWED = [/recover by hand with a corrective merge commit of the same form/, /git merge concluded on its own .*recover by hand/, /the merge was concluded by something else .*recover by hand/, /a person's edit on merged path\(s\) outside the generated set blocks the abort: .*recover by hand/];
+  it('FQ-E4: every exit-1 run of this file prints "by hand" only on the four lines named; every "by hand" text of the source is one of them or an exit-3 refusal (R5, R6, R7, R9)', () => {
+    expect(FAILS.length).toBeGreaterThan(5);
+    expect(FAILS.flatMap((s) => s.split('\n')).filter((l) => l.includes('by hand') && !ALLOWED.some((re) => re.test(l)))).toEqual([]);
+    expect(FAILS.some((s) => ALLOWED[3]!.test(s))).toBe(true);
+    const src = fs.readFileSync(SCRIPT, 'utf8').split('\n').filter((l) => l.includes('by hand') && !/^\s*\/\//.test(l));
+    const SRC = [/recover by hand with a corrective merge commit of the same form/, /git merge concluded on its own.*recover by hand/, /the merge was concluded by something else.*recover by hand/, /blocks the abort: .*recover by hand/, /\bR[5679]: /];
+    expect(src.filter((l) => !SRC.some((re) => re.test(l)))).toEqual([]);
   });
 });
