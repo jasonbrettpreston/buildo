@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools527'
 created_date: '2026-12-08T17:22:00Z'
-updated_date: '2026-12-08T20:10:00Z'
+updated_date: '2026-12-08T20:16:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -490,4 +490,6 @@ Dated note 2026-12-08 (operator feedback, verbatim: 'how do you stay on track an
 2026-12-08 commit 3 landed 1ca9a6158 (--next, run lock, output, launchd job, FQ-E4, Spec 137 7.4 (a) and (b); red: red-3.out, 15 failed; green: green-3.out, 84 passed; FQ-N3b was green before the change: git refuses the board-ff fast-forward under MERGE_HEAD, so board-ff.zsh needs no change). Commit 4: the close proves the fold (protected path, its own commit before the close), FC1 to FC8, FQ-CIRC, Spec 137 7.2 (c).
 
 2026-12-08 commit 4 landed 0ae137d7e (protected path, its own commit: the close proves the fold; red: red-4.out, 4 failed (FC1, FC4, FC7, FC8); green: green-4.out, 413 passed). Commit 5: practice 1 in Spec 137 (note on 137_mcqueue.md:154) and in the brief (backlog-lane.mjs:168), L2 gains the assertions.
+
+2026-12-08 commit 5 landed 5036f0d13 (practice 1 in Spec 137 and the brief; red: red-5.out, L2 failed; green: green-5.out, 132 passed). Review range measured before the station: check-lane-close.mjs --review-diff task-527 = 138,742 characters (8 files: code and spec 71,223, tests 67,505), under the 160,000 stop; nothing moved to task-528.
 <!-- SECTION:NOTES:END -->
