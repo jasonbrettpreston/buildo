@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords79'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T19:55:00Z'
+updated_date: '2026-12-08T19:58:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -462,4 +462,6 @@ Dated note 2026-12-08 (RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-
 2026-12-08 C3 green (lane mcrecords79): scripts/lib/parcel-cost.js gains the 16 SCENARIO_COST_LINES entries (A 6, R 6, H 4; RATE_CONFIDENCE unchanged); migrations/343_mb86_scenario_cost_lines_inc5_inc6.sql written in the 317 form, NOT applied (validate-migrations.sh, check-migration-down-comments.sh and validate-migration.js exit 0; npm run sql:lint exit 127, sqlfluff not installed on this host: the plan section 8 C3 gate could not run, recorded here for the orchestrator, not skipped silently); Spec 88 dated note 2026-12-08 after the 2026-11-13 suite-line note; the inventory pair moved its parcel-cost.js sha line only (report-fields --check current). The red attempt of C2 is red.out in the lane dir.
 
 2026-12-08 C4 (lane mcrecords79): the 29 step reports of the Files line, each run alone with step-validate --step=<slug> --fast --write (no --all, no database); every one moved one line and no other (numstat 1/1): row 1, the migrations count, 323 -> 324 with migration 343. The compute_parcel_cost_estimates report moved row 1 only (no code-fingerprint row move). No report hand-edited.
+
+2026-12-08 size (plan section 11, lane mcrecords79): check-lane-close --review-diff measured 81,786 bytes (over the 80,000 one-part bound by 1,786); the review runs in TWO parts, the plan's own split: part 1 = C1 to C3 (55,924), part 2 = C4, the 29 generated step reports (25,862). Orchestrator, not a ruling: Spec 137 section 7.1 allows two review parts of 80,000 without a ruling (orchestrator log of 2026-12-08 in MORNING-DECISIONS.md, six criteria). The launch context file docs/reports/reviews/task-79/context-r2.md is committed with the work in this commit.
 <!-- SECTION:NOTES:END -->
