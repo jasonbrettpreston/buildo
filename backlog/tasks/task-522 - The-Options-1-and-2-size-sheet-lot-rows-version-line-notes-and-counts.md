@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport522'
 created_date: '2026-12-07T18:32:00Z'
-updated_date: '2026-12-08T02:51:00Z'
+updated_date: '2026-12-08T03:04:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -555,3 +555,9 @@ DATED NOTE 2026-12-08 (lane mcreport522 stage 3, for the output reviewers and th
 
 DATED NOTE 2026-12-08 (lane mcreport522 stage 4, review round 1 fix): the separate output grounder Sonnet-Rule-O522 (read at 4b3ac82aa) ruled round 1: CONFIRMED p1#1 (re-rated MED), p1#2, p1#4, p2#1 (fix now), p2#3 (pile); REJECTED p1#3, p2#2, p2#4, p2#5; deviations 8, 11 and 13b rejected with a compliant form each, the rest accepted; round 2 over the whole range owed (non-test fix). The fix, exactly the grounder's list: the phone note marker is the content ref note.marker.<index> (six keys note.marker.0 to note.marker.5, texts 1. to 6., in the screen content file and the re-emitted slice, in SCREEN_CONTENT_KEYS; no cast, no array copy, no maths); the why comment on the ofBrief non-null assertion; read-stored.ts compares to VERSION_RULE; the listitem pin exact (measured 4); the web test titled RED (planted) retitled as a green-both lock. Red first: the new lock (no string Text child of the open o1 and o2 sheets; the six keys in the slice) failed at the parent, and the four commit 2 phone tests failed with the commit 2 code set aside, the phone file run on its own (docs/reports/red-evidence/MF-127/r1-phone-red.txt). The Files line is widened by the two content paths (scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json): widening adds review (check-lane-close.mjs counts the launch and the current Files line together).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 4 fixed, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261207/mcreport522/GROUNDER-r1.md (round 1 as issued by Sonnet-Rule-O522 at 4b3ac82aa, sha256 dd0c9951590e, never placed in the lane folder); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261207/mcreport522/TRIAGE-r1.md (fix a853619e5, STATION PASS)
+<!-- SECTION:FINAL_SUMMARY:END -->
