@@ -24,7 +24,7 @@
 // carries one heart Button in a row above the picture (top right of the card, not on the image): selected on the favourite, busy and disabled while a press
 // runs, named by the content texts heart.mark / heart.marked with the option's label part; the press is the closed `heart` action with the option id. A
 // failed press draws the heart.failed line on that frame; a failed Tracked Lots read draws the heart.unloaded line where the heart would be.
-import { REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+import { REPORT_CARD as CARD, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 import slice from '@/generated/surfaces/mobile_parcel_detail.json';
 // task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
 import type { ListWords, StoryRow } from '@/lib/buildFrame';
@@ -255,7 +255,7 @@ function strip(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
         ...txt(of('nbr.card.decision')[0], `${id}-${b}-decision`, L.cardDecision),
         ...txt(of('nbr.card.date')[0], `${id}-${b}-date`, L.cardDate),
       ]),
-      ...txt(of('nbr.card.desc')[0], `${id}-${b}-desc`, L.cardDesc, { numberOfLines: 3 }),
+      ...txt(of('nbr.card.desc')[0], `${id}-${b}-desc`, L.cardDesc, { numberOfLines: CARD.descLines }),
       ...lines,
       ...(area.length ? [node('View', { key: `${id}-${b}-area`, className: L.cardLine }, [...txt(area[0], `${id}-${b}-area-label`, L.cardDate), ...txt(of('nbr.card.area')[0], `${id}-${b}-area-value`, L.cardValue)])] : []),
     ]);

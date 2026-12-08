@@ -30,6 +30,9 @@ export const REPORT_HEX = {
   field: '#8a8172',
 } as const;
 
+/** task-519 (MF-122): the project card description's lines on screen (a prop, not a class; the Text holds the whole City text). */
+export const REPORT_CARD = { descLines: 3 } as const;
+
 /** MF-106 (task-484 commit 5): the heart icon's size (a prop, not a class) and its two colours, twins of report-amber-ink and report-muted. */
 export const REPORT_HEART = { size: 22, on: REPORT_HEX.amberInk, off: REPORT_HEX.muted, none: 'transparent' } as const;
 

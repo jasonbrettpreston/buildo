@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport519'
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-08T19:32:00Z'
+updated_date: '2026-12-08T19:46:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -744,4 +744,6 @@ Pass v3e (the v3d sentence replaced by the grounder's Head-sentence ruling, quot
 2026-12-08 station run 2 on e455fc411 failed at suite (8 of 31,063; fail file ~/Buildo-scratch/push-station/fail/e455fc4114d3961d101e2b579ace364f7c65347d.fail; mobile tests green): (1) report-no-maths and its canary b: core.ts numbered card n with i + 1; it now takes the length push returns (the SurfaceRenderer brandSplit form); (2) the non-null ceiling of ReportBinding.tsx (9 above 5): the strip keeps each card part with its index, so no index is looked up again; (3) surface-conformance C-12: the strip adds hand-built elements to ReportPage.tsx; re-measured C-2b 98 to 103 and C-8 192 to 214 (dated comment, prior pin kept), display text 0.
 
 Dated note 2026-12-08 (task-519, after the station suite on e455fc411 failed, fail file ~/Buildo-scratch/push-station/fail/e455fc4114d3961d101e2b579ace364f7c65347d.fail): src/tests/surfaces/surface-conformance.logic.test.ts joins the Files line by this note: its C-12 pin of the web report renderer counts the hand-built elements the strip adds (re-measured C-2b 98 to 103, C-8 192 to 214, dated comment, prior pin kept). The Description changes only by that one Files entry.
+
+2026-12-08 station run 3 on d0107b84f failed at suite (2 of the web suite; fail file ~/Buildo-scratch/push-station/fail/d0107b84fdb26f77662343730f6c1d44c56dcb48.fail): report-no-maths over the binding modules found the literal 3 (numberOfLines of the card description) in ReportBinding.tsx, and the McFront proof canary b runs that lock; the count moves to the constants file as REPORT_CARD.descLines (the REPORT_HEART form). A copy of the no-maths scanner finds nothing in ReportBinding.tsx, core.ts and ReportPage.tsx.
 <!-- SECTION:NOTES:END -->
