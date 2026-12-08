@@ -5,7 +5,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T23:37:00Z'
+updated_date: '2026-12-08T23:41:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -520,7 +520,7 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - this card edits none of them by hand (writers only);
 - order rule: whichever of task-521 and task-97 folds second merges the board and reruns its writers on the merged tree (REBUILT_MEMBERS, backlog-fold.mjs:529). Its one-line golden gate then compares against the merge base, which holds the first card's goldens;
 - each card's fold is refused while the other is in output review or grounded (windowRefusal, backlog-fold.mjs:429).
-- task-485 (LATER, renumbered to MF-130 at O1): shared read-stored.ts, report-compute.ts, project.ts, report-record.ts is not ours, src-sql-ledger.json, Spec 114, the schema md and the report-page fixtures. It launches after this card's fold or re-reads every shared cite at its launch.
+- task-485 (LATER, renumbered to MF-130 at O1): shared read-stored.ts, report-compute.ts, project.ts, src-sql-ledger.json, Spec 114, the schema md and the report-page fixtures. It launches after this card's fold or re-reads every shared cite at its launch.
 - task-132 (LATER): shared report-v2.decl.json, web_landing.sample.json, both golden folders, project.ts, and the report-record.logic and customer-report-read tests. The field inventory pair is task-132's, not ours. It launches after this card's fold or re-reads every shared cite at its launch.
 - task-528 (tooling, plan review round 2): no shared path. task-531 (Phone lane, Files at its plan): it reaches readStoredRecord (tracked.ts:195). If its Files line names read-stored.ts or tracked.ts, the second to launch re-reads these cites.
 - task-529 and task-530 (migration 343 DB cards): no shared file; apply order with 342 is free (§0, §7).
