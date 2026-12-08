@@ -1,36 +1,40 @@
-◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
-Size bound: 180000 (RR-0920)
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T02:20:20.674Z file_sha256=07e4738d6d428bb11230e0addc720e753b7f1d9c2b546cd44edaefe89431cdca prompt_sha256=6fe6eeb9cf93c15f619b1160274629dc0e7e4a803bc63a7a4bf135df471c6c35
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+Size bound: 188000 (RR-0920)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T03:41:14.441Z file_sha256=1ecb10d5172cbd382a6daec3b72ddfd5b0b10d0124343ae69d5f096ec124f264 prompt_sha256=5a74c5f48e00ae39480fa3e1a11063327896f99b6b6c675e5efd3630e3e8e20f
 🔍 Lens review of docs/reports/lanes/2026-12-08/mcphone523/in-out-code-review-p1.txt (model: deepseek-reasoner)
 
-[deepseek-review] deepseek-reasoner working… reasoning 11361 chars, answer 0 chars, 15s
-[deepseek-review] deepseek-reasoner working… reasoning 22716 chars, answer 0 chars, 30s
-[deepseek-review] deepseek-reasoner working… reasoning 34898 chars, answer 0 chars, 45s
-[deepseek-review] deepseek-reasoner working… reasoning 46816 chars, answer 0 chars, 60s
-[deepseek-review] deepseek-reasoner working… reasoning 58832 chars, answer 0 chars, 75s
-[deepseek-review] deepseek-reasoner working… reasoning 70696 chars, answer 0 chars, 90s
-[deepseek-review] deepseek-reasoner working… reasoning 81700 chars, answer 0 chars, 105s
-[deepseek-review] deepseek-reasoner working… reasoning 93261 chars, answer 0 chars, 120s
-[deepseek-review] deepseek-reasoner working… reasoning 103225 chars, answer 2198 chars, 135s
-DEFER severity=MED — mobile/src/constants/lotMap.ts "accountColumn: 'w-full gap-8 px-4 pt-6'" — the comment above claims 24 top, 16 sides and sections 32 apart, but at the rem this repo pins ("the new keys are px classes because NativeWind's rem is 14 here", openingScreens.golden.test.ts) gap-8 is 28, px-4 is 14 and pt-6 is 21, and the neighbour keys that need an exact number are written in px (accountNote: 'text-[13px] leading-[18px]'), so AC #6's "32 apart" is not reached while accountScreens.golden only pins the class name — write the column in px classes (gap-[32px] px-[16px] pt-[24px], accountSection gap-[12px], accountNoticeError -mb-[8px]) or state the true values.
+[deepseek-review] deepseek-reasoner working… reasoning 7791 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 16130 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 23964 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 32209 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 39942 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 48372 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 56698 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 64644 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 72829 chars, answer 0 chars, 135s
+[deepseek-review] deepseek-reasoner working… reasoning 80613 chars, answer 0 chars, 150s
+[deepseek-review] deepseek-reasoner working… reasoning 88422 chars, answer 0 chars, 165s
+[deepseek-review] deepseek-reasoner working… reasoning 95884 chars, answer 0 chars, 180s
+[deepseek-review] deepseek-reasoner working… reasoning 103650 chars, answer 0 chars, 195s
+[deepseek-review] deepseek-reasoner working… reasoning 111258 chars, answer 0 chars, 210s
+[deepseek-review] deepseek-reasoner working… reasoning 118658 chars, answer 0 chars, 225s
+[deepseek-review] deepseek-reasoner working… reasoning 126103 chars, answer 0 chars, 240s
+[deepseek-review] deepseek-reasoner working… reasoning 133742 chars, answer 0 chars, 255s
+[deepseek-review] deepseek-reasoner working… reasoning 141271 chars, answer 0 chars, 270s
+[deepseek-review] deepseek-reasoner working… reasoning 149250 chars, answer 0 chars, 285s
+[deepseek-review] deepseek-reasoner working… reasoning 156748 chars, answer 0 chars, 300s
+DEFER severity=MED — `mobile/app/(app)/parcel-tool/account.tsx` "if (tracked.isError) logTrackedReadFailure(tracked.error, 'account tracked count read');" — the tracked read answers 403 for an account outside trial, active, past_due and admin_managed (AC #7), so every Account visit by a no_plan, expired or cancelled user captures a Sentry exception for an expected authorization outcome — gate the log on the plan kinds (kind 'plan' or 'plan_only'), or skip an error whose status is 403 — rationale: an expected state reported as an exception will bury real tracked-read failures and spend Sentry quota, and the blast radius is the Account tab only.
 
-DEFER severity=LOW — mobile/src/components/surfaces/OpeningBinding.tsx "the large lockup at 44/50, Lot Intelligence 12 below, Connecting… 16 below, the column centred in the screen" — the doc comment on LOADING now contradicts the const it documents (taglineBig became mt-[2px] at 12/16, status 13/20), so the next reader is told 12 below — update it to 2 below and 13/20 and note that only this state drops the bottom padding and the top edge.
+DEFER severity=MED — `mobile/app/(app)/parcel-tool/account.tsx` "email: typeof email === 'string' && email !== '' ? email : null," — the screen supplies the session email for every kind, so the PROFILE section and its Email row draw in the loading and failed states, while `mobile/__tests__/fixtures/account.situations.json` pins "email": null for loading and failed, so no committed golden describes the tree the screen actually draws in those two states (AC #7 says loading and failed are unchanged) — gate the flag on the kind so loading and failed draw none, or set the fixture email for those two states and regenerate their goldens — rationale: the situation the mount builds and the situation every golden pins now disagree, so the loading and failed goldens no longer lock the screen.
 
-DEFER severity=LOW — mobile/app/(app)/parcel-tool/account.tsx "const tracked = useTrackedLots();" — the read's failure is never read (the test mock even carries isError: true) and nothing logs it, so a failed tracked read disappears on the phone while the web twin logs it with the uid — log the failure or the omitted row the way countTrackedLots does, or state that the hook logs internally.
+DEFER severity=MED — `mobile/src/components/surfaces/AccountBinding.tsx` "screen: L.screen, scroll: L.scroll, column: L.accountColumn, bottomPadding: LOT_MAP_BOTTOM_PADDING, maxWidth: SEARCH_MAX_WIDTH," — STYLES is one table shared by both mounts of mobile_parcel_account (the fixture comment: "the Account tab and the Delete account page, two mounts of one surface"), so the Delete account page (confirm, delete_failed) also moves from L.column to L.accountColumn (gap 32, 16 sides, 24 top) and its notice, via "error: { box: L.accountNoticeError, icon: L.noticeIcon, ...", loses the shared mt-3 and gains -mb-[8px] — give the payment-failed banner its own notice box and keep L.column for the confirm kinds, or record the delete page's spacing as a named departure — rationale: delete-account.tsx is not on the Files line and no ruling covers its column or failed-notice spacing.
 
-DEFER severity=LOW — mobile/__tests__/parcelScreens.golden.test.ts "const key = String(n.props.testID ?? n.props.key ?? n.component);" — nodes with neither testID nor key collapse into one bucket named by component, so a token on one unkeyed Text is compared against every other unkeyed Text and the first-render guard can both miss a late-appearing token and flag an unrelated one — skip unkeyed nodes or key the bucket by path (keyPath already does this for the input).
+DEFER severity=LOW — `mobile/src/components/surfaces/AccountBinding.tsx` "}, { route: DELETE_ACCOUNT_ROUTE, go: s.deleting === true ? null : 'go', email: s.email ?? null }, STYLES);" — nothing in pageProps reads values.email: the Email row is a {derived: 'email'} ref resolved from accountData, and the new RowValue union has no value-name variant, so the value entry (and the 'email' added to ACCOUNT_VALUE_NAMES) is dead unless the S-page arm of surface-validate.mjs requires the declaration, which I cannot see — drop the value entry and keep the closed-list entry only if the validator demands it — rationale: dead data carried on every Account render plus a closed list naming something no row can reference.
 
-DEFER severity=NIT — mobile/app/(app)/parcel-tool/account.tsx "email: typeof email === 'string' && email !== '' ? email : null" — the typeof guard is redundant on a string | null selector, and the empty-string normalisation exists only here while AccountBinding's flag "email: !confirm && (s.email ?? null) !== null" accepts '' and would draw an empty Email row plus the PROFILE heading — normalise once in AccountBinding, or say why both places carry it.
-
-DEFER severity=NIT — mobile/__tests__/pageTable.logic.test.ts "it('RED: a rows section with no styles.rows throws; a look with no styles.looks throws', () => {" — the title names styles.looks while the field, the type key and the thrown message are appearances / "the appearance ... has no classes" — rename the case so the red evidence and the message agree.
-
-DEFER severity=NIT — docs/specs/03-mobile/100_mobile_parcel_cost_tool.md "+> Dated note 2026-12-07 (M-246, prior text kept; task-523 C1 · MF-128 · lane mcphone523;" — both added notes sit directly under the note above with no blank line, so each pair renders as one paragraph, unlike the Spec 117 hunk of the same commit which keeps the blank line — insert the blank line before each new note.
-
-REJECT — mobile/__tests__/parcelScreens.golden.test.ts "const s = { ...base, entitlement: e } as unknown as SearchSituation;" — a double cast over an entitlement with a field deleted looks like a type hole — it is correct: the case exists to render an entitlement missing one of the three fields, which SearchSituation forbids by type, and the assertion is that no pill is drawn.
+NIT — `mobile/src/components/surfaces/AccountBinding.tsx` "period_end: planned && s.resetsOnDisplay !== null, reports_used: planned && s.reportsUsed !== null && s.reportsLimit !== null," — unlike email and tracked, which coerce undefined with "?? null", these two flags test only against null, so an undefined value (a partial spread from a future caller of accountProps) would draw the row with an empty value instead of leaving it out — use the same "(s.resetsOnDisplay ?? null) !== null" form for both — rationale: the required field on AccountSituation keeps it unreachable today, but the inconsistent guard is the kind that breaks the next time the type is loosened.
 
 VERDICT: PASS on code correctness
-Top 3 defects (if FAIL): none, verdict is PASS
 
 ---
-⏱  136478ms (136.5s)
-📊 Tokens — total: 81904, input: 52635, output: 29269, reasoning: 28318
+⏱  306523ms (306.5s)
+📊 Tokens — total: 97014, input: 54039, output: 42975, reasoning: 42073

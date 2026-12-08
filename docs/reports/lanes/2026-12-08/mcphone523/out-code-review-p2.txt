@@ -1,35 +1,34 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-Size bound: 180000 (RR-0920)
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T02:25:41.054Z file_sha256=4fdf81578853373d4b1a164f600ec813f3aafca31e87e7bb575cc45059087632 prompt_sha256=d2513f711f895ca7bbe5734842017df8debae453b0e91b6fe0db316d8ab008c9
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+Size bound: 188000 (RR-0920)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T03:41:14.442Z file_sha256=b50d34050dd08595e5a9025be28e2c6828ddb8594cdbc51354a902b67a65ac22 prompt_sha256=46bc4f35e8e9c1fb7d97c0685264148490cb7a3a501fcfe6d4f934dd147de5d0
 🔍 Lens review of docs/reports/lanes/2026-12-08/mcphone523/in-out-code-review-p2.txt (model: deepseek-reasoner)
 
-[deepseek-review] deepseek-reasoner working… reasoning 10411 chars, answer 0 chars, 15s
-[deepseek-review] deepseek-reasoner working… reasoning 21932 chars, answer 0 chars, 30s
-[deepseek-review] deepseek-reasoner working… reasoning 33097 chars, answer 0 chars, 45s
-[deepseek-review] deepseek-reasoner working… reasoning 44864 chars, answer 0 chars, 60s
-[deepseek-review] deepseek-reasoner working… reasoning 56823 chars, answer 0 chars, 75s
-[deepseek-review] deepseek-reasoner working… reasoning 68502 chars, answer 0 chars, 90s
-[deepseek-review] deepseek-reasoner working… reasoning 80404 chars, answer 0 chars, 105s
-[deepseek-review] deepseek-reasoner working… reasoning 92680 chars, answer 0 chars, 120s
-[deepseek-review] deepseek-reasoner working… reasoning 105201 chars, answer 0 chars, 135s
-[deepseek-review] deepseek-reasoner working… reasoning 116871 chars, answer 0 chars, 150s
-[deepseek-review] deepseek-reasoner working… reasoning 129197 chars, answer 0 chars, 165s
-DEFER severity=LOW — src/lib/parcels/tracked.ts:94 "/** MF-106: the favourite write. $1 = uid, $2 = parcel id, $3 = the option id or null. */" — the new TRACKED_COUNT_SQL block was inserted directly under this JSDoc, so the favourite-write comment now documents the count SQL and FAVOURITE_SQL is left with none — move the MF-106 comment down to sit above FAVOURITE_SQL and keep the task-523 comment on TRACKED_COUNT_SQL
+[deepseek-review] deepseek-reasoner working… reasoning 11799 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 24357 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 36979 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 48646 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 60517 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 73226 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 84330 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 96158 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 108152 chars, answer 0 chars, 135s
+[deepseek-review] deepseek-reasoner working… reasoning 120117 chars, answer 0 chars, 150s
+[deepseek-review] deepseek-reasoner working… reasoning 130891 chars, answer 0 chars, 165s
+[deepseek-review] deepseek-reasoner working… reasoning 141733 chars, answer 0 chars, 180s
+DEFER severity=MED — src/lib/surfaces/maxbld-account.ts:188 "values.tracked_count = fmt(await countTrackedLots(db, uid));" — the count query runs on every state that reaches this point, including miss and empty where the fact row is then dropped (the miss golden pins only email and plan_name), and a failing read logs an error for a value the page never draws — move the read into the branches that draw the row (hit, partial, error) or guard it on the state — bounded blast radius, one wasted COUNT per view plus log noise on states that never show it.
 
-DEFER severity=LOW — scripts/surfaces/screen-checks.mjs:462 "if (typeof v.contract === 'string' && !contractIds.includes(v.contract.split('.')[0])) out.push(`${at(s)}: contract ${v.contract.split('.')[0]} is not a known contract id`);" — only the contract id is checked, the field after the dot is not, so contract_parcels_tracked.count passes even if the contract serves no count field and the row draws empty — extend the check to the contract's declared field names, or note why fields cannot be checked
+DEFER severity=LOW — scripts/surfaces/screen-checks.mjs:463 "if (typeof v.contract === 'string' && !contractIds.includes(v.contract.split('.')[0])) out.push(`${at(s)}: contract ${v.contract.split('.')[0]} is not a known contract id`);" — only the id before the dot is validated, so a known id with a misspelt field (contract_parcels_tracked.coun) passes the arm and the row silently draws nothing at runtime — validate the field after the dot against the contract's field list where one is available.
 
-DEFER severity=NIT — src/tests/surfaces/web-account.logic.test.ts:80 "return { rows: [{ n: '3' }], rowCount: 1, params };" — a stray params property is returned from the query fake; no caller reads it and the profile/plan branches do not return it — drop the field so the fake matches the other branches
+DEFER severity=LOW — src/tests/surfaces/web-account.logic.test.ts:78 "return { rows: [{ n: '3' }], rowCount: 1, params };" — the tracked stub returns a params key the profile and plan stubs do not and nothing reads it, so the three stub branches no longer share one shape and the cast "as never" hides it — drop params so all three branches answer { rows, rowCount }.
 
-DEFER severity=NIT — src/tests/surfaces/static-page.logic.test.ts:550 "typeof c === 'object' && c !== null && 'component' in c ? lists(c as never) : []" — the cast to never silences the recursive helper's parameter type instead of narrowing to the node type — type the walker over StaticNode so the recursion needs no cast
+DEFER severity=NIT — src/lib/surfaces/maxbld-account.ts:48 "/** The declared server reads of the page (T6 checks this list equals the page table's `value` names). */" — two adjacent JSDoc blocks now sit on ACCOUNT_READS and the first documents nothing on its own — fold the prior sentence into the new dated block, as the other dated edits in this diff do.
 
-DEFER severity=LOW — src/tests/maxbld-auth.logic.test.ts:472 "const src = readFileSync(join(process.cwd(), 'src/app/(maxbld)/parcel-tool/layout.tsx'), 'utf8');" — cannot see whether readFileSync and join are imported in this file; if they are not, the new describe fails to compile and the suite goes red — confirm the named imports are present at the top of the file
+REJECT — src/components/surfaces/web/SearchBinding.tsx:195 "className: s.showCount ? L.box : L.boxOpen" — it looks inverted, the small shadow on showCount true — showCount true is the at-rest state (the same key selects pt-24 pb-9 in the header) and L.box is shadow-report-small, so the closed box gets sh-1 and the open box sh-2, as the mock and the golden pin require.
 
-REJECT — src/components/surfaces/web/SearchBinding.tsx:193 "node('Stack', { key: 'box', testID: 'parcel-search-box', className: s.showCount ? L.box : L.boxOpen }, [" — reads inverted, the plain box class is applied when showCount is true — correct, showCount true is the closed/rest situation (the same flag maps to pt-24 pb-9 in the header) and L.box carries shadow-report-small while L.boxOpen carries shadow-report-card, matching AC #2
-
-REJECT — src/lib/surfaces/maxbld-account.ts:176 "const state = accountStateOf(usage.status, profile.deletedAt !== null, values.reports_used !== undefined, code);" — looks as if the newly read tracked count should feed the state — correct, reports_used is the one "counts served" signal the old count_line fed, and the tracked count is optional by design (a failed read leaves only its row out)
+REJECT — scripts/surfaces/brand-images.ts:132 "if (!new RegExp(`<tspan fill=\"${g.ink}\">Max</tspan><tspan fill=\"${g.bld}\"( font-weight=\"\\\\d+\")?>BLD</tspan>`).test(s)) out.push(" — the loosened pattern no longer rejects a wrong BLD weight on the icon and adaptive builders — a stray weight there is still caught, because the test pins those two outputs exactly ("<tspan fill=\"#1d1b18\">Max</tspan><tspan fill=\"#b45309\">BLD</tspan>" for iconSvg and adaptiveSvg).
 
 VERDICT: PASS on code correctness
 
 ---
-⏱  169274ms (169.3s)
-📊 Tokens — total: 89771, input: 53106, output: 36665, reasoning: 35927
+⏱  185087ms (185.1s)
+📊 Tokens — total: 95589, input: 55603, output: 39986, reasoning: 39280

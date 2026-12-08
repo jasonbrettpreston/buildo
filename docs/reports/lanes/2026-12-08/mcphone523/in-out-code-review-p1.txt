@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:d6b8353308558d94d35a8e998aaf412bd87b2d855cf3516ec721aa4153f89370 part 1 of 1 chunk 1 of 2
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-field-inventory.json","docs/reference/maxbld-report-field-inventory.md","docs/reports/panels/MF-128.json","docs/reports/red-evidence/MF-128/account-red.txt","docs/reports/red-evidence/MF-128/opening-red.txt","docs/reports/red-evidence/MF-128/search-red.txt","docs/reports/red-evidence/MF-128/web-account-red.txt","docs/reports/red-evidence/MF-128/web-red.txt","docs/specs/00-architecture/117_maxbld_brand.md","docs/specs/03-mobile/100_mobile_parcel_cost_tool.md","mobile/__tests__/accountPage.behaviour.test.tsx","mobile/__tests__/accountScreens.golden.test.ts","mobile/__tests__/fixtures/account.situations.json","mobile/__tests__/openingScreens.golden.test.ts","mobile/__tests__/pageTable.logic.test.ts","mobile/__tests__/parcelScreens.golden.test.ts","mobile/app/(app)/parcel-tool/account.tsx","mobile/src/components/surfaces/AccountBinding.tsx","mobile/src/components/surfaces/OpeningBinding.tsx","mobile/src/components/surfaces/PageTableBinding.tsx","mobile/src/components/surfaces/SearchBinding.tsx","mobile/src/constants/authPage.ts","mobile/src/constants/lotMap.ts","mobile/src/constants/parcelSearch.ts","mobile/src/generated/surfaces/mobile_parcel_account.json","mobile/tailwind.config.js","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-128-1.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/census/contracts.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:c8f1627a96939627bc78dc49edd9f00c5fcadfa733c299c864e178ab95f7063b part 1 of 1 chunk 1 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-field-inventory.json","docs/reference/maxbld-report-field-inventory.md","docs/reports/panels/MF-128.json","docs/reports/red-evidence/MF-128/account-red.txt","docs/reports/red-evidence/MF-128/opening-red.txt","docs/reports/red-evidence/MF-128/search-red.txt","docs/reports/red-evidence/MF-128/web-account-red.txt","docs/reports/red-evidence/MF-128/web-red.txt","docs/specs/00-architecture/117_maxbld_brand.md","docs/specs/03-mobile/100_mobile_parcel_cost_tool.md","mobile/__tests__/accountPage.behaviour.test.tsx","mobile/__tests__/accountScreens.golden.test.ts","mobile/__tests__/fixtures/account.situations.json","mobile/__tests__/openingScreens.golden.test.ts","mobile/__tests__/pageTable.logic.test.ts","mobile/__tests__/parcelScreens.golden.test.ts","mobile/app/(app)/parcel-tool/account.tsx","mobile/src/components/surfaces/AccountBinding.tsx","mobile/src/components/surfaces/OpeningBinding.tsx","mobile/src/components/surfaces/PageTableBinding.tsx","mobile/src/components/surfaces/SearchBinding.tsx","mobile/src/constants/authPage.ts","mobile/src/constants/lotMap.ts","mobile/src/constants/parcelSearch.ts","mobile/src/generated/surfaces/mobile_parcel_account.json","mobile/src/hooks/useTrackedLots.ts","mobile/tailwind.config.js"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -61,10 +61,10 @@ index 0000000000000000000000000000000000000000..168de2976feb2dcb57e931babe9ebf5c
 +}
 diff --git a/docs/reports/red-evidence/MF-128/account-red.txt b/docs/reports/red-evidence/MF-128/account-red.txt
 new file mode 100644
-index 0000000000000000000000000000000000000000..656f21fa90f481ab548896b99857ef7f9eb44a3e
+index 0000000000000000000000000000000000000000..095b86e2f6a88872ff053590ee39317d8181a0e9
 --- /dev/null
 +++ b/docs/reports/red-evidence/MF-128/account-red.txt
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,32 @@
 +task-523 Account commit (C3, phone) red evidence. Tests edited first; code at HEAD 2af3646d0.
 +
 +== phone: mobile jest accountScreens.golden, pageTable.logic, accountPage.behaviour on the HEAD code (the pre-commit hook does not run phone tests) ==
@@ -86,6 +86,17 @@ index 0000000000000000000000000000000000000000..656f21fa90f481ab548896b99857ef7f
 +== root: the commit attempt with only the tests staged, refused by the pre-commit related run (page-arm P5) ==
 + FAIL  src/tests/surfaces/page-arm.logic.test.ts > P5 task-523: rows items are checked > RED: an unknown label key, an unknown value name, an unknown var path, an unknown item flag and an unknown contract each give a finding
 + FAIL  src/tests/surfaces/page-arm.logic.test.ts > P5 task-523: rows items are checked > the real Account screen has rows sections and no finding
++
++== task-523 round-1 fix (dated 2026-12-08): tests edited first; code at HEAD 840f623f1; phone jest on the HEAD code ==
++Named cases: p1#1 (the px sweep; red), p1#3 (the failed tracked read logged; red), deviation 4 plan_only pastDue false (test-only lock, green on HEAD),
++p1#4 and p1#6 (test-only, green on HEAD).
++  ● the Account rules (named cases) › sections are 32 apart (gap-[32px] on the column; mock .screen gap 24 + .section ~ .section 8, account.html:62, :67); the payment-failed notice sits 24 above the first section
++  ● the Account tab (T8) › a failed tracked read is logged once with the read name and no email; a good read logs nothing
++Test Suites: 2 failed, 2 passed, 4 total
++Tests:       2 failed, 76 passed, 78 total
++
++== task-523 round-1 fix, second commit (dated 2026-12-08, deviation 18): red is the station suite on 44b952ade (fail file ~/Buildo-scratch/push-station/fail/44b952adea26c1b2f18e3feb66cf5afe0f78e495.fail) ==
++ FAIL src/tests/surfaces/surface-conformance.logic.test.ts > C-2 the import boundary: "C-2 mobile/app/(app)/parcel-tool/account.tsx:17: mount file imports @sentry/react-native"
 diff --git a/docs/reports/red-evidence/MF-128/opening-red.txt b/docs/reports/red-evidence/MF-128/opening-red.txt
 new file mode 100644
 index 0000000000000000000000000000000000000000..131af72594d05948bb2c81ecfa8d2b7c12893387
@@ -146,16 +157,20 @@ index 0000000000000000000000000000000000000000..75f2033042454e73f2a38294aaddd5db
 +      Tests  13 failed | 151 passed (164)
 diff --git a/docs/reports/red-evidence/MF-128/web-red.txt b/docs/reports/red-evidence/MF-128/web-red.txt
 new file mode 100644
-index 0000000000000000000000000000000000000000..0307319488b07c3df1152da90bc793f7cefa2005
+index 0000000000000000000000000000000000000000..712d7502522e1aa199e4bad8540330b33ee69432
 --- /dev/null
 +++ b/docs/reports/red-evidence/MF-128/web-red.txt
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,10 @@
 +task-523 C5 red evidence (web title, terms box, list bullets). Tests edited first; code at HEAD d413d0252.
 +
 +== root: the commit attempt with only the tests staged, refused by the pre-commit related run ==
 + FAIL  src/tests/maxbld-auth.logic.test.ts > task-474 step 5c: Create account as Small Pages v8 draws it > the terms box sits between the hint and the button, the box first, its links bold and underlined
 + FAIL  src/tests/maxbld-auth.logic.test.ts > task-523 C5 the MaxBLD tab title > the parcel-tool layout title is landingMetadata().title, the literal MaxBLD Lot Intelligence; the icon stays; the root title is unchanged
 + FAIL  src/tests/surfaces/static-page.logic.test.ts > task-523 C5 the Terms and Privacy list bullets > every body list of web_terms and web_privacy carries list-disc ps-6 marker:text-report-soft; the Contents list stays decimal
++
++== task-523 round-1 fix (dated 2026-12-08, deviation 13): the terms-box pin re-pinned to the native box first; the commit attempt with only the test staged, refused by the pre-commit related run (code at HEAD 840f623f1, the hand-drawn box) ==
++ FAIL  src/tests/maxbld-auth.logic.test.ts > task-474 step 5c: Create account as Small Pages v8 draws it > the terms box sits between the hint and the button, the box first, its links bold and underlined
++The named check (before any edit): the prior native markup ticked in Chromium 147 with the built CSS: accent-color rgb(29, 27, 24), fill #1d1b18 (374 of 484 px), tick #ffffff (lane evidence terms-native-ticked-chromium.json and .png).
 diff --git a/docs/specs/00-architecture/117_maxbld_brand.md b/docs/specs/00-architecture/117_maxbld_brand.md
 index 8efaddb59383575f090f208358497b3be7256558..b70e93ea638ec4d037d2710e0f5df1d1d2435f0f 100644
 --- a/docs/specs/00-architecture/117_maxbld_brand.md
@@ -190,10 +205,10 @@ index 63d292f1e12c7ea4e9784237d8d1d29ca45e5dab..4427414824b840630ce18c133b83880c
  > Dated note 2026-11-25 (M-246, prior text kept; McFixV2.1 · task-465 · MF-35; operator, verbatim: "your typed search does not execute until you press enter or select an address. And if you press enter with an incomplete address - you get the error" (RR-0483, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2523`); "1 inside" and "6. Open that lot - they need to press enter - after filling out the address in the search box." (RR-0485, `:2533`); "465 Mock  approved" (RR-0487, `:2543`; the mock `~/Buildo-scratch/lanes-20261125/mcfixv2-465/MOCK-465-approved.html`, sha256 05b387fa3304, "replaces the approved search page design where the two differ", `:2544`); "correct" (RR-0495, `:2579`, dropping the type-more line)): **the search box the Google way.** (a) Nothing opens while typing: `unique` and the map kinds (`multi_parcel`, `unlinked`, `intersection`) open only on Enter (the field's `onSubmitEditing`, the renderer action `submit`) or a tap on a drop-down row; this replaces in part the 2026-09-16 match-type rule "unique -> navigate straight to the lot" (`mobile/src/lib/parcelSearchMatch.ts`, dated note above `buildSearchSituation`). A submitted text is queried at once (no debounce wait); a chip tap runs its saved address the same way. (b) The address list as radio cards with an amber SELECT (the 2026-11-10 note above, D17 a) is replaced on both targets: while typing the matching addresses drop under the box as rows (address only, the typed part bold), each a tap that opens its page; no title, no count badge, no Select. (c) RR-0442 (the 2026-11-24 note above) is kept and narrowed: an exact match opens on Enter or a tap. After Enter: several matches keep the rows with "More than one address matches. Tap the one you mean."; nothing found, a too-short entry and a one-row partial address show "No lot found for <the typed text>" with "Check the house number and street name." (RR-0443 c is kept: the close row stays under the line); an address outside Toronto shows "Outside Toronto" with "Lots are only available in Toronto." in the drop-down, not a red banner. A no-comma outside address still reaches the server and reads No lot found (the stated limitation, unchanged). The refine line ("Add a house number to narrow it down.", task-450 Q8.1 B) keeps its timing and shows with the rows while typing too. The prompt line "Type at least {min} characters to search." is dropped (RR-0495); {min} still fills the field's accessibility hint. (d) "We dont need a clear search" (task-330) is kept: no clear (x); the rows clear on the first delete, and the box is empty when the page regains focus after it opened a page. (e) The legal line (RR-0320, task-389) keeps its words and its place at the bottom; it, the reports-left line and the recent-search chips are smaller and quieter, and the chips show at rest only, the count line only while the drop-down is closed. (f) The semi question page reads "Is this a semi?" with the answers Yes, No and Not sure (the 2026-11-13 note above quotes the prior question; the full-width heading of the semi mock approval and Continue at 48 px, RR-0321, are kept); the question is 26/32 bold and the answers 15/20. (h) No area line under the rows (P35-D15 b, kept): the mock's districts are examples, not read from the address data. The typing state is declared as `partial` with the golden `suggest`. Not changed: the server, the meter, the compute (tasks 267, 343). Locks: `mobile/__tests__/parcelSearchScreen.behaviour.test.tsx` (T1-T17), `mobile/__tests__/parcelSearchMatch.test.ts`, `mobile/__tests__/parcelScreens.golden.test.ts`, and the web parity lock search-parity.golden.test.ts and the semi design test semi-question-design.logic.test.ts (both under the web test folder).
  
 diff --git a/mobile/__tests__/accountPage.behaviour.test.tsx b/mobile/__tests__/accountPage.behaviour.test.tsx
-index 3a204fa3340e512be3c171a14bc1999316e8b6c4..b88083b87c9415ead5dcc91a470181a117ed90fe 100644
+index 3a204fa3340e512be3c171a14bc1999316e8b6c4..47542c0f4febdf2e04a6a3c84c52f07755afc247 100644
 --- a/mobile/__tests__/accountPage.behaviour.test.tsx
 +++ b/mobile/__tests__/accountPage.behaviour.test.tsx
-@@ -21,7 +21,11 @@ let mockEnt: Ent = { data: undefined, isError: false, refetch: jest.fn() };
+@@ -21,7 +21,14 @@ let mockEnt: Ent = { data: undefined, isError: false, refetch: jest.fn() };
  jest.mock('@/hooks/useParcelLookup', () => ({ useParcelEntitlement: () => mockEnt }));
  const mockOrder: string[] = [];
  const mockSignOut = jest.fn(async () => { mockOrder.push('signOut'); });
@@ -201,20 +216,23 @@ index 3a204fa3340e512be3c171a14bc1999316e8b6c4..b88083b87c9415ead5dcc91a470181a1
 +// task-523 (the Account commit): the screen also reads the session email (authStore user) and the tracked read (useTrackedLots).
 +let mockUser: { email?: string | null } | null = { email: 'owner@example.test' };
 +jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: unknown) => unknown) => sel({ signOut: mockSignOut, user: mockUser }) }));
-+let mockTracked: { data?: unknown; isError: boolean } = { data: undefined, isError: false };
-+jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => mockTracked }));
++let mockTracked: { data?: unknown; isError: boolean; error?: unknown } = { data: undefined, isError: false };
++jest.mock('@/hooks/useTrackedLots', () => ({ ...jest.requireActual('@/hooks/useTrackedLots'), useTrackedLots: () => mockTracked }));
++// task-523 round-1 fix (the real logTrackedReadFailure is kept, so the Sentry call is the one checked) (out-code-review-p1#3, dated 2026-12-08): a failed tracked read is logged (Sentry, the read name, never the email).
++const mockCapture = jest.fn();
++jest.mock('@sentry/react-native', () => ({ captureException: (...a: unknown[]) => mockCapture(...a) }));
  const mockOpen = jest.fn(async () => undefined);
  jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpen(...(a as [])) }));
  const mockFetch = jest.fn();
-@@ -37,6 +41,7 @@ beforeEach(() => {
+@@ -37,6 +44,7 @@ beforeEach(() => {
    mockRouter.push.mockClear(); mockRouter.back.mockClear(); mockRouter.replace.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(true);
    mockSignOut.mockClear(); mockOpen.mockClear(); mockFetch.mockReset(); mockOrder.length = 0;
    mockEnt = { data: undefined, isError: false, refetch: jest.fn(async () => undefined) };
-+  mockUser = { email: 'owner@example.test' }; mockTracked = { data: undefined, isError: false };
++  mockUser = { email: 'owner@example.test' }; mockTracked = { data: undefined, isError: false }; mockCapture.mockClear();
  });
  
  const everyStateButtons = () => {
-@@ -44,15 +49,29 @@ const everyStateButtons = () => {
+@@ -44,15 +52,43 @@ const everyStateButtons = () => {
  };
  
  describe('the Account tab (T8)', () => {
@@ -244,11 +262,25 @@ index 3a204fa3340e512be3c171a14bc1999316e8b6c4..b88083b87c9415ead5dcc91a470181a1
 +    expect([screen.queryByText('Email'), screen.queryByText('Tracked Lots'), screen.queryByTestId('parcel-account-profile')]).toEqual([null, null, null]);
 +    expect(screen.getByText('3 of 20')).toBeTruthy();
 +  });
++  it('a failed tracked read is logged once with the read name and no email; a good read logs nothing', () => {
++    const err = new Error('403');
++    mockEnt = { ...mockEnt, data: PLAN };
++    mockTracked = { data: undefined, isError: true, error: err };
++    render(<Account />);
++    expect(mockCapture).toHaveBeenCalledTimes(1);
++    expect(mockCapture.mock.calls[0]).toEqual([err, { extra: { context: 'account tracked count read' } }]);
++    expect(JSON.stringify(mockCapture.mock.calls)).not.toContain('owner@example.test');
++    expect(screen.queryByText('Tracked Lots')).toBeNull();
++    mockCapture.mockClear();
++    mockTracked = { data: { lots: [], count: 3, jurisdiction: null }, isError: false };
++    render(<Account />);
++    expect(mockCapture).not.toHaveBeenCalled();
++  });
    it('no plan: the no-plan line', () => {
      mockEnt = { ...mockEnt, data: NONE };
      render(<Account />);
 diff --git a/mobile/__tests__/accountScreens.golden.test.ts b/mobile/__tests__/accountScreens.golden.test.ts
-index a1c9eef8e5f90966bef237d24ee9ea4ec3425bf6..ef01448eb4e30366a919e501470a5321d905dfcc 100644
+index a1c9eef8e5f90966bef237d24ee9ea4ec3425bf6..112924a2bda8c7890da58124342235ad8e249fec 100644
 --- a/mobile/__tests__/accountScreens.golden.test.ts
 +++ b/mobile/__tests__/accountScreens.golden.test.ts
 @@ -38,7 +38,10 @@ const refs = (v: unknown, kind: string): string[] => {
@@ -272,7 +304,7 @@ index a1c9eef8e5f90966bef237d24ee9ea4ec3425bf6..ef01448eb4e30366a919e501470a5321
    return out;
  }
  
-@@ -105,17 +108,72 @@ describe('the Account rules (named cases)', () => {
+@@ -105,17 +108,86 @@ describe('the Account rules (named cases)', () => {
      for (const k of ['loading', 'plan', 'plan_only', 'no_plan']) expect([k, buttons(accountProps(situation(k)))]).toEqual([k, LINKS]);
      expect(buttons(accountProps(situation('failed')))).toEqual([['parcel-account-retry', { action: 'retry' }], ...LINKS]);
    });
@@ -305,12 +337,23 @@ index a1c9eef8e5f90966bef237d24ee9ea4ec3425bf6..ef01448eb4e30366a919e501470a5321
 -    expect(refs(t, 'contract')).toEqual([]);
 -    expect(refs(t, 'content')).toContain('account.plan.managed');
 -    expect(refs(t, 'content')).not.toContain('account.no_plan.text');
-+  it('sections are 32 apart (gap-8 on the column; mock .screen gap 24 + .section ~ .section 8, account.html:62, :67); the payment-failed notice sits 24 above the first section', () => {
++  // task-523 round-1 fix (out-code-review-p1#1, dated 2026-12-08): NativeWind's inlineRem is 14 (mobile/metro.config.js passes none; nativewind
++  // metro default 14), so gap-8, px-4 and pt-6 drew 28, 14 and 21; the mock's px are written in brackets (the authPage.ts -my-[8px] form).
++  // Prior pins, kept as text: toContain('gap-8') and the notice's '-mb-2'.
++  it('sections are 32 apart (gap-[32px] on the column; mock .screen gap 24 + .section ~ .section 8, account.html:62, :67); the payment-failed notice sits 24 above the first section', () => {
 +    const t = accountProps(situation('past_due'));
 +    const col = nodes(t).find((n) => n.props.testID === 'parcel-account-column')!;
-+    expect(String(col.props.className).split(/\s+/)).toContain('gap-8');
++    expect(String(col.props.className).split(/\s+/)).toEqual(expect.arrayContaining(['gap-[32px]', 'px-[16px]', 'pt-[24px]']));
 +    const notice = col.children[0] as PropsNode;
-+    expect([notice.props.testID, String(notice.props.className).split(/\s+/).includes('-mb-2')]).toEqual(['parcel-account-past_due', true]);
++    const nc = String(notice.props.className).split(/\s+/);
++    expect([notice.props.testID, nc.includes('-mb-[8px]'), nc.includes('mt-3')]).toEqual(['parcel-account-past_due', true, false]); // 24 under the bar as the mock's first .banner
++    const sec = nodes(t).find((n) => n.props.testID === 'parcel-account-plan_rows')!;
++    expect(String(sec.props.className).split(/\s+/)).toContain('gap-[12px]');
++    // every Account key draws the mock's px: no rem-scaled spacing or type token (gap-N, p*-N, m*-N, text-xs/sm/base, leading-N; a 0 is not scaled) is
++    // left on the page except the two shared keys, named departures: the shared bar's px-4 (semiTop, 14) and the shared notice text's text-sm (12.25/17.5).
++    const remScaled = /^-?(gap|p[xytblr]?|m[xytblr]?)-([1-9]\d*(\.\d+)?|0\.\d+)$|^text-(xs|sm|base|lg)$|^leading-\d+$/;
++    const used = nodes(t).flatMap((n) => String(n.props.className ?? '').split(/\s+/)).filter((c) => remScaled.test(c));
++    expect(used.sort()).toEqual(['px-4', 'text-sm']);
 +    expect(contentOf(t)).toContain('account.past_due');
 +    expect(C['account.past_due']).toBe('Payment failed. Update your card on the web. You keep access while we retry.');
 +  });
@@ -343,6 +386,9 @@ index a1c9eef8e5f90966bef237d24ee9ea4ec3425bf6..ef01448eb4e30366a919e501470a5321
 +    expect(ids(half).filter((x) => x.startsWith('parcel-account-row-'))).toEqual(['parcel-account-row-email', 'parcel-account-row-period_end', 'parcel-account-row-tracked']);
 +    const pdo = accountProps(situation('plan_only')); // the partial golden is a past_due plan_only
 +    expect((nodes(pdo).find((n) => n.props.testID === 'parcel-account-column')!.children[0] as PropsNode).props.testID).toBe('parcel-account-past_due');
++    // task-523 round-1 fix (deviation 4 condition, dated 2026-12-08): the in-memory plan_only with no failed payment draws no notice and keeps the web line.
++    const pon = accountProps({ ...situation('plan_only'), pastDue: false });
++    expect([nodes(pon).filter((n) => n.component === 'Alert').length, contentOf(pon).includes('account.plan.managed')]).toEqual([0, true]);
 +  });
 +  it('no tracked read leaves out the Tracked Lots row; no email leaves out Email and PROFILE; no_plan keeps its sentence and draws no Tracked Lots row', () => {
 +    expect(ids(accountProps({ ...situation('plan'), trackedCount: null }))).not.toContain('parcel-account-row-tracked');
@@ -353,7 +399,7 @@ index a1c9eef8e5f90966bef237d24ee9ea4ec3425bf6..ef01448eb4e30366a919e501470a5321
    });
    it('accountKind: loading, failed, no_plan (null and cancelled_pending_deletion), plan, plan_only', () => {
      const r = (o: Record<string, unknown>) => ({ status: 'active', reportsUsed: 1, reportsLimit: 20, resetsOnDisplay: '5 Dec 2026', ...o }) as never;
-@@ -140,8 +198,13 @@ describe('the Account rules (named cases)', () => {
+@@ -140,8 +212,13 @@ describe('the Account rules (named cases)', () => {
      expect(refs(accountProps(situation('delete_failed')), 'content')).toContain('account.delete_page.failed');
    });
    it('the quoted lines equal the content', () => {
@@ -534,10 +580,10 @@ index 40ce097b18d4f0a9dd86bcf885985bc20aa4e84b..4ac9dff2aafe4ade2e49feef61183852
        columnCentre: 'w-full px-4 items-center',
      });
 diff --git a/mobile/__tests__/pageTable.logic.test.ts b/mobile/__tests__/pageTable.logic.test.ts
-index 367aa7512fc3c8fe21b168019269b37444e5a028..2885f18bb5df289124309308ff79093df42ea0cc 100644
+index 367aa7512fc3c8fe21b168019269b37444e5a028..8f3bc75cd7a940d01823381f957c9f4aacaed767 100644
 --- a/mobile/__tests__/pageTable.logic.test.ts
 +++ b/mobile/__tests__/pageTable.logic.test.ts
-@@ -232,8 +232,81 @@ describe('B8 task-512: headings, accentTail and centre', () => {
+@@ -232,8 +232,83 @@ describe('B8 task-512: headings, accentTail and centre', () => {
      expect(col.find((n) => n.props.key === 'both')!.props.accentTail).toBe('acc');
      expect(Object.hasOwn(col.find((n) => n.props.key === 'question')!.props, 'accentTail')).toBe(false);
    });
@@ -614,13 +660,15 @@ index 367aa7512fc3c8fe21b168019269b37444e5a028..2885f18bb5df289124309308ff79093d
 +    expect([out!.props.variant, out!.props.className, (out!.children[0] as N).props.className]).toEqual(['link', 'lt min-h-[44px]', 'ltt']);
 +    expect([del!.props.variant, del!.props.className, (del!.children[0] as N).props.className, del!.props.onPress]).toEqual(['ghost', 'ld min-h-[44px]', 'ldt', { action: 'push', route: '/x' }]);
 +  });
-+  it('RED: a rows section with no styles.rows throws; a look with no styles.looks throws', () => {
++  // task-523 round-1 fix (out-code-review-p1#6, dated 2026-12-08): the title names the real key, appearances (FE-61 refuses a look key). Prior title:
++  // 'RED: a rows section with no styles.rows throws; a look with no styles.looks throws'.
++  it('RED: a rows section with no styles.rows throws; an appearance with no styles.appearances throws', () => {
 +    expect(() => pageProps(ROWS, { counted: true }, { route: '/x' }, { ...ST, rows: undefined })).toThrow(/rows/);
 +    expect(() => pageProps({ ...ROWS, sections: ROWS.sections.slice(3) }, {}, { route: '/x' }, { ...ST, appearances: undefined })).toThrow(/appearance/);
 +  });
 +});
 diff --git a/mobile/__tests__/parcelScreens.golden.test.ts b/mobile/__tests__/parcelScreens.golden.test.ts
-index c6e3970c19edac77a6ad0c6494dbcff0b93707d7..b3e6a1408381c8bbdc4b1b77c5dff7d6c9e56caa 100644
+index c6e3970c19edac77a6ad0c6494dbcff0b93707d7..1c1024d11551258a950b55bebea68ec6a0d2fc9d 100644
 --- a/mobile/__tests__/parcelScreens.golden.test.ts
 +++ b/mobile/__tests__/parcelScreens.golden.test.ts
 @@ -221,8 +221,11 @@ describe('named cases (plan v3 §7; must-survive rows 7-17)', () => {
@@ -637,7 +685,7 @@ index c6e3970c19edac77a6ad0c6494dbcff0b93707d7..b3e6a1408381c8bbdc4b1b77c5dff7d6
      }
      const st = at('reports_left');
      const wm = nodes(st).find((n) => n.props.key === 'wordmark') as PropsNode;
-@@ -230,14 +233,69 @@ describe('named cases (plan v3 §7; must-survive rows 7-17)', () => {
+@@ -230,14 +233,72 @@ describe('named cases (plan v3 §7; must-survive rows 7-17)', () => {
      expect(tokens(nodes(st).find((n) => n.props.key === 'tagline') as PropsNode)).toEqual(expect.arrayContaining(['text-[9px]', 'leading-[12px]', 'font-semibold', 'tracking-[0.18em]', 'text-report-soft']));
      expect(tokens(nodes(st).find((n) => n.props.key === 'column') as PropsNode)).toContain('px-[20px]');
      expect(tokens(nodes(st).find((n) => n.props.key === 'bar') as PropsNode)).toContain('pl-[20px]');
@@ -680,7 +728,10 @@ index c6e3970c19edac77a6ad0c6494dbcff0b93707d7..b3e6a1408381c8bbdc4b1b77c5dff7d6
 +    const kinds = new Map<string, Map<string, string>>();
 +    for (const k of all) {
 +      for (const n of nodes(at(k))) {
-+        const key = String(n.props.testID ?? n.props.key ?? n.component);
++        // task-523 round-1 fix (out-code-review-p1#4, dated 2026-12-08): a node with neither testID nor key has no identity across situations, so it is
++        // skipped; it fell into one bucket per component and compared unrelated nodes. Prior: String(n.props.testID ?? n.props.key ?? n.component).
++        if (n.props.testID === undefined && n.props.key === undefined) continue;
++        const key = String(n.props.testID ?? n.props.key);
 +        const got = [...new Set(tokens(n).map(KIND).filter((x): x is string => x !== null))].sort().join(',');
 +        const m = kinds.get(key) ?? new Map<string, string>();
 +        m.set(k, got);
@@ -709,7 +760,7 @@ index c6e3970c19edac77a6ad0c6494dbcff0b93707d7..b3e6a1408381c8bbdc4b1b77c5dff7d6
    });
    it('the field shows the raw input at once while everything else reads the debounced query (row 22); Enter fires submit (task-465)', () => {
      const input = byTestID(at('typing_ahead'), 'parcel-search-input') as PropsNode;
-@@ -327,9 +385,10 @@ describe('MF-58 the legal line on the search page (ruling 2026-11-10 items 16 an
+@@ -327,9 +388,10 @@ describe('MF-58 the legal line on the search page (ruling 2026-11-10 items 16 an
        const ks = keys(t);
        const sk = screenKeys(t);
        expect([k, nodes(t).filter((n) => n.props.key === 'legal').length, ks.includes('legal')]).toEqual([k, 1, false]);
@@ -724,32 +775,39 @@ index c6e3970c19edac77a6ad0c6494dbcff0b93707d7..b3e6a1408381c8bbdc4b1b77c5dff7d6
        expect([k, legal.component, legal.props.testID, legal.children]).toEqual([k, 'Text', 'parcel-search-legal', [{ content: 'search.legal' }]]);
      }
 diff --git a/mobile/app/(app)/parcel-tool/account.tsx b/mobile/app/(app)/parcel-tool/account.tsx
-index 27189b5a238b3f9ed398f8e05dff44a188af89cd..9e951d87279b53cd44096c0acb946e848e916a44 100644
+index 27189b5a238b3f9ed398f8e05dff44a188af89cd..977a18c773462a0798c1de0d3712f03025dff9c7 100644
 --- a/mobile/app/(app)/parcel-tool/account.tsx
 +++ b/mobile/app/(app)/parcel-tool/account.tsx
-@@ -8,11 +8,15 @@
+@@ -8,11 +8,18 @@
  // and reports used, delete account, support links; prior text: the placeholder that said "Your MaxBLD account settings will live here."): the tab is the
  // first mount of the converted surface, on the wall host's shape. It reads the entitlement read (useParcelEntitlement), picks the state with accountKind and
  // draws the rows of screens.mobile_parcel_account through the shared SurfaceRenderer. The lead settings screen (S-036) is still not reused (OD5).
+-import { useMemo } from 'react';
 +// Dated 2026-12-08 (task-523, the Account commit, C3; RR-0914, RR-0918; account.html:262-282): the tab also reads the session email (the auth store user)
 +// and the existing tracked read (useTrackedLots, its count field only), for the Email and Tracked Lots rows; while that read loads or after it failed the
 +// row is left out and the rest of the page draws.
- import { useMemo } from 'react';
++// Dated 2026-12-08 (task-523 round-1 fix, out-code-review-p1#3): a failed tracked read is logged once per error (logTrackedReadFailure, Sentry, with the
++// read name only, never the email), as the web logs its count read (maxbld-account.ts); fetchTrackedLots logs only a schema failure and the query client
++// has no onError. The library call sits in the hook module: a mount file may not import it (C-2).
++import { useEffect, useMemo } from 'react';
  import { useRouter } from 'expo-router';
  import { SurfaceRenderer, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
  import { ACCOUNT_SLICE, accountData, accountKind, accountProps } from '@/components/surfaces/AccountBinding';
  import { useParcelEntitlement } from '@/hooks/useParcelLookup';
-+import { useTrackedLots } from '@/hooks/useTrackedLots';
++import { logTrackedReadFailure, useTrackedLots } from '@/hooks/useTrackedLots';
  import { useAuthStore } from '@/store/authStore';
  import { openMaxbldPage } from '@/lib/maxbldHelp';
  
-@@ -21,13 +25,18 @@ const NOOP = (): void => undefined;
+@@ -21,13 +28,21 @@ const NOOP = (): void => undefined;
  export default function ParcelAccountScreen() {
    const router = useRouter();
    const signOut = useAuthStore((s) => s.signOut);
 +  const email = useAuthStore((s) => s.user?.email ?? null);
    const { data, isError, refetch } = useParcelEntitlement();
 +  const tracked = useTrackedLots();
++  useEffect(() => {
++    if (tracked.isError) logTrackedReadFailure(tracked.error, 'account tracked count read');
++  }, [tracked.isError, tracked.error]);
    const kind = accountKind({ data, isError });
    const s = {
      kind,
@@ -858,14 +916,19 @@ index 98f51c7929ca8a961074b50fefccede957a963ab..4470cd9a33bb58652c063fbeeb4e3eb2
  
  /** The Account tab route, where Keep my account returns when the Delete account page has no history. */
 diff --git a/mobile/src/components/surfaces/OpeningBinding.tsx b/mobile/src/components/surfaces/OpeningBinding.tsx
-index 5b56c1e97b11c6b325eb4b42300af709aba3ec05..0924cfc55ff88a8c9d7714d81c097c32c5e741a0 100644
+index 5b56c1e97b11c6b325eb4b42300af709aba3ec05..0dcd8525bd8947cee55480c098001c38c09887c4 100644
 --- a/mobile/src/components/surfaces/OpeningBinding.tsx
 +++ b/mobile/src/components/surfaces/OpeningBinding.tsx
-@@ -60,7 +60,10 @@ const STYLES: PageStyles = {
+@@ -58,9 +58,13 @@ const STYLES: PageStyles = {
+  *  small lockup; the wordmark is two-tone in every state (the accentTail of the wordmark row, drawn by SurfaceRenderer.tsx), replacing RR-0503 3 A's plain
+  *  wordmark for the Opening. A row the table does not name (the no-plan and deleted titles) keeps L.semiHeading. */
  const SMALL: PageStyles = { ...STYLES, headings: { wordmark: O.wordmark, tagline: O.tagline }, accentTail: { wordmark: O.tail } };
- /** task-512: the loading state (the splash state the launch screen hands to): the large lockup at 44/50, Lot Intelligence 12 below, Connecting… 16 below,
-  *  the column centred in the screen. */
+-/** task-512: the loading state (the splash state the launch screen hands to): the large lockup at 44/50, Lot Intelligence 12 below, Connecting… 16 below,
+- *  the column centred in the screen. */
 -const LOADING: PageStyles = { ...SMALL, headings: { wordmark: O.wordmarkBig, tagline: O.taglineBig }, status: O.status, column: O.columnCentre, centre: true };
++/** task-512: the loading state (the splash state the launch screen hands to): the large lockup at 44/50, then Lot Intelligence and Connecting…, the column
++ *  centred in the screen. task-523 round-1 fix (out-code-review-p1#2, dated 2026-12-08): Lot Intelligence is 12/16, 2 below (O.taglineBig, mt-[2px]),
++ *  and Connecting… 13/20, 16 below (O.status, mt-[16px]); prior text, kept: "Lot Intelligence 12 below, Connecting… 16 below". */
 +// task-523 C2 (dated 2026-12-07; RR-0896 item 2): only LOADING drops the bottom padding and the top safe-area edge, so the lockup is centred on the window as
 +// the native splash draws it (a derived departure from opening.html:62-65, not a mock number); offline, error, no_plan and deleted keep LOT_MAP_BOTTOM_PADDING
 +// and the top edge. Prior: LOADING kept both.
@@ -1053,45 +1116,52 @@ index 57239a5902b0d5ba098afe2a08e0163159e9a825..6d8059f5690c234c53bf89bd68424814
    tail: 'font-black text-report-wordmark',
    /** The loading column: the parcel-tool column (PARCEL_SEARCH_LAYOUT.column) with its children centred. */
 diff --git a/mobile/src/constants/lotMap.ts b/mobile/src/constants/lotMap.ts
-index 69c4bf83d6259c9cf049f8bfd03e0fe40a7524e5..58434be137ba4e39a40a9580a07a522ec9639923 100644
+index 69c4bf83d6259c9cf049f8bfd03e0fe40a7524e5..72884e739eaa91a122116fe64edb7feb468b910b 100644
 --- a/mobile/src/constants/lotMap.ts
 +++ b/mobile/src/constants/lotMap.ts
-@@ -75,6 +75,34 @@ export const LOT_MAP_LAYOUT = {
+@@ -75,6 +75,41 @@ export const LOT_MAP_LAYOUT = {
    helpPrompt: 'text-xs font-normal text-report-soft',
    helpLink: S.report,
    helpLinkText: S.reportText,
 +  // task-523 (the Account commit, C3; RR-0914, RR-0918; Small Pages v8 account.html): the Account tab's own keys; no existing key is edited.
-+  // .screen (:62): 24 top, 16 sides; sections 32 apart (gap 24 plus .section ~ .section 8, :67), so the column gap is 32.
-+  accountColumn: 'w-full gap-8 px-4 pt-6',
++  // Round-1 fix (out-code-review-p1#1, dated 2026-12-08): every Account key writes the mock's px in brackets, because NativeWind's inlineRem is 14
++  // (mobile/metro.config.js passes none; the nativewind metro default is 14), so a rem step draws 7/8 of its web size (gap-8 drew 28, px-4 14, pt-6 21,
++  // text-base leading-6 14/21, text-xs 10.5); the authPage.ts -my-[8px] form. Prior keys, kept as text: 'w-full gap-8 px-4 pt-6', 'w-full gap-3',
++  // text-xs leading-4, gap-3 py-3, text-base leading-6, and the notice's -mb-2.
++  // .screen (:62): 24 top, 16 sides; sections 32 apart (gap 24 plus .section ~ .section 8, :67), so the column gap is 32. Named departure: the shared
++  // 56 bar (semiTop px-4) draws its title 14 in, 2 left of the column's 16; the bar key is shared with the other pages and is not changed here.
++  accountColumn: 'w-full gap-[32px] px-[16px] pt-[24px]',
 +  // .top h1 (:72, :89-90): 700 22/28, ink, one line, in the 56 bar.
 +  accountBarTitle: 'flex-1 text-[22px] leading-[28px] font-bold text-report-ink',
-+  // the payment-failed banner is not a .section, so the first section sits 24 under it (the column gap 32 less 8).
-+  accountNoticeError: `${S.noticeError} -mb-2`,
++  // the payment-failed banner is not a .section, so the first section sits 24 under it (the column gap 32 less 8); it is the mock's first child of
++  // .screen (account.html:346), 24 under the bar, so the shared notice's mt-3 is left off here (round-1 fix; prior: ${S.noticeError} -mb-2, which drew
++  // the banner 10.5 lower). The shared notice's radius and padding stay as on the other pages.
++  accountNoticeError: `${S.noticeError.split(' ').filter((c) => c !== 'mt-3').join(' ')} -mb-[8px]`,
 +  // .section (:66): 12 between the label, the rows and the small line.
-+  accountSection: 'w-full gap-3',
++  accountSection: 'w-full gap-[12px]',
 +  // .sec-h (:82): 600 12/16, .06em (0.72 px at 12), uppercase, soft.
-+  accountSecH: 'text-xs leading-4 font-semibold uppercase tracking-[0.72px] text-report-soft',
++  accountSecH: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.72px] text-report-soft',
 +  // .rows (:180-185): hairlines between and under the rows, no outer box; a row 52 tall, 12 padding, label muted 16/24 left, value 600 16/24 right.
 +  accountRows: 'w-full border-b border-report-line',
-+  accountRow: 'min-h-[52px] w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3',
-+  accountRowLabel: 'text-base leading-6 text-report-muted',
-+  accountRowValue: 'shrink text-right text-base leading-6 font-semibold text-report-ink',
++  accountRow: 'min-h-[52px] w-full flex-row items-center justify-between gap-[12px] border-t border-report-line py-[12px]',
++  accountRowLabel: 'text-[16px] leading-[24px] text-report-muted',
++  accountRowValue: 'shrink text-right text-[16px] leading-[24px] font-semibold text-report-ink',
 +  // .rows > a (:181): the link row, ink label, the chevron right (:186, soft, 18); 52 tall as 14 + 24 + 14, with the one listed touch token
 +  // min-h-[44px] (C-9m: a Button carries exactly one min-h- token of touch_targets.mobile).
-+  accountLinkRow: 'min-h-[44px] h-auto w-full flex-row items-center justify-between gap-3 rounded-none border-t border-report-line px-0 py-[14px]',
-+  accountLinkText: 'text-base leading-6 font-normal text-report-ink',
++  accountLinkRow: 'min-h-[44px] h-auto w-full flex-row items-center justify-between gap-[12px] rounded-none border-t border-report-line px-0 py-[14px]',
++  accountLinkText: 'text-[16px] leading-[24px] font-normal text-report-ink',
 +  // .small (:77): 13/18 in t3.
 +  accountNote: 'text-[13px] leading-[18px] text-report-muted',
 +  // .btn.g (:129, :131): Log out, ink 600 16/24, underlined 4 below in soft, 44 tall, no padding, on the left axis.
 +  accountTextButton: 'min-h-[44px] h-auto self-start rounded-none px-0',
-+  accountTextButtonText: 'text-base leading-6 font-semibold text-report-ink underline',
++  accountTextButtonText: 'text-[16px] leading-[24px] font-semibold text-report-ink underline',
 +  // .btn.d (:130-131): Delete account, the error red, 44 tall, no padding, on the left axis, last.
 +  accountDangerButton: 'min-h-[44px] h-auto self-start rounded-none px-0',
-+  accountDangerButtonText: 'text-base leading-6 font-semibold text-report-no',
++  accountDangerButtonText: 'text-[16px] leading-[24px] font-semibold text-report-no',
  } as const;
  
  /** Map colours (react-native-maps takes colour values, not classes): the Daylight twins. Amber is report-amber; the stroke is report-amber-ink (v8 draws #b45309, which has no report token: OPERATOR item). */
-@@ -88,10 +116,11 @@ export const LOT_MAP_HEX = {
+@@ -88,10 +123,11 @@ export const LOT_MAP_HEX = {
    check: '#1d1b18', // report-ink
    onPrimary: '#1d1b18', // report-ink on amber
    primary: '#f59e0b', // report-amber
@@ -1384,6 +1454,32 @@ index 1506262961a57bf1397b1857e5d1108f6fd73d2b..652a1d26ea191696dd4c0fe4ecb7e8ee
        },
        {
          "kind": "text",
+diff --git a/mobile/src/hooks/useTrackedLots.ts b/mobile/src/hooks/useTrackedLots.ts
+index 4005195268a8178e70dadcbb46311301671a4cfd..c075a91a0b3a7a42397114dcf62ed9f05928136f 100644
+--- a/mobile/src/hooks/useTrackedLots.ts
++++ b/mobile/src/hooks/useTrackedLots.ts
+@@ -15,6 +15,9 @@
+ //   useHeart            the report screen's heart: one press at a time (a ref cleared in a finally), busy while the PATCH runs, the cache written on 200
+ //                       (withFavourite) and then the logged refetch (Spec 99 B1); success and error haptics (mobile/src/lib/haptics.ts); a failure keeps
+ //                       the prior state and names the option whose press failed. No offline queue and no instant flip. A press on the favourite clears it.
++// task-523 round-1 fix (out-code-review-p1#3, dated 2026-12-08): logTrackedReadFailure logs a failed read of this list for a screen that reads only part of
++//   it (the Account tab's count), with the caller's read name and never a user field; it lives here because a mount file may not import the Sentry
++//   library (C-2, the import boundary, scripts/surfaces/_schema/bindings.json mount_internal).
+ // It does not reuse the lead-gen save machinery (useSaveLead, admin_watchlist, /api/leads/save): MaxBLD is its own product (OD5).
+ import { useCallback, useRef, useState } from 'react';
+ import { useQuery, useQueryClient } from '@tanstack/react-query';
+@@ -59,6 +62,11 @@ const TrackedFavouriteSchema = z.object({ parcel_id: z.string().min(1), favourit
+ 
+ const PATH = '/api/parcels/tracked';
+ 
++/** task-523: log a failed tracked read under the caller's read name (no user field). */
++export function logTrackedReadFailure(error: unknown, context: string): void {
++  Sentry.captureException(error, { extra: { context } });
++}
++
+ export async function fetchTrackedLots(): Promise<TrackedList> {
+   const raw = await fetchWithAuth<{ data: unknown }>(PATH);
+   const parsed = TrackedListSchema.safeParse(raw.data);
 diff --git a/mobile/tailwind.config.js b/mobile/tailwind.config.js
 index 3abb14979bafb1ff23f96e511d27d1aa371ab555..cd6c20752b5b647d95d78111e523ba3a9819a612 100644
 --- a/mobile/tailwind.config.js
@@ -1396,169 +1492,4 @@ index 3abb14979bafb1ff23f96e511d27d1aa371ab555..cd6c20752b5b647d95d78111e523ba3a
          'report-small': '0 1px 2px rgba(70,50,20,0.06)',
          'report-deep': '0 24px 64px -12px rgba(70,50,20,0.22)',
        },
-diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-128-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-128-1.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..4cc12245b89b842444108f702d1b1c49d98ade57
---- /dev/null
-+++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-128-1.json
-@@ -0,0 +1,108 @@
-+{
-+ "$comment": "Pre-registration, task MF-128 (task-523, the walk fixes on web and phone: search works on the phone, splash and Connecting, the look-up page, the Account page rebuilt to its mock on phone and web, the web title, the terms tick box and the list bullets; lane mcphone523), prereg 1, round 259 (claimed in ~/Buildo-scratch/ids/round-259 by the lane by mkdir), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-128-k.json at the PARENT of every commit that touches a frontend path. This file lands after C1 was first attempted: C1 was refused by the commit-msg gate (FAIL:C:no-rules) and is re-committed on top of this one. Pre-registered by-law moves: none. No by-law, engine or catalogue path is touched, so every CoA total below is copied by script from prereg-MF-121-1.json (round 255, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05 (no maths in the UI: every count is served), FE-07 (phone and web carry the same refs), FE-18 (every displayed field binds to a source in the closed set), FE-31 (a MaxBLD page is descriptor + content + library components configured by schema), FE-32 (contract is a binding kind: the entitlement and tracked counts). No FE id is taken. The surface moves the plan expects are in expected_other_moves.",
-+ "schema": "coa-round-prereg-v1",
-+ "round": 259,
-+ "task": "MF-128",
-+ "increment": "1",
-+ "rules": [
-+  "FE-05",
-+  "FE-07",
-+  "FE-18",
-+  "FE-31",
-+  "FE-32"
-+ ],
-+ "rulings": [
-+  "RR-0918 (MD:4736, \"proceed - Still in the plan: search on the phone, splash and Connecting, the look-up page, the Account page rebuilt to its mock on phone and web, the web title, the terms tick box and the list bullets\"): the scope of task-523",
-+  "RR-0896 (MD:4679): the splash, Connecting and search page changes of the Small Pages review",
-+  "RR-0914 part a (MD:4720): the Account page matches its mock",
-+  "RR-0917 (MD:4732, \"proceed without the tracked lot portion\"): the Tracked Lots page is out of this card"
-+ ],
-+ "plan_ref": "backlog task-523 Implementation Plan (PLAN-523-v6, plan review round 1 and its fold check); docs/reports/reviews/task-523/GROUNDER-PLAN.md, TRIAGE-PLAN.md, FOLD-CHECK.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
-+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
-+ "expected_tests": [
-+  "C1: parcelScreens.golden (phone), search-reports-left.logic, search-web-binding.ui",
-+  "C2: brand-images.logic, openingScreens.golden (phone), pageTable.logic (phone)",
-+  "Account commit (C3 and C4): accountScreens.golden, accountPage.behaviour, pageTable.logic (phone); page-arm.logic, web-account.logic, web-subscribe.ui, static-web-binding.ui, surface-conformance.logic, surface-validate.logic",
-+  "C5: maxbld-auth.logic, static-page.logic; red first by a refused commit or the phone jest run on the HEAD code"
-+ ],
-+ "expected_other_moves": [
-+  "search, opening and account goldens (phone and web) regenerated by their capture scripts; the mobile copies by emit-mobile-surfaces.mjs",
-+  "static-page.json and its schema: screen rows on mobile_parcel_account and the web_account rows; the account content and descriptors; contract_parcels_tracked gains the Account as a reader; the census shards and the two 127 registry pages follow",
-+  "mobile/assets/splash-lockup.png regenerated by brand-images.ts --write",
-+  "Spec 100 and Spec 117 dated notes"
-+ ],
-+ "expected_moves": [],
-+ "expected_totals": {
-+  "ANSWERED": 7,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 24,
-+  "DIFFER": 30,
-+  "MATCH": 407,
-+  "NO ANSWER": 40,
-+  "NOT MODELLED": 94,
-+  "NOT SCORABLE": 25,
-+  "OWED": 67
-+ },
-+ "expected_before_totals": {
-+  "ANSWERED": 7,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 24,
-+  "DIFFER": 30,
-+  "MATCH": 407,
-+  "NO ANSWER": 40,
-+  "NOT MODELLED": 94,
-+  "NOT SCORABLE": 25,
-+  "OWED": 67
-+ },
-+ "expected_figure_changes": [],
-+ "expected_moves_4d": [],
-+ "expected_totals_4d": {
-+  "ANSWERED": 2,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 22,
-+  "DIFFER": 23,
-+  "MATCH": 283,
-+  "NO ANSWER": 28,
-+  "NOT MODELLED": 73,
-+  "NOT SCORABLE": 12,
-+  "OWED": 49
-+ },
-+ "expected_before_totals_4d": {
-+  "ANSWERED": 2,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 22,
-+  "DIFFER": 23,
-+  "MATCH": 283,
-+  "NO ANSWER": 28,
-+  "NOT MODELLED": 73,
-+  "NOT SCORABLE": 12,
-+  "OWED": 49
-+ },
-+ "expected_figure_changes_4d": [],
-+ "expected_moves_cumulative": [],
-+ "expected_totals_cumulative": {
-+  "ANSWERED": 9,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 24,
-+  "DIFFER": 34,
-+  "MATCH": 459,
-+  "NO ANSWER": 56,
-+  "NOT MODELLED": 129,
-+  "NOT SCORABLE": 34,
-+  "OWED": 72
-+ },
-+ "expected_before_totals_cumulative": {
-+  "ANSWERED": 9,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 24,
-+  "DIFFER": 34,
-+  "MATCH": 459,
-+  "NO ANSWER": 56,
-+  "NOT MODELLED": 129,
-+  "NOT SCORABLE": 34,
-+  "OWED": 72
-+ },
-+ "expected_figure_changes_cumulative": [],
-+ "expected_floors": "no floor line moves; floors-172.json unchanged",
-+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; every by-law number on the page"
-+}
-diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
-index 0d6f0eba946e6579c0c204553afe292bbcee91b5..dca0590e871ec3f40c7e1f154507669df752592a 100644
---- a/scripts/steps/_schema/src-sql-ledger.json
-+++ b/scripts/steps/_schema/src-sql-ledger.json
-@@ -2766,7 +2766,7 @@
-     },
-     "src/lib/parcels/tracked.ts": {
-       "class": "static",
--      "statements": 5,
-+      "statements": 6,
-       "interpolated": 0,
-       "unparsed": [],
-       "skipped": 0,
-@@ -2774,6 +2774,7 @@
-       "fingerprints": [
-         "09d7bb27724b974f",
-         "24f75c8cd0febb51",
-+        "4454e84013214375",
-         "51a87947710e6df4",
-         "d4c384af55436561",
-         "eb499c4f834e346c"
-diff --git a/scripts/surfaces/_schema/census/contracts.json b/scripts/surfaces/_schema/census/contracts.json
-index 11615e4bdeb62b505a2b38cf70d958305a8accc5..fa41c125773e44c018e27f05e876ff1f0c4d1654 100644
---- a/scripts/surfaces/_schema/census/contracts.json
-+++ b/scripts/surfaces/_schema/census/contracts.json
-@@ -23825,12 +23825,13 @@
-     },
-     "sharing": {
-       "answer": "sole",
--      "why": "The Tracked Lots page of the phone (S-072, mobile_tracked_lots) and the report's Track this lot button (to read whether a lot is tracked) read it; both through the one query key parcel-tracked.",
-+      "why": "The Tracked Lots page of the phone (S-072, mobile_tracked_lots) and the report's Track this lot button (to read whether a lot is tracked) read it; both through the one query key parcel-tracked. task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282): the phone Account tab (S-073, mobile_parcel_account) also reads it through the same query key, for its count field only (the Tracked Lots row); while the read loads or after it failed the row is left out.",
-       "evidence": [
-         "PLAN-269-v6 M1, M6"
-       ],
-       "surfaces": [
--        "mobile_tracked_lots"
-+        "mobile_tracked_lots",
-+        "mobile_parcel_account"
-       ]
-     },
-     "a11y": {
-@@ -23870,7 +23871,8 @@
-         "GET"
-       ],
-       "consumers": [
--        "mobile_tracked_lots"
-+        "mobile_tracked_lots",
-+        "mobile_parcel_account"
-       ],
-       "writes_audit_row": false,
-       "consumers_verified": [],
 
