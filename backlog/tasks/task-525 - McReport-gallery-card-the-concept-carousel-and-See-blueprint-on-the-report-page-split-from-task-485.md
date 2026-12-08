@@ -1,0 +1,60 @@
+---
+id: TASK-525
+title: >-
+  McReport gallery card: the concept carousel and See blueprint on the report
+  page (split from task-485)
+status: LATER
+assignee: []
+created_date: '2026-12-08T02:13:00Z'
+labels:
+  - McFrontend
+  - R03
+  - LANE-REPORT
+milestone: m-3
+dependencies:
+  - TASK-485
+priority: high
+type: build
+ordinal: 1013
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+type: build
+
+Opened on the operator ruling RR-0920 part (d) of 2026-12-08 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), verbatim: "yes picture card concept carousel and see blueprint can move to a new card - ensure it runs right after and is labeled with the right lane and priority". Split from task-485 (a new card replaces part of a card, RR-0694; larger cards, RR-0544).
+
+Order, lane and priority: this card runs directly after task-485 (ordinal 1013 after 1012; it depends on task-485). Lane label LANE-REPORT; planned lane name mcreport-gallery (the launch names it with the card number). Priority high, the same as task-485.
+
+What it brings, as PLAN-485-v2 section 7 lists it (not yet planned here):
+- the concept carousel on each option, with the 1 / N counter and the dock inset thumbnail (RR-0632, RR-0633);
+- See blueprint and its page (RR-0621);
+- the wiring of selectConcepts to the stored picture rows task-502 and task-485 deliver;
+- the inner "Other roof form" pictures, when their ROOF blocks build.
+Report elements GAL and BP are tagged to this card. The concept photos do not exist yet (RR-0874: "professional photos"), so the card is built against the stored rows and shows what is loaded.
+
+Not here: the VIEW-S side drawing (NO TASK: its part kind is unruled; task-497 card and Spec 126). Daylight only.
+
+No Files line yet: the planner writes it with the plan (Spec 137 section 7.1).
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The concept carousel, counter and inset draw on every option that has concept pictures stored, on web and phone
+- [ ] #2 See blueprint opens the stored blueprint for the option, and is left off where none is stored
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+<!-- DOD:END -->

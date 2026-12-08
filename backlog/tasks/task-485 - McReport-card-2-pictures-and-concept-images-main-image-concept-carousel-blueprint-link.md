@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-07T20:46:00Z'
+updated_date: '2026-12-08T02:13:00Z'
 labels:
   - McFrontend
   - R03
@@ -14,13 +14,19 @@ labels:
 milestone: m-3
 dependencies:
   - TASK-502
+  - TASK-518
+  - TASK-519
+  - TASK-520
+  - TASK-521
+  - TASK-522
+  - TASK-188
 references:
   - >-
     decision:RR-0646 RR-0652 RR-0653 RR-0654 RR-0655 RR-0656 RR-0657
     ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md
 priority: high
 type: build
-ordinal: 1000
+ordinal: 1012
 ---
 
 ## Description
