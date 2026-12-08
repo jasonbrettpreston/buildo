@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-08T03:25:00Z'
+updated_date: '2026-12-08T03:28:00Z'
 labels:
   - McFrontend
   - R03
@@ -24,6 +24,11 @@ references:
   - >-
     decision:RR-0646 RR-0652 RR-0653 RR-0654 RR-0655 RR-0656 RR-0657
     ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md
+  - docs/reports/reviews/task-485/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-485/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-485/seat-integration-1.md
+  - docs/reports/reviews/task-485/seat-reality-check-1.md
+  - docs/reports/reviews/task-485/seat-regression-1.md
 priority: high
 type: build
 ordinal: 1014
@@ -630,6 +635,71 @@ Acceptance:
 7. The gap table shows A4 and B4 closed, GAL and BP on task-525, and VIEW-S as "NO TASK (side-elevation drawing part kind unruled; task-497 card :62; Spec 126:75)".
 8. The executable McFront proof canaries a to f pass (mcfront-proof.infra.test.ts; fe.15).
 Questions: Q1 (PENDING; recommended yes; built meanwhile: the Image component, its COMPONENTS and bindings.json entries and its tests; a no: the phone Image and its pins drop and the phone box stays empty, the web still draws): "May the phone app draw the report pictures with the Expo image component (expo-image, already installed), added to the phone's closed component list the way SvgXml was added for the loading animation?" Q2 (PENDING; recommended yes; built meanwhile: the signer as in F8; a no: nothing is read or signed for customers and every picture box stays empty, until a bucket read policy exists on its own migration card (RR-0477)): "Spec 114 leaves it to you whether signed-in customers may be shown the report's main pictures through short-lived links that one narrow server-side key client signs for the private picture folder only; is that allowed?"
+
+Plan review round 1: 99 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-485/GROUNDER-PLAN.md; triage docs/reports/reviews/task-485/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 HIGH folded The five props golde
+plan-compliance-inc-1#2 HIGH folded Both renderers find
+plan-compliance-inc-1#3 HIGH folded A post naming any of
+plan-compliance-mobile-90#1 HIGH folded The five props golde
+plan-compliance-mobile-90#2 HIGH folded It rules one image o
+plan-compliance-mobile-90#3 MED folded It is expo-image's I
+plan-compliance-mobile-90#4 MED folded Role defaults to mai
+plan-compliance-mobile-98#1 HIGH folded The phone app's Imag
+plan-compliance-mobile-98#2 HIGH folded a role-less post ins
+plan-compliance-mobile-98#3 MED folded C1 to C4 also run mo
+plan-compliance-mobile-98#5 MED folded the task-518 form (c
+plan-compliance-mobile-99-p1#1 HIGH folded Pending Q1: a no rem
+plan-compliance-mobile-99-p1#2 MED folded A dated Spec 99 note
+plan-compliance-mobile-99-p1#3 MED folded rewritten in C4 by t
+plan-compliance-mobile-99-p2#1 HIGH folded (d) Phone Image. PEN
+plan-compliance-mobile-99-p2#3 MED folded No served lot shows
+plan-compliance-ms-1#1 HIGH folded The phone Image, its
+plan-compliance-ms-1#3 HIGH folded so no response fixtu
+plan-compliance-plan-protocol#2 HIGH folded Spec 126 §4 item 4 m
+plan-compliance-plan-protocol#4 MED folded Their ROOF entries s
+plan-compliance-plan-protocol#5 MED folded The page table chang
+plan-compliance-step-132#1 HIGH folded A no removes the pho
+plan-compliance-step-132#2 MED folded Their ROOF entries s
+plan-compliance-surface-136#1 HIGH folded (e) Image in the clo
+plan-compliance-surface-136#3 HIGH folded a main picture namin
+plan-engineering-eng-all#1 MED folded a pure buildRule tha
+plan-engineering-eng-all#2 MED folded a forced non-23xxx I
+plan-error-paths#2 MED folded The rows are grouped
+plan-error-paths#4 MED folded The whole read (quer
+plan-error-paths#8 MED folded Both clients compare
+plan-ux#1 HIGH folded The tile is drawn on
+plan-ux#2 MED folded The refusal sentence
+plan-ux#3 MED folded This deletes the con
+plan-ux#4 MED folded draws the empty box
+integration#1 HIGH folded So NO TASK can be fo
+integration#2 HIGH folded C3: report-page.logi
+integration#3 MED folded rewritten in C3 to r
+integration#4 HIGH folded report-schema.logic
+integration#5 HIGH folded In the same file, a
+integration#6 MED folded media-contract.logic
+integration#7 HIGH folded Each F08 contract de
+integration#8 HIGH folded 95 becomes 101 in th
+integration#9 MED folded C1 starts only after
+reality-check#1 HIGH folded (a) The scenario def
+reality-check#2 HIGH folded o1 storeys is storey
+reality-check#3 MED folded The image area is th
+reality-check#4 MED folded The phone draws the
+reality-check#5 MED folded The phone mobile/src
+reality-check#6 MED folded Before any upload, o
+reality-check#7 MED folded The response fixture
+reality-check#8 MED folded The customer link li
+reality-check#9 MED folded The upload form stay
+reality-check#14 MED folded each an existing pag
+regression#1 HIGH folded report-schema.mjs an
+regression#2 HIGH folded a partial set is ref
+regression#3 HIGH folded It first drops main
+regression#4 MED folded mobile surfaceRender
+regression#5 MED folded The frames entry's w
+regression#6 MED folded The phone box gets a
+regression#7 MED folded (b) Customer signing
+regression#8 MED folded A lot the meter then
+regression#9 MED folded PictureImg is added
+regression#10 MED folded a default is served
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
