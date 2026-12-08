@@ -399,6 +399,7 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
       expect(e).toContain('Lane practice 1 (RR-0679, RR-0683; Spec 137 note 2026-12-02): after launch only the lane writes its card file');
       expect(e).toContain('the orchestrator sends rulings as text; the lane makes the board merges into its own worktree, of a board commit the orchestrator names');
       expect(e).not.toContain('makes the board merges into the lane');
+      expect(e).toContain('of a board commit the orchestrator names, and its proving merge comes before its last station run; a later merge needs a new close (RR-0820'); // task-527 section 4 (d)
       expect(e).toContain('Lane practice 2 (RR-0679, RR-0683; Spec 137 note 2026-12-02): the orchestrator starts the separate grounder the moment the review inputs are committed');
       expect(e).toContain('node scripts/hooks/check-lane-close.mjs --outcomes <lane report dir>');
       expect(e).toContain('Lane practice 3 (RR-0679, RR-0683; Spec 137 note 2026-12-02): commit at a boundary');
@@ -410,6 +411,7 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
     expect(note).toContain('the orchestrator sends rulings as text and makes the board merges into the lane;');
     expect(note).toContain('RR-0820');
     expect(note).toContain('the lane makes the board merges into its own worktree, of a board commit the orchestrator names');
+    expect(note).toContain('Dated note 2026-12-08 (M-246, prior text kept; task-527, lane mctools527;'); expect(note).toContain('and its proving merge comes before its last station run; a later merge needs a new close'); // task-527 section 4 (d)
   });
   // task-509 C2 (plan section 1(c)): the merge sentence of Spec 137 7.4 is a line of every brief; one parity assertion reads it from 7.4, so the two copies cannot drift
   it('L3: every brief, build or record-only, holds the 7.4 merge sentence, read from Spec 137', () => {
