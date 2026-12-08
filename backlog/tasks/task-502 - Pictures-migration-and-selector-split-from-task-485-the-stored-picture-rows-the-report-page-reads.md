@@ -3,11 +3,11 @@ id: TASK-502
 title: >-
   Pictures migration and selector (split from task-485): the stored picture rows
   the report page reads
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcrecords502'
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-07T23:41:00Z'
+updated_date: '2026-12-08T02:19:00Z'
 labels:
   - LANE-RECORDS
   - McFrontend
@@ -29,6 +29,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-07/mcrecords502/REPORT.md
+  - docs/reports/lanes/2026-12-07/mcrecords502/GROUNDER.md
+  - docs/reports/lanes/2026-12-07/mcrecords502/TRIAGE.md
 priority: high
 type: build
 ordinal: 3990
@@ -115,26 +118,26 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 What the operator reads in dev/PASS.txt of MF124-341:
-- [ ] #2 media_assets with role (default main) and concept_asset_id;
-- [ ] #3 the row count before and after, every earlier row reading "main", and 0 concept rows, 0 blueprint rows and 0 links;
-- [ ] #4 the five band settings: 92.90 (1,000 sq ft), 185.81 (2,000 sq ft), 278.71 (3,000 sq ft), 371.61 (4,000 sq ft) and 464.52 (5,000 sq ft).
-- [ ] #5 What the lane reports from the tests:
-- [ ] #6 The db test refuses a blueprint row whose target is a main picture, and accepts one on a concept. It refuses a sixth blueprint and refuses deleting a concept that has blueprints.
-- [ ] #7 The chooser test picks main pictures by corner, then fitted storeys, and concepts by corner, then storeys, then lot-size band (RR-0877), at every band edge, and returns all of a chosen concept set's pictures in position order. It refuses "style" and a blueprint role.
-- [ ] #8 Today's upload route still inserts a picture, and it reads "main".
-- [ ] #9 schema.ts lists media_assets as both the rehearsal introspect and dev c3 report it.
-- [ ] #10 The report page is unchanged.
+- [x] #2 media_assets with role (default main) and concept_asset_id;
+- [x] #3 the row count before and after, every earlier row reading "main", and 0 concept rows, 0 blueprint rows and 0 links;
+- [x] #4 the five band settings: 92.90 (1,000 sq ft), 185.81 (2,000 sq ft), 278.71 (3,000 sq ft), 371.61 (4,000 sq ft) and 464.52 (5,000 sq ft).
+- [x] #5 What the lane reports from the tests:
+- [x] #6 The db test refuses a blueprint row whose target is a main picture, and accepts one on a concept. It refuses a sixth blueprint and refuses deleting a concept that has blueprints.
+- [x] #7 The chooser test picks main pictures by corner, then fitted storeys, and concepts by corner, then storeys, then lot-size band (RR-0877), at every band edge, and returns all of a chosen concept set's pictures in position order. It refuses "style" and a blueprint role.
+- [x] #8 Today's upload route still inserts a picture, and it reads "main".
+- [x] #9 schema.ts lists media_assets as both the rehearsal introspect and dev c3 report it.
+- [x] #10 The report page is unchanged.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
@@ -597,4 +600,18 @@ Stage 5 (2026-12-07), after rehearsal 4 of job MF124-341 PASSED on the test stac
 - Re-run-safety seat addendum 3 (~/Buildo-scratch/dbjobs/MF124-341/IDEMPOTENCY-LENS-ADDENDUM-3.md), its findings: LOW 1, the lane stage-4 wording called EXPECT_SCHEMA='' the j338/j339 form, but those jobs set GENSCHEMA=0; j341 keeps GENSCHEMA=1 (the introspect runs, schema.diff exists for the hand check), a form no earlier job used; the job.zsh comment should say it differs from j338/j339. LOW 2, arms (f) and (g) had never passed: closed by rehearsal 4 (13 of 13). The hand check is not recorded in REHEARSAL.pass (process gap, not a block defect). The earlier LOWs stand unchanged (signal windows c1.zsh:34-38 and SIGKILL, the non-atomic ledger window, rehearse.zsh fail exits leaving the stack post-341), all in shared blocks this lane may not change.
 
 2026-12-07 stage 6 (records only, no code change): the separate output grounder Sonnet-Rule-O502 ruled round 1 at 5d3386af0: 3 CONFIRMED, all LOW (out-code-review-p1#3 wontfix, p1#4 wontfix, p2#1 pile), 5 REJECTED (both MED rejected); no fix, so the job pin b8ccecc2a, rehearsal 4 and the job digest stand and no round 2 is owed. GROUNDER.md placed byte for byte (sha256 98af094d73d6...), TRIAGE.md holds the three outcome lines. The six deviations, all ACCEPT: (1) the media_assets index op-class labels drawn by the introspect are kept as committed; (2) relations.ts leaves out offers: many(offers), as bd4cfbad8 did; (3) programme-items.json stays at HEAD; (4) sql:lint was owed by the plan and not run: sqlfluff is absent on this host and no hook, station leg, close check or rehearsal gate runs it, so it blocks neither the dev run nor the close; the plan sentence 'validate-migrations and sql:lint are named and green on this commit.' (section 5 C2) is not met for sql:lint and the fold says so; that 341 passes sqlfluff is unverified; (5) the Spec 126 11a.7 note order is settled at the fold (the task-345 and task-503 notes are not on this tip; plan sentence 'placed after the notes of task-345 and task-503'); (6) EXPECT_SCHEMA empty with GENSCHEMA=1 is kept. Wording correction from re-run-safety seat addendum 3, recorded here: the job comment's 'j338/j339 form' is wrong in that those jobs set GENSCHEMA=0 while this job keeps 1; the job comment is left unedited, since an edit moves the blocks digest and voids rehearsal 4. The close waits for the dev run (dev/PASS.txt) on the operator's own typed GO.
+
+2026-12-08 dated note (lane mcrecords502, the close; operator ruling RR-0920 (c), ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4751-4752): the operator, verbatim, "yes to both and dev Go for picutres and yes picture card concept carousel and see blueprint can move to a new card - ensure it runs right after and is labeled with the right lane and priority". Part (c) is his go-ahead for the dev run of job MF124-341; he then ran the job himself, in his own terminal, with his own typed GO, and wrote "command ran". The lane did not touch the dev database (no query, no connection).
+
+2026-12-08 dated note (lane mcrecords502, the dev run evidence, read only): ~/Buildo-scratch/dbjobs/MF124-341/dev/job.log (sha256 69a61214cfcefb8dd3b497b3a9dad5cead7cca82b90b5a69ee0992b6b2b6db09). c1 PASS (preconditions: 300 and 301 present, 341 unapplied, the 11 baseline columns, the kind CHECK name, report_order_300, one policy; locks taken; copies media 0, ledger 317); c2 PASS (migrate.js --only=341: dry run, then "341_media_assets_picture_role_blueprint.sql applied", OK 46 ms, mig_recorded 1); c3 PASS, every POST check equal to its pinned want: cols (13: the 11, then role:text:NO:'main'::text, concept_asset_id:uuid:YES), col_count 13, the five CHECKs, the FK ON DELETE RESTRICT, the trigger, both indexes, one policy, every_row_main true, concept_rows 0, blueprint_rows 0, links 0, band_edges 92.90 (1,000 sq ft), 185.81 (2,000 sq ft), 278.71 (3,000 sq ft), 371.61 (4,000 sq ft), 464.52 (5,000 sq ft), json_null 5, mig_checksum_is_pin 53fbbcfe..., seedcheck 5/5; the line "media_assets rows before 0, after 0 (equal); every row reads main; 0 concept rows, 0 blueprint rows, 0 links; other rows unchanged (snap fields 5-11 equal)"; c4 released SUITE.lock and the dblock. dev media_assets holds 0 rows, so "every earlier row reads main" holds on no rows. There is NO dev/PASS.txt: no block writes one (the plan's "c4: writes PASS.txt" was not built; c4 releases the locks only, as the output grounder noted). What stands in for it: job.log and c1-copy-counts.txt, c1-snap.out, c2-mig-dry.out, c2-mig.out, c3-snap.out in the same dev folder. Acceptance 1 (the PASS.txt heading) is left unticked for that reason; 2, 3, 4 and 9 are ticked on job.log. Acceptance 9: the dev c3 cols line equals the 13 columns of schema.ts:1060-1073 in order, type, nullability and default (the index op-class labels are the accepted deviation 1).
+
+2026-12-08 dated note (lane mcrecords502, deviations carried to the close, both accepted by the output grounder Sonnet-Rule-O502): (1) sql:lint was not run. The plan sentence "validate-migrations and sql:lint are named and green on this commit." (section 5, C2) is not met for sql:lint: sqlfluff is absent on this host and no hook, station leg, close check or rehearsal gate runs it. validate-migrations.sh and check-migration-down-comments.sh passed; 341 applied cleanly on the test stack four times and on dev once; that 341 passes sqlfluff is unverified. (2) Note order: the Spec 126 11a.7 dated note of this card sits after the task-267 note, the last 11a.7 note on this tip; the plan sentence "placed after the notes of task-345 and task-503" is settled at the fold, since those notes are not on this tip.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed on wf2/mcrecords502: 8cf4a2655 C0 (prereg-MF-124-1, round 254; panel MF-124.json); 43ce2f204 C2 (migration 341, report-images.json, select.ts with the role filter and selectConcepts, five lot-size band settings, the generated groups, effect, registry and inventory files, the Spec 126 11a.7 note, five tests; red-a.out and red-b.out before it); ee37b9e96 C2b (29 scorecards, rows 1 and 53); b8ccecc2a C3 (media_assets into schema.ts and relations.ts from the rehearsal introspect, the two 127 surface files, the db test inTxn claim fix); 170869f6a and 5d3386af0 output review round 1 records (code-review lens, two parts, 8 findings); dd3178217 GROUNDER.md, TRIAGE.md and the six deviation rulings. Every commit through the real hooks (GATE OK, POLICY CHECKS OK). Station PASS on b8ccecc2a; only records changed after it. Job MF124-341: rehearsal 4 PASSED on the test stack at b8ccecc2a (c1 to c3, introspect, step-validate --staged, gate --ci, live-DB tests 13 of 13 with arms f and g, r-restore); the dev run on the operator's own typed GO (RR-0920 (c)) passed c1, c2, c3 and released its locks (dev/job.log sha256 69a61214cfce). Grounder Sonnet-Rule-O502 (separate): 3 CONFIRMED (all LOW), 5 REJECTED, the six deviations accepted; outcomes check: 3 ids. Acceptance 2 to 10 ticked: 2, 3, 4 and 9 on dev/job.log; 5 to 8 on the db test (rehearsal 4) and the selector, regression and property tests (C2 hook, station); 10 no page path in the range, select.ts imported by tests only. DoD 1 plan section 0; 2 and 3 the red files and hook tails; 4 station PASS and rehearsal 4; 5 RR-0920 and the earlier rulings in the notes; 7 these shas. OPEN: acceptance 1, dev/PASS.txt does not exist (no block writes it; job.log and the dev folder files stand in); sql:lint not run (sqlfluff absent); the Spec 126 note order at the fold; DoD 9 (the card names no principles line); DoD 6 (the MF-124 queue row) left to the orchestrator on the board. Not folded.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 2 wontfix, 1 pile; grounder docs/reports/lanes/2026-12-07/mcrecords502/GROUNDER.md; triage docs/reports/lanes/2026-12-07/mcrecords502/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
