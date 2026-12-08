@@ -3,11 +3,11 @@ id: TASK-519
 title: >-
   The neighbours' project strip on the report page: Most recent, Swipe and the
   project cards (Options 1 to 4)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport519'
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-08T20:29:00Z'
+updated_date: '2026-12-08T20:36:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -30,6 +30,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-08/mcreport519/REPORT.md
+  - docs/reports/lanes/2026-12-08/mcreport519/GROUNDER.md
+  - docs/reports/lanes/2026-12-08/mcreport519/TRIAGE.md
 priority: high
 type: build
 ordinal: 1008
@@ -115,28 +118,28 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On a lot with nearby decisions, Options 1 to 4 show "Most recent", "Swipe" and up to 10 cards, newest first, from the rows the answer counts (T2, T5).
-- [ ] #2 Option 2 shows its own cards and no pointer line, and B16 is retired (T5).
-- [ ] #3 Each variance line says "allowed" or "asked" by that item's own decision. An approved application's refused item reads "asked" (T2).
-- [ ] #4 No card shows a cost or a link. A variance or floor-area line shows only when one is stored. Lengths and areas are in both units (T2, T3).
-- [ ] #5 With no nearby decisions, or with Not yet available, there is no strip, "Most recent" or "Swipe" (T1, T5, T7).
-- [ ] #6 On a phone and at 375 px the cards scroll sideways inside the option card. Tablet and wide show one row (T7, T8).
-- [ ] #7 The landing shows the named sample's four cards on Options 1 to 4, with no "Not yet" text (capture --check, web-landing).
-- [ ] #8 The generated gap table no longer lists the six task-519 rows (report-schema --check, E-GAP, TG4).
+- [x] #1 On a lot with nearby decisions, Options 1 to 4 show "Most recent", "Swipe" and up to 10 cards, newest first, from the rows the answer counts (T2, T5).
+- [x] #2 Option 2 shows its own cards and no pointer line, and B16 is retired (T5).
+- [x] #3 Each variance line says "allowed" or "asked" by that item's own decision. An approved application's refused item reads "asked" (T2).
+- [x] #4 No card shows a cost or a link. A variance or floor-area line shows only when one is stored. Lengths and areas are in both units (T2, T3).
+- [x] #5 With no nearby decisions, or with Not yet available, there is no strip, "Most recent" or "Swipe" (T1, T5, T7).
+- [x] #6 On a phone and at 375 px the cards scroll sideways inside the option card. Tablet and wide show one row (T7, T8).
+- [x] #7 The landing shows the named sample's four cards on Options 1 to 4, with no "Not yet" text (capture --check, web-landing).
+- [x] #8 The generated gap table no longer lists the six task-519 rows (report-schema --check, E-GAP, TG4).
 - [ ] #9 Canaries a to f are green. The station suite passes before the review. The measured size is within the two-part cap, or the one size ruling is recorded.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
@@ -756,10 +759,16 @@ DATED NOTE 2026-12-08 (lane mcreport519, output review round 1): size ruling RR-
 2026-12-08 output review round 1 fold (grounder Sonnet-Rule-OG519, its four CONFIRMED findings, in its order): (1) p4#2 MED, core.ts: the arrow, arrow word and permit label texts are checked like the region, one RR-CONTENT defect per missing key; (2) p4#6 LOW, core.ts assertPage: a projects value other than true is an RR-PAGE defect; (3) p4#4 LOW, project.ts: a decision date that is not a real day is counted in dates_dropped; (4) p5#6 NIT, report-page.logic: the count dropped from the brief-ids comment. Red first: red-r1.out (three tests failing on their assertions). The 23 rejected findings are not folded. Every page golden and the landing stay current (capture --check).
 
 2026-12-08 output review round 2 inputs and outputs committed (same names, the brief's round 2 form): five parts under a bound of 127,000 (RR-0947), 22 findings (MED 3, LOW 15, NIT 4, no CRITICAL or HIGH) listed untriaged in FINDINGS.md; the round 2 grounder is owed (the same grounder, RR-0359). STATION PASS on fa852b89a before the inputs; nothing changed since but records.
+
+DATED NOTE 2026-12-08 (lane mcreport519, close): the separate grounder Sonnet-Rule-OG519 ruled output review round 2 at c6abfd1f3: 22 ids, 6 CONFIRMED (out-code-review-p2#1, p2#5, p4#3, p4#4, p5#1, p5#2; LOW 5, NIT 1), all piled with its words; 16 REJECTED (the lens MEDs p2#2 and p4#1 among them); no CRITICAL, HIGH or MED open, so no ruling:RR-0385 line is owed and no round 3. GROUNDER.md is its file placed byte for byte by save-report (sha256 188d33cc42e1); TRIAGE.md carries its six lines; check-lane-close.mjs --outcomes: checked 6 ids. Acceptance at the close: 1 to 8 ticked (evidence: customer-report-read T2, report-page.logic T5 and E-GAP, report-projects-part, report-page.ui T7, the phone reportScreens.golden T8 and reportPage.behaviour, web-landing, report-schema; the gap table 148 rows; STATION PASS on fa852b89a). Left open: 9, because canaries e and f are the db canaries and are not run in a lane (a to d pass in mcfront-proof.infra.test.ts in the station run); its other two parts hold (the station passed before each review; the one size ruling RR-0947 is recorded). DoD 6 (the MF-122 queue row status line) is the orchestrator's on the board.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Review round 1: 4 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261208/mcreport519/GROUNDER-r1.md (round 1 as issued by Sonnet-Rule-OG519 at b201f3491, sha256 7af06f3c1073, never placed in the lane folder); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261208/mcreport519/TRIAGE-r1.md (fix 6e5b792d8, STATION PASS on fa852b89a)
+
+task-519 (MF-122): commits 36847260e (commit 0), 658785c6a (the work: server, table, texts, contract, register row FE-67, renderers, capture, landing, goldens, McTest row), 23042f5ab, d0107b84f and 634abee9f (station fixes), e455fc411 (McTest owner MF-122), b201f3491 (review round 1 records), 6e5b792d8 (round 1 fix), fa852b89a (board merge; STATION PASS ~/Buildo-scratch/push-station/pass/fa852b89afd0954b0c6c70902a1d677a124192b6.pass, the last work run), 493fcb3e5 (round 1 line), c6abfd1f3 (review round 2 records), 058788d4d (round 2 grounder and triage). Hooks green on every work commit. Size: the one ruling RR-0947, five parts, nothing exempt.
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 6 pile; grounder docs/reports/lanes/2026-12-08/mcreport519/GROUNDER.md; triage docs/reports/lanes/2026-12-08/mcreport519/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
