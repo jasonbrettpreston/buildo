@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T20:12:40.271Z file_sha256=214b00862f956aba014ea930f6a479ca83170aa82ababf9c9c0c6657848087d9 prompt_sha256=3928f2ec68b264e331a52d94356af14c92d00e8f05bcfe00cd4db0e42563b26a
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcrecords79/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 7608 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 15164 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 22779 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 30648 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 38410 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 46269 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 54120 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 59722 chars, answer 2699 chars, 120s
+DEFER severity=LOW — src/tests/parcel-cost-scenario.logic.test.ts:"if (gardenTypes.has(l.buildingType)) { expect(gardenFields.has(l.fieldId), l.id).toBe(true); continue; }" — the six Part A pairs never reach the layer3-catalogue `find`, so the lock announced as "each new pair is a stored field" proves only building-types.json membership for exactly the lines this card adds — fix: run the same `cat.find(r => r.id === l.fieldId)` plus `building_type` check for the garden ids, or retitle the test to the narrower claim.
+
+DEFER severity=LOW — src/tests/parcel-cost-scenario.logic.test.ts:"paths.push(String(r.path));" — a decl row with `source: 'parcels:parcel_cost_menu'`, a `name` and no `path` pushes the literal string "undefined" and still satisfies `toEqual(expect.arrayContaining([...]))`, so a malformed decl row passes silently — fix: push only when `typeof r.path === 'string'` and assert on the entries.
+
+DEFER severity=LOW — src/tests/parcel-cost-scenario.logic.test.ts:"expect(c!.building_type, l.id).toContain(l.buildingType);" — if `building_type` is a string, `toContain` is a substring test, so the `detached_house` lines pass against a row whose `building_type` reads "detached_houseplex" (prefix), which is the one confusion this list exists to prevent — fix: compare against a split list (`building_type.split(/[,\s]+/)` with exact `toContain`, or equality against a single value).
+
+DEFER severity=LOW — src/tests/parcel-cost-scenario.logic.test.ts:"toEqual({ status: 'not_evaluated', reason: 'no_area_row', flags: [], l3_content_sha: null, area_basis: 'bylaw_gfa' })" — the strict whole-object compare couples a no_area_row lock to unrelated engine fields (flags, l3_content_sha, area_basis) and disagrees with the sibling assertion in the key test which compares only "status, reason, total" — fix: assert `toMatchObject({ status: 'not_evaluated', reason: 'no_area_row' })` plus `expect(out.lines[id]!.total).toBeUndefined()`.
+
+DEFER severity=LOW — src/tests/parcel-cost-scenario.logic.test.ts:"describe('task-79 Part H: the other roof form of Options 3 and 4 (RR-0631, RR-0794)', () => {" — Part H delivers four lines (`scenario:house_with_secondary_suite/gfa_flat_m2` is in NEW_ROWS) but only H1, H2 and the not_buildable H3 price a line, so the fourth is exercised nowhere except as a no_area_row in the key test — fix: add the missing `house_with_secondary_suite/gfa_flat_m2` computed case (FB, 200 m2 = $968,800.00).
+
+DEFER severity=NIT — src/tests/parcel-cost-scenario.logic.test.ts:"expect(other).toHaveLength(25 * 16);" — the literal 16 restates `NEW_ROWS.length`, so adding a row to NEW_ROWS has to be mirrored by hand here — fix: `expect(other).toHaveLength(25 * NEW_ROWS.length)`.
+
+REJECT — src/tests/parcel-cost-scenario.logic.test.ts:"expect(c, l.id).toBeDefined(); expect(c!.building_type, l.id).toContain(l.buildingType);" — the `!` reads as a null assertion hiding a real null — it is safe: the preceding `expect(c, l.id).toBeDefined()` throws before the next line when `c` is undefined.
+
+REJECT — src/tests/parcel-cost-scenario.logic.test.ts:"toEqual({ status: 'not_evaluated', reason: 'no_area_row', total: undefined })" — `total: undefined` reads as a no-op under toEqual's undefined-insensitive compare — it still fails on a priced line, because a defined `total` adds a third key and the key counts differ.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  121276ms (121.3s)
+📊 Tokens — total: 30963, input: 13370, output: 17593, reasoning: 16646
