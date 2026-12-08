@@ -1,19 +1,21 @@
-◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T20:38:00.551Z file_sha256=725b7ccc0644ef6a63c7dd0deb50c53b95693479ce0ad8f220c8b6cfdad960d9 prompt_sha256=2ea254fb310ec6731f7ebe696c4d69ac3769fcd55008ff416d3afc8d0dbeeb76
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T21:24:54.848Z file_sha256=9519970913a2f027e560cda5cdf04fd26206d4b2b425146654467304a44f9f87 prompt_sha256=952fe95253c8ec176fdd2b0550a4892037cfcb87a9fa178841758aadb29adc83
 🔍 Lens review of docs/reports/lanes/2026-12-08/mctools527/in-out-code-review-p2.txt (model: deepseek-reasoner)
 
-```
-DEFER severity=MED — src/tests/backlog/backlog-fold.logic.test.ts "expect(FAILS.length).toBeGreaterThan(5);" — FAILS is module state filled only by earlier fold/next exit-1 runs, so E4 fails when the file is run with a name filter and silently loses its samples when an earlier case stops exiting 1, fix: have FQ-E4 collect from folds it runs itself, or gate the count on the whole file having run.
-DEFER severity=MED — src/tests/backlog/backlog-fold.logic.test.ts "blocks the abort: .*recover by hand/, /\bR[5679]: /]" — the last alternative exempts any source line that merely mentions R5/R6/R7/R9, so a hand step printed from a refusal line passes the source half of E4, fix: exempt the whole refusal message shape, not the rule id alone.
-DEFER severity=LOW — src/tests/backlog/backlog-fold.logic.test.ts "const cardRelOf = (b: B, task: string) => `backlog/tasks/${fs.readdirSync(path.join(b.board, 'backlog/tasks')).find((n) => n.toLowerCase().startsWith(`${task} `))}`;" — find returns string | undefined and the result is interpolated unchecked, so a fixture miss writes gen-touch as backlog/tasks/undefined and the gen step dies with ENOENT instead of a clear failure, fix: assert the find result before building the path.
-DEFER severity=LOW — src/tests/backlog/backlog-fold.logic.test.ts "const rebuiltOf = (src: string, from: number) => topKeys(objAfter(src, src.indexOf('const next = {', from)))" — if the anchor is renamed, indexOf returns -1 and objAfter scans from index 0, so FQ-M compares members of an unrelated object instead of failing, fix: throw when the anchor index is negative.
-DEFER severity=LOW — src/tests/backlog/backlog-fold.logic.test.ts "expect(rebuiltOf(rc, 0)).toEqual([...REBUILT_MEMBERS.golden!].sort());" — the non-null assertions on REBUILT_MEMBERS.golden and REBUILT_MEMBERS.props hide a missing key, and spreading undefined throws a bare TypeError with no message, fix: assert the keys exist or default to [].
-DEFER severity=NIT — src/tests/backlog/check-lane-close.logic.test.ts "const gb = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: bw });" — unlike the sibling fixture helper "const G = (cwd: string, ...a: string[]) => run('git', ['-c', 'commit.gpgsign=false', ...a], { cwd, env: ID });", the new board commits do not disable signing, so a signed-commit config reddens FC1/FC2/FC4/FC6 for an unrelated reason, fix: add -c commit.gpgsign=false.
-DEFER severity=NIT — src/tests/backlog/backlog-fold.logic.test.ts "const { resolveGenerated } = await import(SCRIPT) as { resolveGenerated: Res };" — an unchecked cast on a dynamic import, so a renamed export fails as "resolveGenerated is not a function" rather than naming the missing export, fix: read the module as Record<string, unknown> and assert the value is a function before use.
-REJECT — src/tests/backlog/backlog-fold.logic.test.ts "fs.appendFileSync(fs.readFileSync(F + '/gen-touch', 'utf8').trim(), '\nedited mid-run\n');" — the first argument looks like file content wrongly passed as a path — it is correct, gen-touch holds the relative card path the test wrote with cardRelOf, so gen appends to that card for the mid-run edit case.
-VERDICT: PASS on code correctness
-```
+BUG severity=HIGH — src/tests/backlog/check-lane-close.logic.test.ts:141 "const bw = tmp('lcb'); g('worktree', 'add', '-q', bw, 'wf2/board'); const gb = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...a], { cwd: bw, env: o.boardEnv ?? {} });" — the helper hardcodes `-c commit.gpgsign=false` ahead of `...a` and reads its result nowhere, so the FC1 signing case ("const SIGN = { GIT_CONFIG_COUNT: '2', ... 'commit.gpgsign', 'true', ... 'gpg.program', 'false' }") never forces signing: git applies `-c` after the GIT_CONFIG_* entries, the board commit lands unsigned, and the case can only be green because it did not test what its name says (had signing been forced, `gb('commit', '-qm', 'board moves on')` would fail silently and no R9 conflict would exist to refuse) — pass the `commit.gpgsign=false` only when `boardEnv` is absent and assert `gb('commit', ...).status` is 0 so a failed board commit fails the test at its cause.
+
+DEFER severity=LOW — src/tests/backlog/backlog-fold.logic.test.ts "const at = (src: string, anchor: string, from = 0) => { if (from < 0) throw new Error(`FQ-M: the start anchor for ${anchor} is not in the capture source`); const i = src.indexOf(anchor, from); if (i < 0) throw new Error(`FQ-M: the anchor ${anchor} is not in the capture source`); return i; };" — `from < 0` is unreachable: every caller passes the default 0 or the result of `at`, which throws instead of returning -1, so this branch is dead code whose message ("the start anchor ... is not in the capture source") also names the wrong thing — delete the guard, the `i < 0` throw already names a missing anchor.
+
+DEFER severity=LOW — src/tests/backlog/backlog-fold.logic.test.ts "const cardRelOf = (b: B, task: string) => `backlog/tasks/${fs.readdirSync(path.join(b.board, 'backlog/tasks')).find((n) => n.toLowerCase().startsWith(`${task} `))}`;" — `.find` returns `string | undefined` and the template literal swallows it, so a miss silently yields "backlog/tasks/undefined", which FQ-D1b then writes into the gen-touch flag and compares against a status line, failing far from the cause with a useless path — capture the find result and throw naming `task` when it is undefined.
+
+DEFER severity=NIT — src/tests/backlog/backlog-fold.logic.test.ts "expect(rebuiltOf(rc, 0)).toEqual([...REBUILT_MEMBERS.golden!].sort());" — `REBUILT_MEMBERS.golden`, `.landing` and `.props` are read with `!` on a `Record<string, string[]>`, so a key the implementation does not export throws "undefined is not iterable" instead of naming the missing member — assert the key is present (`expect(REBUILT_MEMBERS.golden).toBeDefined()`) or default to `[]` so the failure names what is missing.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- FC1 signing case cannot force signing because `gb` always passes `-c commit.gpgsign=false`, so the case proves nothing
+- `gb('commit', ...)` status is never checked, so a failed board commit turns into a misleading downstream assertion
+- dead `if (from < 0)` guard in the FQ-M `at` helper, with a message that names the wrong cause
 
 ---
-⏱  110015ms (110.0s)
-📊 Tokens — total: 53373, input: 26128, output: 27245, reasoning: 26358
+⏱  144000ms (144.0s)
+📊 Tokens — total: 60918, input: 28242, output: 32676, reasoning: 31784

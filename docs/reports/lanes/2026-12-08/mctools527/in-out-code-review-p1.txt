@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:8eef565ec1c4e864eb2cf9eb6daec6487055519ba943e63f8521965aa83db2e3 part 1 of 1 chunk 1 of 2
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:d52a93f01ced8bbaf35d2c4fa77a3bc38a84b17d00dcf0ddb93186c25eb813f3 part 1 of 1 chunk 1 of 2
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/00-architecture/137_mcqueue.md","scripts/analysis/backlog-fold.mjs","scripts/analysis/backlog-lane.mjs","scripts/board/launchd/com.maxbld.board-fold.plist","scripts/hooks/check-lane-close.mjs"]
 
 
@@ -33,7 +33,7 @@ index e3469f1b4b12308b398ab63149f366e96cb37a02..8729c9d6381fc1f32c902bf5d9da761e
  ### 7.5 Push
  The operator pushes (B4). No push while any live lane (a RUNNING or BUILT card whose branch is checked out in a worktree and whose tip is not in the board) has build work not yet folded into the board (RR-0762 D2, widening RR-0688 item 2, :3547 "1. yes 2. yes 3. yes"); `node scripts/analysis/backlog-fold.mjs --push-check` prints each blocking lane with its stage (building, output review, grounded, closed with the fold owed) and the push station runs it before every push. After a push every running lane merges the pushed tip before its next station run, so a push is planned like a fold.
 diff --git a/scripts/analysis/backlog-fold.mjs b/scripts/analysis/backlog-fold.mjs
-index e44bb5700b78971833dd64a20fd266baaba7059e..1e744f4f1e99877102f81c4c41dd4a2aea8ffd58 100644
+index e44bb5700b78971833dd64a20fd266baaba7059e..a31fd741b62cdac3cee7231dda74022b72c406b7 100644
 --- a/scripts/analysis/backlog-fold.mjs
 +++ b/scripts/analysis/backlog-fold.mjs
 @@ -1,7 +1,7 @@
@@ -102,7 +102,7 @@ index e44bb5700b78971833dd64a20fd266baaba7059e..1e744f4f1e99877102f81c4c41dd4a2a
      const ps = g('diff-tree', '--no-commit-id', '--name-only', '-r', '--no-renames', c).stdout.split('\n').filter(Boolean);
      const pre = ps.filter((p) => PREREG_FORM_RE.test(p) || MF_PREREG_FORM_RE.test(p));
      const ids2 = pre.map((p) => (PREREG_FORM_RE.exec(p) ?? MF_PREREG_FORM_RE.exec(p))[1]);
-@@ -251,40 +251,40 @@ function planFold({ board, lane, branchArg, bodyText }) {
+@@ -251,56 +251,60 @@ function planFold({ board, lane, branchArg, bodyText }) {
    };
    const merges = [...steps.map((s, k) => ({ sha: s.sha, message: msg(k + 1, s) })), { sha: T, message: msg(null, { sha: T }) }];
    const queue = [...(mb2.length ? [`${mb2[0]} status line in the McBylaws queue`] : []), ...(mf.length ? [`${mf[0]} status line in the McFrontend queue`] : [])];
@@ -142,7 +142,7 @@ index e44bb5700b78971833dd64a20fd266baaba7059e..1e744f4f1e99877102f81c4c41dd4a2a
 +      const ab = abortOwn({ board, gs: gsH, own });
        if (ab.status !== 0) {
 -        lines.push(`backlog-fold: git merge --abort failed: ${first(ab.stderr, 3)}`, `git status --porcelain:\n${g('status', '--porcelain').stdout}`, `MERGE_HEAD ${mergeHead() ?? '(none)'}; recover by hand: git merge --abort (the operator)`);
-+        lines.push(`backlog-fold: git merge --abort refused: ${first(ab.stderr, 3)}`, `git status --porcelain:\n${g('status', '--porcelain').stdout}`, `backlog-fold: MERGE_HEAD ${mergeHead() ?? '(none)'}; a person's edit on merged path(s) outside the generated set blocks the abort: ${ab.blocking.join(', ') || '(none named)'}; recover by hand: keep that edit elsewhere, then git merge --abort`);
++        lines.push(...(String(ab.stderr).startsWith('git add failed') ? [`backlog-fold: the generated paths could not be staged before the abort (git add: ${first(String(ab.stderr).replace(/^git add failed: /, ''))}); the merge is left as it is, MERGE_HEAD ${mergeHead() ?? '(none)'}`] : [`backlog-fold: git merge --abort refused: ${first(ab.stderr, 3)}`, `git status --porcelain:\n${g('status', '--porcelain').stdout}`, `backlog-fold: MERGE_HEAD ${mergeHead() ?? '(none)'}; a person's edit on merged path(s) outside the generated set blocks the abort: ${ab.blocking.join(', ') || '(none named)'}; recover by hand: keep that edit elsewhere, then git merge --abort`])); // round 1 fold p1#5: a failed staging is named as that
          return { code: 1, lines };
        }
        const left = [];
@@ -153,7 +153,11 @@ index e44bb5700b78971833dd64a20fd266baaba7059e..1e744f4f1e99877102f81c4c41dd4a2a
      }
      return { code: 1, lines };
    };
-@@ -295,12 +295,16 @@ async function foldStep({ board, step, plan, state }) {
+-  const stop = () => (state.signal ? fail(`interrupted by ${state.signal}`) : null);
++  const stop = () => (state.signal ? fail(`interrupted by ${state.signal}`) : null); try { // round 1 fold p1#4: a throw after the merge began returns fail(), so the D1 back-out runs
+   const m = await run(['git', 'merge', '--no-ff', '--no-commit', step.sha]);
+   { const s = stop(); if (s) return s; } // round 1 fix p1#1: one fail() call, its lines returned
+   if (mergeHead() !== step.sha) {
      if (g('rev-parse', 'HEAD').stdout.trim() !== before) return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: git merge concluded on its own (HEAD ${g('rev-parse', 'HEAD').stdout.trim()}); recover by hand (Spec 137 7.4)`] };
      return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: git merge --no-ff --no-commit ${step.sha.slice(0, 9)} did not begin a merge: ${first(m.stderr || m.stdout, 3)}`] };
    }
@@ -196,7 +200,13 @@ index e44bb5700b78971833dd64a20fd266baaba7059e..1e744f4f1e99877102f81c4c41dd4a2a
    const toAdd = [...new Set([...changed, ...unmerged().filter((p) => allW.some((w) => inSet(p, w)))])];
    if (toAdd.length) { const ad = g('add', '--', ...toAdd); if (ad.status !== 0) return fail(`git add failed: ${first(ad.stderr, 2)}`); }
    const left = unmerged();
-@@ -360,7 +360,7 @@ async function foldStep({ board, step, plan, state }) {
+@@ -355,12 +355,13 @@ async function foldStep({ board, step, plan, state }) {
+   const bad = verifyParents({ sha: landed, parents, oldHead: before, step: step.sha });
+   if (bad) return { code: 1, lines: [`backlog-fold: FAILED at step ${step.k}: ${bad}`] };
+   return { code: state.signal ? 1 : 0, sha: landed, log, lines: [`backlog-fold: step ${step.k} landed ${landed} (${step.sha.slice(0, 9)})${state.signal ? `; then interrupted by ${state.signal}` : ''}`] };
++  } catch (e) { return fail(`threw: ${first(e && e.stack ? e.stack : e, 3)}`); } // a throw out of fail() itself, or before the merge began, goes to the next layer
+ }
+ 
  async function main() {
    const argv = process.argv.slice(2);
    const a = args(argv);
@@ -205,7 +215,7 @@ index e44bb5700b78971833dd64a20fd266baaba7059e..1e744f4f1e99877102f81c4c41dd4a2a
    const bad = Object.keys(a).filter((k) => !known.has(k));
    if (bad.length || a._?.length) return usage(`unknown argument(s): ${[...bad.map((k) => `--${k}`), ...(a._ ?? [])].join(' ')} (no override flag exists, RR-0672)`);
    const str = (k) => (a[k] && a[k] !== true ? String(a[k]) : null);
-@@ -370,6 +370,14 @@ async function main() {
+@@ -370,6 +371,14 @@ async function main() {
      if (a['push-check'] !== true || Object.keys(a).some((k) => !['push-check', 'board'].includes(k))) return usage('--push-check takes only --board');
      return pushCheck(board);
    }
@@ -220,7 +230,7 @@ index e44bb5700b78971833dd64a20fd266baaba7059e..1e744f4f1e99877102f81c4c41dd4a2a
    const lane = str('lane');
    if (!lane) return usage('--lane <name> is required');
    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/.test(lane)) return usage(`the lane name ${lane} is not a plain name`);
-@@ -381,30 +389,27 @@ async function main() {
+@@ -381,30 +390,26 @@ async function main() {
    if (!fs.existsSync(board) || gitIn(board, 'rev-parse', '--git-dir').status !== 0) return usage(`the board ${board} is not a git checkout`);
    const p = planFold({ board, lane, branchArg, bodyText });
    if (p.refuse) { process.stderr.write(`backlog-fold: refused: ${p.refuse}\n`); return 3; }
@@ -257,22 +267,21 @@ index e44bb5700b78971833dd64a20fd266baaba7059e..1e744f4f1e99877102f81c4c41dd4a2a
 +  const when = new Date();
 +  const lock = takeLock(board, when.getTime());
 +  if (lock.refuse) { err(`backlog-fold: refused: ${lock.refuse}`); return 3; }
++  const state = { signal: state0.signal, child: null, bounds: null, out: [] };
++  state0.current = state;
 +  try {
-+    const state = { signal: state0.signal, child: null, bounds: null, out: [] };
-+    state0.current = state;
 +    const r = await landPlan({ board, p, state, say, err });
-+    for (const o of state.out) lines.push(o);
 +    if (r.code) return r.code;
 +    const after = liveLanes(board);
 +    say(`backlog-fold: lanes in the review-to-close window: ${after.lanes.filter(inWindow).map((l) => `${l.lane} ${l.task} ${l.stage}`).join('; ') || 'none'}`);
 +    say(`backlog-fold: station owed on ${r.last}`);
 +    say(queueLineOf(p));
 +    return 0;
-+  } finally { lock.release(); writeRun({ when, lines, seen: true, summary: null }); }
++  } finally { for (const o of state.out) lines.push(o); lock.release(); writeRun({ when, lines, seen: true, summary: null }); } // round 1 fold p1#4: the child output is kept even on a throw
  }
  
  /** The four keys of the table a lane's close compares with the board's (check-lane-close.mjs:1013-1015, :1060). */
-@@ -494,4 +499,253 @@ export function windowRefusal({ board, head, T, win, showAt }) {
+@@ -494,4 +499,258 @@ export function windowRefusal({ board, head, T, win, showAt }) {
    return null;
  }
  
@@ -286,7 +295,7 @@ index e44bb5700b78971833dd64a20fd266baaba7059e..1e744f4f1e99877102f81c4c41dd4a2a
 +  if (!b || h !== b) return `R6: ${task} was edited on the board after the branch point ${String(mb).slice(0, 9)}${b ? '' : ` (its card ${cardRel} is not at that path there)`}: merge the board into the lane first, or fold by hand`;
 +  return null;
 +}
-+/** R9 (read-only): git merge-tree of head and T; conflicts outside G refuse; each conflict inside G is resolved by resolveGenerated on the base mb, and a both-sides authored change refuses. */
++/** R9 (changes no ref, index or work tree; git merge-tree --write-tree adds unreferenced tree objects): git merge-tree of head and T; conflicts outside G refuse; each conflict inside G is resolved by resolveGenerated on the base mb, and a both-sides authored change refuses. */
 +function mergeRefusal({ cwd, head, T, mb, gs }) {
 +  const mt = gitIn(cwd, 'merge-tree', '--write-tree', '--name-only', '--no-messages', head, T);
 +  if (mt.status > 1) return { refuse: `R9: git merge-tree failed: ${first(mt.stderr)}` };
@@ -400,16 +409,16 @@ index e44bb5700b78971833dd64a20fd266baaba7059e..1e744f4f1e99877102f81c4c41dd4a2a
 +}
 +/** Every child's argv, exit code and full output, kept for the dated output file. */
 +const noteChild = (state, argv, code, out, err) => { state.out?.push(`$ ${argv.join(' ')}\nexit ${code}\n${out}${err ? `${out && !out.endsWith('\n') ? '\n' : ''}${err}` : ''}`); };
-+/** The run lock <board git dir>/backlog-fold.lock: one exclusive create holding the pid and its ps start time. Taken over when empty or unparseable and older than LOCK_STALE_MS, when the pid is dead, or when the pid's start time differs (a recycled pid). */
++/** The run lock <board git dir>/backlog-fold.lock: one exclusive create holding the pid and its ps start time. Taken over when the text holds no pid and the file is older than LOCK_STALE_MS; a pid with no start time is held while that pid is alive (round 1 fold p1#2, grounder Sonnet-Rule-OG527); taken over too when the pid is dead, or when the pid's start time differs (a recycled pid). */
 +export function takeLock(board, now = Date.now()) {
 +  const p = gitPath(board, 'backlog-fold.lock');
 +  const mine = `${process.pid} ${startOf(process.pid)}\n`;
 +  for (let i = 0; i < 3; i++) {
 +    try { fs.writeFileSync(p, mine, { flag: 'wx' }); return { path: p, release: () => { try { if (fs.readFileSync(p, 'utf8') === mine) fs.rmSync(p, { force: true }); } catch { /* already gone */ } } }; } catch (e) { if (e.code !== 'EEXIST') return { refuse: `N4: the run lock ${p} cannot be written (${e.code ?? e.message})` }; }
 +    let text = ''; try { text = fs.readFileSync(p, 'utf8'); } catch { text = ''; }
-+    const m = /^(\d+) (.+)$/.exec(text.trim());
++    const m = /^(\d+)(?: (.+))?$/.exec(text.trim());
 +    if (!m) { if (now - (fs.existsSync(p) ? fs.statSync(p).mtimeMs : 0) <= LOCK_STALE_MS) return { refuse: `N4: the run lock ${p} is held (no pid read yet, ${ageOf(p, now)} old)` }; }
-+    else if (alive(Number(m[1])) && startOf(Number(m[1])) === m[2].trim()) return { refuse: `N4: the run lock ${p} is held by pid ${m[1]} (${ageOf(p, now)} old): another fold is running` };
++    else if (alive(Number(m[1])) && (m[2] === undefined || startOf(Number(m[1])) === m[2].trim())) return { refuse: `N4: the run lock ${p} is held by pid ${m[1]} (${ageOf(p, now)} old): another fold is running` };
 +    fs.rmSync(p, { force: true }); // taken over: dead, recycled or unreadable and old
 +  }
 +  return { refuse: `N4: the run lock ${p} could not be taken` };
@@ -499,17 +508,22 @@ index e44bb5700b78971833dd64a20fd266baaba7059e..1e744f4f1e99877102f81c4c41dd4a2a
 +      for (const o of state.out) lines.push(o);
 +      if (r.code) {
 +        if (r.code === 1) try { fs.mkdirSync(path.dirname(markerOf(l)), { recursive: true }); fs.writeFileSync(markerOf(l), `${lines.join('\n')}\n`, { flag: 'wx' }); } catch { /* the marker exists already */ }
-+        refusals.push(`${l.lane}: failed (exit ${r.code})`); return finish(r.code);
++        refusals.push(`${l.lane}: ${[...lines].reverse().find((x) => x.startsWith('backlog-fold: FAILED')) ?? `failed (exit ${r.code})`}`); return finish(r.code);
 +      }
 +      landed++;
 +      say(`backlog-fold: ${l.lane} landed ${p.task} at ${r.last}`); say(`backlog-fold: station owed on ${r.last}`); say(queueLineOf(p));
 +    }
 +    return finish(0);
++  } catch (e) { // round 1 fold p1#4: a throw that escapes foldStep's own back-out is kept, said and counted
++    for (const o of signals.current?.out ?? []) lines.push(o);
++    const why = `threw: ${first(e && e.stack ? e.stack : e, 3)}`;
++    err(`backlog-fold: ${why}`); refusals.push(why);
++    return finish(1);
 +  } finally { lock?.release?.(); }
 +}
 +
 +/**
-+ * task-527 section 3 (RR-0936 item 3; grounder point 5): the fold a lane's close proves, read-only, with every git call through gitIn (gitFreeEnv, so a hook's GIT_INDEX_FILE never reaches it).
++ * task-527 section 3 (RR-0936 item 3; grounder point 5): the fold a lane's close proves; it changes no ref, index or work tree (git merge-tree --write-tree adds unreferenced tree objects), with every git call through gitIn (gitFreeEnv, so a hook's GIT_INDEX_FILE never reaches it).
 + * R6 (the card blob at the board head against the merge base; empty at either side refuses) and R9 (merge-tree conflicts outside G, a both-sides authored change inside it), the code planFold runs.
 + * Returns one refusal line or null. check-lane-close.mjs imports it; this file never imports the close check.
 + */

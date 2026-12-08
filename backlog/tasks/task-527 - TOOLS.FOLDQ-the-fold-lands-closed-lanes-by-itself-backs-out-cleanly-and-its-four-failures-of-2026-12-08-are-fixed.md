@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools527'
 created_date: '2026-12-08T17:22:00Z'
-updated_date: '2026-12-08T21:06:00Z'
+updated_date: '2026-12-08T21:28:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -500,4 +500,6 @@ Dated note 2026-12-08 (operator feedback, verbatim: 'how do you stay on track an
 2026-12-08 fold A landed e541b5447 (red: red-6.out, FQ-D1e and FQ-N4c failed; green: green-6.out). Fold commit B: out-code-review-p1#4 (a throw after the merge began backs out through fail(); main and foldNext keep the child output and the summary names the throw; FQ-O3; injection: a lane directory at the seed writer's path makes the step's generatedSet read throw EISDIR after the merge began, the grounder's getter trick not used).
 
 2026-12-08 fold B landed 16f3e2018 (red: red-7.out, FQ-O3 failed with the board left mid-merge; green: green-7.out). Fold commit C, tests only: out-code-review-p2#1 (FQ-E4 runs its own exit-1 shapes and is the first block of the file), p2#2 (the source filter exempts only the refusal return shape; planted line), p2#4 (a missing FQ-M anchor throws naming it), p2#6 (the FC board commits pass commit.gpgsign=false; FC1 signing case). Red: the new cases with the old helpers.
+
+2026-12-08 fold C landed 19b6b1770 (tests only; red: red-8.out; green: green-8.out). Proving merge 9aeaa8c2a of board commit 90559fdb9, no conflict. STATION PASS 9aeaa8c2a. Round 2 inputs on the whole range (146,044 characters, context-r4.md), same names: 9 findings (p1: 5, p2: 4) in docs/reports/lanes/2026-12-08/mctools527/FINDINGS.md; round 1 outputs kept in the lane scratch folder round1/. Round 2 grounder owed; GROUNDER.md is placed once, last.
 <!-- SECTION:NOTES:END -->

@@ -35,3 +35,11 @@ cp ~/Buildo-wt-board/scripts/board/launchd/com.maxbld.board-fold.plist ~/Library
 - The launchd job was not loaded or run under launchd (the operator loads it).
 - --next was run only on fixture boards, never on ~/Buildo-wt-board.
 - The 30 and 60 minute child bounds and the 60 second lock age are derived constants (pending the operator's view).
+
+## Session 2: round 1 folds (grounder Sonnet-Rule-OG527: 8 CONFIRMED, 5 REJECTED)
+- e541b5447 p1#2 MED (lock with a live pid and no start time is held; FQ-N4c), p1#5 LOW (failed staging named; FQ-D1e), p1#6 LOW (comment wording). Red red-6.out (FQ-D1e, FQ-N4c), green green-6.out.
+- 16f3e2018 p1#4 MED (a throw after the merge began backs out; output kept; FQ-O3 for --next and --lane). Injection: a lane directory at the seed writer's path makes the step's generatedSet read throw EISDIR after git merge --no-commit (the getter trick was not used). Red red-7.out (board left mid-merge), green green-7.out.
+- 19b6b1770 p2#1, p2#2, p2#4, p2#6 (tests only). Red red-8.out (FQ-E4 first in the file, FQ-M anchor, FC1 signing); p2#2 planted line: red-8-p2-2.out (old filter exempts it, new does not). Green green-8.out.
+- 9aeaa8c2a proving merge of board commit 90559fdb9 (clean). STATION PASS 9aeaa8c2a.
+- Section 0 held: backlog-fold.mjs lines 1 to 292 keep their count; :208-212 R7 and :292 the merge call (FQ-L green).
+- Round 2 (whole range, same names, context-r4.md, 146,044 characters, two parts): p1 FAIL 5 findings, p2 FAIL 4 findings (FINDINGS.md). Round 1 files kept outside the folder: scratch round1/. Grounder owed; GROUNDER.md not placed (orchestrator route ruling).

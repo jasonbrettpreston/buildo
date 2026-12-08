@@ -1,10 +1,10 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:91923a1668b36e86d8b900feb97347e814979d5344a21bf194abb3ed8f21201a part 1 of 1 chunk 2 of 2
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:1da6c4c9b6d4b823a84b60da728fbd268b3f99f39716268fde631b49ceae325c part 1 of 1 chunk 2 of 2
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/backlog/backlog-fold.logic.test.ts","src/tests/backlog/backlog-lane.logic.test.ts","src/tests/backlog/check-lane-close.logic.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
 diff --git a/src/tests/backlog/backlog-fold.logic.test.ts b/src/tests/backlog/backlog-fold.logic.test.ts
-index 1d3de30189af226a7eadfe1270431ecb8fa78cbb..81f26940b1e0c0a4d6991e14e6dced7ed61f1ef4 100644
+index 1d3de30189af226a7eadfe1270431ecb8fa78cbb..d00c195013b7c6884be830626c9e84526ef1dda8 100644
 --- a/src/tests/backlog/backlog-fold.logic.test.ts
 +++ b/src/tests/backlog/backlog-fold.logic.test.ts
 @@ -12,16 +12,18 @@ const ID = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME:
@@ -16,7 +16,7 @@ index 1d3de30189af226a7eadfe1270431ecb8fa78cbb..81f26940b1e0c0a4d6991e14e6dced7e
 -const PRE = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho pre >> "${flags}/calls"\nn=$(grep -c pre "${flags}/calls")\n[ -f "${flags}/sleep" ] && sleep 3\n[ -f "${flags}/refuse" ] && { echo "HOOK: refused by the fixture pre-commit"; exit 1; }\n[ -f "${flags}/refuse-at" ] && [ "$n" -ge "$(cat "${flags}/refuse-at")" ] && { echo "HOOK: refused at call $n"; exit 1; }\nif [ -f "${flags}/policy" ]; then p=$(git diff --cached --name-only | grep -E '^scripts/steps/|coa-expected/prereg-' | head -1); [ -n "$p" ] && { echo "POLICY: refused $p"; exit 1; }; fi\nexit 0\n`;
 +// task-527 D1: gen-fail rewrites a generated path the merge did not touch and fails; gen-person edits a merged path outside the generated set and fails; gen-touch makes three
 +// edits of other board writers mid-run (another card, a new review file, a spec file outside the generated set) and goes on
-+const GEN = "import fs from 'node:fs';\nconst F = process.env.FLAGS;\nif (fs.existsSync(F + '/gen-fail')) { fs.writeFileSync('docs/gen.md', 'GEN touched\\n'); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-person')) { fs.writeFileSync('src/x.ts', 'person edit\\n'); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-touch')) { fs.appendFileSync(fs.readFileSync(F + '/gen-touch', 'utf8').trim(), '\\nedited mid-run\\n'); fs.mkdirSync('docs/reports/reviews/task-9', { recursive: true }); fs.writeFileSync('docs/reports/reviews/task-9/seat.md', 'seat\\n'); fs.appendFileSync('docs/spec.md', 'edit\\n'); }\nif (fs.existsSync(process.env.FLAGS + '/gen-new')) { fs.writeFileSync('docs/new-output.txt', 'made by the writer\\n'); fs.writeFileSync(process.env.FLAGS + '/gen-started', 'x'); const t = Date.now(); while (Date.now() - t < 3000) { /* sleep */ } }\nif (fs.existsSync(process.env.FLAGS + '/gen-conclude')) { const { spawnSync } = await import('node:child_process'); spawnSync('git', ['-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-m', 'concluded by something else'], { stdio: 'inherit' }); }\nfs.writeFileSync('docs/gen.md', 'GEN ' + fs.readFileSync('docs/src.txt', 'utf8'));\n";
++const GEN = "import fs from 'node:fs';\nconst F = process.env.FLAGS;\nif (fs.existsSync(F + '/gen-fail')) { fs.writeFileSync('docs/gen.md', 'GEN touched\\n'); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-lock')) { fs.writeFileSync('docs/gen.md', 'GEN locked\\n'); fs.writeFileSync('.git/index.lock', ''); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-person')) { fs.writeFileSync('src/x.ts', 'person edit\\n'); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-touch')) { fs.appendFileSync(fs.readFileSync(F + '/gen-touch', 'utf8').trim(), '\\nedited mid-run\\n'); fs.mkdirSync('docs/reports/reviews/task-9', { recursive: true }); fs.writeFileSync('docs/reports/reviews/task-9/seat.md', 'seat\\n'); fs.appendFileSync('docs/spec.md', 'edit\\n'); }\nif (fs.existsSync(process.env.FLAGS + '/gen-new')) { fs.writeFileSync('docs/new-output.txt', 'made by the writer\\n'); fs.writeFileSync(process.env.FLAGS + '/gen-started', 'x'); const t = Date.now(); while (Date.now() - t < 3000) { /* sleep */ } }\nif (fs.existsSync(process.env.FLAGS + '/gen-conclude')) { const { spawnSync } = await import('node:child_process'); spawnSync('git', ['-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-m', 'concluded by something else'], { stdio: 'inherit' }); }\nfs.writeFileSync('docs/gen.md', 'GEN ' + fs.readFileSync('docs/src.txt', 'utf8'));\n";
 +// the hook recorders: each call is logged; a flag file makes the pre-commit refuse (always, from its Nth call, on a policy path, or, task-527 prereg-gate, a non-pre-registration path while HEAD holds no pre-registration: the FAIL:C:no-rules of cite-arms.mjs) or sleep
 +const PRE = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho pre >> "${flags}/calls"\nn=$(grep -c pre "${flags}/calls")\n[ -f "${flags}/sleep" ] && sleep 3\n[ -f "${flags}/refuse" ] && { echo "HOOK: refused by the fixture pre-commit"; exit 1; }\n[ -f "${flags}/refuse-at" ] && [ "$n" -ge "$(cat "${flags}/refuse-at")" ] && { echo "HOOK: refused at call $n"; exit 1; }\nif [ -f "${flags}/prereg-gate" ] && [ -z "$(git ls-tree -r --name-only HEAD | grep 'coa-expected/prereg-')" ]; then p=$(git diff --cached --name-only | grep -vE 'coa-expected/prereg-|^docs/reports/panels/|^backlog/' | head -1); [ -n "$p" ] && { echo "FAIL:C:no-rules $p"; exit 1; }; fi\nif [ -f "${flags}/policy" ]; then p=$(git diff --cached --name-only | grep -E '^scripts/steps/|coa-expected/prereg-' | head -1); [ -n "$p" ] && { echo "POLICY: refused $p"; exit 1; }; fi\nexit 0\n`;
  const MSG = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho msg >> "${flags}/calls"\nexit 0\n`;
@@ -49,19 +49,7 @@ index 1d3de30189af226a7eadfe1270431ecb8fa78cbb..81f26940b1e0c0a4d6991e14e6dced7e
    let t = BOARDS.get(key);
    if (!t) { t = buildBoard(o); BOARDS.set(key, t); }
    const base = tmp('fold'); const board = path.join(base, 'board');
-@@ -64,7 +66,10 @@ const close = (l: L, o: { grounder?: boolean; trailers?: string } = {}) => {
-   return G(l.wt, 'rev-parse', 'HEAD').stdout.trim();
- };
- const closedLane = (b: B, o: { trailers?: string; files?: Record<string, string> } = {}) => { const l = take(b, b.task, 't1'); work(l, o.files ?? { 'src/x.ts': 'export const x = 2;\n' }, 'work', o.trailers ?? ''); close(l); return l; };
--const fold = (b: B, extra: string[] = [], lane = 't1') => run('node', [SCRIPT, '--lane', lane, '--board', b.board, ...extra], { env: b.env });
-+// task-527 E4: the stderr of every exit-1 run of this file is kept; FQ-E4 (last) reads it
-+const FAILS: string[] = [];
-+const record = (r: { status: number | null; stdout: string; stderr: string }) => { if (r.status === 1) FAILS.push(r.stderr); return r; };
-+const fold = (b: B, extra: string[] = [], lane = 't1') => record(run('node', [SCRIPT, '--lane', lane, '--board', b.board, ...extra], { env: b.env }));
- const headOf = (cwd: string) => G(cwd, 'rev-parse', 'HEAD').stdout.trim();
- const stateOf = (b: B) => ({ head: headOf(b.board), status: G(b.board, 'status', '--porcelain', '--untracked-files=all').stdout, merge: fs.existsSync(path.join(b.board, '.git/MERGE_HEAD')) });
- const parents = (cwd: string, rev = 'HEAD') => G(cwd, 'rev-list', '--parents', '-n', '1', rev).stdout.trim().split(' ').slice(1);
-@@ -73,18 +78,34 @@ const refused = (r: { status: number | null; stdout: string; stderr: string }, r
+@@ -73,21 +75,58 @@ const refused = (r: { status: number | null; stdout: string; stderr: string }, r
  
  // the report family stubs at the real paths (the .ts ones run through the repo's node_modules linked into the fixture)
  const stubWriter = (name: string, out: Record<string, string>) => `import fs from 'node:fs';\nconst a = process.argv.slice(2).join(' ');\nfs.appendFileSync(process.env.STUB_LOG, '${name}' + (a ? ' ' + a : '') + '\\n');\nconst f = process.env.FLAGS;\nif (a.includes('--check')) { if (fs.existsSync(f + '/check-fail-${name}')) { console.error('${name}: check FAIL'); process.exit(1); } } else {\n${Object.entries(out).map(([p, t]) => `  fs.mkdirSync(${JSON.stringify(path.posix.dirname(p))}, { recursive: true }); fs.writeFileSync(${JSON.stringify(p)}, ${JSON.stringify(t)});`).join('\n')}\n  if (fs.existsSync(f + '/new-${name}')) fs.writeFileSync('scripts/surfaces/_schema/new-output.json', '{}\\n');\n}\n`;
@@ -107,7 +95,31 @@ index 1d3de30189af226a7eadfe1270431ecb8fa78cbb..81f26940b1e0c0a4d6991e14e6dced7e
    write(board, 'scripts/surfaces/_schema/report-v2-seed/.keep', '');
  }
  
-@@ -318,18 +339,29 @@ describe('task-498 C4: the fold and its failures', () => {
++// task-527 E4 (RR-0945 item 3): after the merge began, a fold failure prints a hand step only in four named cases
++describe('task-527 E4: no fold failure after the merge began prints a hand step but the four named cases', () => {
++  const ALLOWED = [/recover by hand with a corrective merge commit of the same form/, /git merge concluded on its own .*recover by hand/, /the merge was concluded by something else .*recover by hand/, /a person's edit on merged path\(s\) outside the generated set blocks the abort: .*recover by hand/];
++  // round 1 fold out-code-review-p2#1 (grounder Sonnet-Rule-OG527, LOW): FQ-E4 runs its own exit-1 shapes, so it holds run alone, first or under a name filter
++  it('FQ-E4: its own exit-1 runs (a person\'s edit on a merged path, a failing family check, a refusing commit hook) print "by hand" only on the four lines named; every "by hand" text of the source is one of them or an exit-3 refusal return (R5, R6, R7, R9)', () => {
++    const fails: string[] = [];
++    const shape = (b: B, flag: string) => { fs.writeFileSync(path.join(b.flags, flag), ''); const r = fold(b); expect(r.status, `${flag}: ${r.stdout}${r.stderr}`).toBe(1); fails.push(r.stderr); };
++    { const b = makeBoard(); closedLane(b); shape(b, 'gen-person'); }
++    { const b = makeBoard({ report: true }); const l = take(b, b.task, 't1'); work(l, { 'src/x.ts': '2\n', [SCHEMA_MD]: 'REPORT lane\n' }); close(l); shape(b, 'check-fail-report-capture'); }
++    { const b = makeBoard(); closedLane(b); shape(b, 'refuse'); }
++    expect(fails.flatMap((s) => s.split('\n')).filter((l) => l.includes('by hand') && !ALLOWED.some((re) => re.test(l)))).toEqual([]);
++    expect(fails.some((s) => ALLOWED[3]!.test(s))).toBe(true);
++    const src = fs.readFileSync(SCRIPT, 'utf8').split('\n').filter((l) => l.includes('by hand') && !/^\s*\/\//.test(l));
++    const SRC: RegExp[] = [/recover by hand with a corrective merge commit of the same form/, /git merge concluded on its own.*recover by hand/, /the merge was concluded by something else.*recover by hand/, /blocks the abort: .*recover by hand/, /return (refuse\(|\{ refuse: )?`R[5679]: /];
++    const srcBad = (ls: string[]) => ls.filter((l) => !SRC.some((re) => re.test(l)));
++    expect(srcBad(src)).toEqual([]);
++    const planted = '    return { code: 1, lines: [`backlog-fold: FAILED at step 1: the R9: check said so; recover by hand`] };'; // round 1 fold out-code-review-p2#2: a hand step on a failure line that quotes a rule id
++    expect(srcBad([planted])).toEqual([planted]);
++  }, 120000);
++});
++
+ describe('task-498 C4: backlog-fold.mjs refusals, all before any write', () => {
+   it('F1: a modified, untracked, staged file, a MERGE_HEAD, and an untracked or modified file under backlog/ are each refused (exit 3), HEAD unchanged', () => {
+     const b = makeBoard(); closedLane(b);
+@@ -318,18 +357,29 @@ describe('task-498 C4: the fold and its failures', () => {
      const s = fold(c);
      expect(s.stdout).toContain('no queue row owed (the card has no MB or MF id)');
    });
@@ -144,7 +156,7 @@ index 1d3de30189af226a7eadfe1270431ecb8fa78cbb..81f26940b1e0c0a4d6991e14e6dced7e
    it('F20b: a writer that makes a new untracked output, then a failing --check: exit 1, the merge aborted, the new output removed, the full status empty, HEAD unchanged', () => {
      const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
      work(l, { 'src/x.ts': '2\n', 'docs/reference/report.md': 'REPORT lane\n' }); close(l);
-@@ -574,3 +606,446 @@ describe('task-516 part C: R5 narrowed to what a window lane covers', () => {
+@@ -574,3 +624,485 @@ describe('task-516 part C: R5 narrowed to what a window lane covers', () => {
      unchanged(b, before);
    });
  });
@@ -206,6 +218,19 @@ index 1d3de30189af226a7eadfe1270431ecb8fa78cbb..81f26940b1e0c0a4d6991e14e6dced7e
 +    const hand = handLines(r.stderr);
 +    expect(hand.length).toBe(1);
 +    expect(hand[0]).toContain('src/x.ts');
++  }, 60000);
++});
++
++// round 1 fold out-code-review-p1#5 (grounder Sonnet-Rule-OG527, LOW): a failed git add before the abort is said as that, not as a person's edit
++describe('task-527 D1 round 1 fold: the staging failure is named', () => {
++  it('FQ-D1e: a writer leaves .git/index.lock and fails: the stderr names git add, not a person\'s edit, and holds no hand step (exit 1)', () => {
++    const b = makeBoard(); closedLane(b);
++    fs.writeFileSync(path.join(b.flags, 'gen-lock'), '');
++    const r = fold(b);
++    expect(r.status, r.stdout + r.stderr).toBe(1);
++    expect(r.stderr).toMatch(/the generated paths could not be staged before the abort \(git add: /);
++    expect(r.stderr).not.toContain("a person's edit");
++    expect(handLines(r.stderr)).toEqual([]);
 +  }, 60000);
 +});
 +
@@ -308,16 +333,21 @@ index 1d3de30189af226a7eadfe1270431ecb8fa78cbb..81f26940b1e0c0a4d6991e14e6dced7e
 +  // FQ-M: REBUILT_MEMBERS equals what each writer builds and does not copy from the old file, read from the capture sources (read, never changed)
 +  const topKeys = (body: string) => { const out: string[] = []; let depth = 0; let cur = ''; for (const ch of body) { if ('{[('.includes(ch)) depth++; if ('}])'.includes(ch)) depth--; if (ch === ',' && depth === 0) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out.map((s) => s.trim()).filter(Boolean).map((s) => { const m = /^(\.\.\.)?(\w+)\s*(?::\s*([\s\S]+))?$/.exec(s); return { key: m?.[1] ? `...${m[2]}` : m?.[2] ?? s, expr: m?.[3]?.trim() ?? m?.[2] ?? '' }; }); };
 +  const objAfter = (src: string, at: number) => { const i = src.indexOf('{', at); let d = 0; for (let k = i; k < src.length; k++) { if (src[k] === '{') d++; if (src[k] === '}') { d--; if (d === 0) return src.slice(i + 1, k); } } return ''; };
++  const at = (src: string, anchor: string, from = 0) => { if (from < 0) throw new Error(`FQ-M: the start anchor for ${anchor} is not in the capture source`); const i = src.indexOf(anchor, from); if (i < 0) throw new Error(`FQ-M: the anchor ${anchor} is not in the capture source`); return i; };
++  const rebuiltOf = (src: string, from: number) => topKeys(objAfter(src, at(src, 'const next = {', from))).filter((e) => e.expr !== `g.${e.key}`).map((e) => e.key).sort();
++  // round 1 fold out-code-review-p2#4 (grounder Sonnet-Rule-OG527, LOW): a renamed anchor fails FQ-M naming it, never reads another object
++  it('FQ-M anchor: a source with no const next anchor throws naming it', () => {
++    expect(() => rebuiltOf('const other = { a: 1, b: 2 };\n', 0)).toThrow(/const next = \{/);
++  });
 +  it('FQ-M: REBUILT_MEMBERS equals the members each capture writer rebuilds (report, page, landing sample: rendered_tree and fingerprint; props: every written key except props)', async () => {
 +    const { REBUILT_MEMBERS } = await import(SCRIPT) as { REBUILT_MEMBERS: Record<string, string[]> };
 +    const rc = fs.readFileSync(path.join(ROOT, 'scripts/surfaces/report-capture.ts'), 'utf8');
 +    const pc = fs.readFileSync(path.join(ROOT, 'scripts/surfaces/report-page-capture.ts'), 'utf8');
-+    const rebuiltOf = (src: string, from: number) => topKeys(objAfter(src, src.indexOf('const next = {', from))).filter((e) => e.expr !== `g.${e.key}`).map((e) => e.key).sort();
 +    expect(rebuiltOf(rc, 0)).toEqual([...REBUILT_MEMBERS.golden!].sort());
-+    expect(rebuiltOf(pc, pc.indexOf('export const capturePages'))).toEqual([...REBUILT_MEMBERS.golden!].sort());
-+    expect(rebuiltOf(pc, pc.indexOf('export const captureLandingSample'))).toEqual([...REBUILT_MEMBERS.landing!].sort());
-+    const head = topKeys(objAfter(pc, pc.indexOf('const head = {', pc.indexOf('export const captureMobileViews')))).map((e) => e.key);
-+    const views = pc.slice(pc.indexOf('export const captureMobileViews'));
++    expect(rebuiltOf(pc, at(pc, 'export const capturePages'))).toEqual([...REBUILT_MEMBERS.golden!].sort());
++    expect(rebuiltOf(pc, at(pc, 'export const captureLandingSample'))).toEqual([...REBUILT_MEMBERS.landing!].sort());
++    const head = topKeys(objAfter(pc, at(pc, 'const head = {', at(pc, 'export const captureMobileViews')))).map((e) => e.key);
++    const views = pc.slice(at(pc, 'export const captureMobileViews'));
 +    const written = new Set<string>();
 +    for (const m of views.matchAll(/JSON\.stringify\(\{/g)) for (const e of topKeys(objAfter(views, m.index!))) for (const k of e.key === '...head' ? head : [e.key]) written.add(k);
 +    expect(written.has('props')).toBe(true);
@@ -385,7 +415,7 @@ index 1d3de30189af226a7eadfe1270431ecb8fa78cbb..81f26940b1e0c0a4d6991e14e6dced7e
 +
 +// task-527 section 2: --next folds each closed lane in turn, takes the run lock, writes its full output to a dated file and one summary line per run; it never pushes and never writes queue rows
 +describe('task-527 section 2: --next, the run lock and the output', () => {
-+  const next = (b: B, extra: string[] = []) => record(run('node', [SCRIPT, '--next', '--board', b.board, ...extra], { env: b.env }));
++  const next = (b: B, extra: string[] = []) => run('node', [SCRIPT, '--next', '--board', b.board, ...extra], { env: b.env });
 +  const folds = (b: B) => path.join(b.base, 'Buildo-scratch/folds');
 +  const summary = (b: B) => { const p = path.join(folds(b), 'fold-next.log'); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').split('\n').filter(Boolean) : []; };
 +  const dated = (b: B) => { const out: string[] = []; if (!fs.existsSync(folds(b))) return out; for (const d of fs.readdirSync(folds(b)).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x))) for (const f of fs.readdirSync(path.join(folds(b), d))) out.push(fs.readFileSync(path.join(folds(b), d, f), 'utf8')); return out; };
@@ -474,6 +504,21 @@ index 1d3de30189af226a7eadfe1270431ecb8fa78cbb..81f26940b1e0c0a4d6991e14e6dced7e
 +    }
 +    fs.writeFileSync(lock, '');
 +    expect(next(b).status).toBe(3);
++  }, 60000);
++  // round 1 fold out-code-review-p1#2 (grounder Sonnet-Rule-OG527, MED): a pid with no start time is held while that pid is alive
++  it('FQ-N4c: a lock holding only a live pid, 5 minutes old, is held (exit 3 naming the pid, the lock stays); one holding only a dead pid is taken over', () => {
++    const b = makeBoard(); const lock = path.join(b.board, '.git/backlog-fold.lock');
++    const old = new Date(Date.now() - 5 * 60 * 1000);
++    fs.writeFileSync(lock, `${process.pid}\n`); fs.utimesSync(lock, old, old);
++    const r = next(b);
++    expect(r.status, r.stdout + r.stderr).toBe(3);
++    expect(r.stderr).toMatch(new RegExp(`N4: the run lock .* is held by pid ${process.pid}`));
++    expect(fs.existsSync(lock)).toBe(true);
++    const dead = run('node', ['-e', 'process.stdout.write(String(process.pid))']).stdout.trim();
++    fs.writeFileSync(lock, `${dead}\n`); fs.utimesSync(lock, old, old);
++    const s = next(b);
++    expect(s.status, s.stdout + s.stderr).toBe(0);
++    expect(fs.existsSync(lock)).toBe(false);
 +  }, 60000);
 +  it('FQ-N5: a failed fold writes its marker once, backs out clean and stops (exit 1, the second lane untouched); the failed lane is skipped until its tip changes', () => {
 +    const b = makeBoard(); const { n1, n2 } = twoClosed(b); const old = headOf(b.board);
@@ -566,6 +611,24 @@ index 1d3de30189af226a7eadfe1270431ecb8fa78cbb..81f26940b1e0c0a4d6991e14e6dced7e
 +    expect(fold(c).status).toBe(0);
 +    expect(dated(c).join('\n')).toContain('$ git commit -F -\nexit 0');
 +  }, 120000);
++  // round 1 fold out-code-review-p1#4 (grounder Sonnet-Rule-OG527, MED): a throw after the merge began backs out like any failure, and its output is kept.
++  // The injection: the lane adds a directory at the path of the seed writer, so the step's own read of the generated set (generatedSet over the merged work tree) throws EISDIR after
++  // git merge --no-commit began; the grounder's getter trick was not used (a getter read in boundChild runs after the child is spawned, so the child would outlive the back-out)
++  const throwingLane = (b: B) => closedLane(b, { files: { 'src/x.ts': '2\n', 'scripts/surfaces/_schema/seed-report-v2.mjs/x.txt': 'a directory where a file is read\n' }, trailers: 'Spec-diff: N-A a fixture directory with no behaviour\n' });
++  it('FQ-O3: a throw after the merge began, under --next and under --lane: exit 1, no MERGE_HEAD, HEAD at the old head, a clean status, the dated file holds the git merge argv and its exit code, and the failure names the throw', () => {
++    const b = makeBoard(); const l = throwingLane(b); const before = stateOf(b);
++    const r = next(b);
++    expect(r.status, r.stdout + r.stderr).toBe(1);
++    unchanged(b, before);
++    expect(dated(b).join('\n')).toContain(`$ git merge --no-ff --no-commit ${headOf(l.wt)}\nexit 0`);
++    expect(summary(b).at(-1)).toMatch(/exit 1 landed 0; refused: t1: backlog-fold: FAILED at step 1 \([0-9a-f]{9}\): threw: .*EISDIR/);
++    const c = makeBoard(); const m = throwingLane(c); const before2 = stateOf(c);
++    const s = fold(c);
++    expect(s.status, s.stdout + s.stderr).toBe(1);
++    unchanged(c, before2);
++    expect(s.stderr).toMatch(/FAILED at step 1 \([0-9a-f]{9}\): threw: .*EISDIR/);
++    expect(dated(c).join('\n')).toContain(`$ git merge --no-ff --no-commit ${headOf(m.wt)}\nexit 0`);
++  }, 120000);
 +  it('FQ-O2: a run where every candidate is refused (R6 for each) writes the dated file and names each reason in the summary line', () => {
 +    const b = makeBoard(); const n1 = take(b, card(b, 'A'), 'n1'); const n2 = take(b, card(b, 'B'), 'n2');
 +    work(n1, { 'src/n1.ts': '1\n' }); work(n2, { 'src/n2.ts': '1\n' }); close(n1); close(n2);
@@ -579,18 +642,6 @@ index 1d3de30189af226a7eadfe1270431ecb8fa78cbb..81f26940b1e0c0a4d6991e14e6dced7e
 +  }, 120000);
 +});
 +
-+// task-527 E4 (RR-0945 item 3): after the merge began, a fold failure prints a hand step only in four named cases
-+describe('task-527 E4: no fold failure after the merge began prints a hand step but the four named cases', () => {
-+  const ALLOWED = [/recover by hand with a corrective merge commit of the same form/, /git merge concluded on its own .*recover by hand/, /the merge was concluded by something else .*recover by hand/, /a person's edit on merged path\(s\) outside the generated set blocks the abort: .*recover by hand/];
-+  it('FQ-E4: every exit-1 run of this file prints "by hand" only on the four lines named; every "by hand" text of the source is one of them or an exit-3 refusal (R5, R6, R7, R9)', () => {
-+    expect(FAILS.length).toBeGreaterThan(5);
-+    expect(FAILS.flatMap((s) => s.split('\n')).filter((l) => l.includes('by hand') && !ALLOWED.some((re) => re.test(l)))).toEqual([]);
-+    expect(FAILS.some((s) => ALLOWED[3]!.test(s))).toBe(true);
-+    const src = fs.readFileSync(SCRIPT, 'utf8').split('\n').filter((l) => l.includes('by hand') && !/^\s*\/\//.test(l));
-+    const SRC = [/recover by hand with a corrective merge commit of the same form/, /git merge concluded on its own.*recover by hand/, /the merge was concluded by something else.*recover by hand/, /blocks the abort: .*recover by hand/, /\bR[5679]: /];
-+    expect(src.filter((l) => !SRC.some((re) => re.test(l)))).toEqual([]);
-+  });
-+});
 diff --git a/src/tests/backlog/backlog-lane.logic.test.ts b/src/tests/backlog/backlog-lane.logic.test.ts
 index 572e2ce6b79c12ad0fa98d391f61efc4d60dfd5f..7af14d10558425510d90cdb64ddf2bee077abe2d 100644
 --- a/src/tests/backlog/backlog-lane.logic.test.ts
@@ -612,14 +663,14 @@ index 572e2ce6b79c12ad0fa98d391f61efc4d60dfd5f..7af14d10558425510d90cdb64ddf2bee
    // task-509 C2 (plan section 1(c)): the merge sentence of Spec 137 7.4 is a line of every brief; one parity assertion reads it from 7.4, so the two copies cannot drift
    it('L3: every brief, build or record-only, holds the 7.4 merge sentence, read from Spec 137', () => {
 diff --git a/src/tests/backlog/check-lane-close.logic.test.ts b/src/tests/backlog/check-lane-close.logic.test.ts
-index 860f2342a09c4e0ef1bfac0c6371a0795be3aee3..2517d69e3b15d9f3787e3f006064212a27ac5f8b 100644
+index 860f2342a09c4e0ef1bfac0c6371a0795be3aee3..2f003ebd2191b031aaec0081476603fd87c85cad 100644
 --- a/src/tests/backlog/check-lane-close.logic.test.ts
 +++ b/src/tests/backlog/check-lane-close.logic.test.ts
 @@ -76,6 +76,7 @@ type Opts = {
    split?: { max: number; skip?: string; alter?: (diff: string) => string; lens?: boolean; plain?: boolean };
    tagAtHead?: string; folded?: boolean; afterFold?: Record<string, string>; beforeType?: string; noBoard?: boolean; finalTaskPath?: string; laneDelete?: string[]; otherType?: string; otherAssignees?: string[]; diffCfg?: string[]; finalMilestone?: string; finalFiles?: string;
    // task-399 outcome records: triage text builder (default: fixed with the lane commit, ruling for a CONFLICT), Final Summary (default: the exact block; false: none), the lens line, a prior round line, a revert commit, the other task
-+  board?: Record<string, string>; boardCard?: 'edit' | 'rename'; // task-527: commits on wf2/board after the lane work (files, or the card edited or renamed)
++  board?: Record<string, string>; boardCard?: 'edit' | 'rename'; boardEnv?: Record<string, string>; // task-527: commits on wf2/board after the lane work (files, or the card edited or renamed)
    mergeHead?: 'same' | 'other'; // task-453 S3: .git/MERGE_HEAD names a commit whose task file blob is the staged one (same) or the launch commit (other)
    triage?: (c: TriageCtx) => string; summary?: false | ((block: string[]) => string[]); finding?: string; priorRound?: boolean; priorLine?: string; valMarker?: boolean; revertLane?: boolean; otherStatus?: string; otherExtra?: string; cli?: boolean; noDecision?: boolean; notesBlock?: boolean;
    // task-438: eng adds the engineering list; engAs names its output files by that seat (default engineering); engTpl is the template its REVIEW header names; noEngBase leaves lens-engineering.md out
@@ -628,7 +679,7 @@ index 860f2342a09c4e0ef1bfac0c6371a0795be3aee3..2517d69e3b15d9f3787e3f006064212a
    if (Object.keys(laneWork).length || o.laneDelete) { for (const [f, t] of Object.entries(laneWork)) w(f, t); for (const p of o.laneDelete ?? []) fs.rmSync(path.join(d, p)); g('add', '-A'); g('commit', '-qm', 'lane work'); }
    const laneSha = g('rev-parse', 'HEAD').stdout.trim();
 +  if (o.board || o.boardCard) {
-+    const bw = tmp('lcb'); g('worktree', 'add', '-q', bw, 'wf2/board'); const gb = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: bw });
++    const bw = tmp('lcb'); g('worktree', 'add', '-q', bw, 'wf2/board'); const gb = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...a], { cwd: bw, env: o.boardEnv ?? {} });
 +    for (const [f2, t2] of Object.entries(o.board ?? {})) { fs.mkdirSync(path.dirname(path.join(bw, f2)), { recursive: true }); fs.writeFileSync(path.join(bw, f2), t2); }
 +    if (o.boardCard === 'edit') fs.appendFileSync(path.join(bw, TASK), '\nan orchestrator note on the board\n');
 +    if (o.boardCard === 'rename') gb('mv', TASK, 'backlog/tasks/task-7 - Renamed.md');
@@ -637,7 +688,7 @@ index 860f2342a09c4e0ef1bfac0c6371a0795be3aee3..2517d69e3b15d9f3787e3f006064212a
    if (o.revertLane) g('commit', '--allow-empty', '-qm', `Revert lane work\n\nThis reverts commit ${laneSha}.`);
    if (o.tagAtHead) g('tag', o.tagAtHead);
    if (o.folded) g('branch', '-f', 'wf2/board', 'HEAD');
-@@ -2026,3 +2034,68 @@ describe('task-498 round 2: the Validation default and the lens-input helper', (
+@@ -2026,3 +2034,74 @@ describe('task-498 round 2: the Validation default and the lens-input helper', (
      }
    });
  });
@@ -649,6 +700,12 @@ index 860f2342a09c4e0ef1bfac0c6371a0795be3aee3..2517d69e3b15d9f3787e3f006064212a
 +  it('FC1: the board changed the line of src/a.ts the lane changed: refused, naming the path, the board sha and the remedy', () => {
 +    const r = scenario({ board: { 'src/a.ts': `${AFILE}// board work\n` } });
 +    refused(r, /the close proves the fold .*R9: the merge conflicts outside the generated set: src\/a\.ts.*merge the board into the lane, then close again/);
++  });
++  // round 1 fold out-code-review-p2#6 (grounder Sonnet-Rule-OG527, NIT): the board commits of the fixture do not sign, as the sibling helper does not
++  it('FC1 signing: with commit signing forced on (a gpg.program that fails), the board commit still lands and FC1 is still refused', () => {
++    const SIGN = { GIT_CONFIG_COUNT: '2', GIT_CONFIG_KEY_0: 'commit.gpgsign', GIT_CONFIG_VALUE_0: 'true', GIT_CONFIG_KEY_1: 'gpg.program', GIT_CONFIG_VALUE_1: 'false' };
++    const r = scenario({ board: { 'src/a.ts': `${AFILE}// board work\n` }, boardEnv: SIGN });
++    refused(r, /the close proves the fold .*R9: the merge conflicts outside the generated set: src\/a\.ts/);
 +  });
 +  it('FC2: a board change to a generated file only (the rule-lists page) and to another hand file is accepted', () => {
 +    const r = scenario({ board: { 'docs/reports/generated/rule-lists-by-kind.md': 'regenerated on the board\n', 'src/long.ts': 'export const board = 1;\n' } });
