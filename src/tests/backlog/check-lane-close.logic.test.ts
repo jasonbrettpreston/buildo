@@ -76,7 +76,7 @@ type Opts = {
   split?: { max: number; skip?: string; alter?: (diff: string) => string; lens?: boolean; plain?: boolean };
   tagAtHead?: string; folded?: boolean; afterFold?: Record<string, string>; beforeType?: string; noBoard?: boolean; finalTaskPath?: string; laneDelete?: string[]; otherType?: string; otherAssignees?: string[]; diffCfg?: string[]; finalMilestone?: string; finalFiles?: string;
   // task-399 outcome records: triage text builder (default: fixed with the lane commit, ruling for a CONFLICT), Final Summary (default: the exact block; false: none), the lens line, a prior round line, a revert commit, the other task
-  board?: Record<string, string>; boardCard?: 'edit' | 'rename'; // task-527: commits on wf2/board after the lane work (files, or the card edited or renamed)
+  board?: Record<string, string>; boardCard?: 'edit' | 'rename'; boardEnv?: Record<string, string>; // task-527: commits on wf2/board after the lane work (files, or the card edited or renamed)
   mergeHead?: 'same' | 'other'; // task-453 S3: .git/MERGE_HEAD names a commit whose task file blob is the staged one (same) or the launch commit (other)
   triage?: (c: TriageCtx) => string; summary?: false | ((block: string[]) => string[]); finding?: string; priorRound?: boolean; priorLine?: string; valMarker?: boolean; revertLane?: boolean; otherStatus?: string; otherExtra?: string; cli?: boolean; noDecision?: boolean; notesBlock?: boolean;
   // task-438: eng adds the engineering list; engAs names its output files by that seat (default engineering); engTpl is the template its REVIEW header names; noEngBase leaves lens-engineering.md out
@@ -138,7 +138,7 @@ function scenario(o: Opts = {}) {
   if (Object.keys(laneWork).length || o.laneDelete) { for (const [f, t] of Object.entries(laneWork)) w(f, t); for (const p of o.laneDelete ?? []) fs.rmSync(path.join(d, p)); g('add', '-A'); g('commit', '-qm', 'lane work'); }
   const laneSha = g('rev-parse', 'HEAD').stdout.trim();
   if (o.board || o.boardCard) {
-    const bw = tmp('lcb'); g('worktree', 'add', '-q', bw, 'wf2/board'); const gb = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: bw });
+    const bw = tmp('lcb'); g('worktree', 'add', '-q', bw, 'wf2/board'); const gb = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...a], { cwd: bw, env: o.boardEnv ?? {} });
     for (const [f2, t2] of Object.entries(o.board ?? {})) { fs.mkdirSync(path.dirname(path.join(bw, f2)), { recursive: true }); fs.writeFileSync(path.join(bw, f2), t2); }
     if (o.boardCard === 'edit') fs.appendFileSync(path.join(bw, TASK), '\nan orchestrator note on the board\n');
     if (o.boardCard === 'rename') gb('mv', TASK, 'backlog/tasks/task-7 - Renamed.md');
@@ -2042,6 +2042,12 @@ describe('close check: the close proves the fold (task-527 section 3)', () => {
   it('FC1: the board changed the line of src/a.ts the lane changed: refused, naming the path, the board sha and the remedy', () => {
     const r = scenario({ board: { 'src/a.ts': `${AFILE}// board work\n` } });
     refused(r, /the close proves the fold .*R9: the merge conflicts outside the generated set: src\/a\.ts.*merge the board into the lane, then close again/);
+  });
+  // round 1 fold out-code-review-p2#6 (grounder Sonnet-Rule-OG527, NIT): the board commits of the fixture do not sign, as the sibling helper does not
+  it('FC1 signing: with commit signing forced on (a gpg.program that fails), the board commit still lands and FC1 is still refused', () => {
+    const SIGN = { GIT_CONFIG_COUNT: '2', GIT_CONFIG_KEY_0: 'commit.gpgsign', GIT_CONFIG_VALUE_0: 'true', GIT_CONFIG_KEY_1: 'gpg.program', GIT_CONFIG_VALUE_1: 'false' };
+    const r = scenario({ board: { 'src/a.ts': `${AFILE}// board work\n` }, boardEnv: SIGN });
+    refused(r, /the close proves the fold .*R9: the merge conflicts outside the generated set: src\/a\.ts/);
   });
   it('FC2: a board change to a generated file only (the rule-lists page) and to another hand file is accepted', () => {
     const r = scenario({ board: { 'docs/reports/generated/rule-lists-by-kind.md': 'regenerated on the board\n', 'src/long.ts': 'export const board = 1;\n' } });

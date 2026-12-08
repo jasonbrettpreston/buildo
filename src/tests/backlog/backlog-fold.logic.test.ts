@@ -66,10 +66,7 @@ const close = (l: L, o: { grounder?: boolean; trailers?: string } = {}) => {
   return G(l.wt, 'rev-parse', 'HEAD').stdout.trim();
 };
 const closedLane = (b: B, o: { trailers?: string; files?: Record<string, string> } = {}) => { const l = take(b, b.task, 't1'); work(l, o.files ?? { 'src/x.ts': 'export const x = 2;\n' }, 'work', o.trailers ?? ''); close(l); return l; };
-// task-527 E4: the stderr of every exit-1 run of this file is kept; FQ-E4 (last) reads it
-const FAILS: string[] = [];
-const record = (r: { status: number | null; stdout: string; stderr: string }) => { if (r.status === 1) FAILS.push(r.stderr); return r; };
-const fold = (b: B, extra: string[] = [], lane = 't1') => record(run('node', [SCRIPT, '--lane', lane, '--board', b.board, ...extra], { env: b.env }));
+const fold = (b: B, extra: string[] = [], lane = 't1') => run('node', [SCRIPT, '--lane', lane, '--board', b.board, ...extra], { env: b.env });
 const headOf = (cwd: string) => G(cwd, 'rev-parse', 'HEAD').stdout.trim();
 const stateOf = (b: B) => ({ head: headOf(b.board), status: G(b.board, 'status', '--porcelain', '--untracked-files=all').stdout, merge: fs.existsSync(path.join(b.board, '.git/MERGE_HEAD')) });
 const parents = (cwd: string, rev = 'HEAD') => G(cwd, 'rev-list', '--parents', '-n', '1', rev).stdout.trim().split(' ').slice(1);
@@ -108,6 +105,27 @@ function plantReport(board: string, many = false) {
   write(board, LANDING, sampleOf());
   write(board, 'scripts/surfaces/_schema/report-v2-seed/.keep', '');
 }
+
+// task-527 E4 (RR-0945 item 3): after the merge began, a fold failure prints a hand step only in four named cases
+describe('task-527 E4: no fold failure after the merge began prints a hand step but the four named cases', () => {
+  const ALLOWED = [/recover by hand with a corrective merge commit of the same form/, /git merge concluded on its own .*recover by hand/, /the merge was concluded by something else .*recover by hand/, /a person's edit on merged path\(s\) outside the generated set blocks the abort: .*recover by hand/];
+  // round 1 fold out-code-review-p2#1 (grounder Sonnet-Rule-OG527, LOW): FQ-E4 runs its own exit-1 shapes, so it holds run alone, first or under a name filter
+  it('FQ-E4: its own exit-1 runs (a person\'s edit on a merged path, a failing family check, a refusing commit hook) print "by hand" only on the four lines named; every "by hand" text of the source is one of them or an exit-3 refusal return (R5, R6, R7, R9)', () => {
+    const fails: string[] = [];
+    const shape = (b: B, flag: string) => { fs.writeFileSync(path.join(b.flags, flag), ''); const r = fold(b); expect(r.status, `${flag}: ${r.stdout}${r.stderr}`).toBe(1); fails.push(r.stderr); };
+    { const b = makeBoard(); closedLane(b); shape(b, 'gen-person'); }
+    { const b = makeBoard({ report: true }); const l = take(b, b.task, 't1'); work(l, { 'src/x.ts': '2\n', [SCHEMA_MD]: 'REPORT lane\n' }); close(l); shape(b, 'check-fail-report-capture'); }
+    { const b = makeBoard(); closedLane(b); shape(b, 'refuse'); }
+    expect(fails.flatMap((s) => s.split('\n')).filter((l) => l.includes('by hand') && !ALLOWED.some((re) => re.test(l)))).toEqual([]);
+    expect(fails.some((s) => ALLOWED[3]!.test(s))).toBe(true);
+    const src = fs.readFileSync(SCRIPT, 'utf8').split('\n').filter((l) => l.includes('by hand') && !/^\s*\/\//.test(l));
+    const SRC: RegExp[] = [/recover by hand with a corrective merge commit of the same form/, /git merge concluded on its own.*recover by hand/, /the merge was concluded by something else.*recover by hand/, /blocks the abort: .*recover by hand/, /return (refuse\(|\{ refuse: )?`R[5679]: /];
+    const srcBad = (ls: string[]) => ls.filter((l) => !SRC.some((re) => re.test(l)));
+    expect(srcBad(src)).toEqual([]);
+    const planted = '    return { code: 1, lines: [`backlog-fold: FAILED at step 1: the R9: check said so; recover by hand`] };'; // round 1 fold out-code-review-p2#2: a hand step on a failure line that quotes a rule id
+    expect(srcBad([planted])).toEqual([planted]);
+  }, 120000);
+});
 
 describe('task-498 C4: backlog-fold.mjs refusals, all before any write', () => {
   it('F1: a modified, untracked, staged file, a MERGE_HEAD, and an untracked or modified file under backlog/ are each refused (exit 3), HEAD unchanged', () => {
@@ -779,16 +797,21 @@ describe('task-527 D2: conflicted generated files are resolved before any writer
   // FQ-M: REBUILT_MEMBERS equals what each writer builds and does not copy from the old file, read from the capture sources (read, never changed)
   const topKeys = (body: string) => { const out: string[] = []; let depth = 0; let cur = ''; for (const ch of body) { if ('{[('.includes(ch)) depth++; if ('}])'.includes(ch)) depth--; if (ch === ',' && depth === 0) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out.map((s) => s.trim()).filter(Boolean).map((s) => { const m = /^(\.\.\.)?(\w+)\s*(?::\s*([\s\S]+))?$/.exec(s); return { key: m?.[1] ? `...${m[2]}` : m?.[2] ?? s, expr: m?.[3]?.trim() ?? m?.[2] ?? '' }; }); };
   const objAfter = (src: string, at: number) => { const i = src.indexOf('{', at); let d = 0; for (let k = i; k < src.length; k++) { if (src[k] === '{') d++; if (src[k] === '}') { d--; if (d === 0) return src.slice(i + 1, k); } } return ''; };
+  const at = (src: string, anchor: string, from = 0) => { if (from < 0) throw new Error(`FQ-M: the start anchor for ${anchor} is not in the capture source`); const i = src.indexOf(anchor, from); if (i < 0) throw new Error(`FQ-M: the anchor ${anchor} is not in the capture source`); return i; };
+  const rebuiltOf = (src: string, from: number) => topKeys(objAfter(src, at(src, 'const next = {', from))).filter((e) => e.expr !== `g.${e.key}`).map((e) => e.key).sort();
+  // round 1 fold out-code-review-p2#4 (grounder Sonnet-Rule-OG527, LOW): a renamed anchor fails FQ-M naming it, never reads another object
+  it('FQ-M anchor: a source with no const next anchor throws naming it', () => {
+    expect(() => rebuiltOf('const other = { a: 1, b: 2 };\n', 0)).toThrow(/const next = \{/);
+  });
   it('FQ-M: REBUILT_MEMBERS equals the members each capture writer rebuilds (report, page, landing sample: rendered_tree and fingerprint; props: every written key except props)', async () => {
     const { REBUILT_MEMBERS } = await import(SCRIPT) as { REBUILT_MEMBERS: Record<string, string[]> };
     const rc = fs.readFileSync(path.join(ROOT, 'scripts/surfaces/report-capture.ts'), 'utf8');
     const pc = fs.readFileSync(path.join(ROOT, 'scripts/surfaces/report-page-capture.ts'), 'utf8');
-    const rebuiltOf = (src: string, from: number) => topKeys(objAfter(src, src.indexOf('const next = {', from))).filter((e) => e.expr !== `g.${e.key}`).map((e) => e.key).sort();
     expect(rebuiltOf(rc, 0)).toEqual([...REBUILT_MEMBERS.golden!].sort());
-    expect(rebuiltOf(pc, pc.indexOf('export const capturePages'))).toEqual([...REBUILT_MEMBERS.golden!].sort());
-    expect(rebuiltOf(pc, pc.indexOf('export const captureLandingSample'))).toEqual([...REBUILT_MEMBERS.landing!].sort());
-    const head = topKeys(objAfter(pc, pc.indexOf('const head = {', pc.indexOf('export const captureMobileViews')))).map((e) => e.key);
-    const views = pc.slice(pc.indexOf('export const captureMobileViews'));
+    expect(rebuiltOf(pc, at(pc, 'export const capturePages'))).toEqual([...REBUILT_MEMBERS.golden!].sort());
+    expect(rebuiltOf(pc, at(pc, 'export const captureLandingSample'))).toEqual([...REBUILT_MEMBERS.landing!].sort());
+    const head = topKeys(objAfter(pc, at(pc, 'const head = {', at(pc, 'export const captureMobileViews')))).map((e) => e.key);
+    const views = pc.slice(at(pc, 'export const captureMobileViews'));
     const written = new Set<string>();
     for (const m of views.matchAll(/JSON\.stringify\(\{/g)) for (const e of topKeys(objAfter(views, m.index!))) for (const k of e.key === '...head' ? head : [e.key]) written.add(k);
     expect(written.has('props')).toBe(true);
@@ -856,7 +879,7 @@ describe('task-527 section 0: the cited lines of backlog-fold.mjs stay where Spe
 
 // task-527 section 2: --next folds each closed lane in turn, takes the run lock, writes its full output to a dated file and one summary line per run; it never pushes and never writes queue rows
 describe('task-527 section 2: --next, the run lock and the output', () => {
-  const next = (b: B, extra: string[] = []) => record(run('node', [SCRIPT, '--next', '--board', b.board, ...extra], { env: b.env }));
+  const next = (b: B, extra: string[] = []) => run('node', [SCRIPT, '--next', '--board', b.board, ...extra], { env: b.env });
   const folds = (b: B) => path.join(b.base, 'Buildo-scratch/folds');
   const summary = (b: B) => { const p = path.join(folds(b), 'fold-next.log'); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').split('\n').filter(Boolean) : []; };
   const dated = (b: B) => { const out: string[] = []; if (!fs.existsSync(folds(b))) return out; for (const d of fs.readdirSync(folds(b)).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x))) for (const f of fs.readdirSync(path.join(folds(b), d))) out.push(fs.readFileSync(path.join(folds(b), d, f), 'utf8')); return out; };
@@ -1083,15 +1106,3 @@ describe('task-527 section 2: --next, the run lock and the output', () => {
   }, 120000);
 });
 
-// task-527 E4 (RR-0945 item 3): after the merge began, a fold failure prints a hand step only in four named cases
-describe('task-527 E4: no fold failure after the merge began prints a hand step but the four named cases', () => {
-  const ALLOWED = [/recover by hand with a corrective merge commit of the same form/, /git merge concluded on its own .*recover by hand/, /the merge was concluded by something else .*recover by hand/, /a person's edit on merged path\(s\) outside the generated set blocks the abort: .*recover by hand/];
-  it('FQ-E4: every exit-1 run of this file prints "by hand" only on the four lines named; every "by hand" text of the source is one of them or an exit-3 refusal (R5, R6, R7, R9)', () => {
-    expect(FAILS.length).toBeGreaterThan(5);
-    expect(FAILS.flatMap((s) => s.split('\n')).filter((l) => l.includes('by hand') && !ALLOWED.some((re) => re.test(l)))).toEqual([]);
-    expect(FAILS.some((s) => ALLOWED[3]!.test(s))).toBe(true);
-    const src = fs.readFileSync(SCRIPT, 'utf8').split('\n').filter((l) => l.includes('by hand') && !/^\s*\/\//.test(l));
-    const SRC = [/recover by hand with a corrective merge commit of the same form/, /git merge concluded on its own.*recover by hand/, /the merge was concluded by something else.*recover by hand/, /blocks the abort: .*recover by hand/, /\bR[5679]: /];
-    expect(src.filter((l) => !SRC.some((re) => re.test(l)))).toEqual([]);
-  });
-});
