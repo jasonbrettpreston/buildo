@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords79'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T20:15:00Z'
+updated_date: '2026-12-08T20:20:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -468,4 +468,6 @@ Dated note 2026-12-08 (RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-
 2026-12-08 output review round 1 inputs (lane mcrecords79): after STATION PASS on ea5dec242 (~/Buildo-scratch/push-station/pass/ea5dec242207bc7dead15197e9195b0a8f0f51de.pass; the board merge of d7895f848 brought the MB-94 queue note naming migration 343, which cleared the McBylaws gate FAIL:Q:id-no-row:mig-343 of the station run on 55e2afac4). Two code-review lens inputs cut by lens-input at file boundaries with --max 80000 (the two-part size of the orchestrator's line above) on context-r3.md and the whole review diff (check-lane-close.mjs --review-diff task-79, 41 files, 81,786 characters): p1 60,437 characters (40 files: the inventory pair, the 29 step reports, the panel record, Spec 88, migration 343, the prereg, parcel-cost.js and the compute test), p2 24,642 characters (parcel-cost-scenario.logic.test.ts). The tool's cut is by file order, not the C1-C3 / C4 commit split; each part is under 80,000.
 
 2026-12-08 output review round 1 outputs (lane mcrecords79): out-code-review-p1.txt (5 findings) and out-code-review-p2.txt (6 findings), both VERDICT: PASS on code correctness; 11 findings, 0 CRITICAL, 0 HIGH, 1 MED, 8 LOW, 2 NIT, listed untriaged in docs/reports/lanes/2026-12-08/mcrecords79/FINDINGS.md. Grounder owed: a separate grounder rules every finding in GROUNDER.md before any fold (RR-0359).
+
+2026-12-08 output grounder (lane mcrecords79): the separate grounder Sonnet-Rule-OG79, launched by the orchestrator, ruled the 11 round 1 findings at 67d8f4488: 2 CONFIRMED (out-code-review-p2#5 LOW, out-code-review-p2#6 NIT), 9 REJECTED (the MED out-code-review-p1#1 rejected: scripts/lib/parcel-cost.js:581 coerces the rate confidence with ?? null). Its file is saved byte for byte as docs/reports/lanes/2026-12-08/mcrecords79/GROUNDER.md by rule-lists.mjs save-report (sha256 c1cf3a54f540..., 8,262 bytes). Both folds are test-only, in src/tests/parcel-cost-scenario.logic.test.ts.
 <!-- SECTION:NOTES:END -->
