@@ -42,6 +42,11 @@ references:
   - >-
     ~/Buildo-scratch/lanes-20261117/owner-inputs/REPORT.md#L10
     sha256=a2ea3a9f6e8e
+  - docs/reports/reviews/task-97/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-97/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-97/seat-integration-1.md
+  - docs/reports/reviews/task-97/seat-reality-check-1.md
+  - docs/reports/reviews/task-97/seat-regression-1.md
 documentation:
   - backlog/docs/increments/doc-9 - Increment-6c-requirements.md
 priority: high
@@ -627,6 +632,33 @@ Acceptance:
 - Every --check is green, spec-split-check included. Spec 133 is unchanged. Each golden moves by the decl fingerprint line only. Scorecard row 1 reads 325.
 
 Questions: none for the operator. The plan grounder ruled the four planner points (hold the close; no storing here; RB kept; T1 (f) kept). Later: only the typed GO (task-163) and, if a part measures over 80,000, one size ruling (RR-0968: a third part first).
+
+Plan review round 1: 66 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-97/GROUNDER-PLAN.md; triage docs/reports/reviews/task-97/TRIAGE-PLAN.md
+plan-compliance-agents-s7-s11#1 MED folded Each value side is w
+plan-compliance-bylaw-133-p1#1 MED folded the nine half_lot ex
+plan-compliance-inc-6c#1 HIGH folded A lot-size entry cha
+plan-compliance-ms-6c#1 MED folded Byte-equal means the
+plan-compliance-step-132#2 MED folded a real-dispatch arm:
+plan-compliance-step-132#4 MED folded the planted lot's re
+plan-engineering-eng-all#4 MED folded J6 runs npm run db:g
+plan-engineering-eng-all#5 MED folded npm run sql:lint on
+plan-error-paths#1 HIGH folded input_stamp, the sta
+integration#1 HIGH folded 'parcel_owner_inputs
+integration#2 HIGH folded '@/lib/parcels/lot-s
+integration#3 HIGH folded A planted house entr
+integration#4 MED folded The typed RecordInpu
+integration#6 HIGH folded A revert of any entr
+integration#7 MED folded So the table's row j
+integration#8 MED folded whichever of task-52
+integration#9 MED folded renumbers task-485 f
+regression#1 HIGH folded a reverted entry is
+regression#2 HIGH folded REVOKE ALL ON parcel
+regression#4 MED folded It applies only to a
+regression#5 MED folded computeLot fails clo
+regression#7 HIGH folded (c2) a lot-size entr
+regression#8 MED folded After the fold and u
+regression#9 MED folded The matching census
+regression#10 MED folded The INC-6c done line
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
