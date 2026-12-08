@@ -3,10 +3,11 @@ id: TASK-519
 title: >-
   The neighbours' project strip on the report page: Most recent, Swipe and the
   project cards (Options 1 to 4)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport519'
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-08T17:27:00Z'
+updated_date: '2026-12-08T17:34:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -19,6 +20,16 @@ references:
   - docs/reports/reviews/task-519/seat-integration-1.md
   - docs/reports/reviews/task-519/seat-reality-check-1.md
   - docs/reports/reviews/task-519/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 1008
@@ -715,4 +726,6 @@ Pass v3d (v3c sentences replaced by the grounder's second rulings, quoted from p
 - v3c 418, trap 7: "7: applies, sections 4 and 7 (grep found customer-report-read :157, report-neighbours-source :69, :126 and :192, report-page.logic :37, :54, :64, :72, :769, :802 and :827, admin :136 and :137, report-neighbours (d) :111, :113 and :115, and mobile golden :308; the kept-green list is stated)."
 Pass v3e (the v3d sentence replaced by the grounder's Head-sentence ruling, quoted from planner-handback-v3d.txt):
 - v3d 88 (Head): "- Head: ad881c00853907880760ebda58c7457a4c318cc7 (the board head of this fold). The head at launch is the one that binds; every cite is re-read there. No code path changed between v2's head 09f9783ec and ad881c008 (git diff --stat over src, mobile, scripts, docs/specs, docs/reference, migrations and tests is empty), and the cites below were re-read at ad881c008."
+
+2026-12-08 taken on the board at lane launch (lane mcreport519, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport519, branch wf2/mcreport519), RR-0240
 <!-- SECTION:NOTES:END -->
