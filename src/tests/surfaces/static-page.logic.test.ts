@@ -544,3 +544,20 @@ describe('task-474 T8 the plain pages to frames 18 and 19', () => {
     expect(frameProblems(t2, STATIC_CONTENT as Record<string, Record<string, string>>)).toContain('web_help: no © row last in the footer');
   });
 });
+
+// task-523 C5 (RR-0889, RR-0918 "the list bullets"): the body lists of web_terms and web_privacy show a disc marker in report-soft with a 24 px indent
+// (the disc and the colour derived from the operator's words and the palette; the mock draws only the numbered Contents list, terms-privacy.html:226).
+// The Contents list keeps its numbering.
+describe('task-523 C5 the Terms and Privacy list bullets', () => {
+  const lists = (n: { component: string; props: Record<string, unknown>; children: unknown[] }): Array<Record<string, unknown>> =>
+    [...(n.component === 'List' ? [n.props] : []), ...n.children.flatMap((c) => (typeof c === 'object' && c !== null && 'component' in c ? lists(c as never) : []))];
+  it('every body list of web_terms and web_privacy carries list-disc ps-6 marker:text-report-soft; the Contents list stays decimal', () => {
+    for (const id of ['web_terms', 'web_privacy']) {
+      const table = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/_schema/static-page.json'), 'utf8')) as { pages: Record<string, Record<string, StaticPage>> };
+      const ls = lists(staticWebTree(table.pages[id]!.static!) as never);
+      const body = ls.filter((p) => !String(p.className).includes('list-decimal'));
+      expect([id, body.length > 0, body.every((p) => String(p.className).split(/\s+/).filter((c) => ['list-disc', 'ps-6', 'marker:text-report-soft'].includes(c)).length === 3)]).toEqual([id, true, true]);
+      expect([id, ls.some((p) => String(p.className).includes('list-decimal'))]).toEqual([id, true]);
+    }
+  });
+});

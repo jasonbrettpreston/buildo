@@ -148,7 +148,9 @@ export const WEB_STATIC_LAYOUT = {
   heading: 'mt-4 text-lg leading-6 font-bold text-report-ink', // v8 h2 700 18/24
   paragraph: 'text-base leading-6 text-report-muted', // v8 .lead 16/24 t2
   lead: 'text-base leading-6 text-report-muted -mt-2', // task-474 session 17 step 0 (plans.html:68 .head gap 8): the lead under the title, 8 in the 16 gap section
-  list: 'text-base leading-6 text-report-muted',
+  // task-523 C5 (RR-0889, RR-0918 "the list bullets"): the Terms and Privacy body lists show a disc in report-soft at a 24 indent (prior: no marker,
+  // 'text-base leading-6 text-report-muted'); the disc and colour are derived from the operator's words and the palette (the mock draws only .toc).
+  list: 'list-disc ps-6 marker:text-report-soft text-base leading-6 text-report-muted',
   item: 'text-base leading-6 text-report-muted',
   retry: 'mt-2 self-start rounded-xl bg-report-amber text-report-count-ink',
   mailto: 'self-start rounded-xl text-report-ink', // dated 2026-11-12 (MF-46 Help & Support contact)

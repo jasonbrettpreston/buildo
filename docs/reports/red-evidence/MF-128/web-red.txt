@@ -1,0 +1,6 @@
+task-523 C5 red evidence (web title, terms box, list bullets). Tests edited first; code at HEAD d413d0252.
+
+== root: the commit attempt with only the tests staged, refused by the pre-commit related run ==
+ FAIL  src/tests/maxbld-auth.logic.test.ts > task-474 step 5c: Create account as Small Pages v8 draws it > the terms box sits between the hint and the button, the box first, its links bold and underlined
+ FAIL  src/tests/maxbld-auth.logic.test.ts > task-523 C5 the MaxBLD tab title > the parcel-tool layout title is landingMetadata().title, the literal MaxBLD Lot Intelligence; the icon stays; the root title is unchanged
+ FAIL  src/tests/surfaces/static-page.logic.test.ts > task-523 C5 the Terms and Privacy list bullets > every body list of web_terms and web_privacy carries list-disc ps-6 marker:text-report-soft; the Contents list stays decimal

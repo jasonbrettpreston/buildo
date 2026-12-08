@@ -369,10 +369,20 @@ describe('task-474 step 5c: Create account as Small Pages v8 draws it', () => {
     expect(/<input id="mx-name" type="text" placeholder="Your name or team"/.test(h)).toBe(true);
     expect(set(/<p id="mx-password-h" class="([^"]+)"/.exec(h)?.[1] ?? '')).toBe(set('text-[13px]/[18px] text-report-soft'));
   });
+  // task-523 C5 (RR-0889 the terms tick box, RR-0918; create-account.html:121 .sw input 22 px, ink): the box is a real input made by hand (appearance-none,
+  // 22 px, the ink fill when ticked) with the white tick an aria-hidden sibling, because the native box drew the system blue on the walk; the label stays
+  // the 44 px hit target. Prior pin: the native box 'h-[22px] w-[22px] flex-none accent-report-ink'.
   it('the terms box sits between the hint and the button, the box first, its links bold and underlined', () => {
     const h = html('signup');
-    const m = /<label for="mx-terms" class="([^"]+)"><input id="mx-terms" type="checkbox" class="([^"]+)"[^>]*\/><span>I agree to the <a class="([^"]+)" href="\/terms">Terms of Service<\/a> and <a class="([^"]+)" href="\/privacy">Privacy Policy<\/a>\.<\/span><\/label>/.exec(h);
-    expect([set(m?.[1] ?? ''), set(m?.[2] ?? ''), set(m?.[3] ?? ''), set(m?.[4] ?? '')]).toEqual([set('flex min-h-[44px] items-center gap-3 text-[14px]/[20px] text-report-muted'), set('h-[22px] w-[22px] flex-none accent-report-ink'), INLINE, INLINE]);
+    const m = /<label for="mx-terms" class="([^"]+)"><span class="([^"]+)"><input id="mx-terms" type="checkbox" class="([^"]+)"[^>]*\/><svg aria-hidden="true"[^>]*class="([^"]+)"[^>]*>[\s\S]*?<\/svg><\/span><span>I agree to the <a class="([^"]+)" href="\/terms">Terms of Service<\/a> and <a class="([^"]+)" href="\/privacy">Privacy Policy<\/a>/.exec(h);
+    expect([set(m?.[1] ?? ''), set(m?.[5] ?? ''), set(m?.[6] ?? '')]).toEqual([set('flex min-h-[44px] items-center gap-3 text-[14px]/[20px] text-report-muted'), INLINE, INLINE]);
+    const box = (m?.[3] ?? '').split(/\s+/);
+    for (const c of ['peer', 'appearance-none', 'h-[22px]', 'w-[22px]', 'checked:bg-report-ink', 'checked:border-report-ink', 'focus-visible:outline-2']) expect([c, box.includes(c)]).toEqual([c, true]);
+    expect(box.some((c) => /blue|accent-/.test(c))).toBe(false);
+    const tick = (m?.[4] ?? '').split(/\s+/);
+    for (const c of ['pointer-events-none', 'hidden', 'peer-checked:block', 'text-report-card']) // the white tick in the report card white (FE-61: no text-white)
+      expect([c, tick.includes(c)]).toEqual([c, true]);
+    expect(/<input id="mx-terms"[^>]*(hidden|display:\s*none)/.test(h)).toBe(false);
     const at = (x: string): number => h.indexOf(x);
     expect(at('id="mx-password-h"') < at('id="mx-terms"') && at('id="mx-terms"') < at('<button type="submit"')).toBe(true);
     expect(h).not.toMatch(/<button type="submit"[^>]*disabled=""/);
@@ -450,5 +460,19 @@ describe('task-474 step 5d: Reset your password as Small Pages v8 draws it', () 
     const h = renderToStaticMarkup(createElement(LoginForm, { variant: { mode: 'reset', text: AUTH_TEXT, afterSignIn: '/parcel-tool' } }));
     const m = /<\/button><a class="([^"]+)" href="\/login">Back to log in<\/a><\/form>/.exec(h);
     expect((m?.[1] ?? '').split(/\s+/).sort().join(' ')).toBe('decoration-report-soft font-semibold hover:decoration-report-ink inline-flex items-center justify-self-start min-h-[44px] text-[16px]/[24px] text-report-ink underline underline-offset-4');
+  });
+});
+
+// task-523 C5 (RR-0889, the tab header that should say Lot Intelligence; RR-0918 "the web title"): every MaxBLD web page without its own title reads
+// "MaxBLD Lot Intelligence": the parcel-tool layout sets the landing's title; the root layout (Buildo's) is unchanged.
+describe('task-523 C5 the MaxBLD tab title', () => {
+  it('the parcel-tool layout title is landingMetadata().title, the literal MaxBLD Lot Intelligence; the icon stays; the root title is unchanged', async () => {
+    // The layout module loads next/font, which this runner cannot call, so its metadata line is read as source text.
+    const { landingMetadata } = await import('@/lib/surfaces/maxbld-landing');
+    const src = readFileSync(join(process.cwd(), 'src/app/(maxbld)/parcel-tool/layout.tsx'), 'utf8');
+    expect(src).toContain("export const metadata: Metadata = { title: landingMetadata().title, icons: { icon: '/icon.svg' } };");
+    expect(landingMetadata().title).toBe('MaxBLD Lot Intelligence');
+    const root = readFileSync(join(process.cwd(), 'src/app/layout.tsx'), 'utf8');
+    expect(root).not.toContain('Lot Intelligence');
   });
 });

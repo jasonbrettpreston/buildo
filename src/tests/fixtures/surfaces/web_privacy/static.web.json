@@ -314,7 +314,7 @@
                     "component": "List",
                     "props": {
                       "key": "s1-2-list",
-                      "className": "text-base leading-6 text-report-muted"
+                      "className": "list-disc ps-6 marker:text-report-soft text-base leading-6 text-report-muted"
                     },
                     "children": [
                       {
@@ -431,7 +431,7 @@
                     "component": "List",
                     "props": {
                       "key": "s1-11-list",
-                      "className": "text-base leading-6 text-report-muted"
+                      "className": "list-disc ps-6 marker:text-report-soft text-base leading-6 text-report-muted"
                     },
                     "children": [
                       {
@@ -563,7 +563,7 @@
                     "component": "List",
                     "props": {
                       "key": "s2-1-list",
-                      "className": "text-base leading-6 text-report-muted"
+                      "className": "list-disc ps-6 marker:text-report-soft text-base leading-6 text-report-muted"
                     },
                     "children": [
                       {
@@ -671,7 +671,7 @@
                     "component": "List",
                     "props": {
                       "key": "s3-2-list",
-                      "className": "text-base leading-6 text-report-muted"
+                      "className": "list-disc ps-6 marker:text-report-soft text-base leading-6 text-report-muted"
                     },
                     "children": [
                       {
@@ -791,7 +791,7 @@
                     "component": "List",
                     "props": {
                       "key": "s4-2-list",
-                      "className": "text-base leading-6 text-report-muted"
+                      "className": "list-disc ps-6 marker:text-report-soft text-base leading-6 text-report-muted"
                     },
                     "children": [
                       {

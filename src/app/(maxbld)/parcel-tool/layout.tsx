@@ -18,8 +18,11 @@ import '@mantine/core/styles.layer.css';
 import { ColorSchemeScript } from '@mantine/core';
 import { Inter } from 'next/font/google';
 import { AdminMantineProvider } from '@/components/surfaces/web/AdminMantineProvider';
+import { landingMetadata } from '@/lib/surfaces/maxbld-landing';
 
-export const metadata: Metadata = { icons: { icon: '/icon.svg' } };
+// task-523 C5 (RR-0889, RR-0918 "the web title"): every page under this layout that sets no title of its own reads "MaxBLD Lot Intelligence" (the
+// landing's title, nav.home and hero.tagline), not the root layout's Buildo title; a page with its own title wins; the description is left to each page.
+export const metadata: Metadata = { title: landingMetadata().title, icons: { icon: '/icon.svg' } };
 
 const inter = Inter({ subsets: ['latin'], weight: ['400', '600', '700', '800'], display: 'swap' });
 

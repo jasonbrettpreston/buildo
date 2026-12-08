@@ -359,8 +359,11 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
             {v.mode !== 'reset' && passwordBox('mx-password', v.mode === 'set' ? t['set.field.password'] : t['field.password'], password, setPassword, v.mode === 'login' ? 'current-password' : 'new-password', v.mode === 'login' ? undefined : t['password.hint'])}
             {v.mode === 'signup' && (
               // task-474 step 5c (create-account.html:269, .form .sw :114-121; the terms step's box, TermsAcceptClient.tsx): the box first, 22, 12 apart.
+              // task-523 C5 (RR-0889 the terms tick box, RR-0918; create-account.html:121): the native box drew the system blue on the walk, so the box is
+              // drawn by hand: a real checkbox (appearance-none, 22, in the tab order, ink when ticked) and the white tick (report-card, FE-61) an aria-hidden sibling with no
+              // pointer events; the label stays the 44 px hit target. Prior: 'h-[22px] w-[22px] flex-none accent-report-ink'.
               <label htmlFor="mx-terms" className="flex min-h-[44px] items-center gap-3 text-[14px]/[20px] text-report-muted">
-                <input id="mx-terms" type="checkbox" className="h-[22px] w-[22px] flex-none accent-report-ink" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+                <span className="relative flex h-[22px] w-[22px] flex-none"><input id="mx-terms" type="checkbox" className="peer h-[22px] w-[22px] flex-none cursor-pointer appearance-none rounded-[6px] border border-report-field bg-report-card checked:border-report-ink checked:bg-report-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute inset-0 m-auto hidden h-4 w-4 text-report-card peer-checked:block"><path d="M5 12l5 5 9-11" /></svg></span>
                 <span>{t['terms.agree.before']} <Link className={inlineLink} href="/terms">{t['terms.agree.terms']}</Link> {t['terms.agree.and']} <Link className={inlineLink} href="/privacy">{t['terms.agree.privacy']}</Link>.</span>
               </label>
             )}
