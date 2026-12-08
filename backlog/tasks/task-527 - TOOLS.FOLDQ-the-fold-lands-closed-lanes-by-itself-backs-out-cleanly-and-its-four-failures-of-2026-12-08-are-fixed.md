@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools527'
 created_date: '2026-12-08T17:22:00Z'
-updated_date: '2026-12-08T19:51:00Z'
+updated_date: '2026-12-08T20:00:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -486,4 +486,6 @@ Dated note 2026-12-08 (operator feedback, verbatim: 'how do you stay on track an
 2026-12-08 commit 1 landed 72834f5e4 (D1, D2, D4; red: lane folder red-1.out, 12 failed; green: green-1.out, 65 passed). Commit 2: D3, the leading board merge walked past (FQ-D3, FQ-D3b).
 
 2026-12-08 commit 2 landed ed25e6971 (D3; red: red-2.out, 2 failed, FAIL:C:no-rules; green: green-2.out, 67 passed). Commit 3: --next, the run lock, the dated output file and summary line, the child bounds, the launchd job com.maxbld.board-fold, FQ-E4, and the Spec 137 7.4 text (a) and (b).
+
+2026-12-08 commit 3 landed 1ca9a6158 (--next, run lock, output, launchd job, FQ-E4, Spec 137 7.4 (a) and (b); red: red-3.out, 15 failed; green: green-3.out, 84 passed; FQ-N3b was green before the change: git refuses the board-ff fast-forward under MERGE_HEAD, so board-ff.zsh needs no change). Commit 4: the close proves the fold (protected path, its own commit before the close), FC1 to FC8, FQ-CIRC, Spec 137 7.2 (c).
 <!-- SECTION:NOTES:END -->

@@ -731,4 +731,21 @@ export async function foldNext({ board, dry = false, childMaxMs = CHILD_MAX_MS, 
   } finally { lock?.release?.(); }
 }
 
+/**
+ * task-527 section 3 (RR-0936 item 3; grounder point 5): the fold a lane's close proves, read-only, with every git call through gitIn (gitFreeEnv, so a hook's GIT_INDEX_FILE never reaches it).
+ * R6 (the card blob at the board head against the merge base; empty at either side refuses) and R9 (merge-tree conflicts outside G, a both-sides authored change inside it), the code planFold runs.
+ * Returns one refusal line or null. check-lane-close.mjs imports it; this file never imports the close check.
+ */
+export function foldProof({ cwd, head, tip, cardRel }) {
+  const mbR = gitIn(cwd, 'merge-base', head, tip);
+  if (mbR.status !== 0) return `the merge base of ${head} and ${tip} cannot be read (${first(mbR.stderr) || 'no output'}; fail closed)`;
+  const mb = mbR.stdout.trim();
+  const task = /^(task-\d+)/i.exec(path.posix.basename(String(cardRel ?? '')))?.[1]?.toLowerCase() ?? String(cardRel);
+  const r6 = cardEditRefusal({ cwd, head, mb, cardRel, task });
+  if (r6) return r6;
+  const gs = generatedSet((p) => { const x = gitIn(cwd, 'show', `${head}:${p}`); return x.status === 0 ? x.stdout : null; });
+  const r9 = mergeRefusal({ cwd, head, T: tip, mb, gs });
+  return r9.refuse ?? null;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().then((c) => { process.exitCode = c; }, (e) => { process.stderr.write(`backlog-fold: ${e && e.stack ? e.stack.split('\n').slice(0, 3).join(' ') : e}\n`); process.exitCode = 1; });

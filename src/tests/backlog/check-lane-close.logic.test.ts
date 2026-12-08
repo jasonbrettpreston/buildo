@@ -76,6 +76,7 @@ type Opts = {
   split?: { max: number; skip?: string; alter?: (diff: string) => string; lens?: boolean; plain?: boolean };
   tagAtHead?: string; folded?: boolean; afterFold?: Record<string, string>; beforeType?: string; noBoard?: boolean; finalTaskPath?: string; laneDelete?: string[]; otherType?: string; otherAssignees?: string[]; diffCfg?: string[]; finalMilestone?: string; finalFiles?: string;
   // task-399 outcome records: triage text builder (default: fixed with the lane commit, ruling for a CONFLICT), Final Summary (default: the exact block; false: none), the lens line, a prior round line, a revert commit, the other task
+  board?: Record<string, string>; boardCard?: 'edit' | 'rename'; // task-527: commits on wf2/board after the lane work (files, or the card edited or renamed)
   mergeHead?: 'same' | 'other'; // task-453 S3: .git/MERGE_HEAD names a commit whose task file blob is the staged one (same) or the launch commit (other)
   triage?: (c: TriageCtx) => string; summary?: false | ((block: string[]) => string[]); finding?: string; priorRound?: boolean; priorLine?: string; valMarker?: boolean; revertLane?: boolean; otherStatus?: string; otherExtra?: string; cli?: boolean; noDecision?: boolean; notesBlock?: boolean;
   // task-438: eng adds the engineering list; engAs names its output files by that seat (default engineering); engTpl is the template its REVIEW header names; noEngBase leaves lens-engineering.md out
@@ -136,6 +137,13 @@ function scenario(o: Opts = {}) {
   const laneWork = o.laneWork ?? { 'src/a.ts': `${AFILE}// lane work\n` };
   if (Object.keys(laneWork).length || o.laneDelete) { for (const [f, t] of Object.entries(laneWork)) w(f, t); for (const p of o.laneDelete ?? []) fs.rmSync(path.join(d, p)); g('add', '-A'); g('commit', '-qm', 'lane work'); }
   const laneSha = g('rev-parse', 'HEAD').stdout.trim();
+  if (o.board || o.boardCard) {
+    const bw = tmp('lcb'); g('worktree', 'add', '-q', bw, 'wf2/board'); const gb = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: bw });
+    for (const [f2, t2] of Object.entries(o.board ?? {})) { fs.mkdirSync(path.dirname(path.join(bw, f2)), { recursive: true }); fs.writeFileSync(path.join(bw, f2), t2); }
+    if (o.boardCard === 'edit') fs.appendFileSync(path.join(bw, TASK), '\nan orchestrator note on the board\n');
+    if (o.boardCard === 'rename') gb('mv', TASK, 'backlog/tasks/task-7 - Renamed.md');
+    gb('add', '-A'); gb('commit', '-qm', 'board moves on');
+  }
   if (o.revertLane) g('commit', '--allow-empty', '-qm', `Revert lane work\n\nThis reverts commit ${laneSha}.`);
   if (o.tagAtHead) g('tag', o.tagAtHead);
   if (o.folded) g('branch', '-f', 'wf2/board', 'HEAD');
@@ -2024,5 +2032,70 @@ describe('task-498 round 2: the Validation default and the lens-input helper', (
       expect(names(h.stdout).length).toBeGreaterThan(0);
       for (const n of names(r.stdout)) expect(fs.readFileSync(path.join(d, 'a', n), 'utf8'), n).toBe(fs.readFileSync(path.join(d, 'b', n), 'utf8'));
     }
+  });
+});
+
+// task-527 section 3 (RR-0936 item 3, grounder point 5): a lane's close proves its fold. Unless the board ref is an ancestor of HEAD, foldProof (backlog-fold.mjs, the R9 and R6 code
+// planFold uses) refuses a merge-tree conflict with the board head outside the generated set, a both-sides authored change, and a card edited on the board since the branch point
+describe('close check: the close proves the fold (task-527 section 3)', () => {
+  const PROOF = /the close proves the fold/;
+  it('FC1: the board changed the line of src/a.ts the lane changed: refused, naming the path, the board sha and the remedy', () => {
+    const r = scenario({ board: { 'src/a.ts': `${AFILE}// board work\n` } });
+    refused(r, /the close proves the fold .*R9: the merge conflicts outside the generated set: src\/a\.ts.*merge the board into the lane, then close again/);
+  });
+  it('FC2: a board change to a generated file only (the rule-lists page) and to another hand file is accepted', () => {
+    const r = scenario({ board: { 'docs/reports/generated/rule-lists-by-kind.md': 'regenerated on the board\n', 'src/long.ts': 'export const board = 1;\n' } });
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).not.toMatch(PROOF);
+  });
+  it('FC3: HEAD already contains the board: no proof is run, the close passes', () => {
+    const r = scenario({ folded: true });
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).not.toMatch(PROOF);
+  });
+  it('FC4: the card was edited on the board since the branch point: refused as R6', () => {
+    const r = scenario({ boardCard: 'edit' });
+    refused(r, /the close proves the fold .*R6: task-7 was edited on the board after the branch point.*merge the board into the lane, then close again/);
+  });
+  it('FC5: a fold-merge commit (the staged task file is MERGE_HEAD\'s blob) is skipped, so a board conflict does not refuse it', () => {
+    const r = scenario({ board: { 'src/a.ts': `${AFILE}// board work\n` }, mergeHead: 'same' });
+    expect(r.stderr).not.toMatch(PROOF);
+  });
+  it('FC6: a lane cut from an older board with no conflict and no card edit still closes', () => {
+    const r = scenario({ board: { 'docs/b.md': '# B\nlater board text\n' } });
+    expect(r.status, r.stderr).toBe(0);
+  });
+  type FP = (a: { cwd: string; head: string; tip: string; cardRel: string }) => string | null;
+  const proofRepo = () => {
+    const d = tmp('fp'); const g = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: d });
+    const w = (f: string, t: string) => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), t); };
+    g('init', '-q', '.'); w(TASK, 'card\n'); w('src/a.ts', 'a\n'); g('add', '-A'); g('commit', '-qm', 'base'); g('branch', 'board');
+    w('src/a.ts', 'lane\n'); g('add', '-A'); g('commit', '-qm', 'lane');
+    return { d, g, w };
+  };
+  it('FC7: the board renamed the card since the branch point: foldProof refuses it as edited (and the close is refused)', async () => {
+    const { foldProof } = await import(path.join(ROOT, 'scripts/analysis/backlog-fold.mjs')) as { foldProof: FP };
+    const { d, g } = proofRepo();
+    const bw = tmp('fpb'); g('worktree', 'add', '-q', bw, 'board');
+    run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'mv', TASK, 'backlog/tasks/task-7 - Renamed.md'], { cwd: bw }); run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'rename'], { cwd: bw });
+    expect(foldProof({ cwd: d, head: 'board', tip: 'HEAD', cardRel: 'backlog/tasks/task-7 - Renamed.md' })).toMatch(/R6: .*was edited on the board after the branch point/);
+    expect(foldProof({ cwd: d, head: 'board', tip: 'HEAD', cardRel: 'backlog/tasks/task-9 - None.md' })).toMatch(/R6: .*cannot be read at the board head .*fail closed/);
+    expect(scenario({ boardCard: 'rename' }).status).toBe(1);
+  });
+  it('FC8: the proof runs with GIT_INDEX_FILE set, as in the hook, and answers from the lane (no conflict here, a conflict when the board edits the same line)', () => {
+    const { d, g, w } = proofRepo();
+    const call = (env: Record<string, string>) => run('node', ['--input-type=module', '-e', `import { foldProof } from ${JSON.stringify(path.join(ROOT, 'scripts/analysis/backlog-fold.mjs'))}; process.stdout.write(String(foldProof({ cwd: process.cwd(), head: 'board', tip: 'HEAD', cardRel: ${JSON.stringify(TASK)} })));`], { cwd: d, env });
+    const bogus = { GIT_INDEX_FILE: path.join(d, '.git/no-such-index'), GIT_DIR: path.join(d, '.git') };
+    expect(call(bogus).stdout).toBe('null');
+    const bw = tmp('fpb'); g('worktree', 'add', '-q', bw, 'board'); fs.writeFileSync(path.join(bw, 'src/a.ts'), 'board\n'); run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qam', 'board'], { cwd: bw });
+    w('unrelated.txt', 'x\n');
+    const a = call({}); const b = call(bogus);
+    expect(a.stdout).toMatch(/R9: the merge conflicts outside the generated set: src\/a\.ts/);
+    expect(b.stdout).toBe(a.stdout);
+  });
+  it('FQ-CIRC: the two modules load in either order, and backlog-fold.mjs holds no static import of check-lane-close.mjs', () => {
+    const fold = path.join(ROOT, 'scripts/analysis/backlog-fold.mjs'); const clc = path.join(ROOT, 'scripts/hooks/check-lane-close.mjs');
+    for (const [x, y] of [[fold, clc], [clc, fold]]) { const r = run('node', ['--input-type=module', '-e', `await import(${JSON.stringify(x)}); await import(${JSON.stringify(y)}); process.stdout.write('ok');`], { cwd: tmp('circ') }); expect(r.stdout, r.stderr).toBe('ok'); }
+    expect(fs.readFileSync(fold, 'utf8')).not.toMatch(/^import [^\n]*check-lane-close\.mjs/m);
   });
 });

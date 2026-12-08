@@ -53,7 +53,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { asList, parseFM, readItems } from '../analysis/backlog-lib.mjs';
 import { TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, gitFreeEnv, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, lensSet, listBlocks, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
-import { matchesAny } from '../analysis/mcbylaws/paths.mjs';
+import { matchesAny } from '../analysis/mcbylaws/paths.mjs'; import { foldProof } from '../analysis/backlog-fold.mjs'; // task-527 section 3: a second statement on this line, so no line below moves
 
 const { CONTEXT_SECTIONS, PLAN_SECTIONS, extractSections } = createRequire(import.meta.url)('../lib/review-template.js');
 const PLACEHOLDER_CONTEXT = '(no pasted context provided)';
@@ -1104,6 +1104,8 @@ function check(msgFile) {
       const lx = git(['show', `${L}:${boardFile ?? mv.f}`]);
       baseTask = lx.status === 0 ? lx.stdout : null;
     }
+    // task-527 section 3 (RR-0936 item 3, grounder point 5): unless the board is already in HEAD, the close proves the fold with the R9 and R6 code planFold runs (foldProof, fail closed)
+    if (L && git(['merge-base', '--is-ancestor', boardRef, 'HEAD']).status !== 0) { const proof = foldProof({ cwd: process.cwd(), head: boardRef, tip: 'HEAD', cardRel: boardFile }); if (proof) errors.push(`${id}: the close proves the fold (task-527, RR-0936 item 3) and it is refused against the board ${boardRef} at ${git(['rev-parse', boardRef]).stdout.trim().slice(0, 9)}: ${proof}; merge the board into the lane, then close again`); }
     const baseFm = baseTask ? parseFM(baseTask).fm : null;
     // task-423 (adjustment 3): the plan evidence on the board at the launch commit (the launch gate refused before the take unless it was there)
     const planBoard = L ? planOnBoard(git(['show', `${L}:docs/reports/reviews/${id}/GROUNDER-PLAN.md`]).stdout, id) : false;
