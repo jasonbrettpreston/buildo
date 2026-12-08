@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords79'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T19:12:00Z'
+updated_date: '2026-12-08T19:14:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -454,4 +454,6 @@ Reading (the orchestrator's, not a ruling): "update the spec in this card ... an
 Dated note 2026-12-08 (RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-scratch/queues-20261113/grounder-costset-1208.txt.last; prior text kept). Operator, verbatim, RR-0942: '1. yes' to: 'Join task-208's Option 7 lines into task-79 (same file, same lane, one larger card)?' This card now also carries the Option 7 renovation cost line definitions (joined: task-208). The spec text moved to its own record card task-526 (PLAN-79-v1 O0).
 
 2026-12-08 taken on the board at lane launch (lane mcrecords79, worktree /Users/brettpreston_macmini/Buildo-wt-mcrecords79, branch wf2/mcrecords79), RR-0240
+
+2026-12-08 commit 0 (lane mcrecords79): prereg-MB-94-2.json (round 262, claimed in ~/Buildo-scratch/ids/round-262; rules M-67; zero scorer moves; every CoA total copied by script from prereg-MF-128-1.json, round 259, the newest prereg on this tip; the 16 line ids by part) and the panel record docs/reports/panels/MB-94.json (stage 1, plan ruled, output owed; the 2026-11-12 part (a) record kept in history at 8863ba9ac), alone with this card, before the red tests.
 <!-- SECTION:NOTES:END -->

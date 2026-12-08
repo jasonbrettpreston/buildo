@@ -1,0 +1,128 @@
+{
+ "$comment": "Pre-registration, task MB-94 (the engine-inputs cost lines; task-79, joined task-208 by RR-0942; lane mcrecords79), prereg 2, round 262 (claimed in ~/Buildo-scratch/ids/round-262). Committed ALONE with the task file and the panel record, directly before the red tests and the code commit. The code commit adds 16 scenario cost lines to SCENARIO_COST_LINES (scripts/lib/parcel-cost.js) and migration 343 as a FILE (16 parcel_cost_lines rows, an operator DB job, claimed in ~/Buildo-scratch/ids/mig-343): Part A, Option 5 (RR-0932, RR-0937, RR-0938), the house on main_gfa_with_suite_sqm and the garden suite on suite_gfa_sqm for each of the three garden-suite types; Part R, Option 7 (RR-0940, RR-0942, RR-0944), the six renovation costs, no new-basement line; Part H, the other roof form of Options 3 and 4 (RR-0631, RR-0794). Zero scorer moves: no file under scripts/seeds/bylaw or scripts/analysis/bylaw and not docs/reference/bylaw-layer2-input.json moves, so no evaluator_version or table_version move. Expected cost-step moves: the cost key src/tests/fixtures/cost/golden-25-cost-key.json is byte-equal (125 key lines, 53 unpriced); on the 25 golden lots every new line is not_evaluated:no_area_row (25 x 16 = 400 lines, no stored row in the fixture); every renovation line states no_area_row on every lot until the owner record of task-97 exists; until migration 343 is applied a line whose area row is computed states no_rate_line and never halts the step. Prices are computed at each open by task-277 and are not stored (P9, RR-0934). Every CoA total is copied by script from prereg-MF-128-1.json (round 259, the newest prereg on this tip).",
+ "schema": "coa-round-prereg-v1",
+ "round": 262,
+ "task": "MB-94",
+ "increment": 5,
+ "rules": [
+  "M-67"
+ ],
+ "rulings": [
+  "RR-0937 (MD:4891): the house cost box and the garden suite cost box; the field names validated from the report; no house plus suite total yet",
+  "RR-0938 (MD:4896): Option 6 laneway pricing is the same (owed at MB-107 build; no laneway type or Layer 3 row exists)",
+  "RR-0940 (MD:4908): include Option 7; Option 8 waits",
+  "RR-0942 (MD:4917): \"1. yes\", task-208 joined into task-79",
+  "RR-0944 (MD:4930): the six renovation costs: back, back and up, expand envelope, gut job, basement reno, basement underpinning; disregard new basement",
+  "RR-0943 (MD:4922): the capture and the sameness check deferred",
+  "RR-0631 (MD:3230): engine price all options and options within options"
+ ],
+ "plan_ref": "backlog task-79 Implementation Plan (PLAN-79-v5, plan review round 1 and its fold check); docs/reports/reviews/task-79/GROUNDER-PLAN.md, TRIAGE-PLAN.md, FOLD-CHECK.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_lines": {
+  "A": [
+   "scenario:detached_house_garden_suite/main_gfa_with_suite_sqm",
+   "scenario:detached_house_garden_suite/suite_gfa_sqm",
+   "scenario:detached_houseplex_garden_suite/main_gfa_with_suite_sqm",
+   "scenario:detached_houseplex_garden_suite/suite_gfa_sqm",
+   "scenario:house_with_secondary_suite_garden_suite/main_gfa_with_suite_sqm",
+   "scenario:house_with_secondary_suite_garden_suite/suite_gfa_sqm"
+  ],
+  "R": [
+   "scenario:renovation_addition/reno_back_gfa_m2",
+   "scenario:renovation_addition/reno_addition_gfa_m2",
+   "scenario:renovation_expand/reno_expand_gain_m2",
+   "scenario:renovation_interior/reno_existing_gfa_m2",
+   "scenario:renovation_basement_finish/reno_basement_finish_m2",
+   "scenario:renovation_basement_underpinned/reno_basement_underpinned_m2"
+  ],
+  "H": [
+   "scenario:detached_houseplex/gfa_flat_m2",
+   "scenario:detached_houseplex/gfa_pitched_m2",
+   "scenario:house_with_secondary_suite/gfa_flat_m2",
+   "scenario:house_with_secondary_suite/gfa_pitched_m2"
+  ]
+ },
+ "expected_tests": [
+  "C2 red, C3 green: src/tests/parcel-cost-scenario.logic.test.ts (G1-G7, R1-R8, H1-H3, the section 5 lock, the structural lock, the reshaped key test, the COST-9 and status parity re-pins)",
+  "src/tests/compute-parcel-cost-scenario.logic.test.ts (SCENARIO_ROWS 21 in order, the refused count re-pin)"
+ ],
+ "expected_other_moves": [
+  "docs/reference/maxbld-report-field-inventory.json and .md: the parcel-cost.js sha line only",
+  "the 29 step assessment reports: row 1 (migrations) moves once; the compute_parcel_cost_estimates report may move its code-fingerprint row",
+  "docs/specs/01-pipeline/88_parcel_cost_model.md: one dated note"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line moves; floors-172.json unchanged",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version; every golden and oracle file, the cost key byte-equal"
+}
