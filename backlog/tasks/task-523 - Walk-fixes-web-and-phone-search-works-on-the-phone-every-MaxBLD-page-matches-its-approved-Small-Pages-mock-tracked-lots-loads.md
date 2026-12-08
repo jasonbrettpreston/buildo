@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-07T20:35:00Z'
-updated_date: '2026-12-08T00:38:00Z'
+updated_date: '2026-12-08T00:46:00Z'
 labels:
   - LANE-PHONE
   - McFrontend
@@ -112,20 +112,20 @@ Files: backlog/tasks/task-523 - Walk-fixes-web-and-phone-search-works-on-the-pho
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-523-v5: PLAN-523-v4 with plan review round 1 folded. Every confirmed finding of Sonnet-Rule-P523 (docs/reports/reviews/task-523/GROUNDER-PLAN.md: 43 confirmed, 10 rejected) is folded as its fold list F1 to F28 rules. Nothing rejected is folded.
+PLAN-523-v6: PLAN-523-v5 with the fold-check edits E1 to E6 applied (C3 and C4 land as one Account commit). v5 was PLAN-523-v4 with plan review round 1 folded: every confirmed finding of Sonnet-Rule-P523 (docs/reports/reviews/task-523/GROUNDER-PLAN.md: 43 confirmed, 10 rejected) is folded as its fold list F1 to F28 rules. Nothing rejected is folded.
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
-1: applies for strings. C3 (mobile_parcel_account strings) and C4 (web_account strings) each move the S-sbind string count pinned at surface-conformance.logic.test.ts:294 and surface-validate.logic.test.ts:111; each commit re-pins both from a surface-validate --check run on its own tree, with a dated comment that keeps the prior pin. The golden count (148) holds, so accountScreens.golden.test.ts:72 and search-reports-left.logic.test.ts:99 hold.
+1: applies, in the one Account commit (C3 and C4 land together, see C3): it moves the S-sbind string count pinned by the string 'S-sbind ok (26 surfaces, 674 strings)' in surface-conformance.logic.test.ts and by the stdout in surface-validate.logic.test.ts:111, and re-pins both from a surface-validate --check run on its own tree, with a dated comment that keeps the prior pin. The golden count (148) holds, so accountScreens.golden.test.ts:72 and search-reports-left.logic.test.ts:99 hold.
 2: applies, every generated output is on the Files line with its writer: search-golden-capture.ts, opening-golden-capture.ts, account-golden-capture.ts, emit-mobile-surfaces.mjs, the surface-goldens.ts one-line caller, brand-images.ts --write and generate-surface-registry.mjs --write (C1-C5).
 3: applies, every commit message names its rows in words, carries no M-n, LC-n, R-XX, INV-n, BOOT-1 or FE id, and ends "Task: task-523".
-4: applies, cites were read at f5bc0c0c8 and hold at 4fb0d2764. git diff --stat f5bc0c0c8 4fb0d2764 over every file of the v4 Files line and every v4 base file is empty. Of the files the folds add, only surface-conformance.logic.test.ts changed (the task-518 fold, its lines 47-52); its :294 cite was read at 4fb0d2764. Two running lanes touch files this card also changes. mcreport522 (task-522) edits src/tests/surfaces/surface-conformance.logic.test.ts (a dated staging comment on the :294 line; its pin is measured, not moved). mcrecords502 (task-502) regenerates docs/reports/generated/127-surface-registry.md and 127-surface-review-queue.md. No lane merges another lane's branch: each commit here measures and regenerates at its own base. Whichever of task-522, task-502 and task-523 folds later merges the board tip first, keeps both dated comments on the :294 line, re-measures with surface-validate --check, sets the pin to the measured value with a new dated comment, and regenerates the two pages with generate-surface-registry.mjs --write. task-518 is folded, so its read-stored.ts is no longer a running lane's file; it stays uncited.
-5: applies, C3 and C4 change page-table rows (static-page.json screens.mobile_parcel_account and pages.web_account); their slice, their 7+7 goldens and the census shards are regenerated or edited to equal their descriptors; no response fixture or landing sample reads them.
+4: applies, cites were read at f5bc0c0c8 and hold at 4fb0d2764. git diff --stat f5bc0c0c8 4fb0d2764 over every file of the v4 Files line and every v4 base file is empty. Of the files the folds add, only surface-conformance.logic.test.ts changed (the task-518 fold, its lines 47-52); it is named by its quoted pin string and never by a line cite, because mcreport522 is changing it (Spec 137 section 7.6 trap 4). Two running lanes touch files this card also changes. mcreport522 (task-522) edits src/tests/surfaces/surface-conformance.logic.test.ts (a dated staging comment on its S-sbind pin line; its pin is measured, not moved). mcrecords502 (task-502) regenerates docs/reports/generated/127-surface-registry.md and 127-surface-review-queue.md. No lane merges another lane's branch: each commit here measures and regenerates at its own base. Whichever of task-522, task-502 and task-523 folds later merges the board tip first, keeps both dated comments on the pin line, re-measures with surface-validate --check, sets the pin to the measured value with a new dated comment, and regenerates the two pages with generate-surface-registry.mjs --write. task-518 is folded, so its read-stored.ts is no longer a running lane's file; it stays uncited.
+5: applies, the one Account commit (C3 and C4) changes page-table rows (static-page.json screens.mobile_parcel_account and pages.web_account); their slice, their 7+7 goldens and the census shards are regenerated or edited to equal their descriptors; no response fixture or landing sample reads them.
 6: not applicable, no non-test file is added under a client component glob: every change edits an existing file, and the only new files are red-evidence text.
 7: applies, "Tests turned red and pins" lists every pin found by grep, and each is re-pinned in its commit.
 8: applies, every value has a named source that holds once its read answers: the pill and the Account plan rows read GET /api/parcels/entitlement (useParcelLookup.ts:354); the phone Email comes from the auth store user (authStore.ts:285; set at sign-in; not persisted, :192); the phone Tracked Lots row reads the served count of GET /api/parcels/tracked (tracked/types.ts:46) through the existing useTrackedLots; the web tracked_count is read server-side at render; safeTop and bottomPadding 0 are static constants.
 9: applies, the mobile golden copies are written only by emit-mobile-surfaces.mjs, the web goldens only by surface-goldens.ts, the splash PNG only by brand-images.ts, and the two registry pages only by generate-surface-registry.mjs.
 10: applies, the Files list is written once, in the Description.
-11: applies, each red-evidence file is written once by its commit; review round records are written by the review tool once, last.
+11: applies, each red-evidence file is written once by its commit (the one Account commit writes account-red.txt and web-account-red.txt, both saved before the code); review round records are written by the review tool once, last.
 12: applies, see "Layout at 375 px and tablet".
 13: applies, copy sources: the pill copy is unchanged (ruled MORNING-DECISIONS.md:1218); the new Account labels are the mock's words (account.html:263-282); the payment-failed line is the mock's state 4 text; no_plan keeps "This account has no active plan yet.".
 14: not applicable, task-523 has had no earlier fold, so no F-numbered item was carried to it.
@@ -137,7 +137,7 @@ Head the cites hold at: 4fb0d2764d54814ed81544c69b15938762b44d0d (wf2/board). Th
 Search crash:
 - The open box gains shadow-report-card only when the drop-down opens (SearchBinding.tsx:83; parcelSearch.ts:269, :271).
 - NativeWind's shadow utility sets --tw-shadow-color (mobile/node_modules/nativewind/src/tailwind/shadows.ts:66-67).
-- A variable first set after the first render takes the "variables" upgrade. In development its printUpgradeWarning (render-component.js:78-81, :120-135) walks the props into the LinkingContext default getter, which throws (expo-router/build/react-navigation/native/LinkingContext.js:60-63).
+- A variable first set after the first render takes the "variables" upgrade. In development, its printUpgradeWarning (render-component.js:78-81, :120-135) walks the props into the LinkingContext default getter, which throws (expo-router/build/react-navigation/native/LinkingContext.js:60-63).
 - This matches phone-metro.log:246-358 (render-component.js:81 under SurfaceRenderer.tsx:241).
 - The fix: the mock's closed shadow sh-1 (search.html:41; tailwind report-small, mobile/tailwind.config.js:67), so the variable is set on the first render.
 
@@ -245,11 +245,11 @@ RR-0889 (web):
 - Landing (1) and (2): not in this card (task-345, task-518, task-522).
 - Sign in:
   - (1) Tab header: C5.
-  - (2) Not multi-coloured: no change. The wordmark is already two-tone as the mock (LoginForm.tsx:386).
-  - (3) Font: no change. Already Inter 600 12/16 .14em (LoginForm.tsx:387).
-  - (4) Positioning: no change. The left axis as the mock (login.html:172).
-  - (5) "Or": no change. Centred between rules as the mock (LoginForm.tsx:378; login.html:170-171).
-  - (6) Space before Create account: no change. 8 px as the mock (LoginForm.tsx:384; login.html:167).
+  - (2) Not multi-coloured: no change. The wordmark is already two-tone, as in the mock (LoginForm.tsx:386).
+  - (3) Font: no change. It is already Inter 600 12/16 .14em (LoginForm.tsx:387).
+  - (4) Positioning: no change. It sits on the left axis, as in the mock (login.html:172).
+  - (5) "Or": no change. It is centred between rules, as in the mock (LoginForm.tsx:378; login.html:170-171).
+  - (6) Space before Create account: no change. It is 8 px, as in the mock (LoginForm.tsx:384; login.html:167).
   - (7) Footer: no change. Version 7 draws it on the left axis (login.html:172), which RR-0907 accepted.
   - "The right page": yes, the MaxBLD page (host-policy.ts:43).
 - Create account:
@@ -269,12 +269,12 @@ RR-0890 (phone):
 - Tracked Lots error: not in this card (RR-0917); owed on a later card.
 
 Walk machine notes:
-- On the walk machine the Tracked Lots row is absent on phone and web until migration 335 is applied (the walk database lacks it).
+- On the walk machine, the Tracked Lots row is absent on phone and web until migration 335 is applied (the walk database lacks it).
 - Email is null on the first frame after a cold boot and may appear after first paint.
 - The Tracked Lots row may appear after its retried read.
 - The phone tracked read failure is logged the way the web's is.
 
-### Commits in order (each a test-and-code commit; the red run is saved before the code change)
+### Commits in order (each a test-and-code commit, C3 and C4 together as one; the red run is saved before the code change)
 
 Step 0 (no commit, before C1): the screen-by-screen list in ~/Buildo-scratch/lanes-20261207/mcphone523/screen-list/.
 - Every changed page, on the phone at 375 (simulator) and on the web at 375 and 1440, each beside its frame.
@@ -348,6 +348,7 @@ C2, splash and Connecting (phone).
   - A native rebuild is needed for the PNG to show.
 
 C3, phone Account.
+C3 and C4 land as one commit. The web Account reads the phone content table (maxbld-account.ts:73, :169-170; fillPhone throws on a missing key), and SV-SBIND refuses an orphan content key (screen-checks.mjs:404), so the old phone keys cannot outlive the phone parts that read them. Both red runs are saved before the code, and the commit message names both pages in words. C3 and C4 stay as labels for the two halves of that one commit.
 - Red:
   - accountScreens.golden.test.ts, the hit tree in order:
     - a bar titled account.title;
@@ -371,26 +372,26 @@ C3, phone Account.
     - with the new style keys absent, every Semi, Wall and Opening golden is byte-identical.
   - pageProblems learns rows, with planted cases (a rows item with an unknown content key; one with a value outside ACCOUNT_VALUE_NAMES), each giving a finding (page-arm.logic.test.ts).
   - accountPage.behaviour.test.tsx: the screen passes the session email and the tracked read.
-  - surface-conformance.logic.test.ts:294 and surface-validate.logic.test.ts:111: the S-sbind string count re-pinned from a surface-validate --check run, with a dated comment keeping the prior pin.
+  - surface-conformance.logic.test.ts (the 'S-sbind ok' pin, found by grep at the build head, no line cite) and surface-validate.logic.test.ts:111: the S-sbind string count re-pinned from a surface-validate --check run, with a dated comment keeping the prior pin.
   - Saved to account-red.txt.
 - Green:
   - static-page.schema.json: screen_rows in the screens oneOf (beside :802-805).
   - static-page.json screens.mobile_parcel_account: the sections above.
-  - Content: account.plan.resets and the current account.plan.used text stay in C3, because the web Account reads both through the shared phone table (maxbld-account.ts:73, :169-170) and fillPhone throws on a missing key. C3 adds the new row keys beside them (Profile, Email, Plan, Current period ends, "{date}", Reports used, "{used} of {limit}", Tracked Lots, Help & legal, the payment-failed line of account.html state 4). C4 deletes the two old keys in the same commit that moves the web reads.
-  - mobile_parcel_account.descriptor.json: contract_ref + '/api/parcels/tracked'; the derived email deviation.
-  - contract_parcels_tracked.descriptor.json: sharing.surfaces and consumers + mobile_parcel_account. sharing.answer and sharing.why name the Account as a reader of the count field only, and say the row is left out while the read loads or fails. The census copy at census/contracts.json matches.
+  - Content: the new row keys (Profile, Email, Plan, Current period ends, "{date}", Reports used, "{used} of {limit}", Tracked Lots, Help & legal, the payment-failed line of account.html state 4) are added, and account.plan.used and account.plan.resets are deleted, in this commit; the web reads move to the new keys in the same commit (C4 Green).
+  - mobile_parcel_account.descriptor.json: contract_ref gains '/api/parcels/tracked'; the derived email deviation.
+  - contract_parcels_tracked.descriptor.json: sharing.surfaces and consumers gain mobile_parcel_account. sharing.answer and sharing.why name the Account as a reader of the count field only, and say the row is left out while the read loads or fails. The census copy at census/contracts.json matches.
   - PageTableBinding.tsx:
     - case 'rows';
     - a bar title from content;
     - the text and danger looks as optional style keys on the existing ButtonRow.
   - AccountBinding.tsx:
     - flags past_due (a new name on ACCOUNT_FLAG_NAMES), tracked and email;
-    - ACCOUNT_VALUE_NAMES + email.
+    - ACCOUNT_VALUE_NAMES gains email.
   - lotMap.ts: the row and button classes from mock .rows, .sec-h, .btn.g and .btn.d (account.html:82, :129-130), as new keys with no edit of an existing LOT_MAP_LAYOUT key. The 32 section gap is pinned.
   - account.tsx: reads the existing useTrackedLots and the session email.
   - account.situations.json: hit gains email and the tracked count.
-  - census/mobile-product.json (mobile_parcel_account :5892; its text at :6023-6030 and :6150 rewritten), census/contracts.json (contract_parcels_tracked :23446 and its sharing text) and census/web-product.json (web_account :7535, in C4) are edited to equal their descriptors. generate-surface-registry.mjs --write then regenerates docs/reports/generated/127-surface-registry.md and 127-surface-review-queue.md in the same commit.
-  - scripts/surfaces/_schema/bindings.json: non_display_keys gains the new style keys, with a dated note.
+  - Census and registry pages: census/mobile-product.json (mobile_parcel_account :5892; its text at :6023-6030 and :6150 rewritten), census/contracts.json (contract_parcels_tracked :23446 and its sharing text) and census/web-product.json (web_account :7535, in C4) are edited to equal their descriptors. generate-surface-registry.mjs --write then regenerates docs/reports/generated/127-surface-registry.md and 127-surface-review-queue.md in the same commit.
+  - scripts/surfaces/_schema/bindings.json: non_display_keys gains only the prop names SV-SBIND reports on the regenerated Account goldens (measured with surface-validate --check, not predicted), with a dated note naming them.
   - scripts/surfaces/screen-checks.mjs: pageProblems checks rows items.
   - Regenerate: account-golden-capture.ts --write, emit-mobile-surfaces.mjs --write.
   - fe.31 reading (the planner's reading, not an operator sentence):
@@ -414,15 +415,14 @@ C4, web Account.
   - All four acts still post to signOut, managePlan, paymentMethods and invoices (forms, no href, no anchor).
   - web-subscribe.ui.test.tsx:344-355: the plan dl is pinned to plan_name, current period end, reports used and tracked_count; the profile dl stays email; the VALUES objects use the new keys.
   - static-web-binding.ui.test.tsx:372, :379, :466-492: the same re-pin, plus a miss case with no count rows.
-  - surface-conformance.logic.test.ts:294 and surface-validate.logic.test.ts:111: the S-sbind string count re-pinned from a surface-validate --check run, with a dated comment keeping the prior pin.
   - Saved to web-account-red.txt.
 - Green:
   - maxbld-account.ts:
     - ACCOUNT_READS (:47) replaces count_line and reset_line (:169-170, using fillPhone :76 with the new phone keys) with reports_used, period_end and tracked_count;
     - :171 passes counted as values.reports_used !== undefined, not values.count_line; past_due stays partial, expired stays miss;
-    - account.plan.used and account.plan.resets are deleted from the phone content file in this commit.
+    - the two old phone keys are already deleted in this commit's content step.
   - src/lib/parcels/tracked.ts: countTrackedLots(db, uid), a COUNT over user_tracked_lots. Nothing on the Tracked Lots page changes.
-    - countTrackedLots(db, uid) counts the session uid's user_tracked_lots rows. With the primary key (user_id, parcel_id) and the parcels foreign key (migration 335 :21-26), COUNT(*) equals the phone's lots.length; no DISTINCT.
+    - It counts the session uid's user_tracked_lots rows. With the primary key (user_id, parcel_id) and the parcels foreign key (migration 335 :21-26), COUNT(*) equals the phone's lots.length; no DISTINCT.
     - uid is session.uid from account/page.tsx:27.
     - A throw leaves the row out and is logged as logError(TAG, err, { read: 'tracked_count', uid }) (the form at maxbld-account.ts:164); the email is never in the context.
   - static-page.json pages.web_account, web_account.content.json and its descriptor; census/web-product.json (web_account :7535) edited to equal it, and the two registry pages regenerated.
@@ -452,7 +452,7 @@ C5, web pages and close-out.
 ### Size
 One card in two review parts (Spec 137:209):
 - part 1 is C1 and C2 (search, splash, Connecting);
-- part 2 is C3, C4 and C5 (Account and web pages).
+- part 2 is the Account commit (C3 and C4) and C5 (Account and web pages).
 The range is measured with backlog-brief --review-diff at output review. If a part exceeds about 80,000 characters, the answer is the once-per-card size ruling asked at that time (the RR-0916 form), not a third part. The 31 hours stay UNVERIFIED.
 
 ### Tests turned red and pins found by grep (each re-pinned in its commit)
@@ -466,7 +466,7 @@ The range is measured with backlog-brief --review-diff at output review. If a pa
 - src/tests/surfaces/web-account.logic.test.ts:182, :202, :280-286 (the count_line and reset_line reads).
 - src/tests/surfaces/web-subscribe.ui.test.tsx:344-355.
 - src/tests/surfaces/static-web-binding.ui.test.tsx:372, :379, :466-492.
-- src/tests/surfaces/surface-conformance.logic.test.ts:294 and surface-validate.logic.test.ts:111 (C3 and C4).
+- src/tests/surfaces/surface-conformance.logic.test.ts (the 'S-sbind ok' pin, found by grep at the build head, no line cite) and surface-validate.logic.test.ts:111 (the Account commit).
 - src/tests/surfaces/page-arm.logic.test.ts.
 - Every golden test over the regenerated goldens.
 - Related runs kept green: wallScreens, lotMapScreens, semiQuestionScreens and trackedScreens golden tests, and mobile/__tests__/fixtures/lotMap.situations.json; parcelSearchMatch.test.ts:512-514; host-policy.logic.test.ts:414; web-daylight.logic.test.ts:57 and :111-113; web-landing.logic.test.ts:474.
@@ -497,7 +497,7 @@ The range is measured with backlog-brief --review-diff at output review. If a pa
 - The phone Tracked Lots row for no_plan, expired and cancelled_pending_deletion. A named departure from account.html:380 (RR-0917: no new source); GET /api/parcels/tracked answers 403 for these accounts.
 - A second confirm-password box (ruled RR-0913: one Password box with Show, create-account.html:268).
 - Full name on Account (edit, Save, "Name saved") on phone and web. Owed on a later Account card, which the orchestrator opens (none exists yet), unless the operator rules it in; see the optional block. RR-0918 did not name it.
-- The Monthly extra-report limit row. Not built, left off as the default pending the operator, on the terms set out at phone element 9 and web element 6: neither RR-0586 nor RR-0589 names this row; RR-0639 (b) is still open; no route serves entitlements.overage_cap and the mock value states a charge. It is owed on the later Account card with Full name and Notifications; a yes there adds one row on phone and web and a read of overage_cap.
+- The Monthly extra-report limit row. Not built, left off as the default pending the operator, on the terms set out at phone element 9 and web element 6: neither RR-0586 nor RR-0589 names this row; RR-0639 (b) is still open; no route serves entitlements.overage_cap; and the mock value states a charge. It is owed on the later Account card with Full name and Notifications. A yes there adds one row on phone and web and a read of overage_cap.
 - The phone plan-name row (RR-0523 Q5 A).
 - The Notifications row on phone and web (RR-0498 item 3; MF-59).
 - The web Lookup and Tracked Lots header links: a named departure (maxbld-web.ts:22; RR-0917), not an RR-0587 ruling.
@@ -519,7 +519,7 @@ The range is measured with backlog-brief --review-diff at output review. If a pa
   - a security test;
   - the account content, descriptor and goldens again;
   - a contract descriptor for the new read;
-  - PageTableBinding.tsx, StaticBinding.tsx, maxbld-account.ts;
+  - PageTableBinding.tsx, StaticBinding.tsx and maxbld-account.ts;
   - mobile/app/(auth)/sign-up.tsx and src/lib/supabase/maxbld-actions.ts, if the key is unified.
 - Seats: a security seat (a personal-data read and write) and the Regression Guardian.
 - Hours: about 12 (UNVERIFIED).
@@ -616,4 +616,31 @@ Kept whole, with text appended:
 - F26: C4 gains the countTrackedLots sentence (key, uid, log form).
 - F27: a Size section is added.
 - F28: the Files line additions, as listed in F3 to F9 and F17.
+
+DATED NOTE 2026-12-07 night (board record by the orchestrator): PLAN-523-v6 posted: the grounder's fold check on the v5 text upheld two of the planner's objections and found trap 1 out of gate form; its edits E1 to E6 are applied and nothing else (the phone and web Account halves land as one commit; the conformance pin is named by its quoted string, not a line). No question for the operator. Next: the grounder's re-check, triage, round record and fold check on this text. The planner's REPLACED list for this pass follows, placed as handed back.
+
+REPLACED (this pass only; the base is v5 as posted at bce419d36)
+
+- E1. Trap 1, "1: applies for strings. C3 (mobile_parcel_account strings) and C4 (web_account strings) each move the S-sbind string count pinned at surface-conformance.logic.test.ts:294 and surface-validate.logic.test.ts:111; each commit re-pins both from a surface-validate --check run on its own tree, with a dated comment that keeps the prior pin. The golden count (148) holds, so accountScreens.golden.test.ts:72 and search-reports-left.logic.test.ts:99 hold.", was replaced by the E1 text, "1: applies, in the one Account commit (C3 and C4 land together, see C3): …".
+- E2. In trap 4:
+  - "its :294 cite was read at 4fb0d2764." was replaced by "it is named by its quoted pin string and never by a line cite, because mcreport522 is changing it (Spec 137 section 7.6 trap 4)."
+  - "(a dated staging comment on the :294 line; its pin is measured, not moved)" was replaced by "(a dated staging comment on its S-sbind pin line; its pin is measured, not moved)".
+  - "keeps both dated comments on the :294 line" was replaced by "keeps both dated comments on the pin line".
+- E3. "surface-conformance.logic.test.ts:294 and surface-validate.logic.test.ts:111: the S-sbind string count re-pinned from a surface-validate --check run, with a dated comment keeping the prior pin." (C3 Red) was replaced by "surface-conformance.logic.test.ts (the 'S-sbind ok' pin, found by grep at the build head, no line cite) and surface-validate.logic.test.ts:111: the S-sbind string count re-pinned from a surface-validate --check run, with a dated comment keeping the prior pin."
+- E3. The same bullet in C4 Red was deleted.
+- E3. "src/tests/surfaces/surface-conformance.logic.test.ts:294 and surface-validate.logic.test.ts:111 (C3 and C4)." (Tests turned red) was replaced by "src/tests/surfaces/surface-conformance.logic.test.ts (the 'S-sbind ok' pin, found by grep at the build head, no line cite) and surface-validate.logic.test.ts:111 (the Account commit)."
+- E4. The C3 Green content bullet, "Content: account.plan.resets and the current account.plan.used text stay in C3, because the web Account reads both through the shared phone table (maxbld-account.ts:73, :169-170) and fillPhone throws on a missing key. C3 adds the new row keys beside them (Profile, Email, Plan, Current period ends, "{date}", Reports used, "{used} of {limit}", Tracked Lots, Help & legal, the payment-failed line of account.html state 4). C4 deletes the two old keys in the same commit that moves the web reads.", was replaced by the E4 content text.
+- E4. In C4 Green, "account.plan.used and account.plan.resets are deleted from the phone content file in this commit." was replaced by "the two old phone keys are already deleted in this commit's content step."
+- E5. "scripts/surfaces/_schema/bindings.json: non_display_keys gains the new style keys, with a dated note." was replaced by "scripts/surfaces/_schema/bindings.json: non_display_keys gains only the prop names SV-SBIND reports on the regenerated Account goldens (measured with surface-validate --check, not predicted), with a dated note naming them."
+- E6. The heading "### Commits in order (each a test-and-code commit; the red run is saved before the code change)" was replaced by "### Commits in order (each a test-and-code commit, C3 and C4 together as one; the red run is saved before the code change)".
+- Kept consistent with "one Account commit" (E1/E4):
+  - Trap 5, "5: applies, C3 and C4 change page-table rows (static-page.json screens.mobile_parcel_account and pages.web_account); their slice, their 7+7 goldens and the census shards are regenerated or edited to equal their descriptors; no response fixture or landing sample reads them.", was replaced by "5: applies, the one Account commit (C3 and C4) changes page-table rows (…); …" (the rest unchanged).
+  - In the Size section, "part 2 is C3, C4 and C5 (Account and web pages)." was replaced by "part 2 is the Account commit (C3 and C4) and C5 (Account and web pages)."
+  - The plan header, "PLAN-523-v5: PLAN-523-v4 with plan review round 1 folded. Every confirmed finding of Sonnet-Rule-P523 (docs/reports/reviews/task-523/GROUNDER-PLAN.md: 43 confirmed, 10 rejected) is folded as its fold list F1 to F28 rules. Nothing rejected is folded.", was replaced by "PLAN-523-v6: PLAN-523-v5 with the fold-check edits E1 to E6 applied (C3 and C4 land as one Account commit). v5 was PLAN-523-v4 with plan review round 1 folded: …" (the rest unchanged).
+
+Appended (no sentence replaced):
+- E4. The paragraph at the top of the C3 section, as given ("C3 and C4 land as one commit. … names both pages in words."), plus one sentence for the labels: "C3 and C4 stay as labels for the two halves of that one commit."
+- Trap 11: "(the one Account commit writes account-red.txt and web-account-red.txt, both saved before the code)" was inserted after "each red-evidence file is written once by its commit".
+
+Not changed: the Description, the Files line, the Acceptance lines, the Questions line, and every other v5 sentence. Traps 2, 7 and 9 name no C3 or C4 separately and are unchanged. The acceptance line "Each commit carries its red evidence…" still holds with the Account commit carrying two files.
 <!-- SECTION:NOTES:END -->
