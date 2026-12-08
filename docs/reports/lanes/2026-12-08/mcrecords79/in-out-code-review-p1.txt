@@ -1,0 +1,748 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:696ab6db9e7972ac627196ab01427e124157bfe2f8c658973ef1b73cbf995975 part 1 of 1 chunk 1 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-field-inventory.json","docs/reference/maxbld-report-field-inventory.md","docs/reports/2026-08-25-pilot1-assert-schema-assessment.md","docs/reports/2026-08-25-pilot2-load-ravines-assessment.md","docs/reports/2026-08-27-pilot3-link-massing-assessment.md","docs/reports/2026-08-28-pilot4-link-wsib-assessment.md","docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md","docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md","docs/reports/2026-08-30-pilot7-link-parcels-assessment.md","docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md","docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md","docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md","docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md","docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md","docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md","docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md","docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md","docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md","docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md","docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md","docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md","docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md","docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md","docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md","docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md","docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md","docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md","docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md","docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md","docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md","docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md","docs/reports/panels/MB-94.json","docs/specs/01-pipeline/88_parcel_cost_model.md","migrations/343_mb86_scenario_cost_lines_inc5_inc6.sql","scripts/analysis/bylaw-validation/coa-expected/prereg-MB-94-2.json","scripts/lib/parcel-cost.js","src/tests/compute-parcel-cost-scenario.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/maxbld-report-field-inventory.json b/docs/reference/maxbld-report-field-inventory.json
+index f00bc6ccdc273bb4be04c15e9ed1faaf580395ef..e013e17953720d8dc4b119797a4c133566ddcce1 100644
+--- a/docs/reference/maxbld-report-field-inventory.json
++++ b/docs/reference/maxbld-report-field-inventory.json
+@@ -170,7 +170,7 @@
+     },
+     {
+       "path": "scripts/lib/parcel-cost.js",
+-      "sha256": "88d27d0a94f1dcbc"
++      "sha256": "63749efe12069c27"
+     },
+     {
+       "path": "scripts/lib/zoning-precedence.js",
+diff --git a/docs/reference/maxbld-report-field-inventory.md b/docs/reference/maxbld-report-field-inventory.md
+index 199fd51ceeb77566d9aadba29ebf69d4f152aa38..8b479c9cc9c5b5ca861880492ce11b21644601b3 100644
+--- a/docs/reference/maxbld-report-field-inventory.md
++++ b/docs/reference/maxbld-report-field-inventory.md
+@@ -101,7 +101,7 @@ none
+ - `scripts/lib/compute/enrich-parcels.js` sha256 `8e76004b9bef01de`
+ - `scripts/lib/max-build.js` sha256 `b4d23240936fa986`
+ - `scripts/lib/optimal-config.js` sha256 `f23bdac70e822673`
+-- `scripts/lib/parcel-cost.js` sha256 `88d27d0a94f1dcbc`
++- `scripts/lib/parcel-cost.js` sha256 `63749efe12069c27`
+ - `scripts/lib/zoning-precedence.js` sha256 `e16e85624e597d70`
+ - `scripts/seeds/bylaw/vocab.json` sha256 `b4ec1e907197f848`
+ - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
+diff --git a/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md b/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
+index 9c4eb51a25ea3faff07d7901d65d6cd3ef864fbe..b032dadc6e8ad1b9c791871e31ffcfa0cc3d50a0 100644
+--- a/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
++++ b/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
+@@ -474,7 +474,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_schema | PASS | min_migration=41 <= migrations count=323 |
++| 1 | assert_schema | PASS | min_migration=41 <= migrations count=324 |
+ | 2 | assert_schema | PASS | 3 declared, missing from seeds: none |
+ | 3 | assert_schema | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_schema | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md b/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
+index c8a3ebcf01d12c4c14c393b4defdd742dc985ffc..fff9a3a6c898cae204f27df65f2fa74b1cc2b66c 100644
+--- a/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
++++ b/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
+@@ -493,7 +493,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_ravines | PASS | min_migration=167 <= migrations count=323 |
++| 1 | load_ravines | PASS | min_migration=167 <= migrations count=324 |
+ | 2 | load_ravines | PASS | 9 declared, missing from seeds: none |
+ | 3 | load_ravines | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_ravines | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-27-pilot3-link-massing-assessment.md b/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
+index c6252456cac74373fbf095e8fe63b3b03a1126c5..d75fa93256eb5bcb15176e14b519bcc52614b8c1 100644
+--- a/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
++++ b/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
+@@ -544,7 +544,7 @@ Plan `.cursor/wf2_link_massing_nonzero_close_active_task.md` (operator-approved
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_massing | PASS | min_migration=81 <= migrations count=323 |
++| 1 | link_massing | PASS | min_migration=81 <= migrations count=324 |
+ | 2 | link_massing | PASS | 10 declared, missing from seeds: none |
+ | 3 | link_massing | PASS | retired=1 overlap-with-declared=none |
+ | 7 | link_massing | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md b/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
+index 7eea5050c6293f122332c6e9fb44d532ccfd18cd..6bf7bae2b31c3fbeb507eadc4bb5e3aa017340f7 100644
+--- a/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
++++ b/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
+@@ -748,7 +748,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_wsib | PASS | min_migration=240 <= migrations count=323 |
++| 1 | link_wsib | PASS | min_migration=240 <= migrations count=324 |
+ | 2 | link_wsib | PASS | 10 declared, missing from seeds: none |
+ | 3 | link_wsib | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_wsib | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md b/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
+index 4790cd091de4216a9e1206b1c5bdcf84517e06eb..beb373eb5379b44f5564a9eab177208f0e6fbd84 100644
+--- a/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
++++ b/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
+@@ -746,7 +746,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcel_addresses | PASS | min_migration=159 <= migrations count=323 |
++| 1 | link_parcel_addresses | PASS | min_migration=159 <= migrations count=324 |
+ | 2 | link_parcel_addresses | PASS | 7 declared, missing from seeds: none |
+ | 3 | link_parcel_addresses | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcel_addresses | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md b/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
+index 8fabe3253dc8dba35bb7950f4e1fe86704d5cbe0..d8237074eb1820c378ed5117b62f25037fafd292 100644
+--- a/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
++++ b/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
+@@ -1394,7 +1394,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | compute_centroids | PASS | min_migration=16 <= migrations count=323 |
++| 1 | compute_centroids | PASS | min_migration=16 <= migrations count=324 |
+ | 2 | compute_centroids | PASS | 3 declared, missing from seeds: none |
+ | 3 | compute_centroids | PASS | retired=0 overlap-with-declared=none |
+ | 7 | compute_centroids | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md b/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
+index 6c5e2dfb3ddd089dc8a4719b032a20e7bd59d6b6..81551bc20226a4961c12cdd2e41e5b183017afa8 100644
+--- a/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
++++ b/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
+@@ -2333,7 +2333,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcels | PASS | min_migration=12 <= migrations count=323 |
++| 1 | link_parcels | PASS | min_migration=12 <= migrations count=324 |
+ | 2 | link_parcels | PASS | 8 declared, missing from seeds: none |
+ | 3 | link_parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcels | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md b/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
+index e11fc0b07880e8ece883cfbbafce7701fc1f6c50..2fe00d20d8d48390942482d040d746fe86385a57 100644
+--- a/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
++++ b/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
+@@ -788,7 +788,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | refresh_snapshot | PASS | min_migration=15 <= migrations count=323 |
++| 1 | refresh_snapshot | PASS | min_migration=15 <= migrations count=324 |
+ | 2 | refresh_snapshot | PASS | 10 declared, missing from seeds: none |
+ | 3 | refresh_snapshot | PASS | retired=0 overlap-with-declared=none |
+ | 7 | refresh_snapshot | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md b/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
+index 476741218c3fa94aedb9e3f8cab2f28cdc954300..5399a3f4578693c990e9d7be22dc3567792b9b86 100644
+--- a/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
++++ b/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
+@@ -1001,7 +1001,7 @@ Captures C1–C4 ran 2026-10-07/08 (C4 = the heal `--full`, pipeline runs 2365 +
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_parcels | PASS | min_migration=254 <= migrations count=323 |
++| 1 | enrich_parcels | PASS | min_migration=254 <= migrations count=324 |
+ | 2 | enrich_parcels | PASS | 52 declared, missing from seeds: none |
+ | 3 | enrich_parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_parcels | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md b/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
+index 8040b3acba2525d0388cf6d6bda92aec51e3f23f..53b4119499fa484e6e3c85417cddfef05a3e0c51 100644
+--- a/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
++++ b/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
+@@ -836,7 +836,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_global_coverage | PASS | min_migration=241 <= migrations count=323 |
++| 1 | assert_global_coverage | PASS | min_migration=241 <= migrations count=324 |
+ | 2 | assert_global_coverage | PASS | 25 declared, missing from seeds: none |
+ | 3 | assert_global_coverage | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_global_coverage | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md b/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
+index 0e7e11168d4600fc9b799783ccbb75a7f9f91f7a..1df3903633c22113c61b055461d33250a7bca00a 100644
+--- a/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
++++ b/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
+@@ -758,7 +758,7 @@ The 5 cases are preserved with the SAME claims, re-expressed against the new mec
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_data_bounds | PASS | min_migration=244 <= migrations count=323 |
++| 1 | assert_data_bounds | PASS | min_migration=244 <= migrations count=324 |
+ | 2 | assert_data_bounds | PASS | 33 declared, missing from seeds: none |
+ | 3 | assert_data_bounds | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_data_bounds | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md b/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
+index 85b9a14d4d18600a4148f84470fd45e061237445..a3d40bdaeb53a3cd38c613b6f098b734b7f884a8 100644
+--- a/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
++++ b/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
+@@ -341,7 +341,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_engine_health | PASS | min_migration=48 <= migrations count=323 |
++| 1 | assert_engine_health | PASS | min_migration=48 <= migrations count=324 |
+ | 2 | assert_engine_health | PASS | 8 declared, missing from seeds: none |
+ | 3 | assert_engine_health | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_engine_health | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md b/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
+index 5721370aaec22497341a15b18b1c9c5eddcd578e..da5cd993790269b6098f79ecfed3cc5698d47223 100644
+--- a/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
++++ b/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
+@@ -492,7 +492,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_neighbourhoods | PASS | min_migration=106 <= migrations count=323 |
++| 1 | link_neighbourhoods | PASS | min_migration=106 <= migrations count=324 |
+ | 2 | link_neighbourhoods | PASS | 5 declared, missing from seeds: none |
+ | 3 | link_neighbourhoods | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_neighbourhoods | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md b/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
+index 6e51a84240479bdc30ad5245ffef1c5fc7afbb9a..e7ca31b14c05cd84de7b64aeff8eca62ef71061b 100644
+--- a/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
++++ b/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
+@@ -800,7 +800,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | geocode_permits | PASS | min_migration=18 <= migrations count=323 |
++| 1 | geocode_permits | PASS | min_migration=18 <= migrations count=324 |
+ | 2 | geocode_permits | PASS | 3 declared, missing from seeds: none |
+ | 3 | geocode_permits | PASS | retired=0 overlap-with-declared=none |
+ | 7 | geocode_permits | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md b/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
+index 5e9d004ec1be7e9934c1943a03b8cdf19478811f..9abbf5263c9a3679c1bb36cc09e401a38843023b 100644
+--- a/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
++++ b/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
+@@ -190,7 +190,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_parcel_sanity | PASS | min_migration=244 <= migrations count=323 |
++| 1 | assert_parcel_sanity | PASS | min_migration=244 <= migrations count=324 |
+ | 2 | assert_parcel_sanity | PASS | 38 declared, missing from seeds: none |
+ | 3 | assert_parcel_sanity | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_parcel_sanity | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md b/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
+index 5367d83a4332a2ec34079a2f3fdd8968721dee39..a3e2328d06a5f0f9052bf1bec33571e0d3feee69 100644
+--- a/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
++++ b/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
+@@ -578,7 +578,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_ravines | PASS | min_migration=244 <= migrations count=323 |
++| 1 | enrich_ravines | PASS | min_migration=244 <= migrations count=324 |
+ | 2 | enrich_ravines | PASS | 9 declared, missing from seeds: none |
+ | 3 | enrich_ravines | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_ravines | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md b/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
+index fe65e05e88a509bb350a566953faa8e00bcf65d9..37afa831354df3ac91c3fce7a0ffd61a546c493c 100644
+--- a/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
++++ b/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
+@@ -379,7 +379,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_heritage | PASS | min_migration=244 <= migrations count=323 |
++| 1 | enrich_heritage | PASS | min_migration=244 <= migrations count=324 |
+ | 2 | enrich_heritage | PASS | 10 declared, missing from seeds: none |
+ | 3 | enrich_heritage | PASS | retired=1 overlap-with-declared=none |
+ | 7 | enrich_heritage | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md b/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
+index b4ea1f35c9e8e45eb959195a744fa8ece85038de..7972d4b8eb2a5c1de61877a183bcfb92f44c663c 100644
+--- a/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
++++ b/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
+@@ -606,7 +606,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | compute_parcel_cost_estimates | PASS | min_migration=201 <= migrations count=323 |
++| 1 | compute_parcel_cost_estimates | PASS | min_migration=201 <= migrations count=324 |
+ | 2 | compute_parcel_cost_estimates | PASS | 20 declared, missing from seeds: none |
+ | 3 | compute_parcel_cost_estimates | PASS | retired=0 overlap-with-declared=none |
+ | 7 | compute_parcel_cost_estimates | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md b/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
+index 86c707b0a93895462074806c5d359f0d732580da..472c58918260f07f571ddce79e33c9ca448d4b01 100644
+--- a/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
++++ b/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
+@@ -718,7 +718,7 @@ this doc pass, golden recapture, the forced-change proof, and landed the commit.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | address_points | PASS | min_migration=18 <= migrations count=323 |
++| 1 | address_points | PASS | min_migration=18 <= migrations count=324 |
+ | 2 | address_points | PASS | 6 declared, missing from seeds: none |
+ | 3 | address_points | PASS | retired=0 overlap-with-declared=none |
+ | 7 | address_points | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md b/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
+index bb249416b1843a5da9dbd73d646aeeb1d430ec3c..4dff52131b5ce3275846b70f41da5a470005bf16 100644
+--- a/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
+@@ -628,7 +628,7 @@ No `table_state`, `invariants`, `verdict`, `records_total`, `records_new`, or `r
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_centreline | PASS | min_migration=175 <= migrations count=323 |
++| 1 | load_centreline | PASS | min_migration=175 <= migrations count=324 |
+ | 2 | load_centreline | PASS | 8 declared, missing from seeds: none |
+ | 3 | load_centreline | PASS | retired=1 overlap-with-declared=none |
+ | 7 | load_centreline | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md b/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
+index d2946f048754e99b7f271adf42384b9cba8db377..0f25a94e3b23837e5000700b25bbc9490d4d2663 100644
+--- a/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
+@@ -736,7 +736,7 @@ seat re-runs **before ②** and **before ③**.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | massing | PASS | min_migration=227 <= migrations count=323 |
++| 1 | massing | PASS | min_migration=227 <= migrations count=324 |
+ | 2 | massing | PASS | 7 declared, missing from seeds: none |
+ | 3 | massing | PASS | retired=0 overlap-with-declared=none |
+ | 7 | massing | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md b/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
+index e9572f2ca66228335cf915c2040b40a8be238a6c..fe04659c5e9067cd3426142759a1c94610f82be0 100644
+--- a/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
+@@ -691,7 +691,7 @@ The commit ③ cutover seat, on rebasing this worktree onto `fff52b7a` to recapt
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | parcels | PASS | min_migration=11 <= migrations count=323 |
++| 1 | parcels | PASS | min_migration=11 <= migrations count=324 |
+ | 2 | parcels | PASS | 9 declared, missing from seeds: none |
+ | 3 | parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | parcels | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md b/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
+index 32fed4eea8adc271bdfa036950570545a7c7397a..0d26dfaeeb583df282a022c0a9349f4fa8ef5760 100644
+--- a/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
++++ b/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
+@@ -998,7 +998,7 @@ count toward the 8; it is listed for completeness of the suite's `Tests 20 passe
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | neighbourhoods | PASS | min_migration=227 <= migrations count=323 |
++| 1 | neighbourhoods | PASS | min_migration=227 <= migrations count=324 |
+ | 2 | neighbourhoods | PASS | 4 declared, missing from seeds: none |
+ | 3 | neighbourhoods | PASS | retired=0 overlap-with-declared=none |
+ | 7 | neighbourhoods | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md b/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
+index 5a6e696703747c60425618ad8dfc166c3c2b27cd..d3ee038049caf01a9d3e3a19ad447f212aa1f504 100644
+--- a/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
++++ b/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
+@@ -680,7 +680,7 @@ The harness uses a fake pool, so the run wrote nothing to any database.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_wsib | PASS | min_migration=66 <= migrations count=323 |
++| 1 | load_wsib | PASS | min_migration=66 <= migrations count=324 |
+ | 2 | load_wsib | PASS | 2 declared, missing from seeds: none |
+ | 3 | load_wsib | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_wsib | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md b/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
+index dedefbd50fcb789eb321f0780ec30803d7115951..e506e1a32b7fd8dd498e11e5a154b899cf628b6b 100644
+--- a/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
++++ b/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
+@@ -533,7 +533,7 @@ legacy full-shape reference for D2, though it is not a harness golden).
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_centreline | PASS | min_migration=225 <= migrations count=323 |
++| 1 | enrich_centreline | PASS | min_migration=225 <= migrations count=324 |
+ | 2 | enrich_centreline | PASS | 19 declared, missing from seeds: none |
+ | 3 | enrich_centreline | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_centreline | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md b/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
+index 5ba5820224cbc83298cd47134406a8cb18a5c78a..1923a49b82e35fd209d31be98789a5edd7b77a43 100644
+--- a/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
++++ b/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
+@@ -781,7 +781,7 @@ Every table and column the LEGACY step's SQL touches (reads and writes, includin
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_heritage | PASS | min_migration=227 <= migrations count=323 |
++| 1 | load_heritage | PASS | min_migration=227 <= migrations count=324 |
+ | 2 | load_heritage | PASS | 7 declared, missing from seeds: none |
+ | 3 | load_heritage | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_heritage | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md b/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
+index 19491384b4241279fdc494d8567747c54b9c0b74..9980d09b077f256b928de55969ac00545df37887 100644
+--- a/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
++++ b/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
+@@ -810,7 +810,7 @@ Transcribed from `.cursor/engine-briefs/zn-1-facts.md`; each bullet names the qu
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_zoning | PASS | min_migration=227 <= migrations count=323 |
++| 1 | load_zoning | PASS | min_migration=227 <= migrations count=324 |
+ | 2 | load_zoning | PASS | 15 declared, missing from seeds: none |
+ | 3 | load_zoning | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_zoning | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md b/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
+index 26a47564f695c1101f9ad6f7bdcd148284648ebf..8c4db7ef347f2c633c628e755a396ab0d16d9bc7 100644
+--- a/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
++++ b/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
+@@ -147,7 +147,7 @@ The generated validation scorecard is appended at capture (H6 runbook step 3) by
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_bylaw_map_areas | PASS | min_migration=254 <= migrations count=323 |
++| 1 | load_bylaw_map_areas | PASS | min_migration=254 <= migrations count=324 |
+ | 2 | load_bylaw_map_areas | PASS | 0 declared, missing from seeds: none |
+ | 3 | load_bylaw_map_areas | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_bylaw_map_areas | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md b/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+index 3ad9609f0873812ebb03705433e97e67f773ee34..0d9a4ae4e7d937b4cbbc033890a5bf615e32a838 100644
+--- a/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
++++ b/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+@@ -136,7 +136,7 @@ measurement replacing notes `expected_shape` ("inferred, not measured").
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcel_abutments | PASS | min_migration=255 <= migrations count=323 |
++| 1 | link_parcel_abutments | PASS | min_migration=255 <= migrations count=324 |
+ | 2 | link_parcel_abutments | PASS | 7 declared, missing from seeds: none |
+ | 3 | link_parcel_abutments | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcel_abutments | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/panels/MB-94.json b/docs/reports/panels/MB-94.json
+index 85240419234c6c01fc41dfeac2079c1c3dccbaa2..33c6841f51ec0af20749cae71ed5de7bc63f32b1 100644
+--- a/docs/reports/panels/MB-94.json
++++ b/docs/reports/panels/MB-94.json
+@@ -1,30 +1,31 @@
+ {
+   "task": "MB-94",
+-  "item": "Part (a), EI-D1: the live app neither receives nor shows the legacy costs and legacy size headlines (server first: /api/parcels/lookup sends the cost menu, the 12 cost scalars and nine legacy headlines as null; the mobile parcel screen and the tracked-lots row show \"Not yet evaluated\"; the W-0 lock reversed). Code commit 696449b83 (McFrontend-Task MF-48, prereg MF-48-2 b93047a54, round 165); docs fb8f94f2c (Spec 135 FE-38 RULED, FE-39 OWED).",
+-  "class": "G",
+-  "stage": 9,
+-  "date": "2026-11-12",
+-  "head": "696449b83",
++  "item": "The scenario cost lines of increments 3 to 6 (task-79, joined task-208): 16 SCENARIO_COST_LINES entries in scripts/lib/parcel-cost.js (Part A Option 5 six, Part R Option 7 six, Part H the other roof form four) and migration 343 as a file (16 parcel_cost_lines rows). Prices are computed at each open by task-277 and are not stored; no page part is bound.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-08",
++  "head": "prereg 2 (round 262) and this record in commit 0 (records only); the tests land red first, then the code; migration 343 is applied only by the rehearsal and dev GO cards of the orchestrator, on the operator typed GO",
+   "cards": [
+-    "Operator 2026-11-12, verbatim: \"D all as recommended - please ensure this is addedd to the McFrontend decisions\" (~/Buildo-scratch/mcfrontend/phase1/open-questions.md, EI-D1..EI-D8); mcbylaws/sources/cards/CARD-COA-TIER-PLACEMENT.answered.md; mcbylaws/sources/cards/CARD-COST-PREMIUM.answered.md"
++    "Operator, verbatim (RR-0937): \"There is a box - house cost to build and a box for GArden suite cost to build - you need to validate the right field names here from the report.  The total cost of the house + Garden suite does not have a home yet on the report.  3. No not required yet.\"",
++    "Operator, verbatim (RR-0942): \"1. yes\"",
++    "Operator, verbatim (RR-0944): \"for renovations - we have back, back and up, expand envelope, gut job, basement reno and basement underpinning - (disregard new basement) - 6 cost to builds\""
+   ],
+-  "plan": "PLAN: ~/Buildo-scratch/mcbylaws/ENGINE-INPUTS-PLAN.md v2 (reality check PASS-WITH-FINDINGS; regression guardian 1 BLOCK + 7 FIX folded; compliance lens PASS-WITH-FOLDS; §9), ruled by the operator 2026-11-12 (D all as recommended).",
+-  "output": "OUTPUT panel on 696449b83 (orchestrator request 2026-11-12; Spec 08 small panel): code-reviewer-grounded PASS-WITH-FOLDS (0 blockers; FIX-1 four new no-unused-vars warnings from keeping CostCard unused; NIT-2 stale TrackedLotRow header; NIT-3 no string-value case in the server lock; NIT-4 cosmetic inline JSX comments). regression-guardian PASS-WITH-FOLDS (0 blockers; every retirement covered by the ruling and the dated notes; F1 the MF-45 meter still counts a hit whose sizes and costs read \"Not yet evaluated\"; F2 compStats.neighbourhoodCostPremium still sent, rendered nowhere; NIT-1 dead imports until MB-43; NIT-2 the usesCard pin was passive; NIT-3 \"NOT SENT\" vs \"sent as null\" wording). Tests run by the seats: 40/40 vitest, 6/6 mobile jest.",
++  "plan": "The task-79 Implementation Plan (PLAN-79-v5), reviewed by the repo review tool on the task-79 context file (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-79/GROUNDER-PLAN.md and TRIAGE-PLAN.md; fold check FOLD-CHECK.md. Tests first: plan section 6.",
++  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-08/mcrecords79/; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+   "seats": [
+-    "code-reviewer-grounded (OUTPUT): PASS-WITH-FOLDS",
+-    "regression-guardian (OUTPUT): PASS-WITH-FOLDS"
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "DeepSeek output lens (owed at output)"
+   ],
+-  "verdict": "PASS-WITH-FOLDS: no blocker; folds applied in the fold commit before push.",
++  "verdict": "PLAN RULED; OUTPUT owed",
+   "blockers": [],
+   "followups": [
+-    "Operator: pause the MF-45 report meter while sizes and costs read \"Not yet evaluated\"? Kept unchanged and recorded in the Spec 100 §3.2 dated note (RG F1); the route tests parcel-lookup-gate.infra T8 pin today's behaviour.",
+-    "Operator: compStats.neighbourhoodCostPremium (the EI-D3 income premium) is still sent, rendered nowhere on mobile; held with max_buildable_footprint_sqm, envelope_constrained, envelope_constraint_reason for the separate ruling (RG F2).",
+-    "MB-43 / MF-48 Stage B: delete CostCard, its unused imports (eslint-disable-line markers) and parcelCostFormat helpers with their tests (RG NIT-1).",
+-    "CR NIT-4 (inline JSX comments after literal text in TrackedLotRow) not folded: cosmetic, keeps the line count."
++    "migration 343: rehearsed on the test stack (migrate.js --only=343), then applied on dev on the operator typed GO (RR-0477, RR-0709)",
++    "task-277: open-time pricing and every page binding; task-97: the owner record behind every renovation line; MB-107: the Option 6 laneway lines"
+   ],
+-  "evidence": "docs/reports/red-evidence/MB-94/ (ei-d1-server-red.txt, ei-d1-mobile-red.txt)",
++  "evidence": "docs/reports/lanes/2026-12-08/mcrecords79/",
+   "notes": [
+-    "Folds: CR FIX-1 eslint-disable-line on the four existing lines (231 lines kept); CR NIT-2 TrackedLotRow header corrected in place; CR NIT-3 a string-value case in src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts; RG NIT-2 report-fields.infra asserts usesCard === false; RG NIT-3 the consumer-lookup tier-1 comment reads SENT AS NULL; RG F1 and F2 recorded in the Spec 100 §3.2 dated note and flagged to the operator.",
+-    "Push order (orchestrator): the MB-35 retired-rows fix f662f2913 pushes first; this branch is then rebased onto it and the full suite re-run under SUITE.lock."
++    "Earlier record of this task (part (a), EI-D1, stage 9, 2026-11-12, head 696449b83, verdict PASS-WITH-FOLDS: no blocker; folds applied in the fold commit before push.) is in git history at 8863ba9ac."
+   ]
+ }
+diff --git a/docs/specs/01-pipeline/88_parcel_cost_model.md b/docs/specs/01-pipeline/88_parcel_cost_model.md
+index 2976c2c4be3bbb1ec671dcc282ca5f6435f22b4f..473bbf22ac20e46bcc4163f8642b2479a993d336 100644
+--- a/docs/specs/01-pipeline/88_parcel_cost_model.md
++++ b/docs/specs/01-pipeline/88_parcel_cost_model.md
+@@ -141,6 +141,8 @@ The bound is a **required engine argument, not a default**: `plausibleFsi` throw
+ 
+ **Dated note 2026-11-13 (MB-86 suite line, MB-94 part (b); Spec 69a M-67 dated note 2026-11-12; operator, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; plan `~/Buildo-scratch/mcbylaws/ENGINE-INPUTS-PLAN.md` v2 §4b, §10 step 6): the suite-house scenario line.** Prior text kept. `SCENARIO_COST_LINES` gains `scenario:house_with_secondary_suite/gfa_max_m2` (the stored Layer 3 headline row of the increment 4 class), priced on `FB` with base confidence high through the same `lineCost`. Its `parcel_cost_lines` row is migration 317, a FILE and an operator DB job; before it is applied the line states `no_rate_line`. Applied with this line, as the §2.6 dated note 2026-11-12 states: a scenario line carries no neighbourhood premium (`rate_inputs.premium` is 1, the parcel premium is not read), and its `area_confidence` is its base confidence (§2.7 dated note 2026-11-12). The 13 lines are unchanged. Later scenarios get their line when their increment closes.
+ 
++**Dated note 2026-12-08 (task-79, joined task-208; MB-94; operator, verbatim, RR-0937: "There is a box - house cost to build and a box for GArden suite cost to build - you need to validate the right field names here from the report."; RR-0942: "1. yes"; RR-0944: "for renovations - we have back, back and up, expand envelope, gut job, basement reno and basement underpinning - (disregard new basement) - 6 cost to builds"; RR-0940; RR-0631; ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): the scenario cost lines of increments 3 to 6.** Prior text kept. `SCENARIO_COST_LINES` gains 16 lines, each priced through the same `lineCost` with premium 1 on the live `archetype_cost_rates` row; their `parcel_cost_lines` rows are migration 343, a FILE and an operator DB job (until applied a line whose area row is computed states `no_rate_line`, counted by the `scenario_gfa_computed_cost_missing` WARN; it never halts the step). Part A, Option 5: for each garden-suite type (`detached_house_garden_suite`, `detached_houseplex_garden_suite`, `house_with_secondary_suite_garden_suite`) the house on `main_gfa_with_suite_sqm` (FB high; HOUSEPLEX low for the houseplex) and the garden suite on `suite_gfa_sqm` (LANE_GARDEN high); no line prices `gfa_max_m2` or `main_gfa_without_suite_sqm` of an add-on type, nor the house plus suite total. Part R, Option 7: back on `renovation_addition/reno_back_gfa_m2` (ADD medium), the back extension alone, before the FSI-room and envelope-room caps that back and up carries, so where a cap binds the back price is above what back and up shows; back and up on `renovation_addition/reno_addition_gfa_m2` (ADD medium, capped; not `reno_total_after_m2`); expand envelope on `renovation_expand/reno_expand_gain_m2` (ADD medium, the envelope room, no FSI cap); gut job on `renovation_interior/reno_existing_gfa_m2` (INT low); basement renovation on `renovation_basement_finish/reno_basement_finish_m2` (BAS medium); basement underpinning on `renovation_basement_underpinned/reno_basement_underpinned_m2` (BAS_UNDERPIN medium, the whole livable area of the existing basement). No line prices a new basement (RR-0944). The renovation lines price only an owner record's size: renovation rows exist only where an owner record exists (task-97), so until then every renovation line states `no_area_row`. Part H: the other roof form of Options 3 and 4, `gfa_flat_m2` and `gfa_pitched_m2` for `detached_houseplex` (HOUSEPLEX low) and `house_with_secondary_suite` (FB high). The page price is computed at each open by task-277 and is not stored; the cost step still writes these lines into the per-lot `parcel_cost_menu`, read by no page. The rate confidence of LANE_GARDEN, ADD, INT, BAS and BAS_UNDERPIN is null (no cited FE-06 word). The laneway lines of Option 6 wait for MB-107; Option 8 waits (RR-0940).
++
+ ### 2.7 `area_confidence` bands
+ Lot-driven envelope (max/CoA build, suite, garage) + SOLAR = **high**. `cur_floor`/`cur_est_kitchen`/`cur_est_bath`-derived (basement/addition/kitchen/bath) = **medium**. Storey-multiplied gut (footprint×2 fixed-storey) = **low**. `max_build_confidence=low` with non-NULL GFA → emit at **low** (never skip, never $0). Report/menu wording must state the band = *floor-area certainty driven by imagery-footprint reliability (±20–38%)*, not price range.
+ 
+diff --git a/migrations/343_mb86_scenario_cost_lines_inc5_inc6.sql b/migrations/343_mb86_scenario_cost_lines_inc5_inc6.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..42ae17b3eb41715f0e7ac22851e89e68cd8595e5
+--- /dev/null
++++ b/migrations/343_mb86_scenario_cost_lines_inc5_inc6.sql
+@@ -0,0 +1,58 @@
++-- Migration 343: MB-86 scenario cost lines of increments 3 to 6 (task-79, joined task-208; MB-94) — 16 parcel_cost_lines rows.
++--
++-- SPEC LINK: docs/specs/01-pipeline/88_parcel_cost_model.md §2.3 / §2.4 (dated note 2026-12-08, task-79)
++--   Part A, Option 5 (RR-0937): the house on main_gfa_with_suite_sqm and the garden suite on suite_gfa_sqm,
++--   for each of the three garden-suite types. Part R, Option 7 (RR-0940, RR-0942, RR-0944): back, back and up,
++--   expand envelope, gut job, basement renovation, basement underpinning; no new-basement line. Part H
++--   (RR-0631, RR-0794): the other roof form of Options 3 and 4.
++--
++-- OPERATOR DB JOB. This file is committed, NOT applied by the lane. Until applied each new line states
++-- `no_rate_line` (counted by the scenario_gfa_computed_cost_missing WARN); it never halts the step.
++--
++-- Every archetype is an existing archetype_cost_rates row (migration 205: FB, LANE_GARDEN, ADD, INT, BAS,
++-- BAS_UNDERPIN; migration 298: HOUSEPLEX). No new rate, no new column. The price is computed at each open
++-- and is not stored (task-277).
++-- Rollback comments-only (Rule 6 — single-txn runner): delete the rows, then revert the code (an unknown
++-- parcel_cost_lines id halts the step, scripts/lib/parcel-cost.js mergeScenarioLines).
++
++-- UP
++SET LOCAL lock_timeout = '5s';
++
++INSERT INTO parcel_cost_lines (id, archetype, base_confidence, fit_permitted_values) VALUES
++  ('scenario:detached_house_garden_suite/main_gfa_with_suite_sqm', 'FB', 'high', NULL),
++  ('scenario:detached_house_garden_suite/suite_gfa_sqm', 'LANE_GARDEN', 'high', NULL),
++  ('scenario:detached_houseplex_garden_suite/main_gfa_with_suite_sqm', 'HOUSEPLEX', 'low', NULL),
++  ('scenario:detached_houseplex_garden_suite/suite_gfa_sqm', 'LANE_GARDEN', 'high', NULL),
++  ('scenario:house_with_secondary_suite_garden_suite/main_gfa_with_suite_sqm', 'FB', 'high', NULL),
++  ('scenario:house_with_secondary_suite_garden_suite/suite_gfa_sqm', 'LANE_GARDEN', 'high', NULL),
++  ('scenario:renovation_addition/reno_back_gfa_m2', 'ADD', 'medium', NULL),
++  ('scenario:renovation_addition/reno_addition_gfa_m2', 'ADD', 'medium', NULL),
++  ('scenario:renovation_expand/reno_expand_gain_m2', 'ADD', 'medium', NULL),
++  ('scenario:renovation_interior/reno_existing_gfa_m2', 'INT', 'low', NULL),
++  ('scenario:renovation_basement_finish/reno_basement_finish_m2', 'BAS', 'medium', NULL),
++  ('scenario:renovation_basement_underpinned/reno_basement_underpinned_m2', 'BAS_UNDERPIN', 'medium', NULL),
++  ('scenario:detached_houseplex/gfa_flat_m2', 'HOUSEPLEX', 'low', NULL),
++  ('scenario:detached_houseplex/gfa_pitched_m2', 'HOUSEPLEX', 'low', NULL),
++  ('scenario:house_with_secondary_suite/gfa_flat_m2', 'FB', 'high', NULL),
++  ('scenario:house_with_secondary_suite/gfa_pitched_m2', 'FB', 'high', NULL)
++ON CONFLICT (id) DO NOTHING;
++
++-- DOWN (comments-only — Rule 6, single-txn runner):
++-- DELETE FROM parcel_cost_lines WHERE id IN (
++--   'scenario:detached_house_garden_suite/main_gfa_with_suite_sqm',
++--   'scenario:detached_house_garden_suite/suite_gfa_sqm',
++--   'scenario:detached_houseplex_garden_suite/main_gfa_with_suite_sqm',
++--   'scenario:detached_houseplex_garden_suite/suite_gfa_sqm',
++--   'scenario:house_with_secondary_suite_garden_suite/main_gfa_with_suite_sqm',
++--   'scenario:house_with_secondary_suite_garden_suite/suite_gfa_sqm',
++--   'scenario:renovation_addition/reno_back_gfa_m2',
++--   'scenario:renovation_addition/reno_addition_gfa_m2',
++--   'scenario:renovation_expand/reno_expand_gain_m2',
++--   'scenario:renovation_interior/reno_existing_gfa_m2',
++--   'scenario:renovation_basement_finish/reno_basement_finish_m2',
++--   'scenario:renovation_basement_underpinned/reno_basement_underpinned_m2',
++--   'scenario:detached_houseplex/gfa_flat_m2',
++--   'scenario:detached_houseplex/gfa_pitched_m2',
++--   'scenario:house_with_secondary_suite/gfa_flat_m2',
++--   'scenario:house_with_secondary_suite/gfa_pitched_m2'
++-- );
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-94-2.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-94-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ef8b33285382e249adb73dd0f3c922b6affa5fec
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-94-2.json
+@@ -0,0 +1,128 @@
++{
++ "$comment": "Pre-registration, task MB-94 (the engine-inputs cost lines; task-79, joined task-208 by RR-0942; lane mcrecords79), prereg 2, round 262 (claimed in ~/Buildo-scratch/ids/round-262). Committed ALONE with the task file and the panel record, directly before the red tests and the code commit. The code commit adds 16 scenario cost lines to SCENARIO_COST_LINES (scripts/lib/parcel-cost.js) and migration 343 as a FILE (16 parcel_cost_lines rows, an operator DB job, claimed in ~/Buildo-scratch/ids/mig-343): Part A, Option 5 (RR-0932, RR-0937, RR-0938), the house on main_gfa_with_suite_sqm and the garden suite on suite_gfa_sqm for each of the three garden-suite types; Part R, Option 7 (RR-0940, RR-0942, RR-0944), the six renovation costs, no new-basement line; Part H, the other roof form of Options 3 and 4 (RR-0631, RR-0794). Zero scorer moves: no file under scripts/seeds/bylaw or scripts/analysis/bylaw and not docs/reference/bylaw-layer2-input.json moves, so no evaluator_version or table_version move. Expected cost-step moves: the cost key src/tests/fixtures/cost/golden-25-cost-key.json is byte-equal (125 key lines, 53 unpriced); on the 25 golden lots every new line is not_evaluated:no_area_row (25 x 16 = 400 lines, no stored row in the fixture); every renovation line states no_area_row on every lot until the owner record of task-97 exists; until migration 343 is applied a line whose area row is computed states no_rate_line and never halts the step. Prices are computed at each open by task-277 and are not stored (P9, RR-0934). Every CoA total is copied by script from prereg-MF-128-1.json (round 259, the newest prereg on this tip).",
++ "schema": "coa-round-prereg-v1",
++ "round": 262,
++ "task": "MB-94",
++ "increment": 5,
++ "rules": [
++  "M-67"
++ ],
++ "rulings": [
++  "RR-0937 (MD:4891): the house cost box and the garden suite cost box; the field names validated from the report; no house plus suite total yet",
++  "RR-0938 (MD:4896): Option 6 laneway pricing is the same (owed at MB-107 build; no laneway type or Layer 3 row exists)",
++  "RR-0940 (MD:4908): include Option 7; Option 8 waits",
++  "RR-0942 (MD:4917): \"1. yes\", task-208 joined into task-79",
++  "RR-0944 (MD:4930): the six renovation costs: back, back and up, expand envelope, gut job, basement reno, basement underpinning; disregard new basement",
++  "RR-0943 (MD:4922): the capture and the sameness check deferred",
++  "RR-0631 (MD:3230): engine price all options and options within options"
++ ],
++ "plan_ref": "backlog task-79 Implementation Plan (PLAN-79-v5, plan review round 1 and its fold check); docs/reports/reviews/task-79/GROUNDER-PLAN.md, TRIAGE-PLAN.md, FOLD-CHECK.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_lines": {
++  "A": [
++   "scenario:detached_house_garden_suite/main_gfa_with_suite_sqm",
++   "scenario:detached_house_garden_suite/suite_gfa_sqm",
++   "scenario:detached_houseplex_garden_suite/main_gfa_with_suite_sqm",
++   "scenario:detached_houseplex_garden_suite/suite_gfa_sqm",
++   "scenario:house_with_secondary_suite_garden_suite/main_gfa_with_suite_sqm",
++   "scenario:house_with_secondary_suite_garden_suite/suite_gfa_sqm"
++  ],
++  "R": [
++   "scenario:renovation_addition/reno_back_gfa_m2",
++   "scenario:renovation_addition/reno_addition_gfa_m2",
++   "scenario:renovation_expand/reno_expand_gain_m2",
++   "scenario:renovation_interior/reno_existing_gfa_m2",
++   "scenario:renovation_basement_finish/reno_basement_finish_m2",
++   "scenario:renovation_basement_underpinned/reno_basement_underpinned_m2"
++  ],
++  "H": [
++   "scenario:detached_houseplex/gfa_flat_m2",
++   "scenario:detached_houseplex/gfa_pitched_m2",
++   "scenario:house_with_secondary_suite/gfa_flat_m2",
++   "scenario:house_with_secondary_suite/gfa_pitched_m2"
++  ]
++ },
++ "expected_tests": [
++  "C2 red, C3 green: src/tests/parcel-cost-scenario.logic.test.ts (G1-G7, R1-R8, H1-H3, the section 5 lock, the structural lock, the reshaped key test, the COST-9 and status parity re-pins)",
++  "src/tests/compute-parcel-cost-scenario.logic.test.ts (SCENARIO_ROWS 21 in order, the refused count re-pin)"
++ ],
++ "expected_other_moves": [
++  "docs/reference/maxbld-report-field-inventory.json and .md: the parcel-cost.js sha line only",
++  "the 29 step assessment reports: row 1 (migrations) moves once; the compute_parcel_cost_estimates report may move its code-fingerprint row",
++  "docs/specs/01-pipeline/88_parcel_cost_model.md: one dated note"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version; every golden and oracle file, the cost key byte-equal"
++}
+diff --git a/scripts/lib/parcel-cost.js b/scripts/lib/parcel-cost.js
+index f137bd0462153c5d87b70aeeaf97005433fe0830..f39dbfcff6fe540679ca8001d387d2cbccc1f88d 100644
+--- a/scripts/lib/parcel-cost.js
++++ b/scripts/lib/parcel-cost.js
+@@ -400,8 +400,31 @@ const SCENARIO_COST_LINES = Object.freeze([
+   { id: 'scenario:detached_house/gfa_flat_m2', buildingType: 'detached_house', fieldId: 'gfa_flat_m2' },
+   { id: 'scenario:detached_house/gfa_pitched_m2', buildingType: 'detached_house', fieldId: 'gfa_pitched_m2' }, // pitched a and b share it
+   { id: 'scenario:detached_houseplex/gfa_max_m2', buildingType: 'detached_houseplex', fieldId: 'gfa_max_m2' }, // HOUSEPLEX rate
+-  // Increment 4 closed: the suite house, priced on FB (migration 317; plan §4b, MB-94 (b)). Later scenarios add a line when their increment closes.
++  // Increment 4 closed: the suite house, priced on FB (migration 317; plan §4b, MB-94 (b)).
+   { id: 'scenario:house_with_secondary_suite/gfa_max_m2', buildingType: 'house_with_secondary_suite', fieldId: 'gfa_max_m2' },
++  // task-79 (migration 343; increments 3 to 6 closed). Part A, Option 5 (RR-0937): the house on
++  // main_gfa_with_suite_sqm and the garden suite on suite_gfa_sqm, for each garden-suite type.
++  { id: 'scenario:detached_house_garden_suite/main_gfa_with_suite_sqm', buildingType: 'detached_house_garden_suite', fieldId: 'main_gfa_with_suite_sqm' },
++  { id: 'scenario:detached_house_garden_suite/suite_gfa_sqm', buildingType: 'detached_house_garden_suite', fieldId: 'suite_gfa_sqm' },
++  { id: 'scenario:detached_houseplex_garden_suite/main_gfa_with_suite_sqm', buildingType: 'detached_houseplex_garden_suite', fieldId: 'main_gfa_with_suite_sqm' },
++  { id: 'scenario:detached_houseplex_garden_suite/suite_gfa_sqm', buildingType: 'detached_houseplex_garden_suite', fieldId: 'suite_gfa_sqm' },
++  { id: 'scenario:house_with_secondary_suite_garden_suite/main_gfa_with_suite_sqm', buildingType: 'house_with_secondary_suite_garden_suite', fieldId: 'main_gfa_with_suite_sqm' },
++  { id: 'scenario:house_with_secondary_suite_garden_suite/suite_gfa_sqm', buildingType: 'house_with_secondary_suite_garden_suite', fieldId: 'suite_gfa_sqm' },
++  // Part R, Option 7 (RR-0940, RR-0942, RR-0944): back, back and up, expand envelope, gut job, basement
++  // renovation, basement underpinning; no new-basement line. Renovation rows exist only with an owner
++  // record (task-97), so until then every R line states no_area_row.
++  { id: 'scenario:renovation_addition/reno_back_gfa_m2', buildingType: 'renovation_addition', fieldId: 'reno_back_gfa_m2' }, // before the FSI-room and envelope-room caps
++  { id: 'scenario:renovation_addition/reno_addition_gfa_m2', buildingType: 'renovation_addition', fieldId: 'reno_addition_gfa_m2' },
++  { id: 'scenario:renovation_expand/reno_expand_gain_m2', buildingType: 'renovation_expand', fieldId: 'reno_expand_gain_m2' },
++  { id: 'scenario:renovation_interior/reno_existing_gfa_m2', buildingType: 'renovation_interior', fieldId: 'reno_existing_gfa_m2' },
++  { id: 'scenario:renovation_basement_finish/reno_basement_finish_m2', buildingType: 'renovation_basement_finish', fieldId: 'reno_basement_finish_m2' },
++  { id: 'scenario:renovation_basement_underpinned/reno_basement_underpinned_m2', buildingType: 'renovation_basement_underpinned', fieldId: 'reno_basement_underpinned_m2' },
++  // Part H (RR-0631, RR-0794): the other roof form of Options 3 and 4 (pitched a and b share gfa_pitched_m2).
++  { id: 'scenario:detached_houseplex/gfa_flat_m2', buildingType: 'detached_houseplex', fieldId: 'gfa_flat_m2' },
++  { id: 'scenario:detached_houseplex/gfa_pitched_m2', buildingType: 'detached_houseplex', fieldId: 'gfa_pitched_m2' },
++  { id: 'scenario:house_with_secondary_suite/gfa_flat_m2', buildingType: 'house_with_secondary_suite', fieldId: 'gfa_flat_m2' },
++  { id: 'scenario:house_with_secondary_suite/gfa_pitched_m2', buildingType: 'house_with_secondary_suite', fieldId: 'gfa_pitched_m2' },
++  // The laneway lines of Option 6 wait for MB-107 (no laneway type or Layer 3 row yet); Option 8 waits (RR-0940).
+ ]);
+ 
+ /** The Layer 3 flag that makes a computed area a lower bound (catalogue lexicon `headline_lower_bound_`). */
+diff --git a/src/tests/compute-parcel-cost-scenario.logic.test.ts b/src/tests/compute-parcel-cost-scenario.logic.test.ts
+index 3cf67b9e4c7a833d12126ec09c1dc422f0251a88..480f0d5b43bbd71bbebd58d515ed3f354ef4f1d6 100644
+--- a/src/tests/compute-parcel-cost-scenario.logic.test.ts
++++ b/src/tests/compute-parcel-cost-scenario.logic.test.ts
+@@ -35,6 +35,23 @@ const SCENARIO_ROWS = [
+   { id: 'scenario:detached_house/gfa_pitched_m2', archetype: 'FB', base_confidence: 'high', fit_permitted_values: null },
+   { id: 'scenario:detached_houseplex/gfa_max_m2', archetype: 'HOUSEPLEX', base_confidence: 'low', fit_permitted_values: null },
+   { id: 'scenario:house_with_secondary_suite/gfa_max_m2', archetype: 'FB', base_confidence: 'high', fit_permitted_values: null },
++  // task-79, migration 343: Part A (Option 5), Part R (Option 7, RR-0944), Part H (the other roof form), in SCENARIO_COST_LINES order
++  { id: 'scenario:detached_house_garden_suite/main_gfa_with_suite_sqm', archetype: 'FB', base_confidence: 'high', fit_permitted_values: null },
++  { id: 'scenario:detached_house_garden_suite/suite_gfa_sqm', archetype: 'LANE_GARDEN', base_confidence: 'high', fit_permitted_values: null },
++  { id: 'scenario:detached_houseplex_garden_suite/main_gfa_with_suite_sqm', archetype: 'HOUSEPLEX', base_confidence: 'low', fit_permitted_values: null },
++  { id: 'scenario:detached_houseplex_garden_suite/suite_gfa_sqm', archetype: 'LANE_GARDEN', base_confidence: 'high', fit_permitted_values: null },
++  { id: 'scenario:house_with_secondary_suite_garden_suite/main_gfa_with_suite_sqm', archetype: 'FB', base_confidence: 'high', fit_permitted_values: null },
++  { id: 'scenario:house_with_secondary_suite_garden_suite/suite_gfa_sqm', archetype: 'LANE_GARDEN', base_confidence: 'high', fit_permitted_values: null },
++  { id: 'scenario:renovation_addition/reno_back_gfa_m2', archetype: 'ADD', base_confidence: 'medium', fit_permitted_values: null },
++  { id: 'scenario:renovation_addition/reno_addition_gfa_m2', archetype: 'ADD', base_confidence: 'medium', fit_permitted_values: null },
++  { id: 'scenario:renovation_expand/reno_expand_gain_m2', archetype: 'ADD', base_confidence: 'medium', fit_permitted_values: null },
++  { id: 'scenario:renovation_interior/reno_existing_gfa_m2', archetype: 'INT', base_confidence: 'low', fit_permitted_values: null },
++  { id: 'scenario:renovation_basement_finish/reno_basement_finish_m2', archetype: 'BAS', base_confidence: 'medium', fit_permitted_values: null },
++  { id: 'scenario:renovation_basement_underpinned/reno_basement_underpinned_m2', archetype: 'BAS_UNDERPIN', base_confidence: 'medium', fit_permitted_values: null },
++  { id: 'scenario:detached_houseplex/gfa_flat_m2', archetype: 'HOUSEPLEX', base_confidence: 'low', fit_permitted_values: null },
++  { id: 'scenario:detached_houseplex/gfa_pitched_m2', archetype: 'HOUSEPLEX', base_confidence: 'low', fit_permitted_values: null },
++  { id: 'scenario:house_with_secondary_suite/gfa_flat_m2', archetype: 'FB', base_confidence: 'high', fit_permitted_values: null },
++  { id: 'scenario:house_with_secondary_suite/gfa_pitched_m2', archetype: 'FB', base_confidence: 'high', fit_permitted_values: null },
+ ];
+ 
+ function contractPool(lineRows: Json[]) {
+@@ -147,7 +164,7 @@ describe('MB-86 runCostMenuPass: scenario lines ride the existing menu write', (
+     expect(menu7['scenario:detached_house/gfa_pitched_m2']).toMatchObject({ status: 'not_evaluated', reason: 'no_area_row' });
+     expect(menu7['scenario:detached_houseplex/gfa_max_m2']).toMatchObject({ status: 'not_evaluated', reason: 'no_area_row' });
+     expect(Object.keys(menu8).some((k) => k.startsWith('scenario:'))).toBe(false);
+-    expect(res.scenarioCounts).toMatchObject({ parcels: 1, priced: 1, at_least: 1, refused: 3, exceed_coa: 1, gfa_computed_cost_missing: 0 });
++    expect(res.scenarioCounts).toMatchObject({ parcels: 1, priced: 1, at_least: 1, refused: 19, exceed_coa: 1, gfa_computed_cost_missing: 0 });
+   });
+ });
+ 
+

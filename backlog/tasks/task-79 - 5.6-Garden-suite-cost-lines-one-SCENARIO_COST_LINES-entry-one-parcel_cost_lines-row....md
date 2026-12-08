@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords79'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T19:58:00Z'
+updated_date: '2026-12-08T20:12:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -464,4 +464,6 @@ Dated note 2026-12-08 (RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-
 2026-12-08 C4 (lane mcrecords79): the 29 step reports of the Files line, each run alone with step-validate --step=<slug> --fast --write (no --all, no database); every one moved one line and no other (numstat 1/1): row 1, the migrations count, 323 -> 324 with migration 343. The compute_parcel_cost_estimates report moved row 1 only (no code-fingerprint row move). No report hand-edited.
 
 2026-12-08 size (plan section 11, lane mcrecords79): check-lane-close --review-diff measured 81,786 bytes (over the 80,000 one-part bound by 1,786); the review runs in TWO parts, the plan's own split: part 1 = C1 to C3 (55,924), part 2 = C4, the 29 generated step reports (25,862). Orchestrator, not a ruling: Spec 137 section 7.1 allows two review parts of 80,000 without a ruling (orchestrator log of 2026-12-08 in MORNING-DECISIONS.md, six criteria). The launch context file docs/reports/reviews/task-79/context-r2.md is committed with the work in this commit.
+
+2026-12-08 output review round 1 inputs (lane mcrecords79): after STATION PASS on ea5dec242 (~/Buildo-scratch/push-station/pass/ea5dec242207bc7dead15197e9195b0a8f0f51de.pass; the board merge of d7895f848 brought the MB-94 queue note naming migration 343, which cleared the McBylaws gate FAIL:Q:id-no-row:mig-343 of the station run on 55e2afac4). Two code-review lens inputs cut by lens-input at file boundaries with --max 80000 (the two-part size of the orchestrator's line above) on context-r3.md and the whole review diff (check-lane-close.mjs --review-diff task-79, 41 files, 81,786 characters): p1 60,437 characters (40 files: the inventory pair, the 29 step reports, the panel record, Spec 88, migration 343, the prereg, parcel-cost.js and the compute test), p2 24,642 characters (parcel-cost-scenario.logic.test.ts). The tool's cut is by file order, not the C1-C3 / C4 commit split; each part is under 80,000.
 <!-- SECTION:NOTES:END -->
