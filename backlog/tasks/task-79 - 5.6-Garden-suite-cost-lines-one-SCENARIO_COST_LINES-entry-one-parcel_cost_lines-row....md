@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T15:53:00Z'
+updated_date: '2026-12-08T16:58:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -86,3 +86,14 @@ element ids delivered: GS-HC, GS-SC
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-08 (M-246, prior text kept; task-79 · Backlog; rulings in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md: RR-0932, RR-0934, RR-0937, RR-0938). Operator, verbatim, RR-0934: "yes - ground this and update the spec in this card with the direction P9's and update the spec itself as well.  Just ensure we are using the most up to date cost table (we had a previous one) - we have had issues before using older versions". RR-0937: "Look at the report - Draft V3 11-30 There is a box - house cost to build and a box for GArden suite cost to build - you need to validate the right field names here from the report.  The total cost of the house + Garden suite does not have a home yet on the report." RR-0938: "yes the lanesuite suite pricing in option 6 is the same - let's do them both."
+What is ruled: (1) The P9 direction (McStorage policy v2 rule P9, backlog/docs/doc-16 line 38; its open point 3, line 140, is answered yes by RR-0934): a lot's cost is computed on the server at each open by Spec 88's one cost function on the lot's stored size and the current rates, and is not stored; no price per lot is stored. (2) Option 5 and Option 6 are done together: the house and the garden suite of Option 5, the house and the laneway suite of Option 6. (3) The total of house plus suite has no home on the report yet; nothing is built for it.
+Field names validated against the approved report draft v3 of 2026-11-30 (~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html, Option 5 boxes and the element table rows GS-HS, GS-HC, GS-SS, GS-SC): "House: Max Build Size" is main_gfa_with_suite_sqm; "Garden suite: Max Build Size" is suite_gfa_sqm; "House: Cost to Build" and "Garden suite: Cost to Build" read "no field yet" (the element table: "cost line for the house with a suite", "garden-suite cost line", not built). So the house cost prices main_gfa_with_suite_sqm and the suite cost prices suite_gfa_sqm, each under its own size box.
+Not to be read by the report: the stored menu lines parcel.costMenu.menu.garden_suite.total and laneway_suite.total (scripts/surfaces/_schema/report-v2.decl.json, the cost section). They are the older stored lines of the first cost menu: priced on the earlier size fields max_garden_suite_gfa_sqm and max_laneway_suite_gfa_sqm (scripts/lib/parcel-cost.js:104-105), with the neighbourhood premium included (parcel-cost.js:237-249; the customer basis is without it, Spec 88 dated note 2026-11-12), and stored per lot. The rate table itself is the same one (archetype_cost_rates); the rate in force is the live row read at the open, never a copy or an earlier capture.
+Stale in this card, kept as prior text: "captured by the J10 run" (the capture stays for the cohort only, as the sameness check) and "The House-cost basis on the card is STILL OPEN (Q-5-COST)" (settled above: computed, on main_gfa_with_suite_sqm). Still true: one SCENARIO_COST_LINES entry and one parcel_cost_lines row per line (the line definitions stay stored).
+Reading (the orchestrator's, not a ruling): "update the spec in this card ... and update the spec itself" means this card carries the spec text (the dated notes drafted by grounder Sonnet-Rule-P9 for Spec 88, Spec 135 FE-39, Spec 69a P9 and the policy doc status; ~/Buildo-scratch/queues-20261113/grounder-p9-1208.txt.last); the grounder had recommended task-90 as the carrier. The plan is written next; Files line and scope are set at the plan stage. Grounders: Sonnet-Rule-C79 (~/Buildo-scratch/queues-20261113/grounder-cost79-1208.txt.last), Sonnet-Rule-P9.
+<!-- SECTION:NOTES:END -->
