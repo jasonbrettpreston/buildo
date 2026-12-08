@@ -1,0 +1,15 @@
+task-523 Account commit (C4, web) red evidence. Tests edited first; code at HEAD 2af3646d0.
+
+== root: the commit attempt with only the tests staged, refused by the pre-commit related run ==
+ FAIL  src/tests/surfaces/static-web-binding.ui.test.tsx > (g) task-468 the act form buttons (FE-60) > the billing acts carry the rotated chevron inside their one submit button; the other acts carry none
+ FAIL  src/tests/surfaces/static-web-binding.ui.test.tsx > (g2) task-468 the web_account goldens render (T5, T8) > task-523: the miss golden has no count row; hit carries the four plan rows in the mock order
+ FAIL  src/tests/surfaces/static-web-binding.ui.test.tsx > (g2) task-468 the web_account goldens render (T5, T8) > the seven goldens equal a fresh tree and render Daylight, every string present, no raw ref, Log out a form, every control 44 px
+ FAIL  src/tests/surfaces/web-account.logic.test.ts > (a) the state of each stored status, no row, a deleted profile and a thrown read > a plan key read that throws leaves only the plan name out
+ FAIL  src/tests/surfaces/web-account.logic.test.ts > (d) the plan name and the two count lines > a tracked count read that throws leaves its row out, is logged with the uid, and the page still answers
+ FAIL  src/tests/surfaces/web-account.logic.test.ts > (d) the plan name and the two count lines > an active user with counts is hit and carries the four rows (counted is the reports_used value)
+ FAIL  src/tests/surfaces/web-account.logic.test.ts > (d) the plan name and the two count lines > hit and error: Plan, Current period ends, Reports used and Tracked Lots are fact rows in the mock order; no count sentence remains
+ FAIL  src/tests/surfaces/web-account.logic.test.ts > (d) the plan name and the two count lines > miss shows no count rows; no reset date leaves the period row out and keeps reports used
+ FAIL  src/tests/surfaces/web-account.logic.test.ts > (d) the plan name and the two count lines > the reports used row equals the phone row template filled with the same numbers; the period end the served date
+ FAIL  src/tests/surfaces/web-subscribe.ui.test.tsx > task-474 session 19 the Account page rows, labels and Delete account > Email and Plan are fact rows: Email in the profile dl, Plan first in the plan dl
+ FAIL  src/tests/surfaces/web-subscribe.ui.test.tsx > task-474 session 19 the Account page rows, labels and Delete account > rendered: the labels Email and Plan in their dt beside the stored value; no "Email: " or "Plan: " line is left
+      Tests  13 failed | 151 passed (164)

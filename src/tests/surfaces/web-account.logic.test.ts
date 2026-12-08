@@ -64,7 +64,8 @@ const ROW = (status: string | null, extra: Json = {}): Json => ({ status, report
 const NO_COUNTS = { reportsUsed: null, reportsLimit: null, reportsLeft: null, reportsLimitReached: null, resetsOn: null, resetsOnDisplay: null };
 type Profile = { stripe_customer_id: string | null; account_deleted_at: string | null } | null;
 /** A db stand-in for the two direct reads of the module: the profile row and the plan key. */
-const db = (profile: Profile = { stripe_customer_id: 'cus_1', account_deleted_at: null }, planKey: string | null = 'basic', fail: 'profile' | 'plan' | null = null) => ({
+// task-523 (the Account commit, C4): a third read, the tracked count (countTrackedLots, a COUNT over user_tracked_lots), answers 3 unless it fails.
+const db = (profile: Profile = { stripe_customer_id: 'cus_1', account_deleted_at: null }, planKey: string | null = 'basic', fail: 'profile' | 'plan' | 'tracked' | null = null) => ({
   query: vi.fn(async (sql: string, params: unknown[]) => {
     if (/FROM user_profiles/.test(sql)) {
       if (fail === 'profile') throw new Error('db down');
@@ -73,6 +74,10 @@ const db = (profile: Profile = { stripe_customer_id: 'cus_1', account_deleted_at
     if (/SELECT plan_key FROM entitlements/.test(sql)) {
       if (fail === 'plan') throw new Error('db down');
       return { rows: planKey === null ? [] : [{ plan_key: planKey }], rowCount: 1 };
+    }
+    if (/FROM user_tracked_lots/.test(sql)) {
+      if (fail === 'tracked') throw new Error('db down');
+      return { rows: [{ n: '3' }], rowCount: 1, params };
     }
     throw new Error(`unexpected SQL ${sql}`);
   }),
@@ -179,7 +184,8 @@ describe('(a) the state of each stored status, no row, a deleted profile and a t
   });
   it('a plan key read that throws leaves only the plan name out', async () => {
     const p = served(await readAccount(db(undefined, 'basic', 'plan') as never, UID, EMAIL, undefined));
-    expect([p.state, p.values.plan_name, p.values.count_line !== undefined]).toEqual(['hit', undefined, true]);
+    // task-523: the count is the reports_used row (prior: p.values.count_line).
+    expect([p.state, p.values.plan_name, p.values.reports_used !== undefined]).toEqual(['hit', undefined, true]);
   });
 });
 
@@ -199,7 +205,8 @@ describe('(b) the billing rows', () => {
   it('admin_managed shows the plan name and the counts and no added sentence', async () => {
     usage.mockResolvedValue(ROW('admin_managed'));
     const p = served(await readAccount(db(undefined, 'pro') as never, UID, EMAIL, undefined));
-    expect([p.state, p.values.plan_name, p.values.count_line]).toEqual(['hit', 'Pro', PHONE['account.plan.used']?.replace('{used}', '4').replace('{limit}', '10')]);
+    // task-523: the shared row template (prior: PHONE['account.plan.used'] on count_line).
+    expect([p.state, p.values.plan_name, p.values.reports_used]).toEqual(['hit', 'Pro', PHONE['account.plan.used_value']?.replace('{used}', '4').replace('{limit}', '10')]);
   });
   it('past_due: the payment-failed sentence and its Payment methods button with a customer; without one the sentence alone', async () => {
     usage.mockResolvedValue(ROW('past_due'));
@@ -274,16 +281,38 @@ describe('(d) the plan name and the two count lines', () => {
     const src = fs.readFileSync(path.join(ROOT, 'src/lib/surfaces/maxbld-account.ts'), 'utf8');
     expect(src).not.toMatch(/['"`](Basic|Pro)['"`]|toUpperCase|charAt\(0\)/);
   });
-  it('the count line equals the phone template filled with the same numbers; the reset line the phone reset template', async () => {
+  // task-523 (the Account commit, C4; RR-0914, RR-0918; account.html:268-272): the counts are rows in the mock's order (prior: the count_line and
+  // reset_line sentences, filled from the phone keys account.plan.used and account.plan.resets).
+  it('the reports used row equals the phone row template filled with the same numbers; the period end the served date', async () => {
     usage.mockResolvedValue(ROW('trial', { reportsUsed: 1234, reportsLimit: 2500 }));
     const p = served(await readAccount(db() as never, UID, EMAIL, undefined));
-    expect(p.values.count_line).toBe(PHONE['account.plan.used']?.replace('{used}', '1,234').replace('{limit}', '2,500'));
-    expect(p.values.reset_line).toBe(PHONE['account.plan.resets']?.replace('{date}', '9 Dec 2026'));
+    expect(p.values.reports_used).toBe(PHONE['account.plan.used_value']?.replace('{used}', '1,234').replace('{limit}', '2,500'));
+    expect([p.values.reports_used, p.values.period_end, p.values.tracked_count]).toEqual(['1,234 of 2,500', '9 Dec 2026', '3']);
   });
-  it('no reset date: the reset line is left out; the count line stays', async () => {
+  it('hit and error: Plan, Current period ends, Reports used and Tracked Lots are fact rows in the mock order; no count sentence remains', async () => {
+    for (const code of [undefined, 'UNEXPECTED']) {
+      const p = served(await readAccount(db() as never, UID, EMAIL, code));
+      const plan = p.page.sections.find((x) => x.id === 'plan')!;
+      expect([p.state, (plan.parts as Json[]).filter((x) => x.role === 'fact').map((x) => x.value)]).toEqual([code === undefined ? 'hit' : 'error', ['plan_name', 'period_end', 'reports_used', 'tracked_count']]);
+      expect(keys(p).filter((k) => k === 'account.count' || k === 'account.reset')).toEqual([]);
+    }
+  });
+  it('an active user with counts is hit and carries the four rows (counted is the reports_used value)', async () => {
+    const p = served(await readAccount(db() as never, UID, EMAIL, undefined));
+    expect([p.state, ['plan_name', 'period_end', 'reports_used', 'tracked_count'].every((v) => p.values[v] !== undefined)]).toEqual(['hit', true]);
+  });
+  it('a tracked count read that throws leaves its row out, is logged with the uid, and the page still answers', async () => {
+    const p = served(await readAccount(db(undefined, 'basic', 'tracked') as never, UID, EMAIL, undefined));
+    expect([p.state, p.values.tracked_count, parts(p).some((x) => x.value === 'tracked_count')]).toEqual(['hit', undefined, false]);
+    expect(log.logError).toHaveBeenCalledWith('[maxbld-account]', expect.any(Error), { read: 'tracked_count', uid: UID });
+  });
+  it('miss shows no count rows; no reset date leaves the period row out and keeps reports used', async () => {
+    usage.mockResolvedValue({ status: 'expired', ...NO_COUNTS });
+    const m = served(await readAccount(db() as never, UID, EMAIL, undefined));
+    expect([m.state, parts(m).filter((x) => ['period_end', 'reports_used'].includes(x.value as string))]).toEqual(['miss', []]);
     usage.mockResolvedValue(ROW('active', { resetsOnDisplay: null }));
     const p = served(await readAccount(db() as never, UID, EMAIL, undefined));
-    expect([p.values.reset_line, keys(p).includes('account.reset'), keys(p).includes('account.count')]).toEqual([undefined, false, true]);
+    expect([p.values.period_end, parts(p).some((x) => x.value === 'period_end'), parts(p).some((x) => x.value === 'reports_used')]).toEqual([undefined, false, true]);
   });
   it('no word is typed in the module: every display string comes from a content file', () => {
     const src = fs.readFileSync(path.join(ROOT, 'src/lib/surfaces/maxbld-account.ts'), 'utf8').replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, '');

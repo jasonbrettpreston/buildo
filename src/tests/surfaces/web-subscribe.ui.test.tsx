@@ -347,15 +347,20 @@ describe('task-474 session 19 the Account page rows, labels and Delete account',
       const ns = secs(st);
       const facts = (id: string): string[] => ns.find((n) => n.props.testID === `static-${id}`)!.children.filter((c) => (c as StaticNode).props?.testID === 'static-facts')
         .flatMap((dl) => ((dl as StaticNode).children as StaticNode[]).map((r) => String(r.props.testID)));
-      expect([st, facts('profile'), facts('plan')]).toEqual([st, ['static-fact-email'], ['static-fact-plan_name']]);
+      // task-523 (the Account commit, C4; account.html:268-272): the count rows follow Plan in the mock's order; miss has no count row (prior: Plan alone).
+      const plan = st === 'miss' ? ['static-fact-plan_name'] : ['static-fact-plan_name', 'static-fact-period_end', 'static-fact-reports_used', 'static-fact-tracked_count'];
+      expect([st, facts('profile'), facts('plan')]).toEqual([st, ['static-fact-email'], plan]);
     }
   });
   it('rendered: the labels Email and Plan in their dt beside the stored value; no "Email: " or "Plan: " line is left', () => {
     const { page, content } = staticPage('web_account', 'hit');
-    const html = decode(renderToStaticMarkup(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: { email: 'a@example.test', plan_name: 'Basic', count_line: 'x', reset_line: 'y' }, actions: { signOut: noop, managePlan: noop, paymentMethods: noop, invoices: noop } }))));
+    const html = decode(renderToStaticMarkup(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: { email: 'a@example.test', plan_name: 'Basic', period_end: '9 Dec 2026', reports_used: '4 of 10', tracked_count: '3' }, actions: { signOut: noop, managePlan: noop, paymentMethods: noop, invoices: noop } }))));
     expect(html).toMatch(/<dt\b[^>]*>Email<\/dt><dd\b[^>]*>a@example.test<\/dd>/);
     expect(html).toMatch(/<dt\b[^>]*>Plan<\/dt><dd\b[^>]*>Basic<\/dd>/);
     expect(html).not.toMatch(/Email: |Plan: /);
+    expect(html).toMatch(/<dt\b[^>]*>Current period ends<\/dt><dd\b[^>]*>9 Dec 2026<\/dd>/);
+    expect(html).toMatch(/<dt\b[^>]*>Reports used<\/dt><dd\b[^>]*>4 of 10<\/dd>/);
+    expect(html).toMatch(/<dt\b[^>]*>Tracked Lots<\/dt><dd\b[^>]*>3<\/dd>/);
   });
   it('the Profile and Plan headings are the small-caps section label in the 12 gap section', () => {
     for (const st of [...ROWED, 'empty']) {

@@ -30,10 +30,14 @@ describe('(a) GEOMETRY: the approved numbers', () => {
     expect([GEOMETRY.splash.pxPerPt, GEOMETRY.splash.imageWidth, GEOMETRY.splash.canvas]).toEqual([3, 200, 600]);
     expect(GEOMETRY.splash.canvas).toBe(GEOMETRY.splash.pxPerPt * GEOMETRY.splash.imageWidth);
   });
-  it('the splash lockup matches OPENING_LOCKUP big: wordmark 132 px, tagline 42 px, gap 36 px, tracking -0.03 em and 0.16 em, centred', () => {
+  // task-523 C2 (dated 2026-12-07; RR-0896 item 1 "REduced the spacing between MaxBLD and Lot Intelligence and slightly reduce the font size of lot
+  // Intelligence"; Small Pages v7 opening.html:87 .wm.big gap 2px, .t 12/16): prior title and pins kept as text: "tagline 42 px, gap 36 px", [132, 42, 36].
+  it('the splash lockup matches OPENING_LOCKUP big: wordmark 132 px, tagline 36 px, gap 6 px, tracking -0.03 em and 0.16 em, centred', () => {
     const l = splashLines();
-    expect([l.wordmark.size, l.tagline.size, l.gap]).toEqual([132, 42, 36]);
-    expect([l.wordmark.spacing, l.tagline.spacing]).toEqual([132 * -0.03, 42 * 0.16]);
+    expect([l.wordmark.size, l.tagline.size, l.gap]).toEqual([132, 36, 6]);
+    expect([l.wordmark.spacing, l.tagline.spacing]).toEqual([132 * -0.03, 36 * 0.16]);
+    expect(l.tagline.bottom - l.tagline.top).toBe(48);
+    expect([GEOMETRY.splash.wordmarkWeight, GEOMETRY.splash.bldWeight]).toEqual([800, 900]);
     expect(l.wordmark.top + (l.tagline.bottom - l.wordmark.top) / 2).toBe(300);
   });
 });
@@ -52,13 +56,18 @@ describe('(b), (c) the built SVGs', () => {
     expect(splashSvg()).not.toContain('<rect');
     expect(adaptiveSvg()).toContain('<g transform="translate(512,512) scale(0.71) translate(-512,-512)">');
   });
+  // task-523 C2 (the app draws BLD at 900, authPage.ts OPENING_LOCKUP; RR-0896 item 2 "Should Exactly match"): only the splash BLD goes to 900; Max and the
+  // icon and adaptive builders stay 800. Prior pin kept as text: every builder carries the plain two-tone tspans.
   it('each builder is two-tone in separate tspans; the lettering is 170 px 800 at -5.1, centred at 512 on baseline 822', () => {
-    for (const s of [iconSvg(), adaptiveSvg(), splashSvg()]) expect(s).toContain('<tspan fill="#1d1b18">Max</tspan><tspan fill="#b45309">BLD</tspan>');
+    for (const s of [iconSvg(), adaptiveSvg()]) expect(s).toContain('<tspan fill="#1d1b18">Max</tspan><tspan fill="#b45309">BLD</tspan>');
+    expect(splashSvg()).toContain('<tspan fill="#1d1b18">Max</tspan><tspan fill="#b45309" font-weight="900">BLD</tspan>');
+    expect(svgProblems('splash', splashSvg().replace(' font-weight="900">BLD', '>BLD'))).toEqual([]);
     expect(iconSvg()).toContain('x="512" y="822" text-anchor="middle"');
     expect(iconSvg()).toContain('font-weight="800" font-size="170" letter-spacing="-5.1"');
   });
-  it('the splash tagline is LOT INTELLIGENCE at 42 px 600, tracking 6.72, in #4d4841; the wordmark 132 px 800 at -3.96', () => {
-    expect(splashSvg()).toMatch(/font-weight="600" font-size="42" letter-spacing="6.72" fill="#4d4841">LOT INTELLIGENCE<\/text>/);
+  // task-523 C2: prior pin kept as text: 42 px, tracking 6.72.
+  it('the splash tagline is LOT INTELLIGENCE at 36 px 600, tracking 5.76, in #4d4841; the wordmark 132 px 800 at -3.96', () => {
+    expect(splashSvg()).toMatch(/font-weight="600" font-size="36" letter-spacing="5.76" fill="#4d4841">LOT INTELLIGENCE<\/text>/);
     expect(splashSvg()).toContain('font-weight="800" font-size="132" letter-spacing="-3.96"');
   });
 });
@@ -90,7 +99,7 @@ describe('(f) planted defects are each found', () => {
     expect(svgProblems('splash', splashSvg().replace(/<text id="tagline"[\s\S]*?<\/text>/, ''))).toEqual(['splash: the tagline Lot Intelligence is missing']);
   });
   it('a splash line wider than the circle allows', () => {
-    expect(splashOutside({ ...GEOMETRY, maxInkWidth: { ...GEOMETRY.maxInkWidth, splashTagline: 560 } })).toEqual(['splash tagline corner at 305.83 > 288']); // hypot(560 / 2, 123): the tagline box bottom is 123 px below the centre
+    expect(splashOutside({ ...GEOMETRY, maxInkWidth: { ...GEOMETRY.maxInkWidth, splashTagline: 560 } })).toEqual(['splash tagline corner at 298 > 288']); // hypot(560 / 2, 102): the tagline box bottom is 102 px below the centre (task-523 C2: the lockup is 150 + 6 + 48 = 204 tall; prior 305.83 at 123)
   });
 });
 

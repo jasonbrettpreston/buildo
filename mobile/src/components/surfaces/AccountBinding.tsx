@@ -23,10 +23,13 @@ export const ACCOUNT_SLICE: { surface: string; config: Record<string, number>; c
 };
 
 /** The closed list of flag names a `when` of the rows may name. account is on for every state of the Account tab (the rows it shows in all of them); confirm
- *  is the Delete account page; delete_failed its failure line. */
-export const ACCOUNT_FLAG_NAMES = ['account', 'loading', 'plan', 'plan_only', 'no_plan', 'failed', 'confirm', 'delete_failed'] as const;
-/** The closed lists of the other names the rows may use (read by the S-page arm of scripts/surfaces/surface-validate.mjs; data, not logic). */
-export const ACCOUNT_VALUE_NAMES = ['route', 'go'] as const;
+ *  is the Delete account page; delete_failed its failure line. task-523 (the Account commit, C3; RR-0914, RR-0918; account.html:262-282): past_due (the
+ *  payment-failed line, state 4), email (PROFILE and its Email row), planned (the PLAN rows, plan or plan_only), period_end and reports_used (each row
+ *  only while its served value is there) and tracked (the Tracked Lots row while the tracked read answered). */
+export const ACCOUNT_FLAG_NAMES = ['account', 'loading', 'plan', 'plan_only', 'no_plan', 'failed', 'confirm', 'delete_failed', 'past_due', 'email', 'planned', 'period_end', 'reports_used', 'tracked'] as const;
+/** The closed lists of the other names the rows may use (read by the S-page arm of scripts/surfaces/surface-validate.mjs; data, not logic). task-523:
+ *  + email, the session email drawn as a derived value. */
+export const ACCOUNT_VALUE_NAMES = ['route', 'go', 'email'] as const;
 export const ACCOUNT_VAR_PATHS = ['reportsUsed', 'reportsLimit', 'resetsOnDisplay'] as const;
 export const ACCOUNT_CHOICES: Record<string, readonly string[]> = {};
 export const ACCOUNT_CONTRACT = 'contract_parcels_entitlement';
@@ -35,8 +38,13 @@ export const ACCOUNT_CONTRACT = 'contract_parcels_entitlement';
 export const DELETE_ACCOUNT_ROUTE = '/(app)/parcel-tool/delete-account';
 
 export type AccountKind = 'loading' | 'plan' | 'plan_only' | 'no_plan' | 'failed' | 'confirm' | 'delete_failed';
-/** One render: its state, the three served fields of the entitlement read, and (Delete account page) whether the delete is running. */
-export type AccountSituation = { kind: AccountKind; reportsUsed: number | null; reportsLimit: number | null; resetsOnDisplay: string | null; deleting?: boolean };
+/** One render: its state, the three served fields of the entitlement read, and (Delete account page) whether the delete is running. task-523: + the
+ *  session email (null: no row), the tracked count of GET /api/parcels/tracked (null while it loads or after it failed: no row) and pastDue (status
+ *  past_due); optional, as the Delete account page (delete-account.tsx) supplies none of them and draws none of their rows. */
+export type AccountSituation = {
+  kind: AccountKind; reportsUsed: number | null; reportsLimit: number | null; resetsOnDisplay: string | null; deleting?: boolean;
+  email?: string | null; trackedCount?: number | null; pastDue?: boolean;
+};
 
 /** The served read the Account tab reads (a subset of ParcelToolEntitlement). */
 export type AccountRead = { status: string | null; reportsUsed: number | null; reportsLimit: number | null; resetsOnDisplay: string | null };
@@ -55,11 +63,19 @@ export function accountKind(read: { data: AccountRead | undefined; isError: bool
 
 /** The typed per-platform class table: the wall's (the MF-53 layout table, mobile/src/constants/lotMap.ts); the rows never carry a class. */
 const STYLES: PageStyles = {
-  screen: L.screen, scroll: L.scroll, column: L.column, bottomPadding: LOT_MAP_BOTTOM_PADDING, maxWidth: SEARCH_MAX_WIDTH,
+  screen: L.screen, scroll: L.scroll, column: L.accountColumn, bottomPadding: LOT_MAP_BOTTOM_PADDING, maxWidth: SEARCH_MAX_WIDTH,
   bar: L.semiTop, back: L.semiBack, backIconSize: Z.backIcon, iconColor: H.icon,
   status: L.semiLoadingText, heading: L.semiHeading,
+  // task-523 (C3): the Account's own column (sections 32 apart), bar title, rows and appearances (lotMap.ts account* keys); the error notice sits 24 above the
+  // first section (the payment-failed banner is not a .section, account.html:67). Prior: L.column and L.noticeError, the title a heading text row.
+  barTitle: L.accountBarTitle,
+  rows: {
+    section: L.accountSection, heading: L.accountSecH, list: L.accountRows, row: L.accountRow, label: L.accountRowLabel, value: L.accountRowValue,
+    link: L.accountLinkRow, linkText: L.accountLinkText, chevronSize: Z.rowChevron, chevronColor: H.rowChevron, note: L.accountNote,
+  },
+  appearances: { text: { className: L.accountTextButton, text: L.accountTextButtonText }, danger: { className: L.accountDangerButton, text: L.accountDangerButtonText } },
   notice: {
-    error: { box: L.noticeError, icon: L.noticeIcon, text: L.noticeText, title: L.noticeHeading },
+    error: { box: L.accountNoticeError, icon: L.noticeIcon, text: L.noticeText, title: L.noticeHeading },
     neutral: { box: L.notice, icon: L.noticeIconNeutral, text: L.noticeTextNeutral, title: L.noticeHeading, small: 'text-xs font-normal text-report-muted' },
   },
   card: { idle: L.semiCard, checked: L.semiCardChecked, row: L.semiCardRow, dotIdle: L.semiDot, dotChecked: L.semiDotChecked, text: L.semiCardText },
@@ -72,18 +88,31 @@ const STYLES: PageStyles = {
 /** The props tree of one render. Delete account (the Account tab) pushes the Delete account page; on that page Delete account is disabled (go null) while it runs. */
 export function accountProps(s: AccountSituation): PropsNode {
   const confirm = s.kind === 'confirm' || s.kind === 'delete_failed';
+  const planned = s.kind === 'plan' || s.kind === 'plan_only';
   return pageProps(ACCOUNT_SLICE.page, {
     account: !confirm,
     loading: s.kind === 'loading', plan: s.kind === 'plan', plan_only: s.kind === 'plan_only', no_plan: s.kind === 'no_plan', failed: s.kind === 'failed',
     confirm, delete_failed: s.kind === 'delete_failed',
-  }, { route: DELETE_ACCOUNT_ROUTE, go: s.deleting === true ? null : 'go' }, STYLES);
+    past_due: planned && s.pastDue === true, email: !confirm && (s.email ?? null) !== null, planned,
+    period_end: planned && s.resetsOnDisplay !== null, reports_used: planned && s.reportsUsed !== null && s.reportsLimit !== null,
+    tracked: planned && (s.trackedCount ?? null) !== null,
+  }, { route: DELETE_ACCOUNT_ROUTE, go: s.deleting === true ? null : 'go', email: s.email ?? null }, STYLES);
 }
 
 export type AccountBindingData = { contract: Record<string, unknown>; derived: Record<string, unknown> };
 
-/** The values the rows' vars resolve against: the three served fields of the entitlement read. */
+/** The contract the Tracked Lots row reads its count from (GET /api/parcels/tracked, the count field only). */
+export const ACCOUNT_TRACKED_SOURCE = 'contract_parcels_tracked';
+
+/** The values the rows' vars resolve against: the three served fields of the entitlement read; task-523: + the tracked count and the session email. */
 export function accountData(s: AccountSituation): AccountBindingData {
-  return { contract: { [ACCOUNT_CONTRACT]: { reportsUsed: s.reportsUsed, reportsLimit: s.reportsLimit, resetsOnDisplay: s.resetsOnDisplay } }, derived: {} };
+  return {
+    contract: {
+      [ACCOUNT_CONTRACT]: { reportsUsed: s.reportsUsed, reportsLimit: s.reportsLimit, resetsOnDisplay: s.resetsOnDisplay },
+      [ACCOUNT_TRACKED_SOURCE]: { count: s.trackedCount ?? null },
+    },
+    derived: { email: s.email ?? null },
+  };
 }
 
 /** The Account tab route, where Keep my account returns when the Delete account page has no history. */

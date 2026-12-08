@@ -96,7 +96,7 @@
             "component": "Stack",
             "props": {
               "key": "header",
-              "className": "items-center gap-1.5 pt-11 pb-6"
+              "className": "items-center gap-0.5 pt-11 pb-6"
             },
             "children": [
               {
@@ -143,7 +143,7 @@
             "props": {
               "key": "box",
               "testID": "parcel-search-box",
-              "className": "w-full gap-0 overflow-hidden rounded-[26px] border border-report-field bg-report-card"
+              "className": "w-full gap-0 overflow-hidden rounded-[26px] border border-report-field bg-report-card shadow-report-card"
             },
             "children": [
               {

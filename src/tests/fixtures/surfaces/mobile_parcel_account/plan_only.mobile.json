@@ -17,6 +17,30 @@
     },
     "children": [
       {
+        "component": "View",
+        "props": {
+          "key": "top",
+          "className": "min-h-[56px] w-full flex-row items-center border-b border-report-line bg-report-page px-4"
+        },
+        "children": [
+          {
+            "component": "Text",
+            "props": {
+              "key": "title",
+              "testID": "parcel-account-title",
+              "className": "flex-1 text-[22px] leading-[28px] font-bold text-report-ink",
+              "numberOfLines": 1,
+              "role": "heading"
+            },
+            "children": [
+              {
+                "content": "account.title"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "component": "ScrollView",
         "props": {
           "key": "scroll",
@@ -33,41 +57,173 @@
             "props": {
               "key": "column",
               "testID": "parcel-account-column",
-              "className": "w-full px-4",
+              "className": "w-full gap-[32px] px-[16px] pt-[24px]",
               "style": {
                 "maxWidth": 448
               }
             },
             "children": [
               {
-                "component": "Text",
-                "props": {
-                  "key": "title",
-                  "testID": "parcel-account-title",
-                  "className": "mt-6 w-full text-lg font-bold leading-6 text-report-ink",
-                  "role": "header"
-                },
-                "children": [
-                  {
-                    "content": "account.title"
-                  }
-                ]
-              },
-              {
                 "component": "Alert",
                 "props": {
-                  "key": "plan_only",
-                  "testID": "parcel-account-plan_only",
-                  "icon": "Info",
-                  "iconClassName": "text-report-muted",
-                  "className": "mt-3 rounded-xl bg-report-card border-report-button-border"
+                  "key": "past_due",
+                  "testID": "parcel-account-past_due",
+                  "icon": "AlertTriangle",
+                  "iconClassName": "text-report-no",
+                  "className": "rounded-xl bg-report-no-fill border-report-no-ring -mb-[8px]"
                 },
                 "children": [
                   {
                     "component": "AlertDescription",
                     "props": {
-                      "key": "plan_only-text",
-                      "className": "text-sm font-normal text-report-muted"
+                      "key": "past_due-text",
+                      "className": "text-sm font-normal text-report-no"
+                    },
+                    "children": [
+                      {
+                        "content": "account.past_due"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "View",
+                "props": {
+                  "key": "profile",
+                  "testID": "parcel-account-profile",
+                  "className": "w-full gap-[12px]"
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "profile-heading",
+                      "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-[0.72px] text-report-soft",
+                      "role": "header"
+                    },
+                    "children": [
+                      {
+                        "content": "account.profile.heading"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "View",
+                    "props": {
+                      "key": "profile-list",
+                      "className": "w-full border-b border-report-line"
+                    },
+                    "children": [
+                      {
+                        "component": "View",
+                        "props": {
+                          "key": "email",
+                          "testID": "parcel-account-row-email",
+                          "className": "min-h-[52px] w-full flex-row items-center justify-between gap-[12px] border-t border-report-line py-[12px]",
+                          "accessible": true
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "email-label",
+                              "className": "text-[16px] leading-[24px] text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "content": "account.profile.email"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "email-value",
+                              "className": "shrink text-right text-[16px] leading-[24px] font-semibold text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "derived": "email"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "View",
+                "props": {
+                  "key": "plan_rows",
+                  "testID": "parcel-account-plan_rows",
+                  "className": "w-full gap-[12px]"
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "plan_rows-heading",
+                      "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-[0.72px] text-report-soft",
+                      "role": "header"
+                    },
+                    "children": [
+                      {
+                        "content": "account.plan.heading"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "View",
+                    "props": {
+                      "key": "plan_rows-list",
+                      "className": "w-full border-b border-report-line"
+                    },
+                    "children": [
+                      {
+                        "component": "View",
+                        "props": {
+                          "key": "tracked",
+                          "testID": "parcel-account-row-tracked",
+                          "className": "min-h-[52px] w-full flex-row items-center justify-between gap-[12px] border-t border-report-line py-[12px]",
+                          "accessible": true
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "tracked-label",
+                              "className": "text-[16px] leading-[24px] text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "content": "account.plan.tracked"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "tracked-value",
+                              "className": "shrink text-right text-[16px] leading-[24px] font-semibold text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "contract": "contract_parcels_tracked.count"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "plan_rows-note",
+                      "className": "text-[13px] leading-[18px] text-report-muted"
                     },
                     "children": [
                       {
@@ -78,93 +234,155 @@
                 ]
               },
               {
-                "component": "Button",
+                "component": "View",
                 "props": {
-                  "key": "help",
-                  "testID": "parcel-account-help",
-                  "variant": "outline",
-                  "className": "mt-3 min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border",
-                  "accessibilityRole": "button",
-                  "accessibilityLabel": {
-                    "content": "account.help"
-                  },
-                  "onPress": {
-                    "action": "open_page",
-                    "page": "help"
-                  }
+                  "key": "links",
+                  "testID": "parcel-account-links",
+                  "className": "w-full gap-[12px]"
                 },
                 "children": [
                   {
                     "component": "Text",
                     "props": {
-                      "key": "help-text",
-                      "className": "text-xs font-semibold text-report-ink"
+                      "key": "links-heading",
+                      "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-[0.72px] text-report-soft",
+                      "role": "header"
                     },
                     "children": [
                       {
-                        "content": "account.help"
+                        "content": "account.links.heading"
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                "component": "Button",
-                "props": {
-                  "key": "terms",
-                  "testID": "parcel-account-terms",
-                  "variant": "outline",
-                  "className": "mt-3 min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border",
-                  "accessibilityRole": "button",
-                  "accessibilityLabel": {
-                    "content": "account.terms"
                   },
-                  "onPress": {
-                    "action": "open_page",
-                    "page": "terms"
-                  }
-                },
-                "children": [
                   {
-                    "component": "Text",
+                    "component": "View",
                     "props": {
-                      "key": "terms-text",
-                      "className": "text-xs font-semibold text-report-ink"
+                      "key": "links-list",
+                      "className": "w-full border-b border-report-line"
                     },
                     "children": [
                       {
-                        "content": "account.terms"
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "component": "Button",
-                "props": {
-                  "key": "privacy",
-                  "testID": "parcel-account-privacy",
-                  "variant": "outline",
-                  "className": "mt-3 min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border",
-                  "accessibilityRole": "button",
-                  "accessibilityLabel": {
-                    "content": "account.privacy"
-                  },
-                  "onPress": {
-                    "action": "open_page",
-                    "page": "privacy"
-                  }
-                },
-                "children": [
-                  {
-                    "component": "Text",
-                    "props": {
-                      "key": "privacy-text",
-                      "className": "text-xs font-semibold text-report-ink"
-                    },
-                    "children": [
+                        "component": "Button",
+                        "props": {
+                          "key": "help",
+                          "testID": "parcel-account-help",
+                          "variant": "ghost",
+                          "className": "min-h-[44px] h-auto w-full flex-row items-center justify-between gap-[12px] rounded-none border-t border-report-line px-0 py-[14px]",
+                          "accessibilityRole": "button",
+                          "accessibilityLabel": {
+                            "content": "account.help"
+                          },
+                          "onPress": {
+                            "action": "open_page",
+                            "page": "help"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "help-text",
+                              "className": "text-[16px] leading-[24px] font-normal text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "content": "account.help"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "key": "help-icon",
+                              "icon": "ChevronRight",
+                              "size": 18,
+                              "color": "#655f55"
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
                       {
-                        "content": "account.privacy"
+                        "component": "Button",
+                        "props": {
+                          "key": "terms",
+                          "testID": "parcel-account-terms",
+                          "variant": "ghost",
+                          "className": "min-h-[44px] h-auto w-full flex-row items-center justify-between gap-[12px] rounded-none border-t border-report-line px-0 py-[14px]",
+                          "accessibilityRole": "button",
+                          "accessibilityLabel": {
+                            "content": "account.terms"
+                          },
+                          "onPress": {
+                            "action": "open_page",
+                            "page": "terms"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "terms-text",
+                              "className": "text-[16px] leading-[24px] font-normal text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "content": "account.terms"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "key": "terms-icon",
+                              "icon": "ChevronRight",
+                              "size": 18,
+                              "color": "#655f55"
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Button",
+                        "props": {
+                          "key": "privacy",
+                          "testID": "parcel-account-privacy",
+                          "variant": "ghost",
+                          "className": "min-h-[44px] h-auto w-full flex-row items-center justify-between gap-[12px] rounded-none border-t border-report-line px-0 py-[14px]",
+                          "accessibilityRole": "button",
+                          "accessibilityLabel": {
+                            "content": "account.privacy"
+                          },
+                          "onPress": {
+                            "action": "open_page",
+                            "page": "privacy"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "privacy-text",
+                              "className": "text-[16px] leading-[24px] font-normal text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "content": "account.privacy"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "key": "privacy-icon",
+                              "icon": "ChevronRight",
+                              "size": 18,
+                              "color": "#655f55"
+                            },
+                            "children": []
+                          }
+                        ]
                       }
                     ]
                   }
@@ -175,8 +393,8 @@
                 "props": {
                   "key": "sign_out",
                   "testID": "parcel-account-sign_out",
-                  "variant": "outline",
-                  "className": "mt-3 min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border",
+                  "variant": "link",
+                  "className": "min-h-[44px] h-auto self-start rounded-none px-0",
                   "accessibilityRole": "button",
                   "accessibilityLabel": {
                     "content": "account.sign_out"
@@ -190,7 +408,7 @@
                     "component": "Text",
                     "props": {
                       "key": "sign_out-text",
-                      "className": "text-xs font-semibold text-report-ink"
+                      "className": "text-[16px] leading-[24px] font-semibold text-report-ink underline"
                     },
                     "children": [
                       {
@@ -205,8 +423,8 @@
                 "props": {
                   "key": "delete",
                   "testID": "parcel-account-delete",
-                  "variant": "outline",
-                  "className": "mt-3 min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border",
+                  "variant": "ghost",
+                  "className": "min-h-[44px] h-auto self-start rounded-none px-0",
                   "disabled": false,
                   "accessibilityRole": "button",
                   "accessibilityState": {
@@ -225,7 +443,7 @@
                     "component": "Text",
                     "props": {
                       "key": "delete-text",
-                      "className": "text-xs font-semibold text-report-ink"
+                      "className": "text-[16px] leading-[24px] font-semibold text-report-no"
                     },
                     "children": [
                       {
@@ -243,8 +461,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json": "ab9b98867871f949",
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json": "274ea134dbc9689a"
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json": "c9a34167cd16636a",
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json": "ecc44a93c57b86e6"
     }
   }
 }

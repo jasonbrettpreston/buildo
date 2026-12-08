@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+Size bound: 188000 (RR-0920)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T03:41:14.442Z file_sha256=b50d34050dd08595e5a9025be28e2c6828ddb8594cdbc51354a902b67a65ac22 prompt_sha256=46bc4f35e8e9c1fb7d97c0685264148490cb7a3a501fcfe6d4f934dd147de5d0
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcphone523/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 11799 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 24357 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 36979 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 48646 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 60517 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 73226 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 84330 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 96158 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 108152 chars, answer 0 chars, 135s
+[deepseek-review] deepseek-reasoner working… reasoning 120117 chars, answer 0 chars, 150s
+[deepseek-review] deepseek-reasoner working… reasoning 130891 chars, answer 0 chars, 165s
+[deepseek-review] deepseek-reasoner working… reasoning 141733 chars, answer 0 chars, 180s
+DEFER severity=MED — src/lib/surfaces/maxbld-account.ts:188 "values.tracked_count = fmt(await countTrackedLots(db, uid));" — the count query runs on every state that reaches this point, including miss and empty where the fact row is then dropped (the miss golden pins only email and plan_name), and a failing read logs an error for a value the page never draws — move the read into the branches that draw the row (hit, partial, error) or guard it on the state — bounded blast radius, one wasted COUNT per view plus log noise on states that never show it.
+
+DEFER severity=LOW — scripts/surfaces/screen-checks.mjs:463 "if (typeof v.contract === 'string' && !contractIds.includes(v.contract.split('.')[0])) out.push(`${at(s)}: contract ${v.contract.split('.')[0]} is not a known contract id`);" — only the id before the dot is validated, so a known id with a misspelt field (contract_parcels_tracked.coun) passes the arm and the row silently draws nothing at runtime — validate the field after the dot against the contract's field list where one is available.
+
+DEFER severity=LOW — src/tests/surfaces/web-account.logic.test.ts:78 "return { rows: [{ n: '3' }], rowCount: 1, params };" — the tracked stub returns a params key the profile and plan stubs do not and nothing reads it, so the three stub branches no longer share one shape and the cast "as never" hides it — drop params so all three branches answer { rows, rowCount }.
+
+DEFER severity=NIT — src/lib/surfaces/maxbld-account.ts:48 "/** The declared server reads of the page (T6 checks this list equals the page table's `value` names). */" — two adjacent JSDoc blocks now sit on ACCOUNT_READS and the first documents nothing on its own — fold the prior sentence into the new dated block, as the other dated edits in this diff do.
+
+REJECT — src/components/surfaces/web/SearchBinding.tsx:195 "className: s.showCount ? L.box : L.boxOpen" — it looks inverted, the small shadow on showCount true — showCount true is the at-rest state (the same key selects pt-24 pb-9 in the header) and L.box is shadow-report-small, so the closed box gets sh-1 and the open box sh-2, as the mock and the golden pin require.
+
+REJECT — scripts/surfaces/brand-images.ts:132 "if (!new RegExp(`<tspan fill=\"${g.ink}\">Max</tspan><tspan fill=\"${g.bld}\"( font-weight=\"\\\\d+\")?>BLD</tspan>`).test(s)) out.push(" — the loosened pattern no longer rejects a wrong BLD weight on the icon and adaptive builders — a stray weight there is still caught, because the test pins those two outputs exactly ("<tspan fill=\"#1d1b18\">Max</tspan><tspan fill=\"#b45309\">BLD</tspan>" for iconSvg and adaptiveSvg).
+
+VERDICT: PASS on code correctness
+
+---
+⏱  185087ms (185.1s)
+📊 Tokens — total: 95589, input: 55603, output: 39986, reasoning: 39280

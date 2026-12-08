@@ -450,6 +450,19 @@ export function pageProblems(id, screen, supplied, content, contractIds) {
       leaf(s, p.content); leaf(s, p.label);
       for (const v of Object.values(p.vars ?? {})) if (!supplied.vars.includes(v)) out.push(`${at(s)}: vars path ${v} is not in the binding's var list`);
     }
+    // task-523 (the Account commit, C3): a rows section's label and small line, and each item's label, flag and value (a content template whose vars
+    // are the binding's var paths, a derived value name the binding supplies, or a contract path of a known contract id).
+    if (s.kind === 'rows') {
+      leaf(s, s.heading); leaf(s, s.note);
+      for (const it of Array.isArray(s.items) ? s.items : []) {
+        leaf(s, it.label); flag(s, it.when);
+        const v = it.value ?? {};
+        leaf(s, v.content);
+        for (const path of Object.values(v.vars ?? {})) if (!supplied.vars.includes(path)) out.push(`${at(s)}: vars path ${path} is not in the binding's var list`);
+        value(s, v.derived);
+        if (typeof v.contract === 'string' && !contractIds.includes(v.contract.split('.')[0])) out.push(`${at(s)}: contract ${v.contract.split('.')[0]} is not a known contract id`);
+      }
+    }
   }
   return out;
 }

@@ -15,6 +15,9 @@
 //   useHeart            the report screen's heart: one press at a time (a ref cleared in a finally), busy while the PATCH runs, the cache written on 200
 //                       (withFavourite) and then the logged refetch (Spec 99 B1); success and error haptics (mobile/src/lib/haptics.ts); a failure keeps
 //                       the prior state and names the option whose press failed. No offline queue and no instant flip. A press on the favourite clears it.
+// task-523 round-1 fix (out-code-review-p1#3, dated 2026-12-08): logTrackedReadFailure logs a failed read of this list for a screen that reads only part of
+//   it (the Account tab's count), with the caller's read name and never a user field; it lives here because a mount file may not import the Sentry
+//   library (C-2, the import boundary, scripts/surfaces/_schema/bindings.json mount_internal).
 // It does not reuse the lead-gen save machinery (useSaveLead, admin_watchlist, /api/leads/save): MaxBLD is its own product (OD5).
 import { useCallback, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -58,6 +61,11 @@ const TrackedWriteSchema = z.object({ parcelId: z.string().min(1), tracked: z.bo
 const TrackedFavouriteSchema = z.object({ parcel_id: z.string().min(1), favourite: z.string().min(1).nullable() }).strict();
 
 const PATH = '/api/parcels/tracked';
+
+/** task-523: log a failed tracked read under the caller's read name (no user field). */
+export function logTrackedReadFailure(error: unknown, context: string): void {
+  Sentry.captureException(error, { extra: { context } });
+}
 
 export async function fetchTrackedLots(): Promise<TrackedList> {
   const raw = await fetchWithAuth<{ data: unknown }>(PATH);

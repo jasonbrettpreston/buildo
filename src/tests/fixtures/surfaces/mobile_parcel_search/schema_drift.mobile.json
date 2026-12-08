@@ -43,7 +43,7 @@
                 "component": "View",
                 "props": {
                   "key": "header",
-                  "className": "items-center gap-[6px] pt-[96px] pb-[36px]"
+                  "className": "items-center gap-[2px] pt-[96px] pb-[36px]"
                 },
                 "children": [
                   {
@@ -90,7 +90,7 @@
                 "props": {
                   "key": "box",
                   "testID": "parcel-search-box",
-                  "className": "w-full overflow-hidden rounded-[26px] border border-report-field bg-report-card"
+                  "className": "w-full overflow-hidden rounded-[26px] border border-report-field bg-report-card shadow-report-small"
                 },
                 "children": [
                   {
@@ -196,7 +196,7 @@
         "props": {
           "key": "legal",
           "testID": "parcel-search-legal",
-          "className": "pt-[16px] pb-[12px] px-[20px] text-center text-[11px] leading-[15px] font-normal text-report-soft"
+          "className": "mt-[10px] pt-0 pb-[12px] px-[20px] text-center text-[11px] leading-[15px] font-normal text-report-soft"
         },
         "children": [
           {

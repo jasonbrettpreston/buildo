@@ -256,9 +256,10 @@ export const PARCEL_SEARCH_LAYOUT = {
   column: 'w-full px-4',
   /** task-480 item 3 (mock .screen sides 20): the search page's own column. */
   searchColumn: 'w-full px-[20px]',
-  /** The lockup: 96 above, 36 below, gap 6 (mock .wm); with the drop-down open 44 above and 24 below (mock :163), keyed on showCount. */
-  header: 'items-center gap-[6px] pt-[96px] pb-[36px]',
-  headerOpen: 'items-center gap-[6px] pt-[44px] pb-[24px]',
+  /** The lockup: 96 above, 36 below, gap 2 (mock .wm); with the drop-down open 44 above and 24 below (mock :163), keyed on showCount.
+   *  task-523 C1 (dated 2026-12-07; RR-0896 (3)(c) "Reduce the spacing between lot intelligence and MaxBLD"; Small Pages v7 search.html:38 gap 2px): prior gap-[6px]. */
+  header: 'items-center gap-[2px] pt-[96px] pb-[36px]',
+  headerOpen: 'items-center gap-[2px] pt-[44px] pb-[24px]',
   /** 800 40/44 (mock .wm .w): the system face, so 800 shows on iPhone and falls to bold elsewhere (no font load exists). */
   wordmark: 'text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-ink',
   wordmarkAccent: 'text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-amber-ink',
@@ -266,8 +267,12 @@ export const PARCEL_SEARCH_LAYOUT = {
   pill: 'flex-row items-center gap-1 rounded-full border border-report-field bg-report-card py-1 pl-4 pr-1',
   // task-465 (McFixV2.1; RR-0483, RR-0487 approved mock MOCK-465-approved.html .box/.bar/.drop/.rowi/.msg/.hint): the box is one object; closed it is
   // a pill, open the drop-down hangs from it under a thin grey line. rounded-[26px] (not rounded-full, which turns a tall box into a capsule).
-  box: 'w-full overflow-hidden rounded-[26px] border border-report-field bg-report-card',
-  /** task-480 item 3 (mock .box.open): the open box lifts (the closed shadow is 6 percent in the mock and is not drawn). */
+  // task-523 C1 (dated 2026-12-07; RR-0890 (3)(b), the walk "Couldn't find a LinkingContext context"): the closed box carries the mock's sh-1
+  // (search.html:41, tailwind report-small), so the shadow variable is set on the first render and NativeWind never upgrades the box when the drop-down
+  // opens (its development upgrade warning reads the LinkingContext getter, which throws). Prior closed value kept as text: no shadow token.
+  box: 'w-full overflow-hidden rounded-[26px] border border-report-field bg-report-card shadow-report-small',
+  /** task-480 item 3 (mock .box.open): the open box lifts to the card shadow (mock sh-2). task-523: the closed box now draws sh-1 (prior comment: "the closed
+   *  shadow is 6 percent in the mock and is not drawn"). */
   boxOpen: 'w-full overflow-hidden rounded-[26px] border border-report-field bg-report-card shadow-report-card',
   bar: 'min-h-[52px] flex-row items-center gap-2 py-1 pl-[20px] pr-[6px]',
   /** task-480 item 2 (mock .go): one 44 px slot at the right edge of the box, always: the glass at rest, the spinner while fetching. */
@@ -289,9 +294,13 @@ export const PARCEL_SEARCH_LAYOUT = {
     'flex-1 h-[44px] min-h-[44px] rounded-none border-0 bg-transparent dark:bg-transparent px-0 py-0 text-[16px] font-normal text-report-ink shadow-none placeholder:text-report-soft',
   /** MF-58: the legal line under the address input (ruling 2026-11-10 items 16 and 5); 13/18 muted as small pages v8 (.legal).
    *  task-465 (finding 6, mock .legal): smaller and quieter, 11/15 in report-soft (the mock's #8a8172 is under WCAG AA on the page; report-soft is 5.61:1). */
-  legal: 'pt-[16px] pb-[12px] px-[20px] text-center text-[11px] leading-[15px] font-normal text-report-soft', // task-480 item 6 (mock .legal): pinned after the scroll, above the shelf
+  // task-523 C1 (mock search.html:49 .count + .legal { margin-top:10px; padding-top:0 }): the line sits 10 under the pill; prior 'pt-[16px] pb-[12px] ...'.
+  legal: 'mt-[10px] pt-0 pb-[12px] px-[20px] text-center text-[11px] leading-[15px] font-normal text-report-soft', // task-480 item 6 (mock .legal): pinned after the scroll, above the shelf
   /** SRCH.A6 (task-320): the reports-left line under the box, v8 .small: one small centred muted line. task-465 (mock .count): 12/16 in report-soft. */
-  allowance: 'mt-[28px] text-center text-[11px] leading-[15px] font-normal text-report-soft', // task-480 item 4 (mock .count)
+  // task-523 C1 (dated 2026-12-07; RR-0896 (3)(b) "above the This is an estimate - within a bubble ... More visible than this is an estimate line";
+  // Small Pages v7 search.html:48 .count, 600 12/16, padding 6 14, a 1 px line border, card fill): the pill. Prior value kept as text:
+  // 'mt-[28px] text-center text-[11px] leading-[15px] font-normal text-report-soft' under the box.
+  allowance: 'self-center rounded-full border border-report-button-border bg-report-card px-[14px] py-[6px] text-[12px] leading-[16px] font-semibold text-report-muted',
   /** task-480 item 5 (mock .recent, .rrow; RR-0575): the titled list of recent searches, 40 above; each row a Button (the 44 px floor) reaching the mock's
    *  46 px by padding (13 + 20 + 13), the clock, gap 12, the address 14/20 in report-muted; a hairline above every row but the first. */
   recent: 'mt-[40px] w-full',

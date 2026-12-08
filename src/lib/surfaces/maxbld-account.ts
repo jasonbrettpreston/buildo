@@ -27,6 +27,7 @@ import { isDevMode } from '@/lib/auth/route-guard';
 import { isUuid, readParcelToolUsage, type Queryable } from '@/lib/entitlements';
 import { logError } from '@/lib/logger';
 import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
+import { countTrackedLots } from '@/lib/parcels/tracked';
 import type { PortalErrorCode } from '@/lib/stripe/parcel-checkout';
 import { createClient } from '@/lib/supabase/server';
 import { keepValued, STATIC_CONTENT, staticPage } from '@/lib/surfaces/maxbld-static';
@@ -44,7 +45,9 @@ export const LOGIN_TO_ACCOUNT = '/login?redirect=/account';
 /** Where a person with no recorded terms is sent first (MF-46 D-2 b), then back here. */
 export const TERMS_TO_ACCOUNT = '/terms-accept?redirect=/account';
 /** The declared server reads of the page (T6 checks this list equals the page table's `value` names). */
-export const ACCOUNT_READS = ['email', 'plan_name', 'count_line', 'reset_line', 'deleted_line'] as const;
+/** task-523 (the Account commit, C4; RR-0914, RR-0918; account.html:268-272): the counts are the rows period_end, reports_used and tracked_count (prior:
+ *  the sentences count_line and reset_line). */
+export const ACCOUNT_READS = ['email', 'plan_name', 'period_end', 'reports_used', 'tracked_count', 'deleted_line'] as const;
 
 export type AccountState = 'hit' | 'partial' | 'miss' | 'empty' | 'degraded' | 'unauthorized' | 'error';
 export type AccountCode = PortalErrorCode | 'SIGN_OUT' | 'KEEP_FAILED';
@@ -166,9 +169,10 @@ export async function readAccount(db: Queryable, uid: string, email: string | nu
   }
   const values: StaticValues = {};
   if (email !== null) values.email = email;
-  if (usage.reportsUsed !== null && usage.reportsLimit !== null) values.count_line = fillPhone('account.plan.used', { used: fmt(usage.reportsUsed), limit: fmt(usage.reportsLimit) });
-  if (usage.resetsOnDisplay) values.reset_line = fillPhone('account.plan.resets', { date: usage.resetsOnDisplay });
-  const state = accountStateOf(usage.status, profile.deletedAt !== null, values.count_line !== undefined, code);
+  // task-523 (C4): the rows read the phone row templates (prior: account.plan.used and account.plan.resets on count_line and reset_line).
+  if (usage.resetsOnDisplay) values.period_end = fillPhone('account.plan.period_end_value', { date: usage.resetsOnDisplay });
+  if (usage.reportsUsed !== null && usage.reportsLimit !== null) values.reports_used = fillPhone('account.plan.used_value', { used: fmt(usage.reportsUsed), limit: fmt(usage.reportsLimit) });
+  const state = accountStateOf(usage.status, profile.deletedAt !== null, values.reports_used !== undefined, code);
   if (state === 'login') return { redirect: LOGIN_TO_ACCOUNT };
   if (state === 'unauthorized') {
     const at = profile.deletedAt;
@@ -180,6 +184,11 @@ export async function readAccount(db: Queryable, uid: string, email: string | nu
     return { ...page, page: { ...page.page, sections: page.page.sections.map((s) => ({ ...s, parts: s.parts.filter((p) => p.content === undefined || !drop.has(p.content)) })) } };
   }
   if (state === 'degraded') return served(state, {}, false);
+  try {
+    values.tracked_count = fmt(await countTrackedLots(db, uid));
+  } catch (err) {
+    logError(TAG, err, { read: 'tracked_count', uid }); // the row is left out; the page still answers
+  }
   const planKey = await readPlanKey(db, uid);
   const name = planKey === null ? undefined : STATIC_CONTENT[PLANS]?.[`plans.${planKey}.name`];
   if (name !== undefined) values.plan_name = name;

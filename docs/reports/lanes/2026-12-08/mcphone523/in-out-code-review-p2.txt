@@ -1,0 +1,1755 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:d25db0746a942f32c92a8eedfa6adca565dfb253a64eed184991d14f643de6c0 part 1 of 1 chunk 2 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/analysis/bylaw-validation/coa-expected/prereg-MF-128-1.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/census/contracts.json","scripts/surfaces/_schema/census/mobile-product.json","scripts/surfaces/_schema/census/web-product.json","scripts/surfaces/_schema/static-page.json","scripts/surfaces/_schema/static-page.schema.json","scripts/surfaces/brand-images.ts","scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json","scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json","scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json","scripts/surfaces/screen-checks.mjs","src/app/(maxbld)/parcel-tool/layout.tsx","src/components/surfaces/web/SearchBinding.tsx","src/components/surfaces/web/StaticBinding.tsx","src/lib/parcels/tracked.ts","src/lib/surfaces/maxbld-account.ts","src/tests/maxbld-auth.logic.test.ts","src/tests/surfaces/brand-images.logic.test.ts","src/tests/surfaces/page-arm.logic.test.ts","src/tests/surfaces/search-reports-left.logic.test.ts","src/tests/surfaces/search-web-binding.ui.test.tsx","src/tests/surfaces/static-page.logic.test.ts","src/tests/surfaces/static-web-binding.ui.test.tsx","src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/surface-validate.logic.test.ts","src/tests/surfaces/web-account.logic.test.ts","src/tests/surfaces/web-subscribe.ui.test.tsx"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-128-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-128-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4cc12245b89b842444108f702d1b1c49d98ade57
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-128-1.json
+@@ -0,0 +1,108 @@
++{
++ "$comment": "Pre-registration, task MF-128 (task-523, the walk fixes on web and phone: search works on the phone, splash and Connecting, the look-up page, the Account page rebuilt to its mock on phone and web, the web title, the terms tick box and the list bullets; lane mcphone523), prereg 1, round 259 (claimed in ~/Buildo-scratch/ids/round-259 by the lane by mkdir), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-128-k.json at the PARENT of every commit that touches a frontend path. This file lands after C1 was first attempted: C1 was refused by the commit-msg gate (FAIL:C:no-rules) and is re-committed on top of this one. Pre-registered by-law moves: none. No by-law, engine or catalogue path is touched, so every CoA total below is copied by script from prereg-MF-121-1.json (round 255, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05 (no maths in the UI: every count is served), FE-07 (phone and web carry the same refs), FE-18 (every displayed field binds to a source in the closed set), FE-31 (a MaxBLD page is descriptor + content + library components configured by schema), FE-32 (contract is a binding kind: the entitlement and tracked counts). No FE id is taken. The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 259,
++ "task": "MF-128",
++ "increment": "1",
++ "rules": [
++  "FE-05",
++  "FE-07",
++  "FE-18",
++  "FE-31",
++  "FE-32"
++ ],
++ "rulings": [
++  "RR-0918 (MD:4736, \"proceed - Still in the plan: search on the phone, splash and Connecting, the look-up page, the Account page rebuilt to its mock on phone and web, the web title, the terms tick box and the list bullets\"): the scope of task-523",
++  "RR-0896 (MD:4679): the splash, Connecting and search page changes of the Small Pages review",
++  "RR-0914 part a (MD:4720): the Account page matches its mock",
++  "RR-0917 (MD:4732, \"proceed without the tracked lot portion\"): the Tracked Lots page is out of this card"
++ ],
++ "plan_ref": "backlog task-523 Implementation Plan (PLAN-523-v6, plan review round 1 and its fold check); docs/reports/reviews/task-523/GROUNDER-PLAN.md, TRIAGE-PLAN.md, FOLD-CHECK.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "C1: parcelScreens.golden (phone), search-reports-left.logic, search-web-binding.ui",
++  "C2: brand-images.logic, openingScreens.golden (phone), pageTable.logic (phone)",
++  "Account commit (C3 and C4): accountScreens.golden, accountPage.behaviour, pageTable.logic (phone); page-arm.logic, web-account.logic, web-subscribe.ui, static-web-binding.ui, surface-conformance.logic, surface-validate.logic",
++  "C5: maxbld-auth.logic, static-page.logic; red first by a refused commit or the phone jest run on the HEAD code"
++ ],
++ "expected_other_moves": [
++  "search, opening and account goldens (phone and web) regenerated by their capture scripts; the mobile copies by emit-mobile-surfaces.mjs",
++  "static-page.json and its schema: screen rows on mobile_parcel_account and the web_account rows; the account content and descriptors; contract_parcels_tracked gains the Account as a reader; the census shards and the two 127 registry pages follow",
++  "mobile/assets/splash-lockup.png regenerated by brand-images.ts --write",
++  "Spec 100 and Spec 117 dated notes"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; every by-law number on the page"
++}
+diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
+index 0d6f0eba946e6579c0c204553afe292bbcee91b5..dca0590e871ec3f40c7e1f154507669df752592a 100644
+--- a/scripts/steps/_schema/src-sql-ledger.json
++++ b/scripts/steps/_schema/src-sql-ledger.json
+@@ -2766,7 +2766,7 @@
+     },
+     "src/lib/parcels/tracked.ts": {
+       "class": "static",
+-      "statements": 5,
++      "statements": 6,
+       "interpolated": 0,
+       "unparsed": [],
+       "skipped": 0,
+@@ -2774,6 +2774,7 @@
+       "fingerprints": [
+         "09d7bb27724b974f",
+         "24f75c8cd0febb51",
++        "4454e84013214375",
+         "51a87947710e6df4",
+         "d4c384af55436561",
+         "eb499c4f834e346c"
+diff --git a/scripts/surfaces/_schema/census/contracts.json b/scripts/surfaces/_schema/census/contracts.json
+index 11615e4bdeb62b505a2b38cf70d958305a8accc5..fa41c125773e44c018e27f05e876ff1f0c4d1654 100644
+--- a/scripts/surfaces/_schema/census/contracts.json
++++ b/scripts/surfaces/_schema/census/contracts.json
+@@ -23825,12 +23825,13 @@
+     },
+     "sharing": {
+       "answer": "sole",
+-      "why": "The Tracked Lots page of the phone (S-072, mobile_tracked_lots) and the report's Track this lot button (to read whether a lot is tracked) read it; both through the one query key parcel-tracked.",
++      "why": "The Tracked Lots page of the phone (S-072, mobile_tracked_lots) and the report's Track this lot button (to read whether a lot is tracked) read it; both through the one query key parcel-tracked. task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282): the phone Account tab (S-073, mobile_parcel_account) also reads it through the same query key, for its count field only (the Tracked Lots row); while the read loads or after it failed the row is left out.",
+       "evidence": [
+         "PLAN-269-v6 M1, M6"
+       ],
+       "surfaces": [
+-        "mobile_tracked_lots"
++        "mobile_tracked_lots",
++        "mobile_parcel_account"
+       ]
+     },
+     "a11y": {
+@@ -23870,7 +23871,8 @@
+         "GET"
+       ],
+       "consumers": [
+-        "mobile_tracked_lots"
++        "mobile_tracked_lots",
++        "mobile_parcel_account"
+       ],
+       "writes_audit_row": false,
+       "consumers_verified": [],
+diff --git a/scripts/surfaces/_schema/census/mobile-product.json b/scripts/surfaces/_schema/census/mobile-product.json
+index fe0dcc49edd1767cf759a524eb1e2a2db03f7c88..c007033a6827f9486d00e88146205d838188ac5f 100644
+--- a/scripts/surfaces/_schema/census/mobile-product.json
++++ b/scripts/surfaces/_schema/census/mobile-product.json
+@@ -5859,8 +5859,8 @@
+     "kind": "SURFACE",
+     "status": "generated",
+     "docs": {
+-      "purpose": "The Account tab of the MaxBLD phone app and its Delete account page (task-271 McApp card 2 (RR-0498 item 3, MORNING-DECISIONS.md:2593 \"3. y\"; RR-0523 items 4 and 5, :2710; RR-0525 \"3 yes\", :2718; RR-0526, :2722)). The tab shows \"Account\"; while the plan is read \"Loading your plan…\"; with a plan whose counts are served \"{used} of {limit} reports used\", \"Your count resets on {date}.\" and \"Your plan is managed on the web.\" (no plan name); a plan whose counts are not all served shows only \"Your plan is managed on the web.\"; with no plan \"This account has no active plan yet.\" and \"Your plan is managed on the web.\"; when the read fails \"We couldn't load your plan.\" and Try again. In every state: Help & Support, Terms of Service, Privacy Policy (the web pages in the in-app browser sheet), Log out and Delete account. The Delete account page (a second mount): a back bar, \"Delete account\", \"This deletes your profile and Tracked Lots.\", \"Log back in within 30 days to keep it. After that it can't be undone.\", Delete account (disabled while it runs) and Keep my account (back); a failure shows \"We couldn't delete your account. Try again.\" and signs nobody out.",
+-      "data_story": "It reads one contract, GET /api/parcels/entitlement (contract_parcels_entitlement), through useParcelEntitlement (the query key the search page and the front door read), and draws three of its fields: reportsUsed, reportsLimit and resetsOnDisplay, every one server-computed (FE-05); the status picks the state (accountKind in AccountBinding.tsx). The Delete account page calls POST /api/user-profile/delete (an existing route, unchanged) once; a success signs out (authStore.signOut) and the sign-in screen follows; a failure re-reads the entitlement read, so a delete the server committed whose answer was lost is drawn by the front door as Keep your account?. Log out is authStore.signOut. It emits **no analytics event**.",
++      "purpose": "The Account tab of the MaxBLD phone app and its Delete account page (task-271 McApp card 2 (RR-0498 item 3, MORNING-DECISIONS.md:2593 \"3. y\"; RR-0523 items 4 and 5, :2710; RR-0525 \"3 yes\", :2718; RR-0526, :2722)). The tab shows \"Account\" in its top bar; PROFILE with the Email row (the session email; no email, no section); while the plan is read \"Loading your plan…\"; with a plan, PLAN with the rows Current period ends | {date}, Reports used | {used} of {limit} and Tracked Lots | {count} in the mock's order, each only while its value is served, then \"Your plan is managed on the web.\" (no plan name); a past_due plan opens with \"Payment failed. Update your card on the web. You keep access while we retry.\" (task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282); prior: the count and reset sentences in one notice); with no plan \"This account has no active plan yet.\" and \"Your plan is managed on the web.\"; when the read fails \"We couldn't load your plan.\" and Try again. In every state: HELP & LEGAL with the link rows Help & Support, Terms of Service and Privacy Policy (each with a chevron; the web pages in the in-app browser sheet), Log out (a text button) and Delete account (red text, last). The Delete account page (a second mount): a back bar, \"Delete account\", \"This deletes your profile and Tracked Lots.\", \"Log back in within 30 days to keep it. After that it can't be undone.\", Delete account (disabled while it runs) and Keep my account (back); a failure shows \"We couldn't delete your account. Try again.\" and signs nobody out.",
++      "data_story": "It reads one contract, GET /api/parcels/entitlement (contract_parcels_entitlement), through useParcelEntitlement (the query key the search page and the front door read), and draws three of its fields: reportsUsed, reportsLimit and resetsOnDisplay, every one server-computed (FE-05); task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282): it also reads GET /api/parcels/tracked (contract_parcels_tracked) through useTrackedLots, the query key the Tracked Lots page reads, and draws its count field only, and draws the session email of the auth store as a derived value; the status picks the state (accountKind in AccountBinding.tsx). The Delete account page calls POST /api/user-profile/delete (an existing route, unchanged) once; a success signs out (authStore.signOut) and the sign-in screen follows; a failure re-reads the entitlement read, so a delete the server committed whose answer was lost is drawn by the front door as Keep your account?. Log out is authStore.signOut. It emits **no analytics event**.",
+       "under_126": "**CONVERTED (task-271)** — LIST, drawn from the rows of screens.mobile_parcel_account in scripts/surfaces/_schema/static-page.json by pageProps (PageTableBinding.tsx) through AccountBinding.tsx and the shared SurfaceRenderer.tsx, the fourth screens row after the semi page, the wall and the Opening. Two mounts: the Account tab (account.tsx) and the Delete account page (delete-account.tsx). A converted surface owns no component (C-4)."
+     },
+     "evidence": {
+@@ -5871,7 +5871,8 @@
+       ],
+       "contracts": [
+         "mobile/app/(app)/parcel-tool/account.tsx — useParcelEntitlement() (GET /api/parcels/entitlement)",
+-        "mobile/app/(app)/parcel-tool/delete-account.tsx — fetchWithAuth('/api/user-profile/delete', { method: 'POST' })"
++        "mobile/app/(app)/parcel-tool/delete-account.tsx — fetchWithAuth('/api/user-profile/delete', { method: 'POST' })",
++        "mobile/app/(app)/parcel-tool/account.tsx — useTrackedLots() (GET /api/parcels/tracked)"
+       ],
+       "tables": [
+         "src/lib/entitlements/index.ts — readParcelToolUsage (the entitlements row of product parcel_tool and the report count)"
+@@ -5918,22 +5919,26 @@
+     },
+     "inputs": {
+       "answer": "contract",
+-      "why": "One GET /api/parcels/entitlement through useParcelEntitlement, the same TanStack entry the search page and the front door read; it draws reportsUsed, reportsLimit and resetsOnDisplay and reads status to pick the state.",
++      "why": "One GET /api/parcels/entitlement through useParcelEntitlement, the same TanStack entry the search page and the front door read; it draws reportsUsed, reportsLimit and resetsOnDisplay and reads status to pick the state. task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282): also GET /api/parcels/tracked through useTrackedLots (its count field only) and the session email of the auth store.",
+       "evidence": [
+         "mobile/app/(app)/parcel-tool/account.tsx — useParcelEntitlement()",
+-        "mobile/src/hooks/useParcelLookup.ts — export function useParcelEntitlement"
++        "mobile/src/hooks/useParcelLookup.ts — export function useParcelEntitlement",
++        "mobile/app/(app)/parcel-tool/account.tsx — useTrackedLots() (GET /api/parcels/tracked)"
+       ],
+       "contract_ref": [
+-        "/api/parcels/entitlement"
++        "/api/parcels/entitlement",
++        "/api/parcels/tracked"
+       ],
+       "query_key": [
+-        "parcel-entitlement"
++        "parcel-entitlement",
++        "parcel-tracked"
+       ],
+       "field_whitelist": [
+         "status",
+         "reportsUsed",
+         "reportsLimit",
+-        "resetsOnDisplay"
++        "resetsOnDisplay",
++        "count"
+       ],
+       "tables": [
+         {
+@@ -6142,6 +6147,12 @@
+         "why": "accountKind (AccountBinding.tsx) maps the served read to the flags loading, plan, plan_only, no_plan and failed, and the Delete account page sets confirm and delete_failed; the flag account is on for every state of the Account tab (a row takes one flag). The three drawn fields are served values.",
+         "adjudicated_by": "task-271 plan grounder (docs/reports/reviews/task-271/GROUNDER-PLAN.md; RR-0523, RR-0525, RR-0526)",
+         "date": "2026-11-26"
++      },
++      {
++        "from": "Spec 126 §11a.1 closed binding set: a derived value",
++        "why": "The Email row draws the session email (authStore user.email) as the derived value email, declared in ACCOUNT_VALUE_NAMES; it is the signed-in person's own address, read from the session, not a served field. No email, no PROFILE section.",
++        "adjudicated_by": "task-523 plan grounder (docs/reports/reviews/task-523/GROUNDER-PLAN.md; RR-0914, RR-0918)",
++        "date": "2026-12-08"
+       }
+     ],
+     "limitations": [
+diff --git a/scripts/surfaces/_schema/census/web-product.json b/scripts/surfaces/_schema/census/web-product.json
+index 2090335d766c3c8842bb8d4583b9a3155bd59f82..11f2a9f43a8e36764ca6bd2f80bf5ee37a90edc7 100644
+--- a/scripts/surfaces/_schema/census/web-product.json
++++ b/scripts/surfaces/_schema/census/web-product.json
+@@ -7502,8 +7502,8 @@
+     "kind": "SURFACE",
+     "status": "generated",
+     "docs": {
+-      "purpose": "The MaxBLD web Account page on maxbld.ca /account (Spec 126 W8, Daylight): the sign-in email, the plan name, the reports used and the reset date, Manage plan, Payment methods and Invoices (each a form post that opens the Stripe portal), and Log out; Terms, Privacy and Help & Support in the footer.",
+-      "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file (the shared sentences are the phone Account words), laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status and counts of the row (readParcelToolUsage), its plan key, the profile deletion date and stored Stripe customer, and the sign-in email from the verified session claims; the count, reset and deletion lines are the phone templates filled on the server.",
++      "purpose": "The MaxBLD web Account page on maxbld.ca /account (Spec 126 W8, Daylight): the sign-in email, the plan rows Plan, Current period ends, Reports used and Tracked Lots (label and value rows), Manage plan, Payment methods and Invoices (full-width rows with a right chevron, each a form post that opens the Stripe portal), and Log out; Terms, Privacy and Help & Support in the footer.",
++      "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file (the shared sentences are the phone Account words), laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status and counts of the row (readParcelToolUsage), its plan key, the profile deletion date and stored Stripe customer, the count of the person's tracked lots (countTrackedLots, a COUNT over user_tracked_lots; a failed read leaves its row out and is logged), and the sign-in email from the verified session claims; the Reports used and Current period ends rows and the deletion line are the phone templates filled on the server (task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282); prior: a count line and a reset line).",
+       "under_126": "**CONVERTED** (task-468, MF-52): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
+     },
+     "evidence": {
+@@ -7519,7 +7519,8 @@
+         "entitlements — user_id, product, status, plan_key, current_period_end, created_at",
+         "usage_events — user_id, product, event, occurred_at",
+         "logic_variables — variable_key, variable_value, variable_value_json",
+-        "user_profiles — user_id, stripe_customer_id, account_deleted_at, tos_accepted_at"
++        "user_profiles — user_id, stripe_customer_id, account_deleted_at, tos_accepted_at",
++        "user_tracked_lots — user_id (COUNT(*), src/lib/parcels/tracked.ts countTrackedLots)"
+       ],
+       "gate": [
+         "src/lib/auth/host-policy.ts — the authenticated row /account → /parcel-tool/account"
+@@ -7559,7 +7560,7 @@
+     },
+     "inputs": {
+       "answer": "app_outputs",
+-      "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the stored entitlement row and its counts, its plan key, the profile row and the session email; every value is formatted on the server.",
++      "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the stored entitlement row and its counts, its plan key, the profile row, the tracked-lot count and the session email; every value is formatted on the server.",
+       "evidence": [
+         "src/lib/surfaces/maxbld-account.ts"
+       ],
+@@ -7630,6 +7631,18 @@
+             "src/lib/surfaces/maxbld-account.ts",
+             "src/lib/auth/maxbld-terms.ts — termsAccepted"
+           ]
++        },
++        {
++          "table": "user_tracked_lots",
++          "columns": [
++            "user_id"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++          "evidence": [
++            "src/lib/parcels/tracked.ts — countTrackedLots"
++          ]
+         }
+       ]
+     },
+diff --git a/scripts/surfaces/_schema/static-page.json b/scripts/surfaces/_schema/static-page.json
+index c4092e80ffdf649e990568fafc3cc5f7979b1129..c25c2477dd5abb6c0d60eb33ad97b0a6e60b6993 100644
+--- a/scripts/surfaces/_schema/static-page.json
++++ b/scripts/surfaces/_schema/static-page.json
+@@ -3001,14 +3001,19 @@
+         "value": "plan_name"
+        },
+        {
+-        "role": "paragraph",
+-        "content": "account.count",
+-        "value": "count_line"
++        "role": "fact",
++        "content": "account.period_end",
++        "value": "period_end"
+        },
+        {
+-        "role": "paragraph",
+-        "content": "account.reset",
+-        "value": "reset_line"
++        "role": "fact",
++        "content": "account.reports_used",
++        "value": "reports_used"
++       },
++       {
++        "role": "fact",
++        "content": "account.tracked",
++        "value": "tracked_count"
+        },
+        {
+         "role": "action",
+@@ -3146,14 +3151,19 @@
+         "value": "plan_name"
+        },
+        {
+-        "role": "paragraph",
+-        "content": "account.count",
+-        "value": "count_line"
++        "role": "fact",
++        "content": "account.period_end",
++        "value": "period_end"
+        },
+        {
+-        "role": "paragraph",
+-        "content": "account.reset",
+-        "value": "reset_line"
++        "role": "fact",
++        "content": "account.reports_used",
++        "value": "reports_used"
++       },
++       {
++        "role": "fact",
++        "content": "account.tracked",
++        "value": "tracked_count"
+        },
+        {
+         "role": "action",
+@@ -3694,14 +3704,19 @@
+         "value": "plan_name"
+        },
+        {
+-        "role": "paragraph",
+-        "content": "account.count",
+-        "value": "count_line"
++        "role": "fact",
++        "content": "account.period_end",
++        "value": "period_end"
+        },
+        {
+-        "role": "paragraph",
+-        "content": "account.reset",
+-        "value": "reset_line"
++        "role": "fact",
++        "content": "account.reports_used",
++        "value": "reports_used"
++       },
++       {
++        "role": "fact",
++        "content": "account.tracked",
++        "value": "tracked_count"
+        },
+        {
+         "role": "action",
+@@ -4397,11 +4412,28 @@
+      ]
+     },
+     {
+-     "kind": "text",
+-     "id": "title",
++     "kind": "bar",
++     "id": "top",
+      "when": "account",
+-     "role": "header",
+-     "content": "account.title"
++     "parts": [
++      {
++       "role": "title",
++       "content": "account.title"
++      }
++     ]
++    },
++    {
++     "kind": "notice",
++     "id": "past_due",
++     "when": "past_due",
++     "tone": "error",
++     "icon": "AlertTriangle",
++     "parts": [
++      {
++       "role": "text",
++       "content": "account.past_due"
++      }
++     ]
+     },
+     {
+      "kind": "status",
+@@ -4410,43 +4442,57 @@
+      "content": "account.loading"
+     },
+     {
+-     "kind": "notice",
+-     "id": "plan",
+-     "when": "plan",
+-     "tone": "neutral",
+-     "icon": "Info",
+-     "parts": [
++     "kind": "rows",
++     "id": "profile",
++     "when": "email",
++     "heading": "account.profile.heading",
++     "items": [
+       {
+-       "role": "title",
+-       "content": "account.plan.used",
+-       "vars": {
+-        "used": "reportsUsed",
+-        "limit": "reportsLimit"
+-       }
+-      },
+-      {
+-       "role": "small",
+-       "content": "account.plan.resets",
+-       "vars": {
+-        "date": "resetsOnDisplay"
++       "id": "email",
++       "label": "account.profile.email",
++       "value": {
++        "derived": "email"
+        }
+-      },
+-      {
+-       "role": "text",
+-       "content": "account.plan.managed"
+       }
+      ]
+     },
+     {
+-     "kind": "notice",
+-     "id": "plan_only",
+-     "when": "plan_only",
+-     "tone": "neutral",
+-     "icon": "Info",
+-     "parts": [
++     "kind": "rows",
++     "id": "plan_rows",
++     "when": "planned",
++     "heading": "account.plan.heading",
++     "note": "account.plan.managed",
++     "items": [
+       {
+-       "role": "text",
+-       "content": "account.plan.managed"
++       "id": "period_end",
++       "label": "account.plan.period_end",
++       "when": "period_end",
++       "value": {
++        "content": "account.plan.period_end_value",
++        "vars": {
++         "date": "resetsOnDisplay"
++        }
++       }
++      },
++      {
++       "id": "reports_used",
++       "label": "account.plan.used_label",
++       "when": "reports_used",
++       "value": {
++        "content": "account.plan.used_value",
++        "vars": {
++         "used": "reportsUsed",
++         "limit": "reportsLimit"
++        }
++       }
++      },
++      {
++       "id": "tracked",
++       "label": "account.plan.tracked",
++       "when": "tracked",
++       "value": {
++        "contract": "contract_parcels_tracked.count"
++       }
+       }
+      ]
+     },
+@@ -4489,34 +4535,30 @@
+      ]
+     },
+     {
+-     "kind": "button",
+-     "id": "help",
+-     "when": "account",
+-     "variant": "outline",
+-     "label": "account.help",
+-     "content": "account.help",
+-     "action": "open_page",
+-     "page": "help"
+-    },
+-    {
+-     "kind": "button",
+-     "id": "terms",
++     "kind": "rows",
++     "id": "links",
+      "when": "account",
+-     "variant": "outline",
+-     "label": "account.terms",
+-     "content": "account.terms",
+-     "action": "open_page",
+-     "page": "terms"
+-    },
+-    {
+-     "kind": "button",
+-     "id": "privacy",
+-     "when": "account",
+-     "variant": "outline",
+-     "label": "account.privacy",
+-     "content": "account.privacy",
+-     "action": "open_page",
+-     "page": "privacy"
++     "heading": "account.links.heading",
++     "items": [
++      {
++       "id": "help",
++       "label": "account.help",
++       "action": "open_page",
++       "page": "help"
++      },
++      {
++       "id": "terms",
++       "label": "account.terms",
++       "action": "open_page",
++       "page": "terms"
++      },
++      {
++       "id": "privacy",
++       "label": "account.privacy",
++       "action": "open_page",
++       "page": "privacy"
++      }
++     ]
+     },
+     {
+      "kind": "button",
+@@ -4525,7 +4567,8 @@
+      "variant": "outline",
+      "label": "account.sign_out",
+      "content": "account.sign_out",
+-     "action": "sign_out"
++     "action": "sign_out",
++     "appearance": "text"
+     },
+     {
+      "kind": "button",
+@@ -4535,7 +4578,8 @@
+      "label": "account.delete",
+      "content": "account.delete",
+      "action": "push",
+-     "target": "route"
++     "target": "route",
++     "appearance": "danger"
+     },
+     {
+      "kind": "text",
+diff --git a/scripts/surfaces/_schema/static-page.schema.json b/scripts/surfaces/_schema/static-page.schema.json
+index e378eb0b40c064f812f52902f45136250b9d78c7..77b77e8f71daec90d92d62ff70f189268a753a26 100644
+--- a/scripts/surfaces/_schema/static-page.schema.json
++++ b/scripts/surfaces/_schema/static-page.schema.json
+@@ -806,6 +806,9 @@
+               },
+               {
+                 "$ref": "#/$defs/screen_button"
++              },
++              {
++                "$ref": "#/$defs/screen_rows"
+               }
+             ]
+           }
+@@ -860,7 +863,7 @@
+           "type": "array",
+           "minItems": 1,
+           "items": {
+-            "$comment": "task-480 commit 2 (item 9; RR-0516 \"1 y\"): a bar part is Back (an icon, a label key, the back action) or the title (one value name the binding supplies, drawn as a derived ref after Back; no icon, no content key, no action). Prior: the back part alone.",
++            "$comment": "task-480 commit 2 (item 9; RR-0516 \"1 y\"): a bar part is Back (an icon, a label key, the back action) or the title (one value name the binding supplies, drawn as a derived ref after Back; no icon, no content key, no action). Prior: the back part alone. task-523 (the Account commit, C3; account.html:262): a title part may instead name a content key (a fixed word, drawn always).",
+             "oneOf": [
+               {
+                 "type": "object",
+@@ -901,6 +904,22 @@
+                     "$ref": "#/$defs/id"
+                   }
+                 }
++              },
++              {
++                "type": "object",
++                "additionalProperties": false,
++                "required": [
++                  "role",
++                  "content"
++                ],
++                "properties": {
++                  "role": {
++                    "const": "title"
++                  },
++                  "content": {
++                    "$ref": "#/$defs/contentKey"
++                  }
++                }
+               }
+             ]
+           }
+@@ -1215,6 +1234,13 @@
+         },
+         "page": {
+           "$ref": "#/$defs/page_name"
++        },
++        "appearance": {
++          "$comment": "task-523 (C3; account.html:129-130 .btn.g, .btn.d): the text appearance (the tertiary Log out) or the danger appearance (Delete account in the error red); absent, the variant's classes.",
++          "enum": [
++            "text",
++            "danger"
++          ]
+         }
+       }
+     },
+@@ -1225,6 +1251,147 @@
+         "terms",
+         "privacy"
+       ]
++    },
++    "screen_rows": {
++      "$comment": "task-523 (the Account commit, C3; RR-0914, RR-0918; account.html:180-186 .rows, :82 .sec-h): a group of plain rows under an optional section label (heading) with an optional small line under them (note). A fact item: a label left and a value right, the value a content template over the screen contract's paths, a contract path or a derived value name. A link item: a full-width row with ChevronRight that opens a MaxBLD page.",
++      "type": "object",
++      "additionalProperties": false,
++      "required": [
++        "kind",
++        "id",
++        "items"
++      ],
++      "properties": {
++        "kind": {
++          "const": "rows"
++        },
++        "id": {
++          "$ref": "#/$defs/id"
++        },
++        "when": {
++          "$ref": "#/$defs/flag"
++        },
++        "platforms": {
++          "type": "array",
++          "minItems": 1,
++          "uniqueItems": true,
++          "items": {
++            "enum": [
++              "web",
++              "mobile"
++            ]
++          }
++        },
++        "heading": {
++          "$ref": "#/$defs/contentKey"
++        },
++        "note": {
++          "$ref": "#/$defs/contentKey"
++        },
++        "items": {
++          "type": "array",
++          "minItems": 1,
++          "items": {
++            "oneOf": [
++              {
++                "type": "object",
++                "additionalProperties": false,
++                "required": [
++                  "id",
++                  "label",
++                  "value"
++                ],
++                "properties": {
++                  "id": {
++                    "$ref": "#/$defs/id"
++                  },
++                  "label": {
++                    "$ref": "#/$defs/contentKey"
++                  },
++                  "when": {
++                    "$ref": "#/$defs/flag"
++                  },
++                  "value": {
++                    "oneOf": [
++                      {
++                        "type": "object",
++                        "additionalProperties": false,
++                        "required": [
++                          "content"
++                        ],
++                        "properties": {
++                          "content": {
++                            "$ref": "#/$defs/contentKey"
++                          },
++                          "vars": {
++                            "type": "object",
++                            "additionalProperties": {
++                              "type": "string",
++                              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
++                            }
++                          }
++                        }
++                      },
++                      {
++                        "type": "object",
++                        "additionalProperties": false,
++                        "required": [
++                          "contract"
++                        ],
++                        "properties": {
++                          "contract": {
++                            "type": "string",
++                            "pattern": "^contract_[a-z0-9_]+\\.[A-Za-z][A-Za-z0-9_]*$"
++                          }
++                        }
++                      },
++                      {
++                        "type": "object",
++                        "additionalProperties": false,
++                        "required": [
++                          "derived"
++                        ],
++                        "properties": {
++                          "derived": {
++                            "$ref": "#/$defs/id"
++                          }
++                        }
++                      }
++                    ]
++                  }
++                }
++              },
++              {
++                "type": "object",
++                "additionalProperties": false,
++                "required": [
++                  "id",
++                  "label",
++                  "action",
++                  "page"
++                ],
++                "properties": {
++                  "id": {
++                    "$ref": "#/$defs/id"
++                  },
++                  "label": {
++                    "$ref": "#/$defs/contentKey"
++                  },
++                  "when": {
++                    "$ref": "#/$defs/flag"
++                  },
++                  "action": {
++                    "const": "open_page"
++                  },
++                  "page": {
++                    "$ref": "#/$defs/page_name"
++                  }
++                }
++              }
++            ]
++          }
++        }
++      }
+     }
+   }
+ }
+diff --git a/scripts/surfaces/brand-images.ts b/scripts/surfaces/brand-images.ts
+index ab90b6439f74eb613a13862813c7ca9b3d428549..255ec69225eeef4977b7d4a13c78101951f528de 100644
+--- a/scripts/surfaces/brand-images.ts
++++ b/scripts/surfaces/brand-images.ts
+@@ -35,8 +35,10 @@ export const GEOMETRY = {
+   adaptive: { scale: 0.71, centre: 512, circle: 626 },
+   splash: {
+     pxPerPt: 3, imageWidth: 200, canvas: 600, circleDp: 192,
+-    wordmarkPt: 44, wordmarkLinePt: 50, wordmarkTrackEm: -0.03, wordmarkWeight: 800,
+-    tagline: 'Lot Intelligence', taglinePt: 14, taglineLinePt: 20, taglineTrackEm: 0.16, taglineWeight: 600, gapPt: 12,
++    // task-523 C2 (dated 2026-12-07; RR-0896 items 1 and 2; Small Pages v7 opening.html:87 .wm.big gap 2, .t 12/16): prior taglinePt 14, taglineLinePt 20,
++    // gapPt 12, and BLD drawn at the wordmark weight. bldWeight: the app draws BLD at 900 (authPage.ts OPENING_LOCKUP.tail font-black); Max stays 800.
++    wordmarkPt: 44, wordmarkLinePt: 50, wordmarkTrackEm: -0.03, wordmarkWeight: 800, bldWeight: 900,
++    tagline: 'Lot Intelligence', taglinePt: 12, taglineLinePt: 16, taglineTrackEm: 0.16, taglineWeight: 600, gapPt: 2,
+   },
+   /** The ink widths the renderer may not exceed (px), measured on the macOS system face in Chromium (lane probe 2026-12-05: MaxBLD 170 px at 800 is
+    *  620 wide) with a margin; --preview re-measures each line and stops when a render is wider, so the circle checks below never rest on a guess. */
+@@ -49,8 +51,9 @@ const houseSvg = (g: G): string => {
+   const h = g.house;
+   return `<g transform="translate(${h.translate[0]},${h.translate[1]}) scale(${h.scale})"><path d="${h.d}" fill="none" stroke="${g.bld}" stroke-width="${h.strokeWidth}" stroke-linejoin="${h.join}" stroke-linecap="${h.cap}"/></g>`;
+ };
+-const twoTone = (g: G, x: number, y: number, size: number, weight: number, spacing: number, id: string): string =>
+-  `<text id="${id}" x="${r2(x)}" y="${r2(y)}" text-anchor="middle" font-family="${g.family}" font-weight="${weight}" font-size="${r2(size)}" letter-spacing="${r2(spacing)}"><tspan fill="${g.ink}">Max</tspan><tspan fill="${g.bld}">BLD</tspan></text>`;
++/** task-523 C2: bldWeight (optional) draws BLD at its own weight (the splash only); absent, BLD takes the text weight (the icon and adaptive builders). */
++const twoTone = (g: G, x: number, y: number, size: number, weight: number, spacing: number, id: string, bldWeight?: number): string =>
++  `<text id="${id}" x="${r2(x)}" y="${r2(y)}" text-anchor="middle" font-family="${g.family}" font-weight="${weight}" font-size="${r2(size)}" letter-spacing="${r2(spacing)}"><tspan fill="${g.ink}">Max</tspan><tspan fill="${g.bld}"${bldWeight === undefined ? '' : ` font-weight="${bldWeight}"`}>BLD</tspan></text>`;
+ const stack = (g: G): string => houseSvg(g) + twoTone(g, g.text.x, g.text.baseline, g.text.size, g.text.weight, g.text.letterSpacing, 'wordmark');
+ const svg = (size: number, body: string): string => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${body}</svg>`;
+ 
+@@ -78,7 +81,7 @@ export function splashLines(g: G = GEOMETRY) {
+ export const splashSvg = (g: G = GEOMETRY): string => {
+   const l = splashLines(g);
+   const c = g.splash.canvas / 2;
+-  return svg(g.splash.canvas, twoTone(g, c, l.wordmark.baseline, l.wordmark.size, g.splash.wordmarkWeight, l.wordmark.spacing, 'wordmark')
++  return svg(g.splash.canvas, twoTone(g, c, l.wordmark.baseline, l.wordmark.size, g.splash.wordmarkWeight, l.wordmark.spacing, 'wordmark', g.splash.bldWeight)
+     + `<text id="tagline" x="${c}" y="${r2(l.tagline.baseline)}" text-anchor="middle" font-family="${g.family}" font-weight="${g.splash.taglineWeight}" font-size="${r2(l.tagline.size)}" letter-spacing="${r2(l.tagline.spacing)}" fill="${g.muted}">${g.splash.tagline.toUpperCase()}</text>`);
+ };
+ 
+@@ -125,7 +128,8 @@ export function svgProblems(kind: 'icon' | 'adaptive' | 'splash', s: string, g:
+     const paths = s.match(/<path\b[^>]*>/g) ?? [];
+     if (paths.length !== 1 || !paths[0]!.includes(`d="${g.house.d}"`) || !paths[0]!.includes(`stroke="${g.bld}"`)) out.push(`${kind}: the house path is not the landing house in ${g.bld}`);
+   }
+-  if (!s.includes(`<tspan fill="${g.ink}">Max</tspan><tspan fill="${g.bld}">BLD</tspan>`)) out.push(`${kind}: MaxBLD is not two-tone (Max ${g.ink}, BLD ${g.bld})`);
++  // task-523 C2: the BLD tspan may carry its own font-weight (the splash at 900).
++  if (!new RegExp(`<tspan fill="${g.ink}">Max</tspan><tspan fill="${g.bld}"( font-weight="\\d+")?>BLD</tspan>`).test(s)) out.push(`${kind}: MaxBLD is not two-tone (Max ${g.ink}, BLD ${g.bld})`);
+   if (kind === 'splash' && !s.includes(`fill="${g.muted}">${g.splash.tagline.toUpperCase()}</text>`)) out.push('splash: the tagline Lot Intelligence is missing');
+   return out;
+ }
+@@ -230,19 +234,21 @@ async function stills(dir: string, out: Record<'icon' | 'adaptive' | 'splash', B
+   const splashStill = await sharp({ create: { width: canvas, height: canvas, channels: 4, background: g.paper } } as never)
+     .composite([{ input: out.splash, left: (canvas - img) / 2, top: (canvas - img) / 2 }, { input: mask(canvas, `<circle cx="${canvas / 2}" cy="${canvas / 2}" r="${(g.splash.circleDp / 2) * g.splash.pxPerPt}"/>`), blend: 'dest-in' }]).png().toBuffer();
+   fs.writeFileSync(path.join(dir, 'still-splash-android.png'), splashStill);
+-  // the Opening loading frame at 390 pt (x3): the column centred in the screen, as OPENING_LOCKUP draws it; the splash image centred over it at 50 %
++  // the Opening loading frame at 390 pt (x3): the column centred in the screen, as OPENING_LOCKUP draws it; the splash image centred over it at 50 %.
++  // task-523 C2 (dated 2026-12-07): the frame follows the new OPENING_LOCKUP (wordmark mt 36, tagline 2 below at 12/16 and 1.92 px, Connecting… 13/20 16
++  // below); prior frame kept as text: no wordmark margin, tagline 12 below at 14/20 and 2.24 px, Connecting… 16/24.
+   const W = 390 * 3, H = 844 * 3, s = 3;
+   const frame = `<div style="width:${W}px;height:${H}px;background:${g.paper};display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:${g.family.replace(/"/g, "'")}">`
+-    + `<div id="w" style="font:800 ${44 * s}px/${50 * s}px ${g.family};letter-spacing:${-1.32 * s}px;color:${g.ink}">Max<span style="font-weight:900;color:${g.bld}">BLD</span></div>`
+-    + `<div id="t" style="margin-top:${12 * s}px;font:600 ${14 * s}px/${20 * s}px ${g.family};letter-spacing:${2.24 * s}px;text-transform:uppercase;color:${g.muted}">Lot Intelligence</div>`
+-    + `<div id="c" style="margin-top:${16 * s}px;font:400 ${16 * s}px/${24 * s}px ${g.family};color:${g.muted}">Connecting…</div></div>`;
++    + `<div id="w" style="margin-top:${36 * s}px;font:800 ${44 * s}px/${50 * s}px ${g.family};letter-spacing:${-1.32 * s}px;color:${g.ink}">Max<span style="font-weight:900;color:${g.bld}">BLD</span></div>`
++    + `<div id="t" style="margin-top:${2 * s}px;font:600 ${12 * s}px/${16 * s}px ${g.family};letter-spacing:${1.92 * s}px;text-transform:uppercase;color:${g.muted}">Lot Intelligence</div>`
++    + `<div id="c" style="margin-top:${16 * s}px;font:400 ${13 * s}px/${20 * s}px ${g.family};color:${g.muted}">Connecting…</div></div>`;
+   const opening = await draw(W > H ? W : H, frame, true);
+   const crop = await sharp(opening).extract({ left: 0, top: 0, width: W, height: H }).png().toBuffer();
+   const ov = await sharp(crop).composite([{ input: await sharp(out.splash).linear([1, 1, 1, 0.5], [0, 0, 0, 0]).png().toBuffer(), left: (W - img) / 2, top: (H - img) / 2 }]).png().toBuffer();
+   fs.writeFileSync(path.join(dir, 'still-opening-overlay-390.png'), ov);
+   // the measured hand-off: the Opening's wordmark line box top against the splash's, in pt (the Opening centres the lockup with Connecting… below it)
+-  const openingTop = (H - (50 + 12 + 20 + 16 + 24) * s) / 2, splashTop = (H - img) / 2 + splashLines().wordmark.top;
+-  console.log(`hand-off: the Opening wordmark sits ${((splashTop - openingTop) / s).toFixed(1)} pt above the splash wordmark (Connecting… 16 + 24 pt below the tagline, centred with the lockup)`);
++  const openingTop = (H - (36 + 50 + 2 + 16 + 16 + 20) * s) / 2 + 36 * s, splashTop = (H - img) / 2 + splashLines().wordmark.top;
++  console.log(`hand-off: the Opening wordmark sits ${((splashTop - openingTop) / s).toFixed(1)} pt above the splash wordmark (Connecting… 16 + 20 pt below the tagline, balanced by the wordmark's 36 pt top margin)`);
+ }
+ 
+ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+diff --git a/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json b/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json
+index e95a161fd3178d59e03e02373e34b64e6f06f7ec..9f3566fb0d3d2caa225bd86b99635f658355a2e9 100644
+--- a/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json
++++ b/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json
+@@ -1,12 +1,20 @@
+ {
+   "account.title": "Account",
+   "account.loading": "Loading your plan…",
+-  "account.plan.used": "{used} of {limit} reports used",
+-  "account.plan.resets": "Your count resets on {date}.",
++  "account.past_due": "Payment failed. Update your card on the web. You keep access while we retry.",
++  "account.profile.heading": "Profile",
++  "account.profile.email": "Email",
++  "account.plan.heading": "Plan",
++  "account.plan.period_end": "Current period ends",
++  "account.plan.period_end_value": "{date}",
++  "account.plan.used_label": "Reports used",
++  "account.plan.used_value": "{used} of {limit}",
++  "account.plan.tracked": "Tracked Lots",
+   "account.plan.managed": "Your plan is managed on the web.",
+   "account.no_plan.text": "This account has no active plan yet.",
+   "account.failed.text": "We couldn't load your plan.",
+   "account.retry": "Try again",
++  "account.links.heading": "Help & legal",
+   "account.help": "Help & Support",
+   "account.terms": "Terms of Service",
+   "account.privacy": "Privacy Policy",
+diff --git a/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json b/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json
+index 718a58e39ad3ba42e00bc2d3f87041c1ec04771e..5dfaac1d813b6a1de698f4bffbc9114ff7343507 100644
+--- a/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json
++++ b/scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json
+@@ -2,8 +2,8 @@
+   "kind": "SURFACE",
+   "status": "generated",
+   "docs": {
+-    "purpose": "The Account tab of the MaxBLD phone app and its Delete account page (task-271 McApp card 2 (RR-0498 item 3, MORNING-DECISIONS.md:2593 \"3. y\"; RR-0523 items 4 and 5, :2710; RR-0525 \"3 yes\", :2718; RR-0526, :2722)). The tab shows \"Account\"; while the plan is read \"Loading your plan…\"; with a plan whose counts are served \"{used} of {limit} reports used\", \"Your count resets on {date}.\" and \"Your plan is managed on the web.\" (no plan name); a plan whose counts are not all served shows only \"Your plan is managed on the web.\"; with no plan \"This account has no active plan yet.\" and \"Your plan is managed on the web.\"; when the read fails \"We couldn't load your plan.\" and Try again. In every state: Help & Support, Terms of Service, Privacy Policy (the web pages in the in-app browser sheet), Log out and Delete account. The Delete account page (a second mount): a back bar, \"Delete account\", \"This deletes your profile and Tracked Lots.\", \"Log back in within 30 days to keep it. After that it can't be undone.\", Delete account (disabled while it runs) and Keep my account (back); a failure shows \"We couldn't delete your account. Try again.\" and signs nobody out.",
+-    "data_story": "It reads one contract, GET /api/parcels/entitlement (contract_parcels_entitlement), through useParcelEntitlement (the query key the search page and the front door read), and draws three of its fields: reportsUsed, reportsLimit and resetsOnDisplay, every one server-computed (FE-05); the status picks the state (accountKind in AccountBinding.tsx). The Delete account page calls POST /api/user-profile/delete (an existing route, unchanged) once; a success signs out (authStore.signOut) and the sign-in screen follows; a failure re-reads the entitlement read, so a delete the server committed whose answer was lost is drawn by the front door as Keep your account?. Log out is authStore.signOut. It emits **no analytics event**.",
++    "purpose": "The Account tab of the MaxBLD phone app and its Delete account page (task-271 McApp card 2 (RR-0498 item 3, MORNING-DECISIONS.md:2593 \"3. y\"; RR-0523 items 4 and 5, :2710; RR-0525 \"3 yes\", :2718; RR-0526, :2722)). The tab shows \"Account\" in its top bar; PROFILE with the Email row (the session email; no email, no section); while the plan is read \"Loading your plan…\"; with a plan, PLAN with the rows Current period ends | {date}, Reports used | {used} of {limit} and Tracked Lots | {count} in the mock's order, each only while its value is served, then \"Your plan is managed on the web.\" (no plan name); a past_due plan opens with \"Payment failed. Update your card on the web. You keep access while we retry.\" (task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282); prior: the count and reset sentences in one notice); with no plan \"This account has no active plan yet.\" and \"Your plan is managed on the web.\"; when the read fails \"We couldn't load your plan.\" and Try again. In every state: HELP & LEGAL with the link rows Help & Support, Terms of Service and Privacy Policy (each with a chevron; the web pages in the in-app browser sheet), Log out (a text button) and Delete account (red text, last). The Delete account page (a second mount): a back bar, \"Delete account\", \"This deletes your profile and Tracked Lots.\", \"Log back in within 30 days to keep it. After that it can't be undone.\", Delete account (disabled while it runs) and Keep my account (back); a failure shows \"We couldn't delete your account. Try again.\" and signs nobody out.",
++    "data_story": "It reads one contract, GET /api/parcels/entitlement (contract_parcels_entitlement), through useParcelEntitlement (the query key the search page and the front door read), and draws three of its fields: reportsUsed, reportsLimit and resetsOnDisplay, every one server-computed (FE-05); task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282): it also reads GET /api/parcels/tracked (contract_parcels_tracked) through useTrackedLots, the query key the Tracked Lots page reads, and draws its count field only, and draws the session email of the auth store as a derived value; the status picks the state (accountKind in AccountBinding.tsx). The Delete account page calls POST /api/user-profile/delete (an existing route, unchanged) once; a success signs out (authStore.signOut) and the sign-in screen follows; a failure re-reads the entitlement read, so a delete the server committed whose answer was lost is drawn by the front door as Keep your account?. Log out is authStore.signOut. It emits **no analytics event**.",
+     "under_126": "**CONVERTED (task-271)** — LIST, drawn from the rows of screens.mobile_parcel_account in scripts/surfaces/_schema/static-page.json by pageProps (PageTableBinding.tsx) through AccountBinding.tsx and the shared SurfaceRenderer.tsx, the fourth screens row after the semi page, the wall and the Opening. Two mounts: the Account tab (account.tsx) and the Delete account page (delete-account.tsx). A converted surface owns no component (C-4)."
+   },
+   "evidence": {
+@@ -14,7 +14,8 @@
+     ],
+     "contracts": [
+       "mobile/app/(app)/parcel-tool/account.tsx — useParcelEntitlement() (GET /api/parcels/entitlement)",
+-      "mobile/app/(app)/parcel-tool/delete-account.tsx — fetchWithAuth('/api/user-profile/delete', { method: 'POST' })"
++      "mobile/app/(app)/parcel-tool/delete-account.tsx — fetchWithAuth('/api/user-profile/delete', { method: 'POST' })",
++      "mobile/app/(app)/parcel-tool/account.tsx — useTrackedLots() (GET /api/parcels/tracked)"
+     ],
+     "tables": [
+       "src/lib/entitlements/index.ts — readParcelToolUsage (the entitlements row of product parcel_tool and the report count)"
+@@ -61,22 +62,26 @@
+   },
+   "inputs": {
+     "answer": "contract",
+-    "why": "One GET /api/parcels/entitlement through useParcelEntitlement, the same TanStack entry the search page and the front door read; it draws reportsUsed, reportsLimit and resetsOnDisplay and reads status to pick the state.",
++    "why": "One GET /api/parcels/entitlement through useParcelEntitlement, the same TanStack entry the search page and the front door read; it draws reportsUsed, reportsLimit and resetsOnDisplay and reads status to pick the state. task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282): also GET /api/parcels/tracked through useTrackedLots (its count field only) and the session email of the auth store.",
+     "evidence": [
+       "mobile/app/(app)/parcel-tool/account.tsx — useParcelEntitlement()",
+-      "mobile/src/hooks/useParcelLookup.ts — export function useParcelEntitlement"
++      "mobile/src/hooks/useParcelLookup.ts — export function useParcelEntitlement",
++      "mobile/app/(app)/parcel-tool/account.tsx — useTrackedLots() (GET /api/parcels/tracked)"
+     ],
+     "contract_ref": [
+-      "/api/parcels/entitlement"
++      "/api/parcels/entitlement",
++      "/api/parcels/tracked"
+     ],
+     "query_key": [
+-      "parcel-entitlement"
++      "parcel-entitlement",
++      "parcel-tracked"
+     ],
+     "field_whitelist": [
+       "status",
+       "reportsUsed",
+       "reportsLimit",
+-      "resetsOnDisplay"
++      "resetsOnDisplay",
++      "count"
+     ],
+     "tables": [
+       {
+@@ -285,6 +290,12 @@
+       "why": "accountKind (AccountBinding.tsx) maps the served read to the flags loading, plan, plan_only, no_plan and failed, and the Delete account page sets confirm and delete_failed; the flag account is on for every state of the Account tab (a row takes one flag). The three drawn fields are served values.",
+       "adjudicated_by": "task-271 plan grounder (docs/reports/reviews/task-271/GROUNDER-PLAN.md; RR-0523, RR-0525, RR-0526)",
+       "date": "2026-11-26"
++    },
++    {
++      "from": "Spec 126 §11a.1 closed binding set: a derived value",
++      "why": "The Email row draws the session email (authStore user.email) as the derived value email, declared in ACCOUNT_VALUE_NAMES; it is the signed-in person's own address, read from the session, not a served field. No email, no PROFILE section.",
++      "adjudicated_by": "task-523 plan grounder (docs/reports/reviews/task-523/GROUNDER-PLAN.md; RR-0914, RR-0918)",
++      "date": "2026-12-08"
+     }
+   ],
+   "limitations": [
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json
+index a7418e84c111e9fbf5e428ea8d1c215a5e349b9f..0dcbdd8c6c68c34cb1303262a3a51050b7fe412b 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json
+@@ -1,6 +1,5 @@
+ {
+   "account.action_failed": "That didn't work. Try again.",
+-  "account.count": "{value}",
+   "account.delete": "Delete account",
+   "account.deleted": "{value}",
+   "account.email": "Email",
+@@ -11,14 +10,16 @@
+   "account.no_plan.text": "This account has no active plan yet.",
+   "account.payment_failed": "Payment failed. Update your card. You keep access while we retry.",
+   "account.payment_methods": "Payment methods",
++  "account.period_end": "Current period ends",
+   "account.plan_heading": "Plan",
+   "account.plan_name": "Plan",
+   "account.plans_link": "See the plans",
+   "account.profile_heading": "Profile",
+-  "account.reset": "{value}",
++  "account.reports_used": "Reports used",
+   "account.retry": "Try again",
+   "account.sign_out": "Log out",
+   "account.title": "Account",
++  "account.tracked": "Tracked Lots",
+   "footer.copyright": "© MaxBLD",
+   "footer.help": "Help & Support",
+   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json b/scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json
+index 7bbd2b56de3f67555dc04311610cee739cbea6c0..05491f5234f7275678d36701f14f009ee7bcc70c 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json
+@@ -2,8 +2,8 @@
+   "kind": "SURFACE",
+   "status": "generated",
+   "docs": {
+-    "purpose": "The MaxBLD web Account page on maxbld.ca /account (Spec 126 W8, Daylight): the sign-in email, the plan name, the reports used and the reset date, Manage plan, Payment methods and Invoices (each a form post that opens the Stripe portal), and Log out; Terms, Privacy and Help & Support in the footer.",
+-    "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file (the shared sentences are the phone Account words), laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status and counts of the row (readParcelToolUsage), its plan key, the profile deletion date and stored Stripe customer, and the sign-in email from the verified session claims; the count, reset and deletion lines are the phone templates filled on the server.",
++    "purpose": "The MaxBLD web Account page on maxbld.ca /account (Spec 126 W8, Daylight): the sign-in email, the plan rows Plan, Current period ends, Reports used and Tracked Lots (label and value rows), Manage plan, Payment methods and Invoices (full-width rows with a right chevron, each a form post that opens the Stripe portal), and Log out; Terms, Privacy and Help & Support in the footer.",
++    "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file (the shared sentences are the phone Account words), laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status and counts of the row (readParcelToolUsage), its plan key, the profile deletion date and stored Stripe customer, the count of the person's tracked lots (countTrackedLots, a COUNT over user_tracked_lots; a failed read leaves its row out and is logged), and the sign-in email from the verified session claims; the Reports used and Current period ends rows and the deletion line are the phone templates filled on the server (task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282); prior: a count line and a reset line).",
+     "under_126": "**CONVERTED** (task-468, MF-52): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
+   },
+   "evidence": {
+@@ -19,7 +19,8 @@
+       "entitlements — user_id, product, status, plan_key, current_period_end, created_at",
+       "usage_events — user_id, product, event, occurred_at",
+       "logic_variables — variable_key, variable_value, variable_value_json",
+-      "user_profiles — user_id, stripe_customer_id, account_deleted_at, tos_accepted_at"
++      "user_profiles — user_id, stripe_customer_id, account_deleted_at, tos_accepted_at",
++      "user_tracked_lots — user_id (COUNT(*), src/lib/parcels/tracked.ts countTrackedLots)"
+     ],
+     "gate": [
+       "src/lib/auth/host-policy.ts — the authenticated row /account → /parcel-tool/account"
+@@ -59,7 +60,7 @@
+   },
+   "inputs": {
+     "answer": "app_outputs",
+-    "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the stored entitlement row and its counts, its plan key, the profile row and the session email; every value is formatted on the server.",
++    "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the stored entitlement row and its counts, its plan key, the profile row, the tracked-lot count and the session email; every value is formatted on the server.",
+     "evidence": [
+       "src/lib/surfaces/maxbld-account.ts"
+     ],
+@@ -130,6 +131,18 @@
+           "src/lib/surfaces/maxbld-account.ts",
+           "src/lib/auth/maxbld-terms.ts — termsAccepted"
+         ]
++      },
++      {
++        "table": "user_tracked_lots",
++        "columns": [
++          "user_id"
++        ],
++        "producing_steps": "none",
++        "chain_position": "n/a",
++        "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++        "evidence": [
++          "src/lib/parcels/tracked.ts — countTrackedLots"
++        ]
+       }
+     ]
+   },
+diff --git a/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json b/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json
+index 8679f338ef02e1c86debd7c3cb848272b077276b..44be352aa99d69117c26f60690ddfada16bdf613 100644
+--- a/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json
++++ b/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json
+@@ -421,12 +421,13 @@
+   },
+   "sharing": {
+     "answer": "sole",
+-    "why": "The Tracked Lots page of the phone (S-072, mobile_tracked_lots) and the report's Track this lot button (to read whether a lot is tracked) read it; both through the one query key parcel-tracked.",
++    "why": "The Tracked Lots page of the phone (S-072, mobile_tracked_lots) and the report's Track this lot button (to read whether a lot is tracked) read it; both through the one query key parcel-tracked. task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282): the phone Account tab (S-073, mobile_parcel_account) also reads it through the same query key, for its count field only (the Tracked Lots row); while the read loads or after it failed the row is left out.",
+     "evidence": [
+       "PLAN-269-v6 M1, M6"
+     ],
+     "surfaces": [
+-      "mobile_tracked_lots"
++      "mobile_tracked_lots",
++      "mobile_parcel_account"
+     ]
+   },
+   "a11y": {
+@@ -466,7 +467,8 @@
+       "GET"
+     ],
+     "consumers": [
+-      "mobile_tracked_lots"
++      "mobile_tracked_lots",
++      "mobile_parcel_account"
+     ],
+     "writes_audit_row": false,
+     "consumers_verified": [],
+diff --git a/scripts/surfaces/screen-checks.mjs b/scripts/surfaces/screen-checks.mjs
+index ca4c6714a6979952ca2197cad8631633abb8b751..79531444f9b3e4b4d04756b1992f7b6ba1331d98 100644
+--- a/scripts/surfaces/screen-checks.mjs
++++ b/scripts/surfaces/screen-checks.mjs
+@@ -450,6 +450,19 @@ export function pageProblems(id, screen, supplied, content, contractIds) {
+       leaf(s, p.content); leaf(s, p.label);
+       for (const v of Object.values(p.vars ?? {})) if (!supplied.vars.includes(v)) out.push(`${at(s)}: vars path ${v} is not in the binding's var list`);
+     }
++    // task-523 (the Account commit, C3): a rows section's label and small line, and each item's label, flag and value (a content template whose vars
++    // are the binding's var paths, a derived value name the binding supplies, or a contract path of a known contract id).
++    if (s.kind === 'rows') {
++      leaf(s, s.heading); leaf(s, s.note);
++      for (const it of Array.isArray(s.items) ? s.items : []) {
++        leaf(s, it.label); flag(s, it.when);
++        const v = it.value ?? {};
++        leaf(s, v.content);
++        for (const path of Object.values(v.vars ?? {})) if (!supplied.vars.includes(path)) out.push(`${at(s)}: vars path ${path} is not in the binding's var list`);
++        value(s, v.derived);
++        if (typeof v.contract === 'string' && !contractIds.includes(v.contract.split('.')[0])) out.push(`${at(s)}: contract ${v.contract.split('.')[0]} is not a known contract id`);
++      }
++    }
+   }
+   return out;
+ }
+diff --git a/src/app/(maxbld)/parcel-tool/layout.tsx b/src/app/(maxbld)/parcel-tool/layout.tsx
+index 20fc701c8a2189fe5af15273192be0e4d8250a2e..421e97b19bb6b8828455e2252f5e5a14b7804b24 100644
+--- a/src/app/(maxbld)/parcel-tool/layout.tsx
++++ b/src/app/(maxbld)/parcel-tool/layout.tsx
+@@ -18,8 +18,11 @@ import '@mantine/core/styles.layer.css';
+ import { ColorSchemeScript } from '@mantine/core';
+ import { Inter } from 'next/font/google';
+ import { AdminMantineProvider } from '@/components/surfaces/web/AdminMantineProvider';
++import { landingMetadata } from '@/lib/surfaces/maxbld-landing';
+ 
+-export const metadata: Metadata = { icons: { icon: '/icon.svg' } };
++// task-523 C5 (RR-0889, RR-0918 "the web title"): every page under this layout that sets no title of its own reads "MaxBLD Lot Intelligence" (the
++// landing's title, nav.home and hero.tagline), not the root layout's Buildo title; a page with its own title wins; the description is left to each page.
++export const metadata: Metadata = { title: landingMetadata().title, icons: { icon: '/icon.svg' } };
+ 
+ const inter = Inter({ subsets: ['latin'], weight: ['400', '600', '700', '800'], display: 'swap' });
+ 
+diff --git a/src/components/surfaces/web/SearchBinding.tsx b/src/components/surfaces/web/SearchBinding.tsx
+index fbbb866bd42740e2d9fdf02ec3bdf32ba026e18b..4e42d16fcafaffb1580a8de7d6eb24b83c76dad5 100644
+--- a/src/components/surfaces/web/SearchBinding.tsx
++++ b/src/components/surfaces/web/SearchBinding.tsx
+@@ -83,8 +83,9 @@ export const WEB_SEARCH_LAYOUT = {
+   // rows 'px-4 py-2'; msg 'px-4 py-3'; allowance 'mt-3' 13/18; the recent searches as pills (chipRow 'mt-3 gap-2', chip 'rounded-full font-mono text-xs').
+   column: 'mx-auto w-full max-w-md px-5 pb-24',
+   /** The lockup (mock .wm): 96 above, 36 below, gap 6; with the drop-down open 44 above and 24 below (mock :163), keyed on showCount as the phone. */
+-  header: 'items-center gap-1.5 pt-24 pb-9',
+-  headerOpen: 'items-center gap-1.5 pt-11 pb-6',
++  // task-523 C1 (dated 2026-12-07; RR-0896 (3)(c); Small Pages v7 search.html:38 gap 2px): gap-0.5; prior gap-1.5.
++  header: 'items-center gap-0.5 pt-24 pb-9',
++  headerOpen: 'items-center gap-0.5 pt-11 pb-6',
+   /** 800 40/44, tracking -0.035em (mock .wm .w; Inter 800 is loaded by the root layout). BLD in report-wordmark, the bar's token, so the page shows one amber
+    *  (Small Pages search.html:85 --amber-wm; round 3 fold 13, RR-0652 "keep both."). */
+   wordmark: 'text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-ink',
+@@ -92,7 +93,9 @@ export const WEB_SEARCH_LAYOUT = {
+   tagline: 'text-[9px] leading-[12px] font-semibold uppercase tracking-[0.18em] text-report-soft',
+   pill: 'flex-nowrap items-center gap-1 rounded-full border border-report-field bg-report-card py-1 pl-4 pr-1',
+   // task-465: the box (the bar and the drop-down under a thin line), as the phone.
+-  box: 'w-full gap-0 overflow-hidden rounded-[26px] border border-report-field bg-report-card',
++  // task-523 C1 (Small Pages v7 search.html:41-42): sh-1 closed, sh-2 open, as the phone; prior: one box class with no shadow.
++  box: 'w-full gap-0 overflow-hidden rounded-[26px] border border-report-field bg-report-card shadow-report-small',
++  boxOpen: 'w-full gap-0 overflow-hidden rounded-[26px] border border-report-field bg-report-card shadow-report-card',
+   bar: 'min-h-[52px] flex-nowrap items-center gap-2 py-1 pl-5 pr-1.5',
+   /** task-480 item 2 (mock .go): the one 44 px slot at the right of the bar; the glass at 20 px in report-muted (decoration, aria-hidden by StaticIcon). */
+   go: 'h-11 w-11 flex-none items-center justify-center',
+@@ -114,7 +117,9 @@ export const WEB_SEARCH_LAYOUT = {
+   footerLegal: 'text-[13px] leading-[18px] font-normal text-report-soft',
+   footerCopyright: 'text-[13px] leading-[18px] font-normal text-report-soft',
+   /** SRCH.A6 (task-320): the reports-left line under the box (v8 .small). */
+-  allowance: 'mt-7 text-center text-[11px] leading-[15px] font-normal text-report-soft',
++  // task-523 C1 (RR-0896 (3)(b); search.html:48 .count): the pill, last in the column (the footer holds the estimate line on the web); prior value
++  // 'mt-7 text-center text-[11px] leading-[15px] font-normal text-report-soft' under the box.
++  allowance: 'mt-7 self-center rounded-full border border-report-button-border bg-report-card px-[14px] py-[6px] text-[12px] leading-[16px] font-semibold text-report-muted',
+   /** task-480 item 5 (mock .recent, .rrow; RR-0575): the title 600 11/15 uppercase, 40 above; each row a 46 px Button, the clock (18 px, report-field), gap
+    *  12, the address 14/20 in report-muted, a hairline above every row but the first. */
+   recent: 'mt-10 w-full gap-0',
+@@ -187,7 +192,7 @@ const header = (s: WebSituation): WebNode =>
+ /** task-465: the box: the bar (the field, Enter fires `submit`; the spinner) and the drop-down, as the phone's box (SearchBinding.tsx box()).
+  *  task-480 item 2 (prior shape kept as text: the Loader after the field only while fetching): one slot at the right, the glass or the Loader. */
+ const box = (s: WebSituation): WebNode =>
+-  node('Stack', { key: 'box', testID: 'parcel-search-box', className: L.box }, [
++  node('Stack', { key: 'box', testID: 'parcel-search-box', className: s.showCount ? L.box : L.boxOpen }, [
+     node('Group', { key: 'bar', className: L.bar }, [
+       node('TextInput', {
+         key: 'input',
+@@ -228,8 +233,9 @@ const SEARCH_FOOTER_LAYOUT: FooterLayout = { footer: L.footer, links: L.footerLi
+ const footer = (): WebNode => footerNode(SEARCH_FOOTER, SEARCH_FOOTER_LAYOUT, 'parcel-search') as WebNode;
+ 
+ /** SRCH.A6 (task-320; RR-0307; v8 search.html:320): the mobile line, the same refs; drawn only when the read answered with all three served fields. */
++// task-523 C1: drawn whenever the read answered with all three fields, the drop-down open included (prior: s.showCount && reportsLeftShown(...)).
+ const reportsLeft = (s: WebSituation): WebNode[] =>
+-  s.showCount && reportsLeftShown(s.entitlement)
++  reportsLeftShown(s.entitlement)
+     ? [node('Text', { key: 'reports-left', testID: 'parcel-search-reports-left', className: L.allowance }, [{
+       text: content('search.reports_left'),
+       vars: { left: entitlement('reportsLeft'), allowance: entitlement('reportsLimit'), reset: entitlement('resetsOnDisplay') },
+@@ -346,9 +352,10 @@ export function searchWebTree(s: WebSituation): WebNode {
+     node('Stack', { key: 'column', testID: 'parcel-search-column', className: L.column }, [
+       header(s),
+       box(s),
+-      ...reportsLeft(s),
+       ...chips(s),
+       ...notices(s),
++      // task-523 C1: the pill is the last child of the column, just above the footer that holds the estimate line (prior: under the box).
++      ...reportsLeft(s),
+     ]),
+     footer(),
+   ]);
+@@ -361,7 +368,7 @@ export function searchWebData(s: WebSituation): WebBindingData {
+   return {
+     contract: {
+       [CONTRACT]: { candidates: s.candidates, errors: { '429': { retryAfterSeconds: s.errors.retryAfterSeconds } } },
+-      ...(s.showCount && reportsLeftShown(s.entitlement) ? { [ENTITLEMENT]: { reportsLeft: s.entitlement.reportsLeft, reportsLimit: s.entitlement.reportsLimit, resetsOnDisplay: s.entitlement.resetsOnDisplay } } : {}),
++      ...(reportsLeftShown(s.entitlement) ? { [ENTITLEMENT]: { reportsLeft: s.entitlement.reportsLeft, reportsLimit: s.entitlement.reportsLimit, resetsOnDisplay: s.entitlement.resetsOnDisplay } } : {}),
+     },
+     derived: {
+       input: s.input,
+diff --git a/src/components/surfaces/web/StaticBinding.tsx b/src/components/surfaces/web/StaticBinding.tsx
+index e7d791a98d7ee60bb83c3bb2d4c89db7fa035998..11263230b5b5fced0bd736f0bfdd2e24ec7d0dc3 100644
+--- a/src/components/surfaces/web/StaticBinding.tsx
++++ b/src/components/surfaces/web/StaticBinding.tsx
+@@ -148,7 +148,9 @@ export const WEB_STATIC_LAYOUT = {
+   heading: 'mt-4 text-lg leading-6 font-bold text-report-ink', // v8 h2 700 18/24
+   paragraph: 'text-base leading-6 text-report-muted', // v8 .lead 16/24 t2
+   lead: 'text-base leading-6 text-report-muted -mt-2', // task-474 session 17 step 0 (plans.html:68 .head gap 8): the lead under the title, 8 in the 16 gap section
+-  list: 'text-base leading-6 text-report-muted',
++  // task-523 C5 (RR-0889, RR-0918 "the list bullets"): the Terms and Privacy body lists show a disc in report-soft at a 24 indent (prior: no marker,
++  // 'text-base leading-6 text-report-muted'); the disc and colour are derived from the operator's words and the palette (the mock draws only .toc).
++  list: 'list-disc ps-6 marker:text-report-soft text-base leading-6 text-report-muted',
+   item: 'text-base leading-6 text-report-muted',
+   retry: 'mt-2 self-start rounded-xl bg-report-amber text-report-count-ink',
+   mailto: 'self-start rounded-xl text-report-ink', // dated 2026-11-12 (MF-46 Help & Support contact)
+@@ -341,7 +343,11 @@ export const WEB_STATIC_LAYOUT = {
+   // task-474 session 18 step 3 (dated 2026-11-30; account.html:281, delete-account.html:331 btn g; .btn.g :129-131): Log out is the text button: ink 600
+   // 16/24, underlined 4 below in the soft colour, 44 tall, no padding, on the left axis. Prior: 'self-start rounded-xl text-report-muted' (padded, muted).
+   signOut: 'self-start h-auto min-h-11 rounded-none px-0 text-base leading-6 font-semibold text-report-ink underline decoration-report-soft underline-offset-4 hover:bg-transparent',
+-  billingRow: 'w-full rounded-xl border border-report-line bg-report-card text-report-ink',
++  // task-523 (the Account commit, C4; RR-0914, RR-0918; account.html:398-401 the billing rows, :180-186 .rows a and .chev): Manage plan, Payment
++  // methods and Invoices are full-width plain rows, label left and the chevron right, the rule above (prior: 'w-full rounded-xl border border-report-line
++  // bg-report-card text-report-ink', the outlined button with no chevron).
++  billingRow: 'w-full h-auto min-h-[52px] justify-between rounded-none border-0 border-t border-report-line bg-transparent px-0 py-3 text-base leading-6 font-normal text-report-ink hover:bg-report-tile [&_.mantine-Button-inner]:w-full [&_.mantine-Button-inner]:justify-between',
++  billingChevron: 'h-[18px] w-[18px] -rotate-90 text-report-soft', // the one down chevron (staticIcons.tsx), turned to point right; .rows .chev soft 18
+   // task-474 (N5; delete-account.html .btn.d, color var(--err)): Delete is the outlined row in the destructive colour; Keep uses `action` (the amber primary).
+   actDanger: 'w-full rounded-xl border border-report-line bg-report-card text-report-no',
+   // task-474 session 13 (RR-0586; help.html .section :66 gap 12, .rows :180-183, .form :105-111, .small :79, .btn.p :127): the Help questions and
+@@ -381,6 +387,8 @@ const LEAD_SECTIONS: readonly string[] = ['plans', 'done', 'cancel']; // session
+ const FOCUS_SECTIONS: readonly string[] = ['cancel'];
+ /** task-474 session 19 step 2 (account.html:66 .section gap 12, :82 h2.sec-h): the prose sections whose heading is the small-caps section label (Account). */
+ const LABEL_SECTIONS: readonly string[] = ['profile', 'plan'];
++/** task-523 (C4): the acts drawn as chevron rows (account.html:398-401); each stays a form with its one submit button (RR-0547). */
++const BILLING_ROW_ACTS: readonly string[] = ['manage_plan', 'payment_methods', 'invoices'];
+ /** task-474 session 19 step 2 (account.html:416 a.btn.d): a link to the delete page is drawn in the error red. */
+ const DANGER_HREFS: readonly string[] = ['/account/delete'];
+ 
+@@ -539,7 +547,8 @@ const proseNode = (s: StaticSection): StaticNode => {
+       const quiet = p.act === 'sign_out';
+       const cls = quiet ? L.signOut : p.act === 'delete_account' ? L.actDanger : p.act === 'keep_account' ? L.planBtnP : L.billingRow; // task-474 (N5); session 16: Keep stays the plan button's amber primary (v8 .btn.p)
+       kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: s.parts.slice(0, i).at(-1)?.act === 'keep_account' ? L.actAfterKeep : L.actForm }, [
+-        node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : p.act === 'keep_account' ? 'filled' : 'default', color: quiet ? 'gray' : p.act === 'keep_account' ? 'amber' : 'dark', className: cls }, [txt(p)]),
++        node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : p.act === 'keep_account' ? 'filled' : 'default', color: quiet ? 'gray' : p.act === 'keep_account' ? 'amber' : 'dark', className: cls },
++          BILLING_ROW_ACTS.includes(p.act as string) ? [txt(p), icon('chevron', `${key}-chev`, L.billingChevron)] : [txt(p)]), // task-523 (C4): the billing rows carry the chevron
+       ]));
+     // task-474 session 18 (dated 2026-11-30; RR-0629 Q2 "build now" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 3 Cancelled :293 .btn.p, :126-127): a primary is the full-width amber button link (the plan button's classes).
+     } else if (p.role === 'primary') kids.push(linkNode(p, key, 'filled', 'amber', L.planBtnP));
+diff --git a/src/lib/parcels/tracked.ts b/src/lib/parcels/tracked.ts
+index 85f17e770dbecd4b66d74f0dee5129f3d74b2a5d..d8895780b0da8a63261dc0649309941a7a3bfe69 100644
+--- a/src/lib/parcels/tracked.ts
++++ b/src/lib/parcels/tracked.ts
+@@ -90,6 +90,15 @@ export const TRACKED_LIST_SQL = `SELECT t.parcel_id, t.jurisdiction, t.favourite
+ const LOT_EXISTS_SQL = 'SELECT 1 FROM parcels WHERE parcel_id = $1';
+ const ADD_SQL = 'INSERT INTO user_tracked_lots (user_id, parcel_id) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING parcel_id';
+ const REMOVE_SQL = 'DELETE FROM user_tracked_lots WHERE user_id = $1 AND parcel_id = $2';
++/** task-523 (the Account commit, C4; RR-0914, RR-0918; account.html:272 Tracked Lots | 3): the number of lots the uid tracks, for the web Account row.
++ *  The primary key (user_id, parcel_id) and the parcels foreign key (migration 335) make COUNT(*) equal the phone list's length; no DISTINCT. A failed
++ *  read throws (the caller leaves the row out and logs it). Nothing on the Tracked Lots page reads it. */
++export const TRACKED_COUNT_SQL = 'SELECT COUNT(*)::text AS n FROM user_tracked_lots WHERE user_id = $1';
++export async function countTrackedLots(db: Queryable, uid: string): Promise<number> {
++  const res = await db.query<{ n: string }>(TRACKED_COUNT_SQL, [uid]);
++  return Number(res.rows[0]?.n ?? '0');
++}
++
+ /** MF-106: the favourite write. $1 = uid, $2 = parcel id, $3 = the option id or null. */
+ export const FAVOURITE_SQL = 'UPDATE user_tracked_lots SET favourite_scenario_key = $3 WHERE user_id = $1 AND parcel_id = $2 RETURNING parcel_id, favourite_scenario_key';
+ 
+diff --git a/src/lib/surfaces/maxbld-account.ts b/src/lib/surfaces/maxbld-account.ts
+index 54665f04772bf0e275db48ed8b131114e14ab061..903ca4ebda7f7388f829f41b1c9e4634d2f4cb28 100644
+--- a/src/lib/surfaces/maxbld-account.ts
++++ b/src/lib/surfaces/maxbld-account.ts
+@@ -27,6 +27,7 @@ import { isDevMode } from '@/lib/auth/route-guard';
+ import { isUuid, readParcelToolUsage, type Queryable } from '@/lib/entitlements';
+ import { logError } from '@/lib/logger';
+ import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
++import { countTrackedLots } from '@/lib/parcels/tracked';
+ import type { PortalErrorCode } from '@/lib/stripe/parcel-checkout';
+ import { createClient } from '@/lib/supabase/server';
+ import { keepValued, STATIC_CONTENT, staticPage } from '@/lib/surfaces/maxbld-static';
+@@ -44,7 +45,9 @@ export const LOGIN_TO_ACCOUNT = '/login?redirect=/account';
+ /** Where a person with no recorded terms is sent first (MF-46 D-2 b), then back here. */
+ export const TERMS_TO_ACCOUNT = '/terms-accept?redirect=/account';
+ /** The declared server reads of the page (T6 checks this list equals the page table's `value` names). */
+-export const ACCOUNT_READS = ['email', 'plan_name', 'count_line', 'reset_line', 'deleted_line'] as const;
++/** task-523 (the Account commit, C4; RR-0914, RR-0918; account.html:268-272): the counts are the rows period_end, reports_used and tracked_count (prior:
++ *  the sentences count_line and reset_line). */
++export const ACCOUNT_READS = ['email', 'plan_name', 'period_end', 'reports_used', 'tracked_count', 'deleted_line'] as const;
+ 
+ export type AccountState = 'hit' | 'partial' | 'miss' | 'empty' | 'degraded' | 'unauthorized' | 'error';
+ export type AccountCode = PortalErrorCode | 'SIGN_OUT' | 'KEEP_FAILED';
+@@ -166,9 +169,10 @@ export async function readAccount(db: Queryable, uid: string, email: string | nu
+   }
+   const values: StaticValues = {};
+   if (email !== null) values.email = email;
+-  if (usage.reportsUsed !== null && usage.reportsLimit !== null) values.count_line = fillPhone('account.plan.used', { used: fmt(usage.reportsUsed), limit: fmt(usage.reportsLimit) });
+-  if (usage.resetsOnDisplay) values.reset_line = fillPhone('account.plan.resets', { date: usage.resetsOnDisplay });
+-  const state = accountStateOf(usage.status, profile.deletedAt !== null, values.count_line !== undefined, code);
++  // task-523 (C4): the rows read the phone row templates (prior: account.plan.used and account.plan.resets on count_line and reset_line).
++  if (usage.resetsOnDisplay) values.period_end = fillPhone('account.plan.period_end_value', { date: usage.resetsOnDisplay });
++  if (usage.reportsUsed !== null && usage.reportsLimit !== null) values.reports_used = fillPhone('account.plan.used_value', { used: fmt(usage.reportsUsed), limit: fmt(usage.reportsLimit) });
++  const state = accountStateOf(usage.status, profile.deletedAt !== null, values.reports_used !== undefined, code);
+   if (state === 'login') return { redirect: LOGIN_TO_ACCOUNT };
+   if (state === 'unauthorized') {
+     const at = profile.deletedAt;
+@@ -180,6 +184,11 @@ export async function readAccount(db: Queryable, uid: string, email: string | nu
+     return { ...page, page: { ...page.page, sections: page.page.sections.map((s) => ({ ...s, parts: s.parts.filter((p) => p.content === undefined || !drop.has(p.content)) })) } };
+   }
+   if (state === 'degraded') return served(state, {}, false);
++  try {
++    values.tracked_count = fmt(await countTrackedLots(db, uid));
++  } catch (err) {
++    logError(TAG, err, { read: 'tracked_count', uid }); // the row is left out; the page still answers
++  }
+   const planKey = await readPlanKey(db, uid);
+   const name = planKey === null ? undefined : STATIC_CONTENT[PLANS]?.[`plans.${planKey}.name`];
+   if (name !== undefined) values.plan_name = name;
+diff --git a/src/tests/maxbld-auth.logic.test.ts b/src/tests/maxbld-auth.logic.test.ts
+index 074b2877655bfa378440a7f29de0643fd4acade0..11b41834ed9f4f88a6b237663c7d05f76387b363 100644
+--- a/src/tests/maxbld-auth.logic.test.ts
++++ b/src/tests/maxbld-auth.logic.test.ts
+@@ -369,6 +369,10 @@ describe('task-474 step 5c: Create account as Small Pages v8 draws it', () => {
+     expect(/<input id="mx-name" type="text" placeholder="Your name or team"/.test(h)).toBe(true);
+     expect(set(/<p id="mx-password-h" class="([^"]+)"/.exec(h)?.[1] ?? '')).toBe(set('text-[13px]/[18px] text-report-soft'));
+   });
++  // task-523 C5 (RR-0889 the terms tick box, RR-0918; create-account.html:121 .sw input 22 px, ink) and the round-1 fix (deviation 13, dated
++  // 2026-12-08): the named check rendered this native box ticked in Chromium 147 with the built CSS (accent-color var(--color-report-ink)) and read an
++  // ink fill (#1d1b18) with a white tick (lane evidence terms-native-ticked-chromium.json), so the native box stands, as create-account.html:121 draws it.
++  // Prior pin (C5), kept as text: a hand-drawn appearance-none input with peer, checked:bg-report-ink and an aria-hidden svg tick in text-report-card.
+   it('the terms box sits between the hint and the button, the box first, its links bold and underlined', () => {
+     const h = html('signup');
+     const m = /<label for="mx-terms" class="([^"]+)"><input id="mx-terms" type="checkbox" class="([^"]+)"[^>]*\/><span>I agree to the <a class="([^"]+)" href="\/terms">Terms of Service<\/a> and <a class="([^"]+)" href="\/privacy">Privacy Policy<\/a>\.<\/span><\/label>/.exec(h);
+@@ -452,3 +456,17 @@ describe('task-474 step 5d: Reset your password as Small Pages v8 draws it', ()
+     expect((m?.[1] ?? '').split(/\s+/).sort().join(' ')).toBe('decoration-report-soft font-semibold hover:decoration-report-ink inline-flex items-center justify-self-start min-h-[44px] text-[16px]/[24px] text-report-ink underline underline-offset-4');
+   });
+ });
++
++// task-523 C5 (RR-0889, the tab header that should say Lot Intelligence; RR-0918 "the web title"): every MaxBLD web page without its own title reads
++// "MaxBLD Lot Intelligence": the parcel-tool layout sets the landing's title; the root layout (Buildo's) is unchanged.
++describe('task-523 C5 the MaxBLD tab title', () => {
++  it('the parcel-tool layout title is landingMetadata().title, the literal MaxBLD Lot Intelligence; the icon stays; the root title is unchanged', async () => {
++    // The layout module loads next/font, which this runner cannot call, so its metadata line is read as source text.
++    const { landingMetadata } = await import('@/lib/surfaces/maxbld-landing');
++    const src = readFileSync(join(process.cwd(), 'src/app/(maxbld)/parcel-tool/layout.tsx'), 'utf8');
++    expect(src).toContain("export const metadata: Metadata = { title: landingMetadata().title, icons: { icon: '/icon.svg' } };");
++    expect(landingMetadata().title).toBe('MaxBLD Lot Intelligence');
++    const root = readFileSync(join(process.cwd(), 'src/app/layout.tsx'), 'utf8');
++    expect(root).not.toContain('Lot Intelligence');
++  });
++});
+diff --git a/src/tests/surfaces/brand-images.logic.test.ts b/src/tests/surfaces/brand-images.logic.test.ts
+index b5ce5f8d1125ca911e9810fa98791b0c0981fcd8..dc5c42ca270089bd16ab40090aae65fd65e8780c 100644
+--- a/src/tests/surfaces/brand-images.logic.test.ts
++++ b/src/tests/surfaces/brand-images.logic.test.ts
+@@ -30,10 +30,14 @@ describe('(a) GEOMETRY: the approved numbers', () => {
+     expect([GEOMETRY.splash.pxPerPt, GEOMETRY.splash.imageWidth, GEOMETRY.splash.canvas]).toEqual([3, 200, 600]);
+     expect(GEOMETRY.splash.canvas).toBe(GEOMETRY.splash.pxPerPt * GEOMETRY.splash.imageWidth);
+   });
+-  it('the splash lockup matches OPENING_LOCKUP big: wordmark 132 px, tagline 42 px, gap 36 px, tracking -0.03 em and 0.16 em, centred', () => {
++  // task-523 C2 (dated 2026-12-07; RR-0896 item 1 "REduced the spacing between MaxBLD and Lot Intelligence and slightly reduce the font size of lot
++  // Intelligence"; Small Pages v7 opening.html:87 .wm.big gap 2px, .t 12/16): prior title and pins kept as text: "tagline 42 px, gap 36 px", [132, 42, 36].
++  it('the splash lockup matches OPENING_LOCKUP big: wordmark 132 px, tagline 36 px, gap 6 px, tracking -0.03 em and 0.16 em, centred', () => {
+     const l = splashLines();
+-    expect([l.wordmark.size, l.tagline.size, l.gap]).toEqual([132, 42, 36]);
+-    expect([l.wordmark.spacing, l.tagline.spacing]).toEqual([132 * -0.03, 42 * 0.16]);
++    expect([l.wordmark.size, l.tagline.size, l.gap]).toEqual([132, 36, 6]);
++    expect([l.wordmark.spacing, l.tagline.spacing]).toEqual([132 * -0.03, 36 * 0.16]);
++    expect(l.tagline.bottom - l.tagline.top).toBe(48);
++    expect([GEOMETRY.splash.wordmarkWeight, GEOMETRY.splash.bldWeight]).toEqual([800, 900]);
+     expect(l.wordmark.top + (l.tagline.bottom - l.wordmark.top) / 2).toBe(300);
+   });
+ });
+@@ -52,13 +56,18 @@ describe('(b), (c) the built SVGs', () => {
+     expect(splashSvg()).not.toContain('<rect');
+     expect(adaptiveSvg()).toContain('<g transform="translate(512,512) scale(0.71) translate(-512,-512)">');
+   });
++  // task-523 C2 (the app draws BLD at 900, authPage.ts OPENING_LOCKUP; RR-0896 item 2 "Should Exactly match"): only the splash BLD goes to 900; Max and the
++  // icon and adaptive builders stay 800. Prior pin kept as text: every builder carries the plain two-tone tspans.
+   it('each builder is two-tone in separate tspans; the lettering is 170 px 800 at -5.1, centred at 512 on baseline 822', () => {
+-    for (const s of [iconSvg(), adaptiveSvg(), splashSvg()]) expect(s).toContain('<tspan fill="#1d1b18">Max</tspan><tspan fill="#b45309">BLD</tspan>');
++    for (const s of [iconSvg(), adaptiveSvg()]) expect(s).toContain('<tspan fill="#1d1b18">Max</tspan><tspan fill="#b45309">BLD</tspan>');
++    expect(splashSvg()).toContain('<tspan fill="#1d1b18">Max</tspan><tspan fill="#b45309" font-weight="900">BLD</tspan>');
++    expect(svgProblems('splash', splashSvg().replace(' font-weight="900">BLD', '>BLD'))).toEqual([]);
+     expect(iconSvg()).toContain('x="512" y="822" text-anchor="middle"');
+     expect(iconSvg()).toContain('font-weight="800" font-size="170" letter-spacing="-5.1"');
+   });
+-  it('the splash tagline is LOT INTELLIGENCE at 42 px 600, tracking 6.72, in #4d4841; the wordmark 132 px 800 at -3.96', () => {
+-    expect(splashSvg()).toMatch(/font-weight="600" font-size="42" letter-spacing="6.72" fill="#4d4841">LOT INTELLIGENCE<\/text>/);
++  // task-523 C2: prior pin kept as text: 42 px, tracking 6.72.
++  it('the splash tagline is LOT INTELLIGENCE at 36 px 600, tracking 5.76, in #4d4841; the wordmark 132 px 800 at -3.96', () => {
++    expect(splashSvg()).toMatch(/font-weight="600" font-size="36" letter-spacing="5.76" fill="#4d4841">LOT INTELLIGENCE<\/text>/);
+     expect(splashSvg()).toContain('font-weight="800" font-size="132" letter-spacing="-3.96"');
+   });
+ });
+@@ -90,7 +99,7 @@ describe('(f) planted defects are each found', () => {
+     expect(svgProblems('splash', splashSvg().replace(/<text id="tagline"[\s\S]*?<\/text>/, ''))).toEqual(['splash: the tagline Lot Intelligence is missing']);
+   });
+   it('a splash line wider than the circle allows', () => {
+-    expect(splashOutside({ ...GEOMETRY, maxInkWidth: { ...GEOMETRY.maxInkWidth, splashTagline: 560 } })).toEqual(['splash tagline corner at 305.83 > 288']); // hypot(560 / 2, 123): the tagline box bottom is 123 px below the centre
++    expect(splashOutside({ ...GEOMETRY, maxInkWidth: { ...GEOMETRY.maxInkWidth, splashTagline: 560 } })).toEqual(['splash tagline corner at 298 > 288']); // hypot(560 / 2, 102): the tagline box bottom is 102 px below the centre (task-523 C2: the lockup is 150 + 6 + 48 = 204 tall; prior 305.83 at 123)
+   });
+ });
+ 
+diff --git a/src/tests/surfaces/page-arm.logic.test.ts b/src/tests/surfaces/page-arm.logic.test.ts
+index d03694240e01ecc22429b9a9fda6480143bdf6c2..1fbb88b0d33e6ee9f134eca1cf9901e989424008 100644
+--- a/src/tests/surfaces/page-arm.logic.test.ts
++++ b/src/tests/surfaces/page-arm.logic.test.ts
+@@ -117,7 +117,8 @@ describe('P4 the arm fails on an unreadable or empty table', () => {
+   };
+   const ctxOf = (root: string, ok = true) => ({
+     root, ok, manifest: { converted: [ID, WALL, OPENING, ACCOUNT] }, inScope: new Map([[ID, { d: rj(DESC), file: DESC }], [WALL, { d: rj(WALL_DESC), file: WALL_DESC }], [OPENING, { d: rj(OPENING_DESC), file: OPENING_DESC }], [ACCOUNT, { d: rj(ACCOUNT_DESC), file: ACCOUNT_DESC }]]),
+-    contracts: new Map([['contract_parcels_lookup', {}], ['contract_parcels_entitlement', {}]]),
++    // task-523 (the Account commit): + contract_parcels_tracked, the contract the Account Tracked Lots row names (prior: lookup and entitlement).
++    contracts: new Map([['contract_parcels_lookup', {}], ['contract_parcels_entitlement', {}], ['contract_parcels_tracked', {}]]),
+     bindings: { modules: [{ path: SCREEN.binding, platform: 'mobile' }, { path: WALL_SCREEN.binding, platform: 'mobile' }, { path: OPENING_SCREEN.binding, platform: 'mobile' }, { path: ACCOUNT_SCREEN.binding, platform: 'mobile' }, { path: BUILDER, platform: 'mobile' }] },
+   });
+   it('the real table is the passing control: four screens expected, four found, no finding', () => {
+@@ -149,3 +150,36 @@ describe('P4 the arm fails on an unreadable or empty table', () => {
+     expect(pageArm(c).findings).toEqual([`SV-PAGE ${TABLE_PATH}: 4 screen(s) read, 5 expected (the binding modules that call the page builder)`]);
+   });
+ });
++
++// task-523 (the Account commit, C3): pageProblems learns the rows kind. Each item names a content label, an optional flag, and a value that is a content
++// template (its vars from the binding's var list), a derived value name (the binding's value list) or a contract path (a known contract id); a link item
++// names its label. The real Account screen is clean; each planted wrong name gives one finding.
++describe('P5 task-523: rows items are checked', () => {
++  const AID = 'mobile_parcel_account';
++  const ASCREEN = TABLE.screens[AID] as Json;
++  const ACONTENT = rj(`scripts/surfaces/parcel_product/F01/surfaces/${AID}.content.json`) as Record<string, string>;
++  const ASUP = supplyOf(read(ASCREEN.binding));
++  const ACON = ['contract_parcels_entitlement', 'contract_parcels_tracked'];
++  const arun = (s: Json): string[] => pageProblems(AID, s, ASUP, ACONTENT, ACON);
++  const plan = (s: Json): Json => sec(s, 'plan_rows');
++  it('the real Account screen has rows sections and no finding', () => {
++    expect(ASCREEN.sections.filter((x: Json) => x.kind === 'rows').map((x: Json) => x.id)).toEqual(['profile', 'plan_rows', 'links']);
++    expect(arun(ASCREEN)).toEqual([]);
++  });
++  it('RED: an unknown label key, an unknown value name, an unknown var path, an unknown item flag and an unknown contract each give a finding', () => {
++    const cases: Array<[(s: Json) => void, string]> = [
++      [(s) => { plan(s).items[0].label = 'account.nope'; }, 'content key account.nope is not a leaf of the content file'],
++      [(s) => { sec(s, 'profile').items[0].value = { derived: 'phone' }; }, 'value phone is not in the binding\'s value list'],
++      [(s) => { plan(s).items[0].value.vars.date = 'nope'; }, 'vars path nope is not in the binding\'s var list'],
++      [(s) => { plan(s).items[0].when = 'nope'; }, 'flag nope is not in the binding\'s flag list'],
++      [(s) => { plan(s).items.at(-1).value = { contract: 'contract_nope.count' }; }, 'contract contract_nope is not a known contract id'],
++      [(s) => { plan(s).heading = 'account.nope'; }, 'content key account.nope is not a leaf of the content file'],
++    ];
++    for (const [plant, want] of cases) {
++      const s = clone(ASCREEN);
++      plant(s);
++      const got = arun(s);
++      expect([want, got.length, got.some((f) => f.endsWith(want))]).toEqual([want, 1, true]);
++    }
++  });
++});
+diff --git a/src/tests/surfaces/search-reports-left.logic.test.ts b/src/tests/surfaces/search-reports-left.logic.test.ts
+index 127041ac6631b3b25ad702c78eb5bbc7ab960200..80bddc49e945cc6a577ff3a1faeec73ffd087d62 100644
+--- a/src/tests/surfaces/search-reports-left.logic.test.ts
++++ b/src/tests/surfaces/search-reports-left.logic.test.ts
+@@ -81,13 +81,16 @@ describe('A.6 (b): the new state binds exactly the three served values', () => {
+       expect(JSON.stringify(line)).not.toMatch(/reportsUsed|reportsLimitReached/);
+     }
+   });
+-  it('the line sits under the box: right after the pill, before the legal line and the chips', () => {
+-    const order = (g: Json): string[] => nodesOf(g.props).map((n) => n.props?.testID).filter((t): t is string => typeof t === 'string');
+-    for (const target of ['mobile', 'web']) {
+-      const o = order(rj(`${GOLD}/reports_left.${target}.json`));
+-      expect(o.indexOf(TESTID)).toBeGreaterThan(o.indexOf('parcel-search-input'));
+-      if (target === 'mobile') expect(o.indexOf(TESTID)).toBeLessThan(o.indexOf('parcel-search-legal'));
+-    }
++  // task-523 C1 (dated 2026-12-07; RR-0896 (3)(b), "the 9 of 10 reports needs to more to the bottom of the page above the This is an estimate - within a
++  // bubble"; mock search.html:149-150). Prior title kept as text: "the line sits under the box: right after the pill, before the legal line and the chips".
++  it('the pill sits at the bottom: on mobile after the scroll and directly before the legal line; on web the last child of the column', () => {
++    const kids = (n: Json): Json[] => ((n.children ?? []) as Json[]).filter((c) => c && typeof c === 'object' && 'component' in c);
++    const idOf = (n: Json): string => String(n.props?.testID ?? n.props?.key);
++    const m = rj(`${GOLD}/reports_left.mobile.json`).props as Json;
++    expect(kids(m).map(idOf)).toEqual(['scroll', TESTID, 'parcel-search-legal']);
++    const w = rj(`${GOLD}/reports_left.web.json`).props as Json;
++    const col = nodesOf(w).find((n) => n.props?.testID === 'parcel-search-column') as Json;
++    expect(kids(col).map(idOf).at(-1)).toBe(TESTID);
+   });
+ });
+ 
+diff --git a/src/tests/surfaces/search-web-binding.ui.test.tsx b/src/tests/surfaces/search-web-binding.ui.test.tsx
+index 76ebe33c4459654b3e7bbaf46b52aa10de813882..21e0511d912ff7c1ca9bf20d687b4fa6287619c1 100644
+--- a/src/tests/surfaces/search-web-binding.ui.test.tsx
++++ b/src/tests/surfaces/search-web-binding.ui.test.tsx
+@@ -227,6 +227,10 @@ describe("(e) the reports-left line renders the v8 copy from the served fields o
+     cleanup();
+     const none = render(provided(bind(SITUATIONS.static as WebSituation)));
+     expect(none.container.textContent).not.toContain("reports left");
++    cleanup();
++    // task-523 C1 (RR-0896 (3)(b)): the pill is drawn also while the drop-down is open (showCount false), from the same served fields.
++    const open = render(provided(bind({ ...s, showCount: false } as WebSituation)));
++    expect(open.container.querySelector("[data-testid=parcel-search-reports-left], #parcel-search-reports-left")?.textContent).toBe("6 of 10 reports left until 9 Dec 2026");
+   });
+ });
+ 
+@@ -336,14 +340,21 @@ describe('(h) task-480 items 1, 3, 4 and 7: the classes', () => {
+     for (const g of GOLDENS) {
+       const s = SITUATIONS[g.situation] as WebSituation;
+       const h0 = cls(g.props as WebNode, (n) => n.props.key === 'header').filter((x) => /^(pt|pb|gap)-/.test(x));
+-      expect([g.state, h0]).toEqual([g.state, s.showCount ? ['gap-1.5', 'pt-24', 'pb-9'] : ['gap-1.5', 'pt-11', 'pb-6']]);
++      // task-523 C1 (dated 2026-12-07; RR-0896 (3)(c); mock search.html:38 gap 2px): gap-0.5 at rest and open; prior pin gap-1.5.
++      expect([g.state, h0]).toEqual([g.state, s.showCount ? ['gap-0.5', 'pt-24', 'pb-9'] : ['gap-0.5', 'pt-11', 'pb-6']]);
++      // task-523 C1 (mock search.html:41-42): the closed box carries sh-1 and the open box sh-2, exactly one shadow token; prior: no shadow on the web box.
++      const bx = cls(g.props as WebNode, (n) => n.props.testID === 'parcel-search-box').filter((x) => x.startsWith('shadow-'));
++      expect([g.state, bx]).toEqual([g.state, s.showCount ? ['shadow-report-small'] : ['shadow-report-card']]);
+     }
+     const st = searchWebTree(SITUATIONS.reports_left as WebSituation);
+     expect(cls(st, (n) => n.props.key === 'wordmark')).toEqual(expect.arrayContaining(['text-[40px]', 'leading-[44px]', 'font-extrabold', 'tracking-[-0.035em]']));
+     expect(cls(st, (n) => n.props.key === 'tagline')).toEqual(expect.arrayContaining(['text-[9px]', 'leading-[12px]', 'font-semibold', 'tracking-[0.18em]', 'text-report-soft']));
+     expect(cls(st, (n) => n.props.key === 'tagline')).not.toContain('font-mono');
+     expect(cls(st, (n) => n.props.key === 'bar')).toEqual(expect.arrayContaining(['min-h-[52px]', 'pl-5', 'pr-1.5']));
+-    expect(cls(st, (n) => n.props.testID === 'parcel-search-reports-left')).toEqual(expect.arrayContaining(['mt-7', 'text-[11px]', 'leading-[15px]', 'text-report-soft']));
++    // task-523 C1 (RR-0896 (3)(b); mock search.html:48 .count): the pill, last in the column (the footer holds the estimate line); prior pin mt-7 11/15 report-soft.
++    expect(cls(st, (n) => n.props.testID === 'parcel-search-reports-left')).toEqual(['mt-7', 'self-center', 'rounded-full', 'border', 'border-report-button-border', 'bg-report-card', 'px-[14px]', 'py-[6px]', 'text-[12px]', 'leading-[16px]', 'font-semibold', 'text-report-muted']);
++    const col = nodesOf(st as unknown as Json).find((n) => n.props.testID === 'parcel-search-column') as Json;
++    expect(((col.children ?? []) as Json[]).filter((c) => c && typeof c === 'object' && 'component' in c).map((c) => (c.props as Json).testID ?? (c.props as Json).key).at(-1)).toBe('parcel-search-reports-left');
+     expect(cls(searchWebTree(SITUATIONS.static as WebSituation), (n) => n.props.key === 'recent')).toContain('mt-10');
+     const sug = searchWebTree(SITUATIONS.suggest as WebSituation);
+     expect(cls(sug, (n) => n.props.testID === 'parcel-search-drop')).toEqual(expect.arrayContaining(['pt-2.5', 'pb-1.5']));
+diff --git a/src/tests/surfaces/static-page.logic.test.ts b/src/tests/surfaces/static-page.logic.test.ts
+index 8726906badfb3803c6eb514e12494d64dc5f13b5..0d3b6563306c4b93867b054ed65c1bccee25612a 100644
+--- a/src/tests/surfaces/static-page.logic.test.ts
++++ b/src/tests/surfaces/static-page.logic.test.ts
+@@ -544,3 +544,20 @@ describe('task-474 T8 the plain pages to frames 18 and 19', () => {
+     expect(frameProblems(t2, STATIC_CONTENT as Record<string, Record<string, string>>)).toContain('web_help: no © row last in the footer');
+   });
+ });
++
++// task-523 C5 (RR-0889, RR-0918 "the list bullets"): the body lists of web_terms and web_privacy show a disc marker in report-soft with a 24 px indent
++// (the disc and the colour derived from the operator's words and the palette; the mock draws only the numbered Contents list, terms-privacy.html:226).
++// The Contents list keeps its numbering.
++describe('task-523 C5 the Terms and Privacy list bullets', () => {
++  const lists = (n: { component: string; props: Record<string, unknown>; children: unknown[] }): Array<Record<string, unknown>> =>
++    [...(n.component === 'List' ? [n.props] : []), ...n.children.flatMap((c) => (typeof c === 'object' && c !== null && 'component' in c ? lists(c as never) : []))];
++  it('every body list of web_terms and web_privacy carries list-disc ps-6 marker:text-report-soft; the Contents list stays decimal', () => {
++    for (const id of ['web_terms', 'web_privacy']) {
++      const table = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/_schema/static-page.json'), 'utf8')) as { pages: Record<string, Record<string, StaticPage>> };
++      const ls = lists(staticWebTree(table.pages[id]!.static!) as never);
++      const body = ls.filter((p) => !String(p.className).includes('list-decimal'));
++      expect([id, body.length > 0, body.every((p) => String(p.className).split(/\s+/).filter((c) => ['list-disc', 'ps-6', 'marker:text-report-soft'].includes(c)).length === 3)]).toEqual([id, true, true]);
++      expect([id, ls.some((p) => String(p.className).includes('list-decimal'))]).toEqual([id, true]);
++    }
++  });
++});
+diff --git a/src/tests/surfaces/static-web-binding.ui.test.tsx b/src/tests/surfaces/static-web-binding.ui.test.tsx
+index ffb022cfdfdf570e7cb033724fe9e09f04b0132b..276d04242f7efdc98a6cb4f0df0be237847cf0bb 100644
+--- a/src/tests/surfaces/static-web-binding.ui.test.tsx
++++ b/src/tests/surfaces/static-web-binding.ui.test.tsx
+@@ -357,7 +357,7 @@ describe('(f) task-466 the new parts and the Daylight look', () => {
+ 
+ describe('(g) task-468 the act form buttons (FE-60)', () => {
+   const CONTENT: Record<string, string> = {
+-    'account.title': 'Account', 'account.count': '{value}', 'account.manage_plan': 'Manage plan', 'account.payment_methods': 'Payment methods',
++    'account.title': 'Account', 'account.reports_used': 'Reports used', 'account.manage_plan': 'Manage plan', 'account.payment_methods': 'Payment methods',
+     'account.invoices': 'Invoices', 'account.logout': 'Log out', 'account.delete_account': 'Delete account', 'account.keep_account': 'Keep my account', 'plans.basic.name': 'Basic', 'plans.basic.action': 'Choose Basic',
+     'footer.terms': 'Terms of Service', 'footer.legal': 'This is an estimate.', 'nav.home': 'MaxBLD',
+   };
+@@ -369,14 +369,14 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
+       { kind: 'hero', id: 'top', parts: [{ role: 'wordmark', content: 'nav.home', href: '/' }] },
+       { kind: 'prose', id: 'plan', parts: [
+         { role: 'title', content: 'account.title' },
+-        { role: 'paragraph', content: 'account.count', value: 'count_line' },
++        { role: 'fact', content: 'account.reports_used', value: 'reports_used' }, // task-523 (C4): a fact row (prior: the paragraph account.count on count_line)
+         ...ACTS.map(([act, , ]) => ({ role: 'action', content: `account.${act === 'sign_out' ? 'logout' : act}`, act })),
+       ] },
+       { kind: 'plans', id: 'plans', parts: [{ role: 'name', content: 'plans.basic.name' }, { role: 'action', content: 'plans.basic.action', plan: 'basic' }] },
+       { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] },
+     ],
+   } as unknown as StaticPage);
+-  const VALUES = { count_line: '4 of 10 reports used' };
++  const VALUES = { reports_used: '4 of 10' }; // task-523 (C4): prior { count_line: '4 of 10 reports used' }
+   const fn = async (): Promise<void> => undefined;
+   const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn, deleteAccount: fn, keepAccount: fn, choosePlan: async (_f: FormData): Promise<void> => undefined };
+   const nodes = (n: StaticNode): StaticNode[] => [n, ...n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))];
+@@ -408,9 +408,22 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
+     }
+     const html = ssr(tree, CONTENT, { values: VALUES, actions: ACTIONS });
+     for (const [act] of ACTS) expect([act, actProblems(html, act)]).toEqual([act, []]);
+-    expect(screen.getByText('4 of 10 reports used')).toBeDefined();
++    expect(screen.getByText('4 of 10')).toBeDefined();
+     expect(errors).toEqual([]);
+   });
++  // task-523 (the Account commit, C4; account.html:398-401 the billing rows; RR-0547 the four acts): Manage plan, Payment methods and Invoices are
++  // full-width rows with the down chevron turned right inside their one submit button; Log out, Delete and Keep draw no chevron.
++  it('the billing acts carry the rotated chevron inside their one submit button; the other acts carry none', () => {
++    const tree = staticWebTree(page());
++    for (const [act] of ACTS) {
++      const b = nodes(tree).find((n) => n.props.testID === `static-act-${act}-button`)!;
++      const icon = nodes(b).find((n) => n.component === 'Icon');
++      const billing = ['manage_plan', 'payment_methods', 'invoices'].includes(act);
++      expect([act, icon?.props.name, String(icon?.props.className ?? '').includes('-rotate-90')]).toEqual([act, billing ? 'chevron' : undefined, billing]);
++    }
++    const html = ssr(tree, CONTENT, { values: VALUES, actions: ACTIONS });
++    for (const [act] of ACTS) expect([act, actProblems(html, act)]).toEqual([act, []]);
++  });
+   it('the plan action beside it still renders as card 7 built it (plan=basic to choosePlan)', () => {
+     render(provided(h(StaticBinding, { tree: staticWebTree(page()), content: CONTENT, values: VALUES, actions: ACTIONS })));
+     const b = screen.getByTestId('static-action-basic').querySelector('button');
+@@ -466,7 +479,8 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
+ describe('(g2) task-468 the web_account goldens render (T5, T8)', () => {
+   const dir = path.join(GROOT, 'web_account');
+   const goldens = (): Json[] => fs.readdirSync(dir).filter((f) => f.endsWith('.web.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as Json);
+-  const VALUES = { email: 'owner at example', plan_name: 'Basic', count_line: '4 of 10 reports used', reset_line: 'Your count resets on 9 Dec 2026.', deleted_line: "It's set to be deleted on 1 Dec 2026." };
++  // task-523 (C4): the count rows' values (prior: count_line '4 of 10 reports used' and reset_line 'Your count resets on 9 Dec 2026.').
++  const VALUES = { email: 'owner at example', plan_name: 'Basic', period_end: '9 Dec 2026', reports_used: '4 of 10', tracked_count: '3', deleted_line: "It's set to be deleted on 1 Dec 2026." };
+   const fn = async (): Promise<void> => undefined;
+   const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn, keepAccount: fn }; // task-474: + keepAccount (the pending-deletion Keep)
+   it('the seven goldens equal a fresh tree and render Daylight, every string present, no raw ref, Log out a form, every control 44 px', () => {
+@@ -489,6 +503,13 @@ describe('(g2) task-468 the web_account goldens render (T5, T8)', () => {
+     }
+     expect(errors).toEqual([]);
+   });
++  it('task-523: the miss golden has no count row; hit carries the four plan rows in the mock order', () => {
++    const facts = (g: Json): string[] => (function walk(n: Json): Json[] { return [n, ...(n.children ?? []).flatMap((c: Json) => ('component' in c ? walk(c) : []))]; })(g.props)
++      .map((n) => String(n.props?.testID ?? '')).filter((t) => t.startsWith('static-fact-'));
++    const gs = Object.fromEntries(goldens().map((g) => [g.state, g]));
++    expect(facts(gs.miss!)).toEqual(['static-fact-email', 'static-fact-plan_name']);
++    expect(facts(gs.hit!)).toEqual(['static-fact-email', 'static-fact-plan_name', 'static-fact-period_end', 'static-fact-reports_used', 'static-fact-tracked_count']);
++  });
+ });
+ 
+ describe('(g3) task-474 the web_account_delete goldens render (T10)', () => {
+diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
+index 68a5e517661d05cdf00e283c3fe42afd3415d93f..afe57ab716bd67b383ea9ea3e5848293705bb8dd 100644
+--- a/src/tests/surfaces/surface-conformance.logic.test.ts
++++ b/src/tests/surfaces/surface-conformance.logic.test.ts
+@@ -291,7 +291,8 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
+     // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3, T10): + web_account_delete S-102 (the delete page and the page after Delete): 3 web goldens (144 -> 147), the new content file and the Account page's four new keys (632 -> 650 strings); measured with the arms on the tree; prior pin 25 surfaces, 144 goldens, 632 strings.
+     // task-474 walk fix step 2b (dated 2026-11-30; RR-0581): + sample.bar, sample.status, sample.skip on the landing (the frame bar, src.html:432-433). Strings 650 -> 653; prior pin '650 strings'.
+     // task-474 walk fix step 3A (RR-0599 item 4, RR-0601; dated 2026-11-30): three landing strings (how.3.new, how.3.bigger, how.3.nearby). Strings 653 -> 656; prior pin '653 strings'.
+-    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (26 surfaces, 148 goldens)' }, { findings: [], note: 'S-sbind ok (26 surfaces, 674 strings)' }]); // task-484 commit 4 (dated 2026-12-01; MF-106, plan fold 6, fold 8): + tracked.option_name_o4 (commit 3, 265e79167, whose related run did not reach this pin) and tracked.option_name_o5 to o8 and tracked.favourite (668 -> 674), each now used by the edge_rows golden; prior pin 668. // task-480 commit 6a (dated 2026-12-01; RR-0587 D2): + nav.account (667 -> 668), measured with surface-validate --check on the tree; prior pin 667. // task-480 commit 6 (dated 2026-12-01; item 5, RR-0575): + search.recent.title (666 -> 667), measured with surface-validate --check on the tree; prior pin 666. // task-480 commit 2 (dated 2026-12-01; RR-0516 item 1): the three Continue strings of the semi page off (669 -> 666), measured with surface-validate --check on the tree; prior pin 669. // task-474 merge of wf2/board e20b5974f (dated 2026-11-30): measured with surface-validate --check on the merged tree, 669 strings (667 -> 669; the board moved no web string, the two are the lane's sessions 17-19 content moves: the ruled trial tick off, the paid-plan rows, the Account rows; this pin was not in those commits' related runs); prior pin 667. // task-474 session 15 RR-0620 item 2 (dated 2026-11-30): the six Help mail link labels off (673 -> 667); prior pin 673. // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): + the web_plans static golden (147 -> 148) and its strings (656 -> 673, measured with the arm on the tree); prior pin 147 goldens, 656 strings. // task-468 B5 part 2 (dated 2026-11-28; D-93): + nav.account on the three plans pages, hit.account and plans.cancel (576 -> 581). // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the 7 web goldens and 24 content strings of web_account (prior 23 surfaces, 129 goldens, 552 strings). // task-466 B4 (dated 2026-11-28): + 6 landing price strings (546 -> 552); task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + 11 web goldens and 67 content strings of the three pages (prior 20 surfaces, 118 goldens, 479 strings). // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
++    // task-523 (the Account commit, dated 2026-12-08; RR-0914, RR-0918): the Account rows on phone and web, measured with surface-validate --check (674 -> 683 strings). Prior pin: 674 strings.
++    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (26 surfaces, 148 goldens)' }, { findings: [], note: 'S-sbind ok (26 surfaces, 683 strings)' }]); // task-484 commit 4 (dated 2026-12-01; MF-106, plan fold 6, fold 8): + tracked.option_name_o4 (commit 3, 265e79167, whose related run did not reach this pin) and tracked.option_name_o5 to o8 and tracked.favourite (668 -> 674), each now used by the edge_rows golden; prior pin 668. // task-480 commit 6a (dated 2026-12-01; RR-0587 D2): + nav.account (667 -> 668), measured with surface-validate --check on the tree; prior pin 667. // task-480 commit 6 (dated 2026-12-01; item 5, RR-0575): + search.recent.title (666 -> 667), measured with surface-validate --check on the tree; prior pin 666. // task-480 commit 2 (dated 2026-12-01; RR-0516 item 1): the three Continue strings of the semi page off (669 -> 666), measured with surface-validate --check on the tree; prior pin 669. // task-474 merge of wf2/board e20b5974f (dated 2026-11-30): measured with surface-validate --check on the merged tree, 669 strings (667 -> 669; the board moved no web string, the two are the lane's sessions 17-19 content moves: the ruled trial tick off, the paid-plan rows, the Account rows; this pin was not in those commits' related runs); prior pin 667. // task-474 session 15 RR-0620 item 2 (dated 2026-11-30): the six Help mail link labels off (673 -> 667); prior pin 673. // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): + the web_plans static golden (147 -> 148) and its strings (656 -> 673, measured with the arm on the tree); prior pin 147 goldens, 656 strings. // task-468 B5 part 2 (dated 2026-11-28; D-93): + nav.account on the three plans pages, hit.account and plans.cancel (576 -> 581). // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the 7 web goldens and 24 content strings of web_account (prior 23 surfaces, 129 goldens, 552 strings). // task-466 B4 (dated 2026-11-28): + 6 landing price strings (546 -> 552); task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + 11 web goldens and 67 content strings of the three pages (prior 20 surfaces, 118 goldens, 479 strings). // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
+   });
+   it('every row the manifest names (waits and each pending row) is an open McFrontend queue heading', () => {
+     const m = rj(path.join(REPO, SCHEMA, 'converted-surfaces.json'));
+diff --git a/src/tests/surfaces/surface-validate.logic.test.ts b/src/tests/surfaces/surface-validate.logic.test.ts
+index 759fffc4543bd40298f98b22868384b6189e61ca..6955cac50705c69b02547db716e76cc5acbb192d 100644
+--- a/src/tests/surfaces/surface-validate.logic.test.ts
++++ b/src/tests/surfaces/surface-validate.logic.test.ts
+@@ -108,7 +108,8 @@ describe('FE-13 surface-validate gate: real tree', () => {
+     // task-480 commit 6 (dated 2026-12-01; item 5, RR-0575): + search.recent.title (666 -> 667 strings), measured with surface-validate --check on the tree; prior pin '666 strings'.
+     // task-480 commit 6a (dated 2026-12-01; RR-0587 D2): + nav.account, the web top bar's Account (667 -> 668 strings), measured with surface-validate --check on the tree; prior pin '667 strings'.
+     // task-484 commit 4 (dated 2026-12-01; RR-0652, MF-55): + tracked.option_name_o5 to o8 and tracked.favourite on Tracked Lots (668 -> 674 strings); surface-conformance moved its pin then, this one was missed (station run 72ec9fa89); measured with surface-validate --check on the tree; prior pin '668 strings'.
+-    expect(r.stdout).toBe('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 40 in scope: converted 26, pending 3, parked 7, report 4) · S-screen ok (26 surfaces, 148 goldens) · S-sbind ok (26 surfaces, 674 strings) · S-page ok (4 of 4 screens)\n'); // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings; S-page 3 -> 4); prior pin: converted 19, parked 9, 19 surfaces, 108 goldens, 450 strings, 3 of 3 screens. // MF-19 plan v3 (2026-11-15): + the area form (report_lot_size_entry_area: 6 web goldens, content strings 398 -> 417); MF-19: +2 FORM surfaces; SEMI-B (dated 2026-11-13): + the one-question page (8 mobile goldens, 15 strings; red: docs/reports/red-evidence/SEMI-B/count-locks-red.txt) (red: docs/reports/red-evidence/MF-19/count-locks-red.txt) // task-474 output review r6 p10#1 (dated 2026-11-30): S-sbind 667 -> 669 strings, the pin surface-conformance.logic.test.ts already holds after the board merge 503fdee31; prior pin 667 strings.
++    // task-523 (the Account commit, dated 2026-12-08; RR-0914, RR-0918): the Account rows (phone: + 9 row and section keys and the payment-failed line, - account.plan.used and account.plan.resets; web: + 3 row labels, - account.count and account.reset), measured with surface-validate --check (674 -> 683 strings). Prior pin: 674 strings.
++    expect(r.stdout).toBe('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 40 in scope: converted 26, pending 3, parked 7, report 4) · S-screen ok (26 surfaces, 148 goldens) · S-sbind ok (26 surfaces, 683 strings) · S-page ok (4 of 4 screens)\n'); // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings; S-page 3 -> 4); prior pin: converted 19, parked 9, 19 surfaces, 108 goldens, 450 strings, 3 of 3 screens. // MF-19 plan v3 (2026-11-15): + the area form (report_lot_size_entry_area: 6 web goldens, content strings 398 -> 417); MF-19: +2 FORM surfaces; SEMI-B (dated 2026-11-13): + the one-question page (8 mobile goldens, 15 strings; red: docs/reports/red-evidence/SEMI-B/count-locks-red.txt) (red: docs/reports/red-evidence/MF-19/count-locks-red.txt) // task-474 output review r6 p10#1 (dated 2026-11-30): S-sbind 667 -> 669 strings, the pin surface-conformance.logic.test.ts already holds after the board merge 503fdee31; prior pin 667 strings.
+     expect(r.stdout.startsWith('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · ')).toBe(true);
+     expect(r.stdout).toContain('S-desc ok (examined 40 in scope:'); // task-474 McWeb card 9 (dated 2026-11-29): 39 -> 40, web_account_delete // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): 38 -> 39, web_account // task-466 (dated 2026-11-28): 35 -> 38, the three plans pages
+   });
+diff --git a/src/tests/surfaces/web-account.logic.test.ts b/src/tests/surfaces/web-account.logic.test.ts
+index 9e6e84661c69175ac571cb16aba2509bc526cc57..2117aa9d891734a621653a0bbef91fec06208a85 100644
+--- a/src/tests/surfaces/web-account.logic.test.ts
++++ b/src/tests/surfaces/web-account.logic.test.ts
+@@ -64,7 +64,8 @@ const ROW = (status: string | null, extra: Json = {}): Json => ({ status, report
+ const NO_COUNTS = { reportsUsed: null, reportsLimit: null, reportsLeft: null, reportsLimitReached: null, resetsOn: null, resetsOnDisplay: null };
+ type Profile = { stripe_customer_id: string | null; account_deleted_at: string | null } | null;
+ /** A db stand-in for the two direct reads of the module: the profile row and the plan key. */
+-const db = (profile: Profile = { stripe_customer_id: 'cus_1', account_deleted_at: null }, planKey: string | null = 'basic', fail: 'profile' | 'plan' | null = null) => ({
++// task-523 (the Account commit, C4): a third read, the tracked count (countTrackedLots, a COUNT over user_tracked_lots), answers 3 unless it fails.
++const db = (profile: Profile = { stripe_customer_id: 'cus_1', account_deleted_at: null }, planKey: string | null = 'basic', fail: 'profile' | 'plan' | 'tracked' | null = null) => ({
+   query: vi.fn(async (sql: string, params: unknown[]) => {
+     if (/FROM user_profiles/.test(sql)) {
+       if (fail === 'profile') throw new Error('db down');
+@@ -74,6 +75,10 @@ const db = (profile: Profile = { stripe_customer_id: 'cus_1', account_deleted_at
+       if (fail === 'plan') throw new Error('db down');
+       return { rows: planKey === null ? [] : [{ plan_key: planKey }], rowCount: 1 };
+     }
++    if (/FROM user_tracked_lots/.test(sql)) {
++      if (fail === 'tracked') throw new Error('db down');
++      return { rows: [{ n: '3' }], rowCount: 1, params };
++    }
+     throw new Error(`unexpected SQL ${sql}`);
+   }),
+ });
+@@ -179,7 +184,8 @@ describe('(a) the state of each stored status, no row, a deleted profile and a t
+   });
+   it('a plan key read that throws leaves only the plan name out', async () => {
+     const p = served(await readAccount(db(undefined, 'basic', 'plan') as never, UID, EMAIL, undefined));
+-    expect([p.state, p.values.plan_name, p.values.count_line !== undefined]).toEqual(['hit', undefined, true]);
++    // task-523: the count is the reports_used row (prior: p.values.count_line).
++    expect([p.state, p.values.plan_name, p.values.reports_used !== undefined]).toEqual(['hit', undefined, true]);
+   });
+ });
+ 
+@@ -199,7 +205,8 @@ describe('(b) the billing rows', () => {
+   it('admin_managed shows the plan name and the counts and no added sentence', async () => {
+     usage.mockResolvedValue(ROW('admin_managed'));
+     const p = served(await readAccount(db(undefined, 'pro') as never, UID, EMAIL, undefined));
+-    expect([p.state, p.values.plan_name, p.values.count_line]).toEqual(['hit', 'Pro', PHONE['account.plan.used']?.replace('{used}', '4').replace('{limit}', '10')]);
++    // task-523: the shared row template (prior: PHONE['account.plan.used'] on count_line).
++    expect([p.state, p.values.plan_name, p.values.reports_used]).toEqual(['hit', 'Pro', PHONE['account.plan.used_value']?.replace('{used}', '4').replace('{limit}', '10')]);
+   });
+   it('past_due: the payment-failed sentence and its Payment methods button with a customer; without one the sentence alone', async () => {
+     usage.mockResolvedValue(ROW('past_due'));
+@@ -274,16 +281,38 @@ describe('(d) the plan name and the two count lines', () => {
+     const src = fs.readFileSync(path.join(ROOT, 'src/lib/surfaces/maxbld-account.ts'), 'utf8');
+     expect(src).not.toMatch(/['"`](Basic|Pro)['"`]|toUpperCase|charAt\(0\)/);
+   });
+-  it('the count line equals the phone template filled with the same numbers; the reset line the phone reset template', async () => {
++  // task-523 (the Account commit, C4; RR-0914, RR-0918; account.html:268-272): the counts are rows in the mock's order (prior: the count_line and
++  // reset_line sentences, filled from the phone keys account.plan.used and account.plan.resets).
++  it('the reports used row equals the phone row template filled with the same numbers; the period end the served date', async () => {
+     usage.mockResolvedValue(ROW('trial', { reportsUsed: 1234, reportsLimit: 2500 }));
+     const p = served(await readAccount(db() as never, UID, EMAIL, undefined));
+-    expect(p.values.count_line).toBe(PHONE['account.plan.used']?.replace('{used}', '1,234').replace('{limit}', '2,500'));
+-    expect(p.values.reset_line).toBe(PHONE['account.plan.resets']?.replace('{date}', '9 Dec 2026'));
++    expect(p.values.reports_used).toBe(PHONE['account.plan.used_value']?.replace('{used}', '1,234').replace('{limit}', '2,500'));
++    expect([p.values.reports_used, p.values.period_end, p.values.tracked_count]).toEqual(['1,234 of 2,500', '9 Dec 2026', '3']);
++  });
++  it('hit and error: Plan, Current period ends, Reports used and Tracked Lots are fact rows in the mock order; no count sentence remains', async () => {
++    for (const code of [undefined, 'UNEXPECTED']) {
++      const p = served(await readAccount(db() as never, UID, EMAIL, code));
++      const plan = p.page.sections.find((x) => x.id === 'plan')!;
++      expect([p.state, (plan.parts as Json[]).filter((x) => x.role === 'fact').map((x) => x.value)]).toEqual([code === undefined ? 'hit' : 'error', ['plan_name', 'period_end', 'reports_used', 'tracked_count']]);
++      expect(keys(p).filter((k) => k === 'account.count' || k === 'account.reset')).toEqual([]);
++    }
++  });
++  it('an active user with counts is hit and carries the four rows (counted is the reports_used value)', async () => {
++    const p = served(await readAccount(db() as never, UID, EMAIL, undefined));
++    expect([p.state, ['plan_name', 'period_end', 'reports_used', 'tracked_count'].every((v) => p.values[v] !== undefined)]).toEqual(['hit', true]);
++  });
++  it('a tracked count read that throws leaves its row out, is logged with the uid, and the page still answers', async () => {
++    const p = served(await readAccount(db(undefined, 'basic', 'tracked') as never, UID, EMAIL, undefined));
++    expect([p.state, p.values.tracked_count, parts(p).some((x) => x.value === 'tracked_count')]).toEqual(['hit', undefined, false]);
++    expect(log.logError).toHaveBeenCalledWith('[maxbld-account]', expect.any(Error), { read: 'tracked_count', uid: UID });
+   });
+-  it('no reset date: the reset line is left out; the count line stays', async () => {
++  it('miss shows no count rows; no reset date leaves the period row out and keeps reports used', async () => {
++    usage.mockResolvedValue({ status: 'expired', ...NO_COUNTS });
++    const m = served(await readAccount(db() as never, UID, EMAIL, undefined));
++    expect([m.state, parts(m).filter((x) => ['period_end', 'reports_used'].includes(x.value as string))]).toEqual(['miss', []]);
+     usage.mockResolvedValue(ROW('active', { resetsOnDisplay: null }));
+     const p = served(await readAccount(db() as never, UID, EMAIL, undefined));
+-    expect([p.values.reset_line, keys(p).includes('account.reset'), keys(p).includes('account.count')]).toEqual([undefined, false, true]);
++    expect([p.values.period_end, parts(p).some((x) => x.value === 'period_end'), parts(p).some((x) => x.value === 'reports_used')]).toEqual([undefined, false, true]);
+   });
+   it('no word is typed in the module: every display string comes from a content file', () => {
+     const src = fs.readFileSync(path.join(ROOT, 'src/lib/surfaces/maxbld-account.ts'), 'utf8').replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, '');
+diff --git a/src/tests/surfaces/web-subscribe.ui.test.tsx b/src/tests/surfaces/web-subscribe.ui.test.tsx
+index 540f61ce2e6a7063cdc5aa0c466bd4bddf7205ba..07adf96414c8de9785b2f5cca1d4e51d693b3536 100644
+--- a/src/tests/surfaces/web-subscribe.ui.test.tsx
++++ b/src/tests/surfaces/web-subscribe.ui.test.tsx
+@@ -347,15 +347,20 @@ describe('task-474 session 19 the Account page rows, labels and Delete account',
+       const ns = secs(st);
+       const facts = (id: string): string[] => ns.find((n) => n.props.testID === `static-${id}`)!.children.filter((c) => (c as StaticNode).props?.testID === 'static-facts')
+         .flatMap((dl) => ((dl as StaticNode).children as StaticNode[]).map((r) => String(r.props.testID)));
+-      expect([st, facts('profile'), facts('plan')]).toEqual([st, ['static-fact-email'], ['static-fact-plan_name']]);
++      // task-523 (the Account commit, C4; account.html:268-272): the count rows follow Plan in the mock's order; miss has no count row (prior: Plan alone).
++      const plan = st === 'miss' ? ['static-fact-plan_name'] : ['static-fact-plan_name', 'static-fact-period_end', 'static-fact-reports_used', 'static-fact-tracked_count'];
++      expect([st, facts('profile'), facts('plan')]).toEqual([st, ['static-fact-email'], plan]);
+     }
+   });
+   it('rendered: the labels Email and Plan in their dt beside the stored value; no "Email: " or "Plan: " line is left', () => {
+     const { page, content } = staticPage('web_account', 'hit');
+-    const html = decode(renderToStaticMarkup(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: { email: 'a@example.test', plan_name: 'Basic', count_line: 'x', reset_line: 'y' }, actions: { signOut: noop, managePlan: noop, paymentMethods: noop, invoices: noop } }))));
++    const html = decode(renderToStaticMarkup(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: { email: 'a@example.test', plan_name: 'Basic', period_end: '9 Dec 2026', reports_used: '4 of 10', tracked_count: '3' }, actions: { signOut: noop, managePlan: noop, paymentMethods: noop, invoices: noop } }))));
+     expect(html).toMatch(/<dt\b[^>]*>Email<\/dt><dd\b[^>]*>a@example.test<\/dd>/);
+     expect(html).toMatch(/<dt\b[^>]*>Plan<\/dt><dd\b[^>]*>Basic<\/dd>/);
+     expect(html).not.toMatch(/Email: |Plan: /);
++    expect(html).toMatch(/<dt\b[^>]*>Current period ends<\/dt><dd\b[^>]*>9 Dec 2026<\/dd>/);
++    expect(html).toMatch(/<dt\b[^>]*>Reports used<\/dt><dd\b[^>]*>4 of 10<\/dd>/);
++    expect(html).toMatch(/<dt\b[^>]*>Tracked Lots<\/dt><dd\b[^>]*>3<\/dd>/);
+   });
+   it('the Profile and Plan headings are the small-caps section label in the 12 gap section', () => {
+     for (const st of [...ROWED, 'empty']) {
+

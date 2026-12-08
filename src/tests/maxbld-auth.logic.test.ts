@@ -369,6 +369,10 @@ describe('task-474 step 5c: Create account as Small Pages v8 draws it', () => {
     expect(/<input id="mx-name" type="text" placeholder="Your name or team"/.test(h)).toBe(true);
     expect(set(/<p id="mx-password-h" class="([^"]+)"/.exec(h)?.[1] ?? '')).toBe(set('text-[13px]/[18px] text-report-soft'));
   });
+  // task-523 C5 (RR-0889 the terms tick box, RR-0918; create-account.html:121 .sw input 22 px, ink) and the round-1 fix (deviation 13, dated
+  // 2026-12-08): the named check rendered this native box ticked in Chromium 147 with the built CSS (accent-color var(--color-report-ink)) and read an
+  // ink fill (#1d1b18) with a white tick (lane evidence terms-native-ticked-chromium.json), so the native box stands, as create-account.html:121 draws it.
+  // Prior pin (C5), kept as text: a hand-drawn appearance-none input with peer, checked:bg-report-ink and an aria-hidden svg tick in text-report-card.
   it('the terms box sits between the hint and the button, the box first, its links bold and underlined', () => {
     const h = html('signup');
     const m = /<label for="mx-terms" class="([^"]+)"><input id="mx-terms" type="checkbox" class="([^"]+)"[^>]*\/><span>I agree to the <a class="([^"]+)" href="\/terms">Terms of Service<\/a> and <a class="([^"]+)" href="\/privacy">Privacy Policy<\/a>\.<\/span><\/label>/.exec(h);
@@ -450,5 +454,19 @@ describe('task-474 step 5d: Reset your password as Small Pages v8 draws it', () 
     const h = renderToStaticMarkup(createElement(LoginForm, { variant: { mode: 'reset', text: AUTH_TEXT, afterSignIn: '/parcel-tool' } }));
     const m = /<\/button><a class="([^"]+)" href="\/login">Back to log in<\/a><\/form>/.exec(h);
     expect((m?.[1] ?? '').split(/\s+/).sort().join(' ')).toBe('decoration-report-soft font-semibold hover:decoration-report-ink inline-flex items-center justify-self-start min-h-[44px] text-[16px]/[24px] text-report-ink underline underline-offset-4');
+  });
+});
+
+// task-523 C5 (RR-0889, the tab header that should say Lot Intelligence; RR-0918 "the web title"): every MaxBLD web page without its own title reads
+// "MaxBLD Lot Intelligence": the parcel-tool layout sets the landing's title; the root layout (Buildo's) is unchanged.
+describe('task-523 C5 the MaxBLD tab title', () => {
+  it('the parcel-tool layout title is landingMetadata().title, the literal MaxBLD Lot Intelligence; the icon stays; the root title is unchanged', async () => {
+    // The layout module loads next/font, which this runner cannot call, so its metadata line is read as source text.
+    const { landingMetadata } = await import('@/lib/surfaces/maxbld-landing');
+    const src = readFileSync(join(process.cwd(), 'src/app/(maxbld)/parcel-tool/layout.tsx'), 'utf8');
+    expect(src).toContain("export const metadata: Metadata = { title: landingMetadata().title, icons: { icon: '/icon.svg' } };");
+    expect(landingMetadata().title).toBe('MaxBLD Lot Intelligence');
+    const root = readFileSync(join(process.cwd(), 'src/app/layout.tsx'), 'utf8');
+    expect(root).not.toContain('Lot Intelligence');
   });
 });

@@ -2,8 +2,8 @@
   "kind": "SURFACE",
   "status": "generated",
   "docs": {
-    "purpose": "The Account tab of the MaxBLD phone app and its Delete account page (task-271 McApp card 2 (RR-0498 item 3, MORNING-DECISIONS.md:2593 \"3. y\"; RR-0523 items 4 and 5, :2710; RR-0525 \"3 yes\", :2718; RR-0526, :2722)). The tab shows \"Account\"; while the plan is read \"Loading your plan…\"; with a plan whose counts are served \"{used} of {limit} reports used\", \"Your count resets on {date}.\" and \"Your plan is managed on the web.\" (no plan name); a plan whose counts are not all served shows only \"Your plan is managed on the web.\"; with no plan \"This account has no active plan yet.\" and \"Your plan is managed on the web.\"; when the read fails \"We couldn't load your plan.\" and Try again. In every state: Help & Support, Terms of Service, Privacy Policy (the web pages in the in-app browser sheet), Log out and Delete account. The Delete account page (a second mount): a back bar, \"Delete account\", \"This deletes your profile and Tracked Lots.\", \"Log back in within 30 days to keep it. After that it can't be undone.\", Delete account (disabled while it runs) and Keep my account (back); a failure shows \"We couldn't delete your account. Try again.\" and signs nobody out.",
-    "data_story": "It reads one contract, GET /api/parcels/entitlement (contract_parcels_entitlement), through useParcelEntitlement (the query key the search page and the front door read), and draws three of its fields: reportsUsed, reportsLimit and resetsOnDisplay, every one server-computed (FE-05); the status picks the state (accountKind in AccountBinding.tsx). The Delete account page calls POST /api/user-profile/delete (an existing route, unchanged) once; a success signs out (authStore.signOut) and the sign-in screen follows; a failure re-reads the entitlement read, so a delete the server committed whose answer was lost is drawn by the front door as Keep your account?. Log out is authStore.signOut. It emits **no analytics event**.",
+    "purpose": "The Account tab of the MaxBLD phone app and its Delete account page (task-271 McApp card 2 (RR-0498 item 3, MORNING-DECISIONS.md:2593 \"3. y\"; RR-0523 items 4 and 5, :2710; RR-0525 \"3 yes\", :2718; RR-0526, :2722)). The tab shows \"Account\" in its top bar; PROFILE with the Email row (the session email; no email, no section); while the plan is read \"Loading your plan…\"; with a plan, PLAN with the rows Current period ends | {date}, Reports used | {used} of {limit} and Tracked Lots | {count} in the mock's order, each only while its value is served, then \"Your plan is managed on the web.\" (no plan name); a past_due plan opens with \"Payment failed. Update your card on the web. You keep access while we retry.\" (task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282); prior: the count and reset sentences in one notice); with no plan \"This account has no active plan yet.\" and \"Your plan is managed on the web.\"; when the read fails \"We couldn't load your plan.\" and Try again. In every state: HELP & LEGAL with the link rows Help & Support, Terms of Service and Privacy Policy (each with a chevron; the web pages in the in-app browser sheet), Log out (a text button) and Delete account (red text, last). The Delete account page (a second mount): a back bar, \"Delete account\", \"This deletes your profile and Tracked Lots.\", \"Log back in within 30 days to keep it. After that it can't be undone.\", Delete account (disabled while it runs) and Keep my account (back); a failure shows \"We couldn't delete your account. Try again.\" and signs nobody out.",
+    "data_story": "It reads one contract, GET /api/parcels/entitlement (contract_parcels_entitlement), through useParcelEntitlement (the query key the search page and the front door read), and draws three of its fields: reportsUsed, reportsLimit and resetsOnDisplay, every one server-computed (FE-05); task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282): it also reads GET /api/parcels/tracked (contract_parcels_tracked) through useTrackedLots, the query key the Tracked Lots page reads, and draws its count field only, and draws the session email of the auth store as a derived value; the status picks the state (accountKind in AccountBinding.tsx). The Delete account page calls POST /api/user-profile/delete (an existing route, unchanged) once; a success signs out (authStore.signOut) and the sign-in screen follows; a failure re-reads the entitlement read, so a delete the server committed whose answer was lost is drawn by the front door as Keep your account?. Log out is authStore.signOut. It emits **no analytics event**.",
     "under_126": "**CONVERTED (task-271)** — LIST, drawn from the rows of screens.mobile_parcel_account in scripts/surfaces/_schema/static-page.json by pageProps (PageTableBinding.tsx) through AccountBinding.tsx and the shared SurfaceRenderer.tsx, the fourth screens row after the semi page, the wall and the Opening. Two mounts: the Account tab (account.tsx) and the Delete account page (delete-account.tsx). A converted surface owns no component (C-4)."
   },
   "evidence": {
@@ -14,7 +14,8 @@
     ],
     "contracts": [
       "mobile/app/(app)/parcel-tool/account.tsx — useParcelEntitlement() (GET /api/parcels/entitlement)",
-      "mobile/app/(app)/parcel-tool/delete-account.tsx — fetchWithAuth('/api/user-profile/delete', { method: 'POST' })"
+      "mobile/app/(app)/parcel-tool/delete-account.tsx — fetchWithAuth('/api/user-profile/delete', { method: 'POST' })",
+      "mobile/app/(app)/parcel-tool/account.tsx — useTrackedLots() (GET /api/parcels/tracked)"
     ],
     "tables": [
       "src/lib/entitlements/index.ts — readParcelToolUsage (the entitlements row of product parcel_tool and the report count)"
@@ -61,22 +62,26 @@
   },
   "inputs": {
     "answer": "contract",
-    "why": "One GET /api/parcels/entitlement through useParcelEntitlement, the same TanStack entry the search page and the front door read; it draws reportsUsed, reportsLimit and resetsOnDisplay and reads status to pick the state.",
+    "why": "One GET /api/parcels/entitlement through useParcelEntitlement, the same TanStack entry the search page and the front door read; it draws reportsUsed, reportsLimit and resetsOnDisplay and reads status to pick the state. task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282): also GET /api/parcels/tracked through useTrackedLots (its count field only) and the session email of the auth store.",
     "evidence": [
       "mobile/app/(app)/parcel-tool/account.tsx — useParcelEntitlement()",
-      "mobile/src/hooks/useParcelLookup.ts — export function useParcelEntitlement"
+      "mobile/src/hooks/useParcelLookup.ts — export function useParcelEntitlement",
+      "mobile/app/(app)/parcel-tool/account.tsx — useTrackedLots() (GET /api/parcels/tracked)"
     ],
     "contract_ref": [
-      "/api/parcels/entitlement"
+      "/api/parcels/entitlement",
+      "/api/parcels/tracked"
     ],
     "query_key": [
-      "parcel-entitlement"
+      "parcel-entitlement",
+      "parcel-tracked"
     ],
     "field_whitelist": [
       "status",
       "reportsUsed",
       "reportsLimit",
-      "resetsOnDisplay"
+      "resetsOnDisplay",
+      "count"
     ],
     "tables": [
       {
@@ -285,6 +290,12 @@
       "why": "accountKind (AccountBinding.tsx) maps the served read to the flags loading, plan, plan_only, no_plan and failed, and the Delete account page sets confirm and delete_failed; the flag account is on for every state of the Account tab (a row takes one flag). The three drawn fields are served values.",
       "adjudicated_by": "task-271 plan grounder (docs/reports/reviews/task-271/GROUNDER-PLAN.md; RR-0523, RR-0525, RR-0526)",
       "date": "2026-11-26"
+    },
+    {
+      "from": "Spec 126 §11a.1 closed binding set: a derived value",
+      "why": "The Email row draws the session email (authStore user.email) as the derived value email, declared in ACCOUNT_VALUE_NAMES; it is the signed-in person's own address, read from the session, not a served field. No email, no PROFILE section.",
+      "adjudicated_by": "task-523 plan grounder (docs/reports/reviews/task-523/GROUNDER-PLAN.md; RR-0914, RR-0918)",
+      "date": "2026-12-08"
     }
   ],
   "limitations": [

@@ -162,7 +162,7 @@ Registry detail: [`S-073`](../../../docs/reports/generated/127-surface-registry.
 
 **1. What does it do, and for whom?**
 
-The Account tab of the MaxBLD phone app and its Delete account page (task-271 McApp card 2 (RR-0498 item 3, MORNING-DECISIONS.md:2593 "3. y"; RR-0523 items 4 and 5, :2710; RR-0525 "3 yes", :2718; RR-0526, :2722)). The tab shows "Account"; while the plan is read "Loading your plan…"; with a plan whose counts are served "{used} of {limit} reports used", "Your count resets on {date}." and "Your plan is managed on the web." (no plan name); a plan whose counts are not all served shows only "Your plan is managed on the web."; with no plan "This account has no active plan yet." and "Your plan is managed on the web."; when the read fails "We couldn't load your plan." and Try again. In every state: Help & Support, Terms of Service, Privacy Policy (the web pages in the in-app browser sheet), Log out and Delete account. The Delete account page (a second mount): a back bar, "Delete account", "This deletes your profile and Tracked Lots.", "Log back in within 30 days to keep it. After that it can't be undone.", Delete account (disabled while it runs) and Keep my account (back); a failure shows "We couldn't delete your account. Try again." and signs nobody out.
+The Account tab of the MaxBLD phone app and its Delete account page (task-271 McApp card 2 (RR-0498 item 3, MORNING-DECISIONS.md:2593 "3. y"; RR-0523 items 4 and 5, :2710; RR-0525 "3 yes", :2718; RR-0526, :2722)). The tab shows "Account" in its top bar; PROFILE with the Email row (the session email; no email, no section); while the plan is read "Loading your plan…"; with a plan, PLAN with the rows Current period ends | {date}, Reports used | {used} of {limit} and Tracked Lots | {count} in the mock's order, each only while its value is served, then "Your plan is managed on the web." (no plan name); a past_due plan opens with "Payment failed. Update your card on the web. You keep access while we retry." (task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282); prior: the count and reset sentences in one notice); with no plan "This account has no active plan yet." and "Your plan is managed on the web."; when the read fails "We couldn't load your plan." and Try again. In every state: HELP & LEGAL with the link rows Help & Support, Terms of Service and Privacy Policy (each with a chevron; the web pages in the in-app browser sheet), Log out (a text button) and Delete account (red text, last). The Delete account page (a second mount): a back bar, "Delete account", "This deletes your profile and Tracked Lots.", "Log back in within 30 days to keep it. After that it can't be undone.", Delete account (disabled while it runs) and Keep my account (back); a failure shows "We couldn't delete your account. Try again." and signs nobody out.
 
 **2. Which tables and columns, produced by which step?**
 
@@ -172,7 +172,7 @@ The Account tab of the MaxBLD phone app and its Delete account page (task-271 Mc
 
 **3. Which contracts, and who calls them?**
 
-Calls 1: `/api/parcels/entitlement` (idiom: hook)
+Calls 2: `/api/parcels/entitlement` · `/api/parcels/tracked` (idiom: hook)
 
 **4. What gate, role or entitlement stands in front of it?**
 
@@ -1090,7 +1090,7 @@ Registry detail: [`S-101`](../../../docs/reports/generated/127-surface-registry.
 
 **1. What does it do, and for whom?**
 
-The MaxBLD web Account page on maxbld.ca /account (Spec 126 W8, Daylight): the sign-in email, the plan name, the reports used and the reset date, Manage plan, Payment methods and Invoices (each a form post that opens the Stripe portal), and Log out; Terms, Privacy and Help & Support in the footer.
+The MaxBLD web Account page on maxbld.ca /account (Spec 126 W8, Daylight): the sign-in email, the plan rows Plan, Current period ends, Reports used and Tracked Lots (label and value rows), Manage plan, Payment methods and Invoices (full-width rows with a right chevron, each a form post that opens the Stripe portal), and Log out; Terms, Privacy and Help & Support in the footer.
 
 **2. Which tables and columns, produced by which step?**
 
@@ -1100,6 +1100,7 @@ The MaxBLD web Account page on maxbld.ca /account (Spec 126 W8, Daylight): the s
 | reads | `usage_events` | `user_id` · `product` · `event` · `occurred_at` | `event_id` · `user_id` · `session_id` · `product` · `event` · `subject_kind` · `subject_key` · `occurred_at` · `meta` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
 | reads | `logic_variables` | `variable_key` · `variable_value` · `variable_value_json` | `variable_key` · `variable_value` · `description` · `updated_at` · `variable_value_json` | `none` | `n/a` | `docs/specs/00-architecture/02_logic_variables.md` |
 | reads | `user_profiles` | `user_id` · `stripe_customer_id` · `account_deleted_at` · `tos_accepted_at` | `user_id` · `trade_slug` · `display_name` · `created_at` · `updated_at` · `full_name` · `phone_number` · `company_name` · `email` · `backup_email` · `default_tab` · `location_mode` · `home_base_lat` · `home_base_lng` · `radius_km` · `supplier_selection` · `lead_views_count` · `stripe_customer_id` · `onboarding_complete` · `tos_accepted_at` · `account_deleted_at` · `account_preset` · `trade_slugs_override` · `radius_cap_km` · `new_lead_min_cost_tier` · `phase_changed` · `lifecycle_stalled_pref` · `start_date_urgent` · `notification_schedule` · `stripe_cancel_failed_at` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+| reads | `user_tracked_lots` | `user_id` | `user_id` · `parcel_id` · `created_at` · `jurisdiction` · `favourite_scenario_key` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
 
 **3. Which contracts, and who calls them?**
 
@@ -1204,7 +1205,7 @@ The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, 
 
 **3. Which contracts, and who calls them?**
 
-Called by 1: `mobile_tracked_lots`
+Called by 2: `mobile_tracked_lots` · `mobile_parcel_account`
 
 **4. What gate, role or entitlement stands in front of it?**
 

@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { OPENING_SLICE, openingData, openingProps, type OpeningSituation } from '@/components/surfaces/OpeningBinding';
 import type { PropsNode } from '@/components/surfaces/SearchBinding';
-import { LOT_MAP_LAYOUT } from '@/constants/lotMap';
+import { LOT_MAP_BOTTOM_PADDING, LOT_MAP_LAYOUT } from '@/constants/lotMap';
 import { AUTH_PAGE, OPENING_LOCKUP } from '@/constants/authPage';
 
 type Json = Record<string, unknown>;
@@ -210,7 +210,7 @@ describe('task-512 the Opening lockup per state', () => {
       expect([k, scroll(t).props.contentContainerStyle]).toEqual([k, { paddingBottom: expect.any(Number), alignItems: 'center', ...centred }]);
       // The column has no gap (PARCEL_SEARCH_LAYOUT.column), so each line carries its own top margin: small mt-6 (as before) then 4 px, big 0 then 12 px (opening.html:84-87); the new keys are px classes because NativeWind's rem is 14 here.
       const margins = (n: PropsNode) => String(n.props.className).split(/\s+/).filter((c) => /^-?m[tby]-/.test(c));
-      expect([k, w.props.className === LOT_MAP_LAYOUT.semiHeading, margins(w), margins(tg)]).toEqual([k, false, size === 'big' ? [] : ['mt-6'], [size === 'big' ? 'mt-[12px]' : 'mt-[4px]']]);
+      expect([k, w.props.className === LOT_MAP_LAYOUT.semiHeading, margins(w), margins(tg)]).toEqual([k, false, size === 'big' ? ['mt-[36px]'] : ['mt-6'], [size === 'big' ? 'mt-[2px]' : 'mt-[4px]']]); // task-523 C2: big mt-[36px] then 2 px (prior: 0 then 12 px)
     }
   });
   it('the loading status node has the Opening status class (16 below the tagline)', () => {
@@ -222,13 +222,30 @@ describe('task-512 the Opening lockup per state', () => {
       expect([k, third.props.className]).toEqual([k, LOT_MAP_LAYOUT.semiHeading]);
     }
   });
+  // task-523 C2 (dated 2026-12-07; RR-0896 item 2, the Connecting frame matches the native splash): in the loading state only, the lockup is centred on the
+  // window: no top safe-area inset (edges {}) and no bottom padding; offline, error, no_plan and deleted keep LOT_MAP_BOTTOM_PADDING and the top edge. The
+  // window centring is a derived departure from opening.html:62-65 (the mock's screen padding puts its lockup about 22 above the centre), not a mock number.
+  it('task-523: loading has edges {} and paddingBottom 0; every other state keeps the top edge and LOT_MAP_BOTTOM_PADDING', () => {
+    const scrollOf = (t: PropsNode): PropsNode => (t.children as PropsNode[]).find((c) => c.props.key === 'scroll') as PropsNode;
+    const load = openingProps(situation('loading'));
+    expect(load.props.edges).toEqual({});
+    expect((scrollOf(load).props.contentContainerStyle as Record<string, unknown>).paddingBottom).toBe(0);
+    for (const k of ['offline', 'error', 'no_plan', 'deleted']) {
+      const t = openingProps(situation(k));
+      expect([k, t.props.edges, (scrollOf(t).props.contentContainerStyle as Record<string, unknown>).paddingBottom]).toEqual([k, { top: 'additive' }, LOT_MAP_BOTTOM_PADDING]);
+    }
+  });
   it('the class strings: OPENING_LOCKUP as ruled; Log in\'s lockup, L.semiLoadingText and L.semiHeading unchanged', () => {
     expect(OPENING_LOCKUP).toEqual({
       wordmark: `mt-6 w-full ${AUTH_PAGE.wordmark}`,
       tagline: `mt-[4px] w-full ${AUTH_PAGE.tagline}`,
-      wordmarkBig: 'w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink',
-      taglineBig: 'w-full text-center mt-[12px] text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted',
-      status: 'mt-[16px] text-base font-normal text-report-muted',
+      // task-523 C2 (dated 2026-12-07; RR-0896 items 1 and 2, RR-0901 "reduce the font size of connecting"; Small Pages v7 opening.html:87 .wm.big gap 2,
+      // .t 12/16 at .16em, :89 .lead.conn 13/20). Prior pins kept as text: wordmarkBig with no top margin; taglineBig 'mt-[12px] text-[14px] leading-[20px]
+      // ... tracking-[2.24px]'; status 'mt-[16px] text-base'. wordmarkBig mt-[36px] equals the status block (16 + 20), so the wordmark sits on the window
+      // centre as the native splash draws it; it holds only while the status line keeps its 20 pt line.
+      wordmarkBig: 'w-full text-center mt-[36px] text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink',
+      taglineBig: 'w-full text-center mt-[2px] text-[12px] leading-[16px] font-semibold tracking-[1.92px] uppercase text-report-muted',
+      status: 'mt-[16px] text-[13px] leading-[20px] font-normal text-report-muted',
       tail: 'font-black text-report-wordmark',
       columnCentre: 'w-full px-4 items-center',
     });

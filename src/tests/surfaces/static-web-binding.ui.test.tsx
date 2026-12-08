@@ -357,7 +357,7 @@ describe('(f) task-466 the new parts and the Daylight look', () => {
 
 describe('(g) task-468 the act form buttons (FE-60)', () => {
   const CONTENT: Record<string, string> = {
-    'account.title': 'Account', 'account.count': '{value}', 'account.manage_plan': 'Manage plan', 'account.payment_methods': 'Payment methods',
+    'account.title': 'Account', 'account.reports_used': 'Reports used', 'account.manage_plan': 'Manage plan', 'account.payment_methods': 'Payment methods',
     'account.invoices': 'Invoices', 'account.logout': 'Log out', 'account.delete_account': 'Delete account', 'account.keep_account': 'Keep my account', 'plans.basic.name': 'Basic', 'plans.basic.action': 'Choose Basic',
     'footer.terms': 'Terms of Service', 'footer.legal': 'This is an estimate.', 'nav.home': 'MaxBLD',
   };
@@ -369,14 +369,14 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
       { kind: 'hero', id: 'top', parts: [{ role: 'wordmark', content: 'nav.home', href: '/' }] },
       { kind: 'prose', id: 'plan', parts: [
         { role: 'title', content: 'account.title' },
-        { role: 'paragraph', content: 'account.count', value: 'count_line' },
+        { role: 'fact', content: 'account.reports_used', value: 'reports_used' }, // task-523 (C4): a fact row (prior: the paragraph account.count on count_line)
         ...ACTS.map(([act, , ]) => ({ role: 'action', content: `account.${act === 'sign_out' ? 'logout' : act}`, act })),
       ] },
       { kind: 'plans', id: 'plans', parts: [{ role: 'name', content: 'plans.basic.name' }, { role: 'action', content: 'plans.basic.action', plan: 'basic' }] },
       { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] },
     ],
   } as unknown as StaticPage);
-  const VALUES = { count_line: '4 of 10 reports used' };
+  const VALUES = { reports_used: '4 of 10' }; // task-523 (C4): prior { count_line: '4 of 10 reports used' }
   const fn = async (): Promise<void> => undefined;
   const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn, deleteAccount: fn, keepAccount: fn, choosePlan: async (_f: FormData): Promise<void> => undefined };
   const nodes = (n: StaticNode): StaticNode[] => [n, ...n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))];
@@ -408,8 +408,21 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
     }
     const html = ssr(tree, CONTENT, { values: VALUES, actions: ACTIONS });
     for (const [act] of ACTS) expect([act, actProblems(html, act)]).toEqual([act, []]);
-    expect(screen.getByText('4 of 10 reports used')).toBeDefined();
+    expect(screen.getByText('4 of 10')).toBeDefined();
     expect(errors).toEqual([]);
+  });
+  // task-523 (the Account commit, C4; account.html:398-401 the billing rows; RR-0547 the four acts): Manage plan, Payment methods and Invoices are
+  // full-width rows with the down chevron turned right inside their one submit button; Log out, Delete and Keep draw no chevron.
+  it('the billing acts carry the rotated chevron inside their one submit button; the other acts carry none', () => {
+    const tree = staticWebTree(page());
+    for (const [act] of ACTS) {
+      const b = nodes(tree).find((n) => n.props.testID === `static-act-${act}-button`)!;
+      const icon = nodes(b).find((n) => n.component === 'Icon');
+      const billing = ['manage_plan', 'payment_methods', 'invoices'].includes(act);
+      expect([act, icon?.props.name, String(icon?.props.className ?? '').includes('-rotate-90')]).toEqual([act, billing ? 'chevron' : undefined, billing]);
+    }
+    const html = ssr(tree, CONTENT, { values: VALUES, actions: ACTIONS });
+    for (const [act] of ACTS) expect([act, actProblems(html, act)]).toEqual([act, []]);
   });
   it('the plan action beside it still renders as card 7 built it (plan=basic to choosePlan)', () => {
     render(provided(h(StaticBinding, { tree: staticWebTree(page()), content: CONTENT, values: VALUES, actions: ACTIONS })));
@@ -466,7 +479,8 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
 describe('(g2) task-468 the web_account goldens render (T5, T8)', () => {
   const dir = path.join(GROOT, 'web_account');
   const goldens = (): Json[] => fs.readdirSync(dir).filter((f) => f.endsWith('.web.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as Json);
-  const VALUES = { email: 'owner at example', plan_name: 'Basic', count_line: '4 of 10 reports used', reset_line: 'Your count resets on 9 Dec 2026.', deleted_line: "It's set to be deleted on 1 Dec 2026." };
+  // task-523 (C4): the count rows' values (prior: count_line '4 of 10 reports used' and reset_line 'Your count resets on 9 Dec 2026.').
+  const VALUES = { email: 'owner at example', plan_name: 'Basic', period_end: '9 Dec 2026', reports_used: '4 of 10', tracked_count: '3', deleted_line: "It's set to be deleted on 1 Dec 2026." };
   const fn = async (): Promise<void> => undefined;
   const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn, keepAccount: fn }; // task-474: + keepAccount (the pending-deletion Keep)
   it('the seven goldens equal a fresh tree and render Daylight, every string present, no raw ref, Log out a form, every control 44 px', () => {
@@ -488,6 +502,13 @@ describe('(g2) task-468 the web_account goldens render (T5, T8)', () => {
       for (const b of buttons) expect([g.state, b.props.key, b.props.size]).toEqual([g.state, b.props.key, 'lg']);
     }
     expect(errors).toEqual([]);
+  });
+  it('task-523: the miss golden has no count row; hit carries the four plan rows in the mock order', () => {
+    const facts = (g: Json): string[] => (function walk(n: Json): Json[] { return [n, ...(n.children ?? []).flatMap((c: Json) => ('component' in c ? walk(c) : []))]; })(g.props)
+      .map((n) => String(n.props?.testID ?? '')).filter((t) => t.startsWith('static-fact-'));
+    const gs = Object.fromEntries(goldens().map((g) => [g.state, g]));
+    expect(facts(gs.miss!)).toEqual(['static-fact-email', 'static-fact-plan_name']);
+    expect(facts(gs.hit!)).toEqual(['static-fact-email', 'static-fact-plan_name', 'static-fact-period_end', 'static-fact-reports_used', 'static-fact-tracked_count']);
   });
 });
 

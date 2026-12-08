@@ -21,7 +21,14 @@ let mockEnt: Ent = { data: undefined, isError: false, refetch: jest.fn() };
 jest.mock('@/hooks/useParcelLookup', () => ({ useParcelEntitlement: () => mockEnt }));
 const mockOrder: string[] = [];
 const mockSignOut = jest.fn(async () => { mockOrder.push('signOut'); });
-jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: unknown) => unknown) => sel({ signOut: mockSignOut }) }));
+// task-523 (the Account commit): the screen also reads the session email (authStore user) and the tracked read (useTrackedLots).
+let mockUser: { email?: string | null } | null = { email: 'owner@example.test' };
+jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: unknown) => unknown) => sel({ signOut: mockSignOut, user: mockUser }) }));
+let mockTracked: { data?: unknown; isError: boolean; error?: unknown } = { data: undefined, isError: false };
+jest.mock('@/hooks/useTrackedLots', () => ({ ...jest.requireActual('@/hooks/useTrackedLots'), useTrackedLots: () => mockTracked }));
+// task-523 round-1 fix (the real logTrackedReadFailure is kept, so the Sentry call is the one checked) (out-code-review-p1#3, dated 2026-12-08): a failed tracked read is logged (Sentry, the read name, never the email).
+const mockCapture = jest.fn();
+jest.mock('@sentry/react-native', () => ({ captureException: (...a: unknown[]) => mockCapture(...a) }));
 const mockOpen = jest.fn(async () => undefined);
 jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpen(...(a as [])) }));
 const mockFetch = jest.fn();
@@ -37,6 +44,7 @@ beforeEach(() => {
   mockRouter.push.mockClear(); mockRouter.back.mockClear(); mockRouter.replace.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(true);
   mockSignOut.mockClear(); mockOpen.mockClear(); mockFetch.mockReset(); mockOrder.length = 0;
   mockEnt = { data: undefined, isError: false, refetch: jest.fn(async () => undefined) };
+  mockUser = { email: 'owner@example.test' }; mockTracked = { data: undefined, isError: false }; mockCapture.mockClear();
 });
 
 const everyStateButtons = () => {
@@ -44,14 +52,42 @@ const everyStateButtons = () => {
 };
 
 describe('the Account tab (T8)', () => {
-  it('a plan: the served count and date, the web line, no plan name', () => {
+  // task-523 (the Account commit): the rows of account.html:262-282 (prior: '3 of 20 reports used' and 'Your count resets on 5 Dec 2026.' as sentences).
+  it('a plan: the session email, the served date, count and tracked count as rows, the web line, no plan name', () => {
     mockEnt = { ...mockEnt, data: PLAN };
+    mockTracked = { data: { lots: [], count: 3, jurisdiction: null }, isError: false };
     render(<Account />);
-    expect(screen.getByText('3 of 20 reports used')).toBeTruthy();
-    expect(screen.getByText('Your count resets on 5 Dec 2026.')).toBeTruthy();
+    expect(screen.getByText('owner@example.test')).toBeTruthy();
+    expect(screen.getByText('5 Dec 2026')).toBeTruthy();
+    expect(screen.getByText('3 of 20')).toBeTruthy();
+    expect(screen.getByText('Tracked Lots')).toBeTruthy();
+    expect(screen.getByText('3')).toBeTruthy();
+    expect(screen.queryByText('3 of 20 reports used')).toBeNull();
     expect(screen.getByText('Your plan is managed on the web.')).toBeTruthy();
     expect(screen.queryByText(/basic/i)).toBeNull();
     everyStateButtons();
+  });
+  it('past_due: the payment-failed line first; no email and a failed tracked read leave their rows out', () => {
+    mockEnt = { ...mockEnt, data: { ...PLAN, status: 'past_due' } };
+    mockUser = { email: null }; mockTracked = { data: undefined, isError: true };
+    render(<Account />);
+    expect(screen.getByText('Payment failed. Update your card on the web. You keep access while we retry.')).toBeTruthy();
+    expect([screen.queryByText('Email'), screen.queryByText('Tracked Lots'), screen.queryByTestId('parcel-account-profile')]).toEqual([null, null, null]);
+    expect(screen.getByText('3 of 20')).toBeTruthy();
+  });
+  it('a failed tracked read is logged once with the read name and no email; a good read logs nothing', () => {
+    const err = new Error('403');
+    mockEnt = { ...mockEnt, data: PLAN };
+    mockTracked = { data: undefined, isError: true, error: err };
+    render(<Account />);
+    expect(mockCapture).toHaveBeenCalledTimes(1);
+    expect(mockCapture.mock.calls[0]).toEqual([err, { extra: { context: 'account tracked count read' } }]);
+    expect(JSON.stringify(mockCapture.mock.calls)).not.toContain('owner@example.test');
+    expect(screen.queryByText('Tracked Lots')).toBeNull();
+    mockCapture.mockClear();
+    mockTracked = { data: { lots: [], count: 3, jurisdiction: null }, isError: false };
+    render(<Account />);
+    expect(mockCapture).not.toHaveBeenCalled();
   });
   it('no plan: the no-plan line', () => {
     mockEnt = { ...mockEnt, data: NONE };

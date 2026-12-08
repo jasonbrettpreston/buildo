@@ -232,8 +232,83 @@ describe('B8 task-512: headings, accentTail and centre', () => {
     expect(col.find((n) => n.props.key === 'both')!.props.accentTail).toBe('acc');
     expect(Object.hasOwn(col.find((n) => n.props.key === 'question')!.props, 'accentTail')).toBe(false);
   });
+  // task-523 C2 (dated 2026-12-07; RR-0896 item 2 "Should Exactly match"): safeTop false gives an explicit empty edges record (react-native-safe-area-context
+  // 5.11.1 reads a missing edges prop as all four edges additive, SafeAreaView.tsx:26-28, and an empty record as all four off, :38-43); never an omitted prop.
+  it('(e) task-523: safeTop false gives edges {}; absent or true keeps the top edge', () => {
+    expect((pageProps(SCREEN, FLAGS, VALUES, S) as N).props.edges).toEqual({ top: 'additive' });
+    expect((pageProps(SCREEN, FLAGS, VALUES, { ...S, safeTop: true }) as N).props.edges).toEqual({ top: 'additive' });
+    const off = pageProps(SCREEN, FLAGS, VALUES, { ...S, safeTop: false }) as N;
+    expect(Object.hasOwn(off.props, 'edges')).toBe(true);
+    expect(off.props.edges).toEqual({});
+  });
   it('(d) centre adds flexGrow 1 and justifyContent center to the scroll content, only when set', () => {
     const t = pageProps(SCREEN, FLAGS, VALUES, { ...S, centre: true });
     expect(((t as N).children[1] as N).props.contentContainerStyle).toEqual({ paddingBottom: 7, alignItems: 'center', flexGrow: 1, justifyContent: 'center' });
+  });
+});
+
+// task-523 (the Account commit, C3; RR-0914, RR-0918; account.html:180-186 .rows, :82 .sec-h, :129-130 .btn.g/.btn.d, :89-90 .top h1): the rows kind,
+// the text and danger looks of a button row, and a bar title from a content key.
+describe('B9 task-523: rows, looks and a content bar title', () => {
+  const RS = {
+    section: 'rs', heading: 'rh', list: 'rl', row: 'rr min-h-[52px]', label: 'rla', value: 'rva', link: 'rk min-h-[44px]', linkText: 'rkt', chevronSize: 18, chevronColor: '#111', note: 'rn',
+  };
+  const ROWS: PageScreen = {
+    prefix: 'p', contract: 'c1', binding: 'mobile/src/components/surfaces/X.tsx', platforms: ['mobile'],
+    sections: [
+      { kind: 'bar', id: 'top', parts: [{ role: 'title', content: 'page.title' }] },
+      { kind: 'rows', id: 'plan', heading: 'plan.h', note: 'plan.note', items: [
+        { id: 'used', label: 'used.l', value: { content: 'used.v', vars: { used: 'u', limit: 'l' } } },
+        { id: 'count', label: 'count.l', when: 'counted', value: { contract: 'c2.count' } },
+        { id: 'email', label: 'email.l', value: { derived: 'email' } },
+      ] },
+      { kind: 'rows', id: 'links', items: [{ id: 'help', label: 'help.l', action: 'open_page', page: 'help' }] },
+      { kind: 'button', id: 'out', variant: 'outline', appearance: 'text', label: 'out.l', content: 'out.c', action: 'sign_out' },
+      { kind: 'button', id: 'del', variant: 'outline', appearance: 'danger', label: 'del.l', content: 'del.c', action: 'push', target: 'route' },
+    ],
+  };
+  const ST: PageStyles = { ...S, barTitle: 'bt', rows: RS, appearances: { text: { className: 'lt min-h-[44px]', text: 'ltt' }, danger: { className: 'ld min-h-[44px]', text: 'ldt' } } };
+  const t = () => pageProps(ROWS, { counted: true }, { route: '/x' }, ST);
+  it('a content bar title: a heading Text with the content ref, numberOfLines 1', () => {
+    const bar = (t() as N).children[0] as N;
+    expect(bar.children).toEqual([{ component: 'Text', props: { key: 'title', testID: 'p-title', className: 'bt', numberOfLines: 1, role: 'heading' }, children: [{ content: 'page.title' }] }]);
+  });
+  it('a rows section: heading, the list of label-left value-right rows read as one item, then the note', () => {
+    const plan = column(t())[0]!;
+    expect([plan.component, plan.props.testID, plan.props.className, (plan.children as N[]).map((c) => c.props.key)]).toEqual(['View', 'p-plan', 'rs', ['plan-heading', 'plan-list', 'plan-note']]);
+    const list = (plan.children as N[])[1]!;
+    expect([list.props.className, (list.children as N[]).map((r) => r.props.testID)]).toEqual(['rl', ['p-row-used', 'p-row-count', 'p-row-email']]);
+    const used = (list.children as N[])[0]!;
+    expect(used).toEqual({ component: 'View', props: { key: 'used', testID: 'p-row-used', className: 'rr min-h-[52px]', accessible: true }, children: [
+      { component: 'Text', props: { key: 'used-label', className: 'rla' }, children: [{ content: 'used.l' }] },
+      { component: 'Text', props: { key: 'used-value', className: 'rva' }, children: [{ text: { content: 'used.v' }, vars: { used: { contract: 'c1.u' }, limit: { contract: 'c1.l' } } }] },
+    ] });
+    expect(((list.children as N[])[1]!.children[1] as N).children).toEqual([{ contract: 'c2.count' }]);
+    expect(((list.children as N[])[2]!.children[1] as N).children).toEqual([{ derived: 'email' }]);
+  });
+  it('an item under a false flag is left out; a section with no shown item draws no list', () => {
+    const off = pageProps(ROWS, { counted: false }, { route: '/x' }, ST);
+    expect(((column(off)[0]!.children as N[])[1]!.children as N[]).map((r) => r.props.key)).toEqual(['used', 'email']);
+    const empty: PageScreen = { ...ROWS, sections: [{ kind: 'rows', id: 'e', heading: 'h', items: [{ id: 'c', label: 'l', when: 'counted', value: { contract: 'c2.count' } }] }] };
+    const bare = (((pageProps(empty, { counted: false }, {}, ST) as N).children[0] as N).children[0] as N).children as N[]; // no bar: the scroll is the first child
+    expect((bare[0]!.children as N[]).map((c) => c.props.key)).toEqual(['e-heading']);
+  });
+  it('a link row: a Button with the label, ChevronRight and onPress {action, page}', () => {
+    const help = ((column(t())[1]!.children as N[])[0]!.children as N[])[0]!;
+    expect(help).toEqual({ component: 'Button', props: { key: 'help', testID: 'p-help', variant: 'ghost', className: 'rk min-h-[44px]', accessibilityRole: 'button', accessibilityLabel: { content: 'help.l' }, onPress: { action: 'open_page', page: 'help' } }, children: [
+      { component: 'Text', props: { key: 'help-text', className: 'rkt' }, children: [{ content: 'help.l' }] },
+      { component: 'Icon', props: { key: 'help-icon', icon: 'ChevronRight', size: 18, color: '#111' }, children: [] },
+    ] });
+  });
+  it('the text look draws the link variant, the danger look the ghost variant, each with its own classes', () => {
+    const [, , out, del] = column(t());
+    expect([out!.props.variant, out!.props.className, (out!.children[0] as N).props.className]).toEqual(['link', 'lt min-h-[44px]', 'ltt']);
+    expect([del!.props.variant, del!.props.className, (del!.children[0] as N).props.className, del!.props.onPress]).toEqual(['ghost', 'ld min-h-[44px]', 'ldt', { action: 'push', route: '/x' }]);
+  });
+  // task-523 round-1 fix (out-code-review-p1#6, dated 2026-12-08): the title names the real key, appearances (FE-61 refuses a look key). Prior title:
+  // 'RED: a rows section with no styles.rows throws; a look with no styles.looks throws'.
+  it('RED: a rows section with no styles.rows throws; an appearance with no styles.appearances throws', () => {
+    expect(() => pageProps(ROWS, { counted: true }, { route: '/x' }, { ...ST, rows: undefined })).toThrow(/rows/);
+    expect(() => pageProps({ ...ROWS, sections: ROWS.sections.slice(3) }, {}, { route: '/x' }, { ...ST, appearances: undefined })).toThrow(/appearance/);
   });
 });

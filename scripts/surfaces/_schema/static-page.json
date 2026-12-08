@@ -3001,14 +3001,19 @@
         "value": "plan_name"
        },
        {
-        "role": "paragraph",
-        "content": "account.count",
-        "value": "count_line"
+        "role": "fact",
+        "content": "account.period_end",
+        "value": "period_end"
        },
        {
-        "role": "paragraph",
-        "content": "account.reset",
-        "value": "reset_line"
+        "role": "fact",
+        "content": "account.reports_used",
+        "value": "reports_used"
+       },
+       {
+        "role": "fact",
+        "content": "account.tracked",
+        "value": "tracked_count"
        },
        {
         "role": "action",
@@ -3146,14 +3151,19 @@
         "value": "plan_name"
        },
        {
-        "role": "paragraph",
-        "content": "account.count",
-        "value": "count_line"
+        "role": "fact",
+        "content": "account.period_end",
+        "value": "period_end"
        },
        {
-        "role": "paragraph",
-        "content": "account.reset",
-        "value": "reset_line"
+        "role": "fact",
+        "content": "account.reports_used",
+        "value": "reports_used"
+       },
+       {
+        "role": "fact",
+        "content": "account.tracked",
+        "value": "tracked_count"
        },
        {
         "role": "action",
@@ -3694,14 +3704,19 @@
         "value": "plan_name"
        },
        {
-        "role": "paragraph",
-        "content": "account.count",
-        "value": "count_line"
+        "role": "fact",
+        "content": "account.period_end",
+        "value": "period_end"
        },
        {
-        "role": "paragraph",
-        "content": "account.reset",
-        "value": "reset_line"
+        "role": "fact",
+        "content": "account.reports_used",
+        "value": "reports_used"
+       },
+       {
+        "role": "fact",
+        "content": "account.tracked",
+        "value": "tracked_count"
        },
        {
         "role": "action",
@@ -4397,11 +4412,28 @@
      ]
     },
     {
-     "kind": "text",
-     "id": "title",
+     "kind": "bar",
+     "id": "top",
      "when": "account",
-     "role": "header",
-     "content": "account.title"
+     "parts": [
+      {
+       "role": "title",
+       "content": "account.title"
+      }
+     ]
+    },
+    {
+     "kind": "notice",
+     "id": "past_due",
+     "when": "past_due",
+     "tone": "error",
+     "icon": "AlertTriangle",
+     "parts": [
+      {
+       "role": "text",
+       "content": "account.past_due"
+      }
+     ]
     },
     {
      "kind": "status",
@@ -4410,43 +4442,57 @@
      "content": "account.loading"
     },
     {
-     "kind": "notice",
-     "id": "plan",
-     "when": "plan",
-     "tone": "neutral",
-     "icon": "Info",
-     "parts": [
+     "kind": "rows",
+     "id": "profile",
+     "when": "email",
+     "heading": "account.profile.heading",
+     "items": [
       {
-       "role": "title",
-       "content": "account.plan.used",
-       "vars": {
-        "used": "reportsUsed",
-        "limit": "reportsLimit"
+       "id": "email",
+       "label": "account.profile.email",
+       "value": {
+        "derived": "email"
        }
-      },
-      {
-       "role": "small",
-       "content": "account.plan.resets",
-       "vars": {
-        "date": "resetsOnDisplay"
-       }
-      },
-      {
-       "role": "text",
-       "content": "account.plan.managed"
       }
      ]
     },
     {
-     "kind": "notice",
-     "id": "plan_only",
-     "when": "plan_only",
-     "tone": "neutral",
-     "icon": "Info",
-     "parts": [
+     "kind": "rows",
+     "id": "plan_rows",
+     "when": "planned",
+     "heading": "account.plan.heading",
+     "note": "account.plan.managed",
+     "items": [
       {
-       "role": "text",
-       "content": "account.plan.managed"
+       "id": "period_end",
+       "label": "account.plan.period_end",
+       "when": "period_end",
+       "value": {
+        "content": "account.plan.period_end_value",
+        "vars": {
+         "date": "resetsOnDisplay"
+        }
+       }
+      },
+      {
+       "id": "reports_used",
+       "label": "account.plan.used_label",
+       "when": "reports_used",
+       "value": {
+        "content": "account.plan.used_value",
+        "vars": {
+         "used": "reportsUsed",
+         "limit": "reportsLimit"
+        }
+       }
+      },
+      {
+       "id": "tracked",
+       "label": "account.plan.tracked",
+       "when": "tracked",
+       "value": {
+        "contract": "contract_parcels_tracked.count"
+       }
       }
      ]
     },
@@ -4489,34 +4535,30 @@
      ]
     },
     {
-     "kind": "button",
-     "id": "help",
+     "kind": "rows",
+     "id": "links",
      "when": "account",
-     "variant": "outline",
-     "label": "account.help",
-     "content": "account.help",
-     "action": "open_page",
-     "page": "help"
-    },
-    {
-     "kind": "button",
-     "id": "terms",
-     "when": "account",
-     "variant": "outline",
-     "label": "account.terms",
-     "content": "account.terms",
-     "action": "open_page",
-     "page": "terms"
-    },
-    {
-     "kind": "button",
-     "id": "privacy",
-     "when": "account",
-     "variant": "outline",
-     "label": "account.privacy",
-     "content": "account.privacy",
-     "action": "open_page",
-     "page": "privacy"
+     "heading": "account.links.heading",
+     "items": [
+      {
+       "id": "help",
+       "label": "account.help",
+       "action": "open_page",
+       "page": "help"
+      },
+      {
+       "id": "terms",
+       "label": "account.terms",
+       "action": "open_page",
+       "page": "terms"
+      },
+      {
+       "id": "privacy",
+       "label": "account.privacy",
+       "action": "open_page",
+       "page": "privacy"
+      }
+     ]
     },
     {
      "kind": "button",
@@ -4525,7 +4567,8 @@
      "variant": "outline",
      "label": "account.sign_out",
      "content": "account.sign_out",
-     "action": "sign_out"
+     "action": "sign_out",
+     "appearance": "text"
     },
     {
      "kind": "button",
@@ -4535,7 +4578,8 @@
      "label": "account.delete",
      "content": "account.delete",
      "action": "push",
-     "target": "route"
+     "target": "route",
+     "appearance": "danger"
     },
     {
      "kind": "text",

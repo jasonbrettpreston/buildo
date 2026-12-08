@@ -83,8 +83,9 @@ export const WEB_SEARCH_LAYOUT = {
   // rows 'px-4 py-2'; msg 'px-4 py-3'; allowance 'mt-3' 13/18; the recent searches as pills (chipRow 'mt-3 gap-2', chip 'rounded-full font-mono text-xs').
   column: 'mx-auto w-full max-w-md px-5 pb-24',
   /** The lockup (mock .wm): 96 above, 36 below, gap 6; with the drop-down open 44 above and 24 below (mock :163), keyed on showCount as the phone. */
-  header: 'items-center gap-1.5 pt-24 pb-9',
-  headerOpen: 'items-center gap-1.5 pt-11 pb-6',
+  // task-523 C1 (dated 2026-12-07; RR-0896 (3)(c); Small Pages v7 search.html:38 gap 2px): gap-0.5; prior gap-1.5.
+  header: 'items-center gap-0.5 pt-24 pb-9',
+  headerOpen: 'items-center gap-0.5 pt-11 pb-6',
   /** 800 40/44, tracking -0.035em (mock .wm .w; Inter 800 is loaded by the root layout). BLD in report-wordmark, the bar's token, so the page shows one amber
    *  (Small Pages search.html:85 --amber-wm; round 3 fold 13, RR-0652 "keep both."). */
   wordmark: 'text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-ink',
@@ -92,7 +93,9 @@ export const WEB_SEARCH_LAYOUT = {
   tagline: 'text-[9px] leading-[12px] font-semibold uppercase tracking-[0.18em] text-report-soft',
   pill: 'flex-nowrap items-center gap-1 rounded-full border border-report-field bg-report-card py-1 pl-4 pr-1',
   // task-465: the box (the bar and the drop-down under a thin line), as the phone.
-  box: 'w-full gap-0 overflow-hidden rounded-[26px] border border-report-field bg-report-card',
+  // task-523 C1 (Small Pages v7 search.html:41-42): sh-1 closed, sh-2 open, as the phone; prior: one box class with no shadow.
+  box: 'w-full gap-0 overflow-hidden rounded-[26px] border border-report-field bg-report-card shadow-report-small',
+  boxOpen: 'w-full gap-0 overflow-hidden rounded-[26px] border border-report-field bg-report-card shadow-report-card',
   bar: 'min-h-[52px] flex-nowrap items-center gap-2 py-1 pl-5 pr-1.5',
   /** task-480 item 2 (mock .go): the one 44 px slot at the right of the bar; the glass at 20 px in report-muted (decoration, aria-hidden by StaticIcon). */
   go: 'h-11 w-11 flex-none items-center justify-center',
@@ -114,7 +117,9 @@ export const WEB_SEARCH_LAYOUT = {
   footerLegal: 'text-[13px] leading-[18px] font-normal text-report-soft',
   footerCopyright: 'text-[13px] leading-[18px] font-normal text-report-soft',
   /** SRCH.A6 (task-320): the reports-left line under the box (v8 .small). */
-  allowance: 'mt-7 text-center text-[11px] leading-[15px] font-normal text-report-soft',
+  // task-523 C1 (RR-0896 (3)(b); search.html:48 .count): the pill, last in the column (the footer holds the estimate line on the web); prior value
+  // 'mt-7 text-center text-[11px] leading-[15px] font-normal text-report-soft' under the box.
+  allowance: 'mt-7 self-center rounded-full border border-report-button-border bg-report-card px-[14px] py-[6px] text-[12px] leading-[16px] font-semibold text-report-muted',
   /** task-480 item 5 (mock .recent, .rrow; RR-0575): the title 600 11/15 uppercase, 40 above; each row a 46 px Button, the clock (18 px, report-field), gap
    *  12, the address 14/20 in report-muted, a hairline above every row but the first. */
   recent: 'mt-10 w-full gap-0',
@@ -187,7 +192,7 @@ const header = (s: WebSituation): WebNode =>
 /** task-465: the box: the bar (the field, Enter fires `submit`; the spinner) and the drop-down, as the phone's box (SearchBinding.tsx box()).
  *  task-480 item 2 (prior shape kept as text: the Loader after the field only while fetching): one slot at the right, the glass or the Loader. */
 const box = (s: WebSituation): WebNode =>
-  node('Stack', { key: 'box', testID: 'parcel-search-box', className: L.box }, [
+  node('Stack', { key: 'box', testID: 'parcel-search-box', className: s.showCount ? L.box : L.boxOpen }, [
     node('Group', { key: 'bar', className: L.bar }, [
       node('TextInput', {
         key: 'input',
@@ -228,8 +233,9 @@ const SEARCH_FOOTER_LAYOUT: FooterLayout = { footer: L.footer, links: L.footerLi
 const footer = (): WebNode => footerNode(SEARCH_FOOTER, SEARCH_FOOTER_LAYOUT, 'parcel-search') as WebNode;
 
 /** SRCH.A6 (task-320; RR-0307; v8 search.html:320): the mobile line, the same refs; drawn only when the read answered with all three served fields. */
+// task-523 C1: drawn whenever the read answered with all three fields, the drop-down open included (prior: s.showCount && reportsLeftShown(...)).
 const reportsLeft = (s: WebSituation): WebNode[] =>
-  s.showCount && reportsLeftShown(s.entitlement)
+  reportsLeftShown(s.entitlement)
     ? [node('Text', { key: 'reports-left', testID: 'parcel-search-reports-left', className: L.allowance }, [{
       text: content('search.reports_left'),
       vars: { left: entitlement('reportsLeft'), allowance: entitlement('reportsLimit'), reset: entitlement('resetsOnDisplay') },
@@ -346,9 +352,10 @@ export function searchWebTree(s: WebSituation): WebNode {
     node('Stack', { key: 'column', testID: 'parcel-search-column', className: L.column }, [
       header(s),
       box(s),
-      ...reportsLeft(s),
       ...chips(s),
       ...notices(s),
+      // task-523 C1: the pill is the last child of the column, just above the footer that holds the estimate line (prior: under the box).
+      ...reportsLeft(s),
     ]),
     footer(),
   ]);
@@ -361,7 +368,7 @@ export function searchWebData(s: WebSituation): WebBindingData {
   return {
     contract: {
       [CONTRACT]: { candidates: s.candidates, errors: { '429': { retryAfterSeconds: s.errors.retryAfterSeconds } } },
-      ...(s.showCount && reportsLeftShown(s.entitlement) ? { [ENTITLEMENT]: { reportsLeft: s.entitlement.reportsLeft, reportsLimit: s.entitlement.reportsLimit, resetsOnDisplay: s.entitlement.resetsOnDisplay } } : {}),
+      ...(reportsLeftShown(s.entitlement) ? { [ENTITLEMENT]: { reportsLeft: s.entitlement.reportsLeft, reportsLimit: s.entitlement.reportsLimit, resetsOnDisplay: s.entitlement.resetsOnDisplay } } : {}),
     },
     derived: {
       input: s.input,

@@ -1,0 +1,15 @@
+task-523 C1 red evidence (search, phone and web). Tests edited first; code at HEAD 0cbd65e5a.
+
+== phone: mobile jest __tests__/parcelScreens.golden.test.ts on the HEAD code (the pre-commit hook does not run phone tests) ==
+  ● named cases (plan v3 §7; must-survive rows 7-17) › task-480 items 1 to 7: the placeholder colour, one 44 px slot at the right (the glass at rest, the spinner while fetching), the header at rest and open, the sizes
+  ● named cases (plan v3 §7; must-survive rows 7-17) › task-523: no variable, container, pressable or animation token first appears after the first render, on any key; the input keeps its place
+  ● named cases (plan v3 §7; must-survive rows 7-17) › task-523: the reports-left pill is the screen child before the legal line, open or closed; any one field absent draws none
+Tests:       3 failed, 20 passed, 23 total
+    +   "parcel-search-box: {\"ambiguous\":\"variables\",\"empty\":\"variables\",\"error\":\"\",\"loading\":\"\",\"miss\":\"variables\",\"rate_limited\":\"\",\"redirect\":\"variables\",\"reports_left\":\"\",\"schema_drift\":\"\",\"static\":\"\",\"suggest\":\"variables\",\"unauthorized\":\"\",\"rate_
+
+== root: the commit attempt with only the tests staged, refused by the pre-commit related run ==
+ FAIL  src/tests/surfaces/search-reports-left.logic.test.ts > A.6 (b): the new state binds exactly the three served values > the pill sits at the bottom: on mobile after the scroll and directly before the legal line; on web the last child of the column
+ FAIL  src/tests/surfaces/search-web-binding.ui.test.tsx > (e) the reports-left line renders the v8 copy from the served fields only > the new state shows exactly "6 of 10 reports left until 9 Dec 2026" with no placeholder left, and an undrawn state shows no such line
+ FAIL  src/tests/surfaces/search-web-binding.ui.test.tsx > (h) task-480 items 1, 3, 4 and 7: the classes > the placeholder colour; the lockup at rest and open; the reports-left line; the drop-down, its rows and its lines
+ Test Files  2 failed (2)
+      Tests  3 failed | 33 passed (36)

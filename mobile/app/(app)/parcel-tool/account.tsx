@@ -8,11 +8,18 @@
 // and reports used, delete account, support links; prior text: the placeholder that said "Your MaxBLD account settings will live here."): the tab is the
 // first mount of the converted surface, on the wall host's shape. It reads the entitlement read (useParcelEntitlement), picks the state with accountKind and
 // draws the rows of screens.mobile_parcel_account through the shared SurfaceRenderer. The lead settings screen (S-036) is still not reused (OD5).
-import { useMemo } from 'react';
+// Dated 2026-12-08 (task-523, the Account commit, C3; RR-0914, RR-0918; account.html:262-282): the tab also reads the session email (the auth store user)
+// and the existing tracked read (useTrackedLots, its count field only), for the Email and Tracked Lots rows; while that read loads or after it failed the
+// row is left out and the rest of the page draws.
+// Dated 2026-12-08 (task-523 round-1 fix, out-code-review-p1#3): a failed tracked read is logged once per error (logTrackedReadFailure, Sentry, with the
+// read name only, never the email), as the web logs its count read (maxbld-account.ts); fetchTrackedLots logs only a schema failure and the query client
+// has no onError. The library call sits in the hook module: a mount file may not import it (C-2).
+import { useEffect, useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import { SurfaceRenderer, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
 import { ACCOUNT_SLICE, accountData, accountKind, accountProps } from '@/components/surfaces/AccountBinding';
 import { useParcelEntitlement } from '@/hooks/useParcelLookup';
+import { logTrackedReadFailure, useTrackedLots } from '@/hooks/useTrackedLots';
 import { useAuthStore } from '@/store/authStore';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
 
@@ -21,13 +28,21 @@ const NOOP = (): void => undefined;
 export default function ParcelAccountScreen() {
   const router = useRouter();
   const signOut = useAuthStore((s) => s.signOut);
+  const email = useAuthStore((s) => s.user?.email ?? null);
   const { data, isError, refetch } = useParcelEntitlement();
+  const tracked = useTrackedLots();
+  useEffect(() => {
+    if (tracked.isError) logTrackedReadFailure(tracked.error, 'account tracked count read');
+  }, [tracked.isError, tracked.error]);
   const kind = accountKind({ data, isError });
   const s = {
     kind,
     reportsUsed: data?.reportsUsed ?? null,
     reportsLimit: data?.reportsLimit ?? null,
     resetsOnDisplay: data?.resetsOnDisplay ?? null,
+    email: typeof email === 'string' && email !== '' ? email : null,
+    trackedCount: tracked.data?.count ?? null,
+    pastDue: data?.status === 'past_due',
   };
   const actions = useMemo<SurfaceActions>(
     () => ({

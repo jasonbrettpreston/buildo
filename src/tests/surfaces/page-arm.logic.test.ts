@@ -117,7 +117,8 @@ describe('P4 the arm fails on an unreadable or empty table', () => {
   };
   const ctxOf = (root: string, ok = true) => ({
     root, ok, manifest: { converted: [ID, WALL, OPENING, ACCOUNT] }, inScope: new Map([[ID, { d: rj(DESC), file: DESC }], [WALL, { d: rj(WALL_DESC), file: WALL_DESC }], [OPENING, { d: rj(OPENING_DESC), file: OPENING_DESC }], [ACCOUNT, { d: rj(ACCOUNT_DESC), file: ACCOUNT_DESC }]]),
-    contracts: new Map([['contract_parcels_lookup', {}], ['contract_parcels_entitlement', {}]]),
+    // task-523 (the Account commit): + contract_parcels_tracked, the contract the Account Tracked Lots row names (prior: lookup and entitlement).
+    contracts: new Map([['contract_parcels_lookup', {}], ['contract_parcels_entitlement', {}], ['contract_parcels_tracked', {}]]),
     bindings: { modules: [{ path: SCREEN.binding, platform: 'mobile' }, { path: WALL_SCREEN.binding, platform: 'mobile' }, { path: OPENING_SCREEN.binding, platform: 'mobile' }, { path: ACCOUNT_SCREEN.binding, platform: 'mobile' }, { path: BUILDER, platform: 'mobile' }] },
   });
   it('the real table is the passing control: four screens expected, four found, no finding', () => {
@@ -147,5 +148,38 @@ describe('P4 the arm fails on an unreadable or empty table', () => {
     fs.writeFileSync(path.join(root, other), 'export const x = pageProps(a, b, c, d);\n');
     const c = ctxOf(root); c.bindings.modules.push({ path: other, platform: 'mobile' });
     expect(pageArm(c).findings).toEqual([`SV-PAGE ${TABLE_PATH}: 4 screen(s) read, 5 expected (the binding modules that call the page builder)`]);
+  });
+});
+
+// task-523 (the Account commit, C3): pageProblems learns the rows kind. Each item names a content label, an optional flag, and a value that is a content
+// template (its vars from the binding's var list), a derived value name (the binding's value list) or a contract path (a known contract id); a link item
+// names its label. The real Account screen is clean; each planted wrong name gives one finding.
+describe('P5 task-523: rows items are checked', () => {
+  const AID = 'mobile_parcel_account';
+  const ASCREEN = TABLE.screens[AID] as Json;
+  const ACONTENT = rj(`scripts/surfaces/parcel_product/F01/surfaces/${AID}.content.json`) as Record<string, string>;
+  const ASUP = supplyOf(read(ASCREEN.binding));
+  const ACON = ['contract_parcels_entitlement', 'contract_parcels_tracked'];
+  const arun = (s: Json): string[] => pageProblems(AID, s, ASUP, ACONTENT, ACON);
+  const plan = (s: Json): Json => sec(s, 'plan_rows');
+  it('the real Account screen has rows sections and no finding', () => {
+    expect(ASCREEN.sections.filter((x: Json) => x.kind === 'rows').map((x: Json) => x.id)).toEqual(['profile', 'plan_rows', 'links']);
+    expect(arun(ASCREEN)).toEqual([]);
+  });
+  it('RED: an unknown label key, an unknown value name, an unknown var path, an unknown item flag and an unknown contract each give a finding', () => {
+    const cases: Array<[(s: Json) => void, string]> = [
+      [(s) => { plan(s).items[0].label = 'account.nope'; }, 'content key account.nope is not a leaf of the content file'],
+      [(s) => { sec(s, 'profile').items[0].value = { derived: 'phone' }; }, 'value phone is not in the binding\'s value list'],
+      [(s) => { plan(s).items[0].value.vars.date = 'nope'; }, 'vars path nope is not in the binding\'s var list'],
+      [(s) => { plan(s).items[0].when = 'nope'; }, 'flag nope is not in the binding\'s flag list'],
+      [(s) => { plan(s).items.at(-1).value = { contract: 'contract_nope.count' }; }, 'contract contract_nope is not a known contract id'],
+      [(s) => { plan(s).heading = 'account.nope'; }, 'content key account.nope is not a leaf of the content file'],
+    ];
+    for (const [plant, want] of cases) {
+      const s = clone(ASCREEN);
+      plant(s);
+      const got = arun(s);
+      expect([want, got.length, got.some((f) => f.endsWith(want))]).toEqual([want, 1, true]);
+    }
   });
 });

@@ -38,7 +38,10 @@ const refs = (v: unknown, kind: string): string[] => {
 };
 const ALL = [...Object.values(fixture.goldens).map((g) => g.situation), ...fixture.named];
 
-/** The layout rules on one tree: mapped components, keyed children, 44 px Buttons, no derived names (the Account page declares none). */
+/** task-523 (the Account commit, C3): the one derived name the page declares, the session email (descriptor deviations). Prior: none. */
+const DERIVED = ['email'];
+/** The layout rules on one tree: mapped components, keyed children, 44 px Buttons, no derived name the page does not declare (task-523: + email;
+ *  prior: none). */
 export function accountProblems(t: PropsNode): string[] {
   const out: string[] = [];
   const allowed = bindings.mapping.mobile.LIST!;
@@ -50,7 +53,7 @@ export function accountProblems(t: PropsNode): string[] {
     for (const c of n.children) if (isNode(c)) walk(c, n);
   };
   walk(t, null);
-  for (const name of refs(t, 'derived')) out.push(`derived name ${name} is not declared`);
+  for (const name of refs(t, 'derived')) if (!DERIVED.includes(name)) out.push(`derived name ${name} is not declared`);
   return out;
 }
 
@@ -105,17 +108,86 @@ describe('the Account rules (named cases)', () => {
     for (const k of ['loading', 'plan', 'plan_only', 'no_plan']) expect([k, buttons(accountProps(situation(k)))]).toEqual([k, LINKS]);
     expect(buttons(accountProps(situation('failed')))).toEqual([['parcel-account-retry', { action: 'retry' }], ...LINKS]);
   });
-  it('plan: the served count and date as contract refs, and no plan name', () => {
+  // task-523 (the Account commit, C3; RR-0914, RR-0918; account.html:262-282): the plan state is the mock's rows, not the notice (prior: the served
+  // count and date as one notice of three lines, "{used} of {limit} reports used", "Your count resets on {date}.", and the web line).
+  const ids = (t: PropsNode): string[] => nodes(t).map((n) => String(n.props.testID ?? '')).filter((x) => x !== '');
+  const contentOf = (t: PropsNode): string[] => refs(t, 'content');
+  it('plan: the bar title, PROFILE with Email, PLAN rows in the mock order, the web line, HELP & LEGAL link rows, Log out text, Delete red text last', () => {
     const t = accountProps(situation('plan'));
-    expect(refs(t, 'contract')).toEqual(['contract_parcels_entitlement.reportsUsed', 'contract_parcels_entitlement.reportsLimit', 'contract_parcels_entitlement.resetsOnDisplay']);
-    expect(accountData(situation('plan'))).toEqual({ contract: { contract_parcels_entitlement: { reportsUsed: 1, reportsLimit: 20, resetsOnDisplay: '5 Dec 2026' } }, derived: {} });
+    const bar = t.children[0] as PropsNode;
+    expect([bar.props.key, (bar.children[0] as PropsNode).props.role, (bar.children[0] as PropsNode).children]).toEqual(['top', 'heading', [{ content: 'account.title' }]]);
+    const col = nodes(t).find((n) => n.props.testID === 'parcel-account-column')!;
+    expect(col.children.map((c) => (c as PropsNode).props.testID)).toEqual(['parcel-account-profile', 'parcel-account-plan_rows', 'parcel-account-links', 'parcel-account-sign_out', 'parcel-account-delete']);
+    expect(ids(t).filter((x) => x.startsWith('parcel-account-row-'))).toEqual(['parcel-account-row-email', 'parcel-account-row-period_end', 'parcel-account-row-reports_used', 'parcel-account-row-tracked']);
+    expect(refs(t, 'contract')).toEqual(['contract_parcels_entitlement.resetsOnDisplay', 'contract_parcels_entitlement.reportsUsed', 'contract_parcels_entitlement.reportsLimit', 'contract_parcels_tracked.count']);
+    expect(refs(t, 'derived')).toEqual(['email']);
+    expect(contentOf(t)).toEqual(expect.arrayContaining(['account.profile.heading', 'account.plan.heading', 'account.plan.managed', 'account.links.heading']));
+    expect(contentOf(t)).not.toContain('account.plan.used');
     expect(Object.values(C).join(' ')).not.toMatch(/basic|pro plan|trial/i);
+    expect(accountData(situation('plan'))).toEqual({
+      contract: { contract_parcels_entitlement: { reportsUsed: 1, reportsLimit: 20, resetsOnDisplay: '5 Dec 2026' }, contract_parcels_tracked: { count: 3 } },
+      derived: { email: 'owner@example.test' },
+    });
   });
-  it('plan_only draws only "Your plan is managed on the web."; never a count and never "no active plan"', () => {
-    const t = accountProps(situation('plan_only'));
-    expect(refs(t, 'contract')).toEqual([]);
-    expect(refs(t, 'content')).toContain('account.plan.managed');
-    expect(refs(t, 'content')).not.toContain('account.no_plan.text');
+  // task-523 round-1 fix (out-code-review-p1#1, dated 2026-12-08): NativeWind's inlineRem is 14 (mobile/metro.config.js passes none; nativewind
+  // metro default 14), so gap-8, px-4 and pt-6 drew 28, 14 and 21; the mock's px are written in brackets (the authPage.ts -my-[8px] form).
+  // Prior pins, kept as text: toContain('gap-8') and the notice's '-mb-2'.
+  it('sections are 32 apart (gap-[32px] on the column; mock .screen gap 24 + .section ~ .section 8, account.html:62, :67); the payment-failed notice sits 24 above the first section', () => {
+    const t = accountProps(situation('past_due'));
+    const col = nodes(t).find((n) => n.props.testID === 'parcel-account-column')!;
+    expect(String(col.props.className).split(/\s+/)).toEqual(expect.arrayContaining(['gap-[32px]', 'px-[16px]', 'pt-[24px]']));
+    const notice = col.children[0] as PropsNode;
+    const nc = String(notice.props.className).split(/\s+/);
+    expect([notice.props.testID, nc.includes('-mb-[8px]'), nc.includes('mt-3')]).toEqual(['parcel-account-past_due', true, false]); // 24 under the bar as the mock's first .banner
+    const sec = nodes(t).find((n) => n.props.testID === 'parcel-account-plan_rows')!;
+    expect(String(sec.props.className).split(/\s+/)).toContain('gap-[12px]');
+    // every Account key draws the mock's px: no rem-scaled spacing or type token (gap-N, p*-N, m*-N, text-xs/sm/base, leading-N; a 0 is not scaled) is
+    // left on the page except the two shared keys, named departures: the shared bar's px-4 (semiTop, 14) and the shared notice text's text-sm (12.25/17.5).
+    const remScaled = /^-?(gap|p[xytblr]?|m[xytblr]?)-([1-9]\d*(\.\d+)?|0\.\d+)$|^text-(xs|sm|base|lg)$|^leading-\d+$/;
+    const used = nodes(t).flatMap((n) => String(n.props.className ?? '').split(/\s+/)).filter((c) => remScaled.test(c));
+    expect(used.sort()).toEqual(['px-4', 'text-sm']);
+    expect(contentOf(t)).toContain('account.past_due');
+    expect(C['account.past_due']).toBe('Payment failed. Update your card on the web. You keep access while we retry.');
+  });
+  it('the rows: label left, value right, one item each; the link rows carry ChevronRight and open their page; Log out is text and Delete red text', () => {
+    const t = accountProps(situation('plan'));
+    const row = nodes(t).find((n) => n.props.testID === 'parcel-account-row-reports_used')!;
+    expect([row.component, row.props.accessible, row.children.map((c) => (c as PropsNode).component)]).toEqual(['View', true, ['Text', 'Text']]);
+    expect((row.children[1] as PropsNode).children).toEqual([{ text: { content: 'account.plan.used_value' }, vars: { used: { contract: 'contract_parcels_entitlement.reportsUsed' }, limit: { contract: 'contract_parcels_entitlement.reportsLimit' } } }]);
+    for (const id of ['help', 'terms', 'privacy']) {
+      const b = nodes(t).find((n) => n.props.testID === `parcel-account-${id}`)!;
+      expect([id, b.component, b.props.onPress, nodes(b).some((n) => n.component === 'Icon' && n.props.icon === 'ChevronRight')]).toEqual([id, 'Button', { action: 'open_page', page: id }, true]);
+    }
+    const out = nodes(t).find((n) => n.props.testID === 'parcel-account-sign_out')!;
+    const del = nodes(t).find((n) => n.props.testID === 'parcel-account-delete')!;
+    expect([out.props.variant, del.props.variant]).toEqual(['link', 'ghost']);
+    expect(String((del.children[0] as PropsNode).props.className)).toContain('text-report-no');
+    expect(String((out.children[0] as PropsNode).props.className)).toContain('underline');
+  });
+  it('a count of 0 draws the row with 0; used above limit prints as served; plan_only leaves out a null row and keeps the web line; no notice parts remain', () => {
+    expect(accountData({ ...situation('plan'), trackedCount: 0 }).contract.contract_parcels_tracked).toEqual({ count: 0 });
+    expect(ids(accountProps({ ...situation('plan'), trackedCount: 0 }))).toContain('parcel-account-row-tracked');
+    expect(accountData({ ...situation('plan'), reportsUsed: 12, reportsLimit: 10 }).contract.contract_parcels_entitlement).toMatchObject({ reportsUsed: 12, reportsLimit: 10 });
+    const po = accountProps(situation('plan_only'));
+    expect(ids(po).filter((x) => x.startsWith('parcel-account-row-'))).toEqual(['parcel-account-row-email', 'parcel-account-row-tracked']);
+    expect(refs(po, 'contract')).toEqual(['contract_parcels_tracked.count']);
+    expect(contentOf(po)).toContain('account.plan.managed');
+    expect(contentOf(po)).not.toContain('account.no_plan.text');
+    expect(nodes(po).filter((n) => n.component === 'Alert').map((n) => n.props.testID)).toEqual(['parcel-account-past_due']); // only the payment-failed line; the old plan_only notice is gone
+    const half = accountProps({ ...situation('plan_only'), resetsOnDisplay: '9 Dec 2026' });
+    expect(ids(half).filter((x) => x.startsWith('parcel-account-row-'))).toEqual(['parcel-account-row-email', 'parcel-account-row-period_end', 'parcel-account-row-tracked']);
+    const pdo = accountProps(situation('plan_only')); // the partial golden is a past_due plan_only
+    expect((nodes(pdo).find((n) => n.props.testID === 'parcel-account-column')!.children[0] as PropsNode).props.testID).toBe('parcel-account-past_due');
+    // task-523 round-1 fix (deviation 4 condition, dated 2026-12-08): the in-memory plan_only with no failed payment draws no notice and keeps the web line.
+    const pon = accountProps({ ...situation('plan_only'), pastDue: false });
+    expect([nodes(pon).filter((n) => n.component === 'Alert').length, contentOf(pon).includes('account.plan.managed')]).toEqual([0, true]);
+  });
+  it('no tracked read leaves out the Tracked Lots row; no email leaves out Email and PROFILE; no_plan keeps its sentence and draws no Tracked Lots row', () => {
+    expect(ids(accountProps({ ...situation('plan'), trackedCount: null }))).not.toContain('parcel-account-row-tracked');
+    const ne = accountProps({ ...situation('plan'), email: null });
+    expect([ids(ne).includes('parcel-account-profile'), contentOf(ne).includes('account.profile.heading')]).toEqual([false, false]);
+    const np = accountProps({ ...situation('no_plan'), trackedCount: 3 });
+    expect([contentOf(np).includes('account.no_plan.text'), ids(np).includes('parcel-account-row-tracked'), ids(np).includes('parcel-account-plan_rows')]).toEqual([true, false, false]);
   });
   it('accountKind: loading, failed, no_plan (null and cancelled_pending_deletion), plan, plan_only', () => {
     const r = (o: Record<string, unknown>) => ({ status: 'active', reportsUsed: 1, reportsLimit: 20, resetsOnDisplay: '5 Dec 2026', ...o }) as never;
@@ -140,8 +212,13 @@ describe('the Account rules (named cases)', () => {
     expect(refs(accountProps(situation('delete_failed')), 'content')).toContain('account.delete_page.failed');
   });
   it('the quoted lines equal the content', () => {
-    expect([C['account.title'], C['account.loading'], C['account.plan.used'], C['account.plan.resets'], C['account.plan.managed'], C['account.no_plan.text']])
-      .toEqual(['Account', 'Loading your plan…', '{used} of {limit} reports used', 'Your count resets on {date}.', 'Your plan is managed on the web.', 'This account has no active plan yet.']);
+    // task-523 (the Account commit): the plan lines are the mock's rows (account.html:263-276); prior pin: account.plan.used '{used} of {limit} reports
+    // used' and account.plan.resets 'Your count resets on {date}.', deleted with the notice that drew them.
+    expect([C['account.title'], C['account.loading'], C['account.plan.managed'], C['account.no_plan.text']])
+      .toEqual(['Account', 'Loading your plan…', 'Your plan is managed on the web.', 'This account has no active plan yet.']);
+    expect([C['account.profile.heading'], C['account.profile.email'], C['account.plan.heading'], C['account.plan.period_end'], C['account.plan.period_end_value'], C['account.plan.used_label'], C['account.plan.used_value'], C['account.plan.tracked'], C['account.links.heading']])
+      .toEqual(['Profile', 'Email', 'Plan', 'Current period ends', '{date}', 'Reports used', '{used} of {limit}', 'Tracked Lots', 'Help & legal']);
+    expect([C['account.plan.used'], C['account.plan.resets']]).toEqual([undefined, undefined]);
     expect([C['account.help'], C['account.terms'], C['account.privacy'], C['account.sign_out'], C['account.delete']]).toEqual(['Help & Support', 'Terms of Service', 'Privacy Policy', 'Log out', 'Delete account']);
     expect([C['account.delete_page.what'], C['account.delete_page.window'], C['account.delete_page.failed'], C['account.delete_page.keep']])
       .toEqual(['This deletes your profile and Tracked Lots.', "Log back in within 30 days to keep it. After that it can't be undone.", "We couldn't delete your account. Try again.", 'Keep my account']);

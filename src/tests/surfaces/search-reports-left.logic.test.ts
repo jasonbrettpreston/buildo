@@ -81,13 +81,16 @@ describe('A.6 (b): the new state binds exactly the three served values', () => {
       expect(JSON.stringify(line)).not.toMatch(/reportsUsed|reportsLimitReached/);
     }
   });
-  it('the line sits under the box: right after the pill, before the legal line and the chips', () => {
-    const order = (g: Json): string[] => nodesOf(g.props).map((n) => n.props?.testID).filter((t): t is string => typeof t === 'string');
-    for (const target of ['mobile', 'web']) {
-      const o = order(rj(`${GOLD}/reports_left.${target}.json`));
-      expect(o.indexOf(TESTID)).toBeGreaterThan(o.indexOf('parcel-search-input'));
-      if (target === 'mobile') expect(o.indexOf(TESTID)).toBeLessThan(o.indexOf('parcel-search-legal'));
-    }
+  // task-523 C1 (dated 2026-12-07; RR-0896 (3)(b), "the 9 of 10 reports needs to more to the bottom of the page above the This is an estimate - within a
+  // bubble"; mock search.html:149-150). Prior title kept as text: "the line sits under the box: right after the pill, before the legal line and the chips".
+  it('the pill sits at the bottom: on mobile after the scroll and directly before the legal line; on web the last child of the column', () => {
+    const kids = (n: Json): Json[] => ((n.children ?? []) as Json[]).filter((c) => c && typeof c === 'object' && 'component' in c);
+    const idOf = (n: Json): string => String(n.props?.testID ?? n.props?.key);
+    const m = rj(`${GOLD}/reports_left.mobile.json`).props as Json;
+    expect(kids(m).map(idOf)).toEqual(['scroll', TESTID, 'parcel-search-legal']);
+    const w = rj(`${GOLD}/reports_left.web.json`).props as Json;
+    const col = nodesOf(w).find((n) => n.props?.testID === 'parcel-search-column') as Json;
+    expect(kids(col).map(idOf).at(-1)).toBe(TESTID);
   });
 });
 

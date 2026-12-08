@@ -64,6 +64,7 @@ module.exports = {
       boxShadow: {
         'report-card': '0 10px 28px -6px rgba(70,50,20,0.10)',
         // task-474: twins of --shadow-report-small (--sh-1) and --shadow-report-deep (--sh-3), the main layer of each (one shadow in React Native).
+        // task-523 C1 (dated 2026-12-07): report-small is now drawn by the closed search box (mock search.html:41 sh-1), so the box carries a shadow from its first render.
         'report-small': '0 1px 2px rgba(70,50,20,0.06)',
         'report-deep': '0 24px 64px -12px rgba(70,50,20,0.22)',
       },

@@ -1,0 +1,40 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+Size bound: 188000 (RR-0920)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T03:41:14.441Z file_sha256=1ecb10d5172cbd382a6daec3b72ddfd5b0b10d0124343ae69d5f096ec124f264 prompt_sha256=5a74c5f48e00ae39480fa3e1a11063327896f99b6b6c675e5efd3630e3e8e20f
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcphone523/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 7791 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 16130 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 23964 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 32209 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 39942 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 48372 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 56698 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 64644 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 72829 chars, answer 0 chars, 135s
+[deepseek-review] deepseek-reasoner working… reasoning 80613 chars, answer 0 chars, 150s
+[deepseek-review] deepseek-reasoner working… reasoning 88422 chars, answer 0 chars, 165s
+[deepseek-review] deepseek-reasoner working… reasoning 95884 chars, answer 0 chars, 180s
+[deepseek-review] deepseek-reasoner working… reasoning 103650 chars, answer 0 chars, 195s
+[deepseek-review] deepseek-reasoner working… reasoning 111258 chars, answer 0 chars, 210s
+[deepseek-review] deepseek-reasoner working… reasoning 118658 chars, answer 0 chars, 225s
+[deepseek-review] deepseek-reasoner working… reasoning 126103 chars, answer 0 chars, 240s
+[deepseek-review] deepseek-reasoner working… reasoning 133742 chars, answer 0 chars, 255s
+[deepseek-review] deepseek-reasoner working… reasoning 141271 chars, answer 0 chars, 270s
+[deepseek-review] deepseek-reasoner working… reasoning 149250 chars, answer 0 chars, 285s
+[deepseek-review] deepseek-reasoner working… reasoning 156748 chars, answer 0 chars, 300s
+DEFER severity=MED — `mobile/app/(app)/parcel-tool/account.tsx` "if (tracked.isError) logTrackedReadFailure(tracked.error, 'account tracked count read');" — the tracked read answers 403 for an account outside trial, active, past_due and admin_managed (AC #7), so every Account visit by a no_plan, expired or cancelled user captures a Sentry exception for an expected authorization outcome — gate the log on the plan kinds (kind 'plan' or 'plan_only'), or skip an error whose status is 403 — rationale: an expected state reported as an exception will bury real tracked-read failures and spend Sentry quota, and the blast radius is the Account tab only.
+
+DEFER severity=MED — `mobile/app/(app)/parcel-tool/account.tsx` "email: typeof email === 'string' && email !== '' ? email : null," — the screen supplies the session email for every kind, so the PROFILE section and its Email row draw in the loading and failed states, while `mobile/__tests__/fixtures/account.situations.json` pins "email": null for loading and failed, so no committed golden describes the tree the screen actually draws in those two states (AC #7 says loading and failed are unchanged) — gate the flag on the kind so loading and failed draw none, or set the fixture email for those two states and regenerate their goldens — rationale: the situation the mount builds and the situation every golden pins now disagree, so the loading and failed goldens no longer lock the screen.
+
+DEFER severity=MED — `mobile/src/components/surfaces/AccountBinding.tsx` "screen: L.screen, scroll: L.scroll, column: L.accountColumn, bottomPadding: LOT_MAP_BOTTOM_PADDING, maxWidth: SEARCH_MAX_WIDTH," — STYLES is one table shared by both mounts of mobile_parcel_account (the fixture comment: "the Account tab and the Delete account page, two mounts of one surface"), so the Delete account page (confirm, delete_failed) also moves from L.column to L.accountColumn (gap 32, 16 sides, 24 top) and its notice, via "error: { box: L.accountNoticeError, icon: L.noticeIcon, ...", loses the shared mt-3 and gains -mb-[8px] — give the payment-failed banner its own notice box and keep L.column for the confirm kinds, or record the delete page's spacing as a named departure — rationale: delete-account.tsx is not on the Files line and no ruling covers its column or failed-notice spacing.
+
+DEFER severity=LOW — `mobile/src/components/surfaces/AccountBinding.tsx` "}, { route: DELETE_ACCOUNT_ROUTE, go: s.deleting === true ? null : 'go', email: s.email ?? null }, STYLES);" — nothing in pageProps reads values.email: the Email row is a {derived: 'email'} ref resolved from accountData, and the new RowValue union has no value-name variant, so the value entry (and the 'email' added to ACCOUNT_VALUE_NAMES) is dead unless the S-page arm of surface-validate.mjs requires the declaration, which I cannot see — drop the value entry and keep the closed-list entry only if the validator demands it — rationale: dead data carried on every Account render plus a closed list naming something no row can reference.
+
+NIT — `mobile/src/components/surfaces/AccountBinding.tsx` "period_end: planned && s.resetsOnDisplay !== null, reports_used: planned && s.reportsUsed !== null && s.reportsLimit !== null," — unlike email and tracked, which coerce undefined with "?? null", these two flags test only against null, so an undefined value (a partial spread from a future caller of accountProps) would draw the row with an empty value instead of leaving it out — use the same "(s.resetsOnDisplay ?? null) !== null" form for both — rationale: the required field on AccountSituation keeps it unreachable today, but the inconsistent guard is the kind that breaks the next time the type is loosened.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  306523ms (306.5s)
+📊 Tokens — total: 97014, input: 54039, output: 42975, reasoning: 42073
