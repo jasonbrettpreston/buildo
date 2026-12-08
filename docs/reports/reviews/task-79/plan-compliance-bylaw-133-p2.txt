@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T17:24:49.027Z file_sha256=16df6621e6b4dc87d2ec29f0990e6a1a2a8121fd6405720302f514b9f8b6ee1c prompt_sha256=25376dd98f093592b9a0803c9b47dbae9cf0896213326b602f5e87119e6e70a3
+🔍 Lens review of docs/reports/reviews/task-79/in-plan-compliance-bylaw-133-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0938 "yes the lanesuite suite pricing in option 6 is the same - let's do them both." — PLAN-79-v3 §2 "Option 6 (Q1): no laneway line, because no laneway type or Layer 3 row exists (building-types.json:4-10; MB-107 held to 2027-01-14, MCBYLAWS-QUEUE.md:990-992; RR-0060)." — the ruling orders the Option 5 and Option 6 lines together; the plan delivers six garden lines only and defers the laneway lines to MB-107, resting on RR-0060 (2026-11-15) which predates RR-0938 (2026-12-08) — build the six laneway lines where the type and row exist, or obtain and record a dated operator hold that supersedes RR-0938 before lock.
+
+BUG severity=HIGH — RR-0944 "for renovations - we have back, back and up, expand envelope, gut job, basement reno and basement underpinning - (disregard new basement) - 6 cost to builds" — PLAN-79-v3 §3 "If Q2 is no, the Back line is left out of this card. Part R is then five lines, and Back waits for an engine card" — the ruling fixes six cost lines unconditionally; the plan makes one of the six conditional on an unanswered question and may ship five — land all six as ruled, taking whatever catalogue row the Back line needs inside this card or a ruled successor with the six preserved.
+
+BUG severity=HIGH — AC #3 "`write_scope` declared in the brief" / "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — PLAN-79-v3 §8 "writes the Description and the Files line" — the plan carries a prose Files line and no write_scope front-matter block, so the declared write scope cannot be checked against the diff — add the front-matter write_scope block to the brief and derive the Files line from it.
+
+DEFER severity=MED — m.69 "Report-field totality: output ⇄ registry ⇄ rendered." — PLAN-79-v3 §10 "This card closes no row: it adds no binding." — the plan creates 16 engine outputs whose tiles still read "no field yet", so produced output has no registry or rendered counterpart until task-277 lands — name each of the 16 ids as a pending registry row with its owner (task-277, task-135, task-138) in §10.
+
+DEFER severity=LOW — m.515 "McIncrement (MCINC-8): one ID ledger" — PLAN-79-v3 §0 "Ids (claimed): migration 343 and prereg round-262. task-97 holds 342, round-260 and round-261." — the ids are claimed, not allocated through the ledger, while task-97 holds the adjacent 342 and could take 343 before this lane lands — allocate at O1 through the ledger check before the file is written.
+
+MET — RR-0934 — PLAN-79-v3 §0 "Rates are read live at each step run (compute-parcel-cost-estimates.js:92-98)" — the rate in force is read at each open, never a copy or earlier capture.
+
+MET — RR-0937 — PLAN-79-v3 §0 "House: Max Build Size" = main_gfa_with_suite_sqm and "Garden suite: Max Build Size" = suite_gfa_sqm — field names validated against draft v3, and §12 "The house-plus-suite total (RR-0937)" is not built.
+
+MET — RR-0940 — PLAN-79-v3 §12 "The Option 8 sixplex inner block and cost (RR-0940)" — Option 7 is in (§3) and Option 8 waits.
+
+MET — RR-0942 — PLAN-79-v3 §3 "Part R: Option 7, six lines (RR-0944; joined from task-208)" — the join is carried.
+
+MET — RR-0943 — PLAN-79-v3 §0 "The J10 capture and the sameness check are deferred (RR-0943); nothing here feeds or needs them" — the deferred test is not built.
+
+MET — RR-0477 — PLAN-79-v3 §9 "It rides a new card pair, created by the orchestrator at O1" — the migration step is on its own DB cards, not batched into this one.
+
+MET — m.71 — PLAN-79-v3 §5 "report-page.json is not edited, and no page key moves" — no live report column moves before its shadow.
+
+MET — m.45 — PLAN-79-v3 §0 "a line with no parcel_cost_lines row states no_rate_line (:510-514)" — absent rows state, they do not fail.
+
+REJECT — m.67 — that the plan edits docs/specs/01-pipeline/88_parcel_cost_model.md, the owner spec the rule names — the rule's arm is "no Spec 88 file in a Phase 3 diff" and this card is not Phase 3, while RR-0934 "update the spec itself as well" requires the dated note.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 4
+Rules met: m.45, m.67, m.71
+
+---
+⏱  50223ms (50.2s)
+📊 Tokens — total: 49192, input: 37895, output: 11297, reasoning: 10114

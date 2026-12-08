@@ -6,10 +6,11 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-07T21:08:00Z'
-updated_date: '2026-12-07T22:07:00Z'
+updated_date: '2026-12-08T17:43:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
+  - PLAN-IN-REVIEW
 milestone: m-3
 dependencies: []
 priority: high

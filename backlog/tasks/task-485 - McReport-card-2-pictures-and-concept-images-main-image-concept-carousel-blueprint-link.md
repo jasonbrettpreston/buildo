@@ -6,11 +6,12 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-08T03:28:00Z'
+updated_date: '2026-12-08T17:43:00Z'
 labels:
   - McFrontend
   - R03
   - LANE-REPORT
+  - PLAN-NEEDS-REFRESH
 milestone: m-3
 dependencies:
   - TASK-502

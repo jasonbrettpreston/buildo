@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T17:24:49.039Z file_sha256=27ae2286808e4fee6f0d24e7f8a119cb7cd993eeb5eedc7508bbb980107f9986 prompt_sha256=5e0cd600309d63d6682afb03a2aad16e1b8970e955b36ad85b81828a674411c3
+🔍 Lens review of docs/reports/reviews/task-79/in-plan-compliance-inc-5.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0938 "yes the lanesuite suite pricing in option 6 is the same - let's do them both." — plan §2 "Option 6 (Q1): no laneway line, because no laneway type or Layer 3 row exists" — the ruling names Option 6 laneway pricing in this card, the plan drops it to Q1 and MB-107 — add the Option 6 laneway line definitions and migration rows, or record a new dated operator ruling superseding RR-0938.
+BUG severity=HIGH — doc-7 GS-HC/GS-SC deliverer "| GS-HC | House: Cost to Build | main | NOT-BUILT | 5.6 | NOT BUILT |" — plan "so this card closes no element on its own" — the spec assigns GS-HC and GS-SC to 5.6, the plan moves the close to task-277 with an O1 card note and no pasted ruling reassigns it — make 5.6 land the cost box binding, or record a dated ruling that changes doc-7's deliverer column.
+BUG severity=HIGH — RR-0944 "the six costs of RR-0944: back, back and up, expand envelope, gut job, basement renovation, basement underpinning; no new-basement line." — plan §3 "If Q2 is no, the Back line is left out of this card. Part R is then five lines" — the ruling names Back as one of the six, the plan makes it conditional and can ship five — resolve Q2 inside the card (price Back on the stored reno_back_gfa_m2) and keep six lines.
+DEFER severity=MED — doc-7 scenarios "cards detached_house_garden_suite detached_houseplex_garden_suite" — plan Part A "scenario:house_with_secondary_suite_garden_suite/main_gfa_with_suite_sqm | FB | high" — adds two lines, migration rows and tests for a third garden-suite type the spec's scenario list does not name — cite the ruling that adds that type, or leave the two lines out.
+DEFER severity=MED — doc-7 scenario scope "Garden suite add-on (Option 5 of the current report: the ruled face of four tiles, MORNING-DECISIONS.md:235)" — plan §4 "No card owns these lines today ... the line definition moves here" — Part H's four Options 3 and 4 roof-form lines rest on a grounder answer and RR-0631, neither pasted, and doc-7 names no such lines — cite the pasted ruling, or put Part H on its own card.
+DEFER severity=MED — AC #3 "`write_scope` declared in the brief ... The brief file opens with a front-matter block" — plan §8 O1 "writes the Description and the Files line" — no write_scope front-matter is declared anywhere in the plan — add the write_scope block to the O1 brief.
+DEFER severity=MED — AC #7 "OUTPUT panel record committed with the work ... is committed with the work (R-KM)." — plan §8 "Then: the station on C4, the output review (one part), a separate grounder, close BUILT. No push." — no commit carries the OUTPUT panel record, C1 to C4 name other subjects — name the commit that carries the panel record with the work.
+MET — RR-0937 — plan §2 — house prices main_gfa_with_suite_sqm and suite prices suite_gfa_sqm, and no house-plus-suite total line is built.
+MET — RR-0934 — plan §0 — rates are read live from archetype_cost_rates at each step run (compute-parcel-cost-estimates.js:92-98), not from a copied table.
+MET — RR-0942 — plan §1, §3 — task-208's Option 7 lines are joined into task-79 as the RR-0944 six.
+MET — RR-0477 — plan §9 — migration 343 is written and not applied, and the db-rehearsal and db-go cards are created at O1.
+MET — RR-0794 — plan §0 — field names and inner blocks are validated against draft v3 (B-current.html:1345-1347, :1756-1758).
+MET — doc-7 "report-page.json has no section for them" — plan §5 — report-page.json is not edited and a new lock keeps any page part from binding parcels:parcel_cost_menu.
+MET — RR-0544 — plan header "type build; parts A, R, H" — A, R and H share one file, one migration and one review part.
+MET — AC #1 — plan §8 C1 — prereg-MB-94-2.json is committed alone with the task file.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 7
+Rules met: none
+
+---
+⏱  81046ms (81.0s)
+📊 Tokens — total: 34723, input: 15336, output: 19387, reasoning: 18306

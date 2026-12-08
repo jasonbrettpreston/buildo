@@ -4,10 +4,11 @@ title: 'The summary section: the This-lot box and the phone options sheet'
 status: LATER
 assignee: []
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-08T03:12:00Z'
+updated_date: '2026-12-08T17:43:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
+  - PLAN-NEEDS-REFRESH
 milestone: m-3
 dependencies:
   - TASK-518

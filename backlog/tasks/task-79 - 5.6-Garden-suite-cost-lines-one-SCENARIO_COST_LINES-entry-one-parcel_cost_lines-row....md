@@ -3,11 +3,11 @@ id: TASK-79
 title: >-
   5.6 Garden-suite cost lines: one SCENARIO_COST_LINES entry + one
   parcel_cost_lines row...
-status: LATER
+status: RUNNING
 assignee:
-  - '@lane'
+  - '@lane-mcrecords79'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T17:23:00Z'
+updated_date: '2026-12-08T19:12:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -37,6 +37,21 @@ references:
   - >-
     ~/Buildo-scratch/lanes-20261117/inc-plan/5/BUILD-PASS.md#L1
     sha256=1f5e65442637
+  - docs/reports/reviews/task-79/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-79/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-79/seat-integration-1.md
+  - docs/reports/reviews/task-79/seat-reality-check-1.md
+  - docs/reports/reviews/task-79/seat-regression-1.md
+  - compliance:bylaw-133 docs/specs/01-pipeline/133_bylaw_handbook.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-5 backlog/docs/increments/doc-7 - Increment-5-requirements.md
+  - >-
+    compliance:ms-5 backlog/milestones/m-6 -
+    increment-5-garden-suite-add-on-[5].md
 documentation:
   - backlog/docs/increments/doc-7 - Increment-5-requirements.md
 priority: high
@@ -95,7 +110,7 @@ Files: backlog/tasks/task-79 - 5.6-Garden-suite-cost-lines-one-SCENARIO_COST_LIN
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-# PLAN-79-v3 (task-79, joined task-208 by RR-0942; lane mcrecords79; type build; parts A, R, H)
+# PLAN-79-v5 (task-79, joined task-208 by RR-0942; lane mcrecords79; type build; parts A, R, H)
 Planner, read-only, 2026-12-08. Cites read at board head c9c680ebe (code and specs are unchanged since cbfee7ba1; only card files moved). No database run. Execution provider: claude. The spec text is task-526's, not this card's. v3 changes v2 for RR-0943 (no capture or sameness check now), RR-0944 (the six Option 7 costs) and the claimed ids (migration 343, round-262).
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
@@ -105,13 +120,13 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - Part A: Option 5, the garden-suite lines (RR-0932, RR-0937, RR-0938).
 - Part R: Option 7, the renovation lines (RR-0940; RR-0942 "1. yes" joins task-208; RR-0944 sets the six).
 - Part H: the other-roof-form lines of the Options 3 and 4 inner block (RR-0940; RR-0631).
-- Option 6 waits on Q1. Option 8 waits (RR-0940).
+- Option 6 waits for MB-107. Option 8 waits (RR-0940).
 - task-277 owns the open-time pricing and every report binding; neither is planned here.
 - task-526 owns the P9 spec text.
 - The J10 capture and the sameness check are deferred (RR-0943); nothing here feeds or needs them.
 - The one standard (grounder Sonnet-Rule-COSTSET answer 4):
 - a line is one SCENARIO_COST_LINES entry (scripts/lib/parcel-cost.js:398-405) plus one parcel_cost_lines row (the 298 and 317 migration form);
-- the price is computed at each open by lineCost (:248, exported :578) with premium 1 (:481), on the live archetype_cost_rates row, and is never stored (P9, doc-16:38, RR-0934).
+- the price is computed at each open by lineCost (:248, exported :578) with premium 1 (:481), on the live archetype_cost_rates row, and the page price is not stored (P9, doc-16:38, RR-0934); the cost step still writes the 16 lines into the per-lot parcel_cost_menu as it does the 5 scenario lines now, read by no page (the section 5 lock); retiring that store is MB-94 (task-217, MCBYLAWS-QUEUE.md:688).
 - Two lines on one building type are allowed: detached_house has three (:400-401).
 - Engine behaviour:
 - a stored row is read as `${building_type}/${field_id}` (:482-483);
@@ -126,14 +141,14 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - Part R rows:
 - The renovation types are at building-types.json:12-93. RR-0944 sets the six costs: "back, back and up, expand envelope, gut job, basement reno and basement underpinning - (disregard new basement)".
 - The stored rows (layer3-catalogue.json):
-  - reno_back_gfa_m2 (:343) = reno_back_footprint_m2 × reno_back_storeys. The back extension alone, with no FSI room or envelope room cap (renovation.js:86-88).
-  - reno_addition_gfa_m2 (:348) = min(reno_up_gfa_m2 + reno_back_gfa_m2; reno_fsi_room_m2; reno_envelope_room_m2). Back and up, capped (renovation.js:89-93).
-  - reno_expand_gain_m2 on renovation_expand.
-  - reno_existing_gfa_m2 on renovation_interior.
-  - reno_basement_finish_m2 on renovation_basement_finish.
-  - reno_basement_underpinned_m2 on renovation_basement_underpinned. This is the existing basement's livable area (ex_footprint_m2 × the livable share × has_basement), not only the new depth.
+- reno_back_gfa_m2 (:343) = reno_back_footprint_m2 × reno_back_storeys. The back extension alone, with no FSI room or envelope room cap (renovation.js:86-88).
+- reno_addition_gfa_m2 (:348) = min(reno_up_gfa_m2 + reno_back_gfa_m2; reno_fsi_room_m2; reno_envelope_room_m2). Back and up, capped (renovation.js:89-93).
+- reno_expand_gain_m2 on renovation_expand.
+- reno_existing_gfa_m2 on renovation_interior.
+- reno_basement_finish_m2 on renovation_basement_finish.
+- reno_basement_underpinned_m2 on renovation_basement_underpinned. This is the existing basement's livable area (ex_footprint_m2 × the livable share × has_basement), not only the new depth.
 - Naming: draft v3 draws one block, "Addition (Back/Up)" (B-current.html:1412-1520). The picture tuner names "Addition - Back and Up", "Basement renovation (No underpinning)", "Basement (Underpinning)", "Gut job" and "Expand Full Envelope" (RR-0836). Back alone first appears in RR-0944.
-- Rates (migration 205): ADD 4,306 (:37), INT 3,229, BAS 753 and BAS_UNDERPIN 1,615 (:31-34). The legacy mapping is in migration 248:43-55: addition ADD medium, gut INT low, basement BAS medium, basement_underpin BAS_UNDERPIN medium.
+- Rates (migration 205): BAS_UNDERPIN 1,615 (:34), BAS 753 (:35), INT 3,229 (:36), ADD 4,306 (:37). The legacy mapping is in migration 248:43-55: addition ADD medium, gut INT low, basement BAS medium, basement_underpin BAS_UNDERPIN medium.
 - The renovation rows exist only where an owner record exists (ST-4, MCBYLAWS-QUEUE.md:92). Today the step reads no owner entry, so no lot has them (PLAN-97-v1 §0, §3).
 - Part H rows:
 - gfa_flat_m2 and gfa_pitched_m2 are stored for detached_house, detached_houseplex and house_with_secondary_suite (layer3-catalogue.json:247, :279).
@@ -142,6 +157,7 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - Option 8's inner block (:1548, sixplex) waits (RR-0940).
 - Rate table and the older lines:
 - Rates are read live at each step run (compute-parcel-cost-estimates.js:92-98). LANE_GARDEN is 5,382 (205:29). FB is 4,844. HOUSEPLEX was added by 298.
+- Rate check (RR-0934): migrations/*.sql writers of archetype_cost_rates are 205 (all rows: LANE_GARDEN 5,382 at :29, BAS_UNDERPIN 1,615, BAS 753, INT 3,229, ADD 4,306) and 298 (HOUSEPLEX 4,306); 209 and 227 only name it; no later migration writes it, the step reads it live at each run (scripts/lib/compute/compute-parcel-cost-estimates.js:92-98), and the MB-90 refresh (task-146) is unbuilt; the live dev rows were not read (no database: UNVERIFIED).
 - RATE_CONFIDENCE (:426) names FB and HOUSEPLEX only. Every new archetype carries null: no FE-06 word is cited, and "Med-High" is not in the enum (report-tree.schema.json:135).
 - The older stored lines are PARCEL_COST_LINES (:94-108): garden_suite on max_garden_suite_gfa_sqm and laneway_suite on max_laneway_suite_gfa_sqm (:104-105), premium included (:237-249), stored per lot. They are declared at report-v2.decl.json:2220 and :2230 (source parcels:parcel_cost_menu, generated).
 - No report-page.json part binds a cost-menu field. A value part must match exactly one declared name (src/lib/surfaces/report/core.ts:678).
@@ -161,6 +177,10 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - RR-0942: "1. yes" (join task-208's Option 7 lines into task-79).
 - RR-0944: "for renovations - we have back, back and up, expand envelope, gut job, basement reno and basement underpinning - (disregard new basement) - 6 cost to builds".
 - RR-0943: "We don't need this test or testing right now - validate later? should be straight forward - I can see teh sq footage".
+- RR-0631 (2026-11-30): "yes engine price both - for sure - all options and options within options".
+- The 2026-11-15 hold (MORNING-DECISIONS.md:339): "I think we hold on the laneway suite - but I think we still provides it as a scenario in the report" then "a".
+- MB-107 (MCBYLAWS-QUEUE.md:992): "Nothing is built before 2027-01-14 (date unchanged, operator-set)".
+- Where the rulings are (MORNING-DECISIONS.md): RR-0932 :4852, RR-0934 :4874, RR-0937 :4891, RR-0938 :4896, RR-0940 :4908, RR-0942 :4917, RR-0943 :4922, RR-0944 :4930, RR-0631 :3230, RR-0794 :4170, the Option 6 hold :339.
 - MB-94 note 2026-11-12 (MCBYLAWS-QUEUE.md, MB-86 row): "Later scenarios (garden / laneway, renovation) get their line when their increment closes, never before their rows exist."
 - Increments 3 to 6 are closed; push 6 landed 2026-11-18 (MORNING-DECISIONS.md:983).
 - M-67 (69a:127): Layer 3 produces sizes only.
@@ -175,31 +195,32 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 | scenario:detached_houseplex_garden_suite/suite_gfa_sqm | LANE_GARDEN | high |
 | scenario:house_with_secondary_suite_garden_suite/main_gfa_with_suite_sqm | FB | high |
 | scenario:house_with_secondary_suite_garden_suite/suite_gfa_sqm | LANE_GARDEN | high |
-- The bases follow 298:40-43, 317, and 248:47 (garden_suite, LANE_GARDEN, high).
+- Precedent: garden_suite LANE_GARDEN high (248:47), the suite house FB high (317:19), the houseplex HOUSEPLEX low (298:43). The planner's own choices, not precedent: the houseplex garden house low and the suite-house roof forms FB high.
 - No line is built for gfa_max_m2 or main_gfa_without_suite_sqm of an add-on type, and none for the house-plus-suite total (RR-0937).
-- Option 6 (Q1): no laneway line, because no laneway type or Layer 3 row exists (building-types.json:4-10; MB-107 held to 2027-01-14, MCBYLAWS-QUEUE.md:990-992; RR-0060). Option 6 is covered by task-526's P9 note and by the §5 lock. Its lines are owed to MB-107 (§8).
+- Option 6: no laneway line, because no laneway type or Layer 3 row exists (building-types.json:4-10) and the operator holds MB-107 to 2027-01-14 (MCBYLAWS-QUEUE.md:990-996); RR-0938 is met by the section 5 lock on both stored paths, and the lines are owed at MB-107 build. Pending: if he reads RR-0938 as ordering the laneway type built now, that reverses the MB-107 hold and is his word.
 
 ## 3. Part R: Option 7, six lines (RR-0944; joined from task-208)
 | RR-0944 cost | id | archetype | base | priced field (what the price covers) |
 |---|---|---|---|---|
-| Back | scenario:renovation_addition/reno_back_gfa_m2 | ADD | medium | the back extension alone (back footprint × back storeys); NOT capped by FSI room or envelope room (Q2) |
+| Back | scenario:renovation_addition/reno_back_gfa_m2 | ADD | medium | the back extension alone (back footprint × back storeys); NOT capped by FSI room or envelope room (the Spec 88 note says so) |
 | Back and up | scenario:renovation_addition/reno_addition_gfa_m2 | ADD | medium | the added floor area of back plus up, capped by FSI room and envelope room; not reno_total_after_m2 |
 | Expand envelope | scenario:renovation_expand/reno_expand_gain_m2 | ADD | medium | the gain to the envelope |
 | Gut job | scenario:renovation_interior/reno_existing_gfa_m2 | INT | low | the whole existing floor area (envelope unchanged) |
 | Basement renovation (no underpinning) | scenario:renovation_basement_finish/reno_basement_finish_m2 | BAS | medium | the livable area of the unfinished basement |
-| Basement underpinning | scenario:renovation_basement_underpinned/reno_basement_underpinned_m2 | BAS_UNDERPIN | medium | the livable area of the existing basement (the whole lowered area, not only the depth gained) |
+| Basement underpinning | scenario:renovation_basement_underpinned/reno_basement_underpinned_m2 | BAS_UNDERPIN | medium | the livable area of the existing basement (the whole lowered area, footprint x livable share x has_basement) |
 
 - No line names renovation_basement_new (RR-0944 "disregard new basement"). Its stored rows, if any, are priced by no line.
-- The archetypes and bases follow the legacy mapping (248:43-55). The rates exist (205); no new rate row.
-- What the stored rows cannot support: a capped back-only figure. reno_back_gfa_m2 carries no FSI or envelope cap; only the back-and-up total is capped (layer3-catalogue.json:343, :348; renovation.js:86-93). Q2 asks whether Back is priced on it as stored.
-- If Q2 is no, the Back line is left out of this card. Part R is then five lines, and Back waits for an engine card that adds a capped back row (min(reno_back_gfa_m2; reno_fsi_room_m2; reno_envelope_room_m2)). A catalogue row is a layer23 seed change and does not belong here.
+- Back and up, gut, basement finish and underpinning follow the legacy mapping (248:43-55); Back and Expand envelope are the planner's choice of ADD medium, following the addition line. The rates exist (205); no new rate row.
+- What the stored rows cannot support: a capped back-only figure. reno_back_gfa_m2 carries no FSI or envelope cap; only the back-and-up total is capped (layer3-catalogue.json:343, :348; renovation.js:86-93).
+- Back is priced on reno_back_gfa_m2 as stored. The Spec 88 note says it is the back extension before the FSI-room and envelope-room caps that Back and up carries, so where a cap binds the Back price is above what Back and up shows, and task-277 shows Back with its own size. Part R is six lines.
+- The Spec 88 note also says Expand envelope prices reno_expand_gain_m2 (= reno_envelope_room_m2, no FSI cap, renovation.js:122), which is never below Back and up (min of raw, FSI room, envelope room, renovation.js:93); Back and Expand envelope are priced before the limits Back and up carries.
 - Owner records:
 - No lot shows a renovation cost until task-97's owner record exists. The order is task-97, then its DB cards task-100 (J6 rehearsal) and task-163 (dev GO), then task-277 prices the record's size at open.
 - Until then no renovation row exists on any lot, so every R line states no_area_row.
 - Nothing is pulled forward: increment 6 is closed, and task-97 is not added to task-277's dependencies (grounder answer 2).
-- What the tests plant (§6): synthetic stored renovation rows, the shape an owner record will produce (building_type, field_id, status, value, reason, flags, content_sha). No owner input and no task-97 code is used, and no database is touched.
+- What the tests plant (§6): synthetic stored renovation rows, the shape an owner record will produce (building_type, field_id, status, value, reason, flags, content_sha), built by the file own row() builder (parcel-cost-scenario.logic.test.ts:46-49); src/tests/factories.ts has no Layer 3 row builder and none is added. No owner input and no task-97 code is used, and no database is touched.
 
-## 4. Part H: other roof form, four lines (ruling: it belongs here now)
+## 4. Part H: other roof form, four lines (grounder recommendation COSTSET answers 1 and 4, standing under RR-0359; operator words RR-0631 and RR-0794)
 | id | archetype | base |
 |---|---|---|
 | scenario:detached_houseplex/gfa_flat_m2 | HOUSEPLEX | low |
@@ -210,7 +231,7 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - The standard puts every new line definition on task-79 (grounder answers 1 and 4).
 - No card owns these lines today. task-277's 2026-12-04 note owns the block's price and display, and the line definition moves here.
 - Increments 3 and 4 are closed, so the rows exist on the cohort, which meets the MB-94 note's condition.
-- Approved draft v3 draws a Cost to Build in both inner blocks (RR-0794). RR-0631 asks the engine to price "all options and options within options".
+- Approved draft v3 draws a Cost to Build in both inner blocks (RR-0794). RR-0631's words are 'yes engine price both - for sure - all options and options within options'; that the other roof form block is an option within an option is the orchestrator's Reading, not a ruling. Option 4's pair is the planner's extension (inner block B-current.html:1298).
 - It shares the file, the migration and the 29-report move with A and R, so joining saves a second migration (RR-0544).
 - Which form is "the other" is read at open from the stored headline (fitted_family.headline_pairing, task-277's note). Both forms are defined.
 - Option 4's pair is included because its inner block is the suite house (:1298). The grounder named only the houseplex pair.
@@ -222,13 +243,14 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - New lock in src/tests/parcel-cost-scenario.logic.test.ts:
 - no report-page.json part with `field` names a report-v2.decl.json field whose source is parcels:parcel_cost_menu;
 - green today; red on a planted {field:'total'} and a planted {field:'area'};
-- its laneway half follows Q3.
+- it covers both the garden_suite and laneway_suite stored lines (report-v2.decl.json:2220 and :2230), green today because no report-page part binds either.
+- The stored laneway estimate is retired: RR-0938 and RR-0934, both later than the 2026-11-15 'a' reading, retire it, so R+23 shows the scenario card with no number until MB-107. Pending: if he wants the stored laneway estimate kept in See details as 'a' said, that reverses RR-0938 and RR-0934 for that line and is his word.
 - report-page.json is not edited, and no page key moves.
 - Not added (RR-0937 item 3): the two stale-rate tests.
 
 ## 6. Tests first (commit C2 red, then C3 green; npm run test -- <named files>, never the whole suite)
 In src/tests/parcel-cost-scenario.logic.test.ts:
-- DB_ROWS gains the 16 rows (15 if Q2 is no). RATES gains LANE_GARDEN 5382, ADD 4306, INT 3229, BAS 753 and BAS_UNDERPIN 1615, each with adjustment 1 and base 100 (205).
+- DB_ROWS gains the 16 rows. RATES gains LANE_GARDEN 5382, ADD 4306, INT 3229, BAS 753 and BAS_UNDERPIN 1615, each with adjustment 1 and base 100 (205).
 - Part A:
 - G1: detached_house_garden_suite main_gfa_with_suite_sqm 200 m2 on FB is $968,800.00.
 - G2: suite_gfa_sqm 40 m2 on LANE_GARDEN is $215,280.00, rate_confidence null.
@@ -239,7 +261,7 @@ In src/tests/parcel-cost-scenario.logic.test.ts:
 - G7: premium 1.35 is ignored.
 - Part R (planted stored rows, §3):
 - R1: on one renovation_addition lot, plant reno_back_gfa_m2 30, reno_addition_gfa_m2 50 and reno_total_after_m2 200. Back is 30 m2 on ADD = $129,180.00. Back and up is 50 m2 = $215,300.00. reno_total_after_m2 is priced by no line.
-- R1b (only if Q2 is yes): with reno_back_gfa_m2 90 and reno_addition_gfa_m2 60 (a cap binds), Back prices 90 = $387,540.00. The test pins today's uncapped basis, which the Spec 88 note states.
+- R1b: with reno_back_gfa_m2 90 and reno_addition_gfa_m2 60 (a cap binds), Back prices 90 = $387,540.00. The test pins today's uncapped basis, which the Spec 88 note states.
 - R2: renovation_expand 80 m2 is $344,480.00.
 - R3: renovation_interior reno_existing_gfa_m2 150 m2 on INT is $484,350.00 (low band).
 - R4: renovation_basement_finish 60 m2 on BAS is $45,180.00.
@@ -255,32 +277,40 @@ In src/tests/parcel-cost-scenario.logic.test.ts:
 - Each new row names an archetype inserted by migration 205 or 298 (one live table).
 - The §5 lock.
 - The parity test reads 298, 317 and 343.
-- The "all five lines present" list becomes the full id list (21, or 20 if Q2 is no).
+- Structural lock: every SCENARIO_COST_LINES entry has id equal to scenario:<buildingType>/<fieldId>; the 21 ids are unique; each of the 16 new (buildingType, fieldId) pairs is a stored field: the renovation and roof-form pairs appear under that building_type in layer3-catalogue.json, and the garden pairs are the ids at building-types.json:171 and :174. The reshaped key test also pins 16 non-key lines per lot beside the 400.
+- The "all five lines present" list becomes the full id list (21) and its title reads "all lines present, each with a total or a non-empty reason" (regression#9). The "13 existing lines are untouched" test (:276) keeps PARCEL_COST_LINES length 13 and no scenario: id, and its last assertion becomes expect(ids).toHaveLength(21) and expect(ids.slice(0, 5)).toEqual([MAX, FLAT, PITCHED, HOUSEPLEX, SUITE]).
 - The key test is reshaped; src/tests/fixtures/cost/golden-25-cost-key.json stays byte-equal (the oracle is untouched):
 - "the key has 125 lines" stays, and "unpriced 53" stays.
-- "the engine produces exactly those lines" becomes: the engine's lines whose id is a key line equal the key exactly, and every other engine line is not_evaluated / no_area_row on all 25 lots, counted exactly 25 x 16 = 400 (25 x 15 = 375 if Q2 is no).
+- "the engine produces exactly those lines" becomes: the engine's lines whose id is a key line equal the key exactly, and every other engine line is not_evaluated / no_area_row on all 25 lots, counted exactly 25 x 16 = 400.
 - Every produced line is still checked. This departs from 43925bfee (which added key rows) because 400 rows carrying no number would add about 144,000 characters.
-- In src/tests/compute-parcel-cost-scenario.logic.test.ts, SCENARIO_ROWS (:32-38) gains the same rows (the :57 id-order pin).
+- Re-pins (named; red at C2, green at C3):
+- COST-9 (parcel-cost-scenario.logic.test.ts:144): refused 5 becomes 21 (one inherited refusal plus 20 no_area_row lines); gfa_computed_cost_missing stays 0.
+- status parity (parcel-cost-scenario.logic.test.ts:252): refused 2 becomes 18 (the flat area_not_priceable line, the suite no_area_row and 16 new no_area_row lines); priced 2, not_modelled 1, gfa_computed_cost_missing 1 stay.
+- In src/tests/compute-parcel-cost-scenario.logic.test.ts, SCENARIO_ROWS (:32-38) lists the 21 rows in the same order as the new SCENARIO_COST_LINES array (the :57 id-order pin compares in order), and the :150 count re-pins refused 3 to 19 (parcels 1, priced 1, at_least 1, exceed_coa 1, gfa_computed_cost_missing 0 stay).
 - Green by grep (any other red is a STOP): parcel-cost.logic, compute-parcel-cost-scenario.logic, steps/compute_parcel_cost_estimates/violations, control-panel.logic, cost-meta-no-logic-variables.logic, s4-empty-source-guard-real-descriptors.logic, report-page.logic and report-schema.
-- src/tests/db/pricing-tables.db.test.ts:94 pins 13 rows on a live DB. The lane reads it at C2. If it does not filter scenario ids, STOP for a note.
+- Read at plan: pricing-tables.db.test.ts:94, :149 and :155 pin 13 parcel_cost_lines rows and select every row (no scenario filter); migrations 298 and 317 already insert scenario rows there, so the pin is already out of step on a fully migrated test database (live-DB test, skipped without a database; not run here: UNVERIFIED). This card does not edit it; the section 9 rehearsal runs it on the test stack and any red there is that card finding, not a STOP here.
 
 ## 7. Build and generated outputs
-- parcel-cost.js: 16 entries (15 if Q2 is no) in SCENARIO_COST_LINES, grouped by part, with a comment citing increments 3 to 6, RR-0937, RR-0940, RR-0942 and RR-0944. The "Later scenarios add a line" comment is updated. RATE_CONFIDENCE is unchanged.
+- parcel-cost.js: 16 entries in SCENARIO_COST_LINES, grouped by part, with a comment citing increments 3 to 6, RR-0937, RR-0940, RR-0942 and RR-0944. The comment "Later scenarios add a line when their increment closes." (parcel-cost.js:403) is replaced by one that names RR-0937, RR-0940 and RR-0942, says renovation rows exist only with an owner record (task-97) and that laneway lines wait for MB-107. RATE_CONFIDENCE is unchanged.
 - migrations/343_mb86_scenario_cost_lines_inc5_inc6.sql, in the 317 form:
 - header with SPEC LINK Spec 88 §2.3 and §2.4 and this card's note, and "OPERATOR DB JOB. This file is committed, NOT applied by the lane. Until applied each new line states no_rate_line; it never halts the step";
-- SET LOCAL lock_timeout;
-- 16 rows (15 if Q2 is no), INSERT ... ON CONFLICT (id) DO NOTHING;
-- a comment-only DOWN;
-- scripts/validate-migrations.sh and scripts/check-migration-down-comments.sh run green.
+- SET LOCAL lock_timeout = '5s'; (the 317 value); the runner wraps one file in one transaction, so a timeout fails the whole file with nothing applied and the operator re-runs it;
+- 16 rows, INSERT ... ON CONFLICT (id) DO NOTHING;
+- a comment-only DOWN holding the DELETE FROM parcel_cost_lines WHERE id IN (the 16 ids), as 317 does; rollback order: delete the rows, then revert the code (an unknown parcel_cost_lines id halts the step, parcel-cost.js:437-439);
+- scripts/hooks/validate-migrations.sh, scripts/hooks/check-migration-down-comments.sh and scripts/validate-migration.js run green.
 - Spec 88: one dated note placed after :142 (the 2026-11-13 suite-line note; task-526 writes after :98, a different hunk). It says:
 - the lines, their archetypes and their priced fields;
-- Back's uncapped basis (if Q2 is yes);
+- Back's uncapped basis;
 - that no line prices a new basement (RR-0944);
 - that the page price is computed at open by task-277 and is not stored;
 - that the renovation lines price only an owner record's size;
 - that the laneway lines wait for MB-107.
+- Admin pages (no change made):
+- ParcelCostTool.tsx:112-120 lists every object menu key not in its label table, so after the next cost run each lot's admin menu shows 16 more rows, as it shows the 5 scenario rows now; no change is made there.
+- The admin pricing grid reads every parcel_cost_lines row with no scenario filter (control-panel.ts:517), so after 343 it shows and edits the 16 new rows as it does the 5 scenario rows; the LinesGrid.tsx:3 comment 'the 13 rows' is stale and left; no test pins a count.
 - Generated outputs (each --write is followed by its --check):
 - node scripts/analysis/report-fields.mjs writes the inventory pair (the parcel-cost.js sha line).
+- After node scripts/analysis/report-fields.mjs --write, any diff in the pair other than the parcel-cost.js sha line is a STOP (code-link.mjs:44 also reads parcel-cost.js). task-132 (LATER) lists the same pair: whichever of task-79 and task-132 folds second regenerates it from the post-first head, and the O1 note on task-132 says so.
 - The 29 step reports: node scripts/analysis/step-validate.mjs --step=<slug> --fast --write, one per report. Row 1 (migrations) moves once, from its value at launch (323, or 324 after task-97's 342). The compute_parcel_cost_estimates report may move its code-fingerprint row. Any other row moving is a STOP.
 - schema.ts, relations.ts, the report schema and the page goldens do not move.
 
@@ -288,22 +318,25 @@ In src/tests/parcel-cost-scenario.logic.test.ts:
 - O1, the orchestrator:
 - writes the Description and the Files line;
 - writes the dated notes:
-  - task-79: the stale lines ("captured by the J10 run"; "House-cost basis STILL OPEN" and "waits Q-5-COST"; "one row per garden type", now two; "closes GS-HC, GS-SC" and "element ids delivered", now the lines behind those tiles, which belong to task-277 and task-135/78) superseded; H and R added; R is the RR-0944 six.
-  - task-208: closed as joined when this plan is folded.
-  - task-277: the H and R lines are here; it corrects the o1 to o8 "task-214" rows in report-page.json.
-  - task-135: the GS-SC why text.
-  - task-138: the R lines are RR-0944's six; its "RA RI RB RE RF; UB excluded" title is superseded on cost.
-  - task-76: Q3.
-  - MB-107: Option 6 owed (Q1).
-- writes the MB-94 queue note;
+- task-79: the stale lines ("captured by the J10 run"; "House-cost basis STILL OPEN" and "waits Q-5-COST"; "one row per garden type", now two; "closes GS-HC, GS-SC" and "element ids delivered", now the lines behind those tiles, which belong to task-277 and task-135/78) superseded; H and R added; R is the RR-0944 six. Implementation Note (2) "Option 5 and Option 6 are done together: the house and the garden suite of Option 5, the house and the laneway suite of Option 6" is superseded: the Option 6 lines are owed at MB-107 build. Two more stale lines are superseded by RR-0943: the Description line "Estimate: GUESS 0.25 day + J10 already planned" and, in the "Stale in this card" paragraph, "(the capture stays for the cohort only, as the sameness check)". The capture and the sameness check are deferred, and task-207, task-214 and task-215 gain and need nothing from this card.
+- task-208: closed as joined when this plan is folded.
+- task-277: the H and R lines are here; it corrects the o1 to o8 "task-214" rows in report-page.json. It also says: show Back and Expand with their own size and a 'before limits' word where the engine records that a limit binds (renovation.js:96); that wording is task-277's page text; whether it can read that word from a stored row is UNVERIFIED; a capped back-only row is a later engine card, not built here. No operator question.
+- task-135: the GS-SC why text.
+- task-138: the R lines are RR-0944's six; its "RA RI RB RE RF; UB excluded" title is superseded on cost.
+- task-76: dated note: the stored laneway estimate is retired (RR-0938, RR-0934); R+23 shows the scenario card with no number until MB-107.
+- MB-107: dated note: Option 6 cost lines owed at its build; RR-0938 read as above.
+- writes the MB-94 queue note (the orchestrator's step; the queue file is protected and the lane does not edit it): a dated note under .cursor/MCBYLAWS-QUEUE.md:805: RR-0940 ('We should inlcude option 7 as well because the increment creating it is complete') and RR-0942 ('1. yes') release the six renovation lines; 'their rows exist' is read for renovation as the catalogued Layer 3 rows (increment 6 closed); the cost step writes 6 no_area_row entries per Layer 3 lot menu until task-97 lands, a churn the 2026-11-12 note avoided (the operator's words do not mention it; this is the orchestrator's reading);
 - creates the two DB cards (§9);
 - runs plan review.
-- C1: prereg-MB-94-2.json alone, with the task file.
+- Operator questions: none. The plan grounder (Sonnet-Rule-PG79) ruled the three open questions; the two Pending items are in §2 and §5.
+- C1: prereg-MB-94-2.json, the task file and docs/reports/panels/MB-94.json (the form of 0a045bb4d and affe11c7c, backlog-fold.mjs:231-241), never a loop round.
 - round-262; rules ["M-67"]; zero scorer moves (no file under scripts/seeds/bylaw or scripts/analysis/bylaw moves); the ids by part.
 - `docs(69a_mcbylaw_register): engine inputs prereg 2, the scenario cost lines of increments 3 to 6, committed alone with the task file (task-79)`
 - C2: the §6 tests, red, with red.out in the lane dir.
 - C3: parcel-cost.js, migration 343, the Spec 88 note, the inventory pair and the re-pins; green.out.
 - `feat(88_parcel_cost_model): scenario cost lines for the garden-suite option, the renovations and the other roof forms, migration as a file (task-79)`
+- C3 gates: npm run sql:lint (sqlfluff lint --dialect postgres migrations/) on 343, exit code recorded; a missing sqlfluff is a STOP for a note, not a skip.
+- C3 exit criteria: a 5-10 item PASS/FAIL self-check of section 6 against the diff, printed before the station run.
 - C4: the 29 reports, written once and last.
 - `docs(124a_step_standard_policy_appendix): task-79 step report refresh after migration 343, row 1, generated`
 - Then: the station on C4, the output review (one part), a separate grounder, close BUILT. No push.
@@ -312,9 +345,12 @@ In src/tests/parcel-cost-scenario.logic.test.ts:
 
 ## 9. The DB job (RR-0477, RR-0709)
 - Migration 343 is written, never applied by the lane.
+- Migration 343 is not parse-tested by the lane; it is the 317 form. The first parse and apply-time proof is the rehearsal card migrate.js --only=343 on the test stack, before any GO, and no infra test is added here.
 - It rides a new card pair, created by the orchestrator at O1:
-- a db-rehearsal card: the test stack, migrate.js --only=343; SELECT count(*) FROM parcel_cost_lines WHERE id LIKE 'scenario:%' returns 21 (20 if Q2 is no); SELECT id FROM parcel_cost_lines WHERE id LIKE 'scenario:renovation_basement_new/%' returns no row;
+- a db-rehearsal card: the test stack, migrate.js --only=343; SELECT count(*) FROM parcel_cost_lines WHERE id LIKE 'scenario:%' returns exactly the 21 ids of section 6 (the five existing and the 16 new), compared as a list; SELECT id FROM parcel_cost_lines WHERE id LIKE 'scenario:renovation_basement_new/%' returns no row;
 - a db-go card: dev, on the operator's typed GO.
+- The code of C3 is on an environment before 343 is applied there; the db-go card says so on its GO line; the rehearsal card runs compute_parcel_cost_estimates on the test stack after migrate.js --only=343 on the C3 code and expects no halt; rollback deletes the rows before the code is reverted.
+- Warn window: between C3 on an environment and 343 applied there, a lot whose area row for a new line is computed (Part H rows on the houseplex and suite-house cohort; Part A where garden rows exist) states no_rate_line and counts gfa_computed_cost_missing (parcel-cost.js:513-516), so the post check scenario_gfa_computed_cost_missing (viol == 0, WARN, not blocking; compute-parcel-cost-estimates.descriptor.json:232) reports violations on each cost run in the window. The db-go card applies 343 right after the C3 code is on dev and before the next cost run, and says a run in between shows WARN and is not a failure; the rehearsal card records the WARN count on the C3 code before 343 and zero after.
 - It does not ride the cost-capture cards (RR-0943).
 
 ## 10. Report fields (gap table docs/reference/maxbld-report-v2-schema.md)
@@ -324,7 +360,8 @@ In src/tests/parcel-cost-scenario.logic.test.ts:
 - :163 and :174, o5 and o6 Cost to Build (task-277);
 - :109 and :143, o3 and o4 (task-277, inner block);
 - :180 o7 Cost to Build and the Renovation scenarios row (task-277, task-138).
-- Unchanged: the o6 held rows :172, :173, :176 and :177, and o8 :189 (waits, RR-0940).
+- Unchanged: the o6 held rows :172, :173, :176 and :177.
+- o8 :189 keeps its text until Option 8 is released (RR-0940), but its owner reading task-214 is stale under RR-0943 and is corrected with the others by task-277's note.
 - Consistent with the folds:
 - task-502: row 1 = 323 and the inventory pair (re-pin from the value at launch).
 - task-518: Spec 135 and 136 are not touched here.
@@ -339,14 +376,13 @@ In src/tests/parcel-cost-scenario.logic.test.ts:
 | Spec 88 note | 2,500 GUESS | +1,200 | +500 |
 | inventory pair | 1,000 GUESS | 0 | 0 |
 | 29 reports, row 1 | 28,700 MEASURED (task-265: 28,674) | 0 | 0 |
-- Total A+R+H: about 75,000, one review part (about 74,000 if Q2 is no).
+- Total A+R+H: about 75,000, one review part.
 - If the measured diff passes 80,000, stop and ask once (Spec 137:209). The likely split would be C1 to C3, then C4 alone.
 
 ## 12. Not built
 - The house-plus-suite total (RR-0937).
-- The Option 6 lines (MB-107, Q1).
+- The Option 6 lines (MB-107).
 - The new-basement line (RR-0944).
-- A capped back-only row (an engine card, if Q2 is no).
 - The Option 8 sixplex inner block and cost (RR-0940).
 - Pricing at open and every page binding (task-277, task-135, task-78, task-138).
 - The owner record and its DB jobs (task-97, task-100, task-163).
@@ -358,7 +394,7 @@ In src/tests/parcel-cost-scenario.logic.test.ts:
 - The rate refresh (MB-90, task-146).
 
 ## Known traps
-1: applies, §6, §7: the key file and its 125/53 pins are unchanged; the reshaped count is 400 (375 if Q2 is no); scorecard row 1 moves here and in task-97, and the second to fold re-pins.
+1: applies, §6, §7: the key file and its 125/53 pins are unchanged; the reshaped count is 400; scorecard row 1 moves here and in task-97, and the second to fold re-pins.
 2: applies, §7 and the Files line: the inventory pair and the 29 reports are named with their writers.
 3: applies, §8: rows named in words; no M-n, LC-n, R-XX, INV-n, BOOT-1 or FE id in a subject or trailer.
 4: applies, §0: cites read at c9c680ebe (code unchanged since cbfee7ba1); no running lane changes these files; task-526 edits a different Spec 88 hunk.
@@ -374,13 +410,35 @@ In src/tests/parcel-cost-scenario.logic.test.ts:
 14: applies, §12: the grounder items (stale-rate tests ruled out, laneway, Option 8, rate confidence, MB-90, task-208's held text, the deferred capture).
 
 Acceptance:
-- Lines: 16 (A 6, R 6, H 4), or 15 if Q2 is no. Migration 343 has the same number of rows and is written, not applied.
+- Lines: 16 (A 6, R 6, H 4). Migration 343 has the same number of rows and is written, not applied.
 - Each line prices its own stored size on the live rate row through lineCost with premium 1.
 - The garden house never reads gfa_max_m2 or main_gfa_without_suite_sqm. Back and up never reads reno_total_after_m2.
 - No line names renovation_basement_new.
 - Every R line states no_area_row on a lot with no owner record.
 - No report page part can bind the stored cost menu.
 - The cost key file is unchanged. Every --check is green.
+
+Plan review round 1: 50 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-79/GROUNDER-PLAN.md; triage docs/reports/reviews/task-79/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#4 MED folded pin 13 parcel_cost_l
+plan-compliance-agents-s5-1to3#7 MED folded Back is priced on re
+plan-compliance-bylaw-133-p1#1 MED folded Back is priced on re
+plan-compliance-bylaw-133-p2#2 MED folded Back is priced on re
+plan-compliance-bylaw-133-p3#7 MED folded pin 13 parcel_cost_l
+plan-compliance-inc-5#3 MED folded Back is priced on re
+plan-compliance-ms-5#6 MED folded the page price is no
+plan-compliance-ms-5#7 MED folded Back is priced on re
+plan-compliance-plan-protocol#1 MED folded Back is priced on re
+plan-compliance-step-132#3 MED folded the livable area of
+plan-engineering-eng-all#2 MED folded npm run sql:lint (sq
+plan-error-paths#1 MED folded The code of C3 is on
+integration#1 MED folded COST-9 (parcel-cost-
+integration#2 MED folded status parity (parce
+integration#3 MED folded the :150 count re-pi
+integration#4 MED folded Warn window: between
+regression#1 MED folded COST-9 (parcel-cost-
+regression#2 MED folded status parity (parce
+regression#3 MED folded expect(ids).toHaveLe
+regression#4 MED folded Structural lock: eve
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -394,4 +452,6 @@ Stale in this card, kept as prior text: "captured by the J10 run" (the capture s
 Reading (the orchestrator's, not a ruling): "update the spec in this card ... and update the spec itself" means this card carries the spec text (the dated notes drafted by grounder Sonnet-Rule-P9 for Spec 88, Spec 135 FE-39, Spec 69a P9 and the policy doc status; ~/Buildo-scratch/queues-20261113/grounder-p9-1208.txt.last); the grounder had recommended task-90 as the carrier. The plan is written next; Files line and scope are set at the plan stage. Grounders: Sonnet-Rule-C79 (~/Buildo-scratch/queues-20261113/grounder-cost79-1208.txt.last), Sonnet-Rule-P9.
 
 Dated note 2026-12-08 (RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-scratch/queues-20261113/grounder-costset-1208.txt.last; prior text kept). Operator, verbatim, RR-0942: '1. yes' to: 'Join task-208's Option 7 lines into task-79 (same file, same lane, one larger card)?' This card now also carries the Option 7 renovation cost line definitions (joined: task-208). The spec text moved to its own record card task-526 (PLAN-79-v1 O0).
+
+2026-12-08 taken on the board at lane launch (lane mcrecords79, worktree /Users/brettpreston_macmini/Buildo-wt-mcrecords79, branch wf2/mcrecords79), RR-0240
 <!-- SECTION:NOTES:END -->

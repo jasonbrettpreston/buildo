@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane-E'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T14:38:00Z'
+updated_date: '2026-12-08T18:12:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -70,3 +70,9 @@ who (plan text): McFrontend lane (E); the queue row stays the home of the work, 
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-08 (task-79, PLAN-79-v5 section 8 O1; plan review ruled by grounder Sonnet-Rule-PG79, fold check PASS, evidence commit 5a9c86111): the stored laneway estimate is retired (RR-0938, RR-0934, both later than the 2026-11-15 'a' reading); R+23 shows the laneway scenario card with no number until MB-107. Pending, his word only: if he wants the stored laneway estimate kept in See details, that reverses RR-0938 and RR-0934 for that line.
+<!-- SECTION:NOTES:END -->

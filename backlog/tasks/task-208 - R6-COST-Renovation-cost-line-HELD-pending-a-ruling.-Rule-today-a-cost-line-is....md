@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T17:13:00Z'
+updated_date: '2026-12-08T18:12:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -95,4 +95,6 @@ who (plan text): lane
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-08 (RR-0934, RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-scratch/queues-20261113/grounder-costset-1208.txt.last; prior text kept). Operator, verbatim, RR-0940: 'We should inlcude option 7 as well because the increment creating it is complete.' RR-0942: '1. yes' to joining this card's Option 7 line definitions into task-79 (one file, one lane, RR-0544). The HELD text and 'the choice among a, b, c stays with the operator' are superseded: the price is computed at each open from the owner-entered record and is not stored (policy v2 P9). The line definitions are planned on task-79; this card builds nothing more and is closed as joined when task-79's plan carries them.
+
+Dated note 2026-12-08 (task-79, PLAN-79-v5 section 8 O1; plan review ruled by grounder Sonnet-Rule-PG79, fold check PASS, evidence commit 5a9c86111): joined into task-79 (RR-0942 '1. yes'); the six Option 7 cost lines are RR-0944's six and are built there. This card closes as joined when task-79 folds.
 <!-- SECTION:NOTES:END -->

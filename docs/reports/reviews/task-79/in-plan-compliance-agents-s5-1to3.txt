@@ -1,0 +1,352 @@
+LIST agents-s5-1to3 sha256:08429c16eeb0315bce6b6ccc6f6fcdc59ab188efd6e088d3f6d7121028a048f7 material sha256:79c2f5b9da146e3e38f1f192296a5fafa2844d73b881dbe4052879e98cd92917 part 1 of 1
+RULE LIST agents-s5-1to3 (docs/specs/00-architecture/08_agents.md, sections 5.1 Compliance; 5.2 Ground-truth; 5.3 Round-2 adjudication), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+### 5.1 Compliance (spec → code)
+**Question:** *Given a spec and the implementation, does the code SATISFY every clause of the spec's Behavioral Contract + Auth Matrix?* Item-by-item, spec-clause → code-line, PASS/FAIL.
+**Substrate:** DeepSeek CLI at plan altitude (`spec <path>`), or a `general-purpose` agent for the code diff.
+**Distinct from A3/A5 because:** Code Reviewer asks "is the code good?"; Integration asks "does it match the *codebase*?"; Compliance asks "does it match the *spec*?" — a clause the spec mandates but the code omits (e.g. Spec 21 §6's phantom `stripe_cancel_failed` directory filter, which the spec promised and the code never built) is a Compliance finding no other role owns.
+**HARD DEPENDENCY:** Compliance is only meaningful if the spec is TRUE. Run **Ground-truth (§5.2) FIRST**; a stale spec makes compliance-checking a check against fiction (manual §8.3).
+
+### 5.2 Ground-truth (reality → spec)
+**Question:** *Is the SPEC still true?* For each load-bearing claim in the spec, verify it against the live code / DB / behavior; report every drift as "spec §X says A; reality is B."
+**Substrate:** `general-purpose` (main tree + live DB) — it needs to read code AND query the schema/data.
+**Absorbs "spec-freshness enforcement":** you do NOT need a separate up-to-dateness agent — spec drift IS this agent's primary output. Enforcement = (a) Ground-truth runs at the START of any WF that touches a spec-governed area, and (b) a **standing periodic Ground-truth sweep** (a scheduled routine — see §7) that diffs high-traffic specs against reality and files drift to `review_followups.md`. This directly serves CLAUDE.md Prime Directive #10 (spec-first, no assumptions).
+**Why:** the manual's single most-cited failure (§8.3) is planning against a stale spec. Spec 20 described unbuilt routes; Spec 95/97 described a retired immediate-cancel design after the period-end ruling. Ground-truth is the antibody.
+
+### 5.3 Round-2 adjudication — FORMALIZE the existing practice
+**Substrate: DeepSeek CLI produces the pass; Integration (`general-purpose`, main tree) is its grounder** — already practised, now stamped (§A/§B).
+Not a new agent — a **mandatory second pass**. After the panel returns findings, run **DeepSeek + Integration against the *proposed findings/changes*** (not the code): for each finding, is the premise true, is the ruling already settled, does the fix cost less than the risk? This operationalizes manual §6.3 (⅓ false premises). Rejected findings are written to the plan *with reasons* so they don't return every round (§8.8). Round-2 is cheap (DeepSeek) and catches the eager-fix (§8.4).
+
+Dated note 2026-11-20 (M-246, prior text kept; task-366 COMPLY.2, lane BL-COMPLY2, Increment 1·B; the infra freeze is lifted for it by name; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the 2026-11-20 entries: "Add the tasks to incr 1b - the infa freeze needs to be lifted again - what is the point of building a mess - wasted effort." and "yes to McStorage and 1,2,3 yes as recommended" (the surface specs 126, 127, 128 and the full Spec 135 rows go into the path table)): the mechanical half of section 7 rule 4 and section 5.3 is built in the repo. (1) `scripts/analysis/rule-lists.json` is the path to rule-list table: data, not code, says which rule lists (whole files, or whole sections where the file itself separates rules from history) govern a touched path; it reuses the path maps of `mcbylaws/protected-paths.json` (`layer23`, `frontend`) instead of copying them. (2) `scripts/analysis/backlog-lane.mjs` resolves the task's `Files:` line through it, refuses a task with no Files line (a record-only task gets the queue lists) or an unmatched path with the path named, puts the governing lists into the brief (READ each whole before planning) and runs the compliance lens once per list with the list pasted whole ahead of the plan or diff (`scripts/analysis/rule-lists.mjs lens-input`; a list is split by its own headings when list plus material pass the review tool bound, never trimmed). (3) `scripts/hooks/check-lane-close.mjs` (commit-msg) refuses a commit that sets a lane's task BUILT or DONE unless `docs/reports/lanes/<date>/<lane>/` holds one compliance lens output per attached list and a `GROUNDER.md` whose `Grounder:` is not the `Lane:` (and not the task's lane) with one `<finding id> CONFIRMED|REJECTED <file:line> [reason]` line per BUG or DEFER finding of the lens outputs; presence and form only, the judgement stays with the grounder (rule 4: a separate grounder rules on every finding; this section: rejections carry reasons). The lane that wrote the work leaves the task RUNNING with "grounder owed".
+
+Dated note 2026-11-20 (M-246, prior text kept; task-410 V2.WHOLE, lane BL-V2WHOLE, Increment 1·B; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator RULES on five more items (reviewer inputs and the whole-change check)": "1-5 y", item 4 as put to him: "Keep the split for code review, error paths, UX and security"): the whole change goes to the reviewer and the close check proves it. (1) `scripts/analysis/rule-lists.mjs lens-input` cuts a diff that leaves no room (counting the rendered stamp, head and path list) into chunks at FILE boundaries, the tool and never by hand; each chunk goes against every list part and is stamped chunk c of m with its path list; one file alone over the room is refused naming it. With no `--list` and a lens template it writes the same chunks for code-review, error-paths, ux and security (the split the operator kept). (2) `scripts/hooks/check-lane-close.mjs` takes the task's launch commit L (the first board commit on the base ref, first-parent, that holds the lane assignee on the task file; refused when none or not an ancestor of HEAD) and requires that every file changed from L to HEAD that the Files line covers, minus the exempt paths, is in exactly one chunk whose text equals what `git diff` (the pinned flag set `DIFF_ARGS`) prints for it. The rule-list table (lists, rows, every_task, exempt, protected paths, base_ref), the lens templates and the task type are read from the range base or the launch copy, so an earlier commit of the lane cannot trim or widen them; a lane that changes exempt or base_ref is refused; a task whose Files line names the table is judged by its branch table with every field that decides what is reviewed still taken from the base. Each committed input is regenerated from its stamp and compared; each compliance and lens output's prompt_sha256 is recomputed from the template, the input and the context (the tool's placeholder today; the hook point is `lensContexts` for task-375); an unsplit lens output's file hash must be that of the recomputed whole diff; a lane build or fix close stages only its lane report directory, the review context directory, task files and decision records. Known limits, not built here: a clause spanning two files is judged in two chunk runs; a hand-written output whose author computed the public hashes passes; moving the board ref by a forbidden command is refused by the lane guard, not by this check; plan-phase compliance outputs for a build task (task-404) and the reviewer context (task-375). Dated note 2026-12-02 (M-246, prior text kept, no line moves; task-483 item 1, lane mctool483; operator, verbatim, RR-0680, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3480` "yes", on the condition RR-0672 (:3441) "1 yes as long as these dont circumvent the interntion of the rules"): the review diff the lane brief gives and the set (2) demands come from one function, `scripts/hooks/check-lane-close.mjs` `coverageOf` with `launchCommitOf`, printed by `node scripts/hooks/check-lane-close.mjs --review-diff <task-N>`: the launch and current Files lines together (the current one from the lane's own HEAD copy of the task file), minus the exempt paths and the card's own task file (by its task number), so the review sees exactly what the close demands. The card's own file is not reviewed; its Description, Acceptance and Plan are not re-checked after the review; it stays checked for id, board copy, milestone, type, assignee, launch copy and the closing-commit staging rule. Another card's task file and any path the Files line gains after launch stay demanded in a chunk. Dated note 2026-12-02 (M-246, prior text kept, no line moves; task-483 item 5c, lane mctool483; operator, verbatim, RR-0683, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3496` "and details about large review files.  We should be updating these correct with the tooling file"): one file over the room is never cut inside (RR-0678, :3471 "We have tried parsing and it didn't work"); a generated file with a check that proves it may get an exempt row by the operator's ruling (RR-0550, RR-0564); a hand-written file over the room is reviewed whole by raising DEEPSEEK_REVIEW_MAX_CHARS for that round by the operator's ruling naming the task, the file and the number (RR-0390, RR-0680). The two refusal texts of `lens-input` end with the same.
+
+Dated note 2026-11-20 (M-246, prior text kept; correction to the task-410 note above, grounder round 3; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator RULES on five more items (reviewer inputs and the whole-change check)": "1-5 y"): the sentence above that the rule-list table and its protected paths cannot be trimmed or widened by an earlier commit of the lane was too wide. What `scripts/hooks/check-lane-close.mjs` enforces now is exactly this: (1) `base_ref`, `finished_statuses`, `protected_paths` and `exempt` are read from the board ref `refs/heads/wf2/board` (else `refs/remotes/origin/wf2/board`), and the task's launch commit is searched on that same ref; a lane whose own table differs from the board's in any of those four keys is refused, so a lane cannot cut the finished statuses, repoint the base to its own branch or widen the exempt paths (a task that changes them is refused too: those changes land on the board first). (2) The rest of the table (lists, rows, every_task) and the lens templates are read from the range base (the merge-base with that ref); a task whose Files line names the table is judged by its branch table for lists and rows, with every_task still from the base. (3) The task type, the lane assignee and the milestone are read from the launch copy of the task file; a lane that retypes or moves its task is refused. (4) `scripts/lib/review-template.js` and `scripts/deepseek-review.js`, which decide what a recomputed prompt hash proves, may not differ from the range base unless the task's launch Files line covers them. Not enforced: a hand-written output whose author computed the public hashes, and a board ref moved by a forbidden command (the lane guard refuses that command).
+
+Dated note 2026-11-20 (M-246, prior text kept; second correction to the task-410 notes above, grounder round 4; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator RULES on five more items (reviewer inputs and the whole-change check)": "1-5 y"): the sentence above that the task type, the lane assignee and the milestone are read from the launch copy says more than the code did until this round. What `scripts/hooks/check-lane-close.mjs` does now: the lane assignee is the one on the staged task file, else the one on the HEAD copy, so dropping it or setting `@human` in the closing commit does not hide the lane; the task type, and the milestone, are read from the launch copy of the task file (the board commit that first holds that lane assignee on it), so retyping to doc or record in the closing commit does not skip the lens set; a lane build or fix task that drops its lane assignee at close is refused whatever type it then carries. A task close needs the board: the base, the deciding table keys and the launch commit come from `refs/heads/wf2/board` (else `refs/remotes/origin/wf2/board`), and a close in a clone with neither ref is refused with a clear line; a commit that moves no task does not read the board and is not refused for its absence.
+
+Dated note 2026-11-20 (M-246, prior text kept; third correction to the task-410 notes above, grounder round 5; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator RULES on five more items (reviewer inputs and the whole-change check)": "1-5 y"): the sentences above that the task type and the lane assignee are read from the launch copy, or from the staged or HEAD copy, were not true after a lane dropped its assignee in an earlier commit. What `scripts/hooks/check-lane-close.mjs` does now: the task type and the lane assignee are read from the BOARD copy of the task file (found by task id on `refs/heads/wf2/board`, the ref the launch commit is searched on); a close whose board copy is a lane build or fix task is refused unless the closing copy is that same lane's build or fix task, whatever earlier commits did to the lane's own copy. The task id is the file's task number (a differing front-matter id is refused); the milestone is the launch copy's; the rule lists resolve from the union of the launch Files line and the staged one, so narrowing the line cannot drop a list; the assignees a grounder must differ from are the staged, HEAD and board ones together. The shared diff flags also pin `--diff-algorithm=myers`, `--indent-heuristic` and `--inter-hunk-context=0`, so a lane machine's diff configuration cannot change the text that is recomputed.
+
+Dated note 2026-11-20 (M-246, prior text kept; fourth correction to the task-410 notes above, grounder round 6; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the entry "2026-11-20 · Operator ORDERS task-410 finished", put to him: "after this round, fold 410 as an omission guard, named as that, with the forgery routes recorded on tasks 401 and 402 — yes (recommended) or no?"; his words: "Finsih it!"; the entry marks the reading that this is a yes to the question as put as the orchestrator's, not his words): `scripts/hooks/check-lane-close.mjs` is an OMISSION GUARD. It refuses a skipped review, a skipped rule list, an unreviewed changed file, a trimmed or stale review input, and a close without a separate grounder's file. It does not stop a lane that sets out to forge: a hand-written output with the right hashes; an earlier-commit edit of the lane's own working-tree copy of the check script, `scripts/analysis/rule-lists.mjs`, `scripts/analysis/mcbylaws/paths.mjs` or the commit-msg hook (such an edit changes what runs); a moved board ref. Those routes are owned by the fold-time tasks task-401 and task-402 (grounder file sha256 b3425b2c1d6c…). Also stated: a task number the board never held is refused at close (the board holds no copy of the file: type and lane assignee are read from the board copy, with no fallback to the lane's own copy), and a branch whose tree lacks the task file of a lane build or fix task whose lane directory it carries cannot close anything.
+
+Dated note 2026-11-21 (M-246, prior text kept; task-423 PROTOCOL.SIMPLE, lane BL-SIMPLE423, Increment 1·B; operator, verbatim, 2026-11-21, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, RR-0363 at :1718: "We just need the rules for deepseek." and the objective at :1711: "the objective is an effective compliance review on the plan and the output.  It isn't 17"): the joined run is an accepted form of the compliance lens output set and is NOT the default: the resolved rule lists may be joined whole in table order and packed by size (`node scripts/analysis/rule-lists.mjs lens-input --list rules --lists <ids>`), one output set per stage, `out-compliance-rules[-pN].txt` (a round file `-rN` of it counts as joined), and the close check and the plan gate accept it; a stage that holds both forms is refused (`scripts/hooks/check-lane-close.mjs`). The default stays one compliance run per rule list, as the notes above say, because the join was measured and found 10 of 15 findings against 14 of 15 for the per-document form (RR-0374, 2026-11-22, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, operator, verbatim: "Apprvoe step 1 and step 2 - when it arrives"); a list is never trimmed in either form (the "never trimmed" sentence above stays true), and nothing orders the join.
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Full title: 5.6 Garden-suite cost lines: one SCENARIO_COST_LINES entry + one parcel_cost_lines row (new migration, operator DB job, id by mkdir) per garden type, captured by the J10 run (8.29-8.31). The House-cost basis on the card is STILL OPEN (Q-5-COST)
+
+snapshot: docs/reports/plan-import/raw/2026-11-19/ (sequence.json sha256 12b1774a3bf4)
+Estimate: GUESS 0.25 day + J10 already planned
+
+Plan text at the snapshot: READY (code); House-cost basis waits Q-5-COST
+landingPush: push 9 (8.33)
+slicePart: (6)
+planNote: 5: dependsOn ["6.43"] (8.31 already depends on 7.4; the code builds on the post-push-6 tip)
+planNote: gaps: closes GS-HC, GS-SC (house and garden-suite cost tiles) (cost lines already planned by 5.6)
+who (plan text): lane
+element ids delivered: GS-HC, GS-SC
+
+Current scope (2026-12-08; RR-0932, RR-0937, RR-0938, RR-0940, RR-0942, RR-0943, RR-0944; PLAN-79-v3, prior text above kept): 16 scenario cost line definitions and migration 343 (a file, not applied by the lane). Part A, Option 5: six lines, the house on main_gfa_with_suite_sqm and the garden suite on suite_gfa_sqm for each of the three garden-suite types. Part R, Option 7 (joined: task-208): the six costs of RR-0944: back, back and up, expand envelope, gut job, basement renovation, basement underpinning; no new-basement line. Part H: the other roof form of Options 3 and 4, four lines. Prices are computed at each open by task-277 and are not stored, so this card closes no element on its own. No renovation cost shows on any lot until the owner record of task-97 exists. The capture and the sameness check are deferred (RR-0943). Option 6 laneway lines and Option 8 wait. The spec text is task-526. landingPush: push 9.
+
+Files: backlog/tasks/task-79 - 5.6-Garden-suite-cost-lines-one-SCENARIO_COST_LINES-entry-one-parcel_cost_lines-row....md, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-94-2.json, scripts/lib/parcel-cost.js, migrations/343_mb86_scenario_cost_lines_inc5_inc6.sql, src/tests/parcel-cost-scenario.logic.test.ts, src/tests/compute-parcel-cost-scenario.logic.test.ts, docs/specs/01-pipeline/88_parcel_cost_model.md, docs/reference/maxbld-report-field-inventory.json, docs/reference/maxbld-report-field-inventory.md, docs/reports/2026-08-25-pilot1-assert-schema-assessment.md, docs/reports/2026-08-25-pilot2-load-ravines-assessment.md, docs/reports/2026-08-27-pilot3-link-massing-assessment.md, docs/reports/2026-08-28-pilot4-link-wsib-assessment.md, docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md, docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md, docs/reports/2026-08-30-pilot7-link-parcels-assessment.md, docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md, docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md, docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md, docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md, docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md, docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md, docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md, docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md, docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md, docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md, docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md, docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md, docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md, docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md, docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md, docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md, docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md, docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md, docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md, docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md, docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md, docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md, docs/reports/panels/MB-94.json
+
+
+## Acceptance criteria
+- #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
+- #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
+- #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
+- #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
+- #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
+- #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
+- #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
+
+
+## Implementation Plan
+#### PLAN-79-v3 (task-79, joined task-208 by RR-0942; lane mcrecords79; type build; parts A, R, H)
+Planner, read-only, 2026-12-08. Cites read at board head c9c680ebe (code and specs are unchanged since cbfee7ba1; only card files moved). No database run. Execution provider: claude. The spec text is task-526's, not this card's. v3 changes v2 for RR-0943 (no capture or sameness check now), RR-0944 (the six Option 7 costs) and the claimed ids (migration 343, round-262).
+
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+#### 0. Facts this plan rests on
+- Scope:
+- Part A: Option 5, the garden-suite lines (RR-0932, RR-0937, RR-0938).
+- Part R: Option 7, the renovation lines (RR-0940; RR-0942 "1. yes" joins task-208; RR-0944 sets the six).
+- Part H: the other-roof-form lines of the Options 3 and 4 inner block (RR-0940; RR-0631).
+- Option 6 waits on Q1. Option 8 waits (RR-0940).
+- task-277 owns the open-time pricing and every report binding; neither is planned here.
+- task-526 owns the P9 spec text.
+- The J10 capture and the sameness check are deferred (RR-0943); nothing here feeds or needs them.
+- The one standard (grounder Sonnet-Rule-COSTSET answer 4):
+- a line is one SCENARIO_COST_LINES entry (scripts/lib/parcel-cost.js:398-405) plus one parcel_cost_lines row (the 298 and 317 migration form);
+- the price is computed at each open by lineCost (:248, exported :578) with premium 1 (:481), on the live archetype_cost_rates row, and is never stored (P9, doc-16:38, RR-0934).
+- Two lines on one building type are allowed: detached_house has three (:400-401).
+- Engine behaviour:
+- a stored row is read as `${building_type}/${field_id}` (:482-483);
+- a missing area row states no_area_row (:499);
+- a row whose status is not computed, not_buildable or not_modelled states l3_<status>[:<reason>] (:501-503);
+- a line with no parcel_cost_lines row states no_rate_line (:510-514);
+- an unknown parcel_cost_lines id halts the step (:437-439).
+- Part A rows:
+- The garden rows belong to the three add-on types (scripts/seeds/bylaw/building-types.json:8-10), written under building_type = the type id (split.js:247) and keyed by field_id (split.js:244).
+- The field ids are suite_gfa_sqm and main_gfa_with_suite_sqm (building-types.json:171, :174), tier bylaw_derived (maxbld-field-lineage.json:2221-2252, :2668-2688).
+- Draft v3 (B-current.html:1345-1347, :1756-1758): "House: Max Build Size" = main_gfa_with_suite_sqm and "Garden suite: Max Build Size" = suite_gfa_sqm. Both cost boxes read "no field yet".
+- Part R rows:
+- The renovation types are at building-types.json:12-93. RR-0944 sets the six costs: "back, back and up, expand envelope, gut job, basement reno and basement underpinning - (disregard new basement)".
+- The stored rows (layer3-catalogue.json):
+  - reno_back_gfa_m2 (:343) = reno_back_footprint_m2 × reno_back_storeys. The back extension alone, with no FSI room or envelope room cap (renovation.js:86-88).
+  - reno_addition_gfa_m2 (:348) = min(reno_up_gfa_m2 + reno_back_gfa_m2; reno_fsi_room_m2; reno_envelope_room_m2). Back and up, capped (renovation.js:89-93).
+  - reno_expand_gain_m2 on renovation_expand.
+  - reno_existing_gfa_m2 on renovation_interior.
+  - reno_basement_finish_m2 on renovation_basement_finish.
+  - reno_basement_underpinned_m2 on renovation_basement_underpinned. This is the existing basement's livable area (ex_footprint_m2 × the livable share × has_basement), not only the new depth.
+- Naming: draft v3 draws one block, "Addition (Back/Up)" (B-current.html:1412-1520). The picture tuner names "Addition - Back and Up", "Basement renovation (No underpinning)", "Basement (Underpinning)", "Gut job" and "Expand Full Envelope" (RR-0836). Back alone first appears in RR-0944.
+- Rates (migration 205): ADD 4,306 (:37), INT 3,229, BAS 753 and BAS_UNDERPIN 1,615 (:31-34). The legacy mapping is in migration 248:43-55: addition ADD medium, gut INT low, basement BAS medium, basement_underpin BAS_UNDERPIN medium.
+- The renovation rows exist only where an owner record exists (ST-4, MCBYLAWS-QUEUE.md:92). Today the step reads no owner entry, so no lot has them (PLAN-97-v1 §0, §3).
+- Part H rows:
+- gfa_flat_m2 and gfa_pitched_m2 are stored for detached_house, detached_houseplex and house_with_secondary_suite (layer3-catalogue.json:247, :279).
+- Only detached_house has flat and pitched lines today (parcel-cost.js:400-401). Pitched a and b share gfa_pitched_m2 (:401).
+- Draft v3 draws the inner "Other roof form" block with its own Cost to Build for Option 3 (:1237, "Houseplex (4 Units) · Flat Roof") and for Option 4 (:1298, "House with a Secondary Suite · Flat Roof").
+- Option 8's inner block (:1548, sixplex) waits (RR-0940).
+- Rate table and the older lines:
+- Rates are read live at each step run (compute-parcel-cost-estimates.js:92-98). LANE_GARDEN is 5,382 (205:29). FB is 4,844. HOUSEPLEX was added by 298.
+- RATE_CONFIDENCE (:426) names FB and HOUSEPLEX only. Every new archetype carries null: no FE-06 word is cited, and "Med-High" is not in the enum (report-tree.schema.json:135).
+- The older stored lines are PARCEL_COST_LINES (:94-108): garden_suite on max_garden_suite_gfa_sqm and laneway_suite on max_laneway_suite_gfa_sqm (:104-105), premium included (:237-249), stored per lot. They are declared at report-v2.decl.json:2220 and :2230 (source parcels:parcel_cost_menu, generated).
+- No report-page.json part binds a cost-menu field. A value part must match exactly one declared name (src/lib/surfaces/report/core.ts:678).
+- Unbinding the legacy values is MB-94's (MCBYLAWS-QUEUE.md:688, task-217).
+- The gate:
+- cite-arms fires only on layer23 or frontend globs (mcbylaws/protected-paths.json; cite-arms.mjs:174-184).
+- parcel-cost.js, migrations and src/tests/*.logic files are neither. The prereg json is layer23 and is exempt when committed alone (:186).
+- check-task-files fires when a src, scripts, mobile or migrations file is staged (check-task-files.mjs:11).
+- Ids (claimed): migration 343 and prereg round-262. task-97 holds 342, round-260 and round-261. The prereg is prereg-MB-94-2.json (only -1 exists, b0f92fe5f, the 317 precedent).
+- Precedents: 43925bfee (the suite line, migration 317, key and tests); ee37b9e96 (29 step reports, row 1, after a migration).
+
+#### 1. Rules quoted first
+- RR-0937: "There is a box - house cost to build and a box for GArden suite cost to build - you need to validate the right field names here from the report.  The total cost of the house + Garden suite does not have a home yet on the report.  3. No not required yet."
+- RR-0938: "yes the lanesuite suite pricing in option 6 is the same - let's do them both."
+- RR-0934: "... Just ensure we are using the most up to date cost table (we had a previous one) - we have had issues before using older versions".
+- RR-0940: "We should inlcude option 7 as well because the increment creating it is complete.  Option 8 should wait."
+- RR-0942: "1. yes" (join task-208's Option 7 lines into task-79).
+- RR-0944: "for renovations - we have back, back and up, expand envelope, gut job, basement reno and basement underpinning - (disregard new basement) - 6 cost to builds".
+- RR-0943: "We don't need this test or testing right now - validate later? should be straight forward - I can see teh sq footage".
+- MB-94 note 2026-11-12 (MCBYLAWS-QUEUE.md, MB-86 row): "Later scenarios (garden / laneway, renovation) get their line when their increment closes, never before their rows exist."
+- Increments 3 to 6 are closed; push 6 landed 2026-11-18 (MORNING-DECISIONS.md:983).
+- M-67 (69a:127): Layer 3 produces sizes only.
+- RR-0477: a database step stays on its own card. RR-0709: dev only on the typed GO. Size: Spec 137:208-209.
+
+#### 2. Part A: Option 5, six lines (field names validated by RR-0937)
+| id | archetype | base |
+|---|---|---|
+| scenario:detached_house_garden_suite/main_gfa_with_suite_sqm | FB | high |
+| scenario:detached_house_garden_suite/suite_gfa_sqm | LANE_GARDEN | high |
+| scenario:detached_houseplex_garden_suite/main_gfa_with_suite_sqm | HOUSEPLEX | low |
+| scenario:detached_houseplex_garden_suite/suite_gfa_sqm | LANE_GARDEN | high |
+| scenario:house_with_secondary_suite_garden_suite/main_gfa_with_suite_sqm | FB | high |
+| scenario:house_with_secondary_suite_garden_suite/suite_gfa_sqm | LANE_GARDEN | high |
+- The bases follow 298:40-43, 317, and 248:47 (garden_suite, LANE_GARDEN, high).
+- No line is built for gfa_max_m2 or main_gfa_without_suite_sqm of an add-on type, and none for the house-plus-suite total (RR-0937).
+- Option 6 (Q1): no laneway line, because no laneway type or Layer 3 row exists (building-types.json:4-10; MB-107 held to 2027-01-14, MCBYLAWS-QUEUE.md:990-992; RR-0060). Option 6 is covered by task-526's P9 note and by the §5 lock. Its lines are owed to MB-107 (§8).
+
+#### 3. Part R: Option 7, six lines (RR-0944; joined from task-208)
+| RR-0944 cost | id | archetype | base | priced field (what the price covers) |
+|---|---|---|---|---|
+| Back | scenario:renovation_addition/reno_back_gfa_m2 | ADD | medium | the back extension alone (back footprint × back storeys); NOT capped by FSI room or envelope room (Q2) |
+| Back and up | scenario:renovation_addition/reno_addition_gfa_m2 | ADD | medium | the added floor area of back plus up, capped by FSI room and envelope room; not reno_total_after_m2 |
+| Expand envelope | scenario:renovation_expand/reno_expand_gain_m2 | ADD | medium | the gain to the envelope |
+| Gut job | scenario:renovation_interior/reno_existing_gfa_m2 | INT | low | the whole existing floor area (envelope unchanged) |
+| Basement renovation (no underpinning) | scenario:renovation_basement_finish/reno_basement_finish_m2 | BAS | medium | the livable area of the unfinished basement |
+| Basement underpinning | scenario:renovation_basement_underpinned/reno_basement_underpinned_m2 | BAS_UNDERPIN | medium | the livable area of the existing basement (the whole lowered area, not only the depth gained) |
+
+- No line names renovation_basement_new (RR-0944 "disregard new basement"). Its stored rows, if any, are priced by no line.
+- The archetypes and bases follow the legacy mapping (248:43-55). The rates exist (205); no new rate row.
+- What the stored rows cannot support: a capped back-only figure. reno_back_gfa_m2 carries no FSI or envelope cap; only the back-and-up total is capped (layer3-catalogue.json:343, :348; renovation.js:86-93). Q2 asks whether Back is priced on it as stored.
+- If Q2 is no, the Back line is left out of this card. Part R is then five lines, and Back waits for an engine card that adds a capped back row (min(reno_back_gfa_m2; reno_fsi_room_m2; reno_envelope_room_m2)). A catalogue row is a layer23 seed change and does not belong here.
+- Owner records:
+- No lot shows a renovation cost until task-97's owner record exists. The order is task-97, then its DB cards task-100 (J6 rehearsal) and task-163 (dev GO), then task-277 prices the record's size at open.
+- Until then no renovation row exists on any lot, so every R line states no_area_row.
+- Nothing is pulled forward: increment 6 is closed, and task-97 is not added to task-277's dependencies (grounder answer 2).
+- What the tests plant (§6): synthetic stored renovation rows, the shape an owner record will produce (building_type, field_id, status, value, reason, flags, content_sha). No owner input and no task-97 code is used, and no database is touched.
+
+#### 4. Part H: other roof form, four lines (ruling: it belongs here now)
+| id | archetype | base |
+|---|---|---|
+| scenario:detached_houseplex/gfa_flat_m2 | HOUSEPLEX | low |
+| scenario:detached_houseplex/gfa_pitched_m2 | HOUSEPLEX | low |
+| scenario:house_with_secondary_suite/gfa_flat_m2 | FB | high |
+| scenario:house_with_secondary_suite/gfa_pitched_m2 | FB | high |
+- Why here now:
+- The standard puts every new line definition on task-79 (grounder answers 1 and 4).
+- No card owns these lines today. task-277's 2026-12-04 note owns the block's price and display, and the line definition moves here.
+- Increments 3 and 4 are closed, so the rows exist on the cohort, which meets the MB-94 note's condition.
+- Approved draft v3 draws a Cost to Build in both inner blocks (RR-0794). RR-0631 asks the engine to price "all options and options within options".
+- It shares the file, the migration and the 29-report move with A and R, so joining saves a second migration (RR-0544).
+- Which form is "the other" is read at open from the stored headline (fitted_family.headline_pairing, task-277's note). Both forms are defined.
+- Option 4's pair is included because its inner block is the suite house (:1298). The grounder named only the houseplex pair.
+- The bases follow each type's gfa_max_m2 line (298:43, 317).
+- The Option 8 sixplex inner block waits (RR-0940).
+
+#### 5. The older stored lines
+- report-v2.decl.json is untouched. It is generated; it serves the legacy lookup and the admin tool; its unbinding is MB-94's (task-217). The closed binding set FE-18, FE-27 and FE-39 is unchanged.
+- New lock in src/tests/parcel-cost-scenario.logic.test.ts:
+- no report-page.json part with `field` names a report-v2.decl.json field whose source is parcels:parcel_cost_menu;
+- green today; red on a planted {field:'total'} and a planted {field:'area'};
+- its laneway half follows Q3.
+- report-page.json is not edited, and no page key moves.
+- Not added (RR-0937 item 3): the two stale-rate tests.
+
+#### 6. Tests first (commit C2 red, then C3 green; npm run test -- <named files>, never the whole suite)
+In src/tests/parcel-cost-scenario.logic.test.ts:
+- DB_ROWS gains the 16 rows (15 if Q2 is no). RATES gains LANE_GARDEN 5382, ADD 4306, INT 3229, BAS 753 and BAS_UNDERPIN 1615, each with adjustment 1 and base 100 (205).
+- Part A:
+- G1: detached_house_garden_suite main_gfa_with_suite_sqm 200 m2 on FB is $968,800.00.
+- G2: suite_gfa_sqm 40 m2 on LANE_GARDEN is $215,280.00, rate_confidence null.
+- G3: the houseplex garden-type house, 300 m2, is $1,291,800.00, area_confidence low.
+- G4: house_with_secondary_suite_garden_suite house on FB.
+- G5, the basis lock (RR-0937): with main_gfa_with_suite_sqm 180, main_gfa_without_suite_sqm 250 and gfa_max_m2 260 planted on one add-on type, the house line's area is 180.
+- G6: a suite row not_evaluated with reason no_room_for_suite_3m_minimum gives l3_not_evaluated:no_room_for_suite_3m_minimum and no number.
+- G7: premium 1.35 is ignored.
+- Part R (planted stored rows, §3):
+- R1: on one renovation_addition lot, plant reno_back_gfa_m2 30, reno_addition_gfa_m2 50 and reno_total_after_m2 200. Back is 30 m2 on ADD = $129,180.00. Back and up is 50 m2 = $215,300.00. reno_total_after_m2 is priced by no line.
+- R1b (only if Q2 is yes): with reno_back_gfa_m2 90 and reno_addition_gfa_m2 60 (a cap binds), Back prices 90 = $387,540.00. The test pins today's uncapped basis, which the Spec 88 note states.
+- R2: renovation_expand 80 m2 is $344,480.00.
+- R3: renovation_interior reno_existing_gfa_m2 150 m2 on INT is $484,350.00 (low band).
+- R4: renovation_basement_finish 60 m2 on BAS is $45,180.00.
+- R5: renovation_basement_underpinned 60 m2 on BAS_UNDERPIN is $96,900.00.
+- R6: a row not_applicable with reason vacant_lot gives l3_not_applicable:vacant_lot and no number.
+- R7: a lot with stored detached rows and no renovation rows (no owner record) gives every R line no_area_row.
+- R8: a planted renovation_basement_new/reno_basement_new_m2 row yields no line. No SCENARIO_COST_LINES id names renovation_basement_new (RR-0944).
+- Part H:
+- H1: detached_houseplex gfa_flat_m2 300 m2 on HOUSEPLEX is $1,291,800.00 (low).
+- H2: house_with_secondary_suite gfa_pitched_m2 200 m2 on FB is $968,800.00.
+- H3: a not_buildable pitched row keeps its reason and has no number.
+- Every part:
+- Each new row names an archetype inserted by migration 205 or 298 (one live table).
+- The §5 lock.
+- The parity test reads 298, 317 and 343.
+- The "all five lines present" list becomes the full id list (21, or 20 if Q2 is no).
+- The key test is reshaped; src/tests/fixtures/cost/golden-25-cost-key.json stays byte-equal (the oracle is untouched):
+- "the key has 125 lines" stays, and "unpriced 53" stays.
+- "the engine produces exactly those lines" becomes: the engine's lines whose id is a key line equal the key exactly, and every other engine line is not_evaluated / no_area_row on all 25 lots, counted exactly 25 x 16 = 400 (25 x 15 = 375 if Q2 is no).
+- Every produced line is still checked. This departs from 43925bfee (which added key rows) because 400 rows carrying no number would add about 144,000 characters.
+- In src/tests/compute-parcel-cost-scenario.logic.test.ts, SCENARIO_ROWS (:32-38) gains the same rows (the :57 id-order pin).
+- Green by grep (any other red is a STOP): parcel-cost.logic, compute-parcel-cost-scenario.logic, steps/compute_parcel_cost_estimates/violations, control-panel.logic, cost-meta-no-logic-variables.logic, s4-empty-source-guard-real-descriptors.logic, report-page.logic and report-schema.
+- src/tests/db/pricing-tables.db.test.ts:94 pins 13 rows on a live DB. The lane reads it at C2. If it does not filter scenario ids, STOP for a note.
+
+#### 7. Build and generated outputs
+- parcel-cost.js: 16 entries (15 if Q2 is no) in SCENARIO_COST_LINES, grouped by part, with a comment citing increments 3 to 6, RR-0937, RR-0940, RR-0942 and RR-0944. The "Later scenarios add a line" comment is updated. RATE_CONFIDENCE is unchanged.
+- migrations/343_mb86_scenario_cost_lines_inc5_inc6.sql, in the 317 form:
+- header with SPEC LINK Spec 88 §2.3 and §2.4 and this card's note, and "OPERATOR DB JOB. This file is committed, NOT applied by the lane. Until applied each new line states no_rate_line; it never halts the step";
+- SET LOCAL lock_timeout;
+- 16 rows (15 if Q2 is no), INSERT ... ON CONFLICT (id) DO NOTHING;
+- a comment-only DOWN;
+- scripts/validate-migrations.sh and scripts/check-migration-down-comments.sh run green.
+- Spec 88: one dated note placed after :142 (the 2026-11-13 suite-line note; task-526 writes after :98, a different hunk). It says:
+- the lines, their archetypes and their priced fields;
+- Back's uncapped basis (if Q2 is yes);
+- that no line prices a new basement (RR-0944);
+- that the page price is computed at open by task-277 and is not stored;
+- that the renovation lines price only an owner record's size;
+- that the laneway lines wait for MB-107.
+- Generated outputs (each --write is followed by its --check):
+- node scripts/analysis/report-fields.mjs writes the inventory pair (the parcel-cost.js sha line).
+- The 29 step reports: node scripts/analysis/step-validate.mjs --step=<slug> --fast --write, one per report. Row 1 (migrations) moves once, from its value at launch (323, or 324 after task-97's 342). The compute_parcel_cost_estimates report may move its code-fingerprint row. Any other row moving is a STOP.
+- schema.ts, relations.ts, the report schema and the page goldens do not move.
+
+#### 8. Commits, order and orchestrator notes
+- O1, the orchestrator:
+- writes the Description and the Files line;
+- writes the dated notes:
+  - task-79: the stale lines ("captured by the J10 run"; "House-cost basis STILL OPEN" and "waits Q-5-COST"; "one row per garden type", now two; "closes GS-HC, GS-SC" and "element ids delivered", now the lines behind those tiles, which belong to task-277 and task-135/78) superseded; H and R added; R is the RR-0944 six.
+  - task-208: closed as joined when this plan is folded.
+  - task-277: the H and R lines are here; it corrects the o1 to o8 "task-214" rows in report-page.json.
+  - task-135: the GS-SC why text.
+  - task-138: the R lines are RR-0944's six; its "RA RI RB RE RF; UB excluded" title is superseded on cost.
+  - task-76: Q3.
+  - MB-107: Option 6 owed (Q1).
+- writes the MB-94 queue note;
+- creates the two DB cards (§9);
+- runs plan review.
+- C1: prereg-MB-94-2.json alone, with the task file.
+- round-262; rules ["M-67"]; zero scorer moves (no file under scripts/seeds/bylaw or scripts/analysis/bylaw moves); the ids by part.
+- `docs(69a_mcbylaw_register): engine inputs prereg 2, the scenario cost lines of increments 3 to 6, committed alone with the task file (task-79)`
+- C2: the §6 tests, red, with red.out in the lane dir.
+- C3: parcel-cost.js, migration 343, the Spec 88 note, the inventory pair and the re-pins; green.out.
+- `feat(88_parcel_cost_model): scenario cost lines for the garden-suite option, the renovations and the other roof forms, migration as a file (task-79)`
+- C4: the 29 reports, written once and last.
+- `docs(124a_step_standard_policy_appendix): task-79 step report refresh after migration 343, row 1, generated`
+- Then: the station on C4, the output review (one part), a separate grounder, close BUILT. No push.
+- No M-n, LC-n, R-XX, INV-n, BOOT-1 or FE id goes in a subject or trailer.
+- Fold order with task-526: either first; the Spec 88 hunks differ.
+
+#### 9. The DB job (RR-0477, RR-0709)
+- Migration 343 is written, never applied by the lane.
+- It rides a new card pair, created by the orchestrator at O1:
+- a db-rehearsal card: the test stack, migrate.js --only=343; SELECT count(*) FROM parcel_cost_lines WHERE id LIKE 'scenario:%' returns 21 (20 if Q2 is no); SELECT id FROM parcel_cost_lines WHERE id LIKE 'scenario:renovation_basement_new/%' returns no row;
+- a db-go card: dev, on the operator's typed GO.
+- It does not ride the cost-capture cards (RR-0943).
+
+#### 10. Report fields (gap table docs/reference/maxbld-report-v2-schema.md)
+- This card closes no row: it adds no binding.
+- Rows whose meaning changes (the text owners correct report-page.json; the table is regenerated):
+- :170 GS-SC (task-135, task-78);
+- :163 and :174, o5 and o6 Cost to Build (task-277);
+- :109 and :143, o3 and o4 (task-277, inner block);
+- :180 o7 Cost to Build and the Renovation scenarios row (task-277, task-138).
+- Unchanged: the o6 held rows :172, :173, :176 and :177, and o8 :189 (waits, RR-0940).
+- Consistent with the folds:
+- task-502: row 1 = 323 and the inventory pair (re-pin from the value at launch).
+- task-518: Spec 135 and 136 are not touched here.
+- task-188, task-522, task-523: no shared path.
+
+#### 11. Size (MEASURED = git diff | wc -c of the named precedent; GUESS otherwise)
+| Item | A | R | H |
+|---|---|---|---|
+| prereg | 4,100 MEASURED (b0f92fe5f: 4,149) | +500 | +200 |
+| parcel-cost.js and migration | 5,000 GUESS (317 pair: 3,897) | +2,500 | +1,500 |
+| tests and the key reshape | 15,000 GUESS (43925bfee tests: 14,255) | +9,000 | +4,000 |
+| Spec 88 note | 2,500 GUESS | +1,200 | +500 |
+| inventory pair | 1,000 GUESS | 0 | 0 |
+| 29 reports, row 1 | 28,700 MEASURED (task-265: 28,674) | 0 | 0 |
+- Total A+R+H: about 75,000, one review part (about 74,000 if Q2 is no).
+- If the measured diff passes 80,000, stop and ask once (Spec 137:209). The likely split would be C1 to C3, then C4 alone.
+
+#### 12. Not built
+- The house-plus-suite total (RR-0937).
+- The Option 6 lines (MB-107, Q1).
+- The new-basement line (RR-0944).
+- A capped back-only row (an engine card, if Q2 is no).
+- The Option 8 sixplex inner block and cost (RR-0940).
+- Pricing at open and every page binding (task-277, task-135, task-78, task-138).
+- The owner record and its DB jobs (task-97, task-100, task-163).
+- The J10 capture and the sameness check (deferred, RR-0943).
+- The stale-rate tests (RR-0937 item 3).
+- Rate-confidence words for LANE_GARDEN, ADD, INT, BAS and BAS_UNDERPIN: no FE-06 word is cited.
+- Unbinding the legacy menu (MB-94, task-217).
+- The P9 spec text (task-526).
+- The rate refresh (MB-90, task-146).
+
+#### Known traps
+1: applies, §6, §7: the key file and its 125/53 pins are unchanged; the reshaped count is 400 (375 if Q2 is no); scorecard row 1 moves here and in task-97, and the second to fold re-pins.
+2: applies, §7 and the Files line: the inventory pair and the 29 reports are named with their writers.
+3: applies, §8: rows named in words; no M-n, LC-n, R-XX, INV-n, BOOT-1 or FE id in a subject or trailer.
+4: applies, §0: cites read at c9c680ebe (code unchanged since cbfee7ba1); no running lane changes these files; task-526 edits a different Spec 88 hunk.
+5: not applicable, no report-page.json key is added or removed and the page table is not edited, so no fixture, golden or sample moves.
+6: not applicable, the new files are a migration and a prereg json, neither under a chk3 client component glob.
+7: applies, §6: SCENARIO_ROWS, DB_ROWS, the parity list, the line list and the reshaped key test; the db test at :94 is read and is a STOP if it does not filter.
+8: applies, §0 and §3: A and H read cohort rows now; R reads owner-record rows that exist on no lot until task-97, task-100 and task-163; the parcel_cost_lines rows hold only after the DB GO.
+9: not applicable, no capture golden moves and the hand-authored cost key is left byte-equal.
+10: applies, the Files line is written once, in the Description.
+11: applies, §8 C4: the 29 reports are written once, last; no loop round.
+12: not applicable, no page, sheet or admin form changes in this card, so there is no 375px or tablet layout.
+13: not applicable, no page or placeholder copy is written; refusals reuse the engine's existing reason words.
+14: applies, §12: the grounder items (stale-rate tests ruled out, laneway, Option 8, rate confidence, MB-90, task-208's held text, the deferred capture).
+
+Acceptance:
+- Lines: 16 (A 6, R 6, H 4), or 15 if Q2 is no. Migration 343 has the same number of rows and is written, not applied.
+- Each line prices its own stored size on the live rate row through lineCost with premium 1.
+- The garden house never reads gfa_max_m2 or main_gfa_without_suite_sqm. Back and up never reads reno_total_after_m2.
+- No line names renovation_basement_new.
+- Every R line states no_area_row on a lot with no owner record.
+- No report page part can bind the stored cost menu.
+- The cost key file is unchanged. Every --check is green.
+

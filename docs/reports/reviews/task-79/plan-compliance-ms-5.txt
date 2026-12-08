@@ -1,0 +1,45 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T17:24:49.043Z file_sha256=79c82a1f8e62ee70d3c9e11964473d4c8547a8003072a0d2808cbd79e4e6cf45 prompt_sha256=123fb191b987a2cb5c52887cbf4c19ef9d903d51447a0c754d994f2a480ee4a5
+🔍 Lens review of docs/reports/reviews/task-79/in-plan-compliance-ms-5.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0938 / Implementation Notes ruling (2) "yes the lanesuite suite pricing in option 6 is the same - let's do them both." and "(2) Option 5 and Option 6 are done together: the house and the garden suite of Option 5, the house and the laneway suite of Option 6." — PLAN-79-v3 §2 "Option 6 (Q1): no laneway line, because no laneway type or Layer 3 row exists" — the ruling orders Option 5 and Option 6 built together; the plan builds only Option 5 and defers all laneway lines to MB-107 — add the Option 6 laneway house and suite lines to Part A, or obtain a typed ruling that supersedes RR-0938 before plan lock
+
+BUG severity=HIGH — Acceptance criterion #3 "`write_scope` declared in the brief" — PLAN-79-v3 §8 O1 "writes the Description and the Files line;" — no step in the plan writes the brief front-matter block or a `write_scope` key; the Files line is not a `write_scope` declaration — have O1 write the front-matter block with `write_scope` equal to the Files line set and size it in §11
+
+BUG severity=HIGH — Acceptance criterion #7 "is committed with the work (R-KM)." — PLAN-79-v3 §8 "Then: the station on C4, the output review (one part), a separate grounder, close BUILT. No push." — no commit is named that carries the OUTPUT panel record; C1 to C4 are prereg, tests, code, reports — extend the commit order with a step that commits the OUTPUT panel record, or state that C4 carries it
+
+DEFER severity=MED — Acceptance criterion #4 "NEVER run one generic pass" — PLAN-79-v3 §8 "runs plan review" and "the output review (one part)" — the plan names a review but no lens set, and "one part" is a size split, not evidence of the lens set — name the lens set for the PLAN and OUTPUT runs in §8
+
+DEFER severity=MED — Five principles "keep it simple; no scope creep" — PLAN-79-v3 §4 "The standard puts every new line definition on task-79 (grounder answers 1 and 4)." and "No card owns these lines today." — the four Part H other-roof-form lines rest only on grounder answers and RR-0631, neither of which is in the pasted context; RR-0794 only approves draft v3 as the design — obtain a pasted ruling that places Part H on task-79, or move Part H to its own card
+
+DEFER severity=MED — Implementation Notes ruling (1) "no price per lot is stored" — PLAN-79-v3 §5 "report-v2.decl.json is untouched. It is generated; it serves the legacy lookup and the admin tool; its unbinding is MB-94's (task-217)." — the per-lot stored menu prices (garden_suite, laneway_suite, premium included) remain stored, and the authorization for leaving them in place, task-217, is not in the pasted context — cite a pasted ruling for the deferral or include the unbinding in this card
+
+DEFER severity=MED — Project objectives "we need one plan - we can only execute one plan" — PLAN-79-v3 §3 "16 scenario cost line definitions" with "16 rows (15 if Q2 is no)" and §6 "counted exactly 25 x 16 = 400 (25 x 15 = 375 if Q2 is no)" — the plan locks with two variants keyed to unanswered Q2, which is two executable plans — settle Q2 before plan lock and reduce the plan and the counts to one
+
+MET — RR-0937 "you need to validate the right field names here from the report" — PLAN-79-v3 §2 table — house on main_gfa_with_suite_sqm and suite on suite_gfa_sqm, and the house-plus-suite total is not built
+
+MET — RR-0944 "(disregard new basement)" — PLAN-79-v3 §3 "No line names renovation_basement_new" and test R8
+
+MET — RR-0934 "Just ensure we are using the most up to date cost table" — PLAN-79-v3 §0 "Rates are read live at each step run (compute-parcel-cost-estimates.js:92-98)"
+
+MET — RR-0943 "We don't need this test or testing right now - validate later?" — PLAN-79-v3 §0 "The J10 capture and the sameness check are deferred (RR-0943)"
+
+MET — Acceptance criterion #1 "Pre-register the task's `rules[]` and expected moves" — PLAN-79-v3 §8 "C1: prereg-MB-94-2.json alone, with the task file."
+
+MET — Acceptance criterion #2 "are written INTO the plan and reviewed at PLAN altitude" — PLAN-79-v3 §6, the named tests G1 to G7, R1 to R8, H1 to H3
+
+MET — Acceptance criterion #6 "Red tests first, then the code, through the real hooks." — PLAN-79-v3 §6 "commit C2 red, then C3 green; npm run test -- <named files>"
+
+MET — Increment objectives "House: Max Build Size + Cost to Build; Garden suite: Max Build Size + Cost to Build. Gain is NOT on the card" — PLAN-79-v3 §2, each card face priced on its own max-build-size field
+
+REJECT — Increment objectives "Gain is NOT on the card" — the plan prices reno_expand_gain_m2 for Expand envelope — this clause governs the garden-suite card face, and Option 7's expand-envelope cost is named by RR-0944, so no gain is put on the suite card
+
+REJECT — RR-0477 "Keep anything with a database step or its own operator question on its own card." — the plan writes migration 343 inside this card — PLAN-79-v3 §9 rides that DB step on a separate rehearsal card and a separate GO card, which is what the rule asks
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 5
+Rules met: none
+
+---
+⏱  40887ms (40.9s)
+📊 Tokens — total: 25511, input: 14702, output: 10809, reasoning: 9418

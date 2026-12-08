@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T17:24:49.028Z file_sha256=974b28abcc153534b505d90ceda1ea0ebdc1de6f3a156f6fd2d2a27869cbb4c2 prompt_sha256=2ef1a62a2ca911bed7f25ab446f3167acde68109a54a07085049624cc5dd2fc4
+🔍 Lens review of docs/reports/reviews/task-79/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0938 "yes the lanesuite suite pricing in option 6 is the same - let's do them both." — PLAN-79-v3 §2 "Option 6 (Q1): no laneway line, because no laneway type or Layer 3 row exists ... Its lines are owed to MB-107 (§8)." — the operator ruling pasted in this card is dropped and the plan rests on RR-0060 (2026-11-15), which RR-0938 (2026-12-08) post-dates; the card's own Implementation Notes read RR-0938 as "Option 5 and Option 6 are done together" — either build the laneway line or file the superseding ruling with RR-0938 quoted in full per 7.10(a).
+
+BUG severity=HIGH — 7.10 dated note 2026-11-19 "The lane close step copies the lane's `REPORT.md` (and its `TRIAGE.md` and the review output, when they exist) into `docs/reports/lanes/<date>/<lane>/` in the lane's last commit, and the task's references point at that repo copy" — PLAN-79-v3 §8 "Then: the station on C4, the output review (one part), a separate grounder, close BUILT." — the Files line names no docs/reports/lanes/ or docs/reports/reviews/task-79/ path and no commit after C4 carries the output review, so the close's required repo copy and the board references are unplanned — add a C5 with REPORT.md, TRIAGE.md and the out-*.txt copy plus the task reference update.
+
+BUG severity=HIGH — 11.1 "a SQL shape is **parse-tested** against a real DB before any reviewer approves it" — PLAN-79-v3 §0 "No database run." and §7 "migrations/343_mb86_scenario_cost_lines_inc5_inc6.sql, in the 317 form:" — the new 16-row INSERT reaches the plan panel with no parse test, an executable claim deliberately left unexecuted — add a 343 parse test on the test stack before the plan panel and record the run in §0.
+
+DEFER severity=MED — 7.6 dated note 2026-11-20 "the lane close now refuses unless every CONFIRMED or CONFLICT finding of the lane's GROUNDER.md ... has one outcome line in the lane's TRIAGE.md" — PLAN-79-v3 §8 "close BUILT. No push." — no TRIAGE.md outcome lines, no Final Summary round line and no per-CRITICAL/HIGH/MED line are planned — name the TRIAGE.md outcome forms and the Final Summary block in §8.
+
+DEFER severity=MED — 11.2 dated note 2026-11-23 "for a plan launch, the plan grounder itself writes FOLD-CHECK.md, once, after the last fold of the plan" — PLAN-79-v3 §8 "runs plan review." — FOLD-CHECK.md, GROUNDER-PLAN.md and the Integration, Reality-Check and Regression Seat lines the launch gate requires appear nowhere in the Files line or O1 — name them in the Files line and in O1.
+
+DEFER severity=MED — 7.4 "NEVER run one generic pass - run the LENS SET in parallel" — PLAN-79-v3 §8 "the output review (one part)" and "runs plan review." — the plan stage names no lens set, no rule-list inputs and no out-compliance-<id> or out-engineering-<id> output names, so acceptance #4 cannot be checked from the plan — name the plan-stage lens set, its lens-input commands and output file names in O1.
+
+DEFER severity=MED — acceptance #3 "`write_scope` declared in the brief - 'The brief file opens with a front-matter block'" (08_agents.md:144, with TKT-1 "Ticket: ... Rule: ... Scope: ... Done-condition: ... max_fix_rounds:") — PLAN-79-v3 §8 O1 "writes the Description and the Files line;" — the brief front-matter and write_scope appear nowhere in the plan or its Files line — add the brief header lines and write_scope to O1.
+
+DEFER severity=MED — 7.3 "Round-2 always for money/pipeline-critical work (§5.3): panel -> DeepSeek+Integration adjudicate the findings" — PLAN-79-v3 §8 "the output review (one part), a separate grounder, close BUILT" — no round 2 is planned at either altitude for a money-critical cost card — add the round-2 adjudication step at plan and output to §8.
+
+MET — acceptance #1 "committed alone" — PLAN-79-v3 §8 C1 — "prereg-MB-94-2.json alone, with the task file."
+MET — 11.4 "are written INTO the plan and reviewed at PLAN altitude" — PLAN-79-v3 §6 — G1 to G7, R1 to R8, H1 to H3 carry cases, fixtures, expected values and "npm run test -- <named files>".
+MET — RR-0937 "The total cost of the house + Garden suite does not have a home yet on the report." — PLAN-79-v3 §2 — "No line is built for gfa_max_m2 or main_gfa_without_suite_sqm of an add-on type, and none for the house-plus-suite total (RR-0937)."
+MET — RR-0944 "disregard new basement" — PLAN-79-v3 §3 — "No line names renovation_basement_new (RR-0944 'disregard new basement')."
+MET — RR-0940 "Option 8 should wait." — PLAN-79-v3 §4 — "The Option 8 sixplex inner block waits (RR-0940)."
+MET — RR-0943 "We don't need this test or testing right now - validate later?" — PLAN-79-v3 §0 — "The J10 capture and the sameness check are deferred (RR-0943); nothing here feeds or needs them."
+MET — acceptance #6 "Built red first, then green, on the tip" — PLAN-79-v3 §6 — "commit C2 red, then C3 green" with red.out and green.out named.
+MET — RR-0477 "Keep anything with a database step or its own operator question on its own card." — PLAN-79-v3 §9 — "It rides a new card pair, created by the orchestrator at O1".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 8
+Rules met: 11.4
+
+---
+⏱  61288ms (61.3s)
+📊 Tokens — total: 42118, input: 27625, output: 14493, reasoning: 13014
