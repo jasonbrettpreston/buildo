@@ -3,11 +3,11 @@ id: TASK-79
 title: >-
   5.6 Garden-suite cost lines: one SCENARIO_COST_LINES entry + one
   parcel_cost_lines row...
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcrecords79'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T20:49:00Z'
+updated_date: '2026-12-08T22:27:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -52,6 +52,9 @@ references:
   - >-
     compliance:ms-5 backlog/milestones/m-6 -
     increment-5-garden-suite-add-on-[5].md
+  - docs/reports/lanes/2026-12-08/mcrecords79/REPORT.md
+  - docs/reports/lanes/2026-12-08/mcrecords79/GROUNDER.md
+  - docs/reports/lanes/2026-12-08/mcrecords79/TRIAGE.md
 documentation:
   - backlog/docs/increments/doc-7 - Increment-5-requirements.md
 priority: high
@@ -83,25 +86,25 @@ Files: backlog/tasks/task-79 - 5.6-Garden-suite-cost-lines-one-SCENARIO_COST_LIN
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
-- [ ] #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
-- [ ] #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
-- [ ] #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
-- [ ] #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
-- [ ] #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
+- [x] #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
+- [x] #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
+- [x] #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
+- [x] #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
+- [x] #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
+- [x] #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
 - [ ] #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
@@ -474,4 +477,14 @@ Dated note 2026-12-08 (RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-
 2026-12-08 round 1 folds (lane mcrecords79), test-only, as GROUNDER.md rules them: out-code-review-p2#5 (LOW) an H4 case prices scenario:house_with_secondary_suite/gfa_flat_m2 on FB, 200 m2 = $968,800.00, area_confidence high; out-code-review-p2#6 (NIT) the key test count reads 25 * NEW_ROWS.length. Nothing the grounder rejected is folded. The H4 case is coverage on green code: it passes now; the proof of the lock is the structural and parity tests.
 
 2026-12-08 round 1 outcomes (lane mcrecords79): STATION PASS on the test-only fold commit 4759c8823 (run 4759c8823-20261208-153746), its pass file copied as STATION.pass, the form the close check reads for the test-only skip of review round 2 (08_agents.md:366). TRIAGE.md: out-code-review-p2#5 and out-code-review-p2#6 fixed:4759c8823. The board head wf2/board is still d7895f848, merged in ea5dec242, so no new board merge was made. Owed before the close: the grounder re-issues the four verdict lines whose cited test lines the H4 insert moved down by four (out-code-review-p1#5 :411 -> :415, out-code-review-p2#1 :365 -> :369, out-code-review-p2#2 :382 -> :386, out-code-review-p2#3 :371 -> :375); every verdict unchanged.
+
+2026-12-08 dated note (lane mcrecords79, the close): GROUNDER.md is the re-issue of the separate grounder's round 1 file (Sonnet-Rule-OG79, cites at 4ab87328a; sha256 501be907d229), copied byte for byte over the first issue once by RR-0958 in fd0bca5ea (the first issue stays in history at 4a619a6cd). TRIAGE.md and STATION.pass (4ab87328a): out-code-review-p2#5 and p2#6 fixed in the test-only fold 4759c8823, so review round 2 is skipped (08_agents.md:366). The board head 90559fdb9 was merged in 3192e718a and the station passed on it (~/Buildo-scratch/push-station/pass/3192e718abfb8e4804a4748628af45e2bb41f2fc.pass). Acceptance 8 is left open: this is not a McFrontend build, so no McFrontend queue row applies. DoD 6 (the MB-94 queue row) is left to the orchestrator on the board. Open facts, not passes: (1) the output review was cut by file order (lens-input --max 80000), so no part saw the engine, the migration and the test together; the grounder read the cross-file facts at the head; (2) migration 343 has had no SQL lint on this host (npm run sql:lint exit 127, sqlfluff absent); the three migration validators exit 0 and the first parse is the rehearsal card task-529. No database was used.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed on wf2/mcrecords79: 2c9dfe072 commit 0 (prereg-MB-94-2.json round 262 and the MB-94 panel record alone with the card); C2 red (refused attempt, lane red.out); 82022792e C3 (16 SCENARIO_COST_LINES entries: A 6 garden suite, R 6 renovation, H 4 other roof form; migration 343 as a FILE, 16 parcel_cost_lines rows, not applied; Spec 88 dated note; inventory pair sha line; the plan section 6 tests, hook related run green); 187292f97 C4 (29 step reports, row 1 323 -> 324); 55e2afac4 size line and context-r2.md; ea5dec242 board merge of d7895f848; eaff8ff0e and 67d8f4488 output review round 1 (code-review lens, two parts); 4a619a6cd grounder file and fd0bca5ea its re-issue (RR-0958); 4759c8823 the test-only fold of out-code-review-p2#5 and p2#6; 4ab87328a STATION.pass and TRIAGE.md; 3192e718a board merge of 90559fdb9; station PASS on 3192e718a. Open, not passes: the review was cut by file order (no part saw engine, migration and test together); migration 343 has had no SQL lint on this host (validators exit 0; first parse task-529). The DB rows hold only after task-529 (rehearsal) and task-530 (dev GO). Not folded.
+
+Review round 1: 2 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-08/mcrecords79/GROUNDER.md; triage docs/reports/lanes/2026-12-08/mcrecords79/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
