@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-08T00:08:20.202Z file_sha256=d2adac1455d0e2eb7e071ff67421a7e8cac2239171fc602fa45acd6b7a18ad46 prompt_sha256=7d2dab0d3e24f91eae8c3348b043dc36c3c277ca4cc0c4a4d3b0c560adbf2964
+🔍 Lens review of docs/reports/reviews/task-523/context-r2.md (model: deepseek-reasoner)
+
+Surfaces touched: entitlements, auth, PII (money only as display copy, no pricing or charge path changed).
+
+DEFER severity=MED — "src/lib/parcels/tracked.ts: countTrackedLots(db, uid), a COUNT over user_tracked_lots." — a count helper that takes uid as an argument makes the caller the authority on whose lots are counted; if any route feeds it uid from a search param or body, one user reads another user's Tracked Lots count (IDOR) — pin in the plan that the caller derives uid only from the session (auth.getUser) and never from request input, with an unauthorized/foreign-uid test in web-account.logic.test.ts.
+
+DEFER severity=MED — "a tracked count read that throws leaves its row out, is logged, and the page still answers" — the log line is unspecified, and a thrown COUNT error commonly carries the query text with the uid, plus the session email is on the same page — require the log to record the error class only, no uid, no email, no SQL text, and state it in C4.
+
+DEFER severity=LOW — "Manage plan, Payment methods and Invoices are full-width rows with a right chevron that keep their four form actions (RR-0547)" — re-skinning act buttons into chevron rows is where a POST form quietly becomes a GET anchor or loses its CSRF/action token, so a billing action fires from a prefetch or a third-party link — pin in the C4 red test that all four actions remain POST forms with their tokens and targets unchanged.
+
+DEFER severity=LOW — "LoginForm.tsx:362-364: the drawn box with the StaticIcon tick" — replacing the native checkbox with a drawn 22 px box can drop the real input or its required binding, so the form submits with terms never accepted — pin that a real input element stays bound and checked, and that the server-side acceptance check is unchanged.
+
+REJECT — "A payment that failed shows \"Payment failed. Update your card on the web. You keep access while we retry.\"" — looks like past_due keeps entitlement without payment — it is display copy only, the plan adds no entitlement grant or bypass and the server entitlement read stays the authority for the pill and the Account rows.
+
+REJECT — "Delete account, as a red link to /account/delete (DANGER_HREFS :385, dangerLink :370; host-policy.ts:65)" — looks like a GET-triggerable destructive action reachable by prefetch or a crafted link — it is a link to the approved second screen (RR-0523 delete by a second screen) whose href is allow-listed, and the destructive write does not happen on the Account page.
+
+VERDICT: PASS on exploitability
+Surfaces touched: entitlements, auth, PII
+
+---
+⏱  14114ms (14.1s)
+📊 Tokens — total: 37089, input: 34409, output: 2680, reasoning: 2073

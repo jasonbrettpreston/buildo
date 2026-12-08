@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-08T00:08:20.201Z file_sha256=d2adac1455d0e2eb7e071ff67421a7e8cac2239171fc602fa45acd6b7a18ad46 prompt_sha256=1569b2fb1ce9d1cefe71f5fd557b93a80b8e604f7d8a16510fd8c21ecc14362f
+🔍 Lens review of docs/reports/reviews/task-523/context-r2.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan, Account element by element, phone item 3: "Full name, editable, with Save and 'Name saved' (states 2-3). Not built in this card. The operator has not ruled it out (RR-0638 "All these stay"; timing not set; not named in RR-0918)." vs design "proceed - Still in the plan: ... the Account page rebuilt to its mock on phone and web" — a person opening Account on phone or web gets no name row, no Save and no "Name saved", where the approved mock draws all three, and the plan itself records the operator has not ruled it out — get the operator's written ruling that Full name is out of task-523 before plan-lock (the plan's own closing question), or build the row with its states.
+
+BUG severity=HIGH — plan, C5 green: "LoginForm.tsx:362-364: the drawn box with the StaticIcon tick." vs design "when ticked it is report-ink with a white tick (StaticIcon "tick"); it does not use the native accent colour" — the native checkbox is replaced by a drawn 22 px box and no acceptance criterion pins its accessible name, its announced checked state or its keyboard focus, so a person on a screen reader or keyboard cannot tell whether the terms are ticked or tick them — add to AC #10 that the box keeps its accessible name, its announced checked state, its keyboard focus and its label as the hit target.
+
+DEFER severity=MED — plan, What is NOT built here: "The terms-step box colour (TermsAcceptClient.tsx:43; not named by the operator)." — a person who meets the tick box on the TermsAcceptClient step still sees the old colour, so the same terms item can look different on two screens of one flow — show that step is unreachable from Create account, or bring TermsAcceptClient.tsx:43 into C5.
+
+DEFER severity=MED — AC #7: "a session with no email leaves out the Email row" — the person then sees the PROFILE heading with nothing beneath it and no email shown anyway, and per the plan's data note ("authStore.ts:285, set at sign-in, not persisted at :192") a returning visit can reach that state — draw the PROFILE heading only when it holds a row, or show a placeholder in place of the missing Email row.
+
+DEFER severity=MED — plan, Account element by element, web item 1: "Lookup and Tracked Lots are not built. ... Reading RR-0587 as covering these header links is the orchestrator's reading, flagged thin by the grounder." vs design "Top bar Lookup · Tracked Lots · Account." — a person on the web Account page sees one header link where the approved mock draws three — record the operator's ruling on RR-0587, or the named departure on the card, before plan-lock.
+
+DEFER severity=LOW — plan, Account element by element, web item 11: "State 7, payment failed. Matches (the partial state, same words)." — no acceptance criterion pins the web payment-failed sentence (AC #8 covers hit and error only), so the words a past_due person reads on the web can drift from the mock unnoticed — add the state-7 notice text to AC #8.
+
+REJECT — task description line: "A payment that failed shows "Payment failed. Update your card on the web. You keep access while we retry."" — it reads like a dead end, the phone sends the person to the web and offers no control — it is the approved mock's state 4 copy and the plan builds it in C3, so it matches the design.
+
+VERDICT: FAIL on the person's experience
+States checked: phone search closed, drop-down open, loading, results, empty, ambiguous, rate-limited, error, unauthorized, reports-left present and absent; phone native splash, downloading, Connecting, loading, failed; phone Account plan, no_plan, past_due, tracked loading or failed, no email, loading, failed, repeat visit; web Account hit, partial, miss, error, degraded, empty, unauthorized, payment failed; web Create account terms unticked and ticked; web Terms and Privacy lists; web tab titles   Dead ends found: 0
+
+---
+⏱  80907ms (80.9s)
+📊 Tokens — total: 52299, input: 34418, output: 17881, reasoning: 16966

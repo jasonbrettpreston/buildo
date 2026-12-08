@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-08T00:08:20.187Z file_sha256=d2adac1455d0e2eb7e071ff67421a7e8cac2239171fc602fa45acd6b7a18ad46 prompt_sha256=49512cc7958285aeed981595328608282e32c9376bfa7e664a87221fad38215d
+🔍 Lens review of docs/reports/reviews/task-523/context-r2.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — Mobile SearchBinding.tsx: drop showCount (:118, :274); move the pill between the ScrollView and legal (:259, :263). — showCount is the only named gate on the reports-left pill; the plan deletes it and names no replacement, so a partial entitlement read (error, rate_limited, or one of the three fields missing) will draw "{left} of {allowance} reports left until {reset}" with a hole, contradicting AC#2 "it is drawn whenever the entitlement read answered with all three fields"; the only new case is "reports_left with showCount false draws one pill", which enforces the draw and never the omit. — Keep an all-three-fields guard on the pill in both bindings, and add a fixture where one of left/allowance/reset is absent asserting no pill.
+
+BUG severity=HIGH — LoginForm.tsx:362-364: the drawn box with the StaticIcon tick. — today the control is a real input carrying the accepted-terms value ("LoginForm.tsx:363 draws a native box with accent-report-ink"); replacing it with a drawn StaticIcon box names no test that the ticked value still reaches the submit payload, so the double-submit/error path is a server rejection or, worse, an account created with the tick unticked. — Keep the input in the DOM (visually hidden, label-linked) and add a test asserting the submitted value when ticked and not when unticked.
+
+BUG severity=MED — the phone Email is the auth store user (authStore.ts:285, set at sign-in, not persisted at :192) — the empty path is handled (row omitted per AC#7) but the real path is a restored session after relaunch, where the store has no email and a signed-in customer's Account silently loses the Email row that AC#6 requires, with no reload path named. — Read the email from a source that survives relaunch, or add an in-memory case for a restored-session Account and state the fallback.
+
+BUG severity=MED — src/lib/parcels/tracked.ts: countTrackedLots(db, uid), a COUNT over user_tracked_lots. — the new count's dedup key is unnamed: nothing states whether it counts rows or distinct parcels or that user_tracked_lots has a unique (user, parcel) key, so a repeated Track tap or a duplicate row inflates the Tracked Lots number; it also re-implements a count already served by GET /api/parcels/tracked (tracked/types.ts:46), giving two numbers that can drift. — State the key, make the count DISTINCT on parcel, and assert the double-track case in web-account.logic.test.ts.
+
+BUG severity=MED — the phone search box carries exactly one shadow class: shadow-report-small when closed, shadow-report-card when open — the C1 green line for mobile says only "parcelSearch.ts: the box gets shadow-report-small" and never says the open state swaps the token, so the open box can carry both shadow-* classes; both set --tw-shadow and the CSS order, not the class order, decides, which defeats the first-render variable fix the whole change exists for. — Apply the two tokens mutually exclusively (ternary on the open flag) and assert exactly one token in every situation.
+
+DEFER severity=LOW — a tracked read that is loading or failed leaves out the Tracked Lots row and the rest of the page draws — no retry or refresh path is named, so one transient failure leaves the row out for the life of the screen. — Acceptable because the page degrades safely; add a remount or refresh note for the later Tracked Lots card.
+
+REJECT — a tracked count read that throws leaves its row out, is logged, and the page still answers — looks like a swallowed failure — it is the correct degrade: the row is omitted rather than shown as 0, so no wrong number reaches the customer and the rest of the page answers.
+
+DEFER severity=LOW — the web tracked_count is read on the server at render — the catch covers a thrown count but nothing bounds a hung one; a slow COUNT holds the whole Account render. — Bounded risk on a local table; bound it or measure it when the count query is added.
+
+VERDICT: FAIL on error-path safety
+Paths walked: pill on partial/failed entitlement read, pill on zero-and-empty results, terms tick box submit, phone Email on restored session, tracked count dedup and drift, mobile shadow token in open state, tracked read load/fail on phone, web tracked count throw, web tracked count hang, double-submit (no write introduced by this change: all Account rows are reads, actions and links)   Unguarded: 4
+
+---
+⏱  31235ms (31.2s)
+📊 Tokens — total: 41074, input: 34419, output: 6655, reasoning: 5645
