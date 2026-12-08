@@ -440,7 +440,8 @@ describe('task-522 the Options 1 and 2 size sheet rows (phone)', () => {
   const texts = (id: string): string[] => within(screen.getByTestId(id)).getAllByText(/.+/).map((t) => String(t.props.children));
   it('the tiles read Cost to Build and (estimate)', () => {
     show('page_v21');
-    for (const o of ['o1', 'o2']) expect(texts(`report-${o}-cost-tile`).slice(0, 2)).toEqual(['Cost to Build', '(estimate)']);
+    // the pending cost badge is drawn first; the label and its sub-line follow it
+    for (const o of ['o1', 'o2']) { const t = texts(`report-${o}-cost-tile`); const i = t.indexOf('Cost to Build'); expect(t.slice(i, i + 2)).toEqual(['Cost to Build', '(estimate)']); }
   });
   it('the open sheet: the three lot rows first, Front yard then (estimated), Buildable width after Footprint, no Front setback, the version line', () => {
     show('page_v21');
