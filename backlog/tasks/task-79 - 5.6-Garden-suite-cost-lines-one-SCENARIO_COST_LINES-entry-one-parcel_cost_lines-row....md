@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords79'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T19:20:00Z'
+updated_date: '2026-12-08T19:55:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -460,4 +460,6 @@ Dated note 2026-12-08 (RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-
 2026-12-08 C2 red (lane mcrecords79): the plan section 6 tests (parcel-cost-scenario.logic G1-G7, R1-R8, H1-H3, the rate, structural and cost-menu locks, the reshaped key test, the COST-9 and status parity re-pins, the 343 parity; compute-parcel-cost-scenario.logic SCENARIO_ROWS 21 and refused 19) staged alone with this card; the pre-commit related run refuses the commit (red.out in the lane dir).
 
 2026-12-08 C3 green (lane mcrecords79): scripts/lib/parcel-cost.js gains the 16 SCENARIO_COST_LINES entries (A 6, R 6, H 4; RATE_CONFIDENCE unchanged); migrations/343_mb86_scenario_cost_lines_inc5_inc6.sql written in the 317 form, NOT applied (validate-migrations.sh, check-migration-down-comments.sh and validate-migration.js exit 0; npm run sql:lint exit 127, sqlfluff not installed on this host: the plan section 8 C3 gate could not run, recorded here for the orchestrator, not skipped silently); Spec 88 dated note 2026-12-08 after the 2026-11-13 suite-line note; the inventory pair moved its parcel-cost.js sha line only (report-fields --check current). The red attempt of C2 is red.out in the lane dir.
+
+2026-12-08 C4 (lane mcrecords79): the 29 step reports of the Files line, each run alone with step-validate --step=<slug> --fast --write (no --all, no database); every one moved one line and no other (numstat 1/1): row 1, the migrations count, 323 -> 324 with migration 343. The compute_parcel_cost_estimates report moved row 1 only (no code-fingerprint row move). No report hand-edited.
 <!-- SECTION:NOTES:END -->
