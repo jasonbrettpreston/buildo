@@ -35,6 +35,23 @@ const SCENARIO_ROWS = [
   { id: 'scenario:detached_house/gfa_pitched_m2', archetype: 'FB', base_confidence: 'high', fit_permitted_values: null },
   { id: 'scenario:detached_houseplex/gfa_max_m2', archetype: 'HOUSEPLEX', base_confidence: 'low', fit_permitted_values: null },
   { id: 'scenario:house_with_secondary_suite/gfa_max_m2', archetype: 'FB', base_confidence: 'high', fit_permitted_values: null },
+  // task-79, migration 343: Part A (Option 5), Part R (Option 7, RR-0944), Part H (the other roof form), in SCENARIO_COST_LINES order
+  { id: 'scenario:detached_house_garden_suite/main_gfa_with_suite_sqm', archetype: 'FB', base_confidence: 'high', fit_permitted_values: null },
+  { id: 'scenario:detached_house_garden_suite/suite_gfa_sqm', archetype: 'LANE_GARDEN', base_confidence: 'high', fit_permitted_values: null },
+  { id: 'scenario:detached_houseplex_garden_suite/main_gfa_with_suite_sqm', archetype: 'HOUSEPLEX', base_confidence: 'low', fit_permitted_values: null },
+  { id: 'scenario:detached_houseplex_garden_suite/suite_gfa_sqm', archetype: 'LANE_GARDEN', base_confidence: 'high', fit_permitted_values: null },
+  { id: 'scenario:house_with_secondary_suite_garden_suite/main_gfa_with_suite_sqm', archetype: 'FB', base_confidence: 'high', fit_permitted_values: null },
+  { id: 'scenario:house_with_secondary_suite_garden_suite/suite_gfa_sqm', archetype: 'LANE_GARDEN', base_confidence: 'high', fit_permitted_values: null },
+  { id: 'scenario:renovation_addition/reno_back_gfa_m2', archetype: 'ADD', base_confidence: 'medium', fit_permitted_values: null },
+  { id: 'scenario:renovation_addition/reno_addition_gfa_m2', archetype: 'ADD', base_confidence: 'medium', fit_permitted_values: null },
+  { id: 'scenario:renovation_expand/reno_expand_gain_m2', archetype: 'ADD', base_confidence: 'medium', fit_permitted_values: null },
+  { id: 'scenario:renovation_interior/reno_existing_gfa_m2', archetype: 'INT', base_confidence: 'low', fit_permitted_values: null },
+  { id: 'scenario:renovation_basement_finish/reno_basement_finish_m2', archetype: 'BAS', base_confidence: 'medium', fit_permitted_values: null },
+  { id: 'scenario:renovation_basement_underpinned/reno_basement_underpinned_m2', archetype: 'BAS_UNDERPIN', base_confidence: 'medium', fit_permitted_values: null },
+  { id: 'scenario:detached_houseplex/gfa_flat_m2', archetype: 'HOUSEPLEX', base_confidence: 'low', fit_permitted_values: null },
+  { id: 'scenario:detached_houseplex/gfa_pitched_m2', archetype: 'HOUSEPLEX', base_confidence: 'low', fit_permitted_values: null },
+  { id: 'scenario:house_with_secondary_suite/gfa_flat_m2', archetype: 'FB', base_confidence: 'high', fit_permitted_values: null },
+  { id: 'scenario:house_with_secondary_suite/gfa_pitched_m2', archetype: 'FB', base_confidence: 'high', fit_permitted_values: null },
 ];
 
 function contractPool(lineRows: Json[]) {
@@ -147,7 +164,7 @@ describe('MB-86 runCostMenuPass: scenario lines ride the existing menu write', (
     expect(menu7['scenario:detached_house/gfa_pitched_m2']).toMatchObject({ status: 'not_evaluated', reason: 'no_area_row' });
     expect(menu7['scenario:detached_houseplex/gfa_max_m2']).toMatchObject({ status: 'not_evaluated', reason: 'no_area_row' });
     expect(Object.keys(menu8).some((k) => k.startsWith('scenario:'))).toBe(false);
-    expect(res.scenarioCounts).toMatchObject({ parcels: 1, priced: 1, at_least: 1, refused: 3, exceed_coa: 1, gfa_computed_cost_missing: 0 });
+    expect(res.scenarioCounts).toMatchObject({ parcels: 1, priced: 1, at_least: 1, refused: 19, exceed_coa: 1, gfa_computed_cost_missing: 0 });
   });
 });
 

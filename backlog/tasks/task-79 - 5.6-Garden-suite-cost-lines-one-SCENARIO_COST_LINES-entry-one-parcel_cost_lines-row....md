@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords79'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T19:14:00Z'
+updated_date: '2026-12-08T19:20:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -456,4 +456,8 @@ Dated note 2026-12-08 (RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-
 2026-12-08 taken on the board at lane launch (lane mcrecords79, worktree /Users/brettpreston_macmini/Buildo-wt-mcrecords79, branch wf2/mcrecords79), RR-0240
 
 2026-12-08 commit 0 (lane mcrecords79): prereg-MB-94-2.json (round 262, claimed in ~/Buildo-scratch/ids/round-262; rules M-67; zero scorer moves; every CoA total copied by script from prereg-MF-128-1.json, round 259, the newest prereg on this tip; the 16 line ids by part) and the panel record docs/reports/panels/MB-94.json (stage 1, plan ruled, output owed; the 2026-11-12 part (a) record kept in history at 8863ba9ac), alone with this card, before the red tests.
+
+2026-12-08 C2 red (lane mcrecords79): the plan section 6 tests (parcel-cost-scenario.logic G1-G7, R1-R8, H1-H3, the rate, structural and cost-menu locks, the reshaped key test, the COST-9 and status parity re-pins, the 343 parity; compute-parcel-cost-scenario.logic SCENARIO_ROWS 21 and refused 19) staged alone with this card; the pre-commit related run refuses the commit (red.out in the lane dir).
+
+2026-12-08 C3 green (lane mcrecords79): scripts/lib/parcel-cost.js gains the 16 SCENARIO_COST_LINES entries (A 6, R 6, H 4; RATE_CONFIDENCE unchanged); migrations/343_mb86_scenario_cost_lines_inc5_inc6.sql written in the 317 form, NOT applied (validate-migrations.sh, check-migration-down-comments.sh and validate-migration.js exit 0; npm run sql:lint exit 127, sqlfluff not installed on this host: the plan section 8 C3 gate could not run, recorded here for the orchestrator, not skipped silently); Spec 88 dated note 2026-12-08 after the 2026-11-13 suite-line note; the inventory pair moved its parcel-cost.js sha line only (report-fields --check current). The red attempt of C2 is red.out in the lane dir.
 <!-- SECTION:NOTES:END -->

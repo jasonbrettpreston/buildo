@@ -8,6 +8,9 @@
 //   - the locks: identity, status parity, positive, the premium-ratio plausibility invariant (D-13),
 //     the coherence fence with its named exception, determinism, and every scenario has a cost or a
 //     stated reason.
+// task-79 (MB-94, joined task-208; RR-0937, RR-0940, RR-0942, RR-0944): the 16 lines of increments 3 to 6
+//   (Part A Option 5 garden suite, Part R Option 7 renovations, Part H the other roof form), migration 343,
+//   the structural lock and the lock that no report page part binds the stored cost menu.
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,14 +30,41 @@ const CFG = { fsiMaxPlausible: 99.999, escalationMinMultiplier: 1, escalationFal
 const RATES: Json = {
   FB: { cost_per_sqm: 4844, cost_adjustment_factor: 1, escalation_index_base: 100 },
   HOUSEPLEX: { cost_per_sqm: 4306, cost_adjustment_factor: 1, escalation_index_base: 100 },
+  // migration 205 (task-79): the garden suite, addition, gut, basement finish and underpinning rates
+  LANE_GARDEN: { cost_per_sqm: 5382, cost_adjustment_factor: 1, escalation_index_base: 100 },
+  ADD: { cost_per_sqm: 4306, cost_adjustment_factor: 1, escalation_index_base: 100 },
+  INT: { cost_per_sqm: 3229, cost_adjustment_factor: 1, escalation_index_base: 100 },
+  BAS: { cost_per_sqm: 753, cost_adjustment_factor: 1, escalation_index_base: 100 },
+  BAS_UNDERPIN: { cost_per_sqm: 1615, cost_adjustment_factor: 1, escalation_index_base: 100 },
 };
-/** The four parcel_cost_lines rows of migration 298. */
+/** task-79: the 16 rows of migration 343, in SCENARIO_COST_LINES order (Part A, Part R, Part H). */
+const NEW_ROWS = [
+  { id: 'scenario:detached_house_garden_suite/main_gfa_with_suite_sqm', archetype: 'FB', base_confidence: 'high' },
+  { id: 'scenario:detached_house_garden_suite/suite_gfa_sqm', archetype: 'LANE_GARDEN', base_confidence: 'high' },
+  { id: 'scenario:detached_houseplex_garden_suite/main_gfa_with_suite_sqm', archetype: 'HOUSEPLEX', base_confidence: 'low' },
+  { id: 'scenario:detached_houseplex_garden_suite/suite_gfa_sqm', archetype: 'LANE_GARDEN', base_confidence: 'high' },
+  { id: 'scenario:house_with_secondary_suite_garden_suite/main_gfa_with_suite_sqm', archetype: 'FB', base_confidence: 'high' },
+  { id: 'scenario:house_with_secondary_suite_garden_suite/suite_gfa_sqm', archetype: 'LANE_GARDEN', base_confidence: 'high' },
+  { id: 'scenario:renovation_addition/reno_back_gfa_m2', archetype: 'ADD', base_confidence: 'medium' },
+  { id: 'scenario:renovation_addition/reno_addition_gfa_m2', archetype: 'ADD', base_confidence: 'medium' },
+  { id: 'scenario:renovation_expand/reno_expand_gain_m2', archetype: 'ADD', base_confidence: 'medium' },
+  { id: 'scenario:renovation_interior/reno_existing_gfa_m2', archetype: 'INT', base_confidence: 'low' },
+  { id: 'scenario:renovation_basement_finish/reno_basement_finish_m2', archetype: 'BAS', base_confidence: 'medium' },
+  { id: 'scenario:renovation_basement_underpinned/reno_basement_underpinned_m2', archetype: 'BAS_UNDERPIN', base_confidence: 'medium' },
+  { id: 'scenario:detached_houseplex/gfa_flat_m2', archetype: 'HOUSEPLEX', base_confidence: 'low' },
+  { id: 'scenario:detached_houseplex/gfa_pitched_m2', archetype: 'HOUSEPLEX', base_confidence: 'low' },
+  { id: 'scenario:house_with_secondary_suite/gfa_flat_m2', archetype: 'FB', base_confidence: 'high' },
+  { id: 'scenario:house_with_secondary_suite/gfa_pitched_m2', archetype: 'FB', base_confidence: 'high' },
+];
+const NEW_IDS = NEW_ROWS.map((r) => r.id);
+/** The parcel_cost_lines rows of migrations 298 and 317, then the 16 of migration 343 (task-79). */
 const DB_ROWS = [
   { id: 'scenario:detached_house/gfa_max_m2', archetype: 'FB', base_confidence: 'high' },
   { id: 'scenario:detached_house/gfa_flat_m2', archetype: 'FB', base_confidence: 'high' },
   { id: 'scenario:detached_house/gfa_pitched_m2', archetype: 'FB', base_confidence: 'high' },
   { id: 'scenario:detached_houseplex/gfa_max_m2', archetype: 'HOUSEPLEX', base_confidence: 'low' },
   { id: 'scenario:house_with_secondary_suite/gfa_max_m2', archetype: 'FB', base_confidence: 'high' }, // migration 317 (MB-86 suite line, MB-94 (b))
+  ...NEW_ROWS,
 ];
 const LINES = P.mergeScenarioLines(P.SCENARIO_COST_LINES, DB_ROWS);
 const MAX = 'scenario:detached_house/gfa_max_m2';
@@ -65,9 +95,16 @@ describe('MB-86 golden-25 cost answer key (blind seat, plan v2 §5.1)', () => {
     for (const [line, v] of Object.entries(out.lines) as [string, Json][]) got.push({ parcel_id: parcelId, line, ...v });
   }
 
-  it('the key has 125 lines (25 lots x 5 scenarios) and the engine produces exactly those lines', () => {
+  it('the key has 125 lines (25 lots x 5 scenarios); the engine lines whose id is a key line equal the key exactly, and every other engine line is not_evaluated / no_area_row (25 x 16 = 400)', () => {
     expect(KEY.rows).toHaveLength(125);
-    expect(got.map((g) => `${g.parcel_id}|${g.line}`).sort()).toEqual(KEY.rows.map((k: Json) => `${k.parcel_id}|${k.line}`).sort());
+    const keyLines = new Set((KEY.rows as Json[]).map((k) => k.line));
+    const onKey = got.filter((g) => keyLines.has(g.line));
+    const other = got.filter((g) => !keyLines.has(g.line));
+    expect(onKey.map((g) => `${g.parcel_id}|${g.line}`).sort()).toEqual(KEY.rows.map((k: Json) => `${k.parcel_id}|${k.line}`).sort());
+    // task-79: the 16 new lines have no stored row in the 25-lot fixture; the key file stays byte-equal.
+    expect(other).toHaveLength(25 * 16);
+    expect(new Set(other.map((g) => g.line))).toEqual(new Set(NEW_IDS));
+    for (const g of other) expect({ status: g.status, reason: g.reason, total: g.total }, `${g.parcel_id} ${g.line}`).toEqual({ status: 'not_evaluated', reason: 'no_area_row', total: undefined });
   });
 
   it('every key line equals the engine: status, reason, total, per_sqm and area (tolerance $0.01)', () => {
@@ -141,7 +178,7 @@ describe('MB-86 worked examples COST-1..COST-14 (plan v2 §5.2)', () => {
   it('COST-9 GFA refused while the rate is present -> the inherited refusal, not a price', () => {
     const out = run([house('gfa_max_m2', { status: 'not_evaluated', value: null, reason: 'unlimited_in_arithmetic' })]);
     expect(out.lines[MAX]).toMatchObject({ status: 'not_evaluated', reason: 'l3_not_evaluated:unlimited_in_arithmetic' });
-    expect(out.counts).toMatchObject({ refused: 5, gfa_computed_cost_missing: 0 }); // the inherited refusal + four no_area_row lines
+    expect(out.counts).toMatchObject({ refused: 21, gfa_computed_cost_missing: 0 }); // the inherited refusal + 20 no_area_row lines (4 + the 16 of task-79)
   });
   it('COST-10 two scenarios with equal GFA -> equal cost', () => {
     const out = run([house('gfa_flat_m2', { value: 254.485 }), house('gfa_pitched_m2', { value: 254.485 })]);
@@ -202,10 +239,176 @@ describe('MB-94 (b) + MB-86 suite line: COST-15, COST-16, L-1', () => {
   });
 });
 
-describe('migrations 298 + 317 carry exactly the SCENARIO_COST_LINES ids (parity)', () => {
-  it('the scenario: ids inserted by the two migration files equal the structural ids, in set terms', () => {
+describe('task-79 Part A: Option 5, the garden-suite lines (RR-0937: the house on main_gfa_with_suite_sqm, the suite on suite_gfa_sqm)', () => {
+  const GH = 'scenario:detached_house_garden_suite/main_gfa_with_suite_sqm';
+  const GS = 'scenario:detached_house_garden_suite/suite_gfa_sqm';
+  const PH = 'scenario:detached_houseplex_garden_suite/main_gfa_with_suite_sqm';
+  const SH = 'scenario:house_with_secondary_suite_garden_suite/main_gfa_with_suite_sqm';
+  const SS = 'scenario:house_with_secondary_suite_garden_suite/suite_gfa_sqm';
+  it('G1 the detached garden-type house: main_gfa_with_suite_sqm 200 m2 on FB = $968,800.00, high', () => {
+    const l = run([row('detached_house_garden_suite', 'main_gfa_with_suite_sqm')]).lines[GH];
+    expect(l).toMatchObject({ status: 'computed', total: 968800, per_sqm: 4844, area: 200, area_confidence: 'high', rate_inputs: { archetype: 'FB', premium: 1, rate_confidence: 'high' } });
+  });
+  it('G2 the garden suite: suite_gfa_sqm 40 m2 on LANE_GARDEN = $215,280.00, rate_confidence null (no cited FE-06 word)', () => {
+    const l = run([row('detached_house_garden_suite', 'suite_gfa_sqm', { value: 40 })]).lines[GS];
+    expect(l).toMatchObject({ status: 'computed', total: 215280, per_sqm: 5382, area: 40, area_confidence: 'high', rate_inputs: { archetype: 'LANE_GARDEN', rate_confidence: null } });
+  });
+  it('G3 the houseplex garden-type house: 300 m2 on HOUSEPLEX = $1,291,800.00, area_confidence low', () => {
+    const l = run([row('detached_houseplex_garden_suite', 'main_gfa_with_suite_sqm', { value: 300 })]).lines[PH];
+    expect(l).toMatchObject({ status: 'computed', total: 1291800, per_sqm: 4306, area_confidence: 'low', rate_inputs: { archetype: 'HOUSEPLEX' } });
+  });
+  it('G4 the suite-house garden-type house on FB; its suite on LANE_GARDEN', () => {
+    const out = run([row('house_with_secondary_suite_garden_suite', 'main_gfa_with_suite_sqm'), row('house_with_secondary_suite_garden_suite', 'suite_gfa_sqm', { value: 40 })]);
+    expect(out.lines[SH]).toMatchObject({ status: 'computed', total: 968800, rate_inputs: { archetype: 'FB' } });
+    expect(out.lines[SS]).toMatchObject({ status: 'computed', total: 215280, rate_inputs: { archetype: 'LANE_GARDEN' } });
+  });
+  it('G5 the basis lock (RR-0937): with main_gfa_with_suite_sqm 180, main_gfa_without_suite_sqm 250 and gfa_max_m2 260 on one add-on type, the house line area is 180', () => {
+    const bt = 'detached_house_garden_suite';
+    const l = run([row(bt, 'main_gfa_with_suite_sqm', { value: 180 }), row(bt, 'main_gfa_without_suite_sqm', { value: 250 }), row(bt, 'gfa_max_m2', { value: 260 })]).lines[GH];
+    expect(l).toMatchObject({ area: 180, total: 871920 });
+    expect(P.SCENARIO_COST_LINES.some((x: Json) => x.buildingType.endsWith('_garden_suite') && ['gfa_max_m2', 'main_gfa_without_suite_sqm'].includes(x.fieldId))).toBe(false);
+  });
+  it('G6 a suite row not_evaluated with reason no_room_for_suite_3m_minimum gives l3_not_evaluated:no_room_for_suite_3m_minimum and no number', () => {
+    const l = run([row('detached_house_garden_suite', 'suite_gfa_sqm', { status: 'not_evaluated', value: null, reason: 'no_room_for_suite_3m_minimum' })]).lines[GS];
+    expect(l).toMatchObject({ status: 'not_evaluated', reason: 'l3_not_evaluated:no_room_for_suite_3m_minimum' });
+    expect(l.total).toBeUndefined();
+  });
+  it('G7 the parcel premium 1.35 is ignored on the garden lines', () => {
+    const rows = [row('detached_house_garden_suite', 'main_gfa_with_suite_sqm'), row('detached_house_garden_suite', 'suite_gfa_sqm', { value: 40 })];
+    const out = run(rows, { premium: 1.35 });
+    expect(out.lines[GH]).toMatchObject({ total: 968800, rate_inputs: { premium: 1 } });
+    expect(out.lines[GS]).toMatchObject({ total: 215280, rate_inputs: { premium: 1 } });
+  });
+});
+
+describe('task-79 Part R: Option 7, the six renovation lines (RR-0944; joined task-208)', () => {
+  const BACK = 'scenario:renovation_addition/reno_back_gfa_m2';
+  const BACK_UP = 'scenario:renovation_addition/reno_addition_gfa_m2';
+  const EXPAND = 'scenario:renovation_expand/reno_expand_gain_m2';
+  const GUT = 'scenario:renovation_interior/reno_existing_gfa_m2';
+  const BFIN = 'scenario:renovation_basement_finish/reno_basement_finish_m2';
+  const BUND = 'scenario:renovation_basement_underpinned/reno_basement_underpinned_m2';
+  const R_IDS = [BACK, BACK_UP, EXPAND, GUT, BFIN, BUND];
+  it('R1 Back prices reno_back_gfa_m2 30 m2 on ADD = $129,180.00; Back and up prices reno_addition_gfa_m2 50 m2 = $215,300.00; reno_total_after_m2 is priced by no line', () => {
+    const bt = 'renovation_addition';
+    const out = run([row(bt, 'reno_back_gfa_m2', { value: 30 }), row(bt, 'reno_addition_gfa_m2', { value: 50 }), row(bt, 'reno_total_after_m2', { value: 200 })]);
+    expect(out.lines[BACK]).toMatchObject({ status: 'computed', total: 129180, area: 30, area_confidence: 'medium', rate_inputs: { archetype: 'ADD', rate_confidence: null } });
+    expect(out.lines[BACK_UP]).toMatchObject({ status: 'computed', total: 215300, area: 50 });
+    expect(Object.keys(out.lines).some((k) => k.endsWith('/reno_total_after_m2'))).toBe(false);
+    expect(Object.values(out.lines).some((l) => (l as Json).area === 200)).toBe(false);
+  });
+  it('R1b a cap binds (reno_back_gfa_m2 90, reno_addition_gfa_m2 60): Back prices its uncapped 90 m2 = $387,540.00 (the Spec 88 note basis)', () => {
+    const bt = 'renovation_addition';
+    const out = run([row(bt, 'reno_back_gfa_m2', { value: 90 }), row(bt, 'reno_addition_gfa_m2', { value: 60 })]);
+    expect(out.lines[BACK]).toMatchObject({ total: 387540, area: 90 });
+    expect(out.lines[BACK_UP]).toMatchObject({ total: 258360, area: 60 });
+  });
+  it('R2 Expand envelope: renovation_expand reno_expand_gain_m2 80 m2 on ADD = $344,480.00', () => {
+    expect(run([row('renovation_expand', 'reno_expand_gain_m2', { value: 80 })]).lines[EXPAND]).toMatchObject({ status: 'computed', total: 344480, rate_inputs: { archetype: 'ADD' } });
+  });
+  it('R3 Gut job: renovation_interior reno_existing_gfa_m2 150 m2 on INT = $484,350.00, low band', () => {
+    expect(run([row('renovation_interior', 'reno_existing_gfa_m2', { value: 150 })]).lines[GUT]).toMatchObject({ status: 'computed', total: 484350, per_sqm: 3229, area_confidence: 'low', rate_inputs: { archetype: 'INT' } });
+  });
+  it('R4 Basement renovation: renovation_basement_finish 60 m2 on BAS = $45,180.00', () => {
+    expect(run([row('renovation_basement_finish', 'reno_basement_finish_m2', { value: 60 })]).lines[BFIN]).toMatchObject({ status: 'computed', total: 45180, per_sqm: 753, rate_inputs: { archetype: 'BAS' } });
+  });
+  it('R5 Basement underpinning: renovation_basement_underpinned 60 m2 on BAS_UNDERPIN = $96,900.00', () => {
+    expect(run([row('renovation_basement_underpinned', 'reno_basement_underpinned_m2', { value: 60 })]).lines[BUND]).toMatchObject({ status: 'computed', total: 96900, per_sqm: 1615, rate_inputs: { archetype: 'BAS_UNDERPIN' } });
+  });
+  it('R6 a row not_applicable with reason vacant_lot gives l3_not_applicable:vacant_lot and no number', () => {
+    const l = run([row('renovation_interior', 'reno_existing_gfa_m2', { status: 'not_applicable', value: null, reason: 'vacant_lot' })]).lines[GUT];
+    expect(l).toMatchObject({ status: 'not_evaluated', reason: 'l3_not_applicable:vacant_lot' });
+    expect(l.total).toBeUndefined();
+  });
+  it('R7 a lot with stored detached rows and no renovation rows (no owner record) gives every R line no_area_row', () => {
+    const out = run([house('gfa_max_m2'), house('gfa_flat_m2')]);
+    for (const id of R_IDS) expect(out.lines[id], id).toEqual({ status: 'not_evaluated', reason: 'no_area_row', flags: [], l3_content_sha: null, area_basis: 'bylaw_gfa' });
+  });
+  it('R8 a planted renovation_basement_new row yields no line; no SCENARIO_COST_LINES id names renovation_basement_new (RR-0944)', () => {
+    const out = run([row('renovation_basement_new', 'reno_basement_new_m2', { value: 70 })]);
+    expect(Object.keys(out.lines).some((k) => k.includes('renovation_basement_new'))).toBe(false);
+    expect(P.SCENARIO_COST_LINES.some((x: Json) => x.id.includes('renovation_basement_new'))).toBe(false);
+  });
+});
+
+describe('task-79 Part H: the other roof form of Options 3 and 4 (RR-0631, RR-0794)', () => {
+  it('H1 detached_houseplex gfa_flat_m2 300 m2 on HOUSEPLEX = $1,291,800.00, low', () => {
+    const l = run([row('detached_houseplex', 'gfa_flat_m2', { value: 300 })]).lines['scenario:detached_houseplex/gfa_flat_m2'];
+    expect(l).toMatchObject({ status: 'computed', total: 1291800, area_confidence: 'low', rate_inputs: { archetype: 'HOUSEPLEX' } });
+  });
+  it('H2 house_with_secondary_suite gfa_pitched_m2 200 m2 on FB = $968,800.00', () => {
+    const l = run([row('house_with_secondary_suite', 'gfa_pitched_m2')]).lines['scenario:house_with_secondary_suite/gfa_pitched_m2'];
+    expect(l).toMatchObject({ status: 'computed', total: 968800, area_confidence: 'high', rate_inputs: { archetype: 'FB' } });
+  });
+  it('H3 a not_buildable pitched row keeps its reason and has no number', () => {
+    const l = run([row('detached_houseplex', 'gfa_pitched_m2', { status: 'not_buildable', value: null, reason: 'narrow' })]).lines['scenario:detached_houseplex/gfa_pitched_m2'];
+    expect(l).toMatchObject({ status: 'not_buildable', reason: 'narrow' });
+    expect(l.total).toBeUndefined();
+  });
+});
+
+describe('task-79 every part: rates, the structural lock and the stored cost menu', () => {
+  it('each new row names an archetype inserted by migration 205 or 298 (one live table)', () => {
     const dir = path.join(ROOT, 'migrations');
-    const sql = ['298_mb86_scenario_cost_lines.sql', '317_mb86_suite_scenario_cost_line.sql'].map((n) => fs.readFileSync(path.join(dir, n), 'utf8')).join('\n');
+    const sql = ['205_archetype_cost_rates.sql', '298_mb86_scenario_cost_lines.sql'].map((n) => fs.readFileSync(path.join(dir, n), 'utf8')).join('\n');
+    for (const r of NEW_ROWS) expect(new RegExp(`'${r.archetype}',\\s+\\d`).test(sql), r.archetype).toBe(true);
+  });
+  it('structural lock: id = scenario:<buildingType>/<fieldId>; the 21 ids are unique; each new pair is a stored field', () => {
+    const ids = P.SCENARIO_COST_LINES.map((l: Json) => l.id);
+    expect(ids).toHaveLength(21);
+    expect(new Set(ids).size).toBe(21);
+    for (const l of P.SCENARIO_COST_LINES as Json[]) expect(l.id).toBe(`scenario:${l.buildingType}/${l.fieldId}`);
+    expect(ids.slice(5)).toEqual(NEW_IDS);
+    const cat = readJson('scripts/seeds/bylaw/layer3-catalogue.json').rows as Json[];
+    const types = readJson('scripts/seeds/bylaw/building-types.json');
+    const gardenTypes = new Set((types.rows as Json[]).filter((t) => t.structure === 'garden_suite').map((t) => t.id));
+    const gardenFields = new Set([types.split.outputs.main_with.id, types.split.outputs.suite_gfa.id]); // building-types.json :171, :174
+    expect([...gardenFields].sort()).toEqual(['main_gfa_with_suite_sqm', 'suite_gfa_sqm']);
+    for (const l of (P.SCENARIO_COST_LINES as Json[]).slice(5)) {
+      if (gardenTypes.has(l.buildingType)) { expect(gardenFields.has(l.fieldId), l.id).toBe(true); continue; }
+      const c = cat.find((r) => r.id === l.fieldId);
+      expect(c, l.id).toBeDefined();
+      expect(c!.building_type, l.id).toContain(l.buildingType);
+    }
+  });
+  it('no report-page.json part with a field names a report-v2.decl.json field whose source is parcels:parcel_cost_menu (green today; red on a planted total or area)', () => {
+    const decl = readJson('scripts/surfaces/_schema/report-v2.decl.json');
+    const menuNames = new Set<string>();
+    const paths: string[] = [];
+    const walkDecl = (o: unknown): void => {
+      if (Array.isArray(o)) { o.forEach(walkDecl); return; }
+      if (!o || typeof o !== 'object') return;
+      const r = o as Json;
+      if (r.source === 'parcels:parcel_cost_menu' && typeof r.name === 'string') { menuNames.add(r.name); paths.push(String(r.path)); }
+      for (const v of Object.values(r)) walkDecl(v);
+    };
+    walkDecl(decl);
+    expect(paths).toEqual(expect.arrayContaining(['parcel.costMenu.menu.garden_suite.total', 'parcel.costMenu.menu.laneway_suite.total']));
+    const boundMenuFields = (page: unknown): string[] => {
+      const hits: string[] = [];
+      const walk = (o: unknown): void => {
+        if (Array.isArray(o)) { o.forEach(walk); return; }
+        if (!o || typeof o !== 'object') return;
+        const r = o as Json;
+        if (typeof r.field === 'string' && menuNames.has(r.field)) hits.push(r.field);
+        for (const v of Object.values(r)) walk(v);
+      };
+      walk(page);
+      return hits;
+    };
+    const page = readJson('scripts/surfaces/_schema/report-page.json');
+    expect(boundMenuFields(page)).toEqual([]);
+    for (const field of ['total', 'area']) {
+      const planted = { ...page, sections: [...(page.sections as Json[]), { parts: [{ role: 'planted', field }] }] };
+      expect(boundMenuFields(planted)).toEqual([field]);
+    }
+  });
+});
+
+describe('migrations 298 + 317 + 343 carry exactly the SCENARIO_COST_LINES ids (parity)', () => {
+  it('the scenario: ids inserted by the three migration files equal the structural ids, in set terms', () => {
+    const dir = path.join(ROOT, 'migrations');
+    const sql = ['298_mb86_scenario_cost_lines.sql', '317_mb86_suite_scenario_cost_line.sql', '343_mb86_scenario_cost_lines_inc5_inc6.sql'].map((n) => fs.readFileSync(path.join(dir, n), 'utf8')).join('\n');
     const ids = [...sql.matchAll(/^\s*\('(scenario:[^']+)',/gm)].map((m) => m[1]).sort();
     expect(ids).toEqual(P.SCENARIO_COST_LINES.map((l: Json) => l.id).sort());
   });
@@ -214,10 +417,10 @@ describe('migrations 298 + 317 carry exactly the SCENARIO_COST_LINES ids (parity
 describe('MB-86 locks (plan v2 §5.3)', () => {
   const ALL = [house('gfa_max_m2', { value: 312.5 }), house('gfa_flat_m2', { value: 0 }), house('gfa_pitched_m2', { status: 'not_modelled', value: null, reason: 'r' }), row('detached_houseplex', 'gfa_max_m2', { value: 410.2 })];
 
-  it('every scenario has a cost or a stated reason: all five lines present, each with a total or a non-empty reason', () => {
+  it('every scenario has a cost or a stated reason: all lines present, each with a total or a non-empty reason', () => {
     for (const premium of [1, 1.15, 1.85]) {
       const out = run(ALL, { premium });
-      expect(Object.keys(out.lines).sort()).toEqual([FLAT, MAX, PITCHED, HOUSEPLEX, SUITE].sort());
+      expect(Object.keys(out.lines).sort()).toEqual([FLAT, MAX, PITCHED, HOUSEPLEX, SUITE, ...NEW_IDS].sort());
       for (const [id, l] of Object.entries(out.lines) as [string, Json][]) {
         const priced = typeof l.total === 'number';
         expect(priced || (typeof l.reason === 'string' && l.reason.length > 0) || l.status === 'not_modelled', id).toBe(true);
@@ -249,7 +452,7 @@ describe('MB-86 locks (plan v2 §5.3)', () => {
     expect(out.lines[FLAT]).toMatchObject({ status: 'not_evaluated', reason: 'area_not_priceable' });
     expect(out.lines[PITCHED]).toMatchObject({ status: 'not_modelled', reason: 'r' });
     expect(out.lines[PITCHED].total).toBeUndefined();
-    expect(out.counts).toMatchObject({ priced: 2, refused: 2, not_modelled: 1, gfa_computed_cost_missing: 1 }); // refused = the area_not_priceable flat line + the suite no_area_row
+    expect(out.counts).toMatchObject({ priced: 2, refused: 18, not_modelled: 1, gfa_computed_cost_missing: 1 }); // refused = the area_not_priceable flat line + the suite no_area_row + the 16 no_area_row lines of task-79
   });
   it('coherence: a scenario total above the coa_build total by more than $1 carries l3_envelope_exceeds_old_coa and is counted; at or within $1 it does not', () => {
     const r = [house('gfa_flat_m2', { value: 200, flags: ['b', 'a'] })]; // total 968,800
@@ -273,6 +476,8 @@ describe('MB-86 locks (plan v2 §5.3)', () => {
   it('the 13 existing lines are untouched: PARCEL_COST_LINES has no scenario: id, and scenario ids are disjoint', () => {
     expect(P.PARCEL_COST_LINES).toHaveLength(13);
     expect(P.PARCEL_COST_LINES.some((l: Json) => String(l.id).startsWith('scenario:'))).toBe(false);
-    expect(P.SCENARIO_COST_LINES.map((l: Json) => l.id)).toEqual([MAX, FLAT, PITCHED, HOUSEPLEX, SUITE]);
+    const ids = P.SCENARIO_COST_LINES.map((l: Json) => l.id);
+    expect(ids).toHaveLength(21);
+    expect(ids.slice(0, 5)).toEqual([MAX, FLAT, PITCHED, HOUSEPLEX, SUITE]);
   });
 });
