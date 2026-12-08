@@ -43,3 +43,10 @@ cp ~/Buildo-wt-board/scripts/board/launchd/com.maxbld.board-fold.plist ~/Library
 - 9aeaa8c2a proving merge of board commit 90559fdb9 (clean). STATION PASS 9aeaa8c2a.
 - Section 0 held: backlog-fold.mjs lines 1 to 292 keep their count; :208-212 R7 and :292 the merge call (FQ-L green).
 - Round 2 (whole range, same names, context-r4.md, 146,044 characters, two parts): p1 FAIL 5 findings, p2 FAIL 4 findings (FINDINGS.md). Round 1 files kept outside the folder: scratch round1/. Grounder owed; GROUNDER.md not placed (orchestrator route ruling).
+
+## Session 3: the close
+- Round 2 ruling (Sonnet-Rule-OG527, at 3d2899386, sha256 61e71871e9bb): 4 CONFIRMED (all LOW: p1#2, p1#3, p1#4, p2#2), piled by the round 2 rule (08_agents.md:365); 5 REJECTED (the lens HIGHs p1#1 and p2#1 among them). Placed once by save-report in 6e035466f with TRIAGE.md (--outcomes: checked 4 ids).
+- a4a6c299b: the Review round 1 line (round 1 grounder and triage kept in this scratch folder: GROUNDER-527-final.md, TRIAGE-r1.md).
+- The close rests on STATION PASS 9aeaa8c2a; every commit after it (3d2899386, a4a6c299b, 6e035466f, the close) changes records only (lane folder, review context, card).
+- Pile (for task-528, which the orchestrator edits): p1#2 foldNext exit 3 after landings on a moved board; p1#3 the marker catch swallows non-EEXIST errors; p1#4 a --lane held-lock refusal writes no dated file (comment overstates); p2#2 the dead from < 0 guard in FQ-M's at helper.
+- Open facts, not passes: --next has never run on the real board; the launchd job is not loaded; the second-layer catch in foldNext (a throw out of fail itself) has no test; the lock takeover race (two ticks on the same stale lock) is not fixed; the three derived constants (30 and 60 minute child bounds, 60 second lock age) are pending the operator's view.
