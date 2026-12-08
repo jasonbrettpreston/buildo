@@ -227,6 +227,10 @@ describe("(e) the reports-left line renders the v8 copy from the served fields o
     cleanup();
     const none = render(provided(bind(SITUATIONS.static as WebSituation)));
     expect(none.container.textContent).not.toContain("reports left");
+    cleanup();
+    // task-523 C1 (RR-0896 (3)(b)): the pill is drawn also while the drop-down is open (showCount false), from the same served fields.
+    const open = render(provided(bind({ ...s, showCount: false } as WebSituation)));
+    expect(open.container.querySelector("[data-testid=parcel-search-reports-left], #parcel-search-reports-left")?.textContent).toBe("6 of 10 reports left until 9 Dec 2026");
   });
 });
 
@@ -336,14 +340,21 @@ describe('(h) task-480 items 1, 3, 4 and 7: the classes', () => {
     for (const g of GOLDENS) {
       const s = SITUATIONS[g.situation] as WebSituation;
       const h0 = cls(g.props as WebNode, (n) => n.props.key === 'header').filter((x) => /^(pt|pb|gap)-/.test(x));
-      expect([g.state, h0]).toEqual([g.state, s.showCount ? ['gap-1.5', 'pt-24', 'pb-9'] : ['gap-1.5', 'pt-11', 'pb-6']]);
+      // task-523 C1 (dated 2026-12-07; RR-0896 (3)(c); mock search.html:38 gap 2px): gap-0.5 at rest and open; prior pin gap-1.5.
+      expect([g.state, h0]).toEqual([g.state, s.showCount ? ['gap-0.5', 'pt-24', 'pb-9'] : ['gap-0.5', 'pt-11', 'pb-6']]);
+      // task-523 C1 (mock search.html:41-42): the closed box carries sh-1 and the open box sh-2, exactly one shadow token; prior: no shadow on the web box.
+      const bx = cls(g.props as WebNode, (n) => n.props.testID === 'parcel-search-box').filter((x) => x.startsWith('shadow-'));
+      expect([g.state, bx]).toEqual([g.state, s.showCount ? ['shadow-report-small'] : ['shadow-report-card']]);
     }
     const st = searchWebTree(SITUATIONS.reports_left as WebSituation);
     expect(cls(st, (n) => n.props.key === 'wordmark')).toEqual(expect.arrayContaining(['text-[40px]', 'leading-[44px]', 'font-extrabold', 'tracking-[-0.035em]']));
     expect(cls(st, (n) => n.props.key === 'tagline')).toEqual(expect.arrayContaining(['text-[9px]', 'leading-[12px]', 'font-semibold', 'tracking-[0.18em]', 'text-report-soft']));
     expect(cls(st, (n) => n.props.key === 'tagline')).not.toContain('font-mono');
     expect(cls(st, (n) => n.props.key === 'bar')).toEqual(expect.arrayContaining(['min-h-[52px]', 'pl-5', 'pr-1.5']));
-    expect(cls(st, (n) => n.props.testID === 'parcel-search-reports-left')).toEqual(expect.arrayContaining(['mt-7', 'text-[11px]', 'leading-[15px]', 'text-report-soft']));
+    // task-523 C1 (RR-0896 (3)(b); mock search.html:48 .count): the pill, last in the column (the footer holds the estimate line); prior pin mt-7 11/15 report-soft.
+    expect(cls(st, (n) => n.props.testID === 'parcel-search-reports-left')).toEqual(['mt-7', 'self-center', 'rounded-full', 'border', 'border-report-button-border', 'bg-report-card', 'px-[14px]', 'py-[6px]', 'text-[12px]', 'leading-[16px]', 'font-semibold', 'text-report-muted']);
+    const col = nodesOf(st as unknown as Json).find((n) => n.props.testID === 'parcel-search-column') as Json;
+    expect(((col.children ?? []) as Json[]).filter((c) => c && typeof c === 'object' && 'component' in c).map((c) => (c.props as Json).testID ?? (c.props as Json).key).at(-1)).toBe('parcel-search-reports-left');
     expect(cls(searchWebTree(SITUATIONS.static as WebSituation), (n) => n.props.key === 'recent')).toContain('mt-10');
     const sug = searchWebTree(SITUATIONS.suggest as WebSituation);
     expect(cls(sug, (n) => n.props.testID === 'parcel-search-drop')).toEqual(expect.arrayContaining(['pt-2.5', 'pb-1.5']));

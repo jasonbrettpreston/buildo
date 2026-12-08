@@ -114,8 +114,10 @@ const legal = (): PropsNode => node('Text', { key: 'legal', testID: 'parcel-sear
  * read (reportsLeft, reportsLimit; resetsOnDisplay, the Toronto date written by the server, RR-0310) and printed as served. Drawn only when the read answered with all
  * three; loading, a failed read and no plan draw no line (v8 draws none).
  */
+// task-523 C1 (dated 2026-12-07; RR-0896 (3)(b)): the pill is drawn whenever the read answered with all three fields, the drop-down open included;
+// prior condition kept as text: s.showCount && reportsLeftShown(s.entitlement).
 const reportsLeft = (s: SearchSituation): PropsNode[] =>
-  s.showCount && reportsLeftShown(s.entitlement)
+  reportsLeftShown(s.entitlement)
     ? [node('Text', { key: 'reports-left', testID: 'parcel-search-reports-left', className: L.allowance }, [{
       text: content('search.reports_left'),
       vars: { left: entitlement('reportsLeft'), allowance: entitlement('reportsLimit'), reset: entitlement('resetsOnDisplay') },
@@ -256,10 +258,11 @@ export function searchProps(s: SearchSituation): PropsNode {
     }, [node('View', { key: 'column', testID: 'parcel-search-column', className: L.searchColumn, style: { maxWidth: SEARCH_MAX_WIDTH } }, [
       header(s),
       box(s),
-      ...reportsLeft(s),
       ...chips(s),
       ...notices(s),
     ])]),
+    // task-523 C1 (RR-0896 (3)(b); mock search.html:149-150): the pill sits after the scroll, directly above the legal line (prior: under the box).
+    ...reportsLeft(s),
     legal(),
   ]);
 }
@@ -271,7 +274,7 @@ export function searchData(s: SearchSituation): BindingData {
   return {
     contract: {
       [CONTRACT]: { candidates: s.candidates, errors: { '429': { retryAfterSeconds: s.errors.retryAfterSeconds } } },
-      ...(s.showCount && reportsLeftShown(s.entitlement) ? { [ENTITLEMENT]: { reportsLeft: s.entitlement.reportsLeft, reportsLimit: s.entitlement.reportsLimit, resetsOnDisplay: s.entitlement.resetsOnDisplay } } : {}),
+      ...(reportsLeftShown(s.entitlement) ? { [ENTITLEMENT]: { reportsLeft: s.entitlement.reportsLeft, reportsLimit: s.entitlement.reportsLimit, resetsOnDisplay: s.entitlement.resetsOnDisplay } } : {}),
     },
     derived: {
       input: s.input,

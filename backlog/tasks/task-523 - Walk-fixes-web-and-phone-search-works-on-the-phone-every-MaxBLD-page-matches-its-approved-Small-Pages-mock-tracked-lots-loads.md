@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone523'
 created_date: '2026-12-07T20:35:00Z'
-updated_date: '2026-12-08T01:06:00Z'
+updated_date: '2026-12-08T01:07:00Z'
 labels:
   - LANE-PHONE
   - McFrontend
@@ -697,4 +697,6 @@ Not changed: the Description, the Files line, the Acceptance lines, the Question
 2026-12-08 commit 0: prereg-MF-128-1.json, round 259 (claimed in ~/Buildo-scratch/ids/round-259 by the lane by mkdir), committed alone with this card file, because the McFrontend judgement reads the newest prereg-MF-128-k.json at the parent of every commit that touches a frontend path (the first C1 attempt was refused by the commit-msg gate, FAIL:C:no-rules and FAIL:P:no-record). No by-law path moves; every CoA total is copied by script from prereg-MF-121-1.json (round 255, the newest prereg on this tip). Rules: RULED Spec 135 rows FE-05, FE-07, FE-18, FE-31, FE-32.
 
 2026-12-08 commit 0: the Files line gains the two commit 0 paths the plan left off, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-128-1.json and docs/reports/panels/MF-128.json (check-task-files refused the first commit 0 attempt); nothing else on the line moves.
+
+2026-12-08 C1 (search, phone and web) built: the closed box carries shadow-report-small and the open box shadow-report-card on both targets (the LinkingContext render error, RR-0890 (3)(b)); a guard test over every key refuses a variable, container, pressable or animation token that first appears after the first render; the lockup gap is 2 (gap-[2px], web gap-0.5); the reports-left line is a pill after the scroll directly above the estimate line on the phone (legal mt-[10px] pt-0) and last in the column on the web, drawn whenever the read answered with all three fields, the drop-down open included. Pill class: the plan's string plus 'border' (the mock .count draws a 1 px line; without a border width no edge shows). One pin the plan's grep list missed was re-pinned: parcelScreens.golden.test.ts MF-58 legal-line case (screen children now scroll, reports-left, legal for reports_left). Spec 100 dated notes beside the task-480 note and the RR-0313 note. The panel record docs/reports/panels/MF-128.json lands with C1. Red: docs/reports/red-evidence/MF-128/search-red.txt.
 <!-- SECTION:NOTES:END -->

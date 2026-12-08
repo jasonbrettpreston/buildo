@@ -1,0 +1,27 @@
+{
+  "task": "MF-128",
+  "item": "task-523, the walk fixes on web and phone (RR-0889, RR-0890, RR-0891; scope RR-0918): search works on the phone (the LinkingContext render error), the lockup gap, the reports-left pill; splash and Connecting; the Account page rebuilt to its mock on phone and web; the web title, the terms tick box and the list bullets.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-08",
+  "head": "prereg-MF-128-1 (round 259) in commit 0 (9117ea584, records only); search in C1; splash and Connecting in C2; the Account commit (C3 and C4) and C5 (review part 2)",
+  "cards": [
+    "Operator, verbatim (RR-0918, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4736): \"proceed - Still in the plan: search on the phone, splash and Connecting, the look-up page, the Account page rebuilt to its mock on phone and web, the web title, the terms tick box and the list bullets\".",
+    "Operator, verbatim (RR-0917, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4732): \"proceed without the tracked lot portion\"."
+  ],
+  "plan": "The task-523 Implementation Plan (PLAN-523-v6, the fold of plan review round 1 and its fold check), reviewed by the repo review tool on docs/reports/reviews/task-523/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-523/GROUNDER-PLAN.md.",
+  "output": "OUTPUT review owed at the lane output stage, after the full station suite (RR-0751): the code-review lens on the whole task diff in two parts at the commit lines, filed in docs/reports/lanes/2026-12-08/mcphone523/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "the later Account card: the editable Full name, the Notifications row and the Monthly extra-report limit row (RR-0639 (b) pending)",
+    "the Tracked Lots page, working and matching a design (RR-0917)"
+  ],
+  "notes": []
+}

@@ -221,8 +221,11 @@ describe('named cases (plan v3 §7; must-survive rows 7-17)', () => {
       expect([k, inGo.component, inGo.component === 'Icon' ? inGo.props.icon : inGo.props.testID]).toEqual(s.isFetching ? [k, 'ActivityIndicator', 'parcel-search-spinner'] : [k, 'Icon', 'Search']);
       expect([k, (byTestID(t, 'parcel-search-input') as PropsNode).props.placeholderTextColor]).toEqual([k, '#655f55']);
       const header = nodes(t).find((n) => n.props.key === 'header') as PropsNode;
-      expect([k, tokens(header).filter((x) => /^(pt|pb|gap)-/.test(x))]).toEqual([k, s.showCount ? ['gap-[6px]', 'pt-[96px]', 'pb-[36px]'] : ['gap-[6px]', 'pt-[44px]', 'pb-[24px]']]);
-      expect([k, tokens(byTestID(t, 'parcel-search-box') as PropsNode).includes('shadow-report-card')]).toEqual([k, !s.showCount]);
+      // task-523 C1 (dated 2026-12-07; RR-0896 (3)(c); mock search.html:38 .wm gap 2px; prior pin gap-[6px] at rest and open, task-480 commit 6).
+      expect([k, tokens(header).filter((x) => /^(pt|pb|gap)-/.test(x))]).toEqual([k, s.showCount ? ['gap-[2px]', 'pt-[96px]', 'pb-[36px]'] : ['gap-[2px]', 'pt-[44px]', 'pb-[24px]']]);
+      // task-523 C1 (the LinkingContext render error, RR-0890 (3)(b)): exactly one shadow token on the box in every situation, the mock's closed sh-1
+      // (search.html:41) and the open sh-2 (:42); prior pin: shadow-report-card open only, no shadow closed.
+      expect([k, tokens(byTestID(t, 'parcel-search-box') as PropsNode).filter((x) => x.startsWith('shadow-'))]).toEqual([k, s.showCount ? ['shadow-report-small'] : ['shadow-report-card']]);
     }
     const st = at('reports_left');
     const wm = nodes(st).find((n) => n.props.key === 'wordmark') as PropsNode;
@@ -230,14 +233,69 @@ describe('named cases (plan v3 §7; must-survive rows 7-17)', () => {
     expect(tokens(nodes(st).find((n) => n.props.key === 'tagline') as PropsNode)).toEqual(expect.arrayContaining(['text-[9px]', 'leading-[12px]', 'font-semibold', 'tracking-[0.18em]', 'text-report-soft']));
     expect(tokens(nodes(st).find((n) => n.props.key === 'column') as PropsNode)).toContain('px-[20px]');
     expect(tokens(nodes(st).find((n) => n.props.key === 'bar') as PropsNode)).toContain('pl-[20px]');
-    expect(tokens(byTestID(st, 'parcel-search-reports-left') as PropsNode)).toEqual(expect.arrayContaining(['mt-[28px]', 'text-[11px]', 'leading-[15px]', 'text-report-soft']));
+    // task-523 C1 (RR-0896 (3)(b): "within a bubble ... More visible than this is an estimate line"; mock search.html:48 .count); prior pin mt-[28px] 11/15 report-soft.
+    expect(tokens(byTestID(st, 'parcel-search-reports-left') as PropsNode)).toEqual(['self-center', 'rounded-full', 'border', 'border-report-button-border', 'bg-report-card', 'px-[14px]', 'py-[6px]', 'text-[12px]', 'leading-[16px]', 'font-semibold', 'text-report-muted']);
     expect(tokens(nodes(at('static')).find((n) => n.props.key === 'recent') as PropsNode)).toContain('mt-[40px]');
     expect(tokens(byTestID(at('static'), 'parcel-search-recent-title') as PropsNode)).toEqual(expect.arrayContaining(['text-[11px]', 'leading-[15px]', 'font-semibold', 'uppercase', 'tracking-[0.1em]', 'text-report-soft']));
     const sug = at('suggest');
     expect(tokens(byTestID(sug, 'parcel-search-drop') as PropsNode)).toEqual(expect.arrayContaining(['pt-[10px]', 'pb-[6px]']));
     expect(tokens(byTestID(sug, 'parcel-candidate-100102') as PropsNode)).toEqual(expect.arrayContaining(['py-[16px]', 'px-[20px]']));
     expect(tokens(nodes(at('miss')).find((n) => n.props.key === 'miss') as PropsNode)).toEqual(expect.arrayContaining(['px-[20px]', 'pt-[14px]', 'pb-[12px]']));
-    expect(tokens(byTestID(st, 'parcel-search-legal') as PropsNode)).toEqual(expect.arrayContaining(['pt-[16px]', 'pb-[12px]', 'text-[11px]', 'leading-[15px]', 'text-report-soft']));
+    // task-523 C1 (mock search.html:49 .count + .legal { margin-top:10px; padding-top:0 }); prior pin pt-[16px].
+    expect(tokens(byTestID(st, 'parcel-search-legal') as PropsNode)).toEqual(expect.arrayContaining(['mt-[10px]', 'pt-0', 'pb-[12px]', 'text-[11px]', 'leading-[15px]', 'text-report-soft']));
+    expect(tokens(byTestID(st, 'parcel-search-legal') as PropsNode)).not.toContain('pt-[16px]');
+  });
+  // task-523 C1 (dated 2026-12-07; RR-0890 (3)(b), the phone walk "Couldn't find a LinkingContext context"): NativeWind upgrades a component whose
+  // first render lacked a variable, container, pressable or animation token, and in development its upgrade warning reads the LinkingContext getter,
+  // which throws. The guard is static over the props trees, so it covers a production build too.
+  it('task-523: no variable, container, pressable or animation token first appears after the first render, on any key; the input keeps its place', () => {
+    const KIND = (x: string): string | null => {
+      const bare = x.replace(/^(dark:|sm:|md:|lg:)+/, '');
+      if (/^(active|hover|focus|focus-visible|disabled|pressed):/.test(bare)) return 'pressable';
+      if (/^(group|peer|@container)/.test(bare)) return 'container';
+      if (/^(animate-|transition|duration-|ease-|delay-)/.test(bare)) return 'animation';
+      if (/^(shadow|ring|translate-|-translate-|rotate-|-rotate-|scale-|skew-|space-|divide-|backdrop-|blur|brightness-|contrast-|grayscale|invert|saturate-|sepia|drop-shadow|gradient-|from-|via-|to-)/.test(bare)) return 'variables';
+      return null;
+    };
+    const keyPath = (t: PropsNode, want: (n: PropsNode) => boolean): string[] | null => {
+      const go = (n: PropsNode, trail: string[]): string[] | null => {
+        const here = [...trail, String(n.props.key ?? n.component)];
+        if (want(n)) return here;
+        for (const c of n.children.filter(isNode)) { const r = go(c, here); if (r) return r; }
+        return null;
+      };
+      return go(t, []);
+    };
+    const all = [...Object.values(goldens).map((g) => g.situation as string), ...NAMED_CASES];
+    const kinds = new Map<string, Map<string, string>>();
+    for (const k of all) {
+      for (const n of nodes(at(k))) {
+        const key = String(n.props.testID ?? n.props.key ?? n.component);
+        const got = [...new Set(tokens(n).map(KIND).filter((x): x is string => x !== null))].sort().join(',');
+        const m = kinds.get(key) ?? new Map<string, string>();
+        m.set(k, got);
+        kinds.set(key, m);
+      }
+    }
+    const differ = [...kinds.entries()].filter(([, m]) => new Set(m.values()).size > 1).map(([key, m]) => `${key}: ${JSON.stringify(Object.fromEntries(m))}`);
+    expect(differ).toEqual([]);
+    const inputAt = all.map((k) => keyPath(at(k), (n) => n.props.testID === 'parcel-search-input')?.join('/'));
+    expect(new Set(inputAt)).toEqual(new Set(['SafeAreaView/scroll/column/box/bar/input']));
+  });
+  // task-523 C1 (RR-0896 (3)(b); mock search.html:149-150, :175-176): the pill sits after the scroll, directly before the estimate line, also with the
+  // drop-down open; drawn whenever the read answered with all three fields, and not when any one is absent (in-memory situations built here).
+  it('task-523: the reports-left pill is the screen child before the legal line, open or closed; any one field absent draws none', () => {
+    const base = situations.reports_left as SearchSituation;
+    const kidsOf = (s: SearchSituation): string[] => (searchProps(s).children as PropsNode[]).map((c) => String(c.props.testID ?? c.props.key));
+    expect(kidsOf(base)).toEqual(['scroll', 'parcel-search-reports-left', 'parcel-search-legal']);
+    expect(kidsOf({ ...base, showCount: false })).toEqual(['scroll', 'parcel-search-reports-left', 'parcel-search-legal']);
+    expect(nodes(searchProps({ ...base, showCount: false })).filter((n) => n.props.testID === 'parcel-search-reports-left')).toHaveLength(1);
+    for (const drop of ['reportsLeft', 'reportsLimit', 'resetsOnDisplay'] as const) {
+      const e = { ...(base.entitlement as Record<string, unknown>) };
+      delete e[drop];
+      const s = { ...base, entitlement: e } as unknown as SearchSituation;
+      expect([drop, kidsOf(s)]).toEqual([drop, ['scroll', 'parcel-search-legal']]);
+    }
   });
   it('the field shows the raw input at once while everything else reads the debounced query (row 22); Enter fires submit (task-465)', () => {
     const input = byTestID(at('typing_ahead'), 'parcel-search-input') as PropsNode;
@@ -327,9 +385,10 @@ describe('MF-58 the legal line on the search page (ruling 2026-11-10 items 16 an
       const ks = keys(t);
       const sk = screenKeys(t);
       expect([k, nodes(t).filter((n) => n.props.key === 'legal').length, ks.includes('legal')]).toEqual([k, 1, false]);
-      expect([k, sk]).toEqual([k, ['scroll', 'legal']]);
-      expect([k, ks.includes('reports-left')]).toEqual([k, k === 'reports_left']); // only the reports_left situation carries an entitlement
-      if (ks.includes('reports-left')) expect([k, ks[ks.indexOf('box') + 1]]).toEqual([k, 'reports-left']); // task-465: the pill is now the box
+      // task-523 C1 (dated 2026-12-07; RR-0896 (3)(b)): the reports-left pill is a screen child between the scroll and the legal line, so the line stays
+      // the last child; prior pins kept as text: screen children ['scroll', 'legal'] in every case and the line in the column right after the box.
+      expect([k, sk]).toEqual([k, k === 'reports_left' ? ['scroll', 'reports-left', 'legal'] : ['scroll', 'legal']]); // only reports_left carries an entitlement
+      expect([k, ks.includes('reports-left')]).toEqual([k, false]);
       const legal = t.children.find((c) => isNode(c) && c.props.key === 'legal') as PropsNode;
       expect([k, legal.component, legal.props.testID, legal.children]).toEqual([k, 'Text', 'parcel-search-legal', [{ content: 'search.legal' }]]);
     }
