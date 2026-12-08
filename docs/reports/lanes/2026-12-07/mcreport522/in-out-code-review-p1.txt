@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:06d303e477ea895a35f0eb221c401e5cb94742318994e3b13851c644c70957e5 part 1 of 1 chunk 1 of 2
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.sample.json","docs/reports/panels/MF-127.json","docs/reports/red-evidence/MF-127/c1-red.txt","docs/reports/red-evidence/MF-127/c2-red.txt","docs/specs/02-web-admin/135_mcfrontend_decisions_register.md","docs/specs/02-web-admin/136_mcfrontend_handbook.md","mobile/__tests__/reportPage.behaviour.test.tsx","mobile/__tests__/reportScreens.golden.test.ts","mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/constants/reportPage.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-127-1.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/report-page.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:5a6ad7628fc372abd93adef1df39a6d3c0e55f92581300f9e46492dc30aa992d part 1 of 1 chunk 1 of 3
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.sample.json","docs/reports/panels/MF-127.json","docs/reports/red-evidence/MF-127/c1-red.txt","docs/reports/red-evidence/MF-127/c2-red.txt","docs/reports/red-evidence/MF-127/r1-phone-red.txt","docs/specs/02-web-admin/135_mcfrontend_decisions_register.md","docs/specs/02-web-admin/136_mcfrontend_handbook.md","mobile/__tests__/reportPage.behaviour.test.tsx"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -203,6 +203,48 @@ index 0000000000000000000000000000000000000000..fea0d501d08abf6d53fd8a8a79656d36
 +   Start at  19:35:23
 +   Duration  6.45s (transform 77ms, setup 40ms, collect 874ms, tests 5.68s, environment 206ms, prepare 124ms)
 +
+diff --git a/docs/reports/red-evidence/MF-127/r1-phone-red.txt b/docs/reports/red-evidence/MF-127/r1-phone-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..13a871b9a096ac117660c98cc67364c9aeec67a0
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-127/r1-phone-red.txt
+@@ -0,0 +1,36 @@
++task-522 review round 1 fix RED (output grounder Sonnet-Rule-O522: the new lock for out-code-review-p1#1 and deviation 8; deviation 13b), lane mcreport522, 2026-12-08.
++The phone file run on its own (mobile jest, one file: mobile/__tests__/reportPage.behaviour.test.tsx, --coverage=false); the pre-commit related run does not reach mobile/.
++
++(1) The new lock at the parent of the fix (4b3ac82aa code, the lock added to the test file only): 1 failed, 45 passed. The only string Text children of the open o1 sheet are the four markers:
++  ● task-522 commit 2 the Options 1 and 2 notes and count (phone) › LOCK: no Text child of the open o1 and o2 size sheets is a string; the markers are the content refs note.marker.0 to N-1, whose six keys are in the slice
++
++    expect(received).toEqual(expected) // deep equality
++
++    - Expected  - 1
++    + Received  + 6
++
++      Array [
++        "o1",
++    -   Array [],
++    +   Array [
++    +     "1.",
++    +     "2.",
++    +     "3.",
++    +     "4.",
++    +   ],
++      ]
++
++      524 |       const p = reportProps(v, { panel: { [id]: 'size' }, how: {} });
++      525 |       const trees = [p.page, p.sheet, p.detail];
++    > 526 |       expect([id, trees.flatMap((t) => walk(t, strings))]).toEqual([id, []]);
++          |                                                            ^
++Tests:       1 failed, 45 passed, 46 total
++
++(2) Deviation 13b: the four commit 2 phone tests with the commit 2 code set aside (mobile/src/components/surfaces/ReportBinding.tsx and mobile/src/constants/reportPage.ts written at 571a7a02f, the parent of commit 2; the page view fixtures and the test file as at the fix), then restored byte for byte (git status: only the test file modified). Total: 31 failed, 15 passed, 46 total: at the parent binding every page with the new note parts throws (not placed), so the older smoke tests fail with them. The FAIL lines of the four tests and the lock:
++  ● task-522 commit 2 the Options 1 and 2 notes and count (phone) › the open o2 sheet: Notes (5), then markers 1. to 5. each before its note, in the v3 order; the chip reads 22
++  ● task-522 commit 2 the Options 1 and 2 notes and count (phone) › the notes container carries the role list and each note row the role listitem
++  ● task-522 commit 2 the Options 1 and 2 notes and count (phone) › LOCK: no Text child of the open o1 and o2 size sheets is a string; the markers are the content refs note.marker.0 to N-1, whose six keys are in the slice
++  ● task-522 commit 2 the Options 1 and 2 notes and count (phone) › RED: a closed panel with two notes builds without throwing (every note part is marked, not the first only)
++  ● task-522 commit 2 the Options 1 and 2 notes and count (phone) › a not-evaluated option with no worded reason marks no Notes heading and draws no notes list
++Each of them fails with: ReportBinding: part o1.42.size.panel.notes of a option section is not placed (o2.42 on the last), except the closed-panel test, which fails expect(received).not.toThrow() with that message.
++Tests:       31 failed, 15 passed, 46 total
 diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
 index c4c20e2fcb134ce2c1406e9db76cdd0cc7e4db47..9b529d39fdaa3394bd2872ac8224bc14f3f862b5 100644
 --- a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
@@ -265,9 +307,18 @@ index 01ef8c538879af79d470e5cfb3f7a24ccc31462b..171c959af6a1e9bf8dfc34b0171bf8de
  - **fe.65** The neighbours answer of "Did the neighbours build bigger?" binds through one new source kind of the closed binding set, coa_neighbours (resolver contract_id; its file scripts/surfaces/_schema/coa-neighbours-contract.json: a member must be one of the contract's members; RS-1). The contract holds the members (answer), the five neighbour families in the classifier spelling (Spec 126 item 14), the option each family answers (Options 6 and 8 none), the approved and refused patterns, the page-text template keys and the seven setting key names; the selection code (src/lib/report-projection/neighbours.ts) holds no family literal. The format rule neighbours_answer names this source only. No report field binds it yet: the read, the projection and the page answer are task-506.
    Status: RULED 2026-12-04 · Enforced by: src/tests/surfaces/report-neighbours-source.logic.test.ts
 diff --git a/mobile/__tests__/reportPage.behaviour.test.tsx b/mobile/__tests__/reportPage.behaviour.test.tsx
-index 1a0a1c6aa0abafba0903c12adabca67ca0735de4..76b4ad34d8679bcf2870222c7c8d74a82a470875 100644
+index 1a0a1c6aa0abafba0903c12adabca67ca0735de4..e91609989f0605714677bf499831b69198adab32 100644
 --- a/mobile/__tests__/reportPage.behaviour.test.tsx
 +++ b/mobile/__tests__/reportPage.behaviour.test.tsx
+@@ -18,7 +18,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+ import { useHeart, useTrackedLotWrites } from '@/hooks/useTrackedLots';
+ import { ReportPageHost, REPORT_UI } from '@/components/surfaces/ReportPageHost';
+ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
+-import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, type HeartState, type LifecycleState, type PageView } from '@/components/surfaces/ReportBinding';
++import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, reportProps, type HeartState, type LifecycleState, type PageView, type PropsNode } from '@/components/surfaces/ReportBinding';
+ import { ReportPageViewSchema } from '@/lib/schemas';
+ 
+ // The published mock has no __esModule flag, so its `default` is spread under one for the default import.
 @@ -88,10 +88,11 @@ describe('MF-48 behaviour (parity with the web ReportPageToggles)', () => {
    it('See details opens its panel, the other panel of the option closes, the label flips, Hide details closes; o2 is not affected', () => {
      show('page_v21');
@@ -282,7 +333,7 @@ index 1a0a1c6aa0abafba0903c12adabca67ca0735de4..76b4ad34d8679bcf2870222c7c8d74a8
      expect(screen.getByTestId('report-o1-size-open').props.accessibilityState).toMatchObject({ expanded: true });
      fireEvent.press(screen.getByTestId('report-o1-cost-open'));
      expect(screen.queryByTestId('report-o1-size-panel')).toBeNull();
-@@ -432,3 +433,86 @@ describe('task-518 About this lot and the footer on the phone', () => {
+@@ -432,3 +433,113 @@ describe('task-518 About this lot and the footer on the phone', () => {
      expect(lot?.parts.filter((p) => p.brief === 'F2.1').map((p) => [p.role, p.kind, p.text])).toEqual([['row.source', 'content', 'City lot record']]);
    });
  });
@@ -355,7 +406,34 @@ index 1a0a1c6aa0abafba0903c12adabca67ca0735de4..76b4ad34d8679bcf2870222c7c8d74a8
 +    fireEvent.press(screen.getByTestId('report-o1-size-open'));
 +    const list = screen.getByTestId('report-o1-size-notes');
 +    expect(list.props.role).toBe('list');
-+    expect(list.findAll((n) => n.props.role === 'listitem' && typeof n.type !== 'string').length).toBeGreaterThanOrEqual(4);
++    // round 1 fix (2026-12-08, out-code-review-p1#4; prior pin: at least 4): exactly 4, measured (one composite per note row; Notes (4) on the v21 o1 sheet).
++    expect(list.findAll((n) => n.props.role === 'listitem' && typeof n.type !== 'string').length).toBe(4);
++  });
++  // task-522 round 1 fix (dated 2026-12-08; output grounder Sonnet-Rule-O522, out-code-review-p1#1 and deviation 8): the binding header (every shown
++  // text is a ref, never a string) and Spec 136 fe.33 hold on the open size sheets, the note markers included: each marker is the content ref
++  // note.marker.<place>, and the six marker keys (the most notes one option carries is six) are in the slice with the texts 1. to 6.
++  it('LOCK: no Text child of the open o1 and o2 size sheets is a string; the markers are the content refs note.marker.0 to N-1, whose six keys are in the slice', () => {
++    const v = view('page_v21');
++    const walk = (n: unknown, f: (x: PropsNode) => unknown[]): unknown[] => {
++      if (typeof n !== 'object' || n === null || !('component' in n)) return [];
++      const x = n as PropsNode;
++      return [...f(x), ...(x.children as unknown[]).flatMap((c) => walk(c, f))];
++    };
++    const strings = (x: PropsNode): unknown[] => (x.component === 'Text' ? (x.children as unknown[]).filter((c) => typeof c === 'string') : []);
++    const markers = (x: PropsNode): unknown[] => (x.children as unknown[]).flatMap((c) => (typeof c === 'object' && c !== null && 'content' in c && String((c as { content: string }).content).startsWith('note.marker.') ? [(c as { content: string }).content] : []));
++    const expected: Record<string, string[]> = {
++      o1: ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3'],
++      o2: ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3', 'note.marker.4'],
++    };
++    for (const id of ['o1', 'o2']) {
++      const p = reportProps(v, { panel: { [id]: 'size' }, how: {} });
++      const trees = [p.page, p.sheet, p.detail];
++      expect([id, trees.flatMap((t) => walk(t, strings))]).toEqual([id, []]);
++      expect([id, trees.flatMap((t) => walk(t, markers))]).toEqual([id, expected[id]]);
++    }
++    expect(Object.fromEntries(Object.entries(REPORT_SLICE.content as Record<string, string>).filter(([k]) => k.startsWith('note.marker.')))).toEqual({
++      'note.marker.0': '1.', 'note.marker.1': '2.', 'note.marker.2': '3.', 'note.marker.3': '4.', 'note.marker.4': '5.', 'note.marker.5': '6.',
++    });
 +  });
 +  it('RED: a closed panel with two notes builds without throwing (every note part is marked, not the first only)', () => {
 +    const v = withO1((ps) => ps.flatMap((p) => (p.role === 'size.panel.notes' ? [p, { ...p }] : [p])));
@@ -369,722 +447,4 @@ index 1a0a1c6aa0abafba0903c12adabca67ca0735de4..76b4ad34d8679bcf2870222c7c8d74a8
 +    expect(screen.queryByTestId('report-o1-size-notes')).toBeNull();
 +  });
 +});
-diff --git a/mobile/__tests__/reportScreens.golden.test.ts b/mobile/__tests__/reportScreens.golden.test.ts
-index d2ed12d2b98044bb800bf404a3e01a32a9a04349..6505454089aeb0e8733120f861553a51d12a85e6 100644
---- a/mobile/__tests__/reportScreens.golden.test.ts
-+++ b/mobile/__tests__/reportScreens.golden.test.ts
-@@ -359,7 +359,9 @@ describe('MF-48 mobile REPORT props goldens', () => {
-     const count = v.sections.find((s) => s.id === 'o1')!.parts.find((p) => p.role === 'size.count')!;
-     count.kind = 'value';
-     count.text = '3';
--    expect(refs(reportProps(v).page, 'part').filter((r) => r.endsWith('.size.count'))).toHaveLength(1);
-+    // task-522 (MF-127 commit 2, dated 2026-12-07): Options 1 and 2 serve their filled count chip now, so the planted o1 chip is counted on o1 alone; prior pin:
-+    // every served size.count ref (only the planted one was served).
-+    expect(refs(reportProps(v).page, 'part').filter((r) => r.startsWith('o1.') && r.endsWith('.size.count'))).toHaveLength(1);
-     const wide = { ...v, layout: { ...v.layout, details: 'expanded' } };
-     expect(refs(reportProps(wide).page, 'part').filter((r) => r.endsWith('.size.count'))).toEqual([]);
-     expect(() => reportProps({ ...v, layout: { ...v.layout, details: 'weird' } })).toThrow('ReportBinding: unknown layout details weird');
-diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
-index 3533a601d8109443ff51018f7be1bfcf8c0a8b3f..224ecabfd4646dc658a96e90e0a5559a40da9dca 100644
---- a/mobile/src/components/surfaces/ReportBinding.tsx
-+++ b/mobile/src/components/surfaces/ReportBinding.tsx
-@@ -88,15 +88,25 @@ function picker(s: PageSection) {
-       used.add(i);
-       return node('Text', { key: `${key}-${i}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [ref(i)]);
-     });
--  /** Label/value rows: the k-th label with the k-th value. */
--  const rows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row): PropsNode[] => {
-+  /** The parts whose brief is the brief b or a sub-id of it (F3 -> F3.1; B9.14 -> B9.14.1): the one join by brief of groupRows and rows. */
-+  const ofBrief = (b: string) => (i: number): boolean => { const vb = String(s.parts[i]!.brief); return vb === b || vb.startsWith(`${b}.`); };
-+  /** Label/value rows: the k-th label with the k-th value. task-522 (MF-127): `source` names a role whose parts (B9.14.1 "(estimated)") sit under the
-+   *  row's value, joined to the row by brief only (the groupRows source form); the k-th pairing of label and value is kept, so a sub part never shifts it. */
-+  const rows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row, source?: { role: string; col: string; cls: string }): PropsNode[] => {
-     const vs = at(value);
-+    const ss = source ? at(source.role) : [];
-     return at(label).map((li, k) => {
-       used.add(li);
-       const vi = vs[k];
-       if (vi !== undefined) used.add(vi);
-       const cell = (i: number, cls: string, tag: string): PropsNode => node('Text', { key: `${key}-${tag}-${i}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [ref(i)]);
--      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [cell(li, lc, 'l'), ...(vi === undefined ? [] : [cell(vi, vc, 'v')])]);
-+      const vcells = vi === undefined ? [] : [cell(vi, vc, 'v')];
-+      // li comes from at(label), which only returns indexes of s.parts, so the part exists (§2.3 why).
-+      const mineSrc = ss.filter(ofBrief(String(s.parts[li]!.brief)));
-+      const right = source && mineSrc.length > 0
-+        ? [node('View', { key: `${key}-c-${li}`, className: source.col }, [...vcells, ...line(mineSrc, `${key}-s-${mineSrc[0]}`, source.cls)])]
-+        : vcells;
-+      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [cell(li, lc, 'l'), ...right]);
-     });
-   };
-   /** task-484 (MF-106): ONE Text node of several parts in table order (the address; a row value of several parts), joined with nothing of its own: the
-@@ -117,7 +127,7 @@ function picker(s: PageSection) {
-       // li comes from at(label), which only returns indexes of s.parts, so the part exists (§2.3 why).
-       const b = String(s.parts[li]!.brief);
-       // vi and si come from at(), which only returns indexes of s.parts, so the part exists (§2.3 why).
--      const ofRow = (i: number): boolean => { const vb = String(s.parts[i]!.brief); return vb === b || vb.startsWith(`${b}.`); };
-+      const ofRow = ofBrief(b);
-       const mine = vs.filter(ofRow);
-       const mineSrc = ss.filter(ofRow);
-       const lcell = node('Text', { key: `${key}-l-${li}`, className: isPending(s.parts[li]) ? `${lc} ${REPORT_PENDING}` : lc }, [ref(li)]);
-@@ -187,6 +197,23 @@ function faces(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
-     ]));
- }
- 
-+/** task-522 (MF-127 commit 2; RR-0794: draft v3 B-current.html:1810 and :1845 number the notes): the size sheet notes as a numbered list, a View with the
-+ *  role list and one row per size.panel.notes part (role listitem): its marker, the note's place written as the length of the notes up to it (no plus, no
-+ *  numeral; FE-05), then the note's part. No part, no list. */
-+function notesList(s: PageSection, P: ReturnType<typeof picker>, id: string): PropsNode[] {
-+  const all = P.at('size.panel.notes');
-+  if (all.length === 0) return [];
-+  return [node('View', { key: `${id}-size-notes`, testID: `report-${id}-size-notes`, role: 'list' }, all.map((p, i) => {
-+    P.used.add(p);
-+    // the marker is the one text of the notes list that is not a part: the note's place, built from the list itself (never a literal).
-+    const marker = `${[...all.slice(0, i), p].length}.` as unknown as Ref;
-+    return node('View', { key: `${id}-size-note-${p}`, className: L.noteRow, role: 'listitem' }, [
-+      node('Text', { key: `${id}-size-note-${p}-n`, className: L.noteMarker }, [marker]),
-+      node('Text', { key: `${id}-size-note-${p}-t`, className: isPending(s.parts[p]) ? `${L.panelNotes} ${REPORT_PENDING}` : L.panelNotes }, [P.ref(p)]),
-+    ]);
-+  }))];
-+}
-+
- /** MF-106: the heart row of one option frame (none without the host's heart state). */
- function heartRow(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
-   if (heart === null) return [];
-@@ -240,9 +267,9 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
-     ...P.text('size.panel.h', `${id}-size-h`, L.panelH),
-     ...P.text('size.panel.why', `${id}-size-why`, L.panelP),
-     ...P.text('size.panel.notes_h', `${id}-size-notes-h`, L.panelH5),
--    ...P.text('size.panel.notes', `${id}-size-notes`, L.panelNotes),
-+    ...notesList(s, P, id),
-     ...P.text('size.panel.all', `${id}-size-all`, L.panelH5),
--    ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue),
-+    ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue, L.row, { role: 'size.row.sub', col: L.factValueCol, cls: L.rowSub }),
-     ...P.text('size.panel.ver', `${id}-size-ver`, L.panelVer),
-     ...hide('size'),
-   ]));
-@@ -254,8 +281,9 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
-     ...hide('cost'),
-   ]));
-   // A closed panel's parts are part of the view but not drawn until opened: mark them so the totality check holds for the closed tree.
--  if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.notes', 'size.panel.all', 'size.panel.ver']) P.mark(r);
--  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value') P.used.add(i); });
-+  if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.all', 'size.panel.ver']) P.mark(r);
-+  // task-522 (MF-127 commit 2): every size.panel.notes part of a closed panel is marked, not the first only (the notes are a list).
-+  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub' || p.role === 'size.panel.notes') P.used.add(i); });
-   if (!isOpen('cost')) for (const r of ['cost.panel.h', 'cost.panel.note', 'cost.panel.ver']) P.mark(r);
-   if (!isOpen('cost')) s.parts.forEach((p, i) => { if (p.role === 'cost.row.label' || p.role === 'cost.row.value') P.used.add(i); });
- 
-diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
-index 562353e723d9f5188174da114faa06be6fa4e529..e2b01ce06437708c35231c49b2e81bab6b76bc4c 100644
---- a/mobile/src/constants/reportPage.ts
-+++ b/mobile/src/constants/reportPage.ts
-@@ -144,12 +144,17 @@ export const REPORT_PAGE_LAYOUT = {
-   panelH: 'my-[4px] text-[14px] leading-[20px] font-semibold text-report-muted',
-   panelP: 'mb-[4px] text-[14px] leading-[20px] font-normal text-report-muted',
-   panelH5: 'mb-2 mt-4 text-[13px] leading-[18px] font-semibold uppercase tracking-wider text-report-soft',
--  panelNotes: 'text-[14px] leading-[20px] font-normal text-report-ink',
-+  // task-522 (MF-127 commit 2): a numbered note row of the size sheet (the marker, then the note text, which takes the rest of the row and wraps).
-+  panelNotes: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
-+  noteRow: 'flex-row items-start gap-[6px] py-[2px]',
-+  noteMarker: 'text-[14px] leading-[20px] font-normal text-report-ink tabular-nums',
-   panelNote: 'mb-[8px] text-[13px] leading-[18px] font-normal text-report-quiet',
-   panelVer: 'mt-[10px] text-[13px] leading-[18px] font-normal text-report-soft',
-   row: 'flex-row justify-between gap-[12px] border-b border-report-line py-[8px]',
-   rowLabel: 'flex-1 text-[14px] leading-[20px] font-normal text-report-muted',
-   rowValue: 'text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums',
-+  // task-522 (MF-127): the sub text under a size-sheet row value (Front yard "(estimated)"), wrapping under the number at 375 px.
-+  rowSub: 'text-right text-[12px] leading-[16px] font-normal text-report-quiet',
-   hide: 'mb-[8px] mt-[12px] min-h-[44px] w-full rounded-[12px] border border-report-line bg-transparent h-auto shadow-none opacity-100 active:bg-report-line',
-   hideText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
-   // the variables box
-diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-127-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-127-1.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..b8bd7fbdc0e3ad6d70f691752010fb53a26ac158
---- /dev/null
-+++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-127-1.json
-@@ -0,0 +1,111 @@
-+{
-+ "$comment": "Pre-registration, task MF-127 (task-522, card S: the Options 1 and 2 size sheet: the three lot rows, Buildable width, Front yard (estimated), the version line, the fixed notes, the exception note and the counts; lane mcreport522), prereg 1, round 258 (claimed in ~/Buildo-scratch/ids/round-258 by the lane by mkdir), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-522 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-127-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine or catalogue path is touched (the new reads are the lot by-law results table_version and the corner lineage guard, never a by-law number), so every CoA total below is copied by script from prereg-MF-121-1.json (round 255, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05 (no maths in the UI: both counts are made by the server with array lengths), FE-15 (the McFront proof canaries a to d run here; e and f are the db tests, not run), FE-18 (every displayed field binds to a source in the closed set), FE-34 (the page contract: report-page.json is the one page table; its fill widened to the option sheets), FE-41 (the fill mechanism, widened by dated note), FE-64 (the by-law results source kind; its second member table_version by dated note). No FE id is taken (Next free id FE-67 unchanged). The surface moves the plan expects are in expected_other_moves.",
-+ "schema": "coa-round-prereg-v1",
-+ "round": 258,
-+ "task": "MF-127",
-+ "increment": "1",
-+ "rules": [
-+  "FE-05",
-+  "FE-15",
-+  "FE-18",
-+  "FE-34",
-+  "FE-41",
-+  "FE-64"
-+ ],
-+ "rulings": [
-+  "RR-0882 (MD:4631, \"one card\"): the size ruling for task-522: one card in two review parts at the commit lines, stop 200,000",
-+  "RR-0864 (MD:4589, \"If we need multiple cards - let's build it by section - summary, lot information, section 1 etc.\"): section cards; the split of task-518 into task-518 and task-522 is the orchestrator Reading under it (MD:4621), not an operator ruling",
-+  "RR-0867 (MD:4599) item 3 (\"scope - yes\"): scope = what draft v3 draws plus later rulings; v3 draws \"(estimated)\", the version line, the fixed notes and the counts",
-+  "RR-0794 (MD:4170, \"obviously the current one\"): the approved design is draft v3 (B-current.html: the lot rows :1806, the notes :1810 and :1845, the version line :1812)",
-+  "RR-0868 (MD:4601): the rows v3 does not draw are kept and marked not a gap; nothing retired",
-+  "RR-0871 (MD:4607): Sides and the By-laws that apply list are task-520's",
-+  "RR-0742 (MD:3845) item 3: not answered; the exception sentence is built in v3 wording as the default, pending it"
-+ ],
-+ "plan_ref": "backlog task-522 Implementation Plan (PLAN-522-v2, plan review round 1); docs/reports/reviews/task-522/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
-+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
-+ "expected_tests": [
-+  "commit 1 (review part 1): report-footer-date (the bylaw_resolution_lots field list, the guard dispatched on rule), format.logic (versionLine, Toronto day, first 8 hex, property), customer-report-read (resolution columns, EXPECTED_CURRENT and EXPECTED_GATED with the lot rows, buildable width, version line and yard flags), report-shell-fields (the corner CASE in GUARDED_READS), report-honest-k2b (byCol by section), admin-report-preview-live (version_line), report-page.logic (O1_SIZE, O2_SIZE, test (c), the brief pattern, the yard and width dashes, E-GAP 158 rows, TG4 68), report-page.ui and the mobile behaviour test (the sub part, 375 px, the closed panel); red first by a refused commit",
-+  "commit 2 (review part 2): report-page.logic (the fill: 17 rows, chip 21, Notes (4) and (3); the not-evaluated option; the property; E-GAP 154 rows), report-no-maths (the rows plus notes plant), format.logic (exceptionNote), customer-report-read (the sheet, reason, exception and width flags), admin-report-preview-live (exception_note), report-page.ui and the mobile behaviour test (the numbered notes list, the closed panel with notes); red first by a refused commit"
-+ ],
-+ "expected_other_moves": [
-+  "Spec 135: dated notes on FE-64 (the second member table_version; two rules data_date and version_line), FE-41 and FE-34 (the fill widened to the option sheets); no new id; Spec 136 and surface-rule-map.json follow their generator",
-+  "report-v2.decl.json gains the field bylaw_version (source bylaw_resolution_lots:table_version, rule version_line); report-presentation.json regenerated by the seed; the report goldens move by the decl hash only",
-+  "read-stored.ts: the one static parcels statement gains the table_version subselect and the corner lineage CASE; src-sql-ledger.json follows its generator",
-+  "report-page.json: o1 and o2 gain the three lot rows (R+15), Buildable width (B9.21), Front yard with (estimated) (B9.14.1), the version line, the cost sub text, the notes, the count and the Notes heading; their task-522 tags and owed entries removed or rewritten; page-text.json gains the new keys and loses row.front_setback",
-+  "the page goldens gain the new value keys and flags in each response fixture by hand and their trees by capture; the landing sample illustrative block moves by hand; the schema reference page prints the gap table over 158 then 154 rows"
-+ ],
-+ "expected_moves": [],
-+ "expected_totals": {
-+  "ANSWERED": 7,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 24,
-+  "DIFFER": 30,
-+  "MATCH": 407,
-+  "NO ANSWER": 40,
-+  "NOT MODELLED": 94,
-+  "NOT SCORABLE": 25,
-+  "OWED": 67
-+ },
-+ "expected_before_totals": {
-+  "ANSWERED": 7,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 24,
-+  "DIFFER": 30,
-+  "MATCH": 407,
-+  "NO ANSWER": 40,
-+  "NOT MODELLED": 94,
-+  "NOT SCORABLE": 25,
-+  "OWED": 67
-+ },
-+ "expected_figure_changes": [],
-+ "expected_moves_4d": [],
-+ "expected_totals_4d": {
-+  "ANSWERED": 2,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 22,
-+  "DIFFER": 23,
-+  "MATCH": 283,
-+  "NO ANSWER": 28,
-+  "NOT MODELLED": 73,
-+  "NOT SCORABLE": 12,
-+  "OWED": 49
-+ },
-+ "expected_before_totals_4d": {
-+  "ANSWERED": 2,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 22,
-+  "DIFFER": 23,
-+  "MATCH": 283,
-+  "NO ANSWER": 28,
-+  "NOT MODELLED": 73,
-+  "NOT SCORABLE": 12,
-+  "OWED": 49
-+ },
-+ "expected_figure_changes_4d": [],
-+ "expected_moves_cumulative": [],
-+ "expected_totals_cumulative": {
-+  "ANSWERED": 9,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 24,
-+  "DIFFER": 34,
-+  "MATCH": 459,
-+  "NO ANSWER": 56,
-+  "NOT MODELLED": 129,
-+  "NOT SCORABLE": 34,
-+  "OWED": 72
-+ },
-+ "expected_before_totals_cumulative": {
-+  "ANSWERED": 9,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 24,
-+  "DIFFER": 34,
-+  "MATCH": 459,
-+  "NO ANSWER": 56,
-+  "NOT MODELLED": 129,
-+  "NOT SCORABLE": 34,
-+  "OWED": 72
-+ },
-+ "expected_figure_changes_cumulative": [],
-+ "expected_floors": "no floor line moves; floors-172.json unchanged",
-+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; every by-law number on the page"
-+}
-diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
-index 0d6f0eba946e6579c0c204553afe292bbcee91b5..d8e73a62f3d94278c7e61b408b355ff44d6fcd18 100644
---- a/scripts/steps/_schema/src-sql-ledger.json
-+++ b/scripts/steps/_schema/src-sql-ledger.json
-@@ -3164,10 +3164,10 @@
-         "39b91759afd4bb88",
-         "468788336305f8a3",
-         "69f9cf13615dc89b",
-+        "7029821b7173133a",
-         "7bbcde9cfab6c79c",
-         "83cc21ad31fee961",
-         "a46081a556fda027",
--        "afd50dd8c516bc24",
-         "b16b431979fc3e05",
-         "b1b705ee13f829a0",
-         "dce09c98d406bb8b",
-@@ -3182,7 +3182,8 @@
-         ],
-         "bylaw_resolution_lots": [
-           "parcel_id",
--          "resolved_at"
-+          "resolved_at",
-+          "table_version"
-         ],
-         "coa_applications": [
-           "address",
-diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
-index 42b831c65c1fe61a6681d14e8410dc2a4409ef8a..accf3956bb64ea1a7246bf5cc0113e5073904b8a 100644
---- a/scripts/surfaces/_schema/report-page.json
-+++ b/scripts/surfaces/_schema/report-page.json
-@@ -1,5 +1,5 @@
- {
--  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2). Dated note 2026-12-06 (task-503, MF-113; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; prior text kept): task-495 stores the pitched fitted rows, so Option 1 binds them on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m), and its face Width and Front read the base rows Option 2 reads (front_rear_wall_width_m, front_setback_used_m). A pitched row that is not computed sends no key and the page draws the null dash (RR-0730 Q3). Sides, Coverage, FSI and the version line stay pending. Dated note 2026-12-07 (task-345, MF-120; RR-0866 \"yes whole report - let's add this to task 345 - simple solution\", RR-0867, RR-0868 \"TASK 345 recommendations approved.\"): every waiting part and every owed entry carries `task`, the card that owns the gap or the words NO TASK, optionally followed by a bracket; NO TASK (not a gap: ...) marks a row draft v3 does not draw, kept by RR-0868 OP-1, and (retire: ...) a row its task retires. Every owed entry carries its `section` and a why written Name: reason. The 73 elements draft v3 draws that the table lacks are owed entries. report-schema.mjs prints them all as the Report gaps by section table; a card that closes a gap removes its tag or owed entry in the same commit. Dated note 2026-12-07 (MF-121, task-518 commit 1b; RR-0866 \"We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap.\"; RR-0867 item 1; RR-0868 nothing retired; prior text kept): About this lot F16 (Neighbourhood) is bound to neighbourhood_name (source neighbourhoods:name, rule text; a lot with no name shows the dash); F2.1 (City lot record) is a content part after the F2 value, role row.source with the existing page text sheet.now, so kinds.lot_facts gains row.source; the footer G4 copyright is the content footer.copyright, the shared footer's own words. Their task-518 tags and the F2.1 owed entry are removed. The other task-518 tags follow the split of card F (RR-0864, RR-0871; the orchestrator's Reading at MORNING-DECISIONS.md:4621): the face Sides parts (B9.16) and the By-laws that apply owed entries (B9.22) of Options 1 and 2 read task-520; the summary owed entries RR.2 and OS.1 read task-521; the Options 1 and 2 size-sheet items (R+15, B9.21, B9.14.1, B9 notes owed; B6 size.count, B7 cost.sub, B9 size.panel.notes_h and size.panel.ver parts) read task-522.",
-+  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2). Dated note 2026-12-06 (task-503, MF-113; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; prior text kept): task-495 stores the pitched fitted rows, so Option 1 binds them on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m), and its face Width and Front read the base rows Option 2 reads (front_rear_wall_width_m, front_setback_used_m). A pitched row that is not computed sends no key and the page draws the null dash (RR-0730 Q3). Sides, Coverage, FSI and the version line stay pending. Dated note 2026-12-07 (task-345, MF-120; RR-0866 \"yes whole report - let's add this to task 345 - simple solution\", RR-0867, RR-0868 \"TASK 345 recommendations approved.\"): every waiting part and every owed entry carries `task`, the card that owns the gap or the words NO TASK, optionally followed by a bracket; NO TASK (not a gap: ...) marks a row draft v3 does not draw, kept by RR-0868 OP-1, and (retire: ...) a row its task retires. Every owed entry carries its `section` and a why written Name: reason. The 73 elements draft v3 draws that the table lacks are owed entries. report-schema.mjs prints them all as the Report gaps by section table; a card that closes a gap removes its tag or owed entry in the same commit. Dated note 2026-12-07 (MF-121, task-518 commit 1b; RR-0866 \"We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap.\"; RR-0867 item 1; RR-0868 nothing retired; prior text kept): About this lot F16 (Neighbourhood) is bound to neighbourhood_name (source neighbourhoods:name, rule text; a lot with no name shows the dash); F2.1 (City lot record) is a content part after the F2 value, role row.source with the existing page text sheet.now, so kinds.lot_facts gains row.source; the footer G4 copyright is the content footer.copyright, the shared footer's own words. Their task-518 tags and the F2.1 owed entry are removed. The other task-518 tags follow the split of card F (RR-0864, RR-0871; the orchestrator's Reading at MORNING-DECISIONS.md:4621): the face Sides parts (B9.16) and the By-laws that apply owed entries (B9.22) of Options 1 and 2 read task-520; the summary owed entries RR.2 and OS.1 read task-521; the Options 1 and 2 size-sheet items (R+15, B9.21, B9.14.1, B9 notes owed; B6 size.count, B7 cost.sub, B9 size.panel.notes_h and size.panel.ver parts) read task-522. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0867 item 3 \"scope - yes\" and RR-0794 \"obviously the current one\", draft v3 B-current.html:1806 and :1812, both cited as a Reading of what v3 draws; prior text kept): this note supersedes \"Sides, Coverage, FSI and the version line stay pending\" and \"B9.16 and the version line read Not yet available\" for the version line only: the o1 and o2 size.panel.ver parts bind the declared field bylaw_version (source bylaw_resolution_lots:table_version, rule version_line, the FE-64 second member by dated note). Options 1 and 2 gain, first in the size sheet, the three lot rows (brief R+15: Heritage, Ravine protection area, Corner lot, rule yes_no over the declared parcels fields), the Buildable width row (B9.21, front_rear_wall_width_m) after Footprint, and the Front yard label (row.front_yard replaces row.front_setback) with one content part of the new option role size.row.sub (brief B9.14.1, content row.estimated \"(estimated)\") drawn after the B9.14 value, joined by brief only, shown only when the page flag yard_o1 or yard_o2 is true (the producer sets it when the Front yard value is sent; nothing is stored). The tile cost.sub is the content tile.cost.sub. Their task-522 owed entries and tags are removed (B9.23 closes). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0867 item 3 Reading, RR-0794: draft v3 B-current.html:1810 and :1845; prior text kept): the Options 1 and 2 size sheet notes are a list of size.panel.notes parts in the v3 order: the reason value part first (when reason_<o>: a worded not-evaluated reason), on Option 2 the narrowest note (when width_o2: a wall width is sent), the three fixed notes (when sheet_<o>: the option is shown) and the exception note (one value part bound to exception_number, rule exception_note, when exception_<o>: shown and an exception number is sent). The page flags sheet_o1, sheet_o2, reason_o1, reason_o2, exception_o1, exception_o2 and width_o2 are the producer's (nothing is stored). The fill mechanism of the summary is widened to the option sections: size.count (fill details: the built size.row.label parts and size.panel.notes parts of that section) and size.panel.notes_h (fill notes: its built size.panel.notes parts; a notes count of 0 leaves the heading out). Their task-522 owed entries and tags are removed; the five-notes owed entries keep note 1 only (NO TASK).",
-   "layout": "v21",
-   "pending_texts": {
-     "estimated": "pending.estimated",
-@@ -29,7 +29,16 @@
-     "nbr_read_o5",
-     "nbr_unread_o5",
-     "nbr_read_o7",
--    "nbr_unread_o7"
-+    "nbr_unread_o7",
-+    "yard_o1",
-+    "yard_o2",
-+    "sheet_o1",
-+    "sheet_o2",
-+    "reason_o1",
-+    "reason_o2",
-+    "exception_o1",
-+    "exception_o2",
-+    "width_o2"
-   ],
-   "drawing": {
-     "frame": 1000,
-@@ -107,24 +116,6 @@
-       "task": "task-485",
-       "why": "Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures)"
-     },
--    {
--      "brief": "R+15",
--      "section": "o1",
--      "task": "task-522",
--      "why": "Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet"
--    },
--    {
--      "brief": "B9.21",
--      "section": "o1",
--      "task": "task-522",
--      "why": "Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet"
--    },
--    {
--      "brief": "B9.14.1",
--      "section": "o1",
--      "task": "task-522",
--      "why": "Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker"
--    },
-     {
-       "brief": "B9.22",
-       "section": "o1",
-@@ -134,8 +125,8 @@
-     {
-       "brief": "B9",
-       "section": "o1",
--      "task": "task-522",
--      "why": "Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part)"
-+      "task": "NO TASK (no stored field holds the floor-area limit sentence)",
-+      "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound"
-     },
-     {
-       "brief": "R+15.C",
-@@ -167,24 +158,6 @@
-       "task": "task-485",
-       "why": "Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures)"
-     },
--    {
--      "brief": "R+15",
--      "section": "o2",
--      "task": "task-522",
--      "why": "Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet"
--    },
--    {
--      "brief": "B9.21",
--      "section": "o2",
--      "task": "task-522",
--      "why": "Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet"
--    },
--    {
--      "brief": "B9.14.1",
--      "section": "o2",
--      "task": "task-522",
--      "why": "Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker"
--    },
-     {
-       "brief": "B9.22",
-       "section": "o2",
-@@ -194,8 +167,8 @@
-     {
-       "brief": "B9",
-       "section": "o2",
--      "task": "task-522",
--      "why": "Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part)"
-+      "task": "NO TASK (no stored field holds the floor-area limit sentence)",
-+      "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound"
-     },
-     {
-       "brief": "R+15.C",
-@@ -553,6 +526,7 @@
-       "size.panel.all",
-       "size.row.label",
-       "size.row.value",
-+      "size.row.sub",
-       "size.panel.ver",
-       "size.panel.hide",
-       "cost.panel.h",
-@@ -1179,9 +1153,8 @@
-         {
-           "role": "size.count",
-           "brief": "B6",
--          "pending": "estimated",
--          "task": "task-522",
--          "why": "disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour)"
-+          "content": "tile.size.count",
-+          "fill": "details"
-         },
-         {
-           "role": "cost.badge",
-@@ -1198,9 +1171,7 @@
-         {
-           "role": "cost.sub",
-           "brief": "B7",
--          "pending": "estimated",
--          "task": "task-522",
--          "why": "open item 19 (\"(estimate)\", W9)"
-+          "content": "tile.cost.sub"
-         },
-         {
-           "role": "cost.value",
-@@ -1234,22 +1205,84 @@
-         {
-           "role": "size.panel.notes_h",
-           "brief": "B9",
--          "pending": "estimated",
--          "task": "task-522",
--          "why": "notes_h: disclosure_count no report field declared (brief: undeclared)"
-+          "content": "panel.notes_h",
-+          "fill": "notes"
-         },
-         {
-           "role": "size.panel.notes",
-           "brief": "B9",
-           "field": "permitted",
-           "rule": "reason_text",
--          "key": "o1.panel.reason"
-+          "key": "o1.panel.reason",
-+          "when": "reason_o1"
-+        },
-+        {
-+          "role": "size.panel.notes",
-+          "brief": "B9",
-+          "content": "panel.note.front_estimated",
-+          "when": "sheet_o1"
-+        },
-+        {
-+          "role": "size.panel.notes",
-+          "brief": "B9",
-+          "content": "panel.note.simple_box",
-+          "when": "sheet_o1"
-+        },
-+        {
-+          "role": "size.panel.notes",
-+          "brief": "B9",
-+          "content": "panel.note.storeys",
-+          "when": "sheet_o1"
-+        },
-+        {
-+          "role": "size.panel.notes",
-+          "brief": "B9",
-+          "field": "exception_number",
-+          "rule": "exception_note",
-+          "key": "o1.panel.exception",
-+          "when": "exception_o1"
-         },
-         {
-           "role": "size.panel.all",
-           "brief": "B9",
-           "content": "panel.all_numbers"
-         },
-+        {
-+          "role": "size.row.label",
-+          "brief": "R+15",
-+          "content": "lot.heritage"
-+        },
-+        {
-+          "role": "size.row.value",
-+          "brief": "R+15",
-+          "field": "is_heritage_designated",
-+          "rule": "yes_no",
-+          "key": "o1.row.heritage"
-+        },
-+        {
-+          "role": "size.row.label",
-+          "brief": "R+15",
-+          "content": "lot.ravine"
-+        },
-+        {
-+          "role": "size.row.value",
-+          "brief": "R+15",
-+          "field": "is_in_ravine_protection_area",
-+          "rule": "yes_no",
-+          "key": "o1.row.ravine"
-+        },
-+        {
-+          "role": "size.row.label",
-+          "brief": "R+15",
-+          "content": "lot.corner"
-+        },
-+        {
-+          "role": "size.row.value",
-+          "brief": "R+15",
-+          "field": "is_corner_lot",
-+          "rule": "yes_no",
-+          "key": "o1.row.corner"
-+        },
-         {
-           "role": "size.row.label",
-           "brief": "B9.1",
-@@ -1310,6 +1343,18 @@
-           "rule": "area_sqft_m2_paren",
-           "key": "o1.row.footprint"
-         },
-+        {
-+          "role": "size.row.label",
-+          "brief": "B9.21",
-+          "content": "row.buildable_width"
-+        },
-+        {
-+          "role": "size.row.value",
-+          "brief": "B9.21",
-+          "field": "front_rear_wall_width_m",
-+          "rule": "len_ft_m_paren",
-+          "key": "o1.row.buildable_width"
-+        },
-         {
-           "role": "size.row.label",
-           "brief": "B9.12",
-@@ -1337,7 +1382,7 @@
-         {
-           "role": "size.row.label",
-           "brief": "B9.14",
--          "content": "row.front_setback"
-+          "content": "row.front_yard"
-         },
-         {
-           "role": "size.row.value",
-@@ -1346,6 +1391,12 @@
-           "rule": "len_ft_m_paren",
-           "key": "o1.row.front"
-         },
-+        {
-+          "role": "size.row.sub",
-+          "brief": "B9.14.1",
-+          "content": "row.estimated",
-+          "when": "yard_o1"
-+        },
-         {
-           "role": "size.row.label",
-           "brief": "B9.15",
-@@ -1409,9 +1460,9 @@
-         {
-           "role": "size.panel.ver",
-           "brief": "B9",
--          "pending": "available",
--          "task": "task-522",
--          "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108"
-+          "field": "bylaw_version",
-+          "rule": "version_line",
-+          "key": "o1.size.ver"
-         },
-         {
-           "role": "size.panel.hide",
-@@ -1896,9 +1947,8 @@
-         {
-           "role": "size.count",
-           "brief": "B6",
--          "pending": "estimated",
--          "task": "task-522",
--          "why": "disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour)"
-+          "content": "tile.size.count",
-+          "fill": "details"
-         },
-         {
-           "role": "cost.badge",
-@@ -1915,9 +1965,7 @@
-         {
-           "role": "cost.sub",
-           "brief": "B7",
--          "pending": "estimated",
--          "task": "task-522",
--          "why": "open item 19 (\"(estimate)\", W9)"
-+          "content": "tile.cost.sub"
-         },
-         {
-           "role": "cost.value",
-@@ -1951,22 +1999,90 @@
-         {
-           "role": "size.panel.notes_h",
-           "brief": "B9",
--          "pending": "estimated",
--          "task": "task-522",
--          "why": "notes_h: disclosure_count no report field declared (brief: undeclared)"
-+          "content": "panel.notes_h",
-+          "fill": "notes"
-         },
-         {
-           "role": "size.panel.notes",
-           "brief": "B9",
-           "field": "permitted",
-           "rule": "reason_text",
--          "key": "o2.panel.reason"
-+          "key": "o2.panel.reason",
-+          "when": "reason_o2"
-+        },
-+        {
-+          "role": "size.panel.notes",
-+          "brief": "B9",
-+          "content": "panel.note.narrowest",
-+          "when": "width_o2"
-+        },
-+        {
-+          "role": "size.panel.notes",
-+          "brief": "B9",
-+          "content": "panel.note.front_estimated",
-+          "when": "sheet_o2"
-+        },
-+        {
-+          "role": "size.panel.notes",
-+          "brief": "B9",
-+          "content": "panel.note.simple_box",
-+          "when": "sheet_o2"
-+        },
-+        {
-+          "role": "size.panel.notes",
-+          "brief": "B9",
-+          "content": "panel.note.storeys",
-+          "when": "sheet_o2"
-+        },
-+        {
-+          "role": "size.panel.notes",
-+          "brief": "B9",
-+          "field": "exception_number",
-+          "rule": "exception_note",
-+          "key": "o2.panel.exception",
-+          "when": "exception_o2"
-         },
-         {
-           "role": "size.panel.all",
-           "brief": "B9",
-           "content": "panel.all_numbers"
-         },
-+        {
-+          "role": "size.row.label",
-+          "brief": "R+15",
-+          "content": "lot.heritage"
-+        },
-+        {
-+          "role": "size.row.value",
-+          "brief": "R+15",
-+          "field": "is_heritage_designated",
-+          "rule": "yes_no",
-+          "key": "o2.row.heritage"
-+        },
-+        {
-+          "role": "size.row.label",
-+          "brief": "R+15",
-+          "content": "lot.ravine"
-+        },
-+        {
-+          "role": "size.row.value",
-+          "brief": "R+15",
-+          "field": "is_in_ravine_protection_area",
-+          "rule": "yes_no",
-+          "key": "o2.row.ravine"
-+        },
-+        {
-+          "role": "size.row.label",
-+          "brief": "R+15",
-+          "content": "lot.corner"
-+        },
-+        {
-+          "role": "size.row.value",
-+          "brief": "R+15",
-+          "field": "is_corner_lot",
-+          "rule": "yes_no",
-+          "key": "o2.row.corner"
-+        },
-         {
-           "role": "size.row.label",
-           "brief": "B9.1",
-@@ -2027,6 +2143,18 @@
-           "rule": "area_sqft_m2_paren",
-           "key": "o2.row.footprint"
-         },
-+        {
-+          "role": "size.row.label",
-+          "brief": "B9.21",
-+          "content": "row.buildable_width"
-+        },
-+        {
-+          "role": "size.row.value",
-+          "brief": "B9.21",
-+          "field": "front_rear_wall_width_m",
-+          "rule": "len_ft_m_paren",
-+          "key": "o2.row.buildable_width"
-+        },
-         {
-           "role": "size.row.label",
-           "brief": "B9.12",
-@@ -2054,7 +2182,7 @@
-         {
-           "role": "size.row.label",
-           "brief": "B9.14",
--          "content": "row.front_setback"
-+          "content": "row.front_yard"
-         },
-         {
-           "role": "size.row.value",
-@@ -2063,6 +2191,12 @@
-           "rule": "len_ft_m_paren",
-           "key": "o2.row.front"
-         },
-+        {
-+          "role": "size.row.sub",
-+          "brief": "B9.14.1",
-+          "content": "row.estimated",
-+          "when": "yard_o2"
-+        },
-         {
-           "role": "size.row.label",
-           "brief": "B9.15",
-@@ -2126,9 +2260,9 @@
-         {
-           "role": "size.panel.ver",
-           "brief": "B9",
--          "pending": "available",
--          "task": "task-522",
--          "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108"
-+          "field": "bylaw_version",
-+          "rule": "version_line",
-+          "key": "o2.size.ver"
-         },
-         {
-           "role": "size.panel.hide",
 

@@ -1,8 +1,777 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:8fd77f28f56a7ab26b6309bbd6a550b6dcb8da721e33f9c4dae7922214216ee5 part 1 of 1 chunk 2 of 2
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/report-page.schema.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/report-v2-seed/page-text.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/_schema/seed-report-v2.mjs","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/components/report/ReportPage.tsx","src/lib/report-projection/format.ts","src/lib/report-projection/project.ts","src/lib/report-projection/read-stored.ts","src/lib/surfaces/report/core.ts","src/tests/admin-report-preview-live.logic.test.ts","src/tests/customer-report-compute.logic.test.ts","src/tests/customer-report-read.logic.test.ts","src/tests/report-schema.logic.test.ts","src/tests/surfaces/report-footer-date.logic.test.ts","src/tests/surfaces/report-honest-k2b.logic.test.ts","src/tests/surfaces/report-no-maths.logic.test.ts","src/tests/surfaces/report-page.logic.test.ts","src/tests/surfaces/report-page.ui.test.tsx","src/tests/surfaces/report-shell-fields.logic.test.ts","src/tests/surfaces/surface-conformance.logic.test.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:9344bba54ee17d50593757aa77b7c8386cd9f33fb4cf881fd9ad2407059079b8 part 1 of 1 chunk 2 of 3
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/__tests__/reportScreens.golden.test.ts","mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/constants/reportPage.ts","mobile/src/generated/surfaces/mobile_parcel_detail.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-127-1.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/report-page.json","scripts/surfaces/_schema/report-page.schema.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/report-v2-seed/page-text.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/_schema/seed-report-v2.mjs","scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/components/report/ReportPage.tsx"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/__tests__/reportScreens.golden.test.ts b/mobile/__tests__/reportScreens.golden.test.ts
+index d2ed12d2b98044bb800bf404a3e01a32a9a04349..6505454089aeb0e8733120f861553a51d12a85e6 100644
+--- a/mobile/__tests__/reportScreens.golden.test.ts
++++ b/mobile/__tests__/reportScreens.golden.test.ts
+@@ -359,7 +359,9 @@ describe('MF-48 mobile REPORT props goldens', () => {
+     const count = v.sections.find((s) => s.id === 'o1')!.parts.find((p) => p.role === 'size.count')!;
+     count.kind = 'value';
+     count.text = '3';
+-    expect(refs(reportProps(v).page, 'part').filter((r) => r.endsWith('.size.count'))).toHaveLength(1);
++    // task-522 (MF-127 commit 2, dated 2026-12-07): Options 1 and 2 serve their filled count chip now, so the planted o1 chip is counted on o1 alone; prior pin:
++    // every served size.count ref (only the planted one was served).
++    expect(refs(reportProps(v).page, 'part').filter((r) => r.startsWith('o1.') && r.endsWith('.size.count'))).toHaveLength(1);
+     const wide = { ...v, layout: { ...v.layout, details: 'expanded' } };
+     expect(refs(reportProps(wide).page, 'part').filter((r) => r.endsWith('.size.count'))).toEqual([]);
+     expect(() => reportProps({ ...v, layout: { ...v.layout, details: 'weird' } })).toThrow('ReportBinding: unknown layout details weird');
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index 3533a601d8109443ff51018f7be1bfcf8c0a8b3f..eee91969502b603002e8b122b8fe06684b5f2169 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -8,7 +8,8 @@
+ // row decides whether the details start open (`details: expanded`, no toggles) or closed with toggles. Every shown text is a ref, never a string:
+ //   {"part": "<section id>.<part index>.<role>"}   one part of the view (SurfaceRenderer resolves it; a role mismatch throws);
+ //   {"part": "<section id>.ad.value|disclosure"}   the two shown texts of an ad section;
+-//   {"content": "states.lifecycle.<state>"}        an approved lifecycle text (report-presentation.json; lifecycleProps).
++//   {"content": "states.lifecycle.<state>"}        an approved lifecycle text (report-presentation.json; lifecycleProps);
++//   {"content": "note.marker.<place>"}             a size sheet note marker (task-522 round 1 fix: 1. to 6., the screen content file).
+ // A pending part shows its ruled text in its own slot with REPORT_PENDING appended last (MF-57 D-E). Nothing is skipped silently: an unknown
+ // section kind throws, and so does any part of the view that is neither placed nor a declared unshown role (UNSHOWN). FE-05: no numeric literal but
+ // 0 and 1, no arithmetic.
+@@ -88,15 +89,26 @@ function picker(s: PageSection) {
+       used.add(i);
+       return node('Text', { key: `${key}-${i}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [ref(i)]);
+     });
+-  /** Label/value rows: the k-th label with the k-th value. */
+-  const rows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row): PropsNode[] => {
++  /** The parts whose brief is the brief b or a sub-id of it (F3 -> F3.1; B9.14 -> B9.14.1): the one join by brief of groupRows and rows. The index i
++   *  comes from at(), which returns only indexes of s.parts, so the part exists (the non-null assertion; Eng Standards 2.3). */
++  const ofBrief = (b: string) => (i: number): boolean => { const vb = String(s.parts[i]!.brief); return vb === b || vb.startsWith(`${b}.`); };
++  /** Label/value rows: the k-th label with the k-th value. task-522 (MF-127): `source` names a role whose parts (B9.14.1 "(estimated)") sit under the
++   *  row's value, joined to the row by brief only (the groupRows source form); the k-th pairing of label and value is kept, so a sub part never shifts it. */
++  const rows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row, source?: { role: string; col: string; cls: string }): PropsNode[] => {
+     const vs = at(value);
++    const ss = source ? at(source.role) : [];
+     return at(label).map((li, k) => {
+       used.add(li);
+       const vi = vs[k];
+       if (vi !== undefined) used.add(vi);
+       const cell = (i: number, cls: string, tag: string): PropsNode => node('Text', { key: `${key}-${tag}-${i}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [ref(i)]);
+-      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [cell(li, lc, 'l'), ...(vi === undefined ? [] : [cell(vi, vc, 'v')])]);
++      const vcells = vi === undefined ? [] : [cell(vi, vc, 'v')];
++      // li comes from at(label), which only returns indexes of s.parts, so the part exists (§2.3 why).
++      const mineSrc = ss.filter(ofBrief(String(s.parts[li]!.brief)));
++      const right = source && mineSrc.length > 0
++        ? [node('View', { key: `${key}-c-${li}`, className: source.col }, [...vcells, ...line(mineSrc, `${key}-s-${mineSrc[0]}`, source.cls)])]
++        : vcells;
++      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [cell(li, lc, 'l'), ...right]);
+     });
+   };
+   /** task-484 (MF-106): ONE Text node of several parts in table order (the address; a row value of several parts), joined with nothing of its own: the
+@@ -117,7 +129,7 @@ function picker(s: PageSection) {
+       // li comes from at(label), which only returns indexes of s.parts, so the part exists (§2.3 why).
+       const b = String(s.parts[li]!.brief);
+       // vi and si come from at(), which only returns indexes of s.parts, so the part exists (§2.3 why).
+-      const ofRow = (i: number): boolean => { const vb = String(s.parts[i]!.brief); return vb === b || vb.startsWith(`${b}.`); };
++      const ofRow = ofBrief(b);
+       const mine = vs.filter(ofRow);
+       const mineSrc = ss.filter(ofRow);
+       const lcell = node('Text', { key: `${key}-l-${li}`, className: isPending(s.parts[li]) ? `${lc} ${REPORT_PENDING}` : lc }, [ref(li)]);
+@@ -187,6 +199,25 @@ function faces(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
+     ]));
+ }
+ 
++/** task-522 (MF-127 commit 2; RR-0794: draft v3 B-current.html:1810 and :1845 number the notes): the size sheet notes as a numbered list, a View with the
++ *  role list and one row per size.panel.notes part (role listitem): its marker, then the note's part. No part, no list. Round 1 fix (2026-12-08, output
++ *  grounder Sonnet-Rule-O522, out-code-review-p1#1; prior text: the marker was the note's place written as the length of the notes up to it, a string
++ *  cast to Ref): the marker is the content ref note.marker.<index> (1. to 6. in the screen content file; no numeral, no maths, FE-05), a key picked in
++ *  code as states.lifecycle is; a seventh note is an unknown content key and throws (fails closed). */
++function notesList(s: PageSection, P: ReturnType<typeof picker>, id: string): PropsNode[] {
++  const all = P.at('size.panel.notes');
++  if (all.length === 0) return [];
++  return [node('View', { key: `${id}-size-notes`, testID: `report-${id}-size-notes`, role: 'list' }, all.map((p, i) => {
++    P.used.add(p);
++    // the marker is the one text of the notes list that is not a part: a content ref keyed by the note's index (every shown text is a ref).
++    const marker: Ref = { content: `note.marker.${i}` };
++    return node('View', { key: `${id}-size-note-${p}`, className: L.noteRow, role: 'listitem' }, [
++      node('Text', { key: `${id}-size-note-${p}-n`, className: L.noteMarker }, [marker]),
++      node('Text', { key: `${id}-size-note-${p}-t`, className: isPending(s.parts[p]) ? `${L.panelNotes} ${REPORT_PENDING}` : L.panelNotes }, [P.ref(p)]),
++    ]);
++  }))];
++}
++
+ /** MF-106: the heart row of one option frame (none without the host's heart state). */
+ function heartRow(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
+   if (heart === null) return [];
+@@ -240,9 +271,9 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+     ...P.text('size.panel.h', `${id}-size-h`, L.panelH),
+     ...P.text('size.panel.why', `${id}-size-why`, L.panelP),
+     ...P.text('size.panel.notes_h', `${id}-size-notes-h`, L.panelH5),
+-    ...P.text('size.panel.notes', `${id}-size-notes`, L.panelNotes),
++    ...notesList(s, P, id),
+     ...P.text('size.panel.all', `${id}-size-all`, L.panelH5),
+-    ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue),
++    ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue, L.row, { role: 'size.row.sub', col: L.factValueCol, cls: L.rowSub }),
+     ...P.text('size.panel.ver', `${id}-size-ver`, L.panelVer),
+     ...hide('size'),
+   ]));
+@@ -254,8 +285,9 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+     ...hide('cost'),
+   ]));
+   // A closed panel's parts are part of the view but not drawn until opened: mark them so the totality check holds for the closed tree.
+-  if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.notes', 'size.panel.all', 'size.panel.ver']) P.mark(r);
+-  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value') P.used.add(i); });
++  if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.all', 'size.panel.ver']) P.mark(r);
++  // task-522 (MF-127 commit 2): every size.panel.notes part of a closed panel is marked, not the first only (the notes are a list).
++  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub' || p.role === 'size.panel.notes') P.used.add(i); });
+   if (!isOpen('cost')) for (const r of ['cost.panel.h', 'cost.panel.note', 'cost.panel.ver']) P.mark(r);
+   if (!isOpen('cost')) s.parts.forEach((p, i) => { if (p.role === 'cost.row.label' || p.role === 'cost.row.value') P.used.add(i); });
+ 
+@@ -630,10 +662,12 @@ export function storyRowsOf(page: PageView | null | undefined): StoryRow[] | nul
+ }
+ 
+ /** The lifecycle content keys the host needs (report-presentation.json states.lifecycle): the screen passes their texts in. */
++/** task-522 round 1 fix (MF-127): the size sheet note markers 1. to 6. (notesList; six is the most notes the page table puts on one option, o2). */
++const NOTE_MARKER_KEYS = ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3', 'note.marker.4', 'note.marker.5'];
+ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
+ /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
+  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
+-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', ...STORY_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS)
++export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS)
+ 
+ /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
+  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index 562353e723d9f5188174da114faa06be6fa4e529..e2b01ce06437708c35231c49b2e81bab6b76bc4c 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -144,12 +144,17 @@ export const REPORT_PAGE_LAYOUT = {
+   panelH: 'my-[4px] text-[14px] leading-[20px] font-semibold text-report-muted',
+   panelP: 'mb-[4px] text-[14px] leading-[20px] font-normal text-report-muted',
+   panelH5: 'mb-2 mt-4 text-[13px] leading-[18px] font-semibold uppercase tracking-wider text-report-soft',
+-  panelNotes: 'text-[14px] leading-[20px] font-normal text-report-ink',
++  // task-522 (MF-127 commit 2): a numbered note row of the size sheet (the marker, then the note text, which takes the rest of the row and wraps).
++  panelNotes: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
++  noteRow: 'flex-row items-start gap-[6px] py-[2px]',
++  noteMarker: 'text-[14px] leading-[20px] font-normal text-report-ink tabular-nums',
+   panelNote: 'mb-[8px] text-[13px] leading-[18px] font-normal text-report-quiet',
+   panelVer: 'mt-[10px] text-[13px] leading-[18px] font-normal text-report-soft',
+   row: 'flex-row justify-between gap-[12px] border-b border-report-line py-[8px]',
+   rowLabel: 'flex-1 text-[14px] leading-[20px] font-normal text-report-muted',
+   rowValue: 'text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums',
++  // task-522 (MF-127): the sub text under a size-sheet row value (Front yard "(estimated)"), wrapping under the number at 375 px.
++  rowSub: 'text-right text-[12px] leading-[16px] font-normal text-report-quiet',
+   hide: 'mb-[8px] mt-[12px] min-h-[44px] w-full rounded-[12px] border border-report-line bg-transparent h-auto shadow-none opacity-100 active:bg-report-line',
+   hideText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+   // the variables box
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_detail.json b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+index 8e54e23855b7f64b70cc281e5149e7f82f388a7c..79af872fd27228cee89a3973d9c34a3f9e455d6d 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_detail.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 10f703071ca67dd8)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 04d6aebe6ab7ea4c)",
+   "surface": "mobile_parcel_detail",
+   "config": {},
+   "content": {
+@@ -18,6 +18,12 @@
+     "heart.marked": "Your favourite, {label}",
+     "heart.failed": "We couldn't save your favourite. Try again.",
+     "heart.unloaded": "Your saved choice could not be loaded.",
++    "note.marker.0": "1.",
++    "note.marker.1": "2.",
++    "note.marker.2": "3.",
++    "note.marker.3": "4.",
++    "note.marker.4": "5.",
++    "note.marker.5": "6.",
+     "build.report_name": "The Building Possibilities Report",
+     "build.tm": "™",
+     "build.wordmark": "MaxBLD",
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-127-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-127-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b8bd7fbdc0e3ad6d70f691752010fb53a26ac158
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-127-1.json
+@@ -0,0 +1,111 @@
++{
++ "$comment": "Pre-registration, task MF-127 (task-522, card S: the Options 1 and 2 size sheet: the three lot rows, Buildable width, Front yard (estimated), the version line, the fixed notes, the exception note and the counts; lane mcreport522), prereg 1, round 258 (claimed in ~/Buildo-scratch/ids/round-258 by the lane by mkdir), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-522 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-127-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine or catalogue path is touched (the new reads are the lot by-law results table_version and the corner lineage guard, never a by-law number), so every CoA total below is copied by script from prereg-MF-121-1.json (round 255, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05 (no maths in the UI: both counts are made by the server with array lengths), FE-15 (the McFront proof canaries a to d run here; e and f are the db tests, not run), FE-18 (every displayed field binds to a source in the closed set), FE-34 (the page contract: report-page.json is the one page table; its fill widened to the option sheets), FE-41 (the fill mechanism, widened by dated note), FE-64 (the by-law results source kind; its second member table_version by dated note). No FE id is taken (Next free id FE-67 unchanged). The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 258,
++ "task": "MF-127",
++ "increment": "1",
++ "rules": [
++  "FE-05",
++  "FE-15",
++  "FE-18",
++  "FE-34",
++  "FE-41",
++  "FE-64"
++ ],
++ "rulings": [
++  "RR-0882 (MD:4631, \"one card\"): the size ruling for task-522: one card in two review parts at the commit lines, stop 200,000",
++  "RR-0864 (MD:4589, \"If we need multiple cards - let's build it by section - summary, lot information, section 1 etc.\"): section cards; the split of task-518 into task-518 and task-522 is the orchestrator Reading under it (MD:4621), not an operator ruling",
++  "RR-0867 (MD:4599) item 3 (\"scope - yes\"): scope = what draft v3 draws plus later rulings; v3 draws \"(estimated)\", the version line, the fixed notes and the counts",
++  "RR-0794 (MD:4170, \"obviously the current one\"): the approved design is draft v3 (B-current.html: the lot rows :1806, the notes :1810 and :1845, the version line :1812)",
++  "RR-0868 (MD:4601): the rows v3 does not draw are kept and marked not a gap; nothing retired",
++  "RR-0871 (MD:4607): Sides and the By-laws that apply list are task-520's",
++  "RR-0742 (MD:3845) item 3: not answered; the exception sentence is built in v3 wording as the default, pending it"
++ ],
++ "plan_ref": "backlog task-522 Implementation Plan (PLAN-522-v2, plan review round 1); docs/reports/reviews/task-522/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "commit 1 (review part 1): report-footer-date (the bylaw_resolution_lots field list, the guard dispatched on rule), format.logic (versionLine, Toronto day, first 8 hex, property), customer-report-read (resolution columns, EXPECTED_CURRENT and EXPECTED_GATED with the lot rows, buildable width, version line and yard flags), report-shell-fields (the corner CASE in GUARDED_READS), report-honest-k2b (byCol by section), admin-report-preview-live (version_line), report-page.logic (O1_SIZE, O2_SIZE, test (c), the brief pattern, the yard and width dashes, E-GAP 158 rows, TG4 68), report-page.ui and the mobile behaviour test (the sub part, 375 px, the closed panel); red first by a refused commit",
++  "commit 2 (review part 2): report-page.logic (the fill: 17 rows, chip 21, Notes (4) and (3); the not-evaluated option; the property; E-GAP 154 rows), report-no-maths (the rows plus notes plant), format.logic (exceptionNote), customer-report-read (the sheet, reason, exception and width flags), admin-report-preview-live (exception_note), report-page.ui and the mobile behaviour test (the numbered notes list, the closed panel with notes); red first by a refused commit"
++ ],
++ "expected_other_moves": [
++  "Spec 135: dated notes on FE-64 (the second member table_version; two rules data_date and version_line), FE-41 and FE-34 (the fill widened to the option sheets); no new id; Spec 136 and surface-rule-map.json follow their generator",
++  "report-v2.decl.json gains the field bylaw_version (source bylaw_resolution_lots:table_version, rule version_line); report-presentation.json regenerated by the seed; the report goldens move by the decl hash only",
++  "read-stored.ts: the one static parcels statement gains the table_version subselect and the corner lineage CASE; src-sql-ledger.json follows its generator",
++  "report-page.json: o1 and o2 gain the three lot rows (R+15), Buildable width (B9.21), Front yard with (estimated) (B9.14.1), the version line, the cost sub text, the notes, the count and the Notes heading; their task-522 tags and owed entries removed or rewritten; page-text.json gains the new keys and loses row.front_setback",
++  "the page goldens gain the new value keys and flags in each response fixture by hand and their trees by capture; the landing sample illustrative block moves by hand; the schema reference page prints the gap table over 158 then 154 rows"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; every by-law number on the page"
++}
+diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
+index 0d6f0eba946e6579c0c204553afe292bbcee91b5..d8e73a62f3d94278c7e61b408b355ff44d6fcd18 100644
+--- a/scripts/steps/_schema/src-sql-ledger.json
++++ b/scripts/steps/_schema/src-sql-ledger.json
+@@ -3164,10 +3164,10 @@
+         "39b91759afd4bb88",
+         "468788336305f8a3",
+         "69f9cf13615dc89b",
++        "7029821b7173133a",
+         "7bbcde9cfab6c79c",
+         "83cc21ad31fee961",
+         "a46081a556fda027",
+-        "afd50dd8c516bc24",
+         "b16b431979fc3e05",
+         "b1b705ee13f829a0",
+         "dce09c98d406bb8b",
+@@ -3182,7 +3182,8 @@
+         ],
+         "bylaw_resolution_lots": [
+           "parcel_id",
+-          "resolved_at"
++          "resolved_at",
++          "table_version"
+         ],
+         "coa_applications": [
+           "address",
+diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
+index 42b831c65c1fe61a6681d14e8410dc2a4409ef8a..accf3956bb64ea1a7246bf5cc0113e5073904b8a 100644
+--- a/scripts/surfaces/_schema/report-page.json
++++ b/scripts/surfaces/_schema/report-page.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2). Dated note 2026-12-06 (task-503, MF-113; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; prior text kept): task-495 stores the pitched fitted rows, so Option 1 binds them on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m), and its face Width and Front read the base rows Option 2 reads (front_rear_wall_width_m, front_setback_used_m). A pitched row that is not computed sends no key and the page draws the null dash (RR-0730 Q3). Sides, Coverage, FSI and the version line stay pending. Dated note 2026-12-07 (task-345, MF-120; RR-0866 \"yes whole report - let's add this to task 345 - simple solution\", RR-0867, RR-0868 \"TASK 345 recommendations approved.\"): every waiting part and every owed entry carries `task`, the card that owns the gap or the words NO TASK, optionally followed by a bracket; NO TASK (not a gap: ...) marks a row draft v3 does not draw, kept by RR-0868 OP-1, and (retire: ...) a row its task retires. Every owed entry carries its `section` and a why written Name: reason. The 73 elements draft v3 draws that the table lacks are owed entries. report-schema.mjs prints them all as the Report gaps by section table; a card that closes a gap removes its tag or owed entry in the same commit. Dated note 2026-12-07 (MF-121, task-518 commit 1b; RR-0866 \"We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap.\"; RR-0867 item 1; RR-0868 nothing retired; prior text kept): About this lot F16 (Neighbourhood) is bound to neighbourhood_name (source neighbourhoods:name, rule text; a lot with no name shows the dash); F2.1 (City lot record) is a content part after the F2 value, role row.source with the existing page text sheet.now, so kinds.lot_facts gains row.source; the footer G4 copyright is the content footer.copyright, the shared footer's own words. Their task-518 tags and the F2.1 owed entry are removed. The other task-518 tags follow the split of card F (RR-0864, RR-0871; the orchestrator's Reading at MORNING-DECISIONS.md:4621): the face Sides parts (B9.16) and the By-laws that apply owed entries (B9.22) of Options 1 and 2 read task-520; the summary owed entries RR.2 and OS.1 read task-521; the Options 1 and 2 size-sheet items (R+15, B9.21, B9.14.1, B9 notes owed; B6 size.count, B7 cost.sub, B9 size.panel.notes_h and size.panel.ver parts) read task-522.",
++  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2). Dated note 2026-12-06 (task-503, MF-113; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; prior text kept): task-495 stores the pitched fitted rows, so Option 1 binds them on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m), and its face Width and Front read the base rows Option 2 reads (front_rear_wall_width_m, front_setback_used_m). A pitched row that is not computed sends no key and the page draws the null dash (RR-0730 Q3). Sides, Coverage, FSI and the version line stay pending. Dated note 2026-12-07 (task-345, MF-120; RR-0866 \"yes whole report - let's add this to task 345 - simple solution\", RR-0867, RR-0868 \"TASK 345 recommendations approved.\"): every waiting part and every owed entry carries `task`, the card that owns the gap or the words NO TASK, optionally followed by a bracket; NO TASK (not a gap: ...) marks a row draft v3 does not draw, kept by RR-0868 OP-1, and (retire: ...) a row its task retires. Every owed entry carries its `section` and a why written Name: reason. The 73 elements draft v3 draws that the table lacks are owed entries. report-schema.mjs prints them all as the Report gaps by section table; a card that closes a gap removes its tag or owed entry in the same commit. Dated note 2026-12-07 (MF-121, task-518 commit 1b; RR-0866 \"We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap.\"; RR-0867 item 1; RR-0868 nothing retired; prior text kept): About this lot F16 (Neighbourhood) is bound to neighbourhood_name (source neighbourhoods:name, rule text; a lot with no name shows the dash); F2.1 (City lot record) is a content part after the F2 value, role row.source with the existing page text sheet.now, so kinds.lot_facts gains row.source; the footer G4 copyright is the content footer.copyright, the shared footer's own words. Their task-518 tags and the F2.1 owed entry are removed. The other task-518 tags follow the split of card F (RR-0864, RR-0871; the orchestrator's Reading at MORNING-DECISIONS.md:4621): the face Sides parts (B9.16) and the By-laws that apply owed entries (B9.22) of Options 1 and 2 read task-520; the summary owed entries RR.2 and OS.1 read task-521; the Options 1 and 2 size-sheet items (R+15, B9.21, B9.14.1, B9 notes owed; B6 size.count, B7 cost.sub, B9 size.panel.notes_h and size.panel.ver parts) read task-522. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0867 item 3 \"scope - yes\" and RR-0794 \"obviously the current one\", draft v3 B-current.html:1806 and :1812, both cited as a Reading of what v3 draws; prior text kept): this note supersedes \"Sides, Coverage, FSI and the version line stay pending\" and \"B9.16 and the version line read Not yet available\" for the version line only: the o1 and o2 size.panel.ver parts bind the declared field bylaw_version (source bylaw_resolution_lots:table_version, rule version_line, the FE-64 second member by dated note). Options 1 and 2 gain, first in the size sheet, the three lot rows (brief R+15: Heritage, Ravine protection area, Corner lot, rule yes_no over the declared parcels fields), the Buildable width row (B9.21, front_rear_wall_width_m) after Footprint, and the Front yard label (row.front_yard replaces row.front_setback) with one content part of the new option role size.row.sub (brief B9.14.1, content row.estimated \"(estimated)\") drawn after the B9.14 value, joined by brief only, shown only when the page flag yard_o1 or yard_o2 is true (the producer sets it when the Front yard value is sent; nothing is stored). The tile cost.sub is the content tile.cost.sub. Their task-522 owed entries and tags are removed (B9.23 closes). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0867 item 3 Reading, RR-0794: draft v3 B-current.html:1810 and :1845; prior text kept): the Options 1 and 2 size sheet notes are a list of size.panel.notes parts in the v3 order: the reason value part first (when reason_<o>: a worded not-evaluated reason), on Option 2 the narrowest note (when width_o2: a wall width is sent), the three fixed notes (when sheet_<o>: the option is shown) and the exception note (one value part bound to exception_number, rule exception_note, when exception_<o>: shown and an exception number is sent). The page flags sheet_o1, sheet_o2, reason_o1, reason_o2, exception_o1, exception_o2 and width_o2 are the producer's (nothing is stored). The fill mechanism of the summary is widened to the option sections: size.count (fill details: the built size.row.label parts and size.panel.notes parts of that section) and size.panel.notes_h (fill notes: its built size.panel.notes parts; a notes count of 0 leaves the heading out). Their task-522 owed entries and tags are removed; the five-notes owed entries keep note 1 only (NO TASK).",
+   "layout": "v21",
+   "pending_texts": {
+     "estimated": "pending.estimated",
+@@ -29,7 +29,16 @@
+     "nbr_read_o5",
+     "nbr_unread_o5",
+     "nbr_read_o7",
+-    "nbr_unread_o7"
++    "nbr_unread_o7",
++    "yard_o1",
++    "yard_o2",
++    "sheet_o1",
++    "sheet_o2",
++    "reason_o1",
++    "reason_o2",
++    "exception_o1",
++    "exception_o2",
++    "width_o2"
+   ],
+   "drawing": {
+     "frame": 1000,
+@@ -107,24 +116,6 @@
+       "task": "task-485",
+       "why": "Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures)"
+     },
+-    {
+-      "brief": "R+15",
+-      "section": "o1",
+-      "task": "task-522",
+-      "why": "Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet"
+-    },
+-    {
+-      "brief": "B9.21",
+-      "section": "o1",
+-      "task": "task-522",
+-      "why": "Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet"
+-    },
+-    {
+-      "brief": "B9.14.1",
+-      "section": "o1",
+-      "task": "task-522",
+-      "why": "Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker"
+-    },
+     {
+       "brief": "B9.22",
+       "section": "o1",
+@@ -134,8 +125,8 @@
+     {
+       "brief": "B9",
+       "section": "o1",
+-      "task": "task-522",
+-      "why": "Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part)"
++      "task": "NO TASK (no stored field holds the floor-area limit sentence)",
++      "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound"
+     },
+     {
+       "brief": "R+15.C",
+@@ -167,24 +158,6 @@
+       "task": "task-485",
+       "why": "Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures)"
+     },
+-    {
+-      "brief": "R+15",
+-      "section": "o2",
+-      "task": "task-522",
+-      "why": "Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet"
+-    },
+-    {
+-      "brief": "B9.21",
+-      "section": "o2",
+-      "task": "task-522",
+-      "why": "Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet"
+-    },
+-    {
+-      "brief": "B9.14.1",
+-      "section": "o2",
+-      "task": "task-522",
+-      "why": "Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker"
+-    },
+     {
+       "brief": "B9.22",
+       "section": "o2",
+@@ -194,8 +167,8 @@
+     {
+       "brief": "B9",
+       "section": "o2",
+-      "task": "task-522",
+-      "why": "Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part)"
++      "task": "NO TASK (no stored field holds the floor-area limit sentence)",
++      "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound"
+     },
+     {
+       "brief": "R+15.C",
+@@ -553,6 +526,7 @@
+       "size.panel.all",
+       "size.row.label",
+       "size.row.value",
++      "size.row.sub",
+       "size.panel.ver",
+       "size.panel.hide",
+       "cost.panel.h",
+@@ -1179,9 +1153,8 @@
+         {
+           "role": "size.count",
+           "brief": "B6",
+-          "pending": "estimated",
+-          "task": "task-522",
+-          "why": "disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour)"
++          "content": "tile.size.count",
++          "fill": "details"
+         },
+         {
+           "role": "cost.badge",
+@@ -1198,9 +1171,7 @@
+         {
+           "role": "cost.sub",
+           "brief": "B7",
+-          "pending": "estimated",
+-          "task": "task-522",
+-          "why": "open item 19 (\"(estimate)\", W9)"
++          "content": "tile.cost.sub"
+         },
+         {
+           "role": "cost.value",
+@@ -1234,22 +1205,84 @@
+         {
+           "role": "size.panel.notes_h",
+           "brief": "B9",
+-          "pending": "estimated",
+-          "task": "task-522",
+-          "why": "notes_h: disclosure_count no report field declared (brief: undeclared)"
++          "content": "panel.notes_h",
++          "fill": "notes"
+         },
+         {
+           "role": "size.panel.notes",
+           "brief": "B9",
+           "field": "permitted",
+           "rule": "reason_text",
+-          "key": "o1.panel.reason"
++          "key": "o1.panel.reason",
++          "when": "reason_o1"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.front_estimated",
++          "when": "sheet_o1"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.simple_box",
++          "when": "sheet_o1"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.storeys",
++          "when": "sheet_o1"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "field": "exception_number",
++          "rule": "exception_note",
++          "key": "o1.panel.exception",
++          "when": "exception_o1"
+         },
+         {
+           "role": "size.panel.all",
+           "brief": "B9",
+           "content": "panel.all_numbers"
+         },
++        {
++          "role": "size.row.label",
++          "brief": "R+15",
++          "content": "lot.heritage"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "R+15",
++          "field": "is_heritage_designated",
++          "rule": "yes_no",
++          "key": "o1.row.heritage"
++        },
++        {
++          "role": "size.row.label",
++          "brief": "R+15",
++          "content": "lot.ravine"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "R+15",
++          "field": "is_in_ravine_protection_area",
++          "rule": "yes_no",
++          "key": "o1.row.ravine"
++        },
++        {
++          "role": "size.row.label",
++          "brief": "R+15",
++          "content": "lot.corner"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "R+15",
++          "field": "is_corner_lot",
++          "rule": "yes_no",
++          "key": "o1.row.corner"
++        },
+         {
+           "role": "size.row.label",
+           "brief": "B9.1",
+@@ -1310,6 +1343,18 @@
+           "rule": "area_sqft_m2_paren",
+           "key": "o1.row.footprint"
+         },
++        {
++          "role": "size.row.label",
++          "brief": "B9.21",
++          "content": "row.buildable_width"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "B9.21",
++          "field": "front_rear_wall_width_m",
++          "rule": "len_ft_m_paren",
++          "key": "o1.row.buildable_width"
++        },
+         {
+           "role": "size.row.label",
+           "brief": "B9.12",
+@@ -1337,7 +1382,7 @@
+         {
+           "role": "size.row.label",
+           "brief": "B9.14",
+-          "content": "row.front_setback"
++          "content": "row.front_yard"
+         },
+         {
+           "role": "size.row.value",
+@@ -1346,6 +1391,12 @@
+           "rule": "len_ft_m_paren",
+           "key": "o1.row.front"
+         },
++        {
++          "role": "size.row.sub",
++          "brief": "B9.14.1",
++          "content": "row.estimated",
++          "when": "yard_o1"
++        },
+         {
+           "role": "size.row.label",
+           "brief": "B9.15",
+@@ -1409,9 +1460,9 @@
+         {
+           "role": "size.panel.ver",
+           "brief": "B9",
+-          "pending": "available",
+-          "task": "task-522",
+-          "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108"
++          "field": "bylaw_version",
++          "rule": "version_line",
++          "key": "o1.size.ver"
+         },
+         {
+           "role": "size.panel.hide",
+@@ -1896,9 +1947,8 @@
+         {
+           "role": "size.count",
+           "brief": "B6",
+-          "pending": "estimated",
+-          "task": "task-522",
+-          "why": "disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour)"
++          "content": "tile.size.count",
++          "fill": "details"
+         },
+         {
+           "role": "cost.badge",
+@@ -1915,9 +1965,7 @@
+         {
+           "role": "cost.sub",
+           "brief": "B7",
+-          "pending": "estimated",
+-          "task": "task-522",
+-          "why": "open item 19 (\"(estimate)\", W9)"
++          "content": "tile.cost.sub"
+         },
+         {
+           "role": "cost.value",
+@@ -1951,22 +1999,90 @@
+         {
+           "role": "size.panel.notes_h",
+           "brief": "B9",
+-          "pending": "estimated",
+-          "task": "task-522",
+-          "why": "notes_h: disclosure_count no report field declared (brief: undeclared)"
++          "content": "panel.notes_h",
++          "fill": "notes"
+         },
+         {
+           "role": "size.panel.notes",
+           "brief": "B9",
+           "field": "permitted",
+           "rule": "reason_text",
+-          "key": "o2.panel.reason"
++          "key": "o2.panel.reason",
++          "when": "reason_o2"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.narrowest",
++          "when": "width_o2"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.front_estimated",
++          "when": "sheet_o2"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.simple_box",
++          "when": "sheet_o2"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.storeys",
++          "when": "sheet_o2"
++        },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "field": "exception_number",
++          "rule": "exception_note",
++          "key": "o2.panel.exception",
++          "when": "exception_o2"
+         },
+         {
+           "role": "size.panel.all",
+           "brief": "B9",
+           "content": "panel.all_numbers"
+         },
++        {
++          "role": "size.row.label",
++          "brief": "R+15",
++          "content": "lot.heritage"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "R+15",
++          "field": "is_heritage_designated",
++          "rule": "yes_no",
++          "key": "o2.row.heritage"
++        },
++        {
++          "role": "size.row.label",
++          "brief": "R+15",
++          "content": "lot.ravine"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "R+15",
++          "field": "is_in_ravine_protection_area",
++          "rule": "yes_no",
++          "key": "o2.row.ravine"
++        },
++        {
++          "role": "size.row.label",
++          "brief": "R+15",
++          "content": "lot.corner"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "R+15",
++          "field": "is_corner_lot",
++          "rule": "yes_no",
++          "key": "o2.row.corner"
++        },
+         {
+           "role": "size.row.label",
+           "brief": "B9.1",
+@@ -2027,6 +2143,18 @@
+           "rule": "area_sqft_m2_paren",
+           "key": "o2.row.footprint"
+         },
++        {
++          "role": "size.row.label",
++          "brief": "B9.21",
++          "content": "row.buildable_width"
++        },
++        {
++          "role": "size.row.value",
++          "brief": "B9.21",
++          "field": "front_rear_wall_width_m",
++          "rule": "len_ft_m_paren",
++          "key": "o2.row.buildable_width"
++        },
+         {
+           "role": "size.row.label",
+           "brief": "B9.12",
+@@ -2054,7 +2182,7 @@
+         {
+           "role": "size.row.label",
+           "brief": "B9.14",
+-          "content": "row.front_setback"
++          "content": "row.front_yard"
+         },
+         {
+           "role": "size.row.value",
+@@ -2063,6 +2191,12 @@
+           "rule": "len_ft_m_paren",
+           "key": "o2.row.front"
+         },
++        {
++          "role": "size.row.sub",
++          "brief": "B9.14.1",
++          "content": "row.estimated",
++          "when": "yard_o2"
++        },
+         {
+           "role": "size.row.label",
+           "brief": "B9.15",
+@@ -2126,9 +2260,9 @@
+         {
+           "role": "size.panel.ver",
+           "brief": "B9",
+-          "pending": "available",
+-          "task": "task-522",
+-          "why": "no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108"
++          "field": "bylaw_version",
++          "rule": "version_line",
++          "key": "o2.size.ver"
+         },
+         {
+           "role": "size.panel.hide",
 diff --git a/scripts/surfaces/_schema/report-page.schema.json b/scripts/surfaces/_schema/report-page.schema.json
 index d16daa31945238af5a7cda215b93a07b7cd322f8..8e28cff981e5f163dbaa4b383ca90f422797abfe 100644
 --- a/scripts/surfaces/_schema/report-page.schema.json
@@ -134,6 +903,23 @@ index fa4087d04522138627f8a12e12fa7c14ee42bcca..4b35fcfb576d0065cf7719ef606ef2b7
  // MF-121 (task-518 commit 1a; RR-0866, RR-0867 item 1; register row FE-66): the About this lot Neighbourhood row binds the lot's stored neighbourhood name
  // (neighbourhoods.name of the row whose id is parcels.neighbourhood_id), the one source of its kind in binding-sources.json; outside every polygon it is null.
  lotSec.fields.push({ path: 'parcel.neighbourhood.neighbourhood_name', name: 'neighbourhood_name', label: 'Neighbourhood', type: 'text', status: 'live', source: 'neighbourhoods:name', render: 'rendered', note: 'MF-121: About this lot, the neighbourhood name as stored (rule text); a lot outside every neighbourhood polygon sends no value (the dash)' });
+diff --git a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+index 62bf7f886f1b35f889f711553a9f5e2cfcc3053c..0d501e6d9b2d57c4dcde9f6bb658ff4554bf50ae 100644
+--- a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
++++ b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+@@ -11,6 +11,12 @@
+   "heart.marked": "Your favourite, {label}",
+   "heart.failed": "We couldn't save your favourite. Try again.",
+   "heart.unloaded": "Your saved choice could not be loaded.",
++  "note.marker.0": "1.",
++  "note.marker.1": "2.",
++  "note.marker.2": "3.",
++  "note.marker.3": "4.",
++  "note.marker.4": "5.",
++  "note.marker.5": "6.",
+   "build.report_name": "The Building Possibilities Report",
+   "build.tm": "™",
+   "build.wordmark": "MaxBLD",
 diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
 index 53c8553ea42e4c65f9b104997be4da81b3b8efdf..b47903d7e2b8d36c65ba62663b5582779dce01f2 100644
 --- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
@@ -1060,987 +1846,4 @@ index fe5037cf5c9595fe1c3dbd2f41caa73e16e0320a..2a11051470085b49924bb02839c6935c
      <T p={one(s, 'size.panel.ver')} as="p" className="mb-0 mt-[10px] text-[13px]/[18px] text-report-soft" />
      <HideButton p={one(s, 'size.panel.hide')} open={open} />
    </div>
-diff --git a/src/lib/report-projection/format.ts b/src/lib/report-projection/format.ts
-index 6c04a96855bcae6301a9e5be6b3e5fea8e495073..c25be596113aab0ff5d3d2a2bbff46e051fcc3e0 100644
---- a/src/lib/report-projection/format.ts
-+++ b/src/lib/report-projection/format.ts
-@@ -99,3 +99,30 @@ export function formatDataDate(v: unknown, dmy: (d: Date) => string): string | n
-   const d = new Date(v);
-   return Number.isNaN(d.getTime()) ? null : dmy(d);
- }
-+
-+/** task-522 (MF-127, FE-64 second member by dated note; RR-0867 item 3 Reading, RR-0794: draft v3 B-current.html:1812 draws the line): the page rule of
-+ *  the size sheet's version line. It binds the bylaw_resolution_lots column table_version only (project.ts pageBindings); the producer fills the page
-+ *  text panel.size.ver with the lot's by-law results date and the first 8 hex of its table_version. */
-+export const VERSION_RULE = 'version_line';
-+/** The hex characters of the version the line shows (the v3 form, "by-law data version 4e7ea5d1"): a slice length, not maths. */
-+const VERSION_HEX = 8;
-+/** task-522 (pure): the version line from the lot's by-law results date and its table_version (hex text), or null when either is absent or unreadable
-+ *  (no value is sent: the page shows the dash). {date} is the D Mon YYYY Toronto day (dmy, PASSED IN as for the footer date); {version} the first 8 hex. */
-+export function versionLine(resolvedAt: unknown, hex: unknown, text: string, dmy: (d: Date) => string): string | null {
-+  const date = formatDataDate(resolvedAt, dmy);
-+  if (date === null || typeof hex !== 'string' || !/^[0-9a-f]+$/.test(hex) || hex.length < VERSION_HEX) return null;
-+  const version = hex.slice(0, VERSION_HEX);
-+  return text.replace('{date}', () => date).replace('{version}', () => version);
-+}
-+
-+/** task-522 (MF-127 commit 2; RR-0794: draft v3 B-current.html:1810 and :1845 draw the exception note; the v3 wording is the default pending RR-0742
-+ *  item 3): the page rule of the size sheet's exception note. It binds the parcels field exception_number only (project.ts pageBindings); the producer
-+ *  fills the page text panel.note.exception with the lot's exception number as stored (the F13 value, plain digits). */
-+export const EXCEPTION_NOTE_RULE = 'exception_note';
-+/** task-522 (pure): the exception note from the lot's exception number (text, as read: exception_number::text) and the page text, or null when the
-+ *  number is absent or blank (no value is sent: the note is left out by its flag). {number} is the number as stored, trimmed. */
-+export function exceptionNote(number: unknown, text: string): string | null {
-+  if (typeof number !== 'string' || number.trim() === '') return null;
-+  const n = number.trim();
-+  return text.replace('{number}', () => n);
-+}
-diff --git a/src/lib/report-projection/project.ts b/src/lib/report-projection/project.ts
-index ec7a7d3159c78e197d34b019defd2b33b1b4481e..82ced2a5df1474ab28531abbe52bf63cd58712e8 100644
---- a/src/lib/report-projection/project.ts
-+++ b/src/lib/report-projection/project.ts
-@@ -24,7 +24,7 @@
- import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
- import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
- import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
--import { CONFIDENCE_ORDER, DATA_DATE_RULE, NEIGHBOURS_RULE, PAGE_RULES, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES } from './format';
-+import { CONFIDENCE_ORDER, DATA_DATE_RULE, EXCEPTION_NOTE_RULE, exceptionNote, NEIGHBOURS_RULE, PAGE_RULES, VERSION_RULE, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES, versionLine } from './format';
- import neighboursContract from '../../../scripts/surfaces/_schema/coa-neighbours-contract.json';
- import type { NeighbourResult } from './neighbours';
- import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
-@@ -122,6 +122,13 @@ const NEIGHBOUR_CONTRACT = neighboursContract as unknown as { members: string[];
- const NEIGHBOUR_MEMBERS: readonly string[] = NEIGHBOUR_CONTRACT.members;
- /** task-506: the family options, the keys of the contract's option map, in its order: each gets the flag pair nbr_read_<o> / nbr_unread_<o>. */
- export const NEIGHBOUR_OPTIONS: readonly string[] = Object.freeze(Object.keys(NEIGHBOUR_CONTRACT.options));
-+/** task-522 (MF-127): the options whose size sheet draws Front yard with "(estimated)": the flags yard_<o> of the page table's closed flag list, in its order. */
-+const flagOptions = (prefix: string): readonly string[] => Object.freeze(((reportPage as unknown as { flags: string[] }).flags).flatMap((f) => (f.startsWith(prefix) ? [f.slice(prefix.length)] : [])));
-+export const YARD_OPTIONS: readonly string[] = flagOptions('yard_');
-+/** task-522 (MF-127 commit 2): the options whose size sheet carries the notes list: the flags sheet_<o>, reason_<o> and exception_<o> of the page table's
-+ *  closed flag list, in its order; WIDTH_OPTIONS the options with the narrowest note (width_<o>: Option 2 only, draft v3 B-current.html:1845). */
-+export const SHEET_OPTIONS: readonly string[] = flagOptions('sheet_');
-+export const WIDTH_OPTIONS: readonly string[] = flagOptions('width_');
- 
- const declFields = (): Json[] => {
-   const out: Json[] = [];
-@@ -156,10 +163,16 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
-       if ((kind === 'coa_neighbours') !== (p.rule === NEIGHBOURS_RULE)) throw new Error(`MB-93: the ${NEIGHBOURS_RULE} rule binds the coa_neighbours source only, and that source only that rule (${p.field})`);
-       if (kind === 'coa_neighbours' && !NEIGHBOUR_MEMBERS.includes(name)) throw new Error(`MB-93: page field ${p.field} names a coa_neighbours member the contract does not hold: ${name}`);
-       // task-484 (MF-106, FE-64): the data_date rule and the by-law results source go together, each only with the other.
--      if ((kind === 'bylaw_resolution_lots') !== (p.rule === DATA_DATE_RULE)) throw new Error(`MB-93: the ${DATA_DATE_RULE} rule binds the bylaw_resolution_lots source only, and that source only that rule (${p.field})`);
-+      // task-522 (MF-127, FE-64 dated note: the second member table_version): the guard is dispatched on rule: the source binds data_date or version_line
-+      // only, data_date the column resolved_at only and version_line the column table_version only.
-+      if ((kind === 'bylaw_resolution_lots') !== (p.rule === DATA_DATE_RULE || p.rule === VERSION_RULE)) throw new Error(`MB-93: the ${DATA_DATE_RULE} and ${VERSION_RULE} rules bind the bylaw_resolution_lots source only, and that source only those rules (${p.field})`);
-+      if (p.rule === DATA_DATE_RULE && name !== 'resolved_at') throw new Error(`MB-93: the ${DATA_DATE_RULE} rule binds the column resolved_at only (${p.field})`);
-+      if (p.rule === VERSION_RULE && name !== 'table_version') throw new Error(`MB-93: the ${VERSION_RULE} rule binds the column table_version only (${p.field})`);
-+      // task-522 (MF-127 commit 2): the exception_note rule binds the parcels column exception_number only (the F13 value, filled into the note page text).
-+      if (p.rule === EXCEPTION_NOTE_RULE && (kind !== 'parcels' || name !== 'exception_number')) throw new Error(`MB-93: the ${EXCEPTION_NOTE_RULE} rule binds the parcels column exception_number only (${p.field})`);
-       if (kind !== 'user_input') {
-         const rule = String(p.rule);
--        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE || rule === NEIGHBOURS_RULE;
-+        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE || rule === VERSION_RULE || rule === EXCEPTION_NOTE_RULE || rule === NEIGHBOURS_RULE;
-         if (!known) throw new Error(`MB-93: page field ${p.field} has a rule the preview cannot format: ${rule}`);
-         if (rule === 'reason_text' && p.field !== 'permitted') throw new Error(`MB-93: the reason_text rule binds the permitted field only (${p.field})`);
-       }
-@@ -220,6 +233,12 @@ const STATUS_TEXT = (presentation as unknown as { status_text: Record<string, st
- /** task-484 (MF-106): the footer's Data as of page text; the producer fills {date} (FE-05: the server formats). */
- const DATA_AS_OF = String((presentation as unknown as { page: Record<string, string> }).page['footer.data_as_of'] ?? '');
- if (!DATA_AS_OF.includes('{date}')) throw new Error('MF-106: the page text footer.data_as_of has no {date}');
-+/** task-522 (MF-127): the size sheet's version line page text; the producer fills {date} and {version} (FE-05: the server writes the line). */
-+const SIZE_VER = String((presentation as unknown as { page: Record<string, string> }).page['panel.size.ver'] ?? '');
-+if (!SIZE_VER.includes('{date}') || !SIZE_VER.includes('{version}')) throw new Error('MF-127: the page text panel.size.ver has no {date} or no {version}');
-+/** task-522 (MF-127 commit 2; v3 wording, the default pending RR-0742 item 3): the size sheet's exception note page text; the producer fills {number}. */
-+const NOTE_EXCEPTION = String((presentation as unknown as { page: Record<string, string> }).page['panel.note.exception'] ?? '');
-+if (!NOTE_EXCEPTION.includes('{number}')) throw new Error('MF-127: the page text panel.note.exception has no {number}');
- /** task-506 (MF-110 stage 2; Spec 126 items 13, 17 and 18; RR-0667 DEFAULTS): the three answer sentences, the since slot and the family words, page
-  *  texts the producer fills (FE-05: the server writes the sentence). Each sentence prints {reach} with {since} right after it (item 12: the reach and any
-  *  date window are always printed). */
-@@ -389,11 +408,24 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
-       continue;
-     }
-     if (b.source.kind === 'bylaw_resolution_lots') {
-+      if (b.rule === VERSION_RULE) {
-+        // task-522 (MF-127): the size sheet's version line reads both columns of the lot's one by-law results row; either absent sends no value (the dash).
-+        const line = versionLine(lot.columns.resolved_at, lot.columns.table_version, SIZE_VER, formatDateDmyFixed);
-+        if (line !== null) values[b.key] = line;
-+        continue;
-+      }
-       // task-484 (MF-106, FE-64; RR-0661 Q2): the lot's by-law results date in the footer; no results row (null) sends no value (the ruled dash).
-       const date = formatDataDate(lot.columns[b.source.column], formatDateDmyFixed); // task-484 round 1 fix (G8-2): the report's D Mon YYYY form
-       if (date !== null) values[b.key] = DATA_AS_OF.replace('{date}', () => date);
-       continue;
-     }
-+    if (b.rule === EXCEPTION_NOTE_RULE && b.source.kind === 'parcels') {
-+      // task-522 (MF-127 commit 2): the size sheet's exception note from the lot's exception number as stored, sent for a shown option only (a gated or
-+      // not-evaluated option shows no note but its reason); none sends no value (the flag leaves it out).
-+      const note = shownPermitted.has(b.section) ? exceptionNote(lot.columns[b.source.column], NOTE_EXCEPTION) : null;
-+      if (note !== null) values[b.key] = note;
-+      continue;
-+    }
-     if (b.source.kind === 'neighbourhoods') {
-       // task-518 (MF-121, FE-66; RR-0866): the lot's neighbourhood name as stored; null (outside every polygon), empty or whitespace sends no value (the dash).
-       const text = formatTextRule('text', lot.columns[`neighbourhoods.${b.source.column}`]);
-@@ -438,6 +470,19 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
-     flags[`nbr_read_${o}`] = answers[o] !== undefined;
-     flags[`nbr_unread_${o}`] = answers[o] === undefined;
-   }
-+  // task-522 (MF-127; fe.41): the Front yard "(estimated)" flag of Options 1 and 2, a total function of the sent values: true only when the option's
-+  // Front yard value is sent (a null value sends no key, so a dash row gives false). Nothing is stored (Not in scope: a stored flag for a later card).
-+  for (const o of YARD_OPTIONS) flags[`yard_${o}`] = typeof values[`${o}.row.front`] === 'string' && values[`${o}.row.front`] !== '';
-+  // task-522 (MF-127 commit 2; RR-0794, draft v3 B-current.html:1810 and :1845): the notes flags of the size sheet, each a total function of the option's
-+  // shown_as and the sent values (nothing is stored): sheet when the option is shown; reason when its not-evaluated reason sentence is sent; exception when
-+  // shown and the exception note is sent; width (Option 2) when its Buildable width value is sent (a null value sends no key, so a dash row gives false).
-+  const sent = (o: string, rule: string): boolean => BINDINGS.some((b) => b.section === o && b.rule === rule && typeof values[b.key] === 'string' && values[b.key] !== '');
-+  for (const o of SHEET_OPTIONS) {
-+    flags[`sheet_${o}`] = options[o]?.shown_as === 'shown';
-+    flags[`reason_${o}`] = sent(o, 'reason_text');
-+    flags[`exception_${o}`] = flags[`sheet_${o}`] === true && sent(o, EXCEPTION_NOTE_RULE);
-+  }
-+  for (const o of WIDTH_OPTIONS) flags[`width_${o}`] = typeof values[`${o}.row.buildable_width`] === 'string' && values[`${o}.row.buildable_width`] !== '';
- 
-   const boundTypes = new Set(OPTIONS.map((o) => o.building_type));
-   const lineage: Lineage = {
-diff --git a/src/lib/report-projection/read-stored.ts b/src/lib/report-projection/read-stored.ts
-index c156bfd38526c84e3523c5a4b7ecc14e587d8e6a..a76713f727971202c87c470ba41b72a700c8aa76 100644
---- a/src/lib/report-projection/read-stored.ts
-+++ b/src/lib/report-projection/read-stored.ts
-@@ -36,14 +36,21 @@ export interface Queryable {
-  *  witnesses it; no interpolated text), so every bound column must be in its select list: a new parcels-sourced page field fails here at load. */
- const PARCEL_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'parcels' ? [b.source.column] : [])))];
- /** task-484 (MF-106, FE-64): the by-law results columns the page binds (the footer's Data as of date), read inside the same parcels statement. */
--const RESOLUTION_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'bylaw_resolution_lots' ? [b.source.column] : [])))];
-+// task-522 (MF-127): the version line (rule version_line) reads both columns of the one row, so resolved_at is read whenever a version_line binding exists,
-+// even if the footer binding ever goes.
-+const RESOLUTION_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'bylaw_resolution_lots' ? (b.rule === 'version_line' ? ['resolved_at', b.source.column] : [b.source.column]) : [])))];
- /** task-518 (MF-121, FE-66): the neighbourhoods columns the page binds (the About this lot Neighbourhood row), read inside the same parcels statement. */
- const NEIGHBOURHOOD_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'neighbourhoods' ? [b.source.column] : [])))];
- // K2: a heritage / ravine yes-no column is NOT NULL DEFAULT false, so a never-enriched lot would read "No"; the lineage column nulls it (the page then shows the dash).
- // task-484 (MF-106): + the bare address number and street, frontage and depth (the report shell binds them; RR-0646).
- // task-489 (MF-106): through lot (centreline lineage), irregular (frontage_m) and zoning ambiguous (zoning_base_source_id) are guarded the same way; the
- // exception number is read as text (plain digits); sixplex, holding and on_policy_road are read bare (on_policy_road per RR-0742 item 1 and RR-0746).
--const PARCEL_SQL = `SELECT id, parcel_id, zoning_zn_string, lot_size_sqm, is_corner_lot, frontage_m, depth_m, address_number, linear_name_full,
-+// task-522 (MF-127), dated 2026-12-07: corner lot (NOT NULL DEFAULT false, migration 174) is guarded by the centreline lineage too, the through-lot form, so a
-+// lot the centreline step has not enriched reads the dash on the size sheet and on About this lot (F7), never a false No. This ends the deferral of
-+// task-484 and task-489, which left the read bare as a scope call. The lot's by-law results table_version (bytea since migration 295) is read as hex
-+// from the same one row as resolved_at (parcel_id is the key of bylaw_resolution_lots) for the size sheet's version line.
-+const PARCEL_SQL = `SELECT id, parcel_id, zoning_zn_string, lot_size_sqm, frontage_m, depth_m, address_number, linear_name_full,
-+       CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_corner_lot END AS is_corner_lot,
-        CASE WHEN heritage_dataset_version_when_enriched IS NULL THEN NULL ELSE is_heritage_designated END AS is_heritage_designated,
-        CASE WHEN ravine_dataset_version_when_enriched IS NULL THEN NULL ELSE is_in_ravine_protection_area END AS is_in_ravine_protection_area,
-        CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_through_lot END AS is_through_lot,
-@@ -52,13 +59,14 @@ const PARCEL_SQL = `SELECT id, parcel_id, zoning_zn_string, lot_size_sqm, is_cor
-        exception_number::text AS exception_number, in_sixplex_area, zoning_holding, on_policy_road,
-        NULLIF(TRIM(COALESCE(address_number, '') || ' ' || COALESCE(linear_name_full, '')), '') AS address,
-        (SELECT l.resolved_at FROM bylaw_resolution_lots l WHERE l.parcel_id = parcels.id) AS resolved_at,
-+       (SELECT encode(l.table_version, 'hex') FROM bylaw_resolution_lots l WHERE l.parcel_id = parcels.id) AS table_version,
-        (SELECT n.name FROM neighbourhoods n WHERE n.id = parcels.neighbourhood_id) AS neighbourhood_name
-   FROM parcels WHERE parcel_id = $1 LIMIT 1`;
- const PARCEL_SELECTED = ['lot_size_sqm', 'is_corner_lot', 'is_heritage_designated', 'is_in_ravine_protection_area', 'zoning_zn_string', 'frontage_m', 'depth_m', 'address_number', 'linear_name_full',
-   'is_through_lot', 'is_irregular', 'in_sixplex_area', 'zoning_holding', 'exception_number', 'zoning_is_ambiguous', 'on_policy_road'];
- for (const c of PARCEL_COLUMNS) if (!PARCEL_SELECTED.includes(c)) throw new Error(`MB-93: page field source parcels:${c} is not in the static parcels read`);
- // task-484 (MF-106): the lot's by-law results row (bylaw_resolution_lots, keyed by parcels.id; at most one per lot) gives the footer date.
--const RESOLUTION_SELECTED = ['resolved_at'];
-+const RESOLUTION_SELECTED = ['resolved_at', 'table_version'];
- for (const c of RESOLUTION_COLUMNS) if (!RESOLUTION_SELECTED.includes(c)) throw new Error(`MB-93: page field source bylaw_resolution_lots:${c} is not in the static parcels read`);
- // task-518 (MF-121, FE-66; RR-0866): the lot's neighbourhood name, on the serial key neighbourhoods.id (migration 013:5) = parcels.neighbourhood_id (196:8; null
- // outside every polygon, 196:23); at most one row (a primary key). Read as neighbourhood_name; the lot facts key it `neighbourhoods.name`.
-diff --git a/src/lib/surfaces/report/core.ts b/src/lib/surfaces/report/core.ts
-index 65a3f2973453c72414a4a7095a4cd181b51c71b6..e8e1437ab668b4c76a1e36bd9f9e1a9ca37b4b2d 100644
---- a/src/lib/surfaces/report/core.ts
-+++ b/src/lib/surfaces/report/core.ts
-@@ -419,6 +419,11 @@ export interface PageTree { page: string; sections: PageSection[] }
- export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage> }
- 
- const AD_KIND_SECTION = 'ad';
-+/** task-522 (MF-127 commit 2; FE-41 and FE-34 dated notes): the fills a content part may name: count (the summary's drawn options), details and notes
-+ *  (an option section's built size.row.label and size.panel.notes parts); each fill text holds {count}. */
-+const FILLS = ['count', 'details', 'notes'];
-+const FILL_ROW = 'size.row.label';
-+const FILL_NOTE = 'size.panel.notes';
- const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings'];
- 
- // MF-83 group 2 (FE-42): the lot-view drawing, built by the server in a fixed 0..1000 frame. The client draws coordinates and does no geometry (Rule 16). The state is
-@@ -560,6 +565,27 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
-   };
-   const hidden = listOf('hidden');
-   const notEvaluated = listOf('not_evaluated');
-+  // task-522 (MF-127 commit 2; RR-0867 item 3 Reading, RR-0794: draft v3 draws the chip and the Notes heading): the fill mechanism widened to the option
-+  // sections, per section, from its BUILT parts: notes is the list of its size.panel.notes parts, labels the list of its size.row.label parts (a dash row
-+  // is counted: its label is built; a sub part is not a row); fill notes is the notes list's length, fill details the length of the two lists joined. A
-+  // fill notes part with a count of 0 is left out (no "Notes (0)" heading).
-+  for (const b of built) {
-+    const [t, x] = b;
-+    if (t.kind !== 'option' || !x) continue;
-+    const tp = t.parts as Json[];
-+    const xs = x.parts as Json[];
-+    const notes = xs.filter((p) => p.role === FILL_NOTE);
-+    const labels = xs.filter((p) => p.role === FILL_ROW);
-+    const counts: Record<string, number> = { notes: notes.length, details: [...labels, ...notes].length };
-+    b[1] = { ...x, parts: xs.flatMap((p): Json[] => {
-+      const spec = tp.find((q) => q.role === p.role && q.content !== undefined && q.content === p.content && q.fill !== undefined);
-+      if (!spec) return [p];
-+      const c = counts[spec.fill];
-+      if (c === undefined) { out.push(`RR-PAGE ${String(t.id)}.${String(p.role)}: fill ${String(spec.fill)} is not an option fill`); return [p]; }
-+      if (spec.fill === 'notes' && c === 0) return [];
-+      return [{ ...p, text: String(p.text).replace('{count}', String(c)) }];
-+    }) };
-+  }
-   // MF-83 (FE-41): the summary is resolved here, from the BUILT option parts (never a copied value, FE-18). A hidden or undrawn option has no item; a not-evaluated
-   // option shows the table's `ne` content text instead of a size, or no part when `ne` is false (FE-06); the `{count}` of a `fill: count` part is the number of items.
-   const drawn = new Map<string, Json>(built.flatMap(([t, x]) => (t.kind === 'option' && x && !hidden.includes(t.id) ? [[String(t.id), x] as [string, Json]] : [])));
-@@ -626,6 +652,14 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
-   const pend = new Set(Object.values(T.pending_texts ?? {}).map((k) => texts[k as string]));
-   const fields = fieldsOf(ctx.decl);
-   const ad = ctx.adContract;
-+  // task-522 (MF-127 commit 2): a table part with a fill is a content part, its fill is one of FILLS and its page text holds {count}.
-+  for (const ts of (Array.isArray(T.sections) ? T.sections : []) as Json[]) for (const p of (Array.isArray(ts?.parts) ? ts.parts : []) as Json[]) {
-+    if (p?.fill === undefined) continue;
-+    const at = `${String(ts.id)}.${String(p.role)}`;
-+    if (p.content === undefined) out.push(`RR-PAGE ${at}: a fill part is a content part`);
-+    if (!FILLS.includes(p.fill)) out.push(`RR-PAGE ${at}: fill ${String(p.fill)} is not one of ${FILLS.join(', ')}`);
-+    else if (p.content !== undefined && !String(texts[p.content] ?? '').includes('{count}')) out.push(`RR-CONTENT ${at}: the fill text ${String(p.content)} has no {count}`);
-+  }
-   for (const s of (Array.isArray(tree?.sections) ? tree.sections : []) as Json[]) {
-     const vocab: unknown = T.kinds?.[s?.kind];
-     if (s?.kind === AD_KIND_SECTION) {
-diff --git a/src/tests/admin-report-preview-live.logic.test.ts b/src/tests/admin-report-preview-live.logic.test.ts
-index fe5e5606a2d3d7d405cc1ada19207677d067de32..e056ff8a715f3981098d973b88f73ae06f9f1cb3 100644
---- a/src/tests/admin-report-preview-live.logic.test.ts
-+++ b/src/tests/admin-report-preview-live.logic.test.ts
-@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
- 
- vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }));
- 
--import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE, NEIGHBOURS_RULE } from '@/lib/report-projection/format';
-+import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE } from '@/lib/report-projection/format';
- import { M_TO_FT, SQM_TO_SQFT } from '@/lib/parcels/geometry';
- import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
- import { CURRENT_BUILDING_TYPES_SHA, settingsShaOf } from '@/lib/report-projection/settings-sha';
-@@ -133,7 +133,11 @@ describe('F: the FE-05 server formatter (outside the no-maths directories)', ()
-     // task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): + data_date, the footer's Data as of rule (format.ts DATA_DATE_RULE); prior pin without it.
-     // task-506 (MF-110 stage 2; dated 2026-12-04): + neighbours_answer, the rule of the neighbours answer (format.ts NEIGHBOURS_RULE, the coa_neighbours source
-     // only); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE].
--    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE].sort()); // K2: the closed text rules and the reason rule (project.ts)
-+    // task-522 (MF-127 commit 1; dated 2026-12-07): + version_line, the size sheet version line (format.ts VERSION_RULE, the bylaw_resolution_lots source,
-+    // column table_version only); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE].
-+    // task-522 (MF-127 commit 2; dated 2026-12-07): + exception_note, the size sheet exception note (format.ts EXCEPTION_NOTE_RULE, the parcels column
-+    // exception_number only); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE].
-+    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE, 'exception_note'].sort()); // K2: the closed text rules and the reason rule (project.ts)
-     for (const r of PAGE.fe05_flagged_rules as string[]) expect(bound.has(r)).toBe(false);
-   });
-   it('formats square feet to literal expected strings (FIX.AREA-FACTOR: the phone no longer types the factor, so its helper is not the oracle) and matches the mobile m2 helper', async () => {
-diff --git a/src/tests/customer-report-compute.logic.test.ts b/src/tests/customer-report-compute.logic.test.ts
-index a747fe6e7822b730ec6c0c2081d1838cf0d59432..43124289705a0f751c6fd91880eae5bf8a6a9453 100644
---- a/src/tests/customer-report-compute.logic.test.ts
-+++ b/src/tests/customer-report-compute.logic.test.ts
-@@ -251,7 +251,9 @@ describe('C5 a gated lot is the deliberate all-not-evaluated page', () => {
-     const r = (await computeCustomerPageResponse(REF)) as { values: Json; not_evaluated: string[] };
-     expect(r).not.toBeNull();
-     expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
--    expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason'))).toEqual([]);
-+    // task-522 (MF-127 commit 1, dated 2026-12-07): the size-sheet lot rows (Heritage, Ravine, Corner) and the version line are lot facts, sent on a gated or
-+    // not-evaluated option too (no option number); prior filter: every option key but the reason.
-+    expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason') && !/\.(row\.(heritage|ravine|corner)|size\.ver)$/.test(k))).toEqual([]);
-   }, SLOW);
- });
- 
-diff --git a/src/tests/customer-report-read.logic.test.ts b/src/tests/customer-report-read.logic.test.ts
-index 27a7747cdbe54c40ed2ae4294085630043a8b5ae..8b1ec2036ec630986f228ca0130797742b830e4b 100644
---- a/src/tests/customer-report-read.logic.test.ts
-+++ b/src/tests/customer-report-read.logic.test.ts
-@@ -94,7 +94,10 @@ interface Lot { parcel: StoredParcelRow | null; stamp: LotStamp | null; present:
- // task-489 (MF-106; RR-0738, RR-0742 item 1), dated 2026-12-04: a planted row for task-128's seven lot fields (the exception number as the read returns it, text);
- // prior row: the factory defaults only (they are null, so a lot without them sends no key).
- // task-518 (MF-121 commit 1b, dated 2026-12-07): + neighbourhood_name, the stored name with its City number kept as stored; prior row without it.
--const PARCEL_ROW = makeStoredParcelRow({ parcel_id: REF, is_through_lot: false, is_irregular: true, in_sixplex_area: true, zoning_holding: '(H)', exception_number: '1234', zoning_is_ambiguous: false, on_policy_road: true, neighbourhood_name: 'Annex (95)' });
-+const PARCEL_ROW = makeStoredParcelRow({ parcel_id: REF, is_through_lot: false, is_irregular: true, in_sixplex_area: true, zoning_holding: '(H)', exception_number: '1234', zoning_is_ambiguous: false, on_policy_road: true, neighbourhood_name: 'Annex (95)',
-+  // task-522 (MF-127 commit 1, dated 2026-12-07): the lot's by-law results row (resolved_at and its table_version as hex), read inside the same statement for
-+  // the size sheet version line; prior row without them (no footer date was sent).
-+  resolved_at: '2026-11-11T15:00:00Z', table_version: `ab12cd34${'0'.repeat(56)}` });
- const STAMP = makeLotStamp();
- /** One stored scenario row, current by default (the shas the page core is checked against). */
- const row = (field_id: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow => makeStoredScenarioRow({ field_id, status, value, ...CURRENT_SEED_SHAS, settings_sha: 'S-CUR', ...extra });
-@@ -183,10 +186,17 @@ const EXPECTED_CURRENT = {
-     // task-489: the seven lot fields from the planted row; 1234 in plain digits (rule text), never 1,234
-     'lot.through.value': 'No', 'lot.irregular.value': 'Yes', 'lot.sixplex.value': 'Yes', 'lot.holding.value': '(H)', 'lot.exception.value': '1234', 'lot.ambiguous.value': 'No', 'lot.major_street.value': 'Yes',
-     'lot.neighbourhood.value': 'Annex (95)', // task-518 (MF-121), dated 2026-12-07: the stored name as stored (rule text); prior pin without it
-+    // task-522 (MF-127 commit 1, dated 2026-12-07; prior pin without these keys): the Options 1 and 2 size-sheet Corner lot rows (the planted false; heritage and
-+    // ravine are null, the dash), Buildable width from the stored front_rear_wall_width_m (8 m = 26.2 ft, one row for both options), the version line and
-+    // the footer date from the planted by-law results row.
-+    'o1.row.corner': 'No', 'o2.row.corner': 'No', 'o1.row.buildable_width': '26.2 ft (8.00 m)', 'o2.row.buildable_width': '26.2 ft (8.00 m)',
-+    'o1.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', 'o2.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', 'footer.date': 'Data as of 11 Nov 2026',
-+    // task-522 (MF-127 commit 2, dated 2026-12-07; prior pin without these keys): the size sheet exception note of both options from the planted exception number.
-+    'o1.panel.exception': 'This lot is in zoning exception area x1234; some of its rules may replace the base rules.', 'o2.panel.exception': 'This lot is in zoning exception area x1234; some of its rules may replace the base rules.',
-   },
-   hidden: [],
-   not_evaluated: ['o3', 'o4'], // task-484: + o4 (no stored house_with_secondary_suite row in these rows)
--  flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true, ...NBR_UNREAD }, // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size); task-506, dated 2026-12-04: + the 12 neighbours flags (no settings stored: every family option unread), prior pin without them
-+  flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true, ...NBR_UNREAD, yard_o1: true, yard_o2: true, sheet_o1: true, sheet_o2: true, reason_o1: false, reason_o2: false, exception_o1: true, exception_o2: true, width_o2: true }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (both shown, an exception lot, a wall width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (both Front yard values sent); prior pin without them // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size); task-506, dated 2026-12-04: + the 12 neighbours flags (no settings stored: every family option unread), prior pin without them
- };
- const EXPECTED_GATED = {
-   page: 'v21',
-@@ -197,10 +207,12 @@ const EXPECTED_GATED = {
-     // task-489: the seven lot fields from the planted row; 1234 in plain digits (rule text), never 1,234
-     'lot.through.value': 'No', 'lot.irregular.value': 'Yes', 'lot.sixplex.value': 'Yes', 'lot.holding.value': '(H)', 'lot.exception.value': '1234', 'lot.ambiguous.value': 'No', 'lot.major_street.value': 'Yes',
-     'lot.neighbourhood.value': 'Annex (95)', // task-518 (MF-121), dated 2026-12-07: the stored name as stored (rule text); prior pin without it
-+    // task-522 (MF-127 commit 1, dated 2026-12-07; prior pin without these keys): the lot rows and the version line are lot facts, sent on a gated lot too.
-+    'o1.row.corner': 'No', 'o2.row.corner': 'No', 'o1.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', 'o2.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', 'footer.date': 'Data as of 11 Nov 2026',
-   },
-   hidden: [],
-   not_evaluated: ['o1', 'o2', 'o3', 'o4'], // task-484: + o4 (house_with_secondary_suite has no stored row here)
--  flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false, ...NBR_UNREAD }, // task-484: no tag on a gated lot; task-506, dated 2026-12-04: + the 12 neighbours flags, prior pin without them
-+  flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false, ...NBR_UNREAD, yard_o1: false, yard_o2: false, sheet_o1: false, sheet_o2: false, reason_o1: true, reason_o2: true, exception_o1: false, exception_o2: false, width_o2: false }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (not shown, the worded reason, no width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (no Front yard value on a gated lot) // task-484: no tag on a gated lot; task-506, dated 2026-12-04: + the 12 neighbours flags, prior pin without them
- };
- const OLD_SHA = 'f'.repeat(64);
- /** W followed by the one miss rule (what the lookup flow serves). */
-@@ -358,7 +370,9 @@ describe('T5b gated with stored rows that are stale or absent: still no option n
-     use({ ...GATED_LOT, rows: ROWS({ catalogue_sha: OLD_SHA }) });
-     const r = (await readCustomerPageResponse(REF)) as { values: Json; not_evaluated: string[] };
-     expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
--    expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason'))).toEqual([]);
-+    // task-522 (MF-127 commit 1, dated 2026-12-07): the size-sheet lot rows (Heritage, Ravine, Corner) and the version line are lot facts, sent on a gated or
-+    // not-evaluated option too (no option number); prior filter: every option key but the reason.
-+    expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason') && !/\.(row\.(heritage|ravine|corner)|size\.ver)$/.test(k))).toEqual([]);
-   });
-   it('no record row on a gated lot serves the same page', async () => {
-     use({ ...GATED_LOT, present: false, rows: [] });
-@@ -662,7 +676,10 @@ describe('T11 fe.27: a parcels column the page binds but the static parcels read
-     // task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): the lot facts also carry the by-law results columns the page binds (the footer
-     // date, read inside the same parcels statement); prior pin: the parcels columns only.
-     const resolutionColumns = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'bylaw_resolution_lots' ? [b.source.column] : [])))];
--    expect(resolutionColumns).toEqual(['resolved_at']);
-+    // task-522 (MF-127 commit 1, dated 2026-12-07): + table_version, the second member (the size sheet version line); prior pin ['resolved_at'].
-+    expect([...resolutionColumns].sort()).toEqual(['resolved_at', 'table_version']);
-+    // the 8 hex the line shows is the start of the table_version read for the same planted lot
-+    expect(String(lot?.columns.table_version).startsWith('ab12cd34')).toBe(true);
-     // task-518 (MF-121 commit 1b, dated 2026-12-07; RR-0866): + neighbourhoods.name, the lot's neighbourhood name read inside the same statement and keyed
-     // with its table prefix; prior pin: the parcels and by-law results columns only.
-     expect(Object.keys(lot?.columns ?? {}).sort()).toEqual([...parcelsColumns(), ...resolutionColumns, 'neighbourhoods.name'].sort());
-diff --git a/src/tests/report-schema.logic.test.ts b/src/tests/report-schema.logic.test.ts
-index 622c59ce8a1e0a6aba7d4693153ffb328633fb2d..23aba665249fb3f43a4fe6be9e068bc163ea37c5 100644
---- a/src/tests/report-schema.logic.test.ts
-+++ b/src/tests/report-schema.logic.test.ts
-@@ -270,15 +270,21 @@ describe('E-GAP the Report gaps by section table', () => {
-   };
-   // task-518 (MF-121 commit 1b, dated 2026-12-07): F16, F2.1 and G4 are closed and the other task-518 tags retagged; prior pin: 142 gaps, 93 with a task,
-   // 49 NO TASK, 6 retirements, 23 not a gap over 171 rows, and the Neighbourhood row read task-518.
--  it('the schema page holds the section, its count line and 168 rows; the face Sides rows read task-520 and no row reads task-518', () => {
-+  // task-522 (MF-127 commit 1, dated 2026-12-07): the o1 and o2 owed entries R+15, B9.21 and B9.14.1 and the size.panel.ver and cost.sub tags are closed (10 rows);
-+  // prior pin: 139 gaps, 90 with a task, 49 NO TASK, 6 retirements, 23 not a gap over 168 rows.
-+  // task-522 (MF-127 commit 2, dated 2026-12-07): the o1 and o2 size.count and notes_h tags are closed and the two five-notes owed entries rewritten to note 1,
-+  // NO TASK (4 rows); prior pin: 129 gaps, 80 with a task, 49 NO TASK, 6 retirements, 23 not a gap over 158 rows.
-+  it('the schema page holds the section, its count line and 154 rows; the face Sides rows read task-520 and no row reads task-518', () => {
-     const text = page();
-     expect(text).toContain('## Report gaps by section');
--    expect(text).toContain('139 gaps, 90 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 168 rows.');
-+    expect(text).toContain('125 gaps, 74 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 154 rows.');
-     const rows = gapRows(text);
--    expect(rows).toHaveLength(168);
-+    expect(rows).toHaveLength(154);
-     expect(rows.filter((r) => /^\| o[12] \| Sides \|/.test(r))).toEqual([expect.stringMatching(/\| task-520 \|$/), expect.stringMatching(/\| task-520 \|$/)]);
-     expect(rows.filter((r) => r.includes('| Neighbourhood |') || r.includes('| City lot record |') || r.includes('| G4 copyright |'))).toEqual([]);
-     expect(rows.filter((r) => r.includes('task-518'))).toEqual([]);
-+    expect(rows.filter((r) => /^\| o[12] \| Size sheet notes \|/.test(r))).toEqual([expect.stringMatching(/\| NO TASK \(no stored field holds the floor-area limit sentence\) \|$/), expect.stringMatching(/\| NO TASK \(no stored field holds the floor-area limit sentence\) \|$/)]);
-+    expect(rows.filter((r) => r.includes('task-522'))).toEqual([]);
-   });
-   it('an untagged waiting part makes render throw a named error', () => {
-     const inp = fresh();
-diff --git a/src/tests/surfaces/report-footer-date.logic.test.ts b/src/tests/surfaces/report-footer-date.logic.test.ts
-index 917c529b0267c84f01055c87f18a55effa04afc4..9bbd5c2bb6dd840d888b2d8f19f74149390149c6 100644
---- a/src/tests/surfaces/report-footer-date.logic.test.ts
-+++ b/src/tests/surfaces/report-footer-date.logic.test.ts
-@@ -19,7 +19,8 @@ import path from 'node:path';
- import { pathToFileURL } from 'node:url';
- import { pageBindings, projectStoredPage, type LotStamp } from '@/lib/report-projection/project';
- import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
--import { formatDataDate } from '@/lib/report-projection/format';
-+import { formatDataDate, versionLine } from '@/lib/report-projection/format';
-+import fc from 'fast-check';
- import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
- 
- type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON and an untyped .mjs module under test
-@@ -106,3 +107,52 @@ describe("(e) the stored read takes the date from the lot's own by-law results r
-     expect(sql).not.toMatch(/\$\{/);
-   });
- });
-+
-+// task-522 (MF-127), dated 2026-12-07: the FE-64 source kind gains its second member, table_version, bound by bylaw_version with the rule version_line (the
-+// size sheet line "Calculated <date> · by-law data version <8 hex>", draft v3 B-current.html:1812; RR-0867 item 3 and RR-0794 as a Reading). The guard is
-+// dispatched on rule: data_date binds resolved_at only, version_line binds table_version only, and the source binds no other rule.
-+describe('(f) task-522: the version line, the second member of the by-law results source', () => {
-+  const declOf = (): Json[] => (readJson('scripts/surfaces/_schema/report-v2.decl.json').sections as Json[]).flatMap((s) => s.fields as Json[]);
-+  const pageWith = (part: Json): Json => ({ sections: [{ kind: 'option', id: 'o1', scenario: 'detached_house/pitched', parts: [part] }] });
-+  const fields = (src: string): Json[] => [{ name: 'f1', source: src, path: 'parcel.bylaw_results.f1' }];
-+  it('the exact list of bylaw_resolution_lots field names in the declaration', () => {
-+    expect(declOf().filter((f) => String(f.source).startsWith(`${KIND}:`)).map((f) => f.name).sort()).toEqual(['bylaw_version', 'resolved_at']);
-+    expect(declOf().find((f) => f.name === 'bylaw_version')?.source).toBe(`${KIND}:table_version`);
-+  });
-+  it('the committed o1 and o2 size.panel.ver parts bind bylaw_version with the version_line rule', () => {
-+    const vs = pageBindings().filter((b) => b.field === 'bylaw_version');
-+    expect(vs.map((b) => [b.section, b.rule, b.key])).toEqual([['o1', 'version_line', 'o1.size.ver'], ['o2', 'version_line', 'o2.size.ver']]);
-+  });
-+  it('RED: the guard refuses data_date on table_version, version_line on resolved_at, version_line on parcels and a text rule on the source', () => {
-+    expect(() => pageBindings(pageWith({ role: 'size.panel.ver', field: 'f1', rule: 'data_date', key: 'k' }), fields(`${KIND}:table_version`))).toThrow(/data_date rule binds the column resolved_at only/);
-+    expect(() => pageBindings(pageWith({ role: 'size.panel.ver', field: 'f1', rule: 'version_line', key: 'k' }), fields(`${KIND}:resolved_at`))).toThrow(/version_line rule binds the column table_version only/);
-+    expect(() => pageBindings(pageWith({ role: 'size.panel.ver', field: 'f1', rule: 'version_line', key: 'k' }), fields('parcels:is_corner_lot'))).toThrow(/bind the bylaw_resolution_lots source only/);
-+    expect(() => pageBindings(pageWith({ role: 'size.panel.ver', field: 'f1', rule: 'text', key: 'k' }), fields(`${KIND}:table_version`))).toThrow(/bind the bylaw_resolution_lots source only/);
-+  });
-+  const HEX = '4e7ea5d17e90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a';
-+  const lotV = (resolved: unknown, hex: unknown) => ({ id: 522, parcel_id: 'T522-LOT', address: null, zoning: null, columns: { lot_size_sqm: '300', resolved_at: resolved, table_version: hex } });
-+  it('versionLine: the v3 line from the date and the first 8 hex; a 04:30 UTC row reads the Toronto day', () => {
-+    const text = readJson('scripts/surfaces/_schema/report-presentation.json').page['panel.size.ver'];
-+    expect(text).toBe('Calculated {date} · by-law data version {version}');
-+    expect(versionLine('2026-11-11T15:00:00Z', HEX, text, formatDateDmyFixed)).toBe('Calculated 11 Nov 2026 · by-law data version 4e7ea5d1');
-+    expect(versionLine('2026-11-12T04:30:00Z', HEX, text, formatDateDmyFixed)).toBe('Calculated 11 Nov 2026 · by-law data version 4e7ea5d1');
-+    for (const [d, h] of [[null, HEX], ['2026-11-11T15:00:00Z', null], [null, null], ['not a date', HEX], ['2026-11-11T15:00:00Z', 'zz']] as const) expect(versionLine(d, h, text, formatDateDmyFixed)).toBeNull();
-+  });
-+  it('versionLine property: for any 64-hex input the version is its first 8 characters; a null date or hex gives null', () => {
-+    fc.assert(fc.property(fc.stringMatching(/^[0-9a-f]{64}$/), (h) => {
-+      expect(versionLine('2026-11-11T15:00:00Z', h, '{version}', formatDateDmyFixed)).toBe(h.slice(0, 8));
-+      expect(versionLine(null, h, '{version}', formatDateDmyFixed)).toBeNull();
-+      expect(versionLine('2026-11-11T15:00:00Z', null, '{version}', formatDateDmyFixed)).toBeNull();
-+    }));
-+  });
-+  it('the producer fills o1.size.ver and o2.size.ver from the lot row; no by-law results row sends no value', () => {
-+    const { response } = projectStoredPage({ lot: lotV(new Date('2026-11-11T15:00:00Z'), HEX), stamp: STAMP, rows: [], current: CURRENT_SEED_SHAS });
-+    expect([response.values['o1.size.ver'], response.values['o2.size.ver']]).toEqual(['Calculated 11 Nov 2026 · by-law data version 4e7ea5d1', 'Calculated 11 Nov 2026 · by-law data version 4e7ea5d1']);
-+    const none = projectStoredPage({ lot: lotV(null, null), stamp: STAMP, rows: [], current: CURRENT_SEED_SHAS }).response;
-+    expect(['o1.size.ver', 'o2.size.ver'].some((k) => Object.hasOwn(none.values, k))).toBe(false);
-+  });
-+  it('one static parcels statement reads the table_version of the same row as hex', () => {
-+    const sql = /const PARCEL_SQL = `([\s\S]*?)`;/.exec(read('src/lib/report-projection/read-stored.ts'))?.[1] ?? '';
-+    expect(sql).toMatch(/\(SELECT encode\(l\.table_version, 'hex'\) FROM bylaw_resolution_lots l WHERE l\.parcel_id = parcels\.id\) AS table_version/);
-+  });
-+});
-diff --git a/src/tests/surfaces/report-honest-k2b.logic.test.ts b/src/tests/surfaces/report-honest-k2b.logic.test.ts
-index fbfe769cfe61a569e5ceb5ac43940b9e50cb0137..bbd921e997537a669a57861ac65646ab3226dc9d 100644
---- a/src/tests/surfaces/report-honest-k2b.logic.test.ts
-+++ b/src/tests/surfaces/report-honest-k2b.logic.test.ts
-@@ -50,7 +50,9 @@ describe('K2 yes/no page rule (formatter pattern, no new component)', () => {
-     for (const m of ['in_sixplex_area', 'is_irregular', 'is_through_lot', 'on_policy_road', 'zoning_is_ambiguous']) expect(YES_NO_LOT.filter((c) => c !== m), m).not.toEqual(got);
-   });
-   it('task-489: on_policy_road true sends Yes, false No; a null in any new yes/no row sends nothing (the dash)', () => {
--    const bound = pageBindings().filter((x) => x.rule === 'yes_no');
-+    // task-522 (MF-127 commit 1, dated 2026-12-07): the size sheets of Options 1 and 2 bind the same three lot columns, so byCol is filtered to the lot
-+    // section (as the tests above are); prior form: every yes_no binding of the page.
-+    const bound = pageBindings().filter((x) => x.section === 'lot' && x.rule === 'yes_no');
-     const byCol = Object.fromEntries(bound.map((x) => [(x.source as Json).column, x.key]));
-     const v = run({ on_policy_road: true, is_through_lot: false, is_irregular: null, in_sixplex_area: null, zoning_is_ambiguous: null }, []);
-     expect(v[byCol.on_policy_road as string]).toBe('Yes');
-@@ -59,6 +61,13 @@ describe('K2 yes/no page rule (formatter pattern, no new component)', () => {
-     expect(run({ on_policy_road: false }, [])[byCol.on_policy_road as string]).toBe('No');
-     expect(run({ on_policy_road: null }, [])[byCol.on_policy_road as string]).toBeUndefined();
-   });
-+  // task-522 (MF-127 commit 1, dated 2026-12-07): the o1 and o2 size-sheet lot rows read the same parcels columns with yes_no, one key per option row.
-+  it('task-522: the o1 and o2 Heritage, Ravine and Corner rows send Yes or No per option row, and nothing for null', () => {
-+    const v = run({ is_heritage_designated: true, is_in_ravine_protection_area: false, is_corner_lot: null }, []);
-+    for (const o of ['o1', 'o2']) {
-+      expect([v[`${o}.row.heritage`], v[`${o}.row.ravine`], v[`${o}.row.corner`]], o).toEqual(['Yes', 'No', undefined]);
-+    }
-+  });
-   it('task-489: the CASE-guarded members are read through their lineage column; a bare read is refused (planted)', () => {
-     const src = fs.readFileSync(path.join(ROOT, 'src/lib/report-projection/read-stored.ts'), 'utf8').replace(/\s+/g, ' ');
-     const guard = (lineage: string, c: string): string => `CASE WHEN ${lineage} IS NULL THEN NULL ELSE ${c} END AS ${c}`;
-diff --git a/src/tests/surfaces/report-no-maths.logic.test.ts b/src/tests/surfaces/report-no-maths.logic.test.ts
-index 11d280e767b34aa3e08df5720426576cf4bdabe5..cc5f1a0cf6715f30e443cedf522e4328fa729d18 100644
---- a/src/tests/surfaces/report-no-maths.logic.test.ts
-+++ b/src/tests/surfaces/report-no-maths.logic.test.ts
-@@ -179,6 +179,14 @@ describe('FE-05 RED: one planted source per ban', () => {
-     expect(found.map((f) => f.rule)).toContain('operator');
-     expect(found.length).toBeGreaterThan(0);
-   });
-+  // task-522 (MF-127 commit 2, dated 2026-12-07; regression#1): the option fill counts the joined list's length (the FE-05 form); rows + notes is refused.
-+  it('a copy of the REAL core.ts whose option fill adds the rows and the notes (labels.length + notes.length) is reported', () => {
-+    const real = fs.readFileSync(path.join(ROOT, 'src/lib/surfaces/report/core.ts'), 'utf8');
-+    const planted3 = real.replace('details: [...labels, ...notes].length', 'details: labels.length + notes.length');
-+    expect(planted3).not.toBe(real); // dead-man: the edit really changed the text
-+    expect(scanSource(real, 'src/lib/surfaces/report/core.ts')).toEqual([]);
-+    expect(scanSource(planted3, 'src/lib/surfaces/report/core.ts').map((x) => x.rule)).toContain('operator');
-+  });
- });
- 
- describe('FE-05 negative controls: allowed forms pass', () => {
-diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
-index caa3bd0661f724097b0f365f05b67d6f474d8d08..1776d6d25faf6f5504494162c6991866211f89fc 100644
---- a/src/tests/surfaces/report-page.logic.test.ts
-+++ b/src/tests/surfaces/report-page.logic.test.ts
-@@ -7,7 +7,8 @@
- // buildPage (the capture), assertPage (the throw), pageViewOf (the projection). Every datum is injected, so planted tables prove each rule.
- // Assertions look for a problem line starting `RR-<KIND> <subject>`. No DB, no network.
- // task-484 Option 8 name (dated 2026-12-01; RR-0674, RR-0676): run with the "Houseplex (6 Units)" title and Tracked Lots name and the goldens it moved; no pin moves.
--import { describe, expect, it } from 'vitest';
-+import { describe, expect, it, vi } from 'vitest';
-+import fc from 'fast-check';
- import fs from 'node:fs';
- import path from 'node:path';
- import { ReportRenderError, assertPage, buildPage, buildTree, pageViewOf } from '../../lib/surfaces/report/core';
-@@ -155,11 +156,13 @@ describe('TG2 task-345: every task a tag names has a card on the board', () => {
- 
- // task-518 (MF-121 commit 1b, dated 2026-12-07): the F2.1 owed entry is closed (City lot record is a content part), so 75 -> 74 and lot 1 -> 0;
- // prior pin: { summary: 3, lot: 1, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 75 entries.
--describe('TG4 task-345: the 74 owed entries by section', () => {
--  const PINNED = { summary: 3, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
--  it('the owed list holds 74 entries, pinned by section', () => {
-+// task-522 (MF-127 commit 1, dated 2026-12-07): the owed entries R+15, B9.21 and B9.14.1 of Options 1 and 2 are closed (bound rows), so 74 -> 68, o1 10 -> 7,
-+// o2 11 -> 8; prior pin: { summary: 3, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 74 entries.
-+describe('TG4 task-345: the 68 owed entries by section', () => {
-+  const PINNED = { summary: 3, options: 1, o1: 7, o2: 8, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
-+  it('the owed list holds 68 entries, pinned by section', () => {
-     expect(owedBySection(table())).toEqual(PINNED);
--    expect((table().owed as Json[]).length).toBe(74);
-+    expect((table().owed as Json[]).length).toBe(68);
-   });
-   it('dropping one owed entry breaks the pin', () => {
-     const t = clone(table());
-@@ -633,12 +636,18 @@ describe('P5 MF-19 plan v3: the sheet takes width and depth and the closed role
- // pitched fitted row (task-495 builds it) so its fitted rows read Not yet available, except the front setback actually used (no roof form). Lengths use the one
- // length rule len_ft_m_paren (feet first, metres in brackets). B9.16 (side setbacks) and the version line have no source kind (RR-0661 A2).
- type SizeRow = [brief: string, field: string | null, rule: string | null, key: string | null];
-+// task-522 (MF-127 commit 1, dated 2026-12-07; RR-0867 item 3 and RR-0794 as a Reading, draft v3 B-current.html:1806): the three lot rows first (R+15) and
-+// Buildable width (B9.21) after Footprint, on both options; prior tables: from B9.1 to B9.19 without them (13 rows each).
- const O2_SIZE: SizeRow[] = [
-+  ['R+15', 'is_heritage_designated', 'yes_no', 'o2.row.heritage'],
-+  ['R+15', 'is_in_ravine_protection_area', 'yes_no', 'o2.row.ravine'],
-+  ['R+15', 'is_corner_lot', 'yes_no', 'o2.row.corner'],
-   ['B9.1', 'gfa_flat_m2', 'area_sqft_m2_paren', 'o2.row.max'],
-   ['B9.2', 'storeys_fit', 'int', 'o2.row.storeys'],
-   ['B9.2', 'wall_storeys_fit', 'int', 'o2.row.wall_storeys'],
-   ['B9.3', 'height_fit_m', 'len_ft_m_paren', 'o2.row.height'],
-   ['B9.11', 'footprint_fit_m2', 'area_sqft_m2_paren', 'o2.row.footprint'],
-+  ['B9.21', 'front_rear_wall_width_m', 'len_ft_m_paren', 'o2.row.buildable_width'],
-   ['B9.12', null, null, null], ['B9.13', null, null, null],
-   ['B9.14', 'front_setback_used_m', 'len_ft_m_paren', 'o2.row.front'],
-   ['B9.15', 'rear_yard_fit_m', 'len_ft_m_paren', 'o2.row.rear'],
-@@ -650,11 +659,15 @@ const O2_SIZE: SizeRow[] = [
- // task-503 (MF-113; RR-0777 b "it should show them all amoung other numbers"), dated 2026-12-06, prior form: Option 1 rows B9.2, B9.3, B9.11, B9.15,
- // B9.17 and B9.18 pending (no pitched fitted row). Option 1 now reads the pitched fitted rows task-495 stores, in the Option 2 forms (T2).
- const O1_SIZE: SizeRow[] = [
-+  ['R+15', 'is_heritage_designated', 'yes_no', 'o1.row.heritage'],
-+  ['R+15', 'is_in_ravine_protection_area', 'yes_no', 'o1.row.ravine'],
-+  ['R+15', 'is_corner_lot', 'yes_no', 'o1.row.corner'],
-   ['B9.1', 'gfa_pitched_m2', 'area_sqft_m2_paren', 'o1.row.max'],
-   ['B9.2', 'storeys_fit_pitched', 'int', 'o1.row.storeys'],
-   ['B9.2', 'wall_storeys_fit_pitched', 'int', 'o1.row.wall_storeys'],
-   ['B9.3', 'height_fit_pitched_m', 'len_ft_m_paren', 'o1.row.height'],
-   ['B9.11', 'footprint_fit_pitched_m2', 'area_sqft_m2_paren', 'o1.row.footprint'],
-+  ['B9.21', 'front_rear_wall_width_m', 'len_ft_m_paren', 'o1.row.buildable_width'],
-   ['B9.12', null, null, null], ['B9.13', null, null, null],
-   ['B9.14', 'front_setback_used_m', 'len_ft_m_paren', 'o1.row.front'],
-   ['B9.15', 'rear_yard_fit_pitched_m', 'len_ft_m_paren', 'o1.row.rear'],
-@@ -679,11 +692,15 @@ describe('task-491 size sheet: Options 1 and 2 read the stored field the field t
-   const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
-   it('(a) the Option 2 size rows bind the fitted fields with the length rule; (b) the Option 1 rows bind the pitched fitted fields, Front bound', () => {
-     expect(sizeSheetProblems(table())).toEqual([]);
-+    // task-522 (dated 2026-12-07): re-pinned by label name, not by index (three lot rows now come first); prior pin labels.slice(1, 4).
-     const labels = sec(table(), 'o2').filter((p) => p.role === 'size.row.label').map((p) => p.content);
--    expect(labels.slice(1, 4)).toEqual(['row.storeys', 'row.wall_storeys', 'row.height']);
-+    const at = labels.indexOf('row.storeys');
-+    expect(labels.slice(at, at + 3)).toEqual(['row.storeys', 'row.wall_storeys', 'row.height']);
-+    expect(labels.slice(0, 3)).toEqual(['lot.heritage', 'lot.ravine', 'lot.corner']);
-   });
-   // task-503 T3 (MF-113), dated 2026-12-06, prior test: every Option 1 fitted row waited with available, naming MF-108, RR-0703 and task-495.
--  it('(b) T3 the ONE pending set: among the Option 1 face values, size rows and version line exactly five wait, and none names task-495', () => {
-+  // task-522 (dated 2026-12-07): the version line is bound (FE-64 second member), so four wait; prior pin: five, the fifth size.panel.ver available.
-+  it('(b) T3 the ONE pending set: among the Option 1 face values, size rows and version line exactly four wait, and none names task-495', () => {
-     const roles = ['above.row.value', 'side.row.value', 'size.row.value', 'size.panel.ver'];
-     const pend = sec(table(), 'o1').filter((p) => roles.includes(p.role) && p.pending !== undefined);
-     expect(pend.map((p) => [p.role, p.brief, p.pending])).toEqual([
-@@ -691,24 +708,28 @@ describe('task-491 size sheet: Options 1 and 2 read the stored field the field t
-       ['size.row.value', 'B9.12', 'estimated'],
-       ['size.row.value', 'B9.13', 'estimated'],
-       ['size.row.value', 'B9.16', 'available'],
--      ['size.panel.ver', 'B9', 'available'],
-     ]);
-     for (const p of sec(table(), 'o1')) expect(String(p.why ?? ''), JSON.stringify(p)).not.toContain('task-495');
-   });
--  it('(c) B9.16 and the version line read Not yet available on both options (no source kind; RR-0661 A2)', () => {
-+  // task-522 (dated 2026-12-07): the version line is bound (bylaw_version, rule version_line) and is the last part of the sheet; B9.16 stays pending until
-+  // task-520. Prior test: B9.16 and the version line both read Not yet available.
-+  it('(c) B9.16 reads Not yet available on both options (task-520); the version line is bound', () => {
-     for (const id of ['o1', 'o2']) {
--      const ps = sec(table(), id).filter((p) => (p.role === 'size.row.value' && p.brief === 'B9.16') || p.role === 'size.panel.ver');
--      expect(ps.map((p) => p.pending), id).toEqual(['available', 'available']);
-+      const ps = sec(table(), id).filter((p) => p.role === 'size.row.value' && p.brief === 'B9.16');
-+      expect(ps.map((p) => p.pending), id).toEqual(['available']);
-+      const ver = sec(table(), id).find((p) => p.role === 'size.panel.ver') as Json;
-+      expect([ver.field, ver.rule, ver.key, ver.pending], id).toEqual(['bylaw_version', 'version_line', `${id}.size.ver`, undefined]);
-     }
-     expect(reportCtx.content.page[(table().pending_texts as Json).available]).toBe('Not yet available');
-   });
-   it('(d) RED (planted): a copy binding Option 1 Storeys to storeys_fit, or Option 2 Storeys to storeys_max, is refused', () => {
-     const a = clone(table());
-     Object.assign(sec(a, 'o1').filter((p) => p.role === 'size.row.value' && p.brief === 'B9.2')[0] as Json, { field: 'storeys_fit', rule: 'int', key: 'o1.row.storeys', pending: undefined });
--    expect(sizeSheetProblems(a).some((x) => x.startsWith('o1 row 1:'))).toBe(true);
-+    // task-522 (dated 2026-12-07): re-indexed, Storeys is size row 4 after the three lot rows and Max build size; prior index 1.
-+    expect(sizeSheetProblems(a).some((x) => x.startsWith('o1 row 4:'))).toBe(true);
-     const b = clone(table());
-     (sec(b, 'o2').find((p) => p.key === 'o2.row.storeys') as Json).field = 'storeys_max';
--    expect(sizeSheetProblems(b)).toEqual([expect.stringMatching(/^o2 row 1:/)]);
-+    expect(sizeSheetProblems(b)).toEqual([expect.stringMatching(/^o2 row 4:/)]);
-   });
-   it('the About this lot frontage and depth take the same length rule (RR-0706); no page part binds len2', () => {
-     expect(sec(table(), 'lot').filter((p) => p.field === 'frontage_m' || p.field === 'depth_m').map((p) => p.rule)).toEqual(['len_ft_m_paren', 'len_ft_m_paren']);
-@@ -716,6 +737,218 @@ describe('task-491 size sheet: Options 1 and 2 read the stored field the field t
-   });
- });
- 
-+// task-522 (MF-127 commit 1, dated 2026-12-07; RR-0867 item 3 "scope - yes" and RR-0794 "obviously the current one" as a Reading of draft v3): the Options 1
-+// and 2 size-sheet rows and words. Front setback reads Front yard with "(estimated)" after the value (B9.14.1, role size.row.sub, shown when yard_<o>);
-+// the tile sub-line is "(estimate)" (open-questions.md:1087); the brief pattern takes B9.14.1 and R+15.
-+describe('task-522 the Options 1 and 2 size sheet rows and words', () => {
-+  const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
-+  const briefOk = (b: string): boolean => new RegExp((reportCtx as unknown as { pageSchema: Json }).pageSchema.$defs.brief.pattern).test(b);
-+  it('B9.14 reads Front yard; the sub part (estimated) follows its value, when yard_<o>; size.row.sub is an option role', () => {
-+    for (const id of ['o1', 'o2']) {
-+      const ps = sec(table(), id);
-+      const v = ps.findIndex((p) => p.key === `${id}.row.front`);
-+      expect(ps[v - 1]).toEqual({ role: 'size.row.label', brief: 'B9.14', content: 'row.front_yard' });
-+      expect(ps[v + 1]).toEqual({ role: 'size.row.sub', brief: 'B9.14.1', content: 'row.estimated', when: `yard_${id}` });
-+    }
-+    expect((table().kinds as Json).option).toContain('size.row.sub');
-+    expect([pageTexts()['row.front_yard'], pageTexts()['row.estimated'], pageTexts()['row.buildable_width']]).toEqual(['Front yard', '(estimated)', 'Buildable width']);
-+  });
-+  it('RED (planted): a page-text key row.front_setback that comes back, or a part that names it, is refused', () => {
-+    expect(Object.hasOwn(pageTexts(), 'row.front_setback')).toBe(false);
-+    expect(parts(table()).some((p) => p.content === 'row.front_setback')).toBe(false);
-+    const t = clone(table());
-+    (sec(t, 'o1').find((p) => p.content === 'row.front_yard') as Json).content = 'row.front_setback';
-+    expect(contentProblems(t, pageTexts())).toEqual(['B9.14 size.row.label: no page text row.front_setback']);
-+  });
-+  it('the brief pattern both ways: R+15 and B9.14.1 pass; B9.14.1.2, R15, R+ and I1 fail', () => {
-+    expect(['R+15', 'B9.14.1', 'B9.21', 'B9'].map(briefOk)).toEqual([true, true, true, true]);
-+    expect(['B9.14.1.2', 'R15', 'R+', 'I1'].map(briefOk)).toEqual([false, false, false, false]);
-+    const tree = buildPage(clone(response()), reportCtx);
-+    expect(() => assertPage(tree, reportCtx)).not.toThrow();
-+    for (const bad of ['B9.14.1.2', 'R15', 'R+', 'I1']) {
-+      const planted = clone(tree);
-+      ((planted.sections as Json[]).find((s) => s.id === 'o1') as Json).parts[0].brief = bad;
-+      expect(() => assertPage(planted, reportCtx), bad).toThrow(/RR-SCHEMA/);
-+    }
-+  });
-+  it('the o1 and o2 tiles read Cost to Build and (estimate)', () => {
-+    for (const id of ['o1', 'o2']) {
-+      const ps = sec(table(), id);
-+      expect([ps.find((p) => p.role === 'cost.label')?.content, ps.find((p) => p.role === 'cost.sub')?.content]).toEqual(['tile.cost.label', 'tile.cost.sub']);
-+    }
-+    expect([pageTexts()['tile.cost.label'], pageTexts()['tile.cost.sub']]).toEqual(['Cost to Build', '(estimate)']);
-+  });
-+  it('the version line reads the exact string on a built tree, and is the last part of the o1 and o2 sheets before the hide button', () => {
-+    const tree = buildPage(clone(response()), reportCtx);
-+    for (const id of ['o1', 'o2']) {
-+      const ps = ((tree.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
-+      expect(ps.find((p) => p.role === 'size.panel.ver')?.text, id).toBe('Calculated 11 Nov 2026 · by-law data version 4e7ea5d1');
-+      const sizeParts = ps.filter((p) => String(p.role).startsWith('size.row.') || p.role === 'size.panel.ver');
-+      expect(sizeParts.at(-1)?.role, id).toBe('size.panel.ver');
-+    }
-+  });
-+  const stored = (o: Record<string, number | null>): StoredRow[] => [
-+    makeStoredScenarioRow({ ...CURRENT_SEED_SHAS }),
-+    ...Object.entries(o).map(([field_id, v]) => makeStoredScenarioRow({ ...CURRENT_SEED_SHAS, field_id, status: v === null ? 'not_evaluated' : 'computed', value: v === null ? null : String(v), reason: v === null ? 'planted' : null })),
-+  ];
-+  const project = (o: Record<string, number | null>, cols: Record<string, unknown> = {}) =>
-+    projectStoredPage({ lot: { id: 522, parcel_id: 'T522', address: null, zoning: null, columns: { lot_size_sqm: '300', ...cols } }, stamp: makeLotStamp(), rows: stored(o), current: CURRENT_SEED_SHAS }).response;
-+  it('RED: no stored front_setback_used_m row shows the dash alone (yard false); a stored value sets yard true', () => {
-+    const none = project({ front_setback_used_m: null });
-+    expect([Object.hasOwn(none.values, 'o1.row.front'), none.flags.yard_o1, none.flags.yard_o2]).toEqual([false, false, false]);
-+    const some = project({ front_setback_used_m: 4.37 });
-+    expect([some.values['o2.row.front'], some.flags.yard_o2]).toEqual(['14.3 ft (4.37 m)', true]);
-+  });
-+  it('RED: no stored front_rear_wall_width_m row shows the dash on Buildable width for both options; a stored 0 shows 0.0 ft (0.00 m), unclamped', () => {
-+    const none = project({ front_rear_wall_width_m: null });
-+    expect(['o1.row.buildable_width', 'o2.row.buildable_width'].some((k) => Object.hasOwn(none.values, k))).toBe(false);
-+    const zero = project({ front_rear_wall_width_m: 0 });
-+    expect(zero.values['o2.row.buildable_width']).toBe('0.0 ft (0.00 m)');
-+  });
-+  it('RED: Corner lot with null lineage (the read nulls it) shows the dash on F7 and on the o1 and o2 Corner lot rows; a checked lot reads Yes or No', () => {
-+    const nul = project({}, { is_corner_lot: null });
-+    const f7 = pageBindings().find((b) => b.section === 'lot' && b.field === 'is_corner_lot')?.key as string;
-+    expect([f7, 'o1.row.corner', 'o2.row.corner'].some((k) => Object.hasOwn(nul.values, k))).toBe(false);
-+    const yes = project({}, { is_corner_lot: true });
-+    expect([yes.values[f7], yes.values['o1.row.corner'], yes.values['o2.row.corner']]).toEqual(['Yes', 'Yes', 'Yes']);
-+  });
-+  it('RED: a lot with no by-law results row sends no size.ver value, so the built o1 and o2 sheets show the dash alone', () => {
-+    const r = clone(response());
-+    delete r.values['o1.size.ver']; delete r.values['o2.size.ver'];
-+    const tree = buildPage(r, reportCtx);
-+    for (const id of ['o1', 'o2']) expect((((tree.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[]).find((p) => p.role === 'size.panel.ver')?.text).toBe('—');
-+  });
-+});
-+
-+// task-522 (MF-127 commit 2, dated 2026-12-07; RR-0794 "obviously the current one" and RR-0867 item 3 "scope - yes" as a Reading of draft v3
-+// B-current.html:1810 and :1845): the Options 1 and 2 notes (reason, Option 2 narrowest, three fixed notes, exception) in the v3 order, the producer's flags
-+// sheet, reason, exception and width, and the counts: the chip reads the built rows plus the built notes, the heading the built notes (fill details, fill notes).
-+describe('task-522 commit 2 the Options 1 and 2 notes and counts', () => {
-+  const secOf = (tree: Json, id: string): Json[] => (((tree.sections as Json[]).find((s) => s.id === id) ?? { parts: [] }) as Json).parts as Json[];
-+  const textOf = (ps: Json[], role: string): string | undefined => ps.find((p) => p.role === role)?.text;
-+  const notesOf = (ps: Json[]): string[] => ps.filter((p) => p.role === 'size.panel.notes').map((p) => String(p.text));
-+  const rowsOf = (ps: Json[]): number => ps.filter((p) => p.role === 'size.row.label').length;
-+  const FIXED = ['The front yard depth is estimated; a survey confirms it.', 'The house is worked out as a simple box on the lot.', 'Storeys are counted from the height and a minimum ceiling height.'];
-+  const NARROW = 'The front and rear walls are taken at the narrowest width of the lot.';
-+  const exc = (n: string): string => `This lot is in zoning exception area x${n}; some of its rules may replace the base rules.`;
-+  const withPage = (page: Json, texts?: Record<string, string>) => ({ ...reportCtx, page, content: { ...reportCtx.content, page: texts ?? pageTexts() } }) as typeof reportCtx;
-+  const stored = (o: Record<string, number | null>): StoredRow[] => [
-+    makeStoredScenarioRow({ ...CURRENT_SEED_SHAS }),
-+    ...Object.entries(o).flatMap(([field_id, v]) => (v === null ? [] : [makeStoredScenarioRow({ ...CURRENT_SEED_SHAS, field_id, status: 'computed', value: String(v) })])),
-+  ];
-+  const project = (o: Record<string, number | null>, cols: Record<string, unknown> = {}) =>
-+    projectStoredPage({ lot: { id: 522, parcel_id: 'T522', address: null, zoning: null, columns: { lot_size_sqm: '300', ...cols } }, stamp: makeLotStamp(), rows: stored(o), current: CURRENT_SEED_SHAS }).response;
-+  it('the page texts: the fixed notes, the narrowest and exception notes, Notes ({count}) and the bare count chip', () => {
-+    const t = pageTexts();
-+    expect(['panel.note.front_estimated', 'panel.note.simple_box', 'panel.note.storeys'].map((k) => t[k])).toEqual(FIXED);
-+    expect([t['panel.note.narrowest'], t['panel.note.exception'], t['panel.notes_h'], t['tile.size.count']]).toEqual([NARROW, exc('{number}'), 'Notes ({count})', '{count}']);
-+  });
-+  it('the table: the notes in the v3 order on both options; the chip and the heading are content parts with fill details and fill notes', () => {
-+    const sec = (id: string): Json[] => ((table().sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
-+    for (const id of ['o1', 'o2']) {
-+      const ns = sec(id).filter((p) => p.role === 'size.panel.notes').map((p) => [p.content ?? p.rule, p.when]);
-+      expect(ns, id).toEqual([
-+        ['reason_text', `reason_${id}`],
-+        ...(id === 'o2' ? [['panel.note.narrowest', 'width_o2']] : []),
-+        ['panel.note.front_estimated', `sheet_${id}`], ['panel.note.simple_box', `sheet_${id}`], ['panel.note.storeys', `sheet_${id}`],
-+        ['exception_note', `exception_${id}`],
-+      ]);
-+      expect(sec(id).find((p) => p.rule === 'exception_note'), id).toMatchObject({ field: 'exception_number', key: `${id}.panel.exception` });
-+      expect([sec(id).find((p) => p.role === 'size.count'), sec(id).find((p) => p.role === 'size.panel.notes_h')], id).toEqual([
-+        { role: 'size.count', brief: 'B6', content: 'tile.size.count', fill: 'details' },
-+        { role: 'size.panel.notes_h', brief: 'B9', content: 'panel.notes_h', fill: 'notes' },
-+      ]);
-+    }
-+  });
-+  it('the fill over the committed o1 and o2 sections: 17 rows; the chip 21 and Notes (4) with an exception number, 20 and Notes (3) without one; o2 reads its own figure', () => {
-+    const tree = buildPage(clone(response()), reportCtx);
-+    const o1 = secOf(tree, 'o1');
-+    const o2 = secOf(tree, 'o2');
-+    expect([rowsOf(o1), textOf(o1, 'size.count'), textOf(o1, 'size.panel.notes_h')]).toEqual([17, '21', 'Notes (4)']);
-+    expect(notesOf(o1)).toEqual([...FIXED, exc('604')]);
-+    expect([rowsOf(o2), textOf(o2, 'size.count'), textOf(o2, 'size.panel.notes_h')]).toEqual([17, '22', 'Notes (5)']);
-+    expect(notesOf(o2)).toEqual([NARROW, ...FIXED, exc('604')]); // the v3 order on Option 2
-+    const r = clone(response());
-+    r.flags.exception_o1 = false;
-+    const n1 = secOf(buildPage(r, reportCtx), 'o1');
-+    expect([textOf(n1, 'size.count'), textOf(n1, 'size.panel.notes_h')]).toEqual(['20', 'Notes (3)']);
-+  });
-+  it('RED (planted): one extra lot row moves details only; one extra note part moves both', () => {
-+    const row = clone(table());
-+    const p1 = ((row.sections as Json[]).find((s) => s.id === 'o1') as Json).parts as Json[];
-+    p1.splice(p1.findIndex((p) => p.role === 'size.panel.ver'), 0, { role: 'size.row.label', brief: 'B9.19', content: 'row.homes' }, { role: 'size.row.value', brief: 'B9.19', pending: 'estimated' });
-+    const a = secOf(buildPage(clone(response()), withPage(row)), 'o1');
-+    expect([textOf(a, 'size.count'), textOf(a, 'size.panel.notes_h')]).toEqual(['22', 'Notes (4)']);
-+    const note = clone(table());
-+    const p2 = ((note.sections as Json[]).find((s) => s.id === 'o1') as Json).parts as Json[];
-+    p2.splice(p2.findIndex((p) => p.role === 'size.panel.all'), 0, { role: 'size.panel.notes', brief: 'B9', content: 'panel.note.storeys', when: 'sheet_o1' });
-+    const b = secOf(buildPage(clone(response()), withPage(note)), 'o1');
-+    expect([textOf(b, 'size.count'), textOf(b, 'size.panel.notes_h')]).toEqual(['22', 'Notes (5)']);
-+  });
-+  it('RED (planted): a fill on a non-content part, a fill that is not count, details or notes, and a fill text with no {count} fail assertPage', () => {
-+    const tree = buildPage(clone(response()), reportCtx);
-+    expect(() => assertPage(tree, reportCtx)).not.toThrow();
-+    const a = clone(table());
-+    ((((a.sections as Json[]).find((s) => s.id === 'o1') as Json).parts as Json[]).find((p) => p.role === 'size.panel.ver') as Json).fill = 'details';
-+    expect(has(problemsOf(() => assertPage(tree, withPage(a))), 'RR-PAGE o1.size.panel.ver: a fill part is a content part')).toBe(true);
-+    const b = clone(table());
-+    ((((b.sections as Json[]).find((s) => s.id === 'o2') as Json).parts as Json[]).find((p) => p.role === 'size.count') as Json).fill = 'rows';
-+    expect(has(problemsOf(() => assertPage(tree, withPage(b))), 'RR-PAGE o2.size.count: fill rows')).toBe(true);
-+    expect(has(problemsOf(() => assertPage(tree, withPage(table(), { ...pageTexts(), 'tile.size.count': 'many' }))), 'RR-CONTENT o1.size.count: the fill text tile.size.count has no {count}')).toBe(true);
-+  });
-+  it('a fast-check property: on generated option sections the chip is the built rows plus the built notes, and the heading the built notes (none at 0)', () => {
-+    fc.assert(fc.property(fc.record({ sheet: fc.boolean(), reason: fc.boolean(), exception: fc.boolean(), width: fc.boolean(), extra: fc.nat({ max: 3 }) }), (g) => {
-+      const t = clone(table());
-+      const ps = ((t.sections as Json[]).find((s) => s.id === 'o2') as Json).parts as Json[];
-+      for (let i = 0; i < g.extra; i += 1) ps.splice(ps.findIndex((p) => p.role === 'size.panel.ver'), 0, { role: 'size.row.label', brief: 'B9.19', content: 'row.homes' }, { role: 'size.row.value', brief: 'B9.19', pending: 'estimated' });
-+      const r = clone(response());
-+      Object.assign(r.flags, { sheet_o2: g.sheet, reason_o2: g.reason, exception_o2: g.exception, width_o2: g.width });
-+      const o2 = secOf(buildPage(r, withPage(t)), 'o2');
-+      const notes = o2.filter((p) => p.role === 'size.panel.notes');
-+      expect(textOf(o2, 'size.count')).toBe(String([...o2.filter((p) => p.role === 'size.row.label'), ...notes].length));
-+      expect(textOf(o2, 'size.panel.notes_h')).toBe(notes.length === 0 ? undefined : `Notes (${String(notes.length)})`);
-+    }), { numRuns: 40 });
-+  });
-+  it('a not-evaluated option (planted implausible lot): the reason note only, rows plus that note; the lot rows and the version line shown, Buildable width the dash', () => {
-+    const r = project({ front_rear_wall_width_m: 8 }, { lot_size_sqm: '10', is_heritage_designated: false, exception_number: '604', resolved_at: '2026-11-11T15:00:00Z', table_version: '4e7ea5d17e90aa' });
-+    expect([r.flags.sheet_o1, r.flags.reason_o1, r.flags.exception_o1, r.flags.width_o2]).toEqual([false, true, false, false]);
-+    const o1 = secOf(buildPage(r, reportCtx), 'o1');
-+    expect(notesOf(o1)).toEqual(['Not yet evaluated']);
-+    expect([rowsOf(o1), textOf(o1, 'size.count'), textOf(o1, 'size.panel.notes_h')]).toEqual([17, '18', 'Notes (1)']);
-+    const v = (k: string): string | undefined => o1.find((p) => p.key === k)?.text;
-+    expect([v('o1.row.heritage'), v('o1.row.buildable_width'), v('o1.size.ver')]).toEqual(['No', '—', 'Calculated 11 Nov 2026 · by-law data version 4e7ea5d1']);
-+  });
-+  it('RED: a not-evaluated option with no worded reason builds no Notes heading and its chip reads 17', () => {
-+    const r = clone(response());
-+    r.not_evaluated = ['o1'];
-+    Object.assign(r.flags, { sheet_o1: false, reason_o1: false, exception_o1: false });
-+    const o1 = secOf(buildPage(r, reportCtx), 'o1');
-+    expect([notesOf(o1), textOf(o1, 'size.count'), o1.some((p) => p.role === 'size.panel.notes_h')]).toEqual([[], '17', false]);
-+  });
-+  it('RED: the producer flags: sheet follows shown_as, exception needs a shown option and a number, width_o2 needs a stored wall width', () => {
-+    const shown = project({ front_rear_wall_width_m: 8 }, { exception_number: '604' });
-+    expect([shown.flags.sheet_o1, shown.flags.sheet_o2, shown.flags.reason_o1, shown.flags.exception_o1, shown.flags.exception_o2, shown.flags.width_o2]).toEqual([true, true, false, true, true, true]);
-+    expect(shown.values['o1.panel.exception']).toBe(exc('604'));
-+    expect(notesOf(secOf(buildPage(shown, reportCtx), 'o2'))[0]).toBe(NARROW);
-+    const plain = project({ front_rear_wall_width_m: null }, { exception_number: '  ' });
-+    expect([plain.flags.exception_o1, plain.flags.width_o2, Object.hasOwn(plain.values, 'o1.panel.exception')]).toEqual([false, false, false]);
-+    expect(notesOf(secOf(buildPage(plain, reportCtx), 'o2'))).toEqual(FIXED); // no stored wall width: no narrowest note on Option 2
-+  });
-+  it('RED (planted): the exception_note rule on another field is refused', () => {
-+    const t = clone(table());
-+    ((((t.sections as Json[]).find((s) => s.id === 'o1') as Json).parts as Json[]).find((p) => p.rule === 'exception_note') as Json).field = 'zoning_holding';
-+    expect(() => pageBindings(t)).toThrow(/the exception_note rule binds the parcels column exception_number only/);
-+  });
-+  it('RED (planted): a panel.note.exception page text with no {number} is refused when the producer loads', async () => {
-+    vi.resetModules();
-+    const real = (await import('../../../scripts/surfaces/_schema/report-presentation.json')).default as unknown as Json;
-+    vi.doMock('../../../scripts/surfaces/_schema/report-presentation.json', () => ({ default: { ...real, page: { ...real.page, 'panel.note.exception': 'This lot is in an exception area.' } } }));
-+    await expect(import('../../lib/report-projection/project')).rejects.toThrow('MF-127: the page text panel.note.exception has no {number}');
-+    vi.doUnmock('../../../scripts/surfaces/_schema/report-presentation.json');
-+    vi.resetModules();
-+  });
-+});
-+
- describe('task-491 the producer sends the stored fitted values in the ruled forms (AC #1, AC #2)', () => {
-   const fitted = (o: Record<string, number | null>): StoredRow[] => [
-     makeStoredScenarioRow({ ...CURRENT_SEED_SHAS }),
-diff --git a/src/tests/surfaces/report-page.ui.test.tsx b/src/tests/surfaces/report-page.ui.test.tsx
-index 74fb9c49c6344535011469620d8a2acad5583bcc..1fd8177bc9c6482db2535ab00f7072de64bdf579 100644
---- a/src/tests/surfaces/report-page.ui.test.tsx
-+++ b/src/tests/surfaces/report-page.ui.test.tsx
-@@ -41,6 +41,8 @@ describe('the v21 page, four layout rows', () => {
-       for (const s of view(target).sections as Json[]) for (const p of s.parts as Json[]) {
-         if (p.role === 'copyright') continue; // MF-91 (RR-0273): the web copyright is the shared footer's "© MaxBLD", not the G4 pending part (the mobile binding keeps it)
-         if (p.role === 'size.count' && p.kind === 'pending') continue; // the notes chip is left out while its count is pending (plan fold F2; listed)
-+        // task-522 (MF-127 commit 2, dated 2026-12-07): the chip is a filled content part now; an expanded row draws no See details button, so no chip (PanelButton).
-+        if (L[target].details === 'expanded' && p.role === 'size.count') continue;
-         if (L[target].details === 'expanded' && TOGGLE_ROLES.includes(p.role)) continue; // expanded rows draw every panel open, so no toggle labels
-         expect(text.includes(p.text), `${s.id} ${p.role}`).toBe(true);
-       }
-@@ -405,3 +407,83 @@ describe('T8 task-518: City lot record and the neighbourhood name in About this
-     });
-   }
- });
-+
-+// task-522 (MF-127 commit 1, dated 2026-12-07; RR-0867 item 3 and RR-0794 as a Reading of draft v3): the Options 1 and 2 size sheet on the web. The sub part
-+// B9.14.1 "(estimated)" is drawn under the Front yard value, in the same row (joined by brief only); the version line is the last text of the sheet before
-+// the hide button; a dash value draws no "(estimated)" (the flag yard_<o> false leaves the part out).
-+describe('task-522 the Options 1 and 2 size sheet rows', () => {
-+  for (const target of TARGETS as string[]) {
-+    it(`${target}: Front yard shows the value then (estimated) in one row, and the version line is the sheet's last text`, () => {
-+      const { container } = mount(target);
-+      const rows = ([...container.querySelectorAll('[data-panel] dl > div')] as HTMLElement[]).filter((d) => d.querySelector('dt')?.textContent === 'Front yard');
-+      expect(rows.length).toBeGreaterThanOrEqual(2);
-+      for (const r of rows.slice(0, 2)) {
-+        const parts = [...r.querySelectorAll('dd [data-part]')].map((e) => [(e as HTMLElement).dataset.part, e.textContent]);
-+        expect(parts).toEqual([['size.row.value', expect.any(String)], ['size.row.sub', '(estimated)']]);
-+      }
-+      expect(container.textContent).not.toContain('Front setback');
-+      const vers = [...container.querySelectorAll('[data-part="size.panel.ver"]')].map((e) => e.textContent);
-+      expect(vers.slice(0, 2)).toEqual(['Calculated 11 Nov 2026 · by-law data version 4e7ea5d1', 'Calculated 11 Nov 2026 · by-law data version 4e7ea5d1']);
-+      for (const v of [...container.querySelectorAll('[data-part="size.panel.ver"]')].slice(0, 2)) {
-+        const next = v.nextElementSibling;
-+        expect(next === null || next.tagName === 'BUTTON').toBe(true);
-+      }
-+    });
-+  }
-+  it('375 px: the sub text is a block under the number (it wraps), and the version line is a plain paragraph that wraps', () => {
-+    const { container } = mount('mobile');
-+    const sub = container.querySelector('[data-part="size.row.sub"]') as HTMLElement;
-+    expect(sub.className).toContain('block');
-+    expect(sub.className).not.toContain('whitespace-nowrap');
-+    const ver = container.querySelector('[data-part="size.panel.ver"]') as HTMLElement;
-+    expect(ver.tagName).toBe('P');
-+    expect(ver.className).not.toContain('whitespace-nowrap');
-+  });
-+  it('a lot with no Front yard value and no version shows the dash alone: no (estimated), the dash on the version line', () => {
-+    const t = structuredClone(tree('web'));
-+    for (const s of t.sections as Json[]) {
-+      if (s.id !== 'o1' && s.id !== 'o2') continue;
-+      s.parts = (s.parts as Json[]).filter((p) => p.role !== 'size.row.sub');
-+      for (const p of s.parts as Json[]) if (p.key === `${s.id}.row.front` || p.key === `${s.id}.size.ver`) p.text = '—';
-+    }
-+    const { container } = render(<ReportPage view={pageViewOf(t, { target: 'web' }, reportCtx) as PageView} footer={FOOTER} />);
-+    expect(container.querySelector('[data-part="size.row.sub"]')).toBeNull();
-+    expect([...container.querySelectorAll('[data-part="size.panel.ver"]')].slice(0, 2).map((e) => e.textContent)).toEqual(['—', '—']);
-+  });
-+});
-+
-+// task-522 (MF-127 commit 2, dated 2026-12-07; RR-0794 and RR-0867 item 3 as a Reading of draft v3 B-current.html:1810 and :1845): the notes are an ordered
-+// list (the browser numbers them) in the v3 order, and every target draws as many sheet rows plus notes as the count says.
-+describe('task-522 commit 2 the Options 1 and 2 notes list and count', () => {
-+  for (const target of TARGETS as string[]) {
-+    it(`${target}: the o1 and o2 notes are an ol with one li per note part, in table order; rows plus notes equal the count`, () => {
-+      const { container } = mount(target);
-+      for (const id of ['o1', 'o2']) {
-+        const s = (view(target).sections as Json[]).find((x) => x.id === id) as Json;
-+        const notes = (s.parts as Json[]).filter((p) => p.role === 'size.panel.notes').map((p) => p.text);
-+        const count = (s.parts as Json[]).find((p) => p.role === 'size.count')?.text;
-+        const panel = container.querySelector(`#${id}-size`) as HTMLElement;
-+        const ol = panel.querySelector('ol') as HTMLElement;
-+        expect([ol.className.includes('list-decimal'), [...ol.querySelectorAll('li')].map((e) => e.textContent)], `${target} ${id}`).toEqual([true, notes]);
-+        expect(String([...panel.querySelectorAll('dl > div'), ...ol.querySelectorAll('li')].length), `${target} ${id}`).toBe(count);
-+      }
-+    });
-+  }
-+  it('RED (planted): with the pending skip removed, the pending Option 3 chip would be asked for and is not drawn', () => {
-+    const { container } = mount('web');
-+    const o3 = (view('web').sections as Json[]).find((x) => x.id === 'o3') as Json;
-+    const chip = (o3.parts as Json[]).find((p) => p.role === 'size.count') as Json;
-+    expect(chip.kind).toBe('pending');
-+    expect(container.querySelector('#o3-size-open [data-part="size.count"], [data-section] a[href="#o3/size"] [data-part="size.count"]')).toBeNull();
-+  });
-+  it('a chip is drawn with its bare number on the collapsed web row; an option with no notes draws no list', () => {
-+    const { container } = mount('web');
-+    const chips = [...container.querySelectorAll('[data-part="size.count"]')].map((e) => e.textContent);
-+    expect(chips.slice(0, 2)).toEqual(['21', '22']);
-+    const t = structuredClone(tree('web'));
-+    for (const s of t.sections as Json[]) if (s.id === 'o1') s.parts = (s.parts as Json[]).filter((p) => p.role !== 'size.panel.notes' && p.role !== 'size.panel.notes_h');
-+    cleanup();
-+    const r = render(<ReportPage view={pageViewOf(t, { target: 'web' }, reportCtx) as PageView} footer={FOOTER} />);
-+    expect((r.container.querySelector('#o1-size') as HTMLElement).querySelector('ol')).toBeNull();
-+  });
-+});
-diff --git a/src/tests/surfaces/report-shell-fields.logic.test.ts b/src/tests/surfaces/report-shell-fields.logic.test.ts
-index add09cf9467638aa574e18e270eb113918b7062d..adf768396b72a98870967c60896672c61f708b20 100644
---- a/src/tests/surfaces/report-shell-fields.logic.test.ts
-+++ b/src/tests/surfaces/report-shell-fields.logic.test.ts
-@@ -115,7 +115,10 @@ describe('S1 the field-table check on the committed shell', () => {
- // false when its lot was never checked is read through its lineage column (null: the dash); the exception number is read as text (plain digits).
- const READ_STORED = fs.readFileSync(path.join(process.cwd(), 'src/lib/report-projection/read-stored.ts'), 'utf8');
- const PARCEL_SQL = (/const PARCEL_SQL = `([^`]*)`/.exec(READ_STORED) ?? [])[1] ?? '';
-+// task-522 (MF-127 commit 1, dated 2026-12-07; the Corner lot lineage guard of card Scope 2): corner lot joins the guarded reads (the through-lot form), ending
-+// the deferral of task-484 and task-489, so a never-enriched lot reads the dash on F7 and on the o1 and o2 size-sheet Corner lot rows. Prior list: four reads.
- const GUARDED_READS = [
-+  'CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_corner_lot END AS is_corner_lot',
-   'CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_through_lot END AS is_through_lot',
-   'CASE WHEN frontage_m IS NULL THEN NULL ELSE is_irregular END AS is_irregular',
-   'CASE WHEN zoning_base_source_id IS NULL THEN NULL ELSE zoning_is_ambiguous END AS zoning_is_ambiguous',
-@@ -137,9 +140,12 @@ describe('task-489 the parcels read of the About this lot rows', () => {
-     expect(PARCEL_SQL.replace(/\s+/g, ' ')).toContain('(SELECT n.name FROM neighbourhoods n WHERE n.id = parcels.neighbourhood_id) AS neighbourhood_name');
-   });
-   it('RED (planted): a bare read of a guarded column, or a bare exception_number, fails the same check', () => {
--    for (const [r, col] of [[GUARDED_READS[0], 'is_through_lot'], [GUARDED_READS[1], 'is_irregular'], [GUARDED_READS[2], 'zoning_is_ambiguous'], [GUARDED_READS[3], 'exception_number']] as const) {
--      const planted = PARCEL_SQL.replace(/\s+/g, ' ').replace(r as string, col);
--      expect(lotReadProblems(planted), col).toEqual([`missing read: ${r as string}`]);
-+    // task-522 (dated 2026-12-07): paired by name, not by index (the corner read is first in GUARDED_READS now).
-+    const byName = (col: string): string => GUARDED_READS.find((g) => g.endsWith(` AS ${col}`)) as string;
-+    for (const col of ['is_corner_lot', 'is_through_lot', 'is_irregular', 'zoning_is_ambiguous', 'exception_number']) {
-+      const r = byName(col);
-+      const planted = PARCEL_SQL.replace(/\s+/g, ' ').replace(r, col);
-+      expect(lotReadProblems(planted), col).toEqual([`missing read: ${r}`]);
-     }
-   });
-   // task-518 (MF-121 commit 1b, dated 2026-12-07; RR-0866): F16 is bound to the stored neighbourhood name (rule text), so F8 (the laneway row, RR-0661 Q3)
-diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
-index 68a5e517661d05cdf00e283c3fe42afd3415d93f..272f000c0aac9b020ae161845994223538ebaf36 100644
---- a/src/tests/surfaces/surface-conformance.logic.test.ts
-+++ b/src/tests/surfaces/surface-conformance.logic.test.ts
-@@ -49,7 +49,11 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
-   // (a div, its label and its rows) adds hand-built elements; re-measured on the changed tree: C-2b 94 -> 97, C-8 181 -> 186; prior pin { C-2b 94, C-8 181 }.
-   // task-518 (dated 2026-12-07; MF-121, plan section 3 "surface-conformance: re-pinned"; RR-0867 item 1): the lot row's source line (F2.1 City lot record,
-   // one T under the row value) adds one hand-built element; re-measured in station run 2 on 8b742cf53: C-8 186 -> 187, C-2b unchanged; prior pin { C-2b 97, C-8 186 }.
--  'src/components/report/ReportPage.tsx': { 'C-2b': 97, 'C-8': 187 },
-+  // task-522 (dated 2026-12-07; MF-127 commit 1, the Front yard (estimated) sub part under the row value, joined by brief): the row value cell of a row with a sub
-+  // part is one dd holding the value and its sub parts; re-measured in the station run on 3284f5054: C-2b 97 -> 98, C-8 187 -> 190; prior pin { C-2b 97, C-8 187 }.
-+  // task-522 (MF-127 commit 2, dated 2026-12-07): the size sheet notes are an ol of li parts (Notes) in place of one p: re-measured in the station run on
-+  // 6b179a7ab: C-8 190 -> 192, C-2b unchanged; prior pin { C-2b 98, C-8 190 }.
-+  'src/components/report/ReportPage.tsx': { 'C-2b': 98, 'C-8': 192 },
-   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
-   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 0, 'C-8': 1 },
- };
 

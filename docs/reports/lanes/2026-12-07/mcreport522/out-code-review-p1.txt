@@ -1,32 +1,30 @@
-◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
-Size bound: 193300 (RR-0920)
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T02:14:41.982Z file_sha256=189dc22cd492c6bc885339f75e9c0ba3976452c39c3aec4e14f67ffc0774bd25 prompt_sha256=5fbe8cf6ded1ba95b0c48efb586600bff3141765bdf4c5b743613211b1ae8116
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+Size bound: 151400 (RR-0922)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-08T13:08:22.073Z file_sha256=1c4e94c090222ccb33b054bf2c76955425c98f44084cdc54dcebc409f12c271e prompt_sha256=096405e1efc9f83663e0548cac5373ca3315d230672fa3ca1dbdcdc0da618785
 🔍 Lens review of docs/reports/lanes/2026-12-07/mcreport522/in-out-code-review-p1.txt (model: deepseek-reasoner)
 
-[deepseek-review] deepseek-reasoner working… reasoning 10549 chars, answer 0 chars, 15s
-[deepseek-review] deepseek-reasoner working… reasoning 22166 chars, answer 0 chars, 30s
-[deepseek-review] deepseek-reasoner working… reasoning 32881 chars, answer 0 chars, 45s
-[deepseek-review] deepseek-reasoner working… reasoning 44255 chars, answer 0 chars, 60s
-[deepseek-review] deepseek-reasoner working… reasoning 55600 chars, answer 0 chars, 75s
-[deepseek-review] deepseek-reasoner working… reasoning 66543 chars, answer 0 chars, 90s
-[deepseek-review] deepseek-reasoner working… reasoning 76920 chars, answer 0 chars, 105s
-[deepseek-review] deepseek-reasoner working… reasoning 89834 chars, answer 0 chars, 120s
-BUG severity=HIGH — mobile/src/components/surfaces/ReportBinding.tsx:208 "    const marker = `${[...all.slice(0, i), p].length}.` as unknown as Ref;" — a plain string is forced into the part-ref type by a double cast, so a Text child that is not a part ref is accepted as one (the binding treats every child ref as a part; the lane's own note 8 says "the one shown text in the binding that is not a part"), and `[...all.slice(0, i), p].length` is exactly `i + 1` built with a throwaway array — fix: widen the node child type with a literal form (or add a lit() helper) and pass `String(i + 1) + '.'`, no cast, no array copy.
+[deepseek-review] deepseek-reasoner working… reasoning 11778 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 24950 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 38545 chars, answer 0 chars, 45s
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx "const at = (t: string[], s: string): number => t.indexOf(s);" — two helpers named `at` with different arities live in one file (this one at module scope, plus `const at = (s: string): number => t.indexOf(s);` inside the first describe), so the two call forms are easy to swap and a single-argument call would type-check against the wrong one — rename the module helper (for example `indexOfIn`) and declare it above the describes that use it — one-line fix, no behaviour change.
 
-DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx:92 "  const ofBrief = (b: string) => (i: number): boolean => { const vb = String(s.parts[i]!.brief); return vb === b || vb.startsWith(`${b}.`); };" — the predicate was moved out of groupRows and lost the why comment that sat directly above it there, "// vi and si come from at(), which only returns indexes of s.parts, so the part exists (§2.3 why)." — rationale: the file's non-null assertion ceiling is check-pinned, so the new `!` needs the same one-line note; comment only.
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx "expect(t[at('Front yard') + 2]).toBe('(estimated)');" — `indexOf` returns -1 for a missing label, so a renamed or unplaced part makes the assertion read `t[1]` instead of failing on the missing row, and the ordering guarantees of this test weaken silently — assert the index first (`expect(at('Front yard')).toBeGreaterThan(-1)`) or make `at` throw on -1 for every call in this block.
 
-DEFER severity=NIT — mobile/src/components/surfaces/ReportBinding.tsx:272 "    ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue, L.row, { role: 'size.row.sub', col: L.factValueCol, cls: L.rowSub })," — the 7th argument repeats the `row` argument (L.row), so `firstRow` is passed for nothing — rationale: drop it and let the default `firstRow = row` stand.
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx "if (s) s.parts = f(s.parts);" — `withO1` silently returns the untouched view when the `o1` section is not found, so both commit 2 tests (the `not.toThrow()` totality test and the no-Notes test) pass vacuously after a section id rename — throw when the section is absent so the fixture drift fails loudly.
 
-DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx:504 "    expect(list.findAll((n) => n.props.role === 'listitem' && typeof n.type !== 'string').length).toBeGreaterThanOrEqual(4);" — the v21 o1 sheet has exactly four note parts ("Notes (4)"), so a `>=` bound lets a note row drawn twice (or a fifth stray listitem) pass — fix: `toBe(4)`.
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx "ps.flatMap((p) => (p.role === 'size.panel.notes' ? [p, { ...p }] : [p]))" — the clone keeps the note part's key and brief, so a placement that only handled the first note part by key would still place both and this test could not fail for the reason its title gives ("not the first only") — give the clone a distinct key/brief, or add a note part with new identity.
 
-REJECT — docs/reference/maxbld-report-v2-schema.md "125 gaps, 74 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 154 rows." — the sentence looks like the numbers do not sum (125 + 74 + 51 + 6 + 23) — they do: 74 + 51 = 125 gaps, and 125 + 6 + 23 = 154 rows, matching the previous line's own arithmetic (90 + 49 = 139, 139 + 6 + 23 = 168).
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx "const x = n as PropsNode;" — the unchecked cast asserts `children` is an array right before `(x.children as unknown[]).flatMap(...)`, so a node without an array `children` throws a bare TypeError inside the LOCK test instead of a readable failure — guard with `Array.isArray(x.children)` before recursing.
 
-VERDICT: FAIL on code correctness
-Top 3 defects (if FAIL):
-- The note list marker is a plain string cast with `as unknown as Ref`, bypassing the part-ref type with no runtime or compile-time guard.
-- The marker expression `[...all.slice(0, i), p].length` is a throwaway array that computes `i + 1`, obscuring the value it renders.
-- The new listitem assertion uses `toBeGreaterThanOrEqual(4)`, so a duplicated note row would not be caught.
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx "const texts = (id: string): string[] => within(screen.getByTestId(id)).getAllByText(/.+/).map((t) => String(t.props.children));" — the identical helper is declared twice (once per describe), and `String(t.props.children)` joins array children with commas, so a Text whose children are `['1.', <note>]` reads as `"1.,[object Object]"` and the alternating marker/note pins can only ever fail, never describe the real tree — lift one shared helper that flattens string children.
+
+DEFER severity=LOW — docs/reference/maxbld-report-v2-schema.md "no by-law results row sends no value" — the row covers only the missing-row case, while the register note rules that "either absent sends no value (the dash)", so a reader building from the reference would emit a line when `table_version` is null on an existing row — state both absences in the row, as FE-64's dated note does.
+
+REJECT — mobile/__tests__/reportPage.behaviour.test.tsx "expect(t[at(t, 'Front yard') + 3]).toBe('Rear setback');" — `at` is used inside a describe that sits above its `const` declaration, which looks like a temporal dead zone hazard — the `it` callbacks only run after module evaluation, so `at` is initialised by then and the test is correct.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): not applicable, all findings are defer-only test-robustness items.
 
 ---
-⏱  132449ms (132.4s)
-📊 Tokens — total: 84379, input: 56627, output: 27752, reasoning: 26961
+⏱  49307ms (49.3s)
+📊 Tokens — total: 55413, input: 43982, output: 11431, reasoning: 10506
