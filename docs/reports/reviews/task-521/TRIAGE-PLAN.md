@@ -33,7 +33,7 @@ plan-compliance-plan-protocol#4 folded:"Search quoted: MORNING-DECISIONS.md sear
 plan-compliance-plan-protocol#5 folded:"the same with src/tests/surfaces/report-page.ui.test.tsx, src/tests/report-schema.logic.test.ts"
 plan-compliance-plan-protocol#6 folded:"the host cases of fold F6 (Description scope 5)"
 plan-compliance-surface-136#1 folded:"It labels that reading as the lane's, not an operator word."
-plan-compliance-surface-136#5 folded:"The look names the report tokens: bg-report-card, shadow-report-card"
+plan-compliance-surface-136#3 folded:"from the mobile folder, npx jest __tests__/reportPage.behaviour.test.tsx --ci"
 plan-engineering-eng-all#1 folded:"Standards 10.2: the scripts/ files edited are the report surface single-source declaration"
 plan-engineering-eng-all#2 folded:"their green is the same two commands after C1, then the station"
 plan-engineering-eng-all#4 folded:"a dated exception recorded on the card"
