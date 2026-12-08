@@ -471,3 +471,47 @@ describe('task-522 the Options 1 and 2 size sheet rows (phone)', () => {
   });
 });
 const at = (t: string[], s: string): number => t.indexOf(s);
+
+// task-522 (MF-127 commit 2, dated 2026-12-07; RR-0794 and RR-0867 item 3 as a Reading of draft v3 B-current.html:1810 and :1845): the size sheet notes on
+// the phone are a numbered list (markers 1. to N., in the v3 order; the list role and the listitem role), the chip reads the bare count, and a closed panel
+// marks every note part (the totality walk).
+describe('task-522 commit 2 the Options 1 and 2 notes and count (phone)', () => {
+  const texts = (id: string): string[] => within(screen.getByTestId(id)).getAllByText(/.+/).map((t) => String(t.props.children));
+  const withO1 = (f: (ps: PageView['sections'][number]['parts']) => PageView['sections'][number]['parts']): PageView => {
+    const v = structuredClone(view('page_v21'));
+    const s = v.sections.find((x) => x.id === 'o1');
+    if (s) s.parts = f(s.parts);
+    return v;
+  };
+  it('the open o2 sheet: Notes (5), then markers 1. to 5. each before its note, in the v3 order; the chip reads 22', () => {
+    show('page_v21');
+    expect(texts('report-o2-size-open')).toContain('22');
+    fireEvent.press(screen.getByTestId('report-o2-size-open'));
+    const t = texts('report-o2-size-notes');
+    expect(t.filter((x, i) => i % 2 === 0)).toEqual(['1.', '2.', '3.', '4.', '5.']);
+    expect(t.filter((x, i) => i % 2 === 1)).toEqual([
+      'The front and rear walls are taken at the narrowest width of the lot.', 'The front yard depth is estimated; a survey confirms it.',
+      'The house is worked out as a simple box on the lot.', 'Storeys are counted from the height and a minimum ceiling height.',
+      'This lot is in zoning exception area x604; some of its rules may replace the base rules.',
+    ]);
+    expect(texts('report-o2-size-panel')).toContain('Notes (5)');
+  });
+  it('the notes container carries the role list and each note row the role listitem', () => {
+    show('page_v21');
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    const list = screen.getByTestId('report-o1-size-notes');
+    expect(list.props.role).toBe('list');
+    expect(list.findAll((n) => n.props.role === 'listitem' && typeof n.type !== 'string').length).toBeGreaterThanOrEqual(4);
+  });
+  it('RED: a closed panel with two notes builds without throwing (every note part is marked, not the first only)', () => {
+    const v = withO1((ps) => ps.flatMap((p) => (p.role === 'size.panel.notes' ? [p, { ...p }] : [p])));
+    expect(() => render(<ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />)).not.toThrow();
+  });
+  it('a not-evaluated option with no worded reason marks no Notes heading and draws no notes list', () => {
+    const v = withO1((ps) => ps.filter((p) => p.role !== 'size.panel.notes' && p.role !== 'size.panel.notes_h'));
+    render(<ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    expect(texts('report-o1-size-panel').some((x) => x.startsWith('Notes ('))).toBe(false);
+    expect(screen.queryByTestId('report-o1-size-notes')).toBeNull();
+  });
+});

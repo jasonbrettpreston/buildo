@@ -179,6 +179,14 @@ describe('FE-05 RED: one planted source per ban', () => {
     expect(found.map((f) => f.rule)).toContain('operator');
     expect(found.length).toBeGreaterThan(0);
   });
+  // task-522 (MF-127 commit 2, dated 2026-12-07; regression#1): the option fill counts the joined list's length (the FE-05 form); rows + notes is refused.
+  it('a copy of the REAL core.ts whose option fill adds the rows and the notes (labels.length + notes.length) is reported', () => {
+    const real = fs.readFileSync(path.join(ROOT, 'src/lib/surfaces/report/core.ts'), 'utf8');
+    const planted3 = real.replace('details: [...labels, ...notes].length', 'details: labels.length + notes.length');
+    expect(planted3).not.toBe(real); // dead-man: the edit really changed the text
+    expect(scanSource(real, 'src/lib/surfaces/report/core.ts')).toEqual([]);
+    expect(scanSource(planted3, 'src/lib/surfaces/report/core.ts').map((x) => x.rule)).toContain('operator');
+  });
 });
 
 describe('FE-05 negative controls: allowed forms pass', () => {

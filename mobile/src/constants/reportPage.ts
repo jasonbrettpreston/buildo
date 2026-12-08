@@ -144,7 +144,10 @@ export const REPORT_PAGE_LAYOUT = {
   panelH: 'my-[4px] text-[14px] leading-[20px] font-semibold text-report-muted',
   panelP: 'mb-[4px] text-[14px] leading-[20px] font-normal text-report-muted',
   panelH5: 'mb-2 mt-4 text-[13px] leading-[18px] font-semibold uppercase tracking-wider text-report-soft',
-  panelNotes: 'text-[14px] leading-[20px] font-normal text-report-ink',
+  // task-522 (MF-127 commit 2): a numbered note row of the size sheet (the marker, then the note text, which takes the rest of the row and wraps).
+  panelNotes: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
+  noteRow: 'flex-row items-start gap-[6px] py-[2px]',
+  noteMarker: 'text-[14px] leading-[20px] font-normal text-report-ink tabular-nums',
   panelNote: 'mb-[8px] text-[13px] leading-[18px] font-normal text-report-quiet',
   panelVer: 'mt-[10px] text-[13px] leading-[18px] font-normal text-report-soft',
   row: 'flex-row justify-between gap-[12px] border-b border-report-line py-[8px]',

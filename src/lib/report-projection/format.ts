@@ -114,3 +114,15 @@ export function versionLine(resolvedAt: unknown, hex: unknown, text: string, dmy
   const version = hex.slice(0, VERSION_HEX);
   return text.replace('{date}', () => date).replace('{version}', () => version);
 }
+
+/** task-522 (MF-127 commit 2; RR-0794: draft v3 B-current.html:1810 and :1845 draw the exception note; the v3 wording is the default pending RR-0742
+ *  item 3): the page rule of the size sheet's exception note. It binds the parcels field exception_number only (project.ts pageBindings); the producer
+ *  fills the page text panel.note.exception with the lot's exception number as stored (the F13 value, plain digits). */
+export const EXCEPTION_NOTE_RULE = 'exception_note';
+/** task-522 (pure): the exception note from the lot's exception number (text, as read: exception_number::text) and the page text, or null when the
+ *  number is absent or blank (no value is sent: the note is left out by its flag). {number} is the number as stored, trimmed. */
+export function exceptionNote(number: unknown, text: string): string | null {
+  if (typeof number !== 'string' || number.trim() === '') return null;
+  const n = number.trim();
+  return text.replace('{number}', () => n);
+}

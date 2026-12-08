@@ -1,0 +1,37 @@
+task-522 commit 2 RED: a commit attempt with only the seven test files and the card staged, at parent 571a7a02f, the code, the generated files and the fixtures set aside (the lane tool aside.mjs); the tests are type-clean at the parent, so the pre-commit typecheck passed and the related run itself refused the commit (exit 1): 24 tests failed in 6 files, 404 passed.
+The mobile behaviour file (mobile/__tests__/reportPage.behaviour.test.tsx) did not run in this attempt (the hook stopped at the root run): its red is UNVERIFIED.
+The failing tests (the FAIL lines of the hook output):
+ACCURATE: FAIL (complete 1612 / in_scope 4123; pending 2511 (phase1 0 / phase2 2511; stale 0); failed 0; draft_failures unknown; disagreements unknown; disclosed_defects 162; gates pass 9 / run 9 / to
+FAIL  src/tests/admin-report-preview-live.logic.test.ts > F: the FE-05 server formatter (outside the no-maths directories) > the page rules, the text rules, reason_text and data_date are exactly the r
+FAIL  src/tests/customer-report-read.logic.test.ts > T4 current: the page the renderer takes, with hand-written values > returns exactly the expected response
+FAIL  src/tests/customer-report-read.logic.test.ts > T5 gated: a gated lot is the deliberate all-not-evaluated page, not a miss > returns the page with every option not evaluated and no number
+FAIL  src/tests/customer-report-read.logic.test.ts > T5b gated with stored rows that are stale or absent: still no option number (review r2 finding 2) > no record row on a gated lot serves the same pa
+FAIL  src/tests/customer-report-read.logic.test.ts > T7 the route: the real lookup route over the real read module > a current lot: 200, the page is the mobile view of the stored page, and the log say
+FAIL  src/tests/customer-report-read.logic.test.ts > T7 the route: the real lookup route over the real read module > a stale lot computes and stores (LOAD.1, ST.P1): 200, the page is the mobile view o
+FAIL  src/tests/report-schema.logic.test.ts > E-GAP the Report gaps by section table > the schema page holds the section, its count line and 154 rows; the face Sides rows read task-520 and no row read
+FAIL  src/tests/surfaces/report-no-maths.logic.test.ts > FE-05 RED: one planted source per ban > a copy of the REAL core.ts whose option fill adds the rows and the notes (labels.length + notes.length)
+FAIL  src/tests/surfaces/report-page.logic.test.ts > task-522 commit 2 the Options 1 and 2 notes and counts > a fast-check property: on generated option sections the chip is the built rows plus the bu
+FAIL  src/tests/surfaces/report-page.logic.test.ts > task-522 commit 2 the Options 1 and 2 notes and counts > a not-evaluated option (planted implausible lot): the reason note only, rows plus that not
+FAIL  src/tests/surfaces/report-page.logic.test.ts > task-522 commit 2 the Options 1 and 2 notes and counts > RED (planted): a fill on a non-content part, a fill that is not count, details or notes, a
+FAIL  src/tests/surfaces/report-page.logic.test.ts > task-522 commit 2 the Options 1 and 2 notes and counts > RED (planted): a panel.note.exception page text with no {number} is refused when the produ
+FAIL  src/tests/surfaces/report-page.logic.test.ts > task-522 commit 2 the Options 1 and 2 notes and counts > RED (planted): one extra lot row moves details only; one extra note part moves both
+FAIL  src/tests/surfaces/report-page.logic.test.ts > task-522 commit 2 the Options 1 and 2 notes and counts > RED (planted): the exception_note rule on another field is refused
+FAIL  src/tests/surfaces/report-page.logic.test.ts > task-522 commit 2 the Options 1 and 2 notes and counts > RED: a not-evaluated option with no worded reason builds no Notes heading and its chip rea
+FAIL  src/tests/surfaces/report-page.logic.test.ts > task-522 commit 2 the Options 1 and 2 notes and counts > RED: the producer flags: sheet follows shown_as, exception needs a shown option and a numb
+FAIL  src/tests/surfaces/report-page.logic.test.ts > task-522 commit 2 the Options 1 and 2 notes and counts > the fill over the committed o1 and o2 sections: 17 rows; the chip 21 and Notes (4) with an
+FAIL  src/tests/surfaces/report-page.logic.test.ts > task-522 commit 2 the Options 1 and 2 notes and counts > the page texts: the fixed notes, the narrowest and exception notes, Notes ({count}) and th
+FAIL  src/tests/surfaces/report-page.logic.test.ts > task-522 commit 2 the Options 1 and 2 notes and counts > the table: the notes in the v3 order on both options; the chip and the heading are content
+FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-522 commit 2 the Options 1 and 2 notes list and count > a chip is drawn with its bare number on the collapsed web row; an option with no notes d
+FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-522 commit 2 the Options 1 and 2 notes list and count > admin: the o1 and o2 notes are an ol with one li per note part, in table order; rows plu
+FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-522 commit 2 the Options 1 and 2 notes list and count > mobile: the o1 and o2 notes are an ol with one li per note part, in table order; rows pl
+FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-522 commit 2 the Options 1 and 2 notes list and count > pdf: the o1 and o2 notes are an ol with one li per note part, in table order; rows plus 
+FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-522 commit 2 the Options 1 and 2 notes list and count > web: the o1 and o2 notes are an ol with one li per note part, in table order; rows plus 
+report-fields current (0 rendered fields); gates FAIL (report-only): RF-4, RF-7, RF-9
+UNDERSTANDABLE: FAIL (complete 1612 / in_scope 4123; pending 2511 (phase1 0 / phase2 2511; stale 0); failed 0; draft_failures unknown; disagreements unknown; disclosed_defects 162; gates pass 9 / run 
+Last lines:
+
+ Test Files  6 failed (6)
+      Tests  24 failed | 404 passed (428)
+   Start at  19:35:23
+   Duration  6.45s (transform 77ms, setup 40ms, collect 874ms, tests 5.68s, environment 206ms, prepare 124ms)
+

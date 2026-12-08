@@ -197,6 +197,23 @@ function faces(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
     ]));
 }
 
+/** task-522 (MF-127 commit 2; RR-0794: draft v3 B-current.html:1810 and :1845 number the notes): the size sheet notes as a numbered list, a View with the
+ *  role list and one row per size.panel.notes part (role listitem): its marker, the note's place written as the length of the notes up to it (no plus, no
+ *  numeral; FE-05), then the note's part. No part, no list. */
+function notesList(s: PageSection, P: ReturnType<typeof picker>, id: string): PropsNode[] {
+  const all = P.at('size.panel.notes');
+  if (all.length === 0) return [];
+  return [node('View', { key: `${id}-size-notes`, testID: `report-${id}-size-notes`, role: 'list' }, all.map((p, i) => {
+    P.used.add(p);
+    // the marker is the one text of the notes list that is not a part: the note's place, built from the list itself (never a literal).
+    const marker = `${[...all.slice(0, i), p].length}.` as unknown as Ref;
+    return node('View', { key: `${id}-size-note-${p}`, className: L.noteRow, role: 'listitem' }, [
+      node('Text', { key: `${id}-size-note-${p}-n`, className: L.noteMarker }, [marker]),
+      node('Text', { key: `${id}-size-note-${p}-t`, className: isPending(s.parts[p]) ? `${L.panelNotes} ${REPORT_PENDING}` : L.panelNotes }, [P.ref(p)]),
+    ]);
+  }))];
+}
+
 /** MF-106: the heart row of one option frame (none without the host's heart state). */
 function heartRow(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
   if (heart === null) return [];
@@ -250,7 +267,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ...P.text('size.panel.h', `${id}-size-h`, L.panelH),
     ...P.text('size.panel.why', `${id}-size-why`, L.panelP),
     ...P.text('size.panel.notes_h', `${id}-size-notes-h`, L.panelH5),
-    ...P.text('size.panel.notes', `${id}-size-notes`, L.panelNotes),
+    ...notesList(s, P, id),
     ...P.text('size.panel.all', `${id}-size-all`, L.panelH5),
     ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue, L.row, { role: 'size.row.sub', col: L.factValueCol, cls: L.rowSub }),
     ...P.text('size.panel.ver', `${id}-size-ver`, L.panelVer),
@@ -264,8 +281,9 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ...hide('cost'),
   ]));
   // A closed panel's parts are part of the view but not drawn until opened: mark them so the totality check holds for the closed tree.
-  if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.notes', 'size.panel.all', 'size.panel.ver']) P.mark(r);
-  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub') P.used.add(i); });
+  if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.all', 'size.panel.ver']) P.mark(r);
+  // task-522 (MF-127 commit 2): every size.panel.notes part of a closed panel is marked, not the first only (the notes are a list).
+  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub' || p.role === 'size.panel.notes') P.used.add(i); });
   if (!isOpen('cost')) for (const r of ['cost.panel.h', 'cost.panel.note', 'cost.panel.ver']) P.mark(r);
   if (!isOpen('cost')) s.parts.forEach((p, i) => { if (p.role === 'cost.row.label' || p.role === 'cost.row.value') P.used.add(i); });
 

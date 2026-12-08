@@ -419,6 +419,11 @@ export interface PageTree { page: string; sections: PageSection[] }
 export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage> }
 
 const AD_KIND_SECTION = 'ad';
+/** task-522 (MF-127 commit 2; FE-41 and FE-34 dated notes): the fills a content part may name: count (the summary's drawn options), details and notes
+ *  (an option section's built size.row.label and size.panel.notes parts); each fill text holds {count}. */
+const FILLS = ['count', 'details', 'notes'];
+const FILL_ROW = 'size.row.label';
+const FILL_NOTE = 'size.panel.notes';
 const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings'];
 
 // MF-83 group 2 (FE-42): the lot-view drawing, built by the server in a fixed 0..1000 frame. The client draws coordinates and does no geometry (Rule 16). The state is
@@ -560,6 +565,27 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
   };
   const hidden = listOf('hidden');
   const notEvaluated = listOf('not_evaluated');
+  // task-522 (MF-127 commit 2; RR-0867 item 3 Reading, RR-0794: draft v3 draws the chip and the Notes heading): the fill mechanism widened to the option
+  // sections, per section, from its BUILT parts: notes is the list of its size.panel.notes parts, labels the list of its size.row.label parts (a dash row
+  // is counted: its label is built; a sub part is not a row); fill notes is the notes list's length, fill details the length of the two lists joined. A
+  // fill notes part with a count of 0 is left out (no "Notes (0)" heading).
+  for (const b of built) {
+    const [t, x] = b;
+    if (t.kind !== 'option' || !x) continue;
+    const tp = t.parts as Json[];
+    const xs = x.parts as Json[];
+    const notes = xs.filter((p) => p.role === FILL_NOTE);
+    const labels = xs.filter((p) => p.role === FILL_ROW);
+    const counts: Record<string, number> = { notes: notes.length, details: [...labels, ...notes].length };
+    b[1] = { ...x, parts: xs.flatMap((p): Json[] => {
+      const spec = tp.find((q) => q.role === p.role && q.content !== undefined && q.content === p.content && q.fill !== undefined);
+      if (!spec) return [p];
+      const c = counts[spec.fill];
+      if (c === undefined) { out.push(`RR-PAGE ${String(t.id)}.${String(p.role)}: fill ${String(spec.fill)} is not an option fill`); return [p]; }
+      if (spec.fill === 'notes' && c === 0) return [];
+      return [{ ...p, text: String(p.text).replace('{count}', String(c)) }];
+    }) };
+  }
   // MF-83 (FE-41): the summary is resolved here, from the BUILT option parts (never a copied value, FE-18). A hidden or undrawn option has no item; a not-evaluated
   // option shows the table's `ne` content text instead of a size, or no part when `ne` is false (FE-06); the `{count}` of a `fill: count` part is the number of items.
   const drawn = new Map<string, Json>(built.flatMap(([t, x]) => (t.kind === 'option' && x && !hidden.includes(t.id) ? [[String(t.id), x] as [string, Json]] : [])));
@@ -626,6 +652,14 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
   const pend = new Set(Object.values(T.pending_texts ?? {}).map((k) => texts[k as string]));
   const fields = fieldsOf(ctx.decl);
   const ad = ctx.adContract;
+  // task-522 (MF-127 commit 2): a table part with a fill is a content part, its fill is one of FILLS and its page text holds {count}.
+  for (const ts of (Array.isArray(T.sections) ? T.sections : []) as Json[]) for (const p of (Array.isArray(ts?.parts) ? ts.parts : []) as Json[]) {
+    if (p?.fill === undefined) continue;
+    const at = `${String(ts.id)}.${String(p.role)}`;
+    if (p.content === undefined) out.push(`RR-PAGE ${at}: a fill part is a content part`);
+    if (!FILLS.includes(p.fill)) out.push(`RR-PAGE ${at}: fill ${String(p.fill)} is not one of ${FILLS.join(', ')}`);
+    else if (p.content !== undefined && !String(texts[p.content] ?? '').includes('{count}')) out.push(`RR-CONTENT ${at}: the fill text ${String(p.content)} has no {count}`);
+  }
   for (const s of (Array.isArray(tree?.sections) ? tree.sections : []) as Json[]) {
     const vocab: unknown = T.kinds?.[s?.kind];
     if (s?.kind === AD_KIND_SECTION) {

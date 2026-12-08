@@ -50,9 +50,9 @@
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
-      "scripts/surfaces/_schema/report-presentation.json": "f212e532163f3b1d",
+      "scripts/surfaces/_schema/report-presentation.json": "ff780e4ad9939283",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "60990d02c219d7bf"
+      "scripts/surfaces/_schema/report-v2.decl.json": "5da1582756803c5b"
     }
   }
 }

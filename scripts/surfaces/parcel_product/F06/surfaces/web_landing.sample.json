@@ -45,9 +45,6 @@
       "unit.badge": "High",
       "unit.sub": "Av. size per unit (incl. basement)",
       "tag": "Most space",
-      "size.count": "5 notes",
-      "size.panel.notes_h": "5 notes",
-      "size.panel.notes": "Setbacks are measured from the lot lines; height is measured to the top of the roof.",
       "size.panel.ver": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1",
       "size.row.value#B9.6": "Yes",
       "size.row.value#B9.8": "Flat",
@@ -147,7 +144,10 @@
           "cost.row.value#B10.3": "4,137 sq ft",
           "bigger.answer": "Up to 4,560 sq ft with a minor variance.",
           "size.panel.ver": "Checked against Zoning By-law 569-2013, November 2026.",
-          "cost.sub": "(estimate)"
+          "cost.sub": "(estimate)",
+          "size.count": "5 notes",
+          "size.panel.notes_h": "5 notes",
+          "size.panel.notes": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
         }
       },
       {
@@ -300,7 +300,10 @@
           "cost.row.value#B10.3": "5,420 sq ft",
           "bigger.answer": "Up to 5,900 sq ft with a minor variance.",
           "size.panel.ver": "Checked against Zoning By-law 569-2013, November 2026.",
-          "cost.sub": "(estimate)"
+          "cost.sub": "(estimate)",
+          "size.count": "5 notes",
+          "size.panel.notes_h": "5 notes",
+          "size.panel.notes": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
         }
       }
     ],
@@ -379,7 +382,14 @@
       "nbr_read_o7": true,
       "nbr_unread_o7": false,
       "yard_o1": false,
-      "yard_o2": true
+      "yard_o2": true,
+      "sheet_o1": false,
+      "sheet_o2": true,
+      "reason_o1": false,
+      "reason_o2": false,
+      "exception_o1": false,
+      "exception_o2": false,
+      "width_o2": true
     }
   },
   "rendered_tree": {
@@ -972,7 +982,8 @@
             "role": "size.count",
             "brief": "B6",
             "kind": "content",
-            "text": "5 notes"
+            "content": "tile.size.count",
+            "text": "17"
           },
           {
             "role": "cost.badge",
@@ -1026,18 +1037,6 @@
             "kind": "content",
             "content": "panel.settings_note",
             "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
-          },
-          {
-            "role": "size.panel.notes_h",
-            "brief": "B9",
-            "kind": "content",
-            "text": "5 notes"
-          },
-          {
-            "role": "size.panel.notes",
-            "brief": "B9",
-            "kind": "content",
-            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
           },
           {
             "role": "size.panel.all",
@@ -1682,7 +1681,8 @@
             "role": "size.count",
             "brief": "B6",
             "kind": "content",
-            "text": "5 notes"
+            "content": "tile.size.count",
+            "text": "21"
           },
           {
             "role": "cost.badge",
@@ -1741,13 +1741,36 @@
             "role": "size.panel.notes_h",
             "brief": "B9",
             "kind": "content",
-            "text": "5 notes"
+            "content": "panel.notes_h",
+            "text": "Notes (4)"
           },
           {
             "role": "size.panel.notes",
             "brief": "B9",
             "kind": "content",
-            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
+            "content": "panel.note.narrowest",
+            "text": "The front and rear walls are taken at the narrowest width of the lot."
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.front_estimated",
+            "text": "The front yard depth is estimated; a survey confirms it."
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.simple_box",
+            "text": "The house is worked out as a simple box on the lot."
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.storeys",
+            "text": "Storeys are counted from the height and a minimum ceiling height."
           },
           {
             "role": "size.panel.all",
@@ -2866,7 +2889,8 @@
             "role": "size.count",
             "brief": "B6",
             "kind": "content",
-            "text": "5 notes"
+            "content": "tile.size.count",
+            "text": "17"
           },
           {
             "role": "cost.badge",
@@ -2920,18 +2944,6 @@
             "kind": "content",
             "content": "panel.settings_note",
             "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
-          },
-          {
-            "role": "size.panel.notes_h",
-            "brief": "B9",
-            "kind": "content",
-            "text": "5 notes"
-          },
-          {
-            "role": "size.panel.notes",
-            "brief": "B9",
-            "kind": "content",
-            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
           },
           {
             "role": "size.panel.all",
@@ -3555,7 +3567,8 @@
             "role": "size.count",
             "brief": "B6",
             "kind": "content",
-            "text": "5 notes"
+            "content": "tile.size.count",
+            "text": "17"
           },
           {
             "role": "cost.badge",
@@ -3609,18 +3622,6 @@
             "kind": "content",
             "content": "panel.settings_note",
             "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
-          },
-          {
-            "role": "size.panel.notes_h",
-            "brief": "B9",
-            "kind": "content",
-            "text": "5 notes"
-          },
-          {
-            "role": "size.panel.notes",
-            "brief": "B9",
-            "kind": "content",
-            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
           },
           {
             "role": "size.panel.all",
@@ -4244,7 +4245,8 @@
             "role": "size.count",
             "brief": "B6",
             "kind": "content",
-            "text": "5 notes"
+            "content": "tile.size.count",
+            "text": "17"
           },
           {
             "role": "cost.badge",
@@ -4298,18 +4300,6 @@
             "kind": "content",
             "content": "panel.settings_note",
             "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
-          },
-          {
-            "role": "size.panel.notes_h",
-            "brief": "B9",
-            "kind": "content",
-            "text": "5 notes"
-          },
-          {
-            "role": "size.panel.notes",
-            "brief": "B9",
-            "kind": "content",
-            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
           },
           {
             "role": "size.panel.all",
@@ -4933,7 +4923,8 @@
             "role": "size.count",
             "brief": "B6",
             "kind": "content",
-            "text": "5 notes"
+            "content": "tile.size.count",
+            "text": "17"
           },
           {
             "role": "cost.badge",
@@ -4987,18 +4978,6 @@
             "kind": "content",
             "content": "panel.settings_note",
             "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
-          },
-          {
-            "role": "size.panel.notes_h",
-            "brief": "B9",
-            "kind": "content",
-            "text": "5 notes"
-          },
-          {
-            "role": "size.panel.notes",
-            "brief": "B9",
-            "kind": "content",
-            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
           },
           {
             "role": "size.panel.all",
@@ -6153,14 +6132,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "4037581d0b4582c9",
+    "response_fixture": "e2ed4b2c3c5154df",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
-      "scripts/surfaces/_schema/report-presentation.json": "f212e532163f3b1d",
+      "scripts/surfaces/_schema/report-presentation.json": "ff780e4ad9939283",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "60990d02c219d7bf",
-      "scripts/surfaces/_schema/report-page.json": "abe787390360fb27",
+      "scripts/surfaces/_schema/report-v2.decl.json": "5da1582756803c5b",
+      "scripts/surfaces/_schema/report-page.json": "b0dea5f089c4748e",
       "scripts/surfaces/_schema/report-page.schema.json": "5505454beea950e9"
     }
   }

@@ -41,7 +41,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
 
-129 gaps, 80 with a task, 49 NO TASK, 6 task-132 retirements and 23 not a gap, over 158 rows.
+125 gaps, 74 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 154 rows.
 
 | Section | Element | Waiting on | Task |
 |---|---|---|---|
@@ -50,11 +50,9 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | summary | Phone options sheet | Phone options sheet: the 8 Possibilities sheet with Close on the phone; not in the page table (hand-walked) | task-521 |
 | options | picture and its caption | picture and its caption: the reused MF-38 figure (src/components/report/ReportView.tsx Picture) inside the option picture box, caption in report-soft (operator 2026-11-11 "y to all as built", MF-38 ruling; WCAG 2.1 SC 1.4.3). The image item is the declared field card_image (content:illustrations; caption from content.illustrations.caption_default "Illustrative — not this lot", which replaces the v21 "Illustration" chip and closes brief v4 open item 5) with a URL from the server read that signs image URLs (MF-44 / MF-22), owed; until then the ruled empty state: no figure and no caption (MF-38: empty is nothing) | task-485, task-502 |
 | o1 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-520 |
-| o1 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-522 |
 | o1 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (not a gap: v3 draws no such row) |
 | o1 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
 | o1 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (not a gap: v3 draws no such row) |
-| o1 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-522 |
 | o1 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o1 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o1 | Side setbacks | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | NO TASK (not a gap: v3 draws Sides on the face only) |
@@ -75,15 +73,13 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o1 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
 | o1 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
 | o1 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-520 |
-| o1 | Size sheet notes | Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part) | task-522 |
+| o1 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound | NO TASK (no stored field holds the floor-area limit sentence) |
 | o1 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
 | o1 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
 | o2 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-520 |
-| o2 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-522 |
 | o2 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (not a gap: v3 draws no such row) |
 | o2 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (data: task-214) |
 | o2 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (not a gap: v3 draws no such row) |
-| o2 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-522 |
 | o2 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o2 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o2 | Side setbacks | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | NO TASK (not a gap: v3 draws Sides on the face only) |
@@ -103,7 +99,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o2 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-485 |
 | o2 | Side picture | Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures) | task-485 |
 | o2 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-520 |
-| o2 | Size sheet notes | Size sheet notes: v3 draws five note texts; the page binds one part to permitted, which cannot show five notes (a fix owed on a bound part) | task-522 |
+| o2 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound | NO TASK (no stored field holds the floor-area limit sentence) |
 | o2 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2) | NO TASK (no confidence stored, RR-0868 OP-2) |
 | o2 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | NO TASK (wording, open item 19) |
 | o2 | Project strip | Project strip: Most recent, Swipe and the project mini cards; coa_applications rows are stored and not read by the page | task-519 |

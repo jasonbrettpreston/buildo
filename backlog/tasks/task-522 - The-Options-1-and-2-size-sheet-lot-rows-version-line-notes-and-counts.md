@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport522'
 created_date: '2026-12-07T18:32:00Z'
-updated_date: '2026-12-08T00:12:00Z'
+updated_date: '2026-12-08T00:34:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -542,4 +542,6 @@ DATED NOTE 2026-12-07 (lane mcreport522, commit 1, review part 1): built as plan
 DATED NOTE 2026-12-07 (lane mcreport522): the station suite on 0777bcdd2 failed one phone test of commit 1 (the tile test read the first two texts, and the pending cost badge is drawn first); fixed in a test-only commit that reads the label and its sub-line where the label is.
 
 DATED NOTE 2026-12-07 (lane mcreport522): the station suite on 3284f5054 failed two checks of commit 1: the §2.3 non-null assertion ceiling of ReportBinding.tsx (the new rows join line lacked its why comment; added, the groupRows form) and the C-12 structural pin of ReportPage.tsx (the Front yard row value cell holds the value and its sub part: C-2b 97 -> 98, C-8 187 -> 190, re-measured and re-pinned with a dated comment, the task-497 and task-518 form; the plan said the conformance pin would only gain a staging comment, so this re-pin is a recorded deviation).
+
+DATED NOTE 2026-12-07 (lane mcreport522 stage 2, commit 2): C2 notes and counts built as the plan's C2: page texts panel.note.front_estimated, panel.note.simple_box, panel.note.storeys, panel.note.narrowest, panel.note.exception (v3 wording, the default pending RR-0742 item 3), panel.notes_h 'Notes ({count})', tile.size.count '{count}'; format.ts EXCEPTION_NOTE_RULE and exceptionNote; project.ts the exception_note guard (parcels exception_number only), the load check of {number}, the flags sheet_o1, sheet_o2, reason_o1, reason_o2, exception_o1, exception_o2, width_o2; core.ts the fill widened to option sections (fill details = [...labels, ...notes].length, fill notes = notes.length; a notes count of 0 leaves the heading out) and the assertPage fill check; web ol, phone numbered rows (L.noteRow, L.noteMarker; L.panelNotes gains flex-1 so the note wraps beside its marker); Spec 135 FE-41 and FE-34 dated notes; the landing illustrative and the page golden response fixtures by hand (v21 is an exception lot x604, so o1 reads chip 21 and Notes (4)). Measured gap table: 154 rows, 125 gaps, 74 with a task, 51 NO TASK, 6 retirements, 23 not a gap (the plan figures). Deviations for the grounder: (1) the exceptionNote tests sit in report-page.logic (format.logic.test.ts tests another module, as C1 deviation 3); (2) the phone marker is a string child built from the list (the one shown text that is not a part); (3) L.panelNotes gains flex-1 (no third new class).
 <!-- SECTION:NOTES:END -->

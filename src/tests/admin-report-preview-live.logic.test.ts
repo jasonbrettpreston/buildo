@@ -135,7 +135,9 @@ describe('F: the FE-05 server formatter (outside the no-maths directories)', () 
     // only); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE].
     // task-522 (MF-127 commit 1; dated 2026-12-07): + version_line, the size sheet version line (format.ts VERSION_RULE, the bylaw_resolution_lots source,
     // column table_version only); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE].
-    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE].sort()); // K2: the closed text rules and the reason rule (project.ts)
+    // task-522 (MF-127 commit 2; dated 2026-12-07): + exception_note, the size sheet exception note (format.ts EXCEPTION_NOTE_RULE, the parcels column
+    // exception_number only); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE].
+    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE, 'exception_note'].sort()); // K2: the closed text rules and the reason rule (project.ts)
     for (const r of PAGE.fe05_flagged_rules as string[]) expect(bound.has(r)).toBe(false);
   });
   it('formats square feet to literal expected strings (FIX.AREA-FACTOR: the phone no longer types the factor, so its helper is not the oracle) and matches the mobile m2 helper', async () => {

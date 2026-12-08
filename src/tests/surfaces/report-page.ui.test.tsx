@@ -41,6 +41,8 @@ describe('the v21 page, four layout rows', () => {
       for (const s of view(target).sections as Json[]) for (const p of s.parts as Json[]) {
         if (p.role === 'copyright') continue; // MF-91 (RR-0273): the web copyright is the shared footer's "© MaxBLD", not the G4 pending part (the mobile binding keeps it)
         if (p.role === 'size.count' && p.kind === 'pending') continue; // the notes chip is left out while its count is pending (plan fold F2; listed)
+        // task-522 (MF-127 commit 2, dated 2026-12-07): the chip is a filled content part now; an expanded row draws no See details button, so no chip (PanelButton).
+        if (L[target].details === 'expanded' && p.role === 'size.count') continue;
         if (L[target].details === 'expanded' && TOGGLE_ROLES.includes(p.role)) continue; // expanded rows draw every panel open, so no toggle labels
         expect(text.includes(p.text), `${s.id} ${p.role}`).toBe(true);
       }
@@ -447,5 +449,41 @@ describe('task-522 the Options 1 and 2 size sheet rows', () => {
     const { container } = render(<ReportPage view={pageViewOf(t, { target: 'web' }, reportCtx) as PageView} footer={FOOTER} />);
     expect(container.querySelector('[data-part="size.row.sub"]')).toBeNull();
     expect([...container.querySelectorAll('[data-part="size.panel.ver"]')].slice(0, 2).map((e) => e.textContent)).toEqual(['—', '—']);
+  });
+});
+
+// task-522 (MF-127 commit 2, dated 2026-12-07; RR-0794 and RR-0867 item 3 as a Reading of draft v3 B-current.html:1810 and :1845): the notes are an ordered
+// list (the browser numbers them) in the v3 order, and every target draws as many sheet rows plus notes as the count says.
+describe('task-522 commit 2 the Options 1 and 2 notes list and count', () => {
+  for (const target of TARGETS as string[]) {
+    it(`${target}: the o1 and o2 notes are an ol with one li per note part, in table order; rows plus notes equal the count`, () => {
+      const { container } = mount(target);
+      for (const id of ['o1', 'o2']) {
+        const s = (view(target).sections as Json[]).find((x) => x.id === id) as Json;
+        const notes = (s.parts as Json[]).filter((p) => p.role === 'size.panel.notes').map((p) => p.text);
+        const count = (s.parts as Json[]).find((p) => p.role === 'size.count')?.text;
+        const panel = container.querySelector(`#${id}-size`) as HTMLElement;
+        const ol = panel.querySelector('ol') as HTMLElement;
+        expect([ol.className.includes('list-decimal'), [...ol.querySelectorAll('li')].map((e) => e.textContent)], `${target} ${id}`).toEqual([true, notes]);
+        expect(String([...panel.querySelectorAll('dl > div'), ...ol.querySelectorAll('li')].length), `${target} ${id}`).toBe(count);
+      }
+    });
+  }
+  it('RED (planted): with the pending skip removed, the pending Option 3 chip would be asked for and is not drawn', () => {
+    const { container } = mount('web');
+    const o3 = (view('web').sections as Json[]).find((x) => x.id === 'o3') as Json;
+    const chip = (o3.parts as Json[]).find((p) => p.role === 'size.count') as Json;
+    expect(chip.kind).toBe('pending');
+    expect(container.querySelector('#o3-size-open [data-part="size.count"], [data-section] a[href="#o3/size"] [data-part="size.count"]')).toBeNull();
+  });
+  it('a chip is drawn with its bare number on the collapsed web row; an option with no notes draws no list', () => {
+    const { container } = mount('web');
+    const chips = [...container.querySelectorAll('[data-part="size.count"]')].map((e) => e.textContent);
+    expect(chips.slice(0, 2)).toEqual(['21', '22']);
+    const t = structuredClone(tree('web'));
+    for (const s of t.sections as Json[]) if (s.id === 'o1') s.parts = (s.parts as Json[]).filter((p) => p.role !== 'size.panel.notes' && p.role !== 'size.panel.notes_h');
+    cleanup();
+    const r = render(<ReportPage view={pageViewOf(t, { target: 'web' }, reportCtx) as PageView} footer={FOOTER} />);
+    expect((r.container.querySelector('#o1-size') as HTMLElement).querySelector('ol')).toBeNull();
   });
 });
