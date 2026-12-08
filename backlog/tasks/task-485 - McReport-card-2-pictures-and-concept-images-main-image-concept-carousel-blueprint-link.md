@@ -26,7 +26,7 @@ references:
     ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md
 priority: high
 type: build
-ordinal: 1012
+ordinal: 1014
 ---
 
 ## Description
