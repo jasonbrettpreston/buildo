@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-08T17:49:00Z'
-updated_date: '2026-12-08T23:25:00Z'
+updated_date: '2026-12-08T23:36:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -67,8 +67,8 @@ Files: scripts/analysis/backlog-fold.mjs, scripts/analysis/backlog-lane.mjs, scr
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-528-v2: TOOLS.REFRESH, after a fold the tool refreshes each waiting plan's review records (moved line cites, re-made rule list lenses, successor file names); only new findings go to a grounder. Board HEAD 430df22e16e42a8de5726e7a17b034fb2f26796d (every cite below re-read at it).
-Type fix. Lane mctools528. Lane folder docs/reports/lanes/<date>/mctools528/. The Files line is the card's Description, written once there; this plan refers to it and never repeats it. v2 replaces v1: it folds the 33 confirmed findings of plan grounder Sonnet-Rule-PG528 (docs/reports/reviews/task-528/GROUNDER-PLAN.md, sha256 fd6e86d14acf).
+# PLAN-528-v3: TOOLS.REFRESH, after a fold the tool refreshes each waiting plan's review records (moved line cites, re-made rule list lenses, successor file names); only new findings go to a grounder. Board HEAD 0106f42c60ec9d6df2bad61f3f2bad6f737e1e7d (every cite below re-read at 430df22e1; 0106f42c6 adds only task-528's own review records, so no cited line moved).
+Type fix. Lane mctools528. Lane folder docs/reports/lanes/<date>/mctools528/. The Files line is the card's Description, written once there; this plan refers to it and never repeats it. v3 replaces v2: it folds the six confirmed findings of plan review round 2 (Sonnet-Rule-PG528, GROUNDER-PLAN-528-r2.md) and the ruling on objection P1; v2 folded the 33 confirmed findings of round 1 (docs/reports/reviews/task-528/GROUNDER-PLAN.md, sha256 fd6e86d14acf).
 Rulings:
 - RR-0945 item 2 (operator, verbatim, "yes to all - oh god another tooling card").
 - RR-0946 item 2 (E1 moves here with E3).
@@ -80,9 +80,9 @@ Rulings:
 The measure: after a fold, a waiting card whose plan was reviewed reaches the launch gate again with no file copied by hand. Two classes:
 - Cleared by the tool alone, with no grounder owed: a card whose every quote is still on its cited line, or has moved to one line that the diff from the grounder's commit maps cleanly. Today that is task-524 (72 verdicts: 71 on their line, 1 moved).
 - One separate grounder ruling owed: a card with a gone or doubled quote, a quote whose line sits in a changed hunk, or a rule list whose text changed. The tool writes every clean move, names each owed id and the owed lens, and re-makes the lens on demand. One separate grounder then rules and saves the whole ruling as GROUNDER-PLAN-<n>.md through save-report, with no file copied by hand. Today that is two cards:
-  - task-485: 121 verdicts; 30 clean moves; owed 5 gone (plan-compliance-ms-1#3, plan-compliance-plan-protocol#5, integration#2, integration#4, reality-check#1), 1 in a changed hunk (integration#13), and the surface-136 lens.
-  - task-132: 96 verdicts; 19 clean moves; owed 2 gone (plan-compliance-inc-3#7, integration#7), 1 in a changed hunk (plan-compliance-mobile-99-p1#2), and the surface-136 lens.
-  A CONFIRMED or CONFLICT finding of that ruling moves the card (round line, Plan hash, fold check), as it did for task-521. task-521 was refreshed by hand at 63de71e2f (4 new findings, 2 confirmed) and is now RUNNING.
+- task-485: 121 verdicts; 30 clean moves; owed 5 gone (plan-compliance-ms-1#3, plan-compliance-plan-protocol#5, integration#2, integration#4, reality-check#1), 1 in a changed hunk (integration#13), and the surface-136 lens.
+- task-132: 96 verdicts; 19 clean moves; owed 2 gone (plan-compliance-inc-3#7, integration#7), 1 in a changed hunk (plan-compliance-mobile-99-p1#2), and the surface-136 lens.
+A CONFIRMED or CONFLICT finding of that ruling moves the card (round line, Plan hash, fold check), as it did for task-521. task-521 was refreshed by hand at 63de71e2f (4 new findings, 2 confirmed) and is now RUNNING.
 - The tool rules nothing. A grounder rules every finding (Spec 08 section 7 rule 4, 08_agents.md:351).
 
 0. Line-stable rule (keeps live cites true)
@@ -97,18 +97,18 @@ Cites into the files this card changes, re-read at 430df22e1 (including task-521
 - task-521 is RUNNING on lane mcreport521. Its Files line names none of this card's code or test files. It names docs/reports/generated/rule-lists-by-kind.md, which this card's Files line also names (section 6).
 Therefore:
 - backlog-fold.mjs lines 1 to 292: in-place edits only, no net line added or removed:
-  - :10 (one appended sentence);
-  - :20 (names added to the existing rule-lists.mjs import);
-  - :87-88 (laneStage reads the highest grounder file);
-  - :205 (the base read);
-  - :207 and :225 (R6 and R9 take the fold base);
-  - :232 (the walk takes the fold base).
-  The v1 edit at :235 is dropped; :235 does not change. New functions go below walkPast (:603) and after foldNext (:737).
+- :10 (one appended sentence);
+- :20 (names added to the existing rule-lists.mjs import);
+- :87-88 (laneStage reads the highest grounder file);
+- :205 (the base read);
+- :207 and :225 (R6 and R9 take the fold base);
+- :232 (the walk takes the fold base).
+The v1 edit at :235 is dropped; :235 does not change. New functions go below walkPast (:603) and after foldNext (:737).
 - check-lane-close.mjs:
-  - nothing is inserted or removed above :1106;
-  - in place: :55 (names added to the rule-lists.mjs import), :437, :473-479, :744, :831, :838, :865 and :909 (one property appended in planGateAt's call);
-  - in place below :1106: :1228 and :1266;
-  - new functions after reviewDiffCli (:1332), before :1333.
+- nothing is inserted or removed above :1106;
+- in place: :55 (names added to the rule-lists.mjs import), :437, :473-479, :744, :831, :838, :865 and :909 (one property appended in planGateAt's call);
+- in place below :1106: :1228 and :1266;
+- new functions after reviewDiffCli (:1332), before :1333.
 - backlog-brief.mjs: in place at :20 (import), :257, :275 and :276. New tests are appended at the end of backlog-brief.logic.test.ts.
 - backlog-lane.mjs: in place at :24 (a second import statement on the same line) and :94. The new function goes at the end of the file. :39, :84, :133, :173, :191 and :192 keep their numbers and text.
 - Spec 137: :212 gains appended text on the same line. Every other new sentence goes in a new "### 7.7" after :238. The 7.6 hash does not change (knownTraps stops at the next heading and squashes whitespace, rule-lists.mjs:81, :85).
@@ -122,28 +122,28 @@ Cause, from the real shape:
 - The walk (:232-243) over that base would have re-planned 36847260e.
 Fix (Sonnet-Rule-F519; PG528 fold item 1):
 - New export foldBase({ cwd, head, T }), below :603:
-  - Run `git merge-base --all head T`.
-  - No base printed: return null.
-  - One base: return it (today's result).
-  - Several: return the base on T's first-parent chain nearest T. If none lies on that chain, return the one `git merge-base head T` prints.
+- Run `git merge-base --all head T`.
+- No base printed: return null.
+- One base: return it (today's result).
+- Several: return the base on T's first-parent chain nearest T. If none lies on that chain, return the one `git merge-base head T` prints.
 - :205, in place: `const mb = g('merge-base', head, T).stdout.trim(); const fb = foldBase({ cwd: board, head, T }); if (!fb) return refuse(...)`. The refusal uses the :746 wording: the merge base of head and T cannot be read (fail closed). Today an empty base reaches R6 as a misleading card-edit refusal.
 - R8 keeps today's base. R8's path list (:215) still reads `git merge-base head T`. On the task-519 shape the new base would widen R8 from 170 to 224 paths, and in other shapes narrow it. Only R6, R9 and applyResolution read foldBase. In place, :207 and :225 take fb. :232, in place, walks fb..T, so a landed leading step is never re-planned.
 - applyResolution (:559) uses foldBase for HEAD and the step sha. A conflicted generated file at a later step then takes the side mergeRefusal named.
 - foldProof (:745) uses foldBase, so the close proves the same base.
 - R6 with several bases (in cardEditRefusal, below :292) also requires:
-  - a landing merge is found: the first-parent commit of the head whose second parent is the chosen base;
-  - for every other base B, `git log --first-parent B..<landing>^1 -- <cardRel>` is empty.
-  Any doubt refuses. This closes the case where a hand landing overwrote a board card edit. For task-519 the range is empty (90559fdb9^1 is d7895f848, the other base); for task-79 it is empty too.
+- a landing merge is found: the first-parent commit of the head whose second parent is the chosen base;
+- for every other base B, `git log --first-parent B..<landing>^1 -- <cardRel>` is empty.
+Any doubt refuses. This closes the case where a hand landing overwrote a board card edit. For task-519 the range is empty (90559fdb9^1 is d7895f848, the other base); for task-79 it is empty too.
 - The v1 is-ancestor skip at :235 is not built. foldBase already returns the nearest common ancestor on T's first-parent chain, so no later commit on that chain is an ancestor of the head and the skip could never fire. With the fallback base it would turn a landed non-prereg commit into a step-past and let a later prereg-looking commit become step 1.
 - The base changes on purpose for a lane with a landed step. For the task-79 close (head 104c3cd9a, tip 0aec8e62d) the base moves from 90559fdb9 to 2c9dfe072, and the card blob at the head equals the blob at 2c9dfe072. task-527 has a single base and is unchanged.
 - R4 (:197-198) still reads the base GROUNDER.md, which a successor never replaces (item B).
 Tests (backlog-fold.logic.test.ts):
 - FQ-C1, red today. The task-519 shape:
-  - The lane makes c0 (a prereg alone with the card). The board adds B1. The lane merges B1, works, and closes.
-  - Run 1 lands step 1; the fixture pre-commit flag refuses step 2.
-  - Run 2 today: exit 3, "R6: ... was edited on the board after the branch point".
-  - After the fix: exit 0, one merge, parents [s1, T].
-  - The case gains two checks: a generated file conflicted at step 2 takes the side mergeRefusal named (applyResolution on foldBase); and a landed step followed by merged board commits gives R8 today's outcome.
+- The lane makes c0 (a prereg alone with the card). The board adds B1. The lane merges B1, works, and closes.
+- Run 1 lands step 1; the fixture pre-commit flag refuses step 2.
+- Run 2 today: exit 3, "R6: ... was edited on the board after the branch point".
+- After the fix: exit 0, one merge, parents [s1, T].
+- The case gains two checks: a generated file conflicted at step 2 takes the side mergeRefusal named (applyResolution on foldBase); and a landed step followed by merged board commits gives R8 today's outcome.
 - FQ-C1b: the board edits the card after step 1: refused.
 - FQ-C1c: the board edits the card before a hand landing of step 1: refused.
 - FQ-C1d: no merge base: refused naming "cannot be read".
@@ -155,51 +155,51 @@ Acceptance: a lane whose leading pre-registration step landed folds its remainin
 2. Item B: numbered successor names (commit 2, protected paths: rule-lists.mjs, check-lane-close.mjs)
 Ruled by Sonnet-Rule-R79: accept GROUNDER-<n>.md (n of 2 or more) only when GROUNDER.md exists; the close reads the highest number; every check stays the same. The same mechanism covers GROUNDER-PLAN-<n>.md and FOLD-CHECK-<n>.md.
 - One pure name rule in rule-lists.mjs (new exports after :975):
-  - RECORD_RE (^STEM-([2-9]|[1-9]\d+)\.md$, so -r1 copies and GROUNDER-A.md never count);
-  - latestRecord(names, stem): the base when it is absent or has no successor, else the highest by the parsed number, so -10 is above -9;
-  - nextRecord(names, stem).
+- RECORD_RE (^STEM-([2-9]|[1-9]\d+)\.md$, so -r1 copies and GROUNDER-A.md never count);
+- latestRecord(names, stem): the base when it is absent or has no successor, else the highest by the parsed number, so -10 is above -9;
+- nextRecord(names, stem).
 - Readers:
-  - laneStage (backlog-fold.mjs:87-88, import at :20);
-  - the close (check-lane-close.mjs:744), the gate (:831, :865), --outcomes (:1228, :1266), all through the import at :55;
-  - save-report, plan-prep post and commit;
-  - the grounder brief (backlog-brief.mjs:257, :275, :276, import at :20).
-  No second copy of the rule exists.
+- laneStage (backlog-fold.mjs:87-88, import at :20);
+- the close (check-lane-close.mjs:744), the gate (:831, :865), --outcomes (:1228, :1266), all through the import at :55;
+- save-report, plan-prep post and commit;
+- the grounder brief (backlog-brief.mjs:257, :275, :276, import at :20).
+No second copy of the rule exists.
 - The close and the gate label refusals with the name actually read. The references check (:668, :861) and the round-line paths (:755, :852) keep the base name, because the base always exists. That is accepted, so no card edit follows a successor.
 - save-report (:976-1063):
-  - NAMES (:984) accepts GROUNDER-<n>.md, GROUNDER-PLAN-<n>.md and FOLD-CHECK-<n>.md as the base kind.
-  - A successor is refused unless the base exists and n is nextRecord.
-  - An existing name is refused with the kept text "already exists: a name is written once", followed by "; save it as <next name>" (SV8 pins the first part).
-  - The temp name carries the pid. On EEXIST the run re-reads the folder and refuses with "save it as <next name>" when a peer won the next number. No .tmp file is left.
-  - A successor must carry the same Lane header as its base.
-  - It refuses a changed verdict word for any id whose lens file or seat has the same Ruled or Seat sha as in the file it supersedes, naming the id. A finding of a re-made lens is new and exempt.
-  - It prints the ids whose cite lines changed.
-  - Every other check is the base kind's. The fold-check Lane header is read from the latest grounder plan file (:1020).
+- NAMES (:984) accepts GROUNDER-<n>.md, GROUNDER-PLAN-<n>.md and FOLD-CHECK-<n>.md as the base kind.
+- A successor is refused unless the base exists and n is nextRecord.
+- An existing name is refused with the kept text "already exists: a name is written once", followed by "; save it as <next name>" (SV8 pins the first part).
+- The temp name carries the pid. On EEXIST the run re-reads the folder and refuses with "save it as <next name>" when a peer won the next number. No .tmp file is left.
+- A successor must carry the same Lane header as its base.
+- It refuses a changed verdict word for any id whose lens file or seat has the same Ruled or Seat sha as in the file it supersedes, naming the id. A finding of a re-made lens is new and exempt.
+- It prints the ids whose cite lines changed.
+- Every other check is the base kind's. The fold-check Lane header is read from the latest grounder plan file (:1020).
 - plan-prep post (:853-914) and commit (:932) read latestRecord(names, 'GROUNDER-PLAN'). backlog-next.mjs:72 and waitingCards read the base file's Lane header, which a successor must share, so backlog-next.mjs needs no edit.
 - --new-round (:815-838) reads the latest grounder file for the earlier round's Plan line. It keeps every GROUNDER-PLAN-<n>.md and FOLD-CHECK-<n>.md as GROUNDER-PLAN-r<N>-<n>.md and FOLD-CHECK-r<N>-<n>.md (names the pattern never matches) and removes the numbered originals. The base stays as today. REFRESH-PLAN records stay (bound to the grounder sha).
 - The grounder brief prints the next free name (GROUNDER-PLAN-<n>.md, FOLD-CHECK-<n>.md, GROUNDER-<n>.md) through nextRecord, and today's text when no base exists.
 - Spec 137 :212: one appended sentence (section 6).
 Tests:
 - backlog-lane.logic.test.ts:
-  - SV11, red today: the base-required, next-number and "save it as" cases for each stem.
-  - SV12: a successor with a quote off its line is refused with the base's text.
-  - SV13: two runs for one stem; the loser is told the next name, and no .tmp stays.
-  - SV14: a flipped verdict word on an unchanged lens is refused.
-  - SV15: only cite lines changed: accepted, and those ids are printed.
-  - BN-S1: a successor with another Lane header is refused.
-  - NR-S and NR-S2: --new-round reads the latest Plan line, keeps the -r<N>-<n> copies and removes the numbered originals.
-  - RM5: post after a GROUNDER-PLAN-2.md exists reads -2 (an unruled finding of -2 is refused; a stale base finding is not asked).
+- SV11, red today: the base-required, next-number and "save it as" cases for each stem.
+- SV12: a successor with a quote off its line is refused with the base's text.
+- SV13: two runs for one stem; the loser is told the next name, and no .tmp stays.
+- SV14: a flipped verdict word on an unchanged lens is refused.
+- SV15: only cite lines changed: accepted, and those ids are printed.
+- BN-S1: a successor with another Lane header is refused.
+- NR-S and NR-S2: --new-round reads the latest Plan line, keeps the -r<N>-<n> copies and removes the numbered originals.
+- RM5: post after a GROUNDER-PLAN-2.md exists reads -2 (an unruled finding of -2 is refused; a stale base finding is not asked).
 - check-lane-close.logic.test.ts:
-  - CL-S1, red today: a stale base with a correct -2 passes; the reverse is refused.
-  - CL-S2: -2 alone gives "is missing".
-  - CL-S3: --outcomes reads the highest.
-  - CL-S4: with -9 and -10 present, -10 is read, for each stem.
-  - CL-S5: the two legacy shapes (section 7).
-  - PG-S1: the gate reads GROUNDER-PLAN-2.md and FOLD-CHECK-2.md, never -r1.
+- CL-S1, red today: a stale base with a correct -2 passes; the reverse is refused.
+- CL-S2: -2 alone gives "is missing".
+- CL-S3: --outcomes reads the highest.
+- CL-S4: with -9 and -10 present, -10 is read, for each stem.
+- CL-S5: the two legacy shapes (section 7).
+- PG-S1: the gate reads GROUNDER-PLAN-2.md and FOLD-CHECK-2.md, never -r1.
 - backlog-brief.logic.test.ts:
-  - BR-S1: a base exists, so the next name is printed.
-  - BR-S2: no base, so today's text. The pins at :231-238 and :253 stay green.
+- BR-S1: a base exists, so the next name is printed.
+- BR-S2: no base, so today's text. The pins at :231-238 and :253 stay green.
 - backlog-fold.logic.test.ts:
-  - FQ-ST: laneStage reads "grounded" when GROUNDER-2.md is newer than the out-*-r2 files.
+- FQ-ST: laneStage reads "grounded" when GROUNDER-2.md is newer than the out-*-r2 files.
 Acceptance: a grounder whose cites moved or whose ruling must be re-issued saves a whole new file under the next number through save-report, as the brief names it. The close, the gate, post and commit read the highest number, with every check the same. A verdict word cannot change silently. No hand copy is needed (the task-79 case of RR-0958).
 
 3. Item A: the plan-record refresh (commit 3 mechanical; commit 4 lens re-make; protected paths)
@@ -212,43 +212,43 @@ Sources:
 - The caveat check-lane-close.mjs:41 keeps: "THIS CHECK CANNOT PROVE THAT THE GROUNDER DID THE WORK WELL".
 Mechanical:
 (a) A verdict's cite is re-pointed only when all three hold:
-  - the quote (squashed, 20 or more characters) was on the from-line at the ground commit, the commit that added the grounder file (git log --diff-filter=A);
-  - git diff -U0 from that commit to the head maps the from-line to a single new line outside any changed hunk;
-  - the quote is on that new line and on no other line of the file, and the new line passes the boilerplate rule (:479).
+- the quote (squashed, 20 or more characters) was on the from-line at the ground commit, the commit that added the grounder file (git log --diff-filter=A);
+- git diff -U0 from that commit to the head maps the from-line to a single new line outside any changed hunk;
+- the quote is on that new line and on no other line of the file, and the new line passes the boilerplate rule (:479).
 (b) A rule list whose text is unchanged, whitespace aside, needs nothing (3.3).
 Not mechanical, refused per finding and named: a gone or doubled quote; a from-line inside a changed hunk (the line may now be another statement); a from-line that never held the quote; a cited file gone; a changed rule list text; a lens template or context change (a new round, rule-lists.mjs:765); a card changed after the ruling (Plan hash).
 3.2 Where the refreshed cites live: a tool-written companion record
 - The tool writes docs/reports/reviews/<id>/REFRESH-PLAN-<n>.md (n = 1, 2, ..., written once, committed). It never writes a grounder's file. The record:
-  Refreshed by: rule-lists.mjs plan-prep refresh (a tool; it rules nothing)
-  Board: <head sha>
-  Grounder file: <latest grounder plan file> sha256:<12>
-  Ground commit: <sha of the commit that added that file>
-  Moved: <finding id> <file>:<from> -> <to> quote sha256:<12>
-  Plan: <task id> sha256:<12>
+Refreshed by: rule-lists.mjs plan-prep refresh (a tool; it rules nothing)
+Board: <head sha>
+Grounder file: <latest grounder plan file> sha256:<12>
+Ground commit: <sha of the commit that added that file>
+Moved: <finding id> <file>:<from> -> <to> quote sha256:<12>
+Plan: <task id> sha256:<12>
 - Why a companion and not a numbered grounder copy:
-  - grounderErrors (:437-482) takes the Grounder and Lane headers and their separation checks (:439-446), the Ruled lines (:448-454) and the verdicts (:455-480) from one text.
-  - A tool-written copy would carry a "Grounder:" header over bytes that grounder never wrote, and the clash checks would pass on a copied name.
-  - The companion leaves the grounder's bytes as the source of every judgement and changes only which line the quote check reads.
+- grounderErrors (:437-482) takes the Grounder and Lane headers and their separation checks (:439-446), the Ruled lines (:448-454) and the verdicts (:455-480) from one text.
+- A tool-written copy would carry a "Grounder:" header over bytes that grounder never wrote, and the clash checks would pass on a copied name.
+- The companion leaves the grounder's bytes as the source of every judgement and changes only which line the quote check reads.
 - Gate (check-lane-close.mjs, protected):
-  - New refreshMoves(files, gName, gText, line, gitRun), after :1332. It takes the highest REFRESH-PLAN-<n>.md and returns moves only when its Grounder file line and Ground commit match the file the gate reads and its last Plan line equals the expected line. Otherwise it returns none, and the stale cites refuse as today.
-  - :838 passes `moved`.
-  - :909 gives planGateErrors the board's git reader (gitRun: g), in place.
-  - :437 gains `moved = null`.
-  - :473-479, in place: a move is accepted only after the gate re-proves, by its own git reads, the quote on the from-line at the Ground commit, the diff map to the to-line outside any changed hunk, the quote on the to-line and on no other line, and the boilerplate rule. Otherwise the cite refuses as today.
-  - A record whose from-line never held the quote is ignored. Whoever wrote a record, it can only re-point a line the diff itself maps.
-  - The close (:747), save-report and --outcomes pass no moves: unchanged.
+- New refreshMoves(files, gName, gText, line, gitRun), after :1332. It takes the highest REFRESH-PLAN-<n>.md and returns moves only when its Grounder file line and Ground commit match the file the gate reads and its last Plan line equals the expected line. Otherwise it returns none, and the stale cites refuse as today.
+- :838 passes `moved`.
+- :909 gives planGateErrors the board's git reader (gitRun: g), in place.
+- :437 gains `moved = null`.
+- :473-479, in place: a move is accepted only after the gate re-proves, by its own git reads, the quote on the from-line at the Ground commit, the diff map to the to-line outside any changed hunk, the quote on the to-line and on no other line, and the boilerplate rule. Otherwise the cite refuses as today.
+- A record whose from-line never held the quote is ignored. Whoever wrote a record, it can only re-point a line the diff itself maps.
+- The close (:747), save-report and --outcomes pass no moves: unchanged.
 - New pure export repointCites({ g, readRepo, gitRun }) -> { moved, refused }, the one copy of the rule; refresh imports it.
 3.3 Rule-list lenses: how the tool tells a moved list from a changed one
 - Lists are whole files or heading-selected sections (listBlocks, rule-lists.mjs:182-191; sectionText :172-180), so a list's text does not depend on its line position.
 - The test is the gate's own (:516-520): the committed parts joined, whitespace removed, against the list at HEAD, whitespace removed.
-  - Equal: only position or byte hash moved. Nothing is re-made, and the gate already passes for it (RF7).
-  - Unequal, newly resolved, or a selector that now fails: the rule text changed, and that list's lens (plan-<seat>-<id>[-pN].txt and its in- input, seat by seatOf :197), and only it, is re-made by `plan-prep refresh --remake`, on demand (Q1 below). The re-make uses the same lens-input and review argv as plan-prep review (:779, :775) on the newest committed context-rN.md, under the same names, as a fix round re-makes every review file (08_agents.md:357).
-- --remake writes every re-made input and output under temp names in the folder. It renames them in only after all calls and the header and count checks (:804-808) have passed. Any failure leaves the folder byte-identical, says so, and exits 3.
+- Equal: only position or byte hash moved. Nothing is re-made, and the gate already passes for it (RF7).
+- Unequal, newly resolved, or a selector that now fails: the rule text changed, and that list's lens (plan-<seat>-<id>[-pN].txt and its in- input, seat by seatOf :197), and only it, is re-made by `plan-prep refresh --remake`, on demand (Q1 below). The re-make uses the same lens-input and review argv as plan-prep review (:779, :775) on the newest committed context-rN.md, under the same names, as a fix round re-makes every review file (08_agents.md:357).
+- --remake writes every re-made input and output under temp names in the folder. It renames them in only after all calls and the header and count checks (:804-808) have passed. A failed call leaves the folder byte-identical, says so, and exits 3. The renames run in a fixed order; on a rename error every file already moved is renamed back, and if that rollback fails the files of the mixed set are printed by name and the exit is 3. So a failed rename is rolled back or named; a mixed set cannot reach a grounder unnoticed, because the gate refuses an output whose REVIEW file_sha256 is not its committed input's (check-lane-close.mjs:109).
 - Expected on today's cards: the task-519 fold added rule fe.67 under the handbook's Rules section, the whole surface-136 list (rule-lists.json:47). tasks 485 and 132 carry plan-compliance-surface-136, so after a perfect cite refresh both still stop at "lens re-make owed".
 - Who rules: a separate grounder rules every finding of the re-made output and saves the whole ruling as GROUNDER-PLAN-<n>.md (item B). The orchestrator appends triage lines to TRIAGE-PLAN.md (last line wins, :752). The operator rules a CONFLICT, as today.
 - Any new CONFIRMED or CONFLICT finding, of any severity, changes the round-line counts (:365-369). The card then changes and so does the Plan hash, so the tool refuses and names the two remedies:
-  - fold and run --new-round; or
-  - post with plan-prep post (which reads the latest grounder file) and have the grounder save GROUNDER-PLAN-<n>.md and FOLD-CHECK-<n>.md with the new Plan line.
+- fold and run --new-round; or
+- post with plan-prep post (which reads the latest grounder file) and have the grounder save GROUNDER-PLAN-<n>.md and FOLD-CHECK-<n>.md with the new Plan line.
 - A joined-form plan review is refused for --remake, with --new-round named.
 3.4 The Plan stamps
 - Refresh runs only when the latest grounder plan file's last Plan line equals planHash of the card on disk (planGateAt :899-908). No stamp moves.
@@ -259,41 +259,45 @@ Not mechanical, refused per finding and named: a gone or doubled quote; a from-l
 `node scripts/analysis/rule-lists.mjs plan-prep refresh --task task-N --lane <name> [--board dir] [--dry-run] [--remake]`: a new phase of planPrep (the phase list :689, the usage text, the header comment :15).
 1. Refuse during a live fold (D4).
 2. Refuse on the index lock (:928), the station lock, or a board dirty outside backlog/ and the folder.
-3. The card must be LATER or WAITS, of type build or fix, with GROUNDER-PLAN.md committed unmodified.
+3. The card must be LATER or WAITS and of type build or fix. The latest grounder plan file, latestRecord(names, 'GROUNDER-PLAN') taken on disk, must be the same name as latestRecord taken at HEAD and be committed unmodified there; a dirty or uncommitted successor is refused, naming it, so a record is never bound to a worktree text the gate does not read.
 4. The Plan stamp must match (3.4).
 5. Run planGateAt. If it passes: "plan-prep refresh: nothing to refresh"; the launch dry run is still run and its exit code passed on, so a refusal after an earlier record landed is shown on every run.
 6. Run repointCites. Every clean move is kept. Every refused finding is named with its remedy in one message.
 7. Compute the changed lists (3.3).
 8. Run planGateErrors in memory on the folder plus the candidate record. Any remaining refusal outside the classes above is named.
-9. Write and commit REFRESH-PLAN-<n>.md when there is at least one clean move and the moves differ from the latest record's (same Ground commit, grounder sha and Plan line means nothing new, and nothing is written).
-  - The record is written once (temp name with the pid, then a hard link).
-  - It is added and committed as the one file, in the commitPhase form (rule-lists.mjs:929-951), with the message "docs(08_agents): plan review refresh for task-N after the board moved to <sha9>", through the real hooks.
-  - On a refused commit, the new file is removed only when `git cat-file -e HEAD:<file>` fails.
-  - board-commit.zsh (:13-14, `git add backlog` then a commit with no pathspec) could sweep the staged file into a board-edits commit between the add and the commit. That window is accepted. The file is then kept, and board-commit.zsh is not changed.
+9. Write and commit the next REFRESH-PLAN-<n>.md when there is at least one clean move and either the fresh clean move set (finding id, file, from-line, to-line) differs from the latest record's move set, or the latest record's Ground commit, grounder sha or Plan line differs from the current ones. When the move set and those three are all equal, nothing is written; the Board sha is not part of the key.
+- The record is written once: a temp name carrying the pid, then a hard link onto the next free number. On EEXIST the run re-reads the folder. If the winner's record holds the same move set, the step is taken as done. Otherwise the next free number is taken. The temp file is unlinked on every path, success and failure alike.
+- It is added and committed as the one file, in the commitPhase form (rule-lists.mjs:929-951), with the message "docs(08_agents): plan review refresh for task-N after the board moved to <sha9>", through the real hooks.
+- On a refused commit, the new file is removed only when `git cat-file -e HEAD:<file>` fails.
+- board-commit.zsh (:13-14, `git add backlog` then a commit with no pathspec) could sweep the staged file into a board-edits commit between the add and the commit. That window is accepted. The file is then kept, and board-commit.zsh is not changed.
 10. Run the launch dry run and pass on its exit code.
 Exit 3 when any finding or lens is owed, after the clean moves are committed. --dry-run writes nothing.
 Tests:
 - check-lane-close.logic.test.ts:
-  - RP1: a clean moved quote gives one move. Refused cases: a gone quote, a doubled quote, a missing file, a quote surviving only in a comment, and a from-line inside a changed hunk.
-  - RP2, red today: a stale cite plus a matching record passes. A record for another grounder sha or Ground commit is ignored. A record whose from-line never held the quote is ignored. A record whose to-line lacks the quote is refused. A record with another Plan line is ignored.
-  - RP-real, read-only, skipped when objects are absent: repointCites at 430df22e1 counts tasks 485, 132 and 524 by class (clean, gone, changed hunk).
+- RP1: a clean moved quote gives one move. Refused cases: a gone quote, a doubled quote, a missing file, a quote surviving only in a comment, and a from-line inside a changed hunk.
+- RP2, red today: a stale cite plus a matching record passes. A record for another grounder sha or Ground commit is ignored. A record whose from-line never held the quote is ignored. A record whose to-line lacks the quote is refused. A record with another Plan line is ignored.
+- RP-real, read-only, skipped when objects are absent: repointCites at 430df22e1 counts tasks 485, 132 and 524 by class (clean, gone, changed hunk).
 - backlog-lane.logic.test.ts:
-  - RF1, red today (exit 2): lines inserted above a cited line; refresh commits REFRESH-PLAN-1.md, the launch dry run passes, and GROUNDER-PLAN.md is unchanged.
-  - RF2: a second move gives -2, with from-lines equal to the grounder's own.
-  - RF3: a gone quote plus a clean move: the move is committed and exit 3 names the id.
-  - RF4: a changed card is refused, naming both hashes.
-  - RF5: a changed list: the record is committed and exit 3 names the list and --remake.
-  - RF6: the gate passes: no file, and the dry run's exit is passed on.
-  - RF7: a whitespace-only rewrap: nothing re-made, and the gate passes.
-  - RF9: a committed record and a refused dry run give exit 3; the rerun prints the refusal again and exits 3.
-  - RF10: a record already committed by the board job is kept after a refused commit.
-  - RF11: an unchanged second run writes no new record.
+- RF1, red today (exit 2): lines inserted above a cited line; refresh commits REFRESH-PLAN-1.md, the launch dry run passes, and GROUNDER-PLAN.md is unchanged.
+- RF2: a second move gives -2, with from-lines equal to the grounder's own.
+- RF3: a gone quote plus a clean move: the move is committed and exit 3 names the id.
+- RF4: a changed card is refused, naming both hashes.
+- RF5: a changed list: the record is committed and exit 3 names the list and --remake.
+- RF6: the gate passes: no file, and the dry run's exit is passed on.
+- RF7: a whitespace-only rewrap: nothing re-made, and the gate passes.
+- RF9: a committed record and a refused dry run give exit 3; the rerun prints the refusal again and exits 3.
+- RF10: a record already committed by the board job is kept after a refused commit.
+- RF11: an unchanged second run writes no new record.
+- RF12: a second fold moves the same quote again: -2 is written with the new to-line, and the gate passes.
+- RF13: two refresh runs for one card at once: one record per distinct move set, and no .tmp file left.
+- RF14: a dirty or uncommitted GROUNDER-PLAN-2.md is refused at step 3, naming it, and nothing is written.
 - Commit 4:
-  - RM1: --remake with the --review-bin stub re-makes only the changed list's files, names the owed GROUNDER-PLAN-<n>.md, and the gate passes after a good -2 is saved.
-  - RM2: no changed list gives "nothing to re-make".
-  - RM3: joined form is refused.
-  - RM4: the second of two calls fails; the folder is byte-identical and the exit is 3.
-  - RM6, read-only real history: surface-136 at 430df22e1 differs from task-485's committed input.
+- RM1: --remake with the --review-bin stub re-makes only the changed list's files, names the owed GROUNDER-PLAN-<n>.md, and the gate passes after a good -2 is saved.
+- RM2: no changed list gives "nothing to re-make".
+- RM3: joined form is refused.
+- RM4: the second of two calls fails; the folder is byte-identical and the exit is 3.
+- RM6, read-only real history: surface-136 at 430df22e1 differs from task-485's committed input.
+- RM7: the second rename fails: the moved files are renamed back, or, when the rollback also fails, the mixed files are named and the exit is 3.
 Acceptance:
 - After a fold, every waiting plan whose quotes all move cleanly passes the launch gate through the tool alone (task-524 today).
 - A plan with a gone, doubled or changed-hunk quote, or a changed list, gets every clean move committed, and every owed id and lens named. --remake re-makes only the changed lens. It then owes one separate grounder ruling, saved through save-report under the next number, and reaches the gate with no file copied by hand. Owed today: tasks 485 and 132.
@@ -302,28 +306,30 @@ Acceptance:
 4. Item D
 D4, plan-prep and save-report refuse during a live fold (commit 3):
 - One exported lock decision, foldLockState(lockPath, now) in rule-lists.mjs (after :975), using the takeLock rule:
-  - a lock with no pid and younger than LOCK_STALE_MS is held;
-  - a live pid (EPERM counts as alive) whose ps start time matches is held;
-  - a dead or recycled pid is not held.
-- takeLock (backlog-fold.mjs:627-638) calls it, through the :20 import. LOCK_STALE_MS moves with it; backlog-fold.mjs re-exports it so tests that import it keep working.
+- a lock with no pid and younger than LOCK_STALE_MS is held;
+- a live pid (EPERM counts as alive) whose ps start time matches is held;
+- a live pid whose ps start time cannot be read (ps fails or prints nothing, the empty string startOf returns at backlog-fold.mjs:613) is held too, never read as a recycled pid; its refusal says the start time could not be read, retry in a minute;
+- a dead or recycled pid is not held.
+- takeLock (backlog-fold.mjs:627-638) calls it, through the :20 import. A live pid with an unreadable start time is therefore refused, not taken over (today :635 would take a live lock over when ps fails). LOCK_STALE_MS moves with it; backlog-fold.mjs re-exports it so tests that import it keep working.
 - liveFoldError(root) refuses when the root's MERGE_HEAD exists or foldLockState says held. The refusal text: "a fold run holds the lock <path> (<age> old), retry in a minute". There is no parent-pid exception: the refresh runs outside the lock (section 5).
 - It is called in planPrep for every phase before any write or commit (after :707, dry runs excepted) and in saveReport after the station lock (:999-1000).
-- RF8 pins an empty young lock (held), a recycled pid (not held), a live foreign pid (held), a dead pid (not held), and MERGE_HEAD, for review, post, commit, refresh and save-report.
+- RF8 pins an empty young lock (held), a recycled pid (not held), a live foreign pid (held), a live pid whose stub ps prints nothing (held, naming the unread start time), a dead pid (not held), and MERGE_HEAD, for review, post, commit, refresh and save-report.
 E1, the fold's board status file (commit 5):
 - waitingCards(board): the LATER or WAITS cards with GROUNDER-PLAN.md at HEAD, with the lane read from the base file's Lane header (the backlog-next.mjs:72-73 form). One function serves both the refresh and the status file, so the two cannot drift (Q3).
 - Written after the refresh step, whole, through a temp name and a rename, to ~/Buildo-scratch/backlog-pilot/BOARD-STATUS-FOLD.txt (not BOARD-STATUS.txt).
 - Header line: "board <sha read before the refresh> at <ISO time> push <verdict from a new pushState(); pushCheck :141-156 untouched>".
 - Then "head after refresh <sha>".
 - Then per card: id, lane, "gate ok" or "refused n: <first refusal>", and "refresh: <committed sha | nothing | refused: first line | timed out after <ms> | owed: ids, lenses>". A read error is that card's line.
-- The same lines go in the run's dated file. The status write never changes the exit code. --dry-run writes nothing.
+- The same lines go in the run's dated file. The status write never changes the exit code. When the temp write or the rename fails, the fold prints one stderr line, status not written: <first line of the error>, and unlinks the temp, leaving the old file (as writeRun does at :687). --dry-run writes nothing.
 - Tests:
-  - FQ-E1a: refused after a rule-list fold; no line for a card with no review folder.
-  - FQ-E1b: a read error is written as that card's line.
-  - FQ-E1c: --dry-run writes no file.
+- FQ-E1a: refused after a rule-list fold; no line for a card with no review folder.
+- FQ-E1b: a read error is written as that card's line.
+- FQ-E1c: --dry-run writes no file.
+- FQ-E1d: the pilot folder is unwritable: one stderr line, no temp left, exit unchanged.
 E3, the launch printout (commit 6):
 - backlog-lane.mjs :94, in place, calls launchStatus(board) (at the file's end). It prints to stdout, before the gate's line:
-  - "push: <clear | blocked: lane task stage; ... | unread: ...>";
-  - "waiting cards: <time>, <k> refused", or "waiting cards: board moved since <sha9>" when the file's "head after refresh" sha is not the HEAD.
+- "push: <clear | blocked: lane task stage; ... | unread: ...>";
+- "waiting cards: <time>, <k> refused", or "waiting cards: board moved since <sha9>" when the file's "head after refresh" sha is not the HEAD.
 - Nothing is printed for a missing or unparseable file. No refusal is added.
 - stderr stays plan-gate lines only, so LG1 (backlog-lane.logic.test.ts:1694) stays green.
 - Tests: LE3a, LE3b, LE3c.
