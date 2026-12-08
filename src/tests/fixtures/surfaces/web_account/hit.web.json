@@ -254,43 +254,124 @@
                             ]
                           }
                         ]
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Text",
-                    "props": {
-                      "key": "plan-2",
-                      "className": "text-base leading-6 text-report-muted",
-                      "value": {
-                        "derived": "count_line"
-                      }
-                    },
-                    "children": [
+                      },
                       {
-                        "content": "account.count"
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Text",
-                    "props": {
-                      "key": "plan-3",
-                      "className": "text-base leading-6 text-report-muted",
-                      "value": {
-                        "derived": "reset_line"
-                      }
-                    },
-                    "children": [
+                        "component": "Group",
+                        "props": {
+                          "key": "plan-2",
+                          "testID": "static-fact-period_end",
+                          "component": "div",
+                          "className": "flex-nowrap min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "plan-2-l",
+                              "component": "dt",
+                              "className": "text-left text-base leading-6 text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "content": "account.period_end"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "plan-2-v",
+                              "component": "dd",
+                              "className": "m-0 text-right text-base leading-6 font-semibold tabular-nums text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "derived": "period_end"
+                              }
+                            ]
+                          }
+                        ]
+                      },
                       {
-                        "content": "account.reset"
+                        "component": "Group",
+                        "props": {
+                          "key": "plan-3",
+                          "testID": "static-fact-reports_used",
+                          "component": "div",
+                          "className": "flex-nowrap min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "plan-3-l",
+                              "component": "dt",
+                              "className": "text-left text-base leading-6 text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "content": "account.reports_used"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "plan-3-v",
+                              "component": "dd",
+                              "className": "m-0 text-right text-base leading-6 font-semibold tabular-nums text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "derived": "reports_used"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Group",
+                        "props": {
+                          "key": "plan-4",
+                          "testID": "static-fact-tracked_count",
+                          "component": "div",
+                          "className": "flex-nowrap min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "plan-4-l",
+                              "component": "dt",
+                              "className": "text-left text-base leading-6 text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "content": "account.tracked"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "plan-4-v",
+                              "component": "dd",
+                              "className": "m-0 text-right text-base leading-6 font-semibold tabular-nums text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "derived": "tracked_count"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   },
                   {
                     "component": "Stack",
                     "props": {
-                      "key": "plan-4",
+                      "key": "plan-5",
                       "testID": "static-act-manage_plan",
                       "component": "form",
                       "submit": {
@@ -302,17 +383,26 @@
                       {
                         "component": "Button",
                         "props": {
-                          "key": "plan-4-b",
+                          "key": "plan-5-b",
                           "testID": "static-act-manage_plan-button",
                           "type": "submit",
                           "size": "lg",
                           "variant": "default",
                           "color": "dark",
-                          "className": "w-full rounded-xl border border-report-line bg-report-card text-report-ink"
+                          "className": "w-full h-auto min-h-[52px] justify-between rounded-none border-0 border-t border-report-line bg-transparent px-0 py-3 text-base leading-6 font-normal text-report-ink hover:bg-report-tile [&_.mantine-Button-inner]:w-full [&_.mantine-Button-inner]:justify-between"
                         },
                         "children": [
                           {
                             "content": "account.manage_plan"
+                          },
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "key": "plan-5-chev",
+                              "name": "chevron",
+                              "className": "h-[18px] w-[18px] -rotate-90 text-report-soft"
+                            },
+                            "children": []
                           }
                         ]
                       }
@@ -321,7 +411,7 @@
                   {
                     "component": "Stack",
                     "props": {
-                      "key": "plan-5",
+                      "key": "plan-6",
                       "testID": "static-act-payment_methods",
                       "component": "form",
                       "submit": {
@@ -333,17 +423,26 @@
                       {
                         "component": "Button",
                         "props": {
-                          "key": "plan-5-b",
+                          "key": "plan-6-b",
                           "testID": "static-act-payment_methods-button",
                           "type": "submit",
                           "size": "lg",
                           "variant": "default",
                           "color": "dark",
-                          "className": "w-full rounded-xl border border-report-line bg-report-card text-report-ink"
+                          "className": "w-full h-auto min-h-[52px] justify-between rounded-none border-0 border-t border-report-line bg-transparent px-0 py-3 text-base leading-6 font-normal text-report-ink hover:bg-report-tile [&_.mantine-Button-inner]:w-full [&_.mantine-Button-inner]:justify-between"
                         },
                         "children": [
                           {
                             "content": "account.payment_methods"
+                          },
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "key": "plan-6-chev",
+                              "name": "chevron",
+                              "className": "h-[18px] w-[18px] -rotate-90 text-report-soft"
+                            },
+                            "children": []
                           }
                         ]
                       }
@@ -352,7 +451,7 @@
                   {
                     "component": "Stack",
                     "props": {
-                      "key": "plan-6",
+                      "key": "plan-7",
                       "testID": "static-act-invoices",
                       "component": "form",
                       "submit": {
@@ -364,17 +463,26 @@
                       {
                         "component": "Button",
                         "props": {
-                          "key": "plan-6-b",
+                          "key": "plan-7-b",
                           "testID": "static-act-invoices-button",
                           "type": "submit",
                           "size": "lg",
                           "variant": "default",
                           "color": "dark",
-                          "className": "w-full rounded-xl border border-report-line bg-report-card text-report-ink"
+                          "className": "w-full h-auto min-h-[52px] justify-between rounded-none border-0 border-t border-report-line bg-transparent px-0 py-3 text-base leading-6 font-normal text-report-ink hover:bg-report-tile [&_.mantine-Button-inner]:w-full [&_.mantine-Button-inner]:justify-between"
                         },
                         "children": [
                           {
                             "content": "account.invoices"
+                          },
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "key": "plan-7-chev",
+                              "name": "chevron",
+                              "className": "h-[18px] w-[18px] -rotate-90 text-report-soft"
+                            },
+                            "children": []
                           }
                         ]
                       }
@@ -574,8 +682,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json": "4bb6c3fa91ef779e",
-      "scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json": "915c57a665343a71"
+      "scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json": "feab795dca4350ab",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json": "0f569887709c8b17"
     }
   }
 }

@@ -341,7 +341,11 @@ export const WEB_STATIC_LAYOUT = {
   // task-474 session 18 step 3 (dated 2026-11-30; account.html:281, delete-account.html:331 btn g; .btn.g :129-131): Log out is the text button: ink 600
   // 16/24, underlined 4 below in the soft colour, 44 tall, no padding, on the left axis. Prior: 'self-start rounded-xl text-report-muted' (padded, muted).
   signOut: 'self-start h-auto min-h-11 rounded-none px-0 text-base leading-6 font-semibold text-report-ink underline decoration-report-soft underline-offset-4 hover:bg-transparent',
-  billingRow: 'w-full rounded-xl border border-report-line bg-report-card text-report-ink',
+  // task-523 (the Account commit, C4; RR-0914, RR-0918; account.html:398-401 the billing rows, :180-186 .rows a and .chev): Manage plan, Payment
+  // methods and Invoices are full-width plain rows, label left and the chevron right, the rule above (prior: 'w-full rounded-xl border border-report-line
+  // bg-report-card text-report-ink', the outlined button with no chevron).
+  billingRow: 'w-full h-auto min-h-[52px] justify-between rounded-none border-0 border-t border-report-line bg-transparent px-0 py-3 text-base leading-6 font-normal text-report-ink hover:bg-report-tile [&_.mantine-Button-inner]:w-full [&_.mantine-Button-inner]:justify-between',
+  billingChevron: 'h-[18px] w-[18px] -rotate-90 text-report-soft', // the one down chevron (staticIcons.tsx), turned to point right; .rows .chev soft 18
   // task-474 (N5; delete-account.html .btn.d, color var(--err)): Delete is the outlined row in the destructive colour; Keep uses `action` (the amber primary).
   actDanger: 'w-full rounded-xl border border-report-line bg-report-card text-report-no',
   // task-474 session 13 (RR-0586; help.html .section :66 gap 12, .rows :180-183, .form :105-111, .small :79, .btn.p :127): the Help questions and
@@ -381,6 +385,8 @@ const LEAD_SECTIONS: readonly string[] = ['plans', 'done', 'cancel']; // session
 const FOCUS_SECTIONS: readonly string[] = ['cancel'];
 /** task-474 session 19 step 2 (account.html:66 .section gap 12, :82 h2.sec-h): the prose sections whose heading is the small-caps section label (Account). */
 const LABEL_SECTIONS: readonly string[] = ['profile', 'plan'];
+/** task-523 (C4): the acts drawn as chevron rows (account.html:398-401); each stays a form with its one submit button (RR-0547). */
+const BILLING_ROW_ACTS: readonly string[] = ['manage_plan', 'payment_methods', 'invoices'];
 /** task-474 session 19 step 2 (account.html:416 a.btn.d): a link to the delete page is drawn in the error red. */
 const DANGER_HREFS: readonly string[] = ['/account/delete'];
 
@@ -539,7 +545,8 @@ const proseNode = (s: StaticSection): StaticNode => {
       const quiet = p.act === 'sign_out';
       const cls = quiet ? L.signOut : p.act === 'delete_account' ? L.actDanger : p.act === 'keep_account' ? L.planBtnP : L.billingRow; // task-474 (N5); session 16: Keep stays the plan button's amber primary (v8 .btn.p)
       kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: s.parts.slice(0, i).at(-1)?.act === 'keep_account' ? L.actAfterKeep : L.actForm }, [
-        node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : p.act === 'keep_account' ? 'filled' : 'default', color: quiet ? 'gray' : p.act === 'keep_account' ? 'amber' : 'dark', className: cls }, [txt(p)]),
+        node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : p.act === 'keep_account' ? 'filled' : 'default', color: quiet ? 'gray' : p.act === 'keep_account' ? 'amber' : 'dark', className: cls },
+          BILLING_ROW_ACTS.includes(p.act as string) ? [txt(p), icon('chevron', `${key}-chev`, L.billingChevron)] : [txt(p)]), // task-523 (C4): the billing rows carry the chevron
       ]));
     // task-474 session 18 (dated 2026-11-30; RR-0629 Q2 "build now" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 3 Cancelled :293 .btn.p, :126-127): a primary is the full-width amber button link (the plan button's classes).
     } else if (p.role === 'primary') kids.push(linkNode(p, key, 'filled', 'amber', L.planBtnP));

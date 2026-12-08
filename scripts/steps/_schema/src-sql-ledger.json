@@ -2766,7 +2766,7 @@
     },
     "src/lib/parcels/tracked.ts": {
       "class": "static",
-      "statements": 5,
+      "statements": 6,
       "interpolated": 0,
       "unparsed": [],
       "skipped": 0,
@@ -2774,6 +2774,7 @@
       "fingerprints": [
         "09d7bb27724b974f",
         "24f75c8cd0febb51",
+        "4454e84013214375",
         "51a87947710e6df4",
         "d4c384af55436561",
         "eb499c4f834e346c"

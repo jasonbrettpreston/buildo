@@ -806,6 +806,9 @@
               },
               {
                 "$ref": "#/$defs/screen_button"
+              },
+              {
+                "$ref": "#/$defs/screen_rows"
               }
             ]
           }
@@ -860,7 +863,7 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$comment": "task-480 commit 2 (item 9; RR-0516 \"1 y\"): a bar part is Back (an icon, a label key, the back action) or the title (one value name the binding supplies, drawn as a derived ref after Back; no icon, no content key, no action). Prior: the back part alone.",
+            "$comment": "task-480 commit 2 (item 9; RR-0516 \"1 y\"): a bar part is Back (an icon, a label key, the back action) or the title (one value name the binding supplies, drawn as a derived ref after Back; no icon, no content key, no action). Prior: the back part alone. task-523 (the Account commit, C3; account.html:262): a title part may instead name a content key (a fixed word, drawn always).",
             "oneOf": [
               {
                 "type": "object",
@@ -899,6 +902,22 @@
                   },
                   "value": {
                     "$ref": "#/$defs/id"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "role",
+                  "content"
+                ],
+                "properties": {
+                  "role": {
+                    "const": "title"
+                  },
+                  "content": {
+                    "$ref": "#/$defs/contentKey"
                   }
                 }
               }
@@ -1215,6 +1234,13 @@
         },
         "page": {
           "$ref": "#/$defs/page_name"
+        },
+        "appearance": {
+          "$comment": "task-523 (C3; account.html:129-130 .btn.g, .btn.d): the text appearance (the tertiary Log out) or the danger appearance (Delete account in the error red); absent, the variant's classes.",
+          "enum": [
+            "text",
+            "danger"
+          ]
         }
       }
     },
@@ -1225,6 +1251,147 @@
         "terms",
         "privacy"
       ]
+    },
+    "screen_rows": {
+      "$comment": "task-523 (the Account commit, C3; RR-0914, RR-0918; account.html:180-186 .rows, :82 .sec-h): a group of plain rows under an optional section label (heading) with an optional small line under them (note). A fact item: a label left and a value right, the value a content template over the screen contract's paths, a contract path or a derived value name. A link item: a full-width row with ChevronRight that opens a MaxBLD page.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "items"
+      ],
+      "properties": {
+        "kind": {
+          "const": "rows"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "when": {
+          "$ref": "#/$defs/flag"
+        },
+        "platforms": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "web",
+              "mobile"
+            ]
+          }
+        },
+        "heading": {
+          "$ref": "#/$defs/contentKey"
+        },
+        "note": {
+          "$ref": "#/$defs/contentKey"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "label",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "label": {
+                    "$ref": "#/$defs/contentKey"
+                  },
+                  "when": {
+                    "$ref": "#/$defs/flag"
+                  },
+                  "value": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "content"
+                        ],
+                        "properties": {
+                          "content": {
+                            "$ref": "#/$defs/contentKey"
+                          },
+                          "vars": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "contract"
+                        ],
+                        "properties": {
+                          "contract": {
+                            "type": "string",
+                            "pattern": "^contract_[a-z0-9_]+\\.[A-Za-z][A-Za-z0-9_]*$"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "derived"
+                        ],
+                        "properties": {
+                          "derived": {
+                            "$ref": "#/$defs/id"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "label",
+                  "action",
+                  "page"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "label": {
+                    "$ref": "#/$defs/contentKey"
+                  },
+                  "when": {
+                    "$ref": "#/$defs/flag"
+                  },
+                  "action": {
+                    "const": "open_page"
+                  },
+                  "page": {
+                    "$ref": "#/$defs/page_name"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
     }
   }
 }

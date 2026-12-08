@@ -18,10 +18,18 @@ type PageChild = PageNode | Ref | Template;
 type Gate = { when?: string; platforms?: ReadonlyArray<'web' | 'mobile'> };
 // task-480 commit 2 (item 9; RR-0516 "1 y"): a bar part is Back or the title: one value name, drawn after Back as a derived ref (the value never enters the
 // tree as text, FE-18), only while the value is a non-empty string (no title node at all otherwise, as the report bar).
-type BarPart = { role: 'back'; icon: string; content: string; action: string } | { role: 'title'; value: string };
+// task-523 (the Account commit, C3; account.html:262 the top bar "Account"): a title part may instead name a content key, drawn always (a fixed word).
+type BarPart = { role: 'back'; icon: string; content: string; action: string } | { role: 'title'; value: string } | { role: 'title'; content: string };
 // task-271 (PLAN-271-v2 M8; RR-0525 "3 yes", MORNING-DECISIONS.md:2718): an optional page (help, terms, privacy) the open_page action carries.
-type ButtonRow = { variant: 'default' | 'outline'; label: string; content: string; action: string; idle?: string; target?: string; busy?: string; page?: 'help' | 'terms' | 'privacy' };
+// task-523 (C3; account.html:129-130 .btn.g, .btn.d): an optional appearance (named so as not to revive the retired page key look, FE-61), text (the tertiary Log out) or danger (Delete account in the error red), drawn
+// on the vendored Button's link and ghost variants with the binding's appearance classes; absent, the row draws exactly as before.
+type ButtonRow = { variant: 'default' | 'outline'; appearance?: 'text' | 'danger'; label: string; content: string; action: string; idle?: string; target?: string; busy?: string; page?: 'help' | 'terms' | 'privacy' };
 type NoticePart = ({ role: 'text' | 'title' | 'small'; content: string; vars?: Record<string, string> } | ({ role: 'button'; id: string } & Omit<ButtonRow, 'idle' | 'target' | 'busy'>)) & { when?: string };
+// task-523 (C3; account.html:180-186 .rows, :82 .sec-h): one group of plain rows under an optional section label, with an optional small line under
+// them. A fact item is label left, value right, read as one item; its value is a content template over the screen contract's paths, a contract path
+// (another contract's field) or a derived value name. A link item is a full-width row with the label and ChevronRight that opens its page.
+type RowValue = { content: string; vars?: Record<string, string> } | { contract: string } | { derived: string };
+type RowItem = { id: string; label: string; when?: string } & ({ value: RowValue } | { action: 'open_page'; page: 'help' | 'terms' | 'privacy' });
 export type PageSection = Gate & (
   | { kind: 'bar'; id: string; parts: BarPart[] }
   | { kind: 'status'; id: string; content: string }
@@ -29,6 +37,7 @@ export type PageSection = Gate & (
   | { kind: 'notice'; id: string; tone: 'error' | 'neutral'; icon: string; parts: NoticePart[] }
   | { kind: 'choices'; id: string; list: string; select: string; content: string; action: string; arg: string }
   | ({ kind: 'button'; id: string } & ButtonRow)
+  | { kind: 'rows'; id: string; heading?: string; note?: string; items: RowItem[] }
 );
 export type PageScreen = { prefix: string; contract: string; binding: string; platforms?: ReadonlyArray<'web' | 'mobile'>; sections: PageSection[] };
 export type PageValues = Record<string, string | readonly string[] | null>;
@@ -52,6 +61,10 @@ export type PageStyles = {
   notice: Record<'error' | 'neutral', { box: string; icon: string; text: string; title?: string; small?: string }>;
   card: { idle: string; checked: string; row: string; dotIdle: string; dotChecked: string; text: string };
   button: Record<'default' | 'outline', { className: string; busyClassName: string; text: string }>;
+  /** task-523: the classes of the rows kind; a table that leaves them unset cannot draw one (the builder throws). */
+  rows?: { section: string; heading: string; list: string; row: string; label: string; value: string; link: string; linkText: string; chevronSize: number; chevronColor: string; note: string };
+  /** task-523: the classes of the text and danger appearances of a button row; a row with one and no entry throws. */
+  appearances?: Record<'text' | 'danger', { className: string; text: string }>;
 };
 
 const node = (component: string, props: Record<string, unknown>, children: PageChild[] = []): PageNode => ({ component, props, children });
@@ -78,8 +91,10 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
   const testID = (id: string): string => `${screen.prefix}-${id}`;
 
   const button = (id: string, b: ButtonRow): PageNode => {
-    const st = styles.button[b.variant];
-    const base = { key: id, testID: testID(id), variant: b.variant };
+    const look = b.appearance === undefined ? undefined : styles.appearances?.[b.appearance];
+    if (b.appearance !== undefined && look === undefined) throw new Error(`page table: the appearance ${b.appearance} has no classes`);
+    const st = look === undefined ? styles.button[b.variant] : { className: look.className, busyClassName: look.className, text: look.text };
+    const base = { key: id, testID: testID(id), variant: b.appearance === undefined ? b.variant : b.appearance === 'text' ? 'link' : 'ghost' };
     // task-271 M8: the page field is added here once, so the plain button and the in-notice button both carry it.
     const press = b.page === undefined ? { action: b.action } : { action: b.action, page: b.page };
     if (b.target === undefined) {
@@ -103,6 +118,10 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
     switch (s.kind) {
       case 'bar':
         return [node('View', { key: s.id, className: styles.bar }, s.parts.flatMap((p): PageNode[] => {
+          if (p.role === 'title' && 'content' in p) {
+            if (styles.barTitle === undefined) throw new Error('page table: a bar title needs the barTitle class');
+            return [node('Text', { key: 'title', testID: testID('title'), className: styles.barTitle, numberOfLines: 1, role: 'heading' }, [content(p.content)])];
+          }
           if (p.role === 'title') {
             const v = str(p.value);
             if (styles.barTitle === undefined) throw new Error('page table: a bar title needs the barTitle class'); // round 1 p3#1: checked before the empty return
@@ -159,6 +178,31 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
       }
       case 'button':
         return [button(s.id, s)];
+      case 'rows': {
+        const r = styles.rows;
+        if (r === undefined) throw new Error('page table: a rows section needs the rows classes');
+        const items = s.items.filter((it) => on(it.when)).map((it): PageNode => {
+          if ('action' in it) {
+            return node('Button', { key: it.id, testID: testID(it.id), variant: 'ghost', className: r.link, accessibilityRole: 'button', accessibilityLabel: content(it.label), onPress: { action: it.action, page: it.page } }, [
+              node('Text', { key: `${it.id}-text`, className: r.linkText }, [content(it.label)]),
+              node('Icon', { key: `${it.id}-icon`, icon: 'ChevronRight', size: r.chevronSize, color: r.chevronColor }),
+            ]);
+          }
+          const v = it.value;
+          const child: PageChild = 'content' in v
+            ? (v.vars === undefined ? content(v.content) : { text: content(v.content), vars: Object.fromEntries(Object.entries(v.vars).map(([k, path]) => [k, { contract: `${screen.contract}.${path}` }])) })
+            : v;
+          return node('View', { key: it.id, testID: testID(`row-${it.id}`), className: r.row, accessible: true }, [
+            node('Text', { key: `${it.id}-label`, className: r.label }, [content(it.label)]),
+            node('Text', { key: `${it.id}-value`, className: r.value }, [child]),
+          ]);
+        });
+        return [node('View', { key: s.id, testID: testID(s.id), className: r.section }, [
+          ...(s.heading === undefined ? [] : [node('Text', { key: `${s.id}-heading`, className: r.heading, role: 'header' }, [content(s.heading)])]),
+          ...(items.length === 0 ? [] : [node('View', { key: `${s.id}-list`, className: r.list }, items)]),
+          ...(s.note === undefined ? [] : [node('Text', { key: `${s.id}-note`, className: r.note }, [content(s.note)])]),
+        ])];
+      }
     }
   };
 

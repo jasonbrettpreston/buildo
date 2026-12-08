@@ -421,12 +421,13 @@
   },
   "sharing": {
     "answer": "sole",
-    "why": "The Tracked Lots page of the phone (S-072, mobile_tracked_lots) and the report's Track this lot button (to read whether a lot is tracked) read it; both through the one query key parcel-tracked.",
+    "why": "The Tracked Lots page of the phone (S-072, mobile_tracked_lots) and the report's Track this lot button (to read whether a lot is tracked) read it; both through the one query key parcel-tracked. task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282): the phone Account tab (S-073, mobile_parcel_account) also reads it through the same query key, for its count field only (the Tracked Lots row); while the read loads or after it failed the row is left out.",
     "evidence": [
       "PLAN-269-v6 M1, M6"
     ],
     "surfaces": [
-      "mobile_tracked_lots"
+      "mobile_tracked_lots",
+      "mobile_parcel_account"
     ]
   },
   "a11y": {
@@ -466,7 +467,8 @@
       "GET"
     ],
     "consumers": [
-      "mobile_tracked_lots"
+      "mobile_tracked_lots",
+      "mobile_parcel_account"
     ],
     "writes_audit_row": false,
     "consumers_verified": [],

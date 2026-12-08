@@ -75,6 +75,34 @@ export const LOT_MAP_LAYOUT = {
   helpPrompt: 'text-xs font-normal text-report-soft',
   helpLink: S.report,
   helpLinkText: S.reportText,
+  // task-523 (the Account commit, C3; RR-0914, RR-0918; Small Pages v8 account.html): the Account tab's own keys; no existing key is edited.
+  // .screen (:62): 24 top, 16 sides; sections 32 apart (gap 24 plus .section ~ .section 8, :67), so the column gap is 32.
+  accountColumn: 'w-full gap-8 px-4 pt-6',
+  // .top h1 (:72, :89-90): 700 22/28, ink, one line, in the 56 bar.
+  accountBarTitle: 'flex-1 text-[22px] leading-[28px] font-bold text-report-ink',
+  // the payment-failed banner is not a .section, so the first section sits 24 under it (the column gap 32 less 8).
+  accountNoticeError: `${S.noticeError} -mb-2`,
+  // .section (:66): 12 between the label, the rows and the small line.
+  accountSection: 'w-full gap-3',
+  // .sec-h (:82): 600 12/16, .06em (0.72 px at 12), uppercase, soft.
+  accountSecH: 'text-xs leading-4 font-semibold uppercase tracking-[0.72px] text-report-soft',
+  // .rows (:180-185): hairlines between and under the rows, no outer box; a row 52 tall, 12 padding, label muted 16/24 left, value 600 16/24 right.
+  accountRows: 'w-full border-b border-report-line',
+  accountRow: 'min-h-[52px] w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3',
+  accountRowLabel: 'text-base leading-6 text-report-muted',
+  accountRowValue: 'shrink text-right text-base leading-6 font-semibold text-report-ink',
+  // .rows > a (:181): the link row, ink label, the chevron right (:186, soft, 18); 52 tall as 14 + 24 + 14, with the one listed touch token
+  // min-h-[44px] (C-9m: a Button carries exactly one min-h- token of touch_targets.mobile).
+  accountLinkRow: 'min-h-[44px] h-auto w-full flex-row items-center justify-between gap-3 rounded-none border-t border-report-line px-0 py-[14px]',
+  accountLinkText: 'text-base leading-6 font-normal text-report-ink',
+  // .small (:77): 13/18 in t3.
+  accountNote: 'text-[13px] leading-[18px] text-report-muted',
+  // .btn.g (:129, :131): Log out, ink 600 16/24, underlined 4 below in soft, 44 tall, no padding, on the left axis.
+  accountTextButton: 'min-h-[44px] h-auto self-start rounded-none px-0',
+  accountTextButtonText: 'text-base leading-6 font-semibold text-report-ink underline',
+  // .btn.d (:130-131): Delete account, the error red, 44 tall, no padding, on the left axis, last.
+  accountDangerButton: 'min-h-[44px] h-auto self-start rounded-none px-0',
+  accountDangerButtonText: 'text-base leading-6 font-semibold text-report-no',
 } as const;
 
 /** Map colours (react-native-maps takes colour values, not classes): the Daylight twins. Amber is report-amber; the stroke is report-amber-ink (v8 draws #b45309, which has no report token: OPERATOR item). */
@@ -88,10 +116,11 @@ export const LOT_MAP_HEX = {
   check: '#1d1b18', // report-ink
   onPrimary: '#1d1b18', // report-ink on amber
   primary: '#f59e0b', // report-amber
+  rowChevron: '#655f55', // report-soft (task-523: account.html:186 .rows .chev)
 } as const;
 
 /** Numbers (FE-05: none in the binding). */
-export const LOT_MAP_SIZES = { mapHeight: 280, lotStroke: 2, icon: 16, noticeIcon: 14, backIcon: 22 } as const;
+export const LOT_MAP_SIZES = { mapHeight: 280, lotStroke: 2, icon: 16, noticeIcon: 14, backIcon: 22, rowChevron: 18 } as const; // task-523: + rowChevron (account.html:261 the 18 px chevron)
 /** The initial region is the server's start view padded by this factor, so the outlines never touch the frame. */
 export const LOT_MAP_REGION_PAD = 1.4;
 /** The scroll content's bottom padding: the S-004 shelf plus 24, as the search page. */

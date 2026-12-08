@@ -71,7 +71,7 @@
             "props": {
               "key": "column",
               "testID": "parcel-account-column",
-              "className": "w-full px-4",
+              "className": "w-full gap-8 px-4 pt-6",
               "style": {
                 "maxWidth": 448
               }
@@ -134,7 +134,7 @@
                   "testID": "parcel-account-delete_failed",
                   "icon": "AlertTriangle",
                   "iconClassName": "text-report-no",
-                  "className": "mt-3 rounded-xl bg-report-no-fill border-report-no-ring"
+                  "className": "mt-3 rounded-xl bg-report-no-fill border-report-no-ring -mb-2"
                 },
                 "children": [
                   {
@@ -224,8 +224,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json": "ab9b98867871f949",
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json": "274ea134dbc9689a"
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json": "c9a34167cd16636a",
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json": "ecc44a93c57b86e6"
     }
   }
 }

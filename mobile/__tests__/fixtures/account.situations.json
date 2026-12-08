@@ -1,5 +1,5 @@
 {
-  "$comment": "task-271 McApp card 2: the situations of mobile_parcel_account (the Account tab and the Delete account page, two mounts of one surface). Each committed golden names its state and its situation; scripts/surfaces/account-golden-capture.ts writes src/tests/fixtures/surfaces/mobile_parcel_account/<golden>.mobile.json from them and mobile/__tests__/accountScreens.golden.test.ts asserts the same equality.",
+  "$comment": "task-271 McApp card 2: the situations of mobile_parcel_account (the Account tab and the Delete account page, two mounts of one surface). Each committed golden names its state and its situation; scripts/surfaces/account-golden-capture.ts writes src/tests/fixtures/surfaces/mobile_parcel_account/<golden>.mobile.json from them and mobile/__tests__/accountScreens.golden.test.ts asserts the same equality. task-523 (the Account commit): every input carries the session email, the tracked count and pastDue (null, null, false where the state draws none); past_due is a named case. The partial golden (plan_only) is a past_due plan whose counts are not all served, so the payment-failed line is in a committed golden (as the web draws past_due as partial).",
   "goldens": {
     "loading": {
       "state": "loading",
@@ -35,53 +35,87 @@
       "kind": "loading",
       "reportsUsed": null,
       "reportsLimit": null,
-      "resetsOnDisplay": null
+      "resetsOnDisplay": null,
+      "email": null,
+      "trackedCount": null,
+      "pastDue": false
     },
     "plan": {
       "kind": "plan",
       "reportsUsed": 1,
       "reportsLimit": 20,
-      "resetsOnDisplay": "5 Dec 2026"
+      "resetsOnDisplay": "5 Dec 2026",
+      "email": "owner@example.test",
+      "trackedCount": 3,
+      "pastDue": false
     },
     "plan_only": {
       "kind": "plan_only",
       "reportsUsed": null,
       "reportsLimit": null,
-      "resetsOnDisplay": null
+      "resetsOnDisplay": null,
+      "email": "owner@example.test",
+      "trackedCount": 3,
+      "pastDue": true
     },
     "no_plan": {
       "kind": "no_plan",
       "reportsUsed": null,
       "reportsLimit": null,
-      "resetsOnDisplay": null
+      "resetsOnDisplay": null,
+      "email": "owner@example.test",
+      "trackedCount": null,
+      "pastDue": false
     },
     "failed": {
       "kind": "failed",
       "reportsUsed": null,
       "reportsLimit": null,
-      "resetsOnDisplay": null
+      "resetsOnDisplay": null,
+      "email": null,
+      "trackedCount": null,
+      "pastDue": false
     },
     "confirm": {
       "kind": "confirm",
       "reportsUsed": null,
       "reportsLimit": null,
-      "resetsOnDisplay": null
+      "resetsOnDisplay": null,
+      "email": null,
+      "trackedCount": null,
+      "pastDue": false
     },
     "delete_failed": {
       "kind": "delete_failed",
       "reportsUsed": null,
       "reportsLimit": null,
-      "resetsOnDisplay": null
+      "resetsOnDisplay": null,
+      "email": null,
+      "trackedCount": null,
+      "pastDue": false
     },
     "deleting": {
       "kind": "confirm",
       "reportsUsed": null,
       "reportsLimit": null,
       "resetsOnDisplay": null,
-      "deleting": true
+      "deleting": true,
+      "email": null,
+      "trackedCount": null,
+      "pastDue": false
+    },
+    "past_due": {
+      "kind": "plan",
+      "reportsUsed": 4,
+      "reportsLimit": 10,
+      "resetsOnDisplay": "9 Dec 2026",
+      "email": "owner@example.test",
+      "trackedCount": 3,
+      "pastDue": true
     }
   },
   "named": [
-    "deleting"
+    "deleting",
+    "past_due"
   ]
 }

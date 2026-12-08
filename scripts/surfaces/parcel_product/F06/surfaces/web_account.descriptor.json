@@ -2,8 +2,8 @@
   "kind": "SURFACE",
   "status": "generated",
   "docs": {
-    "purpose": "The MaxBLD web Account page on maxbld.ca /account (Spec 126 W8, Daylight): the sign-in email, the plan name, the reports used and the reset date, Manage plan, Payment methods and Invoices (each a form post that opens the Stripe portal), and Log out; Terms, Privacy and Help & Support in the footer.",
-    "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file (the shared sentences are the phone Account words), laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status and counts of the row (readParcelToolUsage), its plan key, the profile deletion date and stored Stripe customer, and the sign-in email from the verified session claims; the count, reset and deletion lines are the phone templates filled on the server.",
+    "purpose": "The MaxBLD web Account page on maxbld.ca /account (Spec 126 W8, Daylight): the sign-in email, the plan rows Plan, Current period ends, Reports used and Tracked Lots (label and value rows), Manage plan, Payment methods and Invoices (full-width rows with a right chevron, each a form post that opens the Stripe portal), and Log out; Terms, Privacy and Help & Support in the footer.",
+    "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file (the shared sentences are the phone Account words), laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status and counts of the row (readParcelToolUsage), its plan key, the profile deletion date and stored Stripe customer, the count of the person's tracked lots (countTrackedLots, a COUNT over user_tracked_lots; a failed read leaves its row out and is logged), and the sign-in email from the verified session claims; the Reports used and Current period ends rows and the deletion line are the phone templates filled on the server (task-523 (the Account commit; RR-0914, RR-0918; Small Pages v8 account.html:262-282); prior: a count line and a reset line).",
     "under_126": "**CONVERTED** (task-468, MF-52): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
   },
   "evidence": {
@@ -19,7 +19,8 @@
       "entitlements — user_id, product, status, plan_key, current_period_end, created_at",
       "usage_events — user_id, product, event, occurred_at",
       "logic_variables — variable_key, variable_value, variable_value_json",
-      "user_profiles — user_id, stripe_customer_id, account_deleted_at, tos_accepted_at"
+      "user_profiles — user_id, stripe_customer_id, account_deleted_at, tos_accepted_at",
+      "user_tracked_lots — user_id (COUNT(*), src/lib/parcels/tracked.ts countTrackedLots)"
     ],
     "gate": [
       "src/lib/auth/host-policy.ts — the authenticated row /account → /parcel-tool/account"
@@ -59,7 +60,7 @@
   },
   "inputs": {
     "answer": "app_outputs",
-    "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the stored entitlement row and its counts, its plan key, the profile row and the session email; every value is formatted on the server.",
+    "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the stored entitlement row and its counts, its plan key, the profile row, the tracked-lot count and the session email; every value is formatted on the server.",
     "evidence": [
       "src/lib/surfaces/maxbld-account.ts"
     ],
@@ -129,6 +130,18 @@
         "evidence": [
           "src/lib/surfaces/maxbld-account.ts",
           "src/lib/auth/maxbld-terms.ts — termsAccepted"
+        ]
+      },
+      {
+        "table": "user_tracked_lots",
+        "columns": [
+          "user_id"
+        ],
+        "producing_steps": "none",
+        "chain_position": "n/a",
+        "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
+        "evidence": [
+          "src/lib/parcels/tracked.ts — countTrackedLots"
         ]
       }
     ]

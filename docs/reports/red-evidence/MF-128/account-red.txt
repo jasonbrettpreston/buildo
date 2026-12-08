@@ -1,0 +1,21 @@
+task-523 Account commit (C3, phone) red evidence. Tests edited first; code at HEAD 2af3646d0.
+
+== phone: mobile jest accountScreens.golden, pageTable.logic, accountPage.behaviour on the HEAD code (the pre-commit hook does not run phone tests) ==
+  ● B9 task-523: rows, looks and a content bar title › a content bar title: a heading Text with the content ref, numberOfLines 1
+  ● B9 task-523: rows, looks and a content bar title › a link row: a Button with the label, ChevronRight and onPress {action, page}
+  ● B9 task-523: rows, looks and a content bar title › a rows section: heading, the list of label-left value-right rows read as one item, then the note
+  ● B9 task-523: rows, looks and a content bar title › an item under a false flag is left out; a section with no shown item draws no list
+  ● B9 task-523: rows, looks and a content bar title › RED: a rows section with no styles.rows throws; a look with no styles.looks throws
+  ● B9 task-523: rows, looks and a content bar title › the text look draws the link variant, the danger look the ghost variant, each with its own classes
+  ● the Account rules (named cases) › a count of 0 draws the row with 0; used above limit prints as served; plan_only leaves out a null row and keeps the web line; no notice parts remain
+  ● the Account rules (named cases) › plan: the bar title, PROFILE with Email, PLAN rows in the mock order, the web line, HELP & LEGAL link rows, Log out text, Delete red text last
+  ● the Account rules (named cases) › sections are 32 apart (gap-8 on the column; mock .screen gap 24 + .section ~ .section 8, account.html:62, :67); the payment-failed notice sits 24 above the first section
+  ● the Account rules (named cases) › the quoted lines equal the content
+  ● the Account rules (named cases) › the rows: label left, value right, one item each; the link rows carry ChevronRight and open their page; Log out is text and Delete red text
+  ● the Account tab (T8) › a plan: the session email, the served date, count and tracked count as rows, the web line, no plan name
+  ● the Account tab (T8) › past_due: the payment-failed line first; no email and a failed tracked read leave their rows out
+Tests:       13 failed, 41 passed, 54 total
+
+== root: the commit attempt with only the tests staged, refused by the pre-commit related run (page-arm P5) ==
+ FAIL  src/tests/surfaces/page-arm.logic.test.ts > P5 task-523: rows items are checked > RED: an unknown label key, an unknown value name, an unknown var path, an unknown item flag and an unknown contract each give a finding
+ FAIL  src/tests/surfaces/page-arm.logic.test.ts > P5 task-523: rows items are checked > the real Account screen has rows sections and no finding
