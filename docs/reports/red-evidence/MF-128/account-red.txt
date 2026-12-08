@@ -27,3 +27,6 @@ p1#4 and p1#6 (test-only, green on HEAD).
   ● the Account tab (T8) › a failed tracked read is logged once with the read name and no email; a good read logs nothing
 Test Suites: 2 failed, 2 passed, 4 total
 Tests:       2 failed, 76 passed, 78 total
+
+== task-523 round-1 fix, second commit (dated 2026-12-08, deviation 18): red is the station suite on 44b952ade (fail file ~/Buildo-scratch/push-station/fail/44b952adea26c1b2f18e3feb66cf5afe0f78e495.fail) ==
+ FAIL src/tests/surfaces/surface-conformance.logic.test.ts > C-2 the import boundary: "C-2 mobile/app/(app)/parcel-tool/account.tsx:17: mount file imports @sentry/react-native"

@@ -25,8 +25,8 @@ const mockSignOut = jest.fn(async () => { mockOrder.push('signOut'); });
 let mockUser: { email?: string | null } | null = { email: 'owner@example.test' };
 jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: unknown) => unknown) => sel({ signOut: mockSignOut, user: mockUser }) }));
 let mockTracked: { data?: unknown; isError: boolean; error?: unknown } = { data: undefined, isError: false };
-jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => mockTracked }));
-// task-523 round-1 fix (out-code-review-p1#3, dated 2026-12-08): a failed tracked read is logged (Sentry, the read name, never the email).
+jest.mock('@/hooks/useTrackedLots', () => ({ ...jest.requireActual('@/hooks/useTrackedLots'), useTrackedLots: () => mockTracked }));
+// task-523 round-1 fix (the real logTrackedReadFailure is kept, so the Sentry call is the one checked) (out-code-review-p1#3, dated 2026-12-08): a failed tracked read is logged (Sentry, the read name, never the email).
 const mockCapture = jest.fn();
 jest.mock('@sentry/react-native', () => ({ captureException: (...a: unknown[]) => mockCapture(...a) }));
 const mockOpen = jest.fn(async () => undefined);
