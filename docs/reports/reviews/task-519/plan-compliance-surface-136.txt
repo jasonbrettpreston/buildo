@@ -1,31 +1,45 @@
-◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-07T16:52:03.604Z file_sha256=ce1120bfc7d72b7e8fa3d372b16767a9211e4cc49cd74f0ec1d10598a0e49e22 prompt_sha256=5ab801708dd7571494cc6a21a1620b47a1e803167bb2c5f6c3402ab0d44ff4b6
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T17:09:27.895Z file_sha256=a5a0fca01a8a7d08c961ec4330fc68ada5af4bf82f7129c2def7f80d80c595c8 prompt_sha256=cf1145b6551dbf6768f37079b1fcb99dfb01f056df6c8c0086a6c4a36814f8c6
 🔍 Lens review of docs/reports/reviews/task-519/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — fe.34 "each part is one shown text bound to a declared field (the server-formatted string as sent; a number throws), a content:page text, or a ruled pending text" — plan "for card n the value parts nbr.card.address, .date, .desc, .row.from, .row.to and .area ... decl field nbr_projects, source coa_neighbours:projects" — the emitted card value parts (nbr.card.address, .date, .desc, .row.from, .row.to, .area) are displayed values but only nbr_projects is a declared field, so each part is not bound to a declared field as fe.34 (and fe.18) requires, and the projection "never writes values for this key" leaves the bound field with no sent string — declare nbr.card.* (or a derived structure) in the decl/schema so every emitted value part binds a declared field, as fe.42 declares its derived values.
+[deepseek-review] deepseek-reasoner working… reasoning 12992 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 26912 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 40784 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 54840 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 68373 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 81266 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 95236 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 108436 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 119584 chars, answer 4700 chars, 135s
+BUG severity=HIGH — fe.66 "fe.66 The About this lot Neighbourhood row (brief F16) reads the lot's stored neighbourhood name, neighbourhoods.name ... Status: RULED 2026-12-07" — PLAN-519-v2 header "MF-122. FE-66 (next free, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:17)." — fe.66 and FE-66 are already the RULED neighbourhoods rule, so the plan's new "S135 FE-66 row and handbook fe.66" collides and the register Lock column cannot resolve to report-projects-part.logic.test.ts — claim the next free id after fe.66 (fe.67) in S135, the handbook, the prereg and the card, keeping the neighbourhoods row untouched.
 
-DEFER severity=MED — fe.65 "The contract holds the members (answer) ... the page-text template keys and the seven setting key names" — plan "The contract gains the member \"projects\" and the rule neighbours_cards" — the new page-text template keys (nbr.var.allowed "{what} allowed", nbr.region "Most recent nearby projects, {label}", nbr.target.*, nbr.swipe_touch, nbr.swipe_pointer) are not stated as added to coa-neighbours-contract.json though fe.65 says the contract holds the page-text template keys — add the new template keys to the contract file and to the RS-1 member check.
+BUG severity=HIGH — fe.33 "every displayed string, library default strings and form error messages included, comes from content" — PLAN-519-v2 section 3 table "Floor area on the City permit | permits.residential_sqm, the first linked permit above 0, by area_sqft_m2_paren", and "from and to: m by len_ft_m_paren (cm converted to m by the server first)" — the permit-line label and the arrow separator joining nbr.card.row.from and nbr.card.row.to carry no content key, so not every displayed string comes from content — add content keys for the permit label and the arrow (for example nbr.card.area_label, nbr.var.arrow) and assert them in T1 and T3.
 
-DEFER severity=MED — fe.04 "a REPORT performance budget (load, payload) ... Payload is mechanical; load time and \"hours\" are PROSE-ONLY. Numbers are measured first, then ruled (Q-MF5)" — plan "Basis: task-506 measured 115,901 characters of review diff" — the added `projects` response (up to 10 cards x 4 options, each carrying the full City description and variance lines) increases report payload with no payload measurement or budget note anywhere in section 8 — measure the added response payload and record it against the fe.04 budget.
+DEFER severity=MED — fe.65 "The contract holds the members (answer) ... The format rule neighbours_answer names this source only." — PLAN-519-v2 T4 "Members are ["answer", "projects"]." — the plan adds a contract member and a second format rule, neighbours_cards, while no pasted ruling or dated note amends fe.65's enumeration, so the RULED row and the contract diverge — add a dated note under fe.65 (or a new rule row) recording the member and the rule, and cite it in C1.
 
-REJECT — fe.05 — the change does maths in the UI (card from/to, pct, ratio, cm) — the cm-to-m conversion and the ft/m/pct/ratio formatting all run in src/lib/report-projection/format.ts server-side ("cm converted to m by the server first"), so no UI maths.
+DEFER severity=MED — task-519 card, What a person sees "the City's description, verbatim (three lines on screen, the full text for screen readers)" — PLAN-519-v2 section 3 Layout "Text numberOfLines 3 for the description." — only the line clamp is planned, the screen-reader full text is neither specified nor tested — add an accessibility full-text label (aria-label on web, accessibilityLabel on mobile) and assert it in T7 and T8.
 
-REJECT — fe.42 — dropping individual variance lines fakes completeness — the fail-closed row governs the drawing part; a variance line whose item decision is unknown or whose target is unmapped cannot be shown and is dropped honestly (fe.06), while the card structure itself is "dropped whole" when invalid.
+DEFER severity=MED — fe.34 "the v21 report PAGE tree has ONE contract, scripts/surfaces/_schema/report-page.schema.json" — PLAN-519-v2 section 3 "report-page.schema.json is unchanged.", against the new part "{role: "nbr.projects", ... projects: true, content: "nbr.region"}" — a `projects: true` key and new card roles are added while the one contract is declared unchanged and is not on the Files line; cannot see the contract permitting the key or roles — add report-page.schema.json to Files and extend the one contract, or prove the key and roles already validate, with a schema test.
 
-MET — fe.06 — plan "When no decided application is nearby, or the answer reads Not yet available, there is no strip, no \"Most recent\" and no \"Swipe\"" — the honest empty and Not-yet states give no strip and the answer sentence stands alone.
+DEFER severity=MED — task-519 card, What a person sees "one line per stored variance item, "<what> allowed" for a granted item or "<what> asked" for a refused item" — PLAN-519-v2 section 3 "an item with decision unknown, or a target with no word, is dropped (fail closed; the lineage counts it)" — stored variance items with an unknown decision or an unmapped target get no line, so the per-item design and fe.06 honest display are unmet for those items — extend target-map and decision coverage so every stored item yields a word and decision, or show a ruled not-evaluated line instead of dropping.
 
-MET — fe.44 — plan "from and to ... in both units by the one length rule and the one area rule (RR-0705, RR-0706)" — lengths via len_ft_m_paren, areas via area_sqft_m2_paren, pre-formatted server-side.
+DEFER severity=LOW — fe.41 "The REPORT page table gains the section kind summary (options at a glance, Daylight B): no data of its own" — PLAN-519-v2 section 1 "fe.41 a part with no data gives no part; fe.42 a server structure is checked and dropped whole when invalid" — both citations attribute text the pasted fe.41 (summary) and fe.42 (drawing) do not contain, so the empty-part and drop-whole behaviours rest on no pasted clause — cite the clause that actually states the behaviour (fe.34 part forms) or record it as a plan decision.
 
-MET — fe.40 — plan "tests/e2e/scenarios.json gains the row report_neighbours, which WAITS (fe.40; carried from task-506 :97)" — the unbuilt task's row is WAITS, not PASS/FAIL.
+REJECT — fe.35 — the "Most recent" strip label is accused of repeating the banned "latest" wording — RR-0865 and the approved design already use "most recent" for this strip, and fe.35's ban sits inside the checked loading object, not the option strip, so it does not reach this label.
 
-MET — fe.54 — plan "the answer reads Not yet available, nbr_cards is false, and there is no strip. The report still serves (fe.54)" — every failure path declares a visible state.
-
-MET — fe.15 — acceptance "Canaries a to f are green" — the executable canaries a-f are in the plan's acceptance criteria.
+MET — fe.15 — PLAN-519-v2 Acceptance 9 "Canaries a to f are green." — the executable canaries are an acceptance criterion.
+MET — fe.05 — PLAN-519-v2 section 3 "m by len_ft_m_paren (cm converted to m by the server first)" — formatting and conversion are server-side, the client only draws.
+MET — fe.54 — PLAN-519-v2 section 9 "No settings, no centroid, a bad pattern, a failed read or a timeout: the answer reads Not yet available" — every failure has a named visible state.
+MET — fe.06 — PLAN-519-v2 section 3 "Task-506's answer sentence stands alone (FE-06)" — the not-evaluated case keeps the honest sentence and hides the strip.
+MET — fe.18 — PLAN-519-v2 section 3 "decl field nbr_projects, source coa_neighbours:projects" — the card data binds to a source in the closed set.
+MET — fe.48 — PLAN-519-v2 section 3 "v3's sixth word, 'Suite size' ... is a mock sample ... so it is not built" — a mock element with no source is left out, not raised as a decision.
+MET — fe.40 — PLAN-519-v2 section 3 "logic_variables (migration 338, applied on dev 2026-12-05)" — the card cap is read from a DB setting, never typed.
+MET — fe.31 — PLAN-519-v2 section 4 "No new golden states. The v21 response carries cards on o1 to o4 on every target ... The other page goldens carry nbr_cards false" — both reachable states (strip present, strip absent) are covered per target.
 
 VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 23   Unmet: 3
-Rules met: fe.02, fe.03, fe.05, fe.06, fe.15, fe.40, fe.44, fe.45, fe.48, fe.54
+Clauses checked: 66   Unmet: 6
+Rules met: fe.05, fe.06, fe.15, fe.18, fe.31, fe.40, fe.48, fe.54
 
 ---
-⏱  102926ms (102.9s)
-📊 Tokens — total: 48022, input: 24255, output: 23767, reasoning: 22821
+⏱  135861ms (135.9s)
+📊 Tokens — total: 56666, input: 24491, output: 32175, reasoning: 30672

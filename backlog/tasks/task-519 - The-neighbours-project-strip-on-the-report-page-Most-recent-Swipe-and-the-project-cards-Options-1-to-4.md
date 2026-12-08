@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-07T21:21:00Z'
+updated_date: '2026-12-08T17:27:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -515,8 +515,9 @@ plan-compliance-ms-1#1 MED folded a card with two line
 plan-compliance-ms-1#3 MED folded gains nbr_cards_o1 t
 plan-compliance-ms-1#6 MED folded The description Text
 plan-compliance-plan-protocol#1 MED folded has no md: stacking
-plan-compliance-surface-136#1 MED folded Every built card val
+plan-compliance-surface-136#1 MED folded Register row: the ne
 plan-compliance-surface-136#2 MED folded The contract templat
+plan-compliance-surface-136#4 MED folded its node text is the
 plan-engineering-eng-all#2 MED folded Property test, new:
 plan-error-paths#1 HIGH folded Every card dropped b
 plan-ux#2 MED folded leave the next card
