@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport521'
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-08T23:05:00Z'
+updated_date: '2026-12-08T23:07:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -369,4 +369,6 @@ DATED NOTE 2026-12-07 night (board record by the orchestrator): PLAN-521-v4 post
 DATED NOTE 2026-12-07 night (board record by the orchestrator; a correction, prior text kept): the count in the PLAN-521-v4 posting note above is wrong. The plan grounder's round 1 ruling holds 79 confirmed and 24 rejected, not 66 and 37 (the grounder's own count error in its hand-back, corrected by the grounder at its fold check; the placed file was always right). The evidence commit a54c4f006 carries the same wrong count in its message.
 
 2026-12-08 taken on the board at lane launch (lane mcreport521, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport521, branch wf2/mcreport521), RR-0240
+
+2026-12-08 commit 0 (lane mcreport521): prereg-MF-126-1.json, round 264 (claimed in ~/Buildo-scratch/ids/round-264 by the lane by mkdir), committed alone with this card before any frontend path moves; its CoA totals are copied by script from prereg-MF-122-1.json (round 263, the newest prereg on this tip). No register row is taken (the next free id is unchanged). Launch head 430df22e1 (task-518, task-519 and task-522 folded; the launch grep finds only the two owed entries, report-page.json brief RR.2 and brief OS.1): the plan cites are launch-time pointers and are re-read at this head before use.
 <!-- SECTION:NOTES:END -->
