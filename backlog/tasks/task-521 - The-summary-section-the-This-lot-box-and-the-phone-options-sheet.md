@@ -1,10 +1,11 @@
 ---
 id: TASK-521
 title: 'The summary section: the This-lot box and the phone options sheet'
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport521'
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-08T22:54:00Z'
+updated_date: '2026-12-08T23:05:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -20,6 +21,16 @@ references:
   - docs/reports/reviews/task-521/seat-integration-1.md
   - docs/reports/reviews/task-521/seat-reality-check-1.md
   - docs/reports/reviews/task-521/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: medium
 type: build
 ordinal: 1011
@@ -356,4 +367,6 @@ DATED NOTE 2026-12-07 night (board record by the orchestrator): PLAN-521-v2 post
 DATED NOTE 2026-12-07 night (board record by the orchestrator): PLAN-521-v4 posted as the planner handed it back (read at board head a54c4f006), replacing v2. It folds F1 to F24 of the plan grounder's round 1 ruling (docs/reports/reviews/task-521/GROUNDER-PLAN.md, sha256 5bd025d1e0db, 66 confirmed, 37 rejected) and the grounder's rulings E1, E2, E4, E5 and E8 on the planner's objections (RR-0359). One question is pending for the operator (the phone bar down chevron, RR-0575 form); the recommended default is built meanwhile and a no removes it. Dependencies gain task-519 and task-522. A separate fold check of this text comes next, then the plan-prep post and the launch gate. Launch order: after task-522 and task-519 fold (RR-0921).
 
 DATED NOTE 2026-12-07 night (board record by the orchestrator; a correction, prior text kept): the count in the PLAN-521-v4 posting note above is wrong. The plan grounder's round 1 ruling holds 79 confirmed and 24 rejected, not 66 and 37 (the grounder's own count error in its hand-back, corrected by the grounder at its fold check; the placed file was always right). The evidence commit a54c4f006 carries the same wrong count in its message.
+
+2026-12-08 taken on the board at lane launch (lane mcreport521, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport521, branch wf2/mcreport521), RR-0240
 <!-- SECTION:NOTES:END -->
