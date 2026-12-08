@@ -249,6 +249,12 @@ const EXPECTED_LOGIC_VAR_KEYS = [
   'nearby_coa_reach_m_renovation_expand',
   'nearby_coa_since_date',
   'nearby_coa_cards_max',
+  // MF-124 (task-502; IMG-1 b: six lot-size bands) the five concept picture lot-size band edges in m2: admin group "MaxBLD Report", migration 341
+  'report_image_lot_size_edge1_m2',
+  'report_image_lot_size_edge2_m2',
+  'report_image_lot_size_edge3_m2',
+  'report_image_lot_size_edge4_m2',
+  'report_image_lot_size_edge5_m2',
   // MF-53 the choose-your-lot map neighbours (DECISIONS-v3 item 2, operator 2026-11-11 "b"): admin group "Parcel Lookup", migration 307
   'parcel_map_neighbour_radius_m',
   'parcel_map_neighbour_limit',

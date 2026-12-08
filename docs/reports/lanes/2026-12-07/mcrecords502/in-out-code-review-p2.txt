@@ -1,0 +1,1080 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:cae6141238421fa6cfb15fa9c3dde6b6843932521cb807ee1e42fb1ee9b6346e part 1 of 1 chunk 2 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/analysis/bylaw-validation/coa-expected/prereg-MF-124-1.json","scripts/generate-logic-variable-groups.mjs","scripts/seeds/logic_variables.json","scripts/surfaces/_schema/report-images.json","src/features/admin-controls/generated/logic-variable-effect.json","src/features/admin-controls/generated/logic-variable-groups.json","src/lib/db/generated/relations.ts","src/lib/db/generated/schema.ts","src/lib/surfaces/report-images/select.ts","src/tests/control-panel.logic.test.ts","src/tests/db/media-assets.db.test.ts","src/tests/migration-341-media-assets-picture-role.infra.test.ts","src/tests/property/report-image-lot-band.property.test.ts","src/tests/surfaces/report-image-select.logic.test.ts","src/tests/surfaces/report-image-select.regression.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-124-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-124-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5a88b52be678324ce21117674b34c8fe355b8e70
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-124-1.json
+@@ -0,0 +1,108 @@
++{
++ "$comment": "Pre-registration, task MF-124 (task-502, the pictures migration and selector split from task-485: media_assets gains role and concept_asset_id (migration 341, written, not applied here), the chooser picks main pictures by corner lot then fitted storeys and concepts by corner lot then storeys then lot-size band (RR-0877); lane mcrecords502), prereg 1, round 254 (claimed in ~/Buildo-scratch/ids/round-254 by the lane by mkdir), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-502 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-124-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine, binding or declaration path is touched (report-v2.decl.json is untouched, so the report goldens do not move), so every CoA total below is copied by script from prereg-MB-119-2.json (round 252, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05 (no maths in the UI: the chooser compares, never computes), FE-06 (honest display: no match is null or [] and task-485 draws the MF-38 empty state), FE-18 (every selector member binds to a source in the closed set), FE-27 (parcels is a source: is_corner_lot, frontage_m, lot_size_sqm). The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 254,
++ "task": "MF-124",
++ "increment": "1",
++ "rules": [
++  "FE-05",
++  "FE-06",
++  "FE-18",
++  "FE-27"
++ ],
++ "rulings": [
++  "RR-0874 (MD:4613, \"The three images are the main image (generated from the picture tuner - creating now), 3D concepts - which will be professional photos and then the blueprints which may go with some of these 3D concepts. May have more than one blueprint with a #D concept photo or none. Maximum five\"): the role column and the blueprint link, at most five per concept",
++  "RR-0877 (MD:4619, \"between size and corner lot.  Corner lot would come first. ... With the 3D concept - images it would be corner lot, X stories, this size and then styling\"): the main and concept selector orders",
++  "RR-0873 (MD:4611): concepts stored apart from the main image, with fields for blueprints",
++  "RR-0632 (MD:3235, \"the see blueprints are only for the concept drawings in the main image.\"): blueprints link to concepts only",
++  "IMG-1 b (MD:738, \"Under 1000 sq ft 1000-2000,2000-3000,3000-4000, 4000-5000, 5000+\"): six lot-size bands, five edges stored as settings",
++  "RR-0628 (MD:3218): main images reflect the fitted storeys (storeys_fit)",
++  "RR-0709 (MD:3654): the database run happens only on the operator own typed GO"
++ ],
++ "plan_ref": "backlog task-502 Implementation Plan (PLAN-502-v3, plan review round 1); docs/reports/reviews/task-502/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "commit 1: migration-341-media-assets-picture-role.infra.test.ts (the migration text and its plants), media-assets.db.test.ts arms (f) and (g) with the 13-column and index re-pins (live DB, skipped without the harness), report-image-select.logic.test.ts (main order corner, storeys, frontage_band; concept order corner, storeys, lot_size_band; every band edge; roles; selectConcepts), report-image-select.regression.test.ts (one main image per option), report-image-lot-band.property.test.ts (partition and monotonicity); red first by a refused commit (FE-05, FE-18, FE-27)"
++ ],
++ "expected_other_moves": [
++  "scripts/surfaces/_schema/report-images.json: selectors reordered to corner, storeys, frontage_band (storeys member catalogue:storeys_fit, member_pitched catalogue:storeys_fit_pitched); concept_selectors corner, storeys, lot_size_band; bands.lot_size with five edge key names; deferred gains style",
++  "src/lib/surfaces/report-images/select.ts: role filter, selectConcepts, lot-size bands; still pure and not wired, so no page tree changes",
++  "migrations/341_media_assets_picture_role_blueprint.sql (written, not applied here) and five seed rows in admin group MaxBLD Report; the generated settings files follow their generators",
++  "src/lib/db/generated/schema.ts and relations.ts gain media_assets; the two 127 surface files follow generate-surface-registry.mjs",
++  "Spec 126 gains one dated note at 11a.7; rule-lists-by-kind.md follows its generator; the 29 step scorecards move rows 1 and 53 only"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; the report declaration and its report goldens; every built page tree on every target"
++}
+diff --git a/scripts/generate-logic-variable-groups.mjs b/scripts/generate-logic-variable-groups.mjs
+index fea51ee3c5e0f8af6a50e995dd76884e813fffb6..c154fb16904cabd1c948c9c780da44e5b2bce866 100644
+--- a/scripts/generate-logic-variable-groups.mjs
++++ b/scripts/generate-logic-variable-groups.mjs
+@@ -1308,7 +1308,12 @@ const GROUP_ORDER = [
+       "nearby_coa_reach_m_houseplex",
+       "nearby_coa_reach_m_renovation_expand",
+       "nearby_coa_since_date",
+-      "nearby_coa_cards_max"
++      "nearby_coa_cards_max",
++      "report_image_lot_size_edge1_m2",
++      "report_image_lot_size_edge2_m2",
++      "report_image_lot_size_edge3_m2",
++      "report_image_lot_size_edge4_m2",
++      "report_image_lot_size_edge5_m2"
+     ]
+   },
+   {
+diff --git a/scripts/seeds/logic_variables.json b/scripts/seeds/logic_variables.json
+index c8d8921f2d010c801b68b0193db86546ee340172..618a595ef62e98ea1c42eddcd1559ed51f254dd1 100644
+--- a/scripts/seeds/logic_variables.json
++++ b/scripts/seeds/logic_variables.json
+@@ -10626,6 +10626,56 @@
+       "group": "MaxBLD Report"
+     }
+   },
++  "report_image_lot_size_edge1_m2": {
++    "default": 92.9,
++    "type": "number",
++    "min": 1,
++    "max": 100000,
++    "description": "1,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the under 1,000 sq ft band; a lot at or above it is in the 1,000-2,000 sq ft band or higher (an exact edge goes up). Starting value 92.90 (1,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.",
++    "admin": {
++      "group": "MaxBLD Report"
++    }
++  },
++  "report_image_lot_size_edge2_m2": {
++    "default": 185.81,
++    "type": "number",
++    "min": 1,
++    "max": 100000,
++    "description": "2,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 1,000-2,000 sq ft band; a lot at or above it is in the 2,000-3,000 sq ft band or higher (an exact edge goes up). Starting value 185.81 (2,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.",
++    "admin": {
++      "group": "MaxBLD Report"
++    }
++  },
++  "report_image_lot_size_edge3_m2": {
++    "default": 278.71,
++    "type": "number",
++    "min": 1,
++    "max": 100000,
++    "description": "3,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 2,000-3,000 sq ft band; a lot at or above it is in the 3,000-4,000 sq ft band or higher (an exact edge goes up). Starting value 278.71 (3,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.",
++    "admin": {
++      "group": "MaxBLD Report"
++    }
++  },
++  "report_image_lot_size_edge4_m2": {
++    "default": 371.61,
++    "type": "number",
++    "min": 1,
++    "max": 100000,
++    "description": "4,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 3,000-4,000 sq ft band; a lot at or above it is in the 4,000-5,000 sq ft band or higher (an exact edge goes up). Starting value 371.61 (4,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.",
++    "admin": {
++      "group": "MaxBLD Report"
++    }
++  },
++  "report_image_lot_size_edge5_m2": {
++    "default": 464.52,
++    "type": "number",
++    "min": 1,
++    "max": 100000,
++    "description": "5,000 sq ft edge of the concept picture lot-size bands, in m² (MF-124, task-502; IMG-1 b: six bands, under 1000 sq ft, 1000-2000, 2000-3000, 3000-4000, 4000-5000, 5000+). A lot below this edge is in the 4,000-5,000 sq ft band; a lot at or above it is in the 5,000+ sq ft band or higher (an exact edge goes up). Starting value 464.52 (5,000 sq ft x 0.09290304, rounded to the cent, the scale of parcels.lot_size_sqm). Bounds 1 to 100000; the five edges must rise strictly. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 341. Read by task-485 (the report page), which passes the five edges to selectConcepts (src/lib/surfaces/report-images/select.ts); until then no code reads it.",
++    "admin": {
++      "group": "MaxBLD Report"
++    }
++  },
+   "parcel_map_neighbour_radius_m": {
+     "default": 25,
+     "type": "number",
+diff --git a/scripts/surfaces/_schema/report-images.json b/scripts/surfaces/_schema/report-images.json
+index d5441085f1a5c8f97484d294392ad68e82cb6cf2..99fea22a60f47a45c331cce34ec2e515c6a40374 100644
+--- a/scripts/surfaces/_schema/report-images.json
++++ b/scripts/surfaces/_schema/report-images.json
+@@ -1,16 +1,31 @@
+ {
+-  "$comment": "MF-38 · THE one home of the report image selection data (Spec 126 11a.7 dated note 2026-11-11; operator 2026-11-09 'targeted scenario images'; O-1 b 2026-11-11: single image per option). `selectors` is the closed selector list in RULED precedence order (storeys > corner > frontage band); each `member` is a binding member resolved by the RS-1 resolvers. `bands.frontage` names the band ids and the two logic_variables KEY NAMES of the edges (the values are logic_variables rows, injected at call time; they land with the first frontage-conditioned image set, D-3 a). `deferred` selectors are named and refused until their resolver lands (design group; income band, images only, pending a human-rights review). v1 ships default images only. Read by src/lib/surfaces/report-images/select.ts; locked by src/tests/surfaces/report-image-select.logic.test.ts.",
++  "$comment": "MF-38 · THE one home of the report image selection data (Spec 126 11a.7 dated note 2026-11-11; operator 2026-11-09 'targeted scenario images'; O-1 b 2026-11-11: single image per option). `selectors` is the closed MAIN selector list in RULED precedence order (corner > storeys > frontage band), RR-0877 'Corner lot would come first' (MF-124, task-502; the MF-38 order was storeys > corner > frontage band); each `member` is a binding member resolved by the RS-1 resolvers. `concept_selectors` is the closed CONCEPT list in the order RR-0877 rules ('corner lot, X stories, this size and then styling'): corner > storeys > lot-size band; it never names frontage. The storeys member is the fitted storeys (RR-0628): the caller passes storeys_fit, or storeys_fit_pitched (`member_pitched`) for the pitched scenario key. The rule column of a media_assets row carries a set's dimensions and scenario_key carries the option and its roof form, so a concept for pitched needs one set per scenario key. Styling is not a selector (RR-0877): a chosen concept set may hold several pictures that differ in style and selectConcepts returns all of them; no style field is stored. `bands.frontage` names the band ids and the two logic_variables KEY NAMES of the edges; `bands.lot_size` names the six IMG-1 b band ids and the five edge KEY NAMES (migration 341; the values are logic_variables rows in m², injected at call time). `deferred` selectors are named and refused until their resolver lands (design group; income band, images only, pending a human-rights review; style). Read by src/lib/surfaces/report-images/select.ts; locked by src/tests/surfaces/report-image-select.logic.test.ts.",
+   "version": 1,
+   "selectors": [
+-    { "id": "storeys", "member": "catalogue:storeys_max" },
+     { "id": "corner", "member": "parcels:is_corner_lot" },
++    { "id": "storeys", "member": "catalogue:storeys_fit", "member_pitched": "catalogue:storeys_fit_pitched" },
+     { "id": "frontage_band", "member": "parcels:frontage_m" }
+   ],
++  "concept_selectors": [
++    { "id": "corner", "member": "parcels:is_corner_lot" },
++    { "id": "storeys", "member": "catalogue:storeys_fit", "member_pitched": "catalogue:storeys_fit_pitched" },
++    { "id": "lot_size_band", "member": "parcels:lot_size_sqm" }
++  ],
+   "bands": {
+     "frontage": {
+       "ids": ["narrow", "standard", "wide"],
+       "edges": { "narrow_max": "report_image_frontage_narrow_max_m", "wide_min": "report_image_frontage_wide_min_m" }
++    },
++    "lot_size": {
++      "ids": ["under_1000", "1000_2000", "2000_3000", "3000_4000", "4000_5000", "5000_plus"],
++      "edges": {
++        "edge1": "report_image_lot_size_edge1_m2",
++        "edge2": "report_image_lot_size_edge2_m2",
++        "edge3": "report_image_lot_size_edge3_m2",
++        "edge4": "report_image_lot_size_edge4_m2",
++        "edge5": "report_image_lot_size_edge5_m2"
++      }
+     }
+   },
+-  "deferred": ["design_group", "income_band"]
++  "deferred": ["design_group", "income_band", "style"]
+ }
+diff --git a/src/features/admin-controls/generated/logic-variable-effect.json b/src/features/admin-controls/generated/logic-variable-effect.json
+index 91b94b51cfb8ef8d69b1fa8f36a9a4d719170239..a58b3ccac761f1d78812830b40a5e7f0cef911bb 100644
+--- a/src/features/admin-controls/generated/logic-variable-effect.json
++++ b/src/features/admin-controls/generated/logic-variable-effect.json
+@@ -1663,6 +1663,31 @@
+       "label": "Not read — scheduled for retirement",
+       "reason": "No step or app code reads this setting, so changing it has no effect; it is scheduled for retirement."
+     },
++    "report_image_lot_size_edge1_m2": {
++      "badge": "not_read_scheduled_for_retirement",
++      "label": "Not read — scheduled for retirement",
++      "reason": "No step or app code reads this setting, so changing it has no effect; it is scheduled for retirement."
++    },
++    "report_image_lot_size_edge2_m2": {
++      "badge": "not_read_scheduled_for_retirement",
++      "label": "Not read — scheduled for retirement",
++      "reason": "No step or app code reads this setting, so changing it has no effect; it is scheduled for retirement."
++    },
++    "report_image_lot_size_edge3_m2": {
++      "badge": "not_read_scheduled_for_retirement",
++      "label": "Not read — scheduled for retirement",
++      "reason": "No step or app code reads this setting, so changing it has no effect; it is scheduled for retirement."
++    },
++    "report_image_lot_size_edge4_m2": {
++      "badge": "not_read_scheduled_for_retirement",
++      "label": "Not read — scheduled for retirement",
++      "reason": "No step or app code reads this setting, so changing it has no effect; it is scheduled for retirement."
++    },
++    "report_image_lot_size_edge5_m2": {
++      "badge": "not_read_scheduled_for_retirement",
++      "label": "Not read — scheduled for retirement",
++      "reason": "No step or app code reads this setting, so changing it has no effect; it is scheduled for retirement."
++    },
+     "resolve_bylaws_batch_size": {
+       "badge": "takes_effect_at_cutover",
+       "label": "Takes effect at cutover",
+diff --git a/src/features/admin-controls/generated/logic-variable-groups.json b/src/features/admin-controls/generated/logic-variable-groups.json
+index 52a9f5081a362f388f465fc8d037dce0b0afcb57..c17d97c848e9697f12d6bdc57f70e904c9b0357b 100644
+--- a/src/features/admin-controls/generated/logic-variable-groups.json
++++ b/src/features/admin-controls/generated/logic-variable-groups.json
+@@ -1247,7 +1247,12 @@
+       "nearby_coa_reach_m_houseplex",
+       "nearby_coa_reach_m_renovation_expand",
+       "nearby_coa_since_date",
+-      "nearby_coa_cards_max"
++      "nearby_coa_cards_max",
++      "report_image_lot_size_edge1_m2",
++      "report_image_lot_size_edge2_m2",
++      "report_image_lot_size_edge3_m2",
++      "report_image_lot_size_edge4_m2",
++      "report_image_lot_size_edge5_m2"
+     ]
+   },
+   {
+diff --git a/src/lib/db/generated/relations.ts b/src/lib/db/generated/relations.ts
+index 9333313660197629e8350daf0f040a4f6d26f17f..1f103e7e5834e36715695eeaa3d362732e12fe92 100644
+--- a/src/lib/db/generated/relations.ts
++++ b/src/lib/db/generated/relations.ts
+@@ -1,5 +1,5 @@
+ import { relations } from "drizzle-orm/relations";
+-import { usersInAuth, adminBackupCodes, usageEvents, trackedProjects, trades, tradeMappingRules, permits, permitParcels, parcels, productGroups, leadProducts, neighbourhoods, neighbourhoodStoreyNorms, costEstimates, bylawResolutionLots, permitTrades, neighbourhoodBuildNorms, adminAuditLog, entities, wsibRegistry, userProfiles, profiles, notifications, archetypeCostRates, parcelCostLines, adminWatchlist, notificationDispatches, permitHistory, syncRuns, entityProjects, leadViews, deviceTokens, subscribeNonces, entityContacts, buildingFootprints, parcelBuildings, leadTrades, permitPhaseTransitions, addressPoints, parcelAddressPoints, tradeProducts, suppliers, supplierTrades, supplierProducts, universalStreamCatalog, universalStreamTradeSignals, leadViewEvents, userTrackedLots, leadParcels, permitProducts, entitlements, parcelAbutments } from "./schema";
++import { usersInAuth, mediaAssets, adminBackupCodes, usageEvents, trackedProjects, trades, tradeMappingRules, permits, permitParcels, parcels, productGroups, leadProducts, neighbourhoods, neighbourhoodStoreyNorms, costEstimates, bylawResolutionLots, permitTrades, neighbourhoodBuildNorms, adminAuditLog, entities, wsibRegistry, userProfiles, profiles, notifications, archetypeCostRates, parcelCostLines, adminWatchlist, notificationDispatches, permitHistory, syncRuns, entityProjects, leadViews, deviceTokens, subscribeNonces, entityContacts, buildingFootprints, parcelBuildings, leadTrades, permitPhaseTransitions, addressPoints, parcelAddressPoints, tradeProducts, suppliers, supplierTrades, supplierProducts, universalStreamCatalog, universalStreamTradeSignals, leadViewEvents, userTrackedLots, leadParcels, permitProducts, entitlements, parcelAbutments } from "./schema";
+ 
+ export const adminBackupCodesRelations = relations(adminBackupCodes, ({one}) => ({
+ 	usersInAuth: one(usersInAuth, {
+@@ -15,6 +15,21 @@ export const usageEventsRelations = relations(usageEvents, ({one}) => ({
+ 	}),
+ }));
+ 
++export const mediaAssetsRelations = relations(mediaAssets, ({one, many}) => ({
++	mediaAsset: one(mediaAssets, {
++		fields: [mediaAssets.conceptAssetId],
++		references: [mediaAssets.assetId],
++		relationName: "mediaAssets_conceptAssetId_mediaAssets_assetId"
++	}),
++	mediaAssets: many(mediaAssets, {
++		relationName: "mediaAssets_conceptAssetId_mediaAssets_assetId"
++	}),
++	usersInAuth: one(usersInAuth, {
++		fields: [mediaAssets.uploadedBy],
++		references: [usersInAuth.id]
++	}),
++}));
++
+ export const usersInAuthRelations = relations(usersInAuth, ({many}) => ({
+ 	adminBackupCodes: many(adminBackupCodes),
+ 	trackedProjects: many(trackedProjects),
+@@ -31,6 +46,7 @@ export const usersInAuthRelations = relations(usersInAuth, ({many}) => ({
+ 	userTrackedLots: many(userTrackedLots),
+ 	entitlements: many(entitlements),
+ 	usageEvents: many(usageEvents),
++	mediaAssets: many(mediaAssets),
+ }));
+ 
+ export const trackedProjectsRelations = relations(trackedProjects, ({one}) => ({
+diff --git a/src/lib/db/generated/schema.ts b/src/lib/db/generated/schema.ts
+index 665b5a18d2b67d17667a24e625997a2c32f3af89..308c3da53700249d0b373c3fc718bc35c8de8697 100644
+--- a/src/lib/db/generated/schema.ts
++++ b/src/lib/db/generated/schema.ts
+@@ -1057,6 +1057,51 @@ export const parcels = pgTable("parcels", {
+ 	check("parcels_sixplex_membership_consistency", sql`((sixplex_membership_basis IS NULL) AND (in_sixplex_area IS NULL) AND (sixplex_area_type IS NULL)) OR ((sixplex_membership_basis = 'gis_in'::text) AND (in_sixplex_area IS TRUE) AND (sixplex_area_type = ANY (ARRAY[3, 4]))) OR ((sixplex_membership_basis = 'gis_out_ward_out'::text) AND (in_sixplex_area IS FALSE) AND (sixplex_area_type IS NULL)) OR ((sixplex_membership_basis = ANY (ARRAY['gis_hole_ward_in'::text, 'gis_edge_ward_in'::text, 'straddle'::text, 'no_geom'::text])) AND (in_sixplex_area IS NULL) AND (sixplex_area_type IS NULL)))) NOT VALID`),
+ ]);
+ 
++export const mediaAssets = pgTable("media_assets", {
++	assetId: uuid("asset_id").primaryKey().notNull(),
++	kind: text().notNull(),
++	path: text().notNull(),
++	mime: text().notNull(),
++	bytes: integer().notNull(),
++	alt: text().notNull(),
++	scenarioKey: text("scenario_key"),
++	position: integer(),
++	rule: jsonb(),
++	uploadedBy: uuid("uploaded_by"),
++	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
++	role: text().default('main').notNull(),
++	conceptAssetId: uuid("concept_asset_id"),
++}, (table) => [
++	uniqueIndex("media_assets_blueprint_order").using("btree", table.conceptAssetId.asc().nullsLast().op("int4_ops"), table.position.asc().nullsLast().op("uuid_ops")).where(sql`(kind = 'blueprint'::text)`),
++	uniqueIndex("media_assets_report_order").using("btree", table.scenarioKey.asc().nullsLast().op("int4_ops"), table.rule.asc().nullsLast().op("int4_ops"), table.role.asc().nullsLast().op("int4_ops"), table.position.asc().nullsLast().op("int4_ops")).where(sql`(kind = 'report_image'::text)`),
++	foreignKey({
++			columns: [table.conceptAssetId],
++			foreignColumns: [table.assetId],
++			name: "media_assets_concept_asset_fk"
++		}).onDelete("restrict"),
++	foreignKey({
++			columns: [table.uploadedBy],
++			foreignColumns: [users.id],
++			name: "media_assets_uploaded_by_fkey"
++		}).onDelete("set null"),
++	unique("media_assets_path_key").on(table.path),
++	pgPolicy("media_assets_select_admin", { as: "permissive", for: "select", to: ["authenticated"], using: sql`(EXISTS ( SELECT 1
++   FROM profiles
++  WHERE ((profiles.id = ( SELECT auth.uid() AS uid)) AND (profiles.is_admin = true))))` }),
++	check("media_assets_alt_check", sql`(length(alt) >= 1) AND (length(alt) <= 500)`),
++	check("media_assets_blueprint_shape", sql`(kind <> 'blueprint'::text) OR ((concept_asset_id IS NOT NULL) AND (scenario_key IS NULL) AND (rule IS NULL) AND ("position" IS NOT NULL) AND (("position" >= 1) AND ("position" <= 5)))`),
++	check("media_assets_bytes_check", sql`bytes > 0`),
++	check("media_assets_kind_check", sql`kind = ANY (ARRAY['report_image'::text, 'ad_creative'::text, 'blueprint'::text])`),
++	check("media_assets_link_blueprint_only", sql`(kind = 'blueprint'::text) OR (concept_asset_id IS NULL)`),
++	check("media_assets_mime_check", sql`mime = ANY (ARRAY['image/png'::text, 'image/jpeg'::text, 'image/webp'::text])`),
++	check("media_assets_position_check", sql`"position" >= 0`),
++	check("media_assets_report_image_placed", sql`(kind <> 'report_image'::text) OR ((scenario_key IS NOT NULL) AND ("position" IS NOT NULL))`),
++	check("media_assets_role_kind_pair", sql`((kind = 'blueprint'::text) = (role = 'blueprint'::text)) AND ((role <> 'concept'::text) OR (kind = 'report_image'::text))`),
++	check("media_assets_role_known", sql`role = ANY (ARRAY['main'::text, 'concept'::text, 'blueprint'::text])`),
++	check("media_assets_rule_check", sql`(rule IS NULL) OR (jsonb_typeof(rule) = 'object'::text)`),
++	check("media_assets_rule_report_only", sql`(kind = 'report_image'::text) OR (rule IS NULL)`),
++]);
++
+ export const parcelsCohortBak20261019T1212Z = pgTable("parcels_cohort_bak_20261019t1212z", {
+ 	id: integer().primaryKey().notNull(),
+ 	ravineDatasetVersionWhenEnriched: text("ravine_dataset_version_when_enriched"),
+diff --git a/src/lib/surfaces/report-images/select.ts b/src/lib/surfaces/report-images/select.ts
+index b6a02bc91289761b4046992b37aa4d32df55fc5c..5db115b58b98b200616e644b7eff22450f0989db 100644
+--- a/src/lib/surfaces/report-images/select.ts
++++ b/src/lib/surfaces/report-images/select.ts
+@@ -1,17 +1,26 @@
+-// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.7 (dated note 2026-11-11, MF-38: single image per option),
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.7 (dated note 2026-11-11, MF-38: single image per option;
++//            dated note 2026-12-07, MF-124: the main and concept roles and the lot-size bands),
+ //            docs/specs/02-web-admin/128_surface_standard_policy.md Rule 16 (no maths; the FE-05 scan covers this directory).
+ //
+ // MF-38 · McFrontend queue · lane MF-38. The pure report image selection (operator 2026-11-09 "targeted scenario images": a closed selector list,
+ // most specific matching set wins, step-wise fallback to the scenario default; thresholds are logic_variables values, injected). O-1 b: the
+-// chosen set yields ONE image, its lowest position. Comparisons only: no arithmetic, no threshold literal. No I/O. Not wired yet: the server
+-// read that loads media_assets sets and the lot facts is deferred (v1 ships default images only).
++// chosen main set yields ONE image, its lowest position. Comparisons only: no arithmetic, no threshold literal. No I/O. Not wired yet: the server
++// read that loads media_assets sets and the lot facts is task-485's.
++// MF-124 (task-502; RR-0874 three kinds of picture; RR-0877 "Corner lot would come first", concepts by corner lot, storeys, then size): a set
++// carries a role, main (absent means main) or concept; any other role throws, blueprint included (blueprints hang off a concept row, never a set).
++// Each function keeps only its own role's sets, then validates and deduplicates within that role. selectImage reads the main list
++// (corner > storeys > frontage band); selectConcepts reads the concept list (corner > storeys > lot-size band) and returns every picture of the
++// chosen set in position order (the pictures of one set may differ in style: styling is not a selector, RR-0877).
+ 
+ /* eslint-disable @typescript-eslint/no-explicit-any -- the data file is committed JSON of a declared shape; the lock reads it */
+ type Json = Record<string, any>;
++export type ImageRole = 'main' | 'concept';
+ export interface ImageRef { asset_id: string; alt: string; caption?: string; position: number }
+-export interface ImageSet { rule: Record<string, unknown> | null; images: ImageRef[] }
+-export interface ImageFacts { storeys: number | null; corner: boolean | null; frontage_m: number | null }
++export interface ImageSet { rule: Record<string, unknown> | null; images: ImageRef[]; role?: ImageRole }
++export interface ImageFacts { storeys: number | null; corner: boolean | null; frontage_m: number | null; lot_size_m2?: number | null }
+ export interface FrontageEdges { narrow_max: number; wide_min: number }
++/** The five lot-size band edges in m² (IMG-1 b), the logic_variables rows named in report-images.json bands.lot_size.edges, injected. */
++export interface LotEdges { edge1: number; edge2: number; edge3: number; edge4: number; edge5: number }
+ 
+ export class ImageSelectError extends Error {
+   constructor(message: string) { super(message); this.name = 'ImageSelectError'; }
+@@ -28,19 +37,32 @@ const bandOf = (frontage: number | null, edges: FrontageEdges, ids: string[]): s
+   return ids[1] as string;
+ };
+ 
++/** The lot-size band (IMG-1 b): below the first edge the first band; at or above an edge the band above it (an exact edge goes up, as
++ * frontage does). The edges must rise strictly; with five edges and six ids every lot lands in exactly one band. Comparisons only. */
++export const lotBandOf = (lot: number | null, edgeValues: number[], ids: string[]): string | null => {
++  if (lot === null) return null;
++  const upper = ids.slice(1);
++  let band = ids[0] as string;
++  edgeValues.forEach((edge, i) => { if (lot >= edge) band = upper[i] as string; });
++  return band;
++};
++
+ // A rule in canonical form: its keys in the ordered selector list (so {a,b} and {b,a} are the same rule).
+ const canon = (rule: Record<string, unknown>, order: string[]): string => JSON.stringify(order.filter((k) => k in rule).map((k) => [k, rule[k]]));
+ 
+-export const selectImage = (sets: ImageSet[], facts: ImageFacts, edges: FrontageEdges, cfg: Json): ImageRef | null => {
+-  const order: string[] = (cfg.selectors as Json[]).map((s) => String(s.id));
+-  const deferred: string[] = cfg.deferred ?? [];
+-  const bandIds: string[] = cfg.bands.frontage.ids;
+-  // narrow_max == wide_min is allowed (plan: narrow_max <= wide_min); the standard band is then empty, by design.
+-  if (!isNum(edges?.narrow_max) || !isNum(edges?.wide_min) || edges.wide_min < edges.narrow_max) throw new ImageSelectError('frontage edges: two numbers with narrow_max <= wide_min are required');
+-  if (facts.frontage_m !== null && !isNum(facts.frontage_m)) throw new ImageSelectError(`frontage_m: ${String(facts.frontage_m)} is not a finite number or null`);
+-  if (facts.storeys !== null && !isNum(facts.storeys)) throw new ImageSelectError(`storeys: ${String(facts.storeys)} is not a finite number or null`);
++/** The sets of one role. Every set's role is checked first, whatever the caller asks for: an unknown role (blueprint included) throws. */
++const ofRole = (sets: ImageSet[], role: ImageRole): ImageSet[] => {
++  for (const s of sets) {
++    const r: unknown = s.role ?? 'main';
++    if (r !== 'main' && r !== 'concept') throw new ImageSelectError(`role ${String(r)}: a set is main or concept (a blueprint is never a set)`);
++  }
++  return sets.filter((s) => (s.role ?? 'main') === role);
++};
+ 
+-  const value: Record<string, unknown> = { storeys: facts.storeys, corner: facts.corner, frontage_band: bandOf(facts.frontage_m, edges, bandIds) };
++type RuleCheck = (k: string, v: unknown) => void;
++
++/** Validate one role's sets against its ordered list and return the chosen set: the most specific match, else the default, else null. */
++const chooseSet = (sets: ImageSet[], value: Record<string, unknown>, order: string[], deferred: string[], check: RuleCheck): ImageSet | null => {
+   const seen = new Set<string>();
+   let fallback: ImageSet | null = null;
+   for (const s of sets) {
+@@ -48,11 +70,8 @@ export const selectImage = (sets: ImageSet[], facts: ImageFacts, edges: Frontage
+     for (const k of Object.keys(rule)) {
+       if (deferred.includes(k)) throw new ImageSelectError(`rule key ${k}: a deferred selector has no resolver yet`);
+       if (!order.includes(k)) throw new ImageSelectError(`rule key ${k}: not a selector (${order.join(', ')})`);
++      check(k, rule[k]);
+     }
+-    // OUTPUT panel fold (code reviewer LOW-2): a value of the wrong type (or null) would never match and say nothing, so it throws.
+-    if ('storeys' in rule && !isNum(rule.storeys)) throw new ImageSelectError(`rule storeys ${String(rule.storeys)}: not a finite number`);
+-    if ('corner' in rule && typeof rule.corner !== 'boolean') throw new ImageSelectError(`rule corner ${String(rule.corner)}: not a boolean`);
+-    if ('frontage_band' in rule && !bandIds.includes(String(rule.frontage_band))) throw new ImageSelectError(`frontage_band ${String(rule.frontage_band)}: not a declared band`);
+     const key = canon(rule, order);
+     if (seen.has(key)) throw new ImageSelectError(key === '[]' ? 'two default sets for one scenario key' : `two sets with identical rules: ${key}`);
+     seen.add(key);
+@@ -77,12 +96,69 @@ export const selectImage = (sets: ImageSet[], facts: ImageFacts, edges: Frontage
+   for (const s of sets) {
+     const rule = s.rule ?? {};
+     if (Object.keys(rule).length === 0 || s.images.length === 0) continue;
+-    const match = Object.keys(rule).every((k) => value[k] !== null && value[k] === rule[k]);
++    const match = Object.keys(rule).every((k) => value[k] !== null && value[k] !== undefined && value[k] === rule[k]);
+     if (match && (best === null || beats(s, best))) best = s;
+   }
+-  const chosen = best ?? (fallback && fallback.images.length ? fallback : null);
++  return best ?? (fallback && fallback.images.length ? fallback : null);
++};
++
++// OUTPUT panel fold (MF-38 code reviewer LOW-2): a rule value of the wrong type (or null) would never match and say nothing, so it throws.
++const commonCheck = (k: string, v: unknown): void => {
++  if (k === 'storeys' && !isNum(v)) throw new ImageSelectError(`rule storeys ${String(v)}: not a finite number`);
++  if (k === 'corner' && typeof v !== 'boolean') throw new ImageSelectError(`rule corner ${String(v)}: not a boolean`);
++};
++const checkFacts = (facts: ImageFacts): void => {
++  if (facts.storeys !== null && !isNum(facts.storeys)) throw new ImageSelectError(`storeys: ${String(facts.storeys)} is not a finite number or null`);
++};
++
++/** MF-38: the one main image of an option (O-1 b): the lowest position of the chosen main set, or null (the MF-38 empty state). */
++export const selectImage = (sets: ImageSet[], facts: ImageFacts, edges: FrontageEdges, cfg: Json): ImageRef | null => {
++  const order: string[] = (cfg.selectors as Json[]).map((s) => String(s.id));
++  const deferred: string[] = cfg.deferred ?? [];
++  const bandIds: string[] = cfg.bands.frontage.ids;
++  // narrow_max == wide_min is allowed (plan: narrow_max <= wide_min); the standard band is then empty, by design.
++  if (!isNum(edges?.narrow_max) || !isNum(edges?.wide_min) || edges.wide_min < edges.narrow_max) throw new ImageSelectError('frontage edges: two numbers with narrow_max <= wide_min are required');
++  if (facts.frontage_m !== null && !isNum(facts.frontage_m)) throw new ImageSelectError(`frontage_m: ${String(facts.frontage_m)} is not a finite number or null`);
++  checkFacts(facts);
++
++  const main = ofRole(sets, 'main');
++  const value: Record<string, unknown> = { storeys: facts.storeys, corner: facts.corner, frontage_band: bandOf(facts.frontage_m, edges, bandIds) };
++  const chosen = chooseSet(main, value, order, deferred, (k, v) => {
++    commonCheck(k, v);
++    if (k === 'frontage_band' && !bandIds.includes(String(v))) throw new ImageSelectError(`frontage_band ${String(v)}: not a declared band`);
++  });
+   if (!chosen) return null;
+   let first = chosen.images[0] as ImageRef;
+   for (const im of chosen.images) if (im.position < first.position) first = im;
+   return first;
+ };
++
++/** MF-124: the concept pictures of an option: every picture of the chosen concept set in position order, else the concept default's, else []. */
++export const selectConcepts = (sets: ImageSet[], facts: ImageFacts, lotEdges: LotEdges | undefined, cfg: Json): ImageRef[] => {
++  const order: string[] = (cfg.concept_selectors as Json[]).map((s) => String(s.id));
++  const deferred: string[] = cfg.deferred ?? [];
++  const lotIds: string[] = cfg.bands.lot_size.ids;
++  const edgeKeys: string[] = Object.keys(cfg.bands.lot_size.edges);
++  checkFacts(facts);
++
++  const concepts = ofRole(sets, 'concept');
++  // The lot edges and lot size are read only when a concept set names lot_size_band (a set list without one needs neither).
++  const needsLot = concepts.some((s) => s.rule !== null && 'lot_size_band' in s.rule);
++  let lotBand: string | null = null;
++  if (needsLot) {
++    const values = edgeKeys.map((k) => (lotEdges as unknown as Record<string, unknown> | undefined)?.[k]);
++    const rising = values.slice(1).every((v, i) => isNum(v) && isNum(values[i]) && v > (values[i] as number));
++    if (values.length !== lotIds.slice(1).length || !values.every(isNum) || !rising) throw new ImageSelectError('lot-size edges: five finite numbers rising strictly are required');
++    const lot = facts.lot_size_m2 ?? null; // an absent lot size is unknown: it never matches
++    if (lot !== null && !isNum(lot)) throw new ImageSelectError(`lot_size_m2: ${String(lot)} is not a finite number or null`);
++    lotBand = lotBandOf(lot, values as number[], lotIds);
++  }
++
++  const value: Record<string, unknown> = { storeys: facts.storeys, corner: facts.corner, lot_size_band: lotBand };
++  const chosen = chooseSet(concepts, value, order, deferred, (k, v) => {
++    commonCheck(k, v);
++    if (k === 'lot_size_band' && !lotIds.includes(String(v))) throw new ImageSelectError(`lot_size_band ${String(v)}: not a declared band`);
++  });
++  if (!chosen) return [];
++  return [...chosen.images].sort((a, b) => (a.position < b.position ? -1 : a.position > b.position ? 1 : 0));
++};
+diff --git a/src/tests/control-panel.logic.test.ts b/src/tests/control-panel.logic.test.ts
+index c56b3fc69ac6e2066629f13f47c4974fcea5c7f9..83ed61e1abf85419d786ec7d4415859422010196 100644
+--- a/src/tests/control-panel.logic.test.ts
++++ b/src/tests/control-panel.logic.test.ts
+@@ -249,6 +249,12 @@ const EXPECTED_LOGIC_VAR_KEYS = [
+   'nearby_coa_reach_m_renovation_expand',
+   'nearby_coa_since_date',
+   'nearby_coa_cards_max',
++  // MF-124 (task-502; IMG-1 b: six lot-size bands) the five concept picture lot-size band edges in m2: admin group "MaxBLD Report", migration 341
++  'report_image_lot_size_edge1_m2',
++  'report_image_lot_size_edge2_m2',
++  'report_image_lot_size_edge3_m2',
++  'report_image_lot_size_edge4_m2',
++  'report_image_lot_size_edge5_m2',
+   // MF-53 the choose-your-lot map neighbours (DECISIONS-v3 item 2, operator 2026-11-11 "b"): admin group "Parcel Lookup", migration 307
+   'parcel_map_neighbour_radius_m',
+   'parcel_map_neighbour_limit',
+diff --git a/src/tests/db/media-assets.db.test.ts b/src/tests/db/media-assets.db.test.ts
+index c8f96ee5a91f515c3d93a7da609bb7705a1df9d6..c5ef83810fd83cca792d1c4451e45490cd0b6121 100644
+--- a/src/tests/db/media-assets.db.test.ts
++++ b/src/tests/db/media-assets.db.test.ts
+@@ -2,7 +2,7 @@
+ //   pattern; the surface-media bucket, admin scope; pgTAP-style positive and negative case per policy),
+ //   docs/specs/02-web-admin/126_maxbld_surface_standard.md sections 6.2 (rule 3: read the LIVE catalog) and 6.5.
+ //
+-// MF-37 · McFrontend queue · T5. Live-DB proof of migrations 300 and 301 (applied by the operator; this file only reads):
++// MF-37 · McFrontend queue · T5. Live-DB proof of migrations 300, 301 and 341 (applied by the operator; this file only reads):
+ //   (a) media_assets columns, types and nullability; the kind and mime CHECKs both ways; the report-image and rule CHECKs;
+ //   (b) media_assets_report_order is UNIQUE ... NULLS NOT DISTINCT: two NULL-rule report images on one (scenario_key, position) are
+ //       refused, while the same pair on a plain-unique control table is accepted (the RED the clause exists for);
+@@ -10,7 +10,11 @@
+ //       and anon see none, INSERT is denied to both;
+ //   (d) the surface-media bucket is private and its live policies are exactly the three admin ones, each with a positive and a
+ //       negative case; an instance without the Storage tables FAILS this block unless BUILDO_TEST_DB_NO_STORAGE=1 names the gap;
+-//   (e) the five Admin Media logic_variables rows equal the seed.
++//   (e) the five Admin Media logic_variables rows equal the seed;
++//   (f) MF-124 (task-502, migration 341; RR-0874, RR-0632): role defaults to main; the kind and role pairing; a blueprint links to a concept
++//       only (never a main picture, an ad, a blueprint or itself), positions 1 to 5 and no sixth; a linked concept cannot be deleted or leave
++//       its role; main and concept may share a position;
++//   (g) the upload route's own INSERT column list (route.ts) still inserts a picture, and it reads main with no link.
+ // Every write is inside BEGIN ... ROLLBACK. Skipped unless the db harness is up (BUILDO_TEST_DB=1 or a disposable DATABASE_URL).
+ import fs from 'node:fs';
+ import path from 'node:path';
+@@ -29,6 +33,10 @@ const inTxn = async (pool: Pool, fn: (c: PoolClient) => Promise<void>): Promise<
+   const c = await pool.connect();
+   try {
+     await c.query('BEGIN');
++    // D-33 (the admin-placements.db.test.ts form): asUser(null) in arm (c) sets request.jwt.claims to '' on this pooled connection, and
++    // Postgres keeps a custom setting's empty value after the rollback; the profiles trigger (migration 226) casts it ::json when the
++    // upsert below changes is_admin. Start every transaction from a valid empty claim set.
++    await c.query("SELECT set_config('request.jwt.claims', '{}', true)");
+     await c.query('INSERT INTO auth.users (id) VALUES ($1), ($2) ON CONFLICT DO NOTHING', [ADMIN, USER]);
+     await c.query('INSERT INTO profiles (id, is_admin) VALUES ($1, true), ($2, false) ON CONFLICT (id) DO UPDATE SET is_admin = EXCLUDED.is_admin', [ADMIN, USER]);
+     await fn(c);
+@@ -54,10 +62,10 @@ const row = (over: Record<string, unknown> = {}): [string, unknown[]] => {
+   return [`INSERT INTO media_assets (${cols.join(', ')}) VALUES (${cols.map((_, i) => `$${i + 1}`).join(', ')})`, cols.map((k) => r[k])];
+ };
+ 
+-describe.skipIf(!dbAvailable())('migrations 300/301: media_assets, surface-media, Admin Media variables (live DB)', () => {
++describe.skipIf(!dbAvailable())('migrations 300/301/341: media_assets, surface-media, Admin Media variables, picture roles (live DB)', () => {
+   let pool: Pool;
+   beforeAll(() => { pool = getTestPool() as Pool; });
+-  afterAll(() => { expect(arms).toBe(5); });
++  afterAll(() => { expect(arms).toBe(7); });
+ 
+   it('(a) columns, types, nullability and the CHECKs both ways', async () => {
+     arms += 1;
+@@ -65,7 +73,7 @@ describe.skipIf(!dbAvailable())('migrations 300/301: media_assets, surface-media
+       "SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'media_assets' ORDER BY ordinal_position");
+     expect(cols.rows.map((r) => `${r.column_name} ${r.data_type} ${r.is_nullable}`)).toEqual([
+       'asset_id uuid NO', 'kind text NO', 'path text NO', 'mime text NO', 'bytes integer NO', 'alt text NO', 'scenario_key text YES',
+-      'position integer YES', 'rule jsonb YES', 'uploaded_by uuid YES', 'created_at timestamp with time zone NO']);
++      'position integer YES', 'rule jsonb YES', 'uploaded_by uuid YES', 'created_at timestamp with time zone NO', 'role text NO', 'concept_asset_id uuid YES']);
+     await inTxn(pool, async (c) => {
+       expect(await code(c, ...row())).toBeNull();
+       expect(await code(c, ...row({ kind: 'report_image', scenario_key: 's', position: 0 }))).toBeNull();
+@@ -83,7 +91,7 @@ describe.skipIf(!dbAvailable())('migrations 300/301: media_assets, surface-media
+   it('(b) one ordered list per (scenario_key, rule): NULLS NOT DISTINCT refuses a second NULL-rule row; a plain unique would not', async () => {
+     arms += 1;
+     const idx = await pool.query<{ def: string }>("SELECT pg_get_indexdef(indexrelid) AS def FROM pg_index WHERE indexrelid = 'media_assets_report_order'::regclass");
+-    expect(idx.rows[0]?.def).toMatch(/UNIQUE INDEX media_assets_report_order .*\(scenario_key, rule, "?position"?\) NULLS NOT DISTINCT WHERE \(kind = 'report_image'::text\)/);
++    expect(idx.rows[0]?.def).toMatch(/UNIQUE INDEX media_assets_report_order .*\(scenario_key, rule, role, "?position"?\) NULLS NOT DISTINCT WHERE \(kind = 'report_image'::text\)/);
+     await inTxn(pool, async (c) => {
+       const r = { kind: 'report_image', scenario_key: 's', position: 3 };
+       expect(await code(c, ...row(r))).toBeNull();
+@@ -150,4 +158,50 @@ describe.skipIf(!dbAvailable())('migrations 300/301: media_assets, surface-media
+     const r = await pool.query<{ variable_key: string; variable_value: string }>('SELECT variable_key, variable_value::text FROM logic_variables WHERE variable_key = ANY($1) ORDER BY 1', [MEDIA_KEYS]);
+     expect(r.rows.map((x) => [x.variable_key, Number(x.variable_value)])).toEqual(MEDIA_KEYS.map((k) => [k, SEED[k]?.default]));
+   });
++
++  it('(f) roles and blueprints: the pairing, the link to a concept only, positions 1 to 5, RESTRICT and the role guard', async () => {
++    arms += 1;
++    await inTxn(pool, async (c) => {
++      const main = crypto.randomUUID();
++      const concept = crypto.randomUUID();
++      const ad = crypto.randomUUID();
++      expect(await code(c, ...row({ asset_id: main, kind: 'report_image', scenario_key: 's', position: 0 }))).toBeNull();
++      expect((await c.query('SELECT role, concept_asset_id FROM media_assets WHERE asset_id = $1', [main])).rows).toEqual([{ role: 'main', concept_asset_id: null }]);
++      expect(await code(c, ...row({ asset_id: concept, kind: 'report_image', role: 'concept', scenario_key: 's', position: 0 }))).toBeNull(); // main and concept share position 0
++      expect(await code(c, ...row({ asset_id: ad }))).toBeNull();
++      expect(await code(c, ...row({ role: 'concept' }))).toBe('23514'); // a concept on an ad_creative
++      expect(await code(c, ...row({ kind: 'report_image', role: 'blueprint', scenario_key: 's', position: 7 }))).toBe('23514');
++      expect(await code(c, ...row({ kind: 'report_image', scenario_key: 'n', position: 1 }))).toBeNull();
++      expect(await code(c, ...row({ kind: 'report_image', scenario_key: 'n', position: 2 }))).toBeNull();
++      expect(await code(c, ...row({ kind: 'report_image', scenario_key: 'n', position: 2 }))).toBe('23505'); // rule NULL twice at one position
++      const bp = (over: Record<string, unknown> = {}): [string, unknown[]] => row({ kind: 'blueprint', role: 'blueprint', concept_asset_id: concept, position: 1, ...over });
++      expect(await code(c, ...bp())).toBeNull(); // a blueprint on a concept
++      for (const target of [main, ad]) expect(await code(c, ...bp({ concept_asset_id: target, position: 2 }))).toBe('23514');
++      const firstBp = (await c.query("SELECT asset_id FROM media_assets WHERE kind = 'blueprint'")).rows[0].asset_id as string;
++      expect(await code(c, ...bp({ concept_asset_id: firstBp, position: 2 }))).toBe('23514'); // a blueprint on a blueprint
++      const self = crypto.randomUUID();
++      expect(await code(c, ...bp({ asset_id: self, concept_asset_id: self, position: 2 }))).not.toBeNull(); // a self-link
++      for (const pos of [2, 3, 4, 5]) expect(await code(c, ...bp({ position: pos }))).toBeNull();
++      expect(await code(c, ...bp({ position: 6 }))).toBe('23514'); // a sixth at position 6: the shape CHECK
++      expect(await code(c, ...bp({ position: 3 }))).toBe('23505'); // a sixth at a taken position: the order index
++      expect(await code(c, ...bp({ position: null }))).toBe('23514');
++      expect(await code(c, ...bp({ position: 1, scenario_key: 's' }))).toBe('23514');
++      expect(await code(c, ...bp({ position: 1, concept_asset_id: null }))).toBe('23514');
++      expect(await code(c, ...row({ kind: 'report_image', scenario_key: 's', position: 9, concept_asset_id: concept }))).toBe('23514'); // a link on a non-blueprint
++      expect(await code(c, 'DELETE FROM media_assets WHERE asset_id = $1', [concept])).toBe('23503');
++      expect(await code(c, "UPDATE media_assets SET role = 'main' WHERE asset_id = $1", [concept])).toBe('23514');
++    });
++  });
++
++  it("(g) the upload route's INSERT column list inserts a picture that reads main with no link", async () => {
++    arms += 1;
++    const route = fs.readFileSync(path.join(process.cwd(), 'src/app/api/admin/media/route.ts'), 'utf8');
++    const cols = /INSERT INTO media_assets \(([^)]*)\)/.exec(route)?.[1] ?? '';
++    expect(cols).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by');
++    await inTxn(pool, async (c) => {
++      const id = crypto.randomUUID();
++      await c.query(`INSERT INTO media_assets (${cols}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`, [id, 'report_image', `report_image/${id}.png`, 'image/png', 10, 'a', 's', 4, ADMIN]);
++      expect((await c.query('SELECT role, concept_asset_id FROM media_assets WHERE asset_id = $1', [id])).rows).toEqual([{ role: 'main', concept_asset_id: null }]);
++    });
++  });
+ });
+diff --git a/src/tests/migration-341-media-assets-picture-role.infra.test.ts b/src/tests/migration-341-media-assets-picture-role.infra.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..32692c7c9494d3f0f952f8b8ca453abc994e0648
+--- /dev/null
++++ b/src/tests/migration-341-media-assets-picture-role.infra.test.ts
+@@ -0,0 +1,122 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.7 (dated note 2026-12-07, MF-124: the main, concept and blueprint
++//            roles; the lot-size band edges); docs/specs/00-architecture/114_rls_policy_catalog.md section 2 (RLS unchanged: one admin-select policy);
++//            docs/specs/02-web-admin/86_control_panel.md section 5 (settings as data).
++//
++// MF-124 (task-502) · reads migrations/341_media_assets_picture_role_blueprint.sql as text (no DB; the DB job MF124-341 applies it on the
++// operator typed GO, RR-0709). RR-0874: three kinds of picture, a concept has none to five blueprints; RR-0632: blueprints belong to concepts only;
++// IMG-1 b: six lot-size bands, five edges. Checks: one transaction; role NOT NULL DEFAULT 'main' with its three-value CHECK; concept_asset_id with
++// ON DELETE RESTRICT; the kind CHECK with blueprint; the pairing, shape and link-only CHECKs; the guard function and its BEFORE INSERT OR UPDATE
++// trigger; media_assets_blueprint_order; media_assets_report_order remade with role; the five settings equal to the seed; no policy; a comment-only
++// DOWN naming every reversal; the upload route INSERT names neither new column. Each RED plant is an in-memory copy of the text, never a file edit.
++import { describe, expect, it } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const ROOT = process.cwd();
++const MIGRATION = 'migrations/341_media_assets_picture_role_blueprint.sql';
++const ROUTE = 'src/app/api/admin/media/route.ts';
++const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
++const exists = (p: string): boolean => fs.existsSync(path.join(ROOT, p));
++const upOf = (s: string): string => (s.split(/^--\s*DOWN/m)[0] ?? '').split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
++const flat = (s: string): string => s.replace(/\s+/g, ' ');
++const SEED = JSON.parse(read('scripts/seeds/logic_variables.json')) as Record<string, { default: number; type: string; min: number; max: number; description: string; on_invalid?: string; admin?: { group?: string } }>;
++const sql = (t: string): string => t.replace(/'/g, "''");
++// The five edges: sq ft x 0.09290304 rounded half-up to 2 decimals (the numeric(12,2) scale of parcels.lot_size_sqm), derived once (plan section 1).
++const EDGES: [string, string, string][] = [
++  ['report_image_lot_size_edge1_m2', '92.90', '1,000 sq ft'], ['report_image_lot_size_edge2_m2', '185.81', '2,000 sq ft'],
++  ['report_image_lot_size_edge3_m2', '278.71', '3,000 sq ft'], ['report_image_lot_size_edge4_m2', '371.61', '4,000 sq ft'],
++  ['report_image_lot_size_edge5_m2', '464.52', '5,000 sq ft'],
++];
++
++export const migrationProblems = (s: string): string[] => {
++  const up = flat(upOf(s));
++  const out: string[] = [];
++  const need = (re: RegExp, what: string): void => { if (!re.test(up)) out.push(what); };
++  if (!upOf(s).trim().startsWith('BEGIN;') || !upOf(s).trim().endsWith('COMMIT;')) out.push('not one transaction');
++  need(/ADD COLUMN role text NOT NULL DEFAULT 'main' CONSTRAINT media_assets_role_known CHECK \(role IN \('main', 'concept', 'blueprint'\)\)/, 'role column');
++  need(/ADD COLUMN concept_asset_id uuid NULL CONSTRAINT media_assets_concept_asset_fk REFERENCES media_assets\(asset_id\) ON DELETE RESTRICT/, 'concept_asset_id link with ON DELETE RESTRICT');
++  if (/concept_asset_id[^;]*ON DELETE (SET NULL|CASCADE)/.test(up)) out.push('the link clears or cascades');
++  need(/ADD CONSTRAINT media_assets_kind_check CHECK \(kind IN \('report_image', 'ad_creative', 'blueprint'\)\)/, 'kind CHECK with blueprint');
++  need(/ADD CONSTRAINT media_assets_role_kind_pair CHECK \(\(kind = 'blueprint'\) = \(role = 'blueprint'\) AND \(role <> 'concept' OR kind = 'report_image'\)\)/, 'pairing CHECK');
++  need(/ADD CONSTRAINT media_assets_blueprint_shape CHECK \(kind <> 'blueprint' OR \(concept_asset_id IS NOT NULL AND scenario_key IS NULL AND rule IS NULL AND position IS NOT NULL AND position BETWEEN 1 AND 5\)\)/, 'blueprint shape CHECK');
++  need(/ADD CONSTRAINT media_assets_link_blueprint_only CHECK \(kind = 'blueprint' OR concept_asset_id IS NULL\)/, 'link-only CHECK');
++  need(/CREATE OR REPLACE FUNCTION media_assets_blueprint_target_guard\(\) RETURNS trigger/, 'guard function');
++  need(/role = 'concept'/, 'guard reads the target role');
++  need(/TG_OP = 'UPDATE' AND OLD\.role = 'concept' AND NEW\.role <> 'concept'/, 'guard refuses a linked concept leaving its role');
++  need(/CREATE TRIGGER media_assets_blueprint_target BEFORE INSERT OR UPDATE ON media_assets FOR EACH ROW EXECUTE FUNCTION media_assets_blueprint_target_guard\(\)/, 'guard trigger');
++  need(/CREATE UNIQUE INDEX media_assets_blueprint_order ON media_assets \(concept_asset_id, position\) WHERE kind = 'blueprint'/, 'blueprint order index');
++  need(/DROP INDEX media_assets_report_order;/, 'report order index dropped');
++  need(/CREATE UNIQUE INDEX media_assets_report_order ON media_assets \(scenario_key, rule, role, position\) NULLS NOT DISTINCT WHERE kind = 'report_image'/, 'report order index with role');
++  if (/CREATE POLICY|DROP POLICY|ROW LEVEL SECURITY/i.test(up)) out.push('a policy or RLS change');
++  const m = /INSERT INTO logic_variables \(variable_key, variable_value, variable_value_json, description\) VALUES (.*?) ON CONFLICT \(variable_key\) DO NOTHING;/.exec(up);
++  if (!m) out.push('no settings INSERT ... ON CONFLICT (variable_key) DO NOTHING');
++  else {
++    const rows = [...(m[1] ?? '').matchAll(/\('([a-z0-9_]+)', (\d+\.\d\d), NULL, '((?:[^']|'')*)'\)/g)];
++    if (JSON.stringify(rows.map((r) => r[1])) !== JSON.stringify(EDGES.map((e) => e[0]))) out.push('the five edge keys are not in order');
++    for (const r of rows) {
++      const want = EDGES.find((e) => e[0] === r[1]);
++      if (r[2] !== want?.[1]) out.push(`${r[1]}: the value is not the derived edge`);
++      if (Number(r[2]) !== SEED[r[1] as string]?.default) out.push(`${r[1]}: the value is not the seed default`);
++      if (r[3] !== sql(flat(SEED[r[1] as string]?.description ?? ''))) out.push(`${r[1]}: the description is not the seed description`);
++    }
++  }
++  const down = (s.split(/^--\s*DOWN/m)[1] ?? '').split('\n').slice(1);
++  if (down.some((l) => l.trim() !== '' && !l.trim().startsWith('--'))) out.push('a DOWN line is not a comment');
++  const d = down.join('\n');
++  for (const r of ['DROP TRIGGER IF EXISTS media_assets_blueprint_target', 'DROP FUNCTION IF EXISTS media_assets_blueprint_target_guard', 'DROP INDEX IF EXISTS media_assets_blueprint_order',
++    'DROP CONSTRAINT IF EXISTS media_assets_role_kind_pair', 'DROP CONSTRAINT IF EXISTS media_assets_blueprint_shape', 'DROP CONSTRAINT IF EXISTS media_assets_link_blueprint_only',
++    "CHECK (kind IN ('report_image', 'ad_creative'))", 'ON media_assets (scenario_key, rule, position) NULLS NOT DISTINCT', 'DROP COLUMN IF EXISTS concept_asset_id', 'DROP COLUMN IF EXISTS role',
++    'DELETE FROM logic_variables', "DELETE FROM schema_migrations WHERE filename = '341_media_assets_picture_role_blueprint.sql'"]) {
++    if (!d.includes(r)) out.push(`DOWN misses: ${r}`);
++  }
++  return out;
++};
++
++describe('migration 341: the picture role, the blueprint link and the lot-size edges (RR-0874, RR-0632, IMG-1 b)', () => {
++  it('the migration file exists', () => {
++    expect(exists(MIGRATION)).toBe(true);
++  });
++  it('the committed migration is clean', () => {
++    expect(migrationProblems(read(MIGRATION))).toEqual([]);
++  });
++  it('the seed holds the five edges in "MaxBLD Report": the derived values, bounds 1 to 100000, no on_invalid, the sq ft edge first, task-485 named', () => {
++    for (const [k, v, ft] of EDGES) {
++      expect(SEED[k], k).toMatchObject({ default: Number(v), type: 'number', min: 1, max: 100000, admin: { group: 'MaxBLD Report' } });
++      expect(SEED[k]?.on_invalid, k).toBeUndefined();
++      expect(SEED[k]?.description.startsWith(ft), k).toBe(true);
++      expect(SEED[k]?.description, k).toContain('task-485');
++      expect(SEED[k]?.description, k).toContain('migration 341');
++    }
++  });
++  it('today\'s upload route INSERT names neither role nor concept_asset_id, so it inserts a main picture (F9)', () => {
++    const ins = /INSERT INTO media_assets \(([^)]*)\)/.exec(read(ROUTE));
++    expect(ins?.[1]).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by');
++    expect(ins?.[1]).not.toMatch(/\brole\b|concept_asset_id/);
++  });
++  it('RED plants: each constraint removed or weakened is caught', () => {
++    const t = exists(MIGRATION) ? read(MIGRATION) : '';
++    const plants: [string, string | RegExp, string][] = [
++      ['role CHECK without blueprint', "CHECK (role IN ('main', 'concept', 'blueprint'))", "CHECK (role IN ('main', 'concept'))"],
++      ['pairing CHECK removed', /ALTER TABLE media_assets ADD CONSTRAINT media_assets_role_kind_pair[^;]*;/, ''],
++      ['shape position 1 to 6', 'position BETWEEN 1 AND 5', 'position BETWEEN 1 AND 6'],
++      ['shape without position IS NOT NULL', 'position IS NOT NULL AND ', ''],
++      ['link-only CHECK removed', /ALTER TABLE media_assets ADD CONSTRAINT media_assets_link_blueprint_only[^;]*;/, ''],
++      ['kind CHECK without blueprint', "CHECK (kind IN ('report_image', 'ad_creative', 'blueprint'))", "CHECK (kind IN ('report_image', 'ad_creative'))"],
++      ['trigger removed', /CREATE TRIGGER media_assets_blueprint_target[^;]*;/, ''],
++      ['ON DELETE SET NULL on the link', 'REFERENCES media_assets(asset_id) ON DELETE RESTRICT', 'REFERENCES media_assets(asset_id) ON DELETE SET NULL'],
++      ['blueprint order index removed', /CREATE UNIQUE INDEX media_assets_blueprint_order[^;]*;/, ''],
++      ['report order index without role', '(scenario_key, rule, role, position)', '(scenario_key, rule, position)'],
++    ];
++    for (const [name, from, to] of plants) {
++      const planted = t.replace(from, to);
++      expect(planted, name).not.toBe(t);
++      expect(migrationProblems(planted).length, name).toBeGreaterThan(0);
++    }
++  });
++  it('RED: a policy, a value off the seed, an uncommented DOWN line', () => {
++    const t = read(MIGRATION);
++    expect(migrationProblems(t.replace('COMMIT;', 'CREATE POLICY p ON media_assets FOR SELECT USING (true);\nCOMMIT;'))).toContain('a policy or RLS change');
++    expect(migrationProblems(t.replace("('report_image_lot_size_edge2_m2', 185.81,", "('report_image_lot_size_edge2_m2', 185.80,")).length).toBeGreaterThan(0);
++    expect(migrationProblems(`${t}\nDROP TABLE media_assets;\n`)).toContain('a DOWN line is not a comment');
++  });
++});
+diff --git a/src/tests/property/report-image-lot-band.property.test.ts b/src/tests/property/report-image-lot-band.property.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..60ec926d208ba8a3856a7a474640d85bb47a2304
+--- /dev/null
++++ b/src/tests/property/report-image-lot-band.property.test.ts
+@@ -0,0 +1,31 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.7 (dated note 2026-12-07, MF-124: the six IMG-1 b lot-size bands).
++//
++// MF-124 (task-502; plan fold F12) · property of the lot-size band: over finite lots >= 0 and five strictly rising edges, every lot falls in
++// exactly one of the six bands (partition: the band whose lower edge it reaches and whose upper edge it does not), and a larger lot never
++// falls in a lower band (monotonicity).
++import { describe, expect, it } from 'vitest';
++import fc from 'fast-check';
++import { lotBandOf } from '@/lib/surfaces/report-images/select';
++
++const IDS = ['under_1000', '1000_2000', '2000_3000', '3000_4000', '4000_5000', '5000_plus'];
++const edgesArb = fc.uniqueArray(fc.double({ min: 0.01, max: 10_000, noNaN: true }), { minLength: 5, maxLength: 5 }).map((xs) => [...xs].sort((a, b) => a - b));
++const lotArb = fc.double({ min: 0, max: 20_000, noNaN: true });
++const lowerOf = (edges: number[], k: number): number => (k === 0 ? -Infinity : (edges[k - 1] as number));
++const upperOf = (edges: number[], k: number): number => (k === IDS.length - 1 ? Infinity : (edges[k] as number));
++
++describe('lot-size band (property)', () => {
++  it('partition: each lot lands in exactly one band, bounded by the edges around it', () => {
++    fc.assert(fc.property(edgesArb, lotArb, (edges, lot) => {
++      const band = lotBandOf(lot, edges, IDS);
++      const holders = IDS.filter((_, k) => lot >= lowerOf(edges, k) && lot < upperOf(edges, k));
++      expect(holders).toEqual([band]);
++    }), { numRuns: 500 });
++  });
++  it('monotonic: a larger lot never falls in a lower band; a null lot has no band', () => {
++    fc.assert(fc.property(edgesArb, lotArb, lotArb, (edges, a, b) => {
++      const [lo, hi] = a <= b ? [a, b] : [b, a];
++      expect(IDS.indexOf(String(lotBandOf(hi, edges, IDS)))).toBeGreaterThanOrEqual(IDS.indexOf(String(lotBandOf(lo, edges, IDS))));
++    }), { numRuns: 500 });
++    expect(lotBandOf(null, [1, 2, 3, 4, 5], IDS)).toBeNull();
++  });
++});
+diff --git a/src/tests/surfaces/report-image-select.logic.test.ts b/src/tests/surfaces/report-image-select.logic.test.ts
+index 02f20184f7fc899f5374c17bab02cedbdcf8c518..6dac18a9b736532db2776eae442299d21fc27e93 100644
+--- a/src/tests/surfaces/report-image-select.logic.test.ts
++++ b/src/tests/surfaces/report-image-select.logic.test.ts
+@@ -1,15 +1,16 @@
+ // SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.7 (dated note 2026-11-11, MF-38: single image per option),
+ //            docs/specs/02-web-admin/128_surface_standard_policy.md Rule 16 (no maths; dated note 2026-11-11: the scan reaches the selection),
+-//            docs/specs/01-pipeline/114_rls_policy_catalog.md section 6 (thresholds are logic_variables values, injected).
++//            docs/specs/01-pipeline/114_rls_policy_catalog.md section 6 (thresholds are logic_variables values, injected);
++//            Spec 126 11a.7 dated note 2026-12-07 (MF-124, task-502: main and concept roles, the lot-size bands, RR-0877 corner first).
+ //
+ // MF-38 · McFrontend queue · lane MF-38. THE selector lock (operator 2026-11-09 "targeted scenario images": a closed selector list, precedence
+-// storeys > corner > frontage band > design group > income band, the most specific matching set wins, step-wise fallback to the scenario default;
++// corner > storeys > frontage band (RR-0877; MF-38 had storeys first) > design group > income band, the most specific matching set wins, step-wise fallback to the scenario default;
+ // v1 ships default images only). Single image per option (O-1 b, 2026-11-11): the chosen set yields its lowest-position image.
+ // The function is pure; every threshold is injected; the closed selector list is report-images.json. No DB, no network.
+ import { describe, expect, it } from 'vitest';
+ import fs from 'node:fs';
+ import path from 'node:path';
+-import { ImageSelectError, selectImage, type ImageSet } from '../../lib/surfaces/report-images/select';
++import { ImageSelectError, selectConcepts, selectImage, type ImageSet } from '../../lib/surfaces/report-images/select';
+ import { loadInputs } from '../../../scripts/analysis/report-schema.mjs';
+ 
+ type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
+@@ -17,6 +18,8 @@ const ROOT = process.cwd();
+ const CFG: Json = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/surfaces/_schema/report-images.json'), 'utf8'));
+ const EDGES = { narrow_max: 9, wide_min: 15 }; // injected test values; the real ones are logic_variables rows (D-3 a)
+ const FACTS = { storeys: 3, corner: true, frontage_m: 12 };
++// The five seed values in m² (IMG-1 b: 1,000 to 5,000 sq ft; scripts/seeds/logic_variables.json, migration 341), injected as the server will.
++const LOT_EDGES = { edge1: 92.9, edge2: 185.81, edge3: 278.71, edge4: 371.61, edge5: 464.52 };
+ const img = (asset_id: string, position = 0, alt = `Alt ${asset_id}`): Json => ({ asset_id, alt, position });
+ const set = (rule: Json | null, ...images: Json[]): ImageSet => ({ rule, images } as ImageSet);
+ const pick = (sets: ImageSet[], facts: Json = FACTS, edges: Json = EDGES): string | null => selectImage(sets, facts as never, edges as never, CFG)?.asset_id ?? null;
+@@ -28,19 +31,27 @@ const throwsWith = (fn: () => unknown, text: string): void => {
+ };
+ 
+ describe('MF-38 selector: the data file is the ruled precedence', () => {
+-  it('selector order is storeys, corner, frontage_band; design_group and income_band are named and deferred', () => {
+-    expect(CFG.selectors.map((s: Json) => s.id)).toEqual(['storeys', 'corner', 'frontage_band']);
+-    expect(CFG.deferred).toEqual(['design_group', 'income_band']);
++  it('main selector order is corner, storeys, frontage_band (RR-0877); design_group, income_band and style are named and deferred', () => {
++    expect(CFG.selectors.map((s: Json) => s.id)).toEqual(['corner', 'storeys', 'frontage_band']);
++    expect(CFG.deferred).toEqual(['design_group', 'income_band', 'style']);
++  });
++  it('concept selector order is corner, storeys, lot_size_band (RR-0877); no frontage; storeys reads the fitted storeys', () => {
++    expect(CFG.concept_selectors.map((s: Json) => s.id)).toEqual(['corner', 'storeys', 'lot_size_band']);
++    for (const list of [CFG.selectors, CFG.concept_selectors] as Json[][]) {
++      const st = list.find((s) => s.id === 'storeys') as Json;
++      expect(st).toMatchObject({ member: 'catalogue:storeys_fit', member_pitched: 'catalogue:storeys_fit_pitched' });
++    }
++    expect(CFG.concept_selectors.find((s: Json) => s.id === 'lot_size_band').member).toBe('parcels:lot_size_sqm');
+   });
+   it('every selector member resolves through the RS-1 resolvers (catalogue row, parcels migration column) and its kind is in the closed binding set', () => {
+     const inp = loadInputs(ROOT);
+     const kinds = Object.keys(inp.bindingSources.sources);
+     const rows = new Set(inp.catalogue.rows.map((r: Json) => r.id));
+-    for (const s of CFG.selectors as Json[]) {
+-      const [kind, ref] = String(s.member).split(':');
+-      expect(kinds, s.member).toContain(kind);
+-      if (kind === 'catalogue') expect(rows.has(ref), s.member).toBe(true);
+-      else if (kind === 'parcels') expect(inp.parcels_columns, s.member).toContain(ref);
++    for (const s of [...CFG.selectors, ...CFG.concept_selectors] as Json[]) for (const member of [s.member, s.member_pitched].filter(Boolean)) {
++      const [kind, ref] = String(member).split(':');
++      expect(kinds, member).toContain(kind);
++      if (kind === 'catalogue') expect(rows.has(ref), member).toBe(true);
++      else if (kind === 'parcels') expect(inp.parcels_columns, member).toContain(ref);
+       else throw new Error(`selector ${s.id}: kind ${kind} has no resolver here`);
+     }
+   });
+@@ -49,21 +60,25 @@ describe('MF-38 selector: the data file is the ruled precedence', () => {
+     expect(Object.keys(CFG.bands.frontage.edges).sort()).toEqual(['narrow_max', 'wide_min']);
+     for (const v of Object.values(CFG.bands.frontage.edges)) expect(String(v)).toMatch(/^[a-z][a-z0-9_]*$/);
+   });
++  it('the lot-size bands are the six IMG-1 b ids with the five edge key names of migration 341', () => {
++    expect(CFG.bands.lot_size.ids).toEqual(['under_1000', '1000_2000', '2000_3000', '3000_4000', '4000_5000', '5000_plus']);
++    expect(CFG.bands.lot_size.edges).toEqual({ edge1: 'report_image_lot_size_edge1_m2', edge2: 'report_image_lot_size_edge2_m2', edge3: 'report_image_lot_size_edge3_m2', edge4: 'report_image_lot_size_edge4_m2', edge5: 'report_image_lot_size_edge5_m2' });
++  });
+ });
+ 
+ describe('MF-38 selector: choice', () => {
+   it('a. default only -> the default image', () => {
+     expect(pick([set(null, img('d0'))])).toBe('d0');
+   });
+-  it('b. storeys beats corner beats frontage (three sets, three matching facts)', () => {
++  it('b. corner beats storeys beats frontage (three sets, three matching facts; RR-0877)', () => {
+     const s = [set({ frontage_band: 'standard' }, img('f')), set({ corner: true }, img('c')), set({ storeys: 3 }, img('s')), set(null, img('d'))];
+-    expect(pick(s)).toBe('s');
+-    expect(pick(s.filter((x) => x.rule?.storeys === undefined))).toBe('c');
++    expect(pick(s)).toBe('c');
++    expect(pick(s.filter((x) => x.rule?.corner === undefined))).toBe('s');
+     expect(pick(s.filter((x) => x.rule?.storeys === undefined && x.rule?.corner === undefined))).toBe('f');
+   });
+-  it('c. {storeys, corner} beats {storeys}; {storeys} beats {corner, frontage_band} (lexicographic over the ordered list)', () => {
++  it('c. {storeys, corner} beats {storeys}; {corner, frontage_band} beats {storeys} (lexicographic over the ordered list)', () => {
+     expect(pick([set({ storeys: 3 }, img('s')), set({ storeys: 3, corner: true }, img('sc')), set(null, img('d'))])).toBe('sc');
+-    expect(pick([set({ corner: true, frontage_band: 'standard' }, img('cf')), set({ storeys: 3 }, img('s')), set(null, img('d'))])).toBe('s');
++    expect(pick([set({ corner: true, frontage_band: 'standard' }, img('cf')), set({ storeys: 3 }, img('s')), set(null, img('d'))])).toBe('cf');
+   });
+   it('d. conditioned sets all miss -> the default (a miss never empties the card)', () => {
+     expect(pick([set({ storeys: 2 }, img('s')), set({ corner: false }, img('c')), set(null, img('d'))])).toBe('d');
+@@ -128,3 +143,86 @@ describe('MF-38 selector: RED inputs throw (FE-24 spirit: never a guess)', () =>
+     throwsWith(() => pick([set(null, img('d'))], FACTS, { narrow_max: '9', wide_min: 15 }), 'edges');
+   });
+ });
++
++// MF-124 (task-502): the three kinds of picture (RR-0874), concepts chosen by corner lot, storeys, then lot size (RR-0877), the six IMG-1 b bands.
++const cset = (rule: Json | null, ...images: Json[]): ImageSet => ({ rule, images, role: 'concept' } as ImageSet);
++const concepts = (sets: ImageSet[], facts: Json = { ...FACTS, lot_size_m2: 200 }, lot: Json | null = LOT_EDGES): string[] =>
++  selectConcepts(sets, facts as never, lot as never, CFG).map((i) => i.asset_id);
++const BAND_IDS = ['under_1000', '1000_2000', '2000_3000', '3000_4000', '4000_5000', '5000_plus'];
++const BAND_SETS = BAND_IDS.map((b) => cset({ lot_size_band: b }, img(b)));
++
++describe('MF-124 concepts: choice (RR-0877 corner lot, storeys, then size)', () => {
++  it('corner beats storeys beats lot_size_band', () => {
++    const s = [cset({ lot_size_band: '2000_3000' }, img('l')), cset({ storeys: 3 }, img('s')), cset({ corner: true }, img('c')), cset(null, img('d'))];
++    expect(concepts(s)).toEqual(['c']);
++    expect(concepts(s.filter((x) => x.rule?.corner === undefined))).toEqual(['s']);
++    expect(concepts(s.filter((x) => x.rule?.corner === undefined && x.rule?.storeys === undefined))).toEqual(['l']);
++    expect(concepts([cset({ storeys: 3, lot_size_band: '2000_3000' }, img('sl')), cset({ corner: true }, img('c'))])).toEqual(['c']);
++    expect(concepts([cset({ corner: true, lot_size_band: '2000_3000' }, img('cl')), cset({ corner: true, storeys: 3 }, img('cs'))])).toEqual(['cs']);
++  });
++  it('every picture of the chosen set comes back in position order (pictures that differ in style)', () => {
++    expect(concepts([cset({ corner: true }, img('modern', 2), img('classic', 0), img('craft', 1)), cset(null, img('d'))])).toEqual(['classic', 'craft', 'modern']);
++  });
++  it('no match falls back to the concept default in position order, else []', () => {
++    expect(concepts([cset({ corner: false }, img('c')), cset(null, img('d1', 1), img('d0', 0))])).toEqual(['d0', 'd1']);
++    expect(concepts([cset({ corner: false }, img('c'))])).toEqual([]);
++    expect(concepts([])).toEqual([]);
++  });
++  it('each band edge one cent below, at and above lands in the ruled band (an exact edge goes up)', () => {
++    const cases: [number, string][] = [
++      [0, 'under_1000'], [92.89, 'under_1000'], [92.9, '1000_2000'], [92.91, '1000_2000'],
++      [185.8, '1000_2000'], [185.81, '2000_3000'], [185.82, '2000_3000'],
++      [278.7, '2000_3000'], [278.71, '3000_4000'], [278.72, '3000_4000'],
++      [371.6, '3000_4000'], [371.61, '4000_5000'], [371.62, '4000_5000'],
++      [464.51, '4000_5000'], [464.52, '5000_plus'], [464.53, '5000_plus'], [5000, '5000_plus'],
++    ];
++    for (const [lot, band] of cases) expect(concepts(BAND_SETS, { ...FACTS, lot_size_m2: lot }), String(lot)).toEqual([band]);
++  });
++  it('null and unmatched facts never match: storeys null, 1 and 4; lot size null or absent', () => {
++    const s = [cset({ storeys: 2 }, img('s2')), cset({ storeys: 3 }, img('s3')), cset(null, img('d'))];
++    for (const st of [null, 1, 4]) expect(concepts(s, { ...FACTS, storeys: st }), String(st)).toEqual(['d']);
++    expect(concepts([...BAND_SETS, cset(null, img('d'))], { ...FACTS, lot_size_m2: null })).toEqual(['d']);
++    expect(concepts([...BAND_SETS, cset(null, img('d'))], FACTS)).toEqual(['d']);
++  });
++  it('lazy edges: with no lot_size_band set the lot edges are not read', () => {
++    expect(concepts([cset({ corner: true }, img('c'))], FACTS, null)).toEqual(['c']);
++  });
++});
++
++describe('MF-124 roles: main and concept are kept apart (RR-0873, RR-0874)', () => {
++  it('a main set and a concept set with the same rule do not throw; selectImage never returns a concept', () => {
++    const s = [set({ corner: true }, img('m')), cset({ corner: true }, img('c')), cset(null, img('cd'))];
++    expect(pick(s)).toBe('m');
++    expect(concepts(s)).toEqual(['c']);
++    expect(pick([cset({ corner: true }, img('c')), cset(null, img('cd'))])).toBeNull();
++  });
++  it('two identical concept rules throw, and so do two concept defaults', () => {
++    throwsWith(() => concepts([cset({ corner: true }, img('a')), cset({ corner: true }, img('b'))]), 'identical rules');
++    throwsWith(() => concepts([cset(null, img('a')), cset({}, img('b'))]), 'two default sets');
++  });
++  it('a blueprint-role set or a third role throws in both functions', () => {
++    const bp = { rule: null, images: [img('b')], role: 'blueprint' } as unknown as ImageSet;
++    const odd = { rule: null, images: [img('x')], role: 'side' } as unknown as ImageSet;
++    for (const extra of [bp, odd]) {
++      throwsWith(() => pick([set(null, img('d')), extra]), 'role');
++      throwsWith(() => concepts([cset(null, img('d')), extra]), 'role');
++    }
++  });
++  it('a main set naming lot_size_band, or a concept set naming frontage_band, is not a selector', () => {
++    throwsWith(() => pick([set({ lot_size_band: '2000_3000' }, img('x'))]), 'not a selector');
++    throwsWith(() => concepts([cset({ frontage_band: 'standard' }, img('x'))]), 'not a selector');
++  });
++  it('style is deferred and refused in both lists (RR-0877: styling varies inside a set, it is not a selector)', () => {
++    throwsWith(() => pick([set({ style: 'modern' }, img('x'))]), 'deferred');
++    throwsWith(() => concepts([cset({ style: 'modern' }, img('x'))]), 'deferred');
++  });
++  it('an undeclared lot band, edges out of order, non-finite, only four or absent, and a bad lot size throw', () => {
++    throwsWith(() => concepts([cset({ lot_size_band: 'huge' }, img('x'))]), 'lot_size_band');
++    throwsWith(() => concepts(BAND_SETS, undefined, { ...LOT_EDGES, edge3: 100 }), 'lot-size edges');
++    throwsWith(() => concepts(BAND_SETS, undefined, { ...LOT_EDGES, edge2: Infinity }), 'lot-size edges');
++    throwsWith(() => concepts(BAND_SETS, undefined, { edge1: 1, edge2: 2, edge3: 3, edge4: 4 }), 'lot-size edges');
++    throwsWith(() => concepts(BAND_SETS, undefined, null), 'lot-size edges');
++    throwsWith(() => concepts(BAND_SETS, { ...FACTS, lot_size_m2: '200' }), 'lot_size_m2');
++    throwsWith(() => concepts(BAND_SETS, { ...FACTS, lot_size_m2: NaN }), 'lot_size_m2');
++  });
++});
+diff --git a/src/tests/surfaces/report-image-select.regression.test.ts b/src/tests/surfaces/report-image-select.regression.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..76cae920a3661b63aeabf88201207688fb071cd0
+--- /dev/null
++++ b/src/tests/surfaces/report-image-select.regression.test.ts
+@@ -0,0 +1,34 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.7 (dated note 2026-11-11, MF-38: single image per option;
++//            dated note 2026-12-07, MF-124: the main and concept roles).
++//
++// MF-124 (task-502; plan fold F11) · regression lock: adding concept sets (RR-0874) must not change what MF-38 returns as the one main image of an
++// option. One main image per option at its lowest position; a concept is never the main picture; a blueprint-role set is never returned (it throws).
++import { describe, expect, it } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++import { ImageSelectError, selectImage, type ImageSet } from '../../lib/surfaces/report-images/select';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
++const CFG: Json = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/_schema/report-images.json'), 'utf8'));
++const EDGES = { narrow_max: 9, wide_min: 15 };
++const FACTS = { storeys: 2, corner: false, frontage_m: 10, lot_size_m2: 300 };
++const img = (asset_id: string, position: number): Json => ({ asset_id, alt: `Alt ${asset_id}`, position });
++
++describe('MF-124 regression: the MF-38 main image is unchanged by concept sets', () => {
++  it('one main image per option at its lowest position, with concept sets present (concept positions lower)', () => {
++    const sets = [
++      { rule: null, images: [img('m2', 2), img('m1', 1)] },
++      { rule: null, role: 'concept', images: [img('c0', 0)] },
++      { rule: { corner: false }, role: 'concept', images: [img('c00', 0)] },
++    ] as ImageSet[];
++    expect(selectImage(sets, FACTS, EDGES, CFG)?.asset_id).toBe('m1');
++  });
++  it('a concept is never returned as the main picture, even when only concepts match', () => {
++    const sets = [{ rule: { corner: false }, role: 'concept', images: [img('c', 0)] }, { rule: null, role: 'concept', images: [img('cd', 0)] }] as ImageSet[];
++    expect(selectImage(sets, FACTS, EDGES, CFG)).toBeNull();
++  });
++  it('a blueprint-role set throws instead of being returned', () => {
++    const sets = [{ rule: null, role: 'blueprint', images: [img('b', 1)] }] as unknown as ImageSet[];
++    expect(() => selectImage(sets, FACTS, EDGES, CFG)).toThrow(ImageSelectError);
++  });
++});
+

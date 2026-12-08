@@ -1057,6 +1057,51 @@ export const parcels = pgTable("parcels", {
 	check("parcels_sixplex_membership_consistency", sql`((sixplex_membership_basis IS NULL) AND (in_sixplex_area IS NULL) AND (sixplex_area_type IS NULL)) OR ((sixplex_membership_basis = 'gis_in'::text) AND (in_sixplex_area IS TRUE) AND (sixplex_area_type = ANY (ARRAY[3, 4]))) OR ((sixplex_membership_basis = 'gis_out_ward_out'::text) AND (in_sixplex_area IS FALSE) AND (sixplex_area_type IS NULL)) OR ((sixplex_membership_basis = ANY (ARRAY['gis_hole_ward_in'::text, 'gis_edge_ward_in'::text, 'straddle'::text, 'no_geom'::text])) AND (in_sixplex_area IS NULL) AND (sixplex_area_type IS NULL)))) NOT VALID`),
 ]);
 
+export const mediaAssets = pgTable("media_assets", {
+	assetId: uuid("asset_id").primaryKey().notNull(),
+	kind: text().notNull(),
+	path: text().notNull(),
+	mime: text().notNull(),
+	bytes: integer().notNull(),
+	alt: text().notNull(),
+	scenarioKey: text("scenario_key"),
+	position: integer(),
+	rule: jsonb(),
+	uploadedBy: uuid("uploaded_by"),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	role: text().default('main').notNull(),
+	conceptAssetId: uuid("concept_asset_id"),
+}, (table) => [
+	uniqueIndex("media_assets_blueprint_order").using("btree", table.conceptAssetId.asc().nullsLast().op("int4_ops"), table.position.asc().nullsLast().op("uuid_ops")).where(sql`(kind = 'blueprint'::text)`),
+	uniqueIndex("media_assets_report_order").using("btree", table.scenarioKey.asc().nullsLast().op("int4_ops"), table.rule.asc().nullsLast().op("int4_ops"), table.role.asc().nullsLast().op("int4_ops"), table.position.asc().nullsLast().op("int4_ops")).where(sql`(kind = 'report_image'::text)`),
+	foreignKey({
+			columns: [table.conceptAssetId],
+			foreignColumns: [table.assetId],
+			name: "media_assets_concept_asset_fk"
+		}).onDelete("restrict"),
+	foreignKey({
+			columns: [table.uploadedBy],
+			foreignColumns: [users.id],
+			name: "media_assets_uploaded_by_fkey"
+		}).onDelete("set null"),
+	unique("media_assets_path_key").on(table.path),
+	pgPolicy("media_assets_select_admin", { as: "permissive", for: "select", to: ["authenticated"], using: sql`(EXISTS ( SELECT 1
+   FROM profiles
+  WHERE ((profiles.id = ( SELECT auth.uid() AS uid)) AND (profiles.is_admin = true))))` }),
+	check("media_assets_alt_check", sql`(length(alt) >= 1) AND (length(alt) <= 500)`),
+	check("media_assets_blueprint_shape", sql`(kind <> 'blueprint'::text) OR ((concept_asset_id IS NOT NULL) AND (scenario_key IS NULL) AND (rule IS NULL) AND ("position" IS NOT NULL) AND (("position" >= 1) AND ("position" <= 5)))`),
+	check("media_assets_bytes_check", sql`bytes > 0`),
+	check("media_assets_kind_check", sql`kind = ANY (ARRAY['report_image'::text, 'ad_creative'::text, 'blueprint'::text])`),
+	check("media_assets_link_blueprint_only", sql`(kind = 'blueprint'::text) OR (concept_asset_id IS NULL)`),
+	check("media_assets_mime_check", sql`mime = ANY (ARRAY['image/png'::text, 'image/jpeg'::text, 'image/webp'::text])`),
+	check("media_assets_position_check", sql`"position" >= 0`),
+	check("media_assets_report_image_placed", sql`(kind <> 'report_image'::text) OR ((scenario_key IS NOT NULL) AND ("position" IS NOT NULL))`),
+	check("media_assets_role_kind_pair", sql`((kind = 'blueprint'::text) = (role = 'blueprint'::text)) AND ((role <> 'concept'::text) OR (kind = 'report_image'::text))`),
+	check("media_assets_role_known", sql`role = ANY (ARRAY['main'::text, 'concept'::text, 'blueprint'::text])`),
+	check("media_assets_rule_check", sql`(rule IS NULL) OR (jsonb_typeof(rule) = 'object'::text)`),
+	check("media_assets_rule_report_only", sql`(kind = 'report_image'::text) OR (rule IS NULL)`),
+]);
+
 export const parcelsCohortBak20261019T1212Z = pgTable("parcels_cohort_bak_20261019t1212z", {
 	id: integer().primaryKey().notNull(),
 	ravineDatasetVersionWhenEnriched: text("ravine_dataset_version_when_enriched"),

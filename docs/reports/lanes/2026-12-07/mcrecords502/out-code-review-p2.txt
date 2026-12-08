@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-07T23:27:44.389Z file_sha256=afe8115a59fef7584c4ed4b2acb4d5ba12b50aab27c5113cb792158ebc81e387 prompt_sha256=8f2cf22df80dd300a4b5b4649add3c96abe53e064aa6c0725a0ed70a9f5f08b3
+🔍 Lens review of docs/reports/lanes/2026-12-07/mcrecords502/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 13227 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 26751 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 40159 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 54256 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 67854 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 81230 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 94767 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 108613 chars, answer 0 chars, 120s
+DEFER severity=LOW — src/lib/surfaces/report-images/select.ts "edgeValues.forEach((edge, i) => { if (lot >= edge) band = upper[i] as string; });" — the two `as string` casts silently return undefined when edgeValues.length is not ids.length - 1 or ids is empty, and lotBandOf carries no internal length guard (the guard lives only in selectConcepts) — add an explicit length check inside lotBandOf (ids.length > 0 and edgeValues.length === ids.length - 1) or drop the casts and handle undefined.
+
+DEFER severity=LOW — src/lib/surfaces/report-images/select.ts "const needsLot = concepts.some((s) => s.rule !== null && 'lot_size_band' in s.rule);" — a set with rule undefined (which chooseSet tolerates via "const rule = s.rule ?? {};") makes the `in` operator throw a raw TypeError instead of an ImageSelectError, an inconsistent error type for the same file — use `const r = s.rule ?? {};` inside the predicate so undefined is treated like null.
+
+DEFER severity=LOW — src/lib/db/generated/schema.ts "table.conceptAssetId.asc().nullsLast().op(\"int4_ops\"), table.position.asc().nullsLast().op(\"uuid_ops\")" — the op-class labels contradict the column types (uuid column labelled int4_ops, integer column labelled uuid_ops), and the report-order index labels the text and jsonb columns int4_ops too — regenerate once the drizzle introspect label bug is fixed, or hand-correct to uuid_ops / int4_ops / text_ops / jsonb_ops; harmless today because nothing reads the labels.
+
+DEFER severity=LOW — src/lib/db/generated/schema.ts "foreignColumns: [users.id]," — the media_assets uploaded_by FK targets `users.id` while relations.ts builds the same edge against "usersInAuth: one(usersInAuth, {"; if `users` and `usersInAuth` are not the same exported table object the relation join is wrong, cannot see the definitions of either export in this chunk — confirm schema.ts exports one table under both names.
+
+REJECT — src/lib/surfaces/report-images/select.ts "const value: Record<string, unknown> = { storeys: facts.storeys, corner: facts.corner, lot_size_band: lotBand };" — looks like the concept path silently drops frontage validation — it is correct because frontage is not a concept selector and is never read by selectConcepts.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none (PASS)
+
+---
+⏱  132684ms (132.7s)
+📊 Tokens — total: 65416, input: 33109, output: 32307, reasoning: 31718

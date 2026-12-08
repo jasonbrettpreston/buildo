@@ -1663,6 +1663,31 @@
       "label": "Not read — scheduled for retirement",
       "reason": "No step or app code reads this setting, so changing it has no effect; it is scheduled for retirement."
     },
+    "report_image_lot_size_edge1_m2": {
+      "badge": "not_read_scheduled_for_retirement",
+      "label": "Not read — scheduled for retirement",
+      "reason": "No step or app code reads this setting, so changing it has no effect; it is scheduled for retirement."
+    },
+    "report_image_lot_size_edge2_m2": {
+      "badge": "not_read_scheduled_for_retirement",
+      "label": "Not read — scheduled for retirement",
+      "reason": "No step or app code reads this setting, so changing it has no effect; it is scheduled for retirement."
+    },
+    "report_image_lot_size_edge3_m2": {
+      "badge": "not_read_scheduled_for_retirement",
+      "label": "Not read — scheduled for retirement",
+      "reason": "No step or app code reads this setting, so changing it has no effect; it is scheduled for retirement."
+    },
+    "report_image_lot_size_edge4_m2": {
+      "badge": "not_read_scheduled_for_retirement",
+      "label": "Not read — scheduled for retirement",
+      "reason": "No step or app code reads this setting, so changing it has no effect; it is scheduled for retirement."
+    },
+    "report_image_lot_size_edge5_m2": {
+      "badge": "not_read_scheduled_for_retirement",
+      "label": "Not read — scheduled for retirement",
+      "reason": "No step or app code reads this setting, so changing it has no effect; it is scheduled for retirement."
+    },
     "resolve_bylaws_batch_size": {
       "badge": "takes_effect_at_cutover",
       "label": "Takes effect at cutover",

@@ -1308,7 +1308,12 @@ const GROUP_ORDER = [
       "nearby_coa_reach_m_houseplex",
       "nearby_coa_reach_m_renovation_expand",
       "nearby_coa_since_date",
-      "nearby_coa_cards_max"
+      "nearby_coa_cards_max",
+      "report_image_lot_size_edge1_m2",
+      "report_image_lot_size_edge2_m2",
+      "report_image_lot_size_edge3_m2",
+      "report_image_lot_size_edge4_m2",
+      "report_image_lot_size_edge5_m2"
     ]
   },
   {

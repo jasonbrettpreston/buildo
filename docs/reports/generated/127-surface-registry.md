@@ -40,7 +40,7 @@ That only works if a human can *review the declaration before it becomes code*. 
   src/tests/surface-registry.infra.test.ts         the drift lock, with RED canaries
 ```
 
-The census is measured against the tree — file by file, route by route — and nothing in it is inferred from a filename. **Table column lists are not in the census at all**: they are read from `src/lib/db/generated/schema.ts`, which `npm run db:generate` (`drizzle-kit introspect`) produces from the live database, so the 273 tables below cannot drift from the database without that generator being stale.
+The census is measured against the tree — file by file, route by route — and nothing in it is inferred from a filename. **Table column lists are not in the census at all**: they are read from `src/lib/db/generated/schema.ts`, which `npm run db:generate` (`drizzle-kit introspect`) produces from the live database, so the 274 tables below cannot drift from the database without that generator being stale.
 
 **Researching a row** is a defined procedure with a reading order, an evidence standard and the closed vocabulary cheat-sheet: **docs/reports/2026-09-15-surface-research-brief.md**. Correcting this document means **correcting the census and regenerating**. The drift lock re-runs the generator and fails if the committed file differs by a byte.
 
@@ -4095,7 +4095,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 | | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
 |---|---|---|---|---|---|---|
-| reads | `media_assets` **(net-new)** | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | _does not exist yet_ | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+| reads | `media_assets` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
 
 **Evidence.**
 
@@ -4165,7 +4165,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 | | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
 |---|---|---|---|---|---|---|
-| reads | `media_assets` **(net-new)** | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | _does not exist yet_ | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+| reads | `media_assets` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
 
 **Evidence.**
 
@@ -4235,7 +4235,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 | | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
 |---|---|---|---|---|---|---|
-| reads | `media_assets` **(net-new)** | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | _does not exist yet_ | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+| reads | `media_assets` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
 
 **Evidence.**
 
@@ -10627,9 +10627,9 @@ _Rendered in one line each on purpose. These convert under the same standard in 
 
 Every table any entry reads or writes, its real columns, and who touches it. **exists** = present in the introspected schema; **net-new** = specified but not yet in the database.
 
-**76** distinct tables are touched — **54** exist today, **22** are net-new.
+**76** distinct tables are touched — **55** exist today, **21** are net-new.
 
-### Existing tables (54)
+### Existing tables (55)
 
 | Table | Columns | Read by | Written by |
 |---|---|---|---|
@@ -10651,6 +10651,7 @@ Every table any entry reads or writes, its real columns, and who touches it. **e
 | `lead_views` | `id` · `user_id` · `lead_key` · `lead_type` · `permit_num` · `revision_num` · `entity_id` · `trade_slug` · `viewed_at` · `saved` · `saved_at` | `mobile_flight_board` · `mobile_flight_job_detail` · `mobile_lead_detail` · `mobile_lead_feed` · `mobile_map` · `admin_data_quality` · `admin_flight_center` · `admin_lead_feed` · `admin_lead_feed_inspector` · `admin_lead_feed_inspector` · `admin_user_detail` · `contract_admin_leads_inspect_id` · `contract_admin_leads_test_feed` · `contract_admin_stats` · `contract_admin_users_uid` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_view` · `job_lead_views_retention_purge` | `mobile_flight_board` · `mobile_lead_detail` · `mobile_lead_feed` · `overlay_search_permits_sheet` · `contract_leads_save` · `contract_leads_view` · `job_lead_views_retention_purge` |
 | `lifecycle_status_history` | `id` · `lead_id` · `from_status` · `to_status` · `from_seq` · `to_seq` · `from_phase` · `to_phase` · `decision` · `decision_date` · `transitioned_at` · `detected_by` · `permit_type` · `project_type` · `coa_type_class` · `neighbourhood_id` · `event_date` | `admin_flight_center` · `admin_lead_feed_inspector` · `contract_admin_leads_inspect_id` | — |
 | `logic_variables` | `variable_key` · `variable_value` · `description` · `updated_at` · `variable_value_json` | `web_landing` · `web_subscribe` · `web_help` · `web_plans` · `web_checkout_success` · `web_account` · `admin_control_panel` · `admin_data_quality` · `admin_flight_center` · `admin_lead_feed_inspector` · `admin_notifications` · `admin_user_detail` · `contract_admin_control_panel_configs` · `contract_admin_leads_inspect_id` · `contract_admin_notifications` · `contract_admin_parcels_lookup` · `contract_admin_users_uid_subscription_reconcile` · `contract_parcels_lookup` · `contract_parcels_entitlement` · `contract_quality` · `contract_subscribe_exchange` · `contract_user_profile_reactivate` · `contract_webhooks_stripe` · `job_lead_views_retention_purge` | `admin_control_panel` · `contract_admin_control_panel_configs` |
+| `media_assets` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `contract_admin_media_list` · `contract_admin_media_upload` · `contract_admin_media_delete` | — |
 | `neighbourhoods` | `id` · `neighbourhood_id` · `name` · `geometry` · `avg_household_income` · `median_household_income` · `avg_individual_income` · `low_income_pct` · `tenure_owner_pct` · `tenure_renter_pct` · `period_of_construction` · `couples_pct` · `lone_parent_pct` · `married_pct` · `university_degree_pct` · `immigrant_pct` · `visible_minority_pct` · `english_knowledge_pct` · `top_mother_tongue` · `census_year` · `created_at` · `geom` | `mobile_lead_detail` · `mobile_lead_feed` · `mobile_map` · `web_permit_detail` · `admin_data_quality` · `admin_flight_center` · `admin_lead_feed` · `admin_lead_feed_inspector` · `admin_market_metrics` · `contract_admin_leads_inspect_id` · `contract_admin_leads_test_feed` · `contract_admin_market_metrics` · `contract_admin_stats` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_permits_id` | — |
 | `notification_dispatches` | `id` · `user_id` · `lead_id` · `type` · `toronto_date` · `push_token` · `expo_ticket_id` · `status` · `detail` · `dispatched_at` · `receipt_checked_at` | `admin_notifications` · `admin_user_detail` · `contract_admin_notifications` | — |
 | `notifications` | `id` · `user_id` · `type` · `title` · `body` · `permit_num` · `trade_slug` · `channel` · `is_read` · `is_sent` · `sent_at` · `created_at` · `lead_id` | `admin_data_quality` · `admin_notifications` · `contract_admin_notifications` · `contract_admin_stats` · `contract_notifications` | `contract_notifications` |
@@ -10688,7 +10689,7 @@ Every table any entry reads or writes, its real columns, and who touches it. **e
 | `user_tracked_lots` | `user_id` · `parcel_id` · `created_at` · `jurisdiction` · `favourite_scenario_key` | `contract_parcels_tracked` | `contract_parcels_tracked_add` · `contract_parcels_tracked_favourite` · `contract_parcels_tracked_remove` · `job_offboarding_sweep_30day` |
 | `wsib_registry` | `id` · `legal_name` · `trade_name` · `legal_name_normalized` · `trade_name_normalized` · `mailing_address` · `predominant_class` · `naics_code` · `naics_description` · `subclass` · `subclass_description` · `business_size` · `match_confidence` · `matched_at` · `first_seen_at` · `last_seen_at` · `linked_entity_id` · `primary_phone` · `primary_email` · `website` · `last_enriched_at` · `is_gta` | `mobile_lead_feed` · `admin_data_quality` · `admin_lead_feed` · `contract_admin_builders` · `contract_admin_leads_test_feed` · `contract_admin_stats` · `contract_entities_id` · `contract_leads_feed` | — |
 
-### Net-new tables (22)
+### Net-new tables (21)
 
 | Table | Columns | Read by | Written by |
 |---|---|---|---|
@@ -10700,7 +10701,6 @@ Every table any entry reads or writes, its real columns, and who touches it. **e
 | `auth.users` | _net-new — no introspected columns_ | — | `job_offboarding_sweep_30day` |
 | `contract_descriptors` | _net-new — no introspected columns_ | `admin_contract_fanout` · `admin_orphan_panel` · `admin_surface_registry` | — |
 | `information_schema.columns` | _net-new — no introspected columns_ | `admin_data_quality` · `admin_pipeline_step_output` · `contract_admin_pipeline_step_output` · `contract_admin_stats` · `contract_quality_refresh` | — |
-| `media_assets` | _net-new — no introspected columns_ | `contract_admin_media_list` · `contract_admin_media_upload` · `contract_admin_media_delete` | — |
 | `mv_monthly_permit_stats` | _net-new — no introspected columns_ | `admin_market_metrics` · `contract_admin_market_metrics` | `job_mv_monthly_permit_stats_refresh` |
 | `offers` | _net-new — no introspected columns_ | `admin_placements` · `advertiser_self_metrics` · `contract_admin_placements_list` · `contract_admin_offer_upsert` | `admin_placements` |
 | `parcel_lot_form` | _net-new — no introspected columns_ | `mobile_parcel_semi_question` | — |
@@ -10758,4 +10758,4 @@ Spec 128 **R-13**: every component file under `src/components/**` or `mobile/src
 
 ---
 
-*Generated from 182 census rows and 273 introspected tables. Nothing in this file is hand-written; correct it by correcting `scripts/surfaces/_schema/surface-census.json` and regenerating.*
+*Generated from 182 census rows and 274 introspected tables. Nothing in this file is hand-written; correct it by correcting `scripts/surfaces/_schema/surface-census.json` and regenerating.*
