@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport519'
 created_date: '2026-12-07T15:46:00Z'
-updated_date: '2026-12-08T20:13:00Z'
+updated_date: '2026-12-08T20:26:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -755,3 +755,9 @@ DATED NOTE 2026-12-08 (lane mcreport519, output review round 1): size ruling RR-
 
 2026-12-08 output review round 1 fold (grounder Sonnet-Rule-OG519, its four CONFIRMED findings, in its order): (1) p4#2 MED, core.ts: the arrow, arrow word and permit label texts are checked like the region, one RR-CONTENT defect per missing key; (2) p4#6 LOW, core.ts assertPage: a projects value other than true is an RR-PAGE defect; (3) p4#4 LOW, project.ts: a decision date that is not a real day is counted in dates_dropped; (4) p5#6 NIT, report-page.logic: the count dropped from the brief-ids comment. Red first: red-r1.out (three tests failing on their assertions). The 23 rejected findings are not folded. Every page golden and the landing stay current (capture --check).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 4 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261208/mcreport519/GROUNDER-r1.md (round 1 as issued by Sonnet-Rule-OG519 at b201f3491, sha256 7af06f3c1073, never placed in the lane folder); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261208/mcreport519/TRIAGE-r1.md (fix 6e5b792d8, STATION PASS on fa852b89a)
+<!-- SECTION:FINAL_SUMMARY:END -->
