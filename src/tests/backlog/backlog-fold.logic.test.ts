@@ -12,7 +12,9 @@ const ID = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 
 const SCRIPT = path.join(ROOT, 'scripts/analysis/backlog-fold.mjs');
 const G = (cwd: string, ...a: string[]) => run('git', ['-c', 'commit.gpgsign=false', ...a], { cwd, env: ID });
 const write = (root: string, rel: string, text: string) => { fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), text); };
-const GEN = "import fs from 'node:fs';\nif (fs.existsSync(process.env.FLAGS + '/gen-new')) { fs.writeFileSync('docs/new-output.txt', 'made by the writer\\n'); fs.writeFileSync(process.env.FLAGS + '/gen-started', 'x'); const t = Date.now(); while (Date.now() - t < 3000) { /* sleep */ } }\nif (fs.existsSync(process.env.FLAGS + '/gen-conclude')) { const { spawnSync } = await import('node:child_process'); spawnSync('git', ['-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-m', 'concluded by something else'], { stdio: 'inherit' }); }\nfs.writeFileSync('docs/gen.md', 'GEN ' + fs.readFileSync('docs/src.txt', 'utf8'));\n";
+// task-527 D1: gen-fail rewrites a generated path the merge did not touch and fails; gen-person edits a merged path outside the generated set and fails; gen-touch makes three
+// edits of other board writers mid-run (another card, a new review file, a spec file outside the generated set) and goes on
+const GEN = "import fs from 'node:fs';\nconst F = process.env.FLAGS;\nif (fs.existsSync(F + '/gen-fail')) { fs.writeFileSync('docs/gen.md', 'GEN touched\\n'); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-person')) { fs.writeFileSync('src/x.ts', 'person edit\\n'); console.error('gen: FAIL'); process.exit(1); }\nif (fs.existsSync(F + '/gen-touch')) { fs.appendFileSync(fs.readFileSync(F + '/gen-touch', 'utf8').trim(), '\\nedited mid-run\\n'); fs.mkdirSync('docs/reports/reviews/task-9', { recursive: true }); fs.writeFileSync('docs/reports/reviews/task-9/seat.md', 'seat\\n'); fs.appendFileSync('docs/spec.md', 'edit\\n'); }\nif (fs.existsSync(process.env.FLAGS + '/gen-new')) { fs.writeFileSync('docs/new-output.txt', 'made by the writer\\n'); fs.writeFileSync(process.env.FLAGS + '/gen-started', 'x'); const t = Date.now(); while (Date.now() - t < 3000) { /* sleep */ } }\nif (fs.existsSync(process.env.FLAGS + '/gen-conclude')) { const { spawnSync } = await import('node:child_process'); spawnSync('git', ['-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-m', 'concluded by something else'], { stdio: 'inherit' }); }\nfs.writeFileSync('docs/gen.md', 'GEN ' + fs.readFileSync('docs/src.txt', 'utf8'));\n";
 // the hook recorders: each call is logged; a flag file makes the pre-commit refuse (always, from its Nth call, or on a policy path) or sleep
 const PRE = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho pre >> "${flags}/calls"\nn=$(grep -c pre "${flags}/calls")\n[ -f "${flags}/sleep" ] && sleep 3\n[ -f "${flags}/refuse" ] && { echo "HOOK: refused by the fixture pre-commit"; exit 1; }\n[ -f "${flags}/refuse-at" ] && [ "$n" -ge "$(cat "${flags}/refuse-at")" ] && { echo "HOOK: refused at call $n"; exit 1; }\nif [ -f "${flags}/policy" ]; then p=$(git diff --cached --name-only | grep -E '^scripts/steps/|coa-expected/prereg-' | head -1); [ -n "$p" ] && { echo "POLICY: refused $p"; exit 1; }; fi\nexit 0\n`;
 const MSG = (flags: string) => `#!/bin/sh\nF="$(git rev-parse --git-common-dir)/fixture-flags"\necho msg >> "${flags}/calls"\nexit 0\n`;
@@ -21,7 +23,7 @@ type B = { board: string; base: string; flags: string; task: string; env: Record
 // speed fix after the station FAIL (task-498, RR-0751): the board is built ONCE per variant and copied per case (fs.cpSync, links kept), not re-made by git init, backlog init and commits;
 // the hooks find their flag folder in the repository's own git dir, so a copy needs no rewrite
 const BOARDS = new Map<string, { dir: string; task: string }>();
-function buildBoard(o: { report?: boolean }) {
+function buildBoard(o: { report?: boolean; many?: boolean }) {
   const board = makeProject();
   G(board, 'symbolic-ref', 'HEAD', 'refs/heads/wf2/board');
   G(board, 'config', 'user.name', 't'); G(board, 'config', 'user.email', 't@t');
@@ -30,15 +32,15 @@ function buildBoard(o: { report?: boolean }) {
   write(board, 'scripts/gen.mjs', GEN);
   write(board, 'docs/src.txt', 'source one\n'); write(board, 'docs/gen.md', 'GEN source one\n');
   write(board, 'src/x.ts', 'export const x = 1;\n');
-  if (o.report) plantReport(board);
+  if (o.report) plantReport(board, o.many === true);
   const task = mk(board, 'Fold me', ['-d', 'Files: src/x.ts', '--type', 'build', '-l', 'LANE-RECORDS']);
   fs.mkdirSync(path.join(board, '.git/fixture-flags'));
   for (const [n, t] of [['pre-commit', PRE('$F')], ['commit-msg', MSG('$F')]] as [string, string][]) { const h = path.join(board, '.git/hooks', n); fs.writeFileSync(h, t); fs.chmodSync(h, 0o755); }
   G(board, 'add', '-A'); G(board, 'commit', '-q', '-m', 'fixture');
   return { dir: board, task };
 }
-function makeBoard(o: { report?: boolean } = {}): B {
-  const key = o.report ? 'report' : 'plain';
+function makeBoard(o: { report?: boolean; many?: boolean } = {}): B {
+  const key = o.report ? (o.many ? 'report-many' : 'report') : 'plain';
   let t = BOARDS.get(key);
   if (!t) { t = buildBoard(o); BOARDS.set(key, t); }
   const base = tmp('fold'); const board = path.join(base, 'board');
@@ -73,18 +75,34 @@ const refused = (r: { status: number | null; stdout: string; stderr: string }, r
 
 // the report family stubs at the real paths (the .ts ones run through the repo's node_modules linked into the fixture)
 const stubWriter = (name: string, out: Record<string, string>) => `import fs from 'node:fs';\nconst a = process.argv.slice(2).join(' ');\nfs.appendFileSync(process.env.STUB_LOG, '${name}' + (a ? ' ' + a : '') + '\\n');\nconst f = process.env.FLAGS;\nif (a.includes('--check')) { if (fs.existsSync(f + '/check-fail-${name}')) { console.error('${name}: check FAIL'); process.exit(1); } } else {\n${Object.entries(out).map(([p, t]) => `  fs.mkdirSync(${JSON.stringify(path.posix.dirname(p))}, { recursive: true }); fs.writeFileSync(${JSON.stringify(p)}, ${JSON.stringify(t)});`).join('\n')}\n  if (fs.existsSync(f + '/new-${name}')) fs.writeFileSync('scripts/surfaces/_schema/new-output.json', '{}\\n');\n}\n`;
-function plantReport(board: string) {
+// task-527: the stub writers JSON.parse their inputs as the real ones do (seed-report-v2.mjs:113, report-capture.ts:25, report-page-capture.ts:37) and rebuild only rendered_tree and
+// fingerprint; the page stub throws the real report-page-capture.ts:77 text when the landing sample's response_fixture.need names a fill its illustrative.common lacks
+const J = (o: unknown) => `${JSON.stringify(o, null, 2)}\n`;
+type Obj = Record<string, unknown>;
+const rebuilt = (j: Obj, from: string): Obj => ({ ...j, rendered_tree: { built: j[from] ?? null }, fingerprint: 'fp' });
+const LANDING = 'scripts/surfaces/web_landing.sample.json';
+const RG = 'src/tests/fixtures/surfaces/report'; const PG = 'src/tests/fixtures/report-page';
+const DECL = 'scripts/surfaces/_schema/report-v2.decl.json'; const SCHEMA_MD = 'docs/reference/report.md';
+const sampleOf = (o: Obj = {}) => J(rebuilt({ harness: 'h', address: '1 Main', illustrative: { common: { a: 'x' } }, response_fixture: { r: 1 }, rendered_tree: null, fingerprint: null, ...o }, 'illustrative'));
+const goldenOf = (state: string, target: string, o: Obj = {}) => J(rebuilt({ harness: 'h', state, target, response_fixture: { r: 1 }, rendered_tree: null, fingerprint: null, ...o }, 'response_fixture'));
+// the task-188 shape (conflicts-188-3.txt): 18 report states and 8 page states, four targets each, 104 goldens
+const REPORT_STATES = ['ad_slot_absent', 'ad_slot_present', 'at_least', 'error', 'images_empty', 'images_present', 'loading', 'loading_checked', 'loading_checked_gated', 'miss', 'not_buildable', 'not_evaluated', 'not_modelled', 'not_permitted', 'permitted', 'variant_flat', 'variant_pitched_a', 'variant_pitched_b'];
+const PAGE_STATES = ['entered', 'entered_used', 'entry_off', 'lot_view_drawn', 'lot_view_edges', 'lot_view_shape', 'lot_view_unevaluated', 'v21'];
+const TARGETS = ['admin', 'mobile', 'pdf', 'web'];
+const goldensOf = (many: boolean) => [...(many ? REPORT_STATES : ['permitted']).flatMap((s) => (many ? TARGETS : ['web']).map((t) => ({ rel: `${RG}/${s}.${t}.json`, s, t }))), ...(many ? PAGE_STATES : ['v21']).flatMap((s) => (many ? TARGETS : ['web']).map((t) => ({ rel: `${PG}/${s}.${t}.json`, s, t })))];
+const REBUILD = "const J2 = (o) => JSON.stringify(o, null, 2) + '\\n';\nconst rb = (j, from) => ({ ...j, rendered_tree: { built: j[from] ?? null }, fingerprint: 'fp' });\nconst dirAll = (d) => { for (const n of fsx.readdirSync(d)) if (n.endsWith('.json')) { const p = d + '/' + n; fsx.writeFileSync(p, J2(rb(JSON.parse(fsx.readFileSync(p, 'utf8')), 'response_fixture'))); } };\n";
+function plantReport(board: string, many = false) {
   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(board, 'node_modules'));
-  write(board, 'scripts/surfaces/_schema/seed-report-v2.mjs', `// the real script names its outputs as outFiles['report-v2.decl.json'] = ... (read by the fold)\n${stubWriter('seed-report-v2', { 'scripts/surfaces/_schema/report-v2.decl.json': JSON.stringify({ outputs: { markdown: 'docs/reference/report.md' } }) + '\n' })}`);
-  write(board, 'scripts/surfaces/_schema/report-v2.decl.json', JSON.stringify({ outputs: { markdown: 'docs/reference/report.md' } }) + '\n');
-  write(board, 'scripts/analysis/report-schema.mjs', stubWriter('report-schema', { 'docs/reference/report.md': 'REPORT generated\n' }));
-  write(board, 'docs/reference/report.md', 'REPORT generated\n');
-  write(board, 'scripts/surfaces/report-checks.mjs', "export const GOLDEN_DIR = 'src/tests/fixtures/surfaces/report';\n");
-  write(board, 'scripts/surfaces/report-capture.ts', stubWriter('report-capture', { 'src/tests/fixtures/surfaces/report/a.json': '{"golden":1}\n' }));
-  write(board, 'src/tests/fixtures/surfaces/report/a.json', '{"golden":1}\n');
-  write(board, 'scripts/surfaces/report-page-capture.ts', `export const PAGE_GOLDEN_DIR = 'src/tests/fixtures/report-page';\nexport const LANDING_SAMPLE = 'scripts/surfaces/web_landing.sample.json';\nimport fs2 from 'node:fs';\nif (!process.argv.includes('--check')) fs2.appendFileSync(process.env.STUB_LOG as string, 'page sees landing ' + fs2.readFileSync('scripts/surfaces/web_landing.sample.json', 'utf8'));\n${stubWriter('report-page-capture', { 'src/tests/fixtures/report-page/v21.web.json': '{"page":1}\n', 'scripts/surfaces/web_landing.sample.json': '{"landing":"rebuilt"}\n' })}`);
-  write(board, 'src/tests/fixtures/report-page/v21.web.json', '{"page":1}\n');
-  write(board, 'scripts/surfaces/web_landing.sample.json', '{"landing":"rebuilt"}\n');
+  const declText = JSON.stringify({ outputs: { markdown: SCHEMA_MD } }) + '\n';
+  write(board, 'scripts/surfaces/_schema/seed-report-v2.mjs', `// the real script names its outputs as outFiles['report-v2.decl.json'] = ... (read by the fold)\nimport fs0 from 'node:fs';\nif (!process.argv.includes('--check')) JSON.parse(fs0.readFileSync(${JSON.stringify(DECL)}, 'utf8'));\n${stubWriter('seed-report-v2', { [DECL]: declText })}`);
+  write(board, DECL, declText);
+  write(board, 'scripts/analysis/report-schema.mjs', stubWriter('report-schema', { [SCHEMA_MD]: 'REPORT generated\n' }));
+  write(board, SCHEMA_MD, 'REPORT generated\n');
+  write(board, 'scripts/surfaces/report-checks.mjs', `export const GOLDEN_DIR = '${RG}';\n`);
+  write(board, 'scripts/surfaces/report-capture.ts', `import fsx from 'node:fs';\n${REBUILD}if (!process.argv.includes('--check')) dirAll(${JSON.stringify(RG)});\n${stubWriter('report-capture', {})}`);
+  write(board, 'scripts/surfaces/report-page-capture.ts', `export const PAGE_GOLDEN_DIR = '${PG}';\nexport const LANDING_SAMPLE = '${LANDING}';\nimport fsx from 'node:fs';\n${REBUILD}if (!process.argv.includes('--check')) {\n  const j = JSON.parse(fsx.readFileSync(LANDING_SAMPLE, 'utf8'));\n  fsx.appendFileSync(process.env.STUB_LOG as string, 'page sees landing ' + JSON.stringify(j.rendered_tree) + '\\n');\n  const need = j.response_fixture?.need ?? (fsx.existsSync('scripts/surfaces/need.txt') ? fsx.readFileSync('scripts/surfaces/need.txt', 'utf8').trim() : undefined);\n  if (need && !j.illustrative?.common?.[need]) throw new Error('landing sample: o4.size.row.value (R+15) is a cloned value left unfilled');\n  fsx.writeFileSync(LANDING_SAMPLE, J2(rb(j, 'illustrative')));\n  dirAll(PAGE_GOLDEN_DIR);\n}\n${stubWriter('report-page-capture', {})}`);
+  for (const g of goldensOf(many)) write(board, g.rel, goldenOf(g.s, g.t));
+  write(board, LANDING, sampleOf());
   write(board, 'scripts/surfaces/_schema/report-v2-seed/.keep', '');
 }
 
@@ -318,18 +336,29 @@ describe('task-498 C4: the fold and its failures', () => {
     const s = fold(c);
     expect(s.stdout).toContain('no queue row owed (the card has no MB or MF id)');
   });
-  it('F20: the report family runs in order (landing sample from the board, seed, schema, capture, page capture, each with its --check) and every changed output is staged', () => {
+  // task-527 D4 re-pin: the stub samples are JSON with members; a sample whose only difference is rendered_tree takes the board's copy, resolved before the family writers run
+  it('F20: the report family runs in order (the conflicted landing sample resolved to the board\'s copy, seed, schema, capture, page capture, each with its --check) and every changed output is staged', () => {
     const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
-    work(l, { 'src/x.ts': '2\n', 'docs/reference/report.md': 'REPORT lane\n', 'scripts/surfaces/web_landing.sample.json': '{"landing":"lane"}\n' }); close(l);
-    write(b.board, 'docs/reference/report.md', 'REPORT board\n'); write(b.board, 'scripts/surfaces/web_landing.sample.json', '{"landing":"board"}\n'); G(b.board, 'commit', '-qam', 'board report edit');
+    const lane = JSON.parse(sampleOf()) as Obj; const board = JSON.parse(sampleOf()) as Obj;
+    work(l, { 'src/x.ts': '2\n', [SCHEMA_MD]: 'REPORT lane\n', [LANDING]: J({ ...lane, rendered_tree: { lane: 1 } }) }); close(l);
+    write(b.board, SCHEMA_MD, 'REPORT board\n'); write(b.board, LANDING, J({ ...board, rendered_tree: { board: 1 } })); G(b.board, 'commit', '-qam', 'board report edit');
     const r = fold(b);
     expect(r.status, r.stdout + r.stderr).toBe(0);
     const log = fs.readFileSync(b.env.STUB_LOG!, 'utf8').split('\n').filter(Boolean);
-    expect(log).toEqual(['seed-report-v2 --write', 'seed-report-v2 --check', 'report-schema --write', 'report-schema --check', 'report-capture', 'report-capture --check', 'page sees landing {"landing":"board"}', 'report-page-capture', 'report-page-capture --check']);
-    expect(G(b.board, 'show', 'HEAD:docs/reference/report.md').stdout).toBe('REPORT generated\n');
-    expect(G(b.board, 'show', 'HEAD:scripts/surfaces/web_landing.sample.json').stdout).toBe('{"landing":"rebuilt"}\n');
+    expect(log).toEqual(['seed-report-v2 --write', 'seed-report-v2 --check', 'report-schema --write', 'report-schema --check', 'report-capture', 'report-capture --check', 'page sees landing {"board":1}', 'report-page-capture', 'report-page-capture --check']);
+    expect(G(b.board, 'show', `HEAD:${SCHEMA_MD}`).stdout).toBe('REPORT generated\n');
+    expect(G(b.board, 'show', `HEAD:${LANDING}`).stdout).toBe(sampleOf());
     expect(stateOf(b).status).toBe('');
-  });
+  }, 120000);
+  it('F20 (task-527): a landing sample whose address differs on both sides is refused in R9 before any write (exit 3, no writer ran)', () => {
+    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
+    work(l, { 'src/x.ts': '2\n', [LANDING]: sampleOf({ address: '2 Lane St' }) }); close(l);
+    write(b.board, LANDING, sampleOf({ address: '3 Board St' })); G(b.board, 'commit', '-qam', 'board sample edit');
+    const before = stateOf(b);
+    refused(fold(b), new RegExp(`R9: .*${LANDING.replace(/\./g, '\\.')}`));
+    expect(fs.existsSync(b.env.STUB_LOG!)).toBe(false);
+    unchanged(b, before);
+  }, 120000);
   it('F20b: a writer that makes a new untracked output, then a failing --check: exit 1, the merge aborted, the new output removed, the full status empty, HEAD unchanged', () => {
     const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
     work(l, { 'src/x.ts': '2\n', 'docs/reference/report.md': 'REPORT lane\n' }); close(l);
@@ -572,5 +601,191 @@ describe('task-516 part C: R5 narrowed to what a window lane covers', () => {
     refused(live, new RegExp(`R5: lane\\(s\\) in the review-to-close window whose covered paths this fold changes: t2 ${l2.task} output review \\(docs/reports/lanes/2026-12-04/t2\\): docs/gen2\\.md \\(`));
     expect(dr.status).toBe(3); expect(dr.stderr).toBe(live.stderr);
     unchanged(b, before);
+  });
+});
+
+// task-527 (RR-0936 "yes to all  - if this will solve the proble"; plan PLAN-527-v4 section 1): each failure of 2026-12-08 is a test red before the fix and green after
+const cardRelOf = (b: B, task: string) => `backlog/tasks/${fs.readdirSync(path.join(b.board, 'backlog/tasks')).find((n) => n.toLowerCase().startsWith(`${task} `))}`;
+const statusLines = (b: B) => G(b.board, 'status', '--porcelain', '--untracked-files=all').stdout.split('\n').filter(Boolean).map((l) => l.replace(/"/g, '')).sort();
+const handLines = (s: string) => s.split('\n').filter((l) => l.includes('by hand'));
+describe('task-527 D1: the fold stages its own writers\' changes before it undoes its merge', () => {
+  it('FQ-D1: the lane edits docs/src.txt and hand-edits docs/gen.md, a family check fails: exit 1, the board at its old head with a clean status and no MERGE_HEAD, no operator command', () => {
+    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
+    work(l, { 'docs/src.txt': 'source lane\n', 'docs/gen.md': 'GEN a hand edit\n', [SCHEMA_MD]: 'REPORT lane\n' }); close(l);
+    fs.writeFileSync(path.join(b.flags, 'check-fail-report-capture'), '');
+    const before = stateOf(b);
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(r.stderr).not.toContain('git merge --abort failed');
+    expect(handLines(r.stderr)).toEqual([]);
+    unchanged(b, before);
+  }, 120000);
+  it('FQ-D1b: a writer edits another card, makes a review file and edits a spec outside the generated set mid-run; a check fails: all three stay as they were made; on success none is in the fold commit', () => {
+    const setup = () => {
+      const b = makeBoard({ report: true });
+      const other = mk(b.board, 'Other card', ['-d', 'Files: src/y.ts', '--type', 'build']); write(b.board, 'docs/spec.md', 'spec\n'); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'other card and spec');
+      const l = take(b, b.task, 't1'); work(l, { 'src/x.ts': '2\n', [SCHEMA_MD]: 'REPORT lane\n' }); close(l);
+      fs.writeFileSync(path.join(b.flags, 'gen-touch'), cardRelOf(b, other));
+      return { b, card: cardRelOf(b, other) };
+    };
+    const { b, card } = setup();
+    fs.writeFileSync(path.join(b.flags, 'check-fail-report-capture'), '');
+    const head = headOf(b.board);
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(headOf(b.board)).toBe(head);
+    expect(fs.existsSync(path.join(b.board, '.git/MERGE_HEAD'))).toBe(false);
+    expect(statusLines(b)).toEqual([` M ${card}`, ' M docs/spec.md', '?? docs/reports/reviews/task-9/seat.md'].sort());
+    expect(fs.readFileSync(path.join(b.board, 'docs/reports/reviews/task-9/seat.md'), 'utf8')).toBe('seat\n');
+    const s = setup();
+    const ok = fold(s.b);
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    const inCommit = G(s.b.board, 'diff', '--name-only', 'HEAD^1', 'HEAD').stdout.split('\n').filter(Boolean);
+    for (const p of [s.card, 'docs/spec.md', 'docs/reports/reviews/task-9/seat.md']) expect(inCommit).not.toContain(p);
+    expect(statusLines(s.b)).toEqual([` M ${s.card}`, ' M docs/spec.md', '?? docs/reports/reviews/task-9/seat.md'].sort());
+  }, 120000);
+  it('FQ-D1c: a writer rewrites a tracked generated path the merge did not touch, then fails: the status after is clean (acceptance 1)', () => {
+    const b = makeBoard(); closedLane(b);
+    fs.writeFileSync(path.join(b.flags, 'gen-fail'), '');
+    const before = stateOf(b);
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    unchanged(b, before);
+  }, 60000);
+  it('FQ-D1d: a person\'s edit on a merged path outside the generated set, then a failure: exit 1, the abort refused, MERGE_HEAD left, and the one hand line names the path', () => {
+    const b = makeBoard(); closedLane(b);
+    fs.writeFileSync(path.join(b.flags, 'gen-person'), '');
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(fs.existsSync(path.join(b.board, '.git/MERGE_HEAD'))).toBe(true);
+    const hand = handLines(r.stderr);
+    expect(hand.length).toBe(1);
+    expect(hand[0]).toContain('src/x.ts');
+  }, 60000);
+});
+
+describe('task-527 D4: a cleanly merged landing sample keeps the fills the lane added', () => {
+  const NEED = 'size.row.value#R+15';
+  it('FQ-D4: the lane adds the fill and the board leaves the sample alone: exit 0 and the fill is at HEAD (task-522, 9cb835a0d)', () => {
+    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
+    work(l, { 'src/x.ts': '2\n', 'scripts/surfaces/need.txt': `${NEED}\n`, [LANDING]: sampleOf({ illustrative: { common: { a: 'x', [NEED]: '1,200 sq ft' } } }) }); close(l);
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stderr).not.toContain('cloned value left unfilled');
+    expect(JSON.parse(G(b.board, 'show', `HEAD:${LANDING}`).stdout).illustrative.common[NEED]).toBe('1,200 sq ft');
+    expect(stateOf(b).status).toBe('');
+  }, 120000);
+  it('FQ-D4b: the sample merges clean (the lane changes illustrative, the board response_fixture); the merged copy is kept and the writer\'s throw decides: exit 1 and the board backed out clean', () => {
+    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
+    work(l, { 'src/x.ts': '2\n', [LANDING]: sampleOf({ illustrative: { common: { a: 'x', b: 'y' } } }) }); close(l);
+    write(b.board, LANDING, sampleOf({ response_fixture: { r: 1, need: 'zz' } })); G(b.board, 'commit', '-qam', 'board needs zz');
+    const before = stateOf(b);
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(r.stderr).toContain('cloned value left unfilled');
+    unchanged(b, before);
+  }, 120000);
+  it('FQ-D4c: a conflicted sample where only the lane changed an authored member takes the lane\'s copy', () => {
+    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
+    work(l, { 'src/x.ts': '2\n', [LANDING]: J({ ...(JSON.parse(sampleOf({ illustrative: { common: { a: 'x', [NEED]: 'lane fill' } } })) as Obj), fingerprint: 'fp-lane' }) }); close(l);
+    write(b.board, LANDING, J({ ...(JSON.parse(sampleOf()) as Obj), fingerprint: 'fp-board' })); G(b.board, 'commit', '-qam', 'board fingerprint');
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(G(b.board, 'show', `HEAD:${LANDING}`).stdout).toBe(sampleOf({ illustrative: { common: { a: 'x', [NEED]: 'lane fill' } } }));
+  }, 120000);
+});
+
+describe('task-527 D2: conflicted generated files are resolved before any writer reads them', () => {
+  it('FQ-D2: the task-188 shape (104 goldens, the decl json, the schema md and the landing sample, 107 conflicts) takes the board\'s copy, regenerates, and the writers exit 0', () => {
+    const b = makeBoard({ report: true, many: true }); const l = take(b, b.task, 't1');
+    const side = (who: string) => {
+      const files: Record<string, string> = {};
+      for (const g of goldensOf(true)) files[g.rel] = J({ ...(JSON.parse(goldenOf(g.s, g.t)) as Obj), rendered_tree: { [who]: 1 } });
+      files[DECL] = JSON.stringify({ outputs: { markdown: SCHEMA_MD }, v: who }) + '\n';
+      files[SCHEMA_MD] = `REPORT ${who}\n`;
+      files[LANDING] = J({ ...(JSON.parse(sampleOf()) as Obj), rendered_tree: { [who]: 1 } });
+      return files;
+    };
+    work(l, { 'src/x.ts': '2\n', ...side('lane') }); close(l);
+    for (const [k, v] of Object.entries(side('board'))) write(b.board, k, v);
+    G(b.board, 'commit', '-qam', 'board regenerates');
+    const T = headOf(l.wt); const old = headOf(b.board);
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toContain("conflicted generated: 107 (board's copy 107, lane's copy 0)");
+    expect(parents(b.board)).toEqual([old, T]);
+    expect(G(b.board, 'grep', '-n', '-e', '^<<<<<<<', 'HEAD').stdout).toBe('');
+    expect(G(b.board, 'show', `HEAD:${RG}/permitted.web.json`).stdout).toBe(goldenOf('permitted', 'web'));
+    expect(stateOf(b).status).toBe('');
+  }, 240000);
+  it('FQ-D2b: a golden whose response_fixture both sides changed is refused in R9 (exit 3, nothing written), dry and live alike; a lane-only authored change takes the lane\'s copy', () => {
+    const rel = `${RG}/permitted.web.json`;
+    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
+    work(l, { 'src/x.ts': '2\n', [rel]: goldenOf('permitted', 'web', { response_fixture: { r: 'lane' } }) }); close(l);
+    write(b.board, rel, goldenOf('permitted', 'web', { response_fixture: { r: 'board' } })); G(b.board, 'commit', '-qam', 'board golden');
+    const before = stateOf(b);
+    const dr = fold(b, ['--dry-run']); const live = fold(b);
+    refused(live, new RegExp(`R9: .*${rel.replace(/\./g, '\\.')}`));
+    expect(dr.status).toBe(3); expect(dr.stderr).toBe(live.stderr);
+    expect(fs.existsSync(b.env.STUB_LOG!)).toBe(false);
+    unchanged(b, before);
+    const c = makeBoard({ report: true }); const m = take(c, c.task, 't1');
+    work(m, { 'src/x.ts': '2\n', [rel]: J({ ...(JSON.parse(goldenOf('permitted', 'web', { response_fixture: { r: 'lane' } })) as Obj), fingerprint: 'fp-lane' }) }); close(m);
+    write(c.board, rel, J({ ...(JSON.parse(goldenOf('permitted', 'web')) as Obj), fingerprint: 'fp-board' })); G(c.board, 'commit', '-qam', 'board fingerprint');
+    const r = fold(c);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(G(c.board, 'show', `HEAD:${rel}`).stdout).toBe(goldenOf('permitted', 'web', { response_fixture: { r: 'lane' } }));
+  }, 120000);
+  type Res = (a: { path: string; gs: unknown; base: string | null; head: string | null; lane: string | null }) => { side?: string; refuse?: string };
+  it('FQ-D2c: a props golden both sides changed in view takes the board\'s copy; one both changed in props is refused; a page golden both changed in rendered_tree takes the board\'s copy', async () => {
+    const { resolveGenerated } = await import(SCRIPT) as { resolveGenerated: Res };
+    const gs = { set: [], landing: 'L.json', family: [{ name: 'report-capture', outputs: [], dirs: ['R'] }, { name: 'report-page-capture', outputs: ['L.json'], dirs: ['P'] }] };
+    const props = (o: Obj) => J({ harness: 'h', state: 'page_v21', target: 'mobile', view: { v: 0 }, props: { p: 0 }, ...o });
+    expect(resolveGenerated({ path: 'P/props/page_v21.mobile.json', gs, base: props({}), head: props({ view: { v: 'board' } }), lane: props({ view: { v: 'lane' } }) })).toEqual({ side: 'board' });
+    expect(resolveGenerated({ path: 'P/props/page_v21.mobile.json', gs, base: props({}), head: props({ props: { p: 'board' } }), lane: props({ props: { p: 'lane' } }) }).refuse).toMatch(/both/);
+    expect(resolveGenerated({ path: 'P/v21.web.json', gs, base: goldenOf('v21', 'web'), head: J({ ...(JSON.parse(goldenOf('v21', 'web')) as Obj), rendered_tree: 'board' }), lane: J({ ...(JSON.parse(goldenOf('v21', 'web')) as Obj), rendered_tree: 'lane' }) })).toEqual({ side: 'board' });
+    expect(resolveGenerated({ path: 'R/states.json', gs, base: '{"a":1}\n', head: '{"a":2}\n', lane: '{"a":3}\n' }).refuse).toMatch(/both/);
+    expect(resolveGenerated({ path: 'docs/reference/report.md', gs, base: 'a\n', head: 'b\n', lane: 'c\n' })).toEqual({ side: 'board' });
+  });
+  it('FQ-D2d: a golden that conflicts only at the final merge (a pre-registration step first) folds in two merges with the golden regenerated', () => {
+    const rel = `${RG}/permitted.web.json`;
+    const b = makeBoard({ report: true }); const l = take(b, b.task, 't1');
+    work(l, { 'scripts/analysis/bylaw-validation/coa-expected/prereg-MF-7-1.json': '{}\n' }, 'commit 0');
+    work(l, { 'src/x.ts': '2\n', [rel]: J({ ...(JSON.parse(goldenOf('permitted', 'web')) as Obj), rendered_tree: 'lane' }) }); close(l);
+    write(b.board, rel, J({ ...(JSON.parse(goldenOf('permitted', 'web')) as Obj), rendered_tree: 'board' })); G(b.board, 'commit', '-qam', 'board golden');
+    const old = headOf(b.board);
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(parents(b.board, 'HEAD~1')[0]).toBe(old);
+    expect(G(b.board, 'show', `HEAD:${rel}`).stdout).toBe(goldenOf('permitted', 'web'));
+    expect(stateOf(b).status).toBe('');
+  }, 120000);
+  // FQ-M: REBUILT_MEMBERS equals what each writer builds and does not copy from the old file, read from the capture sources (read, never changed)
+  const topKeys = (body: string) => { const out: string[] = []; let depth = 0; let cur = ''; for (const ch of body) { if ('{[('.includes(ch)) depth++; if ('}])'.includes(ch)) depth--; if (ch === ',' && depth === 0) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out.map((s) => s.trim()).filter(Boolean).map((s) => { const m = /^(\.\.\.)?(\w+)\s*(?::\s*([\s\S]+))?$/.exec(s); return { key: m?.[1] ? `...${m[2]}` : m?.[2] ?? s, expr: m?.[3]?.trim() ?? m?.[2] ?? '' }; }); };
+  const objAfter = (src: string, at: number) => { const i = src.indexOf('{', at); let d = 0; for (let k = i; k < src.length; k++) { if (src[k] === '{') d++; if (src[k] === '}') { d--; if (d === 0) return src.slice(i + 1, k); } } return ''; };
+  it('FQ-M: REBUILT_MEMBERS equals the members each capture writer rebuilds (report, page, landing sample: rendered_tree and fingerprint; props: every written key except props)', async () => {
+    const { REBUILT_MEMBERS } = await import(SCRIPT) as { REBUILT_MEMBERS: Record<string, string[]> };
+    const rc = fs.readFileSync(path.join(ROOT, 'scripts/surfaces/report-capture.ts'), 'utf8');
+    const pc = fs.readFileSync(path.join(ROOT, 'scripts/surfaces/report-page-capture.ts'), 'utf8');
+    const rebuiltOf = (src: string, from: number) => topKeys(objAfter(src, src.indexOf('const next = {', from))).filter((e) => e.expr !== `g.${e.key}`).map((e) => e.key).sort();
+    expect(rebuiltOf(rc, 0)).toEqual([...REBUILT_MEMBERS.golden!].sort());
+    expect(rebuiltOf(pc, pc.indexOf('export const capturePages'))).toEqual([...REBUILT_MEMBERS.golden!].sort());
+    expect(rebuiltOf(pc, pc.indexOf('export const captureLandingSample'))).toEqual([...REBUILT_MEMBERS.landing!].sort());
+    const head = topKeys(objAfter(pc, pc.indexOf('const head = {', pc.indexOf('export const captureMobileViews')))).map((e) => e.key);
+    const views = pc.slice(pc.indexOf('export const captureMobileViews'));
+    const written = new Set<string>();
+    for (const m of views.matchAll(/JSON\.stringify\(\{/g)) for (const e of topKeys(objAfter(views, m.index!))) for (const k of e.key === '...head' ? head : [e.key]) written.add(k);
+    expect(written.has('props')).toBe(true);
+    expect([...written].filter((k) => k !== 'props').sort()).toEqual([...REBUILT_MEMBERS.props!].sort());
+  });
+});
+
+describe('task-527 section 0: the cited lines of backlog-fold.mjs stay where Spec 137 7.4 and the brief cite them', () => {
+  it('FQ-L: line 292 is the git merge --no-ff --no-commit call and lines 208 to 212 collect the McBylaws-Task and McFrontend-Task trailers', () => {
+    const lines = fs.readFileSync(SCRIPT, 'utf8').split('\n');
+    expect(lines[291]).toContain("run(['git', 'merge', '--no-ff', '--no-commit', step.sha])");
+    expect(lines[207]).toMatch(/^\s*\/\/ R7: the McBylaws-Task and McFrontend-Task trailers/);
+    expect(lines.slice(207, 212).join('\n')).toContain("ids('McBylaws-Task')");
+    expect(lines[211]).toContain('R7: the lane commits name');
   });
 });
