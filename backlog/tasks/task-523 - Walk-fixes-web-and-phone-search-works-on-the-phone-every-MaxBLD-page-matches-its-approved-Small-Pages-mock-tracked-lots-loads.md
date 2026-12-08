@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone523'
 created_date: '2026-12-07T20:35:00Z'
-updated_date: '2026-12-08T03:17:00Z'
+updated_date: '2026-12-08T03:40:00Z'
 labels:
   - LANE-PHONE
   - McFrontend
@@ -727,3 +727,12 @@ Account commit (C3 and C4 as one, stage 2 of lane mcphone523, 2026-12-08). Phone
 
 2026-12-08 stage 5, deviation 18 (for the output grounder to rule): the station suite on the fix commit 44b952ade failed one case, C-2 the import boundary (src/tests/surfaces/surface-conformance.logic.test.ts: "mobile/app/(app)/parcel-tool/account.tsx:17: mount file imports @sentry/react-native"; a mount file imports only the mount_internal prefixes of scripts/surfaces/_schema/bindings.json). The grounder's form (the Sentry call in account.tsx) is kept in behaviour and moved: mobile/src/hooks/useTrackedLots.ts exports logTrackedReadFailure(error, context), which the screen calls on tracked.isError; the behaviour case keeps the real function (jest.requireActual) so the Sentry call is still the one checked. The Files line gains mobile/src/hooks/useTrackedLots.ts through the CLI (check-task-files refuses an unlisted path; the deviation 11 form).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-523 (MF-128): commits 9117ea584 (commit 0), b8f752df5 (C1 search), 2af3646d0 (C2 splash and Connecting), d413d0252 (the Account commit), dc4178e5f (C5), 840f623f1 (review round 1 records), 44b952ade and cc2ab0d93 (round 1 fixes; station pass on cc2ab0d93). The task stays RUNNING; round 2 of the output review follows.
+
+Review round 1: 6 fixed, 0 task, 0 ruling, 0 wontfix, 3 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261208/mcphone523/GROUNDER-r1.md (round 1 as ruled, outputs at 840f623f1); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261208/mcphone523/TRIAGE-r1.md
+out-code-review-p1#1 MED fixed 44b952ade
+<!-- SECTION:FINAL_SUMMARY:END -->
