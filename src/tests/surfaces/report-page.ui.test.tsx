@@ -469,7 +469,9 @@ describe('task-522 commit 2 the Options 1 and 2 notes list and count', () => {
       }
     });
   }
-  it('RED (planted): with the pending skip removed, the pending Option 3 chip would be asked for and is not drawn', () => {
+  // round 1 fix (2026-12-08, output grounder deviation 11; prior title: RED (planted): with the pending skip removed, ...): it plants nothing, so it is
+  // stated as a survive-the-fix lock (green both ways, Spec 08 11.3).
+  it('LOCK (green both): the pending Option 3 chip is a pending part and is not drawn', () => {
     const { container } = mount('web');
     const o3 = (view('web').sections as Json[]).find((x) => x.id === 'o3') as Json;
     const chip = (o3.parts as Json[]).find((p) => p.role === 'size.count') as Json;

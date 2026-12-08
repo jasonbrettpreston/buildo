@@ -18,7 +18,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useHeart, useTrackedLotWrites } from '@/hooks/useTrackedLots';
 import { ReportPageHost, REPORT_UI } from '@/components/surfaces/ReportPageHost';
 import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
-import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, type HeartState, type LifecycleState, type PageView } from '@/components/surfaces/ReportBinding';
+import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, reportProps, type HeartState, type LifecycleState, type PageView, type PropsNode } from '@/components/surfaces/ReportBinding';
 import { ReportPageViewSchema } from '@/lib/schemas';
 
 // The published mock has no __esModule flag, so its `default` is spread under one for the default import.
@@ -502,7 +502,34 @@ describe('task-522 commit 2 the Options 1 and 2 notes and count (phone)', () => 
     fireEvent.press(screen.getByTestId('report-o1-size-open'));
     const list = screen.getByTestId('report-o1-size-notes');
     expect(list.props.role).toBe('list');
-    expect(list.findAll((n) => n.props.role === 'listitem' && typeof n.type !== 'string').length).toBeGreaterThanOrEqual(4);
+    // round 1 fix (2026-12-08, out-code-review-p1#4; prior pin: at least 4): exactly 4, measured (one composite per note row; Notes (4) on the v21 o1 sheet).
+    expect(list.findAll((n) => n.props.role === 'listitem' && typeof n.type !== 'string').length).toBe(4);
+  });
+  // task-522 round 1 fix (dated 2026-12-08; output grounder Sonnet-Rule-O522, out-code-review-p1#1 and deviation 8): the binding header (every shown
+  // text is a ref, never a string) and Spec 136 fe.33 hold on the open size sheets, the note markers included: each marker is the content ref
+  // note.marker.<place>, and the six marker keys (the most notes one option carries is six) are in the slice with the texts 1. to 6.
+  it('LOCK: no Text child of the open o1 and o2 size sheets is a string; the markers are the content refs note.marker.0 to N-1, whose six keys are in the slice', () => {
+    const v = view('page_v21');
+    const walk = (n: unknown, f: (x: PropsNode) => unknown[]): unknown[] => {
+      if (typeof n !== 'object' || n === null || !('component' in n)) return [];
+      const x = n as PropsNode;
+      return [...f(x), ...(x.children as unknown[]).flatMap((c) => walk(c, f))];
+    };
+    const strings = (x: PropsNode): unknown[] => (x.component === 'Text' ? (x.children as unknown[]).filter((c) => typeof c === 'string') : []);
+    const markers = (x: PropsNode): unknown[] => (x.children as unknown[]).flatMap((c) => (typeof c === 'object' && c !== null && 'content' in c && String((c as { content: string }).content).startsWith('note.marker.') ? [(c as { content: string }).content] : []));
+    const expected: Record<string, string[]> = {
+      o1: ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3'],
+      o2: ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3', 'note.marker.4'],
+    };
+    for (const id of ['o1', 'o2']) {
+      const p = reportProps(v, { panel: { [id]: 'size' }, how: {} });
+      const trees = [p.page, p.sheet, p.detail];
+      expect([id, trees.flatMap((t) => walk(t, strings))]).toEqual([id, []]);
+      expect([id, trees.flatMap((t) => walk(t, markers))]).toEqual([id, expected[id]]);
+    }
+    expect(Object.fromEntries(Object.entries(REPORT_SLICE.content as Record<string, string>).filter(([k]) => k.startsWith('note.marker.')))).toEqual({
+      'note.marker.0': '1.', 'note.marker.1': '2.', 'note.marker.2': '3.', 'note.marker.3': '4.', 'note.marker.4': '5.', 'note.marker.5': '6.',
+    });
   });
   it('RED: a closed panel with two notes builds without throwing (every note part is marked, not the first only)', () => {
     const v = withO1((ps) => ps.flatMap((p) => (p.role === 'size.panel.notes' ? [p, { ...p }] : [p])));

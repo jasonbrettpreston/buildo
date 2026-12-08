@@ -23,6 +23,7 @@ import { logError } from '@/lib/logger';
 import neighboursContract from '../../../scripts/surfaces/_schema/coa-neighbours-contract.json';
 import logicSeed from '../../../scripts/seeds/logic_variables.json';
 import { NEIGHBOUR_REACH_KEYS, NEIGHBOUR_SETTING_KEYS, neighbourSettings, selectNeighbours, type NeighbourCondition, type NeighbourFamily, type NeighbourResult, type NeighbourRow, type NeighbourSettingRow } from './neighbours';
+import { VERSION_RULE } from './format';
 import { CURRENT_SEED_SHAS, type SeedShas } from './seed-shas';
 import { pageBindings, projectStoredPage, RECORD_SHAPE_SHA, type CoaNeighboursRead, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
 import { CURRENT_BUILDING_TYPES_SHA } from './settings-sha';
@@ -38,7 +39,7 @@ const PARCEL_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.so
 /** task-484 (MF-106, FE-64): the by-law results columns the page binds (the footer's Data as of date), read inside the same parcels statement. */
 // task-522 (MF-127): the version line (rule version_line) reads both columns of the one row, so resolved_at is read whenever a version_line binding exists,
 // even if the footer binding ever goes.
-const RESOLUTION_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'bylaw_resolution_lots' ? (b.rule === 'version_line' ? ['resolved_at', b.source.column] : [b.source.column]) : [])))];
+const RESOLUTION_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'bylaw_resolution_lots' ? (b.rule === VERSION_RULE ? ['resolved_at', b.source.column] : [b.source.column]) : [])))];
 /** task-518 (MF-121, FE-66): the neighbourhoods columns the page binds (the About this lot Neighbourhood row), read inside the same parcels statement. */
 const NEIGHBOURHOOD_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'neighbourhoods' ? [b.source.column] : [])))];
 // K2: a heritage / ravine yes-no column is NOT NULL DEFAULT false, so a never-enriched lot would read "No"; the lineage column nulls it (the page then shows the dash).

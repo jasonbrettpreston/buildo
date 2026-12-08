@@ -1,0 +1,36 @@
+task-522 review round 1 fix RED (output grounder Sonnet-Rule-O522: the new lock for out-code-review-p1#1 and deviation 8; deviation 13b), lane mcreport522, 2026-12-08.
+The phone file run on its own (mobile jest, one file: mobile/__tests__/reportPage.behaviour.test.tsx, --coverage=false); the pre-commit related run does not reach mobile/.
+
+(1) The new lock at the parent of the fix (4b3ac82aa code, the lock added to the test file only): 1 failed, 45 passed. The only string Text children of the open o1 sheet are the four markers:
+  ● task-522 commit 2 the Options 1 and 2 notes and count (phone) › LOCK: no Text child of the open o1 and o2 size sheets is a string; the markers are the content refs note.marker.0 to N-1, whose six keys are in the slice
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+      Array [
+        "o1",
+    -   Array [],
+    +   Array [
+    +     "1.",
+    +     "2.",
+    +     "3.",
+    +     "4.",
+    +   ],
+      ]
+
+      524 |       const p = reportProps(v, { panel: { [id]: 'size' }, how: {} });
+      525 |       const trees = [p.page, p.sheet, p.detail];
+    > 526 |       expect([id, trees.flatMap((t) => walk(t, strings))]).toEqual([id, []]);
+          |                                                            ^
+Tests:       1 failed, 45 passed, 46 total
+
+(2) Deviation 13b: the four commit 2 phone tests with the commit 2 code set aside (mobile/src/components/surfaces/ReportBinding.tsx and mobile/src/constants/reportPage.ts written at 571a7a02f, the parent of commit 2; the page view fixtures and the test file as at the fix), then restored byte for byte (git status: only the test file modified). Total: 31 failed, 15 passed, 46 total: at the parent binding every page with the new note parts throws (not placed), so the older smoke tests fail with them. The FAIL lines of the four tests and the lock:
+  ● task-522 commit 2 the Options 1 and 2 notes and count (phone) › the open o2 sheet: Notes (5), then markers 1. to 5. each before its note, in the v3 order; the chip reads 22
+  ● task-522 commit 2 the Options 1 and 2 notes and count (phone) › the notes container carries the role list and each note row the role listitem
+  ● task-522 commit 2 the Options 1 and 2 notes and count (phone) › LOCK: no Text child of the open o1 and o2 size sheets is a string; the markers are the content refs note.marker.0 to N-1, whose six keys are in the slice
+  ● task-522 commit 2 the Options 1 and 2 notes and count (phone) › RED: a closed panel with two notes builds without throwing (every note part is marked, not the first only)
+  ● task-522 commit 2 the Options 1 and 2 notes and count (phone) › a not-evaluated option with no worded reason marks no Notes heading and draws no notes list
+Each of them fails with: ReportBinding: part o1.42.size.panel.notes of a option section is not placed (o2.42 on the last), except the closed-panel test, which fails expect(received).not.toThrow() with that message.
+Tests:       31 failed, 15 passed, 46 total
