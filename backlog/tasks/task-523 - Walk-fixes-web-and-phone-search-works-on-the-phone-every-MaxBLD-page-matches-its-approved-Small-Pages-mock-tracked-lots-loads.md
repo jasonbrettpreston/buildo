@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-07T20:35:00Z'
-updated_date: '2026-12-08T00:46:00Z'
+updated_date: '2026-12-08T00:50:00Z'
 labels:
   - LANE-PHONE
   - McFrontend
@@ -16,6 +16,11 @@ references:
   - >-
     decision:RR-0889 RR-0890 RR-0891
     ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md
+  - docs/reports/reviews/task-523/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-523/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-523/seat-integration-1.md
+  - docs/reports/reviews/task-523/seat-reality-check-1.md
+  - docs/reports/reviews/task-523/seat-regression-1.md
 priority: high
 type: fix
 ordinal: 1013
@@ -539,6 +544,37 @@ Acceptance:
 - Every golden, census shard and generated file on the Files line equals its writer's output or its descriptor.
 - Each commit carries its red evidence and goes through the real hooks; the full suite and the phone tests pass at the tip.
 Questions: none for the operator; the later Account card still owes the editable Full name, the Notifications row and the Monthly extra-report limit row (pending the operator under RR-0639 (b)).
+
+Plan review round 1: 43 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-523/GROUNDER-PLAN.md; triage docs/reports/reviews/task-523/TRIAGE-PLAN.md
+plan-error-paths#2 MED folded an unticked submit s
+plan-ux#2 MED folded it keeps its accessi
+plan-ux#4 MED folded the PROFILE heading
+integration#1 HIGH folded census/mobile-produc
+integration#2 HIGH folded re-pins both from a
+integration#3 HIGH folded the plan dl is pinne
+integration#4 HIGH folded :339 pins gap-0.5 at
+integration#5 MED folded pageProblems learns
+integration#6 MED folded sharing.answer and s
+integration#7 MED folded reportsLeftShown sta
+reality-check#1 HIGH folded Current period ends
+reality-check#2 HIGH folded draws no Tracked Lot
+reality-check#3 MED folded no variable, contain
+reality-check#4 MED folded legal mt-[10px] and
+reality-check#5 MED folded The lockup centre on
+reality-check#6 MED folded Consecutive sections
+reality-check#8 MED folded Establish the cause
+regression#1 HIGH folded an explicit empty re
+regression#2 HIGH folded :171 passes counted
+regression#3 HIGH folded the web reads move t
+regression#4 HIGH folded :346 pins the pill c
+regression#5 MED folded showCount stays as t
+regression#6 MED folded A dated note in docs
+regression#7 MED folded the text and danger
+regression#8 MED folded The existing down ch
+regression#9 MED folded Not built, left off
+regression#10 MED folded plan_only (a count n
+regression#11 MED folded fe.31 reading (the p
+regression#12 MED folded re-pinned by intent
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
