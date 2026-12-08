@@ -232,6 +232,15 @@ describe('B8 task-512: headings, accentTail and centre', () => {
     expect(col.find((n) => n.props.key === 'both')!.props.accentTail).toBe('acc');
     expect(Object.hasOwn(col.find((n) => n.props.key === 'question')!.props, 'accentTail')).toBe(false);
   });
+  // task-523 C2 (dated 2026-12-07; RR-0896 item 2 "Should Exactly match"): safeTop false gives an explicit empty edges record (react-native-safe-area-context
+  // 5.11.1 reads a missing edges prop as all four edges additive, SafeAreaView.tsx:26-28, and an empty record as all four off, :38-43); never an omitted prop.
+  it('(e) task-523: safeTop false gives edges {}; absent or true keeps the top edge', () => {
+    expect((pageProps(SCREEN, FLAGS, VALUES, S) as N).props.edges).toEqual({ top: 'additive' });
+    expect((pageProps(SCREEN, FLAGS, VALUES, { ...S, safeTop: true }) as N).props.edges).toEqual({ top: 'additive' });
+    const off = pageProps(SCREEN, FLAGS, VALUES, { ...S, safeTop: false }) as N;
+    expect(Object.hasOwn(off.props, 'edges')).toBe(true);
+    expect(off.props.edges).toEqual({});
+  });
   it('(d) centre adds flexGrow 1 and justifyContent center to the scroll content, only when set', () => {
     const t = pageProps(SCREEN, FLAGS, VALUES, { ...S, centre: true });
     expect(((t as N).children[1] as N).props.contentContainerStyle).toEqual({ paddingBottom: 7, alignItems: 'center', flexGrow: 1, justifyContent: 'center' });

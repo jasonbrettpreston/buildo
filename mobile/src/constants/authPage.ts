@@ -146,12 +146,16 @@ export const OPENING_LOCKUP = {
   /** Every state but loading: Log in's small lockup (.wm, opening.html:84-86, :299), 24/28 at mt-6 below the column top as before (21 px at NativeWind's rem of 14, kept by deviation 1), the tagline 4 below. */
   wordmark: `mt-6 w-full ${AUTH_PAGE.wordmark}`,
   tagline: `mt-[4px] w-full ${AUTH_PAGE.tagline}`,
-  /** Loading (.wm.big, opening.html:87): 44/50 800 at -0.03em, centred (:64, :263-264). */
-  wordmarkBig: 'w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink',
-  /** Lot Intelligence 14/20 600 at 0.16em in capitals, 12 below the wordmark (.wm.big gap var(--sp-3)). */
-  taglineBig: 'w-full text-center mt-[12px] text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted',
-  /** Connecting… 16 below the tagline (opening.html:65, :273). */
-  status: 'mt-[16px] text-base font-normal text-report-muted',
+  /** Loading (.wm.big, opening.html:87): 44/50 800 at -0.03em, centred (:64, :263-264). task-523 C2 (dated 2026-12-07; RR-0896 item 2 "Should Exactly
+   *  match" the splash): mt-[36px] equals the status block below (16 + 20), so the wordmark sits on the window centre as the native splash draws it; it
+   *  holds only while the status line keeps its 20 pt line (the mock's hold class keeps that space, opening.html:88). Prior: no top margin. */
+  wordmarkBig: 'w-full text-center mt-[36px] text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink',
+  /** Lot Intelligence 12/16 600 at 0.16em (1.92 px) in capitals, 2 below the wordmark (Small Pages v7 .wm.big gap 2px, .t 12/16; RR-0896 item 1).
+   *  task-523 C2; prior value kept as text: 'mt-[12px] text-[14px] leading-[20px] ... tracking-[2.24px]'. */
+  taglineBig: 'w-full text-center mt-[2px] text-[12px] leading-[16px] font-semibold tracking-[1.92px] uppercase text-report-muted',
+  /** Connecting… 13/20, 16 below the tagline (opening.html:65, :89 .lead.conn; RR-0901 "reduce the font size of connecting"). task-523 C2; prior
+   *  'mt-[16px] text-base font-normal text-report-muted'. */
+  status: 'mt-[16px] text-[13px] leading-[20px] font-normal text-report-muted',
   /** BLD of the wordmark: the mock draws it in a <b> at 900 in --amber-wm (report-wordmark #b45309, mobile/tailwind.config.js). */
   tail: 'font-black text-report-wordmark',
   /** The loading column: the parcel-tool column (PARCEL_SEARCH_LAYOUT.column) with its children centred. */

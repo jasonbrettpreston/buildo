@@ -1,0 +1,10 @@
+task-523 C2 red evidence (splash and Connecting). Tests edited first; code at HEAD b8f752df5.
+
+== phone: mobile jest openingScreens.golden and pageTable.logic on the HEAD code (the pre-commit hook does not run phone tests) ==
+  ● task-512 the Opening lockup per state › task-523: loading has edges {} and paddingBottom 0; every other state keeps the top edge and LOT_MAP_BOTTOM_PADDING
+  ● task-512 the Opening lockup per state › the class strings: OPENING_LOCKUP as ruled; Log in's lockup, L.semiLoadingText and L.semiHeading unchanged
+  ● B8 task-512: headings, accentTail and centre › (e) task-523: safeTop false gives edges {}; absent or true keeps the top edge
+Tests:       3 failed, 41 passed, 44 total
+
+== root: the commit attempt with only brand-images.logic.test.ts staged, refused by the pre-commit typecheck ==
+src/tests/surfaces/brand-images.logic.test.ts(40,61): error TS2339: Property 'bldWeight' does not exist on type '{ pxPerPt: number; imageWidth: number; canvas: number; circleDp: number; wordmarkPt: nu

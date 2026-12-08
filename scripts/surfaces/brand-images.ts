@@ -35,8 +35,10 @@ export const GEOMETRY = {
   adaptive: { scale: 0.71, centre: 512, circle: 626 },
   splash: {
     pxPerPt: 3, imageWidth: 200, canvas: 600, circleDp: 192,
-    wordmarkPt: 44, wordmarkLinePt: 50, wordmarkTrackEm: -0.03, wordmarkWeight: 800,
-    tagline: 'Lot Intelligence', taglinePt: 14, taglineLinePt: 20, taglineTrackEm: 0.16, taglineWeight: 600, gapPt: 12,
+    // task-523 C2 (dated 2026-12-07; RR-0896 items 1 and 2; Small Pages v7 opening.html:87 .wm.big gap 2, .t 12/16): prior taglinePt 14, taglineLinePt 20,
+    // gapPt 12, and BLD drawn at the wordmark weight. bldWeight: the app draws BLD at 900 (authPage.ts OPENING_LOCKUP.tail font-black); Max stays 800.
+    wordmarkPt: 44, wordmarkLinePt: 50, wordmarkTrackEm: -0.03, wordmarkWeight: 800, bldWeight: 900,
+    tagline: 'Lot Intelligence', taglinePt: 12, taglineLinePt: 16, taglineTrackEm: 0.16, taglineWeight: 600, gapPt: 2,
   },
   /** The ink widths the renderer may not exceed (px), measured on the macOS system face in Chromium (lane probe 2026-12-05: MaxBLD 170 px at 800 is
    *  620 wide) with a margin; --preview re-measures each line and stops when a render is wider, so the circle checks below never rest on a guess. */
@@ -49,8 +51,9 @@ const houseSvg = (g: G): string => {
   const h = g.house;
   return `<g transform="translate(${h.translate[0]},${h.translate[1]}) scale(${h.scale})"><path d="${h.d}" fill="none" stroke="${g.bld}" stroke-width="${h.strokeWidth}" stroke-linejoin="${h.join}" stroke-linecap="${h.cap}"/></g>`;
 };
-const twoTone = (g: G, x: number, y: number, size: number, weight: number, spacing: number, id: string): string =>
-  `<text id="${id}" x="${r2(x)}" y="${r2(y)}" text-anchor="middle" font-family="${g.family}" font-weight="${weight}" font-size="${r2(size)}" letter-spacing="${r2(spacing)}"><tspan fill="${g.ink}">Max</tspan><tspan fill="${g.bld}">BLD</tspan></text>`;
+/** task-523 C2: bldWeight (optional) draws BLD at its own weight (the splash only); absent, BLD takes the text weight (the icon and adaptive builders). */
+const twoTone = (g: G, x: number, y: number, size: number, weight: number, spacing: number, id: string, bldWeight?: number): string =>
+  `<text id="${id}" x="${r2(x)}" y="${r2(y)}" text-anchor="middle" font-family="${g.family}" font-weight="${weight}" font-size="${r2(size)}" letter-spacing="${r2(spacing)}"><tspan fill="${g.ink}">Max</tspan><tspan fill="${g.bld}"${bldWeight === undefined ? '' : ` font-weight="${bldWeight}"`}>BLD</tspan></text>`;
 const stack = (g: G): string => houseSvg(g) + twoTone(g, g.text.x, g.text.baseline, g.text.size, g.text.weight, g.text.letterSpacing, 'wordmark');
 const svg = (size: number, body: string): string => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${body}</svg>`;
 
@@ -78,7 +81,7 @@ export function splashLines(g: G = GEOMETRY) {
 export const splashSvg = (g: G = GEOMETRY): string => {
   const l = splashLines(g);
   const c = g.splash.canvas / 2;
-  return svg(g.splash.canvas, twoTone(g, c, l.wordmark.baseline, l.wordmark.size, g.splash.wordmarkWeight, l.wordmark.spacing, 'wordmark')
+  return svg(g.splash.canvas, twoTone(g, c, l.wordmark.baseline, l.wordmark.size, g.splash.wordmarkWeight, l.wordmark.spacing, 'wordmark', g.splash.bldWeight)
     + `<text id="tagline" x="${c}" y="${r2(l.tagline.baseline)}" text-anchor="middle" font-family="${g.family}" font-weight="${g.splash.taglineWeight}" font-size="${r2(l.tagline.size)}" letter-spacing="${r2(l.tagline.spacing)}" fill="${g.muted}">${g.splash.tagline.toUpperCase()}</text>`);
 };
 
@@ -125,7 +128,8 @@ export function svgProblems(kind: 'icon' | 'adaptive' | 'splash', s: string, g: 
     const paths = s.match(/<path\b[^>]*>/g) ?? [];
     if (paths.length !== 1 || !paths[0]!.includes(`d="${g.house.d}"`) || !paths[0]!.includes(`stroke="${g.bld}"`)) out.push(`${kind}: the house path is not the landing house in ${g.bld}`);
   }
-  if (!s.includes(`<tspan fill="${g.ink}">Max</tspan><tspan fill="${g.bld}">BLD</tspan>`)) out.push(`${kind}: MaxBLD is not two-tone (Max ${g.ink}, BLD ${g.bld})`);
+  // task-523 C2: the BLD tspan may carry its own font-weight (the splash at 900).
+  if (!new RegExp(`<tspan fill="${g.ink}">Max</tspan><tspan fill="${g.bld}"( font-weight="\\d+")?>BLD</tspan>`).test(s)) out.push(`${kind}: MaxBLD is not two-tone (Max ${g.ink}, BLD ${g.bld})`);
   if (kind === 'splash' && !s.includes(`fill="${g.muted}">${g.splash.tagline.toUpperCase()}</text>`)) out.push('splash: the tagline Lot Intelligence is missing');
   return out;
 }
@@ -230,19 +234,21 @@ async function stills(dir: string, out: Record<'icon' | 'adaptive' | 'splash', B
   const splashStill = await sharp({ create: { width: canvas, height: canvas, channels: 4, background: g.paper } } as never)
     .composite([{ input: out.splash, left: (canvas - img) / 2, top: (canvas - img) / 2 }, { input: mask(canvas, `<circle cx="${canvas / 2}" cy="${canvas / 2}" r="${(g.splash.circleDp / 2) * g.splash.pxPerPt}"/>`), blend: 'dest-in' }]).png().toBuffer();
   fs.writeFileSync(path.join(dir, 'still-splash-android.png'), splashStill);
-  // the Opening loading frame at 390 pt (x3): the column centred in the screen, as OPENING_LOCKUP draws it; the splash image centred over it at 50 %
+  // the Opening loading frame at 390 pt (x3): the column centred in the screen, as OPENING_LOCKUP draws it; the splash image centred over it at 50 %.
+  // task-523 C2 (dated 2026-12-07): the frame follows the new OPENING_LOCKUP (wordmark mt 36, tagline 2 below at 12/16 and 1.92 px, Connecting… 13/20 16
+  // below); prior frame kept as text: no wordmark margin, tagline 12 below at 14/20 and 2.24 px, Connecting… 16/24.
   const W = 390 * 3, H = 844 * 3, s = 3;
   const frame = `<div style="width:${W}px;height:${H}px;background:${g.paper};display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:${g.family.replace(/"/g, "'")}">`
-    + `<div id="w" style="font:800 ${44 * s}px/${50 * s}px ${g.family};letter-spacing:${-1.32 * s}px;color:${g.ink}">Max<span style="font-weight:900;color:${g.bld}">BLD</span></div>`
-    + `<div id="t" style="margin-top:${12 * s}px;font:600 ${14 * s}px/${20 * s}px ${g.family};letter-spacing:${2.24 * s}px;text-transform:uppercase;color:${g.muted}">Lot Intelligence</div>`
-    + `<div id="c" style="margin-top:${16 * s}px;font:400 ${16 * s}px/${24 * s}px ${g.family};color:${g.muted}">Connecting…</div></div>`;
+    + `<div id="w" style="margin-top:${36 * s}px;font:800 ${44 * s}px/${50 * s}px ${g.family};letter-spacing:${-1.32 * s}px;color:${g.ink}">Max<span style="font-weight:900;color:${g.bld}">BLD</span></div>`
+    + `<div id="t" style="margin-top:${2 * s}px;font:600 ${12 * s}px/${16 * s}px ${g.family};letter-spacing:${1.92 * s}px;text-transform:uppercase;color:${g.muted}">Lot Intelligence</div>`
+    + `<div id="c" style="margin-top:${16 * s}px;font:400 ${13 * s}px/${20 * s}px ${g.family};color:${g.muted}">Connecting…</div></div>`;
   const opening = await draw(W > H ? W : H, frame, true);
   const crop = await sharp(opening).extract({ left: 0, top: 0, width: W, height: H }).png().toBuffer();
   const ov = await sharp(crop).composite([{ input: await sharp(out.splash).linear([1, 1, 1, 0.5], [0, 0, 0, 0]).png().toBuffer(), left: (W - img) / 2, top: (H - img) / 2 }]).png().toBuffer();
   fs.writeFileSync(path.join(dir, 'still-opening-overlay-390.png'), ov);
   // the measured hand-off: the Opening's wordmark line box top against the splash's, in pt (the Opening centres the lockup with Connecting… below it)
-  const openingTop = (H - (50 + 12 + 20 + 16 + 24) * s) / 2, splashTop = (H - img) / 2 + splashLines().wordmark.top;
-  console.log(`hand-off: the Opening wordmark sits ${((splashTop - openingTop) / s).toFixed(1)} pt above the splash wordmark (Connecting… 16 + 24 pt below the tagline, centred with the lockup)`);
+  const openingTop = (H - (36 + 50 + 2 + 16 + 16 + 20) * s) / 2 + 36 * s, splashTop = (H - img) / 2 + splashLines().wordmark.top;
+  console.log(`hand-off: the Opening wordmark sits ${((splashTop - openingTop) / s).toFixed(1)} pt above the splash wordmark (Connecting… 16 + 20 pt below the tagline, balanced by the wordmark's 36 pt top margin)`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -10,9 +10,7 @@
     "component": "SafeAreaView",
     "props": {
       "className": "flex-1 bg-report-page",
-      "edges": {
-        "top": "additive"
-      },
+      "edges": {},
       "testID": "parcel-opening-screen"
     },
     "children": [
@@ -22,7 +20,7 @@
           "key": "scroll",
           "className": "flex-1",
           "contentContainerStyle": {
-            "paddingBottom": 106,
+            "paddingBottom": 0,
             "alignItems": "center",
             "flexGrow": 1,
             "justifyContent": "center"
@@ -46,7 +44,7 @@
                 "props": {
                   "key": "wordmark",
                   "testID": "parcel-opening-wordmark",
-                  "className": "w-full text-center text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink",
+                  "className": "w-full text-center mt-[36px] text-[44px] leading-[50px] font-extrabold tracking-[-1.32px] text-report-ink",
                   "role": "header",
                   "accentTail": "font-black text-report-wordmark"
                 },
@@ -61,7 +59,7 @@
                 "props": {
                   "key": "tagline",
                   "testID": "parcel-opening-tagline",
-                  "className": "w-full text-center mt-[12px] text-[14px] leading-[20px] font-semibold tracking-[2.24px] uppercase text-report-muted",
+                  "className": "w-full text-center mt-[2px] text-[12px] leading-[16px] font-semibold tracking-[1.92px] uppercase text-report-muted",
                   "role": "header"
                 },
                 "children": [
@@ -75,7 +73,7 @@
                 "props": {
                   "key": "loading-text",
                   "testID": "parcel-opening-loading",
-                  "className": "mt-[16px] text-base font-normal text-report-muted",
+                  "className": "mt-[16px] text-[13px] leading-[20px] font-normal text-report-muted",
                   "role": "status"
                 },
                 "children": [

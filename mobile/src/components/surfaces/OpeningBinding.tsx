@@ -60,7 +60,10 @@ const STYLES: PageStyles = {
 const SMALL: PageStyles = { ...STYLES, headings: { wordmark: O.wordmark, tagline: O.tagline }, accentTail: { wordmark: O.tail } };
 /** task-512: the loading state (the splash state the launch screen hands to): the large lockup at 44/50, Lot Intelligence 12 below, Connecting… 16 below,
  *  the column centred in the screen. */
-const LOADING: PageStyles = { ...SMALL, headings: { wordmark: O.wordmarkBig, tagline: O.taglineBig }, status: O.status, column: O.columnCentre, centre: true };
+// task-523 C2 (dated 2026-12-07; RR-0896 item 2): only LOADING drops the bottom padding and the top safe-area edge, so the lockup is centred on the window as
+// the native splash draws it (a derived departure from opening.html:62-65, not a mock number); offline, error, no_plan and deleted keep LOT_MAP_BOTTOM_PADDING
+// and the top edge. Prior: LOADING kept both.
+const LOADING: PageStyles = { ...SMALL, headings: { wordmark: O.wordmarkBig, tagline: O.taglineBig }, status: O.status, column: O.columnCentre, centre: true, bottomPadding: 0, safeTop: false };
 
 /** The props tree of one render. Try again (offline and error) is the retry action: the mount refetches the entitlement read. task-271: I've set up my plan
  *  is the retry action too; Account pushes the Account tab; Keep my account is disabled (keep null) while it runs. */

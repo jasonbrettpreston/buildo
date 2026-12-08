@@ -45,6 +45,9 @@ export type PageStyles = {
   accentTail?: Record<string, string>;
   /** task-512: the scroll content grows and centres its column (the Opening loading state, opening.html:64). */
   centre?: boolean;
+  /** task-523 C2: false drops the top safe-area edge with an explicit empty record (the Opening loading state, centred on the window as the native
+   *  splash); absent or true keeps { top: 'additive' }. An omitted edges prop would be read as all four edges (react-native-safe-area-context 5.11.1). */
+  safeTop?: boolean;
   /** task-452 (RR-0466): `title` and `small` are the classes of a notice text part with that role; a table that leaves them unset draws every part with `text`. */
   notice: Record<'error' | 'neutral', { box: string; icon: string; text: string; title?: string; small?: string }>;
   card: { idle: string; checked: string; row: string; dotIdle: string; dotChecked: string; text: string };
@@ -161,7 +164,7 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
 
   const shown = screen.sections.filter(drawn);
   const navigate = typeof values.navigate === 'string' ? values.navigate : null;
-  return node('SafeAreaView', { className: styles.screen, edges: { top: 'additive' }, testID: testID('screen'), ...(navigate !== null && navigate !== '' ? { navigate } : {}) }, [
+  return node('SafeAreaView', { className: styles.screen, edges: styles.safeTop === false ? {} : { top: 'additive' }, testID: testID('screen'), ...(navigate !== null && navigate !== '' ? { navigate } : {}) }, [
     ...shown.filter((s) => s.kind === 'bar').flatMap(section),
     node('ScrollView', {
       key: 'scroll',

@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone523'
 created_date: '2026-12-07T20:35:00Z'
-updated_date: '2026-12-08T01:07:00Z'
+updated_date: '2026-12-08T01:12:00Z'
 labels:
   - LANE-PHONE
   - McFrontend
@@ -699,4 +699,8 @@ Not changed: the Description, the Files line, the Acceptance lines, the Question
 2026-12-08 commit 0: the Files line gains the two commit 0 paths the plan left off, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-128-1.json and docs/reports/panels/MF-128.json (check-task-files refused the first commit 0 attempt); nothing else on the line moves.
 
 2026-12-08 C1 (search, phone and web) built: the closed box carries shadow-report-small and the open box shadow-report-card on both targets (the LinkingContext render error, RR-0890 (3)(b)); a guard test over every key refuses a variable, container, pressable or animation token that first appears after the first render; the lockup gap is 2 (gap-[2px], web gap-0.5); the reports-left line is a pill after the scroll directly above the estimate line on the phone (legal mt-[10px] pt-0) and last in the column on the web, drawn whenever the read answered with all three fields, the drop-down open included. Pill class: the plan's string plus 'border' (the mock .count draws a 1 px line; without a border width no edge shows). One pin the plan's grep list missed was re-pinned: parcelScreens.golden.test.ts MF-58 legal-line case (screen children now scroll, reports-left, legal for reports_left). Spec 100 dated notes beside the task-480 note and the RR-0313 note. The panel record docs/reports/panels/MF-128.json lands with C1. Red: docs/reports/red-evidence/MF-128/search-red.txt.
+
+2026-12-08 C2 (splash and Connecting, phone) built: brand-images.ts GEOMETRY.splash gapPt 2, taglinePt 12, taglineLinePt 16, bldWeight 900 (twoTone takes an optional BLD weight; svgProblems accepts it); --preview passed (ink widths splashWordmark 485 of 492, splashTagline 403 of 500; splash farthest ink 249.3 of 288; the measured hand-off 0.0 pt in the Chromium frame), then --write: splash-lockup.png sha256 238e8b7f6f7d7cc0b20abb086f3a3c713f1531ccd570f8d454b3cdb4b02af1e8; icon.png and adaptive-icon.png unchanged (f6fe5325..., 2084261f...). The --preview overlay frame now follows the new OPENING_LOCKUP. OPENING_LOCKUP: wordmarkBig mt-[36px], taglineBig mt-[2px] 12/16 at 1.92 px, status 13/20; PageTableBinding optional safeTop (false gives edges {}); only LOADING gets bottomPadding 0 and safeTop false. One pin the plan's grep list missed was re-pinned: openingScreens.golden.test.ts the six-situations margins case (big mt-[36px] then mt-[2px]). The simulator check (wordmark baseline within 1 pt on the 375 simulator) is UNVERIFIED from this lane; a native rebuild is needed for the PNG to show. Red: docs/reports/red-evidence/MF-128/opening-red.txt.
+
+2026-12-08 C2: a second pin the plan's grep list missed, brand-images.logic.test.ts (f) the planted wide splash tagline, moves from 305.83 (123 px below the centre) to 298 (102 px below), the new 204 px lockup.
 <!-- SECTION:NOTES:END -->
