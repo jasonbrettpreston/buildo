@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools527'
 created_date: '2026-12-08T17:22:00Z'
-updated_date: '2026-12-08T21:28:00Z'
+updated_date: '2026-12-08T21:33:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -503,3 +503,9 @@ Dated note 2026-12-08 (operator feedback, verbatim: 'how do you stay on track an
 
 2026-12-08 fold C landed 19b6b1770 (tests only; red: red-8.out; green: green-8.out). Proving merge 9aeaa8c2a of board commit 90559fdb9, no conflict. STATION PASS 9aeaa8c2a. Round 2 inputs on the whole range (146,044 characters, context-r4.md), same names: 9 findings (p1: 5, p2: 4) in docs/reports/lanes/2026-12-08/mctools527/FINDINGS.md; round 1 outputs kept in the lane scratch folder round1/. Round 2 grounder owed; GROUNDER.md is placed once, last.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 8 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261208/mctools527/GROUNDER-527-final.md (round 1 as issued by Sonnet-Rule-OG527 at bc3566451, sha256 246e1bfc1c78, never placed in the lane folder); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261208/mctools527/TRIAGE-r1.md (fixes e541b5447, 16f3e2018, 19b6b1770; STATION PASS on 9aeaa8c2a)
+<!-- SECTION:FINAL_SUMMARY:END -->
