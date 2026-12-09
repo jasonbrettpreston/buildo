@@ -1,0 +1,753 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:9c71a09ecd25db6ed76b8d4cd488fb7ce2d90b0429fc2ae4e46571fa19fcafa4 part 1 of 1 chunk 2 of 3
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/analysis/bylaw-validation/coa-expected/prereg-MF-126-1.json","scripts/surfaces/_schema/bindings.json","scripts/surfaces/_schema/report-page.json","scripts/surfaces/_schema/report-page.schema.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/report-v2-seed/page-text.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","scripts/surfaces/report-page-capture.ts","src/components/report/ReportPage.tsx","src/components/report/ReportPageToggles.tsx","src/lib/surfaces/report/core.ts","src/tests/report-schema.logic.test.ts","src/tests/surfaces/report-colours.logic.test.ts","src/tests/surfaces/report-page.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-126-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-126-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b4dbcd50f283221e5398facfd0034de851d78fed
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-126-1.json
+@@ -0,0 +1,106 @@
++{
++ "$comment": "Pre-registration, task MF-126 (task-521, card M: the summary section, the This-lot box on wide web and the phone options sheet; lane mcreport521), prereg 1, round 264 (claimed in ~/Buildo-scratch/ids/round-264 by the lane by mkdir), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-521 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-126-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine, catalogue or SQL path is touched (the box lot rows are refs to the parts About this lot already builds; no new field), so every CoA total below is copied by script from prereg-MF-122-1.json (round 263, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-18 (every displayed field binds to a source in the closed set: the box lot rows are refs, never a copied value), FE-31 (reuse: the box and the sheet are drawn from the existing summary item markup and the host sheet pattern), FE-34 (the page contract: report-page.json is the one page table), FE-36 (the sheet is disclosure, local state only; the box links are hash routes), FE-41 (the summary section: every item a reference; widened by a dated note to the lot refs, the rail and the phone sheet). No FE id is taken (the next free id is unchanged). The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 264,
++ "task": "MF-126",
++ "increment": "1",
++ "rules": [
++  "FE-18",
++  "FE-31",
++  "FE-34",
++  "FE-36",
++  "FE-41"
++ ],
++ "rulings": [
++  "RR-0864 (MD:4589, \"let's build it by section\"): cards cut by section; this is the summary-section card",
++  "RR-0867 (MD:4599) item 3 (\"3. scope - yes\"): scope = what draft v3 draws plus later rulings",
++  "RR-0794 (MD:4171, \"obviously the current one\"): the approved design is draft v3 (pub-v3/B-current.html)",
++  "RR-0871 (MD:4607): the card runs after its parent task-518; the box and sheet moving to this card is the orchestrator reading recorded there",
++  "RR-0706 (MD:3639): one length rule and one area rule, both units, the same treatment in About this lot (the box values are its refs)"
++ ],
++ "plan_ref": "backlog task-521 Implementation Plan (PLAN-521-v4, plan review round 1 and its fold check); docs/reports/reviews/task-521/GROUNDER-PLAN.md, TRIAGE-PLAN.md, FOLD-CHECK.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "C1 (the work commit): report-page.logic (the lot refs, Possibilities count, dash, RR-PAGE plants, the widened brief pattern, TG4), report-page.ui (the box, #lot, root class at 375 and 900 px), report-sheet-a11y.ui (box inert under the lot-size sheet), report-schema.logic (E-GAP two fewer rows), surface-conformance.logic (renderer pin, host RED list), report-colours.logic (shadow count), the phone reportPage.behaviour and reportScreens.golden; red first by a refused commit and, for the phone, by a saved run"
++ ],
++ "expected_other_moves": [
++  "Spec 135: a dated note on FE-41 (the rail and the phone sheet in scope by RR-0867 item 3 and RR-0794; the departure from D-4 as the lane reading); Spec 136 and its generated outputs follow their generator",
++  "report-page.json: the summary gains list.heading, lot.heading, eight lot ref parts, lot.all and close; the RR.2 and OS.1 owed entries removed; page-text.json gains summary.possibilities, summary.lot_h, summary.lot_all and summary.close; report-page.schema.json brief pattern admits two-letter ids",
++  "report-presentation.json and report-v2.decl.json regenerated by the seed; the schema reference page and sample regenerated; the gap table prints two rows fewer",
++  "the page goldens, the phone page views, the phone slice and the landing fingerprint rebuilt by capture; no response key added"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; every by-law number on the page"
++}
+diff --git a/scripts/surfaces/_schema/bindings.json b/scripts/surfaces/_schema/bindings.json
+index 5d6753dae8d1602adc19300a18b4e325a92aa3dd..2c01c76db47c3442bad4a517d0f7b2ed425fac5f 100644
+--- a/scripts/surfaces/_schema/bindings.json
++++ b/scripts/surfaces/_schema/bindings.json
+@@ -80,9 +80,9 @@
+     },
+     "mobile": {
+       "SEARCH": ["SafeAreaView", "ScrollView", "View", "Text", "Input", "Button", "Alert", "AlertDescription", "Icon", "ActivityIndicator"],
+-      "REPORT": ["ScrollView", "View", "Text", "Button", "Input", "ActivityIndicator", "SafeAreaView", "Svg", "SvgPolygon", "SvgLine", "SvgXml"],
++      "REPORT": ["ScrollView", "View", "Text", "Button", "Input", "ActivityIndicator", "SafeAreaView", "Svg", "SvgPolygon", "SvgLine", "SvgXml", "Icon"],
+       "LIST": ["SafeAreaView", "ScrollView", "View", "Text", "Button", "Alert", "AlertDescription", "Icon", "ActivityIndicator", "MapView", "Polygon", "Marker", "Svg", "SvgPolygon", "SvgLine"],
+-      "REPORT_HOST": ["View", "SurfaceRenderer", "BottomSheet", "BottomSheetView", "BottomSheetBackdrop", "BuildAnimation"]
++      "REPORT_HOST": ["View", "SurfaceRenderer", "BottomSheet", "BottomSheetView", "BottomSheetScrollView", "BottomSheetBackdrop", "BuildAnimation"]
+     }
+   },
+   "touch_targets": {
+diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
+index d3a719450bb8520a4a7d072484820273bc97b59d..39f4080ede9d2fdc3d09a661f528fb10295b1615 100644
+--- a/scripts/surfaces/_schema/report-page.json
++++ b/scripts/surfaces/_schema/report-page.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2). Dated note 2026-12-06 (task-503, MF-113; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; prior text kept): task-495 stores the pitched fitted rows, so Option 1 binds them on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m), and its face Width and Front read the base rows Option 2 reads (front_rear_wall_width_m, front_setback_used_m). A pitched row that is not computed sends no key and the page draws the null dash (RR-0730 Q3). Sides, Coverage, FSI and the version line stay pending. Dated note 2026-12-07 (task-345, MF-120; RR-0866 \"yes whole report - let's add this to task 345 - simple solution\", RR-0867, RR-0868 \"TASK 345 recommendations approved.\"): every waiting part and every owed entry carries `task`, the card that owns the gap or the words NO TASK, optionally followed by a bracket; NO TASK (not a gap: ...) marks a row draft v3 does not draw, kept by RR-0868 OP-1, and (retire: ...) a row its task retires. Every owed entry carries its `section` and a why written Name: reason. The 73 elements draft v3 draws that the table lacks are owed entries. report-schema.mjs prints them all as the Report gaps by section table; a card that closes a gap removes its tag or owed entry in the same commit. Dated note 2026-12-07 (MF-121, task-518 commit 1b; RR-0866 \"We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap.\"; RR-0867 item 1; RR-0868 nothing retired; prior text kept): About this lot F16 (Neighbourhood) is bound to neighbourhood_name (source neighbourhoods:name, rule text; a lot with no name shows the dash); F2.1 (City lot record) is a content part after the F2 value, role row.source with the existing page text sheet.now, so kinds.lot_facts gains row.source; the footer G4 copyright is the content footer.copyright, the shared footer's own words. Their task-518 tags and the F2.1 owed entry are removed. The other task-518 tags follow the split of card F (RR-0864, RR-0871; the orchestrator's Reading at MORNING-DECISIONS.md:4621): the face Sides parts (B9.16) and the By-laws that apply owed entries (B9.22) of Options 1 and 2 read task-520; the summary owed entries RR.2 and OS.1 read task-521; the Options 1 and 2 size-sheet items (R+15, B9.21, B9.14.1, B9 notes owed; B6 size.count, B7 cost.sub, B9 size.panel.notes_h and size.panel.ver parts) read task-522. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0867 item 3 \"scope - yes\" and RR-0794 \"obviously the current one\", draft v3 B-current.html:1806 and :1812, both cited as a Reading of what v3 draws; prior text kept): this note supersedes \"Sides, Coverage, FSI and the version line stay pending\" and \"B9.16 and the version line read Not yet available\" for the version line only: the o1 and o2 size.panel.ver parts bind the declared field bylaw_version (source bylaw_resolution_lots:table_version, rule version_line, the FE-64 second member by dated note). Options 1 and 2 gain, first in the size sheet, the three lot rows (brief R+15: Heritage, Ravine protection area, Corner lot, rule yes_no over the declared parcels fields), the Buildable width row (B9.21, front_rear_wall_width_m) after Footprint, and the Front yard label (row.front_yard replaces row.front_setback) with one content part of the new option role size.row.sub (brief B9.14.1, content row.estimated \"(estimated)\") drawn after the B9.14 value, joined by brief only, shown only when the page flag yard_o1 or yard_o2 is true (the producer sets it when the Front yard value is sent; nothing is stored). The tile cost.sub is the content tile.cost.sub. Their task-522 owed entries and tags are removed (B9.23 closes). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0867 item 3 Reading, RR-0794: draft v3 B-current.html:1810 and :1845; prior text kept): the Options 1 and 2 size sheet notes are a list of size.panel.notes parts in the v3 order: the reason value part first (when reason_<o>: a worded not-evaluated reason), on Option 2 the narrowest note (when width_o2: a wall width is sent), the three fixed notes (when sheet_<o>: the option is shown) and the exception note (one value part bound to exception_number, rule exception_note, when exception_<o>: shown and an exception number is sent). The page flags sheet_o1, sheet_o2, reason_o1, reason_o2, exception_o1, exception_o2 and width_o2 are the producer's (nothing is stored). The fill mechanism of the summary is widened to the option sections: size.count (fill details: the built size.row.label parts and size.panel.notes parts of that section) and size.panel.notes_h (fill notes: its built size.panel.notes parts; a notes count of 0 leaves the heading out). Their task-522 owed entries and tags are removed; the five-notes owed entries keep note 1 only (NO TASK). Dated note 2026-12-08 (MF-122, task-519 C1; RR-0867 item 2 \"Approved new task s\", RR-0794 \"obviously the current one\" (draft v3), RR-0667 ASK 2 and reply 6, RR-0655 item 2, RR-0657, RR-0685 and RR-0686 Q5; prior text kept): the neighbours project strip of Options 1 to 4. Under the answer pair each of o1 to o4 carries, shown only when the producer flag nbr_cards_<o> is true (the answer is read and 1 or more validated cards are sent; nothing is stored): nbr.recent (row.most_recent), nbr.swipe (nbr.swipe_touch, Swipe, drawn on touch) and nbr.scroll (nbr.swipe_pointer, Scroll, drawn on a pointer), and the field-only part nbr.projects (field nbr_projects, rule neighbours_cards, projects: true, region: the content key of the strip name). The producer never sends a value for its key: the cards travel under the response key projects (core.ts validProjects, in the validDrawing form), and buildPage builds the strip name (nbr.region) and every card part under brief B15.n (nbr.card.*). The o1 Swipe and project parts lose their task-519 tags; the o2 pointer (B16, Same projects as Option 1) is deleted, so Option 2 draws its own strip; the B15 owed entries of o2, o3 and o4 are removed. kinds.option gains nbr.scroll, nbr.region and the card roles and loses nbr.pointer. pending.classified has no user on the page after this card.",
++  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts. Dated note 2026-12-03 (task-491, MF-108; RR-0663 operator verbatim \"Absolutely  - approved Recommendation: the fitted house\"; RR-0662 \"Question Option1 0 that's fine its temproary\"; RR-0703 \"1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes\"; RR-0705 \"1. great ! - we need a standardized approach\"; RR-0706 \"They all get the same treatment even the About the Lot\"): the Option 2 size sheet reads the stored fitted house (storeys_fit, the new row Storeys below the main walls wall_storeys_fit, height_fit_m, footprint_fit_m2, front_setback_used_m, rear_yard_fit_m, depth_fit_m, main_wall_height_fit_m); Option 1 has no pitched fitted row (task-495 builds it), so its fitted rows read Not yet available and only the front setback actually used is bound. The by-law maximum Storeys and Footprint rows of Options 1 and 2 (storeys_max, footprint_max_m2) are retired from view on purpose (RR-0663, RR-0703 item 3): footprint_max_m2 leaves the stored record, storeys_max stays only through o3, and the headline Max build size stays the by-law maximum while the rows below it read fitted values. Every length on the page, the About this lot frontage and depth included, uses the one length rule len_ft_m_paren (feet first, metres in brackets; len2 retired, RR-0661 Q7 amended by RR-0706). B9.16 and the version line read Not yet available (no source kind; RR-0661 A2). Dated note 2026-12-06 (task-503, MF-113; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; prior text kept): task-495 stores the pitched fitted rows, so Option 1 binds them on its From above and From the side faces and in All the numbers (storeys_fit_pitched, wall_storeys_fit_pitched, height_fit_pitched_m, footprint_fit_pitched_m2, rear_yard_fit_pitched_m, depth_fit_pitched_m, main_wall_height_fit_pitched_m), and its face Width and Front read the base rows Option 2 reads (front_rear_wall_width_m, front_setback_used_m). A pitched row that is not computed sends no key and the page draws the null dash (RR-0730 Q3). Sides, Coverage, FSI and the version line stay pending. Dated note 2026-12-07 (task-345, MF-120; RR-0866 \"yes whole report - let's add this to task 345 - simple solution\", RR-0867, RR-0868 \"TASK 345 recommendations approved.\"): every waiting part and every owed entry carries `task`, the card that owns the gap or the words NO TASK, optionally followed by a bracket; NO TASK (not a gap: ...) marks a row draft v3 does not draw, kept by RR-0868 OP-1, and (retire: ...) a row its task retires. Every owed entry carries its `section` and a why written Name: reason. The 73 elements draft v3 draws that the table lacks are owed entries. report-schema.mjs prints them all as the Report gaps by section table; a card that closes a gap removes its tag or owed entry in the same commit. Dated note 2026-12-07 (MF-121, task-518 commit 1b; RR-0866 \"We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap.\"; RR-0867 item 1; RR-0868 nothing retired; prior text kept): About this lot F16 (Neighbourhood) is bound to neighbourhood_name (source neighbourhoods:name, rule text; a lot with no name shows the dash); F2.1 (City lot record) is a content part after the F2 value, role row.source with the existing page text sheet.now, so kinds.lot_facts gains row.source; the footer G4 copyright is the content footer.copyright, the shared footer's own words. Their task-518 tags and the F2.1 owed entry are removed. The other task-518 tags follow the split of card F (RR-0864, RR-0871; the orchestrator's Reading at MORNING-DECISIONS.md:4621): the face Sides parts (B9.16) and the By-laws that apply owed entries (B9.22) of Options 1 and 2 read task-520; the summary owed entries RR.2 and OS.1 read task-521; the Options 1 and 2 size-sheet items (R+15, B9.21, B9.14.1, B9 notes owed; B6 size.count, B7 cost.sub, B9 size.panel.notes_h and size.panel.ver parts) read task-522. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0867 item 3 \"scope - yes\" and RR-0794 \"obviously the current one\", draft v3 B-current.html:1806 and :1812, both cited as a Reading of what v3 draws; prior text kept): this note supersedes \"Sides, Coverage, FSI and the version line stay pending\" and \"B9.16 and the version line read Not yet available\" for the version line only: the o1 and o2 size.panel.ver parts bind the declared field bylaw_version (source bylaw_resolution_lots:table_version, rule version_line, the FE-64 second member by dated note). Options 1 and 2 gain, first in the size sheet, the three lot rows (brief R+15: Heritage, Ravine protection area, Corner lot, rule yes_no over the declared parcels fields), the Buildable width row (B9.21, front_rear_wall_width_m) after Footprint, and the Front yard label (row.front_yard replaces row.front_setback) with one content part of the new option role size.row.sub (brief B9.14.1, content row.estimated \"(estimated)\") drawn after the B9.14 value, joined by brief only, shown only when the page flag yard_o1 or yard_o2 is true (the producer sets it when the Front yard value is sent; nothing is stored). The tile cost.sub is the content tile.cost.sub. Their task-522 owed entries and tags are removed (B9.23 closes). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0867 item 3 Reading, RR-0794: draft v3 B-current.html:1810 and :1845; prior text kept): the Options 1 and 2 size sheet notes are a list of size.panel.notes parts in the v3 order: the reason value part first (when reason_<o>: a worded not-evaluated reason), on Option 2 the narrowest note (when width_o2: a wall width is sent), the three fixed notes (when sheet_<o>: the option is shown) and the exception note (one value part bound to exception_number, rule exception_note, when exception_<o>: shown and an exception number is sent). The page flags sheet_o1, sheet_o2, reason_o1, reason_o2, exception_o1, exception_o2 and width_o2 are the producer's (nothing is stored). The fill mechanism of the summary is widened to the option sections: size.count (fill details: the built size.row.label parts and size.panel.notes parts of that section) and size.panel.notes_h (fill notes: its built size.panel.notes parts; a notes count of 0 leaves the heading out). Their task-522 owed entries and tags are removed; the five-notes owed entries keep note 1 only (NO TASK). Dated note 2026-12-08 (MF-122, task-519 C1; RR-0867 item 2 \"Approved new task s\", RR-0794 \"obviously the current one\" (draft v3), RR-0667 ASK 2 and reply 6, RR-0655 item 2, RR-0657, RR-0685 and RR-0686 Q5; prior text kept): the neighbours project strip of Options 1 to 4. Under the answer pair each of o1 to o4 carries, shown only when the producer flag nbr_cards_<o> is true (the answer is read and 1 or more validated cards are sent; nothing is stored): nbr.recent (row.most_recent), nbr.swipe (nbr.swipe_touch, Swipe, drawn on touch) and nbr.scroll (nbr.swipe_pointer, Scroll, drawn on a pointer), and the field-only part nbr.projects (field nbr_projects, rule neighbours_cards, projects: true, region: the content key of the strip name). The producer never sends a value for its key: the cards travel under the response key projects (core.ts validProjects, in the validDrawing form), and buildPage builds the strip name (nbr.region) and every card part under brief B15.n (nbr.card.*). The o1 Swipe and project parts lose their task-519 tags; the o2 pointer (B16, Same projects as Option 1) is deleted, so Option 2 draws its own strip; the B15 owed entries of o2, o3 and o4 are removed. kinds.option gains nbr.scroll, nbr.region and the card roles and loses nbr.pointer. pending.classified has no user on the page after this card. Dated note 2026-12-08 (MF-126, task-521 C1; RR-0867 item 3 \"3. scope - yes\" and RR-0794 \"obviously the current one\", draft v3 B-current.html:1585-1595 (the box) and :2079-2085 (the phone sheet), both cited as a Reading of what v3 draws; FE-41 dated note; prior text kept): the summary gains, after the eight option items, the parts the This lot box (RR.2, wide web) and the phone options sheet (OS.1) draw: list.heading (summary.possibilities \"{count} Possibilities\", fill count, the same count as the summary heading), lot.heading (summary.lot_h \"This lot\"), eight lot reference parts (lot.label F2, F3, F4 and lot.value F2, F3.1, F3.2, F3.3, F4), lot.all (summary.lot_all \"All lot details\", a link to About this lot) and close (summary.close \"Close\", the phone sheet). A lot reference part carries from (the lot_facts section id) and ref (the role of the About this lot part it shows, row.label or row.value) and no option, field or content: buildPage finds the one built part of that section with that role and its own element id and shows its text (FE-18: no copied value; a null lot value is that part own dash). kinds.summary gains the six roles. The RR.2 and OS.1 owed entries are removed.",
+   "layout": "v21",
+   "pending_texts": {
+     "estimated": "pending.estimated",
+@@ -90,18 +90,6 @@
+       "task": "task-485",
+       "why": "Tile pictures: the small picture on each option tile of the summary; no tile picture is stored or served yet (hand-walked against draft v3)"
+     },
+-    {
+-      "brief": "RR.2",
+-      "section": "summary",
+-      "task": "task-521",
+-      "why": "This lot box: the right-hand box with Lot size, Frontage × depth, Zone and All lot details; the parcels columns are stored (lot_size_sqm, frontage_m, depth_m, zoning_zn_string) and the box is not in the page table (hand-walked)"
+-    },
+-    {
+-      "brief": "OS.1",
+-      "section": "summary",
+-      "task": "task-521",
+-      "why": "Phone options sheet: the 8 Possibilities sheet with Close on the phone; not in the page table (hand-walked)"
+-    },
+     {
+       "brief": "GAL",
+       "section": "o1",
+@@ -614,7 +602,13 @@
+       "item.title",
+       "item.max",
+       "item.value",
+-      "item.unit"
++      "item.unit",
++      "list.heading",
++      "lot.heading",
++      "lot.label",
++      "lot.value",
++      "lot.all",
++      "close"
+     ]
+   },
+   "sections": [
+@@ -904,6 +898,75 @@
+           "option": "o8",
+           "ref": "size.value",
+           "ne": "summary.not_evaluated"
++        },
++        {
++          "role": "list.heading",
++          "brief": "RR.2",
++          "content": "summary.possibilities",
++          "fill": "count"
++        },
++        {
++          "role": "lot.heading",
++          "brief": "RR.2",
++          "content": "summary.lot_h"
++        },
++        {
++          "role": "lot.label",
++          "brief": "F2",
++          "from": "lot",
++          "ref": "row.label"
++        },
++        {
++          "role": "lot.value",
++          "brief": "F2",
++          "from": "lot",
++          "ref": "row.value"
++        },
++        {
++          "role": "lot.label",
++          "brief": "F3",
++          "from": "lot",
++          "ref": "row.label"
++        },
++        {
++          "role": "lot.value",
++          "brief": "F3.1",
++          "from": "lot",
++          "ref": "row.value"
++        },
++        {
++          "role": "lot.value",
++          "brief": "F3.2",
++          "from": "lot",
++          "ref": "row.value"
++        },
++        {
++          "role": "lot.value",
++          "brief": "F3.3",
++          "from": "lot",
++          "ref": "row.value"
++        },
++        {
++          "role": "lot.label",
++          "brief": "F4",
++          "from": "lot",
++          "ref": "row.label"
++        },
++        {
++          "role": "lot.value",
++          "brief": "F4",
++          "from": "lot",
++          "ref": "row.value"
++        },
++        {
++          "role": "lot.all",
++          "brief": "RR.2",
++          "content": "summary.lot_all"
++        },
++        {
++          "role": "close",
++          "brief": "OS.1",
++          "content": "summary.close"
+         }
+       ]
+     },
+diff --git a/scripts/surfaces/_schema/report-page.schema.json b/scripts/surfaces/_schema/report-page.schema.json
+index 8e28cff981e5f163dbaa4b383ca90f422797abfe..fa542f8a0fd4c94390c29763e9cd76df955e19ba 100644
+--- a/scripts/surfaces/_schema/report-page.schema.json
++++ b/scripts/surfaces/_schema/report-page.schema.json
+@@ -2,7 +2,7 @@
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "$id": "report-page.schema.json",
+   "title": "MaxBLD report page tree (the v21 page contract)",
+-  "$comment": "MF-57 (decision D-A (a), held for the operator): THE one home of the v21 report PAGE tree, beside the node contract report-tree.schema.json, which is unchanged; an ad section reuses its `$defs/slot` (R-17, R-34) by $ref. A page tree = the sections of scripts/surfaces/_schema/report-page.json in screen order; a part is ONE shown text with ONE binding: `value` (a declared field's server-formatted text, sent under `key`; R17, FE-05), `content` (a key of report-presentation.json `page`) or `pending` (Q-G4 a: the ruled text, no value). `brief` names the element of fields/REPORT-LAYOUT-BRIEF-v4.md. Checks the schema cannot say (declared field, role vocabulary, Q-G4 a, the Sponsored disclosure) are in src/lib/surfaces/report/core.ts assertPage and src/tests/surfaces/report-page.logic.test.ts. Dated note 2026-11-14 (MF-83, FE-42): the part kind drawing (server-built lot-view geometry in a 0..1000 frame, an option part only; validated by validDrawing in core.ts, an invalid entry is dropped whole) joins the closed list. Dated note 2026-11-14 (MF-83, FE-41): the section kind summary and the part kind ref (a reference to a built option part, resolved by buildPage; `option` names the option section) are added to the closed lists. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2): the pending text available (\"Not yet available\", a value with no stored field) joins the closed pending list. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\", D-5): the section kind lot_size_entered (the after-entry line C2) is added to the closed kind list; nothing else changes (the page flags decide which sections are built, never the tree shape).",
++  "$comment": "MF-57 (decision D-A (a), held for the operator): THE one home of the v21 report PAGE tree, beside the node contract report-tree.schema.json, which is unchanged; an ad section reuses its `$defs/slot` (R-17, R-34) by $ref. A page tree = the sections of scripts/surfaces/_schema/report-page.json in screen order; a part is ONE shown text with ONE binding: `value` (a declared field's server-formatted text, sent under `key`; R17, FE-05), `content` (a key of report-presentation.json `page`) or `pending` (Q-G4 a: the ruled text, no value). `brief` names the element of fields/REPORT-LAYOUT-BRIEF-v4.md. Checks the schema cannot say (declared field, role vocabulary, Q-G4 a, the Sponsored disclosure) are in src/lib/surfaces/report/core.ts assertPage and src/tests/surfaces/report-page.logic.test.ts. Dated note 2026-11-14 (MF-83, FE-42): the part kind drawing (server-built lot-view geometry in a 0..1000 frame, an option part only; validated by validDrawing in core.ts, an invalid entry is dropped whole) joins the closed list. Dated note 2026-11-14 (MF-83, FE-41): the section kind summary and the part kind ref (a reference to a built option part, resolved by buildPage; `option` names the option section) are added to the closed lists. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2): the pending text available (\"Not yet available\", a value with no stored field) joins the closed pending list. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\", D-5): the section kind lot_size_entered (the after-entry line C2) is added to the closed kind list; nothing else changes (the page flags decide which sections are built, never the tree shape). Dated note 2026-12-08 (task-521, MF-126; RR-0867 item 3 \"3. scope - yes\", RR-0794 \"obviously the current one\" (draft v3); prior text kept): the brief pattern also admits a two-letter element id ([A-Z]{2}[.][0-9]+: RR.2 the This lot box, OS.1 the phone options sheet), after the task-522 widening for R+15 and B9.14.1; a summary ref part that names no option is a lot reference (resolved by buildPage from the lot_facts section).",
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["page", "sections"],
+@@ -24,7 +24,7 @@
+         "parts": { "type": "array", "items": { "$ref": "#/$defs/part" } }
+       }
+     },
+-    "brief": { "type": "string", "pattern": "^([A-H][0-9]+([.][0-9]+){0,2}|R[+][0-9]+)$" },
++    "brief": { "type": "string", "pattern": "^([A-H][0-9]+([.][0-9]+){0,2}|R[+][0-9]+|[A-Z]{2}[.][0-9]+)$" },
+     "part": {
+       "type": "object",
+       "additionalProperties": false,
+diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
+index f7f9bcea6d78effb46563d393301c9af33b3ffdf..7b5bb86d36d95b9a88b4e13254a33f945d9a080d 100644
+--- a/scripts/surfaces/_schema/report-presentation.json
++++ b/scripts/surfaces/_schema/report-presentation.json
+@@ -421,6 +421,10 @@
+     "summary.heading": "{count} options",
+     "summary.max": "Max build:",
+     "summary.not_evaluated": "Not yet estimated",
++    "summary.possibilities": "{count} Possibilities",
++    "summary.lot_h": "This lot",
++    "summary.lot_all": "All lot details",
++    "summary.close": "Close",
+     "lotview.above.label": "From above",
+     "lotview.side.label": "From the side",
+     "above.depth": "Depth",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index b4ea72981573f7acd27e299c133e1c981c88bad9..70625ae0497b0cedbccf028d25c4ba1b8f6eb2e3 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit. Dated note 2026-12-06 (task-503, MF-113; prior text kept; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; RR-0772 \"yes Question: shall Option 6 become\"; RR-0732 \"4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House.\"; RR-0794 \"obviously the current one\" and RR-0797 \"Go\", the approved draft v3 B-current.html:1105, :1176): option.o5.title \"Garden Suite + Detached House\" (capital H; prior \"Garden Suite + Detached house\"), option.o6.title \"Laneway Suite + Detached House\" (prior \"Laneway Suite\"), and side.walls \"Main wall height\" (prior \"Walls\"), the From the side label of the walls row Options 1 and 2 share. The landing sample keeps its own names (RR-0777 c). Dated note 2026-12-07 (task-518, MF-121; RR-0867 item 1; prior text kept): footer.copyright \"© MaxBLD\", the report footer's G4 copyright on the phone: the shared web footer's own words (SEARCH_CONTENT through pickFooterText, src/components/surfaces/web/footerNode.ts), and a test holds the two equal so they cannot drift. The City lot record words (F2.1) reuse the existing sheet.now; the Neighbourhood label reuses lot.neighbourhood. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0794, draft v3 B-current.html:1806 and :1812; RR-0867 item 3 Reading; open-questions.md:1087 \"Final: cost tile keeps its \"Cost to Build (estimate)\" label\"; prior text kept): row.front_setback \"Front setback\" is replaced by row.front_yard \"Front yard\" with row.estimated \"(estimated)\" after the value; row.buildable_width \"Buildable width\"; tile.cost.sub \"(estimate)\"; panel.size.ver \"Calculated {date} · by-law data version {version}\", filled by the producer (the footer.data_as_of form). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0794, draft v3 B-current.html:1810 and :1845, the fixed notes; RR-0867 item 3 Reading; prior text kept): the size sheet notes panel.note.front_estimated, panel.note.simple_box and panel.note.storeys (every shown Option 1 and 2), panel.note.narrowest (Option 2 when it shows a wall width) and panel.note.exception \"This lot is in zoning exception area x{number}; some of its rules may replace the base rules.\" (v3 wording, the default pending RR-0742 item 3; the producer fills {number}); panel.notes_h \"Notes ({count})\" and tile.size.count \"{count}\" (the bare number v3 draws on the chip), filled by the page build from the built parts (fill notes, fill details). Dated note 2026-12-08 (MF-122, task-519 C1; RR-0867 item 2, RR-0794 draft v3, RR-0655 item 2, RR-0657; prior text kept): the neighbours project cards add their texts after row.most_recent: the strip name nbr.region (the producer fills {label} with the option label), the decision words, the words Swipe (touch) and Scroll (pointer) of draft v3, the variance line forms nbr.var.allowed and nbr.var.asked (the producer fills {what} with the item target word), the arrow and its screen-reader word, the permit floor-area label, and one nbr.target.<target> word for each of the 22 targets of scripts/lib/coa-notices/target-map.json (content keys, for the walk). pending.classified has no user on the page after this card.",
++  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit. Dated note 2026-12-06 (task-503, MF-113; prior text kept; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; RR-0772 \"yes Question: shall Option 6 become\"; RR-0732 \"4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House.\"; RR-0794 \"obviously the current one\" and RR-0797 \"Go\", the approved draft v3 B-current.html:1105, :1176): option.o5.title \"Garden Suite + Detached House\" (capital H; prior \"Garden Suite + Detached house\"), option.o6.title \"Laneway Suite + Detached House\" (prior \"Laneway Suite\"), and side.walls \"Main wall height\" (prior \"Walls\"), the From the side label of the walls row Options 1 and 2 share. The landing sample keeps its own names (RR-0777 c). Dated note 2026-12-07 (task-518, MF-121; RR-0867 item 1; prior text kept): footer.copyright \"© MaxBLD\", the report footer's G4 copyright on the phone: the shared web footer's own words (SEARCH_CONTENT through pickFooterText, src/components/surfaces/web/footerNode.ts), and a test holds the two equal so they cannot drift. The City lot record words (F2.1) reuse the existing sheet.now; the Neighbourhood label reuses lot.neighbourhood. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0794, draft v3 B-current.html:1806 and :1812; RR-0867 item 3 Reading; open-questions.md:1087 \"Final: cost tile keeps its \"Cost to Build (estimate)\" label\"; prior text kept): row.front_setback \"Front setback\" is replaced by row.front_yard \"Front yard\" with row.estimated \"(estimated)\" after the value; row.buildable_width \"Buildable width\"; tile.cost.sub \"(estimate)\"; panel.size.ver \"Calculated {date} · by-law data version {version}\", filled by the producer (the footer.data_as_of form). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0794, draft v3 B-current.html:1810 and :1845, the fixed notes; RR-0867 item 3 Reading; prior text kept): the size sheet notes panel.note.front_estimated, panel.note.simple_box and panel.note.storeys (every shown Option 1 and 2), panel.note.narrowest (Option 2 when it shows a wall width) and panel.note.exception \"This lot is in zoning exception area x{number}; some of its rules may replace the base rules.\" (v3 wording, the default pending RR-0742 item 3; the producer fills {number}); panel.notes_h \"Notes ({count})\" and tile.size.count \"{count}\" (the bare number v3 draws on the chip), filled by the page build from the built parts (fill notes, fill details). Dated note 2026-12-08 (MF-122, task-519 C1; RR-0867 item 2, RR-0794 draft v3, RR-0655 item 2, RR-0657; prior text kept): the neighbours project cards add their texts after row.most_recent: the strip name nbr.region (the producer fills {label} with the option label), the decision words, the words Swipe (touch) and Scroll (pointer) of draft v3, the variance line forms nbr.var.allowed and nbr.var.asked (the producer fills {what} with the item target word), the arrow and its screen-reader word, the permit floor-area label, and one nbr.target.<target> word for each of the 22 targets of scripts/lib/coa-notices/target-map.json (content keys, for the walk). pending.classified has no user on the page after this card. Dated note 2026-12-08 (MF-126, task-521 C1; RR-0867 item 3, RR-0794: draft v3 B-current.html:1587 and :2082 \"8 Possibilities\", :1590 \"This lot\", :1594 \"All lot details\", :2084 \"Close\"; prior text kept): summary.possibilities \"{count} Possibilities\" (filled by the page build with the summary count, fill count), summary.lot_h \"This lot\", summary.lot_all \"All lot details\" and summary.close \"Close\", the This lot box on wide web and the phone options sheet.",
+   "texts": {
+     "page.title": "The Building Possibilities Report",
+     "spec.label": "By-law specifications",
+@@ -141,6 +141,10 @@
+     "summary.heading": "{count} options",
+     "summary.max": "Max build:",
+     "summary.not_evaluated": "Not yet estimated",
++    "summary.possibilities": "{count} Possibilities",
++    "summary.lot_h": "This lot",
++    "summary.lot_all": "All lot details",
++    "summary.close": "Close",
+     "lotview.above.label": "From above",
+     "lotview.side.label": "From the side",
+     "above.depth": "Depth",
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index fce8b04769e25578fbbba2dded619e9d32e04af6..750769794a23a43c315ef8869cfaecf38b16e024 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "634aaae1ee155dfc"
++    "inputs_sha256_16": "9f1795f6e099da49"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+diff --git a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+index 0d501e6d9b2d57c4dcde9f6bb658ff4554bf50ae..9c03ccaf3cdf01402bf0c37b722a0b41bf6d0ead 100644
+--- a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
++++ b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+@@ -11,6 +11,7 @@
+   "heart.marked": "Your favourite, {label}",
+   "heart.failed": "We couldn't save your favourite. Try again.",
+   "heart.unloaded": "Your saved choice could not be loaded.",
++  "options.hint": "Show all options",
+   "note.marker.0": "1.",
+   "note.marker.1": "2.",
+   "note.marker.2": "3.",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index c85c7ba72ec6e66fe0876647a886a327fb47dfee..17e497ad0711bc596f61165b82286ae6c657de4d 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -7546,11 +7546,11 @@
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
+-      "scripts/surfaces/_schema/report-presentation.json": "a4432d9c76f45115",
++      "scripts/surfaces/_schema/report-presentation.json": "6d7d35b183b10fb7",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "349144934eb5af3c",
+-      "scripts/surfaces/_schema/report-page.json": "4bc8b4084c7f0e04",
+-      "scripts/surfaces/_schema/report-page.schema.json": "5505454beea950e9"
++      "scripts/surfaces/_schema/report-v2.decl.json": "f0edcf471e0ae90a",
++      "scripts/surfaces/_schema/report-page.json": "1834eae84f553fe3",
++      "scripts/surfaces/_schema/report-page.schema.json": "c26b307892789d77"
+     }
+   }
+ }
+diff --git a/scripts/surfaces/report-page-capture.ts b/scripts/surfaces/report-page-capture.ts
+index 6c26bfa792f063993820b66e31e43eda4dfab369..6f1c58449c8ff40ef98e8ec4844901becacf59c4 100644
+--- a/scripts/surfaces/report-page-capture.ts
++++ b/scripts/surfaces/report-page-capture.ts
+@@ -115,6 +115,8 @@ export const applyIllustrative = (tree: Json, ill: Json): Json => {
+     if (x === lastOpt) out.push(...options.filter((o) => o.from !== undefined && !byId.has(o.id)).map(clone));
+   }
+   // The summary: one item per option section, in order, in the shape of the first sized item (label, title, max, value, unit).
++  // task-521 (MF-126; plan finding F7): the parts after the items (the This lot box and the phone options sheet: list.heading, lot.*, close) are dropped here on
++  // purpose: the landing sample draws neither the box nor the sheet, so its view and its option rows are unchanged.
+   const opts = out.filter((x) => x.kind === 'option');
+   const sections = out.map((x) => {
+     if (x.kind !== 'summary') return x;
+diff --git a/src/components/report/ReportPage.tsx b/src/components/report/ReportPage.tsx
+index 3a751c2a9993164576a93b5c8c05392382e60433..b6e627bc37498277714ffaa8dbd9dab440b0de28 100644
+--- a/src/components/report/ReportPage.tsx
++++ b/src/components/report/ReportPage.tsx
+@@ -354,6 +354,63 @@ const Option = ({ s, open, image, sheet, heart }: { s: PageSection; open: boolea
+   );
+ };
+ 
++// MF-83 (FE-41): the option ids of a summary, from the parts that name an option (a lot reference part names none). task-521 (MF-126; fe.31): ONE item markup,
++// drawn for the summary at the top and again in the This lot box, so the two lists read the same texts and link the same options.
++const itemIds = (s: PageSection): string[] => [...new Set(s.parts.flatMap((p) => (p.option ? [p.option] : [])))];
++const SummaryItem = ({ s, o }: { s: PageSection; o: string }): ReactElement => {
++  const at = (role: string): Part => s.parts.find((p) => p.option === o && p.role === role);
++  return (
++    <a href={`#${o}`} data-item={o} className="grid min-h-11 gap-[2px] rounded-xl border border-report-line bg-report-card px-4 py-3 text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber">
++      <T p={at('item.label')} as="span" className="text-[12px]/[16px] font-bold uppercase tracking-[.1em] text-report-option-label" />
++      <T p={at('item.title')} as="span" className="text-[16px]/[22px] font-semibold" />
++      <span className="text-[14px]/[20px] text-report-muted">
++        <T p={at('item.max')} />{at('item.max') ? ' ' : ''}<T p={at('item.value')} className="font-semibold text-report-ink tabular-nums" />{at('item.unit') ? ' ' : ''}<T p={at('item.unit')} />
++      </span>
++    </a>
++  );
++};
++
++// task-521 (MF-126; RR-0867 item 3, RR-0794: draft v3 B-current.html:270-278 and :1585-1595, the wide-web box): from 1100 px (68.75rem) a sticky box beside the
++// report column, drawn from the summary's own parts: the list heading and the eight option items (SummaryItem), then This lot (the lot reference parts, each
++// the text of About this lot's own part) and the All lot details link to that section. Hidden below 1100 px (one column, no box). The phone's close part is
++// not drawn on the web (the web has no options sheet).
++const RAIL_CHEVRON_PATH = 'M6 3l5 5-5 5';
++const RAIL_H = 'mb-2 mt-0 text-[12px]/[16px] font-semibold uppercase tracking-[.06em] text-report-soft';
++const Rail = ({ s, lotId }: { s: PageSection; lotId: string | undefined }): ReactElement | null => {
++  const head = one(s, 'list.heading');
++  if (!head) return null;
++  const vs = all(s, 'lot.value');
++  return (
++    <aside data-rail aria-labelledby="report-rail-t" className="hidden min-[68.75rem]:sticky min-[68.75rem]:top-6 min-[68.75rem]:grid min-[68.75rem]:max-h-[calc(100vh-48px)] min-[68.75rem]:gap-6 min-[68.75rem]:self-start min-[68.75rem]:overflow-auto min-[68.75rem]:rounded-[24px] min-[68.75rem]:bg-report-card min-[68.75rem]:p-6 min-[68.75rem]:shadow-report-card">
++      <nav aria-labelledby="report-rail-t">
++        <T p={head} as="h2" id="report-rail-t" className={RAIL_H} />
++        <ol className="m-0 grid list-none gap-2 p-0">
++          {itemIds(s).map((o) => <li key={o}><SummaryItem s={s} o={o} /></li>)}
++        </ol>
++      </nav>
++      {one(s, 'lot.heading') ? (
++        <section aria-labelledby="report-rail-lot" className="border-t border-report-line pt-6">
++          <T p={one(s, 'lot.heading')} as="h2" id="report-rail-lot" className={RAIL_H} />
++          <dl className="m-0 grid">
++            {all(s, 'lot.label').map((l) => (
++              <div key={l.brief} className="flex flex-wrap justify-between gap-x-3 py-2">
++                <T p={l} as="dt" className="text-[14px]/[20px] text-report-muted" />
++                <dd className="m-0 text-[14px]/[20px] font-semibold text-report-ink"><Line ps={vs.filter(ofRow(l))} /></dd>
++              </div>
++            ))}
++          </dl>
++          {one(s, 'lot.all') && lotId ? (
++            <a href={`#${lotId}`} data-rail-link className="inline-flex min-h-11 items-center gap-1 text-[14px]/[20px] font-semibold text-report-ink no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber">
++              <T p={one(s, 'lot.all')} />
++              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={RAIL_CHEVRON_PATH} /></svg>
++            </a>
++          ) : null}
++        </section>
++      ) : null}
++    </aside>
++  );
++};
++
+ const H2 = ({ p, id }: { p: Part; id: string }): ReactElement => <T p={p} as="h2" id={id} className="mb-[10px] mt-0 text-[20px]/[26px] font-bold" />;
+ 
+ // MF-91 (SRCH.FOOTER, task-332; operator "this is a shared component", MORNING-DECISIONS.md:1066): the web report footer is the ONE shared footer tree
+@@ -398,31 +455,17 @@ const Section = ({ s, open, images, sheet, footer, heart }: { s: PageSection; op
+       return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em]" /></header>;
+     case 'address':
+       return <div data-section="address" className="-mt-4"><div className="text-[18px]/[24px] font-semibold"><Line ps={all(s, 'address')} /></div></div>;
+-    case 'summary': {
++    case 'summary':
+       // MF-83 (FE-41): options at a glance. Every text is a built part (a reference to the option's own part); an item is a route link to its option (FE-36).
+-      const ids = [...new Set(s.parts.flatMap((p) => (p.option ? [p.option] : [])))];
++      // task-521 (MF-126): the box parts (list.heading, lot.*, close) are drawn by the Rail, not here.
+       return (
+         <nav data-section="summary" aria-labelledby="report-sum-t" className="grid gap-2">
+           <T p={one(s, 'heading')} as="h2" id="report-sum-t" className="m-0 text-[17px]/[24px] font-semibold" />
+           <ol className="m-0 grid list-none gap-2 p-0">
+-            {ids.map((o) => {
+-              const at = (role: string): Part => s.parts.find((p) => p.option === o && p.role === role);
+-              return (
+-                <li key={o}>
+-                  <a href={`#${o}`} data-item={o} className="grid gap-[2px] rounded-xl border border-report-line bg-report-card px-4 py-3 text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber">
+-                    <T p={at('item.label')} as="span" className="text-[12px]/[16px] font-bold uppercase tracking-[.1em] text-report-option-label" />
+-                    <T p={at('item.title')} as="span" className="text-[16px]/[22px] font-semibold" />
+-                    <span className="text-[14px]/[20px] text-report-muted">
+-                      <T p={at('item.max')} />{at('item.max') ? ' ' : ''}<T p={at('item.value')} className="font-semibold text-report-ink tabular-nums" />{at('item.unit') ? ' ' : ''}<T p={at('item.unit')} />
+-                    </span>
+-                  </a>
+-                </li>
+-              );
+-            })}
++            {itemIds(s).map((o) => <li key={o}><SummaryItem s={s} o={o} /></li>)}
+           </ol>
+         </nav>
+       );
+-    }
+     case 'option':
+       return <Option s={s} open={open} image={s.scenario !== undefined ? images?.[s.scenario] : undefined} sheet={sheet} heart={heart} />;
+     case 'lot_size':
+@@ -466,7 +509,7 @@ const Section = ({ s, open, images, sheet, footer, heart }: { s: PageSection; op
+       // the row's value, joined by brief only (F2.1 is a sub-id of F2).
+       const ss = all(s, 'row.source');
+       return (
+-        <section data-section="lot_facts" aria-labelledby="report-lot">
++        <section data-section="lot_facts" id={s.id} aria-labelledby="report-lot">
+           <H2 p={one(s, 'heading')} id="report-lot" />
+           <div className="rounded-[14px] bg-report-card px-6 py-1">
+             {ls.map((l) => (
+@@ -533,10 +576,18 @@ export function ReportPage({ view, footer, heart }: { view: PageView; footer: Fo
+   pickFooterText(footer); // a missing footer string throws, never a blank (FE-18)
+   const open = view.layout.details === 'expanded';
+   const sheet = view.layout.details_view === 'sheet' && !open; // MF-83 (FE-43): the layout row decides; an expanded row prints every panel open
++  // task-521 (MF-126): with a summary that holds the box heading, from 1100 px the root grid gains the 320 px box column, 64 px from the 430 px report column
++  // (v3 :270 column-gap var(--s8)); every added class carries the min-[68.75rem]: prefix, so below 1100 px the root class string is today's.
++  const summary = view.sections.find((s) => s.kind === 'summary');
++  const rail = summary && one(summary, 'list.heading') ? summary : undefined;
++  const wide = rail ? ' min-[68.75rem]:max-w-[814px] min-[68.75rem]:grid-cols-[minmax(0,430px)_320px] min-[68.75rem]:gap-x-16' : '';
+   return (
+     <ReportPageToggles>
+-      <div data-report-page data-target={view.target} data-details={view.layout.details} className="mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink">
+-        {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} sheet={sheet} footer={footer} heart={heart} />)}
++      <div data-report-page data-target={view.target} data-details={view.layout.details} className={`mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink${wide}`}>
++        <div data-report-column className="grid min-w-0 gap-6">
++          {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} sheet={sheet} footer={footer} heart={heart} />)}
++        </div>
++        {rail ? <Rail s={rail} lotId={view.sections.find((s) => s.kind === 'lot_facts')?.id} /> : null}
+       </div>
+     </ReportPageToggles>
+   );
+diff --git a/src/components/report/ReportPageToggles.tsx b/src/components/report/ReportPageToggles.tsx
+index 5bcb91cc8b06ccddbbbe31b6a5d46788ea92a04c..d20f79d2542d7fae6127fd237f6174d93bed430c 100644
+--- a/src/components/report/ReportPageToggles.tsx
++++ b/src/components/report/ReportPageToggles.tsx
+@@ -21,7 +21,13 @@ const setPanel = (root: Element, btn: HTMLButtonElement, open: boolean): void =>
+ // MF-19 accessibility fold A12 (WCAG 2.4.3, 2.4.11): while the sheet is open every sibling of the dialog is inert (on top of the native modal, and
+ // the only containment where showModal is missing), and on ANY close (Cancel, Escape, the backdrop, the dialog's own close) inert is lifted and
+ // focus returns to the Add lot size button.
+-const siblingsOf = (dlg: HTMLDialogElement): Element[] => [...(dlg.parentElement?.children ?? [])].filter((e) => e !== dlg);
++// task-521 (MF-126): the sections sit in an inner column beside the This lot box, so the siblings are taken at every level from the dialog up to the
++// data-report-page root (the box is a sibling of the column, and is inert too); prior form: the dialog's own siblings only.
++const siblingsOf = (dlg: HTMLDialogElement): Element[] => {
++  const out: Element[] = [];
++  for (let el: Element = dlg; el.parentElement && !el.hasAttribute('data-report-page'); el = el.parentElement) out.push(...[...el.parentElement.children].filter((e) => e !== el));
++  return out;
++};
+ const restore = (root: Element, dlg: HTMLDialogElement): void => {
+   for (const s of siblingsOf(dlg)) s.removeAttribute('inert');
+   (root.querySelector(`[data-toggle="sheet"][aria-controls="${dlg.id}"]`) as HTMLElement | null)?.focus();
+diff --git a/src/lib/surfaces/report/core.ts b/src/lib/surfaces/report/core.ts
+index 01a69c051dacb233ba0216712f8aea11f8443cc4..65fd84aeb57b8c0cee7d90386f3407fcaf448d0f 100644
+--- a/src/lib/surfaces/report/core.ts
++++ b/src/lib/surfaces/report/core.ts
+@@ -574,6 +574,17 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
+       const base = { role: p.role, brief: p.brief };
+       // MF-83 (FE-41): a summary part names its option and may be a reference to that option's built part (resolved below, after the options are built).
+       if (p.option !== undefined && s.kind !== 'summary') out.push(`RR-PAGE ${at}: option is only for a summary part`);
++      // task-521 (MF-126; FE-41 and FE-18 dated note 2026-12-08; RR-0867 item 3, RR-0794: draft v3 B-current.html:1591 the This lot rows): a table part with
++      // from is a reference to a part of the lot_facts section named by from, found by its role (ref) and its own element id (brief); it is built as a plain ref
++      // part (no option, no new key: the lookup route's strict page schema) and its text is filled below from that BUILT part, never copied (FE-18).
++      if (p.from !== undefined) {
++        const src = (T.sections as Json[]).find((x) => x.id === p.from);
++        if (s.kind !== 'summary') out.push(`RR-PAGE ${at}: a from part is only in a summary section`);
++        if (!src || src.kind !== 'lot_facts') out.push(`RR-PAGE ${at}: from ${String(p.from)} is not a lot_facts section id`);
++        else if (!(Array.isArray(T.kinds?.lot_facts) && T.kinds.lot_facts.includes(p.ref))) out.push(`RR-PAGE ${at}: ref ${String(p.ref)} is not a role of the lot_facts kind`);
++        if (p.option !== undefined) out.push(`RR-PAGE ${at}: a from part names no option`);
++        return { ...base, kind: 'ref', ref: p.ref, text: '' };
++      }
+       if (p.ref !== undefined) {
+         if (s.kind !== 'summary') out.push(`RR-PAGE ${at}: a ref part is only in a summary section`);
+         if (typeof p.option !== 'string' || !(T.sections as Json[]).some((x) => x.id === p.option && x.kind === 'option')) out.push(`RR-PAGE ${at}: a ref part names an option section id`);
+@@ -667,6 +678,15 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
+     const parts: Json[] = [];
+     (x.parts as Json[]).forEach((p) => {
+       const spec = (tp.find((q) => q.role === p.role && q.option === p.option) ?? {}) as Json;
++      // task-521 (MF-126): a lot ref takes the text of the ONE built part of its lot_facts section whose role is its ref and whose element id is its own
++      // (a null lot value is that part's own dash); none or two is a defect.
++      if (p.kind === 'ref' && p.option === undefined) {
++        const from = (tp.find((q) => q.role === p.role && q.brief === p.brief && q.from !== undefined) ?? {}) as Json;
++        const lot = built.find(([q]) => q.id === from.from)?.[1];
++        const hits = ((lot?.parts ?? []) as Json[]).filter((q) => q.role === p.ref && q.brief === p.brief);
++        if (hits.length === 1) parts.push({ ...p, text: hits[0]?.text }); else out.push(`RR-PAGE ${String(t.id)}.${String(p.role)}: ${hits.length} built ${String(p.ref)} parts with element id ${String(p.brief)} in ${String(from.from)} (one is required)`);
++        return;
++      }
+       if (p.option === undefined) { parts.push(spec.fill === 'count' ? { ...p, text: String(p.text).replace('{count}', String(count)) } : p); return; }
+       const o = drawn.get(p.option);
+       if (!o) return;
+@@ -712,6 +732,19 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
+   return { page: T.layout, sections: ordered };
+ };
+ 
++// task-521 (MF-126): the ref rule of assertPage. A ref is only in a summary section and names its ref; an item. ref names its option; a lot. ref names no
++// option and shows the text of the one lot_facts part with its role (ref) and its element id (brief), so a copied or stale value is refused (FE-18).
++const refProblem = (s: Json, p: Json, lotParts: Json[]): boolean => {
++  if (s?.kind !== 'summary' || typeof p.ref !== 'string') return true;
++  const role = String(p.role);
++  if (role.startsWith('item.')) return typeof p.option !== 'string';
++  if (role.startsWith('lot.')) {
++    const hits = lotParts.filter((q) => q?.role === p.ref && q?.brief === p.brief);
++    return p.option !== undefined || hits.length !== 1 || hits[0]?.text !== p.text;
++  }
++  return typeof p.option !== 'string'; // any other ref role keeps the prior rule (names its option)
++};
++
+ // The throw: the page schema (AJV) plus what it cannot say. Accumulates, then throws once.
+ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
+   const out: string[] = [];
+@@ -734,6 +767,7 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
+     if (!FILLS.includes(p.fill)) out.push(`RR-PAGE ${at}: fill ${String(p.fill)} is not one of ${FILLS.join(', ')}`);
+     else if (p.content !== undefined && !String(texts[p.content] ?? '').includes('{count}')) out.push(`RR-CONTENT ${at}: the fill text ${String(p.content)} has no {count}`);
+   }
++  const lotParts = ((Array.isArray(tree?.sections) ? tree.sections : []) as Json[]).filter((x) => x?.kind === 'lot_facts').flatMap((x) => (Array.isArray(x.parts) ? x.parts : []) as Json[]);
+   for (const s of (Array.isArray(tree?.sections) ? tree.sections : []) as Json[]) {
+     const vocab: unknown = T.kinds?.[s?.kind];
+     if (s?.kind === AD_KIND_SECTION) {
+@@ -750,7 +784,8 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
+       const at = `${String(s?.id)}.${String(p?.role)}`;
+       if (Array.isArray(vocab) && !vocab.includes(p?.role)) out.push(`RR-PAGE ${at}: role not in the ${String(s?.kind)} vocabulary`);
+       if (p?.kind === 'value' && fields.filter((x) => x.name === p.field).length !== 1) out.push(`RR-FIELD ${String(p?.field)}: not one declared field (${at})`);
+-      if (p?.kind === 'ref' && (s?.kind !== 'summary' || typeof p.ref !== 'string' || typeof p.option !== 'string')) out.push(`RR-PAGE ${at}: a ref part is only in a summary section and names its option and role (FE-41)`);
++      // task-521 (MF-126; prior text: 'a ref part is only in a summary section and names its option and role (FE-41)').
++      if (p?.kind === 'ref' && refProblem(s, p, lotParts)) out.push(`RR-PAGE ${at}: a ref part is only in a summary section and names its ref; an item. ref names its option; a lot. ref names no option and its text equals the text of the one part of the lot_facts section whose role is its ref and whose element id is its own (FE-41, FE-18)`);
+       if (p?.kind === 'drawing' && s?.kind !== 'option') out.push(`RR-PAGE ${at}: a drawing part is only in an option section (FE-42)`);
+       if (p?.kind === 'drawing' && !validDrawing(p.drawing, T.drawing)) out.push(`RR-PAGE ${at}: drawing geometry is not valid (FE-42)`);
+       if (p?.kind === 'pending' && !pend.has(p.text)) out.push(`RR-CONTENT ${at}: a pending part shows only a ruled pending text (Q-G4 a)`);
+diff --git a/src/tests/report-schema.logic.test.ts b/src/tests/report-schema.logic.test.ts
+index 3bd246eaf207d431ad86790945113ed7a813316c..ceb800c557f3bbfb74974fdeceacc605ef253aee 100644
+--- a/src/tests/report-schema.logic.test.ts
++++ b/src/tests/report-schema.logic.test.ts
+@@ -295,12 +295,15 @@ describe('E-GAP the Report gaps by section table', () => {
+   // NO TASK (4 rows); prior pin: 129 gaps, 80 with a task, 49 NO TASK, 6 retirements, 23 not a gap over 158 rows.
+   // task-519 (MF-122 C1, dated 2026-12-08): the six task-519 rows are closed (o1 Swipe and projects, the o2 pointer B16, the o2, o3 and o4 Project strip owed
+   // entries); prior pin: 125 gaps, 74 with a task, 51 NO TASK, 6 retirements, 23 not a gap over 154 rows.
+-  it('the schema page holds the section, its count line and 148 rows; the face Sides rows read task-520 and no row reads task-518 or task-519', () => {
++  // task-521 (MF-126 C1, dated 2026-12-08): the summary owed entries RR.2 (This lot box) and OS.1 (Phone options sheet) are closed (2 rows); prior pin: 119 gaps,
++  // 68 with a task, 51 NO TASK, 6 retirements, 23 not a gap over 148 rows.
++  it('the schema page holds the section, its count line and 146 rows; the face Sides rows read task-520 and no row reads task-518, task-519 or task-521', () => {
+     const text = page();
+     expect(text).toContain('## Report gaps by section');
+-    expect(text).toContain('119 gaps, 68 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 148 rows.');
++    expect(text).toContain('117 gaps, 66 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 146 rows.');
+     const rows = gapRows(text);
+-    expect(rows).toHaveLength(148);
++    expect(rows).toHaveLength(146);
++    expect(rows.filter((r) => r.includes('task-521') || r.includes('| This lot box |') || r.includes('| Phone options sheet |'))).toEqual([]);
+     expect(rows.filter((r) => r.includes('task-519'))).toEqual([]);
+     expect(rows.filter((r) => /^\| o[12] \| Sides \|/.test(r))).toEqual([expect.stringMatching(/\| task-520 \|$/), expect.stringMatching(/\| task-520 \|$/)]);
+     expect(rows.filter((r) => r.includes('| Neighbourhood |') || r.includes('| City lot record |') || r.includes('| G4 copyright |'))).toEqual([]);
+diff --git a/src/tests/surfaces/report-colours.logic.test.ts b/src/tests/surfaces/report-colours.logic.test.ts
+index 4194c6ea20e0f51c78ac5160b414044309d82df0..f155ee8ace8a90d4b637a0a680a25fc367b78275 100644
+--- a/src/tests/surfaces/report-colours.logic.test.ts
++++ b/src/tests/surfaces/report-colours.logic.test.ts
+@@ -89,7 +89,9 @@ describe('MF-83 1b the Daylight B report colours (D-1 a, "the same result")', ()
+     const css = read('src/app/globals.css');
+     expect(/--shadow-report-card:\s*([^;]+);/.exec(css)?.[1]).toBe('0 1px 2px rgba(70,50,20,.05), 0 10px 28px -6px rgba(70,50,20,.10), 0 28px 60px -24px rgba(70,50,20,.14)');
+     const w = read('src/components/report/ReportPage.tsx');
+-    expect(w.split('shadow-report-card').length - 1).toBe(2);
++    // task-521 (MF-126, dated 2026-12-08; v3 :272 the box carries --sh-2): + the This lot box (aside data-rail, from 1100 px), 2 -> 3; prior pin 2.
++    expect(w.split('shadow-report-card').length - 1).toBe(3);
++    expect(/data-rail[^\n]*shadow-report-card/.test(w)).toBe(true);
+     expect(/data-section="option"[^\n]*shadow-report-card/.test(w)).toBe(true);
+     expect(/data-section="lot_size"[^\n]*shadow-report-card/.test(w)).toBe(true);
+     const tw = read('mobile/tailwind.config.js');
+diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
+index 635b86fea45027eb879f36562437eb80c506c44e..9245ac3cae4e91db36b51cf657ea20379826eae5 100644
+--- a/src/tests/surfaces/report-page.logic.test.ts
++++ b/src/tests/surfaces/report-page.logic.test.ts
+@@ -163,11 +163,13 @@ describe('TG2 task-345: every task a tag names has a card on the board', () => {
+ // o2 11 -> 8; prior pin: { summary: 3, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 74 entries.
+ // task-519 (MF-122 C1, dated 2026-12-08): the B15 owed entries (Project strip) of o2, o3 and o4 are closed (the strip parts), so 68 -> 65, o2 8 -> 7, o3 15 -> 14,
+ // o4 15 -> 14; prior pin: { summary: 3, options: 1, o1: 7, o2: 8, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 68 entries.
+-describe('TG4 task-345: the 65 owed entries by section', () => {
+-  const PINNED = { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
+-  it('the owed list holds 65 entries, pinned by section', () => {
++// task-521 (MF-126 C1, dated 2026-12-08): the RR.2 (This lot box) and OS.1 (Phone options sheet) owed entries of the summary are closed (the box and sheet
++// parts), so 65 -> 63, summary 3 -> 1; prior pin: { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 65 entries.
++describe('TG4 task-345: the 63 owed entries by section', () => {
++  const PINNED = { summary: 1, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
++  it('the owed list holds 63 entries, pinned by section', () => {
+     expect(owedBySection(table())).toEqual(PINNED);
+-    expect((table().owed as Json[]).length).toBe(65);
++    expect((table().owed as Json[]).length).toBe(63);
+   });
+   it('dropping one owed entry breaks the pin', () => {
+     const t = clone(table());
+@@ -1285,3 +1287,92 @@ describe('T5 task-519 the project strip on Options 1 to 4', () => {
+     }
+   });
+ });
++
++// task-521 (MF-126; RR-0867 item 3 "3. scope - yes", RR-0794 "obviously the current one": draft v3 B-current.html:1585-1595 the This lot box, :2079-2085 the
++// phone options sheet; FE-41 and FE-18 dated note 2026-12-08): the summary's box and sheet parts. The lot rows are references to About this lot's BUILT parts
++// (role and element id), never copies; the list heading counts the drawn options as the summary heading does.
++describe('task-521 the This lot box and the phone options sheet parts', () => {
++  const sum = (resp: Json, ctx = reportCtx): Json => (buildPage(resp, ctx).sections as Json[]).find((x) => x.kind === 'summary') as Json;
++  const lotOf = (resp: Json): Json => (buildPage(resp, reportCtx).sections as Json[]).find((x) => x.kind === 'lot_facts') as Json;
++  const withPage = (page: Json): typeof reportCtx => ({ ...reportCtx, page }) as typeof reportCtx;
++  const T = (): Json => clone(reportCtx.page as Json);
++  const summaryOf = (t: Json): Json[] => ((t.sections as Json[]).find((x) => x.id === 'summary') as Json).parts as Json[];
++  const BOX = [['lot.label', 'F2'], ['lot.value', 'F2'], ['lot.label', 'F3'], ['lot.value', 'F3.1'], ['lot.value', 'F3.2'], ['lot.value', 'F3.3'], ['lot.label', 'F4'], ['lot.value', 'F4']];
++  const lotRole = (r: string): string => (r === 'lot.label' ? 'row.label' : 'row.value');
++  it('the table: after the eight option items, list.heading, lot.heading, the eight lot refs, lot.all and close, with their element ids; the vocabulary has the six roles', () => {
++    const ps = summaryOf(table());
++    const tail = ps.slice(ps.findIndex((p) => p.role === 'list.heading'));
++    expect(tail.map((p) => [p.role, p.brief])).toEqual([['list.heading', 'RR.2'], ['lot.heading', 'RR.2'], ...BOX, ['lot.all', 'RR.2'], ['close', 'OS.1']]);
++    for (const p of tail.filter((x) => x.from !== undefined)) expect([p.from, p.ref, p.option, p.field, p.content]).toEqual(['lot', lotRole(p.role), undefined, undefined, undefined]);
++    expect((table().kinds as Json).summary).toEqual(expect.arrayContaining(['list.heading', 'lot.heading', 'lot.label', 'lot.value', 'lot.all', 'close']));
++  });
++  it('the box parts are refs to the lot section built F2, F3, F3.1 to F3.3 and F4 parts, with equal text, on every target', () => {
++    for (const t of TARGETS as string[]) {
++      const tree = golden(t).rendered_tree as Json;
++      const s = (tree.sections as Json[]).find((x) => x.kind === 'summary') as Json;
++      const lot = (tree.sections as Json[]).find((x) => x.kind === 'lot_facts') as Json;
++      const refs = (s.parts as Json[]).filter((p) => p.role.startsWith('lot.') && p.kind === 'ref');
++      expect(refs.map((p) => [p.role, p.brief]), t).toEqual(BOX);
++      for (const p of refs) {
++        const src = (lot.parts as Json[]).filter((q) => q.role === p.ref && q.brief === p.brief);
++        expect([src.length, p.text, Object.keys(p).sort()], `${t} ${p.brief}`).toEqual([1, src[0]?.text, ['brief', 'kind', 'ref', 'role', 'text']]);
++      }
++    }
++  });
++  it('"8 Possibilities", and "7 Possibilities" with o2 hidden; the hidden option is in neither list nor the count', () => {
++    const heading = (s: Json): string => (s.parts as Json[]).find((p) => p.role === 'list.heading')?.text;
++    expect(heading(sum(response()))).toBe('8 Possibilities');
++    const h = sum({ ...response(), hidden: ['o2'] });
++    expect(heading(h)).toBe('7 Possibilities');
++    expect((h.parts as Json[]).some((p) => p.option === 'o2')).toBe(false);
++  });
++  it('a lot with no stored lot size, frontage, depth or zone builds the dash for each box lot part, equal to About this lot', () => {
++    const r = clone(response());
++    for (const k of ['lot.size', 'lot.frontage', 'lot.depth', 'lot.zone.value']) r.values[k] = null;
++    const dash = String(reportCtx.content.states.null_value);
++    const s = sum(r);
++    const lot = lotOf(r);
++    const vals = (s.parts as Json[]).filter((p) => p.role === 'lot.value');
++    expect(vals.filter((p) => p.brief !== 'F3.2').map((p) => p.text)).toEqual([dash, dash, dash, dash]);
++    for (const p of vals) expect(p.text).toBe((lot.parts as Json[]).find((q) => q.role === 'row.value' && q.brief === p.brief)?.text);
++  });
++  it('RED (planted): a lot ref whose text differs is refused by assertPage', () => {
++    const tree = buildPage(response(), reportCtx);
++    const s = (tree.sections as Json[]).find((x) => x.kind === 'summary') as Json;
++    (s.parts as Json[]).find((p) => p.role === 'lot.value' && p.brief === 'F2')!.text = '9,999 sq ft';
++    expect(has(problemsOf(() => assertPage(tree, reportCtx)), 'RR-PAGE summary.lot.value: a ref part is only in a summary section and names its ref')).toBe(true);
++    expect(problemsOf(() => assertPage(buildPage(response(), reportCtx), reportCtx))).toEqual([]);
++  });
++  it('RED (planted): a lot ref naming an element id the lot section lacks is refused', () => {
++    const t = T();
++    summaryOf(t).find((p) => p.role === 'lot.value' && p.brief === 'F4')!.brief = 'F6.9';
++    expect(has(problemsOf(() => buildPage(response(), withPage(t))), 'RR-PAGE summary.lot.value: 0 built row.value parts')).toBe(true);
++  });
++  it('RED (planted): a from outside the summary, a from that is not the lot_facts section, a ref that is not a lot_facts role, and a lot ref with an option are refused', () => {
++    const t1 = T();
++    ((t1.sections as Json[]).find((x) => x.id === 'legal') as Json).parts.push({ role: 'line', brief: 'F2', from: 'lot', ref: 'row.value' });
++    expect(has(problemsOf(() => buildPage(response(), withPage(t1))), 'RR-PAGE legal.line: a from part is only in a summary section')).toBe(true);
++    const t2 = T();
++    summaryOf(t2).find((p) => p.role === 'lot.label')!.from = 'o1';
++    expect(has(problemsOf(() => buildPage(response(), withPage(t2))), 'RR-PAGE summary.lot.label: from o1 is not a lot_facts section id')).toBe(true);
++    const t3 = T();
++    summaryOf(t3).find((p) => p.role === 'lot.label')!.ref = 'size.value';
++    expect(has(problemsOf(() => buildPage(response(), withPage(t3))), 'RR-PAGE summary.lot.label: ref size.value is not a role of the lot_facts kind')).toBe(true);
++    const t4 = T();
++    summaryOf(t4).find((p) => p.role === 'lot.label')!.option = 'o1';
++    expect(has(problemsOf(() => buildPage(response(), withPage(t4))), 'RR-PAGE summary.lot.label: a from part names no option')).toBe(true);
++  });
++  it('RED (planted, kept): an item. ref with no option is refused by assertPage', () => {
++    const tree = buildPage(response(), reportCtx);
++    const s = (tree.sections as Json[]).find((x) => x.kind === 'summary') as Json;
++    delete (s.parts as Json[]).find((p) => p.role === 'item.title')!.option;
++    expect(has(problemsOf(() => assertPage(tree, reportCtx)), 'RR-PAGE summary.item.title: a ref part is only in a summary section')).toBe(true);
++  });
++  it('the widened brief pattern: RR.2 and OS.1 pass; RR, R.2 and RRR.2 fail', () => {
++    const ok = (b: string): boolean => new RegExp((reportCtx as unknown as { pageSchema: Json }).pageSchema.$defs.brief.pattern).test(b);
++    expect(['RR.2', 'OS.1', 'RR', 'R.2', 'RRR.2'].map(ok)).toEqual([true, true, false, false, false]);
++  });
++  it('no waiting part or owed entry of the page table reads task-521 (the twin of the task-518 case)', () => {
++    expect([...waiting(table()), ...(table().owed as Json[])].filter((x) => String(x.task ?? '').includes('task-521')).map((x) => x.brief)).toEqual([]);
++  });
++});
+

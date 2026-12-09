@@ -1,0 +1,688 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:709fc1a8171f857cecaef4a28e582c279816f9090bc68f803693793a8fc1094d part 1 of 1 chunk 1 of 3
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-v2-schema.md","docs/reports/panels/MF-126.json","docs/reports/red-evidence/MF-126/summary-box-red.txt","docs/specs/02-web-admin/135_mcfrontend_decisions_register.md","docs/specs/02-web-admin/136_mcfrontend_handbook.md","mobile/__tests__/reportPage.behaviour.test.tsx","mobile/__tests__/reportScreens.golden.test.ts","mobile/src/components/surfaces/BuildAnimation.tsx","mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/components/surfaces/ReportPageHost.tsx","mobile/src/components/surfaces/SurfaceRenderer.tsx","mobile/src/constants/reportPage.ts","mobile/src/generated/surfaces/mobile_parcel_detail.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index d80d357001be8de026e3db49d9a9f25787ca2eea..7904e19815fe0f8f093be3c4a1d6370cb3485a74 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -41,13 +41,11 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ 
+ > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
+ 
+-119 gaps, 68 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 148 rows.
++117 gaps, 66 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 146 rows.
+ 
+ | Section | Element | Waiting on | Task |
+ |---|---|---|---|
+ | summary | Tile pictures | Tile pictures: the small picture on each option tile of the summary; no tile picture is stored or served yet (hand-walked against draft v3) | task-485 |
+-| summary | This lot box | This lot box: the right-hand box with Lot size, Frontage × depth, Zone and All lot details; the parcels columns are stored (lot_size_sqm, frontage_m, depth_m, zoning_zn_string) and the box is not in the page table (hand-walked) | task-521 |
+-| summary | Phone options sheet | Phone options sheet: the 8 Possibilities sheet with Close on the phone; not in the page table (hand-walked) | task-521 |
+ | options | picture and its caption | picture and its caption: the reused MF-38 figure (src/components/report/ReportView.tsx Picture) inside the option picture box, caption in report-soft (operator 2026-11-11 "y to all as built", MF-38 ruling; WCAG 2.1 SC 1.4.3). The image item is the declared field card_image (content:illustrations; caption from content.illustrations.caption_default "Illustrative — not this lot", which replaces the v21 "Illustration" chip and closes brief v4 open item 5) with a URL from the server read that signs image URLs (MF-44 / MF-22), owed; until then the ruled empty state: no figure and no caption (MF-38: empty is nothing) | task-485, task-502 |
+ | o1 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-520 |
+ | o1 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (not a gap: v3 draws no such row) |
+diff --git a/docs/reports/panels/MF-126.json b/docs/reports/panels/MF-126.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..364d305e57f6a614b6debd54cc993ab82b241ea9
+--- /dev/null
++++ b/docs/reports/panels/MF-126.json
+@@ -0,0 +1,33 @@
++{
++  "task": "MF-126",
++  "item": "task-521 (card M, the summary section; RR-0864, RR-0871 reading): the This lot box on wide web (from 1100 px: 8 Possibilities with the option rows, This lot with Lot size, Frontage × depth and Zone as references to About this lot's built parts, All lot details) and the phone options sheet (the bar address opens 8 Possibilities with Close; swipe, backdrop and Android Back close it).",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-08",
++  "head": "prereg-MF-126-1 (round 264) in commit 0 (c177536af, records only); the page table, core, renderers, goldens and the phone sheet in the work commit C1",
++  "cards": [
++    "Operator, verbatim (RR-0864, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4589): \"If we need multipl cards - let's build it by section - summary, lot information, section 1 etc.\"",
++    "Operator, verbatim (RR-0867, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4599): \"3. scope - yes\"",
++    "Operator, verbatim (RR-0794, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4171): \"obviously the current one\" (the approved design is draft v3).",
++    "Operator, verbatim (RR-0922, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4782): \"2y\" (the phone icon table gains the down chevron, task-521 Question 1).",
++    "Operator, verbatim (RR-0975, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5160): \"1 y 2y\" (web tests red by reading plus their in-memory plants; the output review in three parts, once, this card only)."
++  ],
++  "plan": "The task-521 Implementation Plan (PLAN-521-v4, the fold of plan review round 1 and the objection rulings E1, E2, E4, E5, E8), reviewed by the repo review tool on docs/reports/reviews/task-521/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-521/GROUNDER-PLAN.md; the red route ruled by the route grounder Sonnet-Route-R521.",
++  "output": "OUTPUT review owed at the lane output stage, after the full station suite (RR-0751): the code-review lens on the whole task diff in three parts (RR-0975 item 2), filed in docs/reports/lanes/2026-12-08/mcreport521/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "route grounder Sonnet-Route-R521 (the red route and the chevron mapping)",
++    "DeepSeek output lens set (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "Option thumbnails in the box and the sheet wait for A4 (task-485)",
++    "the web shell (address bar, top bar, tab bar) and a web options sheet have no gap row and no card (plan section 6)"
++  ],
++  "notes": [
++    "Dated note 2026-12-08 (task-521 work commit; FE-41 and FE-18 dated note): a summary part with from (the lot_facts section id) and ref (row.label or row.value) is a lot reference: buildPage fills its text from the one built About this lot part with that role and its own element id, and assertPage refuses a lot reference whose text differs. No new id, no new response key, no new field."
++  ]
++}
+diff --git a/docs/reports/red-evidence/MF-126/summary-box-red.txt b/docs/reports/red-evidence/MF-126/summary-box-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..8af8906b186cba1b126168e769faa55b669eae7b
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-126/summary-box-red.txt
+@@ -0,0 +1,57 @@
++task-521 (MF-126) red evidence: RED BY READING, NOT RUN. Lane mcreport521, 2026-12-08. HEAD read = c177536af (commit 0; every code path below is as at launch 430df22e1).
++No refused commit was taken. The lane wrote the C1 code and the test changes together before taking red evidence. The web red step (HEAD copies of the changed non-test files, the tests staged alone, a refused commit) and the phone red run (npx jest from mobile/) were each denied by the permission classifier (reasons: Destructive or Unwanted Actions; Undermining Oversight) and were not retried or reached another way. A tests-only commit now would run green (the pre-commit related run reads the working tree that holds the code), so it was not made.
++Form of each entry: file :: test name :: assertion :: the HEAD line it fails against (git show c177536af:<path>) :: verdict. Green: the pre-commit related run of the C1 commit (web) and the station run on C1 (web and phone).
++
++== Tests that are red by reading ==
++src/tests/surfaces/report-page.logic.test.ts
++1. TG4 task-345: the 63 owed entries by section :: owedBySection equals { summary: 1, ... } and 63 entries :: scripts/surfaces/_schema/report-page.json:94 "brief": "RR.2" and :100 "brief": "OS.1" (both section summary, so summary 3 and 65 entries) :: RED BY READING, not run.
++2. task-521 ... the table: after the eight option items, list.heading, ... :: the summary tail equals list.heading, lot.heading, the eight lot refs, lot.all, close :: report-page.json:611 "summary": [ (kinds.summary holds the six item roles only; the summary section's parts end at the o8 items, no list.heading) :: RED BY READING, not run.
++3. the box parts are refs to the lot section built F2, F3, F3.1 to F3.3 and F4 parts ... on every target :: the summary's lot. ref parts equal BOX :: src/tests/fixtures/report-page/v21.web.json at c177536af holds no list.heading or lot. part (grep count 0), from report-page.json:611 :: RED BY READING, not run.
++4. "8 Possibilities", and "7 Possibilities" with o2 hidden ... :: the list.heading text :: report-page.json:611 (no list.heading part; no page text summary.possibilities in page-text.json) :: RED BY READING, not run.
++5. a lot with no stored lot size, frontage, depth or zone builds the dash for each box lot part :: four dashes :: report-page.json:611 (no lot.value part, so the list is empty) :: RED BY READING, not run.
++6. the widened brief pattern: RR.2 and OS.1 pass; RR, R.2 and RRR.2 fail :: [true, true, false, false, false] :: scripts/surfaces/_schema/report-page.schema.json:27 "pattern": "^([A-H][0-9]+([.][0-9]+){0,2}|R[+][0-9]+)$" (refuses RR.2 and OS.1) :: RED BY READING, not run.
++7. no waiting part or owed entry of the page table reads task-521 :: [] :: report-page.json:96 and :102 "task": "task-521" :: RED BY READING, not run.
++(The three plant tests 8 to 10 below are also red at HEAD: their find of a lot.value or lot.label part returns undefined at report-page.json:611, so the property write throws.)
++src/tests/surfaces/report-page.ui.test.tsx
++11. task-521 the This lot box: the box (data-rail, no data-section) shows the heading, eight links and the three lot rows :: aside[data-rail] exists :: src/components/report/ReportPage.tsx:538 the root draws only the sections (no data-rail anywhere in the file, grep count 0) :: RED BY READING, not run.
++12. the box rows have the same text and href as the summary items :: eight box links :: ReportPage.tsx:538 (no box) :: RED BY READING, not run.
++13. All lot details points at #lot, the lot_facts section :: the link and #lot :: ReportPage.tsx:538 (no box) and :469 the lot_facts section has no id :: RED BY READING, not run.
++14. the class strings: hidden and min-[68.75rem]: :: rail and root classes :: ReportPage.tsx:538 (no rail; the root has no min-[68.75rem]: class) :: RED BY READING, not run.
++15. 375 px and 900 px: the root class string without the min-[68.75rem]: classes is today's; the box hidden; the column unchanged :: reads the rail and [data-report-column] :: ReportPage.tsx:538 (neither element exists, so .className throws) :: RED BY READING, not run.
++16. every box link is min-h-11 :: nine links :: ReportPage.tsx:538 (no box) :: RED BY READING, not run.
++17. a lot value with nothing stored shows the dash in the box :: the summary's lot.value F4 text equals About this lot's :: report-page.json:611 (no lot.value part: undefined) :: RED BY READING, not run.
++src/tests/surfaces/report-sheet-a11y.ui.test.tsx
++18. task-521 the This lot box is inert while the Add lot size sheet is open :: the rail gets inert, Cancel lifts it :: ReportPage.tsx:538 (no rail: querySelectorAll on null throws); also src/components/report/ReportPageToggles.tsx:24 siblingsOf takes the dialog's own siblings only :: RED BY READING, not run.
++src/tests/surfaces/report-colours.logic.test.ts
++19. the card shadow is one named key ... :: shadow-report-card occurs 3 times in ReportPage.tsx and a data-rail line carries it :: ReportPage.tsx at c177536af holds it twice (grep count 2) and no data-rail :: RED BY READING, not run.
++src/tests/report-schema.logic.test.ts
++20. E-GAP: the schema page holds the section, its count line and 146 rows ... :: "117 gaps, 66 with a task ... over 146 rows." :: docs/reference/maxbld-report-v2-schema.md:44 "119 gaps, 68 with a task, ... over 148 rows." (rendered from report-page.json:94 and :100) :: RED BY READING, not run.
++src/tests/surfaces/surface-conformance.logic.test.ts
++21. MF-48 RED (in memory): the host list admits only its listed packages :: the expected list gains the BottomSheetScrollView line; the count is 6 :: mobile/src/components/surfaces/ReportPageHost.tsx:39 const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetBackdrop, BuildAnimation } (5 lines) :: RED BY READING, not run.
++mobile/__tests__/reportPage.behaviour.test.tsx (phone: outside the web pre-commit related run)
++22. each REPORT action calls its callback with exactly its arguments ... (+ open_options, close_options) :: buttons g and h call the two callbacks :: mobile/src/components/surfaces/SurfaceRenderer.tsx:183 case 'close_detail' is the last REPORT case; :187 the default throws "no case for action" :: RED BY READING, not run.
++23. task-521 the phone options sheet: the bar address is a button only on a drawn page ... :: report-options-open exists :: mobile/src/components/surfaces/ReportBinding.tsx:658 backProps(title, track) has no options argument; :666 the title is a plain Text :: RED BY READING, not run.
++24. Close, onClose ... each close it :: report-options-open and report-options :: ReportBinding.tsx:658 and :536 (reportProps returns no options) :: RED BY READING, not run.
++25. Android Back: closed, no listener; open, one listener ...; with a detail sheet open Back closes only the detail :: report-options-open :: ReportBinding.tsx:658 (no button to press) :: RED BY READING, not run.
++26. a null view clears the flag :: report-options-open :: ReportBinding.tsx:658 :: RED BY READING, not run.
++27. 375 px: numberOfLines 1 inside the button; Close and the bar button are 44 px; the 60 % cap :: report-options-open :: ReportBinding.tsx:658 :: RED BY READING, not run.
++28. the empty summary has no options tree and no Button in the bar :: reportProps(none).options is null :: ReportBinding.tsx:536 returns no options member (undefined, and toBeNull fails on undefined) :: RED BY READING, not run.
++29. the page tree never draws the box parts; the options tree draws the list heading, the items and Close :: refs over t.options :: ReportBinding.tsx:536 (t.options undefined; refs reads .children of undefined) :: RED BY READING, not run.
++mobile/__tests__/reportScreens.golden.test.ts (phone)
++30. T4: the REPORT layout rules hold ... :: mapping.mobile.REPORT ends with 'Icon' :: scripts/surfaces/_schema/bindings.json:83 "REPORT": [... "SvgXml"] :: RED BY READING, not run.
++31. task-521 the summary box parts on the phone: UNSHOWN.summary lists lot.heading, lot.label, lot.value and lot.all :: the four entries :: ReportBinding.tsx:66 UNSHOWN has no summary key (undefined) :: RED BY READING, not run.
++32. every page state builds an options tree whose refs resolve, and the page tree places no box part :: options not null :: ReportBinding.tsx:536 :: RED BY READING, not run.
++
++== Tests with their own in-memory RED plants (red by construction: each plant must be refused, and the unplanted case passes) ==
++8. report-page.logic: RED (planted): a lot ref whose text differs is refused by assertPage (and the built page passes assertPage).
++9. report-page.logic: RED (planted): a lot ref naming an element id the lot section lacks is refused (RR-PAGE summary.lot.value: 0 built row.value parts ...).
++10. report-page.logic: RED (planted): a from outside the summary, a from that is not the lot_facts section, a ref that is not a lot_facts role, and a lot ref with an option are refused.
++21. surface-conformance: MF-48 RED (in memory): the host list (the changed gorhom import refuses each listed host part, the BottomSheetScrollView line included).
++(The kept plant "RED (planted, kept): an item. ref with no option is refused by assertPage" is listed below: it is not red at HEAD.)
++
++== Changed or new tests that reading shows would PASS against the HEAD code (not red tests) ==
++A. report-page.logic: RED (planted, kept): an item. ref with no option is refused by assertPage :: the prefix 'RR-PAGE summary.item.title: a ref part is only in a summary section' is already on src/lib/surfaces/report/core.ts:753 at HEAD (the prior rule text). It locks that the reworded rule keeps refusing this case; it is a kept guard, not red.
++B. report-page.ui: sections render in the page-table order, and every part text is on the page (the one added line skips role close) :: at HEAD no part has role close, so the skip is inert; the test passes at HEAD and after.
++C. report-page.ui: a summary with no list.heading draws no box, and the root keeps today's class string :: at HEAD there is no box and the root class string is the TODAY_ROOT string (ReportPage.tsx:538), so it passes at HEAD; it guards the landing case (no list.heading) after the change.
++D. reportScreens.golden: T4, the 'back+options' case :: at HEAD backProps(true, null, true) ignores the third argument (ReportBinding.tsx:658), draws no Icon and no button, so the layout and text lists are [] and the test passes at HEAD; it guards the new button after the change.
++E. reportScreens.golden: the both() helper now adds the options tree (T1 totality, T4) :: at HEAD reportProps returns no options member, so both() is unchanged and those tests pass at HEAD; the options tree is checked after the change.
+diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+index eb77bf7e42fcf0fafa0474345c7b2313f63ed280..05c2195384e94c2e136520afeec0f331c81a4704 100644
+--- a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++++ b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+@@ -60,7 +60,7 @@
+ | FE-38 | Legacy values are neither sent nor shown on the live app (EI-D1). `/api/parcels/lookup` sends the legacy Spec 88 cost menu and the 12 cost scalars as null. It sends the legacy size headlines as null (keys kept for installed apps and declarations; `CONSUMER_WITHHELD_LEGACY_COLS`): `opt_aor_*`, `opt_coa_*`, `max_buildable_gfa_sqm`, `max_build_fsi`, `max_build_stories`, `coa_fsi`, `max_newbuild_coa_gfa_sqm`. The server goes first, so installed apps stop receiving them. The mobile parcel screen and the tracked-lots list then show none of them; a slot that must stay reads "Not yet evaluated" (FE-06, 126 §11a.3), never a number or $0. This is a stopgap: it does not discharge MB-37 or M-367. | 100 §2 items 2 and 4, §3.2, §4 sections 1-2 (suspended until MF-48 Stage B); 69a M-367 (R-1); the W-0 lock case 2 | D n/a (hand-coded screen until MF-48 Stage B), P pass (server lock + mobile behaviour locks, red first), F pass (smaller payload), S pass (one whitelist, server first), H pass (not_evaluated shown, never 0), E pass (installed and new apps alike) | Operator, verbatim (2026-11-12): "D all as recommended - please ensure this is addedd to the McFrontend decisions" (EI-D1 = plan D-1 (a), "Hide the legacy costs and legacy size headlines on the live app now, server first"). Record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"; plan `~/Buildo-scratch/mcbylaws/ENGINE-INPUTS-PLAN.md` v2 §4e, §8 R-1, §11 D-1. McBylaws queue MB-94 part (a). | RULED 2026-11-12, lock lands with the EI-D1 code commit (MB-94 part a; the FE-37 order: row first, then code). Lock: `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts` Dated note 2026-11-12 (M-246, prior text kept; MB-94 part (a); operator, verbatim: "1 b 2 a" (2026-11-12 ~10:46); record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, the "1 b 2 a" entry under "Lot views v9 (2026-11-12)"): the scope widens. A hit with no evaluated option is not counted against the monthly allowance (1 b). `max_buildable_footprint_sqm`, `envelope_constrained`, `envelope_constraint_reason` and `compStats.neighbourhoodCostPremium` are sent as null too, and the screen shows no "Envelope constrained" note (2 a). Same lock, extended. Dated note 2026-11-22 (M-246, prior text kept; FE-38 · McFrontend queue · lane BL-HB430; RR-0384, operator, verbatim: "Approved"; lane text restating the notes dated 2026-11-12 of this row, not an operator word and not a ruling): Current reading: The scope is wider: a hit with no evaluated option is not counted against the monthly allowance; max_buildable_footprint_sqm, envelope_constrained, envelope_constraint_reason and compStats.neighbourhoodCostPremium are also sent as null, and the screen shows no Envelope constrained note. Same lock, extended. (from notes dated 2026-11-12). The cell text above is kept. |
+ | FE-39 | Engine inputs bind (EI-D2..EI-D8). The report and its producer bind the final engine fields: one stored headline per lot and option. Size, status, reason and the CoA size come from Layer 3; cost comes from the Spec 88 scenario lines, joined by the producer (M-67 kept, EI-D8). The detail is computed on demand. An empty field shows "Not yet evaluated", never 0 (a new reason, `not_in_engine_population`). Engine values show before MB-38 only in the admin preview and in a tester-only preview: golden 25 + the MB-35 cohort, a "Preview" banner, no charge (EI-D2). The customer cost is base rate x escalation, with no income-based neighbourhood premium (EI-D3). "Can you build bigger?" stays "Not yet evaluated" until MB-38/MB-44 (EI-D4). Per-scenario neighbour reach is an admin setting: detached house 400 m, secondary suite 400 m, garden/laneway suite 750 m, houseplex 1,000 m; all years; the reach is always printed (EI-D5). Testing uses the cohort + 25, with a coverage check before payment (EI-D6). Copy: neighbours "approved", "at least", "records we could classify"; build-bigger is not a promise of approval; the cost-scope line stays in See details and goes to the lawyer list (EI-D7). | 126 §11a.3 (R-2), §11b.7 item 9 (R-5); 69a M-71 (R-3), M-67 (R-4, R-7); 88 §2 (R-4, R-7); migration 309 header, MB-44 note, lock L1 (R-6) | D pass (fields declared, not coded), P pass (locks owed, below), F pass (stored headline, detail on demand), S pass (one producer per value), H pass (not_evaluated, never 0; reach printed), E pass (one declaration) | Operator, verbatim (2026-11-12): "D all as recommended - please ensure this is addedd to the McFrontend decisions" (plan D-2 (b), D-3 (a), D-4 (a), D-5 as measured, D-6 (a), D-7 as recommended, D-8 (a)). Record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"; plan `~/Buildo-scratch/mcbylaws/ENGINE-INPUTS-PLAN.md` v2 §4, §8, §10, §11. McBylaws queue MB-94 parts (b)-(f). | OWED `src/tests/surfaces/engine-inputs-bind.logic.test.ts`<br>Dated note 2026-11-20 (M-246, prior text kept; Spec 135 FE-39 · McFrontend queue · lane BL-STN1, task-90 (ST.N1); operator, verbatim: "yes.  we need to run a panel on the tasks this impacts and how to set-it up properly per increment. I want to see this and the ruling - per increment and overall as the McStroage policy.  This needs to be updated and conflicting rulings removed." (2026-11-18, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:702-704, RR-0130) and, to land it, "the McStroage policy was recently updated with the new direction - I just want to ensure the rules were updated as well. I dont want to be bound with stale McStorage" and "yes to McStorage and 1,2,3 yes as recommended" (2026-11-20, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1296-1297); policy `backlog/docs/doc-16 - McStorage-policy-v2.md`, amendment A-FE39 without its cost sentence; the amendment text below is policy text of doc-16, not operator words, except the operator words quoted verbatim (the operator's "yes to McStorage" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1297) approves the landing as a whole, not each clause); late write: ruled 2026-11-18, written 2026-11-20 (Spec 137 rule 4 asks for the same day); the lane STORAGE-POLICY held every repo file until push 6 and the operator's read (doc-16 header, as drafted), and the operator asked for the landing on 2026-11-20): "one stored headline per lot and option ... The detail is computed on demand" reads "one record per lot and option, computed on first open (or track, or owner input) and stored with its stamp; a record whose stamp differs is never served and is recomputed; the values of the main page and See details are in the record (metric numbers and codes)". SUPERSEDED, prior text kept above: those two sentences as written. The cost sentence of this row ("cost comes from the Spec 88 scenario lines, joined by the producer (M-67 kept, EI-D8)") is NOT amended here: the draft wording (lineCost at each open on the record's size) waits for open point 3 of doc-16 section 7. ENGINE-INPUTS-PLAN section 4.0 and ~/Buildo-scratch/mcbylaws/McSTORAGE-ALIGNMENT.md:157 (scratch, read-only to this lane) are owed the same change (not done). The panel cell of this row ("F pass (stored headline, detail on demand)") is prior text, kept. The rest of the row stands. ST-5 as amended is the Spec 69a note of this date.<br>Dated note 2026-11-20 (M-246, prior text kept; RULES.ACC · task-387 · C5; operator, verbatim: "4 a" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1399, RR-0322), to the table the orchestrator put at :1398 (table text, not his words), whose option (b) read testers only first with a Preview banner per FE-39): this row says engine values show before MB-38 only in the admin preview and a tester-only preview with a Preview banner and no charge (EI-D2). The operator ruled option (a): when the web live switch flips, engine numbers go to every paying user at once, as built. The EI-D2 sentence is prior text, kept, and is overturned for the flip by this ruling. Spec 100 carries the matching note.<br>Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): a value with no stored field (not a number with no row) shows "Not yet available" (RR-0661 A2; FE-06 note), not "Not yet evaluated"; the cost tiles show it until the cost run (RR-0656 item 2, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3352).<br>Dated note 2026-11-22 (M-246, prior text kept; FE-39 · McFrontend queue · lane BL-HB430; RR-0384, operator, verbatim: "Approved"; lane text restating the notes dated 2026-11-20 of this row, not an operator word and not a ruling): Current reading: One record per lot and option, computed on first open (or track, or owner input) and stored with its stamp; a record whose stamp differs is never served and is recomputed (ST-5 as amended; the two sentences it replaces are SUPERSEDED). The cost sentence is not amended; it waits for open point 3 of doc-16 section 7. When the web live switch flips, engine numbers go to every paying user at once, not testers only (operator "4 a"). The amendment text is policy text of doc-16, not operator words. (from notes dated 2026-11-20). The cell text above is kept. |
+ | FE-40 | McTest: the real app is proven wired by layers run against a separate local test stack, never the dev DB (API journeys, a dead-wire crawler, a lot sweep, stress, failure drills, phone runs). The cases are rows of one catalogue, `tests/e2e/scenarios.json` (data; no test code names a case). Every row names its owning task and a status; a row or journey step whose task is not built is WAITS, never PASS or FAIL; a page behind an off switch is "gate-only". A failure becomes one card for the owning task. Limits and budgets are read from DB fields or admin settings, never typed. | 126 §0b item 10; 34 §3; FE-15 | D pass (the catalogue is data), P pass (each checker proven both ways), F n/a (no payload), S pass (one catalogue, one results page), H pass (WAITS and gate-only shown, a missing limit is not_evaluated), E pass (API, web; phone with MF-82) | Operator, verbatim (2026-11-11): "push complete. go OPERATOR-GO MB35-COHORT. 1 y" (the plan go); (2026-11-12): "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's" (DECISIONS D-1..D-14 all (a)); "latency 1" (S-DETAIL-LATENCY p95 at most 1 s, an admin setting). Record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "McTest + MF-46 rulings (2026-11-12)"; plan `~/Buildo-scratch/mctest/PLAN.md`, `scenarios.yaml`, `DECISIONS.md`. | RULED 2026-11-12, lock lands with the MF-78 feature commit. Lock: `src/tests/mctest/catalogue.infra.test.ts` |
+-| FE-41 | The REPORT page table gains the section kind `summary` (options at a glance, Daylight B): no data of its own; every item is a reference (`ref`, FE-18, FE-32 `part` kind) to a part of the option's BUILT section, never a copied value. A hidden option is in neither the list nor the count; a not-evaluated option is listed with the existing not-evaluated text and no size (FE-06); the heading is a content template filled with the count of items (a derived value, server-built). It shows at the top on every target; the wide-web rail is NOT in this row. | 128 §4 (closed kind list, dated note 2026-11-14); 126 §11a.7 (dated note 2026-11-14); FE-18, FE-32, FE-34, FE-05, FE-06 | D pass (page table + closed vocabulary), P pass (goldens, planted faults), F pass (server-built, shown as sent), S pass (one mechanism), H pass (absent data leaves the part out), E pass (web and mobile) | Operator, verbatim (2026-11-14): "I'll accept the recommendation for both WF-83 and MF-47 - as long as it complaint and the new ruling if required is recorded" and "this is only after teh reality/check and grounding provide a recommendation" (the seat file `~/Buildo-scratch/mcfrontend/MF-83/reality-check-1114.md`); plan `~/Buildo-scratch/mcfrontend/MF-83/plan.md`, section "Ruled 2026-11-14 under the operator's acceptance". D-4: summary at the top on every target; the wide-web rail is not in this row. | RULED 2026-11-14, lock lands with the MF-83 group 1 commit. Lock: `src/tests/surfaces/report-page.logic.test.ts` Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): the summary lists eight items, one per option section o1 to o8, each a reference to its option's label, title and size parts; the Options 5 to 8 size parts are the pending text "Not yet available" until their stored field lands (Option 5 total: MF-107; RR-0655 item 4). Dated note 2026-12-07 (M-246, prior text kept; MF-127 · McFrontend queue · lane mcreport522, task-522 commit 2; card Scope 3; RR-0794 and RR-0867 item 3 "scope - yes", cited as a Reading that scope is what draft v3 draws, and v3 draws the size tile count chip and the "Notes" heading, B-current.html:1810 and :1845): the `fill` mechanism of the summary heading (`fill: count`) is widened to the Options 1 and 2 size sheets: the tile count chip `size.count` (content tile.size.count "{count}", `fill: details`: the number of the section's built size.row.label parts and size.panel.notes parts, the length of the two lists joined) and the heading `size.panel.notes_h` (content panel.notes_h "Notes ({count})", `fill: notes`: the number of its built size.panel.notes parts; a count of 0 leaves the heading out), counted per section from the BUILT parts, never sent as a value. No new id. |
++| FE-41 | The REPORT page table gains the section kind `summary` (options at a glance, Daylight B): no data of its own; every item is a reference (`ref`, FE-18, FE-32 `part` kind) to a part of the option's BUILT section, never a copied value. A hidden option is in neither the list nor the count; a not-evaluated option is listed with the existing not-evaluated text and no size (FE-06); the heading is a content template filled with the count of items (a derived value, server-built). It shows at the top on every target; the wide-web rail is NOT in this row. | 128 §4 (closed kind list, dated note 2026-11-14); 126 §11a.7 (dated note 2026-11-14); FE-18, FE-32, FE-34, FE-05, FE-06 | D pass (page table + closed vocabulary), P pass (goldens, planted faults), F pass (server-built, shown as sent), S pass (one mechanism), H pass (absent data leaves the part out), E pass (web and mobile) | Operator, verbatim (2026-11-14): "I'll accept the recommendation for both WF-83 and MF-47 - as long as it complaint and the new ruling if required is recorded" and "this is only after teh reality/check and grounding provide a recommendation" (the seat file `~/Buildo-scratch/mcfrontend/MF-83/reality-check-1114.md`); plan `~/Buildo-scratch/mcfrontend/MF-83/plan.md`, section "Ruled 2026-11-14 under the operator's acceptance". D-4: summary at the top on every target; the wide-web rail is not in this row. | RULED 2026-11-14, lock lands with the MF-83 group 1 commit. Lock: `src/tests/surfaces/report-page.logic.test.ts` Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): the summary lists eight items, one per option section o1 to o8, each a reference to its option's label, title and size parts; the Options 5 to 8 size parts are the pending text "Not yet available" until their stored field lands (Option 5 total: MF-107; RR-0655 item 4). Dated note 2026-12-07 (M-246, prior text kept; MF-127 · McFrontend queue · lane mcreport522, task-522 commit 2; card Scope 3; RR-0794 and RR-0867 item 3 "scope - yes", cited as a Reading that scope is what draft v3 draws, and v3 draws the size tile count chip and the "Notes" heading, B-current.html:1810 and :1845): the `fill` mechanism of the summary heading (`fill: count`) is widened to the Options 1 and 2 size sheets: the tile count chip `size.count` (content tile.size.count "{count}", `fill: details`: the number of the section's built size.row.label parts and size.panel.notes parts, the length of the two lists joined) and the heading `size.panel.notes_h` (content panel.notes_h "Notes ({count})", `fill: notes`: the number of its built size.panel.notes parts; a count of 0 leaves the heading out), counted per section from the BUILT parts, never sent as a value. No new id. Dated note 2026-12-08 (M-246, prior text kept; MF-126 · McFrontend queue · lane mcreport521, task-521 C1; operator, verbatim: RR-0867 item 3 "3. scope - yes" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4599, given on the page "Report gaps and the task that owns each", generated from the owed list that held RR.2 This lot box and OS.1 Phone options sheet) and RR-0794 "obviously the current one - which we worked on and perfected ... it also has all the fields" (MORNING-DECISIONS.md:4171, draft v3 pub-v3/B-current.html)): the wide-web rail was left out of this row on 2026-11-14 as recommendation (a) now and (b) later; these later rulings put the rail (the This lot box, v3 :270-278 and :1585-1595) and the phone options sheet (v3 :2079-2085) in scope. The summary gains the parts they draw: list.heading ("{count} Possibilities", `fill: count`), lot.heading, lot.all and close, and eight lot reference parts (`from: lot`, `ref` row.label or row.value, no option): buildPage fills each from the ONE built About this lot part with that role and its own element id, and assertPage refuses a lot reference whose text differs (no copied value, FE-18). The one departure from D-4 (b), one render of the section, is the lane's reading, not an operator word: the box draws the same summary parts a second time beside the top summary, as draft v3 does (:1087 keeps the cover summary at 1100), because a summary moved by CSS carries neither the This lot block nor the 8 Possibilities heading. The lock stays src/tests/surfaces/report-page.logic.test.ts. No new id. |
+ | FE-42 | The REPORT page table gains the part kind `drawing` (lot views, From above): the server sends the drawing already built in a fixed 0..1000 frame (state, outline, one class per edge as explicit lines, envelope and footprints when it has them); the client only draws it (inline SVG on web, `react-native-svg` on mobile) with no geometry maths (Spec 128 Rule 16). The state is closed: `drawn`, `outline_shape`, `outline_edges`, `outline_unevaluated`; the three outline states show the ruled fallback line. One caption for every state: "Not from a survey. Illustrative.". FAIL CLOSED: a part that needs a drawing is left out when the response has none, or its state or geometry is not valid; nothing is drawn, nothing faked. The envelope polygon and the buildable width are DECLARED DERIVED values (server-computed, `derived` ref kind), never typed numbers; the callout and dimension labels wait for by-law row parts that carry a field. The eligibility rule, its ten admin settings (including the convexity tolerance 0.995 and rectangularity 0.80, provisional) and the stored per-lot read are a separate gated McBylaws DB job (group 3), not this row. | 128 §4 (dated note 2026-11-14); 126 §11a.7 (dated note 2026-11-14); FE-05, FE-06, FE-18 | D pass (page table + closed vocabulary), P pass (goldens, planted faults), F pass (server-built, shown as sent), S pass (one mechanism), H pass (absent data leaves the part out), E pass (web and mobile) | Operator, verbatim (2026-11-14): "I'll accept the recommendation for both WF-83 and MF-47 - as long as it complaint and the new ruling if required is recorded" and "this is only after teh reality/check and grounding provide a recommendation" (the seat file `~/Buildo-scratch/mcfrontend/MF-83/reality-check-1114.md`); plan `~/Buildo-scratch/mcfrontend/MF-83/plan.md`, section "Ruled 2026-11-14 under the operator's acceptance". D-6: one caption for drawn and outline-only; D-7: one stored rectangularity number, lot-view shape setting 0.80 provisional, convexity tolerance 0.995, ten settings, the two proposed fallback lines accepted; D-8: a McBylaws/pipeline lane owns the stored read, the panel fails closed until it exists, the envelope waits on MB-44. | RULED 2026-11-14, lock lands with the MF-83 group 2 commit. Lock: `src/tests/surfaces/report-page.logic.test.ts` |
+ | FE-43 | See details opens as its own sheet on web and mobile, by a second CLOSED layout key `details_view` (`inline` or `sheet`) in `report-layout.json`: web and mobile `sheet`, admin and pdf `inline`. No existing `details` value changes: the six readers of `details: collapsed` (`report-page.logic.test.ts`, `report-checked.logic.test.ts`, `ReportView.tsx`, `core.ts`, `report-page.ui.test.tsx`, `report-view.ui.test.tsx`) keep their meaning. Web: each panel is a dialog with its own address (`#<option>/size|cost|how`), Back closes, focus returns to the opener; mobile: the existing `@gorhom/bottom-sheet` held by the screen host. This amends the v22 in-place ruling. | 126 §11a.7 (dated note 2026-11-14); FE-36 (navigation is a route); FE-24 | D pass (page table + closed vocabulary), P pass (goldens, planted faults), F pass (server-built, shown as sent), S pass (one mechanism), H pass (absent data leaves the part out), E pass (web and mobile) | Operator, verbatim (2026-11-14): "I'll accept the recommendation for both WF-83 and MF-47 - as long as it complaint and the new ruling if required is recorded" and "this is only after teh reality/check and grounding provide a recommendation" (the seat file `~/Buildo-scratch/mcfrontend/MF-83/reality-check-1114.md`); plan `~/Buildo-scratch/mcfrontend/MF-83/plan.md`, section "Ruled 2026-11-14 under the operator's acceptance". D-3 (a); operator 2026-11-12 ~21:00 ruling 3 (oq). | RULED 2026-11-14, lock landed with the MF-83 group 1 commit. Lock: `src/tests/surfaces/report-page.logic.test.ts` |
+ | FE-44 | Units across the whole report: store METRIC only. The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths (Spec 128 Rule 16, FE-18); the conversion factor is content/settings, never code; one toggle covers every area and length and is remembered per user; the default is imperial; by-law quotes keep their metric wording with the converted figure in brackets. Builds `ui.format.area_unit` (report schema, "proposed"), extended to lengths. | 126 §11a.7; 128 Rule 16; FE-05, FE-18 | D pass, P owed, F pass (server formats both), S pass (one toggle), H pass, E pass | Operator, verbatim (2026-11-14): "I agree let's make a ruling - store metric and show both. y". | OWED `src/tests/surfaces/report-units.logic.test.ts` Ruled 2026-11-14; NOT built in MF-83 groups 1 and 2: the length parts are pending without fields today and the producer rules are outside those groups (reported to the operator). Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): lengths (frontage and depth on About this lot) ship metric to two decimals, as the mock draws them (RR-0661 Q7, "Two, to match the mock"); no units switch on this card (RR-0661 Q6); the report-units lock stays owed. Dated note 2026-12-03 (M-246, prior text kept; MF-108 · McFrontend queue · lane mcreport491, task-491; RR-0703, operator, verbatim: "1. I'm not sure how we store them - we need to look at what we decided but the user - prefers sq ft and perhaps - both or an option to change.  2. Option 1 view - Not yet available is fine - but when will the actual data be available. I 3. yes 4. yes 5. yes - your decisions - yes and yes" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3627); RR-0706, operator, verbatim: "They all get the same treatment even the About the Lot" (:3639)): every length on the report page, About this lot frontage and depth included, is sent in both units, feet first with metres in brackets ("52.5 ft (16.01 m)": feet to one decimal, metres to two, half-up), by the one page rule len_ft_m_paren, from the registered setting parcels_m_to_ft, never a code literal. This amends the RR-0661 Q7 reading in the dated note of 2026-12-01 above ("Two, to match the mock": lengths metric to two decimals); RR-0661 Q7 is amended by RR-0706 and the page rule len2 is retired. Areas keep their rules (sq ft first, m² in brackets or after a dot). No units switch on this card (RR-0661 Q6, verbatim "6. No", stands); the report-units lock stays owed. Dated note 2026-12-04 (M-246, prior text kept; MF-114 · McFrontend queue · lane mcapp499, task-499 commit N; BC6, src/tests/surfaces/build-animation-content.logic.test.ts): a dated deviation. BUILD_ROLLER.sampleSqftPerM2 (mobile/src/constants/buildAnimation.ts) is a phone copy of the setting parcels_sqm_to_sqft, used only for the loading story's illustrative sample sizes, never for a figure of the lot; BC6 pins it equal to the setting (migration 262). |
+diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+index a21095c42cddedd6235937b6eed9dd63ad535a2e..9efb0ad6209fbacfad85d660ef887f8a7bc4954c 100644
+--- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
++++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+@@ -152,7 +152,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+   Status: RULED 2026-11-12 · Enforced by: src/tests/mctest/catalogue.infra.test.ts
+ 
+ - **fe.41** The REPORT page table gains the section kind summary (options at a glance, Daylight B): no data of its own; every item is a reference (ref, FE-18, FE-32 part kind) to a part of the option's BUILT section, never a copied value. A hidden option is in neither the list nor the count; a not-evaluated option is listed with the existing not-evaluated text and no size (FE-06); the heading is a content template filled with the count of items (a derived value, server-built). It shows at the top on every target; the wide-web rail is NOT in this row.
+-  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +2 dated notes
++  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +3 dated notes
+ 
+ - **fe.42** The REPORT page table gains the part kind drawing (lot views, From above): the server sends the drawing already built in a fixed 0..1000 frame (state, outline, one class per edge as explicit lines, envelope and footprints when it has them); the client only draws it (inline SVG on web, react-native-svg on mobile) with no geometry maths (Spec 128 Rule 16). The state is closed: drawn, outline_shape, outline_edges, outline_unevaluated; the three outline states show the ruled fallback line. One caption for every state: "Not from a survey. Illustrative.". FAIL CLOSED: a part that needs a drawing is left out when the response has none, or its state or geometry is not valid; nothing is drawn, nothing faked. The envelope polygon and the buildable width are DECLARED DERIVED values (server-computed, derived ref kind), never typed numbers; the callout and dimension labels wait for by-law row parts that carry a field. The eligibility rule, its ten admin settings (including the convexity tolerance 0.995 and rectangularity 0.80, provisional) and the stored per-lot read are a separate gated McBylaws DB job (group 3), not this row.
+   Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+diff --git a/mobile/__tests__/reportPage.behaviour.test.tsx b/mobile/__tests__/reportPage.behaviour.test.tsx
+index 21683dc38c12fb5d03ec992b2a23808b2f4d5d89..25a082c173274572c2d0a1a37648873647770258 100644
+--- a/mobile/__tests__/reportPage.behaviour.test.tsx
++++ b/mobile/__tests__/reportPage.behaviour.test.tsx
+@@ -188,15 +188,17 @@ describe('MF-48 lifecycle states and the action table', () => {
+   });
+   it('each REPORT action calls its callback with exactly its arguments; an unknown panel and an unknown action throw', () => {
+     jest.spyOn(console, 'error').mockImplementation(() => undefined);
+-    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), retry: jest.fn(), back: jest.fn() };
++    // task-521 (MF-126, dated 2026-12-08): + open_options and close_options (buttons g and h).
++    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), open_options: jest.fn(), close_options: jest.fn(), retry: jest.fn(), back: jest.fn() };
+     const data = { contract: {}, derived: {} };
+     const btn = (onPress: Json, id: string): SurfaceTree => ({ component: 'Button', props: { key: id, testID: id, onPress }, children: [] });
+     const tree: SurfaceTree = { component: 'View', props: {}, children: [
+       btn({ action: 'toggle_panel', option: 'o2', panel: 'cost' }, 'a'), btn({ action: 'toggle_how', option: 'o3' }, 'b'), btn({ action: 'open_sheet' }, 'c'), btn({ action: 'close_sheet' }, 'd'), btn({ action: 'retry' }, 'e'), btn({ action: 'back' }, 'f'),
++      btn({ action: 'open_options' }, 'g'), btn({ action: 'close_options' }, 'h'),
+     ] };
+     render(<SurfaceRenderer tree={tree} content={{}} data={data} actions={a} />);
+-    for (const id of ['a', 'b', 'c', 'd', 'e', 'f']) fireEvent.press(screen.getByTestId(id));
+-    expect([a.toggle_panel.mock.calls, a.toggle_how.mock.calls, a.open_sheet.mock.calls, a.close_sheet.mock.calls, a.retry.mock.calls, a.back.mock.calls]).toEqual([[['o2', 'cost']], [['o3']], [[]], [[]], [[]], [[]]]);
++    for (const id of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) fireEvent.press(screen.getByTestId(id));
++    expect([a.toggle_panel.mock.calls, a.toggle_how.mock.calls, a.open_sheet.mock.calls, a.close_sheet.mock.calls, a.retry.mock.calls, a.back.mock.calls, a.open_options.mock.calls, a.close_options.mock.calls]).toEqual([[['o2', 'cost']], [['o3']], [[]], [[]], [[]], [[]], [[]], [[]]]);
+     screen.unmount();
+     const r = (t: SurfaceTree) => () => render(<SurfaceRenderer tree={t} content={{}} data={data} actions={a} />);
+     expect(r(btn({ action: 'toggle_panel', option: 'o1', panel: 'notes' }, 'x'))).toThrow('unknown panel "notes"');
+@@ -571,3 +573,109 @@ describe('task-519 the neighbours project strip (phone)', () => {
+     expect(screen.queryByText('Swipe', { includeHiddenElements: true })).toBeNull();
+   });
+ });
++
++// task-521 (MF-126; RR-0867 item 3, RR-0794: draft v3 B-current.html:1079 the address button, :2079-2085 the 8 Possibilities sheet, :71 the 60 % list): the phone
++// options sheet. The sheet is mounted only while open (the detail-sheet pattern) and found by its testID, never by its type.
++describe('task-521 the phone options sheet', () => {
++  const host = (v: PageView | null = view('page_v21'), address: string | null = '12 Main St') =>
++    render(<ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address={address} />);
++  /** The BottomSheet that holds the options body (the first ancestor of the testID node whose type is the sheet). */
++  const optionsSheet = () => {
++    let n = screen.getByTestId('report-options').parent;
++    while (n && n.type !== BottomSheet) n = n.parent;
++    if (!n) throw new Error('no options sheet');
++    return n.props as { onClose: () => void; enablePanDownToClose: boolean; backdropComponent: unknown; index: number };
++  };
++  const summaryTexts = (root: string): string[] => within(screen.getByTestId(root)).getAllByText(/.+/).map((t) => String(t.props.children));
++  it('the bar address is a button only on a drawn page; the press opens the sheet with the eight rows whose texts equal the summary', () => {
++    host();
++    expect(screen.queryByTestId('report-options')).toBeNull();
++    const open = screen.getByTestId('report-options-open');
++    expect(open.props.accessibilityHint).toBe('Show all options');
++    expect(within(open).getByTestId('report-title')).toBeTruthy();
++    fireEvent.press(open);
++    expect(screen.getByTestId('report-options')).toBeTruthy();
++    expect(within(screen.getByTestId('report-options')).getByText('8 Possibilities')).toBeTruthy();
++    const ids = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'];
++    for (const o of ids) expect([o, summaryTexts(`report-options-${o}`)]).toEqual([o, summaryTexts(`report-summary-${o}`)]);
++    screen.unmount();
++    host(null);
++    expect(screen.queryByTestId('report-options-open')).toBeNull(); // loading: the address is plain text
++    expect(screen.getByTestId('report-title')).toBeTruthy();
++  });
++  it('Close, onClose (a swipe down or a backdrop tap: the onClose call) each close it; the sheet pans down to close over the shared backdrop', () => {
++    host();
++    fireEvent.press(screen.getByTestId('report-options-open'));
++    const sh = optionsSheet();
++    expect([sh.enablePanDownToClose, typeof sh.onClose, typeof sh.backdropComponent, sh.index]).toEqual([true, 'function', 'function', 0]);
++    fireEvent.press(screen.getByTestId('report-options-close'));
++    expect(screen.queryByTestId('report-options')).toBeNull();
++    for (const how of ['swipe down', 'backdrop tap']) {
++      fireEvent.press(screen.getByTestId('report-options-open'));
++      React.act(() => { optionsSheet().onClose(); });
++      expect([how, screen.queryByTestId('report-options')]).toEqual([how, null]);
++    }
++  });
++  it('Android Back: closed, no listener; open, one listener that closes it and is consumed; with a detail sheet open Back closes only the detail', () => {
++    const handlers: (() => boolean)[] = [];
++    const remove = jest.fn();
++    const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => { handlers.push(h as () => boolean); return { remove }; });
++    host();
++    expect(handlers).toHaveLength(0);
++    fireEvent.press(screen.getByTestId('report-options-open'));
++    expect(handlers).toHaveLength(1);
++    let consumed = false;
++    React.act(() => { consumed = handlers[0]!(); });
++    expect([consumed, screen.queryByTestId('report-options')]).toEqual([true, null]);
++    expect(remove).toHaveBeenCalledTimes(1);
++    spy.mockRestore();
++    screen.unmount();
++    // the detail sheet (details_view: sheet, the layout row overridden as data): Back closes the detail only; the options sheet stays closed and the page stays
++    const hs: (() => boolean)[] = [];
++    const spy2 = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => { hs.push(h as () => boolean); return { remove: jest.fn() }; });
++    const v = view('page_v21');
++    host({ ...v, layout: { ...v.layout, details_view: 'sheet' } } as PageView);
++    fireEvent.press(screen.getByTestId('report-o1-size-open'));
++    expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
++    let used = false;
++    React.act(() => { used = hs.at(-1)!(); });
++    expect([used, screen.queryByTestId('report-o1-size-panel'), screen.queryByTestId('report-options')]).toEqual([true, null, null]);
++    expect(screen.getByTestId('report-options-open')).toBeTruthy();
++    spy2.mockRestore();
++  });
++  it('a null view clears the flag: the sheet does not come back when the page is drawn again', () => {
++    const r = host();
++    fireEvent.press(screen.getByTestId('report-options-open'));
++    expect(screen.getByTestId('report-options')).toBeTruthy();
++    r.rerender(<ReportPageHost view={null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="12 Main St" />);
++    r.rerender(<ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="12 Main St" />);
++    expect(screen.queryByTestId('report-options')).toBeNull();
++  });
++  it('375 px: the title Text keeps numberOfLines 1 inside the button; Close and the bar button are 44 px targets; the list sits in the 60 % cap', () => {
++    render(<View style={{ width: 375 }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="1234 A Very Long Street Name Avenue East, Toronto" /></View>);
++    expect(screen.getByTestId('report-title').props.numberOfLines).toBe(1);
++    expect(String(screen.getByTestId('report-options-open').props.className ?? '')).toContain('min-h-[44px]');
++    fireEvent.press(screen.getByTestId('report-options-open'));
++    expect(String(screen.getByTestId('report-options-close').props.className ?? '')).toContain('min-h-[44px]');
++    expect(String(screen.getByTestId('report-options').props.className ?? '')).toContain('max-h-[60vh]');
++  });
++  it('the empty summary (no drawn option) has no options tree and no Button in the bar; no address, no Button', () => {
++    const v = view('page_v21');
++    const none = { ...v, sections: v.sections.filter((x) => x.kind !== 'summary') } as PageView;
++    expect(reportProps(none).options).toBeNull();
++    host(none);
++    expect(screen.queryByTestId('report-options-open')).toBeNull();
++    screen.unmount();
++    host(view('page_v21'), null);
++    expect(screen.queryByTestId('report-options-open')).toBeNull();
++  });
++  it('the page tree never draws the box parts; the options tree draws the list heading, the items and Close', () => {
++    const t = reportProps(view('page_v21'));
++    const refs = (n: PropsNode): string[] => n.children.flatMap((c) => ('component' in c ? refs(c as PropsNode) : 'part' in c ? [String((c as { part: string }).part)] : []));
++    const role = (r: string): string => r.split('.').slice(2).join('.');
++    expect(refs(t.page).map(role).filter((r) => r.startsWith('lot.') && !r.startsWith('lot.h')).length).toBe(0);
++    expect(refs(t.page).filter((r) => r.startsWith('summary.')).map(role).some((r) => ['list.heading', 'close'].includes(r) || r.startsWith('lot.'))).toBe(false);
++    const o = refs(t.options as PropsNode).map(role);
++    expect([o[0], o.at(-1), o.filter((r) => r === 'item.title').length]).toEqual(['list.heading', 'close', 8]);
++  });
++});
+diff --git a/mobile/__tests__/reportScreens.golden.test.ts b/mobile/__tests__/reportScreens.golden.test.ts
+index 43379072fd22ad671df4bb9f1b624a372e4b28b3..731a7dec93050d578ece0214be0f6c366a6fabe4 100644
+--- a/mobile/__tests__/reportScreens.golden.test.ts
++++ b/mobile/__tests__/reportScreens.golden.test.ts
+@@ -43,7 +43,8 @@ const refs = (v: unknown, kind: string): string[] => {
+   if (Object.keys(o).length === 1 && kind in o) return [String(o[kind])];
+   return Object.values(o).flatMap((x) => refs(x, kind));
+ };
+-const both = (r: { page: PropsNode; sheet: PropsNode | null; detail?: PropsNode | null }): PropsNode[] => [r.page, ...(r.sheet ? [r.sheet] : []), ...(r.detail ? [r.detail] : [])]; // MF-83: + the See details sheet tree
++// task-521 (MF-126, dated 2026-12-08): + the options sheet tree, so T1 totality and T4 run over the page, sheet, detail and options trees.
++const both = (r: { page: PropsNode; sheet: PropsNode | null; detail?: PropsNode | null; options?: PropsNode | null }): PropsNode[] => [r.page, ...(r.sheet ? [r.sheet] : []), ...(r.detail ? [r.detail] : []), ...(r.options ? [r.options] : [])]; // MF-83: + the See details sheet tree
+ const optionIds = (v: PageView): string[] => v.sections.filter((s) => s.kind === 'option').map((s) => s.id);
+ const uiAll = (v: PageView, panel: 'size' | 'cost' | null, how: boolean): ReportUi => ({
+   panel: Object.fromEntries(optionIds(v).map((id) => [id, panel])), how: Object.fromEntries(optionIds(v).map((id) => [id, how])),
+@@ -264,11 +265,16 @@ describe('MF-48 mobile REPORT props goldens', () => {
+   it('T4: the REPORT layout rules hold on every golden tree and every UI state', () => {
+     // MF-48 Stage B (dated 2026-11-12): + SafeAreaView, the Back bar's top safe area (the SEARCH and LIST form, edges {top: additive}).
+     // task-492 C2 (dated 2026-12-03; fold F7; RR-0708 reading): + SvgXml, the loading animation's engine strings (prior pin ended at 'SvgLine').
+-    expect(bindings.mapping.mobile.REPORT).toEqual(['ScrollView', 'View', 'Text', 'Button', 'Input', 'ActivityIndicator', 'SafeAreaView', 'Svg', 'SvgPolygon', 'SvgLine', 'SvgXml']);
++    // task-521 (MF-126, dated 2026-12-08; RR-0922 item 2, the phone icon table gains the down chevron; draft v3 B-current.html:1079): + Icon, the bar chevron
++    // beside the address (the closed Icon component SEARCH and LIST already map); prior pin ended at 'SvgXml'.
++    expect(bindings.mapping.mobile.REPORT).toEqual(['ScrollView', 'View', 'Text', 'Button', 'Input', 'ActivityIndicator', 'SafeAreaView', 'Svg', 'SvgPolygon', 'SvgLine', 'SvgXml', 'Icon']);
+     expect(['back', reportLayoutProblems(backProps()), textProblems(backProps(), 'back')]).toEqual(['back', [], []]);
+     expect(['back+title', reportLayoutProblems(backProps(true)), textProblems(backProps(true), 'back')]).toEqual(['back+title', [], []]); // task-267: the bar names the lot
+     // task-269 (PLAN-269-v6 M6): the bar's Track this lot in its three states keeps the REPORT layout rules (a 44 px Button, sized and coloured Text, refs only).
+     for (const t of ['track', 'tracked', 'failed'] as const) expect([t, reportLayoutProblems(backProps(true, t)), textProblems(backProps(true, t), 'back')]).toEqual([t, [], []]);
++    // task-521 (MF-126): the address button (44 px, a hint ref, no literal text) and its chevron Icon node (RR-0922 item 2; the heart's form, ReportBinding.tsx).
++    expect(['back+options', reportLayoutProblems(backProps(true, null, true)), textProblems(backProps(true, null, true), 'back')]).toEqual(['back+options', [], []]);
++    expect(nodes(backProps(true, null, false)).some((n) => n.props.testID === 'report-options-open')).toBe(false);
+     for (const n of Object.keys(goldens)) {
+       const p = goldens[n]!.props as Json;
+       for (const t of 'page' in p ? both(p as { page: PropsNode; sheet: PropsNode | null }) : [p as unknown as PropsNode]) expect([n, reportLayoutProblems(t)]).toEqual([n, []]);
+@@ -457,3 +463,18 @@ describe('T8 task-519 the neighbours project strip', () => {
+     expect(() => reportProps(planted)).toThrow(/part o1\.\d+\.nbr\.card\.address of a option section is not placed/);
+   });
+ });
++
++// task-521 (MF-126): the This lot box parts are wide web only, so the phone lists them as not drawn; list.heading and close are placed by the options sheet.
++describe('task-521 the summary box parts on the phone', () => {
++  it('UNSHOWN.summary lists lot.heading, lot.label, lot.value and lot.all, never when pending only', () => {
++    expect(UNSHOWN.summary).toEqual([{ role: 'lot.heading', whenPending: false }, { role: 'lot.label', whenPending: false }, { role: 'lot.value', whenPending: false }, { role: 'lot.all', whenPending: false }]);
++  });
++  it('every page state builds an options tree whose refs resolve, and the page tree places no box part', () => {
++    for (const n of PAGE_STATES) {
++      const r = reportProps(viewOf(n));
++      expect([n, r.options === null]).toEqual([n, false]);
++      for (const ref of refs(r.options as PropsNode, 'part')) expect(typeof resolveValue({ part: ref }, ctxOf(viewOf(n)))).toBe('string');
++      expect(refs(r.page, 'part').filter((x) => /^summary\.\d+\.(lot\.|list\.heading|close)/.test(x))).toEqual([]);
++    }
++  });
++});
+diff --git a/mobile/src/components/surfaces/BuildAnimation.tsx b/mobile/src/components/surfaces/BuildAnimation.tsx
+index 0b961144f596b11737ce3581542549dc0047f245..99c0db757453466a04b149450fcf6e3e0c76cdf5 100644
+--- a/mobile/src/components/surfaces/BuildAnimation.tsx
++++ b/mobile/src/components/surfaces/BuildAnimation.tsx
+@@ -20,6 +20,7 @@ import { ActivityIndicator, AppState, ScrollView, View, type LayoutChangeEvent }
+ import { SafeAreaView } from 'react-native-safe-area-context';
+ import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
+ import { Button } from '@/vendor/rnr/components/ui/button';
++import { Icon } from '@/vendor/rnr/components/ui/icon';
+ import { Input } from '@/vendor/rnr/components/ui/input';
+ import { Text } from '@/vendor/rnr/components/ui/text';
+ import { BUILD_STAGE_LAYOUT as L } from '@/constants/reportPage';
+@@ -29,9 +30,9 @@ import {
+ } from '@/lib/buildFrame';
+ import { sceneAt } from '@/lib/buildScene';
+ 
+-// The eleven REPORT parts (mapping.mobile.REPORT). The stage draws View, Text, SvgXml and ActivityIndicator; ScrollView, Button, Input, SafeAreaView,
+-// Svg, SvgPolygon and SvgLine are listed because the table's keys must equal the mapping (C-8m), not because the stage draws them.
+-export const COMPONENTS = { ScrollView, View, Text, Button, Input, ActivityIndicator, SafeAreaView, Svg, SvgPolygon, SvgLine, SvgXml };
++// The twelve REPORT parts (mapping.mobile.REPORT). The stage draws View, Text, SvgXml and ActivityIndicator; ScrollView, Button, Input, SafeAreaView,
++// Svg, SvgPolygon, SvgLine and Icon are listed because the table's keys must equal the mapping (C-8m), not because the stage draws them.
++export const COMPONENTS = { ScrollView, View, Text, Button, Input, ActivityIndicator, SafeAreaView, Svg, SvgPolygon, SvgLine, SvgXml, Icon };
+ const V = COMPONENTS['View'];
+ const T = COMPONENTS['Text'];
+ const X = COMPONENTS['SvgXml'];
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index 8d75bb73bf4531ce1f54597b0be988b096c9b968..8e67a9ebff29c0c45222e67fe185d076bac1c204 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -24,7 +24,7 @@
+ // carries one heart Button in a row above the picture (top right of the card, not on the image): selected on the favourite, busy and disabled while a press
+ // runs, named by the content texts heart.mark / heart.marked with the option's label part; the press is the closed `heart` action with the option id. A
+ // failed press draws the heart.failed line on that frame; a failed Tracked Lots read draws the heart.unloaded line where the heart would be.
+-import { REPORT_CARD as CARD, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
++import { REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+ import slice from '@/generated/surfaces/mobile_parcel_detail.json';
+ // task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
+ import type { ListWords, StoryRow } from '@/lib/buildFrame';
+@@ -63,8 +63,11 @@ const DETAIL_VIEWS = ['inline', 'sheet']; // report-layout.json closed.details_v
+  * the sheet's input error until the input exists (MF-19). */
+ // task-519 (MF-122; dated 2026-12-08, prior list: option size.count only): + nbr.scroll, the strip's pointer word (Scroll): the phone is a touch screen and
+ // draws Swipe only.
++// task-521 (MF-126; dated 2026-12-08): + summary lot.heading, lot.label, lot.value and lot.all, the This lot box parts: the box is wide web only (v3 :270);
++// the phone's options sheet draws the list heading, the items and Close (optionsBody).
+ export const UNSHOWN: Record<string, { role: string; whenPending: boolean }[]> = {
+   option: [{ role: 'size.count', whenPending: true }, { role: 'nbr.scroll', whenPending: false }],
++  summary: [{ role: 'lot.heading', whenPending: false }, { role: 'lot.label', whenPending: false }, { role: 'lot.value', whenPending: false }, { role: 'lot.all', whenPending: false }],
+   sheet: [{ role: 'error', whenPending: true }],
+ };
+ 
+@@ -422,11 +425,11 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
+       };
+       out = node('View', { key: s.id, testID: `report-${s.id}`, className: L.summary }, [
+         ...P.text('heading', `${s.id}-heading`, L.summaryHeading, { role: 'header' }),
+-        ...ids.map((o) => node('View', { key: `${s.id}-${o}`, testID: `report-${s.id}-${o}`, className: L.summaryItem }, [
+-          ...cell(o, 'item.label', L.summaryLabel), ...cell(o, 'item.title', L.summaryTitle),
+-          node('View', { key: `${s.id}-${o}-size`, className: L.summarySize }, [...cell(o, 'item.max', L.summaryMax), ...cell(o, 'item.value', L.summaryValue), ...cell(o, 'item.unit', L.summaryMax)]),
+-        ])),
++        ...summaryItems(s, P, ids, cell),
+       ]);
++      // task-521 (MF-126): the list heading and Close are placed by the options sheet tree (optionsBody), not on the page.
++      P.mark('list.heading');
++      P.mark('close');
+       break;
+     }
+     case 'lot_size':
+@@ -470,6 +473,35 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
+   return out;
+ }
+ 
++/** MF-83 (FE-41): the summary's option items, one View per option, its label, title and size line (the cells the caller places). task-521 (MF-126; fe.31):
++ *  ONE item form, drawn on the page and in the options sheet. */
++function summaryItems(s: PageSection, P: ReturnType<typeof picker>, ids: string[], cell: (o: string, role: string, cls: string) => PropsNode[], at = s.id): PropsNode[] {
++  return ids.map((o) => node('View', { key: `${at}-${o}`, testID: `report-${at}-${o}`, className: L.summaryItem }, [
++    ...cell(o, 'item.label', L.summaryLabel), ...cell(o, 'item.title', L.summaryTitle),
++    node('View', { key: `${at}-${o}-size`, className: L.summarySize }, [...cell(o, 'item.max', L.summaryMax), ...cell(o, 'item.value', L.summaryValue), ...cell(o, 'item.unit', L.summaryMax)]),
++  ]));
++}
++
++/** task-521 (MF-126; RR-0867 item 3, RR-0794: draft v3 B-current.html:2079-2085): the phone options sheet body, from the summary's own parts: the list heading
++ *  ("8 Possibilities"), the drawn option items in the summary's item form (text rows, no jump: Question 2, ruled) and Close. None when the summary holds no
++ *  list heading. Its other parts (the heading and the box parts) are placed by the page tree or are web only. */
++function optionsBody(s: PageSection): PropsNode | null {
++  const P = picker(s);
++  if (!P.has('list.heading')) return null;
++  const ids = [...new Set(s.parts.flatMap((p) => (p.option === undefined ? [] : [p.option])))];
++  const cell = (o: string, role: string, cls: string): PropsNode[] => {
++    const i = s.parts.findIndex((p) => p.option === o && p.role === role);
++    if (i < 0) return [];
++    return [node('Text', { key: `options-${o}-${role}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [P.ref(i)])];
++  };
++  return node('View', { key: 'options', testID: 'report-options-body', className: L.sheet }, [
++    ...P.text('list.heading', 'options-heading', L.sheetTitle, { role: 'header' }),
++    node('View', { key: 'options-list', className: L.summary }, summaryItems(s, P, ids, cell, 'options')),
++    node('Button', { key: 'options-close', testID: 'report-options-close', className: L.cancel, accessibilityRole: 'button', onPress: { action: 'close_options' } },
++      P.text('close', 'options-close-label', L.cancelText)),
++  ]);
++}
++
+ /** The Add lot size sheet body (H0). MF-19 plan v3 (operator 2026-11-15, amendment "b"): the lot width (frontage) and depth, one ft / m switch and the link to the
+  * area form; the 1st input.label and input.placeholder are the width's, the 2nd the depth's. The inputs are read-only, Recalculate and the link are disabled
+  * until the sheet mounts the form (MF-48); Cancel closes the sheet. */
+@@ -518,7 +550,7 @@ function sheetBody(s: PageSection): PropsNode {
+ }
+ 
+ /** The page tree and the sheet body tree of one view, for the given UI state. */
+-export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState | null = null): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null } {
++export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState | null = null): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null; options: PropsNode | null } {
+   if (!DETAILS.includes(view.layout.details)) throw new Error(`ReportBinding: unknown layout details ${String(view.layout.details)}`); // OUTPUT fold CR LOW-1
+   if (view.layout.details_view !== undefined && !DETAIL_VIEWS.includes(view.layout.details_view)) throw new Error(`ReportBinding: unknown layout details_view ${String(view.layout.details_view)}`);
+   const expanded = view.layout.details === EXPANDED;
+@@ -533,7 +565,9 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
+   const page = node('ScrollView', { key: 'report', testID: 'report-page', className: L.scroll }, [
+     node('View', { key: 'report-column', className: L.column }, view.sections.filter((s) => s.kind !== 'sheet').map((s) => section(s, ui, expanded, sheetMode, details, heartOf(s)))),
+   ]);
+-  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0] ?? null };
++  // task-521 (MF-126): the options sheet body, from the summary (none with no summary: no drawn option).
++  const summary = view.sections.find((s) => s.kind === 'summary');
++  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0] ?? null, options: summary ? optionsBody(summary) : null };
+ }
+ 
+ /** A lifecycle state (no page view): the approved text, never a blank or the dash; loading adds a spinner. No new copy (D-6).
+@@ -655,7 +689,17 @@ const trackButton = (state: TrackState): PropsNode[] => {
+   }, [node('Text', { key: 'track-label', className: done ? L.trackedText : L.trackText }, [{ content: done ? 'tracked.text' : 'track.text' }])])];
+ };
+ 
+-export function backProps(title = false, track: TrackState | null = null): PropsNode {
++/** task-521 (MF-126; v3 B-current.html:1079): with options (a drawn page whose summary holds the list heading) the bar's address Text sits, unchanged, in a
++ *  Button that opens the options sheet (spoken hint options.hint, the plan's capitalisation of v3's "show all options"), with the down chevron (Question 1
++ *  PENDING: the recommended default; a no removes the Icon node). Without it, or with no address, the bar is today's. */
++export function backProps(title = false, track: TrackState | null = null, options = false): PropsNode {
++  const titleText = node('Text', { key: 'title', testID: 'report-title', className: L.barTitle, numberOfLines: 1, role: 'heading' }, [{ derived: 'address' }]);
++  const titleNodes = !title ? [] : options
++    ? [node('Button', { key: 'options-open', testID: 'report-options-open', className: L.barOptions, accessibilityRole: 'button', accessibilityHint: { content: 'options.hint' }, onPress: { action: 'open_options' } }, [
++      titleText,
++      node('Icon', { key: 'options-chevron', icon: 'ChevronDown', size: CHEVRON.size, color: CHEVRON.color, 'aria-hidden': true }),
++    ])]
++    : [titleText];
+   return node('SafeAreaView', { key: 'report-top', className: L.top, edges: { top: 'additive' } }, [
+     node('View', { key: 'report-bar', className: L.bar }, [
+       node('Button', { key: 'back', testID: 'report-back', className: L.back, accessibilityRole: 'button', onPress: { action: 'back' } }, [
+@@ -663,7 +707,7 @@ export function backProps(title = false, track: TrackState | null = null): Props
+       ]),
+       // task-267 (PLAN-267-v2 section 3, O6; RR-0486 "it may not be the users lot"): the bar names the lot (data.derived.address, the stored display
+       // address of the answer); with no address there is no title node at all.
+-      ...(title ? [node('Text', { key: 'title', testID: 'report-title', className: L.barTitle, numberOfLines: 1, role: 'heading' }, [{ derived: 'address' }])] : []),
++      ...titleNodes,
+       ...(track === null ? [] : trackButton(track)),
+     ]),
+     ...(track === 'failed' ? [node('Text', { key: 'track-failed', testID: 'report-track-failed', className: L.trackFailed, role: 'alert' }, [{ content: 'track.failed' }])] : []),
+@@ -721,7 +765,7 @@ const NOTE_MARKER_KEYS = ['note.marker.0', 'note.marker.1', 'note.marker.2', 'no
+ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
+ /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
+  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
+-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS)
++export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS)
+ 
+ /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
+  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or
+diff --git a/mobile/src/components/surfaces/ReportPageHost.tsx b/mobile/src/components/surfaces/ReportPageHost.tsx
+index c05afdf09f0baa4e1278180ec18cb6e6b3b3871a..8f3747775c3404a431edbe7c5fbdb59e21f5f8e7 100644
+--- a/mobile/src/components/surfaces/ReportPageHost.tsx
++++ b/mobile/src/components/surfaces/ReportPageHost.tsx
+@@ -28,7 +28,7 @@
+ // summary items (storyRowsOf), the address from the bar; the stage is keyed by the lot and the pick mark.
+ import * as React from 'react';
+ import { BackHandler, View } from 'react-native';
+-import BottomSheet, { BottomSheetBackdrop, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
++import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
+ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
+ import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
+ import { readyParts } from '@/lib/buildFrame';
+@@ -36,7 +36,7 @@ import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED,
+ import { REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
+ import type { WallView } from '@/hooks/useWallState';
+ 
+-const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetBackdrop, BuildAnimation };
++const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetScrollView, BottomSheetBackdrop, BuildAnimation };
+ const NO_DATA = { contract: {}, derived: {} };
+ 
+ /** The pure state changes of the host's UI (exported for the behaviour test). One panel open per option; the same opener closes it. */
+@@ -71,10 +71,13 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+   const [ui, setUi] = React.useState<ReportUi>(REPORT_UI_CLOSED);
+   const leaving = React.useRef(false);
+   const [sheetOpen, setSheetOpen] = React.useState(false);
++  // task-521 (MF-126): the options sheet's open flag: screen state, set by the bar's address, cleared by any close and whenever the view is null; never persisted.
++  const [optionsOpen, setOptionsOpen] = React.useState(false);
+   const Box = COMPONENTS['View'];
+   const Renderer = COMPONENTS['SurfaceRenderer'];
+   const Sheet = COMPONENTS['BottomSheet'];
+   const SheetBody = COMPONENTS['BottomSheetView'];
++  const SheetScroll = COMPONENTS['BottomSheetScrollView'];
+   const Backdrop = COMPONENTS['BottomSheetBackdrop'];
+   const Stage = COMPONENTS['BuildAnimation'];
+   const storyWords = React.useMemo(() => storyWordsOf(content), [content]);
+@@ -85,6 +88,8 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+     open_sheet: () => setSheetOpen(true),
+     close_sheet: () => setSheetOpen(false),
+     close_detail: () => setUi((u) => REPORT_UI.closeDetail(u)),
++    open_options: () => setOptionsOpen(true),
++    close_options: () => setOptionsOpen(false),
+     retry: onRetry,
+     back: () => { if (leaving.current) return; leaving.current = true; onBack(); },
+     submit: () => onOpen?.(), // task-267: View report
+@@ -92,15 +97,18 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+     heart: (option) => heart?.onHeart(option), // MF-106: the favourite heart
+   };
+   const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h));
++  // task-521 (MF-126): Android Back closes the options sheet first, then the lot-size sheet, then the detail; closed, Back is not intercepted.
+   React.useEffect(() => {
+-    if (!sheetOpen && !detailOpen) return undefined;
+-    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (sheetOpen) setSheetOpen(false); else setUi((u) => REPORT_UI.closeDetail(u)); return true; });
++    if (!optionsOpen && !sheetOpen && !detailOpen) return undefined;
++    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (optionsOpen) setOptionsOpen(false); else if (sheetOpen) setSheetOpen(false); else setUi((u) => REPORT_UI.closeDetail(u)); return true; });
+     return () => sub.remove();
+-  }, [sheetOpen, detailOpen]);
++  }, [optionsOpen, sheetOpen, detailOpen]);
++  React.useEffect(() => { if (view === null) setOptionsOpen(false); }, [view]);
+   const backdrop = React.useCallback((p: BottomSheetBackdropProps) => <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />, [Backdrop]);
+   const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content) } };
+-  const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null) as SurfaceTree} content={content} data={screenData} actions={actions} />;
+-  if (view === null) {
++  const trees = view === null ? null : reportProps(view, ui, heart?.state ?? null);
++  const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options)) as SurfaceTree} content={content} data={screenData} actions={actions} />;
++  if (view === null || trees === null) {
+     const failed = story?.stageFailed === true;
+     const staged = !failed && !wall && story !== null && story.stage && checked !== null && checked !== undefined && (screen === 'checking' || screen === 'ready' || screen === 'holding');
+     const loading = failed ? lifecycleProps('error') : checked && screen && screen !== 'view' ? checkedProps(checked, lineElapsedMs, screen, staged) : lifecycleProps(lifecycle);
+@@ -121,7 +129,6 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+       </Box>
+     );
+   }
+-  const trees = reportProps(view, ui, heart?.state ?? null);
+   const data = { ...NO_DATA, page: view };
+   return (
+     <Box className={L.host} testID="report-host">
+@@ -155,6 +162,23 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+           </SheetBody>
+         </Sheet>
+       ) : null}
++      {/* task-521 (MF-126): the options sheet, mounted only while open (the detail-sheet pattern); its list scrolls inside 60 % of the screen height. */}
++      {optionsOpen && trees.options ? (
++        <Sheet
++          index={0}
++          enablePanDownToClose
++          onClose={actions.close_options}
++          backdropComponent={backdrop}
++          backgroundStyle={{ backgroundColor: H.inner }}
++          handleIndicatorStyle={{ backgroundColor: H.buttonBorder }}
++        >
++          <Box testID="report-options" className={L.optionsCap}>
++            <SheetScroll>
++              <Renderer tree={trees.options as SurfaceTree} content={content} data={data} actions={actions} />
++            </SheetScroll>
++          </Box>
++        </Sheet>
++      ) : null}
+     </Box>
+   );
+ }
+diff --git a/mobile/src/components/surfaces/SurfaceRenderer.tsx b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+index cafc6996433c322e4e53ae32e9c40b0a5f820fab..d6e177632de77a56c343516b058c78451a7577ac 100644
+--- a/mobile/src/components/surfaces/SurfaceRenderer.tsx
++++ b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+@@ -21,7 +21,7 @@ import MapView, { Marker, Polygon } from 'react-native-maps';
+ // task-492 C2 (MF-111; RR-0708, the orchestrator's reading of "yes to all."): + SvgXml, react-native-svg's own xml part, on the REPORT list for the
+ // loading animation's engine strings (BuildAnimation.tsx draws them); the table stays the union of mapping.mobile SEARCH, REPORT and LIST.
+ import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
+-import { AlertTriangle, ArrowRight, Ban, Check, ChevronLeft, ChevronRight, Clock, Heart, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
++import { AlertTriangle, ArrowRight, Ban, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Heart, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
+ import { Alert, AlertDescription } from '@/vendor/rnr/components/ui/alert';
+ import { Button } from '@/vendor/rnr/components/ui/button';
+ import { Icon } from '@/vendor/rnr/components/ui/icon';
+@@ -32,7 +32,8 @@ export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button,
+ /** The closed icon table (plan v3 §2.2). task-269 (PLAN-269-v6 M3; RR-0535 "Q0 A Q1 A Q2 A", MORNING-DECISIONS.md:2761): + ChevronRight (the Tracked Lots row) and Trash2 (Remove). */
+ /** task-480 commit 6 (dated 2026-12-01; RR-0575, MORNING-DECISIONS.md:2969, clock icon yes): + Clock (the recent search rows of the search page). */
+ /** MF-106 (task-484 commit 5, fold 10; RR-0641, RR-0652, RR-0661 A1): + Heart (the favourite heart on the report's option frame). */
+-export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, ChevronRight, Trash2, Clock, Heart };
++// task-521 (MF-126; Question 1 PENDING, RR-0575 form): + ChevronDown, the report bar's chevron beside the address (v3 :1079); a no removes it.
++export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, ChevronRight, Trash2, Clock, Heart, ChevronDown };
+ 
+ type Json = Record<string, unknown>;
+ export type SurfaceActions = {
+@@ -73,6 +74,9 @@ export type ReportActions = {
+   close_sheet: () => void;
+   /** MF-83 (FE-43): the See details sheet's close (swipe, backdrop, Android Back): every panel and How? closes. */
+   close_detail: () => void;
++  /** task-521 (MF-126): the phone options sheet, opened by the bar's address and closed by Close, a swipe down, the backdrop or Android Back. */
++  open_options: () => void;
++  close_options: () => void;
+   /** MF-48 Stage B: the error state's Retry (refetch) and the screen's Back (the same action names and cases as SEARCH and LIST). */
+   retry: () => void;
+   back: () => void;
+@@ -182,6 +186,10 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
+       return () => act.close_sheet();
+     case 'close_detail':
+       return () => act.close_detail();
++    case 'open_options':
++      return () => act.open_options();
++    case 'close_options':
++      return () => act.close_options();
+     default: {
+       const unhandled: never = name;
+       throw new Error(`SurfaceRenderer: no case for action "${String(unhandled)}"`);
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index b9c81c1736b4be547467aa9e82b5583369c7c7dc..42be65d5d698f08f4e597d7f37fd3b55ac8b7c4e 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -36,6 +36,10 @@ export const REPORT_CARD = { descLines: 3 } as const;
+ /** MF-106 (task-484 commit 5): the heart icon's size (a prop, not a class) and its two colours, twins of report-amber-ink and report-muted. */
+ export const REPORT_HEART = { size: 22, on: REPORT_HEX.amberInk, off: REPORT_HEX.muted, none: 'transparent' } as const;
+ 
++/** task-521 (MF-126; Question 1 PENDING, the recommended default built meanwhile; v3 B-current.html:1079 the chevron beside the address): the bar's down
++ *  chevron (a prop, not a class), in the muted colour; a no to Question 1 removes it. */
++export const REPORT_BAR_CHEVRON = { size: 18, color: REPORT_HEX.muted } as const;
++
+ export const REPORT_PAGE_LAYOUT = {
+   host: 'flex-1 bg-report-page',
+   scroll: 'flex-1 bg-report-page',
+@@ -53,6 +57,10 @@ export const REPORT_PAGE_LAYOUT = {
+   // (the ready line and View report; the centred spinner and words, RR-0491's one change; the failure or no-report sentence and its button).
+   bar: 'min-h-[44px] flex-row items-center gap-[8px]',
+   barTitle: 'flex-1 text-[15px] leading-[20px] font-bold text-report-ink',
++  // task-521 (MF-126; v3 B-current.html:1079, :71, :2079-2085): on a drawn page the address is a 44-point button that opens the options sheet (the Text
++  // inside it unchanged); the sheet's list scrolls inside 60 % of the screen height.
++  barOptions: 'min-h-[44px] flex-1 flex-row items-center gap-[4px] rounded-[12px] bg-transparent px-0 h-auto shadow-none opacity-100 active:bg-report-line',
++  optionsCap: 'max-h-[60vh]',
+   // task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): Track this lot at the right of the bar (the report's
+   // outline button style, as Retry), Tracked once saved (disabled, muted), and the failed-save sentence under the bar in the refused red.
+   track: 'min-h-[44px] ml-auto rounded-[12px] border border-report-button-border bg-report-button px-[12px] h-auto shadow-none opacity-100 active:bg-report-line',
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_detail.json b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+index 79af872fd27228cee89a3973d9c34a3f9e455d6d..791af9ea2f2398b3e9483c3347753c48b2a4d569 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_detail.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 04d6aebe6ab7ea4c)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha dd3702136d6a9317)",
+   "surface": "mobile_parcel_detail",
+   "config": {},
+   "content": {
+@@ -18,6 +18,7 @@
+     "heart.marked": "Your favourite, {label}",
+     "heart.failed": "We couldn't save your favourite. Try again.",
+     "heart.unloaded": "Your saved choice could not be loaded.",
++    "options.hint": "Show all options",
+     "note.marker.0": "1.",
+     "note.marker.1": "2.",
+     "note.marker.2": "3.",
+

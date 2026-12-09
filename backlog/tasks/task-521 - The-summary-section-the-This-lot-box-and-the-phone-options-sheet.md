@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport521'
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-09T00:01:00Z'
+updated_date: '2026-12-09T00:08:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -377,4 +377,6 @@ DATED NOTE 2026-12-07 night (board record by the orchestrator; a correction, pri
 2026-12-08 deviation (lane mcreport521, C1; lane reading, the pre-commit related run found it; plan line 284 'REPORT pin stays' departed from, prior text kept): RR-0922 (2) gave the phone icon table the down chevron, and the bar tree's Icon node needs Icon in mapping.mobile.REPORT (bindings.json). C-8m (surface-conformance.logic.test.ts:848) requires every REPORT module's COMPONENTS keys to equal that list, and BuildAnimation.tsx (bindings.json:28, archetype REPORT) holds its own table, so mobile/src/components/surfaces/BuildAnimation.tsx is added to the Files line (by the backlog CLI; precedent task-451 note, task-130 note 2026-12-06) and Icon is added to its table, unused by the stage, as ScrollView, Button, Input, SafeAreaView, Svg, SvgPolygon and SvgLine already are. Also re-pinned with dated comments: mobile/__tests__/reportScreens.golden.test.ts:267 (REPORT list gains Icon) and the 'back+options' expectation becomes [].
 
 2026-12-08 station and captures (lane mcreport521): C1 0155135a5 landed through the real hooks (pre-commit related run 67 files passed, 4 skipped; GATE OK; POLICY CHECKS OK). STATION PASS 0155135a5 (run 0155135a5-20261208-184707; mobile-typecheck, mobile-tests and the suite rc=0): the phone tests are green at the station. The pass file is copied into the lane folder as STATION.pass. The two C1 captures (1099 px and 1280 px, and 1280 px scrolled) and CAPTURES.txt are filed in the lane folder docs/reports/lanes/2026-12-08/mcreport521/, not in docs/reports/red-evidence/MF-126/ as the plan's C2 says: a covered path changed after the station sha would void STATION.pass (check-lane-close.mjs stationProblem), so they go where only records live (deviation, lane reading).
+
+2026-12-08 output review round 1 inputs (lane mcreport521; RR-0975 item 2, operator, verbatim "1 y 2y": the output review in three parts, once, this card only, no part over the bound): after STATION PASS on the work commit 0155135a5, the whole-range diff (check-lane-close.mjs --review-diff task-521: 192,508 characters) was cut by lens-input at file boundaries into three chunks under the default bound (inputs 90,931, 91,188 and 13,387 characters); the code-review lens ran once per part with docs/reports/reviews/task-521/context-r3.md and the five sections. 14 findings (MED 3, LOW 7, NIT 4) in FINDINGS.md, none triaged or folded: the separate grounder rules first (RR-0359).
 <!-- SECTION:NOTES:END -->

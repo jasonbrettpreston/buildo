@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T00:02:46.912Z file_sha256=07f825964f019b207d0f0596d4ecc5c7c387fcbea44d59b6d2a14d59ec4243b2 prompt_sha256=68a2696372bf228f1c65586c2be25fd327c315f2b6d99da63e7b12844602c8b0
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcreport521/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 11040 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 21957 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 33205 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 43817 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 55317 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 66541 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 77457 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 88113 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 99491 chars, answer 0 chars, 135s
+[deepseek-review] deepseek-reasoner working… reasoning 109618 chars, answer 0 chars, 150s
+[deepseek-review] deepseek-reasoner working… reasoning 119930 chars, answer 0 chars, 165s
+[deepseek-review] deepseek-reasoner working… reasoning 130601 chars, answer 0 chars, 180s
+[deepseek-review] deepseek-reasoner working… reasoning 141962 chars, answer 0 chars, 195s
+DEFER severity=LOW — src/lib/surfaces/report/core.ts:737 "if (role.startsWith('item.')) return typeof p.option !== 'string';" — dead branch, its result is identical to the fallthrough at line 742 ("return typeof p.option !== 'string';"), so it changes no outcome — delete it and let the final return carry the rule the comment already states.
+
+DEFER severity=LOW — src/components/report/ReportPageToggles.tsx:28 "for (let el: Element = dlg; el.parentElement && !el.hasAttribute('data-report-page'); el = el.parentElement)" — the upward walk has no way to report that it never reached the root, so a caller that renders the dialog beside rather than inside [data-report-page] makes it climb to documentElement and mark page chrome inert on open (and remove it on close) — anchor it with dlg.closest('[data-report-page]') and stop, or throw, when that returns null.
+
+DEFER severity=NIT — src/components/report/ReportPage.tsx:459 "// task-521 (MF-126): the box parts (list.heading, lot.*, close) are drawn by the Rail, not here." — the Rail never draws close (its own note at the Rail says the close part is not drawn on the web), so the comment names a home the part does not have — list only the roles the Rail renders and say close belongs to the phone sheet.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts "new RegExp((reportCtx as unknown as { pageSchema: Json }).pageSchema.$defs.brief.pattern)" — a double cast to a property the context type does not declare, and a missing property surfaces as a TypeError rather than a failed assertion — read the pattern through the same schema loader the other schema tests use, or assert the property exists before dereferencing it.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none
+
+---
+⏱  200999ms (201.0s)
+📊 Tokens — total: 74998, input: 34623, output: 40375, reasoning: 39945

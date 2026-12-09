@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T00:02:46.883Z file_sha256=48506cbfc19f688dbd49301e4c5115c44c71456942f7655d8cc3c3dde8131bfd prompt_sha256=0c546b6809c1c1b1f3d88665b8f840e19a280866aed5d695815dfbcf0f0a1d01
+🔍 Lens review of docs/reports/lanes/2026-12-08/mcreport521/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 10577 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 21948 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 33197 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 44199 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 55431 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 67357 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 78041 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 88669 chars, answer 0 chars, 120s
+DEFER severity=MED — docs/reports/panels/MF-126.json:9 "Operator, verbatim (RR-0864, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4589): "If we need multipl cards - let's build it by section - summary, lot information, section 1 etc."", — the operator quotes inside the string values are unescaped (all five cards), so the new panel record is not parseable JSON and any reader of docs/reports/panels dies on it — escape every inner double quote as \" in the five card strings.
+
+DEFER severity=MED — mobile/src/constants/reportPage.ts:62 "optionsCap: 'max-h-[60vh]'," — the 60 % cap relies on a CSS viewport unit in a React Native className, and React Native maxHeight takes a number or a percentage string, so unless the NativeWind build rewrites vh the cap is dropped at runtime; the guard test only matches the class string ("toContain('max-h-[60vh]')"), so the loss is invisible — cap with a dimension React Native understands (a computed maxHeight from useWindowDimensions) and assert the resolved style, not the class string.
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportPageHost.tsx:113 "React.useEffect(() => { if (view === null) setOptionsOpen(false); }, [view]);" — the flag is cleared only on a null view, so a non-null view whose summary has no list.heading (optionsBody returns null, ReportBinding.tsx:487) leaves optionsOpen true: the BackHandler effect ("if (!optionsOpen && !sheetOpen && !detailOpen) return undefined;") stays registered and swallows Back with no sheet on screen — also clear it when the options tree is null, not just when view is null.
+
+DEFER severity=NIT — mobile/__tests__/reportScreens.golden.test.ts:46 "...// MF-83: + the See details sheet tree" — the helper now splices the options tree as well, so the neighbouring comment contradicts the line it annotates — say page, sheet, detail and options in that trailing comment.
+
+DEFER severity=NIT — mobile/src/components/surfaces/ReportBinding.tsx:489 "node('View', { key: 'options', testID: 'report-options-body', ..." — no test or code looks up report-options-body (the behaviour test walks up from report-options only), so the attribute is unused — drop it or use it as the anchor the sheet test walks from.
+
+REJECT — mobile/__tests__/reportScreens.golden.test.ts:479 "for (const ref of refs(r.options as PropsNode, 'part'))" — an unchecked cast over a nullable member looks like it can throw on null — it is correct here: the preceding line asserts r.options === null is false for every PAGE_STATES view, so the cast never reaches null.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- docs/reports/panels/MF-126.json holds unescaped operator quotes in all five card strings, so the new record file is not valid JSON.
+- mobile/src/constants/reportPage.ts caps the options sheet with max-h-[60vh], a viewport unit React Native does not define, and the test only asserts the class string so a missing cap passes green.
+- ReportPageHost clears optionsOpen only when view is null, leaving the flag (and the Back-consuming listener) set when a drawn page has no options tree.
+
+---
+⏱  131492ms (131.5s)
+📊 Tokens — total: 59555, input: 33551, output: 26004, reasoning: 25233
