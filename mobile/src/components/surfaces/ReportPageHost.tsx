@@ -28,7 +28,7 @@
 // summary items (storyRowsOf), the address from the bar; the stage is keyed by the lot and the pick mark.
 import * as React from 'react';
 import { BackHandler, View } from 'react-native';
-import BottomSheet, { BottomSheetBackdrop, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
 import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
 import { readyParts } from '@/lib/buildFrame';
@@ -36,7 +36,7 @@ import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED,
 import { REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
-const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetBackdrop, BuildAnimation };
+const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetScrollView, BottomSheetBackdrop, BuildAnimation };
 const NO_DATA = { contract: {}, derived: {} };
 
 /** The pure state changes of the host's UI (exported for the behaviour test). One panel open per option; the same opener closes it. */
@@ -71,10 +71,13 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const [ui, setUi] = React.useState<ReportUi>(REPORT_UI_CLOSED);
   const leaving = React.useRef(false);
   const [sheetOpen, setSheetOpen] = React.useState(false);
+  // task-521 (MF-126): the options sheet's open flag: screen state, set by the bar's address, cleared by any close and whenever the view is null; never persisted.
+  const [optionsOpen, setOptionsOpen] = React.useState(false);
   const Box = COMPONENTS['View'];
   const Renderer = COMPONENTS['SurfaceRenderer'];
   const Sheet = COMPONENTS['BottomSheet'];
   const SheetBody = COMPONENTS['BottomSheetView'];
+  const SheetScroll = COMPONENTS['BottomSheetScrollView'];
   const Backdrop = COMPONENTS['BottomSheetBackdrop'];
   const Stage = COMPONENTS['BuildAnimation'];
   const storyWords = React.useMemo(() => storyWordsOf(content), [content]);
@@ -85,6 +88,8 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     open_sheet: () => setSheetOpen(true),
     close_sheet: () => setSheetOpen(false),
     close_detail: () => setUi((u) => REPORT_UI.closeDetail(u)),
+    open_options: () => setOptionsOpen(true),
+    close_options: () => setOptionsOpen(false),
     retry: onRetry,
     back: () => { if (leaving.current) return; leaving.current = true; onBack(); },
     submit: () => onOpen?.(), // task-267: View report
@@ -92,15 +97,18 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     heart: (option) => heart?.onHeart(option), // MF-106: the favourite heart
   };
   const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h));
+  // task-521 (MF-126): Android Back closes the options sheet first, then the lot-size sheet, then the detail; closed, Back is not intercepted.
   React.useEffect(() => {
-    if (!sheetOpen && !detailOpen) return undefined;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (sheetOpen) setSheetOpen(false); else setUi((u) => REPORT_UI.closeDetail(u)); return true; });
+    if (!optionsOpen && !sheetOpen && !detailOpen) return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (optionsOpen) setOptionsOpen(false); else if (sheetOpen) setSheetOpen(false); else setUi((u) => REPORT_UI.closeDetail(u)); return true; });
     return () => sub.remove();
-  }, [sheetOpen, detailOpen]);
+  }, [optionsOpen, sheetOpen, detailOpen]);
+  React.useEffect(() => { if (view === null) setOptionsOpen(false); }, [view]);
   const backdrop = React.useCallback((p: BottomSheetBackdropProps) => <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />, [Backdrop]);
   const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content) } };
-  const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null) as SurfaceTree} content={content} data={screenData} actions={actions} />;
-  if (view === null) {
+  const trees = view === null ? null : reportProps(view, ui, heart?.state ?? null);
+  const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options)) as SurfaceTree} content={content} data={screenData} actions={actions} />;
+  if (view === null || trees === null) {
     const failed = story?.stageFailed === true;
     const staged = !failed && !wall && story !== null && story.stage && checked !== null && checked !== undefined && (screen === 'checking' || screen === 'ready' || screen === 'holding');
     const loading = failed ? lifecycleProps('error') : checked && screen && screen !== 'view' ? checkedProps(checked, lineElapsedMs, screen, staged) : lifecycleProps(lifecycle);
@@ -121,7 +129,6 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
       </Box>
     );
   }
-  const trees = reportProps(view, ui, heart?.state ?? null);
   const data = { ...NO_DATA, page: view };
   return (
     <Box className={L.host} testID="report-host">
@@ -153,6 +160,23 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
           <SheetBody>
             <Renderer tree={trees.sheet as SurfaceTree} content={content} data={data} actions={actions} />
           </SheetBody>
+        </Sheet>
+      ) : null}
+      {/* task-521 (MF-126): the options sheet, mounted only while open (the detail-sheet pattern); its list scrolls inside 60 % of the screen height. */}
+      {optionsOpen && trees.options ? (
+        <Sheet
+          index={0}
+          enablePanDownToClose
+          onClose={actions.close_options}
+          backdropComponent={backdrop}
+          backgroundStyle={{ backgroundColor: H.inner }}
+          handleIndicatorStyle={{ backgroundColor: H.buttonBorder }}
+        >
+          <Box testID="report-options" className={L.optionsCap}>
+            <SheetScroll>
+              <Renderer tree={trees.options as SurfaceTree} content={content} data={data} actions={actions} />
+            </SheetScroll>
+          </Box>
         </Sheet>
       ) : null}
     </Box>

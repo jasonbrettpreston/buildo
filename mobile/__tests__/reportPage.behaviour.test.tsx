@@ -188,15 +188,17 @@ describe('MF-48 lifecycle states and the action table', () => {
   });
   it('each REPORT action calls its callback with exactly its arguments; an unknown panel and an unknown action throw', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), retry: jest.fn(), back: jest.fn() };
+    // task-521 (MF-126, dated 2026-12-08): + open_options and close_options (buttons g and h).
+    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), open_options: jest.fn(), close_options: jest.fn(), retry: jest.fn(), back: jest.fn() };
     const data = { contract: {}, derived: {} };
     const btn = (onPress: Json, id: string): SurfaceTree => ({ component: 'Button', props: { key: id, testID: id, onPress }, children: [] });
     const tree: SurfaceTree = { component: 'View', props: {}, children: [
       btn({ action: 'toggle_panel', option: 'o2', panel: 'cost' }, 'a'), btn({ action: 'toggle_how', option: 'o3' }, 'b'), btn({ action: 'open_sheet' }, 'c'), btn({ action: 'close_sheet' }, 'd'), btn({ action: 'retry' }, 'e'), btn({ action: 'back' }, 'f'),
+      btn({ action: 'open_options' }, 'g'), btn({ action: 'close_options' }, 'h'),
     ] };
     render(<SurfaceRenderer tree={tree} content={{}} data={data} actions={a} />);
-    for (const id of ['a', 'b', 'c', 'd', 'e', 'f']) fireEvent.press(screen.getByTestId(id));
-    expect([a.toggle_panel.mock.calls, a.toggle_how.mock.calls, a.open_sheet.mock.calls, a.close_sheet.mock.calls, a.retry.mock.calls, a.back.mock.calls]).toEqual([[['o2', 'cost']], [['o3']], [[]], [[]], [[]], [[]]]);
+    for (const id of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) fireEvent.press(screen.getByTestId(id));
+    expect([a.toggle_panel.mock.calls, a.toggle_how.mock.calls, a.open_sheet.mock.calls, a.close_sheet.mock.calls, a.retry.mock.calls, a.back.mock.calls, a.open_options.mock.calls, a.close_options.mock.calls]).toEqual([[['o2', 'cost']], [['o3']], [[]], [[]], [[]], [[]], [[]], [[]]]);
     screen.unmount();
     const r = (t: SurfaceTree) => () => render(<SurfaceRenderer tree={t} content={{}} data={data} actions={a} />);
     expect(r(btn({ action: 'toggle_panel', option: 'o1', panel: 'notes' }, 'x'))).toThrow('unknown panel "notes"');
@@ -569,5 +571,111 @@ describe('task-519 the neighbours project strip (phone)', () => {
     render(<ReportPageHost view={off} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
     expect(screen.queryByTestId('report-o1-nbr-strip')).toBeNull();
     expect(screen.queryByText('Swipe', { includeHiddenElements: true })).toBeNull();
+  });
+});
+
+// task-521 (MF-126; RR-0867 item 3, RR-0794: draft v3 B-current.html:1079 the address button, :2079-2085 the 8 Possibilities sheet, :71 the 60 % list): the phone
+// options sheet. The sheet is mounted only while open (the detail-sheet pattern) and found by its testID, never by its type.
+describe('task-521 the phone options sheet', () => {
+  const host = (v: PageView | null = view('page_v21'), address: string | null = '12 Main St') =>
+    render(<ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address={address} />);
+  /** The BottomSheet that holds the options body (the first ancestor of the testID node whose type is the sheet). */
+  const optionsSheet = () => {
+    let n = screen.getByTestId('report-options').parent;
+    while (n && n.type !== BottomSheet) n = n.parent;
+    if (!n) throw new Error('no options sheet');
+    return n.props as { onClose: () => void; enablePanDownToClose: boolean; backdropComponent: unknown; index: number };
+  };
+  const summaryTexts = (root: string): string[] => within(screen.getByTestId(root)).getAllByText(/.+/).map((t) => String(t.props.children));
+  it('the bar address is a button only on a drawn page; the press opens the sheet with the eight rows whose texts equal the summary', () => {
+    host();
+    expect(screen.queryByTestId('report-options')).toBeNull();
+    const open = screen.getByTestId('report-options-open');
+    expect(open.props.accessibilityHint).toBe('Show all options');
+    expect(within(open).getByTestId('report-title')).toBeTruthy();
+    fireEvent.press(open);
+    expect(screen.getByTestId('report-options')).toBeTruthy();
+    expect(within(screen.getByTestId('report-options')).getByText('8 Possibilities')).toBeTruthy();
+    const ids = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'];
+    for (const o of ids) expect([o, summaryTexts(`report-options-${o}`)]).toEqual([o, summaryTexts(`report-summary-${o}`)]);
+    screen.unmount();
+    host(null);
+    expect(screen.queryByTestId('report-options-open')).toBeNull(); // loading: the address is plain text
+    expect(screen.getByTestId('report-title')).toBeTruthy();
+  });
+  it('Close, onClose (a swipe down or a backdrop tap: the onClose call) each close it; the sheet pans down to close over the shared backdrop', () => {
+    host();
+    fireEvent.press(screen.getByTestId('report-options-open'));
+    const sh = optionsSheet();
+    expect([sh.enablePanDownToClose, typeof sh.onClose, typeof sh.backdropComponent, sh.index]).toEqual([true, 'function', 'function', 0]);
+    fireEvent.press(screen.getByTestId('report-options-close'));
+    expect(screen.queryByTestId('report-options')).toBeNull();
+    for (const how of ['swipe down', 'backdrop tap']) {
+      fireEvent.press(screen.getByTestId('report-options-open'));
+      React.act(() => { optionsSheet().onClose(); });
+      expect([how, screen.queryByTestId('report-options')]).toEqual([how, null]);
+    }
+  });
+  it('Android Back: closed, no listener; open, one listener that closes it and is consumed; with a detail sheet open Back closes only the detail', () => {
+    const handlers: (() => boolean)[] = [];
+    const remove = jest.fn();
+    const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => { handlers.push(h as () => boolean); return { remove }; });
+    host();
+    expect(handlers).toHaveLength(0);
+    fireEvent.press(screen.getByTestId('report-options-open'));
+    expect(handlers).toHaveLength(1);
+    let consumed = false;
+    React.act(() => { consumed = handlers[0]!(); });
+    expect([consumed, screen.queryByTestId('report-options')]).toEqual([true, null]);
+    expect(remove).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+    screen.unmount();
+    // the detail sheet (details_view: sheet, the layout row overridden as data): Back closes the detail only; the options sheet stays closed and the page stays
+    const hs: (() => boolean)[] = [];
+    const spy2 = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => { hs.push(h as () => boolean); return { remove: jest.fn() }; });
+    const v = view('page_v21');
+    host({ ...v, layout: { ...v.layout, details_view: 'sheet' } } as PageView);
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
+    let used = false;
+    React.act(() => { used = hs.at(-1)!(); });
+    expect([used, screen.queryByTestId('report-o1-size-panel'), screen.queryByTestId('report-options')]).toEqual([true, null, null]);
+    expect(screen.getByTestId('report-options-open')).toBeTruthy();
+    spy2.mockRestore();
+  });
+  it('a null view clears the flag: the sheet does not come back when the page is drawn again', () => {
+    const r = host();
+    fireEvent.press(screen.getByTestId('report-options-open'));
+    expect(screen.getByTestId('report-options')).toBeTruthy();
+    r.rerender(<ReportPageHost view={null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="12 Main St" />);
+    r.rerender(<ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="12 Main St" />);
+    expect(screen.queryByTestId('report-options')).toBeNull();
+  });
+  it('375 px: the title Text keeps numberOfLines 1 inside the button; Close and the bar button are 44 px targets; the list sits in the 60 % cap', () => {
+    render(<View style={{ width: 375 }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="1234 A Very Long Street Name Avenue East, Toronto" /></View>);
+    expect(screen.getByTestId('report-title').props.numberOfLines).toBe(1);
+    expect(String(screen.getByTestId('report-options-open').props.className ?? '')).toContain('min-h-[44px]');
+    fireEvent.press(screen.getByTestId('report-options-open'));
+    expect(String(screen.getByTestId('report-options-close').props.className ?? '')).toContain('min-h-[44px]');
+    expect(String(screen.getByTestId('report-options').props.className ?? '')).toContain('max-h-[60vh]');
+  });
+  it('the empty summary (no drawn option) has no options tree and no Button in the bar; no address, no Button', () => {
+    const v = view('page_v21');
+    const none = { ...v, sections: v.sections.filter((x) => x.kind !== 'summary') } as PageView;
+    expect(reportProps(none).options).toBeNull();
+    host(none);
+    expect(screen.queryByTestId('report-options-open')).toBeNull();
+    screen.unmount();
+    host(view('page_v21'), null);
+    expect(screen.queryByTestId('report-options-open')).toBeNull();
+  });
+  it('the page tree never draws the box parts; the options tree draws the list heading, the items and Close', () => {
+    const t = reportProps(view('page_v21'));
+    const refs = (n: PropsNode): string[] => n.children.flatMap((c) => ('component' in c ? refs(c as PropsNode) : 'part' in c ? [String((c as { part: string }).part)] : []));
+    const role = (r: string): string => r.split('.').slice(2).join('.');
+    expect(refs(t.page).map(role).filter((r) => r.startsWith('lot.') && !r.startsWith('lot.h')).length).toBe(0);
+    expect(refs(t.page).filter((r) => r.startsWith('summary.')).map(role).some((r) => ['list.heading', 'close'].includes(r) || r.startsWith('lot.'))).toBe(false);
+    const o = refs(t.options as PropsNode).map(role);
+    expect([o[0], o.at(-1), o.filter((r) => r === 'item.title').length]).toEqual(['list.heading', 'close', 8]);
   });
 });

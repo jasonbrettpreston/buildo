@@ -354,6 +354,63 @@ const Option = ({ s, open, image, sheet, heart }: { s: PageSection; open: boolea
   );
 };
 
+// MF-83 (FE-41): the option ids of a summary, from the parts that name an option (a lot reference part names none). task-521 (MF-126; fe.31): ONE item markup,
+// drawn for the summary at the top and again in the This lot box, so the two lists read the same texts and link the same options.
+const itemIds = (s: PageSection): string[] => [...new Set(s.parts.flatMap((p) => (p.option ? [p.option] : [])))];
+const SummaryItem = ({ s, o }: { s: PageSection; o: string }): ReactElement => {
+  const at = (role: string): Part => s.parts.find((p) => p.option === o && p.role === role);
+  return (
+    <a href={`#${o}`} data-item={o} className="grid min-h-11 gap-[2px] rounded-xl border border-report-line bg-report-card px-4 py-3 text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber">
+      <T p={at('item.label')} as="span" className="text-[12px]/[16px] font-bold uppercase tracking-[.1em] text-report-option-label" />
+      <T p={at('item.title')} as="span" className="text-[16px]/[22px] font-semibold" />
+      <span className="text-[14px]/[20px] text-report-muted">
+        <T p={at('item.max')} />{at('item.max') ? ' ' : ''}<T p={at('item.value')} className="font-semibold text-report-ink tabular-nums" />{at('item.unit') ? ' ' : ''}<T p={at('item.unit')} />
+      </span>
+    </a>
+  );
+};
+
+// task-521 (MF-126; RR-0867 item 3, RR-0794: draft v3 B-current.html:270-278 and :1585-1595, the wide-web box): from 1100 px (68.75rem) a sticky box beside the
+// report column, drawn from the summary's own parts: the list heading and the eight option items (SummaryItem), then This lot (the lot reference parts, each
+// the text of About this lot's own part) and the All lot details link to that section. Hidden below 1100 px (one column, no box). The phone's close part is
+// not drawn on the web (the web has no options sheet).
+const RAIL_CHEVRON_PATH = 'M6 3l5 5-5 5';
+const RAIL_H = 'mb-2 mt-0 text-[12px]/[16px] font-semibold uppercase tracking-[.06em] text-report-soft';
+const Rail = ({ s, lotId }: { s: PageSection; lotId: string | undefined }): ReactElement | null => {
+  const head = one(s, 'list.heading');
+  if (!head) return null;
+  const vs = all(s, 'lot.value');
+  return (
+    <aside data-rail aria-labelledby="report-rail-t" className="hidden min-[68.75rem]:sticky min-[68.75rem]:top-6 min-[68.75rem]:grid min-[68.75rem]:max-h-[calc(100vh-48px)] min-[68.75rem]:gap-6 min-[68.75rem]:self-start min-[68.75rem]:overflow-auto min-[68.75rem]:rounded-[24px] min-[68.75rem]:bg-report-card min-[68.75rem]:p-6 min-[68.75rem]:shadow-report-card">
+      <nav aria-labelledby="report-rail-t">
+        <T p={head} as="h2" id="report-rail-t" className={RAIL_H} />
+        <ol className="m-0 grid list-none gap-2 p-0">
+          {itemIds(s).map((o) => <li key={o}><SummaryItem s={s} o={o} /></li>)}
+        </ol>
+      </nav>
+      {one(s, 'lot.heading') ? (
+        <section aria-labelledby="report-rail-lot" className="border-t border-report-line pt-6">
+          <T p={one(s, 'lot.heading')} as="h2" id="report-rail-lot" className={RAIL_H} />
+          <dl className="m-0 grid">
+            {all(s, 'lot.label').map((l) => (
+              <div key={l.brief} className="flex flex-wrap justify-between gap-x-3 py-2">
+                <T p={l} as="dt" className="text-[14px]/[20px] text-report-muted" />
+                <dd className="m-0 text-[14px]/[20px] font-semibold text-report-ink"><Line ps={vs.filter(ofRow(l))} /></dd>
+              </div>
+            ))}
+          </dl>
+          {one(s, 'lot.all') && lotId ? (
+            <a href={`#${lotId}`} data-rail-link className="inline-flex min-h-11 items-center gap-1 text-[14px]/[20px] font-semibold text-report-ink no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber">
+              <T p={one(s, 'lot.all')} />
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={RAIL_CHEVRON_PATH} /></svg>
+            </a>
+          ) : null}
+        </section>
+      ) : null}
+    </aside>
+  );
+};
+
 const H2 = ({ p, id }: { p: Part; id: string }): ReactElement => <T p={p} as="h2" id={id} className="mb-[10px] mt-0 text-[20px]/[26px] font-bold" />;
 
 // MF-91 (SRCH.FOOTER, task-332; operator "this is a shared component", MORNING-DECISIONS.md:1066): the web report footer is the ONE shared footer tree
@@ -398,31 +455,17 @@ const Section = ({ s, open, images, sheet, footer, heart }: { s: PageSection; op
       return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em]" /></header>;
     case 'address':
       return <div data-section="address" className="-mt-4"><div className="text-[18px]/[24px] font-semibold"><Line ps={all(s, 'address')} /></div></div>;
-    case 'summary': {
+    case 'summary':
       // MF-83 (FE-41): options at a glance. Every text is a built part (a reference to the option's own part); an item is a route link to its option (FE-36).
-      const ids = [...new Set(s.parts.flatMap((p) => (p.option ? [p.option] : [])))];
+      // task-521 (MF-126): the box parts (list.heading, lot.*, close) are drawn by the Rail, not here.
       return (
         <nav data-section="summary" aria-labelledby="report-sum-t" className="grid gap-2">
           <T p={one(s, 'heading')} as="h2" id="report-sum-t" className="m-0 text-[17px]/[24px] font-semibold" />
           <ol className="m-0 grid list-none gap-2 p-0">
-            {ids.map((o) => {
-              const at = (role: string): Part => s.parts.find((p) => p.option === o && p.role === role);
-              return (
-                <li key={o}>
-                  <a href={`#${o}`} data-item={o} className="grid gap-[2px] rounded-xl border border-report-line bg-report-card px-4 py-3 text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber">
-                    <T p={at('item.label')} as="span" className="text-[12px]/[16px] font-bold uppercase tracking-[.1em] text-report-option-label" />
-                    <T p={at('item.title')} as="span" className="text-[16px]/[22px] font-semibold" />
-                    <span className="text-[14px]/[20px] text-report-muted">
-                      <T p={at('item.max')} />{at('item.max') ? ' ' : ''}<T p={at('item.value')} className="font-semibold text-report-ink tabular-nums" />{at('item.unit') ? ' ' : ''}<T p={at('item.unit')} />
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
+            {itemIds(s).map((o) => <li key={o}><SummaryItem s={s} o={o} /></li>)}
           </ol>
         </nav>
       );
-    }
     case 'option':
       return <Option s={s} open={open} image={s.scenario !== undefined ? images?.[s.scenario] : undefined} sheet={sheet} heart={heart} />;
     case 'lot_size':
@@ -466,7 +509,7 @@ const Section = ({ s, open, images, sheet, footer, heart }: { s: PageSection; op
       // the row's value, joined by brief only (F2.1 is a sub-id of F2).
       const ss = all(s, 'row.source');
       return (
-        <section data-section="lot_facts" aria-labelledby="report-lot">
+        <section data-section="lot_facts" id={s.id} aria-labelledby="report-lot">
           <H2 p={one(s, 'heading')} id="report-lot" />
           <div className="rounded-[14px] bg-report-card px-6 py-1">
             {ls.map((l) => (
@@ -533,10 +576,18 @@ export function ReportPage({ view, footer, heart }: { view: PageView; footer: Fo
   pickFooterText(footer); // a missing footer string throws, never a blank (FE-18)
   const open = view.layout.details === 'expanded';
   const sheet = view.layout.details_view === 'sheet' && !open; // MF-83 (FE-43): the layout row decides; an expanded row prints every panel open
+  // task-521 (MF-126): with a summary that holds the box heading, from 1100 px the root grid gains the 320 px box column, 64 px from the 430 px report column
+  // (v3 :270 column-gap var(--s8)); every added class carries the min-[68.75rem]: prefix, so below 1100 px the root class string is today's.
+  const summary = view.sections.find((s) => s.kind === 'summary');
+  const rail = summary && one(summary, 'list.heading') ? summary : undefined;
+  const wide = rail ? ' min-[68.75rem]:max-w-[814px] min-[68.75rem]:grid-cols-[minmax(0,430px)_320px] min-[68.75rem]:gap-x-16' : '';
   return (
     <ReportPageToggles>
-      <div data-report-page data-target={view.target} data-details={view.layout.details} className="mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink">
-        {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} sheet={sheet} footer={footer} heart={heart} />)}
+      <div data-report-page data-target={view.target} data-details={view.layout.details} className={`mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink${wide}`}>
+        <div data-report-column className="grid min-w-0 gap-6">
+          {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} sheet={sheet} footer={footer} heart={heart} />)}
+        </div>
+        {rail ? <Rail s={rail} lotId={view.sections.find((s) => s.kind === 'lot_facts')?.id} /> : null}
       </div>
     </ReportPageToggles>
   );

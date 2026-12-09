@@ -1,0 +1,160 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:a15d334b35c060ac284bf01b845e57164c27a880a3b4d2f33d2faa49ad4f7a4e part 1 of 1 chunk 3 of 3
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/report-page.ui.test.tsx","src/tests/surfaces/report-sheet-a11y.ui.test.tsx","src/tests/surfaces/surface-conformance.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/surfaces/report-page.ui.test.tsx b/src/tests/surfaces/report-page.ui.test.tsx
+index 604f30db7a47b43866872753359a887070e9cf6d..dc5e0b13852a9a64f67b70304fbf62a7db9209ef 100644
+--- a/src/tests/surfaces/report-page.ui.test.tsx
++++ b/src/tests/surfaces/report-page.ui.test.tsx
+@@ -39,6 +39,7 @@ describe('the v21 page, four layout rows', () => {
+       expect(kinds).toEqual((view(target).sections as Json[]).map((s) => s.kind));
+       const text = [container.textContent ?? '', ...[...container.querySelectorAll('[placeholder]')].map((e) => e.getAttribute('placeholder'))].join('\n');
+       for (const s of view(target).sections as Json[]) for (const p of s.parts as Json[]) {
++        if (p.role === 'close') continue; // task-521 (MF-126, dated 2026-12-08): Close is the phone options sheet's; the web has no options sheet
+         if (p.role === 'copyright') continue; // MF-91 (RR-0273): the web copyright is the shared footer's "© MaxBLD", not the G4 pending part (the mobile binding keeps it)
+         if (p.role === 'size.count' && p.kind === 'pending') continue; // the notes chip is left out while its count is pending (plan fold F2; listed)
+         // task-522 (MF-127 commit 2, dated 2026-12-07): the chip is a filled content part now; an expanded row draws no See details button, so no chip (PanelButton).
+@@ -564,3 +565,86 @@ describe('T7 task-519: the neighbours project strip', () => {
+     expect(container.querySelectorAll('[data-strip], [data-swipe], [data-part="nbr.recent"]')).toHaveLength(0);
+   });
+ });
++
++// task-521 (MF-126; RR-0867 item 3, RR-0794: draft v3 B-current.html:270-278 and :1585-1595): the This lot box. jsdom draws no layout, so the widths are the class
++// case (the search-web-binding.ui.test.tsx (g) form): the box is hidden below 68.75rem (1100 px) and a sticky grid from it; below it every root class is today's.
++describe('task-521 the This lot box (wide web)', () => {
++  const TODAY_ROOT = 'mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink';
++  const WIDE = 'min-[68.75rem]:';
++  const rootOf = (c: HTMLElement): HTMLElement => c.querySelector('[data-report-page]') as HTMLElement;
++  const railOf = (c: HTMLElement): HTMLElement => c.querySelector('aside[data-rail]') as HTMLElement;
++  it('the box (data-rail, no data-section) shows the heading, eight links #o1 to #o8 and the three lot rows whose value parts equal About this lot', () => {
++    const { container } = mount('web');
++    const rail = railOf(container);
++    expect(rail.hasAttribute('data-section')).toBe(false);
++    expect(rail.querySelector('h2')?.textContent).toBe('8 Possibilities');
++    expect([...rail.querySelectorAll('a[data-item]')].map((a) => a.getAttribute('href'))).toEqual(['#o1', '#o2', '#o3', '#o4', '#o5', '#o6', '#o7', '#o8']);
++    const lot = container.querySelector('[data-section="lot_facts"]') as HTMLElement;
++    const rows = [...rail.querySelectorAll('dl > div')] as HTMLElement[];
++    const lotRow = (label: string): string | undefined => ([...lot.querySelectorAll(':scope > div > div')] as HTMLElement[]).find((r) => r.firstElementChild?.textContent === label)?.lastElementChild?.firstChild?.textContent ?? undefined;
++    expect(rows.map((r) => r.querySelector('dt')?.textContent)).toEqual(['Lot size', 'Frontage × depth', 'Zone']);
++    for (const r of rows) {
++      const label = r.querySelector('dt')?.textContent as string;
++      const lotValues = ([...lot.querySelectorAll(':scope > div > div')] as HTMLElement[]).find((x) => x.firstElementChild?.textContent === label)?.querySelectorAll('[data-part="row.value"]') ?? [];
++      expect(r.querySelector('dd')?.textContent, label).toBe([...lotValues].map((v) => v.textContent).join(''));
++    }
++    expect(lotRow('Lot size')).toBeDefined();
++    expect(rail.textContent?.includes('City lot record')).toBe(false); // the City lot record line stays only in About this lot
++  });
++  it('the box rows have the same text and href as the summary items, row by row', () => {
++    const { container } = mount('web');
++    const sum = [...container.querySelectorAll('[data-section="summary"] a[data-item]')] as HTMLAnchorElement[];
++    const box = [...railOf(container).querySelectorAll('a[data-item]')] as HTMLAnchorElement[];
++    expect(box.map((a) => [a.getAttribute('href'), a.textContent])).toEqual(sum.map((a) => [a.getAttribute('href'), a.textContent]));
++    expect(box).toHaveLength(8);
++  });
++  it('All lot details points at #lot, the lot_facts section', () => {
++    const { container } = mount('web');
++    const link = railOf(container).querySelector('a[data-rail-link]') as HTMLAnchorElement;
++    expect([link.textContent, link.getAttribute('href')]).toEqual(['All lot details', '#lot']);
++    expect(container.querySelector('#lot')?.getAttribute('data-section')).toBe('lot_facts');
++    expect(link.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
++  });
++  it('the class strings: the box is hidden and, from min-[68.75rem]:, a sticky grid 24 px from the top; the root gains the two columns there only', () => {
++    const { container } = mount('web');
++    const rail = railOf(container).className.split(' ');
++    expect(rail[0]).toBe('hidden');
++    for (const c of ['grid', 'sticky', 'top-6', 'self-start', 'max-h-[calc(100vh-48px)]', 'overflow-auto', 'p-6', 'shadow-report-card', 'bg-report-card']) expect(rail, c).toContain(WIDE + c);
++    const root = rootOf(container).className.split(' ');
++    for (const c of ['max-w-[814px]', 'grid-cols-[minmax(0,430px)_320px]', 'gap-x-16']) expect(root, c).toContain(WIDE + c);
++  });
++  it('375 px and 900 px: the root class string, without the min-[68.75rem]: classes, is today\'s; the box is hidden there and the column is unchanged', () => {
++    const { container } = mount('web');
++    const below = rootOf(container).className.split(' ').filter((c) => !c.startsWith(WIDE)).join(' ');
++    expect(below).toBe(TODAY_ROOT); // 375 and 900 px are both below the one step (68.75rem), so they read the same classes
++    expect(railOf(container).className.split(' ').filter((c) => !c.startsWith(WIDE))).toEqual(['hidden']);
++    const col = container.querySelector('[data-report-column]') as HTMLElement;
++    expect(col.className).toBe('grid min-w-0 gap-6');
++    expect([...col.querySelectorAll(':scope > [data-section]')].length).toBe(view('web').sections.length);
++  });
++  it('every box link is min-h-11 (44 px)', () => {
++    const { container } = mount('web');
++    const links = [...railOf(container).querySelectorAll('a')] as HTMLAnchorElement[];
++    expect(links.length).toBe(9);
++    for (const a of links) expect(a.className.split(' '), a.textContent ?? '').toContain('min-h-11');
++  });
++  it('a summary with no list.heading draws no box, and the root keeps today\'s class string', () => {
++    const v = view('web');
++    const cut = { ...v, sections: v.sections.map((s) => (s.kind === 'summary' ? { ...s, parts: s.parts.filter((p) => p.role !== 'list.heading') } : s)) } as PageView;
++    const { container } = render(<ReportPage view={cut} footer={FOOTER} />);
++    expect(railOf(container)).toBeNull();
++    expect(rootOf(container).className).toBe(TODAY_ROOT);
++  });
++  it('a lot value with nothing stored shows the dash in the box, as in About this lot, never a sample', () => {
++    const v = view('web');
++    const lot = v.sections.find((s) => s.kind === 'lot_facts') as Json;
++    const zone = (lot.parts as Json[]).find((p) => p.role === 'row.value' && p.brief === 'F4');
++    const dash = String((reportCtx.content as Json).states.null_value);
++    const sum = v.sections.find((s) => s.kind === 'summary') as Json;
++    expect((sum.parts as Json[]).find((p) => p.role === 'lot.value' && p.brief === 'F4')?.text).toBe(zone?.text);
++    const { container } = mount('web');
++    const zoneRow = ([...railOf(container).querySelectorAll('dl > div')] as HTMLElement[]).find((r) => r.querySelector('dt')?.textContent === 'Zone');
++    expect(zoneRow?.querySelector('dd')?.textContent).toBe(zone?.text);
++    expect(zone?.text).toBe(dash); // the web golden stores no zone
++  });
++});
+diff --git a/src/tests/surfaces/report-sheet-a11y.ui.test.tsx b/src/tests/surfaces/report-sheet-a11y.ui.test.tsx
+index 9475a75095a1ba3e5000822adab6d25463fb2ad9..6021383664e82189bcec3379aee739084dfb56b3 100644
+--- a/src/tests/surfaces/report-sheet-a11y.ui.test.tsx
++++ b/src/tests/surfaces/report-sheet-a11y.ui.test.tsx
+@@ -64,6 +64,21 @@ describe('A12 (1) focus stays in the open sheet and returns to its opener (2.4.3
+   }
+ });
+ 
++// task-521 (MF-126, dated 2026-12-08): the sections sit in an inner column beside the This lot box, so the containment walks every level up to the
++// data-report-page root: the box (a sibling of the column, not of the dialog) is inert while the sheet is open and restored on close.
++describe('task-521 the This lot box is inert while the Add lot size sheet is open', () => {
++  it('opening makes the box inert; Cancel lifts it', () => {
++    const { container } = mount();
++    const { dlg, opener } = parts(container);
++    const rail = container.querySelector('aside[data-rail]') as HTMLElement;
++    expect(rail.querySelectorAll('a').length).toBeGreaterThan(0);
++    fireEvent.click(opener);
++    expect(rail.hasAttribute('inert')).toBe(true);
++    fireEvent.click(dlg.querySelector('button[data-toggle="sheet-close"]') as HTMLElement);
++    expect(rail.hasAttribute('inert')).toBe(false);
++  });
++});
++
+ describe('A12 (2) the sheet scrolls within the viewport at 200 % zoom (1.4.4, 1.4.10)', () => {
+   it('the dialog is capped at the dynamic viewport height and scrolls; no unbounded height', () => {
+     const { container } = mount();
+diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
+index 4ada9671a03b1040a9b83e7c9f6aeb87edaf4e70..1ba19177d5375a54e64fd60f3413743e4eb7a70c 100644
+--- a/src/tests/surfaces/surface-conformance.logic.test.ts
++++ b/src/tests/surfaces/surface-conformance.logic.test.ts
+@@ -56,7 +56,10 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
+   // task-519 (dated 2026-12-08; MF-122, the neighbours project strip from existing pieces, RR-0667 ASK 2): the Swipe and Scroll words with a chevron svg (a span, the svg
+   // and its path; aria-hidden and the stroke attributes) and the strip (its sr-only name, the scroll row, one article per card with its address, decision, date,
+   // description, line and area parts) add hand-built elements; re-measured after station run 2 on e455fc411: C-2b 98 -> 103, C-8 192 -> 214; prior pin { C-2b 98, C-8 192 }.
+-  'src/components/report/ReportPage.tsx': { 'C-2b': 103, 'C-8': 214 },
++  // task-521 (dated 2026-12-08; MF-126, plan section 3 "re-measured, with a dated comment"; the card adds hand-built elements): the This lot box (the aside, its
++  // list and This lot section, the rows, the All lot details link and its chevron svg), the one SummaryItem markup and the inner report column; re-measured in
++  // the C1 pre-commit related run: C-2b 103 -> 112, C-8 214 -> 234; prior pin { C-2b 103, C-8 214 }.
++  'src/components/report/ReportPage.tsx': { 'C-2b': 112, 'C-8': 234 },
+   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
+   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 0, 'C-8': 1 },
+ };
+@@ -940,9 +943,11 @@ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding
+     expect(mobileMappingProblems(other, 'h.tsx', allowed, host)).toEqual([
+       `C-8m h.tsx:${at}: COMPONENTS.BottomSheet is not an imported library part`,
+       `C-8m h.tsx:${at}: COMPONENTS.BottomSheetView is not an imported library part`,
++      `C-8m h.tsx:${at}: COMPONENTS.BottomSheetScrollView is not an imported library part`, // task-521 (MF-126, dated 2026-12-08): the options sheet's scroll
+       `C-8m h.tsx:${at}: COMPONENTS.BottomSheetBackdrop is not an imported library part`,
+     ]);
+-    expect(mobileMappingProblems(real, 'h.tsx', allowed).filter((l) => l.includes('is not an imported library part')).length).toBe(5); // task-499 W: + BuildAnimation (prior: 4)
++    // task-521 (MF-126, dated 2026-12-08): + BottomSheetScrollView, the options sheet's scrolling list (objection ruling E1), 5 -> 6; prior pin 5.
++    expect(mobileMappingProblems(real, 'h.tsx', allowed).filter((l) => l.includes('is not an imported library part')).length).toBe(6); // task-499 W: + BuildAnimation (prior: 4)
+     expect(allowed).toContain('BuildAnimation'); // task-499 W: REPORT_HOST names the stage
+   });
+   it('RED: a hand-built Row, an intrinsic <view>, a fragment, createElement, a table entry from a hand-built file, a table missing a mapped key', () => {
+

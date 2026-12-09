@@ -36,6 +36,10 @@ export const REPORT_CARD = { descLines: 3 } as const;
 /** MF-106 (task-484 commit 5): the heart icon's size (a prop, not a class) and its two colours, twins of report-amber-ink and report-muted. */
 export const REPORT_HEART = { size: 22, on: REPORT_HEX.amberInk, off: REPORT_HEX.muted, none: 'transparent' } as const;
 
+/** task-521 (MF-126; Question 1 PENDING, the recommended default built meanwhile; v3 B-current.html:1079 the chevron beside the address): the bar's down
+ *  chevron (a prop, not a class), in the muted colour; a no to Question 1 removes it. */
+export const REPORT_BAR_CHEVRON = { size: 18, color: REPORT_HEX.muted } as const;
+
 export const REPORT_PAGE_LAYOUT = {
   host: 'flex-1 bg-report-page',
   scroll: 'flex-1 bg-report-page',
@@ -53,6 +57,10 @@ export const REPORT_PAGE_LAYOUT = {
   // (the ready line and View report; the centred spinner and words, RR-0491's one change; the failure or no-report sentence and its button).
   bar: 'min-h-[44px] flex-row items-center gap-[8px]',
   barTitle: 'flex-1 text-[15px] leading-[20px] font-bold text-report-ink',
+  // task-521 (MF-126; v3 B-current.html:1079, :71, :2079-2085): on a drawn page the address is a 44-point button that opens the options sheet (the Text
+  // inside it unchanged); the sheet's list scrolls inside 60 % of the screen height.
+  barOptions: 'min-h-[44px] flex-1 flex-row items-center gap-[4px] rounded-[12px] bg-transparent px-0 h-auto shadow-none opacity-100 active:bg-report-line',
+  optionsCap: 'max-h-[60vh]',
   // task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): Track this lot at the right of the bar (the report's
   // outline button style, as Retry), Tracked once saved (disabled, muted), and the failed-save sentence under the bar in the refused red.
   track: 'min-h-[44px] ml-auto rounded-[12px] border border-report-button-border bg-report-button px-[12px] h-auto shadow-none opacity-100 active:bg-report-line',

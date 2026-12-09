@@ -20,6 +20,7 @@ import { ActivityIndicator, AppState, ScrollView, View, type LayoutChangeEvent }
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
 import { Button } from '@/vendor/rnr/components/ui/button';
+import { Icon } from '@/vendor/rnr/components/ui/icon';
 import { Input } from '@/vendor/rnr/components/ui/input';
 import { Text } from '@/vendor/rnr/components/ui/text';
 import { BUILD_STAGE_LAYOUT as L } from '@/constants/reportPage';
@@ -29,9 +30,9 @@ import {
 } from '@/lib/buildFrame';
 import { sceneAt } from '@/lib/buildScene';
 
-// The eleven REPORT parts (mapping.mobile.REPORT). The stage draws View, Text, SvgXml and ActivityIndicator; ScrollView, Button, Input, SafeAreaView,
-// Svg, SvgPolygon and SvgLine are listed because the table's keys must equal the mapping (C-8m), not because the stage draws them.
-export const COMPONENTS = { ScrollView, View, Text, Button, Input, ActivityIndicator, SafeAreaView, Svg, SvgPolygon, SvgLine, SvgXml };
+// The twelve REPORT parts (mapping.mobile.REPORT). The stage draws View, Text, SvgXml and ActivityIndicator; ScrollView, Button, Input, SafeAreaView,
+// Svg, SvgPolygon, SvgLine and Icon are listed because the table's keys must equal the mapping (C-8m), not because the stage draws them.
+export const COMPONENTS = { ScrollView, View, Text, Button, Input, ActivityIndicator, SafeAreaView, Svg, SvgPolygon, SvgLine, SvgXml, Icon };
 const V = COMPONENTS['View'];
 const T = COMPONENTS['Text'];
 const X = COMPONENTS['SvgXml'];

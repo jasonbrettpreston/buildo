@@ -21,7 +21,7 @@ import MapView, { Marker, Polygon } from 'react-native-maps';
 // task-492 C2 (MF-111; RR-0708, the orchestrator's reading of "yes to all."): + SvgXml, react-native-svg's own xml part, on the REPORT list for the
 // loading animation's engine strings (BuildAnimation.tsx draws them); the table stays the union of mapping.mobile SEARCH, REPORT and LIST.
 import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
-import { AlertTriangle, ArrowRight, Ban, Check, ChevronLeft, ChevronRight, Clock, Heart, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
+import { AlertTriangle, ArrowRight, Ban, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Heart, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
 import { Alert, AlertDescription } from '@/vendor/rnr/components/ui/alert';
 import { Button } from '@/vendor/rnr/components/ui/button';
 import { Icon } from '@/vendor/rnr/components/ui/icon';
@@ -32,7 +32,8 @@ export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button,
 /** The closed icon table (plan v3 §2.2). task-269 (PLAN-269-v6 M3; RR-0535 "Q0 A Q1 A Q2 A", MORNING-DECISIONS.md:2761): + ChevronRight (the Tracked Lots row) and Trash2 (Remove). */
 /** task-480 commit 6 (dated 2026-12-01; RR-0575, MORNING-DECISIONS.md:2969, clock icon yes): + Clock (the recent search rows of the search page). */
 /** MF-106 (task-484 commit 5, fold 10; RR-0641, RR-0652, RR-0661 A1): + Heart (the favourite heart on the report's option frame). */
-export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, ChevronRight, Trash2, Clock, Heart };
+// task-521 (MF-126; Question 1 PENDING, RR-0575 form): + ChevronDown, the report bar's chevron beside the address (v3 :1079); a no removes it.
+export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, ChevronRight, Trash2, Clock, Heart, ChevronDown };
 
 type Json = Record<string, unknown>;
 export type SurfaceActions = {
@@ -73,6 +74,9 @@ export type ReportActions = {
   close_sheet: () => void;
   /** MF-83 (FE-43): the See details sheet's close (swipe, backdrop, Android Back): every panel and How? closes. */
   close_detail: () => void;
+  /** task-521 (MF-126): the phone options sheet, opened by the bar's address and closed by Close, a swipe down, the backdrop or Android Back. */
+  open_options: () => void;
+  close_options: () => void;
   /** MF-48 Stage B: the error state's Retry (refetch) and the screen's Back (the same action names and cases as SEARCH and LIST). */
   retry: () => void;
   back: () => void;
@@ -182,6 +186,10 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
       return () => act.close_sheet();
     case 'close_detail':
       return () => act.close_detail();
+    case 'open_options':
+      return () => act.open_options();
+    case 'close_options':
+      return () => act.close_options();
     default: {
       const unhandled: never = name;
       throw new Error(`SurfaceRenderer: no case for action "${String(unhandled)}"`);

@@ -80,9 +80,9 @@
     },
     "mobile": {
       "SEARCH": ["SafeAreaView", "ScrollView", "View", "Text", "Input", "Button", "Alert", "AlertDescription", "Icon", "ActivityIndicator"],
-      "REPORT": ["ScrollView", "View", "Text", "Button", "Input", "ActivityIndicator", "SafeAreaView", "Svg", "SvgPolygon", "SvgLine", "SvgXml"],
+      "REPORT": ["ScrollView", "View", "Text", "Button", "Input", "ActivityIndicator", "SafeAreaView", "Svg", "SvgPolygon", "SvgLine", "SvgXml", "Icon"],
       "LIST": ["SafeAreaView", "ScrollView", "View", "Text", "Button", "Alert", "AlertDescription", "Icon", "ActivityIndicator", "MapView", "Polygon", "Marker", "Svg", "SvgPolygon", "SvgLine"],
-      "REPORT_HOST": ["View", "SurfaceRenderer", "BottomSheet", "BottomSheetView", "BottomSheetBackdrop", "BuildAnimation"]
+      "REPORT_HOST": ["View", "SurfaceRenderer", "BottomSheet", "BottomSheetView", "BottomSheetScrollView", "BottomSheetBackdrop", "BuildAnimation"]
     }
   },
   "touch_targets": {

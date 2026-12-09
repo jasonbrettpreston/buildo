@@ -11,6 +11,7 @@
   "heart.marked": "Your favourite, {label}",
   "heart.failed": "We couldn't save your favourite. Try again.",
   "heart.unloaded": "Your saved choice could not be loaded.",
+  "options.hint": "Show all options",
   "note.marker.0": "1.",
   "note.marker.1": "2.",
   "note.marker.2": "3.",

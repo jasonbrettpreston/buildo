@@ -56,7 +56,10 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
   // task-519 (dated 2026-12-08; MF-122, the neighbours project strip from existing pieces, RR-0667 ASK 2): the Swipe and Scroll words with a chevron svg (a span, the svg
   // and its path; aria-hidden and the stroke attributes) and the strip (its sr-only name, the scroll row, one article per card with its address, decision, date,
   // description, line and area parts) add hand-built elements; re-measured after station run 2 on e455fc411: C-2b 98 -> 103, C-8 192 -> 214; prior pin { C-2b 98, C-8 192 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 103, 'C-8': 214 },
+  // task-521 (dated 2026-12-08; MF-126, plan section 3 "re-measured, with a dated comment"; the card adds hand-built elements): the This lot box (the aside, its
+  // list and This lot section, the rows, the All lot details link and its chevron svg), the one SummaryItem markup and the inner report column; re-measured in
+  // the C1 pre-commit related run: C-2b 103 -> 112, C-8 214 -> 234; prior pin { C-2b 103, C-8 214 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 112, 'C-8': 234 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 0, 'C-8': 1 },
 };
@@ -940,9 +943,11 @@ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding
     expect(mobileMappingProblems(other, 'h.tsx', allowed, host)).toEqual([
       `C-8m h.tsx:${at}: COMPONENTS.BottomSheet is not an imported library part`,
       `C-8m h.tsx:${at}: COMPONENTS.BottomSheetView is not an imported library part`,
+      `C-8m h.tsx:${at}: COMPONENTS.BottomSheetScrollView is not an imported library part`, // task-521 (MF-126, dated 2026-12-08): the options sheet's scroll
       `C-8m h.tsx:${at}: COMPONENTS.BottomSheetBackdrop is not an imported library part`,
     ]);
-    expect(mobileMappingProblems(real, 'h.tsx', allowed).filter((l) => l.includes('is not an imported library part')).length).toBe(5); // task-499 W: + BuildAnimation (prior: 4)
+    // task-521 (MF-126, dated 2026-12-08): + BottomSheetScrollView, the options sheet's scrolling list (objection ruling E1), 5 -> 6; prior pin 5.
+    expect(mobileMappingProblems(real, 'h.tsx', allowed).filter((l) => l.includes('is not an imported library part')).length).toBe(6); // task-499 W: + BuildAnimation (prior: 4)
     expect(allowed).toContain('BuildAnimation'); // task-499 W: REPORT_HOST names the stage
   });
   it('RED: a hand-built Row, an intrinsic <view>, a fragment, createElement, a table entry from a hand-built file, a table missing a mapped key', () => {

@@ -1,0 +1,57 @@
+task-521 (MF-126) red evidence: RED BY READING, NOT RUN. Lane mcreport521, 2026-12-08. HEAD read = c177536af (commit 0; every code path below is as at launch 430df22e1).
+No refused commit was taken. The lane wrote the C1 code and the test changes together before taking red evidence. The web red step (HEAD copies of the changed non-test files, the tests staged alone, a refused commit) and the phone red run (npx jest from mobile/) were each denied by the permission classifier (reasons: Destructive or Unwanted Actions; Undermining Oversight) and were not retried or reached another way. A tests-only commit now would run green (the pre-commit related run reads the working tree that holds the code), so it was not made.
+Form of each entry: file :: test name :: assertion :: the HEAD line it fails against (git show c177536af:<path>) :: verdict. Green: the pre-commit related run of the C1 commit (web) and the station run on C1 (web and phone).
+
+== Tests that are red by reading ==
+src/tests/surfaces/report-page.logic.test.ts
+1. TG4 task-345: the 63 owed entries by section :: owedBySection equals { summary: 1, ... } and 63 entries :: scripts/surfaces/_schema/report-page.json:94 "brief": "RR.2" and :100 "brief": "OS.1" (both section summary, so summary 3 and 65 entries) :: RED BY READING, not run.
+2. task-521 ... the table: after the eight option items, list.heading, ... :: the summary tail equals list.heading, lot.heading, the eight lot refs, lot.all, close :: report-page.json:611 "summary": [ (kinds.summary holds the six item roles only; the summary section's parts end at the o8 items, no list.heading) :: RED BY READING, not run.
+3. the box parts are refs to the lot section built F2, F3, F3.1 to F3.3 and F4 parts ... on every target :: the summary's lot. ref parts equal BOX :: src/tests/fixtures/report-page/v21.web.json at c177536af holds no list.heading or lot. part (grep count 0), from report-page.json:611 :: RED BY READING, not run.
+4. "8 Possibilities", and "7 Possibilities" with o2 hidden ... :: the list.heading text :: report-page.json:611 (no list.heading part; no page text summary.possibilities in page-text.json) :: RED BY READING, not run.
+5. a lot with no stored lot size, frontage, depth or zone builds the dash for each box lot part :: four dashes :: report-page.json:611 (no lot.value part, so the list is empty) :: RED BY READING, not run.
+6. the widened brief pattern: RR.2 and OS.1 pass; RR, R.2 and RRR.2 fail :: [true, true, false, false, false] :: scripts/surfaces/_schema/report-page.schema.json:27 "pattern": "^([A-H][0-9]+([.][0-9]+){0,2}|R[+][0-9]+)$" (refuses RR.2 and OS.1) :: RED BY READING, not run.
+7. no waiting part or owed entry of the page table reads task-521 :: [] :: report-page.json:96 and :102 "task": "task-521" :: RED BY READING, not run.
+(The three plant tests 8 to 10 below are also red at HEAD: their find of a lot.value or lot.label part returns undefined at report-page.json:611, so the property write throws.)
+src/tests/surfaces/report-page.ui.test.tsx
+11. task-521 the This lot box: the box (data-rail, no data-section) shows the heading, eight links and the three lot rows :: aside[data-rail] exists :: src/components/report/ReportPage.tsx:538 the root draws only the sections (no data-rail anywhere in the file, grep count 0) :: RED BY READING, not run.
+12. the box rows have the same text and href as the summary items :: eight box links :: ReportPage.tsx:538 (no box) :: RED BY READING, not run.
+13. All lot details points at #lot, the lot_facts section :: the link and #lot :: ReportPage.tsx:538 (no box) and :469 the lot_facts section has no id :: RED BY READING, not run.
+14. the class strings: hidden and min-[68.75rem]: :: rail and root classes :: ReportPage.tsx:538 (no rail; the root has no min-[68.75rem]: class) :: RED BY READING, not run.
+15. 375 px and 900 px: the root class string without the min-[68.75rem]: classes is today's; the box hidden; the column unchanged :: reads the rail and [data-report-column] :: ReportPage.tsx:538 (neither element exists, so .className throws) :: RED BY READING, not run.
+16. every box link is min-h-11 :: nine links :: ReportPage.tsx:538 (no box) :: RED BY READING, not run.
+17. a lot value with nothing stored shows the dash in the box :: the summary's lot.value F4 text equals About this lot's :: report-page.json:611 (no lot.value part: undefined) :: RED BY READING, not run.
+src/tests/surfaces/report-sheet-a11y.ui.test.tsx
+18. task-521 the This lot box is inert while the Add lot size sheet is open :: the rail gets inert, Cancel lifts it :: ReportPage.tsx:538 (no rail: querySelectorAll on null throws); also src/components/report/ReportPageToggles.tsx:24 siblingsOf takes the dialog's own siblings only :: RED BY READING, not run.
+src/tests/surfaces/report-colours.logic.test.ts
+19. the card shadow is one named key ... :: shadow-report-card occurs 3 times in ReportPage.tsx and a data-rail line carries it :: ReportPage.tsx at c177536af holds it twice (grep count 2) and no data-rail :: RED BY READING, not run.
+src/tests/report-schema.logic.test.ts
+20. E-GAP: the schema page holds the section, its count line and 146 rows ... :: "117 gaps, 66 with a task ... over 146 rows." :: docs/reference/maxbld-report-v2-schema.md:44 "119 gaps, 68 with a task, ... over 148 rows." (rendered from report-page.json:94 and :100) :: RED BY READING, not run.
+src/tests/surfaces/surface-conformance.logic.test.ts
+21. MF-48 RED (in memory): the host list admits only its listed packages :: the expected list gains the BottomSheetScrollView line; the count is 6 :: mobile/src/components/surfaces/ReportPageHost.tsx:39 const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetBackdrop, BuildAnimation } (5 lines) :: RED BY READING, not run.
+mobile/__tests__/reportPage.behaviour.test.tsx (phone: outside the web pre-commit related run)
+22. each REPORT action calls its callback with exactly its arguments ... (+ open_options, close_options) :: buttons g and h call the two callbacks :: mobile/src/components/surfaces/SurfaceRenderer.tsx:183 case 'close_detail' is the last REPORT case; :187 the default throws "no case for action" :: RED BY READING, not run.
+23. task-521 the phone options sheet: the bar address is a button only on a drawn page ... :: report-options-open exists :: mobile/src/components/surfaces/ReportBinding.tsx:658 backProps(title, track) has no options argument; :666 the title is a plain Text :: RED BY READING, not run.
+24. Close, onClose ... each close it :: report-options-open and report-options :: ReportBinding.tsx:658 and :536 (reportProps returns no options) :: RED BY READING, not run.
+25. Android Back: closed, no listener; open, one listener ...; with a detail sheet open Back closes only the detail :: report-options-open :: ReportBinding.tsx:658 (no button to press) :: RED BY READING, not run.
+26. a null view clears the flag :: report-options-open :: ReportBinding.tsx:658 :: RED BY READING, not run.
+27. 375 px: numberOfLines 1 inside the button; Close and the bar button are 44 px; the 60 % cap :: report-options-open :: ReportBinding.tsx:658 :: RED BY READING, not run.
+28. the empty summary has no options tree and no Button in the bar :: reportProps(none).options is null :: ReportBinding.tsx:536 returns no options member (undefined, and toBeNull fails on undefined) :: RED BY READING, not run.
+29. the page tree never draws the box parts; the options tree draws the list heading, the items and Close :: refs over t.options :: ReportBinding.tsx:536 (t.options undefined; refs reads .children of undefined) :: RED BY READING, not run.
+mobile/__tests__/reportScreens.golden.test.ts (phone)
+30. T4: the REPORT layout rules hold ... :: mapping.mobile.REPORT ends with 'Icon' :: scripts/surfaces/_schema/bindings.json:83 "REPORT": [... "SvgXml"] :: RED BY READING, not run.
+31. task-521 the summary box parts on the phone: UNSHOWN.summary lists lot.heading, lot.label, lot.value and lot.all :: the four entries :: ReportBinding.tsx:66 UNSHOWN has no summary key (undefined) :: RED BY READING, not run.
+32. every page state builds an options tree whose refs resolve, and the page tree places no box part :: options not null :: ReportBinding.tsx:536 :: RED BY READING, not run.
+
+== Tests with their own in-memory RED plants (red by construction: each plant must be refused, and the unplanted case passes) ==
+8. report-page.logic: RED (planted): a lot ref whose text differs is refused by assertPage (and the built page passes assertPage).
+9. report-page.logic: RED (planted): a lot ref naming an element id the lot section lacks is refused (RR-PAGE summary.lot.value: 0 built row.value parts ...).
+10. report-page.logic: RED (planted): a from outside the summary, a from that is not the lot_facts section, a ref that is not a lot_facts role, and a lot ref with an option are refused.
+21. surface-conformance: MF-48 RED (in memory): the host list (the changed gorhom import refuses each listed host part, the BottomSheetScrollView line included).
+(The kept plant "RED (planted, kept): an item. ref with no option is refused by assertPage" is listed below: it is not red at HEAD.)
+
+== Changed or new tests that reading shows would PASS against the HEAD code (not red tests) ==
+A. report-page.logic: RED (planted, kept): an item. ref with no option is refused by assertPage :: the prefix 'RR-PAGE summary.item.title: a ref part is only in a summary section' is already on src/lib/surfaces/report/core.ts:753 at HEAD (the prior rule text). It locks that the reworded rule keeps refusing this case; it is a kept guard, not red.
+B. report-page.ui: sections render in the page-table order, and every part text is on the page (the one added line skips role close) :: at HEAD no part has role close, so the skip is inert; the test passes at HEAD and after.
+C. report-page.ui: a summary with no list.heading draws no box, and the root keeps today's class string :: at HEAD there is no box and the root class string is the TODAY_ROOT string (ReportPage.tsx:538), so it passes at HEAD; it guards the landing case (no list.heading) after the change.
+D. reportScreens.golden: T4, the 'back+options' case :: at HEAD backProps(true, null, true) ignores the third argument (ReportBinding.tsx:658), draws no Icon and no button, so the layout and text lists are [] and the test passes at HEAD; it guards the new button after the change.
+E. reportScreens.golden: the both() helper now adds the options tree (T1 totality, T4) :: at HEAD reportProps returns no options member, so both() is unchanged and those tests pass at HEAD; the options tree is checked after the change.

@@ -574,6 +574,17 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
       const base = { role: p.role, brief: p.brief };
       // MF-83 (FE-41): a summary part names its option and may be a reference to that option's built part (resolved below, after the options are built).
       if (p.option !== undefined && s.kind !== 'summary') out.push(`RR-PAGE ${at}: option is only for a summary part`);
+      // task-521 (MF-126; FE-41 and FE-18 dated note 2026-12-08; RR-0867 item 3, RR-0794: draft v3 B-current.html:1591 the This lot rows): a table part with
+      // from is a reference to a part of the lot_facts section named by from, found by its role (ref) and its own element id (brief); it is built as a plain ref
+      // part (no option, no new key: the lookup route's strict page schema) and its text is filled below from that BUILT part, never copied (FE-18).
+      if (p.from !== undefined) {
+        const src = (T.sections as Json[]).find((x) => x.id === p.from);
+        if (s.kind !== 'summary') out.push(`RR-PAGE ${at}: a from part is only in a summary section`);
+        if (!src || src.kind !== 'lot_facts') out.push(`RR-PAGE ${at}: from ${String(p.from)} is not a lot_facts section id`);
+        else if (!(Array.isArray(T.kinds?.lot_facts) && T.kinds.lot_facts.includes(p.ref))) out.push(`RR-PAGE ${at}: ref ${String(p.ref)} is not a role of the lot_facts kind`);
+        if (p.option !== undefined) out.push(`RR-PAGE ${at}: a from part names no option`);
+        return { ...base, kind: 'ref', ref: p.ref, text: '' };
+      }
       if (p.ref !== undefined) {
         if (s.kind !== 'summary') out.push(`RR-PAGE ${at}: a ref part is only in a summary section`);
         if (typeof p.option !== 'string' || !(T.sections as Json[]).some((x) => x.id === p.option && x.kind === 'option')) out.push(`RR-PAGE ${at}: a ref part names an option section id`);
@@ -667,6 +678,15 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
     const parts: Json[] = [];
     (x.parts as Json[]).forEach((p) => {
       const spec = (tp.find((q) => q.role === p.role && q.option === p.option) ?? {}) as Json;
+      // task-521 (MF-126): a lot ref takes the text of the ONE built part of its lot_facts section whose role is its ref and whose element id is its own
+      // (a null lot value is that part's own dash); none or two is a defect.
+      if (p.kind === 'ref' && p.option === undefined) {
+        const from = (tp.find((q) => q.role === p.role && q.brief === p.brief && q.from !== undefined) ?? {}) as Json;
+        const lot = built.find(([q]) => q.id === from.from)?.[1];
+        const hits = ((lot?.parts ?? []) as Json[]).filter((q) => q.role === p.ref && q.brief === p.brief);
+        if (hits.length === 1) parts.push({ ...p, text: hits[0]?.text }); else out.push(`RR-PAGE ${String(t.id)}.${String(p.role)}: ${hits.length} built ${String(p.ref)} parts with element id ${String(p.brief)} in ${String(from.from)} (one is required)`);
+        return;
+      }
       if (p.option === undefined) { parts.push(spec.fill === 'count' ? { ...p, text: String(p.text).replace('{count}', String(count)) } : p); return; }
       const o = drawn.get(p.option);
       if (!o) return;
@@ -712,6 +732,19 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
   return { page: T.layout, sections: ordered };
 };
 
+// task-521 (MF-126): the ref rule of assertPage. A ref is only in a summary section and names its ref; an item. ref names its option; a lot. ref names no
+// option and shows the text of the one lot_facts part with its role (ref) and its element id (brief), so a copied or stale value is refused (FE-18).
+const refProblem = (s: Json, p: Json, lotParts: Json[]): boolean => {
+  if (s?.kind !== 'summary' || typeof p.ref !== 'string') return true;
+  const role = String(p.role);
+  if (role.startsWith('item.')) return typeof p.option !== 'string';
+  if (role.startsWith('lot.')) {
+    const hits = lotParts.filter((q) => q?.role === p.ref && q?.brief === p.brief);
+    return p.option !== undefined || hits.length !== 1 || hits[0]?.text !== p.text;
+  }
+  return typeof p.option !== 'string'; // any other ref role keeps the prior rule (names its option)
+};
+
 // The throw: the page schema (AJV) plus what it cannot say. Accumulates, then throws once.
 export const assertPage = (tree: Json, ctx: ReportCtx): void => {
   const out: string[] = [];
@@ -734,6 +767,7 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
     if (!FILLS.includes(p.fill)) out.push(`RR-PAGE ${at}: fill ${String(p.fill)} is not one of ${FILLS.join(', ')}`);
     else if (p.content !== undefined && !String(texts[p.content] ?? '').includes('{count}')) out.push(`RR-CONTENT ${at}: the fill text ${String(p.content)} has no {count}`);
   }
+  const lotParts = ((Array.isArray(tree?.sections) ? tree.sections : []) as Json[]).filter((x) => x?.kind === 'lot_facts').flatMap((x) => (Array.isArray(x.parts) ? x.parts : []) as Json[]);
   for (const s of (Array.isArray(tree?.sections) ? tree.sections : []) as Json[]) {
     const vocab: unknown = T.kinds?.[s?.kind];
     if (s?.kind === AD_KIND_SECTION) {
@@ -750,7 +784,8 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
       const at = `${String(s?.id)}.${String(p?.role)}`;
       if (Array.isArray(vocab) && !vocab.includes(p?.role)) out.push(`RR-PAGE ${at}: role not in the ${String(s?.kind)} vocabulary`);
       if (p?.kind === 'value' && fields.filter((x) => x.name === p.field).length !== 1) out.push(`RR-FIELD ${String(p?.field)}: not one declared field (${at})`);
-      if (p?.kind === 'ref' && (s?.kind !== 'summary' || typeof p.ref !== 'string' || typeof p.option !== 'string')) out.push(`RR-PAGE ${at}: a ref part is only in a summary section and names its option and role (FE-41)`);
+      // task-521 (MF-126; prior text: 'a ref part is only in a summary section and names its option and role (FE-41)').
+      if (p?.kind === 'ref' && refProblem(s, p, lotParts)) out.push(`RR-PAGE ${at}: a ref part is only in a summary section and names its ref; an item. ref names its option; a lot. ref names no option and its text equals the text of the one part of the lot_facts section whose role is its ref and whose element id is its own (FE-41, FE-18)`);
       if (p?.kind === 'drawing' && s?.kind !== 'option') out.push(`RR-PAGE ${at}: a drawing part is only in an option section (FE-42)`);
       if (p?.kind === 'drawing' && !validDrawing(p.drawing, T.drawing)) out.push(`RR-PAGE ${at}: drawing geometry is not valid (FE-42)`);
       if (p?.kind === 'pending' && !pend.has(p.text)) out.push(`RR-CONTENT ${at}: a pending part shows only a ruled pending text (Q-G4 a)`);

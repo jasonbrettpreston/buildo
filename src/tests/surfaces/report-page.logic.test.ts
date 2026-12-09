@@ -163,11 +163,13 @@ describe('TG2 task-345: every task a tag names has a card on the board', () => {
 // o2 11 -> 8; prior pin: { summary: 3, options: 1, o1: 10, o2: 11, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 74 entries.
 // task-519 (MF-122 C1, dated 2026-12-08): the B15 owed entries (Project strip) of o2, o3 and o4 are closed (the strip parts), so 68 -> 65, o2 8 -> 7, o3 15 -> 14,
 // o4 15 -> 14; prior pin: { summary: 3, options: 1, o1: 7, o2: 8, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 68 entries.
-describe('TG4 task-345: the 65 owed entries by section', () => {
-  const PINNED = { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
-  it('the owed list holds 65 entries, pinned by section', () => {
+// task-521 (MF-126 C1, dated 2026-12-08): the RR.2 (This lot box) and OS.1 (Phone options sheet) owed entries of the summary are closed (the box and sheet
+// parts), so 65 -> 63, summary 3 -> 1; prior pin: { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 65 entries.
+describe('TG4 task-345: the 63 owed entries by section', () => {
+  const PINNED = { summary: 1, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
+  it('the owed list holds 63 entries, pinned by section', () => {
     expect(owedBySection(table())).toEqual(PINNED);
-    expect((table().owed as Json[]).length).toBe(65);
+    expect((table().owed as Json[]).length).toBe(63);
   });
   it('dropping one owed entry breaks the pin', () => {
     const t = clone(table());
@@ -1283,5 +1285,94 @@ describe('T5 task-519 the project strip on Options 1 to 4', () => {
       expect(ps.filter((p) => STRIP.includes(p.role) || p.role === 'nbr.region' || String(p.role).startsWith('nbr.card.')), id).toEqual([]);
       expect(ps.filter((p) => p.role === 'nbr.answer'), id).toHaveLength(1);
     }
+  });
+});
+
+// task-521 (MF-126; RR-0867 item 3 "3. scope - yes", RR-0794 "obviously the current one": draft v3 B-current.html:1585-1595 the This lot box, :2079-2085 the
+// phone options sheet; FE-41 and FE-18 dated note 2026-12-08): the summary's box and sheet parts. The lot rows are references to About this lot's BUILT parts
+// (role and element id), never copies; the list heading counts the drawn options as the summary heading does.
+describe('task-521 the This lot box and the phone options sheet parts', () => {
+  const sum = (resp: Json, ctx = reportCtx): Json => (buildPage(resp, ctx).sections as Json[]).find((x) => x.kind === 'summary') as Json;
+  const lotOf = (resp: Json): Json => (buildPage(resp, reportCtx).sections as Json[]).find((x) => x.kind === 'lot_facts') as Json;
+  const withPage = (page: Json): typeof reportCtx => ({ ...reportCtx, page }) as typeof reportCtx;
+  const T = (): Json => clone(reportCtx.page as Json);
+  const summaryOf = (t: Json): Json[] => ((t.sections as Json[]).find((x) => x.id === 'summary') as Json).parts as Json[];
+  const BOX = [['lot.label', 'F2'], ['lot.value', 'F2'], ['lot.label', 'F3'], ['lot.value', 'F3.1'], ['lot.value', 'F3.2'], ['lot.value', 'F3.3'], ['lot.label', 'F4'], ['lot.value', 'F4']];
+  const lotRole = (r: string): string => (r === 'lot.label' ? 'row.label' : 'row.value');
+  it('the table: after the eight option items, list.heading, lot.heading, the eight lot refs, lot.all and close, with their element ids; the vocabulary has the six roles', () => {
+    const ps = summaryOf(table());
+    const tail = ps.slice(ps.findIndex((p) => p.role === 'list.heading'));
+    expect(tail.map((p) => [p.role, p.brief])).toEqual([['list.heading', 'RR.2'], ['lot.heading', 'RR.2'], ...BOX, ['lot.all', 'RR.2'], ['close', 'OS.1']]);
+    for (const p of tail.filter((x) => x.from !== undefined)) expect([p.from, p.ref, p.option, p.field, p.content]).toEqual(['lot', lotRole(p.role), undefined, undefined, undefined]);
+    expect((table().kinds as Json).summary).toEqual(expect.arrayContaining(['list.heading', 'lot.heading', 'lot.label', 'lot.value', 'lot.all', 'close']));
+  });
+  it('the box parts are refs to the lot section built F2, F3, F3.1 to F3.3 and F4 parts, with equal text, on every target', () => {
+    for (const t of TARGETS as string[]) {
+      const tree = golden(t).rendered_tree as Json;
+      const s = (tree.sections as Json[]).find((x) => x.kind === 'summary') as Json;
+      const lot = (tree.sections as Json[]).find((x) => x.kind === 'lot_facts') as Json;
+      const refs = (s.parts as Json[]).filter((p) => p.role.startsWith('lot.') && p.kind === 'ref');
+      expect(refs.map((p) => [p.role, p.brief]), t).toEqual(BOX);
+      for (const p of refs) {
+        const src = (lot.parts as Json[]).filter((q) => q.role === p.ref && q.brief === p.brief);
+        expect([src.length, p.text, Object.keys(p).sort()], `${t} ${p.brief}`).toEqual([1, src[0]?.text, ['brief', 'kind', 'ref', 'role', 'text']]);
+      }
+    }
+  });
+  it('"8 Possibilities", and "7 Possibilities" with o2 hidden; the hidden option is in neither list nor the count', () => {
+    const heading = (s: Json): string => (s.parts as Json[]).find((p) => p.role === 'list.heading')?.text;
+    expect(heading(sum(response()))).toBe('8 Possibilities');
+    const h = sum({ ...response(), hidden: ['o2'] });
+    expect(heading(h)).toBe('7 Possibilities');
+    expect((h.parts as Json[]).some((p) => p.option === 'o2')).toBe(false);
+  });
+  it('a lot with no stored lot size, frontage, depth or zone builds the dash for each box lot part, equal to About this lot', () => {
+    const r = clone(response());
+    for (const k of ['lot.size', 'lot.frontage', 'lot.depth', 'lot.zone.value']) r.values[k] = null;
+    const dash = String(reportCtx.content.states.null_value);
+    const s = sum(r);
+    const lot = lotOf(r);
+    const vals = (s.parts as Json[]).filter((p) => p.role === 'lot.value');
+    expect(vals.filter((p) => p.brief !== 'F3.2').map((p) => p.text)).toEqual([dash, dash, dash, dash]);
+    for (const p of vals) expect(p.text).toBe((lot.parts as Json[]).find((q) => q.role === 'row.value' && q.brief === p.brief)?.text);
+  });
+  it('RED (planted): a lot ref whose text differs is refused by assertPage', () => {
+    const tree = buildPage(response(), reportCtx);
+    const s = (tree.sections as Json[]).find((x) => x.kind === 'summary') as Json;
+    (s.parts as Json[]).find((p) => p.role === 'lot.value' && p.brief === 'F2')!.text = '9,999 sq ft';
+    expect(has(problemsOf(() => assertPage(tree, reportCtx)), 'RR-PAGE summary.lot.value: a ref part is only in a summary section and names its ref')).toBe(true);
+    expect(problemsOf(() => assertPage(buildPage(response(), reportCtx), reportCtx))).toEqual([]);
+  });
+  it('RED (planted): a lot ref naming an element id the lot section lacks is refused', () => {
+    const t = T();
+    summaryOf(t).find((p) => p.role === 'lot.value' && p.brief === 'F4')!.brief = 'F6.9';
+    expect(has(problemsOf(() => buildPage(response(), withPage(t))), 'RR-PAGE summary.lot.value: 0 built row.value parts')).toBe(true);
+  });
+  it('RED (planted): a from outside the summary, a from that is not the lot_facts section, a ref that is not a lot_facts role, and a lot ref with an option are refused', () => {
+    const t1 = T();
+    ((t1.sections as Json[]).find((x) => x.id === 'legal') as Json).parts.push({ role: 'line', brief: 'F2', from: 'lot', ref: 'row.value' });
+    expect(has(problemsOf(() => buildPage(response(), withPage(t1))), 'RR-PAGE legal.line: a from part is only in a summary section')).toBe(true);
+    const t2 = T();
+    summaryOf(t2).find((p) => p.role === 'lot.label')!.from = 'o1';
+    expect(has(problemsOf(() => buildPage(response(), withPage(t2))), 'RR-PAGE summary.lot.label: from o1 is not a lot_facts section id')).toBe(true);
+    const t3 = T();
+    summaryOf(t3).find((p) => p.role === 'lot.label')!.ref = 'size.value';
+    expect(has(problemsOf(() => buildPage(response(), withPage(t3))), 'RR-PAGE summary.lot.label: ref size.value is not a role of the lot_facts kind')).toBe(true);
+    const t4 = T();
+    summaryOf(t4).find((p) => p.role === 'lot.label')!.option = 'o1';
+    expect(has(problemsOf(() => buildPage(response(), withPage(t4))), 'RR-PAGE summary.lot.label: a from part names no option')).toBe(true);
+  });
+  it('RED (planted, kept): an item. ref with no option is refused by assertPage', () => {
+    const tree = buildPage(response(), reportCtx);
+    const s = (tree.sections as Json[]).find((x) => x.kind === 'summary') as Json;
+    delete (s.parts as Json[]).find((p) => p.role === 'item.title')!.option;
+    expect(has(problemsOf(() => assertPage(tree, reportCtx)), 'RR-PAGE summary.item.title: a ref part is only in a summary section')).toBe(true);
+  });
+  it('the widened brief pattern: RR.2 and OS.1 pass; RR, R.2 and RRR.2 fail', () => {
+    const ok = (b: string): boolean => new RegExp((reportCtx as unknown as { pageSchema: Json }).pageSchema.$defs.brief.pattern).test(b);
+    expect(['RR.2', 'OS.1', 'RR', 'R.2', 'RRR.2'].map(ok)).toEqual([true, true, false, false, false]);
+  });
+  it('no waiting part or owed entry of the page table reads task-521 (the twin of the task-518 case)', () => {
+    expect([...waiting(table()), ...(table().owed as Json[])].filter((x) => String(x.task ?? '').includes('task-521')).map((x) => x.brief)).toEqual([]);
   });
 });

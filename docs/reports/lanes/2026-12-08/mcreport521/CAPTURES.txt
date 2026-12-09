@@ -1,0 +1,8 @@
+task-521 C1 work-tree captures (plan section 5, fold F9), 2026-12-08, lane mcreport521.
+Method: the admin report preview page needs an admin sign-in (requireAdminPage), so the same page it mounts was rendered offline: pageViewOf over
+src/tests/fixtures/report-page/v21.web.json (the preview's ?view=page&target=web golden), ReportPage to static HTML (react-dom/server), and the CSS compiled by
+@tailwindcss/node 4.2.4 from src/app/globals.css for exactly the classes on the page; opened in headless Chromium (playwright) at each width.
+Generated: all 14 min-[68.75rem]: classes on the page are in the compiled CSS (none missing), so the arbitrary 1100 px step IS generated (no fallback to max-[1099px]:hidden).
+1099 px: rail_visible false (one column, no box). Screenshot admin-report-preview-1099.png.
+1280 px: rail_visible true; box x=711 w=320 y=24; column x=249 w=398 (430 less the 16 px gutters); gap 711-(249+398)=64 px; after scrolling 2500 px the box top stays 24 (sticky). Screenshots admin-report-preview-1280.png and -1280-scrolled.png.
+375 px: rail_visible false. Note: documentElement.scrollWidth reads 768 at 375 px in this offline page with no unclipped offender; it is the same with the box removed and the inner column unwrapped (today's structure), so it is not from this change (UNVERIFIED whether it shows in the app shell).
