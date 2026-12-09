@@ -54,7 +54,10 @@ const checkRow0 = (want: string[] = ROW0): void => {
   expect(hostTexts(screen.getByTestId('parcel-tracked-row-0')).map(full).filter((t) => want.includes(t))).toEqual(want);
 };
 const checkPushed = (route: string): void => expect(mockRouter.push).toHaveBeenCalledWith(route);
-const checkNoGetLoading = (): void => { expect(gets()).toBe(0); expect(screen.getByTestId('parcel-tracked-loading')).toBeTruthy(); };
+// task-531 review round 1 fix (out-code-review-p1#4, grounder Sonnet-Rule-OG531): the GET check and the loading check are split so each runs red in its own
+// twin (prior: one checkNoGetLoading, whose twin threw on its first half, so the loading half never ran red).
+const checkNoGet = (): void => expect(gets()).toBe(0);
+const checkLoading = (): void => expect(screen.getByTestId('parcel-tracked-loading')).toBeTruthy();
 const checkBoxes = (): void => expect(screen.getAllByText('The Building Possibilities Report™').length).toBe(3);
 const checkEmpty = (): void => { expect(screen.getByText('No tracked lots yet')).toBeTruthy(); expect(screen.queryByTestId('parcel-tracked-row-0')).toBeNull(); };
 const fails = (f: () => void): void => expect(f).toThrow();
@@ -85,16 +88,19 @@ describe('T6 the real Tracked Lots screen with the real list hook', () => {
     checkPushed('/(app)/parcel-tool/P-17');
     fails(() => checkPushed('/(app)/parcel-tool/P-48'));
   });
-  it('M3: no token, no GET and the Loading state; plant twin: a token present fails the check', async () => {
+  it('M3: no token, no GET and the Loading state; plant twins: a token present fails the GET check, the drawn list fails the loading check', async () => {
     mockToken = null;
     mockFetch.mockResolvedValue({ data: LOTS });
     mount();
-    checkNoGetLoading();
+    checkNoGet();
+    checkLoading();
     screen.unmount();
     mockToken = 'token';
     mount();
-    await waitFor(() => expect(gets()).toBe(1));
-    fails(checkNoGetLoading);
+    await waitFor(() => expect(screen.getByTestId('parcel-tracked-row-0')).toBeTruthy());
+    expect(gets()).toBe(1);
+    fails(checkNoGet);
+    fails(checkLoading);
   });
   it('M4: a 500 draws the error line and Try again; the press sends one more GET whose 200 draws the boxes; plant twin: a second 500 fails the check', async () => {
     let answer: 'fail' | 'ok' = 'fail';

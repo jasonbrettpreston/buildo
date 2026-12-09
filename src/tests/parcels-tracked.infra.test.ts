@@ -16,7 +16,8 @@
 //      with no size. The E, P, S, F, A, M and R cases below are re-pinned to this rule (the default lot's Option 1 is 2,670 sq ft, its largest 3,229).
 //   S  source C (RR-0543): maxBuild is the stored value through the report's own formatter and factor, the same numbers the lookup route's page
 //      shows; the compute entry is never called by a list load.
-//   E  empty: no stored rows, an out-of-date record, a gated lot, and every lot while the switch is off send the three fields null; with the
+//   E  empty: no stored rows, an out-of-date record, a gated lot, and every lot while the switch is off send Option 1 with no size (optionId o1,
+//      optionUnits and maxBuild null; task-531, RR-0967; review round 1 fix out-code-review-p3#4, prior: "send the three fields null"); with the
 //      switch off no stored read is made.
 //   F  a stored read that throws for one lot of five: that lot sends null with one logError naming it; the answer is 200; the others keep values.
 //   A  a lot with no address sends address null and stays in the list.
@@ -79,7 +80,7 @@ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
 import { GET, POST, DELETE, PATCH } from '@/app/api/parcels/tracked/route';
 import { FAVOURITE_OPTIONS } from '@/lib/parcels/tracked';
-import * as phoneTracked from '../../mobile/src/lib/trackedLots'; // task-531 T1-O6 (F14): the phone's Option 1 id, read by name so the red run is not a type error
+import { TRACKED_OPTION_ONE } from '../../mobile/src/lib/trackedLots'; // task-531 T1-O6 (F14): the phone's Option 1 id; review round 1 fix out-code-review-p3#1: the named export (the red run is saved, c1-src-red-lines.txt; prior: a namespace import with a double cast)
 import { pageOptions, pageOptionIds, RECORD_SHAPE_SHA, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
 import reportPage from '../../scripts/surfaces/_schema/report-page.json';
 import type { RecordRow } from '@/lib/report-projection/read-stored';
@@ -309,7 +310,7 @@ describe('O Option 1 when there is no favourite (RR-0967)', () => {
   });
   it('T1-O6 pageOptionIds()[0] is o1 and equals the phone TRACKED_OPTION_ONE (mobile/src/lib/trackedLots.ts)', () => {
     expect(pageOptionIds()[0]).toBe('o1');
-    expect((phoneTracked as unknown as Record<string, unknown>).TRACKED_OPTION_ONE).toBe(pageOptionIds()[0]);
+    expect(TRACKED_OPTION_ONE).toBe(pageOptionIds()[0]);
   });
   it.each([['0', 'computed'], ['4', 'not_evaluated'], [null, 'computed']])('T1-O7 a houseplex favourite whose unit count is %s (%s): o1 and one logWarn naming the parcel and the option', async (units, unitsStatus) => {
     world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ units, unitsStatus }) })];
@@ -337,21 +338,21 @@ describe('S source C: the stored page only', () => {
 describe('E empty slots', () => {
   const nulls = (l: Json): unknown[] => [l.optionId, l.optionUnits, l.maxBuild];
   const O1 = ['o1', null, null]; // task-531 C1 (RR-0967): no size reads Option 1 with no size; prior pin [null, null, null]
-  it('no stored rows: null, 200', async () => {
+  it('no stored rows: Option 1 with no size, 200', async () => {
     world.lots = [lot(1, { rows: [] })];
     const r = await getList();
     expect(r.status).toBe(200);
     expect(nulls(r.data.lots[0]!)).toEqual(O1);
   });
-  it('an out-of-date record: null', async () => {
+  it('an out-of-date record: Option 1 with no size', async () => {
     world.lots = [lot(1, { rows: ROWS({ extra: { catalogue_sha: 'f'.repeat(64) } }) })];
     expect(nulls(await one())).toEqual(O1);
   });
-  it('a gated lot: null', async () => {
+  it('a gated lot: Option 1 with no size', async () => {
     world.lots = [lot(1, { stamp: makeLotStamp({ lot_gate: 'under_min_area' }), rows: [] })];
     expect(nulls(await one())).toEqual(O1);
   });
-  it('the switch off: every lot null and no stored read at all', async () => {
+  it('the switch off: every lot Option 1 with no size and no stored read at all', async () => {
     live.on = false;
     world.lots = [lot(1), lot(2)];
     const r = await getList();

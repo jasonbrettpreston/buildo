@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone531'
 created_date: '2026-12-08T22:40:00Z'
-updated_date: '2026-12-09T01:52:00Z'
+updated_date: '2026-12-09T02:00:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -303,4 +303,6 @@ regression#4 MED folded no frame state draws
 2026-12-09 red evidence shortened (route ruling Sonnet-Rule-R531B option A; the size decision logged by the orchestrator in MORNING-DECISIONS.md, orchestrator log of 2026-12-08 night on RR-0968 and the RR-0947 precedent, this card's one size ruling: the output review runs in three parts at the default bound, nothing exempt): the four raw outputs c1-phone-red.out, c1-src-red.out, c2-phone-red.out and c2-src-red.out are removed with git rm and stay in history at 97d604f3f (c1) and 76e3c8f3c (c2); four new files under new names (written once, plan trap 11) hold the failing lines only, cut by script, each with a header naming the full file, the commit that holds it, its byte count and its sha256: c1-phone-red-lines.txt (1 failed), c1-src-red-lines.txt (26 failed), c2-phone-red-lines.txt (17 failed, each with its title and failing assertion line), c2-src-red-lines.txt (the names lock). The review sees the code and tests, not the raw hook output. The plan's two review parts become three by that ruling; the measured sizes are recorded with the review round.
 
 2026-12-09 output review round 1 (lane mcphone531): after STATION PASS 61706ee86, the code-review lens on the whole range (31 files, 214,254 characters) in three parts at the default bound, nothing exempt, by this card's one size decision (MORNING-DECISIONS.md:5211, orchestrator log on RR-0968 and the RR-0947 precedent); context docs/reports/reviews/task-531/context-r3.md; inputs p1 98,169, p2 98,306, p3 20,782. 11 findings (LOW 10, NIT 1) in docs/reports/lanes/2026-12-09/mcphone531/FINDINGS.md, untriaged. Grounder owed (a separate grounder, not this lane).
+
+2026-12-09 review round 1 fixes (lane mcphone531): the separate output grounder Sonnet-Rule-OG531 confirmed 5 of 11 (6 rejected). Fixed by its fix lines: out-code-review-p1#4 (the mount test's GET and loading checks split, each with its own twin; the loading twin runs against the drawn list), out-code-review-p3#1 (the named TRACKED_OPTION_ONE import, no double cast; the o1 literal guard kept), out-code-review-p3#4 (the E header and four case titles say Option 1 with no size; the pins unchanged), out-code-review-p2#3 (the full stop before the dated note in item_archetype: written in census/mobile-product.json, the source, and the descriptor emitted from it; the grounder's line named the descriptor first and the census as regenerated, the generator runs the other way), with the eight goldens, the slice and the registry regenerated for the descriptor fingerprint. out-code-review-p2#1 (NIT) is piled as the grounder's fold says. The round 1 grounder file was saved by save-report (sha256 94c279028f3a before and after) and, because a round 2 follows (the fix moves a descriptor, not tests only), is kept outside the lane folder as ~/Buildo-scratch/lanes-20261209/mcphone531/GROUNDER-r1.md.
 <!-- SECTION:NOTES:END -->
