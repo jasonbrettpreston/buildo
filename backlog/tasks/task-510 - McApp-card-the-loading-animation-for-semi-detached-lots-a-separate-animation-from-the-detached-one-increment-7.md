@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone510'
 created_date: '2026-12-04T18:24:00Z'
-updated_date: '2026-12-09T19:38:00Z'
+updated_date: '2026-12-09T19:43:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -480,4 +480,6 @@ Dated note 2026-12-09 (orchestrator; grounder Sonnet-Rule-P510 ruling 2 and fold
 Dated note 2026-12-09 (orchestrator; RR-1018, RR-0694; grounder Sonnet-Rule-P510 on PLAN-510-v3b section H; prior text kept, M-246): a gap in the landed screen, found by reading the code and not built by this plan. At the end of the loading story the stage is 461 pt plus the grown block of 186 pt (BuildAnimation.tsx:153, :225; buildFrame.ts:258-260), so the end area (the ready line and View report) starts below the room above the parcel-tool shelf (_layout.tsx:54-65; shelf 82 pt row, 1 pt border, bottom padding max(24, inset)). By arithmetic, View report is under the shelf or off the screen on today's build, on 375x812, 390x844 and 375x667 phones, and on the tablet base stage. UNVERIFIED on a device. This plan fixes 812 and 844 by sizing the stage to the measured slot. It leaves 667-class phones and the tablet base stage open because the mocks' Math.max(424, ...) floor keeps the stage at its base box. Two compliant ways to close it, both from existing parts, neither ruled: (A) let the stage shrink below its base to the measured room (the cover fits at about 0.5 on 667); (B) keep the base stage and scroll the end frame as the Reduce Motion path does. Recommended A. Pending the operator's answer; a no changes nothing built here.
 
 2026-12-09 taken on the board at lane launch (lane mcphone510, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone510, branch wf2/mcphone510), RR-0240
+
+2026-12-09 lane mcphone510 commit 0: prereg-MF-133-1.json (round 269, claimed in ~/Buildo-scratch/ids/round-269 for task-510 by mkdir; CoA totals copied by script from prereg-MF-131-2.json, round 268, the newest prereg on this tip; rules FE-05, FE-06, FE-07, FE-18, FE-31, each RULED in Spec 135 at launch; FE-46 omitted, its row OWED) and docs/reports/panels/MF-133.json, committed alone with the card before any frontend path moves; the launch context file docs/reports/reviews/task-510/context-r2.md is committed with it.
 <!-- SECTION:NOTES:END -->
