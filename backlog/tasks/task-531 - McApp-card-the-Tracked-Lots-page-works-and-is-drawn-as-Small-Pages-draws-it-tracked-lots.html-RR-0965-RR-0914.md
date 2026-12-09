@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone531'
 created_date: '2026-12-08T22:40:00Z'
-updated_date: '2026-12-09T02:00:00Z'
+updated_date: '2026-12-09T02:01:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -306,3 +306,9 @@ regression#4 MED folded no frame state draws
 
 2026-12-09 review round 1 fixes (lane mcphone531): the separate output grounder Sonnet-Rule-OG531 confirmed 5 of 11 (6 rejected). Fixed by its fix lines: out-code-review-p1#4 (the mount test's GET and loading checks split, each with its own twin; the loading twin runs against the drawn list), out-code-review-p3#1 (the named TRACKED_OPTION_ONE import, no double cast; the o1 literal guard kept), out-code-review-p3#4 (the E header and four case titles say Option 1 with no size; the pins unchanged), out-code-review-p2#3 (the full stop before the dated note in item_archetype: written in census/mobile-product.json, the source, and the descriptor emitted from it; the grounder's line named the descriptor first and the census as regenerated, the generator runs the other way), with the eight goldens, the slice and the registry regenerated for the descriptor fingerprint. out-code-review-p2#1 (NIT) is piled as the grounder's fold says. The round 1 grounder file was saved by save-report (sha256 94c279028f3a before and after) and, because a round 2 follows (the fix moves a descriptor, not tests only), is kept outside the lane folder as ~/Buildo-scratch/lanes-20261209/mcphone531/GROUNDER-r1.md.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 4 fixed, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcphone531/GROUNDER-r1.md (round 1 as issued by Sonnet-Rule-OG531 at b2292d88b, sha256 94c279028f3a, saved by save-report and checked, then kept outside the lane folder); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcphone531/TRIAGE-r1.md (fix 592e89184)
+<!-- SECTION:FINAL_SUMMARY:END -->
