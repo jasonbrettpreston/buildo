@@ -5,7 +5,7 @@ status: OPERATOR
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-19T14:14:00Z'
+updated_date: '2026-12-09T16:35:00Z'
 due_date: '2026-11-26'
 labels:
   - AL
@@ -86,6 +86,8 @@ Recommendation: refresh the failure count (first step, owned by a lane with the 
 Dated note 2026-11-19 (M-246, prior text kept; RR-0232 · task-303 · Backlog; operator, verbatim: "recommendation approved - however the open decisions need to provide whether it has been grounded (the issue) and the recommendation (verified).")
 
 Dated note 2026-11-19 (M-246, prior text kept; RR-0233 · task-303 · Backlog; operator, verbatim: "I really only have expertise in the front-end, design of the app, how much storage, timeframes, priorities - beyond that my expertise is limited and I need to rely on yo or the panel or the gates to make sure the rules are followed and we are making prudent decisions")
+
+Dated note 2026-12-09 (orchestrator; operator RR-1020, verbatim: yes; grounder route ruling ~/Buildo-scratch/lanes-20261209/mcphone531/route-r531e-o2.txt): the full database test set run in the operator's terminal today from the task-531 lane tree (ed9511d57, throw-away container; output ~/Buildo-scratch/lanes-20261209/mcphone531/O2.out lines 1877-2042) showed 9 failures in 6 files, 143 of 150 files passing. Three files are the ones this row already names: pricing-tables (3), media-assets (1), compute-parcel-cost-estimates-violations (1). Three more are added to this row: nearby-coa-reach-settings.db.test.ts (1; another test's teardown overwrites the seed description, order-dependent), proof-slice.db.test.ts (2; the timeout variable is not in logic_variables or the seed; owner card task-375), steps/resolve_bylaws/migration.db.test.ts (1; M-465 (2), cause not read). Grounder's reading of pricing-tables: the fixture is pinned at 13 lines and the migrations now give 34 (248, 298, 317, 343). Causes marked likely are the grounder's reading without a run. No gate runs database tests today (package.json:11).
 <!-- SECTION:NOTES:END -->
 
 ## Comments

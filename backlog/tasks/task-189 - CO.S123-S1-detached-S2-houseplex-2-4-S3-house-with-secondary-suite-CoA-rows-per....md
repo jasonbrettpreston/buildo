@@ -3,11 +3,11 @@ id: TASK-189
 title: >-
   CO.S123 S1 detached, S2 houseplex 2-4, S3 house with secondary suite: CoA rows
   per...
-status: WAITS
+status: DROPPED
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-04T12:36:00Z'
+updated_date: '2026-12-09T16:33:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -97,4 +97,6 @@ element ids delivered: B12
 DATED NOTE 2026-12-02 (board record by the orchestrator; RR-0667 DEFAULTS APPROVED, task-487 dated note on Joins): this card does NOT join task-487; it stays with task-188 as the engine card.
 
 DATED NOTE 2026-12-04 (board record by the orchestrator; RR-0744 (2026-12-04, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), operator, verbatim: "Proceed with the big board optimization recommendation"; RR-0544 (larger cards)): this card joins task-188 (the Committee of Adjustment answer per option (the rest of task-124 is named beside it)); it is labelled dead and is no longer its own work. Its scope, acceptance lines and rulings are carried into task-188's plan at the plan stage; nothing of it is dropped without a line in that plan saying so.
+
+Dated note 2026-12-09 (orchestrator; operator RR-1019, verbatim: yes drop the dead engine cards - if they are dead; grounder route ruling ~/Buildo-scratch/lanes-20261209/route-engq.txt parts 1 and 5): checked dead (the dead label and the retiring ruling are on this card); status moved to DROPPED. No lane held this card.
 <!-- SECTION:NOTES:END -->

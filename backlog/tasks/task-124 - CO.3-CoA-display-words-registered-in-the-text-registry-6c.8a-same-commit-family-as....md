@@ -3,11 +3,11 @@ id: TASK-124
 title: >-
   CO.3 CoA display words registered in the text registry (6c.8a), same commit
   family as...
-status: WAITS
+status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T15:25:00Z'
+updated_date: '2026-12-09T16:28:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
