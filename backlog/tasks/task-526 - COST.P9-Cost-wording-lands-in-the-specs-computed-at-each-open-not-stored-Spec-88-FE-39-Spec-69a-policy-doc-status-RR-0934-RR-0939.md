@@ -3,14 +3,19 @@ id: TASK-526
 title: >-
   COST.P9 Cost wording lands in the specs: computed at each open, not stored
   (Spec 88, FE-39, Spec 69a, policy doc status; RR-0934, RR-0939)
-status: LATER
+status: RUNNING
 assignee:
-  - '@lane'
+  - '@lane-mcrecords526'
 created_date: '2026-12-08T17:12:00Z'
+updated_date: '2026-12-09T01:06:00Z'
 labels:
   - COST
   - LANE-RECORDS
 dependencies: []
+references:
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
 type: record
 ordinal: 204210
 ---
@@ -99,4 +104,6 @@ Generated outputs of Part S (each --write is followed by its --check):
 - fold by the fold tool, prereg step first (S1), then S2.
 - Review: one part, about 32,000. It does not wait on mig-NNN, the cost lines or any DB job.
 - STOP condition: if generate-surface-handbook --write moves surface-rule-map.json (a scripts path), the record card cannot carry it. Part S then rides task-79.
+
+2026-12-09 taken on the board at lane launch (lane mcrecords526, worktree /Users/brettpreston_macmini/Buildo-wt-mcrecords526, branch wf2/mcrecords526), RR-0240
 <!-- SECTION:NOTES:END -->
