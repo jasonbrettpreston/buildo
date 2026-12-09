@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-09T17:05:00Z'
+updated_date: '2026-12-09T20:29:00Z'
 labels:
   - McFrontend
   - R03
@@ -52,49 +52,59 @@ This card puts the main pictures on the report page, on the web and in the phone
 
 What a person sees:
 - **Admin media library (the place to load them).** The operator loads one of the three kinds of picture:
-  - **A main picture.** He chooses the option (1 to 8), corner or interior lot, storeys, and phone or desktop framing. If he names none of these, the picture is the option's default.
-  - **A 3D concept.** He chooses the option, corner or interior lot, storeys, and optionally one of the six lot-size bands.
+  - **A main picture.** He chooses its picture place: the option (1 to 8), with its house type and roof form where the option has more than one (RR-0991). Then he chooses corner or interior lot, storeys, and phone or desktop framing. If he names none of these, the picture is the place's default.
+  - **A 3D concept.** He chooses the picture place, corner or interior lot, storeys, and optionally one of the six lot-size bands.
   - **A blueprint.** He chooses the concept it belongs to and its place, 1 to 5.
-  - The list shows each picture's kind and its set in words, for example "Corner lot · 3 storeys · Phone", and the picture id.
+  - The list shows each picture's place, its kind and its set in words, for example "Corner lot · 3 storeys · Phone", and the picture id.
   - Deleting a concept deletes its blueprints too, and the confirm step says so.
 - **Report** (the phone app; the web report once it goes live):
   - Each option shows the main picture made for this lot: corner or interior, at the number of storeys the option states on the page, in the right framing.
   - The storey count beside the picture and the picture always agree, because both read the same stored value (RR-0632, RR-0986).
   - Today only Options 1 and 2 state a storey count. Options 3 to 8 show their picture once their own cards add the count; no change to this card's code is needed then.
+  - On Options 3, 4 and 8 both roof forms can be loaded. The main box shows the form that leads on the lot, once that word is bound (RR-0994, RR-0995).
   - The phone app always shows the phone-framed picture. On the web, narrow screens show the phone-framed picture and screens 768 px or wider show the desktop-framed one (RR-0986).
   - If no picture fits a screen width, that box stays empty with no caption, as ruled for MF-38. The other framing is never shown in its place.
   - On the web the picture box, the caption "Not from a survey. Illustrative.", the title row with the option number above the picture, the options at a glance (three columns of small pictures), the small pictures in the wide-screen side box, and small pictures for all eight options are drawn as the mock draws them.
-  - In the phone app the picture box, the caption and a small picture on every option in the summary and in the options sheet are drawn as the mock draws them. The phone title row and the phone summary layout are task-532's.
+  - In the phone app the picture box, the caption, the option number badge in the title row, and a small picture on every option in the summary and in the options sheet are drawn as the mock draws them. task-532 built the phone title row and the two summary forms; this card fills them (RR-1004, RR-1018).
   - Option 3 and Option 8 can never show the same picture.
 
 Scope:
-1. The place to load all three kinds of picture: the upload, delete and list changes in the admin, keyed by option 1 to 8, with phone or desktop framing as a choice.
+1. The place to load all three kinds of picture: the upload, delete and list changes in the admin, keyed by picture place (option, house type and roof form; RR-0991), with phone or desktop framing as a choice.
 2. The chooser: it picks a picture for the phone framing and for the desktop framing separately.
 3. A tool in the repo that makes every picture file with the picture tuner itself. It stops if the tuner changes any saved setting, refuses an Option 3 picture that matches Option 8, and lists each file with the words to load it with. The tuner stays where it is; it is not copied into the repo. The files are loaded through the admin library and are not committed.
 4. The customer picture read: one read of the stored pictures, the choice for each option and framing, and short-lived signed links (RR-0923).
 5. Drawing the pictures on the web and in the phone app, as listed above. The phone uses the Expo image component (RR-0922).
-6. The page table: the small pictures (A4) and the picture box (B4) are closed, an option number is added to each option, and the page frame's note says the web column widens from 768 px. The concept gallery and See blueprint (GAL, BP) move to task-525. The From the side drawing (VIEW-S) becomes NO TASK.
+6. The page table: the small pictures (A4) and the picture box (B4) are closed, an option number is added to each option, and the page frame's note says the web column widens from 768 px. GAL, BP and VIEW-S already carry their tags (task-535); this card does not change them.
 
 Not in scope:
 - **The concept carousel and See blueprint, with their caching and file sizes:** task-525.
-- **The From the side drawing (VIEW-S):** NO TASK; its drawing kind is not ruled.
-- **The phone title row, cover card, card frame and summary layout:** task-532.
-- **The storey count for Options 3 to 8:** task-132 (Options 3 and 4), task-135, task-138, task-186 and task-187.
-- **The renovation card pictures (r1 to r5):** task-138.
-- **The Other roof form pictures:** task-132, task-186 and task-187.
-- **The mock's other wide-screen page rules (cover card, type sizes, tile look):** a web report shell card, if the operator agrees.
-- **A pitched roof for Option 3 in the tuner:** not needed for this card and not asked.
+- **The From the side pictures and drawing (VIEW-S):** NO TASK on the page table; the 60 saved side pictures go to task-525 (RR-1018).
+- **The phone title row, cover card, card frame and summary layout:** task-532 (built).
+- **The storey count for Options 3 to 8:** task-132 (Options 3 and 4), task-135, task-138 and task-186.
+- **The renovation card pictures (r1 to r5):** task-138 draws them; this card stores them.
+- **The Other roof form blocks:** task-132 and task-186 draw them; this card stores both roof forms.
+- **The mock's other wide-screen page rules (cover card, type sizes, tile look):** task-525 (RR-1018).
+- **The other roof-form pictures of Options 3, 4 and 8:** the operator supplies them (RR-1001 item 7); loading them is data only.
 - **Pictures in the pdf and the admin preview:** owed on the MF-44 row.
 - **The picture link lifetime as its own setting, and the witness recapture:** a database card (RR-0477).
 - **Loading the picture files:** the operator does it in the admin library after this card; no commit.
 - **The missing interior 4-storey desktop pictures:** added later as data only, with no new card.
 
 Dependencies:
-- Launches after task-97 folds, and after task-531 (they share files).
-- Goes first on the Report lane (RR-0980).
-- task-525 and task-532 run after this card.
+- Done:
+  - task-502, task-518, task-519, task-521, task-522 and task-188 are folded (BUILT).
+  - task-532 is folded (BUILT, 605683177). It drew the phone title row and glance forms this card fills.
+  - task-535 and task-536 are folded.
+  - task-97 is folded (c1a279537) and task-531 is folded (78a29bc63).
+- Waits on (shared Files paths; Spec 137 §7.4):
+  - the task-191 fold (lane mcengine191): report-page.json, report-page.logic.test.ts, report-v2.decl.json, web_landing.sample.json, src/tests/fixtures/report-page/, maxbld-report-v2-schema.md;
+  - the task-510 fold (lane mcphone510): ReportBinding.tsx, ReportPageHost.tsx, reportPage.ts.
+- Order:
+  - task-132 may go first (RR-0992); this card re-reads its files at launch.
+  - task-520 and task-525 run after this card (RR-0990 reading; task-525 card :16).
+  - This card is the last task to run before the push (RR-1033).
 
-Rulings: RR-0874, RR-0877, RR-0628, RR-0632, RR-0915, RR-0920, RR-0922, RR-0923, RR-0924, RR-0979, RR-0980, RR-0981, RR-0982, RR-0983, RR-0984, RR-0985, RR-0986, RR-0988, RR-0989 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md).
+Rulings: RR-0874, RR-0877, RR-0628, RR-0632, RR-0915, RR-0920, RR-0922, RR-0923, RR-0924, RR-0979, RR-0980, RR-0981, RR-0982, RR-0983, RR-0984, RR-0985, RR-0986, RR-0988, RR-0989, RR-0990, RR-0991, RR-0992, RR-0994, RR-0995, RR-1001, RR-1004, RR-1005, RR-1011, RR-1012, RR-1013, RR-1018, RR-1033 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md).
 
 Files: backlog/tasks/task-485 - McReport-card-2-pictures-and-concept-images-main-image-concept-carousel-blueprint-link.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-130-1.json, docs/reports/panels/MF-130.json, docs/reports/red-evidence/MF-130/, scripts/surfaces/_schema/media-contract.json, src/lib/media/contract.ts, src/lib/media/list.ts, src/lib/media/rule.ts, src/app/api/admin/media/types.ts, src/app/api/admin/media/route.ts, src/app/api/admin/media/[asset_id]/route.ts, scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_upload.descriptor.json, scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_list.descriptor.json, scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_delete.descriptor.json, scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.descriptor.json, scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json, scripts/surfaces/parcel_admin/F08/surfaces/admin_media.descriptor.json, scripts/surfaces/parcel_admin/F08/surfaces/admin_media.content.json, scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.descriptor.json, scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json, scripts/surfaces/_schema/census/admin-new.json, scripts/surfaces/_schema/census/contracts.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/witness/_catalog.json, src/tests/fixtures/surfaces/admin_media_upload/, src/tests/fixtures/surfaces/admin_media/, src/tests/fixtures/surfaces/admin_media_delete/, src/tests/media-contract.logic.test.ts, src/tests/admin-media.infra.test.ts, src/tests/admin-media.security.test.ts, src/tests/db/media-assets.db.test.ts, scripts/surfaces/_schema/report-images.json, src/lib/surfaces/report-images/select.ts, src/tests/surfaces/report-image-select.logic.test.ts, scripts/steps/_schema/src-sql-ledger.json, src/lib/report-projection/pictures.ts, src/lib/report-projection/project.ts, src/lib/report-projection/read-stored.ts, src/lib/parcels/report-compute.ts, src/lib/parcels/report-record.ts, src/lib/parcels/lookup-flow.ts, src/lib/supabase/report-media-signer.ts, src/lib/surfaces/report/core.ts, src/app/api/parcels/lookup/types.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, src/tests/consumer-parcel-lookup.infra.test.ts, mobile/src/lib/schemas.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/constants/reportPage.ts, scripts/surfaces/_schema/bindings.json, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/specs/00-architecture/114_rls_policy_catalog.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/00-architecture/00_system_map.md, src/tests/report-pictures.logic.test.ts, src/tests/supabase-report-media-signer.security.test.ts, src/tests/parcels-lookup-page.logic.test.ts, src/tests/fixtures/report-page/, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/surfaceRenderer.smoke.test.tsx, src/tests/surfaces/surface-conformance.logic.test.ts, src/components/report/ReportPage.tsx, src/components/report/ReportView.tsx, src/components/report/ReportPageToggles.tsx, src/app/globals.css, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/reference/maxbld-report-v2-schema.md, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/report-schema.logic.test.ts, scripts/surfaces/report-pictures.ts, src/tests/surfaces/report-pictures-render.logic.test.ts
 <!-- SECTION:DESCRIPTION:END -->
@@ -129,111 +139,95 @@ Files: backlog/tasks/task-485 - McReport-card-2-pictures-and-concept-images-main
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-485-v7.2. Planner, read-only, 2026-12-08.
-- Read at board head ec208dbf5 ("docs(137_mcqueue): queue row MF-126 for task-521, written in the BUILT state after the fold").
-  - Since v6's head 918929017 these cards have folded: task-502 (migration 341 and the selector), task-523, task-522, task-188, task-519, task-527, task-79, task-521 (dd3ab9100) and task-526 (8dbe2a505).
-- Running lanes at this head are task-97 (mcengine97), task-531 (mcphone531) and task-528 (tooling). Their files are cited by quoted string, never by line:
-  - task-97: read-stored.ts, project.ts, report-compute.ts, report-v2.decl.json, web_landing.sample.json, src/tests/fixtures/report-page/, src-sql-ledger.json, Spec 114 and the two 127 outputs;
-  - task-531: census/contracts.json, the 127 outputs and Spec 117;
-  - task-528: Spec 137 and the backlog tools.
-- The mock is candidate 5: ~/Buildo-scratch/lanes-20261208/report-draft-v4-c3/B-draft-v4-candidate-5.html, called "B5" below. I read it with REPORT-5.md and REPORT-4.md. The approved report before it is pub-v3 B-current.html ("v3").
-- Nothing was run, no database was read and no file was written.
-- The Files line is in the Description and is not repeated here (trap 10).
-- v7.1 is v7 with the round-1 plan folds restored. Each restored fold keeps its quoted words, re-pointed to this head. The folds that v7 overturns are listed apart, for the plan grounder.
-- v7.2 is v7.1 with the changes of the route ruling Sonnet-Rule-PR485 (sections A.1, A.2 and B step 1). They are listed under "v7.1 to v7.2".
+PLAN-485-v8. Planner, read-only, 2026-12-09.
+- Placement re-read at board head 44665d038 (2026-12-09): task-97 has folded (c1a279537) and task-531 has folded (78a29bc63); task-187 is DROPPED (63c5f29cf); task-191 (mcengine191) and task-510 (mcphone510) are running. Every file:line cite below was re-read there; the ones that moved are re-pointed.
+- Read at board head 605683177 ("Merge wf2/mcphone532 (eeafc49a6) into wf2/board: fold task-532 ..."). Between ec208dbf5 and 605683177 the git diff is empty for:
+  - src/lib, src/app/api, src/components/report;
+  - scripts/surfaces/_schema/media-contract.json, report-images.json, bindings.json and the F08/F02 descriptors;
+  - every media, admin, selector and lookup test cited below.
+- Changed since then, and re-cited here: report-page.json and report-page.logic.test.ts and report-schema.logic.test.ts (task-535); the phone files (task-532); Spec 135, 136 and 126 (task-536).
+- Since v6's head these cards have folded: 502, 523, 522, 188, 519, 527, 79, 521, 526, 528, 534, 536, 535 and 532. At 44665d038 also 529, 97 and 531.
+- Running lanes at 605683177 were task-97 (mcengine97) and task-531 (mcphone531); both have folded. Running lanes at 44665d038 and the files they share with this card:
+  - task-191 (mcengine191): report-page.json, report-page.logic.test.ts, report-v2.decl.json, web_landing.sample.json, src/tests/fixtures/report-page/, maxbld-report-v2-schema.md;
+  - task-510 (mcphone510): ReportBinding.tsx, ReportPageHost.tsx, reportPage.ts.
+  - The line cites below into those files were read at 44665d038 and are re-read after those folds (Spec 137 §7.7).
+- The mock is candidate 5, ~/Buildo-scratch/lanes-20261208/report-draft-v4-c3/B-draft-v4-candidate-5.html ("B5"). No newer report mock exists (find, 2026-12-09).
+- Nothing was run, no database was read and no file was written. The Files line is in the Description and is not repeated here (trap 10).
+- v8 is v7.3 (scratch, 07:42) with the board moves of 2026-12-09 and RR-0995, RR-1001, RR-1004, RR-1005 to RR-1007, RR-1011 to RR-1013 and RR-1018. Its changes are listed under "v7.3 to v8".
+
+Goal, in the operator's words. "task 485 ensure we are using the new main images" (RR-0979). Every main picture is the picture tuner's own render of a row he saved (RR-0985). The page around the pictures "needs to match the most recent mock" (RR-0989). There is one place in the admin to load "the main image ..., 3D concepts ... and then the blueprints" (RR-0874). A main picture is filed by "option and house type (roof type)" (RR-0991).
 
 ### What changed from v6
 Dropped:
-- The six "Named departures from draft v3" of v6 §6, and ruling (f).
-  - RR-0989: "Definetly, drop them from task 485 - it needs to match the most recent mock."
-  - F16, F7, F7b and E15 are superseded for these six only. Their text is kept.
-- Q1 PENDING, now ruled. RR-0922 (3), "3y": the phone draws pictures with expo-image, added to the closed component list.
-- Q2 PENDING, now ruled. RR-0923 (a), "yes": short-lived server-signed links.
-- The v6 phone shade View. It went with departure 2.
-- The dark box. Picture fill reads bg-report-outer, and that is #ffffff at this head (globals.css:101).
-- The dependency on task-520 (RR-0980, "485 first"; see Q-3).
-- Today's two scenario keys as picture keys (see Q-1).
-- The reading "an uncomputed corner is interior". read-stored PARCEL_SQL now reads "CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_corner_lot END AS is_corner_lot".
-- "until task-132 stores their roof pairing". The pairing is stored now (increment5-fitted-family.logic.test.ts:292, MB-117, task-130).
+- The six departures from draft v3, and ruling (f) (RR-0989). F16, F7, F7b and E15 are superseded for these six only.
+- Q1 and Q2 PENDING, both ruled: RR-0922 (3), RR-0923 (a).
+- The v6 phone shade View; the dark box; the dependency on task-520 (RR-0980, RR-0990 reading).
+- The option-number-only key (RR-0991).
+- The reading "an uncomputed corner is interior". The roof-pairing wait (increment5-fitted-family.logic.test.ts:292).
 
 Added:
-- The tuner render tool (RR-0985, RR-0979, RR-0963, RR-0953).
-- Pictures keyed by option id o1 to o8 (RR-0989 departure 6, RR-0985; see Q-1).
-- Storeys taken from the option's From the side storeys line (RR-0632, RR-0981, RR-0982, RR-0986 (2)).
+- The tuner render tool.
+- The picture key: option / house type / form (RR-0991, RR-0994, RR-0995).
+- Storeys from the option's From the side line.
 - Phone and desktop frames on the web.
-  - The rule: RR-0989, "it needs to match the most recent mock".
-  - The mock: B5:714, "svg.model.tu-n{display:none}@media (max-width:767.98px){svg.model.tu-w{display:none}svg.model.tu-n{display:block}}". Each option's picture at B5:1094 holds a wide symbol, #tu2-o1-d, and a narrow symbol, #tu2-o1-p. Their viewBoxes at B5:798 have the 712:320 and 342:204 shapes.
-  - RR-0915 (:4722), "just phone and desktop", and RR-0817 (:4309-4311), "yes", give the two report frames.
-  - RR-0986 (3) covers phones only.
-- The six, drawn as B5 draws them, each with one home (§6).
-- The web frame at 768 px and 1100 px.
-- Eight option-number parts.
-- The content key picture.caption.
-- The three-part size and the data table.
-- MF-129 renumbered to MF-130 in every id path. MF-129 is task-97's (~/Buildo-scratch/ids/MF-129); queue :5 reads "Next free id: **MF-130**".
+- The six as B5 draws them.
+- The 768/1100 px frame, the eight number parts, the content key picture.caption, the three-part size and MF-130.
 
-Re-pointed:
-- Every cite, to ec208dbf5.
-- The REPORT pins now hold 'Icon' (bindings.json:83; reportScreens.golden.test.ts:270).
-- E-GAP 146 rows (report-schema.logic.test.ts:305).
-- TG4 at report-page.logic.test.ts:169 and :172.
-- F02 still has 95 fields.
-- The handbook runs to fe.67 (136:232). No fe or FE id is taken.
-
-v7 to v7.1:
-- The round-1 folds are restored.
-- Commits are numbered C1 to C4 again, as in v6.
-- Acceptance #6 and #7 swap places.
-- Acceptance 9 takes the exact canary wording.
-- The A0 frame's why text changes in C4.
-
-v7.1 to v7.2:
-- Eight sentences now carry their triage quote exactly: mobile-98#6, security#2, integration#5, integration#6, integration#10, reality-check#8, regression#5 and inc-1#5.
-- One sentence states the shared lookup by option id (§3).
-- The desktop-frame cite is corrected (Added; §0).
-- Questions Q-1, Q-2 and Q-3 are added.
-- Backticks are removed from the TG4 and TAG_RE sentences.
+v7.3 to v8:
+- task-532 is folded. On the phone this card draws:
+  - the number badge in task-532's title row;
+  - the 56 px glance tile in its page form;
+  - the 72×52 tile in its sheet form (RR-1004; RR-1018; task-532 card :55, :330-331, :377).
+- task-535 has already tagged GAL and BP task-525 and VIEW-S "NO TASK (owed: ... RR-1005 ...)". This card closes only A4 and B4. The GAL, BP and VIEW-S lines are struck from §4 and acceptance #6.
+- New pins: TG3 PINNED_OWNERS (10 → 9) and TG3b (unchanged, 24/12). TG4 and E-GAP move to their new lines and values (§4).
+- commit 0 rules[] drops FE-46 (OWED; route-p532-fe46.txt) and adds FE-42, FE-61 and FE-63 (RULED). The round is the next free one after round-268.
+- RR-0995 is now a record (:5275). RR-1001 item 7: he supplies the other roof-form pictures. That answers Q-a in part.
+- Tuner cites re-pointed (index.html 208,526 bytes).
+- The pictures standard (Spec 135 FE-42, 2026-12-09 note) names this card's locks (§0).
+- Q-3, Q-B and the old Q-C are closed or replaced (Questions).
 
 ### Known traps
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
+The hash was re-computed at 44665d038 by the rule of rule-lists.mjs:73-86 (14 traps); it has not moved.
+
 1: applies, §5. Count pins that two commits move get both re-pins.
    - The src-sql-ledger rows move in C2 (route.ts, the delete route, list.ts) and in C4 (pictures.ts).
-   - The system map moves in C2 (rule.ts) and in C4.
-   Pins that move once:
-   - The media-assets db arm count `afterAll(() => { expect(arms).toBe(7); });` goes to 8 in C2.
-   - media-contract.logic :126 and :127 (C1 red, C2 green).
-   - C3: report-page.logic TG4 (the PINNED by-section map at :169 and the owed total of 63 at :172) moves once, and the options entry leaves the map.
-   - report-schema.logic E-GAP: the count sentence and the row count, re-pinned once from the regenerated table (C4).
-   - surface-conformance :900 and reportScreens.golden :270 each gain 'Image' once, in C3, with a dated comment citing RR-0922 (3). bindings.json follows in C4.
-   - The F02 count 95 goes to 102 in C4.
-   Every value is re-read by grep at launch.
+   - The system map moves in C2 (rule.ts) and C4.
+   - Pins that move once:
+     - the media-assets db arm count afterAll(() => { expect(arms).toBe(7); }); (:68) goes to 8 in C2;
+     - media-contract.logic :126 and :127 (C1 red, C2 green);
+     - C3: report-page.logic TG4 (the PINNED by-section map at :278 and the owed total of 63 at :281) moves once, and the summary and options entries leave the map;
+     - TG3 PINNED_OWNERS (:196, title :201) loses task-485 once, in C3;
+     - report-schema.logic E-GAP: the count sentence and the row count, re-pinned once from the regenerated table (C4).
+     - surface-conformance :900 and reportScreens.golden :282 each gain 'Image' once, in C3, with a dated comment citing RR-0922 (3); bindings.json follows in C4;
+     - the F02 count 95 goes to 102 in C4.
+   - Every value is re-read by grep at launch.
 2: applies, §5 "Generated outputs". Every generated output is listed with its generator, and none is merged by hand.
-3: applies, §5. Commit messages name MF-130 and name the rulings in words. No M-n, LC-n, R-XX, INV-n or BOOT-1 token is used. FE ids follow the pattern at cite-parse.mjs:31.
-4: applies, header. Every cite was re-read at ec208dbf5. The running lanes' files are cited by string and re-grepped at launch after task-97 folds.
+3: applies, §5. Commit messages name MF-130 and name the rulings in words. No M-n, LC-n, R-XX, INV-n or BOOT-1 token. FE ids follow the pattern at cite-parse.mjs:31.
+4: applies, header. Every cite was re-read at 44665d038. The files of the running lanes task-191 and task-510 are cited by line as read at that head and are re-read after their folds, before launch.
 5: applies, §3 and §5. No value key and no response key is added.
-   - The images are injected beside the tree (core.ts:417-419). PAGE_RESPONSE_KEYS at :428 is unchanged.
-   - The eight number parts are content parts with no key.
-   - So the response fixtures stay byte-identical.
+   - The images are injected beside the tree (core.ts:417-419); PAGE_RESPONSE_KEYS at :428 is unchanged.
+   - The eight number parts are content parts with no key, so the response fixtures stay byte-identical.
    - buildPage places the new parts, so each page golden's rendered_tree and fingerprint moves, and so does the landing-sample tree. report-page-capture.ts rewrites them.
    - The five props goldens are render output and change only as acceptance #6 says.
 6: not applicable, the new files (src/lib/media/rule.ts, src/lib/report-projection/pictures.ts, src/lib/supabase/report-media-signer.ts, scripts/surfaces/report-pictures.ts and their tests) sit under no chk3 component glob (docs/reports/policy/policy-config.json:3-8).
 7: applies, §4 "Pins".
 8: applies, §3 "Where each value comes from".
 9: applies, §5. Each golden has a named writer.
-   - The props member is rewritten in C4 by the lane's scratch run of reportProps(view): the task-518 form (commit 09eef454e), rerun on the folded base.
+   - The props member is rewritten in C4 by the lane's scratch run of reportProps(view): the task-518 form (commit 09eef454e), rerun on the folded base. The task-532 lane's REPORT_PROPS_WRITE golden write mode (task-532 card :445) is that writer at this head.
    - The page views are written by report-page-capture.ts.
    - The admin goldens are written by hand (the MF-37 form).
-   - The witness catalog is written by hand (the MF-19 form, 9a98e8b26).
+   - The witness catalog is written by hand (MF-19 form, 9a98e8b26).
    - census/contracts.json is mirrored by hand.
 10: applies, Description. The Files line is written once, there.
 11: applies, §5. The red evidence files and the panel record are each written once, last. The pre-registration round is claimed once.
 12: applies, §6 (375 px, 768 px tablet, 1100 px, phone).
 13: applies, §6 "Words".
-14: applies, §7, and see the superseded list. Every task-502 hand-off and every F1 to F20 and E1 to E20 item is either built or listed.
+14: applies, §7. Every task-502 hand-off, every F1 to F20 and E1 to E20 item, and every task-532 §H item naming task-485 is either built or listed.
 
 ### 0. Rulings and readings
-Each ruling is quoted verbatim from ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md.
+Verbatim from ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:
 - RR-0979 (:5185): "task 485 ensure we are using the new main images ...".
 - RR-0980 (:5191): "485 first". It was asked as task-132 against task-485 (:5190).
 - RR-0981 (:5196): "That's not correct - needs to be corrected -". The reading at :5198 is that the built selector, keyed on the fitted storeys, is as ruled.
@@ -244,54 +238,73 @@ Each ruling is quoted verbatim from ~/Buildo-scratch/queues-20261113/MORNING-DEC
 - RR-0986 (:5225): "1 3 stories 2, needs to match 3. yes". Item (3), "phones show his phone-frame picture", covers phones only.
 - RR-0915 (:4722): "... ALos I didnt create animation versions because we dont need these for the report - just phone and desktop."
 - RR-0817 (:4309-4311): "yes", to "add those one or two shapes to the tuner as Report (phone) and Report (desktop)".
-- RR-0984 (:5214) and RR-0988 (:5235): task-532 is the phone shell card.
 - RR-0989 (:5240): "Definetly, drop them from task 485 - it needs to match the most recent mock."
-- The web desktop frame from 768 px rests on RR-0989 and B5:714, :1094 and :798 (see Added), with RR-0915 and RR-0817.
-- RR-0628 (:3218) and RR-0632 (:3235): "just state the total nbr of stories and it should match the main image".
-- RR-0922 (3) (:4784-4785) and RR-0923 (a) (:4790-4791).
-- RR-0874, RR-0877, RR-0652 (b), RR-0920 (c) and (d), RR-0477, RR-0716, RR-0544 and RR-0968: as quoted in v7.
-- fe.05 (136:46), fe.46 (136:169), fe.61 (136:214), fe.63 (136:220) and fe.41 (136:154): as in v7.
-- Spec 126 §4 item 4 makes a new component kind an operator ruling before it is built. Image has that ruling (RR-0922 (3)), and no other kind is added.
+- RR-0990 (:5247): "start 2. task 523 yes - I dont understand the picture questions ...". Reading at :5249: task-520 waits for task-485.
+- RR-0991 (:5253): "we need the option and house type (roof type) in some options ... the renovation picutes as well and the corner lot images for the main image vs interior lot." Ruled at :5254.
+- RR-0992 (:5259): "1 yes". task-132 may go first.
+- RR-0994 (:5269): "1. If you look at the report - we use both options for most 2. its just option7 - yes".
+- RR-0995 (:5275): "sorry both roof types are used in most options - review the mock report". The reading at :5277 is B5:1091, :1162, :1238-1247, :1263, :1299-1308, :1549-1558.
+- RR-1001 item 7 (:5311): "7 yes". He supplies the other roof-form pictures, the concept photos and the blueprints.
+- RR-1004 (:5329), "the phone shell doesnt use the same files - can we start that task". Reading :5331: the badge and glance tile leave task-532 for this card.
+- RR-1005 (:5335): From the side stays a saved image.
+- RR-1006 and RR-1007 (:5340, :5346): the standard is recorded. Done by task-536 in Spec 135 FE-42, 2026-12-09 note.
+- RR-1011 item 2 (:5370) and RR-1012 item 2 (:5377): the carousel uses an existing component; it belongs to task-525. RR-1012 item 1: "1. yes - in the future". The frontage band stays in the chooser.
+- RR-1013 (:5383): "The labels only go onthe side view - obviously". No labels on main pictures.
+- RR-1018 (:5411): "yes to all" to task-532 §H items 1 to 8 and 10, including item 3, "task-485 depends on task-532 and draws the badge" (task-532 card :377). Items "not in this card" go to existing cards.
+- RR-0628 (:3218): "the main images should reflect the typ of lot but also the size of the main building for the fitted structure".
+- RR-0632 (:3235): "just state the total nbr of stories and it should match the main image".
+- RR-0922 (3) (:4784-4785): expo-image, "3y".
+- RR-0923 (a) (:4790-4791): server-signed links, "yes". Its items 1 and 2 belong to task-525 (grounder Sonnet-Rule-P485, :4794).
+- RR-0874 (MORNING-DECISIONS.md:4613): "The three images are the main image (generated from the picture tuner - creating now), 3D concepts - which will be professional photos and then the blueprints which may go with some of these 3D concepts. May have more than one blueprint with a #D concept photo or none. Maximum five"
+- RR-0877 (:4619): "Corner lot would come first. … If a corner lot report is selected the main image corner lot main images will be used with th right stories. With the 3D concept - images it would be corner lot, X stories, this size and then styling (here we want to vary - to give the user different options)"
+- RR-0652 (b) (:3336): "we also need a place to load these … (these are the concepts and then some of them may have linked blueprints."
+- RR-0477 (:2498, the ruled line): "anything with a database step or its own operator question stays on its own card."
+- RR-0716: the 200,000 ceiling for one card (Spec 137:209, "ceiling 200000").
+- RR-0920 (d) (:4752-4754), operator, verbatim: "yes picture card concept carousel and see blueprint can move to a new card - ensure it runs right after and is labeled with the right lane and priority". The new card is task-525: LANE-REPORT, priority high, depends on task-485 (orchestrator log on RR-0920 (d), :4757).
+- RR-0920 (c) (:4754): "the dev run of the pictures migration (job MF124-341, task-502) has his go-ahead". The run is logged at :4759.
+- RR-0544 (:2808): "we also creating larger cards/tasks".
+- RR-0968 (:5115): "expanding the size first and then expand to another card".
+- Handbook rules, all RULED at 136: fe.05 (:46), fe.18, fe.31, fe.34, fe.41 (:154), fe.42, fe.54 (:193), fe.61 (:214), fe.63 (:220). fe.46 (:169) is OWED and is cited as text only, never in rules[].
+- The pictures standard. Spec 135 FE-42, 2026-12-09 note (row :64), items (1), (4) and (5), is the standard this card builds. This card names its locks:
+  - src/tests/report-pictures.logic.test.ts (choice and read);
+  - src/tests/media-contract.logic.test.ts (the key list);
+  - src/tests/surfaces/report-pictures-render.logic.test.ts (tuner origin).
+
+  The Spec 126 §6.5 dated note names them.
+- The order of FE-42 (6)(a), as built: the picture key (option / house type / form) chooses the rows. Inside them select.ts orders corner > storeys > frontage band (select.ts:11-12, :89-96). Frame is a filter (§2). RR-0877 "Corner lot would come first" and RR-1012 item 1 keep this. No new order is added.
+- Spec 126 §4 item 4: a new component kind needs an operator ruling. Image has one (RR-0922 (3)). PictureImg is not a new kind: it is an img in the existing client module, for the failure state (fe.54; grounder E15).
 - MF-38's row (MCFRONTEND-QUEUE.md:294) records O-1 b: "every target, pdf included, shows the same one image". It rules one image on every target, not a phone component kind. The phone kind is ruled separately by RR-0922 (3).
+- Plan grounder rulings (GROUNDER-PLAN.md): (a) the scenario default picture is kept (select.ts:102); (b) and (e) ruled yes; (c) E1, link lifetime, as below; (d) reworded in §3; (f) and (g) superseded for the six by RR-0989, but the web failure removal (F7b, E15) stays; (h), (i) and (j) kept.
+- Readings (mine, not rulings): (d) "this model" means the tuner's own still for every saved row; (e) the storeys that choose a picture are the storeys the option states.
 
-Plan grounder rulings (GROUNDER-PLAN.md):
-- (a) The scenario default picture is kept. select.ts falls back step by step to the default (select.ts:102), per the operator's 2026-11-09 "targeted scenario images".
-- (b) and (e) are ruled yes (RR-0923 (a), RR-0922 (3)).
-- (c) E1: link lifetime, as below.
-- (d) is reworded in §3.
-- (f) and (g) are superseded for the six by RR-0989. The web failure removal (F7b, E15) stays (fe.54).
-- (h), (i) and (j) are kept.
-
-Readings (mine, not rulings): (a) to (e) as in v7.
-- (d) "This model" means the tuner's own still for every saved row.
-- (e) The storeys that choose a picture are the storeys the option states.
-
-### 1. Findings (board at ec208dbf5)
+### 1. Findings (board at 605683177, re-read at 44665d038)
 Gap rows:
-- The gap rows tagged task-485 are the same 18 as before, and owed totals 63.
-- A0 reads "page frame: one column, max 430, gutter 16 (component)" (report-page.json:66-67).
-- report-schema.mjs and report-page.logic.test.ts both test tags with one regular expression, TAG_RE (report-schema.mjs:537; report-page.logic.test.ts:109). It accepts a task list or NO TASK, optionally followed by one bracketed reason. gapTable throws "a malformed task" on any other tag (report-schema.mjs:573). So NO TASK can be followed only by a parenthesised reason (F1).
+- Two rows name task-485: B4, section options (report-page.json:76), and A4, section summary (:88). owed totals 63.
+- GAL and BP read task-525 (:94, :136, :178). VIEW-S reads "NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet)" (:106, :148 …).
+- A0 reads "page frame: one column, max 430, gutter 16 (component)" (:66-67).
+- TAG_RE (report-page.logic.test.ts:111; report-schema.mjs:537) accepts a task list or NO TASK, optionally followed by one bracketed reason. So NO TASK can be followed only by a parenthesised reason (F1).
 
 Web page:
-- The picture box, ReportPage.tsx:282-292: `h-60`, rounded-[14px], line and sky gradient, a shade, the label, title and tag over it.
-- Image lookup: `images?.[s.scenario]` (:470).
-- SummaryItem is a bordered card (:360-371), in the summary nav (:458-468) and in the task-521 Rail (:379-412).
-- Root: 430 px with the 1100 px grid (:583-586).
-- Picture is at ReportView.tsx:48-54, with the comment "pdf included: no script island in a print row" (:44).
-- ReportPageToggles.tsx is the only client module (:81).
+- The picture box: ReportPage.tsx:284-292 (h-60, rounded-[14px], line/sky gradient, shade, label, title and tag over it).
+- The image lookup: images?.[s.scenario] (:470).
+- SummaryItem: :360-371. Rail: :373-412. Root: 430 px with the 1100 px grid (:579-586).
+- Picture: ReportView.tsx:48-54, comment :44. ReportPageToggles.tsx is the only client module.
 
-Phone:
-- The picture View, ReportBinding.tsx:381-389: ground strip, pictureHead, tag, picture.caption.
-- The summary is at :417-434. summaryItems (:478-483) is shared with optionsBody (:488-500).
-- UNSHOWN is at :68. reportProps is at :553, called at ReportPageHost.tsx:109.
-- reportPage.ts:108-137: picture 'relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky'. Caption is already an absolute chip.
-- COMPONENTS (SurfaceRenderer.tsx:31) has no Image. expo-image is installed (mobile/package.json:37) and required (Spec 90 §12, 90_mobile_engineering_protocol.md:106).
+Phone (after task-532):
+- Title row: label part, title, heart; the label is visible until the badge (ReportBinding.tsx:398-406).
+- Picture View: :408-411 (ground strip, tag, picture.caption).
+- Glance: page form :479. summaryItems(form) :539. Sheet :564. UNSHOWN :75. reportProps :618.
+- reportPage.ts:
+  - picture 'relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky' (:164);
+  - ground (:165); caption chip (:169);
+  - glance keys (:136-144).
+- COMPONENTS (SurfaceRenderer.tsx:31) has no Image. expo-image is installed (mobile/package.json:37).
 
 Selector:
 - select.ts:115 requires the edges (:120).
 - The match rule is at :99 and the fallback at :102.
-- report-images.json:2 names the fitted storeys, with `member_pitched`.
-- The test calls everything through `pick` (:25); the edges asserts are at :142-143.
+- report-images.json:2 names the fitted storeys, with member_pitched.
+- The test calls everything through pick (:25); the edges asserts are at :142-143.
 
 Migration 341 and the media contract:
 - 341 adds role, concept_asset_id, media_assets_blueprint_order and media_assets_report_order (scenario_key, rule, role, position). It seeds no media row.
@@ -302,62 +315,87 @@ Lookup:
 - The server schema is strict (lookup types.ts:184). The phone schema is a plain z.object (schemas.ts:407), which strips an unknown key.
 - The picture read runs before the meter (lookup route.ts:132, openReport).
 
+The cites hold:
+- select.ts:83-104, :115;
+- media-contract.json:44-50 (enum = row-presentation keys, test :131 against ROW_PRESENTATION :32);
+- 95 whitelisted names (F02 descriptor), parity at consumer-parcel-lookup.infra.test.ts:153;
+- lookup types.ts:184 (strict); schemas.ts:407 (plain);
+- the picture read before the meter (lookup route.ts:132).
+
 Storeys parts and scenario keys:
-- Only `o1.side.storeys` (report-page.json:1131-1133, storeys_fit_pitched) and `o2.side.storeys` (:1934-1936, storeys_fit) exist.
-- o3.row.storeys binds storeys_max (:2828).
-- Only o1 to o4 carry a scenario key (report-page.json:976, :1779, :2528, :3059). o5 (:3192), o6 (:3283), o7 (:3365) and o8 (:3456) carry none.
+- Only o1.side.storeys (report-page.json:1133, storeys_fit_pitched) and o2.side.storeys (:1936, storeys_fit) exist.
+- Only o1 to o4 carry a scenario key (:976, :1779, :2528, :3059). o5 (:3192), o6 (:3283), o7 (:3365) and o8 (:3456) carry none.
 
-Content:
-- page-text.json is the input of seed-report-v2.mjs (outputs at :608-610 and :735).
-- "lotview.caption" reads "Not from a survey. Illustrative." (page-text.json:156).
-- caption_default reads "Illustrative — not this lot" (report-presentation.json:479).
+House types and roof forms:
+- The house-type ids exist in scripts/seeds/bylaw/building-types.json: detached_house (:5), detached_houseplex (:6), house_with_secondary_suite (:7), detached_house_garden_suite (:8), renovation_addition (:12), renovation_expand (:27), renovation_interior (:42), renovation_basement_finish (:72) and renovation_basement_underpinned (:87). There is no laneway id; Option 6 is held (RR-0060, MB-107).
+- The roof words exist in today's two keys: pitched and flat_or_shallow_roof (media-contract.json:47-48; report-page.json:976, :1779).
+- The option ids are the report-page section ids o1 to o8 (report-page.json:975, :1778, :2527, :3058, :3192, :3283, :3365, :3456).
+- media_assets.scenario_key is free text with no database check (migrations/300_media_assets_surface_media.sql:27). Its allowed values live only in the contract list (media-contract.json:44-50). So the new key needs no migration.
+- More than one picture per option:
+  - o3 and o4 have two roof forms (owed ROOF, report-page.json:238 and :310, task-132), and so does o8 (:436, NO TASK naming task-186; task-187 is DROPPED);
+  - o5 and o6 have the suite at 2 or 1 storeys (rows 5 and 5b, 6 and 6b; RR-0808);
+  - o7 has its main picture plus five scenarios (owed REN :382 and RIMG :394, task-138).
+- The tuner draws:
+  - o1 roofP (index.html:1297);
+  - o2 roofF2 (:1298);
+  - o3 roofF with b1, b2 (:1299);
+  - o4 roofP (:1300);
+  - o8 roofF with b1 to b3 (:1304).
+- roof_form_headline: maxbld-main-building.js:185, stored on the gfa_max_m2 row (evaluate-l3.mjs:188), read by task-132 (o3, o4) and task-186 (o8; task-187 is DROPPED, 63c5f29cf).
 
-Tokens:
-- report-stage, report-soft, report-amber-ink and report-amber-soft exist (globals.css:110-123).
-- The B5 gradient stops are not tokens.
+Content: lotview.caption "Not from a survey. Illustrative." (page-text.json:156). caption_default "Illustrative — not this lot" (report-presentation.json:479). The test at report-page.logic.test.ts:706 forbids a picture.caption page part, so the caption is a page text, not a part.
+
+Tokens: report-stage #efe9df, report-amber-ink and report-amber-soft (globals.css:121-123); report-outer #ffffff (:101). B5's gradient stops are not tokens.
 
 Tuner:
-- index.html is 151,049 bytes, built by build3.mjs.
-- SETS (:1530); openSet (:1591); downloadPNG (:1887); HAS_REAR (:1290); Daylight tokens (:9-11).
-- The mock lane's tuner-render-set.mjs stops on any changed value. Its PNGs are 47 to 111 KB.
-- Precedent for a render script in the repo: scripts/surfaces/brand-images.ts (task-512, RR-0785 item 4), with src/tests/surfaces/brand-images.logic.test.ts.
-
-What task-521 built of the six (dd3ab9100):
-- the 1100 px side box, with bordered rows and no tiles;
-- the phone options sheet, with text rows only.
-It built no picture box, caption, title row, glance or tile.
+- index.html is 208,957 bytes, sha256 106eeb8a… (REPORT-17 :13). Round 17 (RR-1029) changed the From the side view only.
+- STOREY_SETS :1296-1305, HAS_REAR :1308, frames :1577-1578, SETS :1592, cleanOpt :1610, RESTORED_SETS :1635 (used only when the browser holds nothing), openSet :1663, stillFile :1956, downloadPNG :1971.
+- Main view: unchanged by round 16 (REPORT-16 §3) and by round 17 (REPORT-17 :8, :60-61: 808 cases, 0 differ). It differs from round 14 in 264 cases after the round-13 restore (REPORT-15 §5).
+- The render-script precedent is scripts/surfaces/brand-images.ts with its test.
 
 ### 2. The place to load (C1 red, C2 green)
-Picture key (see Q-1):
-- The picture key is the option id. The scenario_key enum becomes the report-page option section ids, o1 to o8, with the join lock both ways.
-- The comment at :2 is reworded. The test at :131 is retitled "scenario_key enum equals the report-page option ids, both ways".
-- Precedent: the heart stores the option id (ReportPage.tsx:26, :30).
-- Concepts use the same keys.
+Picture key (RR-0991, RR-0994, RR-0995):
+- A picture's stored key, scenario_key, is option id / house type / form.
+- The keys come from one closed list in report-images.json, new member picture_keys. Each entry holds: the key, its option, its house type, its form, how that option picks its main key and from which fact, the card that draws it, and the admin words.
+- The list (spellings marked proposed are mine; see Questions):
+  - o1/detached_house/pitched (row 1) and o2/detached_house/flat_or_shallow_roof (row 2): their options' main keys.
+  - o3/detached_houseplex/pitched and o3/detached_houseplex/flat_or_shallow_roof; the same for o4/house_with_secondary_suite/… and o8/detached_houseplex/…:
+    - both forms are loadable (RR-0994 (1), RR-0995);
+    - rows 3, 4 and 8 go under the roof the tuner draws;
+    - the main box reads the form that leads on the lot (roof_form_headline);
+    - the Other roof form block (task-132; task-186) reads the other key.
+  - o5/detached_house_garden_suite/suite_2 and …/suite_1 (forms proposed): rows 5 and 5b.
+  - o6/detached_house_laneway_suite/suite_2 and …/suite_1 (house type and forms proposed): rows 6 and 6b.
+  - o7/renovation_addition/back (form proposed): row 7, the main picture and the Back scenario (RR-0994 (2)).
+  - o7/renovation_addition/back_and_up (r5), o7/renovation_expand (r4), o7/renovation_interior (r3), o7/renovation_basement_underpinned (r2) and o7/renovation_basement_finish (r1). task-138 draws these.
+- The option id leads every key because Options 3 and 8 share detached_houseplex (§8).
+- The media-contract enum joins this list both ways. The comment at :2 is reworded. The test at :131 is retitled "scenario_key enum equals the picture keys of report-images.json, both ways" and stops reading row-presentation.json (:32).
+- Concepts use the same keys (RR-0652 (b); FE-42 note (4)). task-525's dated note (card :68, "reads concepts by option id") must be re-pointed by the orchestrator to this key.
 
 media-contract.json:
-- `kinds.blueprint` = {requires [concept_asset_id, position], alt_required true}.
+- kinds.blueprint = {requires [concept_asset_id, position], alt_required true}.
 - roles:
   - main: rule_keys [corner, storeys, frame];
   - concept: rule_keys [corner, storeys, lot_size_band];
   - blueprint: position 1 to 5.
 - request_schema gains role, corner, storeys, frame, lot_size_band and concept_asset_id. It stays in the MF-42 subset with additionalProperties false, so a raw rule is refused.
-- The alt request property gets a pattern that refuses { and }.
-- The six lot-size band ids are the ones in task-502's report-images.json (bands.lot_size, IMG-1 b): under_1000, 1000_2000, 2000_3000, 3000_4000, 4000_5000 and 5000_plus.
+- The alt property gets a pattern that refuses { and }.
+- The six lot-size bands: under_1000, 1000_2000, 2000_3000, 3000_4000, 4000_5000 and 5000_plus.
+- No frontage_band upload field now: RR-1012 item 1, "in the future". The selector keeps it.
 
 Role and request shape:
-- Role defaults to main; migration 341 makes role NOT NULL DEFAULT main, so earlier rows read main.
-- A report_image post naming none of role, corner, storeys or frame is the scenario default: a role-less post inserts as main with rule NULL. Today's fields (kind, scenario_key, position, alt, file) stay the shape. Only scenario_key's values become option ids.
-- A post naming any of corner, storeys or frame must name all of that role's rule keys; otherwise it gets 400 with a message naming the missing ones. contract.ts enforces this per-role completeness (superRefine). So a main picture naming a set without storeys gives 400.
+- Role defaults to main. A role-less post inserts as main with rule NULL.
+- A post naming any of corner, storeys or frame must name all of that role's rule keys, or it gets 400 naming the missing ones (superRefine in contract.ts). So a main picture naming a set without storeys gives 400.
 
 contract.ts, types.ts and rule.ts:
 - contract.ts and types.ts add 'blueprint'.
 - contractFindings joins rule_keys to report-images.json.
-- src/lib/media/rule.ts (new) holds a pure buildRule that builds the rule in rule_keys order from the request fields. It never takes client JSON for the rule.
+- src/lib/media/rule.ts (new) holds a pure buildRule that builds the rule in rule_keys order. It never takes client JSON for the rule.
 
 route.ts:
 - It calls buildRule and keeps its inline SQL.
 - role = 'blueprint' exactly when kind = 'blueprint'.
-- The duplicate check is `rule IS NOT DISTINCT FROM $3 AND role = $4`, for report_image only. Blueprints rely on 341's unique index, whose 23505 maps to POSITION_TAKEN.
+- The duplicate check is rule IS NOT DISTINCT FROM $3 AND role = $4, for report_image only. Blueprints rely on 341's unique index, whose 23505 maps to POSITION_TAKEN.
 - The INSERT names role, rule and concept_asset_id.
 - The refusal sentences are err() messages:
   - NOT_A_CONCEPT (409): "That picture is not a 3D concept, so a blueprint cannot be linked to it";
@@ -372,131 +410,121 @@ route.ts:
 list.ts:
 - It reads role, rule, concept_asset_id and the concept's alt.
 - It shows the set in words from admin content, and asset_id.
+- Sort: picture-list order (option, then house type, then form; RR-0991), then corner, storeys and frame.
 
 Admin surfaces:
 - The upload form stays one flat RJSF form from the request schema. The server refuses unused fields by name, and the concept id is a typed uuid.
+- First field: "Picture place", the enum, in words (proposed form "Option 3 · Houseplex · Flat roof").
 - The frame help reads: "Desktop files are drawn on screens 768 px wide and wider."
 - admin_media_delete.content.json holds the confirm sentence: "This deletes the concept and its linked blueprints. It cannot be undone."
 - The F08 descriptors and contents gain the new fields.
 - Each F08 contract descriptor edit is mirrored byte for byte in census/contracts.json in the same commit, rebased on the task-523 fold. It is re-read after the task-531 fold.
 - The admin-new.json data_story names the three kinds. The 127 outputs are regenerated.
 
-Witness catalog:
-- media_assets gains "concept_asset_id" and "role" by hand, in sorted form (the MF-19 form).
+Witness catalog: media_assets gains "concept_asset_id" and "role" by hand, in sorted form.
 
 select.ts and report-images.json:
-- `frames` = {ids [phone, desktop]}.
+- frames = {ids [phone, desktop]}.
 - selectImage takes an optional frame. It first drops main sets that name another frame, then removes frame from the remaining rules before the role, selector, identical-rule and duplicate-position checks.
 - An unknown frame throws. A set naming no frame serves every frame.
 - The edges are read only when a main set names frontage_band (F6).
 
 ### 2a. The render model (RR-0985): the tuner's own still, made by one repo tool
-Where the model lives:
-- It stays in the tuner page, the operator's artifact (RR-0784). The repo neither copies nor ports it.
+Where the model lives: it stays in the tuner page, the operator's artifact (RR-0784). The repo neither copies nor ports it.
 
-How it reaches the repo: one tool, scripts/surfaces/report-pictures.ts (tsx), in the brand-images.ts form. It is tested by src/tests/surfaces/report-pictures-render.logic.test.ts and goes through the real hooks and the suite.
-- Run it as: `node_modules/.bin/tsx scripts/surfaces/report-pictures.ts --tuner <tuner page> --set <saved set file> --out <dir>`.
+How it reaches the repo: one tool, scripts/surfaces/report-pictures.ts (tsx), in the brand-images.ts form. It is tested by src/tests/surfaces/report-pictures-render.logic.test.ts. Run: node_modules/.bin/tsx scripts/surfaces/report-pictures.ts --tuner <tuner page> --set <saved set file> --out <dir>.
 - parseSet reads every saved-file form:
   - separators: tab, " | " and four spaces;
   - frame cells: "report phone 342:204", "Report (phone)", "report desktop 712:320", "Report (desktop)" and "Report (desktop";
   - lot cells: "interior", "Interior" and "Corner (sketch)";
-  - the set header line.
+  - the set header line, including "Not saved yet".
 - rowToUpload:
-  - maps tuner rows 1 to 8 to o1 to o8, and names the skipped rows 5b, 6b and r1 to r5;
-  - sets the rule as {corner, storeys = the set's storeys, frame};
-  - builds the alt as the row's Name cell, then " · ", then the set name.
+  - maps every row of every report-frame set (1 to 8, 5b, 6b, r1 to r5; corner and interior) to its key, skipping none;
+  - reads the roof of rows 1 to 4 and 8 from the roof piece STOREY_SETS names (index.html:1296-1305; roofP is pitched, roofF and roofF2 are flat_or_shallow_roof);
+  - refuses mock-stage and animation-stage rows (RR-0915);
+  - rule {corner, storeys = the set's storeys, frame};
+  - alt = Name cell + " · " + set name.
 - main:
-  - opens the tuner and calls openSet;
-  - passes the values through the tuner's cleanOpt and stops if any angle, zoom, move, storeys or neighbours value changes;
-  - writes the tuner's own stillFile, rasterised by the declared Chromium at twice the frame size, as PNG;
-  - writes manifest.json, with each file's upload fields and sha256 plus the sha256 of the tuner page and of the set file.
-- Option 3 check (RR-0924, RR-0983): the tool stops if the Option 3 still equals the Option 8 still of the same set and frame, or if it holds a rear block (HAS_REAR[3] pieces b1 and b2).
+  - opens the tuner and calls openSet (index.html:1663);
+  - passes the values through cleanOpt (:1610) and stops if any angle, zoom, move, storeys or neighbours value changes;
+  - writes the tuner's own stillFile (:1956), rasterised by the declared Chromium at twice the frame size, as PNG;
+  - writes manifest.json with each file's upload fields and sha256, plus the sha256 of the tuner page and of the set file.
+  - The tool never relies on RESTORED_SETS (:1635): it loads the set file into a fresh page.
+- Option 3 check (RR-0924, RR-0983): the tool stops if the Option 3 still equals the Option 8 still of the same set and frame, or if it holds a rear block (HAS_REAR[3] pieces b1 and b2, index.html:1308).
+- No labels on main pictures (RR-1013).
 - The tool writes nothing to the repo, the database or storage.
 
-Loading the files:
-- The operator loads them in the admin library (§2).
-- Upload files must be PNG, JPEG or WebP and at most 2,000,000 bytes (media_upload_max_bytes; the admin may raise it to 3,000,000). The tool's PNGs are about 50 to 110 KB.
+Loading: the operator loads the files in the admin library. Files must be PNG, JPEG or WebP, at most 2,000,000 bytes (media_upload_max_bytes; the admin may raise it to 3,000,000). The tool's PNGs are about 50 to 110 KB.
 
-Rules kept:
-- No side copy of the tuner.
-- Daylight: the tuner's tokens.
-- fe.05: the geometry runs offline in the tuner, and the page only shows and compares.
+Rules kept: no side copy of the tuner; Daylight (the tuner's tokens); fe.05 (the geometry runs offline in the tuner, and the page only shows and compares).
 
-Reused:
-- the 341 rows;
-- select.ts;
-- report-images.json;
-- the page table;
-- Picture (web);
-- expo-image's Image (phone, RR-0922 (3));
-- createMediaStorage and signMany (storage.ts:50, :63);
-- readMediaLimits (contract.ts:181);
-- SummaryItem, with a layout variant.
-No other new component.
+Reused: the 341 rows, select.ts, report-images.json, the page table, Picture (web), expo-image's Image (phone, RR-0922 (3)), createMediaStorage and signMany (storage.ts:50, :63), readMediaLimits (contract.ts:181), SummaryItem with a layout variant, and task-532's title row and two glance forms. No other new component.
 
 ### 3. The picture read (C3 red, C4 green)
 src/lib/report-projection/pictures.ts (new):
 - pictureFactsOf(lot, rows, table) is pure. For each option section it gives:
   - corner = parcels.is_corner_lot as read, or null;
-  - storeys = the raw value of the field named by that option's `<option>.side.storeys` part, or null when the option has none;
-  - frontage_m and lot_size_m2.
-- Today o1 storeys is storeys_fit_pitched, and o2 is storeys_fit. o3 to o8 are null until a card adds their line (task-132, task-135, task-138, task-186, task-187).
-- A non-finite value becomes null. A null fact matches no set that names it (select.ts:99), so only a set that does not name that key can serve it.
+  - storeys = the raw value of the field named by that option's <option>.side.storeys part, or null;
+  - frontage_m and lot_size_m2;
+  - roof (o3, o4 and o8 only) = the stored headline roof word, null until task-132 and task-186 bind it.
+- Today o1 storeys is storeys_fit_pitched, and o2 is storeys_fit. o3 to o8 are null until their cards add the line.
+- A non-finite value becomes null. A null fact matches no set that names it (select.ts:99).
 - readOptionPictures(db, facts, signer):
-  - runs one SQL over kind report_image, role main and scenario_key = ANY(the option ids), ordered by scenario_key and position. It uses media_assets_report_order.
-  - The rows are grouped by scenario_key, then by rule. The scenario_key column holds the option id.
+  - runs one SQL over kind report_image, role main and scenario_key = ANY(the main keys the options name), ordered by scenario_key and position, using media_assets_report_order;
+  - groups rows by scenario_key, then rule;
+  - each option reads its main key:
+    - o1 and o2: their fixed keys;
+    - o3, o4 and o8: house type plus roof fact; with a null roof, no key is read and the box is empty;
+    - o5 and o6: suite storeys (task-135; Option 6 held);
+    - o7: o7/renovation_addition/back, shown once o7 states storeys (task-138).
+  - If task-132 has folded before launch (RR-0992), the lane reads the roof word through task-132's reader for o3 and o4.
   - selectImage runs for frame phone and for frame desktop.
   - It signs in one batch, with the TTL and timeout read through readMediaLimits.
   - The whole read (query, choose and sign) runs under one deadline: media_storage_timeout_ms (default 15,000 ms, bound 60,000). On expiry it returns no images and logs.
-  - A lot the meter then refuses (lookup route.ts:132, after the read) may wait up to that long (accepted).
-- The result is `images: Record<option id, ViewImage>`. ViewImage gains two optional fields:
+  - A lot the meter then refuses may wait up to that long (accepted).
+- The result is images: Record<option id, ViewImage>. ViewImage gains two optional fields:
   - expires_at;
   - desktop: {asset_id, alt, src, expires_at}.
-  The caption is the content text picture.caption.
+- The caption is the content text picture.caption.
 - Failures:
   - an ImageSelectError on one option is logged, and that option is empty;
-  - a database, signing or deadline error is logged and gives {}.
+  - a database, signing or deadline error is logged and gives {};
   - Logs carry stage, counts and asset ids only, never a URL. Pictures never fail the page (fe.54).
 
 Where each value comes from (trap 8):
 - corner: read-stored PARCEL_SQL, null until the centreline enrichment;
 - storeys: the stored record rows or the compute;
+- roof: the headline word, once bound;
 - pictures: media_assets main rows.
-- Lifetime. The customer link lifetime is the existing admin setting media_signed_url_ttl_seconds (read through readMediaLimits, bounds 60 to 3600, default 600 s). Its own setting is owed to a database card (E1).
+- Lifetime: media_signed_url_ttl_seconds (60 to 3600, default 600 s). Its own setting is owed to a database card (E1, RR-0477).
 - Before any upload, or while MAXBLD_WEB_LIVE is false (src/lib/parcels/report-record.ts:146), nothing shows.
 
-What a person sees meanwhile:
-- A page held open for more than about 10 minutes draws the empty box for that option until the silent refetch re-signs it on the phone, or until the page is reloaded on the web.
+What a person sees meanwhile: a page held open for more than about 10 minutes draws the empty box for that option until the silent refetch re-signs it on the phone, or until the page is reloaded on the web.
 
 Facts path:
 - project.ts projectStoredPage returns picture_facts.
-- read-stored StoredPage gains it, optional.
-- ComputedLot carries it.
+- read-stored StoredPage gains it, optional. ComputedLot carries it.
 - LotOutcome (report-record.ts:88) gains it, optional.
-- lookup-flow.ts sets `page.images = await readOptionPictures(...)` after mobilePageView (:162).
+- lookup-flow.ts sets page.images = await readOptionPictures(...) after mobilePageView (:162).
 
 Response:
-- core.ts:33: ViewImage gains the two optional fields. The images comment (:417-418) says the key is the option id.
-- Both renderers find the picture by the same lookup, by option id. The web page and the phone binding each read the images record at the option section's id. Neither renderer keys a picture by scenario, and no tree part or second key is added.
-- lookup types.ts:184: an optional strict images record.
-- The phone mobile/src/lib/schemas.ts ReportPageViewSchema gains an optional images record, plain, not strict.
+- core.ts:33: ViewImage gains the two optional fields. The comment at :417-418 says the key is the option id.
+- Both renderers find the picture by the same lookup, by option id. The server resolves each option to its main picture key before it signs.
+- Lookup types.ts:184: an optional strict images record.
+- schemas.ts ReportPageViewSchema (:407): an optional plain images record.
 - The F02 field_whitelist and its census twin gain images, asset_id, alt, caption, src, expires_at and desktop. 95 becomes 102, and consumer-parcel-lookup.infra.test.ts:153 follows.
 
 Signer: src/lib/supabase/report-media-signer.ts (RR-0923 (a); Spec 113:66-69):
 - It exports only signReportPaths.
-- It accepts only the exact path shape report_image/<uuid>.png, .jpg or .webp that pathFor writes. pathFor is at contract.ts:122.
-- A path of another shape is skipped and logged by stage and count, and the rest are signed.
-- blueprint/ is task-525's. The role = main restriction is in the SQL alone.
-- It reads the project URL without a non-null assertion and fails closed when it is unset. No entry is added to the non-null-assertion pin.
+- It accepts only the exact path shape report_image/<uuid>.png, .jpg or .webp that pathFor writes. The shape is the one at contract.ts:122. Any other path is skipped and logged by stage and count; the rest are signed.
+- It reads the project URL without a non-null assertion and fails closed when it is unset.
 - It reads no table, does not touch admin.ts and has no NEXT_PUBLIC secret.
-- Only src/lib/report-projection/pictures.ts (and the lookup route chain) imports it.
-- Dated notes of at most 600 characters each go into Spec 114 §6 and Spec 126 §6.5.
+- Only pictures.ts imports it.
+- Dated notes of at most 600 characters go into Spec 114 §6 and Spec 126 §6.5. The 126 note also names this card's FE-42 locks (§0).
 
 Expiry:
-- Both clients compare the current time with expires_at and draw the empty box for an expired image.
-  - The web compares in ReportPage.
-  - The phone compares in ReportPageHost.tsx (:109), before reportProps, so the binding stays pure.
-- A dated Spec 99 note names images[].src as a short-lived link to an illustration, with its expires_at, and says an expired image is not drawn (Spec 99:97).
+- Both clients compare the current time with expires_at and draw the empty box for an expired image. The web compares in ReportPage. The phone compares in ReportPageHost.tsx before reportProps.
+- A dated Spec 99 note names images[].src as a short-lived link to an illustration, with its expires_at (Spec 99:97).
 
 Web failure:
 - In the Picture fill case, a failed load removes the figure and its caption.
@@ -504,43 +532,43 @@ Web failure:
 - PictureImg is added to that module's exports in bindings.json.
 
 Phone drawing:
-- It is expo-image's Image (already in mobile/package.json; Spec 90 section 12), imported into COMPONENTS and added to mapping.mobile.REPORT. No mobile module imports Image from react-native.
-- The picture View loses its ground strip. It becomes 204 px high, radius 18 and bg-report-stage, with the Image inset (6/4/18 px, contain).
+- expo-image's Image joins COMPONENTS and mapping.mobile.REPORT. No mobile module imports Image from react-native.
+- The picture View loses its ground strip. It becomes 204 px, radius 18, bg-report-stage, with the Image inset 6/4/18 (contain).
 - The caption is the existing L.caption chip, filled from images[o].caption only when an image is shown.
 - onError removes the Image.
-- A 72×52 tile with radius 10 is the left column of every summary item and every sheet row, on all eight options. With no picture, the tile shows the box's empty background.
-- The number part is UNSHOWN on the phone until task-532 draws it.
+- Glance page form (task-532's): a full-width tile 56 px high, radius 10, above the label (B5:375).
+- Sheet form: a 72×52 tile, radius 10, at the left (B5:294-295).
+- Both forms carry a tile on all eight options. With no picture, the tile shows the box's empty background.
+- Number badge: in task-532's title row, before the title, a View 28×28 rounded-full bg-report-amber-soft holding the number part's Text at 14/18 bold text-report-amber-ink (B5:96). The label part becomes the badge's accessibilityLabel ("Option N", spoken, not shown; B5 .vh :42). This retires the visible label task-532 kept until the badge (task-532 card :201).
 
 ### 3a. The data
-- Stored picture rows: none in the repo (341 seeds only the five edges). On dev: none known (UNVERIFIED; question D).
-- Saved tuner rows:
 
-| Set | Report phone | Report desktop | Renovations |
+| Set | Report phone | Report desktop | Renovations r1-r5 |
 |---|---|---|---|
-| set1 interior 2 | rows 1-8, 5b, 6b | rows 1-8, 5b, 6b | desktop; phone in three files (REPORT-4 Q4 open) |
+| set1 interior 2 | rows 1-8, 5b, 6b | rows 1-8, 5b, 6b | desktop; phone = the -final file |
 | set2 interior 3 | rows 1-8, 5b, 6b | rows 1-8, 5b, 6b | desktop and phone |
-| set3 interior 4 | rows 1-8, 5b, 6b | **MISSING** (RR-0983) | desktop and phone |
-| set4 to set6, corner 2, 3, 4 | rows 1-8, 5b, 6b | rows 1-8, 5b, 6b | **none** |
+| set3 interior 4 | rows 1-8, 5b, 6b | MISSING (RR-0983; results/ still lacks it) | desktop and phone |
+| set4 to set6, corner 2, 3, 4 | rows 1-8, 5b, 6b, r1-r5 | rows 1-8, 5b, 6b, r1-r5 | in the same files |
 
-- Gaps:
-  - the interior 4-storey desktop rows for o1 to o8;
-  - corner renovations and the set1 renovation phone file (task-138's);
-  - rows 5b, 6b and r1 to r5 (no page place);
-  - the corner files' header "Not saved yet" (UNVERIFIED).
-- What shows now: 22 files serve at launch. They are o1 and o2 × interior and corner × 2, 3 and 4 storeys × both frames, less the missing interior-4 desktop files.
-- A missing row, under the existing rule (select.ts:102; MF-38 "the ruled empty state (no figure, no caption)", ReportPage.tsx:282-283), draws the empty box at that width, never the other frame.
-- The re-paste: the orchestrator saves the set3 desktop file and runs the tool, and the operator loads the files. This is data only: no commit and no new card.
-- After the close. After his first upload, the orchestrator looks at one real main row on the phone and in the summary tile.
+- Loadable now: 170 files, each under its own key.
+- What shows once the switch is on and he uploads: 22 files (o1 and o2 × interior and corner × 2, 3 and 4 storeys × both frames, less the interior-4 desktop files). Everything else is stored and not drawn.
+- Keys with no saved row:
+  - the other roof form of o3, o4 and o8 (he supplies them, RR-1001 item 7). The tuner draws o3 flat, o4 pitched and o8 flat (index.html:1299, :1300, :1304), so the missing forms are o3 pitched, o4 flat and o8 pitched. The flat-or-pitched form names his question text gives (RR-1001 :5310) do not match the tuner for Option 3 (UNVERIFIED which one he means).
+  - The interior 4-storey desktop set.
+- A missing row draws the empty box at that width, never the other frame (select.ts:102; MF-38 "the ruled empty state (no figure, no caption)").
+- The re-paste is data only: no commit, no new card. After his first upload, the orchestrator looks at one real main row on the phone and in the glance tile.
+- The 60 side pictures: not this card (VIEW-S is NO TASK; §7). Nothing here waits for them.
 
 ### 4. Tests (red first)
-C1, red step (§5):
+C1, red step:
 - media-contract.logic:
-  - the blueprint kind and the roles;
+  - the blueprint kind and roles;
   - rule_keys ⊆ selector ids ∪ {frame};
   - frames and bands joined;
-  - :131 retitled and re-pinned to o1 to o8;
-  - media-contract.logic.test.ts:126 and :127: to the final property set (C1).
-  - a partial set is refused by the per-role completeness check;
+  - :131 retitled and re-pinned to the picture keys of report-images.json;
+  - the picture list joins both ways (each option a report-page option id; each house type a building-types.json id, except proposed o6; each form a listed word);
+  - media-contract.logic.test.ts:126 and :127: to the final property set (C1). Today's values: properties ['alt','file','kind','position','scenario_key'], required ['kind','alt','file'];
+  - a partial set is refused;
   - an alt with braces is refused;
   - a post naming none of role, corner, storeys or frame parses.
 - admin-media.infra:
@@ -554,28 +582,13 @@ C1, red step (§5):
   - a taken blueprint place gives 409 POSITION_TAKEN "That place is already taken for this concept";
   - the duplicate check both ways;
   - a concept delete removes its blueprints first, with one audit row each, and object_removed false on a failed removal;
-  - a forced non-23xxx INSERT failure and a forced cascade-delete failure, each giving 500 with a human message and no raw err.message;
-  - the list shows words, asset_id and the link;
-  - :202, :211 and :239 re-pinned to option ids.
-- admin-media.security:
-  - 401 and 403 unchanged;
-  - a raw rule refused;
-  - a non-uuid concept id gives 400.
-- media-assets.db (test stack):
-  - arm (g) re-pinned to the new INSERT;
-  - a new arm (h);
-  - the arm count goes from 7 to 8.
-- report-image-select.logic:
-  - the frame filter both ways;
-  - a set naming no frame serves both;
-  - frame is stripped before the checks;
-  - an unknown frame throws;
-  - lazy edges, with :142-143 re-pointed.
-- Plants:
-  - `AND role` removed;
-  - no blueprint-first delete;
-  - a raw rule accepted;
-  - frame not filtered.
+  - a forced non-23xxx INSERT failure and a forced cascade-delete failure each give 500 with a human message and no raw err.message;
+  - the list shows words, asset_id and the link, sorted by the picture-list order;
+  - SCENARIO at :75 ('detached_house/pitched'), used at :202, :211 and :239, re-pinned to 'o1/detached_house/pitched'.
+- admin-media.security: 401 and 403 unchanged; a raw rule refused; a non-uuid concept id gives 400.
+- media-assets.db (test stack): arm (g) re-pinned to the new INSERT; a new arm (h); the count at :68 goes from 7 to 8.
+- report-image-select.logic: the frame filter both ways; a set naming no frame serves both; frame stripped before the checks; an unknown frame throws; lazy edges, with :140-143 re-pointed.
+- Plants: AND role removed; no blueprint-first delete; a raw rule accepted; frame not filtered.
 
 C3, red step:
 - report-pictures.logic:
@@ -585,281 +598,218 @@ C3, red step:
   - corner true, false and null;
   - phone and desktop are chosen separately, and a missing desktop stays empty;
   - o3 never receives an o8 row;
+  - o3, o4 and o8 read house type plus the roof fact; a null roof reads no key; pitched reads only the pitched key;
   - the rows of two options sharing one rule are each served;
-  - each failure is isolated and logged, with no URL in the logs;
+  - each failure is isolated and logged, with no URL;
   - the TTL and expires_at;
   - the SQL reads only report_image and main.
-- supabase-report-media-signer.security:
-  - the path shape;
-  - no `.from(` except `.storage.from(`;
-  - under src/lib/supabase/;
-  - no admin.ts or database import;
-  - only pictures.ts imports it;
-  - no NEXT_PUBLIC secret;
-  - no non-null assertion.
-- parcels-lookup-page.logic (MAXBLD_WEB_LIVE stubbed true):
-  - images and desktop present with picture_facts, absent without;
-  - a stray key refused.
+- supabase-report-media-signer.security: the path shape; no .from( except .storage.from(; under src/lib/supabase/; no admin.ts or database import; only pictures.ts imports it; no NEXT_PUBLIC secret; no non-null assertion.
+- parcels-lookup-page.logic (MAXBLD_WEB_LIVE stubbed true): images and desktop present with picture_facts, absent without; a stray key refused.
 - report-page.ui:
   - below 768 px: h-[204px], radius 18, the stage, the inset img;
-  - from min-[48rem]: 320 px, radius 16, the desktop source;
-  - no desktop file: the figure is hidden from min-[48rem]:;
-  - the 204 px picture carries the contract alt;
+  - from min-[48rem]: 320 px, radius 16, the desktop source; no desktop file hides the figure there;
+  - the contract alt;
   - the caption chip "Not from a survey. Illustrative." only with an image;
-  - the title row above the box, with the heart at its right (fe.63);
-  - the 3-column glance with a tile for every drawn option;
-  - the Rail rows with 72×52 tiles;
-  - a 375 px case for the 204 px box and the 56 px glance tile;
-  - the root at 768 px and 1100 px;
-  - expired draws the empty box;
-  - the error event removes the figure (PictureImg);
+  - the title row above the box: 28 px badge, visually hidden label, heart at its right (fe.63);
+  - the 3-column glance with a 56 px tile (104 from 768 px) on every drawn option;
+  - Rail rows with 72×52 tiles;
+  - a 375 px case;
+  - the root at 768 and 1100 px;
+  - expired draws empty;
+  - the error event removes the figure;
   - the MF-38 empty-state test (:250) stays green;
-  - :572, :619 and :636 re-pinned.
+  - TODAY_ROOT at :572, and :619 and :636, re-pinned.
 - report-page.logic:
-  - B4 is in frames, and the MF-38 B4 test is rewritten in C3 to read B4 from frames. The frames entry's why keeps MF-44, MF-22 and caption_default. It says the page caption is picture.caption in place of caption_default (RR-0989).
-  - A4 is closed.
-  - GAL and BP are tagged task-525.
-  - VIEW-S reads "NO TASK (side-elevation drawing part kind unruled; task-497 card :62; Spec 126:75)".
-  - A planted tag in the "NO TASK: ..." form stays refused.
-  - There are eight number parts.
-  - TG4 is re-pinned.
-  - P1 holds.
-- report-pictures-render.logic:
-  - parseSet on each file form;
-  - the row mapping;
-  - the rule and alt words;
-  - the stops;
-  - the Option 3 check;
-  - no browser import at module load.
-- Phone (outside the related run):
-  - reportPage.behaviour:
-    - the Image accessibilityLabel is the alt;
-    - the caption appears only with an image;
-    - no ground strip;
-    - box 204, radius 18;
-    - onError removes the Image;
-    - the host drops an expired image;
-    - a tile on every item and sheet row;
-    - the phone schema keeps images;
-    - number is unshown.
+  - B4 is in frames, and the MF-38 B4 test (:705-709) is rewritten in C3 to read B4 from frames. The frames entry's why keeps MF-44, MF-22 and caption_default. It says the page caption is picture.caption (RR-0989);
+  - A4 closed;
+  - eight number parts;
+  - C3: report-page.logic TG4 (:277-281): 63 → 61, PINNED loses summary: 1 and options: 1;
+  - TG3 PINNED_OWNERS (:196) loses 'task-485' (10 → 9), title :201 "pinned 9";
+  - TG3b (:234-257) holds unchanged at 24 and 12;
+  - P1 holds;
+  - a planted "NO TASK: ..." tag stays refused.
+- report-schema.logic E-GAP: the count sentence (:306, today "118 gaps, 94 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 146 rows.") and :308 (146), re-pinned once in C4 from the regenerated table. The expected value is 116 / 92 / 24 / 12 / 16 over 144 rows (UNVERIFIED until regenerated).
+- report-pictures-render.logic: parseSet on each file form; every report-frame row to one key; the roof follows the drawn piece; mock-stage and animation rows refused; rule and alt words; the stops; the Option 3 check; no browser import at module load.
+- Phone (outside the related run; the task-532 lane ran its phone red with the phone runner, red evidence c1-phone-red.txt):
+  - reportPage.behaviour: the Image accessibilityLabel is the alt; caption only with an image; no ground strip; box 204, radius 18; onError removes the Image; the host drops an expired image; a tile on every glance item (56 px) and sheet row (72×52); the phone schema keeps images; the badge with its spoken label.
   - mobile surfaceRenderer.smoke: an Image node renders through COMPONENTS, and no mobile module imports Image from react-native.
-  - reportScreens.golden :270 gains 'Image'.
-- surface-conformance:
-  - :900 gains 'Image'.
-  - In the same file, a new expo-image importer test in the SvgXml form (E11). It checks that the importers are exactly SurfaceRenderer.tsx.
-- Plants:
-  - storeys ignored;
-  - desktop served for phone;
-  - an ad_creative path signed;
-  - an expired image drawn;
-  - Option 3 equal to Option 8 accepted;
-  - the caption drawn with no image.
+  - reportScreens.golden :282 gains 'Image'.
+- surface-conformance: :900 gains 'Image'. In the same file, a new expo-image importer test in the SvgXml form (E11). It checks that the importers are exactly SurfaceRenderer.tsx.
+- Plants: storeys ignored; desktop served for phone; an ad_creative path signed; an expired image drawn; Option 3 equal to Option 8 accepted; the caption drawn with no image; a null roof serving a form.
 
 Pins (trap 7), each moved once:
 - media-contract :126, :127, :131;
-- admin-media.infra :202, :211, :239;
-- the db arm count;
-- select :142-143;
+- admin-media.infra :75 (:202, :211, :239);
+- db :68;
+- select :140-143;
 - F02 95, census twin, consumer-parcel-lookup :153;
-- reportScreens :270 and conformance :900;
-- TG4 :169 and :172;
-- E-GAP :305 and its sentence;
-- report-page.ui :572, :619 and :636;
-- The props goldens, which change in the box class and the summary tile. They also lose the ground strip and gain the page view member for the number parts (Acceptance 6).
-- the admin goldens;
-- the src-sql-ledger rows and their catalog check;
-- report-record.infra and parcel-lookup-gate.infra stay unchanged (the new field is optional).
+- reportScreens :282 and conformance :900;
+- TG3 :196/:201, TG4 :277-281, E-GAP :304-308;
+- report-page.ui :572, :619, :636;
+- the MF-38 B4 test :705;
+- The props goldens, which change in the box class and the summary tile. Today five move: page_v21, page_all_null, page_no_ad, page_not_evaluated, page_option_hidden (.mobile.json; task-532 card :447);
+- the admin goldens; the src-sql-ledger rows.
+- report-record.infra and parcel-lookup-gate.infra stay unchanged.
 
-Kept green with no edit: render-smoke.logic, contract-binding.logic, binding-standard.logic, admin-media.golden, report-image-select.regression, report-image-lot-band.property, StaticBinding.tsx, web-landing.ui, report-view.ui, the admin-preview card, and web-daylight.logic (the new tokens resolve).
+Kept green with no edit: render-smoke.logic, contract-binding.logic, binding-standard.logic, admin-media.golden, report-image-select.regression, report-image-lot-band.property, web-landing.ui, report-view.ui, report-favourite.logic (:67, :69), report-colours.logic (shadow pins :87, :100), reportScreen.mount.behaviour, and web-daylight.logic.
 
 ### 5. Commits, gates, order, generated outputs, size
-Commit 0:
 - C0: prereg-MF-130-1.json and panels/MF-130.json, committed alone with the card.
-- The orchestrator claims ~/Buildo-scratch/ids/MF-130 and the next round id (round-266, UNVERIFIED at launch) by mkdir.
-- rules[] holds FE-18, FE-31, FE-34, FE-41, FE-46 and FE-54. The totals are copied by script from the newest prereg.
-
-Red and green:
-- C1 (red step): the C1 tests are staged alone. The pre-commit related run refuses the commit. The failing lines go to docs/reports/red-evidence/MF-130/c1-red.txt. Nothing lands.
-  - media-assets.db is made red by a test:db run on the test stack.
+  - The round is the next free id after round-268, claimed by mkdir at launch (UNVERIFIED which).
+  - rules[] holds FE-18, FE-31, FE-34, FE-41, FE-42, FE-54, FE-61 and FE-63, all RULED. FE-46 is not named: it is OWED, and task-532 commit 0 was refused for it (route-p532-fe46.txt).
+  - The totals are copied by script from the newest prereg.
+- C1 (red): the C1 tests are staged alone. The pre-commit related run refuses the commit. The failing lines go to docs/reports/red-evidence/MF-130/c1-red.txt; nothing lands. media-assets.db is made red by test:db on the test stack.
 - C2 (green): the C1 tests plus §2 code and its generated outputs, through the real hooks.
-- C3 (red step): the C3 web tests are staged alone and refused, and the failing lines go to c3-red.txt.
-  - The phone tests are outside the related run. They are made red by a phone-runner run from mobile/ before the code (c3-phone-red.txt), or by Q-B if that run is refused.
+- C3 (red): the C3 web tests are staged alone and refused (c3-red.txt). The phone tests are made red by the phone runner from mobile/ before the code (c3-phone-red.txt).
 - C4 (green): §2a, §3 and §6 code, the page table and the generated outputs.
+- Gates:
+  - C1 to C4 also run mobile-typecheck and mobile-tests (.husky/pre-push-checks.sh:12-13) by hand; no phone build is claimed.
+  - C2 and C4 run the related-tests step for select.ts, contract.ts, project.ts, read-stored.ts, core.ts and pictures.ts.
+  - Then the station, the output review and the close.
+- Generated outputs:
+  - C2:
+    - node scripts/analysis/src-sql-ledger.mjs --write;
+    - node scripts/violations/generate-surface-registry.mjs --emit-descriptors, then the plain run, then --check;
+    - npm run system-map;
+    - by hand: census, admin goldens, witness catalog.
+  - C4:
+    - node scripts/surfaces/_schema/seed-report-v2.mjs --write;
+    - node scripts/analysis/report-schema.mjs --write;
+    - npx tsx scripts/surfaces/report-page-capture.ts, then --check;
+    - the props member by the scratch reportProps run (the REPORT_PROPS_WRITE mode);
+    - src-sql-ledger.mjs --write; npm run system-map;
+    - the F02 descriptor and census twin by hand.
+- What the fold must re-run (Spec 137 §7.4; backlog-fold.mjs does this): generate-surface-registry, the rule-lists page, the system map, seed-report-v2, report-schema, report-capture and report-page-capture, each with --check, plus the station run it prints.
+- Landing order:
+  - task-97 and task-531 have folded (c1a279537, 78a29bc63); the lane launches after task-191 folds and after task-510 folds (shared paths, Description);
+  - if task-132 folds first (RR-0992), the lane re-reads every file task-132 changed that this plan cites, and its roof-word reader;
+  - the lane re-greps every pin at launch;
+  - the second folder resolves hand files in a merge commit (Spec 137 §7.4).
+- Size (RR-0968):
+  - Part 1 (C2, admin and chooser): about 75,000 characters.
+  - Part 2 (C4: server, signer, phone, notes): about 88,000.
+  - Part 3 (C4: web, page table, tool): about 70,000.
+  - Total about 233,000. Each part is under the 120,000 lens bound. The size decision is the orchestrator's under RR-0968, once per card (UNVERIFIED figures).
 
-Gates:
-- C1 to C4 also run mobile-typecheck and mobile-tests (.husky/pre-push-checks.sh:12-13). The lane runs both by hand at each step, because the pre-commit hook runs neither. No phone build is claimed.
-- C2 and C4 run the related-tests step (Spec 00_engineering_standards 10.2) for select.ts, contract.ts, project.ts and read-stored.ts, plus core.ts and pictures.ts.
-- Then the station, the output review and the close.
+### 6. Layout: the six, each with one home
 
-Generated outputs:
-- C2:
-  - node scripts/analysis/src-sql-ledger.mjs --write;
-  - node scripts/violations/generate-surface-registry.mjs --emit-descriptors, then the plain run, then --check;
-  - npm run system-map;
-  - by hand: census, admin goldens, witness catalog.
-- C4:
-  - node scripts/surfaces/_schema/seed-report-v2.mjs --write (report-presentation.json and report-v2.decl.json; the other two outputs only if they move);
-  - node scripts/analysis/report-schema.mjs --write;
-  - npx tsx scripts/surfaces/report-page-capture.ts, then --check (the page goldens, the landing-sample tree and the mobile page views);
-  - the props member, by the scratch reportProps run;
-  - src-sql-ledger.mjs --write;
-  - npm run system-map;
-  - the F02 descriptor and census twin, by hand.
-
-Landing order (see Q-3):
-- after task-97 folds, and after task-531.
-- The lane re-greps every pin at launch.
-- The second folder resolves hand files in a merge commit (Spec 137 §7.4).
-
-Size (RR-0968):
-- Part 1 (C2), admin and chooser: about 73,000 characters.
-- Part 2 (C4, server, signer, phone and notes): about 84,000.
-- Part 3 (C4, web, page table and tool): about 70,000.
-- The total is about 225,000, with each part under the 120,000 lens bound, so Q-A applies.
-
-### 6. Layout, the six, each with one home
-| # | Departure dropped (RR-0989) | Web | Phone |
+| # | Item (RR-0989) | Web | Phone |
 |---|---|---|---|
-| 1 | Picture box and radius, no dark box | here: 204, radius 18, stage gradient (new globals.css tokens); from 768 px 320, radius 16; insets 6/4/18 and 12/16/24 (B5:87-91, :261) | here: 204, radius 18, report-stage |
-| 2 | Title above the picture | here: number badge 28 px (amber-soft, amber-ink) and title (B5:95-96, :262); the label is visually hidden; the heart sits at the right of the row (fe.63) | task-532 |
-| 3 | Caption chip and wording | here: "Not from a survey. Illustrative.", 13/18, report-soft, bottom right (B5:93, :460) | here: L.caption |
-| 4 | Side box and its tiles | here: Rail rows with a 72×52 tile, radius 10 (B5:294-295); root max 688 from 768 px; 1100 grid minmax(0,1fr) 320, max 1120, gap 64 (B5:255, :271); A0's why updated | none on the phone |
-| 5 | Summary layout | here: 3-column glance, tile above, 56 px (104 from 768 px) (B5:371-387); heading kept (fe.41) | task-532; this card adds the tile to the shared item |
-| 6 | Tiles on Options 5 to 8 | here | here |
+| 1 | Picture box, radius, no dark box | Here: 204, radius 18, stage gradient (new report-* globals.css tokens for B5:87's stops); from 768 px 320, radius 16; insets 6/4/18 and 12/16/24 (B5:87-91, :261) | Here: 204, radius 18, bg-report-stage |
+| 2 | Title above the picture | Here: badge 28 px (amber-soft, amber-ink), title, label visually hidden, heart at the right (B5:95-96, :262; fe.63) | task-532 row (built); badge here |
+| 3 | Caption chip and wording | Here: "Not from a survey. Illustrative.", 13/18 report-soft, bottom right (B5:93) | Here: L.caption |
+| 4 | Side box and its tiles | Here: Rail rows with 72×52 tile, radius 10 (B5:294-295); root max 688 from 768 px; 1100 grid minmax(0,1fr) 320, max 1120, gap 64 (B5:255, :271); A0's why updated | None on the phone |
+| 5 | Summary layout | Here: 3-column glance, 56 px tile above (104 from 768 px) (B5:371-387); heading kept (fe.41) | task-532 forms (built); tiles here (56 px page form, 72×52 sheet form) |
+| 6 | Tiles on Options 5 to 8 | Here | Here |
 
 Layouts:
 - 375 px: one column, box 204, glance 3 columns, no Rail.
 - 768 px: column up to 688, box 320 with the desktop frame (B5:714, :1094), tiles 104.
-- 1100 px: Rail with desktop tiles.
-- Phone: the phone frame only.
-- Admin: at 375 px the form stacks and the list scrolls sideways. At tablet and desktop the list gains the new columns.
+- 1100 px: Rail with 72×52 tiles.
+- Phone: phone frame only.
+- Admin: at 375 px the form stacks and the list scrolls sideways; at tablet and desktop the list gains the new columns.
 
 Words:
-- The empty state is MF-38's "the ruled empty state (no figure, no caption)" (queue :296).
-- The caption is B5's "Not from a survey. Illustrative.", from page-text key picture.caption.
+- The empty state is MF-38's "the ruled empty state (no figure, no caption)".
+- The caption is B5's "Not from a survey. Illustrative.", page-text key picture.caption.
+- The badge words are the eight number parts' page texts "1" to "8"; the spoken label is the existing label part.
 - The empty tile has no words.
-- The VIEW-S tag is in TAG_RE form.
 
-Files shared with task-532:
-- Each card writes its own parts of ReportBinding.tsx, reportPage.ts and the goldens.
-- task-532 depends on task-485 and is planned on its fold.
+Files shared with task-532: task-532 has folded. This card edits its title row, glance forms and picture keys in ReportBinding.tsx and reportPage.ts on top of it, and re-writes the five props members.
 
 ### 7. Not built here
-Other cards:
-- task-525: the concepts, See blueprint, selectConcepts, the cache key and right-sized files (RR-0923 (b)).
-- VIEW-S: NO TASK; its part kind is unruled, and it does not move to task-525.
-- The inner "Other roof form" pictures. Those ROOF owed entries belong to task-132 and task-186/187. Their ROOF entries stay with task-132 and task-186, task-187.
-- task-138: the renovation card pictures and its open questions.
-- task-532: the phone title row, cover, frame and glance.
-- Q-C: B5's other web rules at 768 px and 1100 px.
-- Not needed, not asked: the pitched lid for Option 3.
+- task-525: the concepts carousel as B5 draws it, with an existing component (RR-1011 item 2, RR-1012 item 2); See blueprint; selectConcepts; the cache key and right-sized files (RR-0923 (b)); the three box frames and the cover-shadow question (task-532 REPORT.md :21).
+- VIEW-S, From the side (RR-1005; FE-42 note (3)): NO TASK as task-535 tagged it (report-page.json:106). The 60 tuner side rows and their label places (RR-1012, RR-1013, RR-1015, RR-1029) are not loaded or drawn here. They go to task-525 by dated note (RR-1018).
+- The inner "Other roof form" blocks: their ROOF owed entries stay with task-132 (o3, o4); the o8 row reads NO TASK and names the engine card task-186 (task-187 is DROPPED). This card stores both roof keys.
+- task-138: drawing the renovation pictures stored here under o7 keys.
+- task-132: the page-table items task-532 handed it (task-532 REPORT.md :20).
+- B5's other wide-screen web rules (cover card, type sizes, tile look): task-525, by dated note (RR-1018).
+- Owed elsewhere:
+  - Pictures in the pdf and the admin preview (the MF-44 row line; O-1 b; no producer while MAXBLD_WEB_LIVE is false).
+  - The link lifetime setting and the witness recapture (RR-0477).
+- Not built: style as a stored field; a dependent admin select (ruling (h)); bulk loading; suite and renovation storeys; frontage-band uploads (RR-1012 item 1, "in the future"); labels on main pictures (RR-1013).
 
-Owed elsewhere:
-- Pictures in the pdf and the admin preview are owed. O-1 b ("0-1 b") says every target, but no producer exists (MAXBLD_WEB_LIVE is false). The orchestrator records it as a line on the MF-44 row.
-- The link lifetime as its own setting, and the witness recapture: RR-0477.
-
-Not built:
-- style as a stored field;
-- a dependent select in the admin form (ruling (h));
-- bulk loading;
-- suite and renovation storeys.
-
-### 8. Joins and Option 3 against Option 8
+### 8. Joins, and Option 3 against Option 8
 - task-125 is joined: its selector half is task-502's work plus the frame here. task-126 is joined. task-289 is independent.
-- Option 3 against Option 8:
-  - o3 is served only from rows keyed o3. A test proves o3 never receives an o8 row.
-  - The tool refuses equal stills, or an Option 3 still with a rear block (RR-0924, RR-0983).
-  - The shared footprint, height and lid are a tuner matter (REPORT-4 :59-63) and are not asked.
+- o3 is served only from keys starting o3/; a test proves o3 never receives an o8 row.
+- The tool refuses equal stills, or an Option 3 still with a rear block (RR-0924, RR-0983).
+- The tuner's o3 still lists b1 and b2 (index.html:1299). UNVERIFIED whether HAS_REAR hides them in the report frames. If not, the tool refuses every o3 row by design, and the fix is the tuner lane's.
 
-Acceptance:
-1. A main picture is chosen by role and option, then corner lot, then storeys, in its frame (RR-0877, RR-0915, RR-0986 (3)). A concept carries corner, storeys and an optional lot-size band; style is not a selector.
+### Acceptance
+1. A main picture is chosen by role, option and house type (roof form, suite storeys or renovation scenario), then corner lot, then storeys, in its frame (RR-0877, RR-0915, RR-0991, RR-0994, RR-0995, RR-0986 (3)). A concept carries corner, storeys and an optional lot-size band; style is not a selector.
 2. The blueprint load, refusals and cascade delete work as in v6.
-3. The storeys that choose a picture are the storeys the option states (its From the side line's field).
-   - A lot stating 3 never gets a set naming 2.
-   - An option stating none gets only a set naming none.
-   - The default is the fallback (MF-38); with neither, the box is empty.
-   - An unknown corner matches no corner set.
+3. The storeys that choose a picture are the storeys the option states (its From the side line's field):
+   - a lot stating 3 never gets a set naming 2;
+   - an option stating none gets only a set naming none;
+   - the default is the fallback (MF-38); with neither, the box is empty;
+   - an unknown corner matches no corner set.
 4. The phone app always shows the phone frame. The web shows the phone frame below 768 px and the desktop frame from 768 px. A width with no file for its frame shows the MF-38 empty state, never the other frame's picture.
 5. The web and the phone draw the six as §6 assigns them, proven on fixtures with one row planted and on a lookup-flow test with MAXBLD_WEB_LIVE stubbed true. No served lot shows a picture until the switch is on and the operator has uploaded.
 6. The page table changes only as follows:
    - A4 and B4 closed;
-   - GAL and BP on task-525;
-   - VIEW-S "NO TASK (side-elevation drawing part kind unruled; task-497 card :62; Spec 126:75)";
    - eight number parts;
    - the A0 frame's why.
-   The response fixtures are byte-identical. The five props goldens change only in the option picture box class (h-[240px] to the 204 px class on every option node, with radius 18 and the stage colour), the removed ground strip, the 72×52 tile on every summary item and sheet row, and the page view member that report-page-capture.ts rewrites for the number parts.
+
+   The response fixtures and the page response goldens are byte-identical in their response members. The five props goldens change only in the option picture box class (h-[240px] to the 204 px class on every option node, with radius 18 and the stage colour), the removed ground strip, the badge in every option title row, the 56 px tile on every glance item and the 72×52 tile on every sheet row, and the page view member that report-page-capture.ts rewrites for the number parts.
 7. A picture failure never fails the report. A file that fails to load is removed (web and phone).
-8. Every file comes from the tuner's own still through report-pictures.ts. The manifest carries the tuner page's sha256. Option 3's still differs from Option 8's and holds no rear block.
+8. Every saved report-frame row (1 to 8, 5b, 6b, r1 to r5; corner and interior; phone and desktop) comes from the tuner's own still through report-pictures.ts and is stored under its own picture key. The manifest carries the tuner page's sha256. Option 3's still differs from Option 8's and holds no rear block.
 9. The executable McFront proof canaries a to f pass (mcfront-proof.infra.test.ts; fe.15).
+10. The admin library offers each picture place from the closed list, in words, and lists pictures sorted by option, then house type, then form (RR-0991).
+11. On Options 3, 4 and 8 both roof forms can be loaded, and the main box reads the form that leads on the lot (roof_form_headline). While that word is not bound, the box shows the MF-38 empty state (RR-0994 (1), RR-0995).
 
-Questions:
-- Q-1 (open). Grounder's wording: "A report picture is saved under the option (Option 1 to Option 8) instead of the house-type name (detached_house/pitched and so on). That is how Options 5 to 8 get small pictures like the mock. Any picture uploaded under the old names would have to be uploaded again. Yes or no?"
-  - Built meanwhile: option-id keys (§2 Picture key, §3).
-  - Earlier rulings say nothing about the stored key:
-    - RR-0877 (:4619): "For both the main images and concept photos - in that case between size and corner lot. Corner lot would come first. ... Every permutation 0 just as with the main images with have an option. ... If a corner lot report is selected the main image corner lot main images will be used with th right stories."
-    - RR-0915 (:4722): "... we dont need these for the report - just phone and desktop."
-  - What a no changes, and whether it can be built:
-    - A no that keeps scenario keys for every option cannot be built under RR-0989 and RR-0985. o5 to o8 carry no scenario key (report-page.json :3192, :3283, :3365, :3456; the only keys are at :976, :1779, :2528, :3059). B5 draws a tile on all eight options: the cover glance at B5:1088 holds eight tiles, and the side box (B5:1589) and the options sheet (B5:2093) hold eight each.
-    - The only buildable no is a mixed key. o1 to o4 keep their page scenario keys: detached_house/pitched, detached_house/flat_or_shallow_roof, detached_houseplex and house_with_secondary_suite. o5 to o8 use the option id. The two old keys then stay valid for uploads.
-    - That changes §2 Picture key (the enum becomes those four keys plus o5 to o8, and the :131 test title follows), §3 (the read maps each option section to its key) and §4 C1 (:202, :211 and :239 keep the old keys).
-    - No Files path and no acceptance line changes.
-- Q-2 (carried, not open). Grounder's wording: "On a tablet or desktop, 768 px wide and over, the web report shows the desktop version of each picture, as the mock does. Phones always show the phone version. Yes or no?"
-  - My check: RR-0989's verbatim "it needs to match the most recent mock" carries it. B5:714 switches to the wide picture at 768 px, and B5:1094 and :798 show that the wide picture is the 712:320 desktop frame. RR-0915 and RR-0817 give the two frames. RR-0986 (3) covers phones only.
-  - If asked anyway:
-    - Built meanwhile: the desktop frame (§3, §6 row 1).
-    - A no changes §3: one selectImage per option, frame phone only; ViewImage has no desktop field; 95 becomes 101. It also changes §6 row 1 (the 320 px box holds the phone picture), Acceptance 4, the desktop lines of report-page.ui, report-pictures.logic and parcels-lookup-page.logic, and the admin frame help. No Files path changes.
-    - A no can be built, but it departs from B5:714, which hides the phone picture from 768 px.
-- Q-3 (open). Grounder's wording: "Task-520 (Sides and By-laws list) waits for task-485 to finish, not the other way round. Yes or no?"
-  - Built meanwhile: task-485 lands after task-97 and task-531, and task-520 is planned on its fold (§5 Landing order).
-  - RR-0980's verbatim "485 first" answered task-132 against task-485 (:5190), not task-520.
-  - A no changes §5 Landing order (it gains "after task-520 folds"), the header's running-lane list (task-520's files are cited by string while it runs) and the card's dependency on TASK-520 (kept). No Files path and no acceptance line changes.
-  - A no can be built.
-- Q-A: "May task-485's output review run in three parts of about 225,000 characters in all, nothing exempt, no part over the bound?" Recommended yes (RR-0968). The orchestrator may decide this under RR-0968, as it did for task-531.
-- Q-B: "If the phone red run is refused again, may task-485's phone tests be recorded red by reading plus in-memory plants (the RR-0975 form)?" Recommended yes.
-- Q-C: "Open a web report-shell card (LANE-REPORT) for B5's other 768 px and 1100 px rules, the web twin of task-532?" Recommended yes.
-- D (a fact to collect): "Have you uploaded any picture in the dev media library?"
+### Questions
+- Q-1: answered by RR-0991 (§2).
+- Q-a: answered in part by RR-1001 item 7 (he supplies the other roof forms). The tool files by the drawn roof, so either way is data only.
+- Q-b: answered by RR-0994 (2).
+- Q-2: carried, not open (RR-0989; B5:714, :1094, :798).
+- Q-3: answered by reading of RR-0990 (:5249).
+- Q-A: the size, the orchestrator's (RR-0968).
+- Q-B: closed. The phone runner ran red on the task-532 lane.
+- Q-C and the side views: the five open items of the v8 hand-back are answered by rule (grounder Sonnet-Rule-P485Q): the side pictures and B5's other wide-screen web rules go to task-525 by dated note (RR-1018); the key spellings are an orchestrator decision under Spec 126:78; no split card (RR-0544, RR-1018, RR-0968); which Option 3 roof form he still owes is data only.
 
-UNVERIFIED:
+### UNVERIFIED
 - a transparent background for the stills;
-- whether the corner rows are final;
-- that dev has no picture rows;
-- which of the other two seed outputs move;
-- round-266;
+- whether the corner rows are final ("Not saved yet" header);
+- whether dev has picture rows;
+- which seed outputs move;
+- the round id;
 - the size figures;
-- the renamed card file's slug.
+- the E-GAP numbers before regeneration;
+- HAS_REAR's effect on o3;
+- which o3 roof form he still owes.
 
-Plan review round 1: 99 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-485/GROUNDER-PLAN.md; triage docs/reports/reviews/task-485/TRIAGE-PLAN.md
+Plan review round 1: 63 folded, 0 task, 14 ruling, 22 wontfix, 0 pile; grounder docs/reports/reviews/task-485/GROUNDER-PLAN.md; triage docs/reports/reviews/task-485/TRIAGE-PLAN.md
 plan-compliance-inc-1#1 HIGH folded The five props golde
 plan-compliance-inc-1#2 HIGH folded Both renderers find
 plan-compliance-inc-1#3 HIGH folded A post naming any of
 plan-compliance-mobile-90#1 HIGH folded The five props golde
-plan-compliance-mobile-90#2 HIGH folded It rules one image o
-plan-compliance-mobile-90#3 MED folded It is expo-image's I
+plan-compliance-mobile-90#2 HIGH ruling RR-0922
+plan-compliance-mobile-90#3 MED folded expo-image's Image j
 plan-compliance-mobile-90#4 MED folded Role defaults to mai
-plan-compliance-mobile-98#1 HIGH folded The phone app's Imag
+plan-compliance-mobile-98#1 HIGH ruling RR-0922
 plan-compliance-mobile-98#2 HIGH folded a role-less post ins
 plan-compliance-mobile-98#3 MED folded C1 to C4 also run mo
 plan-compliance-mobile-98#5 MED folded the task-518 form (c
-plan-compliance-mobile-99-p1#1 HIGH folded Pending Q1: a no rem
+plan-compliance-mobile-99-p1#1 HIGH ruling RR-0922
 plan-compliance-mobile-99-p1#2 MED folded A dated Spec 99 note
 plan-compliance-mobile-99-p1#3 MED folded rewritten in C4 by t
-plan-compliance-mobile-99-p2#1 HIGH folded (d) Phone Image. PEN
+plan-compliance-mobile-99-p2#1 HIGH ruling RR-0922
 plan-compliance-mobile-99-p2#3 MED folded No served lot shows
-plan-compliance-ms-1#1 HIGH folded The phone Image, its
-plan-compliance-ms-1#3 HIGH folded so no response fixtu
-plan-compliance-plan-protocol#2 HIGH folded Spec 126 §4 item 4 m
-plan-compliance-plan-protocol#4 MED folded Their ROOF entries s
-plan-compliance-plan-protocol#5 MED folded The page table chang
-plan-compliance-step-132#1 HIGH folded A no removes the pho
-plan-compliance-step-132#2 MED folded Their ROOF entries s
-plan-compliance-surface-136#1 HIGH folded (e) Image in the clo
+plan-compliance-ms-1#1 HIGH ruling RR-0922
+plan-compliance-ms-1#3 HIGH folded The response fixture
+plan-compliance-plan-protocol#2 HIGH ruling RR-0922
+plan-compliance-plan-protocol#4 MED folded their ROOF owed entr
+plan-compliance-plan-protocol#5 MED folded The response fixture
+plan-compliance-step-132#1 HIGH ruling RR-0922
+plan-compliance-step-132#2 MED folded their ROOF owed entr
+plan-compliance-surface-136#1 HIGH ruling RR-0922
 plan-compliance-surface-136#3 HIGH folded a main picture namin
 plan-engineering-eng-all#1 MED folded a pure buildRule tha
 plan-engineering-eng-all#2 MED folded a forced non-23xxx I
-plan-error-paths#2 MED folded The rows are grouped
+plan-error-paths#2 MED folded groups rows by scena
 plan-error-paths#4 MED folded The whole read (quer
 plan-error-paths#8 MED folded Both clients compare
-plan-ux#1 HIGH folded The tile is drawn on
+plan-ux#1 HIGH ruling RR-0989
 plan-ux#2 MED folded The refusal sentence
 plan-ux#3 MED folded This deletes the con
 plan-ux#4 MED folded draws the empty box
@@ -870,25 +820,25 @@ integration#4 HIGH folded report-schema.logic
 integration#5 HIGH folded In the same file, a
 integration#6 MED folded media-contract.logic
 integration#7 HIGH folded Each F08 contract de
-integration#8 HIGH folded 95 becomes 101 in th
-integration#9 MED folded C1 starts only after
-reality-check#1 HIGH folded (a) The scenario def
+integration#8 HIGH folded 95 becomes 102, and
+integration#9 MED folded the lane re-greps ev
+reality-check#1 HIGH folded (a) the scenario def
 reality-check#2 HIGH folded o1 storeys is storey
-reality-check#3 MED folded The image area is th
-reality-check#4 MED folded The phone draws the
-reality-check#5 MED folded The phone mobile/src
+reality-check#3 MED ruling RR-0989
+reality-check#4 MED ruling RR-0989
+reality-check#5 MED folded schemas.ts ReportPag
 reality-check#6 MED folded Before any upload, o
 reality-check#7 MED folded The response fixture
-reality-check#8 MED folded The customer link li
+reality-check#8 MED folded Its own setting is o
 reality-check#9 MED folded The upload form stay
-reality-check#14 MED folded each an existing pag
-regression#1 HIGH folded report-schema.mjs an
-regression#2 HIGH folded a partial set is ref
+reality-check#14 MED ruling RR-0989
+regression#1 HIGH folded accepts a task list
+regression#2 HIGH folded a today-shaped post
 regression#3 HIGH folded It first drops main
 regression#4 MED folded mobile surfaceRender
 regression#5 MED folded The frames entry's w
-regression#6 MED folded The phone box gets a
-regression#7 MED folded (b) Customer signing
+regression#6 MED ruling RR-0989
+regression#7 MED ruling RR-0923
 regression#8 MED folded A lot the meter then
 regression#9 MED folded PictureImg is added
 regression#10 MED folded a default is served
