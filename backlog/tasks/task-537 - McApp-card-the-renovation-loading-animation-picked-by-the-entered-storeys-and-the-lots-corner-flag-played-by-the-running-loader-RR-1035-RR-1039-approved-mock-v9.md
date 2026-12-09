@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-09T21:05:00Z'
-updated_date: '2026-12-09T21:07:00Z'
+updated_date: '2026-12-09T22:04:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -36,4 +36,6 @@ Rulings: RR-0948 (renovation loader for users who enter house details), RR-1030,
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-09 (orchestrator; RR-1040, operator, verbatim: "if no corner lot designation or unknow - run the interior lot", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): when the lot record has no corner designation or it is unknown, the loader runs the interior lot version.
+
+Dated note 2026-12-09 (orchestrator; RR-1048, operator, verbatim: "When the Option 7 user inputs are calculated we need also to select the main image and side images for the main option 7 and the others and draw the top views during the animation", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5592; RR-1018; RR-0544; the Reading at :5594 names this card; grounder Sonnet-Rule-PR485D): the top views drawn during the renovation animation, once the Option 7 user inputs are calculated, are this card's, in the running loader. The choice of the main and side pictures of Option 7 and r1 to r5 is not this card's: task-138 binds the storeys, task-485 serves the main pictures and task-525 the side pictures. Whether approved mock v9 already draws top views is not checked here; this card's planner reads the mock and asks the operator what he wants drawn if it does not (the build rule of RR-1039: no new component without a named reason and a ruling).
 <!-- SECTION:NOTES:END -->
