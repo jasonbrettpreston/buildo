@@ -1,0 +1,26 @@
+task-510 C1 red (MF-133): the two root tests, proven red on the HEAD code (53100562c) by a commit attempt with only them and the card staged; the pre-commit related run refused it (exit 1; rule 18, MORNING-DECISIONS.md:897). The related-run part of the hook output:
+46: Test Files  1 passed (1)
+47:      Tests  13 passed (13)
+749: ❯ src/tests/surfaces/build-animation-content.logic.test.ts (9 tests | 2 failed) 4ms
+750:   × task-499 W the story content (BC1-BC9) > BC2 every key the stage reads is in the content and in the regenerated phone slice, with the same text 2ms
+752:   × task-499 W the story content (BC1-BC9) > BC5 the option labels and names, the report name and the ravine and heritage labels equal the report texts (RR-0772; page-text.json) 0ms
+754: ❯ src/tests/property/buildFrame.property.test.ts (5 tests | 1 failed) 6ms
+755:   × task-492 F18 and task-499 F the stage frame, property > task-510 the cover is fitted whole, the stage is max(base, room), the flip target is inside the stage, the still stage is the cover plus 24 2ms
+756:     → Property failed after 1 tests
+763:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+765: FAIL  src/tests/property/buildFrame.property.test.ts > task-492 F18 and task-499 F the stage frame, property > task-510 the cover is fitted whole, the stage is max(base, room), the flip target is inside the stage, the still stage is the cover plus 24
+766:Error: Property failed after 1 tests
+776: ❯ src/tests/property/buildFrame.property.test.ts:72:8
+779:Caused by: TypeError: roomOf is not a function
+780: ❯ src/tests/property/buildFrame.property.test.ts:73:45
+786: ❯ src/tests/property/buildFrame.property.test.ts:72:8
+790: FAIL  src/tests/surfaces/build-animation-content.logic.test.ts > task-499 W the story content (BC1-BC9) > BC2 every key the stage reads is in the content and in the regenerated phone slice, with the same text
+793:- Expected
+794:+ Received
+801: ❯ src/tests/surfaces/build-animation-content.logic.test.ts:52:85
+811: FAIL  src/tests/surfaces/build-animation-content.logic.test.ts > task-499 W the story content (BC1-BC9) > BC5 the option labels and names, the report name and the ravine and heritage labels equal the report texts (RR-0772; page-text.json)
+814:- Expected: 
+817:+ Received: 
+820: ❯ src/tests/surfaces/build-animation-content.logic.test.ts:69:38
+830: Test Files  2 failed (2)
+831:      Tests  3 failed | 11 passed (14)

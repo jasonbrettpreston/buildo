@@ -11,17 +11,28 @@
 // stage never draws a press (green at red); BA11 the list window under the stage holds only the fixed words (RR-0770); BA12 the MAXBLD mark at the
 // bottom left with no second mark; BA13 no frame while the app is in the background at mount; BA14 the cover's house icon and address; BA15 one
 // image node carries the label for the drawing and its list (RR-0771 A).
+// task-510 C1 (MF-133; PLAN-510-v3b section D; RR-1017 "yes they shouldbe the same", RR-1018; Small Pages v8 and Mock 10, references never copied):
+// the loading cover is the page's own cover tree. BA16 the fifteen cover keys are the page's classes by identity; BA16b the pending word takes the
+// page's pending glance value class; BA17 the cover's nodes in the page's order, no heading; BA18 "Max build:" on its own line, the waiting words in
+// the pending class; BA19 the scene box keeps its base box and holds the bottom-left mark while the stage grows; BA20 Reduce Motion: the stage is the
+// cover plus 24 with every option, in the still scroll; BA21 the stage grows to the measured slot room and the cover is fitted whole at four phones;
+// BA22 the cover's address is the page's once it is in, the stored match address before, no node when empty (the route parameter never).
 require('react-native-css-interop/test');
 import * as React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AppState } from 'react-native';
-import { act, configure, render, screen } from '@testing-library/react-native';
-import { BUILD_LIST, BUILD_OPTION_KEYS } from '@/constants/buildAnimation';
+import { AppState, StyleSheet } from 'react-native';
+import { act, configure, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE } from '@/constants/buildAnimation';
+import { BUILD_STAGE_LAYOUT, REPORT_PAGE_LAYOUT, REPORT_PENDING } from '@/constants/reportPage';
+import { REPORT_SLICE, reportProps, type CheckedView, type PageView, type PropsNode } from '@/components/surfaces/ReportBinding';
+import { ReportPageHost, type StoryStage } from '@/components/surfaces/ReportPageHost';
 import { landAt, marks, turnStart } from '@/lib/buildScene';
 import * as frameLib from '@/lib/buildFrame';
 import { BuildAnimation, type BuildAnimationProps } from '@/components/surfaces/BuildAnimation';
 
+// task-510 BA22: the host's loading branch (no sheet drawn); the published mock has no __esModule flag (the reportPage.behaviour form)
+jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
 jest.mock('react-native-safe-area-context', () => {
   const { View } = jest.requireActual('react-native');
   return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
@@ -33,7 +44,7 @@ const { STORY_MS, T_FOLD } = marks();
 const START = 1_800_000_000_000;
 const OPTIONS = ['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex', 'House with a Secondary Suite', 'Garden Suite + Detached house', 'Laneway Suite', 'Renovation (Expand Envelope)', 'Houseplex (6 Units)']
   .map((title, i) => ({ label: `Option ${i + 1}`, title }));
-const TEXTS = { title: 'The Building Possibilities Report', tm: '™', wordmark: 'MaxBLD', address: '306 Cranbrooke Ave', max: 'Max Build:', achieved: 'Achieved', unit: 'sq ft', loading: 'Loading…', notEvaluated: 'Not yet evaluated' };
+const TEXTS = { title: 'The Building Possibilities Report', tm: '™', wordmark: 'MaxBLD', address: '306 Cranbrooke Ave', max: 'Max Build:', coverMax: 'Max build:', achieved: 'Achieved', unit: 'sq ft', loading: 'Loading…', notEvaluated: 'Not yet evaluated' };
 const WORDS: frameLib.ListWords = {
   load: Object.fromEntries(BUILD_LIST.map((r) => [r.key, `Loading ${r.key}…`])),
   done: Object.fromEntries(BUILD_LIST.map((r) => [r.key, r.n !== undefined ? `{n} ${r.key}` : r.key])),
@@ -229,5 +240,167 @@ describe('task-492 C2 and task-499 F BuildAnimation', () => {
     expect(screen.getAllByRole('image')).toHaveLength(1);
     expect(screen.getByTestId('build-list')).toBeTruthy();
     expect(BUILD_OPTION_KEYS).toHaveLength(OPTIONS.length);
+  });
+});
+
+// task-510 (MF-133): the loading cover is the page's cover tree (PLAN-510-v3b sections B, C and D).
+const REPO = path.resolve(__dirname, '..', '..');
+const fixture = (state: string): Record<string, unknown> => JSON.parse(fs.readFileSync(path.join(REPO, `src/tests/fixtures/report-page/props/${state}.mobile.json`), 'utf8')) as Record<string, unknown>;
+const flat = (el: { props: { style?: unknown } }): Record<string, unknown> => (StyleSheet.flatten(el.props.style as never) ?? {}) as Record<string, unknown>;
+const scaleOf = (el: { props: { style?: unknown } }): number => ((flat(el).transform as Record<string, number>[] | undefined) ?? []).reduce((a, t) => (t.scale === undefined ? a : t.scale), NaN);
+const layout = (id: string, l: { x?: number; y?: number; width: number; height: number }): void => {
+  act(() => { fireEvent(screen.getByTestId(id), 'layout', { nativeEvent: { layout: { x: 0, y: 0, ...l } } }); });
+};
+const kids = (id: string): string[] => React.Children.toArray(screen.getByTestId(id).props.children as React.ReactNode)
+  .map((c) => (React.isValidElement(c) ? String((c.props as { testID?: string }).testID ?? '') : ''));
+/** Every node of a props tree, depth first. */
+const nodes = (n: PropsNode | unknown): PropsNode[] => {
+  if (n === null || typeof n !== 'object' || !('component' in (n as object))) return [];
+  const p = n as PropsNode;
+  return [p, ...p.children.flatMap(nodes)];
+};
+const COVER_KEYS = ['cover', 'coverWordmark', 'coverWordmarkTail', 'coverHead', 'coverMark', 'title', 'titleTm', 'address', 'glanceList', 'glanceItem', 'glanceLabel', 'glanceTitle', 'glanceMax', 'glanceValueRow', 'glanceValue'] as const;
+
+describe('task-510 the loading cover is the page cover (BA16-BA22)', () => {
+  it('BA16 the fifteen cover keys are the page classes by identity (a 2-across cell, a written copy or the old small mark goes red)', () => {
+    const stage = BUILD_STAGE_LAYOUT as unknown as Record<string, string>;
+    const page = REPORT_PAGE_LAYOUT as unknown as Record<string, string>;
+    expect(COVER_KEYS.filter((k) => stage[k] !== page[k])).toEqual([]);
+    expect(stage.cellThumb).toBe('h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky');
+    expect(Object.keys(stage)).not.toContain('cells');
+    expect(Object.keys(stage)).not.toContain('cell');
+  });
+
+  it('BA16b the waiting word takes the page\'s pending glance value class (the page view with a pending option value)', () => {
+    const v = JSON.parse(JSON.stringify(fixture('page_not_evaluated').view)) as PageView;
+    const sum = v.sections.find((x) => x.kind === 'summary');
+    const part = sum?.parts.find((x) => x.option === 'o2' && x.role === 'item.value');
+    if (!part) throw new Error('no o2 value part');
+    part.kind = 'pending';
+    const tree = reportProps(v, { panel: {}, how: {} }, null).page;
+    const cls = nodes(tree).find((n) => n.props.key === `${sum?.id}-o2-item.value`)?.props.className;
+    expect(cls).toBe(`${REPORT_PAGE_LAYOUT.glanceValue} ${REPORT_PENDING}`);
+    expect((BUILD_STAGE_LAYOUT as unknown as Record<string, string>).coverPending).toBe(cls);
+  });
+
+  it('BA17 the cover reads wordmark, title row (mark then title with the TM), address, then the eight options; no heading node', () => {
+    render(<BuildAnimation {...props({ reduceMotion: true })} />);
+    expect(kids('build-cover')).toEqual(['build-cover-wordmark', 'build-cover-head', 'build-cover-address', 'build-cover-list']);
+    expect(kids('build-cover-head')).toEqual(['build-cover-mark', 'build-cover-title']);
+    expect(within(screen.getByTestId('build-cover-title')).getByText('™')).toBeTruthy();
+    expect(screen.getByTestId('build-cover-wordmark').props.children).toBeTruthy();
+    expect(screen.queryByText(/options$/)).toBeNull();
+    const cells = screen.getAllByTestId('build-cell');
+    expect(cells).toHaveLength(8);
+    expect(cells.map((c) => React.Children.toArray(c.props.children as React.ReactNode).map((k) => (React.isValidElement(k) ? String((k.props as { testID?: string }).testID ?? '') : '')))[0])
+      .toEqual(['build-cell-thumb', 'build-cell-label', 'build-cell-title', 'build-cell-max', 'build-cell-value']);
+    expect(screen.getAllByTestId('build-cell-title')[0]?.props.numberOfLines).toBe(2);
+  });
+
+  it('BA18 "Max build:" on its own line in every option; Loading… and Not yet evaluated in the pending class', () => {
+    render(<BuildAnimation {...props({ reduceMotion: true })} />);
+    expect(screen.getAllByText('Max build:')).toHaveLength(8);
+    expect(screen.getAllByText('Not yet evaluated')).toHaveLength(4);
+    expect(screen.getAllByTestId('build-cell-value')).toHaveLength(8);
+    expect(screen.getAllByText('2,670')).toHaveLength(4);
+    screen.unmount();
+    render(<BuildAnimation {...props({ reduceMotion: true, rows: null })} />);
+    expect(screen.getAllByText('Loading…')).toHaveLength(8);
+  });
+
+  it('BA19 the scene box keeps its base aspect at the top while the stage grows; the bottom-left mark is in it; the base box stays the frame size', () => {
+    const real = frameLib.frameOf;
+    const sizes: { w: number; h: number }[] = [];
+    jest.spyOn(frameLib, 'frameOf').mockImplementation((t, card, size, ...rest) => { if (size) sizes.push(size); return real(t, card, size, ...rest); });
+    render(<BuildAnimation {...props({ slotH: 695 })} />);
+    layout('build-animation', { y: 103, width: 375, height: 700 });
+    layout('build-scene', { width: 375, height: 461 });
+    at(9000);
+    expect(within(screen.getByTestId('build-scene')).getByTestId('build-wordmark')).toBeTruthy();
+    at(STORY_MS);
+    const scene = flat(screen.getByTestId('build-scene'));
+    expect([scene.aspectRatio, scene.top]).toEqual([frameLib.STAGE_ASPECT, 0]);
+    expect(flat(screen.getByTestId('build-stage')).height).toBe(474);
+    expect(sizes[sizes.length - 1]).toEqual({ w: 375, h: 461 });
+  });
+
+  it('BA20 Reduce Motion: the stage is the laid-out cover plus 24 with all eight options and their values, the still list under it, both in the still scroll', () => {
+    render(<BuildAnimation {...props({ reduceMotion: true, slotH: 695 })} />);
+    layout('build-animation', { y: 103, width: 375, height: 900 });
+    layout('build-cover', { width: 343, height: 683 });
+    expect(flat(screen.getByTestId('build-stage')).height).toBe(683 + 24);
+    expect(scaleOf(screen.getByTestId('build-cover'))).toBe(1);
+    const scroll = screen.getByTestId('build-still-scroll');
+    expect(within(scroll).getAllByTestId('build-cell')).toHaveLength(8);
+    expect(within(scroll).getAllByText('2,670')).toHaveLength(4);
+    expect(within(scroll).getByTestId('build-still-list')).toBeTruthy();
+    expect(flat(scroll).maxHeight).toBe(695 - 103 - BUILD_STAGE.endH);
+  });
+
+  it('BA21 the stage grows to the measured slot room (never below its base) and the cover is fitted whole at four phones', () => {
+    const real = frameLib.frameOf;
+    let last: frameLib.StageFrame | null = null;
+    jest.spyOn(frameLib, 'frameOf').mockImplementation((...a) => { last = real(...a); return last; });
+    const cases = [
+      { w: 375, slotH: 695, rootY: 103, coverH: 683, stage: 474, fit: 0.66, end: true },
+      { w: 375, slotH: 695, rootY: 103, coverH: 649, stage: 474, fit: 0.70, end: true },
+      { w: 390, slotH: 727, rootY: 103, coverH: 683, stage: 506, fit: 0.71, end: true },
+      { w: 375, slotH: 560, rootY: 76, coverH: 683, stage: 461, fit: 0.65, end: false },
+      { w: 768, slotH: 917, rootY: 80, coverH: 683, stage: 944, fit: 1, end: false },
+    ];
+    for (const c of cases) {
+      const base = (c.w * 440) / 358;
+      const r = render(<BuildAnimation {...props({ slotH: c.slotH })} />);
+      layout('build-animation', { y: c.rootY, width: c.w, height: 900 });
+      layout('build-scene', { width: c.w, height: base });
+      at(STORY_MS + 10);
+      layout('build-cover', { width: Math.min(c.w, 430) - 32, height: c.coverH });
+      at(STORY_MS + 20);
+      const stageH = flat(screen.getByTestId('build-stage')).height as number;
+      const fit = scaleOf(screen.getByTestId('build-cover'));
+      expect([c.w, c.slotH, Math.round(stageH)]).toEqual([c.w, c.slotH, c.stage]);
+      expect([c.w, c.coverH, Number(fit.toFixed(2))]).toEqual([c.w, c.coverH, c.fit]);
+      expect(c.coverH * fit).toBeLessThanOrEqual(stageH - 20 + 0.01);
+      const f = last as frameLib.StageFrame | null;
+      expect(f).not.toBeNull();
+      const tg = f?.cover.target ?? { x: -1, y: -1, scale: 0 };
+      expect(tg.x > 0 && tg.x < c.w && tg.y > 0 && tg.y < stageH).toBe(true);
+      expect(f?.cover.thumbScale).toBe(frameLib.coverPlaceOf(c.w, stageH, c.coverH).thumbScale);
+      // the end area (ready line and View report) fits under the stage in the slot at 812 and 844; at 667 and on the tablet base stage it does not
+      // (the known consequence of section F, pinned, not a pass condition)
+      expect([c.w, c.slotH, stageH + BUILD_STAGE.endH <= c.slotH - c.rootY]).toEqual([c.w, c.slotH, c.end]);
+      r.unmount();
+    }
+  });
+
+  it('BA21b the room is the slot\'s, never the window\'s: with no slot measured the stage keeps its base box', () => {
+    render(<BuildAnimation {...props()} />);
+    layout('build-animation', { y: 103, width: 375, height: 900 });
+    layout('build-scene', { width: 375, height: 461 });
+    at(STORY_MS);
+    expect(flat(screen.getByTestId('build-stage')).height).toBe(461);
+  });
+
+  it('BA22 the cover\'s address is the page\'s once it is in, the stored match address before it, never the route parameter; empty: no node', () => {
+    const checked = fixture('ready').checked as CheckedView;
+    const page = fixture('page_v21').view as PageView;
+    const pageAddress = (page.sections.find((x) => x.kind === 'address')?.parts ?? []).map((x) => x.text).join('');
+    const story = (over: Partial<StoryStage>): StoryStage => ({ key: 'k', startAt: START, reduceMotion: true, stage: true, stageFailed: false, page: null, address: 'Stored Match Address', onFailed: () => undefined, ...over });
+    const host = (st: StoryStage) => render(
+      <ReportPageHost view={null} lifecycle="loading" content={REPORT_SLICE.content} onRetry={() => undefined} onBack={() => undefined} screen="checking" checked={checked}
+        address="Typed Route Param" story={st} />,
+    );
+    const r1 = host(story({}));
+    expect(screen.getByTestId('build-cover-address').props.children).toBe('Stored Match Address');
+    r1.unmount();
+    const r2 = host(story({ page }));
+    expect(screen.getByTestId('build-cover-address').props.children).toBe(pageAddress);
+    r2.unmount();
+    host(story({ address: null }));
+    expect(screen.getByTestId('build-cover')).toBeTruthy();
+    expect(screen.queryByTestId('build-cover-address')).toBeNull();
+    // the page draws the same address text
+    render(<ReportPageHost view={page} lifecycle="loading" content={REPORT_SLICE.content} onRetry={() => undefined} onBack={() => undefined} />);
+    expect(screen.getAllByText(pageAddress).length).toBeGreaterThan(0);
   });
 });

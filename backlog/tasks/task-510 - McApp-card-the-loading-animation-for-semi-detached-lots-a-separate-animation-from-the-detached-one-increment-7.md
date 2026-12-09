@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone510'
 created_date: '2026-12-04T18:24:00Z'
-updated_date: '2026-12-09T19:43:00Z'
+updated_date: '2026-12-09T19:51:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -482,4 +482,6 @@ Dated note 2026-12-09 (orchestrator; RR-1018, RR-0694; grounder Sonnet-Rule-P510
 2026-12-09 taken on the board at lane launch (lane mcphone510, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone510, branch wf2/mcphone510), RR-0240
 
 2026-12-09 lane mcphone510 commit 0: prereg-MF-133-1.json (round 269, claimed in ~/Buildo-scratch/ids/round-269 for task-510 by mkdir; CoA totals copied by script from prereg-MF-131-2.json, round 268, the newest prereg on this tip; rules FE-05, FE-06, FE-07, FE-18, FE-31, each RULED in Spec 135 at launch; FE-46 omitted, its row OWED) and docs/reports/panels/MF-133.json, committed alone with the card before any frontend path moves; the launch context file docs/reports/reviews/task-510/context-r2.md is committed with it.
+
+2026-12-09 lane mcphone510 C1 (tests first): the phone tests buildAnimation.behaviour (BA16-BA22, BA21b) and buildFrame.logic (F29, F30; F10, F23, F28 re-pinned to the planned code) run red on the HEAD code 53100562c (14 failed, 42 passed; docs/reports/red-evidence/MF-133/c1-phone-red.txt). The root tests build-animation-content.logic (BC2, BC5 gain build.cover_max) and buildFrame.property (the cover placement property) are proven red by a commit attempt with only them and the card staged, which the pre-commit related run refuses (docs/reports/red-evidence/MF-133/c1-root-red.txt). Deviation from plan section E (C1 holds the four test files): the root two cannot land red, because the pre-commit related run refuses a red root test (rule 18 form), so they land with the code in C2, green; the phone two land red here (the phone tests run at the push, not at the commit).
 <!-- SECTION:NOTES:END -->
