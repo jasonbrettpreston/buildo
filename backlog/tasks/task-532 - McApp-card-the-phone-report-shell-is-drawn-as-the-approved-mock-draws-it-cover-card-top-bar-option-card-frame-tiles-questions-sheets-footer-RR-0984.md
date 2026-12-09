@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone532'
 created_date: '2026-12-09T01:40:00Z'
-updated_date: '2026-12-09T15:41:00Z'
+updated_date: '2026-12-09T15:59:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -446,4 +446,6 @@ Dated note 2026-12-09 (board record by the orchestrator): PLAN-532-v3 and the am
 Dated note 2026-12-09 (lane mcphone532; RR-1017, operator, verbatim: "yes.", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5401; route ruling ~/Buildo-scratch/lanes-20261209/mcphone532/route-p532-fe46.txt): the first C2 attempt was refused by the commit gate (FAIL:C:not-ruled:FE-46: the FE-46 row of Spec 135 is OWED, not RULED; cite-arms.mjs:161). Commit 0b lands prereg-MF-131-2.json (round 268, claimed in ~/Buildo-scratch/ids/round-268; round 267 is held by lane mcreport535), prereg 1 with FE-46 removed, alone with the card; prereg-MF-131-1.json is not edited. FE-31 (RULED) keeps the reuse rule. Its path and mobile/__tests__/reportScreen.mount.behaviour.test.tsx (T-B2 read the visible word Back, gone with the ruled icon-only Back) are added to the Files line through the CLI.
 
 Dated note 2026-12-09 (lane mcphone532; route ruling ~/Buildo-scratch/lanes-20261209/mcphone532/route-p532-fe46.txt, section 4; for PLAN-532-v3 section H, kept different, appended, no sentence replaced): (1) The cover card is drawn without the card shadow: src/tests/surfaces/report-colours.logic.test.ts:87 and :100 pin shadow-report-card in reportPage.ts to two uses, the option card and the lot-size box (operator fix 5); the root test is not changed. Question for the operator's walk: 'B5 draws a soft shadow on the cover card; your earlier rule limits it to the option cards and the lot-size box; add the cover? (recommended yes, a later one-line pin change)'. (2) mobile/__tests__/reportScreen.mount.behaviour.test.tsx T-B2 read the visible word Back, gone with the ruled icon-only Back; it now reads the spoken label; the path was added to the Files line through the CLI in commit 0b 5098d8863 (UNVERIFIED whether the close gate reads the Files line against the plan hash). (3) The tiles keep flex-wrap so the wide unit tile takes its own full row, as B5:103 (.key.wide grid-column 1 / -1) draws it; device look owed. (4) The C1 cover behaviour test is corrected in C2 for a query bug (the aria-hidden mark needs includeHiddenElements), no assertion weakened; it was red at C1 because the old code draws no cover (docs/reports/red-evidence/MF-131/c1-phone-red.txt dated note).
+
+2026-12-09 station (lane mcphone532): STATION PASS on the work commit a6b720194 (run a6b720194-20261209-104709; every step rc=0, mobile-typecheck, mobile-tests and the suite included, so the root tests that read the phone files ran); the pass file is copied into the lane folder as STATION.pass.
 <!-- SECTION:NOTES:END -->
