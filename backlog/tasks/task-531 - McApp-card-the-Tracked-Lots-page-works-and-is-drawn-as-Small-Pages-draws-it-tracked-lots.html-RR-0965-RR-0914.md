@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone531'
 created_date: '2026-12-08T22:40:00Z'
-updated_date: '2026-12-09T03:25:00Z'
+updated_date: '2026-12-09T03:20:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -307,8 +307,6 @@ regression#4 MED folded no frame state draws
 2026-12-09 review round 1 fixes (lane mcphone531): the separate output grounder Sonnet-Rule-OG531 confirmed 5 of 11 (6 rejected). Fixed by its fix lines: out-code-review-p1#4 (the mount test's GET and loading checks split, each with its own twin; the loading twin runs against the drawn list), out-code-review-p3#1 (the named TRACKED_OPTION_ONE import, no double cast; the o1 literal guard kept), out-code-review-p3#4 (the E header and four case titles say Option 1 with no size; the pins unchanged), out-code-review-p2#3 (the full stop before the dated note in item_archetype: written in census/mobile-product.json, the source, and the descriptor emitted from it; the grounder's line named the descriptor first and the census as regenerated, the generator runs the other way), with the eight goldens, the slice and the registry regenerated for the descriptor fingerprint. out-code-review-p2#1 (NIT) is piled as the grounder's fold says. The round 1 grounder file was saved by save-report (sha256 94c279028f3a before and after) and, because a round 2 follows (the fix moves a descriptor, not tests only), is kept outside the lane folder as ~/Buildo-scratch/lanes-20261209/mcphone531/GROUNDER-r1.md.
 
 2026-12-09 output review round 2 (lane mcphone531): after STATION PASS cd593cd1e, the code-review lens on the whole range (31 files, 215,597 characters) in three parts at the default bound, nothing exempt; context docs/reports/reviews/task-531/context-r4.md; inputs p1 79,814, p2 94,511, p3 44,275; every review file re-made under the same names. 13 lines in docs/reports/lanes/2026-12-09/mcphone531/FINDINGS.md (LOW 6, NIT 6, and p1#1 a lens line marked BUG severity=<none> that names no defect), untriaged. Grounder owed (a separate round 2 grounder, not this lane). The close also waits on O1 to O3.
-
-2026-12-09 review round 2 outcomes (lane mcphone531): the separate grounder Sonnet-Rule-OG531R2 ruled 13 lines at 2b61b2949: 2 CONFIRMED NIT (out-code-review-p2#3, p2#4, both in mobile/src/constants/parcelSearch.ts, fold: fix in this card), 11 REJECTED, 0 CONFLICT; no CRITICAL or HIGH, so no third round (08_agents.md:365: two rounds at most; LOW and NIT are recorded, not required to be fixed). Fixed by the grounder's two fix lines: the TRACKED_LOTS_HEX comment reworded (the house-mark-32 sentences dropped) and the dead keys ink and white removed (a search of mobile/src, mobile/app, mobile/__tests__, src and scripts finds no reader; TrackedBinding.tsx reads H.icon and H.remove only). No red test is possible for a comment or a removed unread key; the phone typecheck, the golden capture check, surface-validate and phone jest (37 passed) are the evidence. GROUNDER.md placed by save-report (sha256 96ecbce3936a the same before and after).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
