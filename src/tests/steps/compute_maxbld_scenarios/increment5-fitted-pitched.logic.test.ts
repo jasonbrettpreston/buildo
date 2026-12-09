@@ -325,4 +325,5 @@ describe('P7: tags, types, readings, switches, the exact ten ids and the parent 
 
 // the parent hash, taken on the parent of the build commit (catalogue rows 0 to 139, switchboard rows 0 to 182, the eight audit entries with the Option 5 why text blanked)
 // named re-pin (MB-118, task-508): re-taken at commit D (7cdc9f5e9), where the gfa_max_m2 row gains its second revision and the floor switch row formula:unit_count:increment_3 is inserted inside switchboard rows 0 to 182 (was 094b2d0918a1622f2136aa38f1eecae5d5aace28c9adbd928d8295496609bbbc)
-const PARENT_SHA = '6fc25d7a4f5bebd1293c8a68113d010caeb18f231b072ad603b479f4f452a00a';
+// named re-pin (task-97, route ruling Sonnet-Rule-R97G): re-taken at commit C, where the planned edit of the catalogue row reno_fsi_room_m2 (row 113 of the rows array, inside catalogue rows 0 to 139) moves the hash; no other row, switch or audit entry moves (was 6fc25d7a4f5bebd1293c8a68113d010caeb18f231b072ad603b479f4f452a00a)
+const PARENT_SHA = 'fcfc46416ca16f85858569e6b774dabcd1147ccfdf698b2b5f1f33b05294d3dd';

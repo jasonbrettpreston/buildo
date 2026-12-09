@@ -36,6 +36,13 @@ function missingFields(owner) {
 
 const allRows = (make) => Object.fromEntries(R.rows.map((k) => [k, make()]));
 
+/** 10.5.40.71(3) (M-192, M-176): relief holds on a known frontage at or under the setting unless the owner answered lawfully_existing_status no. The ONE relief reading. */
+function reliefOf(owner, lot, settings) {
+  const fr = (lot || {}).frontage_m;
+  const max = (settings || {}).compute_maxbld_scenarios_relief_frontage_max_m;
+  return isNum(fr) && isNum(max) && fr <= max && (owner || {}).lawfully_existing_status !== W.lawful.no;
+}
+
 function refused(reason, flag, disclosures) {
   return { ...allRows(() => NE(reason, { value: null, flags: [flag] })), disclosures };
 }
@@ -77,7 +84,7 @@ function renovationResults(input, settings) {
   const suiteGfaShare = S.compute_maxbld_scenarios_suite_interior_gfa_share;
   const exG = r9(fp * st);
 
-  const relief = isNum(fr) && isNum(S.compute_maxbld_scenarios_relief_frontage_max_m) && fr <= S.compute_maxbld_scenarios_relief_frontage_max_m && owner.lawfully_existing_status !== W.lawful.no;
+  const relief = reliefOf(owner, lot, S);
   const plate = relief ? fp : Math.min(fp, F);
   const reliefApplied = relief && fp > F;
   if (reliefApplied) D.push(W.disclosure.relief_applied);
@@ -160,4 +167,72 @@ function renovationResults(input, settings) {
   return { RA, RE, RI, RB, RF, UB, disclosures: D };
 }
 
-module.exports = { renovationResults, renovationApplies, envelopeTypeFor, missingFields };
+/**
+ * task-97 (MB-42, INC-6c; PLAN-97-v4 section 2.4): the catalogue facts of each renovation type for the one-lot run, read from the SAME input shape
+ * as renovationResults. A type whose key row is not computed is a refusal (status, reason, flags) the step writes on every row of that type; a
+ * computed type gets the facts, named by building-types.json renovation.facts. A cap that is not a number is the not_evaluated form the
+ * evaluator reads (evaluate-l3.mjs readName). Pure; no literal besides 0 and 1 (arm L).
+ */
+function renovationInputs(input, settings) {
+  const inp = input || {};
+  const owner = inp.owner || {};
+  const env = inp.envelope || {};
+  const out = renovationResults(inp, settings);
+  const N = R.facts;
+  const facts = {
+    [N.footprint]: owner.footprint_m2,
+    [N.storeys]: owner.storeys,
+    [N.has_basement]: owner.basement === W.basement.none ? 0 : 1,
+    [N.basement_unfinished]: owner.basement === W.basement.unfinished ? 1 : 0,
+    [N.zone_r]: (inp.lot || {}).zone_class === W.zone.r ? 1 : 0,
+    [N.relief]: reliefOf(owner, inp.lot, settings) ? 1 : 0,
+    [N.F_m2]: env.F_m2,
+    [N.G_m2]: env.G_m2,
+    [N.S_storeys]: env.S_storeys,
+    [N.units_max]: isNum(inp.units_max) ? inp.units_max : { not_evaluated: W.reason.units_max_not_stored },
+  };
+  const per = {};
+  R.ids.forEach((id, i) => {
+    const row = out[R.rows[i]] || {};
+    per[id] = row.status === W.status.computed ? { facts } : { refusal: { status: row.status, reason: row.reason, flags: row.flags || [] } };
+  });
+  return per;
+}
+
+/**
+ * task-97 (PLAN-97-v4 section 2.4, the refusal override): a refused renovation type writes the key's status, reason and flags on each of its rows,
+ * value null, keeping the row id, unit, switches and clauses. A result read with a switch off is kept as rows.js wrote it (rows.js switched_off,
+ * and the later-increment drop that matches it).
+ */
+function refusedResult(result, refusal) {
+  if (!refusal) return result;
+  if ((result.switches || []).some((s) => s && s.state === W.switch_state.off)) return result;
+  return { ...result, status: refusal.status, reason: refusal.reason, value: null, flags: refusal.flags || [], trace: [] };
+}
+
+/**
+ * task-97 (oracle ruling O97D): the cross-class cell reads a type declares, [target, {class, structure}] pairs from the renovation block
+ * of building-types.json (renovation.cell_reads); a type outside renovation.ids declares none. Pure; the block is passed in.
+ */
+function cellReadsOf(block, typeId) {
+  const b = block || {};
+  if (!Array.isArray(b.ids) || !b.ids.includes(typeId)) return [];
+  return Object.entries(b.cell_reads || {});
+}
+
+/**
+ * task-97 (oracle ruling O97D): the decoded Layer 2 cells of one type with its declared cross-class reads applied. Each declared target's
+ * cell is replaced by the cell `decodeOf(class, structure)` decodes for the declared class; a cell absent there is dropped, so the row
+ * reads a missing input (not_evaluated), never a number. The declared class's malformed count is not added here: its own type counts it.
+ */
+function withCellReads(cells, reads, decodeOf) {
+  const out = { ...cells };
+  for (const [target, decl] of reads) {
+    const from = decodeOf(decl.class, decl.structure) || {};
+    if (Object.prototype.hasOwnProperty.call(from, target)) out[target] = from[target];
+    else delete out[target];
+  }
+  return out;
+}
+
+module.exports = { cellReadsOf, withCellReads, refusedResult, renovationResults, renovationInputs, renovationApplies, envelopeTypeFor, missingFields, reliefOf };

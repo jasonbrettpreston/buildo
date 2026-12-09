@@ -157,6 +157,20 @@
           "docs/specs/00-architecture/115_scheduling.md offboarding_sweep_30day (dated note 2026-11-28)",
           "src/tests/db/user-tracked-lots.db.test.ts (c)"
         ]
+      },
+      {
+        "table": "parcel_owner_inputs",
+        "columns": [
+          "entered_by",
+          "reverted_by"
+        ],
+        "producing_steps": "none",
+        "chain_position": "n/a",
+        "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
+        "evidence": [
+          "migrations/342_parcel_owner_inputs.sql — entered_by and reverted_by REFERENCES auth.users(id) ON DELETE SET NULL: the per-user DELETE FROM auth.users keeps every house entry and empties its author, the 305 form (MB-42, task-97, PLAN-97-v4 section 2.7)",
+          "src/tests/db/parcel-owner-inputs.db.test.ts (a)"
+        ]
       }
     ]
   },

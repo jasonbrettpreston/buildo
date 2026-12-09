@@ -77,7 +77,7 @@ import { FAVOURITE_OPTIONS } from '@/lib/parcels/tracked';
 import { pageOptions, pageOptionIds, RECORD_SHAPE_SHA, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
 import reportPage from '../../scripts/surfaces/_schema/report-page.json';
 import type { RecordRow } from '@/lib/report-projection/read-stored';
-import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, neighboursPoolAnswer, type StoredParcelRow } from './factories';
+import { makeStoredScenarioRow, makeRecordInputs, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, neighboursPoolAnswer, type StoredParcelRow } from './factories';
 
 type Json = Record<string, unknown>;
 const UID = '00000000-0000-0000-0000-000000000269';
@@ -444,7 +444,7 @@ describe('M the meter', () => {
 describe('R ST.P1 trigger 2: the track POST makes the record current (task-265, plan R6)', () => {
   const computed = (l: Lot): ComputedLot => ({
     response: { page: 'v21', values: {}, hidden: [], not_evaluated: [] }, parcel_pk: l.pk, stamp: makeLotStamp(),
-    rows: l.rows.map((r) => ({ ...r, content_sha: `c-${r.building_type}-${r.field_id}` })), inputs: { read_at: '2026-11-29T12:00:00.000Z', input_stamp: null },
+    rows: l.rows.map((r) => ({ ...r, content_sha: `c-${r.building_type}-${r.field_id}` })), inputs: makeRecordInputs({ read_at: '2026-11-29T12:00:00.000Z' }),
   });
   it('a counted lot with a current record: the POST computes nothing and writes no record', async () => {
     const res = await POST(req('POST', { parcel_id: 'P-1' }));

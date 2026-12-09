@@ -1016,3 +1016,32 @@ export function neighboursPoolAnswer(text: string, params: unknown, w: Neighbour
   if (/JOIN coa_applications/.test(text)) return { rows: w.rows };
   return undefined;
 }
+
+// ---- task-97 (MB-42, PLAN-97-v4 section 4): the owner entry row (migration 342) and the record inputs (read-stored.ts RecordInputs) ----
+import type { OwnerInput, RecordInputs } from '@/lib/report-projection/read-stored';
+
+/** One parcel_owner_inputs row as the table holds it (migration 342): one key, a number or a word, source 'user', active unless overridden. */
+export interface OwnerEntryRow {
+  parcel_id: number;
+  input_key: 'footprint_m2' | 'storeys' | 'basement' | 'empty_lot' | 'lawfully_existing_status' | string;
+  value_num: number | null;
+  value_word: string | null;
+  source: string;
+  status: 'active' | 'reverted';
+  entered_at: string;
+  reverted_at: string | null;
+}
+/** A footprint entry of 72.68 m2 on lot 7 (the A0175 key footprint), active. */
+export function makeOwnerEntryRow(o: Partial<OwnerEntryRow> = {}): OwnerEntryRow {
+  return { parcel_id: 7, input_key: 'footprint_m2', value_num: 72.68, value_word: null, source: 'user', status: 'active', entered_at: '2026-12-09T10:00:00.000Z', reverted_at: null, ...o };
+}
+
+/** The record inputs of a lot with no entry (the DB clock only): every stamp, area and owner field null. */
+export function makeRecordInputs(o: Partial<RecordInputs> = {}): RecordInputs {
+  return { read_at: '2026-11-29T12:00:00.000Z', input_stamp: null, lot_area_sqm: null, owner_input: null, ...o };
+}
+
+/** A whole house entry, typed (the A0175 key: footprint 72.68, two storeys, an unfinished basement, not empty, the status unanswered). */
+export function makeOwnerInput(o: Partial<OwnerInput> = {}): OwnerInput {
+  return { footprint_m2: 72.68, storeys: 2, basement: 'unfinished', empty_lot: false, ...o };
+}

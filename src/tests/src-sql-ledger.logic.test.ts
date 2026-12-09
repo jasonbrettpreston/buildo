@@ -378,7 +378,9 @@ describe('src-sql-ledger — committed ledger (live)', () => {
     // is recaptured; then it leaves this list (the precedent above).
     // task-265 / ST.P1 (2026-11-29; pre-approved decision D-92): parcel_report_records (migration 337, written, not applied; the DB job and the operator's typed
     // GO apply it) is uncatalogued until the witness catalog is recaptured; then it leaves this list (the precedent above). Inserted in sorted place.
-    expect(r.membership.uncatalogued).toEqual(['mv_monthly_permit_stats', 'parcel_lot_view', 'parcel_report_records', 'user_tracked_lots']);
+    // task-97 / MB-42 (2026-12-09; pre-approved decision D-92): parcel_owner_inputs (migration 342, written, not applied; J6 (task-100) and the operator's
+    // typed GO (task-163) apply it) is read by RECORD_INPUT_SQL and uncatalogued until the witness catalog is recaptured; then it leaves this list. Inserted in sorted place.
+    expect(r.membership.uncatalogued).toEqual(['mv_monthly_permit_stats', 'parcel_lot_view', 'parcel_owner_inputs', 'parcel_report_records', 'user_tracked_lots']);
   });
 
   it('exit criterion: every SQL-bearing src/ file is classified', async () => {

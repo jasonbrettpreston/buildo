@@ -50,7 +50,7 @@ import { RECORD_SHAPE_SHA, type LotStamp, type StoredRow } from '@/lib/report-pr
 import type { RecordRow } from '@/lib/report-projection/read-stored';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
-import { makeLotStamp, makeRecordEntry, makeReportRecordRow, makeStoredParcelRow, makeStoredScenarioRow, neighboursPoolAnswer } from './factories';
+import { makeLotStamp, makeRecordEntry, makeRecordInputs, makeReportRecordRow, makeStoredParcelRow, makeStoredScenarioRow, neighboursPoolAnswer } from './factories';
 
 type Json = Record<string, unknown>;
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -100,7 +100,7 @@ const COMPUTED = (o: Partial<ComputedLot> = {}): ComputedLot => ({
   rows: [coreRow('detached_house', 'permitted', 'permitted', null), coreRow('detached_house', 'gfa_pitched_m2', 'computed', 248.05),
     coreRow('detached_houseplex', 'permitted', 'permitted', null), coreRow('detached_houseplex', 'gfa_max_m2', 'computed', 300),
     coreRow('garden_suite_rear', 'permitted', 'permitted', null)],
-  inputs: { read_at: READ_AT, input_stamp: null },
+  inputs: makeRecordInputs({ read_at: READ_AT }),
   ...o,
 });
 const upserts = (): unknown[][] => txQuery.mock.calls.filter((c) => /INSERT INTO parcel_report_records/.test(String(c[0])));
@@ -179,7 +179,7 @@ describe('T stale: a parcel_report_records record with any stamp part older is r
   it('stale input_stamp (an owner entry made after the record): never served, recomputed, stamped with the new entry', async () => {
     world.records = CURRENT();
     world.inputStamp = '2026-11-29T11:00:00.000Z';
-    vi.mocked(computeLot).mockResolvedValueOnce(COMPUTED({ inputs: { read_at: READ_AT, input_stamp: '2026-11-29T11:00:00.000Z' } }));
+    vi.mocked(computeLot).mockResolvedValueOnce(COMPUTED({ inputs: makeRecordInputs({ read_at: READ_AT, input_stamp: '2026-11-29T11:00:00.000Z' }) }));
     const o = await readOrComputeLot(REF, { compute: true });
     expect(o.source).toBe('computed');
     expect(o.pending?.options[0]?.input_stamp).toBe('2026-11-29T11:00:00.000Z');

@@ -23,12 +23,19 @@
 // task-501 Part A (PLAN-501-v3 section 3 A1; RR-0696 item 12, MORNING-DECISIONS.md:3589 "12 y", read at :3590 as "measure first"; RR-0749, MD:3887): the
 // entry also returns where its time went (phases, whole ms; the lookup route logs them as compute_phases). The clocks start after the gate. Times only:
 // no ref, q or address. core_ms is the core call alone; child_ms is null here (task-505, the child process, fills it). A miss returns null, as before.
+// task-97 (MB-42, INC-6c; PLAN-97-v4 section 2.3): the entry also reads the lot-size read (readLotSizeRead, one statement) and sets two request fields on
+// the one batch row it hands the core, never on another: owner_input (the typed house entries readRecordInputs returns, when there are any) and
+// entered_lot_area_m2 (effectiveLotSize, the one FE-20 precedence, only when its provenance is user; a verified value is the City value). No second
+// precedence is written; the batch runner never sets either field. With owner_input set the entry fails closed on a nonzero count of the census the
+// core returns (numbers_without_trace, closure_violations, status_outside_closed_set, not_buildable_with_value). flags_missing is not read: the step
+// descriptor rates it WARN, not blocking, and it is 0 to 3 on lots with no entry (lane correction under oracle ruling O97D point 4).
 import { pool } from '@/lib/db/client';
 import { pageForVerdict } from '@/lib/parcels/report-page';
 import { projectStoredPage, type LotStamp, type StoredRow } from '@/lib/report-projection/project';
 import { neighboursOrUnavailable, readCoaNeighbours, readLotFacts, readRecordInputs, type RecordInputs } from '@/lib/report-projection/read-stored';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
+import { effectiveLotSize, readLotSizeRead } from '@/lib/parcels/lot-size-entry';
 
 type Json = Record<string, unknown>;
 
@@ -41,8 +48,11 @@ const POPULATION_SETTING = 'compute_maxbld_scenarios_population_parcel_ids';
 const UNITS_SQL = 'SELECT unit_key, unit_id FROM bylaw_resolution_units';
 const TEXTS_SQL = 'SELECT text_key, text FROM bylaw_resolution_texts';
 
+/** task-97: the census counts of the core's own output that close a one-lot run with owner input (the step descriptor's FAIL rows). */
+const CENSUS_CLOSE = ['numbers_without_trace', 'closure_violations', 'status_outside_closed_set', 'not_buildable_with_value'] as const;
+
 interface Core {
-  materializeRows(sourceRows: Json[], ctx: { config: Json; lookups: Json }): { rows: { e1: Json[] } };
+  materializeRows(sourceRows: Json[], ctx: { config: Json; lookups: Json }): { rows: { e1: Json[] }; matched?: Record<string, unknown> };
   buildSourceSql(descriptor: unknown, config: Json, opts: Json): { batch_sql: string; batch_binds: string[] };
 }
 type ConfigReader = { resolveConfig(db: unknown, descriptor: unknown): Promise<{ values: Json }> };
@@ -98,6 +108,7 @@ export async function computeLot(parcelRef: string): Promise<ComputedLot | null>
   const lot = await readLotFacts(pool, parcelRef);
   if (lot === null) return null;
   const inputs = await readRecordInputs(pool, lot.id);
+  const lotSize = await readLotSizeRead(pool, parcelRef);
   const tConfig = Date.now();
   const core = await import('../../../scripts/lib/compute/compute-maxbld-scenarios.js');
   const configReader = await import('../../../scripts/lib/step/config.js');
@@ -119,8 +130,22 @@ export async function computeLot(parcelRef: string): Promise<ComputedLot | null>
   const row = (await pool.query<Json>(plan.batch_sql, [lot.id - 1, 1])).rows[0];
   if (!row || Number(row.id) !== lot.id || !row.parcel || !row.lot) return null; // no batch row, another lot, no parcels row, or no Layer 2 stamp: a miss
 
+  // task-97: the two request fields of this one row (see the header)
+  const effective = lotSize === null ? null : effectiveLotSize(lotSize);
+  const request: Json = {
+    ...row,
+    ...(inputs.owner_input !== null ? { owner_input: inputs.owner_input } : {}),
+    ...(effective !== null && effective.provenance === 'user' ? { entered_lot_area_m2: effective.sqm } : {}),
+  };
+
   const tCore = Date.now();
-  const out = materializeRows([row], { config, lookups });
+  const out = materializeRows([request], { config, lookups });
+  if (inputs.owner_input !== null) {
+    for (const k of CENSUS_CLOSE) {
+      const n = Number(out.matched?.[k] ?? 0);
+      if (n !== 0) throw new Error(`report-compute: the one-lot run with owner input failed closed on the census count ${k} = ${n}`);
+    }
+  }
   const tProject = Date.now();
   const raw = row.lot as { lot_gate?: string | null; table_version?: string | null; evaluator_version?: string | null };
   const stamp: LotStamp = { lot_gate: raw.lot_gate ?? null, table_version: raw.table_version ?? null, evaluator_version: raw.evaluator_version ?? null };

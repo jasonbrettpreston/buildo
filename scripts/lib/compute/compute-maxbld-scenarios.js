@@ -15,6 +15,10 @@
  * status decision: rows.js owns the seam (M-415), catalogue.js the seed shas, layer2-cells.js the cells,
  * neighbour-facts.js the pooling facts. The zero-write guard is the RUNNER's guarded upsert (declared in the
  * descriptor on content_sha, `guard: is_distinct_from`), never SQL written here.
+ *
+ * task-97 (MB-42, INC-6c; PLAN-97-v4 section 2.4): two request fields of ONE batch row, set only by the one-lot compute (src/lib/parcels/
+ * report-compute.ts computeLot) and never by the batch runner: `owner_input` (the lot's active owner entries, the renovation rows' input, ST-4)
+ * and `entered_lot_area_m2` (the user lot-size entry, FE-20 user over City; it replaces the City area in the geometry only).
  */
 
 const rows = require('./maxbld/rows.js');
@@ -188,6 +192,8 @@ function buildParcelRows(parcelInput, seeds, meta) {
     flags: p.flags || {},
     neighbours: p.neighbours || {},
     settings: p.settings || {},
+    // task-97: the renovation facts (renovation.js renovationInputs) reach rows.js as the caller's facts, unchanged
+    ...(p.facts ? { facts: p.facts } : {}),
   };
   const s = shas(seeds, meta);
   const out = [];
@@ -195,7 +201,7 @@ function buildParcelRows(parcelInput, seeds, meta) {
   for (const bt of toList(seeds && seeds.buildingTypes && seeds.buildingTypes.rows)) {
     if (only !== null && bt.id !== only) continue;
     if (!renovation.renovationApplies(p, bt.id)) continue; // ST-4 (MB-27 increment 6): no owner entry, no renovation row
-    const results = runAllRows({ ...inputs, buildingType: bt.id });
+    const results = runAllRows({ ...inputs, buildingType: bt.id }).map((r) => renovation.refusedResult(r, p.refusal));
     for (const result of results) out.push(dbRow(p.parcel_id, bt.id, bt.increment, result, s));
   }
   return out;
@@ -441,6 +447,43 @@ function disclosureWords(source, bt, targets, L) {
   return disclosuresLib.carriedWords({ targets, base, permission }, DISCLOSURE_FAMILIES);
 }
 
+/**
+ * task-97 (MB-42, INC-6c; PLAN-97-v4 section 2.4): the facts or the refusal of one renovation type of a lot with owner_input, else nothing.
+ * The envelope is the stored rows of envelopeTypeFor(false) (the M-415 seam; renovation.envelope_rows) with the status and reason of its
+ * G row; the units cap is the renovation.units_row row (oracle ruling O97C); the frontage is the geometry's; the zone class is the
+ * existing lot-vector reader's (buildLotVector); the settings are the values rows.js reads (catalogue settingVals). Half lot stays false
+ * (increment 7). A row the envelope needs that is absent fails closed.
+ */
+function renovationOf(source, bt, perType, L) {
+  const R = L.seeds.buildingTypes.renovation;
+  if (!R.ids.includes(bt.id) || !renovation.renovationApplies(source, bt.id)) return {};
+  if (!source.parcel || !L.layer1Env) throw new Error(`compute_maxbld_scenarios: parcel ${source.parcel_id} has owner_input but no parcels row or Layer 1 env for its zone class`);
+  const fieldsOf = (type) => new Map(toList(perType[type] && perType[type].rows).map((r) => [r.field_id, r]));
+  const env = fieldsOf(renovation.envelopeTypeFor(false));
+  const envelope = {};
+  for (const [k, field] of Object.entries(R.envelope_rows)) {
+    const r = env.get(field);
+    if (!r) throw new Error(`compute_maxbld_scenarios: parcel ${source.parcel_id} has no ${field} row for its renovation envelope`);
+    envelope[k] = r.value;
+    if (envelope.status === undefined || (envelope.status === CLOSED_STATUSES[0] && r.status !== CLOSED_STATUSES[0])) Object.assign(envelope, { status: r.status, reason: r.reason });
+  }
+  const gRow = env.get(R.envelope_rows.G_m2);
+  if (gRow.status !== CLOSED_STATUSES[0]) Object.assign(envelope, { status: gRow.status, reason: gRow.reason });
+  const u = fieldsOf(R.units_row.type).get(R.units_row.field);
+  const settings = {};
+  for (const [id, v] of Object.entries(cat.settingVals(L.seeds.catalogue, L.seeds.logicVariables))) settings[id] = v.value;
+  const g = source.geometry || {};
+  const input = {
+    owner: source.owner_input,
+    envelope,
+    lot: { frontage_m: g.frontage_m, zone_class: buildLotVector(source.parcel, L.layer1Env.lotEnv).lot.zone },
+    units_max: u && u.status === CLOSED_STATUSES[0] ? u.value : null,
+    half_lot: false,
+  };
+  const one = renovation.renovationInputs(input, settings)[bt.id];
+  return one.refusal ? { refusal: one.refusal, facts: {} } : { facts: one.facts };
+}
+
 /** One source row (parcel + its eight reads; `options` from MB-27 R2) -> the parcel rows plus the census the checks read. */
 function oneParcel(source, lookups) {
   const L = lookups || {};
@@ -460,7 +503,9 @@ function oneParcel(source, lookups) {
       continue;
     }
     const d = cellsLib.decodeCells(toList(source.cells), bt.class, bt.structure);
-    decoded[bt.id] = d.cells;
+    // task-97 (oracle ruling O97D): a renovation type's declared cross-class cells (building-types.json renovation.cell_reads), one generic reader
+    const reads = renovation.cellReadsOf(L.seeds.buildingTypes.renovation, bt.id);
+    decoded[bt.id] = reads.length ? renovation.withCellReads(d.cells, reads, (cls, st) => cellsLib.decodeCells(toList(source.cells), cls, st).cells) : d.cells;
     unparseable += d.malformed;
     const o = cellsLib.decodeOptionCells(toList(source.options), bt.class, bt.structure, { designOptions, notAbove: withNotAbove });
     options[bt.id] = o;
@@ -478,6 +523,12 @@ function oneParcel(source, lookups) {
       : {};
     const g = source.geometry || {};
     const words = l2Classes.includes(bt.class) ? disclosureWords(source, bt, Object.keys(decoded[bt.id]), L) : { l2Flags: {}, permFlags: [] };
+    // task-97 (oracle ruling O97D): a borrowed cell carries the disclosure words of the class it is read from
+    for (const [target, decl] of renovation.cellReadsOf(L.seeds.buildingTypes.renovation, bt.id)) {
+      const borrowed = l2Classes.includes(decl.class) && Object.prototype.hasOwnProperty.call(decoded[bt.id], target) ? disclosureWords(source, decl, [target], L).l2Flags : {};
+      if (borrowed[target]) words.l2Flags[target] = borrowed[target];
+      else delete words.l2Flags[target];
+    }
     const parcelInput = {
       parcel_id: source.parcel_id,
       owner_input: source.owner_input,
@@ -498,6 +549,7 @@ function oneParcel(source, lookups) {
       // (rows.js cellsOfRun); handing it facts made every neighbour count read 0 on stored rows. bt_units is the building-types row's;
       // own and user stay empty: no declared read carries them (the golden-25 inputs carry none either).
       neighbours: { user: [], neighbours: toList(source.abutters), own: null, street: toList(source.street), zone: toList(source.zone), ring: toList(source.ring), bt_units: bt.units },
+      ...renovationOf(source, bt, perType, L),
     };
     const rowsOfType = buildParcelRows(parcelInput, L.seeds, meta);
     perType[bt.id] = { input: parcelInput, rows: rowsOfType };
@@ -710,7 +762,9 @@ function sourceOf(r, L, depth) {
     options: toList(r.options),
     lot: r.lot,
     parcel: p,
-    geometry: { frontage_m: p.frontage_m, depth_m: p.depth_m, lot_size_sqm: p.lot_size_sqm, is_corner_lot: p.is_corner_lot, is_through_lot: p.is_through_lot },
+    // task-97: the user lot-size entry replaces the City area in the geometry only (FE-20; the Layer 2 cells stay on the City record)
+    geometry: { frontage_m: p.frontage_m, depth_m: p.depth_m, lot_size_sqm: typeof r.entered_lot_area_m2 === typeof 0 ? r.entered_lot_area_m2 : p.lot_size_sqm, is_corner_lot: p.is_corner_lot, is_through_lot: p.is_through_lot },
+    owner_input: r.owner_input ?? null,
     abutters: toList(r.abutters),
     street: toList(r.street),
     zone: toList(r.zone),
