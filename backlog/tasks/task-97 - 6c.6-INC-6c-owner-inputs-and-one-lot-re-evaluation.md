@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine97'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T18:25:00Z'
+updated_date: '2026-12-09T18:38:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -724,6 +724,8 @@ Dated note 2026-12-09 (lane mcengine97, acceptance evidence before the close; bo
 Dated note 2026-12-09 (lane mcengine97; route ruling Sonnet-Rule-C97, a reading, not an operator ruling). DoD#9, the principles (.cursor/MCBYLAWS-QUEUE.md:104 "Each task names the ones it serves"; R-BA, 124a:238): task-97 serves ACCURATE (renovation rows read the entered house and the entered lot area and exist only on a lot with a house entry; the batch run reads no owner entry, so the loop record round 94 shows no scorer move over 1194 cases) and OBSERVABLE (each one-lot record row carries the input stamp of the entry it used, report-compute-owner-input.logic.test.ts O8; table_version re-bound after the one catalogue expression change). AC#7: the panel record docs/reports/panels/MB-42.json is committed with the work (commit C 0397d6e7b; .cursor/MCBYLAWS-QUEUE.md:116 "committed with the work (R-KM)"), and the output review it names is in docs/reports/lanes/2026-12-09/mcengine97/ (GROUNDER.md, TRIAGE.md, rounds 1 and 2); the record is not edited at the close (check-lane-close.mjs:1146-1149, the precedents MB-119.json and MB-118.json). DoD#6: the task file moved with every work commit; the queue rows MB-42 and MF-129 are written by the orchestrator on the board after the fold (Spec 137 7.1, RR-0690 decision 4; precedent 94664cc3e), never staged by the lane.
 
 2026-12-09 J6 follow-up (lane mcengine97; route ruling Sonnet-Rule-J342B, ~/Buildo-scratch/lanes-20261209/plan100/route-j342b-schemacmp.txt): the 342 rehearsal (job MB42-342, task-100) passed every leg but the schema compare, DIFFERENT on the foreign-key order (schema.ts) and the relation order (relations.ts) of the hand-written parcelOwnerInputs blocks (evidence ~/Buildo-scratch/dbjobs/MB42-342/teststack/schema-block.cmp). Fix: the two blocks copied verbatim from the J6 introspect (~/Buildo-scratch/dbjobs/MB42-342/teststack/introspect/); schemacmp schema_block=equal relations_block=equal; typecheck clean. What follows: the re-pin at this commit, the third rehearsal, and the output review round re-made at HEAD (the fix touches non-test code).
+
+2026-12-09 station (lane mcengine97): STATION PASS on dfea56381 (the J6 schema fix; mcbylaws-gate, step-validate, spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0); STATION.pass in the lane folder now holds that pass file (it replaces the pass of d7f35db0f). The output review round is re-made at HEAD next (the fix touches non-test code; route ruling Sonnet-Rule-J342B).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
