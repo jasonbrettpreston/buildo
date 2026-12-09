@@ -1,11 +1,11 @@
 ---
 id: TASK-521
 title: 'The summary section: the This-lot box and the phone options sheet'
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport521'
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-09T00:20:00Z'
+updated_date: '2026-12-09T00:54:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -31,6 +31,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-08/mcreport521/REPORT.md
+  - docs/reports/lanes/2026-12-08/mcreport521/GROUNDER.md
+  - docs/reports/lanes/2026-12-08/mcreport521/TRIAGE.md
 priority: medium
 type: build
 ordinal: 1011
@@ -107,26 +110,26 @@ Rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 In the admin report preview (web target) at 1280 px, a sticky box on the right shows "8 Possibilities" with eight option rows, and "This lot" with Lot size, Frontage × depth and Zone. Each lot value part equals About this lot's value part (the City lot record line stays only in About this lot; a long value wraps under its label in the box), and "All lot details" moves to About this lot. An option that is not evaluated shows Option N, its name and Not yet estimated, with no Max build line, in the box and the sheet, as in the summary. The two captures are recorded.
-- [ ] #2 Below 1100 px the web page is as before (one column, no box); the summary stays at the top at every width.
-- [ ] #3 On the phone, with a report drawn, tapping the address in the bar opens "8 Possibilities". The sheet lists the drawn options with the summary's texts; Close, a swipe down, the backdrop or Android Back closes it. On loading screens the address is not a button.
-- [ ] #4 A hidden option is in neither list nor the count. A lot value with nothing stored shows the dash in the box, as in About this lot.
-- [ ] #5 The gap table no longer lists "This lot box" or "Phone options sheet": two fewer rows, gaps and rows with a task (re-derived at launch).
+- [x] #1 In the admin report preview (web target) at 1280 px, a sticky box on the right shows "8 Possibilities" with eight option rows, and "This lot" with Lot size, Frontage × depth and Zone. Each lot value part equals About this lot's value part (the City lot record line stays only in About this lot; a long value wraps under its label in the box), and "All lot details" moves to About this lot. An option that is not evaluated shows Option N, its name and Not yet estimated, with no Max build line, in the box and the sheet, as in the summary. The two captures are recorded.
+- [x] #2 Below 1100 px the web page is as before (one column, no box); the summary stays at the top at every width.
+- [x] #3 On the phone, with a report drawn, tapping the address in the bar opens "8 Possibilities". The sheet lists the drawn options with the summary's texts; Close, a swipe down, the backdrop or Android Back closes it. On loading screens the address is not a button.
+- [x] #4 A hidden option is in neither list nor the count. A lot value with nothing stored shows the dash in the box, as in About this lot.
+- [x] #5 The gap table no longer lists "This lot box" or "Phone options sheet": two fewer rows, gaps and rows with a task (re-derived at launch).
 - [ ] #6 Canaries a to f pass (fe.15).
 - [ ] #7 Every named test went red, then green; the station suite passed; the review ran in at most two parts of about 80,000 characters, or the size ruling is recorded.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
 - [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
@@ -381,4 +384,14 @@ DATED NOTE 2026-12-07 night (board record by the orchestrator; a correction, pri
 2026-12-08 output review round 1 inputs (lane mcreport521; RR-0975 item 2, operator, verbatim "1 y 2y": the output review in three parts, once, this card only, no part over the bound): after STATION PASS on the work commit 0155135a5, the whole-range diff (check-lane-close.mjs --review-diff task-521: 192,508 characters) was cut by lens-input at file boundaries into three chunks under the default bound (inputs 90,931, 91,188 and 13,387 characters); the code-review lens ran once per part with docs/reports/reviews/task-521/context-r3.md and the five sections. 14 findings (MED 3, LOW 7, NIT 4) in FINDINGS.md, none triaged or folded: the separate grounder rules first (RR-0359).
 
 2026-12-08 dated correction (prior text kept; output grounder Sonnet-Rule-O521, round 1, section B): the deviation 5 note above and the red record docs/reports/red-evidence/MF-126/summary-box-red.txt say 29 entries are red by reading and 5 cases pass at HEAD. Corrected: 28 entries are red by reading, not 29, and 6 cases pass at HEAD, not 5: entry 32 (mobile/__tests__/reportScreens.golden.test.ts, every page state builds an options tree whose refs resolve) passes at c177536af, because there options is undefined, so r.options === null is false as the case expects, and refs over undefined returns no ref, so the loop is empty; it moves to the passes-at-HEAD list. The REPORT_RENDERER_PIN assertion (surface-conformance.logic.test.ts, C-2b 103 -> 112 and C-8 214 -> 234) is also red by reading and has no entry. The red record itself is not edited (a covered path changed after the station commit would void STATION.pass). Round 1 close notes: review size bound = 120,000 default; three parts by RR-0975 item 2.
+
+2026-12-08 dated note (prior text kept; operator, verbatim, RR-0978, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5177, asked "task-521: may the existing library scroll part (BottomSheetScrollView) be added to the phone report's allowed-parts list? Yes closes the card as built; no removes it and reopens the review (fe.46)", answered "placed. 1 yes"): BottomSheetScrollView, a part of the bottom-sheet library the phone report already uses, joins the phone report host's closed component list (bindings.json mapping.mobile.REPORT_HOST and the ReportPageHost.tsx table, as built in 0155135a5); no code changes, so STATION PASS 0155135a5 stands. Close (lane mcreport521): Definition of Done 2 is left open (red is by reading, not run, by RR-0975 and deviation 5); acceptance 6 is left open (canaries e and f are db canaries, not run in a lane; a to d ran green in the station suite); acceptance 7 is left open on its words 'went red' (by reading; green at the related run and the station; the review ran in three parts by RR-0975 item 2). DoD 6 (the MF-126 queue status line) is the orchestrator's on the board.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-521 (MF-126): commits c177536af (commit 0, prereg-MF-126-1 round 264), 0155135a5 (the work: page table, core lot refs, schema pattern, web box, phone options sheet, Spec 135 FE-41 note, generators; pre-commit related run 67 files passed; GATE OK; POLICY CHECKS OK), 858b900b1 (STATION.pass of 0155135a5: ~/Buildo-scratch/push-station/pass/0155135a5e97c51d72cfd89d94f29cdf1036ba2a.pass, mobile-tests and the suite green; captures), e3c703837 (review round 1 records, three parts by RR-0975 item 2, bound 120,000 default), 88c4a059a (round 1 grounder Sonnet-Rule-O521 and TRIAGE.md). Red by reading, not run (RR-0975; docs/reports/red-evidence/MF-126/summary-box-red.txt with the card correction). Rulings RR-0922 item 2 (chevron), RR-0975, RR-0978 (BottomSheetScrollView on the host list). Not folded.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 7 pile; grounder docs/reports/lanes/2026-12-08/mcreport521/GROUNDER.md; triage docs/reports/lanes/2026-12-08/mcreport521/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
