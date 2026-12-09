@@ -1,17 +1,22 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T01:49:33.832Z file_sha256=5693cd28ba882457a930e9077a7ecb643b2dfd8648713be94b091f9acb33b2c0 prompt_sha256=dc9af4168696db74dc94049951cbc4a82a281569c11e52cba434819a586e3a21
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T03:16:42.807Z file_sha256=3121a71f54d2a457ef9e8216aa57d4335a32c206cb722dcf7f62e87226b7de0d prompt_sha256=ee43ea36b55c180fc191923e89176033dd179ee0462b7473b03bdeefc27adac5
 🔍 Lens review of docs/reports/lanes/2026-12-09/mcphone531/in-out-code-review-p2.txt (model: deepseek-reasoner)
 
-```
-DEFER severity=LOW — mobile/src/constants/parcelSearch.ts "].map((l) => ({ ...l, stroke: '#b45309', strokeWidth: '2' }));" — the mark's amber is now a raw hex inside TRACKED_LI_MARK, while the file states colour values for the mark live in TRACKED_LOTS_HEX ("Colour values for the parts that take a colour, not a class (the icons, the mark, the drawing)") and the retired mark used markLotStroke/markHouseShade from there; a later copy tweak would have to hunt a literal — add `liMarkStroke: '#b45309'` to TRACKED_LOTS_HEX (same file, no import added) and spread it, so the one file's convention and the T3 pin against BUILD_LI_MARK both read from one place
-DEFER severity=LOW — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-2.json "\"increment\": \"1\"," — the file is named -2 and its own $comment says "prereg 2, round 265", so a value of "1" either records the wrong prereg number or means something the record does not say; cannot see the coa-round-prereg-v1 schema to tell which — if increment is the prereg number set it to "2" (matching prereg-MF-122-1.json being -1/1), otherwise name what it counts in the $comment
-DEFER severity=NIT — scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json "\"item_archetype\": \"... in Manage a plain row with Remove Dated 2026-12-09 (task-531 C2, MF-51; ..." — the dated note is appended to prior text that ends without a full stop, so the record reads "with Remove Dated ..." and the same run-on is in scripts/surfaces/_schema/census/mobile-product.json; every neighbouring dated note in these two files appends after a period — add the period so the two regenerated records stay machine-diffable and read as sentences like the rest
-REJECT — src/lib/parcels/tracked.ts "export function pickRowOption(lineage: Lineage, parcelId: string, favourite: string | null = null): Pick {" — parcelId looks dead now that the largest pick and its logWarn were removed — it is still used on the first line of the body: "const fav = favouritePick(lineage, parcelId, favourite);" passes it to the warning that logs parcel_id
-REJECT — mobile/src/components/surfaces/TrackedBinding.tsx "const sized = lot.maxBuild !== null && name !== null && lead !== null;" — looks like a served size is swapped for "Not yet evaluated" whenever the option is neither the favourite nor Option 1 — correct: src/lib/parcels/tracked.ts now returns only favouritePick's option or OPTION_ONE, so that branch is unreachable from the new server and fails closed on "a number never shows without its name"
-REJECT — src/lib/parcels/tracked.ts "if (!first) throw new Error('MF-51: the page table has no option');" — a throw at module load in a file imported by an API route looks like it can 500 on import — OPTION_SIZES comes from the static page table above it, so this can only fire on a broken build-time invariant, and it throws an Error, not a string, which is the intent
+DEFER severity=LOW — mobile/src/components/surfaces/TrackedBinding.tsx "const sized = lot.maxBuild !== null && name !== null && lead !== null;" — a named option that is neither the favourite nor Option 1 (o2 to o8) carrying a stored size is accepted by TrackedLotSchema, because maxBuild !== null satisfies both refines, yet the box drops its name and prints "Max build Not yet evaluated", hiding a real size — confirm the server can never send such a row, otherwise gate sized on name !== null or reject that shape in the refine.
+
+DEFER severity=LOW — mobile/src/components/surfaces/TrackedBinding.tsx "vars: { n: lotRef(i, 'optionUnits') }" — a favourite Houseplex (o3) row whose optionUnits is null passes the refine (optionId === favourite) and still draws the option line, so the name resolves with no unit count instead of the ruled Option 1 fallback for "Option 3 with no usable unit count" — gate the o3 name on optionUnits !== null or reject that row in TrackedLotSchema.
+
+DEFER severity=NIT — mobile/src/constants/parcelSearch.ts "Colour values for the parts that take a colour, not a class (the icons, the mark, the drawing). The report mark is the 24-47 px glyph house-mark-32.svg" — the 24 px glyph mark is retired in this same diff and replaced by TRACKED_LI_MARK, so the doc still points a reader at house-mark-32.svg — update the comment to name the Lot Intelligence lines.
+
+DEFER severity=NIT — mobile/src/constants/parcelSearch.ts "ink: '#1d1b18', // report-ink" — the only readers of TRACKED_LOTS_HEX.ink and TRACKED_LOTS_HEX.white in this diff were the retired TRACKED_REPORT_MARK polygons, so if TRACKED_EMPTY_DRAWING does not use them they are now dead exports — cannot see the drawing block, grounder to confirm and drop them if unused.
+
+DEFER severity=NIT — mobile/src/components/surfaces/TrackedBinding.tsx "function optionLead(lot: TrackedLot): string | null {" — the return is always one of two content keys but is typed as plain string, so a typo in 'tracked.favourite' or 'tracked.option_one' is only caught at runtime by content() — return a literal union so the compiler checks content(lead).
+
 VERDICT: PASS on code correctness
-```
+
+Top 3 defects (if FAIL):
+- none (no CRIT or HIGH; the two LOW items are defensive gaps behind a server guarantee)
 
 ---
-⏱  164338ms (164.3s)
-📊 Tokens — total: 69842, input: 35761, output: 34081, reasoning: 33292
+⏱  201357ms (201.4s)
+📊 Tokens — total: 81977, input: 35454, output: 46523, reasoning: 45946

@@ -1,21 +1,26 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T01:49:33.787Z file_sha256=3d03c5d071d3707e5e3fe9c9d485ea39aae42b1177a0f866162815d17623d86c prompt_sha256=7a498f73ab71e6e78db597a43ae25f5288e4b023db0cbcbcba948ec9b9b2dfd8
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T03:16:42.754Z file_sha256=eed866d5f7f811c7ce09da1c3990b288dfd8133d2152c42af3f4b20d6d7cebc7 prompt_sha256=cfbb6d33fe67f91872c4a8546bf4fd8f8f740370dcdd802c4607661c772d38bc
 🔍 Lens review of docs/reports/lanes/2026-12-09/mcphone531/in-out-code-review-p1.txt (model: deepseek-reasoner)
 
-DEFER severity=LOW — docs/specs/00-architecture/117_maxbld_brand.md "10 px above the nearby group and 4 px between its label and the pill" vs mobile/__tests__/trackedScreens.golden.test.ts "expect(byKey(r0, 'nearby')!.props.className).toBe('mt-2 items-start gap-1');" — the dated spec note added in this diff says 10 px above the nearby group, the T3 class pin asserts mt-2 (8 px, since gap-3 pins 12 px), so note and code disagree by 2 px — fix which one is right before the pins harden (change the note to 8 px or move the class to mt-[10px]).
+BUG severity=<none> not applicable; findings below are DEFER only.
 
-DEFER severity=LOW — mobile/__tests__/trackedScreen.mount.behaviour.test.tsx "const { ApiError } = require('@/lib/errors') as { ApiError: new (status: number, message: string) => Error };" — an unchecked cast asserts the constructor's arity and order, so if ApiError is (message, code) or takes a third arg, M4 never produces a 500 and the test still passes by treating any throw as the failure path — construct the error and assert its status (for example "expect((new ApiError(500, 'server') as { status: number }).status).toBe(500)") so M4 proves the 500 it names.
+DEFER severity=LOW — mobile/__tests__/trackedScreen.mount.behaviour.test.tsx "checkNoGet();\n    checkLoading();" — the no-GET assertion runs in the same synchronous tick as mount(), before a react-query fetch that starts on a later microtask could have called fetchWithAuth, so the guard the test names ("no token, no GET") is not actually observed; the twin only proves the counter works, not the timing — assert after one settle (await act(async () => {}) then expect(gets()).toBe(0)) so a missing enabled guard is caught.
 
-DEFER severity=LOW — mobile/__tests__/trackedScreen.mount.behaviour.test.tsx "const LOTS = fixture.inputs.lots!.list!;" — two non-null assertions on a JSON require; a fixture reshape either throws "Cannot read properties of undefined" at import with no message or silently types a null list as present — guard once with an explicit expect on fixture.inputs.lots.list so the failure names the fixture.
+DEFER severity=LOW — mobile/__tests__/trackedScreen.mount.behaviour.test.tsx "const LOTS = fixture.inputs.lots!.list!;" — two non-null assertions over required JSON mean a fixture shape change kills all five T6 cases at module load with "Cannot read properties of undefined", naming neither the fixture nor the case — read it through a checked lookup that throws a named message.
 
-DEFER severity=LOW — mobile/__tests__/trackedScreen.mount.behaviour.test.tsx "const checkNoGetLoading = (): void => { expect(gets()).toBe(0); expect(screen.getByTestId('parcel-tracked-loading')).toBeTruthy(); };" used as "fails(checkNoGetLoading)" — the M3 plant twin conjoins two propositions, so it passes if either the GET count or the loading node is wrong and cannot show which one the check is able to catch — split it into a GET check and a loading check, each with its own twin.
+DEFER severity=NIT — mobile/__tests__/trackedScreen.mount.behaviour.test.tsx "const fails = (f: () => void): void => expect(f).toThrow();" — any throw satisfies a plant twin, so a twin that dies from a helper TypeError (for example full() on a non-string non-element child) counts as proof the check reddens — make the twin assert the intended failure (for example check the thrown message or the compared value) rather than bare toThrow.
 
-NIT — mobile/__tests__/trackedScreens.golden.test.ts "it('the mark: a 14 px tile hidden from the screen reader holding four lines, the points of BUILD_LI_MARK, in its amber; the chevron in the mt-[23px] View', () => {" — the title ends mid-phrase on the retired "View report" element, a leftover from the removed chevron-in-View-report row — finish or drop the trailing clause so the title describes the chevron it now pins.
+DEFER severity=NIT — mobile/__tests__/trackedPage.behaviour.test.tsx "const full = (n: { children: unknown[] }): string => n.children.map((c) => (typeof c === 'string' ? c : full(c as { children: unknown[] }))).join('');" — a numeric child (a count drawn in a Text) is not a string, so the recursion calls .map on undefined and throws a TypeError inside the reader rather than returning text — handle typeof c === 'number' (String(c)) before the recursive cast, as trackedScreen.mount carries the same helper.
+
+DEFER severity=NIT — mobile/__tests__/trackedPage.behaviour.test.tsx "const read = (want: string[]): void => expect(hostTexts(screen.getByTestId('parcel-tracked-row-0')).map(full).filter((t) => want.includes(t))).toEqual(want);" — the reader is blind to extra text in the row, so an unexpected seventh line would pass read(order); only the two follow-up queryByText calls catch the retired lines — assert the row's full host-text list equals order (or assert the count) so order and absence are both pinned by one check.
+
+REJECT — mobile/__tests__/fixtures/tracked.situations.json "+            \"parcelId\": \"P-26\"," — the edge_rows edit looks like it duplicates parcel ids (P-23/P-24 inserted while later rows still numbered) — it is correct: the former P-24, P-25 and P-26 rows are renumbered P-26, P-27 and P-28, so every id in that list is unique and "count": 11 matches the eleven lots.
+
+REJECT — mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx "const empty = { ...sized, parcelId: 'P-2', address: '18 Wanless Ave', optionId: 'o1', maxBuild: null };" — the empty row looks like it should draw no option line, yet the test now expects two "Option 1 · Detached House (Pitched Roof)" — it is correct: a lot with no favourite key resolves to Option 1 (RR-0967), so sized and empty both draw the Option 1 line while only empty reads "Max build Not yet evaluated".
 
 VERDICT: PASS on code correctness
-Top 3 defects (if FAIL):
-- none blocking
+Top 3 defects (if FAIL): none, all findings are DEFER (LOW/NIT) and no dead code or unhandled error path is introduced by this chunk.
 
 ---
-⏱  118349ms (118.3s)
-📊 Tokens — total: 60975, input: 36052, output: 24923, reasoning: 24252
+⏱  113513ms (113.5s)
+📊 Tokens — total: 55823, input: 30870, output: 24953, reasoning: 24062

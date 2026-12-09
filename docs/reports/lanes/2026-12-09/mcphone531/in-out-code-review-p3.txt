@@ -1,8 +1,215 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:7ed2c6b268c2e7c8ef64b04b1de4e19a404b9fede86a25f80d8b0a15976b4e6b part 1 of 1 chunk 3 of 3
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/db/user-tracked-lots.db.test.ts","src/tests/parcels-tracked.infra.test.ts","src/tests/report-lot-size-rule.logic.test.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:f3a5b6171a4352b6af0586ea322010e25f9a4d5470bb43e93f8f6cc0e71448ee part 1 of 1 chunk 3 of 3
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json","src/app/api/parcels/tracked/types.ts","src/lib/parcels/tracked.ts","src/tests/db/user-tracked-lots.db.test.ts","src/tests/parcels-tracked.infra.test.ts","src/tests/report-lot-size-rule.logic.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json b/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json
+index 09a184a8697a663487db7db02913db07fbbd5de0..c9ab35c7d7fc1abfa14fc28d75e08ab945b1fded 100644
+--- a/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json
++++ b/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json
+@@ -2,7 +2,7 @@
+   "kind": "SURFACE",
+   "status": "generated",
+   "docs": {
+-    "purpose": "The Tracked Lots tab of the MaxBLD phone app (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)), drawn from frame 14 of small pages v8 Daylight. The top bar reads \"Tracked Lots\" with Manage (Done in Manage) while there are rows. The count line reads \"3 tracked lots · Toronto, ON\" (\"1 tracked lot · Toronto, ON\" for one). Each row is one button that opens the lot's report: the address as a heading (\"Address not published\" for a lot with none), \"Max build <size>\" (\"Max build Not yet evaluated\" when no current stored record gives one), \"Max CoA build Not yet evaluated\" (no source yet), \"Largest option: <name>\" with the approved report mock's names \"Detached House (Pitched Roof)\", \"Detached House (Flat Roof)\" and \"Houseplex (<n> Units)\" (absent when there is no size), the latest nearby CoA approval (\"<address> · <date>\" on a green-dot pill, \"None on record\" or \"Not checked for this lot\"), then the report mark and \"View report\" with a chevron. Manage hides \"View report\" and the chevron and shows Remove on each row; Remove deletes at once (no undo) and shows \"Removed <address>\" with Dismiss, or \"We couldn't remove <address>. Try again.\" on a failure. With no rows: \"Toronto, ON\", the lot drawing, \"No tracked lots yet\", the lead line and \"Search an address\". While the list loads, three grey row blocks; when it fails \"We couldn’t load your tracked lots.\" and Try again; with no network and no saved list \"You’re offline. Tracked Lots will load when you reconnect.\"",
++    "purpose": "The Tracked Lots tab of the MaxBLD phone app (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)), drawn from frame 14 of small pages v8 Daylight. The top bar reads \"Tracked Lots\" with Manage (Done in Manage) while there are rows. The count line reads \"3 tracked lots · Toronto, ON\" (\"1 tracked lot · Toronto, ON\" for one). Each row is one button that opens the lot's report: the address as a heading (\"Address not published\" for a lot with none), \"Max build <size>\" (\"Max build Not yet evaluated\" when no current stored record gives one), \"Max CoA build Not yet evaluated\" (no source yet), \"Largest option: <name>\" with the approved report mock's names \"Detached House (Pitched Roof)\", \"Detached House (Flat Roof)\" and \"Houseplex (<n> Units)\" (absent when there is no size), the latest nearby CoA approval (\"<address> · <date>\" on a green-dot pill, \"None on record\" or \"Not checked for this lot\"), then the report mark and \"View report\" with a chevron. Manage hides \"View report\" and the chevron and shows Remove on each row; Remove deletes at once (no undo) and shows \"Removed <address>\" with Dismiss, or \"We couldn't remove <address>. Try again.\" on a failure. With no rows: \"Toronto, ON\", the lot drawing, \"No tracked lots yet\", the lead line and \"Search an address\". While the list loads, three grey row blocks; when it fails \"We couldn’t load your tracked lots.\" and Try again; with no network and no saved list \"You’re offline. Tracked Lots will load when you reconnect.\" Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): the row is now one white box (frame option C of tracked-lots.html): the report line (the 14 px Lot Intelligence mark and \"The Building Possibilities Report™\", \"Report\" in amber), the address (the biggest text), the option line (\"Your favourite: <name>\", or \"Option 1 · <name>\" for a lot with no favourite or whose favourite cannot be drawn), \"Max build <size>\" or \"Max build Not yet evaluated\", then the latest nearby CoA approval with more space above it (the label on the first box only); the chevron at the right, level with the address. The rows reading \"Max CoA build\", \"Largest option\" and \"View report\" above are gone. Manage shows plain rows (no box, report line, mark or chevron) with Remove; the failure sentence is \"We couldn’t remove <address>. Try again.\".",
+     "data_story": "It reads one contract, GET /api/parcels/tracked (contract_parcels_tracked), through useTrackedLots under the query key ['parcel-tracked'], parsed by a strict schema: every size, date and address is a server display string, the option id picks a content name and the unit count fills it (FE-05). The list is stored results only (RR-0543): the server reads the lot's stored report and never computes on load. Remove calls DELETE /api/parcels/tracked (contract_parcels_tracked_remove) with the body { parcel_id }; a 200 takes the row out of the cache at once and the list refetches. It emits **no analytics event**.",
+     "under_126": "**CONVERTED (task-269)** — LIST, a props tree hand-built by TrackedBinding.tsx (the report and lot map precedent; no screens row in static-page.json) and drawn by the shared SurfaceRenderer.tsx; mounted by the thin host tracked.tsx. The hand-built TrackedLotRow.tsx and TrackedLotsHeader.tsx are deleted. A converted surface owns no component (C-4); the binding is owned by binding_mobile_list."
+   },
+@@ -80,7 +80,6 @@
+       "optionId",
+       "optionUnits",
+       "maxBuild",
+-      "maxCoaBuild",
+       "nearbyCoa",
+       "status",
+       "date",
+@@ -158,7 +157,7 @@
+     "breakpoints": "mobile_first",
+     "export": "none",
+     "list": {
+-      "item_archetype": "mobile/src/components/surfaces/TrackedBinding.tsx row() — the address heading, Max build, Max CoA build, the option line, the nearby approval, the report mark and View report, and a chevron; in Manage a plain row with Remove",
++      "item_archetype": "mobile/src/components/surfaces/TrackedBinding.tsx row() — the address heading, Max build, Max CoA build, the option line, the nearby approval, the report mark and View report, and a chevron; in Manage a plain row with Remove. Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): one white box: the report line (mark and title), the address heading, the option line, Max build, the nearby group, and a chevron level with the address; in Manage a plain row (address, option line, Max build, nearby, Remove).",
+       "pagination": "none",
+       "recycling": "none — a ScrollView; the tracked set is small and bounded by the user (panel-v2: ScrollView, no cap)"
+     }
+@@ -170,7 +169,7 @@
+       "severity": "FAIL",
+       "blocking": true,
+       "when": "pre",
+-      "why": "A size the list does not send reads \"Not yet evaluated\" in both size slots, never 0, a bare number or a dash (fe.38, fe.39, RR-0542 item 2 a); a size never shows without its option name (RR-0538 item 1). Locked by mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx and trackedScreens.golden.test.ts."
++      "why": "A size the list does not send reads \"Not yet evaluated\" in both size slots, never 0, a bare number or a dash (fe.38, fe.39, RR-0542 item 2 a); a size never shows without its option name (RR-0538 item 1). Locked by mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx and trackedScreens.golden.test.ts. Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): there is one size slot (Max build); \"in both size slots\" above no longer holds. An Option 1 row with no size reads \"Max build Not yet evaluated\" with its Option 1 line."
+     },
+     {
+       "id": "trackedlots_no_legacy_keys",
+@@ -186,7 +185,7 @@
+       "severity": "FAIL",
+       "blocking": true,
+       "when": "post",
+-      "why": "Remove is one DELETE at once with no undo (D-9 a): a 200 shows \"Removed <address>\"; a failure keeps the row and shows \"We couldn't remove <address>. Try again.\" (RR-0536). Locked by mobile/__tests__/trackedPage.behaviour.test.tsx."
++      "why": "Remove is one DELETE at once with no undo (D-9 a): a 200 shows \"Removed <address>\"; a failure keeps the row and shows \"We couldn't remove <address>. Try again.\" (RR-0536). Locked by mobile/__tests__/trackedPage.behaviour.test.tsx. Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): the failure sentence is \"We couldn’t remove <address>. Try again.\" with the curly apostrophe of frame state 6."
+     },
+     {
+       "id": "trackedlots_empty_state",
+@@ -319,7 +318,7 @@
+   ],
+   "limitations": [
+     {
+-      "what": "Max CoA build reads \"Not yet evaluated\" on every row: the report has no CoA size yet (L.5, task-258). The favourite line (MF-55) and the New mark (MF-59) are not drawn.",
++      "what": "Max CoA build reads \"Not yet evaluated\" on every row: the report has no CoA size yet (L.5, task-258). The favourite line (MF-55) and the New mark (MF-59) are not drawn. Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): no box draws a Max CoA build row; maxCoaBuild stays in the contract, always null, and this surface no longer reads it (dropped from inputs.field_whitelist). The favourite line is drawn (MF-106); the New mark (MF-59) is not.",
+       "measured": "src/app/api/parcels/tracked/types.ts — maxCoaBuild: z.null()",
+       "check_id": "trackedlots_empty_size_not_evaluated"
+     },
+diff --git a/src/app/api/parcels/tracked/types.ts b/src/app/api/parcels/tracked/types.ts
+index 90e135347ea355a0cc7a060d9a6c116b88a0b282..4ae0e40b70ad9a9f1cc25735f9baa14075b3fe33 100644
+--- a/src/app/api/parcels/tracked/types.ts
++++ b/src/app/api/parcels/tracked/types.ts
+@@ -7,6 +7,9 @@
+ // id or null; checked against the server's closed list in the route); TrackedLotBodySchema is unchanged. Its 200 body is { parcel_id, favourite }.
+ // Each listed lot gains `favourite` (optional in the type, so a lot without it still parses; the server always sends it). A row may now carry an
+ // option id with no size: the caller's favourite with no stored size (fold 8), never any other option.
++// Dated 2026-12-09 (task-531 C1; RR-0967, operator, verbatim: "A lot with no favorite is option 1"; the sentence above is kept as history): an option
++// id with no size is the favourite or Option 1 (o1, the first option in report order), never any other option. The phone copy
++// (mobile/src/hooks/useTrackedLots.ts) widens in the same commit.
+ import { z } from 'zod';
+ 
+ /** parcels.parcel_id is VARCHAR(20) (migration 011). */
+@@ -24,6 +27,9 @@ export type TrackedFavouriteBody = z.infer<typeof TrackedFavouriteBodySchema>;
+ export const TrackedFavouriteResponseSchema = z.object({ parcel_id: z.string().min(1), favourite: z.string().min(1).nullable() }).strict();
+ export type TrackedFavouriteResponse = z.infer<typeof TrackedFavouriteResponseSchema>;
+ 
++/** task-531 (RR-0967): Option 1's page option id (pageOptionIds()[0]; the phone's TRACKED_OPTION_ONE; pinned equal in parcels-tracked.infra.test.ts T1-O6). */
++const OPTION_ONE_ID = 'o1';
++
+ export const NearbyCoaSchema = z
+   .object({ status: z.enum(['found', 'none', 'not_evaluated']), address: z.string().min(1).nullable(), date: z.string().min(1).nullable() })
+   .strict();
+@@ -40,7 +46,7 @@ export const TrackedLotSchema = z
+   })
+   .strict()
+   .refine((l) => l.maxBuild === null || l.optionId !== null, { message: 'maxBuild is null when optionId is null' })
+-  .refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite, { message: 'an option with no size is the favourite only' })
++  .refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite || l.optionId === OPTION_ONE_ID, { message: 'an option with no size is the favourite or Option 1 only' })
+   .refine((l) => l.optionId !== null || l.optionUnits === null, { message: 'optionUnits is null when optionId is null' });
+ export const TrackedListResponseSchema = z
+   .object({ lots: z.array(TrackedLotSchema), count: z.number().int().nonnegative(), jurisdiction: z.string().min(1).nullable() })
+diff --git a/src/lib/parcels/tracked.ts b/src/lib/parcels/tracked.ts
+index d8895780b0da8a63261dc0649309941a7a3bfe69..8d526a47349abe56a329b01ff1f30fc0555858d7 100644
+--- a/src/lib/parcels/tracked.ts
++++ b/src/lib/parcels/tracked.ts
+@@ -29,6 +29,14 @@
+ // still drawn (any option the lineage does not mark hidden) is the row's option, with its stored size when the report formatter accepts it, else its
+ // id with no size (the row reads Not yet evaluated); a favourite on a later-hidden option falls back to the largest. The favourite is the caller's own
+ // Class B data: it is never put into the shared page response or the stored record.
++// Dated 2026-12-09 (task-531 C1, PLAN-531-v3 section 3; RR-0967, operator, verbatim: "A lot with no favorite is option 1"; the two paragraphs above are
++// kept as history: "the largest shown option ... a tie goes to the earlier option" and "a favourite on a later-hidden option falls back to the largest"
++// are replaced): the row's option is the favourite's pick (favouritePick, unchanged), else Option 1 (OPTION_ONE, the first option in report order, o1;
++// the phone's TRACKED_OPTION_ONE). Option 1 gives its size when it is shown with a computed size the report formatter accepts, else o1 with no size,
++// also when a larger option is shown. With no lineage (switch off, a miss, a stale or gated record, an uncounted lot, a stored read that throws) the row
++// is the favourite when it is a page option without a unit count, else o1, both with no size (noLineagePick). The largest pick is gone. A hearted option
++// that cannot be drawn (hidden on its record, Option 3 with no usable unit count, or no page option) reads Option 1: the plan's reading of RR-0967,
++// derived and not ruled.
+ import { NORMALIZED_APPROVED_DECISIONS, NORMALIZED_FINAL_AND_BINDING_DECISIONS } from '@/lib/classification/lifecycle-phase';
+ import { readCountedParcelRefs, type Queryable } from '@/lib/entitlements';
+ import { logError, logWarn } from '@/lib/logger';
+@@ -125,22 +133,27 @@ const OPTION_SIZES: OptionSize[] = (() => {
+   });
+ })();
+ 
+-const NO_SIZE = { optionId: null, optionUnits: null, maxBuild: null } as const;
+ type Pick = { optionId: string | null; optionUnits: number | null; maxBuild: string | null };
++/** task-531 (RR-0967): Option 1, the first option in report order (pageOptionIds()[0], pinned to be o1 and to equal the phone's TRACKED_OPTION_ONE). */
++const OPTION_ONE: OptionSize = (() => {
++  const first = OPTION_SIZES[0];
++  if (!first) throw new Error('MF-51: the page table has no option');
++  return first;
++})();
+ 
+ const computedValue = (lineage: Lineage, buildingType: string, fieldId: string): number | null => {
+   const f = lineage.fields.find((x) => x.building_type === buildingType && x.field_id === fieldId && x.status === COMPUTED);
+   return f && typeof f.value === 'number' && Number.isFinite(f.value) ? f.value : null;
+ };
+ 
+-/** MF-106 fold 8: the favourite's own pick, or null when there is none or it is hidden (the caller then picks the largest). */
++/** MF-106 fold 8: the favourite's own pick, or null when there is none or it is hidden (the caller then picks Option 1, task-531). */
+ function favouritePick(lineage: Lineage, parcelId: string, favourite: string | null): Pick | null {
+   if (favourite === null || !FAVOURITE_OPTIONS.includes(favourite)) return null;
+   const state = lineage.options[favourite]?.shown_as;
+   if (state === HIDDEN) return null;
+   const o = OPTION_SIZES.find((x) => x.id === favourite);
+   // task-484 round 1 fix (out-code-review-p4#1, dated 2026-12-01): an option whose name carries its unit count (Option 3, "Houseplex ({n} Units)") is
+-  // never drawn by name without a usable count: it gives null, so the caller picks the largest, as for a hidden favourite.
++  // never drawn by name without a usable count: it gives null, so the caller picks Option 1 (task-531; prior: the largest), as for a hidden favourite.
+   const nameOnly: Pick | null = o?.unitsField ? null : { optionId: favourite, optionUnits: null, maxBuild: null };
+   if (!o || state !== SHOWN) return nameOnly; // an option with no stored rows (Options 5 to 8) or not evaluated: the name, no size
+   const m2 = computedValue(lineage, o.building_type, o.sizeField);
+@@ -149,34 +162,28 @@ function favouritePick(lineage: Lineage, parcelId: string, favourite: string | n
+   if (o.unitsField === null) return { optionId: o.id, optionUnits: null, maxBuild: text };
+   const units = computedValue(lineage, o.building_type, o.unitsField);
+   if (units === null || !Number.isInteger(units) || units <= 0) {
+-    logWarn(TAG, 'favourite option has no usable unit count; the row falls back to the largest', { parcel_id: parcelId, option: o.id, units });
++    logWarn(TAG, 'favourite option has no usable unit count; the row falls back to Option 1', { parcel_id: parcelId, option: o.id, units });
+     return nameOnly;
+   }
+   return { optionId: o.id, optionUnits: units, maxBuild: text };
+ }
+ 
+-/** The row's option from one lot's lineage (pure). `null` fields = no shown option with a size, or the picked option's count is not a whole number above zero.
+- *  MF-106: a favourite that is still drawn wins (favouritePick); else the largest. */
++/** The row's option from one lot's lineage (pure). MF-106: a favourite that is still drawn wins (favouritePick); else Option 1 (task-531, RR-0967):
++ *  its size when it is shown with a computed size the report formatter accepts, else o1 with no size, also when a larger option is shown. */
+ export function pickRowOption(lineage: Lineage, parcelId: string, favourite: string | null = null): Pick {
+   const fav = favouritePick(lineage, parcelId, favourite);
+   if (fav !== null) return fav;
+-  let best: { o: OptionSize; m2: number; text: string } | null = null;
+-  for (const o of OPTION_SIZES) {
+-    if (lineage.options[o.id]?.shown_as !== SHOWN) continue;
+-    const m2 = computedValue(lineage, o.building_type, o.sizeField);
+-    if (m2 === null) continue;
+-    const text = formatPageRule(ROW_RULE, m2, SQFT_PER_M2)?.value;
+-    if (!text) continue;
+-    if (best === null || m2 > best.m2) best = { o, m2, text }; // strictly larger: a tie keeps the earlier option
+-  }
+-  if (best === null) return { ...NO_SIZE };
+-  if (best.o.unitsField === null) return { optionId: best.o.id, optionUnits: null, maxBuild: best.text };
+-  const units = computedValue(lineage, best.o.building_type, best.o.unitsField);
+-  if (units === null || !Number.isInteger(units) || units <= 0) {
+-    logWarn(TAG, 'picked option has no usable unit count; row shows no size', { parcel_id: parcelId, option: best.o.id, units });
+-    return { ...NO_SIZE };
+-  }
+-  return { optionId: best.o.id, optionUnits: units, maxBuild: best.text };
++  const noSize: Pick = { optionId: OPTION_ONE.id, optionUnits: null, maxBuild: null };
++  if (lineage.options[OPTION_ONE.id]?.shown_as !== SHOWN || OPTION_ONE.unitsField !== null) return noSize;
++  const m2 = computedValue(lineage, OPTION_ONE.building_type, OPTION_ONE.sizeField);
++  const text = m2 === null ? undefined : formatPageRule(ROW_RULE, m2, SQFT_PER_M2)?.value;
++  return text ? { optionId: OPTION_ONE.id, optionUnits: null, maxBuild: text } : noSize;
++}
++
++/** task-531 (RR-0967): the row with no lineage: the favourite when it is a page option without a unit count, else Option 1; both with no size. */
++export function noLineagePick(favourite: string | null): Pick {
++  const fav = favourite !== null && FAVOURITE_OPTIONS.includes(favourite) && !OPTION_SIZES.find((o) => o.id === favourite)?.unitsField;
++  return { optionId: fav ? favourite : OPTION_ONE.id, optionUnits: null, maxBuild: null };
+ }
+ 
+ /** The nearby approval of one row (the decision date is a DATE: read at noon UTC so the Toronto label is that calendar day). */
+@@ -193,7 +200,7 @@ const favouriteOf = (key: string | null): string | null => (key !== null && FAVO
+ /** One lot's size from its stored record, or no size (a miss, a stale record, or a gated lot). */
+ async function storedSize(db: Queryable, parcelId: string, settingsSha: string, favourite: string | null): Promise<Pick> {
+   const stored = await readStoredRecord(db, parcelId, settingsSha);
+-  if (stored === null || pageForVerdict(stored) === null) return { ...NO_SIZE };
++  if (stored === null || pageForVerdict(stored) === null) return noLineagePick(favourite);
+   return pickRowOption(stored.lineage, parcelId, favourite);
+ }
+ 
+@@ -216,7 +223,7 @@ export async function listTrackedLots(db: Queryable, uid: string, opts: { access
+   const lots: TrackedLot[] = [];
+   for (const r of rows) {
+     const favourite = favouriteOf(r.favourite_scenario_key);
+-    let size: Pick = { ...NO_SIZE };
++    let size: Pick = noLineagePick(favourite);
+     if (MAXBLD_WEB_LIVE && settingsSha !== null && (counted === null || counted.has(r.parcel_id))) {
+       try {
+         size = await storedSize(db, r.parcel_id, settingsSha, favourite);
 diff --git a/src/tests/db/user-tracked-lots.db.test.ts b/src/tests/db/user-tracked-lots.db.test.ts
 index 9f62308f5831ed7bf867ccdcfb02cc935738c94d..3df9cf0fbff04ae8d3ecc8956892be5743c80407 100644
 --- a/src/tests/db/user-tracked-lots.db.test.ts
@@ -19,10 +226,10 @@ index 9f62308f5831ed7bf867ccdcfb02cc935738c94d..3df9cf0fbff04ae8d3ecc8956892be57
        expect(await removeTrackedLot(c, USER, LOT_A)).toBe('absent');
        expect(await count(c, USER)).toBe(2);
 diff --git a/src/tests/parcels-tracked.infra.test.ts b/src/tests/parcels-tracked.infra.test.ts
-index 6be0f961b3e7bcda739283f13df3407156d3289f..1782171358b00eb07c83321e64041e69090a3386 100644
+index 6be0f961b3e7bcda739283f13df3407156d3289f..0e5714299fa8b8c70b8773b45e11e20bba3c7ab7 100644
 --- a/src/tests/parcels-tracked.infra.test.ts
 +++ b/src/tests/parcels-tracked.infra.test.ts
-@@ -9,6 +9,11 @@
+@@ -9,9 +9,15 @@
  //   L  largest pick (RR-0538 "1 A", RR-0542 "Largest option"): the largest shown option with a computed size; a tie goes to the earlier option
  //      in report order; hidden and not-evaluated options are never picked; a houseplex pick sends its stored unit count; a houseplex pick whose
  //      unit count is 0, not computed or absent sends optionId, optionUnits and maxBuild null (fail closed on the name, fe.39, logWarn once).
@@ -33,16 +240,21 @@ index 6be0f961b3e7bcda739283f13df3407156d3289f..1782171358b00eb07c83321e64041e69
 +//      with no size. The E, P, S, F, A, M and R cases below are re-pinned to this rule (the default lot's Option 1 is 2,670 sq ft, its largest 3,229).
  //   S  source C (RR-0543): maxBuild is the stored value through the report's own formatter and factor, the same numbers the lookup route's page
  //      shows; the compute entry is never called by a list load.
- //   E  empty: no stored rows, an out-of-date record, a gated lot, and every lot while the switch is off send the three fields null; with the
-@@ -74,6 +79,7 @@ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+-//   E  empty: no stored rows, an out-of-date record, a gated lot, and every lot while the switch is off send the three fields null; with the
++//   E  empty: no stored rows, an out-of-date record, a gated lot, and every lot while the switch is off send Option 1 with no size (optionId o1,
++//      optionUnits and maxBuild null; task-531, RR-0967; review round 1 fix out-code-review-p3#4, prior: "send the three fields null"); with the
+ //      switch off no stored read is made.
+ //   F  a stored read that throws for one lot of five: that lot sends null with one logError naming it; the answer is 200; the others keep values.
+ //   A  a lot with no address sends address null and stays in the list.
+@@ -74,6 +80,7 @@ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
  import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
  import { GET, POST, DELETE, PATCH } from '@/app/api/parcels/tracked/route';
  import { FAVOURITE_OPTIONS } from '@/lib/parcels/tracked';
-+import * as phoneTracked from '../../mobile/src/lib/trackedLots'; // task-531 T1-O6 (F14): the phone's Option 1 id, read by name so the red run is not a type error
++import { TRACKED_OPTION_ONE } from '../../mobile/src/lib/trackedLots'; // task-531 T1-O6 (F14): the phone's Option 1 id; review round 1 fix out-code-review-p3#1: the named export (the red run is saved, c1-src-red-lines.txt; prior: a namespace import with a double cast)
  import { pageOptions, pageOptionIds, RECORD_SHAPE_SHA, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
  import reportPage from '../../scripts/surfaces/_schema/report-page.json';
  import type { RecordRow } from '@/lib/report-projection/read-stored';
-@@ -259,35 +265,64 @@ describe('V verbs', () => {
+@@ -259,35 +266,64 @@ describe('V verbs', () => {
    });
  });
  
@@ -104,7 +316,7 @@ index 6be0f961b3e7bcda739283f13df3407156d3289f..1782171358b00eb07c83321e64041e69
 -    expect((await one()).optionId).toBe('o1');
 +  it('T1-O6 pageOptionIds()[0] is o1 and equals the phone TRACKED_OPTION_ONE (mobile/src/lib/trackedLots.ts)', () => {
 +    expect(pageOptionIds()[0]).toBe('o1');
-+    expect((phoneTracked as unknown as Record<string, unknown>).TRACKED_OPTION_ONE).toBe(pageOptionIds()[0]);
++    expect(TRACKED_OPTION_ONE).toBe(pageOptionIds()[0]);
    });
 -  it.each([['0', 'computed'], ['4', 'not_evaluated'], [null, 'computed']])('a houseplex pick whose unit count is %s (%s) sends the three fields null and warns once', async (units, unitsStatus) => {
 -    world.lots = [lot(1, { rows: ROWS({ units, unitsStatus }) })];
@@ -125,29 +337,33 @@ index 6be0f961b3e7bcda739283f13df3407156d3289f..1782171358b00eb07c83321e64041e69
      const l = await one();
      // o3 size 300 m2: the page's o3.size.value "3,229" (sq ft) and o3.size.m2 "300 m²" (the formatter pins of customer-report-read.logic.test.ts)
      expect(l.maxBuild).toBe('3,229 sq ft · 300 m²');
-@@ -301,25 +336,26 @@ describe('S source C: the stored page only', () => {
+@@ -301,25 +337,26 @@ describe('S source C: the stored page only', () => {
  
  describe('E empty slots', () => {
    const nulls = (l: Json): unknown[] => [l.optionId, l.optionUnits, l.maxBuild];
+-  it('no stored rows: null, 200', async () => {
 +  const O1 = ['o1', null, null]; // task-531 C1 (RR-0967): no size reads Option 1 with no size; prior pin [null, null, null]
-   it('no stored rows: null, 200', async () => {
++  it('no stored rows: Option 1 with no size, 200', async () => {
      world.lots = [lot(1, { rows: [] })];
      const r = await getList();
      expect(r.status).toBe(200);
 -    expect(nulls(r.data.lots[0]!)).toEqual([null, null, null]);
 +    expect(nulls(r.data.lots[0]!)).toEqual(O1);
    });
-   it('an out-of-date record: null', async () => {
+-  it('an out-of-date record: null', async () => {
++  it('an out-of-date record: Option 1 with no size', async () => {
      world.lots = [lot(1, { rows: ROWS({ extra: { catalogue_sha: 'f'.repeat(64) } }) })];
 -    expect(nulls(await one())).toEqual([null, null, null]);
 +    expect(nulls(await one())).toEqual(O1);
    });
-   it('a gated lot: null', async () => {
+-  it('a gated lot: null', async () => {
++  it('a gated lot: Option 1 with no size', async () => {
      world.lots = [lot(1, { stamp: makeLotStamp({ lot_gate: 'under_min_area' }), rows: [] })];
 -    expect(nulls(await one())).toEqual([null, null, null]);
 +    expect(nulls(await one())).toEqual(O1);
    });
-   it('the switch off: every lot null and no stored read at all', async () => {
+-  it('the switch off: every lot null and no stored read at all', async () => {
++  it('the switch off: every lot Option 1 with no size and no stored read at all', async () => {
      live.on = false;
      world.lots = [lot(1), lot(2)];
      const r = await getList();
@@ -156,7 +372,7 @@ index 6be0f961b3e7bcda739283f13df3407156d3289f..1782171358b00eb07c83321e64041e69
      expect(storedReads()).toBe(0);
    });
  });
-@@ -329,7 +365,7 @@ describe('F one failing lot', () => {
+@@ -329,7 +366,7 @@ describe('F one failing lot', () => {
      world.lots = [1, 2, 3, 4, 5].map((n) => lot(n, n === 3 ? { throwOnRead: true } : {}));
      const r = await getList();
      expect(r.status).toBe(200);
@@ -165,7 +381,7 @@ index 6be0f961b3e7bcda739283f13df3407156d3289f..1782171358b00eb07c83321e64041e69
      expect(logError).toHaveBeenCalledTimes(1);
      expect(JSON.stringify(logError.mock.calls[0])).toContain('P-3');
    });
-@@ -352,7 +388,7 @@ describe('A no address', () => {
+@@ -352,7 +389,7 @@ describe('A no address', () => {
      const l = await one();
      expect(l.address).toBeNull();
      expect(l.parcelId).toBe('P-1');
@@ -174,7 +390,7 @@ index 6be0f961b3e7bcda739283f13df3407156d3289f..1782171358b00eb07c83321e64041e69
    });
  });
  
-@@ -368,7 +404,9 @@ describe('N names lock', () => {
+@@ -368,7 +405,9 @@ describe('N names lock', () => {
      const content = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json'), 'utf8')) as Record<string, unknown>;
      expect(pageOptionIds()).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
      for (const id of pageOptionIds()) expect([id, typeof content[`tracked.option_name_${id}`]]).toEqual([id, 'string']);
@@ -185,7 +401,7 @@ index 6be0f961b3e7bcda739283f13df3407156d3289f..1782171358b00eb07c83321e64041e69
    });
  });
  
-@@ -417,7 +455,7 @@ describe('M the meter', () => {
+@@ -417,7 +456,7 @@ describe('M the meter', () => {
      world.lots = [lot(1), lot(2)];
      world.counted = ['P-1'];
      const r = await getList();
@@ -194,7 +410,7 @@ index 6be0f961b3e7bcda739283f13df3407156d3289f..1782171358b00eb07c83321e64041e69
      expect(storedReads()).toBe(1);
    });
    it('a lot counted only in an earlier window (not in this window) sends null, no stored read', async () => {
-@@ -490,7 +528,7 @@ describe('R ST.P1 trigger 2: the track POST makes the record current (task-265,
+@@ -490,7 +529,7 @@ describe('R ST.P1 trigger 2: the track POST makes the record current (task-265,
    it('a lot with only long-form rows reads Not yet evaluated: no size (card 3\'s own empty slot)', async () => {
      world.lots = [lot(1, { longFormOnly: true })];
      const l = await one();
@@ -203,7 +419,7 @@ index 6be0f961b3e7bcda739283f13df3407156d3289f..1782171358b00eb07c83321e64041e69
    });
  });
  
-@@ -591,8 +629,8 @@ describe('H MF-106 the heart write path: PATCH { parcel_id, favourite } (task-48
+@@ -591,8 +630,8 @@ describe('H MF-106 the heart write path: PATCH { parcel_id, favourite } (task-48
  
  describe('L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542)', () => {
    const pick = (l: Json): unknown[] => [l.favourite, l.optionId, l.optionUnits, l.maxBuild];
@@ -214,7 +430,7 @@ index 6be0f961b3e7bcda739283f13df3407156d3289f..1782171358b00eb07c83321e64041e69
    });
    it('a favourite still drawn is the row option with its stored size, even when another option is larger', async () => {
      world.lots = [lot(1, { favourite: 'o1' })];
-@@ -609,32 +647,29 @@ describe('L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542)', ()
+@@ -609,32 +648,29 @@ describe('L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542)', ()
    // task-484 round 1 fix (out-code-review-p4#1, grounder Cedar-Rule-H9; dated 2026-12-01; prior case "sends its id and no size" replaced): the Option 3
    // name carries its unit count ("Houseplex ({n} Units)"), so a houseplex favourite with no usable count, no stored size, or not shown is never drawn by
    // name; it falls back to the largest, as a hidden favourite does (fold 8). With units 0 the largest is the houseplex itself, so the row has no option.
@@ -256,7 +472,7 @@ index 6be0f961b3e7bcda739283f13df3407156d3289f..1782171358b00eb07c83321e64041e69
    });
    it('a PATCH then a GET: the row shows the written favourite', async () => {
      tracked.add('P-1');
-@@ -645,8 +680,8 @@ describe('L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542)', ()
+@@ -645,8 +681,8 @@ describe('L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542)', ()
  });
  
  describe('P a pre-widening record is never served (fold 8)', () => {

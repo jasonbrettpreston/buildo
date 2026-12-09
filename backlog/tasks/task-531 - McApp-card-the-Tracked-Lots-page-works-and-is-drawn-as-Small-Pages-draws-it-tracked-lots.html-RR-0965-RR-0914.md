@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone531'
 created_date: '2026-12-08T22:40:00Z'
-updated_date: '2026-12-09T02:01:00Z'
+updated_date: '2026-12-09T03:20:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -305,6 +305,8 @@ regression#4 MED folded no frame state draws
 2026-12-09 output review round 1 (lane mcphone531): after STATION PASS 61706ee86, the code-review lens on the whole range (31 files, 214,254 characters) in three parts at the default bound, nothing exempt, by this card's one size decision (MORNING-DECISIONS.md:5211, orchestrator log on RR-0968 and the RR-0947 precedent); context docs/reports/reviews/task-531/context-r3.md; inputs p1 98,169, p2 98,306, p3 20,782. 11 findings (LOW 10, NIT 1) in docs/reports/lanes/2026-12-09/mcphone531/FINDINGS.md, untriaged. Grounder owed (a separate grounder, not this lane).
 
 2026-12-09 review round 1 fixes (lane mcphone531): the separate output grounder Sonnet-Rule-OG531 confirmed 5 of 11 (6 rejected). Fixed by its fix lines: out-code-review-p1#4 (the mount test's GET and loading checks split, each with its own twin; the loading twin runs against the drawn list), out-code-review-p3#1 (the named TRACKED_OPTION_ONE import, no double cast; the o1 literal guard kept), out-code-review-p3#4 (the E header and four case titles say Option 1 with no size; the pins unchanged), out-code-review-p2#3 (the full stop before the dated note in item_archetype: written in census/mobile-product.json, the source, and the descriptor emitted from it; the grounder's line named the descriptor first and the census as regenerated, the generator runs the other way), with the eight goldens, the slice and the registry regenerated for the descriptor fingerprint. out-code-review-p2#1 (NIT) is piled as the grounder's fold says. The round 1 grounder file was saved by save-report (sha256 94c279028f3a before and after) and, because a round 2 follows (the fix moves a descriptor, not tests only), is kept outside the lane folder as ~/Buildo-scratch/lanes-20261209/mcphone531/GROUNDER-r1.md.
+
+2026-12-09 output review round 2 (lane mcphone531): after STATION PASS cd593cd1e, the code-review lens on the whole range (31 files, 215,597 characters) in three parts at the default bound, nothing exempt; context docs/reports/reviews/task-531/context-r4.md; inputs p1 79,814, p2 94,511, p3 44,275; every review file re-made under the same names. 13 lines in docs/reports/lanes/2026-12-09/mcphone531/FINDINGS.md (LOW 6, NIT 6, and p1#1 a lens line marked BUG severity=<none> that names no defect), untriaged. Grounder owed (a separate round 2 grounder, not this lane). The close also waits on O1 to O3.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

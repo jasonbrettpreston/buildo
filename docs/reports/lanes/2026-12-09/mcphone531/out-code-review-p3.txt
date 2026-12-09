@@ -1,22 +1,19 @@
-◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T01:49:33.882Z file_sha256=c9f0d6a0d8c945655b7ea28bc9956e3fa55d84b21b86df492eaf316f2b572f92 prompt_sha256=9b4610e34e8ca3458497814e878e59b5e505c415562ee9192dd022229b8b1254
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T03:16:42.874Z file_sha256=0601604dfa88554fbbe23c10afc63cd7e89b303d747ec3edfe4fa97516e46923 prompt_sha256=c69a63f99354221a1b81d51d82ad586b40942f8dfa838a6956134d22edf2e701
 🔍 Lens review of docs/reports/lanes/2026-12-09/mcphone531/in-out-code-review-p3.txt (model: deepseek-reasoner)
 
-DEFER severity=LOW — src/tests/parcels-tracked.infra.test.ts "expect((phoneTracked as unknown as Record<string, unknown>).TRACKED_OPTION_ONE).toBe(pageOptionIds()[0]);" — the double `as unknown as` cast defeats the compile-time check on the phone export, so a rename or removal of TRACKED_OPTION_ONE still compiles and the failure surfaces as an opaque `undefined` mismatch instead of a missing export — assert the named export directly now that the C1 red run is recorded, keeping `expect(pageOptionIds()[0]).toBe('o1')` as the literal guard.
-
-DEFER severity=LOW — src/tests/parcels-tracked.infra.test.ts "import * as phoneTracked from '../../mobile/src/lib/trackedLots';" — every neighbour in this file imports through the alias ("import { FAVOURITE_OPTIONS } from '@/lib/parcels/tracked';"), so this is the only cross-root relative import, and it binds a root server test to the phone tree's path — re-export the id from a server-side module already imported here, or pin the literal 'o1' with a comment naming trackedLots.ts.
-
-DEFER severity=LOW — src/tests/parcels-tracked.infra.test.ts "world.lots = [lot(1, { favourite: 'o3' })];
-    expect(pick(await one())).toEqual(['o1', null, null]);" — T1-O4 turns the live switch off and never turns it back on, while T1-O3 restores it ("live.on = true;") a few lines earlier, so one of the two is wrong: either O4 leaks the off state into T1-O5 and T1-O7 (which both expect O1_SIZE and one logWarn), or O3's restore is dead because a per-test reset exists — make the two cases symmetric and drop the redundant restore if a reset exists.
-
-DEFER severity=LOW — src/tests/parcels-tracked.infra.test.ts "//   E  empty: no stored rows, an out-of-date record, a gated lot, and every lot while the switch is off send the three fields null;" — the E header paragraph and the case titles ("it('no stored rows: null, 200'", "it('an out-of-date record: null'", "it('a gated lot: null'") still state the old all-null pin while the diff re-pins them to O1, so the test now documents behaviour it no longer asserts — update the E paragraph and the four titles to "Option 1 with no size".
-
-REJECT — src/tests/parcels-tracked.infra.test.ts "//   L  largest pick (RR-0538 "1 A", RR-0542 "Largest option"): the largest shown option with a computed size;" — the L paragraph describes a pick the diff deletes, which reads as dead documentation — the added O line states it is kept as history and the describe is replaced, so it is deliberate and not dead code.
-
 VERDICT: PASS on code correctness
-Top 3 defects (if FAIL):
-- none (no CRIT or HIGH finding; the four findings are LOW and safe to defer)
+
+DEFER severity=LOW — src/lib/parcels/tracked.ts "if (lineage.options[OPTION_ONE.id]?.shown_as !== SHOWN || OPTION_ONE.unitsField !== null) return noSize;" — the `OPTION_ONE.unitsField !== null` arm is unreachable for o1 (Detached House, no unit count) and is asymmetric with favouritePick: if Option 1 ever gained a unit count it would silently drop the size instead of computing units — fix: compute units for Option 1 as favouritePick does, or delete the arm and note it, since for the committed table it only reduces to the `shown_as !== SHOWN` check.
+
+DEFER severity=LOW — src/lib/parcels/tracked.ts "const fav = favourite !== null && FAVOURITE_OPTIONS.includes(favourite) && !OPTION_SIZES.find((o) => o.id === favourite)?.unitsField;" — the "page option" test here is unit-field truthiness, not OPTION_SIZES membership, so a FAVOURITE_OPTIONS member absent from OPTION_SIZES would be emitted as optionId (contradicting the function comment) and would still pass the schema via `l.optionId === l.favourite` — fix: `const opt = OPTION_SIZES.find((o) => o.id === favourite); return { optionId: opt !== undefined && opt.unitsField === null ? favourite : OPTION_ONE.id, optionUnits: null, maxBuild: null };`.
+
+REJECT — src/app/api/parcels/tracked/types.ts "const OPTION_ONE_ID = 'o1';" — looks like a duplicated magic literal that can drift from tracked.ts's `OPTION_ONE = OPTION_SIZES[0]`, so the schema could reject the server's own response — it is correct now because T1-O6 pins `expect(pageOptionIds()[0]).toBe('o1')`, which fails before release on any page reorder that would break the coupling.
+
+REJECT — src/lib/parcels/tracked.ts "const noSize: Pick = { optionId: OPTION_ONE.id, optionUnits: null, maxBuild: null };" — looks like it forces an option id onto every lot even when the report has no size (a contract change from all-null) — it is correct: AC3/AC4 require Option 1 to be drawn with "Not yet evaluated", and the widened refine (`l.optionId === OPTION_ONE_ID`) admits exactly this shape, so the response validates.
+
+Top 3 defects (if FAIL): none, no blocking correctness, typing, error-handling or dead-code defect found in the pasted chunk.
 
 ---
-⏱  39711ms (39.7s)
-📊 Tokens — total: 20222, input: 12538, output: 7684, reasoning: 6979
+⏱  117995ms (118.0s)
+📊 Tokens — total: 46562, input: 19914, output: 26648, reasoning: 26054
