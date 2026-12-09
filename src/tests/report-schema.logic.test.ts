@@ -297,10 +297,13 @@ describe('E-GAP the Report gaps by section table', () => {
   // entries); prior pin: 125 gaps, 74 with a task, 51 NO TASK, 6 retirements, 23 not a gap over 154 rows.
   // task-521 (MF-126 C1, dated 2026-12-08): the summary owed entries RR.2 (This lot box) and OS.1 (Phone options sheet) are closed (2 rows); prior pin: 119 gaps,
   // 68 with a task, 51 NO TASK, 6 retirements, 23 not a gap over 148 rows.
-  it('the schema page holds the section, its count line and 146 rows; the face Sides rows read task-520 and no row reads task-518, task-519 or task-521', () => {
+  // task-535 (MF-132, dated 2026-12-09; RR-0997, RR-1000 items 3 and 4, RR-1001 items 1 to 6, RR-1005, RR-1007): tags only, 103 tags retagged to open owners or
+  // NO TASK with the ruling; prior pin: 117 gaps, 66 with a task, 51 NO TASK, 6 retirements, 23 not a gap over 146 rows. The o1 and o2 Size sheet notes rows moved
+  // under RR-1007 item 1 to task-132 (prior: NO TASK (no stored field holds the floor-area limit sentence)). No Task cell names a dead, finished or merged-away card.
+  it('the schema page holds the section, its count line and 146 rows; the face Sides rows read task-520, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card', () => {
     const text = page();
     expect(text).toContain('## Report gaps by section');
-    expect(text).toContain('117 gaps, 66 with a task, 51 NO TASK, 6 task-132 retirements and 23 not a gap, over 146 rows.');
+    expect(text).toContain('118 gaps, 94 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 146 rows.');
     const rows = gapRows(text);
     expect(rows).toHaveLength(146);
     expect(rows.filter((r) => r.includes('task-521') || r.includes('| This lot box |') || r.includes('| Phone options sheet |'))).toEqual([]);
@@ -308,7 +311,10 @@ describe('E-GAP the Report gaps by section table', () => {
     expect(rows.filter((r) => /^\| o[12] \| Sides \|/.test(r))).toEqual([expect.stringMatching(/\| task-520 \|$/), expect.stringMatching(/\| task-520 \|$/)]);
     expect(rows.filter((r) => r.includes('| Neighbourhood |') || r.includes('| City lot record |') || r.includes('| G4 copyright |'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-518'))).toEqual([]);
-    expect(rows.filter((r) => /^\| o[12] \| Size sheet notes \|/.test(r))).toEqual([expect.stringMatching(/\| NO TASK \(no stored field holds the floor-area limit sentence\) \|$/), expect.stringMatching(/\| NO TASK \(no stored field holds the floor-area limit sentence\) \|$/)]);
+    expect(rows.filter((r) => /^\| o[12] \| Size sheet notes \|/.test(r))).toEqual([expect.stringMatching(/\| task-132 \|$/), expect.stringMatching(/\| task-132 \|$/)]);
+    const taskCell = (r: string): string => /\| ([^|]*) \|$/.exec(r)?.[1] ?? '';
+    expect(rows.map(taskCell).filter((c) => c === '')).toEqual([]);
+    expect(rows.map(taskCell).filter((c) => /\btask-(187|216|502|78|137|289|188)\b/.test(c) || c.includes('data: task-214'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-522'))).toEqual([]);
   });
   it('an untagged waiting part makes render throw a named error', () => {

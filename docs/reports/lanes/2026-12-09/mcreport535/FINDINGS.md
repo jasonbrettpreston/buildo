@@ -1,0 +1,5 @@
+# FINDINGS task-535 output review round 1 (code-review lens, one part; untriaged, the separate grounder rules first, RR-0359)
+
+Ruled: out-code-review-p1.txt sha256:69f8e7bba66b findings:2
+out-code-review-p1#1	DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts:174 "const f = fs.readdirSync(dir).find((n) => n.startsWith(`${id} - `));" — a missing backlog/tasks dir or an unreadable card file makes the whole suite throw a raw ENOENT/EACCES with no card name, so TG3 fails without naming the card — wrap the readdirSync/readFileSync in try/catch and return a distinct "unreadable card file" kind that carries the id in the message
+out-code-review-p1#2	DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts:176 "const labels = /^labels:\n((?:[ \t]+- .*\n?)*)/m.exec(front)?.[1] ?? '';" — the dead-label parser only matches indented block list items, so a card written with a zero-indent list or inline `labels: [LANE-REPORT, dead]` is silently treated as not dead and TG3 passes a dead owner — also test the inline flow form and allow `- dead` at column 0
