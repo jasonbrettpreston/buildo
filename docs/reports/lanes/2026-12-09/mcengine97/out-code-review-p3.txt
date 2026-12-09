@@ -1,28 +1,24 @@
-◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
 Size bound: 170000 (RR-1021)
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T16:40:13.002Z file_sha256=f5f8bf83a9bc364c3eeb151fbc1744b08eb8b6da826973353aebdca351e54e7b prompt_sha256=c67075d6e8db5d1796e93d7f410a9a02ccffca99a19d48781967652d84b48aeb
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T17:10:49.451Z file_sha256=6b37137a857259f0e23f0f3e268339dfc057c854dabedfe4d00a2986ad97094f prompt_sha256=25d08d721b74717c53d6bbdf19dd903f663d22e0027dca6875027f9b44f627f4
 🔍 Lens review of docs/reports/lanes/2026-12-09/mcengine97/in-out-code-review-p3.txt (model: deepseek-reasoner)
 
-[deepseek-review] deepseek-reasoner working… reasoning 13324 chars, answer 0 chars, 15s
-[deepseek-review] deepseek-reasoner working… reasoning 26967 chars, answer 0 chars, 30s
-[deepseek-review] deepseek-reasoner working… reasoning 40513 chars, answer 0 chars, 45s
-[deepseek-review] deepseek-reasoner working… reasoning 53394 chars, answer 0 chars, 60s
-[deepseek-review] deepseek-reasoner working… reasoning 65762 chars, answer 0 chars, 75s
-[deepseek-review] deepseek-reasoner working… reasoning 78621 chars, answer 0 chars, 90s
-[deepseek-review] deepseek-reasoner working… reasoning 90855 chars, answer 0 chars, 105s
-[deepseek-review] deepseek-reasoner working… reasoning 101286 chars, answer 2064 chars, 120s
-DEFER severity=<MED> — scripts/lib/compute/compute-maxbld-scenarios.js "const u = fieldsOf(R.units_row.type).get(R.units_row.field);" — units_max is read from perType['detached_houseplex'], but perType is filled as the building-type loop advances, so if a renovation type is processed before detached_houseplex the lookup yields undefined and units_max silently becomes not_evaluated (while the envelope lookup above throws), so env_units_max degrades without any signal — order renovation types after their source types or throw when the units source row is absent, mirroring the envelope guard.
-DEFER severity=<MED> — src/lib/db/generated/schema.ts "foreignColumns: [users.id]," — the hand-written FK points at `users`, while relations.ts "references: [usersInAuth.id]," points the same entered_by/reverted_by relation at `usersInAuth`; if these are not the identical auth.users object the generated relation and the schema FK disagree and joins resolve to the wrong table — use one symbol for both the FK and the relation and diff against db:generate at J6.
-DEFER severity=<LOW> — scripts/lib/compute/compute-maxbld-scenarios.js "!renovation.renovationApplies(source, bt.id)) return {};" — renovationOf tests renovationApplies against the raw `source` while buildParcelRows tests "if (!renovation.renovationApplies(p, bt.id)) continue;" against the parcelInput; if the predicate ever reads a field present on one shape and not the other the two decisions diverge (facts computed then skipped, or rows emitted with no facts) — confirm the predicate reads only owner_input/id, or pass the same object to both.
-DEFER severity=<LOW> — scripts/lib/compute/compute-maxbld-scenarios.js "if (envelope.status === undefined || (envelope.status === CLOSED_STATUSES[0] && r.status !== CLOSED_STATUSES[0])) Object.assign(envelope, { status: r.status, reason: r.reason });" — the doc says the envelope carries "the status and reason of its G row", but when F_m2 is non-computed and G_m2 is computed the loop keeps F's status and the gRow override never fires, so the stated G-row reason is not what is stored; if no downstream reader consumes envelope.status/reason this whole block is dead — take the status/reason unconditionally from gRow, or delete the block if it is unused.
-DEFER severity=<LOW> — scripts/lib/compute/maxbld/renovation.js "[N.has_basement]: owner.basement === W.basement.none ? 0 : 1," — an unanswered basement (owner.basement undefined) defaults to has_basement = 1, so a lot with no basement entry silently counts as having a basement; confirm basement is enforced by missingFields/renovationApplies so the default is unreachable, else treat undefined as unknown.
-DEFER severity=<LOW> — scripts/lib/compute/compute-maxbld-scenarios.js "typeof r.entered_lot_area_m2 === typeof 0 ? r.entered_lot_area_m2 : p.lot_size_sqm" — the typeof check accepts NaN (typeof NaN is 'number'), so a NaN entered_lot_area_m2 would replace the City area with NaN through the geometry; gate with Number.isFinite instead.
-
+[deepseek-review] deepseek-reasoner working… reasoning 12793 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 25500 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 37918 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 50179 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 62161 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 74332 chars, answer 0 chars, 90s
+```
+DEFER severity=MED — scripts/lib/compute/compute-maxbld-scenarios.js "if (gRow.status !== CLOSED_STATUSES[0]) Object.assign(envelope, { status: gRow.status, reason: gRow.reason });" — nothing in the diff reads envelope.status or envelope.reason: renovationInputs takes env only as the F_m2/G_m2/S_storeys facts and the refusal comes from renovationResults' own output, so this bookkeeping (and the same Object.assign in the envelope_rows loop) is dead and the G row's reason never reaches the written rows — return the refusal from the G row explicitly, or drop the assignments.
+DEFER severity=LOW — scripts/lib/compute/compute-maxbld-scenarios.js "geometry: { frontage_m: p.frontage_m, depth_m: p.depth_m, lot_size_sqm: typeof r.entered_lot_area_m2 === typeof 0 ? r.entered_lot_area_m2 : p.lot_size_sqm, is_corner_lot: p.is_corner_lot, is_through_lot: p.is_through_lot }" — the typeof trick accepts NaN/Infinity and silently rejects a numeric string, so a bad entered area either poisons geometry or is ignored — use Number.isFinite(x) with an explicit check and let the caller throw, as read-stored already does for a non-finite active area.
+DEFER severity=LOW — scripts/lib/compute/maxbld/renovation.js "const row = out[R.rows[i]] || {};" — a missing key row silently degrades to a refusal with status undefined, reason undefined and flags [], which writes an out-of-vocabulary status instead of failing closed — throw on a missing key row the way renovationOf throws on a missing envelope row.
+DEFER severity=LOW — migrations/342_parcel_owner_inputs.sql "CREATE INDEX idx_parcel_owner_inputs_entered_by ON parcel_owner_inputs (entered_by) WHERE entered_by IS NOT NULL;" — reverted_by is the same auth.users FK with ON DELETE SET NULL but gets no index, so the offboarding per-user delete scans the table to null it — add a matching partial index on reverted_by.
+DEFER severity=LOW — scripts/lib/compute/maxbld/renovation.js "[N.zone_r]: (inp.lot || {}).zone_class === W.zone.r ? 1 : 0" and "[N.units_max]: isNum(inp.units_max) ? inp.units_max : { not_evaluated: W.reason.units_max_not_stored }" — the seed diff adds only words.switch_state to building-types.json; if words.zone.r or words.reason.units_max_not_stored are absent, W.reason/W.zone is undefined and renovationInputs throws a TypeError on every renovation lot (cannot see the words block, grounder to confirm).
+DEFER severity=LOW — scripts/lib/compute/compute-maxbld-scenarios.js "const fieldsOf = (type) => new Map(toList(perType[type] && perType[type].rows).map((r) => [r.field_id, r]));" with "if (!r) throw new Error(`compute_maxbld_scenarios: parcel ${source.parcel_id} has no ${field} row for its renovation envelope`);" — renovationOf reads the envelope rows out of perType, which the same loop fills in building-types row order, so a renovation type visited before detached_house/detached_houseplex throws for every lot with owner input; nothing in the diff orders the loop (cannot see the seeds rows order) — order the envelope types first, or read those rows from the stored lookup rather than perType.
 VERDICT: PASS on code correctness
-
-Top 3 defects (if FAIL):
-- none confirmed; the items above are latent risks in perType ordering, the auth.users FK symbol mismatch, and the envelope status/reason aggregation.
+```
 
 ---
-⏱  121279ms (121.3s)
-📊 Tokens — total: 80364, input: 53361, output: 27003, reasoning: 26215
+⏱  93922ms (93.9s)
+📊 Tokens — total: 73177, input: 52571, output: 20606, reasoning: 19785

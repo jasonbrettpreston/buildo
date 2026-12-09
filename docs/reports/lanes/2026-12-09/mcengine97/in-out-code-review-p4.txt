@@ -1,10 +1,65 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:b86586d910e6313abf5a83d5c46c7e1092cd8a91b5e91cb240b6cc2f0adcb3f5 part 1 of 1 chunk 4 of 4
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/lib/parcels/report-compute.ts","src/lib/report-projection/project.ts","src/lib/report-projection/read-stored.ts","src/tests/customer-report-compute.logic.test.ts","src/tests/customer-report-read.logic.test.ts","src/tests/db/parcel-owner-inputs.db.test.ts","src/tests/factories.ts","src/tests/migration-342-parcel-owner-inputs.infra.test.ts","src/tests/parcels-tracked.infra.test.ts","src/tests/report-compute-owner-input.logic.test.ts","src/tests/report-compute-phases.logic.test.ts","src/tests/report-record.infra.test.ts","src/tests/report-record.logic.test.ts","src/tests/src-sql-ledger.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts","supabase/tests/rls_class_b.test.sql"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:7fa1ad8da357d4427e667ea513c60b03e91d98e39f6d73fb8310b7a0a799b005 part 1 of 1 chunk 4 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/lib/db/generated/schema.ts","src/lib/parcels/report-compute.ts","src/lib/report-projection/project.ts","src/lib/report-projection/read-stored.ts","src/tests/customer-report-compute.logic.test.ts","src/tests/customer-report-read.logic.test.ts","src/tests/db/parcel-owner-inputs.db.test.ts","src/tests/factories.ts","src/tests/migration-342-parcel-owner-inputs.infra.test.ts","src/tests/parcels-tracked.infra.test.ts","src/tests/report-compute-owner-input.logic.test.ts","src/tests/report-compute-phases.logic.test.ts","src/tests/report-record.infra.test.ts","src/tests/report-record.logic.test.ts","src/tests/src-sql-ledger.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts","supabase/tests/rls_class_b.test.sql"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/lib/db/generated/schema.ts b/src/lib/db/generated/schema.ts
+index 308c3da53700249d0b373c3fc718bc35c8de8697..b382b5adaa60a987b7ebdc8c84c3fd647527604f 100644
+--- a/src/lib/db/generated/schema.ts
++++ b/src/lib/db/generated/schema.ts
+@@ -1102,6 +1102,50 @@ export const mediaAssets = pgTable("media_assets", {
+ 	check("media_assets_rule_report_only", sql`(kind = 'report_image'::text) OR (rule IS NULL)`),
+ ]);
+ 
++// task-97 (MB-42, migration 342, PLAN-97-v4 section 5): hand-written in the introspect form of the 335 and 341 blocks (bd4cfbad8, b8ccecc2a); the lane runs no
++// database. J6 (task-100) runs npm run db:generate on the test stack and diffs this block (a mismatch is a fix commit on the lane before the close).
++export const parcelOwnerInputs = pgTable("parcel_owner_inputs", {
++	id: bigserial({ mode: "bigint" }).primaryKey().notNull(),
++	parcelId: integer("parcel_id").notNull(),
++	inputKey: text("input_key").notNull(),
++	valueNum: numeric("value_num", { precision: 12, scale:  2 }),
++	valueWord: text("value_word"),
++	source: text().default('user').notNull(),
++	enteredAt: timestamp("entered_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
++	enteredBy: uuid("entered_by"),
++	status: text().default('active').notNull(),
++	revertedAt: timestamp("reverted_at", { withTimezone: true, mode: 'string' }),
++	revertedBy: uuid("reverted_by"),
++}, (table) => [
++	index("idx_parcel_owner_inputs_entered_by").using("btree", table.enteredBy.asc().nullsLast().op("uuid_ops")).where(sql`(entered_by IS NOT NULL)`),
++	index("idx_parcel_owner_inputs_history").using("btree", table.parcelId.asc().nullsLast().op("int4_ops"), table.inputKey.asc().nullsLast().op("text_ops"), table.enteredAt.desc().nullsFirst().op("timestamptz_ops")),
++	uniqueIndex("uq_parcel_owner_inputs_active").using("btree", table.parcelId.asc().nullsLast().op("int4_ops"), table.inputKey.asc().nullsLast().op("text_ops")).where(sql`(status = 'active'::text)`),
++	foreignKey({
++			columns: [table.parcelId],
++			foreignColumns: [parcels.id],
++			name: "parcel_owner_inputs_parcel_id_fkey"
++		}),
++	foreignKey({
++			columns: [table.enteredBy],
++			foreignColumns: [users.id],
++			name: "parcel_owner_inputs_entered_by_fkey"
++		}).onDelete("set null"),
++	foreignKey({
++			columns: [table.revertedBy],
++			foreignColumns: [users.id],
++			name: "parcel_owner_inputs_reverted_by_fkey"
++		}).onDelete("set null"),
++	check("chk_parcel_owner_inputs_basement", sql`(input_key <> 'basement'::text) OR ((value_word IS NOT NULL) AND (value_word = ANY (ARRAY['none'::text, 'unfinished'::text, 'finished'::text])) AND (value_num IS NULL))`),
++	check("chk_parcel_owner_inputs_empty_lot", sql`(input_key <> 'empty_lot'::text) OR ((value_word IS NOT NULL) AND (value_word = ANY (ARRAY['yes'::text, 'no'::text])) AND (value_num IS NULL))`),
++	check("chk_parcel_owner_inputs_footprint_m2", sql`(input_key <> 'footprint_m2'::text) OR ((value_num IS NOT NULL) AND (value_num > (0)::numeric) AND (value_word IS NULL))`),
++	check("chk_parcel_owner_inputs_key", sql`input_key = ANY (ARRAY['footprint_m2'::text, 'storeys'::text, 'basement'::text, 'empty_lot'::text, 'lawfully_existing_status'::text])`),
++	check("chk_parcel_owner_inputs_lawfully_existing_status", sql`(input_key <> 'lawfully_existing_status'::text) OR ((value_word IS NOT NULL) AND (value_word = ANY (ARRAY['yes'::text, 'no'::text])) AND (value_num IS NULL))`),
++	check("chk_parcel_owner_inputs_reverted", sql`(status = 'reverted'::text) = (reverted_at IS NOT NULL)`),
++	check("chk_parcel_owner_inputs_source", sql`source = 'user'::text`),
++	check("chk_parcel_owner_inputs_status", sql`status = ANY (ARRAY['active'::text, 'reverted'::text])`),
++	check("chk_parcel_owner_inputs_storeys", sql`(input_key <> 'storeys'::text) OR ((value_num IS NOT NULL) AND (value_num > (0)::numeric) AND ((value_num * (2)::numeric) = trunc((value_num * (2)::numeric))) AND (value_word IS NULL))`),
++]);
++
+ export const parcelsCohortBak20261019T1212Z = pgTable("parcels_cohort_bak_20261019t1212z", {
+ 	id: integer().primaryKey().notNull(),
+ 	ravineDatasetVersionWhenEnriched: text("ravine_dataset_version_when_enriched"),
 diff --git a/src/lib/parcels/report-compute.ts b/src/lib/parcels/report-compute.ts
-index 400d37424edb4b75a03e8d1e85128415c1a5b4a1..d09b460b4d9d95b5d176070fb744803d5f7e470a 100644
+index 400d37424edb4b75a03e8d1e85128415c1a5b4a1..15b0c68e40f5ca02f4c0fe2cce4c6481537cc4f8 100644
 --- a/src/lib/parcels/report-compute.ts
 +++ b/src/lib/parcels/report-compute.ts
 @@ -23,12 +23,19 @@
@@ -48,7 +103,7 @@ index 400d37424edb4b75a03e8d1e85128415c1a5b4a1..d09b460b4d9d95b5d176070fb744803d
    const tConfig = Date.now();
    const core = await import('../../../scripts/lib/compute/compute-maxbld-scenarios.js');
    const configReader = await import('../../../scripts/lib/step/config.js');
-@@ -119,8 +130,22 @@ export async function computeLot(parcelRef: string): Promise<ComputedLot | null>
+@@ -119,8 +130,24 @@ export async function computeLot(parcelRef: string): Promise<ComputedLot | null>
    const row = (await pool.query<Json>(plan.batch_sql, [lot.id - 1, 1])).rows[0];
    if (!row || Number(row.id) !== lot.id || !row.parcel || !row.lot) return null; // no batch row, another lot, no parcels row, or no Layer 2 stamp: a miss
  
@@ -64,6 +119,8 @@ index 400d37424edb4b75a03e8d1e85128415c1a5b4a1..d09b460b4d9d95b5d176070fb744803d
 -  const out = materializeRows([row], { config, lookups });
 +  const out = materializeRows([request], { config, lookups });
 +  if (inputs.owner_input !== null) {
++    // task-97 review round 1 (p4#1, grounder Sonnet-Rule-O97): no census counts at all is a contract drift, not a zero: fail closed
++    if (out.matched === undefined || out.matched === null) throw new Error('report-compute: the one-lot run with owner input failed closed: the core output has no census counts');
 +    for (const k of CENSUS_CLOSE) {
 +      const n = Number(out.matched?.[k] ?? 0);
 +      if (n !== 0) throw new Error(`report-compute: the one-lot run with owner input failed closed on the census count ${k} = ${n}`);
@@ -87,7 +144,7 @@ index 27ba1f14d1d3c97bc8540c3ca16478288efa4c47..081656e5d05355c10a876fbc707ead88
  
  /**
 diff --git a/src/lib/report-projection/read-stored.ts b/src/lib/report-projection/read-stored.ts
-index fa126a6f859eeb8846f14aecfaf7cc8434d98b54..a082250c9c36098edd3ea29074fcb5a5409bca63 100644
+index fa126a6f859eeb8846f14aecfaf7cc8434d98b54..70bd4f06244a2b6a4e3ce950bf7dc54ef1b1d9a2 100644
 --- a/src/lib/report-projection/read-stored.ts
 +++ b/src/lib/report-projection/read-stored.ts
 @@ -83,11 +83,23 @@ const ROWS_SQL = `SELECT building_type, field_id, increment, status, value, unit
@@ -117,7 +174,7 @@ index fa126a6f859eeb8846f14aecfaf7cc8434d98b54..a082250c9c36098edd3ea29074fcb5a5
  
  /** task-506: the seven neighbour settings ($2), the DB date (ISO) and the centroid of the lot whose parcels.id is $1 (null when none): always one row. */
  const REACH_SQL = `SELECT to_char(CURRENT_DATE, 'YYYY-MM-DD') AS today,
-@@ -149,16 +161,60 @@ export interface RecordRow {
+@@ -149,16 +161,69 @@ export interface RecordRow {
    fields: RecordEntry[];
    content_sha: string;
  }
@@ -144,14 +201,21 @@ index fa126a6f859eeb8846f14aecfaf7cc8434d98b54..a082250c9c36098edd3ea29074fcb5a5
 +const OWNER_KEYS: Record<keyof OwnerInput, (text: string, key: string) => OwnerInput[keyof OwnerInput]> = {
 +  footprint_m2: (t, k) => numberOf(t, k),
 +  storeys: (t, k) => numberOf(t, k),
-+  basement: (t) => t as OwnerInput['basement'],
++  basement: (t, k) => wordOf(t, k, BASEMENT_WORDS),
 +  empty_lot: (t, k) => {
 +    if (t === 'yes') return true;
 +    if (t === 'no') return false;
 +    throw new Error(`read-stored: the owner input ${k} is not yes or no`);
 +  },
-+  lawfully_existing_status: (t) => t as OwnerInput['lawfully_existing_status'],
++  lawfully_existing_status: (t, k) => wordOf(t, k, LAWFUL_WORDS),
 +};
++// task-97 review round 1 (p4#2, grounder Sonnet-Rule-O97): the word sets of migration 342's CHECKs; a word outside its set throws, naming the key only
++const BASEMENT_WORDS = ['none', 'unfinished', 'finished'] as const;
++const LAWFUL_WORDS = ['yes', 'no'] as const;
++function wordOf<W extends string>(t: string, k: string, words: readonly W[]): W {
++  if (!(words as readonly string[]).includes(t)) throw new Error(`read-stored: the owner input ${k} is not one of ${words.join(', ')}`);
++  return t as W;
++}
 +function numberOf(t: string, k: string): number {
 +  const n = Number(t);
 +  if (t === '' || !Number.isFinite(n)) throw new Error(`read-stored: the owner input ${k} is not a number`);
@@ -179,6 +243,8 @@ index fa126a6f859eeb8846f14aecfaf7cc8434d98b54..a082250c9c36098edd3ea29074fcb5a5
    if (!r) throw new Error('read-stored: the record input read returned no row');
 -  return { read_at: new Date(r.read_at).toISOString(), input_stamp: isoOrNull(r.input_stamp) };
 +  const area = r.lot_area_sqm === null || r.lot_area_sqm === undefined ? null : Number(r.lot_area_sqm);
++  // task-97 review round 1 (p4#3, grounder Sonnet-Rule-O97): the numberOf guard, so a non-finite area never reaches the core
++  if (area !== null && (String(r.lot_area_sqm) === '' || !Number.isFinite(area))) throw new Error('read-stored: the active lot area is not a number');
 +  return { read_at: new Date(r.read_at).toISOString(), input_stamp: isoOrNull(r.input_stamp), lot_area_sqm: area, owner_input: ownerInputOf(r.owner_input) };
  }
  
@@ -631,10 +697,10 @@ index 6be0f961b3e7bcda739283f13df3407156d3289f..c9512b3a6245596607c2b82828bcb018
      const res = await POST(req('POST', { parcel_id: 'P-1' }));
 diff --git a/src/tests/report-compute-owner-input.logic.test.ts b/src/tests/report-compute-owner-input.logic.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..d5cab2e57c25d7d07e2da037bdb7b093af6d0cbf
+index 0000000000000000000000000000000000000000..ece5ca2cea989756f6b6f1bf86523128fea83a2b
 --- /dev/null
 +++ b/src/tests/report-compute-owner-input.logic.test.ts
-@@ -0,0 +1,238 @@
+@@ -0,0 +1,279 @@
 +// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 (form -> input contract -> McBylaws re-evaluates -> stored, shared results;
 +//            FE-20 verified > user > City; MF-19 D-5/D-6: a lot-size entry recalculates every option); docs/specs/01-pipeline/69a_mcbylaw_register.md M-384
 +//            (Layer 3 is the step's own pure core), M-415 (the row seam); backlog/docs/doc-16 (McStorage policy v2, A-ST4: owner input is the third trigger).
@@ -649,6 +715,9 @@ index 0000000000000000000000000000000000000000..d5cab2e57c25d7d07e2da037bdb7b093
 +//   O6 unknown key  an unknown owner key throws a message naming the key and no row content, and the throw propagates (no miss, no page)
 +//   O7 census       with owner_input set, a nonzero census count makes computeLot fail closed; a planted flags_missing does not (the descriptor rates
 +//                   it WARN, not blocking; it is 0 to 3 on lots with no entry: lane correction under oracle ruling O97D point 4)
++//   O7 drift    (task-97 review round 1, p4#1, grounder Sonnet-Rule-O97) a core output with no census counts fails closed when owner_input is set;
++//                   the real core output carries the four close counts
++//   O9 read     (p4#2, p4#3) an owner basement or lawfully-existing word outside its set, and a non-finite lot area, throw at the read
 +//   O8 record       for a house entry the planted lot's record rows differ from the unplanted run only by the input_stamp column
 +import path from 'node:path';
 +import fs from 'node:fs';
@@ -665,7 +734,7 @@ index 0000000000000000000000000000000000000000..d5cab2e57c25d7d07e2da037bdb7b093
 +const h = vi.hoisted(() => ({
 +  live: { on: true },
 +  cfg: { values: {} as Record<string, unknown> },
-+  core: { calls: [] as unknown[][], census: 0, flagsMissing: 0 },
++  core: { calls: [] as unknown[][], census: 0, flagsMissing: 0, dropMatched: false, last: null as null | Record<string, unknown> },
 +  verified: { on: false },
 +}));
 +vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
@@ -683,6 +752,8 @@ index 0000000000000000000000000000000000000000..d5cab2e57c25d7d07e2da037bdb7b093
 +  const materializeRows = (rows: unknown[], ctx: unknown): Json => {
 +    h.core.calls.push(rows);
 +    const out = m.materializeRows(rows, ctx) as Json;
++    h.core.last = out;
++    if (h.core.dropMatched) { const { matched: _m, ...rest } = out; return rest; }
 +    if (h.core.flagsMissing > 0) return { ...out, matched: { ...out.matched, flags_missing: h.core.flagsMissing } };
 +    return h.core.census > 0 ? { ...out, matched: { ...out.matched, numbers_without_trace: h.core.census } } : out;
 +  };
@@ -700,6 +771,7 @@ index 0000000000000000000000000000000000000000..d5cab2e57c25d7d07e2da037bdb7b093
 +
 +import { computeLot } from '@/lib/parcels/report-compute';
 +import { buildPendingRecord } from '@/lib/parcels/report-record';
++import { ownerInputOf, readRecordInputs } from '@/lib/report-projection/read-stored';
 +
 +const REF = 'P-123';
 +const LOT_ID = 428050;
@@ -767,6 +839,8 @@ index 0000000000000000000000000000000000000000..d5cab2e57c25d7d07e2da037bdb7b093
 +  h.core.calls.length = 0;
 +  h.core.census = 0;
 +  h.core.flagsMissing = 0;
++  h.core.dropMatched = false;
++  h.core.last = null;
 +  h.live.on = true;
 +  h.verified.on = false;
 +});
@@ -872,6 +946,39 @@ index 0000000000000000000000000000000000000000..d5cab2e57c25d7d07e2da037bdb7b093
 +    const strip = (o: Json): Json => { const { input_stamp: _s, ...rest } = o; return rest; };
 +    expect(b?.options.map(strip)).toEqual(a?.options.map(strip));
 +  }, SLOW);
++});
++
++describe('O7 drift and O9 the read fail closed (task-97 review round 1: p4#1, p4#2, p4#3; grounder Sonnet-Rule-O97)', () => {
++  it('O7 drift: with owner_input set, a core output with no census counts makes computeLot throw (no silent zero)', async () => {
++    h.core.dropMatched = true;
++    use(HOUSE);
++    await expect(computeLot(REF)).rejects.toThrow(/no census counts/);
++  }, SLOW);
++  it('O7 drift: the real core output carries the four census close counts', async () => {
++    use(HOUSE);
++    await computeLot(REF);
++    const matched = (h.core.last?.matched ?? {}) as Record<string, unknown>;
++    for (const k of ['numbers_without_trace', 'closure_violations', 'status_outside_closed_set', 'not_buildable_with_value']) expect([k, typeof matched[k]]).toEqual([k, 'number']);
++  }, SLOW);
++  it('O9 a basement word outside none, unfinished, finished throws naming the key and not the word', () => {
++    const err = (() => { try { ownerInputOf({ basement: 'cellar' }); return null; } catch (e) { return e as Error; } })();
++    expect(err).toBeInstanceOf(Error);
++    expect(err?.message).toContain('basement');
++    expect(err?.message).not.toContain('cellar');
++  });
++  it('O9 a lawfully-existing word outside yes, no throws naming the key and not the word', () => {
++    const err = (() => { try { ownerInputOf({ lawfully_existing_status: 'maybe' }); return null; } catch (e) { return e as Error; } })();
++    expect(err).toBeInstanceOf(Error);
++    expect(err?.message).toContain('lawfully_existing_status');
++    expect(err?.message).not.toContain('maybe');
++  });
++  it('O9 the valid words still map', () => {
++    expect(ownerInputOf({ basement: 'finished', lawfully_existing_status: 'no' })).toEqual({ basement: 'finished', lawfully_existing_status: 'no' });
++  });
++  it('O9 a non-finite active lot area throws at the record input read', async () => {
++    const db = { query: async () => ({ rows: [{ read_at: STAMP_T1, input_stamp: null, lot_area_sqm: 'not-a-number', owner_input: null }] }) };
++    await expect(readRecordInputs(db as never, LOT_ID)).rejects.toThrow(/lot area/);
++  });
 +});
 diff --git a/src/tests/report-compute-phases.logic.test.ts b/src/tests/report-compute-phases.logic.test.ts
 index 1e6f93ce97284a4e537a07eb0acfc6b2beb4d4b7..449085036b5d321b3b7a74d87ec194ded4dd332e 100644
