@@ -2200,3 +2200,38 @@ console.log('VERDICT: PASS on stub');
     expect(rl.changedLists({ lists: [l], names: names485, readIn, root: rootAt(added) })).toEqual([]);
   });
 });
+
+// task-528 commit 6 (PLAN-528-v3 section 4 E3): before the plan gate's line the launch prints "push: <verdict>" (backlog-fold.mjs pushState) and the waiting cards' state from
+// ~/Buildo-scratch/backlog-pilot/BOARD-STATUS-FOLD.txt, both on stdout; a missing or unparseable file prints no waiting-cards line, and no refusal is added
+describe('task-528 E3: the launch prints the push check and the waiting cards before the plan gate', () => {
+  const withStatus = (text: string | null) => { const h = homeDir(); if (text !== null) { const d = path.join(h, 'Buildo-scratch/backlog-pilot'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'BOARD-STATUS-FOLD.txt'), text); } return h; };
+  const dry = (f: Fx, h: string) => run('node', [SCRIPT, ...f.args, '--dry-run'], { env: { ...ID, HOME: h } });
+  const headOf = (f: Fx) => git(f.board, 'rev-parse', 'HEAD').stdout.trim();
+  const at = (out: string, re: RegExp) => out.split('\n').findIndex((l) => re.test(l));
+  it('LE3a: the push line, then "waiting cards: <time>, <k> refused", then the plan gate line; exit 0', () => {
+    const f = fixture(); const h = headOf(f);
+    const r = dry(f, withStatus(`board ${h} at 2026-12-08T21:00:00.000Z push clear\nhead after refresh ${h}\ntask-7 L1 gate ok refresh: nothing\ntask-8 L2 refused 2: a refusal refresh: owed: int#1\n`));
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    const p = at(r.stdout, /^push: clear$/); const w = at(r.stdout, /^waiting cards: 2026-12-08T21:00:00\.000Z, 1 refused$/); const g = at(r.stdout, /^plan gate ok: /);
+    expect(p, r.stdout).toBeGreaterThanOrEqual(0);
+    expect(w).toBeGreaterThan(p);
+    expect(g).toBeGreaterThan(w);
+    expect(r.stderr).not.toMatch(/push:|waiting cards/);
+  });
+  it('LE3b: the file\'s "head after refresh" is not the board HEAD: "waiting cards: board moved since <sha9>"', () => {
+    const f = fixture(); const old = 'a'.repeat(40);
+    const r = dry(f, withStatus(`board ${old} at 2026-12-08T21:00:00.000Z push clear\nhead after refresh ${old}\n`));
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(new RegExp(`^waiting cards: board moved since ${'a'.repeat(9)}$`, 'm'));
+  });
+  it('LE3c: a missing file and an unparseable file print no waiting-cards line and add no refusal; the push line is still printed', () => {
+    for (const text of [null, 'not a status file\n']) {
+      const f = fixture();
+      const r = dry(f, withStatus(text));
+      expect(r.status, r.stdout + r.stderr).toBe(0);
+      expect(r.stdout).toMatch(/^push: clear$/m);
+      expect(r.stdout).not.toMatch(/^waiting cards:/m);
+      expect(r.stdout).toMatch(/^plan gate ok: /m);
+    }
+  });
+});

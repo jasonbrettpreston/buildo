@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools528'
 created_date: '2026-12-08T17:49:00Z'
-updated_date: '2026-12-09T02:38:00Z'
+updated_date: '2026-12-09T02:47:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -517,4 +517,6 @@ Dated note 2026-12-08 (orchestrator, not a ruling; planner hand-back ~/Buildo-sc
 2026-12-08 lane mctools528 commit 4 (A lens): plan-prep refresh --remake re-makes only the rule list lenses whose text changed (changedLists, the gate's own whitespace-free test, one exported copy that refresh and --remake read), with the lens-input and review argv of plan-prep review (reviewTools and reviewCalls at module level; :772-:775 and :779 edited in place, no line moves) on the newest committed context-rN.md, under .remake-<pid>- temp names in the folder; renamed in only after every call, the REVIEW header and VERDICT check and lensCountErrors pass, in a fixed order with the old files set aside; a failed call or rename leaves the folder byte-identical (renamed back), or names the mixed files when the rollback fails; exit 3. A joined-form review is refused naming --new-round. Tests RM1 to RM4, RM6 (real history, read only), RM7; red evidence red-4.out in the lane folder.
 
 2026-12-08 lane mctools528 commit 5 (E1, section 5, Spec 137 7.7): backlog-fold.mjs runs a refresh step after the fold lock is released, on --next (every run that neither refused its start nor failed; dry runs excepted) and --lane (after a landing): waitingCards (LATER or WAITS cards with GROUNDER-PLAN.md at HEAD, lane from its Lane header) and, for each whose planGateAt refuses, one detached child rule-lists.mjs plan-prep refresh (never --remake) in its own process group bounded by CHILD_MAX_MS.commit, stopped from further children by SIGINT or SIGTERM; pushState gives the push verdict with pushCheck's reads (pushCheck unchanged); the status file ~/Buildo-scratch/backlog-pilot/BOARD-STATUS-FOLD.txt is rewritten whole by temp and rename (header, head after refresh, one line per card), the same lines go in the dated file, and a failed write is one stderr line. refreshBin is the test-only seam of foldNext and refreshWaiting. Tests FQ-RF, FQ-RF (gone quote, --lane), FQ-RF2 to FQ-RF5, FQ-E1a to FQ-E1d; red evidence red-5.out in the lane folder.
+
+2026-12-08 lane mctools528 commit 6 (E3): the launch (backlog-lane.mjs :94, in place) calls launchStatus(board) (at the file's end), which prints on stdout before the plan gate's line "push: <clear | blocked: ... | unread: ...>" from backlog-fold.mjs pushState and "waiting cards: <time>, <k> refused" or "waiting cards: board moved since <sha9>" from ~/Buildo-scratch/backlog-pilot/BOARD-STATUS-FOLD.txt; nothing for a missing or unparseable file, and no refusal is added. Spec 137 7.7 gains the launch clause on its note line. Tests LE3a, LE3b, LE3c; red evidence red-6.out in the lane folder.
 <!-- SECTION:NOTES:END -->
