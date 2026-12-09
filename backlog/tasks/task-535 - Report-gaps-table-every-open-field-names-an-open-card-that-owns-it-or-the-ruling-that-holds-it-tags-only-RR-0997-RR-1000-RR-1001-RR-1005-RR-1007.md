@@ -3,11 +3,11 @@ id: TASK-535
 title: >-
   Report gaps table: every open field names an open card that owns it, or the
   ruling that holds it (tags only; RR-0997, RR-1000, RR-1001, RR-1005, RR-1007)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport535'
 created_date: '2026-12-09T14:21:00Z'
-updated_date: '2026-12-09T15:47:00Z'
+updated_date: '2026-12-09T15:52:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-09/mcreport535/REPORT.md
+  - docs/reports/lanes/2026-12-09/mcreport535/GROUNDER.md
+  - docs/reports/lanes/2026-12-09/mcreport535/TRIAGE.md
 priority: high
 type: build
 ordinal: 1007
@@ -55,24 +58,24 @@ Files: backlog/tasks/task-535 - Report-gaps-table-every-open-field-names-an-open
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every waiting part and owed entry of report-page.json names, before its first bracket, only cards whose status is LATER, WAITS or RUNNING and that carry no dead label; any other, missing or unparseable status, or an absent card file, fails by card name, and TG3 checks exactly the pinned 10 ids.
-- [ ] #2 The NO TASK gap rows are exactly the 24 pinned by section, brief and role (VIEW-S on o1 to o5, R+15.C on o1 to o4, the four Option 6 rows, the eight Option 8 page rows, the Option 8 cost row, footer G2 and lot F8), and the 12 retire rows are pinned the same way; TG3b asserts both.
-- [ ] #3 The schema page count line reads "118 gaps, 94 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 146 rows."
-- [ ] #4 Only task values change in report-page.json, plus the why text of the 22 listed lines; no part or owed entry is added or removed.
+- [x] #1 Every waiting part and owed entry of report-page.json names, before its first bracket, only cards whose status is LATER, WAITS or RUNNING and that carry no dead label; any other, missing or unparseable status, or an absent card file, fails by card name, and TG3 checks exactly the pinned 10 ids.
+- [x] #2 The NO TASK gap rows are exactly the 24 pinned by section, brief and role (VIEW-S on o1 to o5, R+15.C on o1 to o4, the four Option 6 rows, the eight Option 8 page rows, the Option 8 cost row, footer G2 and lot F8), and the 12 retire rows are pinned the same way; TG3b asserts both.
+- [x] #3 The schema page count line reads "118 gaps, 94 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 146 rows."
+- [x] #4 Only task values change in report-page.json, plus the why text of the 22 listed lines; no part or owed entry is added or removed.
 - [ ] #5 The 32 page goldens and the landing sample differ only in their report-page.json fingerprint line, written by report-page-capture.ts on the tree merged with task-97, and a second capture run is a no-op.
 - [ ] #6 The card folds after task-97 and before task-132 launches, and changes no path on the lists of task-531, task-532 or task-534.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
@@ -457,4 +460,14 @@ Dated note 2026-12-09 (board record by the orchestrator): PLAN-TAGS-v3 (v2 plus 
 2026-12-09 station (lane mcreport535): STATION PASS on the work commit d86da8800 (run d86da8800-20261209-103137; step-validate, spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0); the pass file is copied into the lane folder as STATION.pass, with red.out (the refused C1 attempt).
 
 2026-12-09 output review round 1 inputs (lane mcreport535): after STATION PASS on d86da8800, the whole-range diff (check-lane-close.mjs --review-diff task-535: 102,945 characters, 7 paths) went through lens-input as one part (in-out-code-review-p1.txt, 103,757 characters); the code-review lens ran once with --context docs/reports/reviews/task-535/context-r3.md and the five sections. 2 findings (LOW 2; the lens also wrote one NIT and two REJECT lines, which the findings list does not count) in FINDINGS.md, none triaged or folded; verdict line PASS on code correctness. Task stays RUNNING: grounder owed.
+
+2026-12-09 dated note (lane mcreport535, the close): the separate grounder Sonnet-Rule-O535 ruled output review round 1 at 76a025597: 2 ids, 2 CONFIRMED (2 LOW), 0 REJECTED, 0 CONFLICT; GROUNDER.md placed unedited by the save tool (6e0193705). Outcomes in TRIAGE.md: 2 LOW pile; check-lane-close.mjs --outcomes: checked 2 ids, exit 0. The four lane deviations (F4 fallback on the six o1/o2 cost rows; the five B12 why lines naming task-262 and task-276 for T8 task-506; fingerprints captured before task-97 folds; the two owner files in ~/Buildo-scratch/ids) are ALLOWED by the grounder. One review round; round 2 not owed (both LOW, piled, no code or test change). STATION PASS on d86da8800, after which only records changed. Acceptance 1 to 4 ticked; 5 (fingerprints on the tree merged with task-97) and 6 (fold after task-97, before task-132 launches) are met at the fold, which re-runs report-page-capture.ts twice and report-schema.mjs --write and --check on the merged tree and re-checks TG3, TG3b and the count line. Definition of Done 1 to 5, 7 and 8 ticked (6 is the orchestrator's MF-132 queue row on the board after the fold; 9 and 10 open). Not folded.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed on wf2/mcreport535: 2e4bd59eb commit 0, prereg-MF-132-1 (round 267) with the card file; C1 red refused by the pre-commit related run (red.out, 7 failed); d86da8800 C2 green (175 passed): 103 task values and 22 why texts of report-page.json, the regenerated schema page (118 gaps, 94 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 146 rows), the 32 page goldens and the landing sample by the fingerprint line only, TG3, TG3b, the E-GAP re-pin, panel record MF-132.json; b0cc87292 STATION.pass (STATION PASS d86da8800); 76a025597 output review round 1; 6e0193705 grounder file and TRIAGE.md.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/lanes/2026-12-09/mcreport535/GROUNDER.md; triage docs/reports/lanes/2026-12-09/mcreport535/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
