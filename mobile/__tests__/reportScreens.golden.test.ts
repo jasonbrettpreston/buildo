@@ -14,7 +14,7 @@
 // carries Back to search (RR-0490 4 B) and the label Checks for this lot is content (RR-0493).
 import fs from 'node:fs';
 import path from 'node:path';
-import { backProps, checkedProps, lifecycleProps, reportProps, reportScreenState, REPORT_UI_CLOSED, UNSHOWN, type CheckedView, type LifecycleState, type PageView, type PropsNode, type ReportScreen, type ReportUi, type ScreenSignals } from '@/components/surfaces/ReportBinding';
+import { backProps, checkedProps, lifecycleProps, reportProps, reportScreenState, REPORT_UI_CLOSED, UNSHOWN, type CheckedView, type HeartState, type LifecycleState, type PageView, type PropsNode, type ReportScreen, type ReportUi, type ScreenSignals } from '@/components/surfaces/ReportBinding';
 import { resolveValue, type SurfaceActions } from '@/components/surfaces/SurfaceRenderer';
 import { REPORT_PENDING } from '@/constants/reportPage';
 
@@ -23,9 +23,20 @@ const MOBILE = path.resolve(__dirname, '..');
 const REPO = path.resolve(MOBILE, '..');
 const rj = (p: string): Json => JSON.parse(fs.readFileSync(p, 'utf8'));
 const DIR = path.join(REPO, 'src/tests/fixtures/report-page/props');
-const goldens = Object.fromEntries(fs.readdirSync(DIR).filter((f) => f.endsWith('.mobile.json')).sort().map((f) => [f.slice(0, -'.mobile.json'.length), rj(path.join(DIR, f))]));
-const bindings = rj(path.join(REPO, 'scripts/surfaces/_schema/bindings.json')) as { mapping: { mobile: Record<string, string[]> }; touch_targets: { mobile: Record<string, string[]> }; ref_kinds: string[]; non_display_keys: string[] };
 const PAGE_STATES = ['page_all_null', 'page_no_ad', 'page_not_evaluated', 'page_option_hidden', 'page_v21'];
+// task-532 (MF-131; PLAN-532-v3 section E, trap 9): the committed, off-by-default write mode of the five page props goldens. With REPORT_PROPS_WRITE=1, at
+// module load and before the goldens are read, each page golden's `props` member (and nothing else) is replaced by reportProps(view) and the file is
+// written in the form report-page-capture.ts writes (two-space JSON and a newline); the member order is kept. Unset, nothing is written.
+if (process.env.REPORT_PROPS_WRITE === '1') {
+  for (const n of PAGE_STATES) {
+    const f = path.join(DIR, `${n}.mobile.json`);
+    const g = rj(f);
+    g.props = reportProps(g.view as PageView);
+    fs.writeFileSync(f, `${JSON.stringify(g, null, 2)}\n`);
+  }
+}
+const goldens =Object.fromEntries(fs.readdirSync(DIR).filter((f) => f.endsWith('.mobile.json')).sort().map((f) => [f.slice(0, -'.mobile.json'.length), rj(path.join(DIR, f))]));
+const bindings = rj(path.join(REPO, 'scripts/surfaces/_schema/bindings.json')) as { mapping: { mobile: Record<string, string[]> }; touch_targets: { mobile: Record<string, string[]> }; ref_kinds: string[]; non_display_keys: string[] };
 const LIFE_STATES = ['error', 'loading', 'miss'];
 const CHECKED_STATES = ['checking', 'error_lines', 'holding', 'miss_lines', 'ready'];
 const viewOf = (n: string): PageView => goldens[n]!.view as PageView;
@@ -44,7 +55,8 @@ const refs = (v: unknown, kind: string): string[] => {
   return Object.values(o).flatMap((x) => refs(x, kind));
 };
 // task-521 (MF-126, dated 2026-12-08): + the options sheet tree, so T1 totality and T4 run over the page, sheet, detail and options trees.
-const both = (r: { page: PropsNode; sheet: PropsNode | null; detail?: PropsNode | null; options?: PropsNode | null }): PropsNode[] => [r.page, ...(r.sheet ? [r.sheet] : []), ...(r.detail ? [r.detail] : []), ...(r.options ? [r.options] : [])]; // MF-83: + the See details sheet tree
+// task-532 (MF-131, dated 2026-12-09): + the See details bar tree (detailBar), so T1 totality and T4 cover it.
+const both = (r: { page: PropsNode; sheet: PropsNode | null; detail?: PropsNode | null; detailBar?: PropsNode | null; options?: PropsNode | null }): PropsNode[] => [r.page, ...(r.sheet ? [r.sheet] : []), ...(r.detail ? [r.detail] : []), ...(r.detailBar ? [r.detailBar] : []), ...(r.options ? [r.options] : [])]; // MF-83: + the See details sheet tree
 const optionIds = (v: PageView): string[] => v.sections.filter((s) => s.kind === 'option').map((s) => s.id);
 const uiAll = (v: PageView, panel: 'size' | 'cost' | null, how: boolean): ReportUi => ({
   panel: Object.fromEntries(optionIds(v).map((id) => [id, panel])), how: Object.fromEntries(optionIds(v).map((id) => [id, how])),
@@ -476,5 +488,188 @@ describe('task-521 the summary box parts on the phone', () => {
       for (const ref of refs(r.options as PropsNode, 'part')) expect(typeof resolveValue({ part: ref }, ctxOf(viewOf(n)))).toBe('string');
       expect(refs(r.page, 'part').filter((x) => /^summary\.\d+\.(lot\.|list\.heading|close)/.test(x))).toEqual([]);
     }
+  });
+});
+
+// task-532 (MF-131; RR-0984 "the phone report shell looks nothing like the mock. That needs to be sorted", RR-1004 phone files only, RR-1009 and RR-1010 the
+// cover house mark as the mock draws it; PLAN-532-v3 sections C and D): the phone report shell as B5 (B-draft-v4-candidate-5.html) draws it at phone width.
+// The checks are functions (shellProblems below) so each has a planted case that must fail: a bordered tile, the label drawn inside the picture, a footer
+// link without the 44 px floor, and the mark after the title.
+const cls = (n: PropsNode | undefined): string[] => String(n?.props.className ?? '').split(/\s+/).filter(Boolean);
+const kidNodes = (n: PropsNode | undefined): PropsNode[] => (n?.children ?? []).filter(isNode);
+const roleOf = (v: PageView, r: string): string => { const [id, at] = r.split('.'); return v.sections.find((s) => s.id === id)?.parts[Number(at)]?.role ?? ''; };
+const partRoles = (v: PageView, n: PropsNode | undefined): string[] => (n ? refs(n.children.filter((c) => !isNode(c)), 'part').map((r) => roleOf(v, r)) : []);
+const byKey = (t: PropsNode, k: string): PropsNode | undefined => nodes(t).find((x) => x.props.key === k);
+/** The shell rows of one page tree: each line a row that is not drawn as B5 draws it. */
+export function shellProblems(t: PropsNode, v: PageView): string[] {
+  const out: string[] = [];
+  const col = kidNodes(t)[0];
+  const cover = kidNodes(col)[0];
+  if (cover?.props.testID !== 'report-cover') out.push('the cover is not the first child of the column');
+  const row = byKey(t, 'title');
+  const [mark, title] = kidNodes(row);
+  if (mark?.props.testID !== 'report-cover-mark' || title?.component !== 'Text') out.push('the mark is not before the title in the title row');
+  for (const o of v.sections.filter((s) => s.kind === 'option')) {
+    const opt = byKey(t, o.id);
+    if (!opt) continue;
+    const kids = kidNodes(opt);
+    if (kids[0]?.props.key !== `${o.id}-title-row`) out.push(`${o.id}: the title row is not the first child of the option`);
+    const pic = byKey(opt, `${o.id}-picture`);
+    if (pic && nodes(pic).some((n) => partRoles(v, n).some((r) => r === 'label' || r === 'title'))) out.push(`${o.id}: the label or the title is drawn inside the picture`);
+    for (const k of nodes(opt).filter((n) => String(n.props.key).endsWith('-tile'))) if (cls(k).some((c) => c === 'border' || c.startsWith('border-report'))) out.push(`${String(k.props.key)}: a bordered tile`);
+  }
+  for (const b of nodes(t).filter((n) => String(n.props.testID ?? '').startsWith('report-footer-'))) if (!cls(b).includes('min-h-[44px]')) out.push(`${String(b.props.testID)}: a footer link under 44 px`);
+  return out;
+}
+
+describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
+  const v = viewOf('page_v21');
+  const r = reportProps(v);
+  const col = kidNodes(r.page)[0]!;
+  const cover = kidNodes(col)[0]!;
+  it('column: max 430 centred, 32 between sections, 16 sides, 24 top, 48 bottom', () => {
+    expect(cls(col)).toEqual(expect.arrayContaining(['mx-auto', 'w-full', 'max-w-[430px]', 'gap-[32px]', 'px-[16px]', 'pt-[24px]', 'pb-[48px]']));
+  });
+  it('cover: the white card first in the column holding the wordmark, the title row (mark then title with the nested TM), the address and the glance', () => {
+    expect([cover.props.testID, cls(cover)]).toEqual(['report-cover', expect.arrayContaining(['rounded-[24px]', 'bg-report-card', 'px-[14px]', 'pt-[24px]', 'pb-[16px]', 'gap-[8px]'])]);
+    expect(kidNodes(col).slice(1).map((n) => String(n.props.key)).filter((k) => ['title', 'address', 'summary'].includes(k))).toEqual([]);
+    const [wm, row, addr, glance] = kidNodes(cover);
+    expect([wm?.component, wm?.children, wm?.props.accentTail]).toEqual(['Text', [{ content: 'build.wordmark' }], 'text-report-wordmark']);
+    expect(cls(wm)).toEqual(expect.arrayContaining(['text-[24px]', 'leading-[28px]', 'font-bold']));
+    expect([row?.props.key, cls(row)]).toEqual(['title', expect.arrayContaining(['flex-row', 'items-start', 'gap-[10px]'])]);
+    const [mark, title] = kidNodes(row);
+    expect([mark?.props.testID, mark?.props['aria-hidden'], cls(mark)]).toEqual(['report-cover-mark', true, expect.arrayContaining(['h-[54px]', 'w-[54px]', 'mt-[8px]'])]);
+    expect(kidNodes(mark).map((n) => [n.component, n.props.xml])).toEqual([['SvgXml', { derived: 'mark' }]]);
+    expect([title?.props.role, cls(title)]).toEqual(['header', expect.arrayContaining(['flex-1', 'text-[28px]', 'leading-[34px]', 'font-bold'])]);
+    expect(partRoles(v, title)).toEqual(['title']);
+    expect(kidNodes(title).map((n) => [n.component, n.children])).toEqual([['Text', [{ content: 'build.tm' }]]]);
+    const addrText = kidNodes(addr)[0];
+    expect(cls(addrText)).toEqual(expect.arrayContaining(['text-[17px]', 'leading-[24px]', 'font-medium', 'text-report-muted']));
+    expect(cls(addrText)).not.toContain('-mt-[16px]');
+    expect(glance?.props.key).toBe('summary');
+  });
+  it('glance: three across on the page (31.5 %), no box; label, title on two lines over 32, max, then value and unit in one bold block; the options sheet keeps its rows', () => {
+    const glance = kidNodes(cover)[3]!;
+    const [heading, list] = kidNodes(glance);
+    expect(partRoles(v, heading)).toEqual(['heading']);
+    expect(cls(list)).toEqual(expect.arrayContaining(['flex-row', 'flex-wrap', 'justify-between', 'gap-y-[12px]']));
+    const items = kidNodes(list);
+    expect(items.length).toBe(8);
+    for (const it of items) {
+      expect([it.props.key, cls(it)]).toEqual([it.props.key, expect.arrayContaining(['w-[31.5%]'])]);
+      expect(cls(it).some((c) => c === 'border' || c.startsWith('bg-'))).toBe(false);
+      const [label, title, max, block] = kidNodes(it);
+      expect([partRoles(v, label), cls(label)]).toEqual([['item.label'], expect.arrayContaining(['text-[13px]', 'leading-[16px]', 'font-semibold', 'text-report-amber-ink'])]);
+      expect([partRoles(v, title), title?.props.numberOfLines, cls(title)]).toEqual([['item.title'], 2, expect.arrayContaining(['min-h-[32px]', 'text-[12px]', 'leading-[16px]', 'font-semibold'])]);
+      expect([partRoles(v, max), cls(max)]).toEqual([['item.max'], expect.arrayContaining(['text-[13px]', 'leading-[17px]', 'text-report-soft'])]);
+      const blockRoles = kidNodes(block).map((n) => partRoles(v, n)[0]);
+      expect([it.props.key, blockRoles[0], blockRoles.every((x) => x === 'item.value' || x === 'item.unit')]).toEqual([it.props.key, 'item.value', true]); // Options 5 to 8 carry no unit part
+      for (const n of kidNodes(block)) expect(cls(n)).toEqual(expect.arrayContaining(['text-[14px]', 'leading-[18px]', 'font-bold', 'text-report-ink']));
+    }
+    const sheetItems = kidNodes(byKey(r.options!, 'options-list'));
+    expect(sheetItems.length).toBe(8);
+    for (const it of sheetItems) {
+      expect(cls(it)).toEqual(expect.arrayContaining(['border', 'rounded-[12px]', 'bg-report-card']));
+      expect(cls(it)).not.toContain('w-[31.5%]');
+    }
+  });
+  it('bar: 56 high with the hairline and the small shadow; Back is a 44 px round button holding the ChevronLeft icon, no word, spoken as back.text', () => {
+    const top = backProps(true);
+    const bar = kidNodes(top)[0]!;
+    expect(cls(bar)).toEqual(expect.arrayContaining(['min-h-[56px]', 'border-b', 'border-report-line', 'shadow-report-small', 'pl-[4px]', 'pr-[16px]']));
+    const back = byKey(top, 'back')!;
+    expect([back.props.accessibilityLabel, cls(back)]).toEqual([{ content: 'back.text' }, expect.arrayContaining(['min-h-[44px]', 'min-w-[44px]', 'rounded-full'])]);
+    expect(kidNodes(back).map((n) => [n.component, n.props.icon])).toEqual([['Icon', 'ChevronLeft']]);
+    expect(cls(byKey(top, 'title'))).toEqual(expect.arrayContaining(['text-[16px]', 'leading-[24px]', 'font-semibold']));
+  });
+  it('option: the card at radius 24 and padding 8 with no border; the title row first (label, title as header, then the heart), above the picture; no picture head', () => {
+    const heart: HeartState = { favourite: null, busy: false, failed: null, unloaded: false };
+    const withHeart = reportProps(v, REPORT_UI_CLOSED, heart);
+    for (const id of optionIds(v)) {
+      for (const [t, h] of [[r.page, false], [withHeart.page, true]] as const) {
+        const opt = byKey(t, id)!;
+        expect([id, cls(opt)]).toEqual([id, expect.arrayContaining(['rounded-[24px]', 'p-[8px]', 'bg-report-outer'])]);
+        expect([id, cls(opt).includes('border')]).toEqual([id, false]);
+        const kids = kidNodes(opt);
+        const row = kids[0]!;
+        expect([id, row.props.key, cls(row)]).toEqual([id, `${id}-title-row`, expect.arrayContaining(['flex-row', 'items-start', 'gap-[12px]', 'px-[12px]', 'pt-[12px]', 'pb-[16px]'])]);
+        expect([id, kids.findIndex((k) => k.props.key === `${id}-picture`) > 0]).toEqual([id, true]);
+        const [text, ...rest] = kidNodes(row);
+        expect([id, kidNodes(text).map((n) => partRoles(v, n)[0])]).toEqual([id, ['label', 'title']]);
+        expect([id, kidNodes(text)[1]?.props.role, cls(kidNodes(text)[1])]).toEqual([id, 'header', expect.arrayContaining(['text-[22px]', 'leading-[28px]', 'font-bold'])]);
+        expect([id, rest.map((n) => n.props.testID)]).toEqual([id, h ? [`report-${id}-heart`] : []]);
+        expect([id, nodes(opt).some((n) => n.props.key === `${id}-heart-row` || n.props.key === `${id}-head`)]).toEqual([id, false]);
+      }
+    }
+    expect(shellProblems(r.page, v)).toEqual([]);
+    expect(shellProblems(withHeart.page, v)).toEqual([]);
+  });
+  it('tiles: left aligned, no border, radius 16, value 30/36; the badge across the top edge at 13/18; the pill radius 12 with the small shadow; the count chip amber-soft 13/20', () => {
+    const t = byKey(r.page, 'o1-size-tile')!;
+    expect(cls(t)).toEqual(expect.arrayContaining(['flex-1', 'items-start', 'rounded-[16px]', 'bg-report-tile', 'pt-[24px]', 'pr-[12px]', 'pb-[12px]', 'pl-[16px]']));
+    expect(cls(t).some((c) => c === 'border' || c === 'items-center' || c === 'text-center')).toBe(false);
+    expect(cls(byKey(r.page, 'o1-size-label'))).not.toContain('text-center');
+    expect(cls(byKey(r.page, 'o1-size-value'))).toEqual(expect.arrayContaining(['text-[30px]', 'leading-[36px]', 'font-bold']));
+    expect(cls(byKey(r.page, 'o1-size-unit'))).toEqual(expect.arrayContaining(['text-[14px]', 'leading-[20px]', 'font-semibold', 'text-report-muted']));
+    expect(cls(byKey(r.page, 'o1-size-badge'))).toEqual(expect.arrayContaining(['absolute', '-top-[12px]', 'left-[12px]', 'text-[13px]', 'leading-[18px]']));
+    const pill = byKey(r.page, 'o1-size-open')!;
+    expect(cls(pill)).toEqual(expect.arrayContaining(['rounded-[12px]', 'shadow-report-small', 'min-h-[44px]']));
+    expect(cls(pill)).not.toContain('rounded-full');
+    expect(cls(byKey(r.page, 'o1-size-open-label'))).toEqual(expect.arrayContaining(['text-[14px]', 'leading-[20px]']));
+    expect(cls(byKey(r.page, 'o1-size-count'))).toEqual(expect.arrayContaining(['bg-report-amber-soft', 'text-report-amber-ink', 'text-[13px]', 'leading-[20px]', 'font-bold', 'h-[20px]', 'min-w-[20px]', 'px-[6px]']));
+  });
+  it('questions: one divider above the block, no inner boxes; a hairline between questions; question 18/24, answer 17/28', () => {
+    const vars = byKey(r.page, 'o1-vars')!;
+    expect(cls(vars)).toEqual(expect.arrayContaining(['mt-[32px]', 'pt-[32px]', 'border-t', 'border-report-line', 'gap-[12px]']));
+    const big = byKey(r.page, 'o1-bigger')!;
+    expect(cls(big).some((c) => c === 'border' || c.startsWith('bg-') || /^p[xytb]?-/.test(c))).toBe(false);
+    expect(cls(byKey(r.page, 'o1-nbr'))).toEqual(expect.arrayContaining(['border-t', 'border-report-line', 'pt-[24px]', 'mt-[16px]']));
+    expect(cls(big)).not.toContain('border-t');
+    expect(cls(byKey(r.page, 'o1-bigger-q'))).toEqual(expect.arrayContaining(['text-[18px]', 'leading-[24px]', 'font-semibold']));
+    expect(cls(byKey(r.page, 'o1-bigger-answer'))).toEqual(expect.arrayContaining(['text-[17px]', 'leading-[28px]', 'font-normal']));
+  });
+  it('footer: the three links first (Terms, Privacy, Help: open_page, 44 px), then change, sources (the dated part, not pending), copyright', () => {
+    const f = byKey(r.page, 'footer')!;
+    expect(cls(f)).toEqual(expect.arrayContaining(['border-t', 'border-report-button-border', 'pt-[24px]', 'gap-[8px]']));
+    const [links, ...texts] = kidNodes(f);
+    expect(cls(links)).toEqual(expect.arrayContaining(['flex-row', 'flex-wrap', 'gap-x-[24px]']));
+    expect(kidNodes(links).map((b) => [b.component, b.props.testID, b.props.onPress, cls(b).includes('min-h-[44px]'), refs(b, 'content')])).toEqual(
+      (['terms', 'privacy', 'help'] as const).map((p) => ['Button', `report-footer-${p}`, { action: 'open_page', page: p }, true, [`footer.${p}`]]),
+    );
+    for (const b of kidNodes(links)) expect(cls(kidNodes(b)[0])).toEqual(expect.arrayContaining(['text-[13px]', 'leading-[18px]', 'font-normal', 'text-report-muted']));
+    expect(texts.map((n) => partRoles(v, n)[0])).toEqual(['change', 'sources', 'copyright']);
+    for (const n of texts) expect(cls(n)).toEqual(expect.arrayContaining(['text-[13px]', 'leading-[18px]', 'text-report-soft']));
+    const src = v.sections.find((s) => s.kind === 'footer')!.parts.find((p) => p.role === 'sources')!;
+    expect(src.kind).not.toBe('pending');
+  });
+  it('See details bar: a separate tree (back to close_detail spoken as detail.back, the option title part, the panel heading part); none while closed; How? heads with its question', () => {
+    expect(r.detailBar).toBeNull();
+    const open = reportProps(v, { panel: { o1: 'size' }, how: {} });
+    const bar = open.detailBar!;
+    const back = nodes(bar).find((n) => n.props.testID === 'report-detail-back')!;
+    expect([back.component, back.props.onPress, back.props.accessibilityLabel, kidNodes(back).map((n) => n.props.icon)]).toEqual(['Button', { action: 'close_detail' }, { content: 'detail.back' }, ['ChevronLeft']]);
+    const texts = nodes(bar).filter((n) => n.component === 'Text').map((n) => partRoles(v, n)[0]);
+    expect(texts).toEqual(['title', 'size.panel.h']);
+    expect(nodes(bar).filter((n) => n.component === 'Text').map((n) => cls(n).slice(0, 2))).toEqual([['text-[13px]', 'leading-[18px]'], ['text-[17px]', 'leading-[22px]']]);
+    // the picker shows a part twice: the option title is in the bar and in the option card
+    const titleRef = refs(bar, 'part').find((x) => roleOf(v, x) === 'title');
+    expect(refs(open.page, 'part')).toContain(titleRef);
+    expect(nodes(reportProps(v, { panel: {}, how: { o1: true } }).detailBar!).filter((n) => n.component === 'Text').map((n) => partRoles(v, n)[0])).toEqual(['title', 'bigger.q']);
+    expect([reportLayoutProblems(bar), textProblems(bar, 'detailBar')]).toEqual([[], []]);
+    const inline = { ...v, layout: { ...v.layout, details_view: 'inline' } };
+    expect(reportProps(inline, { panel: { o1: 'size' }, how: {} }).detailBar).toBeNull();
+  });
+  it('RED (planted): a bordered tile, the label drawn inside the picture, a footer link under 44 px, the mark after the title each fail', () => {
+    const plant = (f: (t: PropsNode) => void): string[] => { const t = clone(r.page); f(t); return shellProblems(t, v); };
+    expect(plant((t) => { const k = byKey(t, 'o1-size-tile')!; k.props.className = `${String(k.props.className)} border border-report-line`; })).toEqual(['o1-size-tile: a bordered tile']);
+    expect(plant((t) => {
+      const opt = byKey(t, 'o1')!;
+      const row = opt.children.shift() as PropsNode;
+      const pic = byKey(opt, 'o1-picture')!;
+      pic.children.push(...row.children);
+      opt.children.unshift({ component: 'View', props: { key: 'x' }, children: [] });
+    })).toEqual(['o1: the title row is not the first child of the option', 'o1: the label or the title is drawn inside the picture']);
+    expect(plant((t) => { const b = nodes(t).find((n) => n.props.testID === 'report-footer-help')!; b.props.className = String(b.props.className).replace('min-h-[44px]', 'min-h-[40px]'); })).toEqual(['report-footer-help: a footer link under 44 px']);
+    expect(plant((t) => { const row = byKey(t, 'title')!; row.children.reverse(); })).toEqual(['the mark is not before the title in the title row']);
   });
 });

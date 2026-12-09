@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone532'
 created_date: '2026-12-09T01:40:00Z'
-updated_date: '2026-12-09T15:17:00Z'
+updated_date: '2026-12-09T15:26:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -438,4 +438,6 @@ Dated note 2026-12-09 (board record by the orchestrator): PLAN-532-v3 and the am
 2026-12-09 taken on the board at lane launch (lane mcphone532, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone532, branch wf2/mcphone532), RR-0240
 
 2026-12-09 lane mcphone532 commit 0: prereg-MF-131-1.json (round 266, claimed in ~/Buildo-scratch/ids/round-266 by mkdir; CoA totals copied by script from prereg-MF-126-1.json, round 264, the newest prereg on this tip) and docs/reports/panels/MF-131.json, committed alone with the card before any frontend path moves; the launch context file docs/reports/reviews/task-532/context-r2.md is committed with it.
+
+2026-12-09 lane mcphone532 C1 red: the two phone tests (reportScreens.golden: column, cover, glance, bar, option title row, tiles, questions, footer, detail bar, the planted cases; reportPage.behaviour: the three sheet scrims with a planted default backdrop, the full-height detail page with its bar outside the scroll, the footer links, the cover mark, T-B7 reading the back label) written before any code and run on the HEAD code: 16 failed, 84 passed (docs/reports/red-evidence/MF-131/c1-phone-red.txt). The golden test gains the off-by-default REPORT_PROPS_WRITE write mode (plan section E). Deviation recorded: src/tests/surfaces/report-colours.logic.test.ts pins shadow-report-card in reportPage.ts to two uses (the option card and the lot-size box only, operator fix 5), so the cover is drawn without the card shadow (the white card, radius 24, its padding and gap as B5); B5 draws the cover with --sh-2; question for the operator, the root test is not changed.
 <!-- SECTION:NOTES:END -->
