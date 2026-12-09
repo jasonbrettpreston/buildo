@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine97'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T16:42:00Z'
+updated_date: '2026-12-09T16:47:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -706,4 +706,6 @@ Dated note 2026-12-09 (lane mcengine97 session 8; plan gap found at build, a lan
 2026-12-09 station (lane mcengine97): STATION PASS on the work commit 282a58d58 (commit E, on the board merge 05d5e8dfb and commit C 0397d6e7b; run 282a58d58-20261209-111949; mcbylaws-gate, step-validate, spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0); the pass file is copied into the lane folder as STATION.pass, with red.out (the refused commit C attempt of session 4, typecheck stop).
 
 2026-12-09 output review round 1 inputs (lane mcengine97): after STATION PASS on 282a58d58, the whole-range diff (check-lane-close.mjs --review-diff task-97: 421,871 characters, 73 files) went through lens-input at --max 170000 (RR-1021, operator 2026-12-09: task-97, output review only, the file docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json, 138,942 characters of diff) as four parts (in-out-code-review-p1..p4.txt); the code-review lens ran once per part with --max-chars 170000 --ruling RR-1021, --context docs/reports/reviews/task-97/context-r4.md and the five sections. 15 findings (HIGH 1, MED 3, LOW 11; two MED and four LOW written by the lens as <MED>/<LOW>) listed in FINDINGS.md; none triaged or folded: the separate grounder rules first (RR-0359). grounder owed.
+
+2026-12-09 review round 1 fix (lane mcengine97; grounder Sonnet-Rule-O97, GROUNDER.md in the lane folder): fixed now p4#1 (report-compute.ts: throw when owner_input is set and the core output has no census counts), p4#2 (read-stored.ts: basement and lawfully_existing_status checked against their word sets) and p4#3 (read-stored.ts: a non-finite active lot area throws). Tests first in src/tests/report-compute-owner-input.logic.test.ts (O7 drift, O9), red by the refused commit attempt, then the fix. Piled: p2#1, p3#1, p3#4, p3#6, p4#4; rejected: seven. Round 2 of all four parts follows at the same bound (RR-1021).
 <!-- SECTION:NOTES:END -->

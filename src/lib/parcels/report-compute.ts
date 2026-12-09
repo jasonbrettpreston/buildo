@@ -141,6 +141,8 @@ export async function computeLot(parcelRef: string): Promise<ComputedLot | null>
   const tCore = Date.now();
   const out = materializeRows([request], { config, lookups });
   if (inputs.owner_input !== null) {
+    // task-97 review round 1 (p4#1, grounder Sonnet-Rule-O97): no census counts at all is a contract drift, not a zero: fail closed
+    if (out.matched === undefined || out.matched === null) throw new Error('report-compute: the one-lot run with owner input failed closed: the core output has no census counts');
     for (const k of CENSUS_CLOSE) {
       const n = Number(out.matched?.[k] ?? 0);
       if (n !== 0) throw new Error(`report-compute: the one-lot run with owner input failed closed on the census count ${k} = ${n}`);

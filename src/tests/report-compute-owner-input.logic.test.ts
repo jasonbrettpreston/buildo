@@ -12,6 +12,9 @@
 //   O6 unknown key  an unknown owner key throws a message naming the key and no row content, and the throw propagates (no miss, no page)
 //   O7 census       with owner_input set, a nonzero census count makes computeLot fail closed; a planted flags_missing does not (the descriptor rates
 //                   it WARN, not blocking; it is 0 to 3 on lots with no entry: lane correction under oracle ruling O97D point 4)
+//   O7 drift    (task-97 review round 1, p4#1, grounder Sonnet-Rule-O97) a core output with no census counts fails closed when owner_input is set;
+//                   the real core output carries the four close counts
+//   O9 read     (p4#2, p4#3) an owner basement or lawfully-existing word outside its set, and a non-finite lot area, throw at the read
 //   O8 record       for a house entry the planted lot's record rows differ from the unplanted run only by the input_stamp column
 import path from 'node:path';
 import fs from 'node:fs';
@@ -28,7 +31,7 @@ const rq = createRequire(path.join(ROOT, 'package.json'));
 const h = vi.hoisted(() => ({
   live: { on: true },
   cfg: { values: {} as Record<string, unknown> },
-  core: { calls: [] as unknown[][], census: 0, flagsMissing: 0 },
+  core: { calls: [] as unknown[][], census: 0, flagsMissing: 0, dropMatched: false, last: null as null | Record<string, unknown> },
   verified: { on: false },
 }));
 vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
@@ -46,6 +49,8 @@ vi.mock('../../scripts/lib/compute/compute-maxbld-scenarios.js', async () => {
   const materializeRows = (rows: unknown[], ctx: unknown): Json => {
     h.core.calls.push(rows);
     const out = m.materializeRows(rows, ctx) as Json;
+    h.core.last = out;
+    if (h.core.dropMatched) { const { matched: _m, ...rest } = out; return rest; }
     if (h.core.flagsMissing > 0) return { ...out, matched: { ...out.matched, flags_missing: h.core.flagsMissing } };
     return h.core.census > 0 ? { ...out, matched: { ...out.matched, numbers_without_trace: h.core.census } } : out;
   };
@@ -63,6 +68,7 @@ vi.mock('@/lib/parcels/lot-size-entry', async (orig) => {
 
 import { computeLot } from '@/lib/parcels/report-compute';
 import { buildPendingRecord } from '@/lib/parcels/report-record';
+import { ownerInputOf, readRecordInputs } from '@/lib/report-projection/read-stored';
 
 const REF = 'P-123';
 const LOT_ID = 428050;
@@ -130,6 +136,8 @@ beforeEach(() => {
   h.core.calls.length = 0;
   h.core.census = 0;
   h.core.flagsMissing = 0;
+  h.core.dropMatched = false;
+  h.core.last = null;
   h.live.on = true;
   h.verified.on = false;
 });
@@ -235,4 +243,37 @@ describe('O8 the record of a house entry', () => {
     const strip = (o: Json): Json => { const { input_stamp: _s, ...rest } = o; return rest; };
     expect(b?.options.map(strip)).toEqual(a?.options.map(strip));
   }, SLOW);
+});
+
+describe('O7 drift and O9 the read fail closed (task-97 review round 1: p4#1, p4#2, p4#3; grounder Sonnet-Rule-O97)', () => {
+  it('O7 drift: with owner_input set, a core output with no census counts makes computeLot throw (no silent zero)', async () => {
+    h.core.dropMatched = true;
+    use(HOUSE);
+    await expect(computeLot(REF)).rejects.toThrow(/no census counts/);
+  }, SLOW);
+  it('O7 drift: the real core output carries the four census close counts', async () => {
+    use(HOUSE);
+    await computeLot(REF);
+    const matched = (h.core.last?.matched ?? {}) as Record<string, unknown>;
+    for (const k of ['numbers_without_trace', 'closure_violations', 'status_outside_closed_set', 'not_buildable_with_value']) expect([k, typeof matched[k]]).toEqual([k, 'number']);
+  }, SLOW);
+  it('O9 a basement word outside none, unfinished, finished throws naming the key and not the word', () => {
+    const err = (() => { try { ownerInputOf({ basement: 'cellar' }); return null; } catch (e) { return e as Error; } })();
+    expect(err).toBeInstanceOf(Error);
+    expect(err?.message).toContain('basement');
+    expect(err?.message).not.toContain('cellar');
+  });
+  it('O9 a lawfully-existing word outside yes, no throws naming the key and not the word', () => {
+    const err = (() => { try { ownerInputOf({ lawfully_existing_status: 'maybe' }); return null; } catch (e) { return e as Error; } })();
+    expect(err).toBeInstanceOf(Error);
+    expect(err?.message).toContain('lawfully_existing_status');
+    expect(err?.message).not.toContain('maybe');
+  });
+  it('O9 the valid words still map', () => {
+    expect(ownerInputOf({ basement: 'finished', lawfully_existing_status: 'no' })).toEqual({ basement: 'finished', lawfully_existing_status: 'no' });
+  });
+  it('O9 a non-finite active lot area throws at the record input read', async () => {
+    const db = { query: async () => ({ rows: [{ read_at: STAMP_T1, input_stamp: null, lot_area_sqm: 'not-a-number', owner_input: null }] }) };
+    await expect(readRecordInputs(db as never, LOT_ID)).rejects.toThrow(/lot area/);
+  });
 });

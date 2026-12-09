@@ -181,14 +181,21 @@ const isoOrNull = (v: unknown): string | null => (v === null || v === undefined 
 const OWNER_KEYS: Record<keyof OwnerInput, (text: string, key: string) => OwnerInput[keyof OwnerInput]> = {
   footprint_m2: (t, k) => numberOf(t, k),
   storeys: (t, k) => numberOf(t, k),
-  basement: (t) => t as OwnerInput['basement'],
+  basement: (t, k) => wordOf(t, k, BASEMENT_WORDS),
   empty_lot: (t, k) => {
     if (t === 'yes') return true;
     if (t === 'no') return false;
     throw new Error(`read-stored: the owner input ${k} is not yes or no`);
   },
-  lawfully_existing_status: (t) => t as OwnerInput['lawfully_existing_status'],
+  lawfully_existing_status: (t, k) => wordOf(t, k, LAWFUL_WORDS),
 };
+// task-97 review round 1 (p4#2, grounder Sonnet-Rule-O97): the word sets of migration 342's CHECKs; a word outside its set throws, naming the key only
+const BASEMENT_WORDS = ['none', 'unfinished', 'finished'] as const;
+const LAWFUL_WORDS = ['yes', 'no'] as const;
+function wordOf<W extends string>(t: string, k: string, words: readonly W[]): W {
+  if (!(words as readonly string[]).includes(t)) throw new Error(`read-stored: the owner input ${k} is not one of ${words.join(', ')}`);
+  return t as W;
+}
 function numberOf(t: string, k: string): number {
   const n = Number(t);
   if (t === '' || !Number.isFinite(n)) throw new Error(`read-stored: the owner input ${k} is not a number`);
@@ -214,6 +221,8 @@ export async function readRecordInputs(db: Queryable, parcelPk: number): Promise
   const r = (await db.query<{ read_at: Date | string; input_stamp: Date | string | null; lot_area_sqm?: string | number | null; owner_input?: unknown }>(RECORD_INPUT_SQL, [parcelPk])).rows[0];
   if (!r) throw new Error('read-stored: the record input read returned no row');
   const area = r.lot_area_sqm === null || r.lot_area_sqm === undefined ? null : Number(r.lot_area_sqm);
+  // task-97 review round 1 (p4#3, grounder Sonnet-Rule-O97): the numberOf guard, so a non-finite area never reaches the core
+  if (area !== null && (String(r.lot_area_sqm) === '' || !Number.isFinite(area))) throw new Error('read-stored: the active lot area is not a number');
   return { read_at: new Date(r.read_at).toISOString(), input_stamp: isoOrNull(r.input_stamp), lot_area_sqm: area, owner_input: ownerInputOf(r.owner_input) };
 }
 
