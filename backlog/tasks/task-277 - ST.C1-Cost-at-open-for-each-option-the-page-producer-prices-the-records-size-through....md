@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T17:07:00Z'
+updated_date: '2026-12-09T17:46:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -95,4 +95,6 @@ Dated note 2026-12-08 (task-79, PLAN-79-v5 section 8 O1; plan review ruled by gr
 Dated note 2026-12-08 (operator RR-0950, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, verbatim: "Sorry the report label is wrong for the Report  - Option 7 is back - look at the reno photo - just built back. And then the five we have - need to update the report here. 6 options including Option 7 - Back"): the report's Option 7 label 'Addition (Back/Up)' (approved draft v3, pub-v3/B-current.html) is wrong. Option 7 itself is Back; the options within it are Back and up, Expand envelope, Gut job, Basement renovation, Basement underpinning: six in all, matching RR-0944's six cost lines built on task-79. This card corrects the Option 7 text rows on the report page to that; the approved draft is revised with it. The exact on-screen wording of each of the six is the operator's to approve on the renovation loading mock (RR-0948, RR-0949). Orchestrator's reading: this card is the carrier because it already owns the Option 7 text rows; not a grounder's ruling.
 
 Dated note 2026-12-09 (orchestrator; RR-1022 Q4; PLAN-191-v2): after task-191, reno_back_gfa_m2 is capped by the floor-space limits, so the Back size priced at open falls where the room is short (9 of the 73 key cases, e.g. L-A0175 52.18 to 7.892 m2). The Back and up total (reno_addition_gfa_m2) is unchanged. No cost line id changes.
+
+Dated note 2026-12-09 (orchestrator; RR-1022 Q4; Spec 88 :146; PLAN-191-v3b): this note supersedes the note of the same date above. After task-191, renovation_addition/reno_back_gfa_m2 is the capped Back (revision switch formula:reno_back_gfa_m2:increment_6b), and parcel-cost.js prices that capped value; no uncapped row is kept. The Back price at open falls where the room is short (9 of the 73 key cases, for example L-A0175 52.18 to 7.892 m2) and is never above Back and up. reno_addition_gfa_m2 is unchanged. A floor that would drop Backs under 3 m is pending the operator and not built; if he chooses it, those Backs read not applicable and Back and up can shrink, by one later switch. No cost line id changes.
 <!-- SECTION:NOTES:END -->

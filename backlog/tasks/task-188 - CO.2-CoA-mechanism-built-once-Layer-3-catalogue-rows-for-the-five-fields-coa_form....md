@@ -7,7 +7,7 @@ status: BUILT
 assignee:
   - '@lane-mcengine188'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-07T23:47:00Z'
+updated_date: '2026-12-09T17:46:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -604,6 +604,8 @@ DATED NOTE 2026-12-07 (lane mcengine188, task-188 commit D, stage 6; no plan cha
 DATED NOTE 2026-12-07 (lane mcengine188, task-188 output review round 1 fix, stage 7; no plan change): the separate output grounder Sonnet-Rule-O188 confirmed out-code-review-p2#2 (MED) with fold fix, test only. coa-mechanism.logic.test.ts:128 now reads the engine reason on every planted-gfa case, the not_buildable plant included (it was forced to null). The other six confirmed ids are piled. Test only: round 1 stands with no round 2 once the station pass on the fix commit is committed as STATION.pass.
 
 2026-12-07 dated note (lane mcengine188, the close): GROUNDER.md is the third issue of the separate grounder's round 1 file (Sonnet-Rule-O188, cites at 7c06c6c97, bare Grounder header; sha256 03712a54737e), committed unedited in b5fd54eac with TRIAGE.md and STATION.pass. Acceptance 6 is ticked on what this card owns (the named re-pins and the work bound 2,190); no p95 is claimed, and the 100-lot first-open timing stays owed to task-524 (RR-0906). The dev recompute is not run here (no DB in this lane; Not in scope).
+
+Dated note 2026-12-09 (orchestrator; RR-1018, RR-1023; Sonnet-Rule-P191 regression#4): the hand-off at :112 and :455 (renovation CoA rows to task-191) is re-pointed: task-191 builds no CoA row; the renovation CoA row is carried by task-276. Nothing on this card changes.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

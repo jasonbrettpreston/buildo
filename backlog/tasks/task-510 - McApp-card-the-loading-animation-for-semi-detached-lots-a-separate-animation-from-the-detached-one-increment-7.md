@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T18:24:00Z'
-updated_date: '2026-12-09T17:40:00Z'
+updated_date: '2026-12-09T17:52:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -352,7 +352,54 @@ BA21 and the property test pin all of the above; a device look is optional.
 
 The Description stands as placed with v3: its Files line is unchanged, and the measured slot needs no new path.
 
-Plan review round 1: 66 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-510/GROUNDER-PLAN.md; triage docs/reports/reviews/task-510/TRIAGE-PLAN.md
+Superseded plan review round 1: 66 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-510/GROUNDER-PLAN.md; triage docs/reports/reviews/task-510/TRIAGE-PLAN.md
+Superseded round 1 plan-compliance-inc-7#2 MED folded It is a reference pl
+Superseded round 1 plan-compliance-inc-7#3 HIGH folded the page's own addre
+Superseded round 1 plan-compliance-mobile-90#1 HIGH folded The stage is the cov
+Superseded round 1 plan-compliance-mobile-90#4 MED folded thumbScale = min(ite
+Superseded round 1 plan-compliance-mobile-90#5 MED folded The page's heading g
+Superseded round 1 plan-compliance-mobile-98#1 HIGH folded Both sit inside the
+Superseded round 1 plan-compliance-mobile-98#2 HIGH folded Every cover is whole
+Superseded round 1 plan-compliance-mobile-98#4 MED folded Before that, the sto
+Superseded round 1 plan-compliance-mobile-99-p1#1 HIGH folded The cover is the pag
+Superseded round 1 plan-compliance-mobile-99-p1#2 HIGH folded Reduce Motion stage
+Superseded round 1 plan-compliance-mobile-99-p1#3 MED folded ReportPageHost.tsx:
+Superseded round 1 plan-compliance-mobile-99-p1#4 MED folded BA16b: coverPending
+Superseded round 1 plan-compliance-mobile-99-p1#6 MED folded the page heading goe
+Superseded round 1 plan-compliance-mobile-99-p2#1 HIGH folded with all eight build
+Superseded round 1 plan-compliance-mobile-99-p2#3 MED folded BA16 (F7): all fifte
+Superseded round 1 plan-compliance-ms-7#1 MED folded milestone moved from
+Superseded round 1 plan-compliance-ms-7#4 HIGH folded The whole cover is d
+Superseded round 1 plan-compliance-ms-7#5 HIGH folded Neither artifact cli
+Superseded round 1 plan-compliance-ms-7#6 MED folded task-132 (LATER): Re
+Superseded round 1 plan-compliance-ms-7#7 MED folded coverPending (F7) is
+Superseded round 1 plan-compliance-plan-protocol#3 MED folded Grown stage = lerp(b
+Superseded round 1 plan-compliance-plan-protocol#4 HIGH folded Read by RULING 1: th
+Superseded round 1 plan-compliance-surface-136#1 HIGH folded the match address sh
+Superseded round 1 plan-compliance-surface-136#3 MED folded the template of Repo
+Superseded round 1 plan-engineering-eng-all#2 MED folded BA21 (F11, change 3)
+Superseded round 1 plan-engineering-eng-all#3 MED folded src/tests/property/b
+Superseded round 1 plan-error-paths#1 HIGH folded The Reduce Motion st
+Superseded round 1 plan-error-paths#4 MED folded coverH × fit ≤ stage
+Superseded round 1 plan-ux#1 HIGH folded The still list sits
+Superseded round 1 plan-ux#4 MED folded BA22 (F6): the cover
+Superseded round 1 plan-ux#5 MED folded (reportProps on the
+Superseded round 1 integration#1 MED folded flipOf's first 0.5 l
+Superseded round 1 integration#2 MED folded F23: flipOf at :258-
+Superseded round 1 integration#3 MED folded because this card no
+Superseded round 1 integration#4 MED folded task-317 (LATER) nam
+Superseded round 1 reality-check#1 MED folded room = slotH − rootY
+Superseded round 1 reality-check#2 MED folded about 683 pt with a
+Superseded round 1 reality-check#3 MED folded the stored match add
+Superseded round 1 reality-check#4 HIGH folded (stillStageH, Small
+Superseded round 1 reality-check#5 MED folded x = cover right edge
+Superseded round 1 regression#1 HIGH folded The bottom-left MaxB
+Superseded round 1 regression#2 HIGH folded the stage never shri
+Superseded round 1 regression#3 MED folded stageGrowOf at :262
+Superseded round 1 regression#4 MED folded F28 (:330-336): to t
+Superseded round 1 regression#5 MED folded Before the first hos
+
+Plan review round 1: 72 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-510/GROUNDER-PLAN.md; triage docs/reports/reviews/task-510/TRIAGE-PLAN.md
 plan-compliance-inc-7#2 MED folded It is a reference pl
 plan-compliance-inc-7#3 HIGH folded the page's own addre
 plan-compliance-mobile-90#1 HIGH folded The stage is the cov
@@ -384,6 +431,10 @@ plan-error-paths#4 MED folded coverH × fit ≤ stage
 plan-ux#1 HIGH folded The still list sits
 plan-ux#4 MED folded BA22 (F6): the cover
 plan-ux#5 MED folded (reportProps on the
+plan-compliance-inc-1#1 HIGH folded Before the cover's f
+plan-compliance-inc-1#2 HIGH folded At 812 and 844, View
+plan-compliance-inc-1#5 MED folded With no address, no
+plan-compliance-ms-1#3 MED folded storyAddressOf(story
 integration#1 MED folded flipOf's first 0.5 l
 integration#2 MED folded F23: flipOf at :258-
 integration#3 MED folded because this card no
