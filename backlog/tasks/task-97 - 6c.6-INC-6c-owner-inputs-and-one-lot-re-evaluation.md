@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine97'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T01:07:00Z'
+updated_date: '2026-12-09T01:09:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -690,4 +690,6 @@ Dated note 2026-12-08 (orchestrator; Sonnet-Rule-PG97, F21; RR-0934): #11 is rea
 2026-12-09 taken on the board at lane launch (lane mcengine97, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine97, branch wf2/mcengine97), RR-0240
 
 2026-12-09 lane mcengine97 session 1, commit A (records only): launch bases re-read. Plan head 0106f42c6 to lane head 11c471836 changes no code, seed, test or generated path (git diff --name-only shows backlog/, docs/reports/reviews/ and one .cursor/MCFRONTEND-QUEUE.md line of task-531 only), so every plan cite stands as read at 0106f42c6. prereg-MF-129-1.json (round 260, ids/round-260) and docs/reports/panels/MF-129.json are written by a script that copies every CoA total from prereg-MF-122-1.json (round 263, the newest prereg on this tip). Rules: FE-05, FE-06, FE-18, FE-19, FE-20, FE-24, FE-30 (all RULED in Spec 135). Not found at launch: the O1 queue commit of plan section 6 (the MF-129 row after MF-128 with the Next free id line moved to MF-130, the MB-42 dated note, the INC-6c status and note, the MB-94 note) is not on the board at 11c471836; the lane writes no queue line (plan section 6), so it is owed to the orchestrator before the push-time id check.
+
+2026-12-09 lane mcengine97 session 1, commit B: prereg-MB-42-1.json (round 261, ids/round-261), increment "1" as prereg-MB-120-1.json, committed alone with this task file. Rules: M-158, M-192, M-196, M-211, M-415 (RULED in Spec 69a, read with cite-parse.mjs isRuled). Recorded deviation from a first reading: the Spec 131 rows LC-24, LC-25 and LC-26 read OWED in the register parse, so they are not rules tokens; the plan and the tests carry them. Pre-registered by-law moves: none; every CoA total copied by script from prereg-MF-122-1.json (round 263).
 <!-- SECTION:NOTES:END -->
