@@ -1,11 +1,11 @@
 ---
 id: TASK-97
 title: 6c.6 INC-6c owner inputs and one-lot re-evaluation
-status: WAITS
+status: RUNNING
 assignee:
-  - '@lane'
+  - '@lane-mcengine97'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T23:41:00Z'
+updated_date: '2026-12-09T00:53:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -47,6 +47,17 @@ references:
   - docs/reports/reviews/task-97/seat-integration-1.md
   - docs/reports/reviews/task-97/seat-reality-check-1.md
   - docs/reports/reviews/task-97/seat-regression-1.md
+  - compliance:bylaw-133 docs/specs/01-pipeline/133_bylaw_handbook.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-6c backlog/docs/increments/doc-9 -
+    Increment-6c-requirements.md
+  - compliance:ms-6c backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md
 documentation:
   - backlog/docs/increments/doc-9 - Increment-6c-requirements.md
 priority: high
@@ -673,4 +684,6 @@ Dated note 2026-12-08 (orchestrator, not a ruling): PLAN-97-v3 is on the card, r
 Dated note 2026-12-08 (orchestrator; plan grounder Sonnet-Rule-PG97, F3 and F4; MF-19 D-5/D-6, Spec 126 :909; INC-6c row .cursor/MCBYLAWS-QUEUE.md:94): a lot-size entry recalculates every option of that lot, so its Options 1 and 2 rows move through the lot area; a house entry leaves them byte-equal. Byte-equal reads as the rows' own bytes, with the record stamp column excluded. #10 and #12 are replaced to say so.
 
 Dated note 2026-12-08 (orchestrator; Sonnet-Rule-PG97, F21; RR-0934): #11 is read as follows. The six area rows are computed and asserted in the one-lot compute (T1 (f)), stored when task-138 binds Option 7, and priced at open by task-277. The cost step's lines stay no_area_row until then.
+
+2026-12-09 taken on the board at lane launch (lane mcengine97, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine97, branch wf2/mcengine97), RR-0240
 <!-- SECTION:NOTES:END -->
