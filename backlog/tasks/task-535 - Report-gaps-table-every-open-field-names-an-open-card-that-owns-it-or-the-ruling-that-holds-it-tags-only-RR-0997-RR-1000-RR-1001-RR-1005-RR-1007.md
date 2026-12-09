@@ -3,15 +3,31 @@ id: TASK-535
 title: >-
   Report gaps table: every open field names an open card that owns it, or the
   ruling that holds it (tags only; RR-0997, RR-1000, RR-1001, RR-1005, RR-1007)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport535'
 created_date: '2026-12-09T14:21:00Z'
-updated_date: '2026-12-09T14:46:00Z'
+updated_date: '2026-12-09T15:21:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
 milestone: m-3
 dependencies: []
+references:
+  - docs/reports/reviews/task-535/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-535/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-535/seat-integration-1.md
+  - docs/reports/reviews/task-535/seat-reality-check-1.md
+  - docs/reports/reviews/task-535/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 1007
@@ -30,7 +46,7 @@ Today the table points to cards that will not finish the work:
 
 After this card:
 - 94 of the 118 open parts name an open card;
-- 24 say NO TASK and why: 2 held by your rulings (Option 8 cost, RR-0940; the laneway row, RR-0661 Q3) and 22 owed with no card yet (the five From the side pictures, RR-1005; the four size-sheet Confidence rows, RR-1001 item 3; the four Option 6 states; the nine Option 8 page parts; the footer Sources sentence, RR-1001 item 6);
+- 24 say NO TASK and why: 2 held by your rulings (Option 8 cost, RR-0940; the laneway row, RR-0661 Q3) and 22 owed with no card yet (the five From the side pictures, RR-1005; the four size-sheet Confidence rows, RR-1001 item 3; the four Option 6 states; the eight Option 8 page parts; the footer Sources sentence, RR-1001 item 6);
 - 12 cost parts on Options 1 to 3 are marked for removal by task-132 (RR-0997).
 
 A new check makes sure no tag names a dead or finished card before its first bracket. Nothing on the page changes. It launches now and folds right after task-97, because every page golden pins the page table's fingerprint. The two generators on the list below are run only, never changed.
@@ -64,9 +80,9 @@ Files: backlog/tasks/task-535 - Report-gaps-table-every-open-field-names-an-open
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-TAGS-v2.
-Head read: wf2/board at 8292d27def4d312ecaf7495baaff31a2160735b2 ("docs(137_mcqueue): board edits 2026-12-09 09:34").
-- Since the grounder's head (c1b6c0ff1), only card files have changed.
+PLAN-TAGS-v3.
+Head read: wf2/board at f581c0439add1e18edbd730edee2dd0cf3de5aef ("docs(08_agents): plan grounder ruling for task-532 round 1: folds F1 to F15, all found on the card").
+- Since the grounder's head (c1b6c0ff1), only card and review-evidence files have changed. The git diff of scripts, src and docs/specs from 92e6f691f to this head is empty.
 - report-page.json is byte-identical. Its sha16 is still 1834eae84f553fe3, the value pinned in all 33 golden and landing-sample fingerprints.
 - So every report-page.json line below was re-read and holds at this head. So do report-schema.logic.test.ts:303 and :311, and report-page.logic.test.ts:71-74 and :145-152.
 - I changed nothing, ran no tests and no Python, opened no env file, and made no git state change. No hook refused anything.
@@ -174,7 +190,7 @@ The tag strings are the grounder's, character for character. Every edit replaces
 24. :402 · o7 R+24 · "task-138, task-137, task-78" → "task-138, task-191" · F9.
 25. :420, :426, :432, :438, :444 · o8 R+31, B8, B17, ROOF, B5 · "task-186, task-187" → "NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8)" · F3.
 26. :450 · footer G2 · "NO TASK (not a gap: ruled, fe.64, task-127)" → "NO TASK (owed: RR-1001 item 6 rules the Sources sentence shown; no open card carries it)" · RR-1001 item 6; F5.
-  - PLAN-532-v2 §H does not carry it (its open item 5 defaults to no page-table change).
+- PLAN-532-v2 §H does not carry it (its open item 5 defaults to no page-table change).
 
 ### 4b. Parts (83 rows, lines 1103 to 3840)
 27. :1103, :1906 · o1, o2 B9.16 above.row.value · "task-520" · unchanged.
@@ -194,17 +210,17 @@ The tag strings are the grounder's, character for character. Every edit replaces
 41. :3214, :3226 · o5 B6 size.badge, size.value · "task-135, task-78" → "task-135 (data: task-134, RR-1000 item 4)" · F9.
 42. :3305, :3317, :3358 · o6 B6 size.badge, size.value, B14 nbr.answer · "NO TASK (held: RR-0060)" → the row 21 string · F1.
 43. :3387, :3399 · o7 B6 size.badge, size.value · "task-138, task-78" → "task-138" · F9.
-  - The task-191 card text names only renovation CoA rows ("coa_status = not_applicable:no_coa_form (LC-49) on RA RI RB"). It does not name the size element, so these rows read task-138.
+- The task-191 card text names only renovation CoA rows ("coa_status = not_applicable:no_coa_form (LC-49) on RA RI RB"). It does not name the size element, so these rows read task-138.
 44. :3478, :3490, :3531 · o8 B6 size.badge, size.value, B14 nbr.answer · "task-186, task-187" → the row 25 string · F3.
 45. Unchanged parts (26 here, plus the two of row 27):
-  - :1428, :1440, :2237, :2249 (B9.12 and B9.13, not a gap)
-  - :1482, :2291 (size-sheet Sides, not a gap)
-  - :1607, :2416, :2966 (B10.6, not a gap)
-  - :1676, :2485, :3023, :3157, :3276, :3449 (neighbours fallback, not a gap)
-  - :2640, :2659, :2697, :2735, :2841, :2884 (o3, "task-132")
-  - :2805, :2853, :2877 (o3 B9.6, B9.8, B9.10, "task-132 (retire: v3 draws no such row)")
-  - :3643 (lot F8, "NO TASK (held: RR-0661 Q3)")
-  - :3840 (sheet H0, MF-19, not a gap)
+- :1428, :1440, :2237, :2249 (B9.12 and B9.13, not a gap)
+- :1482, :2291 (size-sheet Sides, not a gap)
+- :1607, :2416, :2966 (B10.6, not a gap)
+- :1676, :2485, :3023, :3157, :3276, :3449 (neighbours fallback, not a gap)
+- :2640, :2659, :2697, :2735, :2841, :2884 (o3, "task-132")
+- :2805, :2853, :2877 (o3 B9.6, B9.8, B9.10, "task-132 (retire: v3 draws no such row)")
+- :3643 (lot F8, "NO TASK (held: RR-0661 Q3)")
+- :3840 (sheet H0, MF-19, not a gap)
 
 F4 fallback, for rows 28 to 30 only:
 - If the dated note on task-132 is absent when C2 starts, the six o1 and o2 rows read exactly: "NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands)".
@@ -264,23 +280,23 @@ The red list at the head, with statuses:
  - The failure message reads: retag to the next owner or to NO TASK with the ruling; never just delete the tag.
  - It asserts the number of distinct ids checked is non-zero and equals the pinned 10: task-485, task-525, task-520, task-132, task-277, task-135, task-138, task-191, task-262, task-276.
  - Planted cases (clone(table()) copies):
-   - a BUILT card before a bracket fails;
-   - a bracket naming a BUILT card passes (bracket ids are only checked for existence, by TG2);
-   - a tag naming an absent card file fails by name.
+ - a BUILT card before a bracket fails;
+ - a bracket naming a BUILT card passes (bracket ids are only checked for existence, by TG2);
+ - a tag naming an absent card file fails by name.
  - Red at the head on task-187, task-216 and task-502, and on the pinned count.
  - Coupling accepted: TG2 already reads backlog/tasks. Spec 126:1190 says a card that closes a gap removes its tag in the same commit, so red after a board-only status change is the intended signal. No guard is added to the close check in this card.
 2. **TG3b, new: the NO TASK gap rows and the retire rows, pinned by section, brief and role.**
  - The 24 NO TASK gaps:
-   - VIEW-S owed on o1, o2, o3, o4, o5
-   - R+15.C owed on o1, o2, o3, o4
-   - o6 B17 owed; o6 B6 size.badge; o6 B6 size.value; o6 B14 nbr.answer
-   - o8 owed R+31, B8, B17, ROOF, B5; o8 B6 size.badge; o8 B6 size.value; o8 B14 nbr.answer
-   - o8 B7 cost.value
-   - footer G2 owed
-   - lot F8 row.value
+ - VIEW-S owed on o1, o2, o3, o4, o5
+ - R+15.C owed on o1, o2, o3, o4
+ - o6 B17 owed; o6 B6 size.badge; o6 B6 size.value; o6 B14 nbr.answer
+ - o8 owed R+31, B8, B17, ROOF, B5; o8 B6 size.badge; o8 B6 size.value; o8 B14 nbr.answer
+ - o8 B7 cost.value
+ - footer G2 owed
+ - lot F8 row.value
  - The 12 retire rows:
-   - B7 cost.badge, B7 cost.rate and B10.5 cost.row.value on each of o1, o2 and o3
-   - o3 B9.6, B9.8 and B9.10 size.row.value
+ - B7 cost.badge, B7 cost.rate and B10.5 cost.row.value on each of o1, o2 and o3
+ - o3 B9.6, B9.8 and B9.10 size.row.value
  - A 25th NO TASK gap, or a swapped retire row, needs a re-pin with its reason.
 3. **E-GAP re-pin in src/tests/report-schema.logic.test.ts, with a dated note above it.**
  - The note gives the prior pin and says the :311 pin moved under RR-1007 item 1.
@@ -326,7 +342,7 @@ The red list at the head, with statuses:
 - **Overlap with the running lanes: none of the 11 changed paths matches any of these three cards' lists.**
 - task-531's list: its card file, prereg-MF-51-2.json, panels/MF-51.json, red-evidence/MF-51/, src/lib/parcels/tracked.ts, src/app/api/parcels/tracked/types.ts, the mobile tracked-lots hooks, lib, binding, constants, content, generated and test files, the census and contract descriptors, docs/reports/generated/127-surface-registry.md and 127-surface-review-queue.md, docs/reference/maxbld-report-field-inventory.md and .json, src/tests/fixtures/surfaces/mobile_tracked_lots/, src/tests/parcels-tracked.infra.test.ts, src/tests/report-lot-size-rule.logic.test.ts, src/tests/db/user-tracked-lots.db.test.ts, Spec 100 and Spec 117.
 - task-532's list: its card file, prereg-MF-131-1.json, panels/MF-131.json, red-evidence/MF-131/, .cursor/MCFRONTEND-QUEUE.md, mobile/src/constants/reportPage.ts, ReportBinding.tsx, ReportPageHost.tsx, mobile_parcel_detail.content.json and .json, src/tests/fixtures/report-page/props/, reportScreens.golden.test.ts, reportPage.behaviour.test.tsx.
-  - This card's entry src/tests/fixtures/report-page/*.json is a one-segment glob, so it does not reach props/.
+- This card's entry src/tests/fixtures/report-page/*.json is a one-segment glob, so it does not reach props/.
 - task-534's list: card files of tasks 33 to 98 and the milestone files m-0 to m-14. None is task-535's.
 - **task-534 hand-off:** after the fold no tag names task-187, task-216 or task-127. That lane re-reads its DEAD-CHECK.md, which is on branch wf2/mcrecords534 (docs/reports/lanes/2026-12-09/mcrecords534/DEAD-CHECK.md) and not in the board repo. No edit is made here.
 
@@ -338,13 +354,13 @@ All report-page.json line numbers in every plan stay valid. report-schema.logic.
 - New scope: the wording rows (note 1, the Building bigger title, the How? steps; RR-1007 item 1) and the ad after Option 3.
 - B9.22 on o3/o4 already reads task-520. ROOF reads "task-132, task-277". SUITE no longer names task-289.
 - New count baseline.
-- Its dated note precedes its plan (notes section).
+- Its dated note precedes its plan (section 11).
 - **task-277:**
 - The 20 "data: task-214" rows now read task-277, "task-277 (Option 6 laneway values wait for MB-107, task-300)", "task-277, task-138" or the RR-0940 hold.
 - The cost wording and date rows are its scope (RR-1007 item 2); drop the PLAN-277 §3.5 exclusion.
 - Assert-absence only for the cost parts on Options 1 to 3; the same-parts test is extended to Options 5 to 7.
 - MF-132 is taken, so its id is the next free.
-- **task-485:** its grounded card is not edited. Its re-placed plan asserts what the notes section lists, and it does not fold before this card.
+- **task-485:** its grounded card is not edited. Its re-placed plan asserts what section 11 lists, and it does not fold before this card.
 - **task-520:** the PLAN-520-v2:60 and :67 premise is resolved. New E-GAP baseline.
 - **task-532:** no tag names it. G2 stays owed with no open card (PLAN-532-v2 §H, open item 5).
 - **tasks 135, 138, 191, 262, 276:** they are named as listed in section 4. Each card that closes a gap removes or retags its tag in the same commit.
@@ -357,9 +373,66 @@ All report-page.json line numbers in every plan stay valid. report-schema.logic.
 - No Spec 126 or Spec 136 edit:
 - the sentence "a tag names only open cards before its first bracket" lands in Spec 126 with the RR-1007 handbook card, and AC 1 (TG3) is the lock until then;
 - fe.64 is amended by a dated note carried by the same RR-1007 handbook card.
-- No card is merged, dropped, relabelled or noted by the lane. The dated notes are orchestrator board edits (notes section) and none is a launch precondition.
+- No card is merged, dropped, relabelled or noted by the lane. The dated notes are orchestrator board edits (section 11) and none is a launch precondition.
 - The why lines naming task-487 and task-143 are left.
 - Estimate (GUESS): one lane session of about two hours; one output review part of about 60,000 characters.
+
+## 11. Notes owed by the orchestrator, and what task-485's re-placed plan asserts
+These are board edits by the orchestrator through the card tool, not lane work. None is a precondition of this launch. The F4 fallback string applies only if the task-132 note is absent when C2 starts.
+
+Dated notes owed:
+- task-132: "Dated note 2026-12-09 (task-535 PLAN-TAGS-v3, grounder Sonnet-Rule-P535 F4 and F9; RR-0997, RR-1007 item 1; prior text kept). This card is the single owner of the removal of the cost badge (B7 cost.badge), the cost per sq ft line (B7 cost.rate) and the cost Confidence row (B10.5) on Options 1 to 3. The page table tags them "task-132 (retire: RR-0997, one cost form)": report-page.json :1224, :1248, :1595 (o1), :2027, :2051, :2404 (o2), :2647, :2673, :2954 (o3). It does not add them on Option 4. By RR-1007 item 1 it also carries the Options 1 to 4 wording rows: the size-sheet note 1 on Options 1 and 2 (:120, :162), the Building bigger title on Options 1 to 4 (:132, :174, :252, :336) and the How? steps on Options 1 and 2 (:1655, :2464). It also carries the ad after Option 3 (:84; task-216 is dead-labelled). The o3 and o4 B9.22 entries are task-520's (:234, :324) and the ROOF entries are shared with task-277 (:240, :312). New count baseline after task-535: "118 gaps, 94 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 146 rows." Each part it closes removes its tag in the same commit."
+- task-262: "Dated note 2026-12-09 (task-535 PLAN-TAGS-v3, grounder Sonnet-Rule-P535 F9; RR-1007 item 3, operator verbatim "yes to all"; prior text kept). The operator named this card and task-276 for the "Can you build bigger?" answer on every option: the page table tags report-page.json :1643, :2452, :3002, :3136, :3255, :3346, :3428, :3519 "task-262, task-276 (RR-1007 item 3)". Until the answer is served, the page shows the ruled fallback (RR-0762 D2). The card that serves the answer removes these tags in the same commit."
+- task-276: "Dated note 2026-12-09 (task-535 PLAN-TAGS-v3, grounder Sonnet-Rule-P535 F9; RR-1007 item 3, operator verbatim "yes to all"; prior text kept). The operator named this card and task-262 for the "Can you build bigger?" answer on every option: the page table tags report-page.json :1643, :2452, :3002, :3136, :3255, :3346, :3428, :3519 "task-262, task-276 (RR-1007 item 3)". Until the answer is served, the page shows the ruled fallback (RR-0762 D2). The card that serves the answer removes these tags in the same commit."
+- task-277: "Dated note 2026-12-09 (task-535 PLAN-TAGS-v3, grounder Sonnet-Rule-P535 F1, F4 and F9; RR-1000 item 3, RR-1007 item 2, RR-0940; prior text kept). The page table names this card on the cost value and sheet rows B10.1 to B10.4 of Options 1 to 5 (report-page.json :1241, :1547, :1559, :1571, :1583, :2044, :2356, :2368, :2380, :2392, :2666, :2906, :2918, :2930, :2942, :3119, :3238), the cost wording and date rows of Options 1 to 3 (:1614, :1621, :2423, :2430, :2973, :2980; RR-1007 item 2), the Option 5 suite cost (:366, with task-135), the ROOF entries of Options 3 and 4 (:240, :312, with task-132), Option 7 cost (:3411, with task-138) and Option 6 cost (:3329), which is tagged "task-277 (Option 6 laneway values wait for MB-107, task-300)"; MB-107 is task-300, LATER, operator expiry 2027-01-14. Option 8 cost stays "NO TASK (held: RR-0940, Option 8 cost waits)". The removal of the cost badge, cost per sq ft line and Confidence row on Options 1 to 3 is task-132's; this card only asserts they are absent and extends the same-parts test to Options 5 to 7. Its queue id is the next free after MF-132."
+- task-135, only if the operator wants it to carry the Option 6 states: "Dated note 2026-12-09 (RR-1001 item 2; task-535 F9): this card also carries the Option 6 states as the mock draws them ("Not yet evaluated" / "Not Applicable") at report-page.json :378, :3305, :3317, :3358. The laneway numbers stay held (RR-0060, MB-107 task-300)." Until such a note exists, those four rows stay owed NO TASK.
+
+What task-485's re-placed plan asserts. The orchestrator adds this at the re-place, before task-485 launches; its grounded card text is not edited.
+- B4 (:78) and A4 (:90) read "task-485". These are the only two rows tagged task-485 (v7.3's "18 rows" becomes 2).
+- The 11 GAL and BP rows read "task-525".
+- VIEW-S (:108, :150, :192, :270, :348) reads exactly "NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet)". It replaces v7.3's "side-elevation drawing part kind unruled" text, and its AC 6 is re-worded to match.
+- Its retag edits for B4, GAL, BP and VIEW-S become no-ops.
+- TG3's pinned 10 ids and TG3b's 24 NO TASK and 12 retire rows hold, unless task-485 itself closes a row, in which case it re-pins with a dated note.
+- The count-line baseline is "118 gaps, 94 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 146 rows."
+- It re-captures fingerprints again at its own fold, and it does not fold before task-535.
+
+Plan review round 1: 72 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-535/GROUNDER-PLAN.md; triage docs/reports/reviews/task-535/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 HIGH folded The rows stay owed g
+plan-compliance-agents-s5-1to3#4 MED folded move in C1, the red
+plan-compliance-agents-s5-1to3#5 MED folded no Task cell contain
+plan-compliance-agents-s7-s11#3 MED folded task-132 is the sing
+plan-compliance-inc-1#1 MED folded 3. the size-sheet Co
+plan-compliance-inc-1#2 MED folded task-132 is the sing
+plan-compliance-plan-protocol#1 HIGH folded NO TASK (owed: RR-10
+plan-compliance-plan-protocol#2 MED folded NO TASK (owed: RR-10
+plan-compliance-plan-protocol#3 MED folded 6. Footer sources se
+plan-compliance-plan-protocol#6 MED folded The source is narrow
+plan-compliance-surface-136#1 HIGH folded fe.64 is amended by
+plan-compliance-surface-136#2 MED folded NO TASK (owed: RR-10
+plan-compliance-surface-136#3 MED folded Rule 12 applies: RR-
+plan-error-paths#1 HIGH folded Allow-list: status L
+plan-error-paths#2 MED folded Read every id in it
+plan-error-paths#3 MED folded a tag naming an abse
+plan-error-paths#6 MED folded task-277 only assert
+plan-ux#2 MED folded no tag names a dead
+plan-ux#3 MED folded the B5 mock still dr
+integration#1 HIGH folded read on the Task cel
+integration#2 HIGH folded Edit the 103 tag val
+integration#3 MED folded Its re-placed plan a
+integration#4 MED folded Coupling accepted: T
+integration#5 MED folded Its dated note prece
+reality-check#1 HIGH folded :1643, :2452, :3002,
+reality-check#2 HIGH folded NO TASK (owed: RR-10
+reality-check#3 HIGH folded NO TASK (owed: no Op
+reality-check#4 HIGH folded NO TASK (owed: RR-10
+reality-check#7 MED folded NO TASK (owed: RR-10
+reality-check#12 MED folded the laneway numbers
+regression#1 HIGH folded RR-1001 item 2 build
+regression#2 HIGH folded RR-1001 item 6 rules
+regression#3 MED folded They are kept, not d
+regression#4 MED folded task-262, task-276 (
+regression#5 MED folded A 25th NO TASK gap,
+regression#6 HIGH folded NO TASK (owed: no Op
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -368,4 +441,8 @@ All report-page.json line numbers in every plan stay valid. report-schema.logic.
 Dated note 2026-12-09 (board record by the orchestrator): PLAN-TAGS-v1 placed as the planner handed it back (read at board head 9186baf30; saved at ~/Buildo-scratch/lanes-20261209/plan-tags/PLAN-TAGS-v1.txt, hand-back PLAN-TAGS-v1-handback.txt). Rulings: RR-1007 (operator, verbatim: "We have a number of things for the handbook - standard forms for the costs, main image, side view, top view, blueprints, bylaw variances. We need to ensure the McFront-end handbook reflects the mock report design.  Also the search and others . yes to all"), RR-1000, RR-1001, RR-1005, RR-0997. The Description, the list of changed paths and the six acceptance criteria are the planner's texts, placed through the card tool. Queue id MF-132 claimed in ~/Buildo-scratch/ids/MF-132. Ordinal 1007 (the planner named 1008, which is in use). No dependency is set, by the planner's finding on the next-card list; the order (fold right after task-97, before task-132 launches) is in the Description, criterion 6 and plan section 5.
 
 Dated note 2026-12-09 (board record by the orchestrator): PLAN-TAGS-v2, the amended Description and acceptance criteria 1 to 6 placed as the planner handed them back (read at board head 8292d27de; saved at ~/Buildo-scratch/lanes-20261209/plan-tags/PLAN-TAGS-v2.txt, hand-back PLAN-TAGS-v2-handback.txt). They fold F1 to F10 of plan review round 1 as ruled by the separate grounder Sonnet-Rule-P535 (~/Buildo-scratch/lanes-20261209/plan-tags/GROUNDER-PLAN-r1.txt). The count line is now "118 gaps, 94 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 146 rows." The MF-132 queue row is a board-only edit by the orchestrator after the fold (RR-0690 decision 4), which is how Definition of Done item 6 is to be read. The grounder's six questions are with the operator; none blocks the launch.
+
+Dated note 2026-12-09 (board record by the orchestrator): PLAN-TAGS-v3 (v2 plus folds F11 and F12 of the re-grounding, commit 0832bb36b), the amended Description and acceptance criteria 1 to 6 placed as the planner handed them back (read at board head f581c0439; saved at ~/Buildo-scratch/lanes-20261209/plan-tags/PLAN-TAGS-v3.txt, hand-back PLAN-TAGS-v3-handback.txt). They fold F1 to F12 of plan review round 1 as ruled by the separate grounder Sonnet-Rule-P535 (docs/reports/reviews/task-535/GROUNDER-PLAN.md). The count line is now "118 gaps, 94 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 146 rows." The MF-132 queue row is a board-only edit by the orchestrator after the fold (RR-0690 decision 4), which is how Definition of Done item 6 is to be read. The grounder's six questions are with the operator; none blocks the launch.
+
+2026-12-09 taken on the board at lane launch (lane mcreport535, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport535, branch wf2/mcreport535), RR-0240
 <!-- SECTION:NOTES:END -->
