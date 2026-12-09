@@ -1,0 +1,133 @@
+{
+ "$comment": "Pre-registration, task MB-42 (task-97, 6c.6 INC-6c owner inputs and one-lot re-evaluation, joined task-98; MB-42(b) formerly MB-89; lane mcengine97), prereg 1, round 261 (claimed in ~/Buildo-scratch/ids/round-261 by the orchestrator 2026-12-08), committed alone with the task file (.cursor/MCBYLAWS-QUEUE.md:109) directly below the red tests and the build commit, because the loop gate joins the build commit round to the prereg its parent adds. increment \"1\", the revert-round increment of R-LZ as prereg-MB-120-1.json carries it. Pre-registered by-law moves: none. No Layer 2 night: the Layer 2 cells and the permission words stay on the City record; the batch run never reads an owner entry (it never sets owner_input or entered_lot_area_m2), so every stored batch row and every CoA total is unchanged; every total below is copied by script from prereg-MF-122-1.json (round 263, the highest round on this tip), not typed. The one catalogue change is one expression: reno_fsi_room_m2 reads max(0 m2; l2(fsi) x lot_area_m2 - reno_existing_gfa_m2), so an unregulated FSI cell stores unregulated (the approved key no-FSI-cap reading), and the fact env_fsi_cap_m2, which nothing then reads, is removed; no other row, fact, switch, setting or word changes, and no oracle case changes. Its byte change moves table_version (a files hash over scripts/seeds/bylaw and scripts/analysis/bylaw), re-bound by hand in the four inputs files, as task-188 did (da969d998). rules[] holds RULED register rows only (arm C, cite-arms.mjs): M-158 (the lawfully existing building defaults to new build; the existing size is an optional input; an answer comes with a caveat), M-192 (renovation: 10.5.40.71(3) applies, every other lawfully-existing relief disclosed), M-196 (renovation readings), M-211 (renovation corrections: the up room is the smaller of the depth and length caps and, where FSI applies, fsi x lot - existing GFA), M-415 (the runRow seam and the rounding contract: the renovation envelope rows come through the seam). The Spec 131 rows LC-24, LC-25 and LC-26 read OWED in the register and are carried by the plan and the tests, not as rules tokens. No reading row is added (M-481 form: the stamp is the record column), so no oracle-door entry is owed.",
+ "schema": "coa-round-prereg-v1",
+ "round": 261,
+ "task": "MB-42",
+ "increment": "1",
+ "rules": [
+  "M-158",
+  "M-192",
+  "M-196",
+  "M-211",
+  "M-415"
+ ],
+ "rulings": [
+  "RR-0744 (MD:3856, \"Proceed with the big board optimization recommendation ...\"): task-98 joined into task-97, one larger card (RR-0544, MD:2808)",
+  "RR-0944 (MD:4930, \"for renovations - we have back, back and up, expand envelope, gut job, basement reno and basement underpinning - (disregard new basement) - 6 cost to builds\"): the six area rows the task-79 cost lines name; the new-basement row is kept as the approved key has it and disregarded for cost only",
+  "RR-0955 (MD:5025, \"The max build needs to calculate the renovation sq footage.. for each option\"): the engine half",
+  "RR-0934 (MD:4874): the six renovation sizes are priced at open by task-277, not stored; the cost step lines stay not_evaluated:no_area_row",
+  "RR-0477 and RR-0709: the database job is its own card (task-100 rehearses migration 342 on the test stack, task-163 applies it on dev on the operator typed GO)",
+  "The approved McProof key of increment 6 (src/tests/fixtures/layer3/increment-6/examples.json, approved 2026-11-13) governs every renovation number; changing an oracle case is a ruling (.cursor/MCBYLAWS-QUEUE.md:107); this card changes none"
+ ],
+ "plan_ref": "backlog task-97 Implementation Plan (PLAN-97-v4, plan review round 1 grounder Sonnet-Rule-PG97: 66 confirmed, folds F1 to F37); docs/reports/reviews/task-97/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "inputs": {
+  "owner_input": "the active rows of parcel_owner_inputs (migration 342, written not applied): footprint_m2, storeys, basement, empty_lot, lawfully_existing_status; read by readRecordInputs into RecordInputs.owner_input; set on the one batch row by computeLot only",
+  "entered_lot_area_m2": "effectiveLotSize(readLotSizeRead(...)).sqm when its provenance is user (FE-20 precedence, lot-size-entry.ts); set on the one batch row by computeLot only",
+  "stamp": "input_stamp = GREATEST over parcel_user_inputs (lot_area) and parcel_owner_inputs of each table newest entered_at and newest reverted_at, so a revert of any entry moves the stamp"
+ },
+ "oracle": {
+  "file": "src/tests/fixtures/layer3/increment-6/examples.json (the approved McProof key, 26 examples, unchanged)",
+  "lines": [
+   "T1 (a): each real golden lot of the key through materializeRows with owner_input planted equals the key at 4 dp, refusals by status, reason and flags; the nine half_lot examples on their six area-row pairs and every row that does not read half_lot; the synthetic examples through runAllRows with renovationInputs facts",
+   "T1 (b): each of the six inputs changes a named row on A0175 (task-98)",
+   "T1 (c): only the planted lot moves; a house entry leaves the lot non-renovation rows deep-equal; a lot-size entry moves gfa_max_m2 through the entered area and gives no renovation row (ST-4)",
+   "T1 (d): on H-A0097 reno_fsi_room_m2 stores unregulated with value null and reno_addition_gfa_m2 equals the key",
+   "T1 (f): the six (building_type, field_id) pairs of the Part R lines of SCENARIO_COST_LINES are present with owner input, absent without"
+  ]
+ },
+ "expected_tests": [
+  "src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts (new, red first: T1 (a) to (g))",
+  "src/tests/migration-342-parcel-owner-inputs.infra.test.ts (new, red first: T2 and its seven plants)",
+  "src/tests/db/parcel-owner-inputs.db.test.ts (new; live DB, skipIf; first run in J6 on the test stack, task-100)",
+  "src/tests/report-compute-owner-input.logic.test.ts (new, red first: T4)",
+  "named re-pins: layer3-catalogue (PINNED_SHA catalogue and buildingTypes; switchboard unchanged), src-sql-ledger (parcel_owner_inputs in the uncatalogued list), customer-report-compute (STATIC_OK gains the lot-size entry module; the pool script answers the lot-size read), report-compute-phases (pool script), the four typed RecordInputs literals, supabase/tests/rls_class_b.test.sql plan(10) to plan(12)",
+  "row counts unchanged (the batch has no owner input): determinism 397, runner-plan 2 x 443, runtime-loader 25 x 443, customer-report-compute 443"
+ ],
+ "expected_repin": [
+  "docs/reference/bylaw-layer2-input.json table_version; maxbld-amendment-index.json layer2_table_version",
+  "expected-172.json and expected-4d.json inputs.table_version only (totals equal); MB-27L2-G-STOR.json top-level table_version",
+  "report-v2.decl.json inputs sha (MF-129), the report golden fingerprints and web_landing.sample.json (one line each); catalogue-fields.json, the reference schema files and the report field inventory unchanged",
+  "Spec 133 unchanged (generate-bylaw-handbook.mjs --check, 0 bytes); generate-maxbld-lineage.mjs --check unchanged",
+  "the 29 step assessment reports: row 1 (migrations) 324 to 325, no other row",
+  "the test re-pins listed in expected_tests"
+ ],
+ "expected_other_moves": [
+  "migration 342 (parcel_owner_inputs, Class B, anon and authenticated rights revoked) written, not applied; src/lib/db/generated/schema.ts and relations.ts gain its block by hand in the introspect form (J6 diffs it); Spec 114 one dated note",
+  "the cost step lines are unchanged: the six renovation lines stay not_evaluated:no_area_row on every lot, because parcel_maxbld_scenarios gains no row"
+ ],
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every oracle file of the approved key",
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
