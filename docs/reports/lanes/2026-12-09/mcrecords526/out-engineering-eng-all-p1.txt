@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T01:18:06.197Z file_sha256=57ca3da4a631db0d9e60d91010dad19998a5e7f54c0c4bcfbb872e258a723d53 prompt_sha256=e1c08a0b078a7a8cfe348f19a755f50015f62826c439d14289377a190183a99c
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords526/in-out-engineering-eng-all-p1.txt (model: deepseek-reasoner)
+
+MET — 5.2 Test File Pattern ("Parity battery ... generated doc ↔ generator (drift guard)") — docs/specs/02-web-admin/136_mcfrontend_handbook.md:148 "+5 dated notes" — the generated handbook was regenerated from the register change (fe.39 line carries the 2026-12-08/2026-12-09 reading text and its count moves +4 to +5, matching the five dated notes in the Spec 135 row) and the Spec 133 m.516 line moves "+10" to "+11" with the new 69a row, so generator and generated doc agree.
+
+MET — 10.2 Boundary Rules During Frontend Phase ("Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`") — diff file list "backlog/docs/doc-16 - McStorage-policy-v2.md","docs/specs/01-pipeline/133_bylaw_handbook.md",…,"docs/specs/02-web-admin/136_mcfrontend_handbook.md" — every touched path is a doc spec or backlog doc; the pasted plan records "scripts/surfaces/_schema/surface-rule-map.json unchanged", so no scripts/ or migrations/ file is altered.
+
+REJECT — 5.2 (parity battery) — the change is accused of touching a generated artifact without its drift guard — the diff carries the regenerated Spec 136 and Spec 133 lines and the plan step says "each --write is followed by its --check" plus "npm run test -- src/tests/surfaces/handbook-rule-map.logic.test.ts", so the accusation does not hold.
+
+REJECT — 2.1 / 5.3 (unhappy-path test, red-green) — the change is accused of adding behaviour without a failing test first — no route, handler, script or DB mutation is added, the plan states "Records only: no code, no migration, no database step", so no red-green obligation attaches.
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 33   Unmet: 0
+
+---
+⏱  17787ms (17.8s)
+📊 Tokens — total: 37765, input: 34053, output: 3712, reasoning: 3251

@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T01:18:06.180Z file_sha256=c78b5cd666728503325a014043915bbdd19f1fa54c9fecf4660c6e9ce85ca456 prompt_sha256=d861163cefe4c93e454465763d2954115e5a3790dbcfcd9bb2467761ca60646f
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords526/in-out-engineering-eng-all-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — 11 Plan Compliance Checklist, Pre-Review Self-Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change ... Output PASS/FAIL per item in the response BEFORE running tests" — task-526 Implementation Notes (pasted) "2026-12-09 S2 (lane mcrecords526): the notes S-A to S-D land as written in section 2" — the material carries no 5-10 item PASS/FAIL checklist for this ruling, only the S-A to S-D steps and the generated-output checks — add the checklist (cost computed at each open, premium 1, live archetype_cost_rates and cost_escalation_index, no stored price, M-67 kept, doc-16 point 3 answered) with PASS/FAIL per item before the Green Light.
+
+DEFER severity=MED — 14 Prevention Loop "A behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit" — docs/specs/01-pipeline/69a_mcbylaw_register.md (new 2026-12-08 row) "doc-16 section 2 P9 (backlog/docs/doc-16 - McStorage-policy-v2.md:38)" alongside that row's own quote "P9. Cost (WAITS open point 3) ... Spec 88 and M-67 stand as written until the operator rules" — the doc-16 diff edits only the UPDATE line after :8 and section 7 point 3, so the P9 rule text at :38, which the new 69a row names as its home, still reads WAITS while Spec 88, Spec 135 and Spec 69a rule it — add the dated note (or the amended P9 wording) at doc-16:38 in this same commit.
+
+DEFER severity=LOW — 14 Prevention Loop "new couplings update Cross-Spec Dependencies both directions" — docs/specs/01-pipeline/88_parcel_cost_model.md:127 "the producer calls lineCost without editing a Spec 88 file" — the note creates a Spec 135 FE-39 to Spec 88 §2.4 call coupling, joined by (parcel, option), and the pasted diff shows no Cross-Spec Dependencies edit on either side (Spec 88's dependency section is not in the diff, cannot see) — add the backlink in the same commit or record why the row does not reach this coupling.
+
+MET — 11 Cross-Layer Contracts Check "Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`" — docs/specs/01-pipeline/88_parcel_cost_model.md:127 — the ruling restates the existing lineCost formula on the stored size with no new or changed threshold, so no _contracts.json key and no contracts.infra.test.ts row is owed.
+
+MET — 11 Frontend Boundary Check "No modifications to `scripts/`, `migrations/`, or `scripts/lib/`" — the six diff headers only (backlog/docs/doc-16 - McStorage-policy-v2.md, docs/specs/01-pipeline/133, 69a, 88, docs/specs/02-web-admin/135, 136) — no scripts or migrations path is touched, and the plan STOPs if surface-rule-map.json moves.
+
+MET — 11 Database/Migration Check and 12.8 "All NEW migrations must include a DOWN section that reverses the UP changes" — the diff carries no migrations/NNN file — no UP+DOWN, SQLFluff or validate-migration.js obligation arises for this change.
+
+MET — 12.10 Real-DB Integration Tests "Every NEW migration that adds a CHECK constraint, FK with cascade, or PostGIS expression MUST land with a `*.db.test.ts` file" — the diff carries no migration and no SQL — the real-Postgres test obligation is not triggered.
+
+REJECT — 12.12 Property-Based Tests — the ruling writes a new arithmetic composition ("rate x escalation x adjustment x the lot's size") with no fast-check property test in the diff — §12.12 binds pure functions in `src/tests/property/*.property.test.ts` and this card adds no code; the composition is the unchanged exported lineCost, so the obligation sits with the implementing card and not task-526.
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 7   Unmet: 2
+
+---
+⏱  118596ms (118.6s)
+📊 Tokens — total: 51016, input: 34623, output: 16393, reasoning: 15427

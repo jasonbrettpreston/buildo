@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T01:18:06.148Z file_sha256=7d7cb75ea60d884e18e16ee6a0d7a105a7211e51d7959ae9d84f42d8b5ad4e02 prompt_sha256=b1538cc62b67ad474067384f5680a685d695663442444d7d0eeda9b33fcc30bd
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords526/in-out-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+MET — AC#1 "The four dated notes and the policy doc status land with prior text kept" — docs/specs/01-pipeline/88_parcel_cost_model.md:127 — the Spec 88 dated note (S-A) lands verbatim with "prior text kept" and the 2026-11-09 notes left standing.
+
+MET — AC#1 — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:61 — the FE-39 row gains the 2026-12-08 ruling note and the 2026-12-09 reading, with the superseded sentences kept and the old reading's cost sentence quoted, and the 69a P9 row plus doc-16 UPDATE/point-3 mark all land.
+
+MET — AC#2 "FE-39 Current reading restates the notes" — docs/specs/02-web-admin/136_mcfrontend_handbook.md:148 — the fe.39 reading lists "(lane text, notes 2026-11-20, 2026-12-01, 2026-12-08)" and carries the cost-never-stored text; the Status line moves "+4 dated notes" to "+5 dated notes".
+
+MET — Description "STOP if scripts/surfaces/_schema/surface-rule-map.json moves" — NONE — the diff touches only the six doc paths, no scripts path, and the S2 note records "scripts/surfaces/_schema/surface-rule-map.json unchanged".
+
+MET — Description "Records only: no code, no migration, no database step" — NONE — every changed hunk is prose in backlog/docs or docs/specs; no src, scripts, migrations or DB step appears.
+
+MET — S-A "Spec 88: a new paragraph after :98" — docs/specs/01-pipeline/88_parcel_cost_model.md:127 — the paragraph lands at the end of section 2.4 (placement deviation recorded in S2 because :98 heads a table), and it keeps the cites ":98, :119" true.
+
+MET — S-B "the cost sentence ... reads ... computed on the server at each open ... no price is stored" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:61 — the ruling note quotes and supersedes the old cost sentence and the 2026-11-20/2026-11-22 waiting statements, then the new reading restates the notes in strict form.
+
+MET — S-C "Add after the status paragraph ... Append to section 7 point 3" — backlog/docs/doc-16 - McStorage-policy-v2.md:9, backlog/docs/doc-16 - McStorage-policy-v2.md:141 — the UPDATE line names task-526 and "Three WAIT" now "Two WAIT", and point 3 reads "[ANSWERED 2026-12-08 by RR-0934: yes]".
+
+MET — S-D "a new row after :698, in the same five-cell form" — docs/specs/01-pipeline/69a_mcbylaw_register.md:699 — the P9 row lands with RR-0934/RR-0939 quoted verbatim, the P9/WAITS supersession, M-67 unchanged, and the "Landed 2026-12-09 (task-526); P9 ruled 2026-12-08" last cell.
+
+MET — Dating rule "The Current reading note may not carry the date 2026-12-08" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:61 — the reading is dated 2026-12-09 and cites only "2026-11-20, 2026-12-01, 2026-12-08", so it does not cite its own date.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 10   Unmet: 0
+Rules met: none
+
+---
+⏱  109173ms (109.2s)
+📊 Tokens — total: 56138, input: 30764, output: 25374, reasoning: 24518
