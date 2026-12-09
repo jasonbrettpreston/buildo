@@ -9493,7 +9493,7 @@
     "kind": "SURFACE",
     "status": "generated",
     "docs": {
-      "purpose": "The Tracked Lots tab of the MaxBLD phone app (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)), drawn from frame 14 of small pages v8 Daylight. The top bar reads \"Tracked Lots\" with Manage (Done in Manage) while there are rows. The count line reads \"3 tracked lots · Toronto, ON\" (\"1 tracked lot · Toronto, ON\" for one). Each row is one button that opens the lot's report: the address as a heading (\"Address not published\" for a lot with none), \"Max build <size>\" (\"Max build Not yet evaluated\" when no current stored record gives one), \"Max CoA build Not yet evaluated\" (no source yet), \"Largest option: <name>\" with the approved report mock's names \"Detached House (Pitched Roof)\", \"Detached House (Flat Roof)\" and \"Houseplex (<n> Units)\" (absent when there is no size), the latest nearby CoA approval (\"<address> · <date>\" on a green-dot pill, \"None on record\" or \"Not checked for this lot\"), then the report mark and \"View report\" with a chevron. Manage hides \"View report\" and the chevron and shows Remove on each row; Remove deletes at once (no undo) and shows \"Removed <address>\" with Dismiss, or \"We couldn't remove <address>. Try again.\" on a failure. With no rows: \"Toronto, ON\", the lot drawing, \"No tracked lots yet\", the lead line and \"Search an address\". While the list loads, three grey row blocks; when it fails \"We couldn’t load your tracked lots.\" and Try again; with no network and no saved list \"You’re offline. Tracked Lots will load when you reconnect.\"",
+      "purpose": "The Tracked Lots tab of the MaxBLD phone app (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)), drawn from frame 14 of small pages v8 Daylight. The top bar reads \"Tracked Lots\" with Manage (Done in Manage) while there are rows. The count line reads \"3 tracked lots · Toronto, ON\" (\"1 tracked lot · Toronto, ON\" for one). Each row is one button that opens the lot's report: the address as a heading (\"Address not published\" for a lot with none), \"Max build <size>\" (\"Max build Not yet evaluated\" when no current stored record gives one), \"Max CoA build Not yet evaluated\" (no source yet), \"Largest option: <name>\" with the approved report mock's names \"Detached House (Pitched Roof)\", \"Detached House (Flat Roof)\" and \"Houseplex (<n> Units)\" (absent when there is no size), the latest nearby CoA approval (\"<address> · <date>\" on a green-dot pill, \"None on record\" or \"Not checked for this lot\"), then the report mark and \"View report\" with a chevron. Manage hides \"View report\" and the chevron and shows Remove on each row; Remove deletes at once (no undo) and shows \"Removed <address>\" with Dismiss, or \"We couldn't remove <address>. Try again.\" on a failure. With no rows: \"Toronto, ON\", the lot drawing, \"No tracked lots yet\", the lead line and \"Search an address\". While the list loads, three grey row blocks; when it fails \"We couldn’t load your tracked lots.\" and Try again; with no network and no saved list \"You’re offline. Tracked Lots will load when you reconnect.\" Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): the row is now one white box (frame option C of tracked-lots.html): the report line (the 14 px Lot Intelligence mark and \"The Building Possibilities Report™\", \"Report\" in amber), the address (the biggest text), the option line (\"Your favourite: <name>\", or \"Option 1 · <name>\" for a lot with no favourite or whose favourite cannot be drawn), \"Max build <size>\" or \"Max build Not yet evaluated\", then the latest nearby CoA approval with more space above it (the label on the first box only); the chevron at the right, level with the address. The rows reading \"Max CoA build\", \"Largest option\" and \"View report\" above are gone. Manage shows plain rows (no box, report line, mark or chevron) with Remove; the failure sentence is \"We couldn’t remove <address>. Try again.\".",
       "data_story": "It reads one contract, GET /api/parcels/tracked (contract_parcels_tracked), through useTrackedLots under the query key ['parcel-tracked'], parsed by a strict schema: every size, date and address is a server display string, the option id picks a content name and the unit count fills it (FE-05). The list is stored results only (RR-0543): the server reads the lot's stored report and never computes on load. Remove calls DELETE /api/parcels/tracked (contract_parcels_tracked_remove) with the body { parcel_id }; a 200 takes the row out of the cache at once and the list refetches. It emits **no analytics event**.",
       "under_126": "**CONVERTED (task-269)** — LIST, a props tree hand-built by TrackedBinding.tsx (the report and lot map precedent; no screens row in static-page.json) and drawn by the shared SurfaceRenderer.tsx; mounted by the thin host tracked.tsx. The hand-built TrackedLotRow.tsx and TrackedLotsHeader.tsx are deleted. A converted surface owns no component (C-4); the binding is owned by binding_mobile_list."
     },
@@ -9571,7 +9571,6 @@
         "optionId",
         "optionUnits",
         "maxBuild",
-        "maxCoaBuild",
         "nearbyCoa",
         "status",
         "date",
@@ -9649,7 +9648,7 @@
       "breakpoints": "mobile_first",
       "export": "none",
       "list": {
-        "item_archetype": "mobile/src/components/surfaces/TrackedBinding.tsx row() — the address heading, Max build, Max CoA build, the option line, the nearby approval, the report mark and View report, and a chevron; in Manage a plain row with Remove",
+        "item_archetype": "mobile/src/components/surfaces/TrackedBinding.tsx row() — the address heading, Max build, Max CoA build, the option line, the nearby approval, the report mark and View report, and a chevron; in Manage a plain row with Remove Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): one white box: the report line (mark and title), the address heading, the option line, Max build, the nearby group, and a chevron level with the address; in Manage a plain row (address, option line, Max build, nearby, Remove).",
         "pagination": "none",
         "recycling": "none — a ScrollView; the tracked set is small and bounded by the user (panel-v2: ScrollView, no cap)"
       }
@@ -9661,7 +9660,7 @@
         "severity": "FAIL",
         "blocking": true,
         "when": "pre",
-        "why": "A size the list does not send reads \"Not yet evaluated\" in both size slots, never 0, a bare number or a dash (fe.38, fe.39, RR-0542 item 2 a); a size never shows without its option name (RR-0538 item 1). Locked by mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx and trackedScreens.golden.test.ts."
+        "why": "A size the list does not send reads \"Not yet evaluated\" in both size slots, never 0, a bare number or a dash (fe.38, fe.39, RR-0542 item 2 a); a size never shows without its option name (RR-0538 item 1). Locked by mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx and trackedScreens.golden.test.ts. Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): there is one size slot (Max build); \"in both size slots\" above no longer holds. An Option 1 row with no size reads \"Max build Not yet evaluated\" with its Option 1 line."
       },
       {
         "id": "trackedlots_no_legacy_keys",
@@ -9677,7 +9676,7 @@
         "severity": "FAIL",
         "blocking": true,
         "when": "post",
-        "why": "Remove is one DELETE at once with no undo (D-9 a): a 200 shows \"Removed <address>\"; a failure keeps the row and shows \"We couldn't remove <address>. Try again.\" (RR-0536). Locked by mobile/__tests__/trackedPage.behaviour.test.tsx."
+        "why": "Remove is one DELETE at once with no undo (D-9 a): a 200 shows \"Removed <address>\"; a failure keeps the row and shows \"We couldn't remove <address>. Try again.\" (RR-0536). Locked by mobile/__tests__/trackedPage.behaviour.test.tsx. Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): the failure sentence is \"We couldn’t remove <address>. Try again.\" with the curly apostrophe of frame state 6."
       },
       {
         "id": "trackedlots_empty_state",
@@ -9810,7 +9809,7 @@
     ],
     "limitations": [
       {
-        "what": "Max CoA build reads \"Not yet evaluated\" on every row: the report has no CoA size yet (L.5, task-258). The favourite line (MF-55) and the New mark (MF-59) are not drawn.",
+        "what": "Max CoA build reads \"Not yet evaluated\" on every row: the report has no CoA size yet (L.5, task-258). The favourite line (MF-55) and the New mark (MF-59) are not drawn. Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): no box draws a Max CoA build row; maxCoaBuild stays in the contract, always null, and this surface no longer reads it (dropped from inputs.field_whitelist). The favourite line is drawn (MF-106); the New mark (MF-59) is not.",
         "measured": "src/app/api/parcels/tracked/types.ts — maxCoaBuild: z.null()",
         "check_id": "trackedlots_empty_size_not_evaluated"
       },

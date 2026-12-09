@@ -404,7 +404,9 @@ describe('N names lock', () => {
     const content = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json'), 'utf8')) as Record<string, unknown>;
     expect(pageOptionIds()).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
     for (const id of pageOptionIds()) expect([id, typeof content[`tracked.option_name_${id}`]]).toEqual([id, 'string']);
-    expect(content['tracked.favourite']).toBe('Your favourite: {v}'); // RR-0539 Q-A
+    // task-531 C2 (dated 2026-12-09; RR-0974 option C: the value is its own bold Text, frame .m b; prior pin 'Your favourite: {v}'): the label is the lead
+    expect(content['tracked.favourite']).toBe('Your favourite: '); // RR-0539 Q-A
+    expect(content['tracked.option_one']).toBe('Option 1 · '); // RR-0967
   });
 });
 

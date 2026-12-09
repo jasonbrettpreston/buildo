@@ -118,7 +118,7 @@
                 "props": {
                   "key": "rows",
                   "testID": "parcel-tracked-rows",
-                  "className": "w-full border-b border-report-line",
+                  "className": "w-full gap-3 pt-3",
                   "role": "list",
                   "accessibilityLabel": {
                     "content": "tracked.title"
@@ -131,7 +131,7 @@
                       "key": "row-P-48",
                       "testID": "parcel-tracked-row-0",
                       "variant": "ghost",
-                      "className": "h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-none border-t border-report-line px-0 py-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile",
+                      "className": "h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile",
                       "accessibilityRole": "button",
                       "onPress": {
                         "action": "push",
@@ -143,226 +143,259 @@
                         "component": "View",
                         "props": {
                           "key": "text",
-                          "className": "min-w-0 flex-1 gap-1"
+                          "className": "min-w-0 flex-1 gap-3"
                         },
                         "children": [
                           {
-                            "component": "Text",
+                            "component": "View",
                             "props": {
-                              "key": "address",
-                              "className": "text-[18px] leading-[24px] font-bold text-report-ink",
-                              "role": "header"
+                              "key": "head",
+                              "className": "gap-[2px]"
                             },
                             "children": [
                               {
-                                "contract": "contract_parcels_tracked.lots.0.address"
-                              }
-                            ]
-                          },
-                          {
-                            "component": "Text",
-                            "props": {
-                              "key": "max-build",
-                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "text": {
-                                  "content": "tracked.max_build"
+                                "component": "View",
+                                "props": {
+                                  "key": "report-line",
+                                  "className": "flex-row items-center gap-[6px]"
                                 },
-                                "vars": {
-                                  "v": {
-                                    "contract": "contract_parcels_tracked.lots.0.maxBuild"
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "component": "Text",
-                            "props": {
-                              "key": "max-coa",
-                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "text": {
-                                  "content": "tracked.max_coa"
-                                },
-                                "vars": {
-                                  "v": {
-                                    "content": "tracked.not_evaluated"
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "component": "Text",
-                            "props": {
-                              "key": "option",
-                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "text": {
-                                  "content": "tracked.largest"
-                                },
-                                "vars": {
-                                  "v": {
-                                    "text": {
-                                      "content": "tracked.option_name_o1"
+                                "children": [
+                                  {
+                                    "component": "View",
+                                    "props": {
+                                      "key": "mark",
+                                      "className": "h-[14px] w-[14px] rounded-[3px] border border-report-wordmark",
+                                      "importantForAccessibility": "no-hide-descendants",
+                                      "accessibilityElementsHidden": true
                                     },
-                                    "vars": {
-                                      "n": {
-                                        "contract": "contract_parcels_tracked.lots.0.optionUnits"
+                                    "children": [
+                                      {
+                                        "component": "Svg",
+                                        "props": {
+                                          "key": "mark-svg",
+                                          "viewBox": "2 2 24 24",
+                                          "width": "12",
+                                          "height": "12"
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "SvgLine",
+                                            "props": {
+                                              "key": "li-left",
+                                              "x1": "7",
+                                              "y1": "20",
+                                              "x2": "7",
+                                              "y2": "12",
+                                              "stroke": "#b45309",
+                                              "strokeWidth": "2"
+                                            },
+                                            "children": []
+                                          },
+                                          {
+                                            "component": "SvgLine",
+                                            "props": {
+                                              "key": "li-roof-left",
+                                              "x1": "7",
+                                              "y1": "12",
+                                              "x2": "14",
+                                              "y2": "7",
+                                              "stroke": "#b45309",
+                                              "strokeWidth": "2"
+                                            },
+                                            "children": []
+                                          },
+                                          {
+                                            "component": "SvgLine",
+                                            "props": {
+                                              "key": "li-roof-right",
+                                              "x1": "14",
+                                              "y1": "7",
+                                              "x2": "21",
+                                              "y2": "12",
+                                              "stroke": "#b45309",
+                                              "strokeWidth": "2"
+                                            },
+                                            "children": []
+                                          },
+                                          {
+                                            "component": "SvgLine",
+                                            "props": {
+                                              "key": "li-right",
+                                              "x1": "21",
+                                              "y1": "12",
+                                              "x2": "21",
+                                              "y2": "20",
+                                              "stroke": "#b45309",
+                                              "strokeWidth": "2"
+                                            },
+                                            "children": []
+                                          }
+                                        ]
                                       }
-                                    }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "key": "report-text",
+                                      "className": "text-[12px] leading-[16px] font-semibold text-report-muted"
+                                    },
+                                    "children": [
+                                      {
+                                        "content": "tracked.report_lead"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "key": "report-word",
+                                          "className": "text-report-amber-ink"
+                                        },
+                                        "children": [
+                                          {
+                                            "content": "tracked.report_word"
+                                          }
+                                        ]
+                                      }
+                                    ]
                                   }
-                                }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "key": "address",
+                                  "className": "text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink",
+                                  "role": "header"
+                                },
+                                "children": [
+                                  {
+                                    "contract": "contract_parcels_tracked.lots.0.address"
+                                  }
+                                ]
                               }
                             ]
                           },
                           {
                             "component": "View",
                             "props": {
-                              "key": "nearby",
-                              "className": "flex-row flex-wrap items-center gap-2"
+                              "key": "lines",
+                              "className": "gap-[2px]"
                             },
                             "children": [
                               {
                                 "component": "Text",
                                 "props": {
-                                  "key": "nearby-label",
-                                  "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                                  "key": "option",
+                                  "className": "text-[13px] leading-[18px] font-normal text-report-muted"
                                 },
                                 "children": [
                                   {
-                                    "content": "tracked.nearby_label"
-                                  }
-                                ]
-                              },
-                              {
-                                "component": "View",
-                                "props": {
-                                  "key": "nearby-pill",
-                                  "className": "flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-2 pr-[10px]"
-                                },
-                                "children": [
-                                  {
-                                    "component": "View",
-                                    "props": {
-                                      "key": "nearby-dot",
-                                      "className": "h-[7px] w-[7px] rounded-full bg-report-ok",
-                                      "importantForAccessibility": "no-hide-descendants",
-                                      "accessibilityElementsHidden": true
-                                    },
-                                    "children": []
+                                    "content": "tracked.favourite"
                                   },
                                   {
                                     "component": "Text",
                                     "props": {
-                                      "key": "nearby-text",
-                                      "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                      "key": "option-value",
+                                      "className": "font-semibold text-report-ink"
                                     },
                                     "children": [
                                       {
                                         "text": {
-                                          "content": "tracked.nearby_found"
+                                          "content": "tracked.option_name_o1"
                                         },
                                         "vars": {
-                                          "address": {
-                                            "contract": "contract_parcels_tracked.lots.0.nearbyCoa.address"
-                                          },
-                                          "date": {
-                                            "contract": "contract_parcels_tracked.lots.0.nearbyCoa.date"
+                                          "n": {
+                                            "contract": "contract_parcels_tracked.lots.0.optionUnits"
                                           }
                                         }
                                       }
                                     ]
                                   }
                                 ]
-                              }
-                            ]
-                          },
-                          {
-                            "component": "View",
-                            "props": {
-                              "key": "view-report",
-                              "className": "mt-1 flex-row items-center gap-2"
-                            },
-                            "children": [
+                              },
                               {
-                                "component": "View",
+                                "component": "Text",
                                 "props": {
-                                  "key": "mark",
-                                  "className": "h-[24px] w-[24px] overflow-hidden rounded-[5px] border border-report-line bg-report-card",
-                                  "importantForAccessibility": "no-hide-descendants",
-                                  "accessibilityElementsHidden": true
+                                  "key": "max-build",
+                                  "className": "text-[13px] leading-[18px] font-normal text-report-muted"
                                 },
                                 "children": [
                                   {
-                                    "component": "Svg",
+                                    "content": "tracked.max_build"
+                                  },
+                                  {
+                                    "component": "Text",
                                     "props": {
-                                      "key": "mark-svg",
-                                      "viewBox": "0 0 32 32",
-                                      "width": "24",
-                                      "height": "24"
+                                      "key": "max-build-value",
+                                      "className": "font-semibold text-report-ink"
                                     },
                                     "children": [
                                       {
-                                        "component": "SvgPolygon",
-                                        "props": {
-                                          "key": "mark-lot",
-                                          "points": "3,22 16,15.5 29,22 16,28.5",
-                                          "fill": "rgba(245,158,11,0.25)",
-                                          "stroke": "#d98a00",
-                                          "strokeWidth": "2"
-                                        },
-                                        "children": []
-                                      },
-                                      {
-                                        "component": "SvgPolygon",
-                                        "props": {
-                                          "key": "mark-house",
-                                          "points": "9,22.5 9,13 16,6.5 23,13 23,22.5",
-                                          "fill": "#ffffff"
-                                        },
-                                        "children": []
-                                      },
-                                      {
-                                        "component": "SvgPolygon",
-                                        "props": {
-                                          "key": "mark-shade",
-                                          "points": "16,6.5 23,13 23,22.5 16,22.5",
-                                          "fill": "#e6dfd2"
-                                        },
-                                        "children": []
-                                      },
-                                      {
-                                        "component": "SvgPolygon",
-                                        "props": {
-                                          "key": "mark-outline",
-                                          "points": "9,22.5 9,13 16,6.5 23,13 23,22.5",
-                                          "fill": "none",
-                                          "stroke": "#1d1b18",
-                                          "strokeWidth": "1.5"
-                                        },
-                                        "children": []
+                                        "contract": "contract_parcels_tracked.lots.0.maxBuild"
                                       }
                                     ]
                                   }
                                 ]
                               },
                               {
-                                "component": "Text",
+                                "component": "View",
                                 "props": {
-                                  "key": "view-report-text",
-                                  "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                  "key": "nearby",
+                                  "className": "mt-2 items-start gap-1"
                                 },
                                 "children": [
                                   {
-                                    "content": "tracked.view_report"
+                                    "component": "Text",
+                                    "props": {
+                                      "key": "nearby-label",
+                                      "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                    },
+                                    "children": [
+                                      {
+                                        "content": "tracked.nearby_label"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "View",
+                                    "props": {
+                                      "key": "nearby-pill",
+                                      "className": "flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-2 pr-[10px] self-start"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "View",
+                                        "props": {
+                                          "key": "nearby-dot",
+                                          "className": "h-[7px] w-[7px] rounded-full bg-report-ok",
+                                          "importantForAccessibility": "no-hide-descendants",
+                                          "accessibilityElementsHidden": true
+                                        },
+                                        "children": []
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "key": "nearby-text",
+                                          "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                        },
+                                        "children": [
+                                          {
+                                            "text": {
+                                              "content": "tracked.nearby_found"
+                                            },
+                                            "vars": {
+                                              "address": {
+                                                "contract": "contract_parcels_tracked.lots.0.nearbyCoa.address"
+                                              },
+                                              "date": {
+                                                "contract": "contract_parcels_tracked.lots.0.nearbyCoa.date"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
                                   }
                                 ]
                               }
@@ -371,14 +404,23 @@
                         ]
                       },
                       {
-                        "component": "Icon",
+                        "component": "View",
                         "props": {
                           "key": "chevron",
-                          "icon": "ChevronRight",
-                          "size": 18,
-                          "color": "#655f55"
+                          "className": "mt-[23px]"
                         },
-                        "children": []
+                        "children": [
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "key": "chevron-icon",
+                              "icon": "ChevronRight",
+                              "size": 18,
+                              "color": "#655f55"
+                            },
+                            "children": []
+                          }
+                        ]
                       }
                     ]
                   },
@@ -388,7 +430,7 @@
                       "key": "row-P-17",
                       "testID": "parcel-tracked-row-1",
                       "variant": "ghost",
-                      "className": "h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-none border-t border-report-line px-0 py-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile",
+                      "className": "h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile",
                       "accessibilityRole": "button",
                       "onPress": {
                         "action": "push",
@@ -400,226 +442,259 @@
                         "component": "View",
                         "props": {
                           "key": "text",
-                          "className": "min-w-0 flex-1 gap-1"
+                          "className": "min-w-0 flex-1 gap-3"
                         },
                         "children": [
                           {
-                            "component": "Text",
+                            "component": "View",
                             "props": {
-                              "key": "address",
-                              "className": "text-[18px] leading-[24px] font-bold text-report-ink",
-                              "role": "header"
+                              "key": "head",
+                              "className": "gap-[2px]"
                             },
                             "children": [
                               {
-                                "contract": "contract_parcels_tracked.lots.1.address"
-                              }
-                            ]
-                          },
-                          {
-                            "component": "Text",
-                            "props": {
-                              "key": "max-build",
-                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "text": {
-                                  "content": "tracked.max_build"
+                                "component": "View",
+                                "props": {
+                                  "key": "report-line",
+                                  "className": "flex-row items-center gap-[6px]"
                                 },
-                                "vars": {
-                                  "v": {
-                                    "contract": "contract_parcels_tracked.lots.1.maxBuild"
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "component": "Text",
-                            "props": {
-                              "key": "max-coa",
-                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "text": {
-                                  "content": "tracked.max_coa"
-                                },
-                                "vars": {
-                                  "v": {
-                                    "content": "tracked.not_evaluated"
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "component": "Text",
-                            "props": {
-                              "key": "option",
-                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "text": {
-                                  "content": "tracked.largest"
-                                },
-                                "vars": {
-                                  "v": {
-                                    "text": {
-                                      "content": "tracked.option_name_o3"
+                                "children": [
+                                  {
+                                    "component": "View",
+                                    "props": {
+                                      "key": "mark",
+                                      "className": "h-[14px] w-[14px] rounded-[3px] border border-report-wordmark",
+                                      "importantForAccessibility": "no-hide-descendants",
+                                      "accessibilityElementsHidden": true
                                     },
-                                    "vars": {
-                                      "n": {
-                                        "contract": "contract_parcels_tracked.lots.1.optionUnits"
+                                    "children": [
+                                      {
+                                        "component": "Svg",
+                                        "props": {
+                                          "key": "mark-svg",
+                                          "viewBox": "2 2 24 24",
+                                          "width": "12",
+                                          "height": "12"
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "SvgLine",
+                                            "props": {
+                                              "key": "li-left",
+                                              "x1": "7",
+                                              "y1": "20",
+                                              "x2": "7",
+                                              "y2": "12",
+                                              "stroke": "#b45309",
+                                              "strokeWidth": "2"
+                                            },
+                                            "children": []
+                                          },
+                                          {
+                                            "component": "SvgLine",
+                                            "props": {
+                                              "key": "li-roof-left",
+                                              "x1": "7",
+                                              "y1": "12",
+                                              "x2": "14",
+                                              "y2": "7",
+                                              "stroke": "#b45309",
+                                              "strokeWidth": "2"
+                                            },
+                                            "children": []
+                                          },
+                                          {
+                                            "component": "SvgLine",
+                                            "props": {
+                                              "key": "li-roof-right",
+                                              "x1": "14",
+                                              "y1": "7",
+                                              "x2": "21",
+                                              "y2": "12",
+                                              "stroke": "#b45309",
+                                              "strokeWidth": "2"
+                                            },
+                                            "children": []
+                                          },
+                                          {
+                                            "component": "SvgLine",
+                                            "props": {
+                                              "key": "li-right",
+                                              "x1": "21",
+                                              "y1": "12",
+                                              "x2": "21",
+                                              "y2": "20",
+                                              "stroke": "#b45309",
+                                              "strokeWidth": "2"
+                                            },
+                                            "children": []
+                                          }
+                                        ]
                                       }
-                                    }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "key": "report-text",
+                                      "className": "text-[12px] leading-[16px] font-semibold text-report-muted"
+                                    },
+                                    "children": [
+                                      {
+                                        "content": "tracked.report_lead"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "key": "report-word",
+                                          "className": "text-report-amber-ink"
+                                        },
+                                        "children": [
+                                          {
+                                            "content": "tracked.report_word"
+                                          }
+                                        ]
+                                      }
+                                    ]
                                   }
-                                }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "key": "address",
+                                  "className": "text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink",
+                                  "role": "header"
+                                },
+                                "children": [
+                                  {
+                                    "contract": "contract_parcels_tracked.lots.1.address"
+                                  }
+                                ]
                               }
                             ]
                           },
                           {
                             "component": "View",
                             "props": {
-                              "key": "nearby",
-                              "className": "flex-row flex-wrap items-center gap-2"
+                              "key": "lines",
+                              "className": "gap-[2px]"
                             },
                             "children": [
                               {
                                 "component": "Text",
                                 "props": {
-                                  "key": "nearby-label",
-                                  "className": "absolute h-px w-px overflow-hidden opacity-0"
+                                  "key": "option",
+                                  "className": "text-[13px] leading-[18px] font-normal text-report-muted"
                                 },
                                 "children": [
                                   {
-                                    "content": "tracked.nearby_label"
-                                  }
-                                ]
-                              },
-                              {
-                                "component": "View",
-                                "props": {
-                                  "key": "nearby-pill",
-                                  "className": "flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-2 pr-[10px]"
-                                },
-                                "children": [
-                                  {
-                                    "component": "View",
-                                    "props": {
-                                      "key": "nearby-dot",
-                                      "className": "h-[7px] w-[7px] rounded-full bg-report-ok",
-                                      "importantForAccessibility": "no-hide-descendants",
-                                      "accessibilityElementsHidden": true
-                                    },
-                                    "children": []
+                                    "content": "tracked.option_one"
                                   },
                                   {
                                     "component": "Text",
                                     "props": {
-                                      "key": "nearby-text",
-                                      "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                      "key": "option-value",
+                                      "className": "font-semibold text-report-ink"
                                     },
                                     "children": [
                                       {
                                         "text": {
-                                          "content": "tracked.nearby_found"
+                                          "content": "tracked.option_name_o1"
                                         },
                                         "vars": {
-                                          "address": {
-                                            "contract": "contract_parcels_tracked.lots.1.nearbyCoa.address"
-                                          },
-                                          "date": {
-                                            "contract": "contract_parcels_tracked.lots.1.nearbyCoa.date"
+                                          "n": {
+                                            "contract": "contract_parcels_tracked.lots.1.optionUnits"
                                           }
                                         }
                                       }
                                     ]
                                   }
                                 ]
-                              }
-                            ]
-                          },
-                          {
-                            "component": "View",
-                            "props": {
-                              "key": "view-report",
-                              "className": "mt-1 flex-row items-center gap-2"
-                            },
-                            "children": [
+                              },
                               {
-                                "component": "View",
+                                "component": "Text",
                                 "props": {
-                                  "key": "mark",
-                                  "className": "h-[24px] w-[24px] overflow-hidden rounded-[5px] border border-report-line bg-report-card",
-                                  "importantForAccessibility": "no-hide-descendants",
-                                  "accessibilityElementsHidden": true
+                                  "key": "max-build",
+                                  "className": "text-[13px] leading-[18px] font-normal text-report-muted"
                                 },
                                 "children": [
                                   {
-                                    "component": "Svg",
+                                    "content": "tracked.max_build"
+                                  },
+                                  {
+                                    "component": "Text",
                                     "props": {
-                                      "key": "mark-svg",
-                                      "viewBox": "0 0 32 32",
-                                      "width": "24",
-                                      "height": "24"
+                                      "key": "max-build-value",
+                                      "className": "font-semibold text-report-ink"
                                     },
                                     "children": [
                                       {
-                                        "component": "SvgPolygon",
-                                        "props": {
-                                          "key": "mark-lot",
-                                          "points": "3,22 16,15.5 29,22 16,28.5",
-                                          "fill": "rgba(245,158,11,0.25)",
-                                          "stroke": "#d98a00",
-                                          "strokeWidth": "2"
-                                        },
-                                        "children": []
-                                      },
-                                      {
-                                        "component": "SvgPolygon",
-                                        "props": {
-                                          "key": "mark-house",
-                                          "points": "9,22.5 9,13 16,6.5 23,13 23,22.5",
-                                          "fill": "#ffffff"
-                                        },
-                                        "children": []
-                                      },
-                                      {
-                                        "component": "SvgPolygon",
-                                        "props": {
-                                          "key": "mark-shade",
-                                          "points": "16,6.5 23,13 23,22.5 16,22.5",
-                                          "fill": "#e6dfd2"
-                                        },
-                                        "children": []
-                                      },
-                                      {
-                                        "component": "SvgPolygon",
-                                        "props": {
-                                          "key": "mark-outline",
-                                          "points": "9,22.5 9,13 16,6.5 23,13 23,22.5",
-                                          "fill": "none",
-                                          "stroke": "#1d1b18",
-                                          "strokeWidth": "1.5"
-                                        },
-                                        "children": []
+                                        "contract": "contract_parcels_tracked.lots.1.maxBuild"
                                       }
                                     ]
                                   }
                                 ]
                               },
                               {
-                                "component": "Text",
+                                "component": "View",
                                 "props": {
-                                  "key": "view-report-text",
-                                  "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                  "key": "nearby",
+                                  "className": "mt-2 items-start gap-1"
                                 },
                                 "children": [
                                   {
-                                    "content": "tracked.view_report"
+                                    "component": "Text",
+                                    "props": {
+                                      "key": "nearby-label",
+                                      "className": "absolute h-px w-px overflow-hidden opacity-0"
+                                    },
+                                    "children": [
+                                      {
+                                        "content": "tracked.nearby_label"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "View",
+                                    "props": {
+                                      "key": "nearby-pill",
+                                      "className": "flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-2 pr-[10px] self-start mt-1"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "View",
+                                        "props": {
+                                          "key": "nearby-dot",
+                                          "className": "h-[7px] w-[7px] rounded-full bg-report-ok",
+                                          "importantForAccessibility": "no-hide-descendants",
+                                          "accessibilityElementsHidden": true
+                                        },
+                                        "children": []
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "key": "nearby-text",
+                                          "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
+                                        },
+                                        "children": [
+                                          {
+                                            "text": {
+                                              "content": "tracked.nearby_found"
+                                            },
+                                            "vars": {
+                                              "address": {
+                                                "contract": "contract_parcels_tracked.lots.1.nearbyCoa.address"
+                                              },
+                                              "date": {
+                                                "contract": "contract_parcels_tracked.lots.1.nearbyCoa.date"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
                                   }
                                 ]
                               }
@@ -628,14 +703,23 @@
                         ]
                       },
                       {
-                        "component": "Icon",
+                        "component": "View",
                         "props": {
                           "key": "chevron",
-                          "icon": "ChevronRight",
-                          "size": 18,
-                          "color": "#655f55"
+                          "className": "mt-[23px]"
                         },
-                        "children": []
+                        "children": [
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "key": "chevron-icon",
+                              "icon": "ChevronRight",
+                              "size": 18,
+                              "color": "#655f55"
+                            },
+                            "children": []
+                          }
+                        ]
                       }
                     ]
                   },
@@ -645,7 +729,7 @@
                       "key": "row-P-9",
                       "testID": "parcel-tracked-row-2",
                       "variant": "ghost",
-                      "className": "h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-none border-t border-report-line px-0 py-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile",
+                      "className": "h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile",
                       "accessibilityRole": "button",
                       "onPress": {
                         "action": "push",
@@ -657,183 +741,118 @@
                         "component": "View",
                         "props": {
                           "key": "text",
-                          "className": "min-w-0 flex-1 gap-1"
+                          "className": "min-w-0 flex-1 gap-3"
                         },
                         "children": [
                           {
-                            "component": "Text",
-                            "props": {
-                              "key": "address",
-                              "className": "text-[18px] leading-[24px] font-bold text-report-ink",
-                              "role": "header"
-                            },
-                            "children": [
-                              {
-                                "contract": "contract_parcels_tracked.lots.2.address"
-                              }
-                            ]
-                          },
-                          {
-                            "component": "Text",
-                            "props": {
-                              "key": "max-build",
-                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "text": {
-                                  "content": "tracked.max_build"
-                                },
-                                "vars": {
-                                  "v": {
-                                    "contract": "contract_parcels_tracked.lots.2.maxBuild"
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "component": "Text",
-                            "props": {
-                              "key": "max-coa",
-                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "text": {
-                                  "content": "tracked.max_coa"
-                                },
-                                "vars": {
-                                  "v": {
-                                    "content": "tracked.not_evaluated"
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "component": "Text",
-                            "props": {
-                              "key": "option",
-                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "text": {
-                                  "content": "tracked.largest"
-                                },
-                                "vars": {
-                                  "v": {
-                                    "text": {
-                                      "content": "tracked.option_name_o2"
-                                    },
-                                    "vars": {
-                                      "n": {
-                                        "contract": "contract_parcels_tracked.lots.2.optionUnits"
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
                             "component": "View",
                             "props": {
-                              "key": "nearby",
-                              "className": "flex-row flex-wrap items-center gap-2"
-                            },
-                            "children": [
-                              {
-                                "component": "Text",
-                                "props": {
-                                  "key": "nearby-label",
-                                  "className": "absolute h-px w-px overflow-hidden opacity-0"
-                                },
-                                "children": [
-                                  {
-                                    "content": "tracked.nearby_label"
-                                  }
-                                ]
-                              },
-                              {
-                                "component": "Text",
-                                "props": {
-                                  "key": "nearby-text",
-                                  "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                                },
-                                "children": [
-                                  {
-                                    "content": "tracked.nearby_none"
-                                  }
-                                ]
-                              }
-                            ]
-                          },
-                          {
-                            "component": "View",
-                            "props": {
-                              "key": "view-report",
-                              "className": "mt-1 flex-row items-center gap-2"
+                              "key": "head",
+                              "className": "gap-[2px]"
                             },
                             "children": [
                               {
                                 "component": "View",
                                 "props": {
-                                  "key": "mark",
-                                  "className": "h-[24px] w-[24px] overflow-hidden rounded-[5px] border border-report-line bg-report-card",
-                                  "importantForAccessibility": "no-hide-descendants",
-                                  "accessibilityElementsHidden": true
+                                  "key": "report-line",
+                                  "className": "flex-row items-center gap-[6px]"
                                 },
                                 "children": [
                                   {
-                                    "component": "Svg",
+                                    "component": "View",
                                     "props": {
-                                      "key": "mark-svg",
-                                      "viewBox": "0 0 32 32",
-                                      "width": "24",
-                                      "height": "24"
+                                      "key": "mark",
+                                      "className": "h-[14px] w-[14px] rounded-[3px] border border-report-wordmark",
+                                      "importantForAccessibility": "no-hide-descendants",
+                                      "accessibilityElementsHidden": true
                                     },
                                     "children": [
                                       {
-                                        "component": "SvgPolygon",
+                                        "component": "Svg",
                                         "props": {
-                                          "key": "mark-lot",
-                                          "points": "3,22 16,15.5 29,22 16,28.5",
-                                          "fill": "rgba(245,158,11,0.25)",
-                                          "stroke": "#d98a00",
-                                          "strokeWidth": "2"
+                                          "key": "mark-svg",
+                                          "viewBox": "2 2 24 24",
+                                          "width": "12",
+                                          "height": "12"
                                         },
-                                        "children": []
+                                        "children": [
+                                          {
+                                            "component": "SvgLine",
+                                            "props": {
+                                              "key": "li-left",
+                                              "x1": "7",
+                                              "y1": "20",
+                                              "x2": "7",
+                                              "y2": "12",
+                                              "stroke": "#b45309",
+                                              "strokeWidth": "2"
+                                            },
+                                            "children": []
+                                          },
+                                          {
+                                            "component": "SvgLine",
+                                            "props": {
+                                              "key": "li-roof-left",
+                                              "x1": "7",
+                                              "y1": "12",
+                                              "x2": "14",
+                                              "y2": "7",
+                                              "stroke": "#b45309",
+                                              "strokeWidth": "2"
+                                            },
+                                            "children": []
+                                          },
+                                          {
+                                            "component": "SvgLine",
+                                            "props": {
+                                              "key": "li-roof-right",
+                                              "x1": "14",
+                                              "y1": "7",
+                                              "x2": "21",
+                                              "y2": "12",
+                                              "stroke": "#b45309",
+                                              "strokeWidth": "2"
+                                            },
+                                            "children": []
+                                          },
+                                          {
+                                            "component": "SvgLine",
+                                            "props": {
+                                              "key": "li-right",
+                                              "x1": "21",
+                                              "y1": "12",
+                                              "x2": "21",
+                                              "y2": "20",
+                                              "stroke": "#b45309",
+                                              "strokeWidth": "2"
+                                            },
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "key": "report-text",
+                                      "className": "text-[12px] leading-[16px] font-semibold text-report-muted"
+                                    },
+                                    "children": [
+                                      {
+                                        "content": "tracked.report_lead"
                                       },
                                       {
-                                        "component": "SvgPolygon",
+                                        "component": "Text",
                                         "props": {
-                                          "key": "mark-house",
-                                          "points": "9,22.5 9,13 16,6.5 23,13 23,22.5",
-                                          "fill": "#ffffff"
+                                          "key": "report-word",
+                                          "className": "text-report-amber-ink"
                                         },
-                                        "children": []
-                                      },
-                                      {
-                                        "component": "SvgPolygon",
-                                        "props": {
-                                          "key": "mark-shade",
-                                          "points": "16,6.5 23,13 23,22.5 16,22.5",
-                                          "fill": "#e6dfd2"
-                                        },
-                                        "children": []
-                                      },
-                                      {
-                                        "component": "SvgPolygon",
-                                        "props": {
-                                          "key": "mark-outline",
-                                          "points": "9,22.5 9,13 16,6.5 23,13 23,22.5",
-                                          "fill": "none",
-                                          "stroke": "#1d1b18",
-                                          "strokeWidth": "1.5"
-                                        },
-                                        "children": []
+                                        "children": [
+                                          {
+                                            "content": "tracked.report_word"
+                                          }
+                                        ]
                                       }
                                     ]
                                   }
@@ -842,12 +861,110 @@
                               {
                                 "component": "Text",
                                 "props": {
-                                  "key": "view-report-text",
-                                  "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                  "key": "address",
+                                  "className": "text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink",
+                                  "role": "header"
                                 },
                                 "children": [
                                   {
-                                    "content": "tracked.view_report"
+                                    "contract": "contract_parcels_tracked.lots.2.address"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "View",
+                            "props": {
+                              "key": "lines",
+                              "className": "gap-[2px]"
+                            },
+                            "children": [
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "key": "option",
+                                  "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                },
+                                "children": [
+                                  {
+                                    "content": "tracked.option_one"
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "key": "option-value",
+                                      "className": "font-semibold text-report-ink"
+                                    },
+                                    "children": [
+                                      {
+                                        "text": {
+                                          "content": "tracked.option_name_o1"
+                                        },
+                                        "vars": {
+                                          "n": {
+                                            "contract": "contract_parcels_tracked.lots.2.optionUnits"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "key": "max-build",
+                                  "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                },
+                                "children": [
+                                  {
+                                    "content": "tracked.max_build"
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "key": "max-build-value",
+                                      "className": "font-semibold text-report-ink"
+                                    },
+                                    "children": [
+                                      {
+                                        "contract": "contract_parcels_tracked.lots.2.maxBuild"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "View",
+                                "props": {
+                                  "key": "nearby",
+                                  "className": "mt-2 items-start gap-1"
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "key": "nearby-label",
+                                      "className": "absolute h-px w-px overflow-hidden opacity-0"
+                                    },
+                                    "children": [
+                                      {
+                                        "content": "tracked.nearby_label"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "key": "nearby-text",
+                                      "className": "text-[13px] leading-[18px] font-normal text-report-muted"
+                                    },
+                                    "children": [
+                                      {
+                                        "content": "tracked.nearby_none"
+                                      }
+                                    ]
                                   }
                                 ]
                               }
@@ -856,14 +973,23 @@
                         ]
                       },
                       {
-                        "component": "Icon",
+                        "component": "View",
                         "props": {
                           "key": "chevron",
-                          "icon": "ChevronRight",
-                          "size": 18,
-                          "color": "#655f55"
+                          "className": "mt-[23px]"
                         },
-                        "children": []
+                        "children": [
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "key": "chevron-icon",
+                              "icon": "ChevronRight",
+                              "size": 18,
+                              "color": "#655f55"
+                            },
+                            "children": []
+                          }
+                        ]
                       }
                     ]
                   }
@@ -877,8 +1003,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json": "eab743776e2ac5de",
-      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json": "8f41225944b177b1"
+      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json": "0720a41e647811f0",
+      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json": "fb70ac8f5046200e"
     }
   }
 }
