@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords536'
 created_date: '2026-12-09T14:34:00Z'
-updated_date: '2026-12-09T14:45:00Z'
+updated_date: '2026-12-09T15:02:00Z'
 labels:
   - LANE-RECORDS
   - McFrontend
@@ -125,4 +125,13 @@ Not yet checked:
 2026-12-09 output review round 1 inputs (lane mcrecords536): context-r2.md written by backlog-brief.mjs; review diff of check-lane-close.mjs --review-diff task-536 is 92,994 characters in three files (Spec 135 alone 81,973), cut by rule-lists.mjs lens-input into 3 chunks: in-out-compliance-surface-136-p1..p15, in-out-compliance-plan-protocol-p1..p6, in-out-engineering-eng-all-p1..p18 (39 inputs, the task-526 lens set). AC #7's one part of about 80,000 characters does not hold for this diff; reported to the orchestrator. Station owed on the work head 49c2b7226 (not run from the lane session).
 
 2026-12-09 output review round 1 outputs (lane mcrecords536): 39 DeepSeek lens outputs filed unedited beside their inputs; 78 findings (2 CRIT, 5 HIGH, 24 MED, 46 LOW, 1 NIT) listed with their ids in docs/reports/lanes/2026-12-09/mcrecords536/FINDINGS.md. Untriaged; grounder owed. Task stays RUNNING.
+
+2026-12-09 F1 (lane mcrecords536; grounder Sonnet-Rule-O536, fold F1, finding out-compliance-plan-protocol-p2#5): acceptance criterion 7, the review size. Replace, quoted: 'runs within one part of about 80,000 characters' with 'runs within two parts of about 80,000 characters at most (Spec 137 line 209), the review diff being 92,994 characters (Spec 135 81,973; Specs 126 and 136 about 11,000)'. No size ruling was needed and no new card.
+
+2026-12-09 F3 (lane mcrecords536; grounder Sonnet-Rule-O536, fold F3, findings out-compliance-plan-protocol-p4#1, out-compliance-plan-protocol-p4#5, out-compliance-plan-protocol-p5#2, out-compliance-plan-protocol-p5#3, out-compliance-surface-136-p11#1, out-compliance-surface-136-p5#1): owed elsewhere, not in this card.
+- RR-1007's "the search and others" goes to the other-pages handbook card, which the orchestrator opens after this card folds; the meaning of "the search and others" is the orchestrator's Reading at MORNING-DECISIONS.md:5346, not a ruling.
+- The RR-1011 answers (MORNING-DECISIONS.md:5368) are recorded by the other-pages handbook card, one dated note each on FE-42 and FE-39 quoting RR-1011 verbatim; this card's notes stay as landed.
+- The mock aside (this card's MOCK NOTE) is landed by the orchestrator at the mock's next candidate; its last sentence "Still open: figures as rows or on the view" is answered by RR-1011 item 7 and is updated when it lands.
+- The fe.06, fe.64 and fe.42 handbook headlines go to the small handbook code card (RR-1011 item 4, yes), not yet raised.
+- The page table footer lines (scripts/surfaces/_schema/report-page.json :450 and :451) go to a build card not yet raised (task-535 only re-tags :450).
 <!-- SECTION:NOTES:END -->
