@@ -2,7 +2,7 @@
 // scripts/analysis/backlog-lane.mjs --task task-N --lane <name>: the whole lane launch from the task file, on a temp board (a git repo with a Backlog project, helpers.ts) and a fake panel-tools directory.
 // No launchctl in tests: `--no-launchd` runs the board-commit job script inline instead of kickstarting the agent.
 import { describe, expect, it } from 'vitest';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -1742,5 +1742,496 @@ describe('task-498 round 1: save-report refusals', () => {
   it('RF4 (p2#3): a name that is an Object property (toString, constructor) is a usage error', () => {
     const f = prepFixture();
     for (const name of ['toString', 'constructor']) expect(sr(f, name, 'x\n', ['--root', f.board]).status, name).toBe(2);
+  });
+});
+
+// task-528 B (grounder Sonnet-Rule-R79; RR-0945 item 2; RR-0958, the task-79 hand copy; Spec 137 137_mcqueue.md:212): a re-issued grounder or fold-check file is saved through save-report as
+// <STEM>-<n>.md, only after <STEM>.md and only under the next number; it keeps the base's Lane header and cannot change a verdict word on an unchanged lens output or seat report.
+describe('task-528 B: save-report and plan-prep read and write numbered successors', () => {
+  const saveR = (f: Fx, name: string, text: string, o: { laneDir?: string } = {}) => run('node', [RL, 'save-report', '--task', f.task, '--name', name, '--root', f.board, ...(o.laneDir ? ['--lane-dir', o.laneDir] : [])], { input: text, env: { ...ID, HOME: homeDir() } });
+  const gp = (f: Fx) => fs.readFileSync(path.join(dirOf(f), 'GROUNDER-PLAN.md'), 'utf8');
+  const LD3 = 'docs/reports/lanes/2026-12-08/BL-T1';
+  const OUT = 'REVIEW template=lens-code-review.md model=stub at=2026-12-08T00:00:00.000Z file_sha256=' + 'a'.repeat(64) + ' prompt_sha256=' + 'c'.repeat(64) + '\nBUG severity=HIGH — clause "x" — src/a.ts:2 "y" — the claim — the fix\nVERDICT: FAIL\n';
+  const QUOTE = 'the line a grounder quotes in a verdict';
+  const laneBoard = () => {
+    const f = prepFixture();
+    fs.mkdirSync(path.join(f.board, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(f.board, 'src/a.ts'), `export const one = 1;\nexport const quotedLine = "${QUOTE}";\n`);
+    fs.mkdirSync(path.join(f.board, LD3), { recursive: true });
+    fs.writeFileSync(path.join(f.board, LD3, 'TASK'), `${f.task}\n`);
+    fs.writeFileSync(path.join(f.board, LD3, 'out-code-review.txt'), OUT);
+    backlog(f.board, ['task', 'edit', f.task, '-a', '@lane-BL-T1']);
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'lane folder');
+    return f;
+  };
+  const VAL = `\n## Validation\n${['plan', 'findings', 'descriptors', 'milestone', 'exploit', 'red-green'].map((x) => `- ${x}: read src/a.ts:1 for this duty`).join('\n')}\n`;
+  const laneG = (o: { lane?: string; word?: string; line?: number } = {}) => `Grounder: Oak-Rule-Q1\nLane: ${o.lane ?? 'BL-T1'}\nRuled: out-code-review.txt sha256:${crypto.createHash('sha256').update(OUT).digest('hex').slice(0, 12)} findings:1\nout-code-review#1 ${o.word ?? 'REJECTED'} src/a.ts:${o.line ?? 2} "${QUOTE}" the code already handles the case the lens names here\n${VAL}`;
+
+  it('SV11 (task-528): a successor needs its base and the next number; an existing name is told the next name; for each stem', () => {
+    const none = prepFixture();
+    const nb = saveR(none, 'GROUNDER-PLAN-2.md', 'Grounder: Oak-Rule-Q1\nLane: BL-T1\n');
+    expect(nb.status, nb.stdout + nb.stderr).toBe(3);
+    expect(nb.stderr).toMatch(/GROUNDER-PLAN-2\.md is a numbered successor, but \S+\/GROUNDER-PLAN\.md does not exist.*save it as GROUNDER-PLAN\.md/);
+    const f = prepFixture({ evidence: true });
+    const base = gp(f);
+    const ex = saveR(f, 'GROUNDER-PLAN.md', base);
+    expect(ex.status).toBe(3);
+    expect(ex.stderr).toMatch(/already exists: a name is written once; save it as GROUNDER-PLAN-2\.md/);
+    const skip = saveR(f, 'GROUNDER-PLAN-3.md', base);
+    expect(skip.status).toBe(3);
+    expect(skip.stderr).toMatch(/is not the next number of GROUNDER-PLAN: save it as GROUNDER-PLAN-2\.md/);
+    const ok = saveR(f, 'GROUNDER-PLAN-2.md', base);
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    expect(fs.readFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-2.md'), 'utf8')).toBe(base);
+    const fc = fs.readFileSync(path.join(dirOf(f), 'FOLD-CHECK.md'), 'utf8');
+    const fc4 = saveR(f, 'FOLD-CHECK-4.md', fc);
+    expect(fc4.stderr).toMatch(/save it as FOLD-CHECK-2\.md/);
+    const fc2 = saveR(f, 'FOLD-CHECK-2.md', fc);
+    expect(fc2.status, fc2.stdout + fc2.stderr).toBe(0);
+    const lb = laneBoard();
+    const g2 = saveR(lb, 'GROUNDER-2.md', laneG(), { laneDir: LD3 });
+    expect(g2.status).toBe(3);
+    expect(g2.stderr).toMatch(/save it as GROUNDER\.md/);
+  });
+  it('SV12 (task-528): a successor whose quote is off its line is refused with the base kind\'s text, naming the successor', () => {
+    const f = prepFixture({ evidence: true });
+    const r = saveR(f, 'GROUNDER-PLAN-2.md', gp(f).replace(/^(int#1 REJECTED \S+) "[^"]*"/m, '$1 "a quote that is nowhere in that seat file"'));
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/GROUNDER-PLAN-2\.md: finding int#1: the quote is not on docs\/reports\/reviews\/task-\d+\/seat-integration-1\.md:2/);
+    expect(names(f, /^GROUNDER-PLAN-2\.md/)).toEqual([]);
+  });
+  it('SV13 (task-528): two runs for one successor at once: one saves, the other is told the next name; no temporary file stays', async () => {
+    const f = prepFixture({ evidence: true });
+    const text = gp(f);
+    const go = () => new Promise<{ code: number | null; err: string }>((resolve) => {
+      const c = spawn('node', [RL, 'save-report', '--task', f.task, '--name', 'GROUNDER-PLAN-2.md', '--root', f.board], { env: { ...process.env, ...ID, HOME: homeDir() } });
+      let err = ''; c.stderr.on('data', (d) => { err += d; }); c.on('close', (code) => resolve({ code, err })); c.stdin.end(text);
+    });
+    const [a, b] = await Promise.all([go(), go()]);
+    expect([a.code, b.code].sort()).toEqual([0, 3]);
+    expect((a.code === 3 ? a : b).err).toMatch(/save it as GROUNDER-PLAN-3\.md/);
+    expect(names(f, /\.tmp$/)).toEqual([]);
+  });
+  it('SV14 (task-528): a flipped verdict word on an unchanged seat report is refused naming the id; with the seat report re-made the new word is accepted', () => {
+    const f = prepFixture({ evidence: true });
+    const base = gp(f);
+    const flip = base.replace(/^int#1 REJECTED (\S+) ("[^"]*").*$/m, 'int#1 CONFIRMED $1 $2 LOW because the seat names a real gap');
+    const r = saveR(f, 'GROUNDER-PLAN-2.md', flip);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/the verdict word changed for int#1 \(REJECTED -> CONFIRMED\)/);
+    confirmSeat(f, 'integration', 'LOW');
+    git(f.board, 'add', '--', path.join(dirOf(f), 'seat-integration-1.md')); // the grounder check reads a cited file from the index, then HEAD
+    const remade = gp(f);
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN.md'), base);
+    const ok = saveR(f, 'GROUNDER-PLAN-2.md', remade);
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+  });
+  it('SV15 (task-528): only cite lines changed: the successor is saved and the moved ids are printed', () => {
+    const f = laneBoard();
+    expect(saveR(f, 'GROUNDER.md', laneG(), { laneDir: LD3 }).status).toBe(0);
+    fs.writeFileSync(path.join(f.board, 'src/a.ts'), `// a line added above\n${fs.readFileSync(path.join(f.board, 'src/a.ts'), 'utf8')}`);
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'the cited line moved');
+    const r = saveR(f, 'GROUNDER-2.md', laneG({ line: 3 }), { laneDir: LD3 });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toContain('cite moved since GROUNDER.md: out-code-review#1 src/a.ts:2 -> src/a.ts:3');
+  });
+  it('BN-S1: a successor with another Lane header is refused', () => {
+    const f = laneBoard();
+    expect(saveR(f, 'GROUNDER.md', laneG(), { laneDir: LD3 }).status).toBe(0);
+    const r = saveR(f, 'GROUNDER-2.md', laneG({ lane: 'BL-T2' }), { laneDir: LD3 });
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/GROUNDER-2\.md: the Lane header "BL-T2" is not the Lane header of GROUNDER\.md \("BL-T1"\)/);
+  });
+  const changePlan = (f: Fx) => { withSpec137(f.board); backlog(f.board, ['task', 'edit', f.task, '--append-plan', `step 3: one more step after the review\n${ktBlock()}`]); git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'plan changed'); };
+  it('NR-S: --new-round reads the Plan line of the latest grounder file: a GROUNDER-PLAN-2.md stamped to the changed plan makes it "unchanged"', async () => {
+    const f = prepFixture({ evidence: true });
+    changePlan(f);
+    const clc = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { planHash: (t: string) => string };
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-2.md'), gp(f).replace(/^(\s*Plan:\s*\S+\s+sha256:)[0-9a-f]{12}(\s*)$/m, `$1${clc.planHash(fs.readFileSync(taskFile(f), 'utf8'))}$2`));
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'a successor');
+    refusal(review(f, ['--new-round']), /unchanged/);
+  });
+  it('NR-S2: --new-round keeps GROUNDER-PLAN-2.md and FOLD-CHECK-2.md as -r1-2 copies and removes the numbered originals; the base is kept as -r1', () => {
+    const f = prepFixture({ evidence: true });
+    changePlan(f);
+    const base = gp(f);
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-2.md'), `${base}\n`);
+    fs.copyFileSync(path.join(dirOf(f), 'FOLD-CHECK.md'), path.join(dirOf(f), 'FOLD-CHECK-2.md'));
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'successors');
+    const r = review(f, ['--new-round']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(names(f, /^(GROUNDER-PLAN|FOLD-CHECK)/)).toEqual(['FOLD-CHECK-r1-2.md', 'FOLD-CHECK.md', 'GROUNDER-PLAN-r1-2.md', 'GROUNDER-PLAN-r1.md', 'GROUNDER-PLAN.md']);
+    expect(fs.readFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-r1.md'), 'utf8')).toBe(base);
+    expect(fs.readFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-r1-2.md'), 'utf8')).toBe(`${base}\n`);
+  });
+  it('RM5: post reads GROUNDER-PLAN-2.md: its unruled CONFIRMED id is refused; a stale CONFIRMED id in the base is not asked', () => {
+    const f = prepFixture({ evidence: true });
+    stripRound(f);
+    const clean = gp(f);
+    confirmSeat(f, 'integration', 'LOW');
+    const confirmed = gp(f);
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN.md'), clean);
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-2.md'), confirmed);
+    const r = prep(f, 'post');
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/int#1 is CONFIRMED/);
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN.md'), confirmed);
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-2.md'), clean.replace(/^(Seat: integration \S+ sha256:)[0-9a-f]{12}$/m, `$1${sha12(fs.readFileSync(path.join(dirOf(f), 'seat-integration-1.md'), 'utf8'))}`).replace(/^int#1 REJECTED \S+ "[^"]*"/m, `int#1 REJECTED docs/reports/reviews/${f.task}/seat-integration-1.md:2 "int#1 LOW: a real finding"`));
+    const ok = prep(f, 'post');
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+  });
+});
+
+// task-528 A (grounder Sonnet-Route-P519 section 4; PLAN-528-v3 section 3.5): plan-prep refresh, after a fold, writes the clean cite moves of a ruled plan into its own record
+// REFRESH-PLAN-<n>.md (never a grounder's file), commits it through the real hooks and runs the launch dry run; a gone, doubled or changed quote and a changed rule list are named as owed
+describe('task-528 A: plan-prep refresh re-points the cites the diff maps', () => {
+  const Q = ['the quote on line two of the source file', 'the quote on line three of the source file', 'the quote on line four of the source file'];
+  const SRC = (pre: string[] = [], swap: Record<number, string> = {}) => [...pre, 'export const one = 1;', ...Q.map((q, k) => swap[k] ?? `export const q${k} = "${q}";`), ''].join('\n');
+  const gpPath = (f: Fx) => path.join(dirOf(f), 'GROUNDER-PLAN.md');
+  const headOf = (f: Fx) => git(f.board, 'rev-parse', 'HEAD').stdout.trim();
+  const recs = (f: Fx) => names(f, /^REFRESH-PLAN-\d+\.md$/);
+  const rec = (f: Fx, n: number) => fs.readFileSync(path.join(dirOf(f), `REFRESH-PLAN-${n}.md`), 'utf8');
+  const refresh = (f: Fx, extra: string[] = []) => prep(f, 'refresh', extra);
+  /** the evidence board with int#1 citing src/a.ts:2 and rea#1 citing src/a.ts:3, ruled at the ground commit, the commit that adds GROUNDER-PLAN.md and holds src/a.ts */
+  const cited = () => {
+    const f = prepFixture({ evidence: true });
+    const g = fs.readFileSync(gpPath(f), 'utf8').replace(/^int#1 REJECTED \S+ "[^"]*"/m, `int#1 REJECTED src/a.ts:2 "${Q[0]}"`).replace(/^rea#1 REJECTED \S+ "[^"]*"/m, `rea#1 REJECTED src/a.ts:3 "${Q[1]}"`);
+    git(f.board, 'rm', '-q', `docs/reports/reviews/${f.task}/GROUNDER-PLAN.md`); git(f.board, 'commit', '-q', '-m', 'grounder file out');
+    fs.mkdirSync(path.join(f.board, 'src'), { recursive: true }); fs.writeFileSync(path.join(f.board, 'src/a.ts'), SRC());
+    fs.writeFileSync(gpPath(f), g); git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'ground');
+    return f;
+  };
+  const fold = (f: Fx, text = SRC(['// a line the fold added', '// another line the fold added']), more: () => void = () => {}) => { fs.writeFileSync(path.join(f.board, 'src/a.ts'), text); more(); git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'a fold'); };
+  const PP = 'docs/specs/00-architecture/plan-protocol.md';
+
+  it('RF6: the launch gate passes: nothing to refresh, no record, and the launch dry run\'s exit is passed on', () => {
+    const f = cited();
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/plan-prep refresh: nothing to refresh/);
+    expect(r.stdout).toMatch(/plan gate ok/);
+    expect(recs(f)).toEqual([]);
+  });
+  it('RF1 (red today: exit 2): lines inserted above two cited lines; refresh commits REFRESH-PLAN-1.md alone, the launch dry run passes, GROUNDER-PLAN.md is unchanged', () => {
+    const f = cited(); fold(f);
+    const g0 = fs.readFileSync(gpPath(f), 'utf8'); const h0 = headOf(f);
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md']);
+    expect(git(f.board, 'rev-parse', 'HEAD^').stdout.trim()).toBe(h0);
+    expect(git(f.board, 'show', '--name-only', '--format=%s', 'HEAD').stdout.trim().split('\n')).toEqual([`docs(08_agents): plan review refresh for ${f.task} after the board moved to ${h0.slice(0, 9)}`, '', `docs/reports/reviews/${f.task}/REFRESH-PLAN-1.md`]);
+    expect(fs.readFileSync(gpPath(f), 'utf8')).toBe(g0);
+    const t = rec(f, 1);
+    expect(t).toMatch(/^Refreshed by: rule-lists\.mjs plan-prep refresh \(a tool; it rules nothing\)$/m);
+    expect(t).toMatch(/^Grounder file: GROUNDER-PLAN\.md sha256:[0-9a-f]{12}$/m);
+    expect(t).toMatch(/^Moved: int#1 src\/a\.ts:2 -> 4 quote sha256:[0-9a-f]{12}$/m);
+    expect(t).toMatch(/^Moved: rea#1 src\/a\.ts:3 -> 5 quote sha256:[0-9a-f]{12}$/m);
+    expect(t.trim().split('\n').pop()).toMatch(new RegExp(`^Plan: ${f.task} sha256:[0-9a-f]{12}$`));
+    expect(r.stdout).toMatch(/plan gate ok/);
+    expect(status(f)).toBe('');
+  });
+  it('RF11: an unchanged second run writes no new record', () => {
+    const f = cited(); fold(f);
+    expect(refresh(f).status).toBe(0);
+    const h = headOf(f);
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/nothing to refresh/);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md']);
+    expect(headOf(f)).toBe(h);
+  });
+  it('RF2 and RF12: a second fold moves the same quotes again: REFRESH-PLAN-2.md holds the new to-lines with the grounder\'s own from-lines, and the gate passes', () => {
+    const f = cited(); fold(f);
+    expect(refresh(f).status).toBe(0);
+    fold(f, SRC(['// a line the fold added', '// another line the fold added', '// a third line of the second fold']));
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md', 'REFRESH-PLAN-2.md']);
+    expect(rec(f, 2)).toMatch(/^Moved: int#1 src\/a\.ts:2 -> 5 /m);
+    expect(rec(f, 2)).toMatch(/^Moved: rea#1 src\/a\.ts:3 -> 6 /m);
+    expect(r.stdout).toMatch(/plan gate ok/);
+  });
+  it('RF3 and RF9: a gone quote beside a clean move: the move is committed and exit 3 names the id; the rerun prints the refusal again, writes nothing and exits 3', () => {
+    const f = cited(); fold(f, SRC(['// a line the fold added'], { 1: 'export const q1 = "a text that replaced the quote";' }));
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md']);
+    expect(git(f.board, 'cat-file', '-e', `HEAD:docs/reports/reviews/${f.task}/REFRESH-PLAN-1.md`).status).toBe(0);
+    expect(rec(f, 1)).toMatch(/^Moved: int#1 src\/a\.ts:2 -> 3 /m);
+    expect(rec(f, 1)).not.toMatch(/rea#1/);
+    expect(r.stderr).toMatch(/plan-prep refresh: owed: rea#1 \(gone: /);
+    expect(r.stderr).toMatch(/GROUNDER-PLAN-2\.md/);
+    const h = headOf(f);
+    const again = refresh(f);
+    expect(again.status, again.stdout + again.stderr).toBe(3);
+    expect(again.stdout).toMatch(/REFRESH-PLAN-1\.md already holds these moves; nothing written/);
+    expect(again.stderr).toMatch(/plan-prep refresh: owed: rea#1 \(gone: /);
+    expect(headOf(f)).toBe(h);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md']);
+  });
+  it('RF4: a card changed after the ruling is refused, naming both hashes; nothing written', () => {
+    const f = cited(); fold(f);
+    backlog(f.board, ['task', 'edit', f.task, '-d', 'a description changed after the ruling']);
+    const r = refresh(f);
+    refusal(r, /the card changed after the ruling: the last Plan line of \S+GROUNDER-PLAN\.md is sha256:[0-9a-f]{12} and the card on disk is sha256:[0-9a-f]{12}.*--new-round/);
+    expect(recs(f)).toEqual([]);
+  });
+  it('RF5: a changed rule list beside a clean move: the record is committed and exit 3 names the list and --remake', () => {
+    const f = cited();
+    expect(names(f, /^in-plan-compliance-plan-protocol(-p\d+)?\.txt$/).length).toBeGreaterThan(0);
+    fold(f, undefined, () => fs.appendFileSync(path.join(f.board, PP), '\nA new rule the fold added to the plan protocol.\n'));
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md']);
+    expect(r.stderr).toMatch(/lens plan-compliance-plan-protocol \(the rule list text changed\)/);
+    expect(r.stderr).toMatch(/plan-prep refresh --remake/);
+  });
+  it('RF7: a whitespace-only rewrap of a rule list re-makes nothing and the gate passes', () => {
+    const f = cited();
+    const ls = fs.readFileSync(path.join(f.board, PP), 'utf8').split('\n');
+    const k = ls.findIndex((l) => !l.startsWith('#') && / [a-z]/.test(l) && l.length > 40); // a prose line, never a heading; its words are rewrapped at the first space before a lower-case word
+    const at = ls[k]!.search(/ [a-z]/);
+    ls[k] = `${ls[k]!.slice(0, at)}\n${ls[k]!.slice(at + 1)}`;
+    fs.writeFileSync(path.join(f.board, PP), ls.join('\n'));
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'a rewrap');
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/nothing to refresh/);
+    expect(recs(f)).toEqual([]);
+  });
+  it('RF10: a record the board job committed between the add and the commit is kept after the refused commit', () => {
+    const f = cited(); fold(f);
+    const hook = path.join(f.board, '.git/hooks/pre-commit');
+    fs.writeFileSync(hook, '#!/bin/sh\nf=$(git diff --cached --name-only | grep REFRESH-PLAN | head -1)\n[ -z "$f" ] && exit 0\nT="$(mktemp -d)/idx"\nGIT_INDEX_FILE="$T" git read-tree HEAD\nGIT_INDEX_FILE="$T" git add -- "$f"\nt=$(GIT_INDEX_FILE="$T" git write-tree)\nc=$(git commit-tree "$t" -p HEAD -m "board edits")\ngit update-ref HEAD "$c"\necho "hook: refused after the board job"\nexit 1\n');
+    fs.chmodSync(hook, 0o755);
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(r.stdout + r.stderr).toMatch(/hook: refused after the board job/);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md']);
+    expect(git(f.board, 'cat-file', '-e', `HEAD:docs/reports/reviews/${f.task}/REFRESH-PLAN-1.md`).status).toBe(0);
+    expect(git(f.board, 'log', '-1', '--format=%s').stdout.trim()).toBe('board edits');
+  });
+  it('RF13: two refresh runs for one card at once leave one record per distinct move set and no .tmp file', async () => {
+    const f = cited(); fold(f);
+    const env: NodeJS.ProcessEnv = { ...(Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))) as NodeJS.ProcessEnv), ...ID, DEEPSEEK_API_KEY: 'dummy', DOTENV_CONFIG_PATH: DUMMY_ENV };
+    const argv = [RL, 'plan-prep', 'refresh', '--task', f.task, '--lane', 'BL-T1', '--board', f.board, '--backlog-bin', backlogBin(), '--launch-args', JSON.stringify(f.args.slice(6))];
+    const one = () => new Promise<number | null>((resolve) => { const c = spawn('node', argv, { env }); c.on('close', (code) => resolve(code)); });
+    const codes = await Promise.all([one(), one()]);
+    expect(codes).toContain(0);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md']);
+    expect(fs.readdirSync(dirOf(f)).filter((n) => /\.tmp$/.test(n))).toEqual([]);
+  });
+  it('RF14: a dirty or uncommitted GROUNDER-PLAN-2.md is refused at step 3, naming it; nothing written', () => {
+    const f = cited(); fold(f);
+    fs.copyFileSync(gpPath(f), path.join(dirOf(f), 'GROUNDER-PLAN-2.md'));
+    refusal(refresh(f), /GROUNDER-PLAN-2\.md is not committed unmodified at HEAD/);
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'successor');
+    fs.appendFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-2.md'), '\n');
+    refusal(refresh(f), /GROUNDER-PLAN-2\.md is not committed unmodified at HEAD/);
+    expect(recs(f)).toEqual([]);
+  });
+});
+
+// task-528 D4 (PLAN-528-v3 section 4): plan-prep (every phase, dry runs excepted) and save-report refuse while a fold's merge or run lock is live, by the lock rule takeLock uses (foldLockState)
+describe('task-528 D4: plan-prep and save-report refuse during a live fold (RF8)', () => {
+  const lockOf = (f: Fx) => path.join(f.board, '.git/backlog-fold.lock');
+  const pidStart = (pid: number) => run('ps', ['-o', 'lstart=', '-p', String(pid)]).stdout.trim();
+  const saveR = (f: Fx, env: Record<string, string> = {}) => run('node', [RL, 'save-report', '--task', f.task, '--name', 'seat-integration-2.md', '--root', f.board], { input: '# integration seat\n', env: { ...ID, HOME: homeDir(), ...env } });
+  const all = (f: Fx, env: Record<string, string> = {}) => [prep(f, 'review', ['--review-bin', STUB], env), prep(f, 'post', [], env), prep(f, 'commit', [], env), prep(f, 'refresh', [], env)];
+  const HELD = /^plan-prep: refused: a fold run holds the lock \S+backlog-fold\.lock \(\d+ s old/;
+  it('RF8: an empty young lock is held for review, post, commit, refresh and save-report; so is MERGE_HEAD; nothing written', () => {
+    const f = prepFixture({ evidence: true });
+    fs.writeFileSync(lockOf(f), '');
+    for (const r of all(f)) refusal(r, HELD);
+    const s = saveR(f);
+    expect(s.status, s.stdout + s.stderr).toBe(3);
+    expect(s.stderr).toMatch(/^save-report: a fold run holds the lock \S+backlog-fold\.lock/);
+    fs.rmSync(lockOf(f));
+    fs.writeFileSync(path.join(f.board, '.git/MERGE_HEAD'), `${git(f.board, 'rev-parse', 'HEAD').stdout.trim()}\n`);
+    for (const r of all(f)) refusal(r, /a merge is in progress on \S+ \(\S+MERGE_HEAD exists\)/);
+    expect(saveR(f).stderr).toMatch(/^save-report: a merge is in progress/);
+    expect(names(f, /^seat-integration-2\.md$/)).toEqual([]);
+    expect(status(f)).toBe('');
+  });
+  it('RF8: a recycled pid and a dead pid are not held (control: commit passes); a live foreign pid is held; a live pid whose ps prints nothing is held, naming the unread start time', () => {
+    const f = prepFixture({ evidence: true });
+    fs.writeFileSync(lockOf(f), `${process.pid} Mon Jan  1 00:00:00 2001\n`);
+    const rc = prep(f, 'commit');
+    expect(rc.status, rc.stdout + rc.stderr).toBe(0);
+    const dead = spawnSync('node', ['-e', '0']).pid;
+    fs.writeFileSync(lockOf(f), `${dead} Mon Jan  1 00:00:00 2001\n`);
+    const dc = prep(f, 'commit');
+    expect(dc.status, dc.stdout + dc.stderr).toBe(0);
+    fs.writeFileSync(lockOf(f), `${process.pid} ${pidStart(process.pid)}\n`);
+    refusal(prep(f, 'commit'), new RegExp(`a fold run holds the lock \\S+ \\(\\d+ s old, pid ${process.pid}\\), retry in a minute`));
+    const bin = tmp('ps-stub'); fs.writeFileSync(path.join(bin, 'ps'), '#!/bin/sh\nexit 0\n'); fs.chmodSync(path.join(bin, 'ps'), 0o755);
+    const PATHX = { PATH: `${bin}:${process.env.PATH ?? ''}` };
+    for (const r of all(f, PATHX)) refusal(r, new RegExp(`the start time of pid ${process.pid} could not be read`));
+    expect(saveR(f, PATHX).stderr).toMatch(new RegExp(`the start time of pid ${process.pid} could not be read`));
+  });
+  it('RF8: a dry run is not refused by the lock (it writes nothing)', () => {
+    const f = prepFixture({ evidence: true });
+    fs.writeFileSync(lockOf(f), '');
+    const r = prep(f, 'commit', ['--dry-run']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+  });
+});
+
+// task-528 A, commit 4 (PLAN-528-v3 section 3.3): plan-prep refresh --remake re-makes only the rule list lenses whose text changed, all or nothing
+describe('task-528 A: plan-prep refresh --remake', () => {
+  const PP = 'docs/specs/00-architecture/plan-protocol.md';
+  const INC = 'backlog/docs/increments/doc-1 - Increment-F-requirements.md';
+  // a review stub whose output passes the launch gate: the REVIEW header carries the input's sha256 and the prompt hash the gate recomputes (lensPromptHash on the template, the input and the context sections)
+  const GOOD = (() => {
+    const p = path.join(tmp('stub-good'), 'review-good.mjs');
+    fs.writeFileSync(p, `import fs from 'node:fs'; import crypto from 'node:crypto'; import path from 'node:path'; import { createRequire } from 'node:module';
+const ROOT = ${JSON.stringify(ROOT)};
+const rl = await import('file://' + ROOT + '/scripts/analysis/rule-lists.mjs');
+const rt = createRequire(ROOT + '/x.js')(ROOT + '/scripts/lib/review-template.js');
+const a = process.argv; const file = a[3]; const tpl = a[a.indexOf('--template') + 1]; const ctx = a[a.indexOf('--context') + 1];
+if (process.env.STUB_LOG) fs.appendFileSync(process.env.STUB_LOG, path.basename(file) + '\\n');
+if (process.env.STUB_FAIL && path.basename(file).includes(process.env.STUB_FAIL)) { console.error('stub: failing on ' + file); process.exit(1); }
+const inputText = fs.readFileSync(file, 'utf8');
+const context = rt.extractSections(fs.readFileSync(ctx, 'utf8'), rt.CONTEXT_SECTIONS);
+console.log('REVIEW template=' + path.basename(tpl) + ' model=stub at=2026-12-08T00:00:00.000Z file_sha256=' + crypto.createHash('sha256').update(inputText).digest('hex') + ' prompt_sha256=' + rl.lensPromptHash({ templateText: fs.readFileSync(tpl, 'utf8'), inputText, context }));
+console.log('MET - c - d - e');
+console.log('VERDICT: PASS on stub');
+`);
+    return p;
+  })();
+  const remake = (f: Fx, extra: string[] = [], env: Record<string, string> = {}) => prep(f, 'refresh', ['--remake', '--review-bin', GOOD, ...extra], env);
+  const snap = (f: Fx) => Object.fromEntries(fs.readdirSync(dirOf(f)).sort().map((n) => { const p = path.join(dirOf(f), n); return [n, fs.statSync(p).isFile() ? crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex') : 'dir']; }));
+  const foldLists = (f: Fx, files: string[]) => { for (const x of files) fs.appendFileSync(path.join(f.board, x), '\nA new rule the fold added to this list.\n'); git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'a fold that changes rule lists'); };
+  const LENS = (id: string) => new RegExp(`^(in-)?plan-compliance-${id}(-p\\d+)?\\.txt$`);
+  const temps = (f: Fx) => fs.readdirSync(dirOf(f)).filter((n) => n.startsWith('.remake-'));
+
+  it('RM1: --remake re-makes only the changed list\'s files and names the owed GROUNDER-PLAN-2.md; with a good -2 saved through save-report and committed, the gate passes', () => {
+    const f = prepFixture({ evidence: true });
+    foldLists(f, [PP]);
+    const before = snap(f);
+    const log = path.join(f.base, 'good.log'); fs.writeFileSync(log, '');
+    const r = remake(f, [], { STUB_LOG: log });
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    const calls = fs.readFileSync(log, 'utf8').split('\n').filter(Boolean);
+    expect(calls.length).toBeGreaterThan(0);
+    for (const c of calls) expect(c).toMatch(/plan-compliance-plan-protocol(-p\d+)?\.txt$/);
+    const after = snap(f);
+    const changedNames = Object.keys(after).filter((n) => after[n] !== before[n]);
+    expect(changedNames.length).toBeGreaterThan(0);
+    for (const n of changedNames) expect(n).toMatch(LENS('plan-protocol'));
+    expect(Object.keys(after).sort()).toEqual(Object.keys(before).sort());
+    expect(temps(f)).toEqual([]);
+    expect(r.stdout).toMatch(/plan-prep refresh --remake: re-made plan-compliance-plan-protocol/);
+    expect(r.stderr).toMatch(/one separate grounder rules every finding of the re-made lens .*GROUNDER-PLAN-2\.md through save-report/);
+    // the orchestrator commits the re-made files, the grounder saves GROUNDER-PLAN-2.md (the Ruled lines of the re-made outputs), and the launch gate passes
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 're-made lens');
+    let g = fs.readFileSync(path.join(dirOf(f), 'GROUNDER-PLAN.md'), 'utf8');
+    for (const n of changedNames.filter((x) => x.startsWith('plan-'))) {
+      const t = fs.readFileSync(path.join(dirOf(f), n), 'utf8');
+      g = g.replace(new RegExp(`^Ruled: ${n.replace(/[.]/g, '\\.')} sha256:[0-9a-f]{12} findings:\\d+$`, 'm'), `Ruled: ${n} sha256:${crypto.createHash('sha256').update(t).digest('hex').slice(0, 12)} findings:0`);
+    }
+    const s = run('node', [RL, 'save-report', '--task', f.task, '--name', 'GROUNDER-PLAN-2.md', '--root', f.board], { input: g, env: { ...ID, HOME: homeDir() } });
+    expect(s.status, s.stdout + s.stderr).toBe(0);
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'the grounder ruling of the re-made lens');
+    const ok = prep(f, 'refresh');
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    expect(ok.stdout).toMatch(/nothing to refresh/);
+    expect(ok.stdout).toMatch(/plan gate ok/);
+  });
+  it('RM2: no changed list: "nothing to re-make", no review call, nothing written', () => {
+    const f = prepFixture({ evidence: true });
+    const before = snap(f);
+    const log = path.join(f.base, 'good.log'); fs.writeFileSync(log, '');
+    const r = remake(f, [], { STUB_LOG: log });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/plan-prep refresh --remake: nothing to re-make/);
+    expect(fs.readFileSync(log, 'utf8')).toBe('');
+    expect(snap(f)).toEqual(before);
+    expect(status(f)).toBe('');
+  });
+  it('RM3: a joined-form plan review is refused for --remake, naming --new-round; nothing written', () => {
+    const f = prepFixture({ evidence: true });
+    fs.writeFileSync(path.join(dirOf(f), 'in-plan-compliance-rules.txt'), 'a joined-form input\n');
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'a joined-form input');
+    foldLists(f, [PP]);
+    const before = snap(f);
+    refusal(remake(f), /--remake: the plan review of task-\d+ is in the joined form \(in-plan-compliance-rules\*\).*--new-round/);
+    expect(snap(f)).toEqual(before);
+  });
+  it('RM4: the second of two review calls fails: the folder is byte-identical, the refusal says so, exit 3', () => {
+    const f = prepFixture({ evidence: true });
+    expect(names(f, LENS('inc-F')).length).toBeGreaterThan(0);
+    foldLists(f, [PP, INC]);
+    const before = snap(f);
+    const r = remake(f, [], { STUB_FAIL: 'inc-F' });
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/--remake: 1 review call\(s\) failed: \S+inc-F\S* \(exit 1: stub: failing on/);
+    expect(r.stderr).toMatch(/the folder is unchanged/);
+    expect(snap(f)).toEqual(before);
+    expect(temps(f)).toEqual([]);
+  });
+  it('RM7: a rename fails (a directory at an output name): the files already moved are renamed back, exit 3', () => {
+    const f = prepFixture({ evidence: true });
+    foldLists(f, [PP]);
+    const out0 = names(f, LENS('plan-protocol')).filter((n) => n.startsWith('plan-'))[0]!;
+    fs.rmSync(path.join(dirOf(f), out0)); fs.mkdirSync(path.join(dirOf(f), out0)); fs.writeFileSync(path.join(dirOf(f), out0, 'x'), 'x\n');
+    const before = snap(f);
+    const r = remake(f);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(new RegExp(`--remake: renaming the re-made files in failed at ${out0.replace(/[.]/g, '\\.')} \\(E[A-Z]+`));
+    expect(r.stderr).toMatch(/every file already moved was renamed back; the folder is unchanged/);
+    expect(snap(f)).toEqual(before);
+    expect(temps(f)).toEqual([]);
+  });
+  const REAL = '430df22e1';
+  const hasReal = run('git', ['cat-file', '-e', `${REAL}^{commit}`], { cwd: ROOT }).status === 0;
+  it.skipIf(!hasReal)('RM6: read-only real history: the surface-136 list at 430df22e1 differs from task-485\'s committed input; at the commit that added that input it does not', async () => {
+    const rl = await import(RL) as { changedLists: (a: { lists: { id: string; file: string }[]; names: string[]; readIn: (n: string) => string | null; root: string }) => { lens: string; why: string }[] };
+    const at = (ref: string, p: string) => { const x = run('git', ['show', `${ref}:${p}`], { cwd: ROOT }); return x.status === 0 ? x.stdout : null; };
+    const ev = 'docs/reports/reviews/task-485';
+    const names485 = run('git', ['ls-tree', '--name-only', REAL, `${ev}/`], { cwd: ROOT }).stdout.split('\n').filter(Boolean).map((x) => path.posix.basename(x));
+    const table = JSON.parse(at(REAL, 'scripts/analysis/rule-lists.json') as string) as { lists: Record<string, { file: string }> };
+    const l = { id: 'surface-136', ...table.lists['surface-136']! };
+    const rootAt = (ref: string) => { const d = tmp('rm6'); fs.mkdirSync(path.dirname(path.join(d, l.file)), { recursive: true }); fs.writeFileSync(path.join(d, l.file), at(ref, l.file) as string); return d; };
+    const readIn = (n: string) => at(REAL, `${ev}/${n}`);
+    expect(rl.changedLists({ lists: [l], names: names485, readIn, root: rootAt(REAL) })).toEqual([{ lens: 'plan-compliance-surface-136', why: 'the rule list text changed' }]);
+    const added = run('git', ['log', '--diff-filter=A', '--format=%H', '-1', REAL, '--', `${ev}/in-plan-compliance-surface-136.txt`], { cwd: ROOT }).stdout.trim();
+    expect(added).toMatch(/^[0-9a-f]{40}$/);
+    expect(rl.changedLists({ lists: [l], names: names485, readIn, root: rootAt(added) })).toEqual([]);
+  });
+});
+
+// task-528 commit 6 (PLAN-528-v3 section 4 E3): before the plan gate's line the launch prints "push: <verdict>" (backlog-fold.mjs pushState) and the waiting cards' state from
+// ~/Buildo-scratch/backlog-pilot/BOARD-STATUS-FOLD.txt, both on stdout; a missing or unparseable file prints no waiting-cards line, and no refusal is added
+describe('task-528 E3: the launch prints the push check and the waiting cards before the plan gate', () => {
+  const withStatus = (text: string | null) => { const h = homeDir(); if (text !== null) { const d = path.join(h, 'Buildo-scratch/backlog-pilot'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'BOARD-STATUS-FOLD.txt'), text); } return h; };
+  const dry = (f: Fx, h: string) => run('node', [SCRIPT, ...f.args, '--dry-run'], { env: { ...ID, HOME: h } });
+  const headOf = (f: Fx) => git(f.board, 'rev-parse', 'HEAD').stdout.trim();
+  const at = (out: string, re: RegExp) => out.split('\n').findIndex((l) => re.test(l));
+  it('LE3a: the push line, then "waiting cards: <time>, <k> refused", then the plan gate line; exit 0', () => {
+    const f = fixture(); const h = headOf(f);
+    const r = dry(f, withStatus(`board ${h} at 2026-12-08T21:00:00.000Z push clear\nhead after refresh ${h}\ntask-7 L1 gate ok refresh: nothing\ntask-8 L2 refused 2: a refusal refresh: owed: int#1\n`));
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    const p = at(r.stdout, /^push: clear$/); const w = at(r.stdout, /^waiting cards: 2026-12-08T21:00:00\.000Z, 1 refused$/); const g = at(r.stdout, /^plan gate ok: /);
+    expect(p, r.stdout).toBeGreaterThanOrEqual(0);
+    expect(w).toBeGreaterThan(p);
+    expect(g).toBeGreaterThan(w);
+    expect(r.stderr).not.toMatch(/push:|waiting cards/);
+  });
+  it('LE3b: the file\'s "head after refresh" is not the board HEAD: "waiting cards: board moved since <sha9>"', () => {
+    const f = fixture(); const old = 'a'.repeat(40);
+    const r = dry(f, withStatus(`board ${old} at 2026-12-08T21:00:00.000Z push clear\nhead after refresh ${old}\n`));
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(new RegExp(`^waiting cards: board moved since ${'a'.repeat(9)}$`, 'm'));
+  });
+  it('LE3c: a missing file and an unparseable file print no waiting-cards line and add no refusal; the push line is still printed', () => {
+    for (const text of [null, 'not a status file\n']) {
+      const f = fixture();
+      const r = dry(f, withStatus(text));
+      expect(r.status, r.stdout + r.stderr).toBe(0);
+      expect(r.stdout).toMatch(/^push: clear$/m);
+      expect(r.stdout).not.toMatch(/^waiting cards:/m);
+      expect(r.stdout).toMatch(/^plan gate ok: /m);
+    }
   });
 });

@@ -4,11 +4,11 @@ title: >-
   TOOLS.REFRESH - after a fold the tool refreshes each waiting plan's review
   records (moved line cites, re-made rule list lenses, successor file names);
   only new findings go to a grounder
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctools528'
 created_date: '2026-12-08T17:49:00Z'
-updated_date: '2026-12-08T23:42:00Z'
+updated_date: '2026-12-09T04:14:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-08/mctools528/REPORT.md
+  - docs/reports/lanes/2026-12-08/mctools528/GROUNDER.md
+  - docs/reports/lanes/2026-12-08/mctools528/TRIAGE.md
 priority: high
 type: fix
 ordinal: 3995
@@ -48,27 +51,27 @@ Files: scripts/analysis/backlog-fold.mjs, scripts/analysis/backlog-lane.mjs, scr
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 (C) A lane whose leading pre-registration step landed folds its remaining steps with the tool. There is no R6 refusal and no re-planned step. A board card edit after that step, or before a hand landing, is still refused. R8 reads today's base.
-- [ ] #2 (B) A re-issued grounder or fold-check file is saved through save-report under the next number, which the grounder brief names. The close, the gate, plan-prep post and commit, and laneStage read the highest number through one name rule. A verdict word on an unchanged lens cannot change. No hand copy is needed.
-- [ ] #3 (A, tool alone) After a fold, a waiting plan whose quotes all move cleanly passes the launch gate through plan-prep refresh alone. A clean move means the quote was on the cited line at the grounder's commit and the diff maps that line to one line that holds it. Today this is task-524.
-- [ ] #4 (A, grounder owed) A plan with a gone, doubled or changed-hunk quote, or a changed rule list, gets every clean move committed and every owed id and lens named. `--remake` re-makes only the changed lens, all or nothing. One separate grounder ruling, saved as GROUNDER-PLAN-<n>.md, is then owed. No file is copied by hand. Today tasks 485 and 132 owe it.
-- [ ] #5 (D4) plan-prep and save-report refuse while a fold's merge or run lock is live, by the same lock rule takeLock uses.
-- [ ] #6 (E1, refresh step) After a fold, outside its lock, waiting cards whose gate refuses are refreshed. The status file holds the gate, push and refresh result of each waiting card. The fold's exit code does not depend on it.
-- [ ] #7 (E3) The launch prints the push check and the status file's state before its gate result.
-- [ ] #8 (Carried) The three real-history tests and the four task-527 round 2 piles. The two open facts are named for a later tooling card.
-- [ ] #9 (Size) Planned at three review parts, derived 130,000 to 200,000 characters. Only a review past five parts goes back to the operator (RR-0968).
+- [x] #1 (C) A lane whose leading pre-registration step landed folds its remaining steps with the tool. There is no R6 refusal and no re-planned step. A board card edit after that step, or before a hand landing, is still refused. R8 reads today's base.
+- [x] #2 (B) A re-issued grounder or fold-check file is saved through save-report under the next number, which the grounder brief names. The close, the gate, plan-prep post and commit, and laneStage read the highest number through one name rule. A verdict word on an unchanged lens cannot change. No hand copy is needed.
+- [x] #3 (A, tool alone) After a fold, a waiting plan whose quotes all move cleanly passes the launch gate through plan-prep refresh alone. A clean move means the quote was on the cited line at the grounder's commit and the diff maps that line to one line that holds it. Today this is task-524.
+- [x] #4 (A, grounder owed) A plan with a gone, doubled or changed-hunk quote, or a changed rule list, gets every clean move committed and every owed id and lens named. `--remake` re-makes only the changed lens, all or nothing. One separate grounder ruling, saved as GROUNDER-PLAN-<n>.md, is then owed. No file is copied by hand. Today tasks 485 and 132 owe it.
+- [x] #5 (D4) plan-prep and save-report refuse while a fold's merge or run lock is live, by the same lock rule takeLock uses.
+- [x] #6 (E1, refresh step) After a fold, outside its lock, waiting cards whose gate refuses are refreshed. The status file holds the gate, push and refresh result of each waiting card. The fold's exit code does not depend on it.
+- [x] #7 (E3) The launch prints the push check and the status file's state before its gate result.
+- [x] #8 (Carried) The three real-history tests and the four task-527 round 2 piles. The two open facts are named for a later tooling card.
+- [x] #9 (Size) Planned at three review parts, derived 130,000 to 200,000 characters. Only a review past five parts goes back to the operator (RR-0968).
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
@@ -505,4 +508,38 @@ Dated note 2026-12-08 (orchestrator; carried from task-527 by the size ruling of
 Dated note 2026-12-08 (orchestrator, not a ruling; planner hand-back ~/Buildo-scratch/lanes-20261208/planners/planner-528.txt.last): PLAN-528-v1 is on the card. Note (5) above is moot: FQ-N3b, FQ-N10, FC7 and FC8 landed in task-527. Carried here from task-527's close: the R6 base for a lane whose commit 0 already landed (item C; grounder Sonnet-Rule-F519; the task-519 hand fold of RR-0961), the successor names (item B; grounder Sonnet-Rule-R79; the one-time copy of RR-0958), and the four round 2 low findings. Left, named for a later card only on the operator's word: a test for a throw out of the fold's own failure path, and the dead-run-lock takeover race. The planner's questions Q1 (the scheduled job never calls the review model), Q3 (one function picks the cards and writes the status file) and Q4 (no shell guard in the push checks; RR-0370) go to the plan grounder.
 
 2026-12-08 taken on the board at lane launch (lane mctools528, worktree /Users/brettpreston_macmini/Buildo-wt-mctools528, branch wf2/mctools528), RR-0240
+
+2026-12-08 lane mctools528 commit 1 (C): foldBase (backlog-fold.mjs, after walkPast) reads git merge-base --all and takes the base on the lane tip's first-parent chain; R6, R9, applyResolution, the walk and foldProof read it, R8 keeps the plain base; cardEditRefusal with several bases requires the landing merge and no board card edit before it. Tests FQ-C1, FQ-C1 (generated), FQ-C1 (R8), FQ-C1b to FQ-C1e, FQ-C1r, FQ-C1r2; red evidence red-1.out in the lane folder.
+
+2026-12-08 lane mctools528: commit 1 (C) landed at 9e32a99f2 through the real hooks (red: 8 of the 9 new tests failed on the old code, FQ-C1b passes both ways as the guard it is; green: 511 passed in the related run). The launch review context context-r4.md is committed with the work.
+
+2026-12-08 lane mctools528 commit 2 (B): rule-lists.mjs exports RECORD_RE, latestRecord and nextRecord after stationLockError; the close (check-lane-close.mjs:744, :747), the gate (:831, :838, :865), --outcomes (:1228, :1266), laneStage (backlog-fold.mjs:88), plan-prep --new-round (:820, :834), post (:853), commit (:932), save-report and the grounder brief (backlog-brief.mjs:257, :275, :276) read through them, every edit in place. save-report saves GROUNDER-<n>.md, GROUNDER-PLAN-<n>.md and FOLD-CHECK-<n>.md only after the base and under the next number, keeps the base's Lane header, refuses a changed verdict word on an unchanged lens output or seat report, prints the ids whose cite moved, and names the next name on an existing name or a lost race (pid temp name). Spec 137 :212 gains the successor sentence. Tests CL-S1 to CL-S5, PG-S1, SV11 to SV15 (task-528), BN-S1, NR-S, NR-S2, RM5, BR-S1, BR-S2, FQ-ST.
+
+2026-12-08 lane mctools528 commit 3 (A mechanical and D4): plan-prep refresh (a phase of planPrep, its body refreshPhase after the name rule block of rule-lists.mjs) re-points a ruled plan's cites by the one rule repointCites/proveMove (the quote on the from-line at the ground commit, the -U0 diff maps the line outside any changed hunk, the quote on that line and no other, the boilerplate rule) into its own record REFRESH-PLAN-<n>.md, commits it through the real hooks and runs the launch dry run; the gate (check-lane-close.mjs refreshMoves, grounderErrors moved) re-proves every move by its own git reads. foldLockState and liveFoldError (rule-lists.mjs) are the one lock rule: takeLock reads it, and plan-prep (every phase, dry runs excepted) and save-report refuse during a live fold. Tests RP1, RP2, RP-real (check-lane-close), RF1 to RF7, RF9 to RF14 and RF8 (backlog-lane); red evidence red-3.out in the lane folder.
+
+2026-12-08 lane mctools528 commit 4 (A lens): plan-prep refresh --remake re-makes only the rule list lenses whose text changed (changedLists, the gate's own whitespace-free test, one exported copy that refresh and --remake read), with the lens-input and review argv of plan-prep review (reviewTools and reviewCalls at module level; :772-:775 and :779 edited in place, no line moves) on the newest committed context-rN.md, under .remake-<pid>- temp names in the folder; renamed in only after every call, the REVIEW header and VERDICT check and lensCountErrors pass, in a fixed order with the old files set aside; a failed call or rename leaves the folder byte-identical (renamed back), or names the mixed files when the rollback fails; exit 3. A joined-form review is refused naming --new-round. Tests RM1 to RM4, RM6 (real history, read only), RM7; red evidence red-4.out in the lane folder.
+
+2026-12-08 lane mctools528 commit 5 (E1, section 5, Spec 137 7.7): backlog-fold.mjs runs a refresh step after the fold lock is released, on --next (every run that neither refused its start nor failed; dry runs excepted) and --lane (after a landing): waitingCards (LATER or WAITS cards with GROUNDER-PLAN.md at HEAD, lane from its Lane header) and, for each whose planGateAt refuses, one detached child rule-lists.mjs plan-prep refresh (never --remake) in its own process group bounded by CHILD_MAX_MS.commit, stopped from further children by SIGINT or SIGTERM; pushState gives the push verdict with pushCheck's reads (pushCheck unchanged); the status file ~/Buildo-scratch/backlog-pilot/BOARD-STATUS-FOLD.txt is rewritten whole by temp and rename (header, head after refresh, one line per card), the same lines go in the dated file, and a failed write is one stderr line. refreshBin is the test-only seam of foldNext and refreshWaiting. Tests FQ-RF, FQ-RF (gone quote, --lane), FQ-RF2 to FQ-RF5, FQ-E1a to FQ-E1d; red evidence red-5.out in the lane folder.
+
+2026-12-08 lane mctools528 commit 6 (E3): the launch (backlog-lane.mjs :94, in place) calls launchStatus(board) (at the file's end), which prints on stdout before the plan gate's line "push: <clear | blocked: ... | unread: ...>" from backlog-fold.mjs pushState and "waiting cards: <time>, <k> refused" or "waiting cards: board moved since <sha9>" from ~/Buildo-scratch/backlog-pilot/BOARD-STATUS-FOLD.txt; nothing for a missing or unparseable file, and no refusal is added. Spec 137 7.7 gains the launch clause on its note line. Tests LE3a, LE3b, LE3c; red evidence red-6.out in the lane folder.
+
+2026-12-08 lane mctools528 commit 7: the three real-history reads and the task-527 round 2 piles. FQ-D2r (13fcaa2b3/daae44441: the 107 paths git merge-tree reads as conflicted are the both-sides paths inside generatedSet(head), each takes the board's copy through resolveGenerated; the 6 both-sides paths outside it merge clean), FQ-D3r (ec9039cf9..daae44441 at 8fe7d41a3: 28e059388 walked past, steps 5d95ed2b2 and 1ef17af2d) and FQ-D4r (217f9d763/0dbc9a6cf: the landing sample changed on the lane side only; the lane blob holds the fill, the board blob 53c8553ea does not), each skipped when an object is absent; the git merge-tree --write-tree reads run in a throw-away bare repository that borrows the objects through objects/info/alternates, so no object is written into the repository (FQ-D3r asserts the throw-away store stays empty). walkPast is exported in place on its own line (backlog-fold.mjs:618), nothing more (route ruling Sonnet-Rule-R528G point 1); the test repeats the loop of planFold with the exported prereg-name.mjs patterns. Piles: (a) foldNext: a landPlan exit 3 skips that lane as a refused candidate, logged, no marker, the run goes on (exit 0) FQ-N12; (b) the marker catch takes only EEXIST, any other error is said and added to the summary as marker not written, will retry FQ-N13; (c) the --lane lock refusal writes the dated file FQ-O4; (d) the dead from < 0 clause removed inside the FQ-M helper on backlog-fold.logic.test.ts:800, the line kept so FQ-L stays at :871 (ruling point 2). Red evidence red-7.out in the lane folder.
+
+2026-12-08 review size (the size decision logged by the orchestrator in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5243, orchestrator log of 2026-12-08 night on RR-0968 and the same-night task-531 precedent, an orchestrator log, not operator words; this card's one size decision): the whole-range diff measured 213,673 characters at f8c5c9c8e (check-lane-close.mjs --review-diff task-528; ten files), over the plan's derived 130,000 to 200,000; the output review runs on the whole range at the default 120,000 bound in the parts the lens-input tool cuts (three expected), the bound not raised, nothing exempt, no further card.
+
+2026-12-08 output review round 1 (lane mctools528): after STATION PASS f8c5c9c8e (~/Buildo-scratch/push-station/pass/f8c5c9c8ea0ba5acf9d14b10143ce796f929582d.pass), the code-review lens on the whole range (10 files, 213,673 characters) in three parts at the default bound, nothing exempt, by this card's one size decision (MORNING-DECISIONS.md:5243); context docs/reports/reviews/task-528/context-r5.md; inputs p1 49,543, p2 70,497, p3 95,436. Part 2's first run returned no review text (the model's 65,536 output tokens all spent on reasoning; kept outside the repo) and was run again once. 14 findings (MED 4, LOW 7, NIT 3; no CRITICAL or HIGH) in docs/reports/lanes/2026-12-08/mctools528/FINDINGS.md, untriaged. Grounder owed (a separate grounder, not this lane).
+
+Dated note 2026-12-08 (lane mctools528, task-528; a correction of a test list line, not a ruling). Replace, quoted: 'every path changed on both sides is inside generatedSet(head)' (the FQ-D2r line of the task-527 card). On the real history (head 13fcaa2b3, T daae44441, fold base 1ef17af2d) 113 paths changed on both sides, 6 of them outside the generated set, and those 6 merge clean. FQ-D2r asserts instead that the 107 paths git merge-tree reads as conflicted are exactly the both-sides paths inside generatedSet(head), that none of the 6 is conflicted, and that resolveGenerated takes the board's copy for each. That is the rule the fold enforces (R9: a conflict outside the generated set refuses). rule-lists.mjs :743, :772-:775 and :779 were edited in place, with no line moved, in commit 4.
+
+2026-12-08 session 8: grounder Sonnet-Rule-OG528 ruled the 14 round-1 findings (8 CONFIRMED, 6 REJECTED; 0 CONFLICT). Confirmed, all LOW or NIT, every fold line pile: out-code-review-p1#2 and p1#3 (lens MED, ruled LOW), p2#3, p2#4 (LOW), p1#7, p3#1, p3#2, p3#3 (NIT). Rejected on the code: p1#1, p2#1 (the lens MEDs), p1#4, p1#5, p1#6, p2#2. No MED confirmed, no operator question, no fix commit: the eight ids are piled in TRIAGE.md (check-lane-close.mjs --outcomes: checked 8 ids). GROUNDER.md placed once by save-report (sha256 985063a86bc2) in docs/reports/lanes/2026-12-08/mctools528/. The grounder's difference 1 note above is added as it gives it, with the optional difference 7 sentence.
+
+2026-12-08 close (lane mctools528): round 1 grounder Sonnet-Rule-OG528 at 68ada45ef: 8 CONFIRMED all LOW or NIT, piled (p1#2, p1#3, p2#3, p2#4 LOW; p1#7, p3#1, p3#2, p3#3 NIT), 6 REJECTED; no CRITICAL, HIGH or MED, no fix commit, no round 2 (round 1 resolves CRITICAL, HIGH and MED; none confirmed). GROUNDER.md placed once by save-report (124e73126). STATION PASS on f8c5c9c8e, after which only records changed. Acceptance 1 to 9 ticked with the evidence in the Final Summary (3 and 4 on fixture boards; the open facts are named there). DoD 6 (queue row) is the orchestrator's; DoD 9 and 10 left open (the card names no principles; the close-out reply is the hand-back). Not folded.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-528: commits 9e32a99f2 (C, the fold's merge base on the lane's first-parent chain), 8b77600d2 (launch context), 4128aa3a1 (B, numbered successor names), bdbc4c85e (A mechanical and D4), 4f9c4fdcb (A lens, --remake), 343aef6c6 (E1, the refresh step and the status file; Spec 137 7.7), 0d078b672 (E3), f8c5c9c8e (the three real-history tests and the four task-527 round 2 piles; STATION PASS ~/Buildo-scratch/push-station/pass/f8c5c9c8ea0ba5acf9d14b10143ce796f929582d.pass), 68ada45ef (review round 1 records, three parts at the default 120,000 bound by this card's one size decision, MORNING-DECISIONS.md:5243), 124e73126 (round 1 grounder Sonnet-Rule-OG528 and TRIAGE.md); hooks green on every work commit, red then green per commit (lane scratch red-1.out to red-7.out, green-1.out to green-7.out). Acceptance evidence: 1 FQ-C1, FQ-C1b, FQ-C1e, FQ-C1r; 2 BN-S1, BR-S1, BR-S2, NR-S2, RM5; 3 RF1, RF6, RF7, RP1, RP2, RP-real; 4 RF3 to RF5, RF9 to RF14, RM1, RM4, RM6, RM7; 5 RF8; 6 FQ-E1a, FQ-E1d, FQ-RF2 to FQ-RF5; 7 LE3a to LE3c; 8 FQ-D2r, FQ-D3r, FQ-D4r, FQ-N12, FQ-N13, FQ-O4, the open facts named in the plan; 9 measured 213,673 characters in three parts (above the derived 130,000 to 200,000; under five parts). Open facts, not passes: plan-prep refresh and the refresh step have run only on fixture boards, never on the real board or on tasks 524, 485 and 132; FQ-D2r reads 'changed on both sides' as conflicted (the dated note above).
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 8 pile; grounder docs/reports/lanes/2026-12-08/mctools528/GROUNDER.md; triage docs/reports/lanes/2026-12-08/mctools528/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

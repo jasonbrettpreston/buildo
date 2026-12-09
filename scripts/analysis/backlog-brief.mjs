@@ -17,7 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { args, asList, descriptionOf, die, parseFM, planLabels, readItems, REPO, sha256, today } from './backlog-lib.mjs';
-import { codeTypeError, findingsReport, gitFreeEnv, isLensOutput, knownTraps } from './rule-lists.mjs';
+import { codeTypeError, findingsReport, gitFreeEnv, isLensOutput, knownTraps, nextRecord } from './rule-lists.mjs';
 
 // task-375 A3: the committed context file is passed to the review tool with one --section per CONTEXT_SECTIONS entry
 const sectionFlags = createRequire(import.meta.url)('../lib/review-template.js').CONTEXT_SECTIONS.map((x) => `--section "${x}"`).join(' ');
@@ -254,7 +254,7 @@ async function grounderBrief() {
   }
   const card = mode === 'plan' ? readItems(base).find((x) => x.id === taskId) ?? t : t;
   const hd = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: base, encoding: 'utf8', env: gitFreeEnv() });
-  const file = mode === 'plan' ? 'GROUNDER-PLAN.md' : 'GROUNDER.md';
+  const file = nextRecord(fs.readdirSync(dir), mode === 'plan' ? 'GROUNDER-PLAN' : 'GROUNDER'); // task-528 B: the next free name (today's name when none exists), saved through save-report
   const words = clc.FORM_WORDS[mode === 'plan' ? 'plan' : 'close'];
   const lines = [
     `GROUNDER BRIEF (${mode}): ${taskId} (${String(card.fm.title)}), lane ${lane}; write ${rel}/${file}`,
@@ -272,8 +272,8 @@ async function grounderBrief() {
     lines.push('Seat lines (one per seat report in this folder; regression when the Files line names a path tracked at the board head):',
       ...[...clc.PLAN_SEATS.always, ...clc.PLAN_SEATS.conditional].map((n) => `Seat: ${n} ${rel}/seat-${n}-<n>.md sha256:<12 hex>`),
       `Seat report form (one finding per line): ${clc.SEAT_FORM}`,
-      `FOLD-CHECK.md (after the fold is checked): ${clc.FOLD_CHECK_FORM}`,
-      'The last line of GROUNDER-PLAN.md:',
+      `${nextRecord(fs.readdirSync(dir), 'FOLD-CHECK')} (after the fold is checked): ${clc.FOLD_CHECK_FORM}`,
+      `The last line of ${file}:`,
       `Plan: ${taskId} sha256:${clc.planHash(fs.readFileSync(card.file, 'utf8'))}`);
   }
   lines.push(`Outcome forms (${mode === 'plan' ? 'TRIAGE-PLAN.md' : 'TRIAGE.md'}, one line "<id> <form>" per CONFIRMED or CONFLICT id): ${words.map((w) => clc.OUTCOME_FORMS[w]).join(' | ')}`);

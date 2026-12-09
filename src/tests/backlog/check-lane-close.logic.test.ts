@@ -1067,7 +1067,7 @@ describe('task-375 A4, A5, B2: the close binds the committed review context and 
 });
 
 // ---- task-375 D: the launch gate (planGateErrors, PLAN_SEATS, planHash) ----
-type PO = {
+type PO = { extra?: (files: Record<string, string>) => void; // task-528 B: a last edit of the evidence folder (PG-S1)
   type?: string; files?: string; tracked?: string[]; omitList?: string; noFolder?: boolean; noGrounder?: boolean; grounder?: string; laneHdr?: string; drop?: string[]; seatPath?: string; seatSha?: string; seatNoVerdict?: boolean;
   noRuled?: string; finding?: { file: string; sev: string }; triage?: string | false; round?: string | false; editBody?: (b: string) => string; stray?: boolean; throwRead?: boolean; planLens?: boolean; placeholder?: boolean; refs?: false; noPlanLine?: boolean;
   ctx?: string; badMaterial?: boolean; junkPlan?: boolean; fixCompliance?: 'valid' | 'junk';
@@ -1154,7 +1154,7 @@ async function planScenario(o: PO = {}) {
   mem[`${dir}/GROUNDER-PLAN.md`] = files['GROUNDER-PLAN.md'] ?? '';
   if (o.editBody) finalText = finalText.replace(/the plan text is long enough/, 'the plan text is wrong enough');
   const tracked = o.tracked ?? ['src/a.ts'];
-  return m.planGateErrors({
+  o.extra?.(files); return m.planGateErrors({
     ...(o.planFold ? { planFold: o.planFold } : {}),
     id, taskText: finalText, type, table, root: d, letter: 'F', laneName: 'BL-COMPLY2', assignees: o.assignees ?? [], folder: Object.entries(files).map(([name, text]) => ({ name, text })),
     readRepo: (p: string) => { if (o.throwRead) throw new Error('disk gone'); return mem[p] ?? null; }, tracked: (e: string) => tracked.includes(e),
@@ -2103,5 +2103,142 @@ describe('close check: the close proves the fold (task-527 section 3)', () => {
     const fold = path.join(ROOT, 'scripts/analysis/backlog-fold.mjs'); const clc = path.join(ROOT, 'scripts/hooks/check-lane-close.mjs');
     for (const [x, y] of [[fold, clc], [clc, fold]]) { const r = run('node', ['--input-type=module', '-e', `await import(${JSON.stringify(x)}); await import(${JSON.stringify(y)}); process.stdout.write('ok');`], { cwd: tmp('circ') }); expect(r.stdout, r.stderr).toBe('ok'); }
     expect(fs.readFileSync(fold, 'utf8')).not.toMatch(/^import [^\n]*check-lane-close\.mjs/m);
+  });
+});
+
+// task-528 B (grounder Sonnet-Rule-R79; RR-0945 item 2; Spec 137 137_mcqueue.md:212): a later grounder or fold-check file of the same kind is GROUNDER-2.md, GROUNDER-PLAN-2.md or
+// FOLD-CHECK-2.md, only when the first exists; the close, the launch gate and --outcomes read the highest number through rule-lists.mjs latestRecord, every check the same.
+describe('task-528 B: numbered successor names (the close, the gate, --outcomes)', () => {
+  const staleOf = (g: string) => g.replace(/"[^"]*"/, '"this text is not in the file at all"');
+  type RL = { latestRecord: (n: string[], s: string) => string; nextRecord: (n: string[], s: string) => string };
+  const rlm = async () => await import(path.join(ROOT, 'scripts/analysis/rule-lists.mjs')) as RL;
+  it('CL-S1: a stale GROUNDER.md with a correct GROUNDER-2.md passes the close; the reverse is refused, the refusal naming GROUNDER-2.md', () => {
+    const ok = scenario({ after: (l) => ({ ...l, 'GROUNDER-2.md': l['GROUNDER.md'] as string, 'GROUNDER.md': staleOf(l['GROUNDER.md'] as string) }) });
+    expect(ok.status, ok.stderr).toBe(0);
+    refused(scenario({ after: (l) => ({ ...l, 'GROUNDER-2.md': staleOf(l['GROUNDER.md'] as string) }) }), /GROUNDER-2\.md: finding \S+: the quote is not on/);
+  });
+  it('CL-S2: GROUNDER-2.md alone (no GROUNDER.md) is "GROUNDER.md is missing"', () => {
+    refused(scenario({ after: (l) => ({ ...l, 'GROUNDER-2.md': l['GROUNDER.md'] as string, 'GROUNDER.md': null }) }), /GROUNDER\.md is missing/);
+  });
+  it('CL-S3: --outcomes reads the highest number: a stale base with a correct -2 exits 0; a stale -2 exits 1', () => {
+    const ok = cli({ after: (l) => ({ ...l, 'GROUNDER-2.md': l['GROUNDER.md'] as string, 'GROUNDER.md': staleOf(l['GROUNDER.md'] as string) }) }, 0);
+    expect(ok.stdout.split('\n')[0]).toMatch(/^checked \d+ ids$/);
+    const bad = cli({ after: (l) => ({ ...l, 'GROUNDER-2.md': staleOf(l['GROUNDER.md'] as string) }) }, 1);
+    expect(bad.stdout).toMatch(/the quote is not on/);
+  });
+  it('CL-S4: with -9 and -10 present, -10 is read, for each stem; -r1 copies and a letter suffix never count; the next name follows the highest', async () => {
+    const m = await rlm();
+    for (const st of ['GROUNDER', 'GROUNDER-PLAN', 'FOLD-CHECK']) {
+      expect(m.latestRecord([`${st}.md`, `${st}-9.md`, `${st}-10.md`, `${st}-2.md`], st)).toBe(`${st}-10.md`);
+      expect(m.nextRecord([`${st}.md`, `${st}-9.md`, `${st}-10.md`], st)).toBe(`${st}-11.md`);
+      expect(m.latestRecord([`${st}.md`, `${st}-r1.md`, `${st}-A.md`, `${st}-r1-2.md`, `${st}-1.md`, `${st}-02.md`], st)).toBe(`${st}.md`);
+      expect(m.nextRecord([`${st}.md`], st)).toBe(`${st}-2.md`);
+      expect(m.nextRecord([`${st}-2.md`], st)).toBe(`${st}.md`);
+    }
+    expect(m.latestRecord(['GROUNDER.md', 'GROUNDER-PLAN-2.md'], 'GROUNDER')).toBe('GROUNDER.md');
+  });
+  it('CL-S5: the two legacy shapes are read on purpose under the rule: BL-GROUND (GROUNDER.md and GROUNDER-2.md) reads -2; BL-COMPLY3 (GROUNDER-2.md alone) says no GROUNDER.md', async () => {
+    const m = await rlm();
+    expect(m.latestRecord(fs.readdirSync(path.join(ROOT, 'docs/reports/lanes/2026-11-20/BL-GROUND')), 'GROUNDER')).toBe('GROUNDER-2.md');
+    const r = script('scripts/hooks/check-lane-close.mjs', ['--outcomes', 'docs/reports/lanes/2026-11-20/BL-COMPLY3'], { cwd: ROOT });
+    expect(r.status).toBe(1);
+    expect(r.stdout).toContain('no GROUNDER.md in docs/reports/lanes/2026-11-20/BL-COMPLY3');
+  });
+  it('PG-S1: the gate reads GROUNDER-PLAN-2.md and FOLD-CHECK-2.md over stale bases; a -r1 copy never stands in', async () => {
+    const stalePlan = (g: string) => g.replace(/^Plan: (\S+) sha256:[0-9a-f]{12}$/m, `Plan: $1 sha256:${'0'.repeat(12)}`);
+    const ok = await planScenario({ extra: (f) => { f['GROUNDER-PLAN-2.md'] = f['GROUNDER-PLAN.md']!; f['FOLD-CHECK-2.md'] = f['FOLD-CHECK.md']!; f['GROUNDER-PLAN.md'] = stalePlan(f['GROUNDER-PLAN.md']!); f['FOLD-CHECK.md'] = 'Checked by: Fold-G1\nVerdict: FAIL\n'; } });
+    expect(ok.errors).toEqual([]);
+    const r1 = await planScenario({ extra: (f) => { f['GROUNDER-PLAN-r1.md'] = f['GROUNDER-PLAN.md']!; f['FOLD-CHECK-r1-2.md'] = f['FOLD-CHECK.md']!; f['GROUNDER-PLAN.md'] = stalePlan(f['GROUNDER-PLAN.md']!); f['FOLD-CHECK.md'] = 'Checked by: Fold-G1\nVerdict: FAIL\n'; } });
+    gate(r1, /GROUNDER-PLAN\.md: the Plan line "Plan: task-7 sha256:0{12}"/);
+    gate(r1, /FOLD-CHECK\.md: the Verdict is not PASS/);
+    const r2 = await planScenario({ extra: (f) => { f['GROUNDER-PLAN-2.md'] = stalePlan(f['GROUNDER-PLAN.md']!); } });
+    gate(r2, /GROUNDER-PLAN-2\.md: the Plan line|GROUNDER-PLAN\.md: the Plan line/);
+  });
+});
+
+// task-528 A (grounder Sonnet-Route-P519 section 4; PLAN-528-v3 sections 3.1 and 3.2): a cite is re-pointed by a tool only when the quote was on the cited line at the ground commit (the
+// commit that added the grounder file), the diff from that commit maps the line to one line outside any changed hunk, and the quote is on that line and on no other; the tool's record
+// REFRESH-PLAN-<n>.md is re-proved by the launch gate with its own git reads, and is ignored when it is bound to another grounder file, ground commit or Plan line.
+describe('task-528 A: the cite move rule (repointCites) and the gate re-proof (refreshMoves)', () => {
+  type V = { word: string; file: string; line: number; quote: string; reason: string };
+  type GR = (...x: string[]) => { status: number | null; stdout: string; stderr: string };
+  type Mv = { id: string; file: string; from: number; to: number; qsha: string };
+  type RLA = { repointCites: (a: { verdicts: Map<string, V>; readRepo: (p: string) => string | null; gitRun: GR; ground: string; head?: string }) => { moved: Mv[]; refused: { id: string; cls: string; why: string }[]; kept: string[] }; groundCommitOf: (gitRun: GR, rel: string, head?: string) => string | null };
+  type CLA = { refreshMoves: (files: { name: string; text: string }[], gName: string, gText: string, line: string, gitRun: GR) => Map<string, { file: string; from: number; to: number }> | null; grounderErrors: (a: unknown) => { errors: string[] }; parseVerdicts: (g: string) => Map<string, V> };
+  const mods = async () => ({ rl: (await import(path.join(ROOT, 'scripts/analysis/rule-lists.mjs'))) as unknown as RLA, clc: (await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'))) as unknown as CLA });
+  const Q = ['the first line a grounder quoted here', 'the second line a grounder quoted here', 'the third line a grounder quoted here', 'the fourth line a grounder quoted here', 'the fifth line a grounder quoted here'];
+  const SRC = Q.map((q, k) => `export const v${k} = "${q}";`);
+  const repo = () => {
+    const d = tmp('rp');
+    const gi = (...x: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...x], { cwd: d });
+    const w = (p: string, t: string | null) => { const a = path.join(d, p); if (t === null) { fs.rmSync(a); return; } fs.mkdirSync(path.dirname(a), { recursive: true }); fs.writeFileSync(a, t); };
+    const commit = (m: string) => { gi('add', '-A'); gi('commit', '-q', '-m', m); return gi('rev-parse', 'HEAD').stdout.trim(); };
+    gi('init', '-q', '.');
+    const gitRun: GR = (...x) => run('git', ['-c', 'core.quotepath=false', ...x], { cwd: d });
+    const readHead = (p: string) => { const x = gitRun('show', `HEAD:${p}`); return x.status === 0 ? x.stdout : null; };
+    return { d, w, commit, gitRun, readHead };
+  };
+  const v = (file: string, line: number, quote: string): V => ({ word: 'REJECTED', file, line, quote, reason: 'a reason long enough to pass the check' });
+  it('RP1: a clean moved quote gives one move; a gone quote, a doubled quote, a missing file and a quote surviving only in a comment (its line in a changed hunk) are refused, each by class', async () => {
+    const { rl } = await mods();
+    const r = repo();
+    r.w('src/a.ts', `${SRC.join('\n')}\n`); r.w('src/b.ts', `${SRC[0]}\n`); r.w('src/gone.ts', `${SRC[1]}\n`);
+    const ground = r.commit('ground');
+    r.w('src/a.ts', ['// added one', '// added two', SRC[0], SRC[1], 'export const v2 = "another text";', SRC[3], `export const dup = "${Q[3]}";`, `// ${Q[4]}`, ''].join('\n'));
+    r.w('src/gone.ts', null);
+    r.commit('a fold');
+    const verdicts = new Map<string, V>([['a#1', v('src/a.ts', 1, Q[0]!)], ['a#2', v('src/a.ts', 2, Q[1]!)], ['a#3', v('src/a.ts', 3, Q[2]!)], ['a#4', v('src/a.ts', 4, Q[3]!)], ['a#5', v('src/a.ts', 5, Q[4]!)], ['b#1', v('src/b.ts', 1, Q[0]!)], ['g#1', v('src/gone.ts', 1, Q[1]!)]]);
+    const out = rl.repointCites({ verdicts, readRepo: r.readHead, gitRun: r.gitRun, ground });
+    expect(out.moved.map((m) => `${m.id} ${m.file}:${m.from} -> ${m.to}`)).toEqual(['a#1 src/a.ts:1 -> 3', 'a#2 src/a.ts:2 -> 4']);
+    expect(out.moved[0]!.qsha).toBe(sha(Q[0]!).slice(0, 12));
+    expect(out.kept).toEqual(['b#1']);
+    expect(Object.fromEntries(out.refused.map((x) => [x.id, x.cls]))).toEqual({ 'a#3': 'gone', 'a#4': 'doubled', 'a#5': 'changed hunk', 'g#1': 'file gone' });
+    // a from-line that never held the quote at the ground commit is refused too
+    const never = rl.repointCites({ verdicts: new Map([['n#1', v('src/a.ts', 5, Q[0]!)]]), readRepo: r.readHead, gitRun: r.gitRun, ground }); // line 5 held Q[4] at the ground commit, never Q[0]
+    expect(never.refused.map((x) => x.cls)).toEqual(['never']);
+  });
+  it('RP2: a stale cite plus a matching record passes the gate; a record for another grounder sha, another ground commit or another Plan line is ignored; a from-line that never held the quote and a to-line without it are refused', async () => {
+    const { rl, clc } = await mods();
+    const r = repo();
+    const DIR = 'docs/reports/reviews/task-7';
+    const PLAN = `Plan: task-7 sha256:${'1'.repeat(12)}`;
+    const QN = 'a line the fold added, quoted later';
+    const g = `Grounder: grounder-agent-1\nLane: BL-COMPLY2\nint#1 REJECTED src/a.ts:2 "${Q[1]}" a small observation that changes nothing here\nint#2 REJECTED src/a.ts:1 "${QN}" a small observation that changes nothing there\n${PLAN}\n`;
+    r.w('src/a.ts', `${SRC.join('\n')}\n`); r.w(`${DIR}/GROUNDER-PLAN.md`, g);
+    const ground = r.commit('ground');
+    r.w('src/a.ts', ['// added one', `// ${QN}`, ...SRC, ''].join('\n'));
+    const head = r.commit('a fold');
+    expect(rl.groundCommitOf(r.gitRun, `${DIR}/GROUNDER-PLAN.md`)).toBe(ground);
+    const rec = (o: { gsha?: string; ground?: string; plan?: string; moves?: string[] } = {}) => ['Refreshed by: rule-lists.mjs plan-prep refresh (a tool; it rules nothing)', `Board: ${head}`, `Grounder file: GROUNDER-PLAN.md sha256:${o.gsha ?? sha(g).slice(0, 12)}`, `Ground commit: ${o.ground ?? ground}`, ...(o.moves ?? [`Moved: int#1 src/a.ts:2 -> 4 quote sha256:${sha(Q[1]!).slice(0, 12)}`]), o.plan ?? PLAN, ''].join('\n');
+    const findings = [{ id: 'int#1', line: 'int#1 LOW: x' }];
+    const errs = (files: { name: string; text: string }[], fs2 = findings) => clc.grounderErrors({ g, label: 'GROUNDER-PLAN.md', lensFiles: [], findings: fs2, laneName: 'BL-COMPLY2', assignees: [], id: 'task-7', readRepo: r.readHead, moved: clc.refreshMoves(files, 'GROUNDER-PLAN.md', g, PLAN, r.gitRun) }).errors;
+    expect(errs([])).toEqual([expect.stringMatching(/finding int#1: the quote is not on src\/a\.ts:2/)]);
+    expect(errs([{ name: 'REFRESH-PLAN-1.md', text: rec() }])).toEqual([]);
+    expect(errs([{ name: 'REFRESH-PLAN-1.md', text: rec({ gsha: '0'.repeat(12) }) }])).toHaveLength(1);
+    expect(errs([{ name: 'REFRESH-PLAN-1.md', text: rec({ ground: head }) }])).toHaveLength(1);
+    expect(errs([{ name: 'REFRESH-PLAN-1.md', text: rec({ plan: `Plan: task-7 sha256:${'2'.repeat(12)}` }) }])).toHaveLength(1);
+    expect(errs([{ name: 'REFRESH-PLAN-1.md', text: rec({ moves: [`Moved: int#1 src/a.ts:2 -> 5 quote sha256:${sha(Q[1]!).slice(0, 12)}`] }) }])).toEqual([expect.stringMatching(/the quote is not on src\/a\.ts:2/)]);
+    // the highest record is read: an earlier good record does not stand in for a later bad one
+    expect(errs([{ name: 'REFRESH-PLAN-1.md', text: rec() }, { name: 'REFRESH-PLAN-2.md', text: rec({ gsha: '0'.repeat(12) }) }])).toHaveLength(1);
+    // int#2: its from-line 1 never held the quote at the ground commit (the quote is on line 2 now): the record is ignored, the cite refuses as today
+    const f2 = [{ id: 'int#2', line: 'int#2 LOW: y' }];
+    expect(errs([{ name: 'REFRESH-PLAN-1.md', text: rec({ moves: [`Moved: int#2 src/a.ts:1 -> 2 quote sha256:${sha(QN).slice(0, 12)}`] }) }], f2)).toEqual([expect.stringMatching(/finding int#2: the quote is not on src\/a\.ts:1/)]);
+  });
+  const REAL = '430df22e1';
+  const hasReal = run('git', ['cat-file', '-e', `${REAL}^{commit}`], { cwd: ROOT }).status === 0;
+  it.skipIf(!hasReal)('RP-real: repointCites at 430df22e1 counts tasks 524, 485 and 132 by class (read only, writes no object)', async () => {
+    const { rl, clc } = await mods();
+    const gitRun: GR = (...x) => run('git', ['-c', 'core.quotepath=false', ...x], { cwd: ROOT });
+    const readAt = (p: string) => { const x = gitRun('show', `${REAL}:${p}`); return x.status === 0 ? x.stdout : null; };
+    const count = (t: number) => {
+      const rel = `docs/reports/reviews/task-${t}/GROUNDER-PLAN.md`;
+      const ground = rl.groundCommitOf(gitRun, rel, REAL) as string;
+      const out = rl.repointCites({ verdicts: clc.parseVerdicts(readAt(rel) as string), readRepo: readAt, gitRun, ground, head: REAL });
+      const by = (c: string) => out.refused.filter((x) => x.cls === c).length;
+      return { total: out.moved.length + out.kept.length + out.refused.length, moved: out.moved.length, kept: out.kept.length, gone: by('gone'), hunk: by('changed hunk'), other: out.refused.length - by('gone') - by('changed hunk') };
+    };
+    expect(count(524)).toEqual({ total: 72, moved: 1, kept: 71, gone: 0, hunk: 0, other: 0 });
+    expect(count(485)).toMatchObject({ total: 121, moved: 30, gone: 5, hunk: 1, other: 0 });
+    expect(count(132)).toMatchObject({ total: 96, moved: 19, gone: 2, hunk: 1, other: 0 });
   });
 });

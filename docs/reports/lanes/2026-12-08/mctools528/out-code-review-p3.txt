@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T03:55:16.445Z file_sha256=e011086e241fe9d63261da349575b2d03e15b7d97ce1f8338975c5377f80f7da prompt_sha256=28309836172a6e0163b11637c967f7a879e82753f80c25e616f16ab07ffaa096
+🔍 Lens review of docs/reports/lanes/2026-12-08/mctools528/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=NIT — src/tests/backlog/backlog-fold.logic.test.ts "return { l, c0, B1, T: headOf(l.wt) };" — B1 is returned by shape but no caller destructures it (all use only c0/T/l), so the binding is dead; the commitBoard side effect is what matters — drop B1 from the return or read it where intended.
+
+DEFER severity=NIT — src/tests/backlog/backlog-fold.logic.test.ts "const when = `${Math.floor(Date.now() / 1000) + 3600} +0000`;" — computed on every commitBoard call including later=false where it is never spread into env — move it inside the later branch.
+
+DEFER severity=LOW — src/tests/backlog/backlog-lane.logic.test.ts "const k = ls.findIndex((l) => !l.startsWith('#') && / [a-z]/.test(l) && l.length > 40);" — if no plan-protocol line matches, k is -1 and the following "ls[k] = `${ls[k]!.slice(0, at)}\n${ls[k]!.slice(at + 1)}`" dereferences undefined, failing with an opaque TypeError instead of a clear assertion — assert k >= 0 before rewrapping.
+
+REJECT — src/tests/backlog/backlog-fold.logic.test.ts "- const at = (src: string, anchor: string, from = 0) => { if (from < 0) throw new Error(`FQ-M: the start anchor for ${anchor} is not in the capture source`);" — the removed start-anchor branch looks like a lost error path — it is the ruled dead-clause removal (R528G point 2), and String.indexOf clamps a negative from to 0, so no caller observes a behaviour change.
+
+REJECT — src/tests/backlog/backlog-fold.logic.test.ts "expect(m.foldBase({ cwd: ROOT, head: '90559fdb9', T: '2f6949fbd' })).toMatch(/^36847260e/);" — toMatch on a string|null result looks like a possible null deref — vitest toMatch on a null actual is an assertion failure, not a TypeError, and the test is guarded by skipIf(!has(...)), so it is safe.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  159614ms (159.6s)
+📊 Tokens — total: 76435, input: 37031, output: 39404, reasoning: 38879

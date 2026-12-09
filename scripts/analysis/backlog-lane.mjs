@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { args, asList, descriptionOf, home, parseFM, readItems, REPO, sha256, today } from './backlog-lib.mjs';
-import { GROUNDER_RULES_TEXT, planGateAt, VALIDATION_LABELS } from '../hooks/check-lane-close.mjs';
+import { GROUNDER_RULES_TEXT, planGateAt, VALIDATION_LABELS } from '../hooks/check-lane-close.mjs'; import { pushState } from './backlog-fold.mjs'; // task-528 E3
 import { codeTypeError, complianceRefs, dirtyOutside, gitFreeEnv, DEFAULT_TABLE, filesText, lensSet, milestoneLetter, outputLists, readTable, resolveTask, seatOf, verifyResolved } from './rule-lists.mjs';
 
 const a = args();
@@ -91,7 +91,7 @@ if (dirty.length) refuse(`board checkout ${board} is dirty outside backlog/: ${d
 // environment variable turns it off. If the gate has a defect and blocks every launch, the rollback is a git revert of the commit that added this block; --dry-run diagnoses without a take.
 const gateType = String(t.fm.type ?? '').toLowerCase();
 if (gateType === 'build' || gateType === 'fix') {
-  const gate = planGateAt({ board, taskId, lane, table: ruleTable }); // task-498 C5: the one gate reader (scripts/hooks/check-lane-close.mjs), also read by backlog-next.mjs --lanes
+  launchStatus(board); const gate = planGateAt({ board, taskId, lane, table: ruleTable }); // task-528 E3: launchStatus prints the push check and the waiting cards on stdout before the gate's line; task-498 C5: the one gate reader (scripts/hooks/check-lane-close.mjs), also read by backlog-next.mjs --lanes
   if (gate.errors.length) { for (const e of gate.errors) process.stderr.write(`backlog-lane: refused: plan gate: ${e}\n`); process.exit(3); }
   console.log(`plan gate ok: ${gate.lists} lists, ${gate.findings} findings, ${gate.line.replace(/^Plan: \S+ /, 'Plan ')}`);
 }
@@ -241,3 +241,22 @@ if (dry) { console.log(AGENT_MODEL); console.log(`BRIEF-FILE: ${briefOut} sha256
 console.log(AGENT_MODEL);
 console.log(`BRIEF-FILE: ${briefOut} sha256=${sha256(fs.readFileSync(briefOut))}`);
 } catch (e) { fail('write', { stderr: String(e && e.message) }); }
+
+/**
+ * task-528 E3 (PLAN-528-v3 section 4): print on stdout "push: <verdict>" (backlog-fold.mjs pushState) and the waiting cards' state from the fold's status file
+ * ~/Buildo-scratch/backlog-pilot/BOARD-STATUS-FOLD.txt: "waiting cards: <time>, <k> refused", or "waiting cards: board moved since <sha9>" when its head after refresh is not the board HEAD.
+ * A missing or unparseable file prints no waiting-cards line. It adds no refusal and writes nothing to stderr.
+ */
+function launchStatus(b) {
+  let push;
+  try { push = pushState(b); } catch (e) { push = `unread: ${String(e && e.message ? e.message : e).split('\n')[0]}`; }
+  console.log(`push: ${push}`);
+  let text = null;
+  try { text = fs.readFileSync(home('~/Buildo-scratch/backlog-pilot/BOARD-STATUS-FOLD.txt'), 'utf8'); } catch { return; }
+  const [l1 = '', l2 = '', ...cards] = text.split('\n');
+  const hd = /^board [0-9a-f]{40} at (\S+) push .*$/.exec(l1); const after = /^head after refresh ([0-9a-f]{40})$/.exec(l2)?.[1];
+  if (!hd || !after) return;
+  const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: b, encoding: 'utf8', env: gitFreeEnv() }).stdout?.trim();
+  if (head !== after) { console.log(`waiting cards: board moved since ${after.slice(0, 9)}`); return; }
+  console.log(`waiting cards: ${hd[1]}, ${cards.filter((x) => /^\S+ \S+ refused \d+: /.test(x)).length} refused`);
+}
