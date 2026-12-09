@@ -29,6 +29,11 @@ zsh -f ~/Buildo-scratch/dbjobs/MB94-343/rehearse.zsh > ~/Buildo-scratch/dbjobs/M
 Order: c1, costleg pre (run A), c2, c3, costleg post (run B), costleg back, the hooks (step-validate --staged, gate.mjs --ci --base, the three tests on a throw-away container), r-restore, REHEARSAL.pass written last (with cost_A, cost_B, backout, acr_md5, rehearse_sha256). A second attempt writes rehearse2.out, after the operator removes ~/Buildo-wt-dbj-343hk in his own terminal.
 Run order on the test stack (PLAN-529-v2 section 1): MB42-RECAP c2 to c4; this rehearsal (before or after MB42's undo); MB42's undo; task-531 O1; task-100 J6.
 
+## The operator's word on the cost leg (RR-1016, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5396-5400, copied exactly)
+## RR-1016 (2026-12-09)
+Operator, verbatim: "1 y 2 all yes 3 what is the big issue with the loading screen - seems traightforwad  - please explain these"
+Ruled: group 1 yes. Group 2 all six yes (footer Sources sentence on task-132; task-132 alone removes the cost badge, per sq ft row and Confidence row on Options 1 to 3; one small mock card for the size-sheet Confidence row; Option 6 states on task-135 by a note and one Option 8 page card after Increment 8; MB-31 moves to task-186 and the footer clause to the footer owner before the dead cards are removed; I may write the dated notes on tasks 132, 262, 276, 277 and 135). Group 3: not ruled; he asks for an explanation.
+
 ## Recovery
 - c1 stops after the lock: r-release (the leg has not started).
 - costleg pre stops (HELD/STOP names r-release; 343 not applied): rehearse.zsh runs costleg back, then r-release.
