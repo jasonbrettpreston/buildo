@@ -9,7 +9,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T17:53:00Z'
+updated_date: '2026-12-09T18:22:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -48,12 +48,13 @@ ordinal: 2120
 <!-- SECTION:DESCRIPTION:BEGIN -->
 type: build
 
-Option 7 best-fit engine card (increment 6c, Engine lane). Plan: PLAN-191-v3c (Implementation Plan field).
+Option 7 best-fit engine card (increment 6c, Engine lane). Plan: PLAN-191-v3e (Implementation Plan field).
 
 Operator RR-1001 item 4 (2026-12-09, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5309), verbatim: "back - the max distance back needs to be calculated and a best fit made - same for back and up. Basement and basement underpinning required no bylaw work - whatever the existing house is."
 Operator RR-1022 (MD:5432), verbatim: "TASK 191 - approved - follow the standardized approach". He approved the five items as put (Q1 to Q5; the reading line at MD:5440 is the orchestrator's, grounded by Sonnet-Rule-PLANQ and Sonnet-Rule-P191). Q1 this is the engine card. Q2 the existing house depth is the entered footprint divided by the detached wall width, its front wall at the front setback used, the assumption shown by a flag. Q3 Back keeps its fitted size and the up part is cut when room is short. Q4 Back alone is capped by the floor-space limits: this moves the approved key's Back on 9 cases and the Back price (Spec 88 and Spec 78 dated notes in the same commit). Q5 Gut job and both basement sizes are computed even when the new-house size cannot be worked out.
+Operator RR-1025, verbatim: "1. done 2, a 3, TASK 510 - there is no view report in the final approved mock (or if there is let me see it?)"; item 2 is this card: a Back shallower than 3 m reads No Back fits (option A).
 
-What it builds, in the McIncrement recipe (Spec 08 section 11.8): the McProof key first, checked by two seats. Nine catalogue rows on renovation_addition: the existing depth, the maximum distance back, the fitted depth, width, footprint, rear yard, height and main wall of the Back addition, and the up part after Back. One revision of the Back size (increment 6b, its own switch), four envelope facts from the detached house rows, the envelope refusal limited to Back/Back and up and Expand (as data), the reason words existing_depth_beyond_lot, no_back_room and fit_inputs_missing, and the flag existing_depth_from_footprint_assumed. A very shallow Back is shown as computed (option B, built as the default); whether a Back under 3 m should read No Back fits (option A) is pending the operator's answer and is not built. Expand is unchanged. Back is priced at its capped size (parcel-cost.js comment and test R1b). Nothing is shown on the page until task-138 binds the rows. The renovation CoA row (LC-49) is not built here: it is carried by task-276; Option 7 reads "Not yet available" (RR-0762 D2). The gaps-table tag R+24 is retagged to task-138 (TG3). The test-stack witness re-capture is a second job on task-533, run after this card's build (RR-1018, RR-0477). No migration, no dev step.
+What it builds, in the McIncrement recipe (Spec 08 section 11.8): the McProof key first, checked by two seats. Nine catalogue rows on renovation_addition: the existing depth, the maximum distance back, the fitted depth, width, footprint, rear yard, height and main wall of the Back addition, and the up part after Back. One revision of the Back size (increment 6b, its own switch, carrying the cap and the floor), four envelope facts from the detached house rows, the envelope refusal limited to Back/Back and up and Expand (as data), the reason words existing_depth_beyond_lot, no_back_room, back_below_min_depth and fit_inputs_missing, and the flag existing_depth_from_footprint_assumed. A Back shallower than 3 m (the plate minimum setting compute_maxbld_scenarios_plate_min_dimension_m) reads No Back fits, and Back and up then counts only the up part (option A, RR-1025); the floor sits inside the same revision and switch as the cap. Expand is unchanged. Back is priced at its capped size (parcel-cost.js comment and test R1b), which is 0 where no Back fits. Nothing is shown on the page until task-138 binds the rows. The renovation CoA row (LC-49) is not built here: it is carried by task-276; Option 7 reads "Not yet available" (RR-0762 D2). The gaps-table tag R+24 is retagged to task-138 (TG3). The test-stack witness re-capture is a second job on task-533, run after this card's build (RR-1018, RR-0477). No migration, no dev step.
 
 Ids (claimed in ~/Buildo-scratch/ids): MB-121, MF-134, round-270, round-271, round-loop1-95.
 
@@ -89,25 +90,24 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MB-121-1.json, docs
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-191-v3c (task-191; lane mcengine191; board head 49ee3816f; task-97 lane head f5af9f59b, not yet folded)
+PLAN-191-v3e (task-191; lane mcengine191; board head 662598c72; task-97 lane head f5af9f59b, not yet folded)
 
-This replaces PLAN-191-v3b in full. It applies only the edits listed below; every other sentence is v3b's, word for word. I checked each of the 60 TRIAGE-PLAN quotes against this text and the Description, and each still appears verbatim. Read-only: I wrote nothing, used no database and opened no env file.
+This replaces PLAN-191-v3d in full. It makes the grounder's 11 text edits (GROUNDER-o22-o24-foldcheck-v3d-handback.txt, section 2) and nothing else. Read-only: I wrote nothing, used no database and opened no env file.
 
-**Edits from v3b:**
-- O-19: the flag rides with the reason only on existing_depth_beyond_lot values.
-- O-21: N6-41-zero-width width reads 0, and row e leaves the fit_inputs_missing row.
-- Fact bounds are dropped in §6.1, T1, §6.2 and the Description.
-- §3 now lists 7 slivers.
-- I3 is checked on 59 cases.
-- The T3 header now names key-table-v6.
-- O-20: T1 compares each result row's flags to RA.row_flags.
-- O-18: L-A0289's A figure is 117.312, as ruled.
-- §3 records key v6 as built and re-checked.
-- The Description's plan name is now v3c.
+**Setting confirmed:** compute_maxbld_scenarios_plate_min_dimension_m = 3.
+- scripts/seeds/bylaw/layer3-catalogue.json:223 (settings entry, "Spec 78 P5.9 re-seeded (C18; item 10 B; FD-5 a), migration 316")
+- scripts/seeds/logic_variables.json:10905
+- docs/reference/logic-variables-registry.md:397 (value 3, "Pinned: changes only by a ruling"; RR-1025 is that ruling for additions)
 
-**Cites.** Cites marked [97-tip] are read at wf2/mcengine97. The key author reports `git diff 2f4c18cb3 f5af9f59b2` is empty on every input the key reads, so every v3 [97-tip] cite still holds. They are re-read after the fold (trap 4). Other cites are at board head 49ee3816f. Lane: engine. Type: build. Provider: claude.
+**A and its switch:** A rests on RR-1025 (verbatim "2, a"). Its single switch is ruled by O-22: formula:reno_back_gfa_m2:increment_6b carries both the cap and the floor, the two cannot be switched off separately, and the switch count stays 218.
 
-**v3b folded** the fold check and rulings O-14 to O-17 (GROUNDER-o14-o17-foldcheck-v3-handback.txt), its eight ordered changes, and key v5 (key-table-v5.md; key-author-v5-handback.txt). F2, F3 and F6 to F12 passed in v3 and are kept unchanged. F1, F4, F5 and F13 inc#5 are fixed. **v3c folds** the O-18 to O-21 rulings and the v3b fold check (GROUNDER-o18-o21-foldcheck-v3b-triage-handback.txt).
+**Cites.** Cites marked [97-tip] are read at wf2/mcengine97. The key author reports `git diff 2f4c18cb3 f5af9f59b2` is empty on every input the key reads, so every v3 [97-tip] cite still holds. They are re-read after the fold (trap 4). Other cites are at board head 662598c72. Lane: engine. Type: build. Provider: claude.
+
+**Fold history**
+- v3b folded the fold check and rulings O-14 to O-17 (GROUNDER-o14-o17-foldcheck-v3-handback.txt), its eight ordered changes, and key v5 (key-table-v5.md; key-author-v5-handback.txt). F2, F3 and F6 to F12 passed in v3 and are kept unchanged. F1, F4, F5 and F13 inc#5 are fixed.
+- v3c folds the O-18 to O-21 rulings and the v3b fold check (GROUNDER-o18-o21-foldcheck-v3b-triage-handback.txt).
+- v3d folds the operator's answer A (RR-1025).
+- v3e folds O-22 to O-24 and the v3d fold check (GROUNDER-o22-o24-foldcheck-v3d-handback.txt).
 
 **Ids:** MB-121, MF-134, round-270, round-271 and round-loop1-95 are claimed in ~/Buildo-scratch/ids. O1 only re-reads the ledger.
 
@@ -142,7 +142,7 @@ Known traps
 After this card and task-138, on the Option 7 card of a lot with house details:
 - **Back:** the main picture draws the best-fit Back addition (B5 :1414-1423): distance back, width, rear yard, footprint, storeys, height and main wall.
 - Its size is never above the floor-space limits (Q4), and its price is that capped size.
-- A very shallow Back is shown as computed. This is the default (B); his answer to §5 is pending.
+- A Back shallower than 3 m reads No Back fits, and Back and up then counts only the up part (A, RR-1025).
 - **Back and up:** keeps Back first and cuts the up part (Q3).
 - **Gut job and both basements:** show even where the new-house size cannot be worked out (Q5).
 - **Expand:** unchanged.
@@ -165,20 +165,33 @@ Before task-138 he sees nothing move.
 - Item 8b and UB-6 (DECISIONS-v2.md:416)
 - Spec 126 Option 7 row: read, nothing in it changes
 
-**New in v3b:**
-- The 3 m plate floor (Spec 78:790, :1081) is written for new-building plates and was never ruled for additions (O-17). It is therefore not built by default.
+**New in v3b, amended in v3d:**
+- The 3 m plate floor (Spec 78:790, :1081) is written for new-building plates. The operator ruled it applies to the Back addition too (RR-1025, answer A to O-17), so it is built.
 - Plan-protocol: keep it simple, no scope creep.
+
+**Added in v3e:**
+- RR-1025, verbatim: "1. done 2, a 3, TASK 510 - there is no view report in the final approved mock (or if there is let me see it?)" (item 2 is this card).
+- M-378 (docs/specs/01-pipeline/69a_mcbylaw_register.md:525): "One switchboard turns clauses, formulas, scenarios, building types and readings on or off."
+- M-476 (69a:625): "A switched-off increment-2 formula row reverts its target to the increment-1 formula".
 
 ## 3. McProof key (F4)
 **Source and chain.**
-- Key v5: handcalc-reno-v5.mjs, then build/mk-fixture6.landed4.mjs, producing out-v5/examples.candidate.B.json (sha256 4adae54f…), which becomes the default.
+- Key v5 gave the chain: handcalc-reno-v5.mjs, then build/mk-fixture6.landed4.mjs.
+- The build key is now the A key, v7: out-v6/examples.candidate.A.json (sha256 2f47ddd7eeb3c0a275d3790a20b1524657641bd78b74fc6bffeb38f4d90b4ba1), corrected as key v7 below.
 - Fit inputs: MB119-GO2 dev capture c3-rows.tsv.
-- Rulings applied (GROUNDER-PLAN-r1b part B): O-1, O-2, O-4, O-5, O-10 and O-13; O-3, O-6 to O-9, O-11 and O-12 stand; O-14 to O-17 (fold check); O-18 to O-21 (v3b fold check).
+- Rulings applied (GROUNDER-PLAN-r1b part B): O-1, O-2, O-4, O-5, O-10 and O-13; O-3, O-6 to O-9, O-11 and O-12 stand; O-14 to O-17 (fold check); O-18 to O-21 (v3b fold check); O-22 to O-24 (v3d fold check).
 
 **Key v6: built and re-checked.**
-- out-v6/examples.candidate.json, sha256 552f46e3620b84530df701a6de1bca220586964e7357b7c82960994c178470c5.
-- Contents: B as the default values; the O-16 words; the flag on every computed row a, b, d, f, g, with per-row flags held as RA.row_flags (O-20); N6-40-height moved onto N6-13; N6-41-zero-width added; the A variant recomputed with addition = min(raw up + Back, rooms) and held.
-- Second seat (second-seat-v6-handback.txt) AGREES on every re-derived item:
+- out-v6/examples.candidate.json (B), sha256 552f46e3620b84530df701a6de1bca220586964e7357b7c82960994c178470c5.
+- out-v6/examples.candidate.A.json (A), sha256 2f47ddd7eeb3c0a275d3790a20b1524657641bd78b74fc6bffeb38f4d90b4ba1.
+- Contents:
+- A as the build values (RR-1025), with B recorded as the values with the switch off;
+- the O-16 words;
+- the flag on every computed row a, b, d, f, g, with per-row flags held as RA.row_flags (O-20);
+- N6-40-height moved onto N6-13;
+- N6-41-zero-width added;
+- A computed with addition = min(raw up + Back, rooms).
+- Second seat (second-seat-v6-handback.txt) AGREES on every re-derived B item:
 - N6-13 values;
 - N6-40-height, every value and both refusal words;
 - N6-41's Back, up_fit, five not_evaluated fit_inputs_missing rows, height 10.56 and main wall 7.748, with no flag;
@@ -187,31 +200,48 @@ Before task-138 he sees nothing move.
 - the 20 Back-0 cases with no_back_room;
 - the flag counts.
 - The one disagreement, N6-41's width, is ruled 0 (O-21), which is the key's value.
-- A is re-derived by the second seat only if he answers A.
+- The second seat re-derives A, N6-41 and the six legacy lots (O-24).
 
-**What moves against the approved key (default B):**
-- **Q4:** back_gfa moves on 9 cases:
+**Key v7, owed before commit 0 (the grounder's list):**
+1. The 7 sliver cases' height and main wall reason changes from no_back_room to back_below_min_depth (O-23).
+2. N6-41-zero-width under A:
+ - Back, addition, up_fit, height, main wall and total_after all read not_evaluated fit_inputs_missing;
+ - width stays 0 and the five fit rows stay as in v6;
+ - binds is unchanged.
+3. The six legacy lots with a capped Back above 0 (N6-01-pool, N6-02-pool, N6-06-pool, N6-25-pool, N6-34-pool, F2-band-strict-lt5): Back, addition, up_fit, height, main wall and total_after read not_evaluated missing_input:env_wall_width_m under A. The four zero-Back legacy lots (N6-04-pool, N6-05-pool, N6-26-pool, N6-27-pool) are unchanged.
+4. The key author restates the counts (I3, cases moved) and the sha256; the prereg takes the v7 sha256.
 
-| Case | Old | New |
-|---|---|---|
-| L-A0175 | 52.18 | 7.892 |
-| UB-A0175-FIN | 52.18 | 7.892 |
-| N6-13 | 113.6 | 72.396 |
-| N6-20 | 222.04 | 0 |
-| N6-25-pool | 432.5 | 219 |
-| N6-30 | 136.53 | 47.978 |
-| N6-31 | 222.04 | 27.978 |
-| N6-34 | 91.02 | 67.978 |
-| N6-34-base | 91.02 | 67.978 |
+The second seat re-derives items 1 to 3. The 12 key-case Back values (sliver and Q4) are already agreed.
 
-- addition_gfa does not move on any case.
-- I3 holds on all 59 cases with RA computed (59 of 75 in key v6).
+**What moves against the approved key (build A):**
+- **Q4:** back_gfa moves on 9 cases. With the floor, three of them read 0, and the floor also moves four Backs Q4 never capped:
+
+| Case | Old | New (A) | Why |
+|---|---|---|---|
+| L-A0175 | 52.18 | 0 | Q4 then the floor |
+| UB-A0175-FIN | 52.18 | 0 | Q4 then the floor |
+| N6-13 | 113.6 | 72.396 | Q4 |
+| N6-20 | 222.04 | 0 | Q4 |
+| N6-25-pool | 432.5 | 219 under Q4; not_evaluated missing_input:env_wall_width_m under A (O-24) | Q4, then the floor test |
+| N6-30 | 136.53 | 47.978 | Q4 |
+| N6-31 | 222.04 | 0 | Q4 then the floor |
+| N6-34 | 91.02 | 67.978 | Q4 |
+| N6-34-base | 91.02 | 67.978 | Q4 |
+| L-A0289 | 31.26 | 0 | floor only |
+| V-A0289-NONE | 31.26 | 0 | floor only |
+| UB-SHARE | 31.26 | 0 | floor only |
+| E3 | 18.72 | 0 | floor only |
+
+- 18 cases move on Back size: 12 key cases (L-A0175, UB-A0175-FIN, L-A0289, V-A0289-NONE, UB-SHARE, E3 and N6-31 read 0; N6-13, N6-20, N6-30, N6-34 and N6-34-base take their capped values) and the 6 legacy lots (N6-01-pool, N6-02-pool, N6-06-pool, N6-25-pool, N6-34-pool and F2-band-strict-lt5) that read not_evaluated missing_input:env_wall_width_m (O-24). N6-25-pool is one of the Q4 nine; its capped 219 is superseded by not_evaluated. With the 7 Q5 cases, 25 cases move. N6-41-zero-width is a new case.
+- addition_gfa moves on N6-31 (27.978 → 0, because raw up is 0 with the house at its storeys limit; total_after 147.978 → 120; O-18), and reads not_evaluated missing_input:env_wall_width_m on the 6 legacy lots. It does not move on any other case.
+- I3 holds on exactly 52 cases where Back, addition and up_fit are numeric: 59 with RA computed, minus N6-41 and the 6 legacy lots (key v7).
+- N6-41-zero-width reads Back and up and total_after not_evaluated although raw up (120) is above the room (72.396): the evaluator's min returns not_evaluated when any argument is undecided (evaluate-l3.mjs minMax), the key follows it, and this is a stated fixture only.
 - **Q5:** 7 cases move: N6-02-analog, N6-02-analog-b, N6-05-landed, N6-06-landed, N6-14, N6-14-analog and N6-32-amb.
 - RA and RE keep the house-row refusal.
 - RI, RF and UB are computed.
 - RB reads not_applicable basement_exists.
 - Units read the stored houseplex units row (O-2): N6-05-landed, N6-06-landed and N6-14 read 1, 1 and 4. They stay not_evaluated units_max_not_stored only where the stored cap is absent (N6-02-analog).
-- **binds:** unchanged on all 73 cases, because it reads the uncapped sum. N6-20 and N6-31 stay fsi_room.
+- **binds:** unchanged on all 73 cases, because it reads the uncapped sum. N6-20 and N6-31 stay fsi_room. The A key reads fsi_room on N6-31 too.
 - **Back 0 (height and main wall not_applicable no_back_room), 20 cases:** E1, E2, E4, N6-04, N6-04-base, N6-04-pool, N6-05-pool, N6-08, N6-09-low, N6-09-high, N6-10, N6-19, N6-20, N6-22, N6-26, N6-26-pool, N6-27, N6-27-pool, P71-HOLD, P71-FAIL.
 - **Beyond the lot:** N6-22 only. Its existing depth is 98.0392, against 34.71 of lot depth less front setback, so existing depth and rear yard read not_evaluated existing_depth_beyond_lot, with the flag.
 - N6-19 is shown: rear yard 1.7006.
@@ -223,8 +253,8 @@ Before task-138 he sees nothing move.
 - N6-31: 1.3906
 - N6-40-height was a sliver in v5. It now sits on N6-13 and is not one.
 - Not slivers: N6-13 (3.4806), N6-30 (3.1795), N6-34 and N6-34-base (6.7573).
-- Under B they show as computed. A is held only.
-- **Variant A figure for L-A0289, as ruled (O-18):** up_fit = min(raw up 156.64, room 117.312) = 117.312. Under A only N6-31's Back and up total moves, to 0. This matters only if he answers A.
+- Under A (built) each reads Back 0, with height and main wall not_applicable back_below_min_depth. The B values stay recorded in key-table-v6 as the values switched off.
+- **Variant A figure for L-A0289, as ruled (O-18):** up_fit = min(raw up 156.64, room 117.312) = 117.312. Among the numeric cases under A, only N6-31's Back and up total moves, to 0.
 - **Edges 47 → 49:**
 - N6-40-height: N6-13 with a stated l2(height_m) of 10.5 and l2(main_wall_height_m) of 7.5. This gives fitted_height_above_max (10.56) and fitted_main_wall_above_max (7.748).
 - N6-41-zero-width: N6-13 with a stated wall width of 0. This is the only fixture for fit_inputs_missing; on real data no divisor is at or below 0.
@@ -234,7 +264,8 @@ Unchanged from v3:
 - F10 measure (the rows.js permission stop on N6-05-landed and N6-06-landed, and the suite cell there), recorded in the prereg.
 - F3 re-pins and files.
 - The task-188 analog files not needed: rows.js, the report-schema test and the work guard.
-- E3 (:185) and E5 (:192) are the Back versus Back-and-up guards, unchanged under B.
+- E3 (:185) and E5 (:192) are the Back versus Back-and-up guards, unchanged under B. Under A, E3's Back reads 0 and its NUMBERS.RA pin moves with the key.
+- The six legacy cases' NUMBERS.RA pins (N6-01-pool, N6-02-pool, N6-06-pool, N6-25-pool, N6-34-pool, F2-band-strict-lt5) also move with the key, to not_evaluated missing_input:env_wall_width_m (O-24).
 - The nine rows are detail rows; their labels are owed.
 
 ## 5. Decision list
@@ -245,38 +276,51 @@ Unchanged from v3:
 - **Q4 yes, listed plainly for the plan review:** Back alone is capped at min(FSI room, envelope room). This moves the approved key's Back on the 9 cases in §3 and moves the Back price.
 - Q5 yes.
 
-**Settled by rule or grounder:** O-1 to O-17, the existing-depth rule, increment 6b, no fitted_family copy, no uncapped row, task-276 for the CoA row, task-533 for the capture, and TASK-160 and TASK-188 dropped.
+**Settled by rule or grounder:** O-1 to O-24, the existing-depth rule, increment 6b, no fitted_family copy, no uncapped row, task-276 for the CoA row, task-533 for the capture, and TASK-160 and TASK-188 dropped.
 
-**The one operator question (O-17; recommendation B; default B built; A held pending):**
-"Some Back additions come out very shallow. On the sample lot, 306 Cranbrooke Ave, the floor-space limit leaves a Back only 0.7 m deep. On the lot we call A0289 the house sits within 2 m of the depth limit, so the Back is 2.0 m deep and 31 sq m, where the mock draws 4.5 m. Should the report show every such Back as computed (B), or show No Back fits for any Back under 3 m, which removes those Backs and can shrink Back and up (A)? Recommend B: it shows what the by-law allows and adds no rule of its own."
+**The operator question (O-17), now ruled A (RR-1025, verbatim: "2, a").** The question as asked: "Some Back additions come out very shallow. On the sample lot, 306 Cranbrooke Ave, the floor-space limit leaves a Back only 0.7 m deep. On the lot we call A0289 the house sits within 2 m of the depth limit, so the Back is 2.0 m deep and 31 sq m, where the mock draws 4.5 m. Should the report show every such Back as computed (B), or show No Back fits for any Back under 3 m, which removes those Backs and can shrink Back and up (A)? Recommend B: it shows what the by-law allows and adds no rule of its own."
 
-**If he answers A, three additions are made before the build:**
-- one switch;
+**What A adds to the build:**
 - the floor term in reno_back_gfa_m2 (0 when the fitted depth is under lv(compute_maxbld_scenarios_plate_min_dimension_m));
-- addition = min(raw up + Back, rooms).
+- addition = min(raw up + Back, rooms);
+- the word back_below_min_depth with its case.
 
-The second seat then re-derives the A values, and the word back_below_min_depth is added with its case.
+The switch is one, ruled by O-22: the 6b switch carries both the cap and the floor. No operator question remains.
 
-## 6. What is built (default B)
+## 6. What is built (A, RR-1025)
 
 ### 6.1 Formulas
 New rows are on renovation_addition, appended after catalogue row 161, increment '6', each with its own ON switch.
 
 - **a. reno_ex_depth_m** = ex_footprint_m2 ÷ env_wall_width_m. It reads not_evaluated existing_depth_beyond_lot when greater than lot_depth_m − env_front_setback_m.
 - **b. reno_back_distance_max_m** = max(0 m; env_buildable_depth_m − ex_footprint_m2 ÷ env_wall_width_m). It reads the facts directly, so it stays a decided 0 on N6-22.
-- **c. reno_back_gfa_m2**, revision increment '6b' (switch formula:reno_back_gfa_m2:increment_6b) = min(reno_back_footprint_m2 × reno_back_storeys; reno_fsi_room_m2; reno_envelope_room_m2).
-- There is no floor term.
-- reno_addition_gfa_m2 keeps its text. Its value is unchanged because min(up + min(b, R), R) = min(up + b, R).
+- **c. reno_back_gfa_m2**, revision increment '6b' (switch formula:reno_back_gfa_m2:increment_6b). Write C = min(reno_back_footprint_m2 × reno_back_storeys; reno_fsi_room_m2; reno_envelope_room_m2). Then the value is:
+
+if(C = 0 m2; 0 m2; if(C ÷ reno_back_storeys ÷ env_wall_width_m < lv(compute_maxbld_scenarios_plate_min_dimension_m); 0 m2; C))
+
+- It tests decided zero first, then the floor (O-24).
+- The floor term is inside the revision, in the buildable_width_m:increment_5 form (:236). The 6b switch carries both the cap and the floor (O-22).
+- reno_addition_gfa_m2 keeps its text: min(reno_up_gfa_m2 + reno_back_gfa_m2; rooms) now reads the floored Back, which is A's addition = min(raw up + Back, rooms) with no row edit.
+- Where the floor does not act, its value is unchanged, because min(up + min(b, R), R) = min(up + b, R).
 - **d. reno_back_depth_fit_m** = reno_back_gfa_m2 ÷ reno_back_storeys ÷ env_wall_width_m.
 - **e. reno_back_width_m** = env_wall_width_m.
 - **f. reno_back_footprint_fit_m2** = reno_back_depth_fit_m × env_wall_width_m.
 - **g. reno_back_rear_yard_m** = lot_depth_m − env_front_setback_m − ex_footprint_m2 ÷ env_wall_width_m − reno_back_depth_fit_m. It reads not_evaluated existing_depth_beyond_lot when the existing depth runs past lot_depth_m − env_front_setback_m.
-- **h. reno_back_height_m**: not_applicable no_back_room if reno_back_gfa_m2 = 0. Otherwise the height_fit_m form (:291) with reno_back_storeys and l2(height_m).
-- **i. reno_back_main_wall_m**: the same Back-0 guard. Otherwise the main_wall_height_fit_m form (:362) with min(reno_back_storeys; env_wall_storeys) and l2(main_wall_height_m).
+- **h. reno_back_height_m**, one expression (O-23):
+
+if(reno_back_gfa_m2 = 0 m2; not_applicable(if(C > 0 m2; back_below_min_depth; no_back_room)); <the height_fit_m form (:291) with reno_back_storeys and l2(height_m)>)
+
+The catalogue holds no not_applicable() expression form today (layer3-catalogue.json has none; evaluate-l3.mjs:317 lists the status). The row's declared form is fixed at commit D and proven by validateCatalogue (T1) and T4.
+- **i. reno_back_main_wall_m**: the same guard and word choice. Otherwise the main_wall_height_fit_m form (:362) with min(reno_back_storeys; env_wall_storeys) and l2(main_wall_height_m).
 - **j. reno_up_fit_gfa_m2** = max(0 m2; reno_addition_gfa_m2 − reno_back_gfa_m2).
 
 **Guards:**
 - Any divisor at or below 0 (env_wall_width_m, reno_back_storeys) gives not_evaluated fit_inputs_missing, both in renovation.js and in the catalogue. That guard and the not_evaluated fact form carry the safety. No fact bound is declared: a bound is two setting ids (evaluate-l3.mjs:424-433), which no card names (O-21).
+- O-24 (evaluate-l3.mjs:522: a not_evaluated condition is returned as it stands): a floor test that divides by a wall width that is 0 or missing is undecided. Where C is above 0:
+- a wall width at or below 0 makes rows c, h, i and j, reno_addition_gfa_m2 and reno_total_after_m2 read not_evaluated fit_inputs_missing (N6-41-zero-width);
+- a missing wall width makes them read not_evaluated missing_input:env_wall_width_m (the six legacy lots).
+
+Where C is 0 the Back is a decided 0 and nothing is undecided (the four zero-Back legacy lots).
 - Back storeys: R zones are capped at the house's storeys (Spec 78:1192); other zones use storeys_max. The main wall uses min(storeys, wall storeys).
 - Identity I1 names the uncapped reno_back_footprint_m2.
 
@@ -289,14 +333,14 @@ New rows are on renovation_addition, appended after catalogue row 161, increment
 - **renovation.js [97-tip]:**
 - the :72 refusal applies to the gated types only;
 - RA gains ex_depth, back_distance_max, back_depth_fit, back_width, back_footprint_fit, back_rear_yard, back_height, back_main_wall and up_fit_gfa;
-- back_gfa is capped; binds stays on the raw sum;
+- back_gfa is capped, then floored at the plate minimum read from the settings (arm L: no literal 3); binds stays on the raw sum;
 - renovationInputs passes the fit facts, using the {not_evaluated} form for a non-number;
 - arm L.
 - **Compute step:** renovationOf (:457-485) reads R.fit_rows, with no status merge.
 - **Catalogue:** the nine rows, the revision, four facts, two audit entries (the :145-146 form) and the declared words and flag (M-480).
 - **switchboard.json:**
 - ten switches, ON;
-- the revision switch reason is "6b is the ordering slot after 6";
+- the revision switch reason is "6b is the ordering slot after 6", plus "carries the cap (RR-1022 Q4) and the 3 m floor (RR-1025)";
 - :161 ruling becomes "M-206; M-211(2) as amended by RR-1022 Q4; item 1".
 - **report-page.json:402:** "task-138".
 
@@ -306,8 +350,10 @@ New rows are on renovation_addition, appended after catalogue row 161, increment
 |---|---|---|---|
 | existing_depth_beyond_lot | not_evaluated, carries the flag | a, g | N6-22 |
 | no_back_room | not_applicable | h, i | N6-20, E2, and the other 18 Back-0 cases |
-| fit_inputs_missing | not_evaluated | a, b, d, f, g | N6-41-zero-width |
+| back_below_min_depth (A, RR-1025) | not_applicable | h, i | L-A0175 (and the other 6 sliver cases) |
+| fit_inputs_missing | not_evaluated | a, b, c, d, f, g, h, i, j and reno_addition_gfa_m2 | N6-41-zero-width |
 | missing_input:<fact> (existing evaluator word, catalogue :107) | not_evaluated | a, b, d, e, f (env_wall_width_m; b env_buildable_depth_m), g (missing_input:lot_depth_m) | N6-04-pool |
+| missing_input:env_wall_width_m (under A, capped Back above 0) | not_evaluated | c, h, i, j and reno_addition_gfa_m2 | N6-25-pool (and the other 5 legacy lots) |
 | missing_input:env_wall_storeys | not_evaluated | i | H-A0097-1, H-A0097-2, COV-1, E5, N6-23 |
 | fitted_height_above_max, fitted_main_wall_above_max (existing, :141-142) | not_evaluated | h, i | N6-40-height |
 | units_max_not_stored (existing) | not_evaluated | RI units | N6-02-analog |
@@ -326,47 +372,54 @@ On N6-04-pool, rows h and i read not_applicable no_back_room (Back 0).
 ### 6.4 Design fit
 Unchanged. Each designed figure has its row: Addition, Width, Rear, Footprint, storeys, Height, Main wall height and Back Size. The supporting rows are ex_depth, distance and up_fit.
 
-## 7. Tests written into the plan (default B; 4 dp)
+## 7. Tests written into the plan (A, RR-1025; 4 dp)
 **T1 (increment6c-best-fit.logic.test.ts), static:**
 - 171 rows, with the nine ids at 162-170;
 - 218 switches, with :44 slice(200);
 - the four facts; envelope_gated;
 - the words and flag declared; validateCatalogue returns [];
-- revision increment '6b';
+- revision increment '6b', whose expression reads lv(compute_maxbld_scenarios_plate_min_dimension_m);
 - the flag present on rows a, b, d, f and g on every case where the row is computed (asserted case by case over the key), and present with the reason on N6-22 rows a and g;
 - T1 compares each result row's flags array (renovation.js:47, :210) with the key's RA.row_flags {row: [flag]} for that case, for every case (O-20).
 
 **T2, identities:**
 - I1: unrounded distance × W = reno_back_footprint_m2 (48 cases).
 - I2: depth_fit ≤ distance (48 cases).
-- I3: up_fit + back = addition (59 cases).
+- I3: up_fit + back = addition (52 cases; the key author states the exact number from v7).
 
-**T3, from key-table-v6 B values:**
+**T3, from key-table-v6 A values (RR-1025) with the key v7 corrections; B values only where A equals B:**
 
 | Case | back | depth | foot | ex_depth | dist | width | rear | height | wall | up_fit |
 |---|---|---|---|---|---|---|---|---|---|---|
-| L-A0175 | 7.892 | 0.6792 | 3.946 | 12.5095 | 4.4905 | 5.81 | 16.0114 | 5.536 | 5.236 | 0 |
-| L-A0289 | 31.26 | 1.9962 | 10.42 | 15.0038 | 1.9962 | 5.22 | 10.505 | 8.048 | 7.748 | 86.052 |
-| E3 | 18.72 | 2.2941 | 9.36 | 14.7059 | 2.2941 | 4.08 | 17.71 | 5.536 | 5.236 | 18.324 |
+| L-A0175 | 0 | 0 | 0 | 12.5095 | 4.4905 | 5.81 | 16.6905 | NA back_below_min_depth | NA back_below_min_depth | 7.892 |
+| L-A0289 | 0 | 0 | 0 | 15.0038 | 1.9962 | 5.22 | 12.5012 | NA back_below_min_depth | NA back_below_min_depth | 117.312 |
+| E3 | 0 | 0 | 0 | 14.7059 | 2.2941 | 4.08 | 20.0041 | NA back_below_min_depth | NA back_below_min_depth | 37.044 |
 | H-A0097-1 | 175.0734 | 6.1648 | 58.3578 | 10.8352 | 6.1648 | 9.4663 | 11.11 | 8.048 | NE missing_input:env_wall_storeys | 205.14 |
 | N6-13 | 72.396 | 3.4806 | 18.099 | 11.5385 | 5.4615 | 5.2 | 12.531 | 10.56 | 7.748 | 0 |
-| N6-31 | 27.978 | 1.3906 | 6.9945 | 5.9642 | 11.0358 | 5.03 | 26.7252 | 10.56 | 10.26 | 0 |
+| N6-31 | 0 | 0 | 0 | 5.9642 | 11.0358 | 5.03 | 28.1158 | NA back_below_min_depth | NA back_below_min_depth | 0 |
 | N6-20 | 0 | 0 | 0 | 5.9642 | 11.0358 | 5.03 | 28.1158 | NA no_back_room | NA no_back_room | 0 |
 | E2 | 0 | 0 | 0 | 17.7781 | 0 | 11.2498 | 13.8519 | NA no_back_room | NA no_back_room | 182.494 |
 | N6-19 | 0 | 0 | 0 | 26.4094 | 0 | 9.4663 | 1.7006 | NA no_back_room | NA no_back_room | 0 |
 | N6-22 | 0 | 0 | 0 | NE existing_depth_beyond_lot (flag) | 0 | 4.08 | NE existing_depth_beyond_lot (flag) | NA no_back_room | NA no_back_room | 0 |
 | N6-04-pool | 0 | NE missing_input:env_wall_width_m | NE same | NE same | NE missing_input:env_buildable_depth_m | NE missing_input:env_wall_width_m | NE missing_input:lot_depth_m | NA no_back_room | NA no_back_room | 10.32 |
+| N6-25-pool | NE missing_input:env_wall_width_m | NE missing_input:env_wall_width_m | NE same | NE same | NE missing_input:env_buildable_depth_m | NE missing_input:env_wall_width_m | NE missing_input:env_front_setback_m | NE missing_input:env_wall_width_m | NE missing_input:env_wall_width_m | NE missing_input:env_wall_width_m |
 | N6-40-height | 72.396 | 3.4806 | 18.099 | 11.5385 | 5.4615 | 5.2 | 12.531 | NE fitted_height_above_max | NE fitted_main_wall_above_max | 0 |
-| N6-41-zero-width | 72.396 | NE fit_inputs_missing | NE fit_inputs_missing | NE fit_inputs_missing | NE fit_inputs_missing | 0 | NE fit_inputs_missing | 10.56 | 7.748 | 0 |
+| N6-41-zero-width | NE fit_inputs_missing | NE fit_inputs_missing | NE fit_inputs_missing | NE fit_inputs_missing | NE fit_inputs_missing | 0 | NE fit_inputs_missing | NE fit_inputs_missing | NE fit_inputs_missing | NE fit_inputs_missing |
+
+Notes on T3:
+- N6-31's addition reads 0 and its total_after 120 under A.
+- On N6-25-pool, addition and total_after read NE missing_input:env_wall_width_m.
+- On N6-41-zero-width, addition and total_after read NE fit_inputs_missing, and binds stays fsi_room.
+- The second seat re-derives the A values before commit C (launch precondition 2).
 
 T3 also carries the Q5 cases:
 - **N6-02-analog:** RI 1/1/2; units NE units_max_not_stored; suite 22.95; RB NA basement_exists; RF 60; UB 60, gfa_after 60, storeys_after 1; RA and RE NE "house row exception_not_authored:900.5.10(122)".
 - **N6-05-landed, N6-06-landed, N6-14:** units 1, 1 and 4 on RI, RF and UB.
 - The key v6 author fills N6-41's values; the second seat re-derives them.
 
-**T4:** one case per §6.3 row, asserting exact status and reason, through renovationResults and through the step with owner_input planted.
+**T4:** one case per §6.3 row, asserting exact status and reason, through renovationResults and through the step with owner_input planted. The word choice in rows h and i is proven both ways: back_below_min_depth on L-A0175 and no_back_room on N6-20. fit_inputs_missing on rows c, h, i, j and the addition is proven on N6-41-zero-width, and missing_input:env_wall_width_m on the same rows on N6-25-pool.
 
-**T5:** switch formula:reno_back_gfa_m2:increment_6b off on L-A0175:
+**T5:** switch formula:reno_back_gfa_m2:increment_6b off on L-A0175. With the switch off, both the cap and the floor are removed:
 - back 52.18, depth 4.4905, foot 26.09, rear 12.2, up_fit 0 (clamped), height 5.536, wall 5.236;
 - the trace lists the switch off (rows.js:392).
 
@@ -382,9 +435,8 @@ T3 also carries the Q5 cases:
 - depth_fit ≤ distance at 4 dp;
 - I1 and I3;
 - rear + ex_depth + depth_fit + FS = lot depth when all rows are computed;
-- no ±Infinity or NaN.
-
-(The A-only line is removed.)
+- no ±Infinity or NaN;
+- back = 0 or depth_fit ≥ the plate minimum (A, RR-1025).
 
 **Re-pins and edits:**
 - the §4 F3 pins;
@@ -393,9 +445,11 @@ T3 also carries the Q5 cases:
 - increment6c-owner-inputs MAP;
 - R1b becomes: "R1b a cap binds (reno_back_gfa_m2 60 capped, reno_addition_gfa_m2 60): Back prices its capped 60 m2 = $258,360.00 (RR-1022 Q4)", with total 258360 and area 60 on both lines.
 
+A moves no further pin: the switch count stays 218, and the PINNED_SHA values move with the catalogue and switchboard edits already listed.
+
 ## 8. Ids and Files
 - Ids are claimed (header).
-- Files are as v3, with the four capture files.
+- Files are as v3, with the four capture files. A adds none.
 - MB-121.json goes in commit D (F9). The MF pair goes in commit 0b.
 - The task file name is the board's exact name: `task-191 - R6-COA-Renovation-CoA-rows-coa_status-not_applicable-no_coa_form-LC-49-on-RA-RI....md`. The four dots before `md` are part of the file name on disk (`ls` and `od -c` show "R A - R I . . . . m d"); they are not an abbreviation.
 
@@ -408,12 +462,12 @@ T3 also carries the Q5 cases:
  5. Write the Description (b) once, with that name on its Files line.
  6. Write the notes in (c).
  7. Make the plan-prep commit of the review folder.
- 8. Ask the operator the §5 question.
+ 8. The operator's §5 question: done (RR-1025).
  9. Get the GROUNDER-PLAN-2 re-ruling, then OPT, then the dry run.
-2. **Commit 0:** prereg-MB-121-1.json alone with the task file. It carries the ruled rules[], the §3 and §4 moves, the seven O-4 cases, the F10 result and the key v6 sha256.
+2. **Commit 0:** prereg-MB-121-1.json alone with the task file. It carries the ruled rules[], the §3 and §4 moves, the seven O-4 cases, the F10 result and the key v6 sha256 (the A key, v7).
 3. **Commit 0b:** prereg-MF-134-1.json and panels/MF-134.json, with the task file.
 4. **Commit C (red):**
- - examples.json (key v6, B);
+ - examples.json (key v7, A);
  - increment6c-best-fit.logic.test.ts (T1 to T7);
  - the property test;
  - the §7 re-pins and edits;
@@ -446,12 +500,12 @@ T3 also carries the Q5 cases:
 
 **Launch preconditions:**
 1. task-97 folded.
-2. Key v6, with the second seat's re-check of the listed rows.
+2. Key v7, with the second seat's re-derivation of its items 1 to 3.
 3. The impact map and F10.
 4. The ledger re-read.
 5. GROUNDER-PLAN-2, OPT and the dry run.
 6. No Report card in its review window on a shared path.
-7. His §5 answer before commit C. If it is A, the three additions in §5 and the second seat's A re-derivation come first.
+7. His §5 answer: A, given (RR-1025). Before commit C: key v7 (the sliver reasons renamed to back_below_min_depth; N6-41 and the six legacy lots per O-24) and the second seat's A re-derivation.
 
 ## (d) What the close needs beyond the code
 
@@ -460,12 +514,13 @@ T3 also carries the Q5 cases:
 | 1 | Key v6 (B default, O-16 words, flag on every computed a/b/d/f/g, N6-40-height on N6-13, N6-41-zero-width, A held); second seat re-derives N6-40, N6-41, N6-04-pool and the flag and word rows | key author lane, second seat | now, in scratch |
 | 2 | GROUNDER-PLAN-2 at the v3b hash, OPT, dry run | orchestrator | now; dry run after task-97's fold |
 | 3 | O1: ledger re-read, queue rows, card edits, file-name read-back, Description, notes in (c) | orchestrator | now |
-| 4 | The §5 question, A or B | operator (typed); orchestrator asks | now. Needed before commit C. If A: one switch, the floor term, addition = min(raw up + Back, rooms), and the second seat's A re-derivation, before the build |
+| 4 | The §5 question, A or B | operator (typed); orchestrator asks | done: A, RR-1025 |
 | 5 | Witness re-capture on task-533 (pin, builder lane, re-run seat, preflight, run, compare, four files) | orchestrator, builder lane, seat | job folder in parallel with the build; run after 191's build commit is staged and after task-533's task-97 job has PASSed |
 | 6 | Start-time word for that test-stack run (task-533 step 5 form) | operator, typed | when item 5 is ready |
 | 7 | Lane copies the four files, re-runs the step check and loop dry run, commits D; round-95 last | lane | after item 5 PASS |
 | 8 | Station, output review in 2 parts (one size ruling only if a bound is exceeded), separate grounder, close BUILT | lane, then orchestrator | after item 7 |
 | 9 | Fold, queue row, test-stack undo | orchestrator | after the close, outside a Report card's window |
+| 10 | Key v7 (the grounder's items 1 to 4) and the second seat's re-derivation of items 1 to 3 | key author lane, second seat | now, in scratch; before commit C |
 
 Not needed: migration, J6, dev GO, a Layer 2 night. The task-496 refresh is not a close condition. The push stays the operator's.
 
@@ -521,4 +576,6 @@ planNote: integrate: landingPush push 9a (8.20a, with CO.2) (coa/PUSHES.md: R6-C
 who (plan text): lane
 
 Dated note 2026-12-09 (orchestrator; RR-1022, MORNING-DECISIONS.md:5432, operator, verbatim: "TASK 191 - approved - follow the standardized approach"; reading at :5440, the orchestrator's, grounded by Sonnet-Rule-PLANQ and Sonnet-Rule-P191): the five items put to him (Q1 to Q5, PLAN-138-191-handback.txt:267-271) are approved as recommended. Q4 (Back alone capped by the floor-space limits) moves the approved McProof key's Back on 9 cases (L-A0175, UB-A0175-FIN, N6-13, N6-20, N6-25-pool, N6-30, N6-31, N6-34, N6-34-base) and the Back price. One operator question is pending (O-17): whether a Back under 3 m reads No Back fits (A) or is shown as computed (B, recommended, built as the default); the floor is pending and not built. Prior Description kept as text (M-246).
+
+Dated note 2026-12-09 (orchestrator; RR-1025, operator, verbatim: "1. done 2, a 3, TASK 510 - there is no view report in the final approved mock (or if there is let me see it?)"; item 2 is this card): this note supersedes the RR-1022 note of the same date above on one point only. The operator answered O-17 with A: a Back shallower than 3 m (compute_maxbld_scenarios_plate_min_dimension_m) reads No Back fits, and Back and up then counts only the up part. The floor is built inside the Back revision (switch formula:reno_back_gfa_m2:increment_6b). It moves the Back to 0 on 7 key cases (L-A0175, UB-A0175-FIN, L-A0289, V-A0289-NONE, UB-SHARE, E3, N6-31) and N6-31's Back and up to 0. The rest of the RR-1022 note stands.
 <!-- SECTION:NOTES:END -->

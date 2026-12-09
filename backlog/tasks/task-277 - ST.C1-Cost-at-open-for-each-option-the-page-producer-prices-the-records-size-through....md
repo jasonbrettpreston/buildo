@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T17:46:00Z'
+updated_date: '2026-12-09T18:20:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -97,4 +97,6 @@ Dated note 2026-12-08 (operator RR-0950, ~/Buildo-scratch/queues-20261113/MORNIN
 Dated note 2026-12-09 (orchestrator; RR-1022 Q4; PLAN-191-v2): after task-191, reno_back_gfa_m2 is capped by the floor-space limits, so the Back size priced at open falls where the room is short (9 of the 73 key cases, e.g. L-A0175 52.18 to 7.892 m2). The Back and up total (reno_addition_gfa_m2) is unchanged. No cost line id changes.
 
 Dated note 2026-12-09 (orchestrator; RR-1022 Q4; Spec 88 :146; PLAN-191-v3b): this note supersedes the note of the same date above. After task-191, renovation_addition/reno_back_gfa_m2 is the capped Back (revision switch formula:reno_back_gfa_m2:increment_6b), and parcel-cost.js prices that capped value; no uncapped row is kept. The Back price at open falls where the room is short (9 of the 73 key cases, for example L-A0175 52.18 to 7.892 m2) and is never above Back and up. reno_addition_gfa_m2 is unchanged. A floor that would drop Backs under 3 m is pending the operator and not built; if he chooses it, those Backs read not applicable and Back and up can shrink, by one later switch. No cost line id changes.
+
+Dated note 2026-12-09 (orchestrator; RR-1022 Q4; RR-1025; Spec 88 :146; PLAN-191-v3e): this note supersedes the note of the same date above. After task-191, renovation_addition/reno_back_gfa_m2 is the capped Back, set to 0 where the fitted Back is shallower than 3 m (revision switch formula:reno_back_gfa_m2:increment_6b carries both), and parcel-cost.js prices that value; no uncapped row is kept. The Back price at open falls where the room is short (for example L-A0175 52.18 to 0 m2) and is never above Back and up. reno_addition_gfa_m2 moves on one numeric key case (N6-31, 27.978 to 0), because Back and up counts only the up part where no Back fits; on test-only lots with no wall width it reads not evaluated. No cost line id changes.
 <!-- SECTION:NOTES:END -->
