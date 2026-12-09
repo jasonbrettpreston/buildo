@@ -5,7 +5,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-07T20:58:00Z'
+updated_date: '2026-12-09T16:41:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -103,4 +103,6 @@ who (plan text): lane
 
 <!-- SECTION:NOTES:BEGIN -->
 DATED NOTE 2026-12-07 (board record by the orchestrator; the O1 line of PLAN-188-v3 on task-188; plan grounder note (g)): this card (CO.6) is the home of the suite AOR read and of the no_suite emission; task-188 stores the suite rows as Not yet evaluated and leaves both here. This card also amends lock L3 in the same commit that fits the factor (PLAN-188-v3: L3 is scoped to the unfitted state).
+
+Dated note 2026-12-09 (orchestrator; operator RR-1023; joined from task-124, closed MERGED): this card registers, in the same commit that connects the CoA answer to the Can you build bigger? line, the status words for not_evaluated:coa_factor_unfitted:single, :multiplex, :single_suite and :suite (ruled word Not yet evaluated, element R+7; the renderer refuses a not_evaluated status with no text, src/lib/surfaces/report/core.ts:345), the filled copy EI-D7 (Possibly. Similar homes nearby were approved by the Committee of Adjustment for up to about {size}. Approval is not guaranteed.) and the estimate, needs a minor variance label. Source: ~/Buildo-scratch/lanes-20261209/plan124/PLAN-124-and-engine-queue-handback.txt and the planner's second hand-back on task-124.
 <!-- SECTION:NOTES:END -->

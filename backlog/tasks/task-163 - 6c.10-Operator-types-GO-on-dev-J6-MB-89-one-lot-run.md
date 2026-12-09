@@ -5,7 +5,7 @@ status: WAITS
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T13:36:00Z'
+updated_date: '2026-12-09T16:41:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -27,7 +27,6 @@ labels:
 milestone: m-8
 dependencies:
   - TASK-100
-  - TASK-162
 references:
   - docs/reports/plan-import/raw/2026-11-19/sequence.json#6c/X:J6-go
   - docs/specs/00-architecture/08_agents.md#L495 sha256=1732e7f9b5ca
@@ -81,4 +80,6 @@ plan source tags: GO:J6 J6:go
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-09 (orchestrator, a plan finding recorded here, not a ruling; PLAN-97-v4 on the task-97 card, its section 7; route-rs1209 section E): the dev step here is migration 342 alone, on the operator's own typed GO only (RR-0709), after task-100 records the rehearsal. It may run in either order with task-530's migration 343. No row is planted on dev; the owner-input switches stay off (6c.10). task-97's lane writes BUILT only after this card records 342 applied on dev.
+
+Dated note 2026-12-09 (orchestrator; grounder route ruling Sonnet-Rule-R97G4, ~/Buildo-scratch/lanes-20261209/mcengine97/route-r97g4.txt part 3): the dependency edge to task-162 is removed. It made a loop (task-97 writes BUILT only after this card records migration 342 on dev; this card waited on 162, 162 on 161, 161 on 160, 160 on task-97). The edge came from a planNote reading of Spec 137 rule 9; rule 9 says one database job at a time, each rehearsed first, each under the operator's go; no ruling orders J6 after J1. The dependency on task-100 stays.
 <!-- SECTION:NOTES:END -->

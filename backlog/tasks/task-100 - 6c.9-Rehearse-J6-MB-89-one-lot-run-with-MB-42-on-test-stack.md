@@ -1,11 +1,10 @@
 ---
 id: TASK-100
 title: '6c.9 Rehearse J6: MB-89 one-lot run with MB-42 on test stack'
-status: WAITS
-assignee:
-  - '@runner'
+status: LATER
+assignee: []
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T13:36:00Z'
+updated_date: '2026-12-09T16:57:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -27,7 +26,6 @@ labels:
 milestone: m-8
 dependencies:
   - TASK-62
-  - TASK-97
 references:
   - docs/reports/plan-import/raw/2026-11-19/sequence.json#6c/J6
   - >-
@@ -42,6 +40,11 @@ references:
   - >-
     ~/Buildo-scratch/lanes-20261117/owner-inputs/REPORT.md#L12
     sha256=cf7705944f99
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-6c backlog/docs/increments/doc-9 -
+    Increment-6c-requirements.md
+  - compliance:ms-6c backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md
 documentation:
   - backlog/docs/increments/doc-9 - Increment-6c-requirements.md
 priority: high
@@ -53,15 +56,21 @@ ordinal: 9009
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-snapshot: docs/reports/plan-import/raw/2026-11-19/ (sequence.json sha256 12b1774a3bf4)
-Estimate: UNMEASURED
+What it brings: migration 342 (the house-details store parcel_owner_inputs of task-97) proven on the test stack before any dev run: it applies cleanly, the hand-written database description in task-97's code matches what the database produces, and the database test T3 (src/tests/db/parcel-owner-inputs.db.test.ts) passes 6 of 6 with nothing skipped. Rehearsal card J6 of the pair with task-163 (the dev step on the operator's typed GO). task-97 writes BUILT only after this card records J6 (task-97 card; grounder rulings ~/Buildo-scratch/lanes-20261209/mcengine97/route-r97g4.txt and route-r97g5.txt). Plan PLAN-100-v1 (~/Buildo-scratch/lanes-20261209/plan100/PLAN-100-v1-handback.txt) as grounded with conditions by Sonnet-Rule-DB529 (~/Buildo-scratch/lanes-20261209/plan100/GROUNDER-PLAN-100-handback.txt): the grounding's corrections win over the plan text.
 
-Plan text at the snapshot: WAITING on 6.43, 6c.6 and 6c.7
-planNote: 6: dependsOn 6.43,6c.6,6c.7 (optimize-6c/decisions-6c-final.json 6c.9)
-planNote: 6: status WAITING on 6.43, 6c.6 and 6c.7 (optimize-6c/decisions-6c-final.json 6c.9)
-note: J6 (MB-89 one-lot run with MB-42). After push 6 (re-read per D7-5), not after the inc-6 recapture, unless its one-lot run needs current rows (then after J9). Migration number claimed by mkdir at build (next free mig-333); mig-331 and mig-332 are claimed (MB-90, MB-95). Needs the INC-6c R1/R2/R4 ruling first.
-who (plan text): runner
-plan source tags: ROW:J6 J6:rehearsal
+Job folder: ~/Buildo-scratch/dbjobs/MB42-342, in the form of ~/Buildo-scratch/dbjobs/MB94-343 without the cost leg. The lane mcdb100 writes only there, its generator files in gen/, which the orchestrator copies to ~/Buildo-scratch/dbjobs/_gen/ and builds. Target: the test stack only (127.0.0.1:55322). The lane touches no database.
+
+Steps, in order; each is ticked in the notes with its evidence path when done:
+1. The lane writes the job files only: in gen/ the job constants j342.zsh with PIN=@PIN@ and BRANCH=wf2/mcengine97, snap342.sql, restore342.sql (guarded: refuses if the table holds a row), sizeleg.zsh (test stack only, one rolled-back write of five entries, sizes recorded), schemacmp.zsh (the parcelOwnerInputs blocks compared; equal or op_labels_only passes, no block found fails, DIFFERENT is a job stop), rehearse.zsh (T3 run alone, rc 0, 6 passed, no skipped or todo; T2; the real hooks), build342.zsh (resolves @PIN@, @BLOB@, @SHA@ from the job tree), the job-tree command file in the form of ~/Buildo-scratch/lanes-20261209/make-job-tree-343.sh (job tree only, DRY=1 mode), RUN.md, the dry tests and REPORT.md. RUN.md states: the exact G-STOR is not applicable to an empty new table and the rolled-back size leg is the ST-3 test-write form; no pipeline run writing parcels on dev during c2; the branch wf2/mcengine97 is kept and never rebased until task-163 records 342 on dev.
+2. The pin is task-97's fix commit of review round 1 (commit G 15af5a2b7) once it has its station pass, or the last commit that changes a J6-covered path if review round 2 changes one (migration 342, the parcelOwnerInputs schema and relations blocks, T3, T2, src/lib/report-projection/read-stored.ts, src/tests/factories.ts). The operator makes the job tree from the command file after the orchestrator's dry run; the orchestrator builds and records the digest.
+3. A separate Sonnet seat reads the pinned blocks for re-run safety (IDEMPOTENCY-LENS.md) BEFORE the rehearsal; a grounder rules; CRITICAL or HIGH is fixed and re-pinned.
+4. The orchestrator rehearses on the test stack with rehearse.zsh (no start word needed: RR-0709, RR-0839) and records the digest, T3 6 of 6 with 0 skipped, the compare result and the sizes in a card note. A failed T3 or a DIFFERENT compare is a job stop and comes back to the task-97 lane as a fix commit before its close.
+
+Not in scope: dev (task-163, the operator's typed GO); production; any planted row on dev.
+
+Files: docs/reports/lanes/2026-12-09/mcdb100/
+
+Earlier text of this card (2026-11-19 plan import, kept): snapshot docs/reports/plan-import/raw/2026-11-19/ (sequence.json sha256 12b1774a3bf4); plan text WAITING on 6.43, 6c.6 and 6c.7; note: J6 (MB-89 one-lot run with MB-42), after push 6; migration number then expected mig-333 (stale: the migration is 342); who (plan text): runner; plan source tags: ROW:J6 J6:rehearsal.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -92,4 +101,8 @@ plan source tags: ROW:J6 J6:rehearsal
 Dated note 2026-11-18 (M-246, prior text kept; RR-0162 · task-100 · Backlog; operator, verbatim: "ONE-1 "y"")
 
 Dated note 2026-12-09 (orchestrator, a plan finding recorded here, not a ruling; PLAN-97-v4 on the task-97 card, its section 7 "The DB job hand-off"; route-rs1209 section E): J6 is read as after push 6, which has landed; it does not wait for J9. On the test stack with the real hooks J6 is: migration 342 alone (first parse of 342 and of the new owner-input read); the schema generate step, diffed against task-97's hand-written block (a mismatch is a job stop and a fix commit on the task-97 lane before its close); the owner-inputs database test, recorded with zero skipped; one measured relation size before and after five planted entries on one lot. task-97's lane writes BUILT only after this card records J6 with that test run and zero skipped, and task-163 records 342 applied on dev. This card's planner owns the job folder. The test stack is in use by the MB42-RECAP capture (task-533) today; J6 runs after it ends.
+
+Dated note 2026-12-09 (orchestrator; grounder rulings Sonnet-Rule-R97G4 part 1 and 3 and Sonnet-Rule-DB529 plan grounding part 6): the Description is rewritten from PLAN-100-v1 as grounded (earlier text kept at its foot); the dependency on task-97 is removed: it made a second loop (task-97 writes BUILT only after this card records J6, while this card waited on task-97). The job is pinned to a task-97 lane commit, as MF124-341 was pinned to a lane commit (RR-0920 c).
+
+2026-12-09 taken on the board at lane launch (lane mcdb100, worktree /Users/brettpreston_macmini/Buildo-wt-mcdb100, branch wf2/mcdb100), RR-0240
 <!-- SECTION:NOTES:END -->

@@ -7,6 +7,7 @@ status: LATER
 assignee:
   - '@orchestrator'
 created_date: '2026-12-08T19:16:00Z'
+updated_date: '2026-12-09T16:39:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -31,3 +32,9 @@ Steps: 1. The orchestrator hands the operator the exact typed commands from RUN.
 
 Not in scope: production; the cost-capture cards (RR-0943); the laneway lines (MB-107).
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-09 (orchestrator; plan PLAN-530-v1 at ~/Buildo-scratch/lanes-20261209/plan530/PLAN-530-v1-handback.txt, grounded by Sonnet-Rule-DB529 at ~/Buildo-scratch/lanes-20261209/plan530/GROUNDER-PLAN-530-handback.txt: compliant, 1 MED and 5 LOW, no review round owed for a db-go card). Finding 1 (MED), recorded here: this card's GO-line condition says the C3 code of task-79 is on dev before migration 343 is applied. The job tree ~/Buildo-wt-dbj-343 is at the pin c9fbc07ea, which holds that code; the dev tree ~/Buildo and origin/wf1/mb-rulings do not hold commit 82022792e. HOLD: no dev cost run from any tree lacking 82022792e until it is pushed (such a run halts at the unknown line ids, without writing). The dev GO may run before the push (orchestrator decision under the six criteria; nothing on dev reads the new lines until task-277). Findings 2 to 6 (LOW): that 298 and 317 are on dev is unverified and c1 refuses safely if not; locks are re-read at GO time; the job RUN.md was synced from the lane copy today; the after-c4 hand undo is not rehearsed in executable form; the orchestrator, not a lane, writes the records after the run. The typed GO is the operator's own (RR-0709).
+<!-- SECTION:NOTES:END -->

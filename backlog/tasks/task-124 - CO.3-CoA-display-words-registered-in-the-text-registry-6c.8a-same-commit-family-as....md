@@ -3,11 +3,11 @@ id: TASK-124
 title: >-
   CO.3 CoA display words registered in the text registry (6c.8a), same commit
   family as...
-status: LATER
+status: DROPPED
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T16:28:00Z'
+updated_date: '2026-12-09T16:58:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -25,8 +25,7 @@ labels:
   - R04
   - LANE-ENGINE
 milestone: m-3
-dependencies:
-  - TASK-122
+dependencies: []
 references:
   - docs/reports/plan-import/raw/2026-11-19/sequence.json#1/CO.3
   - >-
@@ -96,4 +95,10 @@ element ids delivered: B12, R+7
 
 <!-- SECTION:NOTES:BEGIN -->
 DATED NOTE 2026-12-02 (board record by the orchestrator; RR-0667 DEFAULTS APPROVED, task-487 dated note on Joins): the neighbours words of this card join task-487; the rest (the filled CoA copy and the variance label) stays here with task-188.
+
+Dated note 2026-12-09 (orchestrator; grounder route ruling Sonnet-Rule-R97G4 part 3): the dependency on task-122 is removed; task-122 is BUILT and carries the dead label. This card is on hold by the operator (RR-1021).
+
+Dated note 2026-12-09 (orchestrator; operator RR-1023, verbatim: TASK-124 - CLOSE it): closed as MERGED. Nothing built here. Its pieces are carried by dated notes on existing cards (RR-1018): the Options 1 to 3 Can you build bigger? wording goes to task-132; the four CoA status words (not_evaluated:coa_factor_unfitted single, multiplex, single_suite, suite), the filled CoA copy (EI-D7) and the estimate, needs a minor variance label go to task-276. The neighbours words were built by tasks 500 and 506. Source: ~/Buildo-scratch/lanes-20261209/plan124/PLAN-124-and-engine-queue-handback.txt and the planner's second hand-back on task-124.
+
+Dated note 2026-12-09 (orchestrator): the status MERGED set earlier today was refused by the board's commit check (check-lane-close: a build task closes as finished only with an @lane assignee; MERGED is a finished status, rule-lists.json:31). Nothing was built on this card, so the right status is DROPPED, as for the six dead engine cards today. The operator's close (RR-1023) and the two carried pieces on task-132 and task-276 stand unchanged.
 <!-- SECTION:NOTES:END -->
