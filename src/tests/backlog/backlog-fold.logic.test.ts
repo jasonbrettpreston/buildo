@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { spawn } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { backlog, makeProject, mk, ROOT, run, tmp } from './helpers';
+import { backlog, backlogBin, makeProject, mk, ROOT, run, tmp } from './helpers';
 
 const ID = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
 const SCRIPT = path.join(ROOT, 'scripts/analysis/backlog-fold.mjs');
@@ -1236,4 +1236,160 @@ describe('task-528 B: laneStage reads the latest grounder file', () => {
     at('GROUNDER-2.md', 3000);
     expect(m.laneStage(arg).stage).toBe('grounded');
   });
+});
+
+// task-528 commit 5 (PLAN-528-v3 sections 4 E1 and 5; Spec 137 7.7): after a run, outside the fold lock, a refresh step runs plan-prep refresh for each waiting card whose launch gate refuses
+// and writes ~/Buildo-scratch/backlog-pilot/BOARD-STATUS-FOLD.txt. The waiting cards carry real plan evidence (the task-375 writer docs/reports/reviews/task-375/plant-evidence.mjs, as the
+// backlog-lane fixture does), on the fold board with a milestone and the path map the repo table reads. refreshBin is the test-only seam of foldNext and refreshWaiting (unset: rule-lists.mjs).
+describe('task-528 E1: the refresh step after a fold and the board status file', () => {
+  const Q = 'the quote the waiting plan grounder cited here';
+  const SRCQ = (pre: string[] = [], quote = Q) => [...pre, 'export const a = 1;', `export const q = "${quote}";`, ''].join('\n');
+  const statusFile = (b: B) => path.join(b.base, 'Buildo-scratch/backlog-pilot/BOARD-STATUS-FOLD.txt');
+  const statusText = (b: B) => (fs.existsSync(statusFile(b)) ? fs.readFileSync(statusFile(b), 'utf8') : '');
+  const next = (b: B, extra: string[] = []) => run('node', [SCRIPT, '--next', '--board', b.board, ...extra], { env: b.env });
+  const SEATS: Record<string, string> = { int: 'integration', rea: 'reality-check', reg: 'regression' };
+  const WAIT = new Map<string, { dir: string; w: string }>();
+  /** a fold board holding one waiting card (LATER) whose plan review passes the launch gate; int#1 cites src/q.ts:2 at the ground commit */
+  const waiting = (type: 'fix' | 'build' = 'fix'): B & { w: string } => {
+    let t = WAIT.get(type);
+    if (!t) {
+      const b0 = makeBoard();
+      write(b0.board, 'backlog/milestones/m-0 - foundations.md', '---\nid: m-0\ntitle: "Increment 1·A Foundations [F]"\n---\n\n## Description\n\nx\n');
+      write(b0.board, 'mcbylaws/protected-paths.json', fs.readFileSync(path.join(ROOT, 'mcbylaws/protected-paths.json'), 'utf8'));
+      write(b0.board, 'src/q.ts', SRCQ());
+      const w = mk(b0.board, 'Wait for me', ['-d', 'Waiting card.\n\nFiles: scripts/analysis/thing.mjs', '--type', type, '--ac', 'x', '-m', 'm-0']);
+      G(b0.board, 'add', '-A'); G(b0.board, 'commit', '-q', '-m', 'waiting card');
+      const pe = run('node', [path.join(ROOT, 'docs/reports/reviews/task-375/plant-evidence.mjs'), b0.board, w, 'mcwait', ROOT, backlogBin()], { env: ID });
+      expect(pe.status, pe.stdout + pe.stderr).toBe(0);
+      const gp = path.join(b0.board, `docs/reports/reviews/${w}/GROUNDER-PLAN.md`);
+      const g = fs.readFileSync(gp, 'utf8').replace(/^(int|rea|reg)#1 REJECTED docs\/a\.md:1 "a small note that changes nothing" (.*)$/gm, (_m, ab: string, why: string) => `${ab}#1 REJECTED docs/reports/reviews/${w}/seat-${SEATS[ab]}-1.md:2 "${ab}#1 LOW: a small note" ${why}`)
+        .replace(/^int#1 REJECTED \S+ "[^"]*"/m, `int#1 REJECTED src/q.ts:2 "${Q}"`);
+      fs.writeFileSync(gp, g); G(b0.board, 'add', '-A'); G(b0.board, 'commit', '-q', '-m', 'seat quotes');
+      t = { dir: b0.board, w }; WAIT.set(type, t);
+    }
+    const b = makeBoard();
+    fs.rmSync(b.board, { recursive: true, force: true }); fs.cpSync(t.dir, b.board, { recursive: true, verbatimSymlinks: true });
+    return { ...b, w: t.w };
+  };
+  /** a waiting card with only a grounder file at HEAD (its gate refuses), for the stub child cases */
+  const cheap = (b: B, title: string, header = 'Lane: mcwait\n') => { const t = mk(b.board, title, ['-d', 'Files: src/y.ts', '--type', 'fix']); write(b.board, `docs/reports/reviews/${t}/GROUNDER-PLAN.md`, `Grounder: Fir\n${header}`); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', title); return t; };
+  type FN = (a: { board: string; dry?: boolean; childMaxMs?: { child: number; commit: number }; signals?: { signal: string | null }; refreshBin?: string }) => Promise<number>;
+  type RW = (a: { board: string; signals?: { signal: string | null }; childMaxMs?: { child: number; commit: number }; refreshBin?: string }) => Promise<{ lines: string[] }>;
+  const inProc = async <T,>(b: B, fn: (m: { foldNext: FN; refreshWaiting: RW }) => Promise<T>): Promise<T> => {
+    const m = await import(SCRIPT) as { foldNext: FN; refreshWaiting: RW };
+    const keep = { HOME: process.env.HOME, FLAGS: process.env.FLAGS, STUB_LOG: process.env.STUB_LOG };
+    Object.assign(process.env, { HOME: b.base, FLAGS: b.flags, STUB_LOG: b.env.STUB_LOG });
+    try { return await fn(m); } finally { for (const [k, v] of Object.entries(keep)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
+  };
+  const stub = (b: B, body: string) => { const p = path.join(b.base, `stub-${Math.random().toString(36).slice(2)}.mjs`); fs.writeFileSync(p, `import fs from 'node:fs'; import { spawn } from 'node:child_process';\nconst a = process.argv; const task = a[a.indexOf('--task') + 1]; const board = a[a.indexOf('--board') + 1]; void spawn; void board;\n${body}\n`); return p; };
+  const dated = (b: B) => { const f = path.join(b.base, 'Buildo-scratch/folds'); const out: string[] = []; if (!fs.existsSync(f)) return out; for (const d of fs.readdirSync(f).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x))) for (const n of fs.readdirSync(path.join(f, d))) out.push(fs.readFileSync(path.join(f, d, n), 'utf8')); return out; };
+  const line = (b: B, id: string) => statusText(b).split('\n').find((l) => l.startsWith(`${id} `)) ?? '';
+
+  it('FQ-RF: a landing that moves a waiting card\'s cited line ends with REFRESH-PLAN-1.md committed after the merge, both station lines printed, "gate ok refresh: committed" in the status file, exit 0', () => {
+    const b = waiting(); const l = take(b, b.task, 't1'); work(l, { 'src/q.ts': SRCQ(['// a line the lane added', '// another line the lane added']) }); close(l);
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(G(b.board, 'show', '--name-only', '--format=%s', 'HEAD').stdout).toContain(`docs/reports/reviews/${b.w}/REFRESH-PLAN-1.md`);
+    const merge = G(b.board, 'rev-parse', 'HEAD^').stdout.trim();
+    expect(parents(b.board, merge)[1]).toBe(headOf(l.wt));
+    expect(r.stdout).toContain(`station owed on ${merge}`);
+    expect(r.stdout).toContain(`board head after refresh ${headOf(b.board)}`);
+    const s = statusText(b).split('\n');
+    expect(s[0]).toMatch(new RegExp(`^board ${merge} at \\d{4}-\\d{2}-\\d{2}T\\S+ push \\S`));
+    expect(s[1]).toBe(`head after refresh ${headOf(b.board)}`);
+    expect(line(b, b.w)).toMatch(/^task-\d+ mcwait gate ok refresh: committed [0-9a-f]{7,}/);
+    expect(stateOf(b).status).toBe('');
+    expect(fs.existsSync(path.join(b.board, '.git/backlog-fold.lock'))).toBe(false);
+  }, 180000);
+  it('FQ-RF (gone quote, --lane): the lane changed the cited quote: "refresh: owed: int#1", nothing committed by the refresh, exit 0', () => {
+    const b = waiting(); const l = take(b, b.task, 't1'); work(l, { 'src/q.ts': SRCQ([], 'a text that replaced the cited quote') }); close(l);
+    const r = fold(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(parents(b.board)[1]).toBe(headOf(l.wt));
+    expect(line(b, b.w)).toMatch(/ refused \d+: .* refresh: owed: int#1$/);
+    expect(r.stdout).not.toContain('board head after refresh');
+  }, 180000);
+  it('FQ-RF2: an index lock refuses the child; a later tick with nothing landed and an unchanged head retries and commits', async () => {
+    const b = waiting();
+    write(b.board, 'src/q.ts', SRCQ(['// a line a fold added'])); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'a fold');
+    fs.writeFileSync(path.join(b.board, '.git/index.lock'), '');
+    const res = await inProc(b, (m) => m.refreshWaiting({ board: b.board }));
+    expect(res.lines.find((x) => x.startsWith(`${b.w} `))).toMatch(/refresh: refused: .*index\.lock/);
+    fs.rmSync(path.join(b.board, '.git/index.lock'));
+    const h = headOf(b.board);
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(G(b.board, 'rev-parse', 'HEAD^').stdout.trim()).toBe(h);
+    expect(line(b, b.w)).toMatch(/ mcwait gate ok refresh: committed /);
+  }, 180000);
+  it('FQ-RF3: a stub child sleeps past a small bound: its process group is killed, the line says "timed out after", and exit 0', async () => {
+    const b = makeBoard(); const t = cheap(b, 'Slow');
+    const pidFile = path.join(b.base, 'grandchild.pid');
+    const bin = stub(b, `const c = spawn('sleep', ['30'], { stdio: 'ignore' }); fs.writeFileSync(${JSON.stringify(pidFile)}, String(c.pid)); setTimeout(() => {}, 30000);`);
+    const code = await inProc(b, (m) => m.foldNext({ board: b.board, childMaxMs: { child: 60000, commit: 1500 }, refreshBin: bin }));
+    expect(code).toBe(0);
+    expect(line(b, t)).toMatch(/refresh: timed out after 1500 ms$/);
+    const pid = Number(fs.readFileSync(pidFile, 'utf8'));
+    await new Promise((res) => setTimeout(res, 300));
+    expect(() => process.kill(pid, 0)).toThrow();
+  }, 60000);
+  it('FQ-RF4: SIGTERM during a child: no further child is started, and the running one finishes', async () => {
+    const b = makeBoard(); const t1 = cheap(b, 'One'); const t2 = cheap(b, 'Two');
+    const log = path.join(b.base, 'stub-calls'); fs.mkdirSync(log);
+    const bin = stub(b, `fs.writeFileSync(${JSON.stringify(log)} + '/started-' + task, ''); setTimeout(() => fs.writeFileSync(${JSON.stringify(log)} + '/done-' + task, ''), 1500);`);
+    const signals = { signal: null as string | null };
+    const code = await inProc(b, async (m) => {
+      const p = m.foldNext({ board: b.board, signals, refreshBin: bin });
+      const iv = setInterval(() => { if (fs.readdirSync(log).some((n) => n.startsWith('started-'))) { signals.signal = 'SIGTERM'; clearInterval(iv); } }, 20);
+      try { return await p; } finally { clearInterval(iv); }
+    });
+    expect(code).toBe(0);
+    const seen = fs.readdirSync(log).sort();
+    expect(seen.filter((n) => n.startsWith('started-'))).toHaveLength(1);
+    expect(seen.filter((n) => n.startsWith('done-'))).toHaveLength(1);
+    const other = seen.includes(`started-${t1}`) ? t2 : t1;
+    expect(line(b, other)).toMatch(/refresh: not run: stopped by SIGTERM$/);
+  }, 60000);
+  it('FQ-RF5: the fold lock file is absent while the child runs', async () => {
+    const b = makeBoard(); const l = closedLane(b); cheap(b, 'Lockless');
+    const seen = path.join(b.base, 'lock-seen');
+    const bin = stub(b, `fs.writeFileSync(${JSON.stringify(seen)}, fs.existsSync(board + '/.git/backlog-fold.lock') ? 'present' : 'absent');`);
+    const code = await inProc(b, (m) => m.foldNext({ board: b.board, refreshBin: bin }));
+    expect(code).toBe(0);
+    expect(parents(b.board)[1]).toBe(headOf(l.wt));
+    expect(fs.readFileSync(seen, 'utf8')).toBe('absent');
+  }, 120000);
+  it('FQ-E1a: a card refused after a rule-list fold has its refused line and its owed lens; a card with no review folder has no line', () => {
+    const b = waiting('build'); const plain = mk(b.board, 'No review', ['-d', 'Files: src/y.ts', '--type', 'fix']); G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'plain card');
+    const l = take(b, b.task, 't1'); work(l, { 'docs/specs/00-architecture/plan-protocol.md': `${fs.readFileSync(path.join(b.board, 'docs/specs/00-architecture/plan-protocol.md'), 'utf8')}\nA new rule line the lane added.\n` }); close(l);
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(line(b, b.w)).toMatch(/^task-\d+ mcwait refused \d+: .*plan-protocol.* refresh: owed: lens plan-compliance-plan-protocol$/);
+    expect(line(b, plain)).toBe('');
+    const dayFile = dated(b).find((x) => x.includes(`${b.w} mcwait refused`));
+    expect(dayFile, 'the status lines go in the dated file too').toBeTruthy();
+  }, 180000);
+  it('FQ-E1b: a read error is written as that card\'s line, and the exit is unchanged', () => {
+    const b = makeBoard(); const t = cheap(b, 'No lane', 'no lane header here\n');
+    const r = next(b);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(line(b, t)).toMatch(/read error: .*Lane/);
+  }, 60000);
+  it('FQ-E1c: --dry-run writes no status file and runs no refresh', () => {
+    const b = makeBoard(); cheap(b, 'Dry'); const h = headOf(b.board);
+    const r = next(b, ['--dry-run']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(fs.existsSync(statusFile(b))).toBe(false);
+    expect(headOf(b.board)).toBe(h);
+  }, 60000);
+  it('FQ-E1d: the pilot folder is unwritable: one stderr line, no temp left, the exit unchanged', () => {
+    const b = makeBoard(); cheap(b, 'Unwritable', 'no lane header here\n');
+    const dir = path.dirname(statusFile(b)); fs.mkdirSync(dir, { recursive: true }); fs.chmodSync(dir, 0o555);
+    try {
+      const r = next(b);
+      expect(r.status, r.stdout + r.stderr).toBe(0);
+      expect(r.stderr.trim().split('\n').filter((x) => /status not written: /.test(x))).toHaveLength(1);
+      expect(fs.readdirSync(dir)).toEqual([]);
+    } finally { fs.chmodSync(dir, 0o755); }
+  }, 60000);
 });
