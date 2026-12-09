@@ -1118,18 +1118,18 @@ export const parcelOwnerInputs = pgTable("parcel_owner_inputs", {
 	revertedBy: uuid("reverted_by"),
 }, (table) => [
 	index("idx_parcel_owner_inputs_entered_by").using("btree", table.enteredBy.asc().nullsLast().op("uuid_ops")).where(sql`(entered_by IS NOT NULL)`),
-	index("idx_parcel_owner_inputs_history").using("btree", table.parcelId.asc().nullsLast().op("int4_ops"), table.inputKey.asc().nullsLast().op("text_ops"), table.enteredAt.desc().nullsFirst().op("timestamptz_ops")),
-	uniqueIndex("uq_parcel_owner_inputs_active").using("btree", table.parcelId.asc().nullsLast().op("int4_ops"), table.inputKey.asc().nullsLast().op("text_ops")).where(sql`(status = 'active'::text)`),
-	foreignKey({
-			columns: [table.parcelId],
-			foreignColumns: [parcels.id],
-			name: "parcel_owner_inputs_parcel_id_fkey"
-		}),
+	index("idx_parcel_owner_inputs_history").using("btree", table.parcelId.asc().nullsLast().op("timestamptz_ops"), table.inputKey.asc().nullsLast().op("text_ops"), table.enteredAt.desc().nullsFirst().op("text_ops")),
+	uniqueIndex("uq_parcel_owner_inputs_active").using("btree", table.parcelId.asc().nullsLast().op("int4_ops"), table.inputKey.asc().nullsLast().op("int4_ops")).where(sql`(status = 'active'::text)`),
 	foreignKey({
 			columns: [table.enteredBy],
 			foreignColumns: [users.id],
 			name: "parcel_owner_inputs_entered_by_fkey"
 		}).onDelete("set null"),
+	foreignKey({
+			columns: [table.parcelId],
+			foreignColumns: [parcels.id],
+			name: "parcel_owner_inputs_parcel_id_fkey"
+		}),
 	foreignKey({
 			columns: [table.revertedBy],
 			foreignColumns: [users.id],

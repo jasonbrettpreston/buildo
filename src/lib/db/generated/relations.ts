@@ -473,14 +473,14 @@ export const parcelAbutmentsRelations = relations(parcelAbutments, ({one}) => ({
 
 // task-97 (MB-42, migration 342): hand-written in the introspect form (bd4cfbad8, b8ccecc2a); J6 (task-100) diffs it against npm run db:generate.
 export const parcelOwnerInputsRelations = relations(parcelOwnerInputs, ({one}) => ({
-	parcel: one(parcels, {
-		fields: [parcelOwnerInputs.parcelId],
-		references: [parcels.id]
-	}),
 	usersInAuth_enteredBy: one(usersInAuth, {
 		fields: [parcelOwnerInputs.enteredBy],
 		references: [usersInAuth.id],
 		relationName: "parcelOwnerInputs_enteredBy_usersInAuth_id"
+	}),
+	parcel: one(parcels, {
+		fields: [parcelOwnerInputs.parcelId],
+		references: [parcels.id]
 	}),
 	usersInAuth_revertedBy: one(usersInAuth, {
 		fields: [parcelOwnerInputs.revertedBy],
