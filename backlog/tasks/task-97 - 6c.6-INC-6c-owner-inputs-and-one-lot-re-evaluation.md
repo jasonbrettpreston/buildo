@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine97'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T17:18:00Z'
+updated_date: '2026-12-09T17:30:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -712,6 +712,8 @@ Dated note 2026-12-09 (lane mcengine97 session 8; plan gap found at build, a lan
 2026-12-09 station (lane mcengine97): STATION PASS on 2f4c18cb3 (the round 1 fix G 15af5a2b7 and the grounder and triage records; run 2f4c18cb3; mcbylaws-gate, step-validate, spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0); STATION.pass in the lane folder now holds that pass file (it replaces the pass of 282a58d58). Round 2 of all four parts follows.
 
 2026-12-09 output review round 2 inputs (lane mcengine97): after STATION PASS on 2f4c18cb3 (recorded de0a422dd), the whole-range diff (check-lane-close.mjs --review-diff task-97: 425,896 characters, 73 files) went through lens-input at --max 170000 (RR-1021) as four parts under the round 1 names; the code-review lens ran once per part with --max-chars 170000 --ruling RR-1021, --context docs/reports/reviews/task-97/context-r5.md and the five sections. 11 findings (MED 2, LOW 8, NIT 1) listed in FINDINGS.md; none triaged or folded: a new separate grounder rules first (RR-0359). grounder owed.
+
+2026-12-09 station (lane mcengine97): STATION PASS on d7f35db0f (the round 2 records: the Final Summary round 1 line 46b70f48f and the round 2 grounder and triage d7f35db0f; mcbylaws-gate, step-validate, spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0); STATION.pass in the lane folder now holds that pass file (it replaces the pass of 2f4c18cb3). RR-1024 (operator, 2026-12-09): task-97 closes and folds once the migration 342 rehearsal (task-100 J6) passes; the dev run follows on his typed line; branch wf2/mcengine97 is kept and not rebased.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
