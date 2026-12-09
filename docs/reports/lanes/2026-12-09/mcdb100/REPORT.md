@@ -9,11 +9,11 @@ Folder: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcdb100/MB42-3
 - gen/restore342.sql ca0d2077e453 — guarded: refuses if the table holds a row; DROP TABLE IF EXISTS; ledger DELETE.
 - gen/sizeleg.zsh 0cbea67e1600 — test stack only, step verified only, one rolled-back write of five entries, sizes recorded.
 - gen/schemacmp.zsh 6d73937e7d01 — equal / op_labels_only pass; DIFFERENT exit 1; NOBLOCK exit 3 (never a pass).
-- gen/rehearse.zsh 8b2df827b74f — c1, c2, c3, sizeleg, hooks (introspect, schemacmp, step-validate --staged, gate --ci, T3 alone with count check, T2), r-restore, REHEARSAL.pass last.
+- gen/rehearse.zsh fc074876eb3b — REHEARSAL.pass also carries block_sha256= (both hashes per block), schema_block_cmp= and the raw diff as raw_diff: lines; c1, c2, c3, sizeleg, hooks (introspect, schemacmp, step-validate --staged, gate --ci, T3 alone with count check, T2), r-restore, REHEARSAL.pass last.
 - gen/build342.zsh 36f88e1b7a0a — resolves @PIN@ from the job tree HEAD, @BLOB@ and @SHA@ from its migration; refuses unless the HEAD is on wf2/mcengine97.
 - gen/make-job-tree-342.sh 3ed68d1b8217 — the job-tree command file (make-job-tree-343.sh form, DRY=1, job tree only); refuses while PIN=@PIN@.
-- gen/RUN.md 42cb3a73cd43 — states the G-STOR line, the no-parcels-pipeline-on-dev-during-c2 line, the keep-the-branch line, the re-pin rule.
-- dry/run-dry.zsh d16f6f17e905 — the dry tests, written, NOT RUN.
+- gen/RUN.md f116ce545fc9 — adds the F4 cause (bare BEGIN, no lock_timeout, the parcels FK lock) and the op_labels_only conditions; states the G-STOR line, the no-parcels-pipeline-on-dev-during-c2 line, the keep-the-branch line, the re-pin rule.
+- dry/run-dry.zsh a0e8d496a5c7 — the dry tests, written, NOT RUN; now also: no placeholder left in any built file at the scratch pin (d02a), block hashes printed (d10g), a trailing space is DIFFERENT (d10h), pin a commit and both tree paths absent (d12d), job tree only (d12e).
 
 ## Checks made by the lane
 - zsh -n on the five zsh files and run-dry.zsh: rc 0 each; bash -n on make-job-tree-342.sh: rc 0. No CR byte in any gen/ file.
@@ -22,7 +22,7 @@ Folder: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcdb100/MB42-3
 - No station pass file exists yet for 15af5a2b7 (push-station/pass lists 282a58d58 only): the pin stays @PIN@.
 
 ## UNVERIFIED
-- The grounder file ~/Buildo-scratch/lanes-20261209/plan100/GROUNDER-PLAN-100-handback.txt holds only the coordinator's prompt, not the ruling text; the lane built from the brief and the orchestrator's summary of the conditions.
+- Re-checked 2026-12-09 against the grounder's real ruling (GROUNDER-PLAN-100-handback.txt, Sonnet-Rule-DB529): F3 to F6, the pin rule, the op_labels_only conditions and the job-tree form; three files fixed (schemacmp.zsh, rehearse.zsh, RUN.md) and the dry tests extended.
 - The POST column defaults, FK, PK and index texts are derived (Postgres deparse, the j341 form), not seen live; a miss is re-pinned from the rehearsal log.
 - schemacmp's block extraction and the dry tests were not run (syntax only).
 - The test runner's summary line form used for the T3 count is read from the precedent logs, not from a run of T3.
