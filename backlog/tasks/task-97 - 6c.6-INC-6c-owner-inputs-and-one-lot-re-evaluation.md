@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine97'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T15:27:00Z'
+updated_date: '2026-12-09T16:32:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -702,4 +702,6 @@ Dated note 2026-12-09 (lane mcengine97 session 5; plan corrections as lane corre
 Dated note 2026-12-09 (lane mcengine97 session 7; task-533 step 7, not an operator ruling): the four capture files of the test-stack job MB42-RECAP (PASS 2026-12-09 09:57, ~/Buildo-scratch/dbjobs/MB42-RECAP/teststack/PASS.txt; route ruling Sonnet-Rule-R533A) are declared on the Files line itself and land byte for byte in the build commit: golden post/standalone.json, explained-diffs.json, recapture.json and the witness post/standalone.trace.json of the step. The capture records this card's compute and seed patch and task-188's 46,104 never-captured rows (da969d998, MB-120). The witness catalogue file stays out (RR-0779 item 4).
 
 Dated note 2026-12-09 (lane mcengine97 session 8; plan gap found at build, a lane correction per route ruling Sonnet-Rule-R97G, not an operator ruling; no new operator words): the commit C related run refused one test, P7 of src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts, because the planned edit of the catalogue row reno_fsi_room_m2 (PLAN-97-v4 section 2.5, row 113 of the rows array) is inside the catalogue rows 0 to 139 that P7 hashes (test :317-320). The hash moves 6fc25d7a4f5b -> fcfc46416ca1; no other row, fact, switch or audit entry moves. The file is added to the Files line and PARENT_SHA is re-pinned as a named re-pin in the same commit C, in the form of 8bc532fef. The file is not an input of the loop record or of the MB42-RECAP capture. No code, seed or golden path changes.
+
+2026-12-09 station (lane mcengine97): STATION PASS on the work commit 282a58d58 (commit E, on the board merge 05d5e8dfb and commit C 0397d6e7b; run 282a58d58-20261209-111949; mcbylaws-gate, step-validate, spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0); the pass file is copied into the lane folder as STATION.pass, with red.out (the refused commit C attempt of session 4, typecheck stop).
 <!-- SECTION:NOTES:END -->
