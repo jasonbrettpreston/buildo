@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm/relations";
-import { usersInAuth, mediaAssets, adminBackupCodes, usageEvents, trackedProjects, trades, tradeMappingRules, permits, permitParcels, parcels, productGroups, leadProducts, neighbourhoods, neighbourhoodStoreyNorms, costEstimates, bylawResolutionLots, permitTrades, neighbourhoodBuildNorms, adminAuditLog, entities, wsibRegistry, userProfiles, profiles, notifications, archetypeCostRates, parcelCostLines, adminWatchlist, notificationDispatches, permitHistory, syncRuns, entityProjects, leadViews, deviceTokens, subscribeNonces, entityContacts, buildingFootprints, parcelBuildings, leadTrades, permitPhaseTransitions, addressPoints, parcelAddressPoints, tradeProducts, suppliers, supplierTrades, supplierProducts, universalStreamCatalog, universalStreamTradeSignals, leadViewEvents, userTrackedLots, leadParcels, permitProducts, entitlements, parcelAbutments } from "./schema";
+import { usersInAuth, mediaAssets, parcelOwnerInputs, adminBackupCodes, usageEvents, trackedProjects, trades, tradeMappingRules, permits, permitParcels, parcels, productGroups, leadProducts, neighbourhoods, neighbourhoodStoreyNorms, costEstimates, bylawResolutionLots, permitTrades, neighbourhoodBuildNorms, adminAuditLog, entities, wsibRegistry, userProfiles, profiles, notifications, archetypeCostRates, parcelCostLines, adminWatchlist, notificationDispatches, permitHistory, syncRuns, entityProjects, leadViews, deviceTokens, subscribeNonces, entityContacts, buildingFootprints, parcelBuildings, leadTrades, permitPhaseTransitions, addressPoints, parcelAddressPoints, tradeProducts, suppliers, supplierTrades, supplierProducts, universalStreamCatalog, universalStreamTradeSignals, leadViewEvents, userTrackedLots, leadParcels, permitProducts, entitlements, parcelAbutments } from "./schema";
 
 export const adminBackupCodesRelations = relations(adminBackupCodes, ({one}) => ({
 	usersInAuth: one(usersInAuth, {
@@ -45,6 +45,12 @@ export const usersInAuthRelations = relations(usersInAuth, ({many}) => ({
 	leadViewEvents: many(leadViewEvents),
 	userTrackedLots: many(userTrackedLots),
 	entitlements: many(entitlements),
+	parcelOwnerInputs_enteredBy: many(parcelOwnerInputs, {
+		relationName: "parcelOwnerInputs_enteredBy_usersInAuth_id"
+	}),
+	parcelOwnerInputs_revertedBy: many(parcelOwnerInputs, {
+		relationName: "parcelOwnerInputs_revertedBy_usersInAuth_id"
+	}),
 	usageEvents: many(usageEvents),
 	mediaAssets: many(mediaAssets),
 }));
@@ -105,6 +111,7 @@ export const parcelsRelations = relations(parcels, ({many}) => ({
 	parcelAddressPoints: many(parcelAddressPoints),
 	userTrackedLots: many(userTrackedLots),
 	leadParcels: many(leadParcels),
+	parcelOwnerInputs: many(parcelOwnerInputs),
 	parcelAbutments_neighbourId: many(parcelAbutments, {
 		relationName: "parcelAbutments_neighbourId_parcels_id"
 	}),
@@ -461,5 +468,23 @@ export const parcelAbutmentsRelations = relations(parcelAbutments, ({one}) => ({
 		fields: [parcelAbutments.parcelId],
 		references: [parcels.id],
 		relationName: "parcelAbutments_parcelId_parcels_id"
+	}),
+}));
+
+// task-97 (MB-42, migration 342): hand-written in the introspect form (bd4cfbad8, b8ccecc2a); J6 (task-100) diffs it against npm run db:generate.
+export const parcelOwnerInputsRelations = relations(parcelOwnerInputs, ({one}) => ({
+	usersInAuth_enteredBy: one(usersInAuth, {
+		fields: [parcelOwnerInputs.enteredBy],
+		references: [usersInAuth.id],
+		relationName: "parcelOwnerInputs_enteredBy_usersInAuth_id"
+	}),
+	parcel: one(parcels, {
+		fields: [parcelOwnerInputs.parcelId],
+		references: [parcels.id]
+	}),
+	usersInAuth_revertedBy: one(usersInAuth, {
+		fields: [parcelOwnerInputs.revertedBy],
+		references: [usersInAuth.id],
+		relationName: "parcelOwnerInputs_revertedBy_usersInAuth_id"
 	}),
 }));

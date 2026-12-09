@@ -252,11 +252,38 @@
     ]
   },
   "renovation": {
-    "$comment": "MB-27 increment 6 (renovations; operator 2026-11-12/13/14 items 1-12, UB-1..10; UB-7 semi seam). `envelope_by_half_lot`: the envelope type a renovation row reads, chosen by the effective half-lot flag; both halves read the detached house today (disclosed); the one reader is `reader` (scripts/lib/compute/maxbld/<reader>). `ids`: the six renovation building types (the ST-4 skip). `words` and `params`: the closed output vocabulary and the rounding of scripts/lib/compute/maxbld/renovation.js, kept here so that file holds no literal (Spec 133 arm L); the words are the McProof key words (examples fixture). `converted_semi_suite_units_floor`: the secondary-suite maximum is not_applicable on a semi half only when the converted house ends with MORE units than this (10.5.20.40(6); pending operator ruling on E10/E11, REAPPROVAL-WALK items 4-5). Never a by-law number: those arrive as Layer 2 cells and logic_variables settings.",
+    "$comment": "MB-27 increment 6 (renovations; operator 2026-11-12/13/14 items 1-12, UB-1..10; UB-7 semi seam). `envelope_by_half_lot`: the envelope type a renovation row reads, chosen by the effective half-lot flag; both halves read the detached house today (disclosed); the one reader is `reader` (scripts/lib/compute/maxbld/<reader>). `ids`: the six renovation building types (the ST-4 skip). `words` and `params`: the closed output vocabulary and the rounding of scripts/lib/compute/maxbld/renovation.js, kept here so that file holds no literal (Spec 133 arm L); the words are the McProof key words (examples fixture). `converted_semi_suite_units_floor`: the secondary-suite maximum is not_applicable on a semi half only when the converted house ends with MORE units than this (10.5.20.40(6); pending operator ruling on E10/E11, REAPPROVAL-WALK items 4-5). Never a by-law number: those arrive as Layer 2 cells and logic_variables settings. task-97 (MB-42, INC-6c): `envelope_rows` names the fields of the envelope type's stored rows the one-lot run reads for F, G and S; `units_row` names the row the units cap is read from, the detached houseplex units_max (the key's exporter row, ANSWER-KEY:57, oracle ruling O97C); `facts` names the catalogue fact each renovationInputs value fills. `cell_reads` (oracle ruling O97D): the Layer 2 cells a renovation type reads from another class, target -> {class, structure}, applied by one generic reader (renovation.js withCellReads); the 45 pct cell of 150.10.40.40(1) is stored on the suite class, and the renovation interior row reads it from there (BUILD-PLAN:64, ANSWER-KEY:170, DECISIONS-v2:417).",
     "envelope_by_half_lot": {
       "false": "detached_house",
       "true": "detached_house",
       "reader": "renovation.js"
+    },
+    "envelope_rows": {
+      "F_m2": "footprint_max_m2",
+      "G_m2": "gfa_max_m2",
+      "S_storeys": "storeys_max"
+    },
+    "units_row": {
+      "type": "detached_houseplex",
+      "field": "units_max"
+    },
+    "cell_reads": {
+      "suite_interior_share_pct": {
+        "class": "house_with_secondary_suite",
+        "structure": "principal"
+      }
+    },
+    "facts": {
+      "footprint": "ex_footprint_m2",
+      "storeys": "ex_storeys",
+      "has_basement": "ex_has_basement",
+      "basement_unfinished": "ex_basement_unfinished",
+      "zone_r": "ex_zone_r",
+      "relief": "reno_relief",
+      "F_m2": "env_footprint_m2",
+      "G_m2": "env_gfa_m2",
+      "S_storeys": "env_storeys",
+      "units_max": "env_units_max"
     },
     "ids": [
       "renovation_addition",
@@ -306,6 +333,9 @@
       "lawful": {
         "yes": "yes",
         "no": "no"
+      },
+      "switch_state": {
+        "off": "off"
       },
     "flag": {
         "needs_user_input": "needs_user_input",

@@ -6,7 +6,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(12);
 
 -- ── §11 guard: every public table has RLS enabled ─────────────────────────
 -- Definitional, not enumerated: any future table that lands without
@@ -51,6 +51,12 @@ grant select on parcel_report_records to authenticated;
 insert into parcel_report_records (parcel_pk, option_key, layer2_table_version, layer2_evaluator_version, settings_sha, catalogue_sha, switchboard_sha,
                                    building_types_sha, shape_sha, fields, content_sha)
   select id, 'detached_house', 'T1', 'E1', 's', 'c', 'w', 'b', 'h', '[]'::jsonb, 'x' from parcels where parcel_id = 'MF51-RLS-A';
+-- MB-42 (task-97, migration 342; Spec 114 §2 dated note 2026-12-09): parcel_owner_inputs is Class B (RLS on, no policy, the anon and authenticated
+-- grants revoked, D-86), as parcel_report_records. The grant below is this suite's own (the parcel_user_inputs form), so the zero-rows read further down
+-- comes from RLS and not from a missing grant; one owner row on the same lot, so the read returns 0 because the table is default-deny and not empty.
+grant select on parcel_owner_inputs to authenticated;
+insert into parcel_owner_inputs (parcel_id, input_key, value_num)
+  select id, 'footprint_m2', 72.68 from parcels where parcel_id = 'MF51-RLS-A';
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000aa', true);
@@ -83,6 +89,11 @@ select results_eq(
   ARRAY[0::bigint],
   'negative: authenticated reads zero rows from parcel_report_records (ST.P1, Class B)'
 );
+select results_eq(
+  $$select count(*) from parcel_owner_inputs$$,
+  ARRAY[0::bigint],
+  'negative: authenticated reads zero rows from parcel_owner_inputs (MB-42, Class B)'
+);
 reset role;
 
 -- MF-19: parcel_user_inputs carries no policy (Class B: RLS on, zero policies; the server owner connection is the only path).
@@ -101,6 +112,12 @@ select is_empty(
 select is_empty(
   $select policyname::text from pg_policies where tablename = 'parcel_report_records' and schemaname = 'public'$,
   'parcel_report_records has no RLS policy (ST.P1, Class B)'
+);
+
+-- MB-42: parcel_owner_inputs carries no policy (Class B: RLS on, zero policies; the server owner connection is the only path).
+select is_empty(
+  $$select policyname::text from pg_policies where tablename = 'parcel_owner_inputs' and schemaname = 'public'$$,
+  'parcel_owner_inputs has no RLS policy (MB-42, Class B)'
 );
 
 select * from finish();

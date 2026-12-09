@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+Size bound: 180000 (RR-1029)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T18:53:49.694Z file_sha256=d7be3ae881d94eda35ab11b6c4b2b5c0de1768343d0dcfdd373cd059f091a575 prompt_sha256=76d011586333b0f0b130ad31a1e1362e67112a8b138efe3c7b494a8a803abe3f
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcengine97/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 13124 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 26902 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 40778 chars, answer 0 chars, 45s
+DEFER severity=LOW — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json "Run 1 inserted 46,104 rows (the committed POST's run 1 inserted 7,684, the four keys a lot of MB-119)." — the 7,684 baseline rows are credited to MB-119, but the baseline text this diff removes attributes those four keys to task-130/MB-117 (7441fe00f, "folded before the base a8e422cdb and never captured until now"), so the provenance now reads as if MB-119 introduced them — restore the task-130/MB-117 attribution so the captured-first-time origin is not lost.
+
+VERDICT: PASS on code correctness
+
+The artifact is internally consistent: 851003 - 804899 = 46104 = 24 keys x 1921 lots = 15 + 9 rows, records_updated 804899 plus records_new 46104 = rows_emitted/rows_written 851003, and the 10 diff entries match the source line's "10 differences, 10 keys." The content_hash move (84f5df82... to a661c516...) is coherent with 46,104 added rows plus 804,899 restamped rows. I found no wrong branch/variable, no swallowed error, no unhandled path, no dead or duplicate entry within this file.
+
+---
+⏱  55636ms (55.6s)
+📊 Tokens — total: 66069, input: 52025, output: 14044, reasoning: 13742

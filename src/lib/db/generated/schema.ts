@@ -1102,6 +1102,50 @@ export const mediaAssets = pgTable("media_assets", {
 	check("media_assets_rule_report_only", sql`(kind = 'report_image'::text) OR (rule IS NULL)`),
 ]);
 
+// task-97 (MB-42, migration 342, PLAN-97-v4 section 5): hand-written in the introspect form of the 335 and 341 blocks (bd4cfbad8, b8ccecc2a); the lane runs no
+// database. J6 (task-100) runs npm run db:generate on the test stack and diffs this block (a mismatch is a fix commit on the lane before the close).
+export const parcelOwnerInputs = pgTable("parcel_owner_inputs", {
+	id: bigserial({ mode: "bigint" }).primaryKey().notNull(),
+	parcelId: integer("parcel_id").notNull(),
+	inputKey: text("input_key").notNull(),
+	valueNum: numeric("value_num", { precision: 12, scale:  2 }),
+	valueWord: text("value_word"),
+	source: text().default('user').notNull(),
+	enteredAt: timestamp("entered_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	enteredBy: uuid("entered_by"),
+	status: text().default('active').notNull(),
+	revertedAt: timestamp("reverted_at", { withTimezone: true, mode: 'string' }),
+	revertedBy: uuid("reverted_by"),
+}, (table) => [
+	index("idx_parcel_owner_inputs_entered_by").using("btree", table.enteredBy.asc().nullsLast().op("uuid_ops")).where(sql`(entered_by IS NOT NULL)`),
+	index("idx_parcel_owner_inputs_history").using("btree", table.parcelId.asc().nullsLast().op("timestamptz_ops"), table.inputKey.asc().nullsLast().op("text_ops"), table.enteredAt.desc().nullsFirst().op("text_ops")),
+	uniqueIndex("uq_parcel_owner_inputs_active").using("btree", table.parcelId.asc().nullsLast().op("int4_ops"), table.inputKey.asc().nullsLast().op("int4_ops")).where(sql`(status = 'active'::text)`),
+	foreignKey({
+			columns: [table.enteredBy],
+			foreignColumns: [users.id],
+			name: "parcel_owner_inputs_entered_by_fkey"
+		}).onDelete("set null"),
+	foreignKey({
+			columns: [table.parcelId],
+			foreignColumns: [parcels.id],
+			name: "parcel_owner_inputs_parcel_id_fkey"
+		}),
+	foreignKey({
+			columns: [table.revertedBy],
+			foreignColumns: [users.id],
+			name: "parcel_owner_inputs_reverted_by_fkey"
+		}).onDelete("set null"),
+	check("chk_parcel_owner_inputs_basement", sql`(input_key <> 'basement'::text) OR ((value_word IS NOT NULL) AND (value_word = ANY (ARRAY['none'::text, 'unfinished'::text, 'finished'::text])) AND (value_num IS NULL))`),
+	check("chk_parcel_owner_inputs_empty_lot", sql`(input_key <> 'empty_lot'::text) OR ((value_word IS NOT NULL) AND (value_word = ANY (ARRAY['yes'::text, 'no'::text])) AND (value_num IS NULL))`),
+	check("chk_parcel_owner_inputs_footprint_m2", sql`(input_key <> 'footprint_m2'::text) OR ((value_num IS NOT NULL) AND (value_num > (0)::numeric) AND (value_word IS NULL))`),
+	check("chk_parcel_owner_inputs_key", sql`input_key = ANY (ARRAY['footprint_m2'::text, 'storeys'::text, 'basement'::text, 'empty_lot'::text, 'lawfully_existing_status'::text])`),
+	check("chk_parcel_owner_inputs_lawfully_existing_status", sql`(input_key <> 'lawfully_existing_status'::text) OR ((value_word IS NOT NULL) AND (value_word = ANY (ARRAY['yes'::text, 'no'::text])) AND (value_num IS NULL))`),
+	check("chk_parcel_owner_inputs_reverted", sql`(status = 'reverted'::text) = (reverted_at IS NOT NULL)`),
+	check("chk_parcel_owner_inputs_source", sql`source = 'user'::text`),
+	check("chk_parcel_owner_inputs_status", sql`status = ANY (ARRAY['active'::text, 'reverted'::text])`),
+	check("chk_parcel_owner_inputs_storeys", sql`(input_key <> 'storeys'::text) OR ((value_num IS NOT NULL) AND (value_num > (0)::numeric) AND ((value_num * (2)::numeric) = trunc((value_num * (2)::numeric))) AND (value_word IS NULL))`),
+]);
+
 export const parcelsCohortBak20261019T1212Z = pgTable("parcels_cohort_bak_20261019t1212z", {
 	id: integer().primaryKey().notNull(),
 	ravineDatasetVersionWhenEnriched: text("ravine_dataset_version_when_enriched"),

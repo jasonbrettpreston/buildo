@@ -28,7 +28,7 @@ import { projectStoredPage, recordMoved, RECORD_FIELDS, RECORD_SHAPE_SHA, RECORD
 import { recordStampsOf, recordStoredRows, type RecordRow } from '@/lib/report-projection/read-stored';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
-import { makeLotStamp, makeRecordEntry, makeReportRecordRow, makeStoredScenarioRow } from './factories';
+import { makeLotStamp, makeRecordEntry, makeRecordInputs, makeReportRecordRow, makeStoredScenarioRow } from './factories';
 
 const CUR: RecordCheck['current'] = { settings_sha: 'S-CUR', building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA, input_stamp: null };
 const STAMP = makeLotStamp(); // table_version T1, evaluator_version E1
@@ -87,7 +87,7 @@ describe('P2 the pending record (pure)', () => {
     coreRow('detached_house', 'trace_only_field_x', 'computed', 1), coreRow('detached_houseplex', 'permitted', 'permitted', null),
     coreRow('detached_houseplex', 'unit_count', 'computed', 4), coreRow('garden_suite_rear', 'permitted', 'permitted', null),
   ];
-  const lot = (rows: StoredRow[] = ROWS(), stamp = STAMP): ComputedLot => ({ response: { page: 'v21' }, parcel_pk: 7, stamp, rows, inputs: { read_at: '2026-11-29T12:00:00.000Z', input_stamp: null } });
+  const lot = (rows: StoredRow[] = ROWS(), stamp = STAMP): ComputedLot => ({ response: { page: 'v21' }, parcel_pk: 7, stamp, rows, inputs: makeRecordInputs({ read_at: '2026-11-29T12:00:00.000Z' }) });
   it('one option per drawn type with a stored entry, in page order; only permitted and the bound fields; the stamp and the compute start', () => {
     const p = buildPendingRecord(lot());
     expect(p?.parcel_pk).toBe(7);
@@ -147,7 +147,7 @@ describe('P4 task-501 A1: readOrComputeLot passes the compute phases on, and onl
     parcel_pk: 7,
   });
   const computed: ComputedLot = {
-    response: { page: 'v21' }, parcel_pk: 7, stamp: STAMP, rows: [makeStoredScenarioRow()], inputs: { read_at: '2026-12-04T12:00:00.000Z', input_stamp: null }, phases: PHASES,
+    response: { page: 'v21' }, parcel_pk: 7, stamp: STAMP, rows: [makeStoredScenarioRow()], inputs: makeRecordInputs({ read_at: '2026-12-04T12:00:00.000Z' }), phases: PHASES,
   };
   it('a computed page: source computed and phases are computeLot\'s own', async () => {
     live.on = true;

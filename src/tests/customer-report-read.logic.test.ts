@@ -81,7 +81,7 @@ import { GET } from '@/app/api/parcels/lookup/route';
 import { projectStoredPage, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
 import { selectNeighbours, type NeighbourFamily, type NeighbourPermit, type NeighbourVariance } from '@/lib/report-projection/neighbours';
 import NEIGHBOURS_CONTRACT from '../../scripts/surfaces/_schema/coa-neighbours-contract.json';
-import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, makeNeighbourRow, makeNeighbourSettingRows, makeCoaNoticeVariance, makeCoaNeighbourPermit, neighboursPoolAnswer, NO_NEIGHBOUR_SETTINGS, type NeighboursWorld, type StoredParcelRow } from './factories';
+import { makeStoredScenarioRow, makeRecordInputs, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, makeNeighbourRow, makeNeighbourSettingRows, makeCoaNoticeVariance, makeCoaNeighbourPermit, neighboursPoolAnswer, NO_NEIGHBOUR_SETTINGS, type NeighboursWorld, type StoredParcelRow } from './factories';
 
 type Json = Record<string, unknown>;
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -611,7 +611,7 @@ describe('T7 the route: the real lookup route over the real read module', () => 
   });
   const COMPUTED = (): ComputedLot => ({
     response: EXPECTED_CURRENT, parcel_pk: 7, stamp: STAMP, rows: ROWS().map((r) => ({ ...r, content_sha: `c-${r.field_id}` })),
-    inputs: { read_at: '2026-11-29T12:00:00.000Z', input_stamp: null },
+    inputs: makeRecordInputs({ read_at: '2026-11-29T12:00:00.000Z' }),
   });
   it('a stale lot computes and stores (LOAD.1, ST.P1): 200, the page is the mobile view of the computed response, the record is written after the meter', async () => {
     use({ ...CURRENT_LOT, rows: ROWS({ catalogue_sha: OLD_SHA }) });

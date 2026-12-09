@@ -410,7 +410,8 @@ const LOST: Record<string, string> = {
   settings: 'A catalogue setting changed after these numbers were computed: the newer setting values are not in them.',
   building_types: 'The building types changed after these numbers were computed: newer building-type rows are not in them.',
   shape: 'The report shows more fields than these numbers were stored for: the newer fields are not in them.',
-  input: 'The owner lot-size entry changed after these numbers were computed: the newer entry is not in them.',
+  // task-97 (PLAN-97-v4 section 2.2): any owner entry (the lot size or the house details) or its revert moves the stamp; prior text: The owner lot-size entry changed ...
+  input: 'The owner entry changed after these numbers were computed: the newer entry is not in them.',
 };
 
 /**

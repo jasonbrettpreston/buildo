@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+Size bound: 180000 (RR-1029)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T18:53:49.664Z file_sha256=a1d8567eb1bc44e22ca8a00aa18cd9923805d2a816c6c90a480c900263285ca2 prompt_sha256=7c8001de2cad7425e9df90687ba50d27894a486019ab867389138f40026fa38d
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcengine97/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 11884 chars, answer 0 chars, 15s
+DEFER severity=LOW — docs/reports/2026-08-25-pilot1-assert-schema-assessment.md "| 1 | assert_schema | PASS | min_migration=41 <= migrations count=325 |" — the record now asserts a count of 325 for a capture the same section dates "The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06)", and the 325th migration is this card's own, so a measured-at-capture figure is overwritten — confirm AC#15 ("scorecard row 1 reads 325") is meant to cover all 29 per-step docs and not only the aggregate scorecard, and say so in the commit, else revert the per-step rows.
+DEFER severity=LOW — docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md "The generated validation scorecard is appended at capture (H6 runbook step 3) by" — the table edited here is machine-appended at capture, so a hand edit of the count drifts from the next capture or any regeneration — re-emit the row through the append path (or the scorecard generator) and name the path in the commit message.
+DEFER severity=LOW — docs/reference/bylaw-layer2-input.json "\"body_sha256\": \"3a59ad86a5a5b25a191772d5c67b9d7d33a5389edd3001c9f39f9dae01c727f9\"" — table_version moved but body_sha256 and "input_files": 1937 did not, while this card's seed edits (building-types.json cell_reads, layer3-catalogue.json row text) sit inside the hashed set — cannot see the generator, so confirm the body does not embed the changed catalogue and building-types text; if it does, this generated file is stale and the pre-commit --check fails.
+REJECT — docs/reference/bylaw-layer2-input.json "\"evaluator_version\": \"1c29ca3f7e131f077cff6502089324454411a46148bbdc39a2c1f359676d2586\"" — looks like the evaluator hash should have moved alongside the seed change — it is correct to leave it: the $comment scopes evaluator_version to "evaluate.mjs and dsl.mjs", and this card edits scripts/seeds/bylaw, which is table_version's set.
+REJECT — docs/reference/maxbld-amendment-index.json "\"layer2_table_version\": \"bbd437a898a1b373624655ad1662ed92aa7fcbc3d4a26b73be8abc118e8c8624\"" — looks like a duplicated literal that could drift from its source — it matches bylaw-layer2-input.json's new table_version byte for byte, which is exactly what the reader (compute-maxbld-scenarios.js field_citations) needs, and no code reads 324 anywhere in this chunk.
+REJECT — docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md "| 1 | parcels | PASS | min_migration=11 <= migrations count=325 |" — looks like an off-by-one against the neighbouring reports — every other pasted report row moved 324 to 325 with its own min_migration untouched, so the increment is uniform and only the total moved.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  22537ms (22.5s)
+📊 Tokens — total: 26546, input: 21556, output: 4990, reasoning: 4219

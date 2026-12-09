@@ -78,6 +78,9 @@ const use = (batch: Json[], stored: PendingOption[] = []): void => {
     const nb = neighboursPoolAnswer(text, params);
     if (nb) return nb;
     if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-12-04T12:00:00.000Z', input_stamp: null }] };
+    // task-97 (MB-42), dated 2026-12-09: computeLot also reads the lot-size read (readLotSizeRead) inside read_ms; no entry, so the City area stands.
+    // Prior script: without this line.
+    if (/LEFT JOIN parcel_user_inputs u/.test(text)) return { rows: [{ parcel_pk: ROW.id, city_sqm: String(ROW.parcel.lot_size_sqm), city_source: null, entry_id: null, value_sqm: null, entered_at: null }] };
     if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) return { rows: stored };
     if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: [parcelRow(ROW)] };
     if (/FROM bylaw_resolution_units/.test(text)) return { rows: RAW.bylaw_resolution_units };

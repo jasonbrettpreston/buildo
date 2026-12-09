@@ -3,15 +3,15 @@
   "spec": "docs/specs/01-pipeline/122_pipeline_step_optimization.md §5.3",
   "step": "scripts/compute-maxbld-scenarios.js",
   "chain": "none",
-  "git_head": "a8e422cdb13631efe450d2f033df0cf2c2bfe567",
+  "git_head": "6dd806cd0284d9d8eca4bfaa75cef3c0ddb70194",
   "exit_code": 0,
   "signal": null,
   "summary": {
     "records_total": 1921,
-    "records_new": 7684,
-    "records_updated": 797215,
+    "records_new": 46104,
+    "records_updated": 804899,
     "records_meta": {
-      "rows_emitted": 804899,
+      "rows_emitted": 851003,
       "layer2_cell_unparseable": 0,
       "units_floor_refusals": 0,
       "scenarios_computed": 11526,
@@ -46,7 +46,7 @@
           "enrich_heritage",
           "enrich-heritage"
         ],
-        "own_last_completed_at": "2026-12-05T01:03:48.331Z",
+        "own_last_completed_at": "2026-12-07T04:33:52.053Z",
         "upstream_non_completed": 3,
         "upstream_completed_with_changes": 0,
         "upstream_stale_running": 2
@@ -125,7 +125,7 @@
       "terminal": "materialized_incremental",
       "ledger_row": "owned",
       "chain_run_id": null,
-      "code_sha": "a8e422cdb13631efe450d2f033df0cf2c2bfe567",
+      "code_sha": "6dd806cd0284d9d8eca4bfaa75cef3c0ddb70194",
       "pool_errors": 0,
       "checks_passed": "all",
       "checks_failed": 0,
@@ -139,7 +139,7 @@
         "rows": [
           {
             "metric": "rows_written",
-            "value": 804899,
+            "value": 851003,
             "threshold": "viol == 0",
             "status": "INFO",
             "source": "check",
@@ -379,13 +379,13 @@
           },
           {
             "metric": "sys_velocity_rows_sec",
-            "value": 0.52,
+            "value": 0.48,
             "threshold": null,
             "status": "INFO"
           },
           {
             "metric": "sys_duration_ms",
-            "value": 3683634,
+            "value": 4023110,
             "threshold": null,
             "status": "INFO"
           }
@@ -502,19 +502,19 @@
   "ledger_status": [
     "completed"
   ],
-  "stdout": "{\"level\":\"INFO\",\"tag\":\"[compute_maxbld_scenarios]\",\"msg\":\"[compute_maxbld_scenarios] target: compute_maxbld_scenarios (descriptor.database) → database=postgres user=postgres migrations=315 (floor 0)\"}\n{\"level\":\"INFO\",\"tag\":\"[compute_maxbld_scenarios]\",\"msg\":\"materialize gate: RUN (upstream_activity_since_last_run)\"}\nPIPELINE_SUMMARY:{\"records_total\":1921,\"records_new\":7684,\"records_updated\":797215,\"records_meta\":{\"rows_emitted\":804899,\"layer2_cell_unparseable\":0,\"units_floor_refusals\":0,\"scenarios_computed\":11526,\"scenarios_permitted\":11502,\"scenarios_not_permitted\":24,\"scenarios_not_buildable\":38,\"scenarios_not_evaluated\":6,\"gate\":{\"reason\":\"upstream_activity_since_last_run\",\"gated_skip\":false,\"own_slugs\":[\"sources:compute_maxbld_scenarios\",\"compute_maxbld_scenarios\",\"compute-maxbld-scenarios\"],\"upstream_slugs\":[\"sources:resolve_bylaws\",\"resolve_bylaws\",\"resolve-bylaws\",\"sources:link_parcel_abutments\",\"link_parcel_abutments\",\"link-parcel-abutments\",\"sources:parcels\",\"parcels\",\"sources:enrich_parcels\",\"enrich_parcels\",\"enrich-parcels\",\"sources:enrich_centreline\",\"enrich_centreline\",\"enrich-centreline\",\"sources:enrich_heritage\",\"enrich_heritage\",\"enrich-heritage\"],\"own_last_completed_at\":\"2026-12-05T01:03:48.331Z\",\"upstream_non_completed\":3,\"upstream_completed_with_changes\":0,\"upstream_stale_running\":2},\"config\":{\"fya_porch_allowance_m\":1,\"fya_placeholder_street_radius_m\":200,\"fya_placeholder_street_min_n\":3,\"fya_placeholder_zone_radius_m\":500,\"fya_placeholder_zone_min_n\":5,\"fya_placeholder_ring_depth\":2,\"fya_placeholder_ring_min_n\":1,\"fya_est_min_m\":0,\"fya_est_max_m\":30,\"houseplex_circulation_share\":0.1,\"houseplex_unit_min_net_m2\":30,\"houseplex_min_units\":2,\"s1_ceiling_min_m\":2.3,\"s1_floor_assembly_m\":0.212,\"s1_parapet_m\":0.3,\"s2_first_floor_above_grade_m\":0,\"compute_maxbld_scenarios_rafter_span_1_m\":3.89,\"compute_maxbld_scenarios_roof_assembly_depth_1_m\":0.1622,\"compute_maxbld_scenarios_rafter_span_2_m\":5.11,\"compute_maxbld_scenarios_roof_assembly_depth_2_m\":0.2062,\"compute_maxbld_scenarios_rafter_span_3_m\":6.52,\"compute_maxbld_scenarios_roof_assembly_depth_3_m\":0.2572,\"compute_maxbld_scenarios_rafter_span_4_m\":7.66,\"compute_maxbld_scenarios_roof_assembly_depth_4_m\":0.3082,\"compute_maxbld_scenarios_plate_min_dimension_m\":3,\"compute_maxbld_scenarios_suite_gfa_lt_main_margin_sqm\":0.01,\"compute_maxbld_scenarios_min_suite_gfa_m2\":25,\"compute_maxbld_scenarios_min_main_dwelling_gfa_m2\":60,\"compute_maxbld_scenarios_suite_interior_gfa_share\":0.85,\"compute_maxbld_scenarios_reno_basement_livable_share\":1,\"compute_maxbld_scenarios_relief_frontage_max_m\":12.2,\"footprint_shape_factor\":1,\"compute_maxbld_scenarios_population_parcel_ids\":[\"6640\",\"30065\",\"30554\",\"33830\",\"119522\",\"120669\",\"122034\",\"153191\",\"159079\",\"169742\",\"170105\",\"173273\",\"205238\",\"216666\",\"258388\",\"274216\",\"283723\",\"304365\",\"313999\",\"403569\",\"410720\",\"427312\",\"428050\",\"442123\",\"461807\"],\"compute_maxbld_scenarios_bbox_degree_divisor\":78000,\"compute_maxbld_scenarios_batch_size\":500,\"compute_maxbld_scenarios_max_detail_keys\":50,\"resolve_bylaws_population_zone_classes\":[\"R\",\"RD\",\"RS\",\"RT\",\"RM\"]},\"terminal\":\"materialized_incremental\",\"ledger_row\":\"owned\",\"chain_run_id\":null,\"code_sha\":\"a8e422cdb13631efe450d2f033df0cf2c2bfe567\",\"pool_errors\":0,\"checks_passed\":\"all\",\"checks_failed\":0,\"checks_warned\":0,\"errors\":[],\"warnings\":[],\"audit_table\":{\"phase\":0,\"name\":\"Compute Max-Build Scenarios (Layer 3)\",\"verdict\":\"PASS\",\"rows\":[{\"metric\":\"rows_written\",\"value\":804899,\"threshold\":\"viol == 0\",\"status\":\"INFO\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"closure_violations\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"status_outside_closed_set\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"numbers_without_trace\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"flags_missing\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"not_buildable_with_value\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"layer2_cell_unparseable\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"scenario_census\",\"value\":{\"scenarios_computed\":11526,\"scenarios_permitted\":11502,\"scenarios_not_permitted\":24,\"scenarios_not_buildable\":38,\"scenarios_not_evaluated\":6,\"not_permitted_by_clause\":{\"lot_gate:exception_not_authored\":18,\"lot_gate:ambiguous_zone\":6},\"not_permitted_by_clause_truncated\":false,\"not_evaluated_by_reason\":{\"unlimited_in_arithmetic\":6},\"not_evaluated_by_reason_truncated\":false},\"threshold\":\"viol == 0\",\"status\":\"INFO\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"inputs_nonempty\",\"value\":{\"bylaw_resolution_results\":127626970,\"bylaw_resolution_option_results\":19804185,\"bylaw_resolution_lot_stamps\":440093,\"bylaw_resolution_units\":1025,\"bylaw_resolution_texts\":2874,\"parcels\":496536,\"parcel_abutments\":1674346,\"parcel_maxbld_population\":1897},\"threshold\":\"every declared read table non-empty (inputs.expect_nonempty)\",\"status\":\"INFO\"},{\"metric\":\"empty_source_guard\",\"value\":{\"bylaw_resolution_lot_stamps\":440093},\"threshold\":\"guards.empty_source table(s) non-empty\",\"status\":\"INFO\"},{\"metric\":\"vocabulary:parcel_maxbld_scenarios.status\",\"value\":\"within declared values (8 distinct)\",\"threshold\":\"every stored value is a declared vocabulary value (on_unknown: fail)\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_basement_livable_share\",\"value\":\"\\\"compute_maxbld_scenarios_basement_livable_share\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_circulation_share\",\"value\":\"\\\"compute_maxbld_scenarios_circulation_share\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_coxwell_generous_reading\",\"value\":\"\\\"compute_maxbld_scenarios_coxwell_generous_reading\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_depth_search_step_m\",\"value\":\"\\\"compute_maxbld_scenarios_depth_search_step_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_existing_confidence_min\",\"value\":\"\\\"compute_maxbld_scenarios_existing_confidence_min\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_existing_shared_footprint_penalty\",\"value\":\"\\\"compute_maxbld_scenarios_existing_shared_footprint_penalty\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_first_floor_elevation_m\",\"value\":\"\\\"compute_maxbld_scenarios_first_floor_elevation_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_houseplex_min_units\",\"value\":\"\\\"compute_maxbld_scenarios_houseplex_min_units\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lane_buffer_m\",\"value\":\"\\\"compute_maxbld_scenarios_lane_buffer_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_max_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_lot_max_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_min_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_lot_min_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_viability_margin_m\",\"value\":\"\\\"compute_maxbld_scenarios_lot_viability_margin_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_min_dimension_m\",\"value\":\"\\\"compute_maxbld_scenarios_min_dimension_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_not_evaluated_max_pct\",\"value\":\"\\\"compute_maxbld_scenarios_not_evaluated_max_pct\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_roof_assembly_depth_m\",\"value\":\"\\\"compute_maxbld_scenarios_roof_assembly_depth_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_roof_pitch\",\"value\":\"\\\"compute_maxbld_scenarios_roof_pitch\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_storey_height_m\",\"value\":\"\\\"compute_maxbld_scenarios_storey_height_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_suite_gfa_strict_margin_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_suite_gfa_strict_margin_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_suite_weight\",\"value\":\"\\\"compute_maxbld_scenarios_suite_weight\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_triangle_simplify_tol_m\",\"value\":\"\\\"compute_maxbld_scenarios_triangle_simplify_tol_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_trust_high_min_pass_pct\",\"value\":\"\\\"compute_maxbld_scenarios_trust_high_min_pass_pct\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_unit_min_interior_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_unit_min_interior_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"sys_velocity_rows_sec\",\"value\":0.52,\"threshold\":null,\"status\":\"INFO\"},{\"metric\":\"sys_duration_ms\",\"value\":3683634,\"threshold\":null,\"status\":\"INFO\"}]}}}\nPIPELINE_META:{\"reads\":{\"bylaw_resolution_results\":[\"parcel_id\",\"lot_gate\",\"class\",\"structure\",\"target\",\"status\",\"value_kind\",\"value\",\"reason\",\"winner_unit_id\",\"winner_layer\"],\"bylaw_resolution_option_results\":[\"parcel_id\",\"lot_gate\",\"class\",\"structure\",\"target\",\"option\",\"status\",\"value_kind\",\"value\",\"reason\",\"winner_unit_id\",\"winner_layer\"],\"bylaw_resolution_lot_stamps\":[\"parcel_id\",\"lot_gate\",\"permitted\",\"permitted_text_ids\",\"table_version\",\"evaluator_version\"],\"bylaw_resolution_units\":[\"unit_key\",\"unit_id\"],\"bylaw_resolution_texts\":[\"text_key\",\"text\"],\"parcels\":[\"id\",\"parcel_id\",\"lot_size_sqm\",\"frontage_m\",\"depth_m\",\"is_corner_lot\",\"zoning_class\",\"zoning_zn_string\",\"exception_number\",\"zoning_overlays\",\"on_policy_road\",\"is_through_lot\",\"abuts_laneway\",\"zoning_is_ambiguous\",\"in_sixplex_area\",\"is_heritage_designated\",\"primary_frontage_street_name\",\"geom\"],\"parcel_abutments\":[\"parcel_id\",\"neighbour_id\",\"shared_len_m\",\"same_frontage_street\",\"neighbour_residential\",\"bldg_to_subject_m\",\"front_setback_est_m\",\"est_status\"],\"parcel_maxbld_population\":[\"parcel_id\"]},\"writes\":{\"parcel_maxbld_scenarios\":[\"parcel_id\",\"building_type\",\"field_id\",\"increment\",\"status\",\"value\",\"unit\",\"reason\",\"flags\",\"trace\",\"content_sha\",\"switches\",\"catalogue_sha\",\"switchboard_sha\",\"settings_sha\",\"layer2_table_version\",\"computed_at\"]}}\n\n[compute_maxbld_scenarios] completed in 3683.6s\n",
+  "stdout": "{\"level\":\"INFO\",\"tag\":\"[compute_maxbld_scenarios]\",\"msg\":\"[compute_maxbld_scenarios] target: compute_maxbld_scenarios (descriptor.database) → database=postgres user=postgres migrations=315 (floor 0)\"}\n{\"level\":\"INFO\",\"tag\":\"[compute_maxbld_scenarios]\",\"msg\":\"materialize gate: RUN (upstream_activity_since_last_run)\"}\nPIPELINE_SUMMARY:{\"records_total\":1921,\"records_new\":46104,\"records_updated\":804899,\"records_meta\":{\"rows_emitted\":851003,\"layer2_cell_unparseable\":0,\"units_floor_refusals\":0,\"scenarios_computed\":11526,\"scenarios_permitted\":11502,\"scenarios_not_permitted\":24,\"scenarios_not_buildable\":38,\"scenarios_not_evaluated\":6,\"gate\":{\"reason\":\"upstream_activity_since_last_run\",\"gated_skip\":false,\"own_slugs\":[\"sources:compute_maxbld_scenarios\",\"compute_maxbld_scenarios\",\"compute-maxbld-scenarios\"],\"upstream_slugs\":[\"sources:resolve_bylaws\",\"resolve_bylaws\",\"resolve-bylaws\",\"sources:link_parcel_abutments\",\"link_parcel_abutments\",\"link-parcel-abutments\",\"sources:parcels\",\"parcels\",\"sources:enrich_parcels\",\"enrich_parcels\",\"enrich-parcels\",\"sources:enrich_centreline\",\"enrich_centreline\",\"enrich-centreline\",\"sources:enrich_heritage\",\"enrich_heritage\",\"enrich-heritage\"],\"own_last_completed_at\":\"2026-12-07T04:33:52.053Z\",\"upstream_non_completed\":3,\"upstream_completed_with_changes\":0,\"upstream_stale_running\":2},\"config\":{\"fya_porch_allowance_m\":1,\"fya_placeholder_street_radius_m\":200,\"fya_placeholder_street_min_n\":3,\"fya_placeholder_zone_radius_m\":500,\"fya_placeholder_zone_min_n\":5,\"fya_placeholder_ring_depth\":2,\"fya_placeholder_ring_min_n\":1,\"fya_est_min_m\":0,\"fya_est_max_m\":30,\"houseplex_circulation_share\":0.1,\"houseplex_unit_min_net_m2\":30,\"houseplex_min_units\":2,\"s1_ceiling_min_m\":2.3,\"s1_floor_assembly_m\":0.212,\"s1_parapet_m\":0.3,\"s2_first_floor_above_grade_m\":0,\"compute_maxbld_scenarios_rafter_span_1_m\":3.89,\"compute_maxbld_scenarios_roof_assembly_depth_1_m\":0.1622,\"compute_maxbld_scenarios_rafter_span_2_m\":5.11,\"compute_maxbld_scenarios_roof_assembly_depth_2_m\":0.2062,\"compute_maxbld_scenarios_rafter_span_3_m\":6.52,\"compute_maxbld_scenarios_roof_assembly_depth_3_m\":0.2572,\"compute_maxbld_scenarios_rafter_span_4_m\":7.66,\"compute_maxbld_scenarios_roof_assembly_depth_4_m\":0.3082,\"compute_maxbld_scenarios_plate_min_dimension_m\":3,\"compute_maxbld_scenarios_suite_gfa_lt_main_margin_sqm\":0.01,\"compute_maxbld_scenarios_min_suite_gfa_m2\":25,\"compute_maxbld_scenarios_min_main_dwelling_gfa_m2\":60,\"compute_maxbld_scenarios_suite_interior_gfa_share\":0.85,\"compute_maxbld_scenarios_reno_basement_livable_share\":1,\"compute_maxbld_scenarios_relief_frontage_max_m\":12.2,\"footprint_shape_factor\":1,\"compute_maxbld_scenarios_population_parcel_ids\":[\"6640\",\"30065\",\"30554\",\"33830\",\"119522\",\"120669\",\"122034\",\"153191\",\"159079\",\"169742\",\"170105\",\"173273\",\"205238\",\"216666\",\"258388\",\"274216\",\"283723\",\"304365\",\"313999\",\"403569\",\"410720\",\"427312\",\"428050\",\"442123\",\"461807\"],\"compute_maxbld_scenarios_bbox_degree_divisor\":78000,\"compute_maxbld_scenarios_batch_size\":500,\"compute_maxbld_scenarios_max_detail_keys\":50,\"resolve_bylaws_population_zone_classes\":[\"R\",\"RD\",\"RS\",\"RT\",\"RM\"]},\"terminal\":\"materialized_incremental\",\"ledger_row\":\"owned\",\"chain_run_id\":null,\"code_sha\":\"6dd806cd0284d9d8eca4bfaa75cef3c0ddb70194\",\"pool_errors\":0,\"checks_passed\":\"all\",\"checks_failed\":0,\"checks_warned\":0,\"errors\":[],\"warnings\":[],\"audit_table\":{\"phase\":0,\"name\":\"Compute Max-Build Scenarios (Layer 3)\",\"verdict\":\"PASS\",\"rows\":[{\"metric\":\"rows_written\",\"value\":851003,\"threshold\":\"viol == 0\",\"status\":\"INFO\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"closure_violations\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"status_outside_closed_set\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"numbers_without_trace\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"flags_missing\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"not_buildable_with_value\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"layer2_cell_unparseable\",\"value\":0,\"threshold\":\"viol == 0\",\"status\":\"PASS\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"scenario_census\",\"value\":{\"scenarios_computed\":11526,\"scenarios_permitted\":11502,\"scenarios_not_permitted\":24,\"scenarios_not_buildable\":38,\"scenarios_not_evaluated\":6,\"not_permitted_by_clause\":{\"lot_gate:exception_not_authored\":18,\"lot_gate:ambiguous_zone\":6},\"not_permitted_by_clause_truncated\":false,\"not_evaluated_by_reason\":{\"unlimited_in_arithmetic\":6},\"not_evaluated_by_reason_truncated\":false},\"threshold\":\"viol == 0\",\"status\":\"INFO\",\"source\":\"check\",\"observed\":\"after_write\"},{\"metric\":\"inputs_nonempty\",\"value\":{\"bylaw_resolution_results\":127626970,\"bylaw_resolution_option_results\":19804185,\"bylaw_resolution_lot_stamps\":440093,\"bylaw_resolution_units\":1025,\"bylaw_resolution_texts\":2874,\"parcels\":496536,\"parcel_abutments\":1674346,\"parcel_maxbld_population\":1897},\"threshold\":\"every declared read table non-empty (inputs.expect_nonempty)\",\"status\":\"INFO\"},{\"metric\":\"empty_source_guard\",\"value\":{\"bylaw_resolution_lot_stamps\":440093},\"threshold\":\"guards.empty_source table(s) non-empty\",\"status\":\"INFO\"},{\"metric\":\"vocabulary:parcel_maxbld_scenarios.status\",\"value\":\"within declared values (8 distinct)\",\"threshold\":\"every stored value is a declared vocabulary value (on_unknown: fail)\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_basement_livable_share\",\"value\":\"\\\"compute_maxbld_scenarios_basement_livable_share\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_circulation_share\",\"value\":\"\\\"compute_maxbld_scenarios_circulation_share\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_coxwell_generous_reading\",\"value\":\"\\\"compute_maxbld_scenarios_coxwell_generous_reading\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_depth_search_step_m\",\"value\":\"\\\"compute_maxbld_scenarios_depth_search_step_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_existing_confidence_min\",\"value\":\"\\\"compute_maxbld_scenarios_existing_confidence_min\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_existing_shared_footprint_penalty\",\"value\":\"\\\"compute_maxbld_scenarios_existing_shared_footprint_penalty\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_first_floor_elevation_m\",\"value\":\"\\\"compute_maxbld_scenarios_first_floor_elevation_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_houseplex_min_units\",\"value\":\"\\\"compute_maxbld_scenarios_houseplex_min_units\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lane_buffer_m\",\"value\":\"\\\"compute_maxbld_scenarios_lane_buffer_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_max_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_lot_max_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_min_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_lot_min_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_lot_viability_margin_m\",\"value\":\"\\\"compute_maxbld_scenarios_lot_viability_margin_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_min_dimension_m\",\"value\":\"\\\"compute_maxbld_scenarios_min_dimension_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_not_evaluated_max_pct\",\"value\":\"\\\"compute_maxbld_scenarios_not_evaluated_max_pct\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_roof_assembly_depth_m\",\"value\":\"\\\"compute_maxbld_scenarios_roof_assembly_depth_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_roof_pitch\",\"value\":\"\\\"compute_maxbld_scenarios_roof_pitch\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_storey_height_m\",\"value\":\"\\\"compute_maxbld_scenarios_storey_height_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_suite_gfa_strict_margin_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_suite_gfa_strict_margin_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_suite_weight\",\"value\":\"\\\"compute_maxbld_scenarios_suite_weight\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_triangle_simplify_tol_m\",\"value\":\"\\\"compute_maxbld_scenarios_triangle_simplify_tol_m\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_trust_high_min_pass_pct\",\"value\":\"\\\"compute_maxbld_scenarios_trust_high_min_pass_pct\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"retired_var_row_present:compute_maxbld_scenarios_unit_min_interior_sqm\",\"value\":\"\\\"compute_maxbld_scenarios_unit_min_interior_sqm\\\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row\",\"threshold\":\"no logic_variables row for a retired name\",\"status\":\"INFO\"},{\"metric\":\"sys_velocity_rows_sec\",\"value\":0.48,\"threshold\":null,\"status\":\"INFO\"},{\"metric\":\"sys_duration_ms\",\"value\":4023110,\"threshold\":null,\"status\":\"INFO\"}]}}}\nPIPELINE_META:{\"reads\":{\"bylaw_resolution_results\":[\"parcel_id\",\"lot_gate\",\"class\",\"structure\",\"target\",\"status\",\"value_kind\",\"value\",\"reason\",\"winner_unit_id\",\"winner_layer\"],\"bylaw_resolution_option_results\":[\"parcel_id\",\"lot_gate\",\"class\",\"structure\",\"target\",\"option\",\"status\",\"value_kind\",\"value\",\"reason\",\"winner_unit_id\",\"winner_layer\"],\"bylaw_resolution_lot_stamps\":[\"parcel_id\",\"lot_gate\",\"permitted\",\"permitted_text_ids\",\"table_version\",\"evaluator_version\"],\"bylaw_resolution_units\":[\"unit_key\",\"unit_id\"],\"bylaw_resolution_texts\":[\"text_key\",\"text\"],\"parcels\":[\"id\",\"parcel_id\",\"lot_size_sqm\",\"frontage_m\",\"depth_m\",\"is_corner_lot\",\"zoning_class\",\"zoning_zn_string\",\"exception_number\",\"zoning_overlays\",\"on_policy_road\",\"is_through_lot\",\"abuts_laneway\",\"zoning_is_ambiguous\",\"in_sixplex_area\",\"is_heritage_designated\",\"primary_frontage_street_name\",\"geom\"],\"parcel_abutments\":[\"parcel_id\",\"neighbour_id\",\"shared_len_m\",\"same_frontage_street\",\"neighbour_residential\",\"bldg_to_subject_m\",\"front_setback_est_m\",\"est_status\"],\"parcel_maxbld_population\":[\"parcel_id\"]},\"writes\":{\"parcel_maxbld_scenarios\":[\"parcel_id\",\"building_type\",\"field_id\",\"increment\",\"status\",\"value\",\"unit\",\"reason\",\"flags\",\"trace\",\"content_sha\",\"switches\",\"catalogue_sha\",\"switchboard_sha\",\"settings_sha\",\"layer2_table_version\",\"computed_at\"]}}\n\n[compute_maxbld_scenarios] completed in 4023.1s\n",
   "stderr": "",
   "pipeline_runs": [
     {
-      "id": 4470,
+      "id": 4473,
       "pipeline": "compute_maxbld_scenarios",
       "status": "completed",
-      "started_at": "2026-12-07T02:31:30.755Z",
-      "completed_at": "2026-12-07T03:32:54.376Z",
-      "duration_ms": 3683635,
+      "started_at": "2026-12-09T12:35:05.304Z",
+      "completed_at": "2026-12-09T13:42:08.402Z",
+      "duration_ms": 4023112,
       "records_total": 1921,
-      "records_new": 7684,
-      "records_updated": 797215,
+      "records_new": 46104,
+      "records_updated": 804899,
       "records_meta": {
         "gate": {
           "reason": "upstream_activity_since_last_run",
@@ -543,7 +543,7 @@
             "enrich_heritage",
             "enrich-heritage"
           ],
-          "own_last_completed_at": "2026-12-05T01:03:48.331Z",
+          "own_last_completed_at": "2026-12-07T04:33:52.053Z",
           "upstream_non_completed": 3,
           "upstream_stale_running": 2,
           "upstream_completed_with_changes": 0
@@ -620,7 +620,7 @@
           "compute_maxbld_scenarios_suite_gfa_lt_main_margin_sqm": 0.01
         },
         "errors": [],
-        "code_sha": "a8e422cdb13631efe450d2f033df0cf2c2bfe567",
+        "code_sha": "6dd806cd0284d9d8eca4bfaa75cef3c0ddb70194",
         "terminal": "materialized_incremental",
         "warnings": [],
         "ledger_row": "owned",
@@ -628,7 +628,7 @@
           "name": "Compute Max-Build Scenarios (Layer 3)",
           "rows": [
             {
-              "value": 804899,
+              "value": 851003,
               "metric": "rows_written",
               "source": "check",
               "status": "INFO",
@@ -868,13 +868,13 @@
               "threshold": "no logic_variables row for a retired name"
             },
             {
-              "value": 0.52,
+              "value": 0.48,
               "metric": "sys_velocity_rows_sec",
               "status": "INFO",
               "threshold": null
             },
             {
-              "value": 3683634,
+              "value": 4023110,
               "metric": "sys_duration_ms",
               "status": "INFO",
               "threshold": null
@@ -885,7 +885,7 @@
         },
         "pool_errors": 0,
         "chain_run_id": null,
-        "rows_emitted": 804899,
+        "rows_emitted": 851003,
         "checks_failed": 0,
         "checks_passed": "all",
         "checks_warned": 0,
@@ -900,13 +900,13 @@
       "error_message": null
     }
   ],
-  "pipeline_runs_max_id_before": 4469,
+  "pipeline_runs_max_id_before": 4471,
   "table_state": [
     {
       "table": "parcel_maxbld_scenarios",
-      "row_count": 804899,
+      "row_count": 851003,
       "ceiling_bypassed": "projected",
-      "content_hash": "84f5df823e65c0eac0930e61d19d3f22",
+      "content_hash": "a661c5168f3b68a88e31586fbe37541e",
       "order_by": "explicit",
       "order_columns": [
         "parcel_id",
@@ -924,7 +924,7 @@
   "tables_source": "descriptor",
   "table_row_ceiling": 100000,
   "table_timing": {
-    "parcel_maxbld_scenarios": 720
+    "parcel_maxbld_scenarios": 756
   },
   "table_specs": {
     "parcel_maxbld_scenarios": {
@@ -978,7 +978,7 @@
               "source": "check",
               "status": "INFO",
               "threshold": "viol == 0",
-              "value": 804899
+              "value": 851003
             },
             {
               "metric": "closure_violations",
@@ -1325,7 +1325,7 @@
         "layer2_cell_unparseable": 0,
         "ledger_row": "owned",
         "pool_errors": 0,
-        "rows_emitted": 804899,
+        "rows_emitted": 851003,
         "scenarios_computed": 11526,
         "scenarios_not_buildable": 38,
         "scenarios_not_evaluated": 6,
@@ -1335,9 +1335,9 @@
         "units_floor_refusals": 0,
         "warnings": []
       },
-      "records_new": 7684,
+      "records_new": 46104,
       "records_total": 1921,
-      "records_updated": 797215
+      "records_updated": 804899
     },
     "summary_count": 1,
     "meta": [
@@ -1459,7 +1459,7 @@
                 "source": "check",
                 "status": "INFO",
                 "threshold": "viol == 0",
-                "value": 804899
+                "value": 851003
               },
               {
                 "metric": "closure_violations",
@@ -1806,7 +1806,7 @@
           "layer2_cell_unparseable": 0,
           "ledger_row": "owned",
           "pool_errors": 0,
-          "rows_emitted": 804899,
+          "rows_emitted": 851003,
           "scenarios_computed": 11526,
           "scenarios_not_buildable": 38,
           "scenarios_not_evaluated": 6,
@@ -1816,9 +1816,9 @@
           "units_floor_refusals": 0,
           "warnings": []
         },
-        "records_new": 7684,
+        "records_new": 46104,
         "records_total": 1921,
-        "records_updated": 797215,
+        "records_updated": 804899,
         "status": "completed"
       }
     ],
@@ -1836,14 +1836,14 @@
           "field_id",
           "content_sha"
         ],
-        "content_hash": "84f5df823e65c0eac0930e61d19d3f22",
+        "content_hash": "a661c5168f3b68a88e31586fbe37541e",
         "order_by": "explicit",
         "order_columns": [
           "parcel_id",
           "building_type",
           "field_id"
         ],
-        "row_count": 804899,
+        "row_count": 851003,
         "table": "parcel_maxbld_scenarios"
       }
     ],
@@ -1861,13 +1861,13 @@
       }
     ],
     "reason": "zero writes on 1 table(s) [parcel_maxbld_scenarios]",
-    "txid_before_run2": 1524964,
+    "txid_before_run2": 1682510,
     "run2": {
       "exit_code": 0,
       "skipped": false,
       "terminal": "materialized_incremental",
       "audit": {
-        "rows_written": 804899,
+        "rows_written": 851003,
         "closure_violations": 0,
         "status_outside_closed_set": 0,
         "numbers_without_trace": 0,
@@ -1926,22 +1926,22 @@
         "retired_var_row_present:compute_maxbld_scenarios_triangle_simplify_tol_m": "\"compute_maxbld_scenarios_triangle_simplify_tol_m\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row",
         "retired_var_row_present:compute_maxbld_scenarios_trust_high_min_pass_pct": "\"compute_maxbld_scenarios_trust_high_min_pass_pct\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row",
         "retired_var_row_present:compute_maxbld_scenarios_unit_min_interior_sqm": "\"compute_maxbld_scenarios_unit_min_interior_sqm\" (retired 2026-11-01, L31-10 (MB-31 plan section 12)) has no logic_variables row",
-        "sys_velocity_rows_sec": 0.53,
-        "sys_duration_ms": 3656032
+        "sys_velocity_rows_sec": 0.46,
+        "sys_duration_ms": 4183305
       }
     }
   },
   "capture_ledger_rows": [
     {
-      "id": 4470,
+      "id": 4473,
       "recorded_by": "step"
     },
     {
-      "id": 4471,
+      "id": 4474,
       "recorded_by": "step"
     }
   ],
-  "source_fingerprint": "4913bd48f4fcc48cafe679abaf704c8a2ac3feba987144d97dba7aa9d371dfdf",
+  "source_fingerprint": "670e03eb8b96659870752f3ac1a04675109db6ef23d6e11e02ed4d3159eacbc8",
   "fingerprint_files": [
     "scripts/compute-maxbld-scenarios.descriptor.json",
     "scripts/compute-maxbld-scenarios.js",

@@ -98,6 +98,9 @@ const script = (s: Scenario, stored: PendingOption[] | null = null) => async (te
   const nb = neighboursPoolAnswer(text, binds, s.neighbours);
   if (nb) return nb;
   if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: null }] };
+  // task-97 (MB-42), dated 2026-12-09: computeLot also reads the lot-size read (readLotSizeRead, one statement); no entry here, so the City area stands.
+  // Prior script: without this line.
+  if (/LEFT JOIN parcel_user_inputs u/.test(text)) return { rows: [{ parcel_pk: ROW.id, city_sqm: String(ROW.parcel.lot_size_sqm), city_source: null, entry_id: null, value_sqm: null, entered_at: null }] };
   if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) return { rows: stored ?? [] };
   if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: s.parcel === null ? [] : [s.parcel ?? parcelRow(ROW)] };
   if (/FROM bylaw_resolution_units/.test(text)) return { rows: RAW.bylaw_resolution_units };
@@ -260,7 +263,7 @@ describe('C5 a gated lot is the deliberate all-not-evaluated page', () => {
 describe('C6 the fence: pool, projection, switch, the miss rule; lazy core and config; no meter, no auth, no write', () => {
   const src = (): string => read('src/lib/parcels/report-compute.ts');
   const BAD_IMPORT = /entitlement|usage|openReport|consumer-lookup|api\/parcels\/lookup(?!\/types)|parcel-tool|report-preview-live|@\/lib\/admin|@\/app\/admin|@\/app\/api\/admin|auth\//;
-  const STATIC_OK = new Set(['@/lib/db/client', '@/lib/report-projection/project', '@/lib/report-projection/read-stored', '@/lib/report-projection/seed-shas', '@/lib/surfaces/maxbld-web', '@/lib/parcels/report-page']);
+  const STATIC_OK = new Set(['@/lib/db/client', '@/lib/report-projection/project', '@/lib/report-projection/read-stored', '@/lib/report-projection/seed-shas', '@/lib/surfaces/maxbld-web', '@/lib/parcels/report-page', '@/lib/parcels/lot-size-entry']);
   it('static imports are the allow-list and none is a forbidden module', () => {
     const imports = [...src().matchAll(/from '([^']+)'/g)].map((m) => m[1] as string);
     expect(imports.length).toBeGreaterThan(3);

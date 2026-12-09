@@ -3162,9 +3162,9 @@
       "fingerprints": [
         "0f97e5ecb408958d",
         "1f9c5f4419e1db4f",
+        "2e8524a035b0785c",
         "39b91759afd4bb88",
         "468788336305f8a3",
-        "69f9cf13615dc89b",
         "7029821b7173133a",
         "7bbcde9cfab6c79c",
         "83cc21ad31fee961",
@@ -3236,6 +3236,15 @@
           "unit",
           "value"
         ],
+        "parcel_owner_inputs": [
+          "entered_at",
+          "input_key",
+          "parcel_id",
+          "reverted_at",
+          "status",
+          "value_num",
+          "value_word"
+        ],
         "parcel_report_records": [
           "building_types_sha",
           "catalogue_sha",
@@ -3254,7 +3263,9 @@
           "entered_at",
           "input_key",
           "parcel_id",
-          "status"
+          "reverted_at",
+          "status",
+          "value_sqm"
         ],
         "parcels": [
           "address_number",

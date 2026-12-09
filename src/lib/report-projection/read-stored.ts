@@ -83,11 +83,23 @@ const ROWS_SQL = `SELECT building_type, field_id, increment, status, value, unit
 const RECORD_SQL = `SELECT option_key, layer2_table_version, layer2_evaluator_version, settings_sha, catalogue_sha, switchboard_sha, building_types_sha,
        shape_sha, input_stamp, fields, content_sha
   FROM parcel_report_records WHERE parcel_pk = $1 ORDER BY option_key`;
-/** ST.P1: the DB clock (a compute's start, the record's computed_at) and the entered_at of the lot's active owner lot-size entry (null when none), in one row. */
+/** ST.P1: the DB clock (a compute's start, the record's computed_at) and the lot's owner input, in one row.
+ *  task-97 (MB-42, PLAN-97-v4 section 2.2): input_stamp is taken over EVERY row of the lot, active and reverted: each table (parcel_user_inputs for
+ *  lot_area, migration 305; parcel_owner_inputs, migration 342) gives the greater of its newest entered_at and its newest reverted_at, and GREATEST
+ *  skips NULL, so a revert of any entry, an older one included, moves the stamp. lot_area_sqm is the active lot_area value; owner_input the lot's
+ *  active owner rows as one {input_key: text} map (NULL when none), typed by ownerInputOf. Prior text: input_stamp was the active lot_area
+ *  entry's entered_at only. */
 const RECORD_INPUT_SQL = `SELECT now() AS read_at,
-       (SELECT u.entered_at FROM parcel_user_inputs u
+       GREATEST(
+         (SELECT GREATEST(max(u.entered_at), max(u.reverted_at)) FROM parcel_user_inputs u
+           WHERE u.parcel_id = $1 AND u.input_key = 'lot_area'),
+         (SELECT GREATEST(max(o.entered_at), max(o.reverted_at)) FROM parcel_owner_inputs o
+           WHERE o.parcel_id = $1)) AS input_stamp,
+       (SELECT u.value_sqm FROM parcel_user_inputs u
          WHERE u.parcel_id = $1 AND u.input_key = 'lot_area' AND u.status = 'active'
-         ORDER BY u.entered_at DESC LIMIT 1) AS input_stamp`;
+         ORDER BY u.entered_at DESC LIMIT 1) AS lot_area_sqm,
+       (SELECT json_object_agg(o.input_key, COALESCE(o.value_num::text, o.value_word)) FROM parcel_owner_inputs o
+         WHERE o.parcel_id = $1 AND o.status = 'active') AS owner_input`;
 
 /** task-506: the seven neighbour settings ($2), the DB date (ISO) and the centroid of the lot whose parcels.id is $1 (null when none): always one row. */
 const REACH_SQL = `SELECT to_char(CURRENT_DATE, 'YYYY-MM-DD') AS today,
@@ -149,16 +161,69 @@ export interface RecordRow {
   fields: RecordEntry[];
   content_sha: string;
 }
-/** ST.P1: the DB clock now and the active owner entry stamp of one lot (ISO text). */
-export interface RecordInputs { read_at: string; input_stamp: string | null }
+/** task-97 (MB-42): the lot's active house entries (migration 342 keys), typed. An unanswered key is absent, never null. */
+export interface OwnerInput {
+  footprint_m2?: number;
+  storeys?: number;
+  basement?: 'none' | 'unfinished' | 'finished';
+  empty_lot?: boolean;
+  lawfully_existing_status?: 'yes' | 'no';
+}
+/** ST.P1: the DB clock now and the owner input stamp of one lot (ISO text); task-97: the active lot-size value and the typed house entries. */
+export interface RecordInputs { read_at: string; input_stamp: string | null; lot_area_sqm: number | null; owner_input: OwnerInput | null }
 
 const isoOrNull = (v: unknown): string | null => (v === null || v === undefined ? null : new Date(v as string).toISOString());
 
-/** ST.P1: the DB clock and the active owner lot-size entry of the lot `parcelPk` (parcels.id). One static statement; a thrown query propagates. */
+/**
+ * task-97 (PLAN-97-v4 section 2.2): the TypeScript key map of migration 342's input_key CHECK. A key added by a later migration ships its entry here in
+ * the same commit as that migration. Numbers are parsed; words stay words; empty_lot yes/no is a boolean.
+ */
+const OWNER_KEYS: Record<keyof OwnerInput, (text: string, key: string) => OwnerInput[keyof OwnerInput]> = {
+  footprint_m2: (t, k) => numberOf(t, k),
+  storeys: (t, k) => numberOf(t, k),
+  basement: (t, k) => wordOf(t, k, BASEMENT_WORDS),
+  empty_lot: (t, k) => {
+    if (t === 'yes') return true;
+    if (t === 'no') return false;
+    throw new Error(`read-stored: the owner input ${k} is not yes or no`);
+  },
+  lawfully_existing_status: (t, k) => wordOf(t, k, LAWFUL_WORDS),
+};
+// task-97 review round 1 (p4#2, grounder Sonnet-Rule-O97): the word sets of migration 342's CHECKs; a word outside its set throws, naming the key only
+const BASEMENT_WORDS = ['none', 'unfinished', 'finished'] as const;
+const LAWFUL_WORDS = ['yes', 'no'] as const;
+function wordOf<W extends string>(t: string, k: string, words: readonly W[]): W {
+  if (!(words as readonly string[]).includes(t)) throw new Error(`read-stored: the owner input ${k} is not one of ${words.join(', ')}`);
+  return t as W;
+}
+function numberOf(t: string, k: string): number {
+  const n = Number(t);
+  if (t === '' || !Number.isFinite(n)) throw new Error(`read-stored: the owner input ${k} is not a number`);
+  return n;
+}
+
+/** The json_object_agg map of the active owner rows -> the typed owner input (null when none). An unknown key throws (fail closed): the message names
+ *  the key and carries no row content, and the throw propagates to the caller. */
+export function ownerInputOf(raw: unknown): OwnerInput | null {
+  if (raw === null || raw === undefined) return null;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!Object.prototype.hasOwnProperty.call(OWNER_KEYS, k)) throw new Error(`read-stored: unknown owner input key ${k}`);
+    if (v === null || v === undefined) continue;
+    out[k] = OWNER_KEYS[k as keyof OwnerInput](String(v), k);
+  }
+  return out as OwnerInput;
+}
+
+/** ST.P1: the DB clock and the owner input of the lot `parcelPk` (parcels.id). One static statement; a thrown query propagates. task-97: a scripted read
+ *  row without the new keys still maps (an absent key reads null). */
 export async function readRecordInputs(db: Queryable, parcelPk: number): Promise<RecordInputs> {
-  const r = (await db.query<{ read_at: Date | string; input_stamp: Date | string | null }>(RECORD_INPUT_SQL, [parcelPk])).rows[0];
+  const r = (await db.query<{ read_at: Date | string; input_stamp: Date | string | null; lot_area_sqm?: string | number | null; owner_input?: unknown }>(RECORD_INPUT_SQL, [parcelPk])).rows[0];
   if (!r) throw new Error('read-stored: the record input read returned no row');
-  return { read_at: new Date(r.read_at).toISOString(), input_stamp: isoOrNull(r.input_stamp) };
+  const area = r.lot_area_sqm === null || r.lot_area_sqm === undefined ? null : Number(r.lot_area_sqm);
+  // task-97 review round 1 (p4#3, grounder Sonnet-Rule-O97): the numberOf guard, so a non-finite area never reaches the core
+  if (area !== null && (String(r.lot_area_sqm) === '' || !Number.isFinite(area))) throw new Error('read-stored: the active lot area is not a number');
+  return { read_at: new Date(r.read_at).toISOString(), input_stamp: isoOrNull(r.input_stamp), lot_area_sqm: area, owner_input: ownerInputOf(r.owner_input) };
 }
 
 /** ST.P1 (the read guard CHK.5 names): each record row's own stamp parts, for the projection's record check. */
