@@ -7,13 +7,14 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-09T01:40:00Z'
-updated_date: '2026-12-09T01:43:00Z'
+updated_date: '2026-12-09T03:57:00Z'
 labels:
   - LANE-PHONE
   - McApp
   - McFrontend
 milestone: m-3
-dependencies: []
+dependencies:
+  - TASK-485
 priority: high
 type: build
 ordinal: 206210
@@ -59,4 +60,6 @@ Constraints: existing components, bindings and patterns only (RR-0978 item 1 clo
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-08 (orchestrator; RR-0989, operator, verbatim: "Definetly, drop them from task 485 - it needs to match the most recent mock."; ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): task-485 drops its six named departures from draft v3; the planner of this card and the task-485 plan refresh agree, per departure, which card draws the mock's form (title above the picture and the summary layout are expected here; the picture box, caption and tiles on task-485), so nothing is planned twice and nothing is left out. The most recent mock is candidate 5 of lane report-draft-v4-c3 (~/Buildo-scratch/lanes-20261208/report-draft-v4-c3/B-draft-v4-candidate-5.html).
+
+Dated note 2026-12-08 (orchestrator; RR-0989, operator, verbatim: "Definetly, drop them from task 485 - it needs to match the most recent mock."; PLAN-485-v7 section 6): each of the six mock items has one home. This card draws the phone title row above the picture with the number badge, and the phone summary layout (cover card and options at a glance). Task-485 draws the picture box, the caption and the small pictures on the phone, and all six on the web. This card runs after task-485 and is planned on its folded files (ReportBinding.tsx, reportPage.ts and the report goldens), so no item is planned twice.
 <!-- SECTION:NOTES:END -->
