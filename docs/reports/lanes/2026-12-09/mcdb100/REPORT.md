@@ -27,3 +27,10 @@ Folder: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcdb100/MB42-3
 - schemacmp's block extraction and the dry tests were not run (syntax only).
 - The test runner's summary line form used for the T3 count is read from the precedent logs, not from a run of T3.
 - The reading that the rolled-back size leg meets AC #4 is the plan's and the brief's, not a ruling the lane checked.
+
+## Fix after the c1 refusal (2026-12-09 13:15, the state fingerprint)
+- Cause: snap342.sql line 5 concatenated pg_class.relkind, a "char" column, uncast; Postgres refuses text || "char" as ambiguous (the j341 tgenabled lesson). No MB94-343 or MF124-341 SQL concatenates relkind.
+- Fixed: snap342.sql:5 c.relkind -> c.relkind::text. Same class, cast for safety (no refusal seen): j342.zsh:26 numeric_precision and numeric_scale ::text; sizeleg.zsh:41 the three sizes ::text and :47 count(*)::text. restore342.sql has no concatenation.
+- New sha256: snap342.sql 12919112eb35, j342.zsh c5fd29a45d73, sizeleg.zsh fbd8713c19c4, dry/run-dry.zsh e982ebc75836. Predicted digest cc01ea6d7f9c (built job.zsh 3b29588c705f).
+- Why the dry run missed it: the dry tests connect to no database, so no SQL is ever parsed. New static check d13 flags a "char" catalog column concatenated without ::text; it flags the old line 5 and passes the fixed files. Only a Postgres parse catches the whole class.
+- Dry tests re-run on the lane copy: 48 PASS, 1 FAIL (d12d: the job tree now exists, expected after the operator made it), d06 not run, d12b info.
