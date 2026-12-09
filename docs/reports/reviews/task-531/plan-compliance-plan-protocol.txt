@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T23:56:32.797Z file_sha256=2eb8fc3d2a501458bab7710617ed54a0d09698596afcb1846d2c10180ac5cc43 prompt_sha256=8b7f81c42efefe223ee49a2ef4eecb6643d9a42bdfefbbed27125afb3c970b26
+🔍 Lens review of docs/reports/reviews/task-531/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — Description "whether earlier Tracked Lots cards (task-269, task-484 and the LS cards) built parts that exist but are not reached" — PLAN-531-v2 §1 "The chain is built and reached: tracked.tsx, useTrackedLots.ts:80-89 (enabled on the session token), route.ts:76-86, tracked.ts:204-230." — the plan asserts the chain is reached but never names task-269, task-484 or the LS cards, so the card's required per-card statement is not visible — add one line naming each prior card and whether its part is reached or unreached.
+DEFER severity=LOW — dated note (M-246 item 4) "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce ... plus its separate grounder" — PLAN-531-v2 §4 "the review in two parts, a separate grounder, the close (records only)" — the plan names the grounder and a two-part review but not the Spec 08 §7 lens set the lane must take — name the lens set (scripts/analysis/rule-lists.mjs lensSet) in the review step.
+REJECT — RR-0542 "largest option stands" — the plan is accused of dropping the largest option against RR-0542 — RR-0967 "A lot with no favorite is option 1" is the later operator word and supersedes the largest-option rule, so this is not a real issue.
+MET — RR-0967 "A lot with no favorite is option 1" — PLAN-531-v2 §3 "pickRowOption ... else Option 1, the first of OPTION_SIZES" — server and both parsers return Option 1 for no favourite, proven red then green in T1 O1 to O6 and T2.
+MET — AC#3 "A lot I hearted reads \"Your favourite: <option>\"" — PLAN-531-v2 §2 "\"Your favourite: <name>\" when lot.favourite === lot.optionId" — the favourite line is implemented and exercised by T3 row 0.
+MET — AC#4 "No box shows \"Max CoA build\", \"Largest option\" or \"View report\"" — PLAN-531-v2 §2 "Removed ... the Max CoA build Text ... viewReport ... the \"Largest option\" text" — all three are removed and T3 asserts no golden carries them.
+MET — AC#6 "Each box has a chevron at the right, level with the address" — PLAN-531-v2 §2 "Icon ChevronRight 18 px ... inside a View \"mt-[23px]\"" and T6 M2 — chevron placed and box press pushes the report route.
+MET — RR-0973 "the address needs to be bigger than the title" — PLAN-531-v2 §2 address "text-[22px]" versus title "text-[12px]" — address is the biggest text on the box.
+MET — RR-0974 "more spacing between Max Build Line and LAtest Nearby CoA approval and slightly more spacing between Lastest Nearby and the COa address" — PLAN-531-v2 §2 "mt-2 (8 px, frame --sp-2) = 10 px" and "gap-1, 4 px" — both spacing changes implemented.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 0
+Rules met: none
+
+---
+⏱  122004ms (122.0s)
+📊 Tokens — total: 43270, input: 13625, output: 29645, reasoning: 28885

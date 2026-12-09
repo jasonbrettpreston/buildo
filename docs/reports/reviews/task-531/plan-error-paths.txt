@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-08T23:56:32.720Z file_sha256=a50e414e4ab7aa1b802fad26abe9e9e12ddb435442ca46e9dfc6247e17570da0 prompt_sha256=1867963944e1ad145ee34c32b8d605849fa12f315c7f2847602e018ab8bcfc1f
+🔍 Lens review of docs/reports/reviews/task-531/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-531-v2 §4 T6 "M4: a 500 draws "We couldn't load your tracked lots." and Try again; the press sends a second GET whose 200 draws the boxes." — a 500 is the only named way into the error state, no timeout or give-up is named for the tracked GET (§6 defers "Retry feedback while Try again runs"), so a hung request leaves the loading blocks indefinitely and the error with Try again never appears, the operator's "nothing loads" again — name a bound (the register's 60 s give-up, RR-0341 and RR-0493) and an in-flight state so Try again cannot open a second GET while the first is still open.
+
+DEFER severity=MED — AC#7 "Manage shows plain rows with Remove. Remove shows "Removed <address>" with Dismiss. A failed remove shows "We couldn’t remove <address>. Try again." (T3; T4)." — the failed remove is pinned only as copy (T4 "the curly sentence at :101 and :111"), no test or handler line is named where the DELETE actually rejects and no in-flight guard exists, so a second tap on the same Remove after a success can show "Removed <address>" then the failure sentence, and the row's state after a rejection is unstated — drive a mocked 500 through Remove in T4, disable the row while its DELETE is in flight, assert the row stays after a failure.
+
+DEFER severity=MED — PLAN-531-v2 §4 T6 "M3: no token, no GET, the Loading state." — a token cleared or expired mid-session shows the skeleton indefinitely with no error, no Try again and no route out, which reads as the same "nothing loads" complaint — name the signed-out end state (the front-door gate, RR-0520) or the error state for a missing token.
+
+DEFER severity=LOW — PLAN-531-v2 §3 "It lands in the same commit as the pick, so neither the route parse (route.ts:82) nor the phone parse can refuse a served row." — the same-commit argument covers only the two repo parsers, an installed build holding the narrow rule (an option with no size must be the favourite) refuses the now-served o1 with a null size and shows its error state — record the stale-client case (bounded, RR-0328 the app is not in use) or confirm no installed build parses this row.
+
+REJECT — PLAN-531-v2 §3 "No lineage (switch off, miss, stale, gated, uncounted, stored read throws; :196, :219-226) gives the favourite when it is a page option without a unit count, else o1, both with null size." — looks like a silent fallback to another option — handled: it fails closed to a null size with no wrong number, a size never shows without its name, and O3 pins the stored-read throw path.
+
+REJECT — trap 9 "each *.mobile.json is written whole by tracked-golden-capture.ts" and "Order: capture, emit, then every --check." — a re-run of the writers could double-count the 148 goldens and 683 strings — handled: whole-file writes, the two pins are checked unchanged and the plan stops and asks if they move.
+
+REJECT — PLAN-531-v2 §4 T6 "M5: an empty list draws the empty page; Search an address navigates to Lookup." — an empty list and a lot with missing fields look unhandled — handled: the empty page is drawn and every missing field has its own line (address_not_published, not_evaluated, None on record, Not checked for this lot), with M4's retry bound to one extra GET.
+
+VERDICT: FAIL on error-path safety
+Paths walked: tracked GET (500, empty, no token, hung, repeated Try again), route parse, phone parse (stale build), pickRowOption (lineage off, stale, gated, uncounted, stored read throws, favourite not a page option), per-row optional fields (address, size, nearby), remove DELETE (failure, double tap), generated writers re-run.   Unguarded: 4
+
+---
+⏱  45374ms (45.4s)
+📊 Tokens — total: 37145, input: 27797, output: 9348, reasoning: 8441

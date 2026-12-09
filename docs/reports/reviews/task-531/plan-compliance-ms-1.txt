@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T23:56:32.737Z file_sha256=26fce24ded32a22859e69c0c5903730f8e4c52d3288676693f50789b0114961d prompt_sha256=0b22738dc38dbcbaf88cc7767e8854ff3272ec391cf6e4f9262448899dece67f
+🔍 Lens review of docs/reports/reviews/task-531/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #3 "A lot I hearted reads \"Your favourite: <option>\". A lot with no favourite reads \"Option 1 · Detached House (Pitched Roof)\" (T1 O1 to O5; T3)." — plan §4 T1 "O5: hidden favourite, unusable-count houseplex favourite, or a key that is no page option: o1. Fails today: largest." plus §3 "No lineage (switch off, miss, stale, gated, uncounted, stored read throws; :196, :219-226) gives the favourite when it is a page option without a unit count, else o1" — a hearted lot in these states is served optionId o1, so the row gate "when lot.favourite === lot.optionId" draws "Option 1 · Detached House (Pitched Roof)", exactly the string AC #3 reserves for a lot with no favourite — serve the favourite id with null size ("Your favourite: <name>") whenever favourite_scenario_key is a page option, re-pin O4/O5 to the favourite with no size, keep o1 only for lots with no favourite per RR-0967.
+
+DEFER severity=MED — RR-0973 "the address needs to be bigger than the title" — plan §0 "RR-0973: the address is bigger than the title; order address, then title, then the rest" — no pasted ruling states an order, AC #2 puts the report line on top with the address below it, and the plan's own §2 and T3 draw the title line first, so §0 states law the plan contradicts and an implementer following it breaks AC #2 — strike "order address, then title, then the rest" and keep only the size relation.
+
+DEFER severity=MED — Description "Not in this card: plan section 6 (... dropping the always-null maxCoaBuild from the contract; ...)" — plan §2 "The surface stops reading it, and the descriptor's inputs.field_whitelist drops it." against plan §2 "maxCoaBuild stays in the contract as always null (types.ts:37, useTrackedLots.ts:46)" — the plan narrows the contract descriptor's input whitelist while claiming the contract keeps the field and the phone parse still reads it, so the excluded item is half done and the descriptor and the served payload disagree — keep the whitelist entry in this card, or move the whitelist drop to the card that removes the field and pin that a served maxCoaBuild still validates.
+
+DEFER severity=MED — Description "and which user states reach the page" — plan §4 T6 "M3: no token, no GET, the Loading state." — the plan enumerates frame states 1 and 3 to 11 but never states which user states (signed out, signed in without a plan, signed in with a plan) reach the page, though AC #1 pins "signed in with a plan" — add one line naming each sign-in and entitlement state that reaches the page, with file:line for the gate, and what a signed-out user sees.
+
+DEFER severity=LOW — Description "whether earlier Tracked Lots cards (task-269, task-484 and the LS cards) built parts that exist but are not reached" — plan §1 "The chain is built and reached: tracked.tsx, useTrackedLots.ts:80-89 (enabled on the session token), route.ts:76-86, tracked.ts:204-230." — the plan asserts the current chain is reached but never reports on the parts those earlier cards built and whether the page reaches them, which the Description asks for before the plan — add one line per earlier card naming the part it built and whether it is reached.
+
+MET — AC #4 — plan §2 "Removed (built has, frame has not): the Max CoA build Text (TrackedBinding.tsx:89; RR-0973); viewReport (:97-104), TRACKED_REPORT_MARK ..." and T3 "No drawn text in any golden or named case contains \"Max CoA build\", \"Largest option\" or \"View report\"." — the three forbidden strings are removed and guarded.
+
+MET — AC #6 — plan §4 T6 "M2: a box press pushes '/(app)/parcel-tool/<id>'." and §2 "Chevron: Icon ChevronRight 18 px, colour report-soft, inside a View \"mt-[23px]\"" — chevron drawn and whole-box route kept.
+
+MET — AC #5 — plan §2 "Label tracked.nearby_label, visible on row 0 only, spoken-only after (L.spokenOnly, kept; frame .vh)." — label on the first box only, other lots fall to nearby_none or nearby_not_checked.
+
+MET — RR-0542 2a/2b — plan §2 "tracked.not_evaluated (RR-0542 2a)" and "content tracked.address_not_published (RR-0542 2b)" — both standing values kept.
+
+MET — RR-0974 — plan §2 "RR-0974 (a): the 2 px group gap plus mt-2 (8 px, frame --sp-2) = 10 px. RR-0974 (b): gap-1, 4 px (frame --sp-1)." — both spacing asks implemented.
+
+MET — Description "the web page unless the planner shows the same read serves both at no extra size" — plan §6 "Frame state 12 web (W7): it needs its own route and binding, more than \"no extra size\"." — the web page is excluded with a reason.
+
+MET — Description "The planner finds first, by reading the code at the board head, why the page loads nothing ... and states it with file:line" — plan §1 "the walk database lacked user_tracked_lots (~/Buildo-scratch/lanes-20261207/walk/web-next-3101b.log:2081); no code fault" — the cause is stated with file:line.
+
+MET — RR-0965 "Let's just build the page in the small pages." — plan §0 "Design law: ~/Buildo-scratch/mcfrontend/small-pages-v8/tracked-lots.html (option C, RR-0974)" — the frame is the named design law for every state.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 36   Unmet: 3
+Rules met: none
+
+---
+⏱  92857ms (92.9s)
+📊 Tokens — total: 33550, input: 11859, output: 21691, reasoning: 20275

@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T23:56:32.741Z file_sha256=976f439a5abb87d1708ca52c89ae6e142fa6e80c7b627a750e3fbe748d225bb3 prompt_sha256=14852ce93d168cb41b386c609454a01439a79d3d3f94f1865a0256b4fee4b7c1
+🔍 Lens review of docs/reports/reviews/task-531/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.15 "the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria" — acceptance #9 "The goldens are regenerated and every check in plan section 4 passes. The station suite passes." — no canary a-f and no planted-defect temp-copy run appears in the acceptance criteria or in section 4, only --check gates — add the six canary runs (planted copy non-zero, clean copy zero) to the acceptance criteria and name the executable.
+DEFER severity=MED — fe.40 "a row or journey step whose task is not built is WAITS, never PASS or FAIL" — plan section 6 "J-WEB-FULL and J-PHONE track_lot stay waits." — this card builds the page that row exercises, so WAIT is the ruled status only for an unbuilt task and no unbuilt owner is named — name the row's owning task and the status that owner gives it, or state which owning task is still unbuilt.
+DEFER severity=MED — fe.18 "The closed set has six sources: catalogue, content, user_input, ad_slot, external_embed and parcels (FE-27)" — plan section 2 "favourite: user_tracked_lots.favourite_scenario_key (migration 335:25)" and "count and jurisdiction: user_tracked_lots." — user_tracked_lots is not in the pasted closed set and no pasted ruling adds it (contrast fe.64, fe.66), and the plan never says which binding kind carries the favourite, the count or the jurisdiction — state that these values bind through the declared contract descriptor (fe.32) or name the ruling that adds the source.
+DEFER severity=MED — fe.53 "before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032)" — plan section 0 "Design law: ~/Buildo-scratch/mcfrontend/small-pages-v8/tracked-lots.html (option C, RR-0974), with the mock lane's REPORT.md \"Final row spec\"." — the law section never cites the page's §11b.3 row or its §11b.7 amendments — add both reads, and any amendment found, to section 0.
+DEFER severity=MED — fe.36 "a navigating pressable has a role and a name" — plan T6 "M2: a box press pushes '/(app)/parcel-tool/<id>'." — the plan proves the push but never declares or asserts the whole-box pressable's role and accessible name — add the role and name to the box and assert them in T3 or T6.
+DEFER severity=MED — fe.07 "The parity rule applies to every MaxBLD page with more than one declared target (Spec 126 §11b.2), keyed by surface" — plan section 6 "Frame state 12 web (W7): it needs its own route and binding, more than \"no extra size\"." — the plan never states the surface's declared targets (descriptor not pasted, cannot see), so whether the changed rows owe a web props golden or a parity check inside FE-31 is unstated — name the declared targets in section 2 and, if web is one, where parity is checked.
+DEFER severity=LOW — fe.61 "No theme switch, no dark fallback." — plan section 2 "shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile" — dark: variants enter a surface whose design law is Daylight (RR-0545), and fe.61 names the two web bindings, the parcel-tool tree and the sign-in form but not mobile — drop the dark: classes or record the ruling that keeps them on this binding.
+DEFER severity=LOW — acceptance #8 "One lot reads \"1 tracked lot · Toronto, ON\"." — plan section 2 "7 One lot: one_lot, plus the remove_failed golden's \"1 tracked lot\"." — the jurisdiction text "Toronto, ON" is never placed in a golden and never named as a content or contract field — state the key and source for the jurisdiction and assert "1 tracked lot · Toronto, ON" in the one_lot golden.
+
+MET — fe.38 — plan section 4 T5 — "No 'Max CoA build' anywhere. The legacy refusal is unchanged." keeps the legacy size headlines unsent and undrawn on the list.
+MET — fe.05 — plan section 3 — "pickRowOption (:160-180): the favourite's pick" moves the choice server-side; the phone change only widens the parser, no UI maths.
+MET — fe.45 — plan section 3 — the pick is server-projected and the client keeps only the Manage disclosure.
+MET — fe.56 — plan section 4 — "each test red at the head before green; red output saved once under docs/reports/red-evidence/MF-51/" records the red-first proof.
+MET — fe.06 — plan section 2 — "Value from contract lots.i.maxBuild, or tracked.not_evaluated (RR-0542 2a)." keeps not_evaluated shown.
+MET — fe.57 — plan section 2 — "min-h-[44px]" holds the 44 px touch floor on the box.
+MET — fe.54 — plan section 2 — "10 Error: error. 11 Offline: offline." declares a visible state for the failures.
+MET — fe.13 — plan section 4 C1 — "surface-validate --check (unchanged stdout)" runs the MF-15 gate.
+MET — fe.32 — plan section 2 — "contract nearbyCoa.address and date" and "contract lots.i.maxBuild" bind through declared contract members.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 8
+Rules met: fe.01, fe.03, fe.05, fe.06, fe.13, fe.14, fe.32, fe.38, fe.45, fe.54, fe.56, fe.57
+
+---
+⏱  120553ms (120.6s)
+📊 Tokens — total: 50668, input: 21432, output: 29236, reasoning: 27864

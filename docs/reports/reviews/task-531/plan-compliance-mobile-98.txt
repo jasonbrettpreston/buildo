@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T23:56:32.735Z file_sha256=d8533c9887253c06e901fff54555fd2047b06541999a612510db8a3c0e1a4453 prompt_sha256=9ba86a75e2963b7d3a3011fc12da9cdf8091f6ac5a9716abd74f2cb1975c132e
+🔍 Lens review of docs/reports/reviews/task-531/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Description "The planner finds first, by reading the code at the board head, why the page loads nothing (the route, the read, the entitlement or sign-in state, the binding) and states it with file:line; ... and which user states reach the page." — plan §1 "The chain is built and reached: tracked.tsx, useTrackedLots.ts:80-89 (enabled on the session token), route.ts:76-86, tracked.ts:204-230." — no file:line is given for the entitlement or sign-in gate and nothing states which user states reach the page, section 2 lists content states only — add a subsection naming the subscriptionGate/AuthGate arm that admits or blocks the tracked route with file:line, and the user states (signed out, no plan, expired, deleted) that reach it.
+
+BUG severity=HIGH — AC #1 "Tracked Lots shows my tracked lots" — plan §1 O1 "Before the walk, on the walk test stack only (never dev): `node scripts/migrate.js --dry-run`, record the pending list in the lane folder, apply it there." — migration only adds user_tracked_lots empty, no step clones or seeds the walk user's rows, so O3 draws the empty page and AC #1 cannot be shown (Spec 98 §2.2 "tests must run against production-volume data") — add a production-clone or seed step for the walk user's tracked lots (Spec 98 §2.2 Step 3) before O3.
+
+BUG severity=HIGH — AC #3 "A lot I hearted reads" plus "Your favourite: <option>" — plan §3 "No lineage (...) gives the favourite when it is a page option without a unit count, else o1, both with null size." and T1 "O5: hidden favourite, unusable-count houseplex favourite, or a key that is no page option: o1." — a hearted lot whose favourite is a unit-count option is served o1, so its box reads "Option 1 · Detached House (Pitched Roof)" instead of the favourite — serve the favourite id with null size in every no-lineage case, as O4 already does, since §3 widens the refine to "the favourite or Option 1".
+
+DEFER severity=MED — card Description RR-0973 verbatim "the address needs to be bigger than the title" — plan §0 "RR-0973: the address is bigger than the title; order address, then title, then the rest" — the plan attributes a tab order to the ruling that the verbatim does not carry, and that order contradicts its own row spec ("Title line, first.") and AC #2 ("Below it is the address") — drop "order address, then title, then the rest" or cite the frame line it comes from.
+
+DEFER severity=MED — RR-0964 "All report tasks should be following the schema and the mock" — plan §6 "The ™ drawn half-size and raised: React Native nested Text cannot raise it, so it runs at line size" — the drawn wordmark departs from the mock with no operator line waiving it and the deviation is parked in Not built — draw the ™ in a smaller nested Text (the raise is the only impossible part) or record the operator waiver.
+
+MET — AC #4 — T3 "No drawn text in any golden or named case contains "Max CoA build", "Largest option" or "View report"" and "The keys largest, max_coa and view_report are absent." — all three legacy strings and their keys are removed and asserted absent.
+
+MET — AC #5 — plan §2 "Label tracked.nearby_label, visible on row 0 only" with "the 2 px group gap plus mt-2 (8 px, frame --sp-2) = 10 px" — space above the label and first-box-only rule are both pinned.
+
+MET — AC #6 — plan §2 "Icon ChevronRight 18 px, colour report-soft, inside a View "mt-[23px]"" — 16 px pad plus 16 px title plus 2 px gap puts the address top at 34 px and the chevron centre at 48 px, level with the address.
+
+MET — RR-0967 "A lot with no favorite is option 1" — plan §3 "else Option 1, the first of OPTION_SIZES in report order (pageOptionIds()[0], pinned to be o1)" — the no-favourite path is pinned to o1 with guard O6.
+
+MET — RR-0973 "the address needs to be bigger than the title" — plan §2 "text-[22px] leading-[28px] font-bold" against "text-[12px] leading-[16px]" — the address is the largest text on the box.
+
+MET — Spec 98 §4 dated note "a render smoke (throws / renders non-empty / finds its test ids, labels and host props) and a screen-behaviour test are not snapshots" — T6 "renders the real tracked.tsx with the real useTrackedLots and a QueryClient" — the new phone test is the behaviour test that note allows, not a UI snapshot.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 28   Unmet: 5
+Rules met: none
+
+---
+⏱  104042ms (104.0s)
+📊 Tokens — total: 38540, input: 14736, output: 23804, reasoning: 22652

@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-08T23:56:32.789Z file_sha256=a50e414e4ab7aa1b802fad26abe9e9e12ddb435442ca46e9dfc6247e17570da0 prompt_sha256=d99dbd0c648dee65299255318297e49f10594a569a2e9e229a913d40b3b3544b
+🔍 Lens review of docs/reports/reviews/task-531/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-531-v2 §3 (O4, O5) "a unit-count favourite gives o1" / "hidden favourite, unusable-count houseplex favourite, or a key that is no page option: o1" vs design "A lot I hearted reads \"Your favourite: <option>\"" (acceptance #3, and RR-0967 "A lot with no favorite is option 1") — the person who hearted a houseplex or unit-count option opens Tracked Lots and is told "Option 1 · Detached House (Pitched Roof)" with a detached size, their saved choice dropped with no "Your favourite" line and no word of explanation — show "Your favourite: <name>" for every favourite that is a page option and fall back to Option 1 only where there is no favourite, as RR-0967 words it
+
+BUG severity=HIGH — PLAN-531-v2 §4 T6 "M3: no token, no GET, the Loading state." vs design "The empty page, loading blocks, the error with Try again, and the offline line look as the frame draws them" (acceptance #8) — a token that expires while the page is open leaves the person on a fake loading skeleton of three blocks that never resolves, no message, no Try again, no way forward, and the plan locks that in as the expected guard — name the no-token state and draw a state with a way forward for it instead of the loading skeleton
+
+DEFER severity=MED — PLAN-531-v2 §0 "RR-0973: the address is bigger than the title; order address, then title, then the rest" — this paraphrase contradicts the accepted layout ("Its top line is the small house mark with \"The Building Possibilities Report™\", \"Report\" in amber. Below it is the address, the biggest text on the box", acceptance #2) and the plan's own §2 ("Title line, first", "Address, second"), so a builder following §0 draws the address above the brand line — quote RR-0973 verbatim only (it says bigger, not the order) and delete the order clause, since §2 and acceptance #2 already agree
+
+DEFER severity=MED — PLAN-531-v2 trap 8 "MAXBLD_WEB_LIVE is false on the board (src/lib/surfaces/maxbld-web.ts:22), so every walked row reads \"Max build Not yet evaluated\" unless the walk tree switches it on" — the operator's walk will show the same not-evaluated line on every box, so the sized drawing he approved ("Then \"Max build <size>\", or \"Max build Not yet evaluated\"", acceptance #4) is never seen by the person on the walk — switch the flag on for the walk tree in O3 or tell the operator before the walk that the sizes will not appear
+
+DEFER severity=MED — PLAN-531-v2 §6 "Retry feedback while Try again runs." — the person taps Try again and nothing on screen changes until, if ever, the boxes appear, so a slow or hung retry reads as a dead button under the approved error sentence — the card's own "Not in this card" line excludes it, so record it as the named gap it is and keep it out of acceptance #8's claim that the error looks as the frame draws it
+
+DEFER severity=MED — PLAN-531-v2 §2 "Chevron: Icon ChevronRight 18 px, colour report-soft, inside a View \"mt-[23px]\"" — the house mark is "Hidden from the screen reader" and the repeated nearby label is spoken-only after row 0, but the chevron is not, so every box's spoken name ends with the chevron on top of a name that already begins "The Building Possibilities Report™"; a screen reader user hears branding, all row text and a chevron before hearing which lot it is — hide the chevron and the lead line from the screen reader and give the pressable an accessible name of the address
+
+DEFER severity=LOW — PLAN-531-v2 §4 T6 M4 "a 500 draws \"We couldn’t load your tracked lots.\" and Try again" — acceptance #1 quotes the same sentence with a straight apostrophe ("not \"We couldn't load your tracked lots.\""), and the plan pins only the remove-failure sentence to "the curly apostrophe of frame state 6", so the person may see an apostrophe that differs from the frame — state which apostrophe the load-failure line uses
+
+DEFER severity=LOW — PLAN-531-v2 §4 T3 "Manage (:153-163): plain rows in the new order, with no title line, mark or chevron." — no named check anywhere in T3 to T6 covers the success sentence the person reads after Remove ("Remove shows \"Removed <address>\" with Dismiss", acceptance #7), so a wrong or missing confirmation would pass this plan — name the check for the "Removed <address>" sentence and its Dismiss
+
+VERDICT: FAIL on the person's experience
+States checked: first view (lots), favourite row, no-favourite row, edge rows, one lot, manage, removed, remove failed, empty, loading, error with Try again, offline, no token or expired session, back from the report, repeat visit   Dead ends found: 2
+
+---
+⏱  47136ms (47.1s)
+📊 Tokens — total: 39247, input: 27796, output: 11451, reasoning: 10304

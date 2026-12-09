@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T23:56:32.734Z file_sha256=fbddd70a856c9f048c3722a15ef639c4bea7e86cfa755cf9f15f485397f159ec prompt_sha256=1846234a87593b32c19184565585e6aef896755392dc4d731db806196bac8efd
+🔍 Lens review of docs/reports/reviews/task-531/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #2 "Its top line is the small house mark with "The Building Possibilities Report™", "Report" in amber. Below it is the address, the biggest text on the box" — Plan section 0 "RR-0973: the address is bigger than the title; order address, then title, then the rest" against Plan section 2 "Title line, first. ... Address, second" — the plan attributes to RR-0973 an ordering that the pasted verbatim ("the address needs to be bigger than the title") does not contain and that inverts AC #2 and its own section 2, so the builder can draw the address above the title — delete "order address, then title, then the rest" from section 0, or cite the operator words that order it and reconcile with AC #2.
+
+DEFER severity=MED — AC #1 "On a migrated test stack, signed in with a plan, Tracked Lots shows my tracked lots" plus card Description "the entitlement or sign-in state" — Plan section 4 T6 "M1: with a token, one GET of /api/parcels/tracked, and the boxes drawn as T3 row 0." — the entitlement/plan gate is never named with file:line and no user state beyond "has a token" is stated, so AC #1's "with a plan" and the card's "which user states reach the page" are unanswered — name the plan/subscription gate file:line, set the plan in M1, and list signed-out, no-plan and offline states.
+
+DEFER severity=MED — AC #8 "The empty page, loading blocks, the error with Try again, and the offline line look as the frame draws them (T3 goldens; T6 M3 to M5)." — Plan section 2 "8 Empty: empty. 9 Loading: loading (the frame's three blocks equal the skeleton at :204-212). 10 Error: error. 11 Offline: offline." — only loading is anchored to frame lines; empty, error and offline are recaptured from current code with no frame mapping and offline has no T6 case, so any present drift is baked into the new goldens — cite the frame line for each of empty, error, offline and add an offline assertion.
+
+DEFER severity=LOW — AC #8 "One lot reads "1 tracked lot · Toronto, ON"." — Plan section 2 "7 One lot: one_lot, plus the remove_failed golden's "1 tracked lot"." — only "1 tracked lot" is named; the "· Toronto, ON" jurisdiction suffix is neither sourced nor asserted — assert the full string in T3 and name the field it reads (section 2 lists jurisdiction under user_tracked_lots).
+
+DEFER severity=LOW — card Description "whether earlier Tracked Lots cards (task-269, task-484 and the LS cards) built parts that exist but are not reached" — Plan section 1 "The chain is built and reached: tracked.tsx, useTrackedLots.ts:80-89 (enabled on the session token), route.ts:76-86, tracked.ts:204-230." — the plan answers for the chain but never names task-269, task-484 or the LS cards or what each left, so the owed audit sentence is absent — add one line per earlier card: what it built, reached or not.
+
+MET — AC #4 "No box shows "Max CoA build", "Largest option" or "View report"" — Plan section 2 "Removed (built has, frame has not): the Max CoA build Text (TrackedBinding.tsx:89; RR-0973); viewReport (:97-104)" — removal named, with T3 and T5 absence asserts.
+
+MET — AC #6 "Each box has a chevron at the right, level with the address" — Plan section 2 "Icon ChevronRight 18 px, colour report-soft, inside a View "mt-[23px]"" — chevron placed after the text column, T3 asserts it and T6 M2 asserts the push.
+
+MET — RR-0967 "A lot with no favorite is option 1" — Plan section 3 "pickRowOption (:160-180): the favourite's pick (favouritePick :137-156, unchanged), else Option 1" — server pick changed with T1 O1 to O6 red at head.
+
+MET — RR-0974 "more spacing between Max Build Line and LAtest Nearby CoA approval and slightly more spacing between Lastest Nearby and the COa address" — Plan section 2 "RR-0974 (a): the 2 px group gap plus mt-2 (8 px, frame --sp-2) = 10 px. RR-0974 (b): gap-1, 4 px (frame --sp-1)." — both spacings sourced to frame values.
+
+MET — AC #5 "The label shows on the first box only, with the green-dot address and date under it" — Plan section 2 "Label tracked.nearby_label, visible on row 0 only, spoken-only after (L.spokenOnly, kept; frame .vh)" — first-box-only label with the green-dot pill under it.
+
+MET — Spec 99 §10 "All `mobile/src/store/*.ts` ... All `mobile/app/**/_layout.tsx` ... `mobile/src/hooks/useUserProfile.ts`" — Plan section 4 C2 code list "TrackedBinding.tsx ... parcelSearch.ts ... mobile_tracked_lots.content.json" — no out-of-scope Spec 99 path is edited.
+
+REJECT — RR-0538 "3. Yes view report - but brand" — accused of removing "View report" against this ruling — AC #4 pasted today says "No box shows ... "View report"" and plan section 0 records RR-0971 replacing RR-0538 item 3, so the later ruling governs.
+
+REJECT — RR-0542 "largest option stands" — accused of replacing "Largest option" — RR-0967 "A lot with no favorite is option 1" is the later operator ruling and AC #3 encodes it.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 5
+Rules met: none
+
+---
+⏱  99799ms (99.8s)
+📊 Tokens — total: 40241, input: 16287, output: 23954, reasoning: 22592

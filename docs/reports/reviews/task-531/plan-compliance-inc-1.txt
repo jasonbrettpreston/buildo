@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T23:56:32.775Z file_sha256=dda3e8bc46dd43387e16b3c7ea66e27d53524e4acf88e8cf523bf82a07594ace prompt_sha256=51a8dce7a58892827d994f46a081bbba300cf883f6e78b608ffcf71349dd2e9c
+🔍 Lens review of docs/reports/reviews/task-531/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #3 "A lot I hearted reads 'Your favourite: <option>'" — plan §3 "O4: a favourite with no stored read: its id, no size; a unit-count favourite gives o1." and "O5: hidden favourite, unusable-count houseplex favourite, or a key that is no page option: o1." — the plan serves optionId o1 for lots that do carry a favourite, and §2 prints the favourite line only when "lot.favourite === lot.optionId", so a hearted houseplex or an unreachable favourite renders "Option 1 · Detached House (Pitched Roof)" instead of "Your favourite: <option>" — serve the favourite's id with a null size whenever a favourite is set and has a name key, and keep the o1 fallback for lots with no favourite, as RR-0967 words it.
+DEFER severity=MED — Description "The planner finds first ... whether earlier Tracked Lots cards (task-269, task-484 and the LS cards) built parts that exist but are not reached ... and which user states reach the page" — plan §1 "The chain is built and reached: tracked.tsx, useTrackedLots.ts:80-89 (enabled on the session token), route.ts:76-86, tracked.ts:204-230." — the plan never states which task-269, task-484 or LS parts exist but are unreached, never checks the plan entitlement asked for beside the sign-in state, and never lists which user states reach the page — add those three statements with file:line beside the cause.
+DEFER severity=LOW — AC #8 "One lot reads '1 tracked lot · Toronto, ON'" — plan §2 "7 One lot: one_lot, plus the remove_failed golden's '1 tracked lot'." — no golden or test is named that pins the count and jurisdiction header, and the fixture re-point names neither the count nor the jurisdiction value — name the one_lot fixture's count and jurisdiction and assert the full header text in T3 or T4.
+DEFER severity=LOW — AC #7 "Remove shows 'Removed <address>' with Dismiss." — plan §2 "5 Removed: manage golden." — the success toast and its Dismiss control are covered by no named assertion, only the failed-remove sentence is re-pinned at T4 :101 and :111 — name the golden or assertion that pins "Removed <address>" and Dismiss.
+REJECT — RR-0538 "largest option until a favourite" — the change drops the largest-option default — not a real issue: pasted RR-0967 "A lot with no favorite is option 1" and AC #4 "No box shows 'Max CoA build', 'Largest option' or 'View report'" supersede it.
+REJECT — RR-0539 "icon beside 'View report'" — the change removes the View report element and its icon — not a real issue: pasted AC #4 "No box shows 'Max CoA build', 'Largest option' or 'View report'" requires the removal.
+
+MET — AC #2 — plan §2 "The mark is a 14 px tile" with "four SvgLine segments of the house" and "Address, second: Text role header, 'text-[22px] leading-[28px] font-bold'", with report_lead and report_word in report-amber-ink — house mark plus "The Building Possibilities Report™" on top and the address as the largest text.
+MET — AC #4 — plan §2 "Removed (built has, frame has not): the Max CoA build Text (TrackedBinding.tsx:89; RR-0973); viewReport (:97-104) ... the "Largest option" text (RR-0967)" and T3 "No drawn text in any golden or named case contains "Max CoA build", "Largest option" or "View report"."
+MET — AC #5 — plan §2 "RR-0974 (a): the 2 px group gap plus mt-2 (8 px, frame --sp-2) = 10 px. RR-0974 (b): gap-1, 4 px" and "Label tracked.nearby_label, visible on row 0 only" with tracked.nearby_none and tracked.nearby_not_checked.
+MET — AC #6 — plan §2 "Box = one Button per lot, the whole box a route" and "Chevron: Icon ChevronRight 18 px, colour report-soft, inside a View 'mt-[23px]'", T6 "M2: a box press pushes '/(app)/parcel-tool/<id>'."
+MET — AC #9 — plan §2 C2 "capture, emit, then every --check" and "Then: the station suite on C2, the review inputs, the review in two parts".
+MET — RR-0973 — plan §2 address at 22 px against the title's 12 px, and "the Max CoA build Text (TrackedBinding.tsx:89; RR-0973)" removed — the address is bigger than the title and the MAX COA Build row is gone.
+MET — RR-0542 — plan §2 "tracked.not_evaluated (RR-0542 2a)" and "content tracked.address_not_published (RR-0542 2b)".
+MET — RR-0974 — plan §0 "RR-0974: option C approved, with (a) more space above the nearby line and (b) slightly more between its label and the pill." carried at §2 frame :60-62.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 2
+Rules met: none
+
+---
+⏱  129216ms (129.2s)
+📊 Tokens — total: 46809, input: 15609, output: 31200, reasoning: 29954
