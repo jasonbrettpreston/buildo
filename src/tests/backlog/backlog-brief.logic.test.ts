@@ -338,3 +338,36 @@ describe('task-498 round 1: backlog-brief --grounder --dir needs a folder', () =
     expect(ok.status, ok.stderr).toBe(0);
   });
 });
+
+// task-528 B (grounder Sonnet-Rule-R79; RR-0945 item 2): the grounder brief names the next free file through rule-lists.mjs nextRecord, and today's names when no base exists
+describe('task-528 B: the grounder brief names the next numbered file', () => {
+  it('BR-S1: a plan folder holding GROUNDER-PLAN.md and FOLD-CHECK.md names GROUNDER-PLAN-2.md and FOLD-CHECK-2.md; a lane folder holding GROUNDER.md names GROUNDER-2.md', () => {
+    const { d, plan } = fixture();
+    const ev = path.join(d, 'docs/reports/reviews', plan);
+    fs.mkdirSync(ev, { recursive: true });
+    fs.writeFileSync(path.join(ev, 'plan-compliance-x.txt'), LENS_OUT.replace('lens-code-review.md', 'lens-compliance.md'));
+    fs.writeFileSync(path.join(ev, 'GROUNDER-PLAN.md'), 'Grounder: Oak\nLane: BL-R1\n');
+    fs.writeFileSync(path.join(ev, 'FOLD-CHECK.md'), 'Checked by: Fold-G1\n');
+    const r = brief(d, plan, ['--grounder', 'plan']);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain(`write docs/reports/reviews/${plan}/GROUNDER-PLAN-2.md`);
+    expect(r.stdout).toMatch(/^FOLD-CHECK-2\.md \(after the fold is checked\): /m);
+    expect(r.stdout).toContain('The last line of GROUNDER-PLAN-2.md:');
+    const dir = laneFolder(d, plan);
+    fs.writeFileSync(path.join(dir, 'GROUNDER.md'), 'Grounder: Oak\nLane: BL-R1\n');
+    const o = brief(d, plan, ['--grounder', 'out']);
+    expect(o.status, o.stderr).toBe(0);
+    expect(o.stdout).toContain('/GROUNDER-2.md');
+  });
+  it('BR-S2: with no base the brief keeps today\'s names', () => {
+    const { d, plan } = fixture();
+    const ev = path.join(d, 'docs/reports/reviews', plan);
+    fs.mkdirSync(ev, { recursive: true });
+    fs.writeFileSync(path.join(ev, 'plan-compliance-x.txt'), LENS_OUT.replace('lens-code-review.md', 'lens-compliance.md'));
+    const r = brief(d, plan, ['--grounder', 'plan']);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain(`write docs/reports/reviews/${plan}/GROUNDER-PLAN.md`);
+    expect(r.stdout).toMatch(/^FOLD-CHECK\.md \(after the fold is checked\): /m);
+    expect(r.stdout).toContain('The last line of GROUNDER-PLAN.md:');
+  });
+});

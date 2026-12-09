@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { args, asList, home, parseFM, readItems } from './backlog-lib.mjs';
-import { coveredBy, dirtyOutside, filesEntries, gitFreeEnv, stationLockError } from './rule-lists.mjs';
+import { coveredBy, dirtyOutside, filesEntries, gitFreeEnv, latestRecord, stationLockError } from './rule-lists.mjs';
 import { MF_PREREG_FORM_RE, PREREG_FORM_RE } from './mcbylaws/prereg-name.mjs';
 import { N_A_RE, specDiffDecision } from '../hooks/check-spec-diff.mjs';
 
@@ -85,7 +85,7 @@ export function laneStage({ worktree, lane, task, cardFile }) {
   const mtime = (n) => fs.statSync(path.join(folder, n)).mtimeMs;
   const reviewFiles = names.filter((n) => /^(in-)?out-.+\.txt$/.test(n));
   if (names.includes('GROUNDER.md')) {
-    const gt = mtime('GROUNDER.md');
+    const gt = mtime(latestRecord(names, 'GROUNDER')); // task-528 B: the highest numbered successor
     if (names.some((n) => /^(in-)?out-.+-r2(-p\d+)?\.txt$/.test(n) && mtime(n) > gt)) return { stage: 'output review', folder };
     return { stage: 'grounded', folder };
   }

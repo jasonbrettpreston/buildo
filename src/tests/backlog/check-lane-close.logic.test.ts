@@ -1067,7 +1067,7 @@ describe('task-375 A4, A5, B2: the close binds the committed review context and 
 });
 
 // ---- task-375 D: the launch gate (planGateErrors, PLAN_SEATS, planHash) ----
-type PO = {
+type PO = { extra?: (files: Record<string, string>) => void; // task-528 B: a last edit of the evidence folder (PG-S1)
   type?: string; files?: string; tracked?: string[]; omitList?: string; noFolder?: boolean; noGrounder?: boolean; grounder?: string; laneHdr?: string; drop?: string[]; seatPath?: string; seatSha?: string; seatNoVerdict?: boolean;
   noRuled?: string; finding?: { file: string; sev: string }; triage?: string | false; round?: string | false; editBody?: (b: string) => string; stray?: boolean; throwRead?: boolean; planLens?: boolean; placeholder?: boolean; refs?: false; noPlanLine?: boolean;
   ctx?: string; badMaterial?: boolean; junkPlan?: boolean; fixCompliance?: 'valid' | 'junk';
@@ -1154,7 +1154,7 @@ async function planScenario(o: PO = {}) {
   mem[`${dir}/GROUNDER-PLAN.md`] = files['GROUNDER-PLAN.md'] ?? '';
   if (o.editBody) finalText = finalText.replace(/the plan text is long enough/, 'the plan text is wrong enough');
   const tracked = o.tracked ?? ['src/a.ts'];
-  return m.planGateErrors({
+  o.extra?.(files); return m.planGateErrors({
     ...(o.planFold ? { planFold: o.planFold } : {}),
     id, taskText: finalText, type, table, root: d, letter: 'F', laneName: 'BL-COMPLY2', assignees: o.assignees ?? [], folder: Object.entries(files).map(([name, text]) => ({ name, text })),
     readRepo: (p: string) => { if (o.throwRead) throw new Error('disk gone'); return mem[p] ?? null; }, tracked: (e: string) => tracked.includes(e),
@@ -2103,5 +2103,55 @@ describe('close check: the close proves the fold (task-527 section 3)', () => {
     const fold = path.join(ROOT, 'scripts/analysis/backlog-fold.mjs'); const clc = path.join(ROOT, 'scripts/hooks/check-lane-close.mjs');
     for (const [x, y] of [[fold, clc], [clc, fold]]) { const r = run('node', ['--input-type=module', '-e', `await import(${JSON.stringify(x)}); await import(${JSON.stringify(y)}); process.stdout.write('ok');`], { cwd: tmp('circ') }); expect(r.stdout, r.stderr).toBe('ok'); }
     expect(fs.readFileSync(fold, 'utf8')).not.toMatch(/^import [^\n]*check-lane-close\.mjs/m);
+  });
+});
+
+// task-528 B (grounder Sonnet-Rule-R79; RR-0945 item 2; Spec 137 137_mcqueue.md:212): a later grounder or fold-check file of the same kind is GROUNDER-2.md, GROUNDER-PLAN-2.md or
+// FOLD-CHECK-2.md, only when the first exists; the close, the launch gate and --outcomes read the highest number through rule-lists.mjs latestRecord, every check the same.
+describe('task-528 B: numbered successor names (the close, the gate, --outcomes)', () => {
+  const staleOf = (g: string) => g.replace(/"[^"]*"/, '"this text is not in the file at all"');
+  type RL = { latestRecord: (n: string[], s: string) => string; nextRecord: (n: string[], s: string) => string };
+  const rlm = async () => await import(path.join(ROOT, 'scripts/analysis/rule-lists.mjs')) as RL;
+  it('CL-S1: a stale GROUNDER.md with a correct GROUNDER-2.md passes the close; the reverse is refused, the refusal naming GROUNDER-2.md', () => {
+    const ok = scenario({ after: (l) => ({ ...l, 'GROUNDER-2.md': l['GROUNDER.md'] as string, 'GROUNDER.md': staleOf(l['GROUNDER.md'] as string) }) });
+    expect(ok.status, ok.stderr).toBe(0);
+    refused(scenario({ after: (l) => ({ ...l, 'GROUNDER-2.md': staleOf(l['GROUNDER.md'] as string) }) }), /GROUNDER-2\.md: finding \S+: the quote is not on/);
+  });
+  it('CL-S2: GROUNDER-2.md alone (no GROUNDER.md) is "GROUNDER.md is missing"', () => {
+    refused(scenario({ after: (l) => ({ ...l, 'GROUNDER-2.md': l['GROUNDER.md'] as string, 'GROUNDER.md': null }) }), /GROUNDER\.md is missing/);
+  });
+  it('CL-S3: --outcomes reads the highest number: a stale base with a correct -2 exits 0; a stale -2 exits 1', () => {
+    const ok = cli({ after: (l) => ({ ...l, 'GROUNDER-2.md': l['GROUNDER.md'] as string, 'GROUNDER.md': staleOf(l['GROUNDER.md'] as string) }) }, 0);
+    expect(ok.stdout.split('\n')[0]).toMatch(/^checked \d+ ids$/);
+    const bad = cli({ after: (l) => ({ ...l, 'GROUNDER-2.md': staleOf(l['GROUNDER.md'] as string) }) }, 1);
+    expect(bad.stdout).toMatch(/the quote is not on/);
+  });
+  it('CL-S4: with -9 and -10 present, -10 is read, for each stem; -r1 copies and a letter suffix never count; the next name follows the highest', async () => {
+    const m = await rlm();
+    for (const st of ['GROUNDER', 'GROUNDER-PLAN', 'FOLD-CHECK']) {
+      expect(m.latestRecord([`${st}.md`, `${st}-9.md`, `${st}-10.md`, `${st}-2.md`], st)).toBe(`${st}-10.md`);
+      expect(m.nextRecord([`${st}.md`, `${st}-9.md`, `${st}-10.md`], st)).toBe(`${st}-11.md`);
+      expect(m.latestRecord([`${st}.md`, `${st}-r1.md`, `${st}-A.md`, `${st}-r1-2.md`, `${st}-1.md`, `${st}-02.md`], st)).toBe(`${st}.md`);
+      expect(m.nextRecord([`${st}.md`], st)).toBe(`${st}-2.md`);
+      expect(m.nextRecord([`${st}-2.md`], st)).toBe(`${st}.md`);
+    }
+    expect(m.latestRecord(['GROUNDER.md', 'GROUNDER-PLAN-2.md'], 'GROUNDER')).toBe('GROUNDER.md');
+  });
+  it('CL-S5: the two legacy shapes are read on purpose under the rule: BL-GROUND (GROUNDER.md and GROUNDER-2.md) reads -2; BL-COMPLY3 (GROUNDER-2.md alone) says no GROUNDER.md', async () => {
+    const m = await rlm();
+    expect(m.latestRecord(fs.readdirSync(path.join(ROOT, 'docs/reports/lanes/2026-11-20/BL-GROUND')), 'GROUNDER')).toBe('GROUNDER-2.md');
+    const r = script('scripts/hooks/check-lane-close.mjs', ['--outcomes', 'docs/reports/lanes/2026-11-20/BL-COMPLY3'], { cwd: ROOT });
+    expect(r.status).toBe(1);
+    expect(r.stdout).toContain('no GROUNDER.md in docs/reports/lanes/2026-11-20/BL-COMPLY3');
+  });
+  it('PG-S1: the gate reads GROUNDER-PLAN-2.md and FOLD-CHECK-2.md over stale bases; a -r1 copy never stands in', async () => {
+    const stalePlan = (g: string) => g.replace(/^Plan: (\S+) sha256:[0-9a-f]{12}$/m, `Plan: $1 sha256:${'0'.repeat(12)}`);
+    const ok = await planScenario({ extra: (f) => { f['GROUNDER-PLAN-2.md'] = f['GROUNDER-PLAN.md']!; f['FOLD-CHECK-2.md'] = f['FOLD-CHECK.md']!; f['GROUNDER-PLAN.md'] = stalePlan(f['GROUNDER-PLAN.md']!); f['FOLD-CHECK.md'] = 'Checked by: Fold-G1\nVerdict: FAIL\n'; } });
+    expect(ok.errors).toEqual([]);
+    const r1 = await planScenario({ extra: (f) => { f['GROUNDER-PLAN-r1.md'] = f['GROUNDER-PLAN.md']!; f['FOLD-CHECK-r1-2.md'] = f['FOLD-CHECK.md']!; f['GROUNDER-PLAN.md'] = stalePlan(f['GROUNDER-PLAN.md']!); f['FOLD-CHECK.md'] = 'Checked by: Fold-G1\nVerdict: FAIL\n'; } });
+    gate(r1, /GROUNDER-PLAN\.md: the Plan line "Plan: task-7 sha256:0{12}"/);
+    gate(r1, /FOLD-CHECK\.md: the Verdict is not PASS/);
+    const r2 = await planScenario({ extra: (f) => { f['GROUNDER-PLAN-2.md'] = stalePlan(f['GROUNDER-PLAN.md']!); } });
+    gate(r2, /GROUNDER-PLAN-2\.md: the Plan line|GROUNDER-PLAN\.md: the Plan line/);
   });
 });

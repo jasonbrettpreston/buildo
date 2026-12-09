@@ -52,7 +52,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { asList, parseFM, readItems } from '../analysis/backlog-lib.mjs';
-import { TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, gitFreeEnv, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, lensSet, listBlocks, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
+import { TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, gitFreeEnv, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, latestRecord, lensSet, listBlocks, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
 import { matchesAny } from '../analysis/mcbylaws/paths.mjs'; import { foldProof } from '../analysis/backlog-fold.mjs'; // task-527 section 3: a second statement on this line, so no line below moves
 
 const { CONTEXT_SECTIONS, PLAN_SECTIONS, extractSections } = createRequire(import.meta.url)('../lib/review-template.js');
@@ -741,10 +741,10 @@ export function closeErrors(i) {
   // (b) the separate grounder
   const findings = findingsIn(lensFiles);
   if (!(build || findings.length > 0)) return errors;
-  const g = textOf('GROUNDER.md');
+  const gName = latestRecord(files.map((f) => f.name), 'GROUNDER'); const g = textOf(gName); // task-528 B: the highest numbered successor, when GROUNDER.md exists
   if (g === undefined) return [...errors, `${id}: GROUNDER.md is missing in ${dirNote}${build ? ' (a build or fix task always needs a separate grounder verdict)' : ` (a lens returned ${findings.length} finding(s))`}`];
   const closeSeats = seatLines(g, readRepo);
-  const ge = grounderErrors({ g, label: 'GROUNDER.md', lensFiles, findings: [...findings, ...seatFindings(closeSeats, `${mine[0][0]}/`)], laneName, assignees: i.assignees, id, readRepo });
+  const ge = grounderErrors({ g, label: gName, lensFiles, findings: [...findings, ...seatFindings(closeSeats, `${mine[0][0]}/`)], laneName, assignees: i.assignees, id, readRepo });
   errors.push(...ge.errors);
   // task-493 D9: the Validation section, when the launch commit holds the contract
   if (build && i.validationRequired !== false) { const ve = validationErrors(g); if (ve) errors.push(`${id}: ${ve}`); }
@@ -828,14 +828,14 @@ function planGateInner(i) {
     if (planFiles.length === 0) errors.push(`${id}: a fix task needs at least one plan-<lens>.txt in ${dirNote} (Spec 08 rule 4 and 6.4: the lean plan roster)`);
     for (const f of planFiles) errors.push(...reviewErrors(f.name, f.text, /^plan-compliance-/.test(f.name) ? 'lens-compliance.md' : f.name === 'plan-plan-review-deepseek.txt' ? 'plan-review-deepseek.md' : `lens-${f.name.replace(/^plan-/, '').replace(/(-p\d+)?\.txt$/, '')}.md`, null).map((x) => `${id}: ${x}`));
   }
-  const g = textOf('GROUNDER-PLAN.md');
+  const gName = latestRecord(files.map((f) => f.name), 'GROUNDER-PLAN'); const g = textOf(gName); // task-528 B: the highest numbered successor
   let findings = 0;
   if (g === undefined) errors.push(`${id}: GROUNDER-PLAN.md is missing in ${dirNote} (a separate grounder rules every plan finding and copies the Plan line last)`);
   else {
     const lensFiles = files.filter((f) => /^plan-.+\.txt$/.test(f.name)).sort((a, b) => a.name.localeCompare(b.name));
     const found = findingsIn(lensFiles);
     const seats = seatLines(g, i.readRepo);
-    const ge = grounderErrors({ g, label: 'GROUNDER-PLAN.md', lensFiles, findings: [...found, ...seatFindings(seats, dirNote)], laneName: i.laneName, assignees: i.assignees, id, readRepo: i.readRepo });
+    const ge = grounderErrors({ g, label: gName, lensFiles, findings: [...found, ...seatFindings(seats, dirNote)], laneName: i.laneName, assignees: i.assignees, id, readRepo: i.readRepo });
     errors.push(...ge.errors);
     const le = planLaneError(g, i.laneName);
     if (le) errors.push(le);
@@ -862,7 +862,7 @@ function planGateInner(i) {
     for (const rp of [...new Set(refs)]) if (!have.has(rp)) errors.push(`${id}: the task's references lack ${rp}: backlog task edit ${id} --add-ref ${rp}`);
   }
   // task-419: the grounder's fold check (docs/reports/reviews/<task>/FOLD-CHECK.md) is a committed record beside GROUNDER-PLAN.md; the gate reads its form, never its body
-  const fc = textOf('FOLD-CHECK.md');
+  const fc = textOf(latestRecord(files.map((f) => f.name), 'FOLD-CHECK')); // task-528 B: the highest numbered successor
   const form = FOLD_CHECK_FORM;
   if (fc === undefined) errors.push(`FOLD-CHECK.md is missing in ${dirNote} (the separate grounder writes it beside GROUNDER-PLAN.md after checking the folded plan: ${form})`);
   else errors.push(...foldCheckErrors(fc, { form, line, laneName: i.laneName, assignees: i.assignees, id }));
@@ -1225,7 +1225,7 @@ export function outcomesCli(dir, opt = {}) {
   const top = git(['rev-parse', '--show-toplevel']).stdout.trim() || process.cwd();
   const rd = (n) => { try { return fs.readFileSync(path.join(abs, n), 'utf8'); } catch { return null; } };
   if (rd('GROUNDER-PLAN.md') !== null) return planOutcomesCli({ abs, dir, top, rd, ...opt });
-  const g = rd('GROUNDER.md');
+  const g = rd(latestRecord(fs.readdirSync(abs), 'GROUNDER')); // task-528 B
   if (g === null) { process.stdout.write(`no GROUNDER.md in ${dir}\n`); return 1; }
   const lensFiles = fs.readdirSync(abs).filter(isLensOutput).sort().map((name) => ({ name, text: fs.readFileSync(path.join(abs, name), 'utf8') }));
   const verdicts = parseVerdicts(g);
@@ -1263,7 +1263,7 @@ function planOutcomesCli({ abs, dir, top, rd, task, lane }) {
   const num = /^task-0*(\d+)$/i.exec(String(task ?? ''))?.[1];
   if (!num || !lane) { process.stdout.write(`${dir} holds GROUNDER-PLAN.md, a plan folder: it needs --task task-N and --lane <name> (usage: --outcomes <plan folder> --task task-N --lane <name>)\n`); return 1; }
   const id = `task-${num}`;
-  const g = rd('GROUNDER-PLAN.md');
+  const g = rd(latestRecord(fs.readdirSync(abs), 'GROUNDER-PLAN')); // task-528 B
   const rel = path.relative(top, abs).split(path.sep).join('/');
   const lensFiles = fs.readdirSync(abs).filter((n) => isLensOutput(n) && n.startsWith('plan-')).sort().map((name) => ({ name, text: fs.readFileSync(path.join(abs, name), 'utf8') }));
   const showHead = (p) => { const x = git(['show', `HEAD:${p}`]); return x.status === 0 ? x.stdout : null; };

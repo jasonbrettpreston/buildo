@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools528'
 created_date: '2026-12-08T17:49:00Z'
-updated_date: '2026-12-09T00:02:00Z'
+updated_date: '2026-12-09T00:21:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -509,4 +509,6 @@ Dated note 2026-12-08 (orchestrator, not a ruling; planner hand-back ~/Buildo-sc
 2026-12-08 lane mctools528 commit 1 (C): foldBase (backlog-fold.mjs, after walkPast) reads git merge-base --all and takes the base on the lane tip's first-parent chain; R6, R9, applyResolution, the walk and foldProof read it, R8 keeps the plain base; cardEditRefusal with several bases requires the landing merge and no board card edit before it. Tests FQ-C1, FQ-C1 (generated), FQ-C1 (R8), FQ-C1b to FQ-C1e, FQ-C1r, FQ-C1r2; red evidence red-1.out in the lane folder.
 
 2026-12-08 lane mctools528: commit 1 (C) landed at 9e32a99f2 through the real hooks (red: 8 of the 9 new tests failed on the old code, FQ-C1b passes both ways as the guard it is; green: 511 passed in the related run). The launch review context context-r4.md is committed with the work.
+
+2026-12-08 lane mctools528 commit 2 (B): rule-lists.mjs exports RECORD_RE, latestRecord and nextRecord after stationLockError; the close (check-lane-close.mjs:744, :747), the gate (:831, :838, :865), --outcomes (:1228, :1266), laneStage (backlog-fold.mjs:88), plan-prep --new-round (:820, :834), post (:853), commit (:932), save-report and the grounder brief (backlog-brief.mjs:257, :275, :276) read through them, every edit in place. save-report saves GROUNDER-<n>.md, GROUNDER-PLAN-<n>.md and FOLD-CHECK-<n>.md only after the base and under the next number, keeps the base's Lane header, refuses a changed verdict word on an unchanged lens output or seat report, prints the ids whose cite moved, and names the next name on an existing name or a lost race (pid temp name). Spec 137 :212 gains the successor sentence. Tests CL-S1 to CL-S5, PG-S1, SV11 to SV15 (task-528), BN-S1, NR-S, NR-S2, RM5, BR-S1, BR-S2, FQ-ST.
 <!-- SECTION:NOTES:END -->

@@ -817,7 +817,7 @@ export async function planPrep(a) {
       const all = fs.readdirSync(evAbs).filter((f) => /^(in-)?plan-.*\.txt$/.test(f)).sort();
       for (const f of all) { const rel = `${ev}/${f}`; if (git('cat-file', '-e', `HEAD:${rel}`).status !== 0 || git('diff', '--quiet', 'HEAD', '--', rel).status !== 0) refuse(`--new-round: ${rel} is not committed unmodified at HEAD: commit the earlier round first (plan-prep commit), so it stays in history`); }
       const showHead = (rel) => { const x = git('show', `HEAD:${rel}`); return x.status === 0 ? x.stdout : null; };
-      const g = showHead(`${ev}/GROUNDER-PLAN.md`);
+      const gBase = showHead(`${ev}/GROUNDER-PLAN.md`); const g = gBase === null ? null : showHead(`${ev}/${latestRecord(git('ls-tree', '--name-only', 'HEAD', `${ev}/`).stdout.split('\n').filter(Boolean).map((x) => path.posix.basename(x)), 'GROUNDER-PLAN')}`); // task-528 B: the latest grounder file's Plan line
       const pl = g === null ? null : [...g.matchAll(/^\s*Plan:\s*(\S+)\s+sha256:([0-9a-f]{12})\s*$/gm)].pop();
       if (!pl) refuse(`--new-round: HEAD holds no ${ev}/GROUNDER-PLAN.md with a last Plan line: the earlier round was not grounded, so it is finished, not re-made`);
       const taskText = fs.readFileSync(t.file, 'utf8');
@@ -831,7 +831,7 @@ export async function planPrep(a) {
       if (oc.errors.length) refuse(`--new-round: the earlier round has an open outcome, so it may not be discarded: ${first(oc.errors[0], 1).slice(0, 240)}`);
       const at = git('rev-parse', '--short', 'HEAD').stdout.trim();
       if (dry) { console.log(`plan-prep review: would keep GROUNDER-PLAN.md as GROUNDER-PLAN-r${N}.md and remove ${all.length} files of the earlier round (in history at ${at})`); return; }
-      fs.writeFileSync(path.join(evAbs, `GROUNDER-PLAN-r${N}.md`), g);
+      fs.writeFileSync(path.join(evAbs, `GROUNDER-PLAN-r${N}.md`), gBase); for (const st of ['GROUNDER-PLAN', 'FOLD-CHECK']) for (const f of fs.readdirSync(evAbs).filter((x) => RECORD_RE(st).test(x))) fs.renameSync(path.join(evAbs, f), path.join(evAbs, f.replace(RECORD_RE(st), (_, k) => `${st}-r${N}-${k}.md`))); // task-528 B: numbered successors kept as -r<N>-<n>, a name the rule never reads
       if (triage !== null) fs.writeFileSync(path.join(evAbs, `TRIAGE-PLAN-r${N}.md`), triage);
       for (const f of all) fs.rmSync(path.join(evAbs, f));
       console.log(`plan-prep review: removed ${all.length} files of the earlier round (in history at ${at}); GROUNDER-PLAN.md${triage !== null ? ' and TRIAGE-PLAN.md' : ''} kept as -r${N} copies`);
@@ -850,7 +850,7 @@ export async function planPrep(a) {
     async function postPhase() {
       const clc = await import('../hooks/check-lane-close.mjs');
       const read = (rel) => { const p = path.join(board, rel); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null; };
-      const g = read(`${ev}/GROUNDER-PLAN.md`);
+      const g = read(`${ev}/${latestRecord(fs.existsSync(evAbs) ? fs.readdirSync(evAbs) : [], 'GROUNDER-PLAN')}`); // task-528 B: the latest grounder file
       if (g === null) refuse(`${ev}/GROUNDER-PLAN.md is absent (the separate grounder writes it before post)`);
       const taskText = fs.readFileSync(t.file, 'utf8');
       const entries = filesEntries(t.body) ?? [];
@@ -929,7 +929,7 @@ export async function planPrep(a) {
       const locked = () => { if (fs.existsSync(lock)) refuse(`${lock} exists: the board commit job (every 600 s) or another git command holds the index; retry in a minute`); };
       locked();
       notDirty();
-      if (!fs.existsSync(path.join(evAbs, 'GROUNDER-PLAN.md'))) refuse(`${ev}/GROUNDER-PLAN.md is absent: nothing to commit yet`);
+      if (!fs.existsSync(path.join(evAbs, latestRecord(fs.existsSync(evAbs) ? fs.readdirSync(evAbs) : [], 'GROUNDER-PLAN')))) refuse(`${ev}/GROUNDER-PLAN.md is absent: nothing to commit yet`);
       const changed = git('status', '--porcelain', '--untracked-files=all', '--', ev).stdout.trim() !== '';
       const addArgv = ['git', 'add', '--', ev];
       const commitArgv = ['git', 'commit', '-q', '-m', `docs(08_agents): plan review evidence for ${taskId}`, '--', ev];
@@ -973,16 +973,52 @@ export function stationLockError(root, lockPath = STATION_LOCK()) {
   if (real(m[2]) !== real(root)) return null;
   return `a station run is in progress in ${root} (lock ${lockPath}, written ${m[3]}); save after it ends. If no station run is alive, the operator removes the stale lock; a session cannot (Spec 137 7.3, W1 B2)`;
 }
+// ---- task-528 B (grounder Sonnet-Rule-R79; RR-0945 item 2): numbered successor names, the one name rule ----
+// A later grounder or fold-check file of the same kind is saved as <STEM>-<n>.md (n of 2 or more), only when <STEM>.md exists; every reader takes the highest number. -r1 copies and
+// GROUNDER-A.md never count. The close, the launch gate, --outcomes, laneStage, plan-prep post, commit and --new-round, save-report and the grounder brief all read through these three.
+export const RECORD_RE = (stem) => new RegExp(`^${reEsc(stem)}-([2-9]|[1-9]\\d+)\\.md$`);
+const recordNumbers = (names, stem) => names.map((n) => RECORD_RE(stem).exec(n)).filter(Boolean).map((m) => Number(m[1])).sort((x, y) => x - y);
+/** The name a reader reads: `<stem>.md` when it is absent or has no successor, else the successor with the highest number (-10 above -9). */
+export function latestRecord(names, stem) {
+  const ns = recordNumbers(names, stem);
+  return names.includes(`${stem}.md`) && ns.length ? `${stem}-${ns[ns.length - 1]}.md` : `${stem}.md`;
+}
+/** The next free name: `<stem>.md` when it is absent, else `<stem>-<highest + 1>.md` (`<stem>-2.md` after the base alone). */
+export function nextRecord(names, stem) {
+  if (!names.includes(`${stem}.md`)) return `${stem}.md`;
+  const ns = recordNumbers(names, stem);
+  return `${stem}-${(ns.length ? ns[ns.length - 1] : 1) + 1}.md`;
+}
+const STEM_OF = /^(GROUNDER-PLAN|FOLD-CHECK|GROUNDER)(?:-([2-9]|[1-9]\d+))?\.md$/;
+/** save-report's successor check of `text` against the file it supersedes (`prev`): the verdict ids whose word changed while the lens file (Ruled sha) or seat (Seat sha) is the same, and the ids whose cite moved. A seat finding id (int#1) is mapped to its seat by `seatNameOf` (the seat report that holds the id). */
+function successorDiff(prev, text, parseVerdicts, seatNameOf) {
+  const ruledOf = (t) => new Map([...t.matchAll(/^\s*Ruled:\s*(\S+)\s+sha256:([0-9a-f]{12})\s+findings:\d+\s*$/gm)].map((m) => [m[1].replace(/\.txt$/, ''), m[2]]));
+  const seatOf_ = (t) => new Map([...t.matchAll(/^\s*Seat:\s*(\S+)\s+\S+\s+sha256:([0-9a-f]{12})\s*$/gm)].map((m) => [m[1].toLowerCase(), m[2]]));
+  const verdictsOf = (t) => new Map([...parseVerdicts(t)].map(([id, v]) => [id, { word: v.word, cite: `${v.file}:${v.line}` }]));
+  const [r0, r1, s0, s1, v0, v1] = [ruledOf(prev), ruledOf(text), seatOf_(prev), seatOf_(text), verdictsOf(prev), verdictsOf(text)];
+  const flipped = []; const moved = [];
+  for (const [id, b] of v1) {
+    const a = v0.get(id);
+    if (!a) continue;
+    const src = id.slice(0, id.lastIndexOf('#'));
+    const seat = /^(plan|out)-/.test(src) ? null : String(seatNameOf(id) ?? '').toLowerCase();
+    const same = seat === null ? r0.has(src) && r0.get(src) === r1.get(src) : Boolean(seat) && s0.has(seat) && s0.get(seat) === s1.get(seat);
+    if (same && a.word !== b.word) flipped.push(`${id} (${a.word} -> ${b.word})`);
+    if (a.cite !== b.cite) moved.push(`${id} ${a.cite} -> ${b.cite}`);
+  }
+  return { flipped, moved };
+}
 async function saveReport(a) {
   const str = (k, d) => (a[k] && a[k] !== true ? String(a[k]) : d);
   const out = (m) => process.stdout.write(`${m}\n`);
   const no = (lines) => { for (const l of lines) process.stderr.write(`${l}\n`); process.stderr.write('save-report: refused; nothing written\n'); return 3; };
-  const usage = 'usage: save-report --task task-N --name <seat-<seat>-<n>.md | GROUNDER-PLAN.md | FOLD-CHECK.md | GROUNDER.md> [--lane-dir docs/reports/lanes/<date>/<lane>] [--root <checkout>] [--from <file>] (the text on stdin by default)';
+  const usage = 'usage: save-report --task task-N --name <seat-<seat>-<n>.md | GROUNDER-PLAN[-<n>].md | FOLD-CHECK[-<n>].md | GROUNDER[-<n>].md> [--lane-dir docs/reports/lanes/<date>/<lane>] [--root <checkout>] [--from <file>] (the text on stdin by default)';
   const taskId = str('task', '').toLowerCase();
   const name = str('name', '');
   const seatM = /^seat-([a-z0-9]+(?:-[a-z0-9]+)*?)-(\d+)\.md$/.exec(name);
   const NAMES = { 'GROUNDER-PLAN.md': 'gplan', 'FOLD-CHECK.md': 'fold', 'GROUNDER.md': 'glane' };
-  const kind = seatM ? 'seat' : Object.hasOwn(NAMES, name) ? NAMES[name] : undefined; // round 1 fix p2#3: an own property only (toString is no name)
+  const recM = STEM_OF.exec(name); // task-528 B: a numbered successor (GROUNDER-2.md, GROUNDER-PLAN-2.md, FOLD-CHECK-2.md) is of its base's kind
+  const kind = seatM ? 'seat' : recM ? NAMES[`${recM[1]}.md`] : undefined; // round 1 fix p2#3: an own property only (toString is no name)
   const laneDir = str('lane-dir', '');
   if (!/^task-\d+$/.test(taskId) || !kind || (kind === 'glane') !== Boolean(laneDir) || (laneDir && (path.isAbsolute(laneDir) || !/^docs\/reports\/lanes\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9][A-Za-z0-9._-]*\/?$/.test(laneDir)))) { process.stderr.write(`save-report: ${usage}\n`); return 2; }
   // round 1 fix p2#1: a lane GROUNDER.md is saved in the lane worktree, so --root is required for it (the board default serves the plan names only)
@@ -995,7 +1031,17 @@ async function saveReport(a) {
   const relDir = kind === 'glane' ? laneDir.replace(/\/+$/, '') : `docs/reports/reviews/${taskId}`;
   const dir = path.join(root, relDir);
   const target = path.join(dir, name);
-  if (fs.existsSync(target)) return no([`save-report: ${relDir}/${name} already exists: a name is written once; the next round takes the next number (Spec 137 7.6 trap 11)`]);
+  const listed = () => (fs.existsSync(dir) ? fs.readdirSync(dir) : []);
+  if (fs.existsSync(target)) return no([`save-report: ${relDir}/${name} already exists: a name is written once${recM ? `; save it as ${nextRecord(listed(), recM[1])}` : '; the next round takes the next number'} (Spec 137 7.6 trap 11)`]);
+  // task-528 B: a successor only after its base, and only under the next number; it is checked against the file it supersedes (prev) below
+  let prev = null;
+  if (recM && recM[2]) {
+    const have = listed();
+    if (!have.includes(`${recM[1]}.md`)) return no([`save-report: ${relDir}/${name} is a numbered successor, but ${relDir}/${recM[1]}.md does not exist: the first file of a kind takes the base name (save it as ${recM[1]}.md)`]);
+    const want = nextRecord(have, recM[1]);
+    if (want !== name) return no([`save-report: ${relDir}/${name} is not the next number of ${recM[1]}: save it as ${want}`]);
+    prev = latestRecord(have, recM[1]);
+  }
   const lock = stationLockError(root);
   if (lock) return no([`save-report: ${lock}`]);
   // the close check's own functions, in the root (its git reads run in the working directory)
@@ -1017,10 +1063,10 @@ async function saveReport(a) {
     errors = clc.seatReportErrors(text, { name: seatM[1], path: `${relDir}/${name}` });
     say = [`Seat: ${seatM[1]} ${relDir}/${name} sha256:${sha256(Buffer.from(text)).slice(0, 12)}`];
   } else if (kind === 'fold') {
-    const lane = laneHeader(readDisk(`${relDir}/GROUNDER-PLAN.md`) ?? '');
-    if (!lane) return no([`save-report: FOLD-CHECK.md is saved after ${relDir}/GROUNDER-PLAN.md, whose Lane header names the lane the fold check may not be (none found)`]);
+    const lane = laneHeader(readDisk(`${relDir}/${latestRecord(listed(), 'GROUNDER-PLAN')}`) ?? ''); // task-528 B: the latest grounder plan file
+    if (!lane) return no([`save-report: ${name} is saved after ${relDir}/GROUNDER-PLAN.md, whose Lane header names the lane the fold check may not be (none found)`]);
     errors = clc.foldCheckErrors(text, { line: plan, laneName: lane, assignees, id: taskId });
-    say = [`FOLD-CHECK.md checked for lane ${lane}; ${plan}`];
+    say = [`${name} checked for lane ${lane}; ${plan}`];
   } else {
     const plans = kind === 'gplan';
     const lensFiles = outputs(plans ? /^plan-/ : /^(plan|out)-/);
@@ -1032,8 +1078,8 @@ async function saveReport(a) {
     errors = [...(lensFiles.length ? [] : [`${name}: no lens output (${plans ? 'plan-*.txt' : 'plan-*.txt or out-*.txt'}) in ${relDir}/: a grounder file rules the outputs of its folder (round 1 fix p2#2)`]), ...unread, ...ge.errors];
     if (plans) {
       const pl = [...text.matchAll(/^\s*Plan:\s*(\S+)\s+sha256:([0-9a-f]{12})\s*$/gm)].pop();
-      if (!pl) errors.push(`GROUNDER-PLAN.md: no last "Plan: <task id> sha256:<12 hex>" line; expected: ${plan}`);
-      else if (`Plan: ${pl[1]} sha256:${pl[2]}` !== plan) errors.push(`GROUNDER-PLAN.md: the Plan line "Plan: ${pl[1]} sha256:${pl[2]}" is not the hash of the task as it is now (the title or body was edited after the grounder ruled, so the plan must be grounded again); expected: ${plan}`);
+      if (!pl) errors.push(`${name}: no last "Plan: <task id> sha256:<12 hex>" line; expected: ${plan}`);
+      else if (`Plan: ${pl[1]} sha256:${pl[2]}` !== plan) errors.push(`${name}: the Plan line "Plan: ${pl[1]} sha256:${pl[2]}" is not the hash of the task as it is now (the title or body was edited after the grounder ruled, so the plan must be grounded again); expected: ${plan}`);
     } else {
       // the Validation section when the launch commit L holds the contract (validationRequiredFor fails closed: no L is required)
       const boardRef = clc.BOARD_REFS.find((r) => g('rev-parse', '--verify', '--quiet', `${r}^{commit}`).status === 0);
@@ -1045,18 +1091,28 @@ async function saveReport(a) {
     }
     say = [...lensFiles.map((f) => ruledLine(f.name, f.text)), ...(plans ? [plan] : [])];
   }
+  // task-528 B: a successor keeps its base's Lane header, and a verdict word on an unchanged lens output or seat report cannot change; the ids whose cite moved are printed
+  if (prev) {
+    const base = readDisk(`${relDir}/${recM[1]}.md`) ?? '';
+    if (laneHeader(base) !== laneHeader(text)) errors.push(`${name}: the Lane header "${laneHeader(text) ?? '(none)'}" is not the Lane header of ${recM[1]}.md ("${laneHeader(base) ?? '(none)'}"); a successor carries its base's lane`);
+    const ss = clc.seatLines(text, kind === 'glane' ? readRepo : readDisk);
+    const d = successorDiff(readDisk(`${relDir}/${prev}`) ?? '', text, clc.parseVerdicts, (id) => ss.find((x) => typeof x.text === 'string' && new RegExp(`^\\s*(?:#+\\s+)?${reEsc(id)}\\s`, 'm').test(x.text))?.name ?? null);
+    if (d.flipped.length) errors.push(`${name}: the verdict word changed for ${d.flipped.join(', ')}, whose lens output or seat report is the one ${prev} ruled on (the same Ruled or Seat sha): a verdict on an unchanged finding cannot change in a successor`);
+    if (d.moved.length) say.push(`cite moved since ${prev}: ${d.moved.join('; ')}`);
+  }
   if (errors.length) return no(errors);
   // write once: <name>.tmp, then a hard link onto the name (it fails when the name exists), then the temporary file removed; a partial file never sits under the final name
   fs.mkdirSync(dir, { recursive: true });
-  const tmpFile = `${target}.tmp`;
+  const tmpFile = `${target}.${process.pid}.tmp`; // task-528 B: the temp name carries the pid, so two runs never share it
   try {
     fs.writeFileSync(tmpFile, text);
     fs.linkSync(tmpFile, target);
   } catch (e) {
     try { fs.rmSync(tmpFile, { force: true }); } catch { /* the refusal below names the state */ }
-    return no([`save-report: ${relDir}/${name} was not written (${e.code ?? e.message})${e.code === 'EEXIST' ? ': the name appeared during the save; a name is written once' : ''}`]);
+    return no([`save-report: ${relDir}/${name} was not written (${e.code ?? e.message})${e.code === 'EEXIST' ? `: the name appeared during the save; a name is written once${recM ? `; save it as ${nextRecord(listed(), recM[1])}` : ''}` : ''}`]);
   }
   fs.rmSync(tmpFile, { force: true });
+  fs.rmSync(`${target}.tmp`, { force: true }); // the temp file of an earlier form, left by an interrupted run
   out(`save-report: saved ${relDir}/${name} (${Buffer.byteLength(text)} bytes); commit it before a station run on this checkout`);
   for (const l of say) out(l);
   return 0;

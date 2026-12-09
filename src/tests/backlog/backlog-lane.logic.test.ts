@@ -2,7 +2,7 @@
 // scripts/analysis/backlog-lane.mjs --task task-N --lane <name>: the whole lane launch from the task file, on a temp board (a git repo with a Backlog project, helpers.ts) and a fake panel-tools directory.
 // No launchctl in tests: `--no-launchd` runs the board-commit job script inline instead of kickstarting the agent.
 import { describe, expect, it } from 'vitest';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -1742,5 +1742,142 @@ describe('task-498 round 1: save-report refusals', () => {
   it('RF4 (p2#3): a name that is an Object property (toString, constructor) is a usage error', () => {
     const f = prepFixture();
     for (const name of ['toString', 'constructor']) expect(sr(f, name, 'x\n', ['--root', f.board]).status, name).toBe(2);
+  });
+});
+
+// task-528 B (grounder Sonnet-Rule-R79; RR-0945 item 2; RR-0958, the task-79 hand copy; Spec 137 137_mcqueue.md:212): a re-issued grounder or fold-check file is saved through save-report as
+// <STEM>-<n>.md, only after <STEM>.md and only under the next number; it keeps the base's Lane header and cannot change a verdict word on an unchanged lens output or seat report.
+describe('task-528 B: save-report and plan-prep read and write numbered successors', () => {
+  const saveR = (f: Fx, name: string, text: string, o: { laneDir?: string } = {}) => run('node', [RL, 'save-report', '--task', f.task, '--name', name, '--root', f.board, ...(o.laneDir ? ['--lane-dir', o.laneDir] : [])], { input: text, env: { ...ID, HOME: homeDir() } });
+  const gp = (f: Fx) => fs.readFileSync(path.join(dirOf(f), 'GROUNDER-PLAN.md'), 'utf8');
+  const LD3 = 'docs/reports/lanes/2026-12-08/BL-T1';
+  const OUT = 'REVIEW template=lens-code-review.md model=stub at=2026-12-08T00:00:00.000Z file_sha256=' + 'a'.repeat(64) + ' prompt_sha256=' + 'c'.repeat(64) + '\nBUG severity=HIGH — clause "x" — src/a.ts:2 "y" — the claim — the fix\nVERDICT: FAIL\n';
+  const QUOTE = 'the line a grounder quotes in a verdict';
+  const laneBoard = () => {
+    const f = prepFixture();
+    fs.mkdirSync(path.join(f.board, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(f.board, 'src/a.ts'), `export const one = 1;\nexport const quotedLine = "${QUOTE}";\n`);
+    fs.mkdirSync(path.join(f.board, LD3), { recursive: true });
+    fs.writeFileSync(path.join(f.board, LD3, 'TASK'), `${f.task}\n`);
+    fs.writeFileSync(path.join(f.board, LD3, 'out-code-review.txt'), OUT);
+    backlog(f.board, ['task', 'edit', f.task, '-a', '@lane-BL-T1']);
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'lane folder');
+    return f;
+  };
+  const VAL = `\n## Validation\n${['plan', 'findings', 'descriptors', 'milestone', 'exploit', 'red-green'].map((x) => `- ${x}: read src/a.ts:1 for this duty`).join('\n')}\n`;
+  const laneG = (o: { lane?: string; word?: string; line?: number } = {}) => `Grounder: Oak-Rule-Q1\nLane: ${o.lane ?? 'BL-T1'}\nRuled: out-code-review.txt sha256:${crypto.createHash('sha256').update(OUT).digest('hex').slice(0, 12)} findings:1\nout-code-review#1 ${o.word ?? 'REJECTED'} src/a.ts:${o.line ?? 2} "${QUOTE}" the code already handles the case the lens names here\n${VAL}`;
+
+  it('SV11 (task-528): a successor needs its base and the next number; an existing name is told the next name; for each stem', () => {
+    const none = prepFixture();
+    const nb = saveR(none, 'GROUNDER-PLAN-2.md', 'Grounder: Oak-Rule-Q1\nLane: BL-T1\n');
+    expect(nb.status, nb.stdout + nb.stderr).toBe(3);
+    expect(nb.stderr).toMatch(/GROUNDER-PLAN-2\.md is a numbered successor, but \S+\/GROUNDER-PLAN\.md does not exist.*save it as GROUNDER-PLAN\.md/);
+    const f = prepFixture({ evidence: true });
+    const base = gp(f);
+    const ex = saveR(f, 'GROUNDER-PLAN.md', base);
+    expect(ex.status).toBe(3);
+    expect(ex.stderr).toMatch(/already exists: a name is written once; save it as GROUNDER-PLAN-2\.md/);
+    const skip = saveR(f, 'GROUNDER-PLAN-3.md', base);
+    expect(skip.status).toBe(3);
+    expect(skip.stderr).toMatch(/is not the next number of GROUNDER-PLAN: save it as GROUNDER-PLAN-2\.md/);
+    const ok = saveR(f, 'GROUNDER-PLAN-2.md', base);
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    expect(fs.readFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-2.md'), 'utf8')).toBe(base);
+    const fc = fs.readFileSync(path.join(dirOf(f), 'FOLD-CHECK.md'), 'utf8');
+    const fc4 = saveR(f, 'FOLD-CHECK-4.md', fc);
+    expect(fc4.stderr).toMatch(/save it as FOLD-CHECK-2\.md/);
+    const fc2 = saveR(f, 'FOLD-CHECK-2.md', fc);
+    expect(fc2.status, fc2.stdout + fc2.stderr).toBe(0);
+    const lb = laneBoard();
+    const g2 = saveR(lb, 'GROUNDER-2.md', laneG(), { laneDir: LD3 });
+    expect(g2.status).toBe(3);
+    expect(g2.stderr).toMatch(/save it as GROUNDER\.md/);
+  });
+  it('SV12 (task-528): a successor whose quote is off its line is refused with the base kind\'s text, naming the successor', () => {
+    const f = prepFixture({ evidence: true });
+    const r = saveR(f, 'GROUNDER-PLAN-2.md', gp(f).replace(/^(int#1 REJECTED \S+) "[^"]*"/m, '$1 "a quote that is nowhere in that seat file"'));
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/GROUNDER-PLAN-2\.md: finding int#1: the quote is not on docs\/reports\/reviews\/task-\d+\/seat-integration-1\.md:2/);
+    expect(names(f, /^GROUNDER-PLAN-2\.md/)).toEqual([]);
+  });
+  it('SV13 (task-528): two runs for one successor at once: one saves, the other is told the next name; no temporary file stays', async () => {
+    const f = prepFixture({ evidence: true });
+    const text = gp(f);
+    const go = () => new Promise<{ code: number | null; err: string }>((resolve) => {
+      const c = spawn('node', [RL, 'save-report', '--task', f.task, '--name', 'GROUNDER-PLAN-2.md', '--root', f.board], { env: { ...process.env, ...ID, HOME: homeDir() } });
+      let err = ''; c.stderr.on('data', (d) => { err += d; }); c.on('close', (code) => resolve({ code, err })); c.stdin.end(text);
+    });
+    const [a, b] = await Promise.all([go(), go()]);
+    expect([a.code, b.code].sort()).toEqual([0, 3]);
+    expect((a.code === 3 ? a : b).err).toMatch(/save it as GROUNDER-PLAN-3\.md/);
+    expect(names(f, /\.tmp$/)).toEqual([]);
+  });
+  it('SV14 (task-528): a flipped verdict word on an unchanged seat report is refused naming the id; with the seat report re-made the new word is accepted', () => {
+    const f = prepFixture({ evidence: true });
+    const base = gp(f);
+    const flip = base.replace(/^int#1 REJECTED (\S+) ("[^"]*").*$/m, 'int#1 CONFIRMED $1 $2 LOW because the seat names a real gap');
+    const r = saveR(f, 'GROUNDER-PLAN-2.md', flip);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/the verdict word changed for int#1 \(REJECTED -> CONFIRMED\)/);
+    confirmSeat(f, 'integration', 'LOW');
+    git(f.board, 'add', '--', path.join(dirOf(f), 'seat-integration-1.md')); // the grounder check reads a cited file from the index, then HEAD
+    const remade = gp(f);
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN.md'), base);
+    const ok = saveR(f, 'GROUNDER-PLAN-2.md', remade);
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+  });
+  it('SV15 (task-528): only cite lines changed: the successor is saved and the moved ids are printed', () => {
+    const f = laneBoard();
+    expect(saveR(f, 'GROUNDER.md', laneG(), { laneDir: LD3 }).status).toBe(0);
+    fs.writeFileSync(path.join(f.board, 'src/a.ts'), `// a line added above\n${fs.readFileSync(path.join(f.board, 'src/a.ts'), 'utf8')}`);
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'the cited line moved');
+    const r = saveR(f, 'GROUNDER-2.md', laneG({ line: 3 }), { laneDir: LD3 });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toContain('cite moved since GROUNDER.md: out-code-review#1 src/a.ts:2 -> src/a.ts:3');
+  });
+  it('BN-S1: a successor with another Lane header is refused', () => {
+    const f = laneBoard();
+    expect(saveR(f, 'GROUNDER.md', laneG(), { laneDir: LD3 }).status).toBe(0);
+    const r = saveR(f, 'GROUNDER-2.md', laneG({ lane: 'BL-T2' }), { laneDir: LD3 });
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/GROUNDER-2\.md: the Lane header "BL-T2" is not the Lane header of GROUNDER\.md \("BL-T1"\)/);
+  });
+  const changePlan = (f: Fx) => { withSpec137(f.board); backlog(f.board, ['task', 'edit', f.task, '--append-plan', `step 3: one more step after the review\n${ktBlock()}`]); git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'plan changed'); };
+  it('NR-S: --new-round reads the Plan line of the latest grounder file: a GROUNDER-PLAN-2.md stamped to the changed plan makes it "unchanged"', async () => {
+    const f = prepFixture({ evidence: true });
+    changePlan(f);
+    const clc = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { planHash: (t: string) => string };
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-2.md'), gp(f).replace(/^(\s*Plan:\s*\S+\s+sha256:)[0-9a-f]{12}(\s*)$/m, `$1${clc.planHash(fs.readFileSync(taskFile(f), 'utf8'))}$2`));
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'a successor');
+    refusal(review(f, ['--new-round']), /unchanged/);
+  });
+  it('NR-S2: --new-round keeps GROUNDER-PLAN-2.md and FOLD-CHECK-2.md as -r1-2 copies and removes the numbered originals; the base is kept as -r1', () => {
+    const f = prepFixture({ evidence: true });
+    changePlan(f);
+    const base = gp(f);
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-2.md'), `${base}\n`);
+    fs.copyFileSync(path.join(dirOf(f), 'FOLD-CHECK.md'), path.join(dirOf(f), 'FOLD-CHECK-2.md'));
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'successors');
+    const r = review(f, ['--new-round']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(names(f, /^(GROUNDER-PLAN|FOLD-CHECK)/)).toEqual(['FOLD-CHECK-r1-2.md', 'FOLD-CHECK.md', 'GROUNDER-PLAN-r1-2.md', 'GROUNDER-PLAN-r1.md', 'GROUNDER-PLAN.md']);
+    expect(fs.readFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-r1.md'), 'utf8')).toBe(base);
+    expect(fs.readFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-r1-2.md'), 'utf8')).toBe(`${base}\n`);
+  });
+  it('RM5: post reads GROUNDER-PLAN-2.md: its unruled CONFIRMED id is refused; a stale CONFIRMED id in the base is not asked', () => {
+    const f = prepFixture({ evidence: true });
+    stripRound(f);
+    const clean = gp(f);
+    confirmSeat(f, 'integration', 'LOW');
+    const confirmed = gp(f);
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN.md'), clean);
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-2.md'), confirmed);
+    const r = prep(f, 'post');
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/int#1 is CONFIRMED/);
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN.md'), confirmed);
+    fs.writeFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-2.md'), clean.replace(/^(Seat: integration \S+ sha256:)[0-9a-f]{12}$/m, `$1${sha12(fs.readFileSync(path.join(dirOf(f), 'seat-integration-1.md'), 'utf8'))}`).replace(/^int#1 REJECTED \S+ "[^"]*"/m, `int#1 REJECTED docs/reports/reviews/${f.task}/seat-integration-1.md:2 "int#1 LOW: a real finding"`));
+    const ok = prep(f, 'post');
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
   });
 });

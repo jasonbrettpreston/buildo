@@ -1221,3 +1221,19 @@ describe('task-528 C: the fold base for a lane whose leading pre-registration st
     expect(m.foldProof({ cwd: ROOT, head: '104c3cd9a', tip: '0aec8e62d', cardRel: cardAt('0aec8e62d', 'task-79') })).toBeNull();
   });
 });
+
+// task-528 B (grounder Sonnet-Rule-R79): laneStage reads the highest numbered grounder file through rule-lists.mjs latestRecord
+describe('task-528 B: laneStage reads the latest grounder file', () => {
+  it('FQ-ST: GROUNDER-2.md newer than the out-*-r2 files reads "grounded"; GROUNDER.md alone, older than them, reads "output review"', async () => {
+    const m = await import(SCRIPT) as { laneStage: (a: { worktree: string; lane: string; task: string; cardFile: string }) => { stage: string } };
+    const wt = tmp('stage');
+    const dir = path.join(wt, 'docs/reports/lanes/2026-12-08/L1');
+    write(wt, 'docs/reports/lanes/2026-12-08/L1/TASK', 'task-9\n');
+    const at = (n: string, s: number) => { fs.writeFileSync(path.join(dir, n), `${n}\n`); fs.utimesSync(path.join(dir, n), s, s); };
+    at('GROUNDER.md', 1000); at('out-code-review-r2.txt', 2000);
+    const arg = { worktree: wt, lane: 'L1', task: 'task-9', cardFile: 'backlog/tasks/task-9 - x.md' };
+    expect(m.laneStage(arg).stage).toBe('output review');
+    at('GROUNDER-2.md', 3000);
+    expect(m.laneStage(arg).stage).toBe('grounded');
+  });
+});
