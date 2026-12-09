@@ -4,16 +4,33 @@ title: >-
   McApp card: the phone report shell is drawn as the approved mock draws it
   (cover card, top bar, option card frame, tiles, questions, sheets, footer),
   RR-0984
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcphone532'
 created_date: '2026-12-09T01:40:00Z'
-updated_date: '2026-12-09T14:49:00Z'
+updated_date: '2026-12-09T15:12:00Z'
 labels:
   - LANE-PHONE
   - McApp
   - McFrontend
 milestone: m-3
 dependencies: []
+references:
+  - docs/reports/reviews/task-532/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-532/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-532/seat-integration-1.md
+  - docs/reports/reviews/task-532/seat-reality-check-1.md
+  - docs/reports/reviews/task-532/seat-regression-1.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 206210
@@ -379,6 +396,32 @@ J. Queue id needs
 - No round id until the review.
 - Order: launch after this plan's review round and its grounder (the launch gate, scripts/analysis/backlog-lane.mjs:88-95). Fold when no window lane holds it under rule R5 (task-97 today). After this card folds, task-485, task-132, task-520 and task-525 re-read ReportBinding.tsx, reportPage.ts, ReportPageHost.tsx and the props goldens. The second to fold merges by Spec 137 §7.4.
 - The separate loading-cover phone card is created before the 532 operator walk (§H).
+
+Plan review round 1: 70 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-532/GROUNDER-PLAN.md; triage docs/reports/reviews/task-532/TRIAGE-PLAN.md
+plan-compliance-inc-1#3 HIGH folded The backdrop colour
+plan-compliance-inc-1#7 MED folded are not in the card'
+plan-compliance-mobile-90#1 HIGH folded The options sheet li
+plan-compliance-mobile-98#2 HIGH folded task-521 owns the op
+plan-compliance-mobile-99-p1#1 MED folded The ad box is not a
+plan-compliance-mobile-99-p2#1 MED folded The lot-size box (GA
+plan-compliance-mobile-99-p2#5 MED folded open_page is the clo
+plan-compliance-mobile-99-p2#6 MED folded Its keeper is pendin
+plan-compliance-ms-1#1 MED folded No path this card ch
+plan-compliance-ms-1#2 MED folded Default (until the o
+plan-compliance-plan-protocol#1 HIGH folded The Add lot size she
+plan-compliance-plan-protocol#4 MED folded No props golden hold
+plan-compliance-surface-136#2 MED folded The About this lot b
+plan-ux#3 MED folded footer links and the
+plan-ux#5 MED folded The host draws it ab
+integration#1 MED folded reportScreens.golden
+integration#2 MED folded SCREEN_CONTENT_KEYS
+integration#3 MED folded checking, ready, hol
+reality-check#1 HIGH folded The size is B5's: 34
+reality-check#2 MED folded to the page tree's d
+reality-check#3 MED folded numberOfLines 2 with
+reality-check#4 MED folded at 13/18 font-normal
+regression#1 MED folded T-B7 at behaviour :1
+regression#2 MED folded So it still closes b
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -391,4 +434,6 @@ Dated note 2026-12-08 (orchestrator; RR-0989, operator, verbatim: "Definetly, dr
 Dated note 2026-12-09 (board record by the orchestrator): PLAN-532-v2 placed as the planner handed it back (read at board head 0606c7505; saved at ~/Buildo-scratch/lanes-20261209/plan532/PLAN-532-v2.txt, hand-back PLAN-532-v2-handback.txt), under RR-1004 (operator, verbatim: "the phone shell doesnt use the same files - can we start that task - basically everything is waiting for the capture job"). The Description note, the list of changed paths and acceptance criteria 1 to 7 are the planner's texts, placed through the card tool. The dependency on task-485 is removed: this card goes first; task-485, task-132 and task-520 re-read the shared hand files after it folds. Queue id MF-131 claimed in ~/Buildo-scratch/ids/MF-131 (PLAN-277 takes the next id). The plan is built on the defaults of its section H open list; those items are with the operator.
 
 Dated note 2026-12-09 (board record by the orchestrator): PLAN-532-v3 and the amended acceptance criteria 1, 2 and 5 placed as the planner handed them back (read at board head 8292d27de; saved at ~/Buildo-scratch/lanes-20261209/plan532/PLAN-532-v3.txt, hand-back PLAN-532-v3-handback.txt). They fold F1 to F15 of plan review round 1 as ruled by the separate grounder Sonnet-Rule-P532 (~/Buildo-scratch/lanes-20261209/plan532/GROUNDER-PLAN-r1.txt), and carry RR-1009 (operator, verbatim: "can we get these right") and RR-1010 (operator, verbatim: "yes just like the mocks"): the cover house mark as the mock draws it; the loading cover is a separate phone card, not this one. The Description and the list of changed paths are unchanged. The plan's section H open items run on the grounder's recommended defaults until the operator answers.
+
+2026-12-09 taken on the board at lane launch (lane mcphone532, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone532, branch wf2/mcphone532), RR-0240
 <!-- SECTION:NOTES:END -->
