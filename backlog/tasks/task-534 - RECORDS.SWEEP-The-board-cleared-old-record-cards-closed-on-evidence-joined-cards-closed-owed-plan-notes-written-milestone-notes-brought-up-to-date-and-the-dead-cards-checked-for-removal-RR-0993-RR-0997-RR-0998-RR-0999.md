@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords534'
 created_date: '2026-12-09T13:36:00Z'
-updated_date: '2026-12-09T14:22:00Z'
+updated_date: '2026-12-09T14:25:00Z'
 labels:
   - LANE-RECORDS
 dependencies: []
@@ -78,4 +78,6 @@ Dated note 2026-12-09 (lane mcrecords534; ruling RR-1000, ~/Buildo-scratch/queue
 Dated note 2026-12-09 (lane mcrecords534; orchestrator text sent to the lane; prior text kept): (1) S3's task-138 note is withdrawn: task-138 is an Option 7 card that RR-1000 item 4 merges with tasks 137 and 139 (MORNING-DECISIONS.md:5305, operator, verbatim: "1. y 2.y 3 y 4 y"), so it is left untouched and its note goes to the Option 7 planner as text from the orchestrator. (2) S4 and the task-115 note are written directly in the milestone files, allowed by RR-1008 (MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones") under the conditions of grounder Sonnet-Rule-MS1209 (~/Buildo-scratch/lanes-20261209/mcrecords534/route-ms1209.txt.last): one dated note per file, under Description or Problems only, prior text kept, no new heading, front matter and objectives sections untouched, in a work commit.
 
 Dated note 2026-12-09 (lane mcrecords534): output review round 1 made on context-r2.md: one compliance lens output for plan-protocol (out-compliance-plan-protocol.txt, one part, 7 findings: 2 HIGH, 2 MED, 1 DEFER MED, 2 DEFER LOW), listed in FINDINGS.md in docs/reports/lanes/2026-12-09/mcrecords534/; findings untriaged and not folded; grounder owed (a separate grounder launched by the orchestrator). Status stays RUNNING.
+
+Dated note 2026-12-09 (lane mcrecords534; outcome of finding out-compliance-plan-protocol#4, CONFIRMED MED by the separate grounder Sonnet-Rule-O534; prior text kept): the milestone notes of 084b52a59 carry more than the S4 text names. The orchestrator's resume message asked for this morning's rulings to be carried in the milestone notes; that was not in the card's S4 text, and the orchestrator's message is not a ruling. The extra rulings carried, by id and milestone: RR-1001 item 1 (m-3, the 12 cards named as a proposal), RR-1001 item 2 (m-6), RR-1001 item 4 (m-7 and m-8), RR-1001 item 5 (m-3 and m-13), RR-1005, RR-1006 and RR-1007 (m-3). The operator's word that allowed the milestone updates is RR-1008 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350), verbatim: "yes. the planner can update the milestones". The orchestrator confirms it asked for this and reported it to the operator on 2026-12-09. If the operator declines, only the sentences that are not about overtaken problem lines are removed, in a follow-up under RR-1008. The notes are not stripped now.
 <!-- SECTION:NOTES:END -->
