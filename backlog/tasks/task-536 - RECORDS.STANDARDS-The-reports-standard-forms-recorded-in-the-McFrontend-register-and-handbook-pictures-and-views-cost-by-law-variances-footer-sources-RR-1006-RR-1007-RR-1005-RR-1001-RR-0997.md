@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords536'
 created_date: '2026-12-09T14:34:00Z'
-updated_date: '2026-12-09T15:02:00Z'
+updated_date: '2026-12-09T15:27:00Z'
 labels:
   - LANE-RECORDS
   - McFrontend
@@ -134,4 +134,6 @@ Not yet checked:
 - The mock aside (this card's MOCK NOTE) is landed by the orchestrator at the mock's next candidate; its last sentence "Still open: figures as rows or on the view" is answered by RR-1011 item 7 and is updated when it lands.
 - The fe.06, fe.64 and fe.42 handbook headlines go to the small handbook code card (RR-1011 item 4, yes), not yet raised.
 - The page table footer lines (scripts/surfaces/_schema/report-page.json :450 and :451) go to a build card not yet raised (task-535 only re-tags :450).
+
+2026-12-09 F2 station result (lane mcrecords536; grounder Sonnet-Rule-O536, fold F2, findings out-compliance-plan-protocol-p5#4, out-compliance-plan-protocol-p5#6): the station suite, run by the orchestrator through the push station on 265692141, which contains the last work commit 49c2b7226, PASSED (last line "STATION PASS 265692141"; pass file ~/Buildo-scratch/push-station/pass/265692141daff36d2e4ba00bee53e64c29339f04.pass; output ~/Buildo-scratch/lanes-20261209/mcrecords536/station-265692141.out, suite rc=0). The full suite includes handbook-rule-map.logic, rules-acc-notes.logic and register-locks-resolve.infra in src/tests/surfaces; the output does not print them by name.
 <!-- SECTION:NOTES:END -->

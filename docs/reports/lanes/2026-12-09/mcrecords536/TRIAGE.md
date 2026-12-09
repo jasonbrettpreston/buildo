@@ -10,3 +10,5 @@ Outcome lines for the CONFIRMED ids of GROUNDER.md (Sonnet-Rule-O536). The last 
 - out-compliance-plan-protocol-p5#6 pile:"LOW; F2: the station suite on the last work commit 49c2b7226 is run by the orchestrator; the result line goes on the card before close"
 - out-compliance-surface-136-p11#1 pile:"LOW; the fe.06 headline contradicting its newest note belongs to the small handbook code card (RR-1011 item 4 yes); F3 card note"
 - out-compliance-surface-136-p7#3 pile:"LOW; the owed FE-39 reading text on this card (AC 4) already keeps the first clause, so the follow-up card restores it; nothing changes here"
+- out-compliance-plan-protocol-p4#1 fixed:265692141 backlog/tasks/task-536 - RECORDS.STANDARDS-The-reports-standard-forms-recorded-in-the-McFrontend-register-and-handbook-pictures-and-views-cost-by-law-variances-footer-sources-RR-1006-RR-1007-RR-1005-RR-1001-RR-0997.md
+- out-compliance-surface-136-p5#1 task:task-132
