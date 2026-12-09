@@ -38,3 +38,5 @@ REPORT-session6.md "Differences from the plan" (FQ-D2r reads "changed on both si
 - TRIAGE.md: the eight ids piled, no fixed line. check-lane-close.mjs --outcomes: "checked 8 ids", exit 0.
 - Card: the grounder's difference 1 note as given, with the difference 7 sentence; the round note.
 - No code or test changed after f8c5c9c8e (the reviewed head); STATION PASS f8c5c9c8e stands.
+- Records commit 124e73126 (card, GROUNDER.md, TRIAGE.md, REPORT.md), real hooks: GATE OK, POLICY CHECKS OK.
+- Close: the card set BUILT through the backlog CLI. It adds references to the three repo copies (REPORT.md, GROUNDER.md, TRIAGE.md), ticks acceptance 1 to 9 (3 and 4 on fixture boards, with the open facts named in the Final Summary), ticks DoD 1 to 5, 7 and 8, and adds the close note and the Final Summary with the commit line and the Review round 1 line. DoD 6 is the orchestrator's queue row; DoD 9 and 10 are left open, as on task-527. The close check was dry-run on a temporary index first. Not folded: the scheduled fold tool takes the closed lane.
