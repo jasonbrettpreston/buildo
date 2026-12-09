@@ -2155,3 +2155,90 @@ describe('task-528 B: numbered successor names (the close, the gate, --outcomes)
     gate(r2, /GROUNDER-PLAN-2\.md: the Plan line|GROUNDER-PLAN\.md: the Plan line/);
   });
 });
+
+// task-528 A (grounder Sonnet-Route-P519 section 4; PLAN-528-v3 sections 3.1 and 3.2): a cite is re-pointed by a tool only when the quote was on the cited line at the ground commit (the
+// commit that added the grounder file), the diff from that commit maps the line to one line outside any changed hunk, and the quote is on that line and on no other; the tool's record
+// REFRESH-PLAN-<n>.md is re-proved by the launch gate with its own git reads, and is ignored when it is bound to another grounder file, ground commit or Plan line.
+describe('task-528 A: the cite move rule (repointCites) and the gate re-proof (refreshMoves)', () => {
+  type V = { word: string; file: string; line: number; quote: string; reason: string };
+  type GR = (...x: string[]) => { status: number | null; stdout: string; stderr: string };
+  type Mv = { id: string; file: string; from: number; to: number; qsha: string };
+  type RLA = { repointCites: (a: { verdicts: Map<string, V>; readRepo: (p: string) => string | null; gitRun: GR; ground: string; head?: string }) => { moved: Mv[]; refused: { id: string; cls: string; why: string }[]; kept: string[] }; groundCommitOf: (gitRun: GR, rel: string, head?: string) => string | null };
+  type CLA = { refreshMoves: (files: { name: string; text: string }[], gName: string, gText: string, line: string, gitRun: GR) => Map<string, { file: string; from: number; to: number }> | null; grounderErrors: (a: unknown) => { errors: string[] }; parseVerdicts: (g: string) => Map<string, V> };
+  const mods = async () => ({ rl: (await import(path.join(ROOT, 'scripts/analysis/rule-lists.mjs'))) as unknown as RLA, clc: (await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'))) as unknown as CLA });
+  const Q = ['the first line a grounder quoted here', 'the second line a grounder quoted here', 'the third line a grounder quoted here', 'the fourth line a grounder quoted here', 'the fifth line a grounder quoted here'];
+  const SRC = Q.map((q, k) => `export const v${k} = "${q}";`);
+  const repo = () => {
+    const d = tmp('rp');
+    const gi = (...x: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...x], { cwd: d });
+    const w = (p: string, t: string | null) => { const a = path.join(d, p); if (t === null) { fs.rmSync(a); return; } fs.mkdirSync(path.dirname(a), { recursive: true }); fs.writeFileSync(a, t); };
+    const commit = (m: string) => { gi('add', '-A'); gi('commit', '-q', '-m', m); return gi('rev-parse', 'HEAD').stdout.trim(); };
+    gi('init', '-q', '.');
+    const gitRun: GR = (...x) => run('git', ['-c', 'core.quotepath=false', ...x], { cwd: d });
+    const readHead = (p: string) => { const x = gitRun('show', `HEAD:${p}`); return x.status === 0 ? x.stdout : null; };
+    return { d, w, commit, gitRun, readHead };
+  };
+  const v = (file: string, line: number, quote: string): V => ({ word: 'REJECTED', file, line, quote, reason: 'a reason long enough to pass the check' });
+  it('RP1: a clean moved quote gives one move; a gone quote, a doubled quote, a missing file and a quote surviving only in a comment (its line in a changed hunk) are refused, each by class', async () => {
+    const { rl } = await mods();
+    const r = repo();
+    r.w('src/a.ts', `${SRC.join('\n')}\n`); r.w('src/b.ts', `${SRC[0]}\n`); r.w('src/gone.ts', `${SRC[1]}\n`);
+    const ground = r.commit('ground');
+    r.w('src/a.ts', ['// added one', '// added two', SRC[0], SRC[1], 'export const v2 = "another text";', SRC[3], `export const dup = "${Q[3]}";`, `// ${Q[4]}`, ''].join('\n'));
+    r.w('src/gone.ts', null);
+    r.commit('a fold');
+    const verdicts = new Map<string, V>([['a#1', v('src/a.ts', 1, Q[0]!)], ['a#2', v('src/a.ts', 2, Q[1]!)], ['a#3', v('src/a.ts', 3, Q[2]!)], ['a#4', v('src/a.ts', 4, Q[3]!)], ['a#5', v('src/a.ts', 5, Q[4]!)], ['b#1', v('src/b.ts', 1, Q[0]!)], ['g#1', v('src/gone.ts', 1, Q[1]!)]]);
+    const out = rl.repointCites({ verdicts, readRepo: r.readHead, gitRun: r.gitRun, ground });
+    expect(out.moved.map((m) => `${m.id} ${m.file}:${m.from} -> ${m.to}`)).toEqual(['a#1 src/a.ts:1 -> 3', 'a#2 src/a.ts:2 -> 4']);
+    expect(out.moved[0]!.qsha).toBe(sha(Q[0]!).slice(0, 12));
+    expect(out.kept).toEqual(['b#1']);
+    expect(Object.fromEntries(out.refused.map((x) => [x.id, x.cls]))).toEqual({ 'a#3': 'gone', 'a#4': 'doubled', 'a#5': 'changed hunk', 'g#1': 'file gone' });
+    // a from-line that never held the quote at the ground commit is refused too
+    const never = rl.repointCites({ verdicts: new Map([['n#1', v('src/a.ts', 5, Q[0]!)]]), readRepo: r.readHead, gitRun: r.gitRun, ground }); // line 5 held Q[4] at the ground commit, never Q[0]
+    expect(never.refused.map((x) => x.cls)).toEqual(['never']);
+  });
+  it('RP2: a stale cite plus a matching record passes the gate; a record for another grounder sha, another ground commit or another Plan line is ignored; a from-line that never held the quote and a to-line without it are refused', async () => {
+    const { rl, clc } = await mods();
+    const r = repo();
+    const DIR = 'docs/reports/reviews/task-7';
+    const PLAN = `Plan: task-7 sha256:${'1'.repeat(12)}`;
+    const QN = 'a line the fold added, quoted later';
+    const g = `Grounder: grounder-agent-1\nLane: BL-COMPLY2\nint#1 REJECTED src/a.ts:2 "${Q[1]}" a small observation that changes nothing here\nint#2 REJECTED src/a.ts:1 "${QN}" a small observation that changes nothing there\n${PLAN}\n`;
+    r.w('src/a.ts', `${SRC.join('\n')}\n`); r.w(`${DIR}/GROUNDER-PLAN.md`, g);
+    const ground = r.commit('ground');
+    r.w('src/a.ts', ['// added one', `// ${QN}`, ...SRC, ''].join('\n'));
+    const head = r.commit('a fold');
+    expect(rl.groundCommitOf(r.gitRun, `${DIR}/GROUNDER-PLAN.md`)).toBe(ground);
+    const rec = (o: { gsha?: string; ground?: string; plan?: string; moves?: string[] } = {}) => ['Refreshed by: rule-lists.mjs plan-prep refresh (a tool; it rules nothing)', `Board: ${head}`, `Grounder file: GROUNDER-PLAN.md sha256:${o.gsha ?? sha(g).slice(0, 12)}`, `Ground commit: ${o.ground ?? ground}`, ...(o.moves ?? [`Moved: int#1 src/a.ts:2 -> 4 quote sha256:${sha(Q[1]!).slice(0, 12)}`]), o.plan ?? PLAN, ''].join('\n');
+    const findings = [{ id: 'int#1', line: 'int#1 LOW: x' }];
+    const errs = (files: { name: string; text: string }[], fs2 = findings) => clc.grounderErrors({ g, label: 'GROUNDER-PLAN.md', lensFiles: [], findings: fs2, laneName: 'BL-COMPLY2', assignees: [], id: 'task-7', readRepo: r.readHead, moved: clc.refreshMoves(files, 'GROUNDER-PLAN.md', g, PLAN, r.gitRun) }).errors;
+    expect(errs([])).toEqual([expect.stringMatching(/finding int#1: the quote is not on src\/a\.ts:2/)]);
+    expect(errs([{ name: 'REFRESH-PLAN-1.md', text: rec() }])).toEqual([]);
+    expect(errs([{ name: 'REFRESH-PLAN-1.md', text: rec({ gsha: '0'.repeat(12) }) }])).toHaveLength(1);
+    expect(errs([{ name: 'REFRESH-PLAN-1.md', text: rec({ ground: head }) }])).toHaveLength(1);
+    expect(errs([{ name: 'REFRESH-PLAN-1.md', text: rec({ plan: `Plan: task-7 sha256:${'2'.repeat(12)}` }) }])).toHaveLength(1);
+    expect(errs([{ name: 'REFRESH-PLAN-1.md', text: rec({ moves: [`Moved: int#1 src/a.ts:2 -> 5 quote sha256:${sha(Q[1]!).slice(0, 12)}`] }) }])).toEqual([expect.stringMatching(/the quote is not on src\/a\.ts:2/)]);
+    // the highest record is read: an earlier good record does not stand in for a later bad one
+    expect(errs([{ name: 'REFRESH-PLAN-1.md', text: rec() }, { name: 'REFRESH-PLAN-2.md', text: rec({ gsha: '0'.repeat(12) }) }])).toHaveLength(1);
+    // int#2: its from-line 1 never held the quote at the ground commit (the quote is on line 2 now): the record is ignored, the cite refuses as today
+    const f2 = [{ id: 'int#2', line: 'int#2 LOW: y' }];
+    expect(errs([{ name: 'REFRESH-PLAN-1.md', text: rec({ moves: [`Moved: int#2 src/a.ts:1 -> 2 quote sha256:${sha(QN).slice(0, 12)}`] }) }], f2)).toEqual([expect.stringMatching(/finding int#2: the quote is not on src\/a\.ts:1/)]);
+  });
+  const REAL = '430df22e1';
+  const hasReal = run('git', ['cat-file', '-e', `${REAL}^{commit}`], { cwd: ROOT }).status === 0;
+  it.skipIf(!hasReal)('RP-real: repointCites at 430df22e1 counts tasks 524, 485 and 132 by class (read only, writes no object)', async () => {
+    const { rl, clc } = await mods();
+    const gitRun: GR = (...x) => run('git', ['-c', 'core.quotepath=false', ...x], { cwd: ROOT });
+    const readAt = (p: string) => { const x = gitRun('show', `${REAL}:${p}`); return x.status === 0 ? x.stdout : null; };
+    const count = (t: number) => {
+      const rel = `docs/reports/reviews/task-${t}/GROUNDER-PLAN.md`;
+      const ground = rl.groundCommitOf(gitRun, rel, REAL) as string;
+      const out = rl.repointCites({ verdicts: clc.parseVerdicts(readAt(rel) as string), readRepo: readAt, gitRun, ground, head: REAL });
+      const by = (c: string) => out.refused.filter((x) => x.cls === c).length;
+      return { total: out.moved.length + out.kept.length + out.refused.length, moved: out.moved.length, kept: out.kept.length, gone: by('gone'), hunk: by('changed hunk'), other: out.refused.length - by('gone') - by('changed hunk') };
+    };
+    expect(count(524)).toEqual({ total: 72, moved: 1, kept: 71, gone: 0, hunk: 0, other: 0 });
+    expect(count(485)).toMatchObject({ total: 121, moved: 30, gone: 5, hunk: 1, other: 0 });
+    expect(count(132)).toMatchObject({ total: 96, moved: 19, gone: 2, hunk: 1, other: 0 });
+  });
+});

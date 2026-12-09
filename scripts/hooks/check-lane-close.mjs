@@ -52,7 +52,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { asList, parseFM, readItems } from '../analysis/backlog-lib.mjs';
-import { TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, gitFreeEnv, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, latestRecord, lensSet, listBlocks, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
+import { TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, gitFreeEnv, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, latestRecord, lensSet, listBlocks, latestRefresh, parseRefresh, proveMove, quoteSha, groundCommitOf, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
 import { matchesAny } from '../analysis/mcbylaws/paths.mjs'; import { foldProof } from '../analysis/backlog-fold.mjs'; // task-527 section 3: a second statement on this line, so no line below moves
 
 const { CONTEXT_SECTIONS, PLAN_SECTIONS, extractSections } = createRequire(import.meta.url)('../lib/review-template.js');
@@ -434,7 +434,7 @@ export function lensContexts(contexts, hasNotes = true) {
  * Grounder differs from the Lane header, the lane being worked or launched and every other assignee; one Ruled line per output, recomputed; one verdict per finding with a quote on its cited line.
  * Returns { errors, verdicts } (verdicts: parseVerdicts of g).
  */
-export function grounderErrors({ g, label = 'GROUNDER.md', lensFiles, findings, laneName, assignees, id, readRepo }) {
+export function grounderErrors({ g, label = 'GROUNDER.md', lensFiles, findings, laneName, assignees, id, readRepo, moved = null }) {
   const errors = [];
   const head = g.split('\n').slice(0, 25).join('\n');
   const gr = /^\s*Grounder:\s*(.+?)\s*$/m.exec(head)?.[1];
@@ -470,12 +470,12 @@ export function grounderErrors({ g, label = 'GROUNDER.md', lensFiles, findings, 
     if (path.isAbsolute(v.file) || v.file.split('/').includes('..')) { errors.push(`${label}: finding ${f.id}: ${v.file} must be a repo-relative path`); continue; }
     if (v.file.startsWith('backlog/')) { errors.push(`${label}: finding ${f.id}: ${BOARD_RECORD(v.file)}`); continue; }
     if (v.file.startsWith('docs/reports/lanes/')) { errors.push(`${label}: finding ${f.id}: ${v.file} is a lane report; cite the code or the spec the grounder opened, not a lens output`); continue; }
-    const text = readRepo(v.file);
+    const text = readRepo(v.file); const mv = moved?.get(f.id); const at = mv && mv.file === v.file && mv.from === v.line ? mv.to : v.line; // task-528 A: a move the gate re-proved (refreshMoves) re-points the line read
     if (text === null) { errors.push(`${label}: finding ${f.id}: ${v.file} is not in the repo (index or HEAD)`); continue; }
     const lines = text.split('\n');
-    if (v.line < 1 || v.line > lines.length) { errors.push(`${label}: finding ${f.id}: ${v.file} has no line ${v.line} (${lines.length} lines)`); continue; }
-    const cited = squash(lines[v.line - 1]);
-    if (!cited.includes(q)) errors.push(`${label}: finding ${f.id}: the quote is not on ${v.file}:${v.line}`);
+    if (at < 1 || at > lines.length) { errors.push(`${label}: finding ${f.id}: ${v.file} has no line ${at} (${lines.length} lines)`); continue; }
+    const cited = squash(lines[at - 1]);
+    if (!cited.includes(q)) errors.push(`${label}: finding ${f.id}: the quote is not on ${v.file}:${at}`);
     else if (lines.filter((x) => squash(x) === cited).length > 3) errors.push(`${label}: finding ${f.id}: the cited line occurs more than 3 times in ${v.file} (a boilerplate line proves nothing): cite a line specific to the finding`);
   }
   return { errors, verdicts };
@@ -835,7 +835,7 @@ function planGateInner(i) {
     const lensFiles = files.filter((f) => /^plan-.+\.txt$/.test(f.name)).sort((a, b) => a.name.localeCompare(b.name));
     const found = findingsIn(lensFiles);
     const seats = seatLines(g, i.readRepo);
-    const ge = grounderErrors({ g, label: gName, lensFiles, findings: [...found, ...seatFindings(seats, dirNote)], laneName: i.laneName, assignees: i.assignees, id, readRepo: i.readRepo });
+    const ge = grounderErrors({ g, label: gName, lensFiles, findings: [...found, ...seatFindings(seats, dirNote)], laneName: i.laneName, assignees: i.assignees, id, readRepo: i.readRepo, moved: refreshMoves(files, gName, g, line, i.gitRun) }); // task-528 A: the tool's record, re-proved
     errors.push(...ge.errors);
     const le = planLaneError(g, i.laneName);
     if (le) errors.push(le);
@@ -906,7 +906,7 @@ export function planGateAt({ board, taskId, lane, table = null }) {
   const headTasks = g('ls-tree', '--name-only', 'HEAD', 'backlog/tasks/').stdout.split('\n').filter(Boolean);
   return planGateErrors({
     id: taskId, taskText: fs.readFileSync(t.file, 'utf8'), type: String(t.fm.type ?? '').toLowerCase(), table: ruleTable, root: board, letter: milestoneLetter(board, t.fm.milestone), laneName: lane, assignees: asList(t.fm.assignee).map(String),
-    folder: names.map((x) => ({ name: path.posix.basename(x), text: showHead(x) ?? '' })), readRepo: showHead,
+    folder: names.map((x) => ({ name: path.posix.basename(x), text: showHead(x) ?? '' })), readRepo: showHead, gitRun: g, // task-528 A: the board's git reader, for the re-proof of a REFRESH-PLAN record
     tracked: (e) => g('ls-files', '--', e).stdout.trim() !== '', // the Files entry names at least one tracked path (a file, directory or glob)
     facts: {
       taskOf: (tid) => { const n = /\d+/.exec(tid)?.[0]; const f = headTasks.find((x) => new RegExp(`^backlog/tasks/task-0*${n}( -.*)?\\.md$`, 'i').test(x)); if (!f) return { exists: false, status: '', text: '' }; const x = showHead(f) ?? ''; return { exists: true, status: String(parseFM(x).fm.status ?? ''), text: x }; },
@@ -1330,5 +1330,31 @@ export function reviewDiffCli(taskArg) {
   process.stdout.write(out);
   return 0;
 }
-const argAfter = (k) => { const i = process.argv.indexOf(k, 4); return i > 0 ? process.argv[i + 1] : undefined; };
+/**
+ * task-528 A (PLAN-528-v3 section 3.2): the cite moves the launch gate accepts from the tool's record. The highest REFRESH-PLAN-<n>.md of `files` is read only when its Grounder file line names
+ * `gName` with the sha256 of `gText`, its Ground commit is the commit that added that file (read by `gitRun` at HEAD), and its last Plan line is `line`; otherwise null, and the stale cites refuse
+ * as before. Each Moved line is accepted only when it names the verdict's own file, line and quote and the gate re-proves it by its own git reads (rule-lists.mjs proveMove, the one rule):
+ * whoever wrote a record, it can only re-point a line the diff itself maps. Returns Map id -> { file, from, to }. The close, save-report and --outcomes pass no moves.
+ */
+export function refreshMoves(files, gName, gText, line, gitRun) {
+  if (!gitRun || typeof gText !== 'string') return null;
+  const rn = latestRefresh(files.map((f) => f.name));
+  if (!rn) return null;
+  const rec = parseRefresh(files.find((f) => f.name === rn)?.text);
+  if (!rec || rec.gName !== gName || rec.gSha !== crypto.createHash('sha256').update(gText).digest('hex').slice(0, 12) || rec.plan !== line) return null;
+  const id = /^Plan: (\S+) /.exec(line)?.[1];
+  const ground = id ? groundCommitOf(gitRun, `docs/reports/reviews/${id}/${gName}`) : null;
+  if (!ground || ground !== rec.ground) return null;
+  const verdicts = parseVerdicts(gText);
+  const readHead = (p) => { const x = gitRun('show', `HEAD:${p}`); return x.status === 0 ? x.stdout : null; };
+  const moved = new Map();
+  for (const m of rec.moves) {
+    const v = verdicts.get(m.id);
+    if (!v || v.file !== m.file || v.line !== m.from || quoteSha(v.quote) !== m.qsha) continue;
+    const p = proveMove({ file: v.file, from: v.line, quote: v.quote, ground, gitRun, readRepo: readHead });
+    if (!p.kept && p.to === m.to) moved.set(m.id, { file: m.file, from: m.from, to: m.to });
+  }
+  return moved;
+}
+const argAfter =(k) => { const i = process.argv.indexOf(k, 4); return i > 0 ? process.argv[i + 1] : undefined; };
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = process.argv[2] === '--outcomes' ? outcomesCli(process.argv[3], { task: argAfter('--task'), lane: argAfter('--lane') }) : process.argv[2] === '--review-diff' ? reviewDiffCli(process.argv[3]) : check(process.argv[2]);

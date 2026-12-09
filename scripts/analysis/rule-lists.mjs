@@ -12,7 +12,7 @@
 //   check-tasks [--table f] [--root dir]                    every open task of backlog/tasks: resolves (with the every_task and milestone lists verified) or is listed by id as not yet resolvable, with the reason
 //   page [--write|--check] [--table f] [--root dir]          the generated page docs/reports/generated/rule-lists-by-kind.md: per kind of work the documents and part counts
 //   findings --dir d                                        the finding ids of the lens outputs in d (<file stem>#<ordinal among BUG and DEFER lines>)
-//   plan-prep <review|post|commit> --task task-N --lane <name> [--board dir] [--dry-run]   task-418 (LAUNCH.PREP): the MECHANICAL steps before a build launch (see planPrep below); it rules nothing
+//   plan-prep <review|post|commit|refresh> --task task-N --lane <name> [--board dir] [--dry-run]   task-418 (LAUNCH.PREP): the MECHANICAL steps before a build launch (see planPrep below); it rules nothing; refresh (task-528 A): after a fold, the clean cite moves of a ruled plan in the tool's own record REFRESH-PLAN-<n>.md (refreshPhase)
 //   save-report --task task-N --name <file> [--lane-dir d] [--root dir] [--from f]   task-498 C2 (RR-0744): a seat or grounder session's text saved once, checked by the close check first
 // Rules: Spec 08 section 7 rule 4 and section 5.3 (08_agents.md), 00_engineering_standards.md section 14, operator 2026-11-20 (see the table's $comment); PLAN-PROTOCOL.md:3 simple.
 // Reused, not rebuilt: the glob matcher of scripts/analysis/mcbylaws/paths.mjs, the path maps of mcbylaws/protected-paths.json (globs_from), the Files grammar of check-task-files.mjs.
@@ -686,7 +686,7 @@ export async function planPrep(a) {
   const phase = a._?.[0];
   const taskId = str('task', '').toLowerCase();
   const lane = str('lane', '');
-  if (!['review', 'post', 'commit'].includes(phase) || !/^task-\d+$/.test(taskId) || !lane) { process.stderr.write('plan-prep: usage: plan-prep <review|post|commit> --task task-N --lane <planned lane name> [--board <dir>] [--dry-run] [review or post: --new-round] [review: --max-chars N --ruling RR-NNNN]\n'); return 2; }
+  if (!['review', 'post', 'commit', 'refresh'].includes(phase) || !/^task-\d+$/.test(taskId) || !lane) { process.stderr.write('plan-prep: usage: plan-prep <review|post|commit|refresh> --task task-N --lane <planned lane name> [--board <dir>] [--dry-run] [review or post: --new-round] [review: --max-chars N --ruling RR-NNNN]\n'); return 2; }
   const dry = a['dry-run'] === true;
   // task-493 D5 (F6): the size bound of the review calls, checked before anything is read; a raise is passed to every spawn as the pair and recorded in FINDINGS-PLAN.md
   const bound = sizeBound({ flagMax: a['max-chars'], flagRuling: a.ruling, env: process.env });
@@ -704,7 +704,7 @@ export async function planPrep(a) {
   const sh = (argv) => spawnSync(argv[0], argv.slice(1), { cwd: board, encoding: 'utf8', maxBuffer: 1 << 26, env, timeout: 120000 }); // T10 (task-453): a hung backlog call ends
   const rm = (re) => { if (fs.existsSync(evAbs)) for (const f of fs.readdirSync(evAbs)) if (re.test(f)) fs.rmSync(path.join(evAbs, f)); };
   try {
-    if (!fs.existsSync(board) || git('rev-parse', '--git-dir').status !== 0) refuse(`board ${board} is not a git checkout`);
+    if (!fs.existsSync(board) || git('rev-parse', '--git-dir').status !== 0) refuse(`board ${board} is not a git checkout`); if (!dry) { const lf = liveFoldError(board); if (lf) refuse(lf); } // task-528 D4: every phase refuses during a live fold, before any write or commit
     const t = readItems(board).find((x) => x.id === taskId);
     if (!t) refuse(`${taskId} not found under ${path.join(board, 'backlog/tasks')}`);
     const type = String(t.fm.type ?? '').toLowerCase();
@@ -740,7 +740,7 @@ export async function planPrep(a) {
 
     if (phase === 'review') return await reviewPhase();
     if (phase === 'post') return await postPhase();
-    return commitPhase();
+    return phase === 'refresh' ? await refreshPhase({ taskId, lane, board, ev, evAbs, env, git, t, type, dry, refuse, notDirty, sh, say, launchArgs }) : commitPhase(); // task-528 A: the refresh phase's body follows the name rule block
 
     // ---- review ----
     async function reviewPhase() {
@@ -1008,6 +1008,223 @@ function successorDiff(prev, text, parseVerdicts, seatNameOf) {
   }
   return { flipped, moved };
 }
+// ---- task-528 D4 (RR-0945 item 2; PLAN-528-v3 section 4): the one decision on the fold's run lock, read by takeLock (backlog-fold.mjs) and by plan-prep and save-report ----
+/** Derived constant (no ruling gives it): the age after which a lock holding no pid is no longer held. Moved here from backlog-fold.mjs, which re-exports it. */
+export const LOCK_STALE_MS = 60 * 1000;
+const psStart = (pid) => spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], { encoding: 'utf8' }).stdout?.trim() ?? '';
+const pidAlive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+/**
+ * The state of the run lock file `lockPath` at `now`: { held, pid, age, unread }. Held: no pid and younger than LOCK_STALE_MS; a live pid (EPERM counts as alive) with no start time
+ * written, or whose ps start time matches, or whose start time cannot be read now (unread: ps failed or printed nothing; never read as a recycled pid). Not held: absent, a dead pid,
+ * a recycled pid (another start time), or no pid and older than LOCK_STALE_MS.
+ */
+export function foldLockState(lockPath, now = Date.now()) {
+  let st;
+  try { st = fs.statSync(lockPath); } catch { return { held: false, pid: null, age: null, unread: false }; }
+  const age = `${Math.round((now - st.mtimeMs) / 1000)} s`;
+  let text = '';
+  try { text = fs.readFileSync(lockPath, 'utf8'); } catch { text = ''; }
+  const m = /^(\d+)(?: (.+))?$/.exec(text.trim());
+  if (!m) return { held: now - st.mtimeMs <= LOCK_STALE_MS, pid: null, age, unread: false };
+  const pid = Number(m[1]);
+  if (!pidAlive(pid)) return { held: false, pid, age, unread: false };
+  if (m[2] === undefined) return { held: true, pid, age, unread: false };
+  const s = psStart(pid);
+  if (s === '') return { held: true, pid, age, unread: true };
+  return { held: s === m[2].trim(), pid, age, unread: false };
+}
+/** The live-fold refusal of the checkout `root` (null when none): a merge in progress (MERGE_HEAD) or the fold's run lock <git dir>/backlog-fold.lock held (foldLockState). A git dir that cannot be read refuses (fail closed). */
+export function liveFoldError(root, now = Date.now()) {
+  const gp = (k) => { const x = spawnSync('git', ['rev-parse', '--git-path', k], { cwd: root, encoding: 'utf8', env: gitFreeEnv() }); return x.status === 0 && x.stdout.trim() ? path.resolve(root, x.stdout.trim()) : null; };
+  const mh = gp('MERGE_HEAD'); const lp = gp('backlog-fold.lock');
+  if (!mh || !lp) return `the git dir of ${root} cannot be read, so a live fold cannot be ruled out (fail closed)`;
+  if (fs.existsSync(mh)) return `a merge is in progress on ${root} (${mh} exists): a fold may be landing, retry in a minute`;
+  const s = foldLockState(lp, now);
+  if (!s.held) return null;
+  return `a fold run holds the lock ${lp} (${s.age} old${s.pid !== null ? `, pid ${s.pid}` : ''})${s.unread ? `; the start time of pid ${s.pid} could not be read` : ''}, retry in a minute`;
+}
+
+// ---- task-528 A (grounder Sonnet-Route-P519 section 4; PLAN-528-v3 sections 3.1 and 3.2): the one rule of a mechanical cite move, used by plan-prep refresh and re-proved by the launch gate ----
+// A cite is re-pointed only when the quote (squashed, 20+ characters) was on the from-line at the ground commit (the commit that added the grounder file), git diff -U0 from that commit
+// to the head maps the from-line to one line outside any changed hunk, the quote is on that line and on no other line of the file, and that line passes the boilerplate rule. Anything else
+// is refused by class and named, for a separate grounder. The tool rules nothing: it never writes a verdict, reason, quote or any line of a grounder's file.
+const squashWs = (s) => String(s).replace(/\s+/g, ' ').trim();
+/** The 12-hex sha256 of a quote, squashed, as a REFRESH-PLAN record carries it. */
+export const quoteSha = (quote) => sha256(Buffer.from(squashWs(quote))).slice(0, 12);
+/** The commit that added `rel` (git log --diff-filter=A, the latest add) on `head`, or null. */
+export function groundCommitOf(gitRun, rel, head = 'HEAD') {
+  const x = gitRun('log', '--diff-filter=A', '--format=%H', head, '--', rel);
+  return x.status === 0 ? (x.stdout.split('\n').find(Boolean) ?? null) : null;
+}
+/** One cite: { to, kept } when the quote is on line `from` at the head (kept) or moved cleanly to line `to`; else { cls, why } (cls: short, path, file gone, never, diff, gone, doubled, changed hunk, not on the mapped line, boilerplate). */
+export function proveMove({ file, from, quote, ground, head = 'HEAD', gitRun, readRepo }) {
+  const no = (cls, why) => ({ cls, why });
+  const q = squashWs(quote);
+  if (q.length < 20) return no('short', `the quote is under 20 characters`);
+  if (path.isAbsolute(file) || file.split('/').includes('..')) return no('path', `${file} is not a repo-relative path`);
+  const now = readRepo(file);
+  if (now === null || now === undefined) return no('file gone', `${file} is not at the head`);
+  const lines = now.split('\n');
+  if (from >= 1 && from <= lines.length && squashWs(lines[from - 1]).includes(q)) return { to: from, kept: true };
+  const hits = lines.map((x, k) => (squashWs(x).includes(q) ? k + 1 : 0)).filter(Boolean);
+  const old = gitRun('show', `${ground}:${file}`);
+  if (old.status !== 0) return no('never', `${file} is not in the ground commit ${String(ground).slice(0, 9)}`);
+  const oldLines = old.stdout.split('\n');
+  if (!(from >= 1 && from <= oldLines.length && squashWs(oldLines[from - 1]).includes(q))) return no('never', `the quote was not on ${file}:${from} at the ground commit ${String(ground).slice(0, 9)}`);
+  const d = gitRun('diff', '-U0', '--no-ext-diff', '--no-textconv', '--no-color', '--no-renames', '--diff-algorithm=myers', ground, head, '--', file);
+  if (d.status !== 0) return no('diff', `git diff ${String(ground).slice(0, 9)} ${head} -- ${file} failed`);
+  const where = () => (hits.length ? ` (the quote is on line${hits.length > 1 ? 's' : ''} ${hits.slice(0, 5).join(', ')} at the head)` : ' (the quote is on no line at the head)');
+  let shift = 0;
+  for (const h of d.stdout.matchAll(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm)) {
+    const a = Number(h[1]); const b = h[2] === undefined ? 1 : Number(h[2]); const n = h[4] === undefined ? 1 : Number(h[4]);
+    if (b === 0) { if (from > a) shift += n; continue; }
+    if (from >= a && from < a + b) return no(hits.length === 0 ? 'gone' : hits.length > 1 ? 'doubled' : 'changed hunk', `${file}:${from} is inside a changed hunk since the ground commit${where()}`);
+    if (from >= a + b) shift += n - b;
+  }
+  const to = from + shift;
+  if (hits.length === 0) return no('gone', `the quote is on no line of ${file} at the head`);
+  if (hits.length > 1) return no('doubled', `the quote is on ${hits.length} lines of ${file} at the head${where()}`);
+  if (hits[0] !== to) return no('not on the mapped line', `the diff maps ${file}:${from} to line ${to}${where()}`);
+  const cited = squashWs(lines[to - 1]);
+  if (lines.filter((x) => squashWs(x) === cited).length > 3) return no('boilerplate', `${file}:${to} occurs more than 3 times in the file`);
+  return { to };
+}
+/** Every verdict of `verdicts` (parseVerdicts of a grounder file) through proveMove: { moved: [{ id, file, from, to, qsha }], refused: [{ id, cls, why }], kept: [id] }. */
+export function repointCites({ verdicts, readRepo, gitRun, ground, head = 'HEAD' }) {
+  const moved = []; const refused = []; const kept = [];
+  for (const [id, v] of verdicts) {
+    const r = proveMove({ file: v.file, from: v.line, quote: v.quote, ground, head, gitRun, readRepo });
+    if (r.kept) kept.push(id);
+    else if (r.to) moved.push({ id, file: v.file, from: v.line, to: r.to, qsha: quoteSha(v.quote) });
+    else refused.push({ id, cls: r.cls, why: r.why });
+  }
+  return { moved, refused, kept };
+}
+// the tool's record docs/reports/reviews/<task>/REFRESH-PLAN-<n>.md (n = 1, 2, ...; written once); the gate reads the highest number
+export const REFRESH_RE = /^REFRESH-PLAN-([1-9]\d*)\.md$/;
+/** The highest REFRESH-PLAN-<n>.md of `names`, or null. */
+export function latestRefresh(names) {
+  const ns = names.map((n) => REFRESH_RE.exec(n)).filter(Boolean).map((m) => Number(m[1])).sort((x, y) => x - y);
+  return ns.length ? `REFRESH-PLAN-${ns[ns.length - 1]}.md` : null;
+}
+export function renderRefresh({ board, gName, gSha, ground, moves, plan }) {
+  return ['Refreshed by: rule-lists.mjs plan-prep refresh (a tool; it rules nothing)', `Board: ${board}`, `Grounder file: ${gName} sha256:${gSha}`, `Ground commit: ${ground}`, ...moves.map((m) => `Moved: ${m.id} ${m.file}:${m.from} -> ${m.to} quote sha256:${m.qsha}`), plan, ''].join('\n');
+}
+/** A record's fields: { gName, gSha, ground, moves, plan } (plan: the last Plan line), or null when a field is missing. */
+export function parseRefresh(text) {
+  const t = String(text ?? '');
+  const gf = /^Grounder file: (\S+) sha256:([0-9a-f]{12})\s*$/m.exec(t);
+  const gc = /^Ground commit: ([0-9a-f]{7,40})\s*$/m.exec(t);
+  const pl = [...t.matchAll(/^\s*Plan:\s*(\S+)\s+sha256:([0-9a-f]{12})\s*$/gm)].pop();
+  if (!gf || !gc || !pl) return null;
+  const moves = [...t.matchAll(/^Moved: (\S+) (\S+):(\d+) -> (\d+) quote sha256:([0-9a-f]{12})\s*$/gm)].map((m) => ({ id: m[1], file: m[2], from: Number(m[3]), to: Number(m[4]), qsha: m[5] }));
+  return { gName: gf[1], gSha: gf[2], ground: gc[1], moves, plan: `Plan: ${pl[1]} sha256:${pl[2]}` };
+}
+const moveKey = (r) => JSON.stringify([r.gName, r.gSha, r.ground, r.plan, r.moves.map((m) => `${m.id} ${m.file}:${m.from} -> ${m.to} ${m.qsha}`).sort()]);
+
+/**
+ * plan-prep refresh (task-528 A, PLAN-528-v3 section 3.5), the body of planPrep's refresh phase: c carries planPrep's own readers (git, sh, say, refuse, notDirty, launchArgs) and facts.
+ * Refuses on the index lock, the station lock or a dirty board; reads the latest grounder plan file committed unmodified at HEAD; refuses a card changed after the ruling. When the launch
+ * gate passes there is nothing to refresh. Else the clean moves are written once to the next REFRESH-PLAN-<n>.md and committed through the real hooks (unless the latest record holds
+ * the same move set for the same grounder file, ground commit and Plan line), every refused cite and changed rule list is named as owed, and the launch dry run runs. Exit 3 when owed.
+ */
+async function refreshPhase(c) {
+  const { taskId, lane, board, ev, evAbs, env, git, t, type, dry, refuse, notDirty, sh, say, launchArgs } = c;
+  env.GIT_OPTIONAL_LOCKS = '0'; // its git status and the launch dry run's never take index.lock, so a peer run's record commit is never refused by them
+  const clc = await import('../hooks/check-lane-close.mjs');
+  const lock = path.resolve(board, git('rev-parse', '--git-path', 'index.lock').stdout.trim() || '.git/index.lock');
+  const locked = () => { if (fs.existsSync(lock)) refuse(`${lock} exists: the board commit job (every 600 s) or another git command holds the index; retry in a minute`); };
+  locked();
+  const stl = stationLockError(board);
+  if (stl) refuse(stl);
+  notDirty();
+  const status = String(t.fm.status).toUpperCase();
+  if (status !== 'LATER' && status !== 'WAITS') refuse(`task ${taskId} is not LATER or WAITS (status ${status}); only a waiting plan is refreshed`);
+  if (type !== 'build' && type !== 'fix') refuse(`task ${taskId} is type ${type || '(none)'}: only a build or fix plan has a ruled plan review to refresh`);
+  const headNames = git('ls-tree', '--name-only', 'HEAD', `${ev}/`).stdout.split('\n').filter(Boolean).map((x) => path.posix.basename(x));
+  if (!headNames.includes('GROUNDER-PLAN.md')) refuse(`${ev}/GROUNDER-PLAN.md is not at HEAD: there is no ruled plan to refresh`);
+  const gName = latestRecord(fs.existsSync(evAbs) ? fs.readdirSync(evAbs) : [], 'GROUNDER-PLAN');
+  const rel = `${ev}/${gName}`;
+  if (gName !== latestRecord(headNames, 'GROUNDER-PLAN') || git('cat-file', '-e', `HEAD:${rel}`).status !== 0 || git('diff', '--quiet', 'HEAD', '--', rel).status !== 0) refuse(`${rel} is not committed unmodified at HEAD (the launch gate reads ${ev}/${latestRecord(headNames, 'GROUNDER-PLAN')} at HEAD): commit it first, so a record is never bound to a text the gate does not read`);
+  const gText = git('show', `HEAD:${rel}`).stdout;
+  const want = clc.planHash(fs.readFileSync(t.file, 'utf8'));
+  const pl = [...gText.matchAll(/^\s*Plan:\s*(\S+)\s+sha256:([0-9a-f]{12})\s*$/gm)].pop();
+  if (!pl || pl[1] !== taskId || pl[2] !== want) refuse(`the card changed after the ruling: the last Plan line of ${rel} is ${pl ? `sha256:${pl[2]}` : '(none)'} and the card on disk is sha256:${want}; a tool never re-stamps a grounder's line: fold and run plan-prep review --new-round, or post with plan-prep post and have the grounder save GROUNDER-PLAN-<n>.md and FOLD-CHECK-<n>.md with the new Plan line`);
+  const planLine = `Plan: ${taskId} sha256:${want}`;
+  const gateArgv = ['node', path.join(HERE, 'backlog-lane.mjs'), ...launchArgs(), '--task', taskId, '--lane', lane, '--board', board, '--dry-run'];
+  const launch = () => { say(board, gateArgv); const gx = sh(gateArgv); process.stdout.write(gx.stdout); process.stderr.write(gx.stderr); return gx.status ?? 1; };
+  const gate0 = clc.planGateAt({ board, taskId, lane });
+  if (!gate0.errors.length) { console.log('plan-prep refresh: nothing to refresh (the launch gate passes)'); return launch(); }
+  // the clean moves and the refused cites
+  const ground = groundCommitOf(git, rel);
+  if (!ground) refuse(`no commit at HEAD adds ${rel}: the ground commit cannot be read`);
+  const showHead = (p) => { const x = git('show', `HEAD:${p}`); return x.status === 0 ? x.stdout : null; };
+  const rp = repointCites({ verdicts: clc.parseVerdicts(gText), readRepo: showHead, gitRun: git, ground });
+  // the rule lists whose text changed (the gate's own test: the committed parts joined, whitespace removed, against the list at HEAD); a fix plan carries no list lens
+  const changed = [];
+  if (type === 'build' && !headNames.some((n) => n.startsWith(`in-plan-compliance-${JOINED_ID}`))) {
+    let r = null;
+    try { r = resolveTask({ table: readTable(DEFAULT_TABLE), root: board, body: t.body, type, letter: milestoneLetter(board, t.fm.milestone) }); } catch (e) { refuse(`${taskId}: cannot read the rule-list table or one of its path maps under ${board}: ${first(e.message, 1)}`); }
+    for (const l of r?.lists ?? []) {
+      const lens = `plan-${seatOf(l)}-${l.id}`;
+      const ins = headNames.filter((n) => new RegExp(`^in-${reEsc(lens)}(-p\\d+)?\\.txt$`).test(n));
+      if (!ins.length) { changed.push({ lens, why: 'newly resolved' }); continue; }
+      let whole;
+      try { whole = wholeListText(l, board, l.id); } catch (e) { changed.push({ lens, why: `the selector fails: ${first(e.message, 1)}` }); continue; }
+      const parts = ins.map((n) => parseLensInput(showHead(`${ev}/${n}`) ?? '')).filter((p) => p && (p.chunk ?? 1) === 1).sort((x, y) => x.part - y.part);
+      if (parts.map((p) => p.listPart).join('').replace(/\s+/g, '') !== whole.replace(/\s+/g, '')) changed.push({ lens, why: 'the rule list text changed' });
+    }
+  }
+  // the record: written once and committed when there is a clean move and the latest record does not hold the same move set for the same grounder file, ground commit and Plan line
+  const cur = { gName, gSha: sha256(Buffer.from(gText)).slice(0, 12), ground, plan: planLine, moves: rp.moved };
+  const readRec = (n) => parseRefresh(fs.readFileSync(path.join(evAbs, n), 'utf8'));
+  const latest0 = latestRefresh(fs.existsSync(evAbs) ? fs.readdirSync(evAbs) : []);
+  if (rp.moved.length) {
+    if (latest0 && readRec(latest0) && moveKey(readRec(latest0)) === moveKey(cur)) console.log(`plan-prep refresh: ${latest0} already holds these moves; nothing written`);
+    else if (dry) console.log(`plan-prep refresh: would write and commit the next REFRESH-PLAN-<n>.md with ${rp.moved.length} move(s): ${rp.moved.map((m) => `${m.id} ${m.file}:${m.from} -> ${m.to}`).join('; ')}`);
+    else {
+      const text = renderRefresh({ ...cur, board: git('rev-parse', 'HEAD').stdout.trim() });
+      const tmpF = path.join(evAbs, `.REFRESH-PLAN.${process.pid}.tmp`);
+      let name = null; let done = false;
+      try {
+        fs.writeFileSync(tmpF, text);
+        for (let k = 0; k < 20 && !name; k++) {
+          const have = latestRefresh(fs.readdirSync(evAbs));
+          if (have && readRec(have) && moveKey(readRec(have)) === moveKey(cur)) { name = have; done = true; break; } // a peer run won the number with the same move set
+          const next = `REFRESH-PLAN-${have ? Number(REFRESH_RE.exec(have)[1]) + 1 : 1}.md`;
+          try { fs.linkSync(tmpF, path.join(evAbs, next)); name = next; } catch (e) { if (e.code !== 'EEXIST') throw e; }
+        }
+      } finally { fs.rmSync(tmpF, { force: true }); }
+      if (!name) throw new Stop(1, `no free REFRESH-PLAN-<n>.md name in ${ev}/ after 20 tries`);
+      if (done) console.log(`plan-prep refresh: ${name} was written by another run with these moves; taken as done`);
+      else {
+        const recRel = `${ev}/${name}`;
+        const msg = `docs(08_agents): plan review refresh for ${taskId} after the board moved to ${git('rev-parse', '--short=9', 'HEAD').stdout.trim()}`;
+        const keepOrRemove = () => { git('restore', '--staged', '--', recRel); if (git('cat-file', '-e', `HEAD:${recRel}`).status !== 0) fs.rmSync(path.join(board, recRel), { force: true }); };
+        if (fs.existsSync(lock)) { keepOrRemove(); refuse(`${lock} exists: the board commit job (every 600 s) or another git command holds the index; retry in a minute`); }
+        say(board, ['git', 'add', '--', recRel]); say(board, ['git', 'commit', '-q', '-m', msg, '--', recRel]);
+        const ad = git('add', '--', recRel);
+        if (ad.status !== 0) { keepOrRemove(); throw new Stop(1, `git add failed: ${first(ad.stderr, 3)}`); }
+        const cm = git('commit', '-q', '-m', msg, '--', recRel); // the real hooks run; no --no-verify
+        if (cm.status !== 0) { keepOrRemove(); throw new Stop(1, `the record commit did not land (git exit ${cm.status}); ${git('cat-file', '-e', `HEAD:${recRel}`).status === 0 ? `${recRel} is at HEAD (another commit took it) and is kept` : `${recRel} is removed`}:\n${first(`${cm.stdout}\n${cm.stderr}`, 12)}`); }
+        console.log(`plan-prep refresh: committed ${git('rev-parse', '--short', 'HEAD').stdout.trim()} ${recRel} (${rp.moved.length} cite(s) re-pointed)`);
+      }
+    }
+  }
+  // what is still owed after the record: the refused cites, the changed lists, and any other refusal of the gate, named
+  const gate1 = dry ? gate0 : clc.planGateAt({ board, taskId, lane });
+  const ours = (e) => rp.refused.some((x) => e.includes(`finding ${x.id}:`)) || (dry && rp.moved.some((x) => e.includes(`finding ${x.id}:`))) || changed.some((x) => e.includes(x.lens.replace(/^plan-(compliance|engineering)-/, '')));
+  const other = gate1.errors.filter((e) => !ours(e));
+  const owed = [...rp.refused.map((x) => `${x.id} (${x.cls}: ${x.why})`), ...changed.map((x) => `lens ${x.lens} (${x.why})`)];
+  const code = launch();
+  if (owed.length || other.length) {
+    const names0 = fs.existsSync(evAbs) ? fs.readdirSync(evAbs) : [];
+    if (owed.length) process.stderr.write(`plan-prep refresh: owed: ${owed.join('; ')}; ${changed.length ? 're-make the changed list lens with plan-prep refresh --remake, then ' : ''}one separate grounder rules ${changed.length ? 'every finding of the re-made lens and ' : ''}each owed id and saves the whole ruling as ${nextRecord(names0, 'GROUNDER-PLAN')} through save-report\n`);
+    for (const e of other.slice(0, 5)) process.stderr.write(`plan-prep refresh: the launch gate also refuses: ${first(e, 1)}\n`);
+    return 3;
+  }
+  return code;
+}
 async function saveReport(a) {
   const str = (k, d) => (a[k] && a[k] !== true ? String(a[k]) : d);
   const out = (m) => process.stdout.write(`${m}\n`);
@@ -1044,6 +1261,8 @@ async function saveReport(a) {
   }
   const lock = stationLockError(root);
   if (lock) return no([`save-report: ${lock}`]);
+  const live = liveFoldError(root); // task-528 D4: no save while a fold's merge or run lock is live
+  if (live) return no([`save-report: ${live}`]);
   // the close check's own functions, in the root (its git reads run in the working directory)
   process.chdir(root);
   const clc = await import('../hooks/check-lane-close.mjs');

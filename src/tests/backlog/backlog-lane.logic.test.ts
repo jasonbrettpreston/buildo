@@ -1881,3 +1881,198 @@ describe('task-528 B: save-report and plan-prep read and write numbered successo
     expect(ok.status, ok.stdout + ok.stderr).toBe(0);
   });
 });
+
+// task-528 A (grounder Sonnet-Route-P519 section 4; PLAN-528-v3 section 3.5): plan-prep refresh, after a fold, writes the clean cite moves of a ruled plan into its own record
+// REFRESH-PLAN-<n>.md (never a grounder's file), commits it through the real hooks and runs the launch dry run; a gone, doubled or changed quote and a changed rule list are named as owed
+describe('task-528 A: plan-prep refresh re-points the cites the diff maps', () => {
+  const Q = ['the quote on line two of the source file', 'the quote on line three of the source file', 'the quote on line four of the source file'];
+  const SRC = (pre: string[] = [], swap: Record<number, string> = {}) => [...pre, 'export const one = 1;', ...Q.map((q, k) => swap[k] ?? `export const q${k} = "${q}";`), ''].join('\n');
+  const gpPath = (f: Fx) => path.join(dirOf(f), 'GROUNDER-PLAN.md');
+  const headOf = (f: Fx) => git(f.board, 'rev-parse', 'HEAD').stdout.trim();
+  const recs = (f: Fx) => names(f, /^REFRESH-PLAN-\d+\.md$/);
+  const rec = (f: Fx, n: number) => fs.readFileSync(path.join(dirOf(f), `REFRESH-PLAN-${n}.md`), 'utf8');
+  const refresh = (f: Fx, extra: string[] = []) => prep(f, 'refresh', extra);
+  /** the evidence board with int#1 citing src/a.ts:2 and rea#1 citing src/a.ts:3, ruled at the ground commit, the commit that adds GROUNDER-PLAN.md and holds src/a.ts */
+  const cited = () => {
+    const f = prepFixture({ evidence: true });
+    const g = fs.readFileSync(gpPath(f), 'utf8').replace(/^int#1 REJECTED \S+ "[^"]*"/m, `int#1 REJECTED src/a.ts:2 "${Q[0]}"`).replace(/^rea#1 REJECTED \S+ "[^"]*"/m, `rea#1 REJECTED src/a.ts:3 "${Q[1]}"`);
+    git(f.board, 'rm', '-q', `docs/reports/reviews/${f.task}/GROUNDER-PLAN.md`); git(f.board, 'commit', '-q', '-m', 'grounder file out');
+    fs.mkdirSync(path.join(f.board, 'src'), { recursive: true }); fs.writeFileSync(path.join(f.board, 'src/a.ts'), SRC());
+    fs.writeFileSync(gpPath(f), g); git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'ground');
+    return f;
+  };
+  const fold = (f: Fx, text = SRC(['// a line the fold added', '// another line the fold added']), more: () => void = () => {}) => { fs.writeFileSync(path.join(f.board, 'src/a.ts'), text); more(); git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'a fold'); };
+  const PP = 'docs/specs/00-architecture/plan-protocol.md';
+
+  it('RF6: the launch gate passes: nothing to refresh, no record, and the launch dry run\'s exit is passed on', () => {
+    const f = cited();
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/plan-prep refresh: nothing to refresh/);
+    expect(r.stdout).toMatch(/plan gate ok/);
+    expect(recs(f)).toEqual([]);
+  });
+  it('RF1 (red today: exit 2): lines inserted above two cited lines; refresh commits REFRESH-PLAN-1.md alone, the launch dry run passes, GROUNDER-PLAN.md is unchanged', () => {
+    const f = cited(); fold(f);
+    const g0 = fs.readFileSync(gpPath(f), 'utf8'); const h0 = headOf(f);
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md']);
+    expect(git(f.board, 'rev-parse', 'HEAD^').stdout.trim()).toBe(h0);
+    expect(git(f.board, 'show', '--name-only', '--format=%s', 'HEAD').stdout.trim().split('\n')).toEqual([`docs(08_agents): plan review refresh for ${f.task} after the board moved to ${h0.slice(0, 9)}`, '', `docs/reports/reviews/${f.task}/REFRESH-PLAN-1.md`]);
+    expect(fs.readFileSync(gpPath(f), 'utf8')).toBe(g0);
+    const t = rec(f, 1);
+    expect(t).toMatch(/^Refreshed by: rule-lists\.mjs plan-prep refresh \(a tool; it rules nothing\)$/m);
+    expect(t).toMatch(/^Grounder file: GROUNDER-PLAN\.md sha256:[0-9a-f]{12}$/m);
+    expect(t).toMatch(/^Moved: int#1 src\/a\.ts:2 -> 4 quote sha256:[0-9a-f]{12}$/m);
+    expect(t).toMatch(/^Moved: rea#1 src\/a\.ts:3 -> 5 quote sha256:[0-9a-f]{12}$/m);
+    expect(t.trim().split('\n').pop()).toMatch(new RegExp(`^Plan: ${f.task} sha256:[0-9a-f]{12}$`));
+    expect(r.stdout).toMatch(/plan gate ok/);
+    expect(status(f)).toBe('');
+  });
+  it('RF11: an unchanged second run writes no new record', () => {
+    const f = cited(); fold(f);
+    expect(refresh(f).status).toBe(0);
+    const h = headOf(f);
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/nothing to refresh/);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md']);
+    expect(headOf(f)).toBe(h);
+  });
+  it('RF2 and RF12: a second fold moves the same quotes again: REFRESH-PLAN-2.md holds the new to-lines with the grounder\'s own from-lines, and the gate passes', () => {
+    const f = cited(); fold(f);
+    expect(refresh(f).status).toBe(0);
+    fold(f, SRC(['// a line the fold added', '// another line the fold added', '// a third line of the second fold']));
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md', 'REFRESH-PLAN-2.md']);
+    expect(rec(f, 2)).toMatch(/^Moved: int#1 src\/a\.ts:2 -> 5 /m);
+    expect(rec(f, 2)).toMatch(/^Moved: rea#1 src\/a\.ts:3 -> 6 /m);
+    expect(r.stdout).toMatch(/plan gate ok/);
+  });
+  it('RF3 and RF9: a gone quote beside a clean move: the move is committed and exit 3 names the id; the rerun prints the refusal again, writes nothing and exits 3', () => {
+    const f = cited(); fold(f, SRC(['// a line the fold added'], { 1: 'export const q1 = "a text that replaced the quote";' }));
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md']);
+    expect(git(f.board, 'cat-file', '-e', `HEAD:docs/reports/reviews/${f.task}/REFRESH-PLAN-1.md`).status).toBe(0);
+    expect(rec(f, 1)).toMatch(/^Moved: int#1 src\/a\.ts:2 -> 3 /m);
+    expect(rec(f, 1)).not.toMatch(/rea#1/);
+    expect(r.stderr).toMatch(/plan-prep refresh: owed: rea#1 \(gone: /);
+    expect(r.stderr).toMatch(/GROUNDER-PLAN-2\.md/);
+    const h = headOf(f);
+    const again = refresh(f);
+    expect(again.status, again.stdout + again.stderr).toBe(3);
+    expect(again.stdout).toMatch(/REFRESH-PLAN-1\.md already holds these moves; nothing written/);
+    expect(again.stderr).toMatch(/plan-prep refresh: owed: rea#1 \(gone: /);
+    expect(headOf(f)).toBe(h);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md']);
+  });
+  it('RF4: a card changed after the ruling is refused, naming both hashes; nothing written', () => {
+    const f = cited(); fold(f);
+    backlog(f.board, ['task', 'edit', f.task, '-d', 'a description changed after the ruling']);
+    const r = refresh(f);
+    refusal(r, /the card changed after the ruling: the last Plan line of \S+GROUNDER-PLAN\.md is sha256:[0-9a-f]{12} and the card on disk is sha256:[0-9a-f]{12}.*--new-round/);
+    expect(recs(f)).toEqual([]);
+  });
+  it('RF5: a changed rule list beside a clean move: the record is committed and exit 3 names the list and --remake', () => {
+    const f = cited();
+    expect(names(f, /^in-plan-compliance-plan-protocol(-p\d+)?\.txt$/).length).toBeGreaterThan(0);
+    fold(f, undefined, () => fs.appendFileSync(path.join(f.board, PP), '\nA new rule the fold added to the plan protocol.\n'));
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md']);
+    expect(r.stderr).toMatch(/lens plan-compliance-plan-protocol \(the rule list text changed\)/);
+    expect(r.stderr).toMatch(/plan-prep refresh --remake/);
+  });
+  it('RF7: a whitespace-only rewrap of a rule list re-makes nothing and the gate passes', () => {
+    const f = cited();
+    const ls = fs.readFileSync(path.join(f.board, PP), 'utf8').split('\n');
+    const k = ls.findIndex((l) => !l.startsWith('#') && / [a-z]/.test(l) && l.length > 40); // a prose line, never a heading; its words are rewrapped at the first space before a lower-case word
+    const at = ls[k]!.search(/ [a-z]/);
+    ls[k] = `${ls[k]!.slice(0, at)}\n${ls[k]!.slice(at + 1)}`;
+    fs.writeFileSync(path.join(f.board, PP), ls.join('\n'));
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'a rewrap');
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/nothing to refresh/);
+    expect(recs(f)).toEqual([]);
+  });
+  it('RF10: a record the board job committed between the add and the commit is kept after the refused commit', () => {
+    const f = cited(); fold(f);
+    const hook = path.join(f.board, '.git/hooks/pre-commit');
+    fs.writeFileSync(hook, '#!/bin/sh\nf=$(git diff --cached --name-only | grep REFRESH-PLAN | head -1)\n[ -z "$f" ] && exit 0\nT="$(mktemp -d)/idx"\nGIT_INDEX_FILE="$T" git read-tree HEAD\nGIT_INDEX_FILE="$T" git add -- "$f"\nt=$(GIT_INDEX_FILE="$T" git write-tree)\nc=$(git commit-tree "$t" -p HEAD -m "board edits")\ngit update-ref HEAD "$c"\necho "hook: refused after the board job"\nexit 1\n');
+    fs.chmodSync(hook, 0o755);
+    const r = refresh(f);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(r.stdout + r.stderr).toMatch(/hook: refused after the board job/);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md']);
+    expect(git(f.board, 'cat-file', '-e', `HEAD:docs/reports/reviews/${f.task}/REFRESH-PLAN-1.md`).status).toBe(0);
+    expect(git(f.board, 'log', '-1', '--format=%s').stdout.trim()).toBe('board edits');
+  });
+  it('RF13: two refresh runs for one card at once leave one record per distinct move set and no .tmp file', async () => {
+    const f = cited(); fold(f);
+    const env: NodeJS.ProcessEnv = { ...(Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))) as NodeJS.ProcessEnv), ...ID, DEEPSEEK_API_KEY: 'dummy', DOTENV_CONFIG_PATH: DUMMY_ENV };
+    const argv = [RL, 'plan-prep', 'refresh', '--task', f.task, '--lane', 'BL-T1', '--board', f.board, '--backlog-bin', backlogBin(), '--launch-args', JSON.stringify(f.args.slice(6))];
+    const one = () => new Promise<number | null>((resolve) => { const c = spawn('node', argv, { env }); c.on('close', (code) => resolve(code)); });
+    const codes = await Promise.all([one(), one()]);
+    expect(codes).toContain(0);
+    expect(recs(f)).toEqual(['REFRESH-PLAN-1.md']);
+    expect(fs.readdirSync(dirOf(f)).filter((n) => /\.tmp$/.test(n))).toEqual([]);
+  });
+  it('RF14: a dirty or uncommitted GROUNDER-PLAN-2.md is refused at step 3, naming it; nothing written', () => {
+    const f = cited(); fold(f);
+    fs.copyFileSync(gpPath(f), path.join(dirOf(f), 'GROUNDER-PLAN-2.md'));
+    refusal(refresh(f), /GROUNDER-PLAN-2\.md is not committed unmodified at HEAD/);
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'successor');
+    fs.appendFileSync(path.join(dirOf(f), 'GROUNDER-PLAN-2.md'), '\n');
+    refusal(refresh(f), /GROUNDER-PLAN-2\.md is not committed unmodified at HEAD/);
+    expect(recs(f)).toEqual([]);
+  });
+});
+
+// task-528 D4 (PLAN-528-v3 section 4): plan-prep (every phase, dry runs excepted) and save-report refuse while a fold's merge or run lock is live, by the lock rule takeLock uses (foldLockState)
+describe('task-528 D4: plan-prep and save-report refuse during a live fold (RF8)', () => {
+  const lockOf = (f: Fx) => path.join(f.board, '.git/backlog-fold.lock');
+  const pidStart = (pid: number) => run('ps', ['-o', 'lstart=', '-p', String(pid)]).stdout.trim();
+  const saveR = (f: Fx, env: Record<string, string> = {}) => run('node', [RL, 'save-report', '--task', f.task, '--name', 'seat-integration-2.md', '--root', f.board], { input: '# integration seat\n', env: { ...ID, HOME: homeDir(), ...env } });
+  const all = (f: Fx, env: Record<string, string> = {}) => [prep(f, 'review', ['--review-bin', STUB], env), prep(f, 'post', [], env), prep(f, 'commit', [], env), prep(f, 'refresh', [], env)];
+  const HELD = /^plan-prep: refused: a fold run holds the lock \S+backlog-fold\.lock \(\d+ s old/;
+  it('RF8: an empty young lock is held for review, post, commit, refresh and save-report; so is MERGE_HEAD; nothing written', () => {
+    const f = prepFixture({ evidence: true });
+    fs.writeFileSync(lockOf(f), '');
+    for (const r of all(f)) refusal(r, HELD);
+    const s = saveR(f);
+    expect(s.status, s.stdout + s.stderr).toBe(3);
+    expect(s.stderr).toMatch(/^save-report: a fold run holds the lock \S+backlog-fold\.lock/);
+    fs.rmSync(lockOf(f));
+    fs.writeFileSync(path.join(f.board, '.git/MERGE_HEAD'), `${git(f.board, 'rev-parse', 'HEAD').stdout.trim()}\n`);
+    for (const r of all(f)) refusal(r, /a merge is in progress on \S+ \(\S+MERGE_HEAD exists\)/);
+    expect(saveR(f).stderr).toMatch(/^save-report: a merge is in progress/);
+    expect(names(f, /^seat-integration-2\.md$/)).toEqual([]);
+    expect(status(f)).toBe('');
+  });
+  it('RF8: a recycled pid and a dead pid are not held (control: commit passes); a live foreign pid is held; a live pid whose ps prints nothing is held, naming the unread start time', () => {
+    const f = prepFixture({ evidence: true });
+    fs.writeFileSync(lockOf(f), `${process.pid} Mon Jan  1 00:00:00 2001\n`);
+    const rc = prep(f, 'commit');
+    expect(rc.status, rc.stdout + rc.stderr).toBe(0);
+    const dead = spawnSync('node', ['-e', '0']).pid;
+    fs.writeFileSync(lockOf(f), `${dead} Mon Jan  1 00:00:00 2001\n`);
+    const dc = prep(f, 'commit');
+    expect(dc.status, dc.stdout + dc.stderr).toBe(0);
+    fs.writeFileSync(lockOf(f), `${process.pid} ${pidStart(process.pid)}\n`);
+    refusal(prep(f, 'commit'), new RegExp(`a fold run holds the lock \\S+ \\(\\d+ s old, pid ${process.pid}\\), retry in a minute`));
+    const bin = tmp('ps-stub'); fs.writeFileSync(path.join(bin, 'ps'), '#!/bin/sh\nexit 0\n'); fs.chmodSync(path.join(bin, 'ps'), 0o755);
+    const PATHX = { PATH: `${bin}:${process.env.PATH ?? ''}` };
+    for (const r of all(f, PATHX)) refusal(r, new RegExp(`the start time of pid ${process.pid} could not be read`));
+    expect(saveR(f, PATHX).stderr).toMatch(new RegExp(`the start time of pid ${process.pid} could not be read`));
+  });
+  it('RF8: a dry run is not refused by the lock (it writes nothing)', () => {
+    const f = prepFixture({ evidence: true });
+    fs.writeFileSync(lockOf(f), '');
+    const r = prep(f, 'commit', ['--dry-run']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+  });
+});

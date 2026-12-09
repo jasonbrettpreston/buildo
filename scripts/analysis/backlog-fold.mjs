@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { args, asList, home, parseFM, readItems } from './backlog-lib.mjs';
-import { coveredBy, dirtyOutside, filesEntries, gitFreeEnv, latestRecord, stationLockError } from './rule-lists.mjs';
+import { coveredBy, dirtyOutside, filesEntries, foldLockState, gitFreeEnv, latestRecord, LOCK_STALE_MS, stationLockError } from './rule-lists.mjs';
 import { MF_PREREG_FORM_RE, PREREG_FORM_RE } from './mcbylaws/prereg-name.mjs';
 import { N_A_RE, specDiffDecision } from '../hooks/check-spec-diff.mjs';
 
@@ -642,14 +642,13 @@ export function foldBase({ cwd, head, T }) {
 
 // ---- task-527 section 2: --next, the run lock, the dated output file and the summary line (never pushes, never writes queue rows, never runs the station)
 /** Derived constants (no ruling gives them; pending the operator's view, a no changes the constants only): the lock age before an unreadable lock is taken over, and the child bounds of a --next run. */
-export const LOCK_STALE_MS = 60 * 1000;
+export { LOCK_STALE_MS }; // task-528 D4: the constant moved to rule-lists.mjs with foldLockState, re-exported here
 export const CHILD_MAX_MS = { child: 30 * 60 * 1000, commit: 60 * 60 * 1000 };
 const FOLDS = () => home('~/Buildo-scratch/folds');
 const pad = (n) => String(n).padStart(2, '0');
 const stamp = (d) => ({ day: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, hms: `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}` });
 const ageOf = (p, now) => { try { return `${Math.round((now - fs.statSync(p).mtimeMs) / 1000)} s`; } catch { return 'unknown age'; } };
 const startOf = (pid) => spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], { encoding: 'utf8' }).stdout?.trim() ?? '';
-const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 const gitPath = (board, k) => path.resolve(board, gitIn(board, 'rev-parse', '--git-path', k).stdout.trim());
 /** Bound one child of a --next run: on expiry state.signal is TIMEOUT, the child gets SIGTERM and after 10 seconds SIGKILL; the step's stop() path then backs the merge out (D1). */
 function boundChild(c, state, argv) {
@@ -661,16 +660,14 @@ function boundChild(c, state, argv) {
 }
 /** Every child's argv, exit code and full output, kept for the dated output file. */
 const noteChild = (state, argv, code, out, err) => { state.out?.push(`$ ${argv.join(' ')}\nexit ${code}\n${out}${err ? `${out && !out.endsWith('\n') ? '\n' : ''}${err}` : ''}`); };
-/** The run lock <board git dir>/backlog-fold.lock: one exclusive create holding the pid and its ps start time. Taken over when the text holds no pid and the file is older than LOCK_STALE_MS; a pid with no start time is held while that pid is alive (round 1 fold p1#2, grounder Sonnet-Rule-OG527); taken over too when the pid is dead, or when the pid's start time differs (a recycled pid). */
+/** The run lock <board git dir>/backlog-fold.lock: one exclusive create holding the pid and its ps start time. Held or taken over by the one lock rule, rule-lists.mjs foldLockState (task-528 D4), which plan-prep and save-report read too: taken over when the text holds no pid and the file is older than LOCK_STALE_MS, when the pid is dead, or when the pid's start time differs (a recycled pid); a live pid with no start time written is held (round 1 fold p1#2, grounder Sonnet-Rule-OG527), and so is a live pid whose start time cannot be read now (never taken over as a recycled pid). */
 export function takeLock(board, now = Date.now()) {
   const p = gitPath(board, 'backlog-fold.lock');
   const mine = `${process.pid} ${startOf(process.pid)}\n`;
   for (let i = 0; i < 3; i++) {
     try { fs.writeFileSync(p, mine, { flag: 'wx' }); return { path: p, release: () => { try { if (fs.readFileSync(p, 'utf8') === mine) fs.rmSync(p, { force: true }); } catch { /* already gone */ } } }; } catch (e) { if (e.code !== 'EEXIST') return { refuse: `N4: the run lock ${p} cannot be written (${e.code ?? e.message})` }; }
-    let text = ''; try { text = fs.readFileSync(p, 'utf8'); } catch { text = ''; }
-    const m = /^(\d+)(?: (.+))?$/.exec(text.trim());
-    if (!m) { if (now - (fs.existsSync(p) ? fs.statSync(p).mtimeMs : 0) <= LOCK_STALE_MS) return { refuse: `N4: the run lock ${p} is held (no pid read yet, ${ageOf(p, now)} old)` }; }
-    else if (alive(Number(m[1])) && (m[2] === undefined || startOf(Number(m[1])) === m[2].trim())) return { refuse: `N4: the run lock ${p} is held by pid ${m[1]} (${ageOf(p, now)} old): another fold is running` };
+    const st = foldLockState(p, now);
+    if (st.held) return { refuse: st.pid === null ? `N4: the run lock ${p} is held (no pid read yet, ${st.age} old)` : `N4: the run lock ${p} is held by pid ${st.pid} (${st.age} old): ${st.unread ? 'its start time could not be read, retry in a minute' : 'another fold is running'}` };
     fs.rmSync(p, { force: true }); // taken over: dead, recycled or unreadable and old
   }
   return { refuse: `N4: the run lock ${p} could not be taken` };
