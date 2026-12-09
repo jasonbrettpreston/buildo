@@ -1,10 +1,11 @@
 ---
 id: TASK-56
 title: 6.39 Land M-211(1) FSI wording note in the Part B commit
-status: WAITS
+status: DONE
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-09T13:49:00Z'
 due_date: '2026-11-26'
 labels:
   - '6'
@@ -69,3 +70,9 @@ plan source tags: RUL:18
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in 517df6c22 (push 6 Part B commit; its message reads "Spec 69a and Spec 78: the FSI wording note for the 2026-11-16 ruling"), an ancestor of the board head. Landed lines on the current tree: docs/specs/01-pipeline/69a_mcbylaw_register.md:361 "M-211(1) y approve"; docs/specs/01-pipeline/78_optimal_lot_configuration.md:857 "M-211(1) y approve".
+<!-- SECTION:NOTES:END -->
