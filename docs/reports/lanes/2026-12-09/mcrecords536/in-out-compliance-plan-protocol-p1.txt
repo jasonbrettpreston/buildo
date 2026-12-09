@@ -1,0 +1,23 @@
+LIST plan-protocol sha256:1fa23ec60682541c9b19730114bf13c6dce13f36749e097c66082f18eb8aea2b material sha256:43762f83c6561fd44116c58ea4fca8fa3d87b35ba50038280dc60c3fe601dbc6 part 1 of 2 chunk 1 of 3
+RULE LIST plan-protocol (docs/specs/00-architecture/plan-protocol.md, whole file), part 1 of 2. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs. The material is chunk 1 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/02-web-admin/126_maxbld_surface_standard.md"]
+
+> **Role: standard.**
+> Dated note 2026-11-20 (M-246, prior text kept; operator, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, entry "2026-11-20 · Operator RULES on five open items", :1504; item 3 put to him: "3. Plan protocol line 8 superseded by Spec 137: recommended yes."; operator, verbatim: "yes to all"): the first bullet of section 0 below ("The ONLY plan is ~/Buildo-scratch/plan-gen/sequence.json (and the board).", line 8 of this file before this note was added) is superseded by Spec 137 (RR-0205, `docs/specs/00-architecture/137_mcqueue.md:18`): the board is the plan.
+> Dated note 2026-11-20 (M-246, prior text kept; same entry, :1504; item 4 put to him: "4. Narrow lens set binds a lane task: recommended yes."; operator, verbatim: "yes to all"): the nine-seat roster below (seats R,C,I,D,G,O,W,X then F: the Panel row of the section 2 table and the "Per increment" line of section 3, lines 20 and 34 of this file before this note was added) applies to the whole-increment plan review; a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder (Spec 08 section 7 rules 5 and 7, `docs/specs/00-architecture/08_agents.md:339` and `:341`).
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/02-web-admin/126_maxbld_surface_standard.md b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+index 7f46ee941475426b45a256e896e6e8a0642bd8d4..14b78717a9c260fa1810eebe8563767ebe2bd76b 100644
+--- a/docs/specs/02-web-admin/126_maxbld_surface_standard.md
++++ b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+@@ -884,6 +884,8 @@ Render states (minimum): permitted, not_permitted, not_buildable, not_evaluated,
+ 
+ > Dated note 2026-12-07 (M-246, prior text kept; MF-124 · task-502; RR-0874, RR-0877, IMG-1 b): media_assets rows carry a role, main, concept or blueprint (migration 341); a blueprint links to one concept, at most five. The main image list is corner, storeys, frontage band; concepts are corner, storeys, lot-size band, six bands with five edges as settings. selectConcepts returns every picture of the chosen set in position order. Lock: src/tests/surfaces/report-image-select.logic.test.ts.
+ 
++> Dated note 2026-12-09 (M-246, prior text kept; lane mcrecords536; RR-1006, RR-1007, RR-0874, RR-0920 d): the pictures and views of an option (main image, concept pictures, blueprints, From above, From the side) follow the one standard recorded at Spec 135 FE-42, the 2026-12-09 note. This note copies none of it. The MF-38 note's "there is no carousel, no dots, no swipe" (operator "0-1 b") and RR-0920 (d), which moves the concept carousel to task-525, meet at the picture slot. This note settles neither; the open point is recorded at Spec 135 FE-42.
++
+ ### 11a.8 Performance budget (REPORT only; other archetypes on conversion)
+ 
+ Operator verbatim, Q-MF5: "QMf5 a". Card answer: measure first, then set. The first McFrontend build task times the current report screen and the 25 golden lots on mobile and web, then proposes budget numbers for the operator to rule. Ruled numbers go in a protected, tighten-only file. Spec 135 FE-04's lock stays OWED until the numbers are ruled.
+
