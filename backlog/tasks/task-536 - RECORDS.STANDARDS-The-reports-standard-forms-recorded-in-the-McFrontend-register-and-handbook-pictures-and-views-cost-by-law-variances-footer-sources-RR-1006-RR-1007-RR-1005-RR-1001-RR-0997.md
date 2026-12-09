@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords536'
 created_date: '2026-12-09T14:34:00Z'
-updated_date: '2026-12-09T14:34:00Z'
+updated_date: '2026-12-09T14:36:00Z'
 labels:
   - LANE-RECORDS
   - McFrontend
@@ -117,4 +117,6 @@ Not yet checked:
 - Whether MORNING-DECISIONS.md holds a ruling entry for RR-0873 and RR-0938 in the words cited. Neither is quoted verbatim in the notes; both are cited as the grounder named them.
 
 2026-12-09 taken on the board at lane launch (lane mcrecords536, worktree /Users/brettpreston_macmini/Buildo-wt-mcrecords536, branch wf2/mcrecords536), RR-0240
+
+2026-12-09 S1, the pre-registration (lane mcrecords536, the task-526 S1 form of c166521f8): committed alone with this card and the launch context file docs/reports/reviews/task-536/context-r1.md (sha256 46dcd4507e1f), which carries the note texts A to E. Expected moves of S2: Spec 135 FE-42 (:64) Status cell, one dated note appended (text A); FE-39 (:61) Status cell, the ruling note dated 2026-12-09 (text B) inserted immediately before the existing 2026-12-09 Current reading, which stays the last note and is not edited (separator br, as the row has it); FE-06 (:28) one dated note appended (text C); FE-64 (:86) one dated note appended (text D); Spec 126 section 11a.7, one quoted paragraph directly after the MF-124 note at :885 (text E). Generated Spec 136: the Status lines of fe.06 (+3 to +4 dated notes), fe.39 (+5 to +6), fe.42 (none to +1) and fe.64 (+2 to +3) only; the header stays 67 rules, 19 OWED. Expected unchanged: scripts/surfaces/_schema/surface-rule-map.json (sha256 518d58daf2dc; a move is a STOP), every other handbook line, every row status word and lock path. Quote check before S2: every operator quote of texts A to E was found character for character with grep -F in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md (RR-1006 :5340, RR-1007 :5346, RR-1005 :5335, RR-1002 :5317, RR-0991 :5253, RR-0995 :5275, RR-0877 :4619, RR-0632 :3235, RR-0986 :5225, RR-0874 :4613, RR-0920 :4752, RR-0964 :5087, RR-0996 :5281, RR-0997 :5287, RR-1000 :5305, RR-1001 :5311, RR-0937 :4893, RR-0940 :4909, RR-0934 :4876, RR-0943 :4924, RR-0762 :3969) and the R-IMG remark in ~/Buildo-scratch/mcfrontend/phase1/open-questions.md:1144; the Spec 126 quote "there is no carousel, no dots, no swipe" and "0-1 b" at 126:863; the mock labels at B-draft-v4-candidate-5.html :1346, :1348, :1388 and the Sources sentence at :1602. The restated FE-39 reading is not landed by this card (owed to the other-pages handbook card, dated 2026-12-10 or later).
 <!-- SECTION:NOTES:END -->
