@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine97'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T17:12:00Z'
+updated_date: '2026-12-09T17:18:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -713,3 +713,9 @@ Dated note 2026-12-09 (lane mcengine97 session 8; plan gap found at build, a lan
 
 2026-12-09 output review round 2 inputs (lane mcengine97): after STATION PASS on 2f4c18cb3 (recorded de0a422dd), the whole-range diff (check-lane-close.mjs --review-diff task-97: 425,896 characters, 73 files) went through lens-input at --max 170000 (RR-1021) as four parts under the round 1 names; the code-review lens ran once per part with --max-chars 170000 --ruling RR-1021, --context docs/reports/reviews/task-97/context-r5.md and the five sections. 11 findings (MED 2, LOW 8, NIT 1) listed in FINDINGS.md; none triaged or folded: a new separate grounder rules first (RR-0359). grounder owed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcengine97/GROUNDER-round1-as-committed-2f4c18cb3.md (round 1 as ruled, Sonnet-Rule-O97, outputs at ec75a5e54, re-cited at 15af5a2b7); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcengine97/TRIAGE-round1-as-committed-2f4c18cb3.md
+<!-- SECTION:FINAL_SUMMARY:END -->
