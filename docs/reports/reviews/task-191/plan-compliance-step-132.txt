@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:09:01.234Z file_sha256=567685c40f01b7a1f9021f33bd6087f8cfefd9ecab6429055a7e0621e6499072 prompt_sha256=edcf5424ed029bd02919ffcbcf412b9b52c77821d74b5ddfbea17259314d9226
+🔍 Lens review of docs/reports/reviews/task-191/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-1022 "TASK 191 - approved - follow the standardized approach" — Implementation Plan §5 "Q4 yes, listed plainly for the plan review... This changes approved key values on 9 cases" (the reading is self-described "orchestrator, not a ruling") — Q4 caps Back alone at min(FSI room, envelope room), moving 9 approved key values, on a reading the plan itself says is not a ruling; no pasted operator ruling names that cap — obtain an operator ruling register row for Q4 before commit 0 locks the key, else gate Q4 off by default.
+
+BUG severity=HIGH — x-captures.3 "Every diff is explained only in `docs/reports/golden/<slug>/explained-diffs.json`, citing a Defect Ledger id; an unexplainable differential stops the work." — Implementation Plan §4 "Goldens: 104 files move, one line each (the decl fingerprint)." — the 104-file golden differential is explained only in prose as the decl fingerprint; no Defect Ledger id is named and the explained-diffs size is listed UNVERIFIED, so G8 is not shown full at plan altitude — name the Defect Ledger id and the explained-diffs.json entry in commit C/D, and resolve the 120,000 bound before commit C.
+
+BUG severity=MED — acceptance #1 "Pre-register the task's `rules[]` and expected moves" / "committed alone" — Implementation Plan §9 commit 0 "prereg-MB-121-1.json and panels/MB-121.json, alone with the task file." — the pre-register commit is not alone, it bundles the panel record and the retitled task file — commit prereg-MB-121-1.json by itself and land the panel and task-file edit separately.
+
+DEFER severity=MED — RR-1001 item 4 "Basement and basement underpinning required no bylaw work - whatever the existing house is." — Implementation Plan §5 "the envelope refusal applies to renovation_addition and renovation_expand only" — the ruling removes bylaw work from basement types, it does not name a two-type gated set; the narrow set is an orchestrator reading that moves 7 cases — record the Q5 gated set as an operator ruling or derive it from the ruling's no-bylaw-work types before commit D.
+
+MET — RR-0762 D2 — Implementation Plan §Description "The old scope (not_applicable no CoA form, LC-49) is withdrawn: Option 7 reads "Not yet available"" — the withdrawn LC-49 scope and the Not-yet-available text are carried.
+
+MET — core.14 — Implementation Plan §(d) item 4 "The run starts after 191's build commit is staged" — the witness re-capture is declared and sequenced to land before close, matching the task-533 job.
+
+MET — RR-0477 — Implementation Plan §7 "It joins task-533 (note (c))." — the database/capture step is placed on its own card per the batching rule.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 4
+Rules met: core.3, core.6, core.14, x-captures.1, x-stages.1
+
+---
+⏱  83123ms (83.1s)
+📊 Tokens — total: 45880, input: 27259, output: 18621, reasoning: 17907

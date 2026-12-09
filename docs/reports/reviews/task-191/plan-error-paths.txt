@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-09T17:09:01.242Z file_sha256=b2d4e8f7efe09db59276afcc9966711ee3ccbb1acb7a30632f483c72e33c99e9 prompt_sha256=22069f4838af9a17dfa65464243216097a029392831007f572360aee95713a4f
+🔍 Lens review of docs/reports/reviews/task-191/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-191-v2 §6 "renovationInputs passes the fit facts, with the {not_evaluated} form for a non-number (evaluate-l3.mjs:447-458)" — only a non-number is guarded, but 0 and -1 are numbers, so a zero buildable depth or zero wall width passes straight into "existing depth = entered footprint ÷ the detached wall width" and "front_rear_wall_width_m = footprint_max_m2 ÷ buildable_depth_m, catalogue [97-tip] :242", producing Infinity or NaN in ex_depth, back_distance_max, back_depth_fit, back_width, back_footprint_fit and rear yard with no refusal and no flag word, i.e. the card prints a fitted Back built from a divide-by-zero — guard every divisor at <= 0 and carry the {not_evaluated: fit_inputs_missing} form instead, and add the edge case (EDGES 48 to 49).
+
+BUG severity=HIGH — PLAN-191-v2 §4 "increment6-owner-input.logic.test.ts:241-254: 'every row not_evaluated' becomes RA and RE refused, the rest computed" — the empty path (a lot where the owner has entered nothing; ST-4 keeps no renovation rows) flips from not_evaluated to a by-law refusal word, so an owner who entered no house reads a refusal where nothing was ever evaluated, and the plan's own "RA and RE keep the house-row refusal" (§3) makes the missing-row case indistinguishable from the exceeded case — refuse only when the fit facts are present and breached, keep not_evaluated when they are absent, and pin both states in T4 and in this test.
+
+BUG severity=HIGH — PLAN-191-v2 §3 "| E2 | distance 0, depth 0, up_fit 182.494 |" — Back at 0 while the up part takes 182.494 is the reverse of Q3 "Back keeps its fitted size and the up part is cut when room is short" (§5), and the key states no input that makes distance 0 on E2, so an engine that cuts Back first instead of up first still matches this line — state on E2 which input zeroes the distance, and add a paired case where Back fits and the room is short so the cut order is actually pinned.
+
+DEFER severity=MED — PLAN-191-v2 §4 "T5: revision switch off gives the uncapped Back" — switch-off is the only revert path and only back_gfa is named, while up_fit = gfa minus back with an uncapped back goes negative or above the room and the rear yard and footprint are not named at all — state switch-off behaviour for up_fit, back_footprint_fit and rear yard (clamped at 0, or not_evaluated) and assert all three in T5, not just the Back size.
+
+DEFER severity=MED — PLAN-191-v2 §4 "Stored records read out_of_date (project.ts:424). They are computed live at open and never served stale." — this card moves table_version, so every stored renovation record goes stale at once and the recompute-and-store write on next open is the one write this card triggers, yet the store file is not on the Files line and I cannot see whether the write is keyed on (parcel, option) so that two tabs or a double open is a no-op — name the dedup key and have the grounder re-execute one double open of the same lot after the stamp moves.
+
+DEFER severity=MED — PLAN-191-v2 §4 "whether rows.js stops a renovation type where detached_house is not permitted (this matters for N6-05/06 under Q5)" — two of the seven Q5 cases sit behind a gate the plan leaves UNVERIFIED, so if rows.js stops the type the promise "Gut job and both basement sizes are computed even when the new-house size cannot be worked out" fails on exactly the cases Q5 moves — pin the behaviour in T3 with a case whose detached_house row is absent, not only N6-02-analog.
+
+DEFER severity=LOW — PLAN-191-v2 §6 "back_gfa = min(raw, rooms); binds stays on raw" — the shown size and the reason word come from different values, so N6-20 renders Back 0 beside fsi_room, and T6 ("binds unchanged on 73 cases") would not catch a later flip of the size half — pin the pair by name (N6-20: back_gfa 0 with binds fsi_room) in T6 rather than binds alone.
+
+REJECT — PLAN-191-v2 §3 "| N6-04-pool | null lot depth: only the rear yard is not_evaluated |" — a null lot depth feeding "reno_back_rear_yard_m (lot_depth_m − env_front_setback_m − reno_ex_depth_m − depth_fit)" looks like a NaN source for the depth and width rows too — handled: the key pins the degradation to the one dependent row, which is the correct partial degradation.
+
+VERDICT: FAIL on error-path safety
+Paths walked: zero and negative divisors in the fit chain, absent and empty fit facts (no owner entry, no detached_house row), null lot depth, Q3 cut order at the boundary, revision switch off, stale stored record recompute and duplicate open, Q5 permission stop. Retry and time-out: no network call or timeout in this card, cannot see.   Unguarded: 3
+
+---
+⏱  48370ms (48.4s)
+📊 Tokens — total: 39879, input: 29665, output: 10214, reasoning: 9017

@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:09:01.227Z file_sha256=10024f1609cfcc41f200680c7a78d7675d4d4394d3f2658454059542c312be89 prompt_sha256=77fbee1d66f9cc502649cbe8c2dc3bb91c946095a64263e60beef083a45a2bff
+🔍 Lens review of docs/reports/reviews/task-191/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task AC #2, 08_agents.md:465 "are written INTO the plan and reviewed at PLAN altitude" — PLAN-191-v2 §9 commit C "new increment6c-best-fit.logic.test.ts: T1: rows, facts, switches, envelope_gated, flag word; validateCatalogue returns []; T2: identities; T3: Q5 scope; T4: a missing fit fact touches only its dependent rows; T5: revision switch off gives the uncapped Back; T6: binds unchanged on 73 cases" — the failing tests exist only as T1 to T6 names and one-line summaries, not as test code in the plan, so the plan review never sees the failing assertions — write the failing test bodies, or their exact assertions, into the plan before commit C.
+
+BUG severity=MED — 08_agents.md §5.3 M-246 note (task-366 COMPLY.2) "unless `docs/reports/lanes/<date>/<lane>/` holds one compliance lens output per attached list and a `GROUNDER.md` whose `Grounder:` is not the `Lane:`" — PLAN-191-v2 §9 commit 6 "**Then:** station, output review in 2 parts, separate grounder, close, fold (backlog-fold.mjs)." — the close step names a grounder but never produces the lane report directory with one compliance lens output per attached rule list plus GROUNDER.md, so check-lane-close refuses the BUILT commit — add a step writing the per-list compliance outputs and GROUNDER.md into docs/reports/lanes/mcengine191/ before close.
+
+BUG severity=MED — task AC #3, 08_agents.md:144 "The brief file opens with a front-matter block" — PLAN-191-v2 §8 "**Files line.** It is written once, in the Description (§(b))." — the plan defines the Files line but declares no `write_scope` in a brief front-matter block anywhere, so AC#3 is unmet — add a brief front-matter step declaring write_scope over the touched paths.
+
+BUG severity=MED — 5.2 "For each load-bearing claim in the spec, verify it against the live code / DB / behavior; report every drift as 'spec §X says A; reality is B.'" — PLAN-191-v2 §11 "Remaining UNVERIFIED: the A0175 fit inputs; the partial fitted_family copy; the rows.js permission stop; the null fact; the scorecard and handbook moves; the explained-diffs size; the §7.6 hash; the Confidence owner" — the key depends on the A0175 fit cells and on whether rows.js stops a renovation where detached_house is not permitted (Q5 for N6-05/06), both left unverified at plan altitude, so the nine-case key rests on unchecked reality — ground-truth the A0175 cells and the rows.js permission stop before the key is approved, recording each as a spec-versus-reality line.
+
+DEFER severity=LOW — 5.3 "Rejected findings are written to the plan *with reasons* so they don't return every round" — PLAN-191-v2 §5 "Ruled by RR-1022. The reading stands (Sonnet-Rule-PLANQ); the orchestrator writes it as a dated note on task-191." — the plan records the applied reading and "No question goes to the operator" but no rejected findings with reasons, so the round-2 output that 5.3 mandates is absent — add the rejected-findings list with reasons per 5.3.
+
+DEFER severity=LOW — RR-1001 item 4 "back - the max distance back needs to be calculated and a best fit made - same for back and up. Basement and basement underpinning required no bylaw work - whatever the existing house is." — PLAN-191-v2 §5 "Q4 yes, listed plainly for the plan review. Back alone is capped at min(FSI room, envelope room). This changes approved key values on 9 cases" — the cap that lowers Back on 9 approved keys is an orchestrator reading, and RR-1001 names a max distance and a best fit, not a floor-space cap on Back — either obtain the operator's verbatim naming the Back cap or hold Q4 as deferred, not approved.
+
+MET — task AC #1, .cursor/MCBYLAWS-QUEUE.md:109 "Pre-register the task's `rules[]` and expected moves" — PLAN-191-v2 §9 commit 0 "prereg-MB-121-1.json and panels/MB-121.json, alone with the task file. rules[] carries ruled rows only, plus the §4 moves and the key sha256" — pre-registration is committed first, ahead of any engine change.
+
+MET — task AC #6, 08_agents.md:490 "Red tests first, then the code, through the real hooks." — PLAN-191-v2 §9 "**C (red):** ... new increment6c-best-fit.logic.test.ts" then "**D:** 1. Code, in this order" — red precedes green on the tip.
+
+MET — RR-0762 D2, MORNING-DECISIONS.md:3969 "D1 yes, D2 yes" — PLAN-191-v2 Description "The old scope (not_applicable no CoA form, LC-49) is withdrawn: Option 7 reads 'Not yet available' (RR-0762 D2; mock B5 :1472)" — the withdrawn scope matches D2.
+
+MET — 5.1 "report every drift as 'spec §X says A; reality is B.'" — PLAN-191-v2 §0 "the envelope refusal is renovation.js:72; env_fsi_cap_m2 is gone; units_max is now `units_row`" — prior spec claims are reported against the moved tip.
+
+MET — note 4 "by raising DEEPSEEK_REVIEW_MAX_CHARS for that round by the operator's ruling naming the task, the file and the number" — PLAN-191-v2 §10 "If it repeats, one size ruling is asked once (137:209)" — an over-room hand-written file is handled by a single operator size ruling, not cut inside.
+
+REJECT — 5.1 — accused of no item-by-item PASS/FAIL at plan altitude — not a real issue, note 2 records "plan-phase compliance outputs for a build task (task-404)" as a known limit not built, so it is not owed for this build card here.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 6
+Rules met: none
+
+---
+⏱  71677ms (71.7s)
+📊 Tokens — total: 34452, input: 17247, output: 17205, reasoning: 15757

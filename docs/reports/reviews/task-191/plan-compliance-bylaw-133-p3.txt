@@ -1,0 +1,41 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:09:01.247Z file_sha256=30b5188be8cd81e1e762ae14f4d10c3928f9160176cb8742d89633d7c68a9d30 prompt_sha256=7791e602572de51eda5cf96bad901837e303464dfff305f586c189fa739d73b7
+🔍 Lens review of docs/reports/reviews/task-191/in-plan-compliance-bylaw-133-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC#3 (docs/specs/00-architecture/08_agents.md:144) "The brief file opens with a front-matter block" — NONE — the pasted plan declares only a Files line (§8), no write_scope front-matter block, and the token write_scope appears nowhere in PLAN-191-v2 — add a write_scope front-matter block naming the repo paths the card writes, before plan-lock.
+
+BUG severity=HIGH — AC#7 (.cursor/MCBYLAWS-QUEUE.md:116) "is committed with the work (R-KM)." — Implementation Plan §9 "6. **Then:** station, output review in 2 parts, separate grounder, close, fold" — the OUTPUT panel record is produced after the lane's build commit and no OUTPUT panel path is on the Files line or in commits C/D, so it is not committed with the work — put the OUTPUT panel record on the Files line and commit it with commit D (or state it rides commit D).
+
+DEFER severity=MED — Description "The old scope (not_applicable no CoA form, LC-49) is withdrawn: Option 7 reads "Not yet available" (RR-0762 D2; mock B5 :1472)." — Implementation Plan §1 "No page row is stored and no page text changes (task-97 §3; project.ts:387)." — the withdrawn scope has no text owner, §6's bound-or-owed list names no card or step that renders "Not yet available" — name task-138 as the owner of the "Not yet available" text in §6 and state that no old CoA text renders in the interim.
+
+DEFER severity=MED — Description "Nine catalogue rows on renovation_addition: the existing depth, the maximum distance back, the fitted depth, width, footprint, rear yard, height and main wall of the Back addition, and the up part after Back." — Implementation Plan §5 "Design fit removes reno_after_storeys and reno_after_height_m: no designed element (B5 :1435, :1492)." — the plan deletes two existing catalogue rows, a change no pasted clause names, on authority (MD:641, B5 :1435) that is not pasted, and the deletion moves the decl fingerprint and goldens — add the deletion to the card Description as a named item or drop it from this card.
+
+DEFER severity=LOW — Description "Option 7 changes are approved under RR-1022, no operator question remains" is the plan's own reading, but (d) item 5 lists a typed operator dependency — Implementation Plan §5 "Open for the operator: none." against (d) "The operator's start-time word for the test-stack run (task-533 step 5 form)" — the plan denies an operator dependency it simultaneously requires — list the typed start word in §5 as a task-533 step with timing, or state why it is not this card's question.
+
+DEFER severity=LOW — Description "Ids: MB-121, round-loop1-95; MF-134, round-270, round-271 (claimed 2026-12-09 in ~/Buildo-scratch/ids)" — Implementation Plan §8 "It takes the next free MF and the next two free prereg rounds at O1. Expected: MF-134, round-270 and round-271." — the plan treats ids the card says are already claimed as unclaimed, so prereg-MF-134-1.json is bound to an id the plan says it does not hold — state that MF-134, round-270 and round-271 are the claimed ids and that O1 only re-verifies them against the ledger.
+
+DEFER severity=LOW — AC#5 (docs/specs/00-architecture/08_agents.md:458) "one grounder re-executes every claim in the fold" — Implementation Plan §9 "separate grounder" — nothing in the commit order or (d) item 7 says the fold grounder re-executes every claim, and §3's second seat covers only the McProof key — state in commit 6 and (d) item 7 that the grounder re-executes every claim in the fold.
+
+MET — AC#1 — Implementation Plan §9 commit 0 "rules[] carries ruled rows only, plus the §4 moves and the key sha256" — prereg with rules[] and expected moves, committed alone with its panel before any code.
+
+MET — AC#6 — Implementation Plan §9 "4. **C (red):**" then "5. **D:**" — the red commit precedes the code commit and the named files run on the tip.
+
+MET — RR-1001 item 4 — Implementation Plan §6 "reno_back_distance_max_m (RR-1001 item 4)" and "reno_up_fit_gfa_m2 (Q3)" — the maximum distance back, the fitted Back rows and the up-part cut are built rows.
+
+MET — RR-1001 item 4 — Implementation Plan §3 "RI, RF, UB and RB now compute from the owner entry" — basement and underpinning take the existing house with no envelope gate.
+
+MET — RR-1022 — Implementation Plan §3 "McProof answer key (MCINC-1), before any engine code" — the standardized McIncrement order is followed with no question back to the operator on Q1 to Q5.
+
+MET — Description "Nothing is shown on the page until task-138 binds the rows" — Implementation Plan §1 "Before task-138 nothing he sees moves. No page row is stored and no page text changes".
+
+MET — Description "The gaps-table tag R+24 is retagged to task-138 (TG3)" — Implementation Plan §6 "report-page.json:402: the tag becomes "task-138"" with the PINNED_OWNERS re-pin in §4.
+
+REJECT — RR-0477 — the witness capture riding task-533 is accused of breaking the batching rule — task-533 is the card that already owns the test-stack database steps and the step-5 operator word, so the capture is not batched onto an unrelated card.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 2
+Rules met: none
+
+---
+⏱  83096ms (83.1s)
+📊 Tokens — total: 37105, input: 18119, output: 18986, reasoning: 17631

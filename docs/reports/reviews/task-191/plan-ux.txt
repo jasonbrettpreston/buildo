@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-09T17:09:01.276Z file_sha256=b2d4e8f7efe09db59276afcc9966711ee3ccbb1acb7a30632f483c72e33c99e9 prompt_sha256=0c5844d1763fe072f912b7d51999855dfec9a6ecbc84ca9a3c1c6ca1478e1b47
+🔍 Lens review of docs/reports/reviews/task-191/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-191-v2 §3 "Q4 Back alone is capped by the floor-space limits" plus "back 0, binds stays fsi_room" vs design RR-1001 "the max distance back needs to be calculated and a best fit made" — the plan caps only "Size (up to)" while back_depth_fit, back_footprint_fit and back_rear_yard stay on the uncapped fit ("distance × wall width = reno_back_footprint_m2 at 4 dp"), so on the 9 capped cases the person sees a drawn Back footprint and rear yard that no longer match its own reduced size, and on N6-20 a Back Size of 0 with an addition still drawn — derive reno_back_depth_fit and reno_back_footprint_fit from the capped size, and when the cap yields 0 show a stated "no Back addition fits" instead of a size of 0.
+
+DEFER severity=MED — PLAN-191-v2 §4 "whether rows.js stops a renovation type where detached_house is not permitted (this matters for N6-05/06 under Q5)" — if it stops, a person who entered house details on such a type reaches Option 7 with no Back numbers and no stated reason, a dead end — confirm the stop renders a stated refusal, or still computes under Q5, before lock.
+
+DEFER severity=MED — PLAN-191-v2 §4 "how evaluate-l3 reads a {not_evaluated} fact" — a missing fit fact could reach the person as a blank or an undefined under the Back figures instead of a readable value — confirm the not_evaluated form renders a word, not a gap, before the figures are bound.
+
+DEFER severity=LOW — PLAN-191-v2 §5 "A flag word carries the assumption; its page text is task-138's" — the person is told the distance is an assumption but with no approved sentence until task-138 lands, so a late 138 leaves an unexplained flag on a real limit — confirm 138 carries the flag's approved wording before the Back figure is shown.
+
+DEFER severity=LOW — PLAN-191-v2 §3 "RB not_applicable basement_exists" vs title "Gut job and the basement sizes computed without the new-house size" — a person whose house already has a basement sees the Basement row as not applicable with no size, which reads oddly against the card headline that basement sizes are computed — have task-138 show the existing-basement reason in words, or confirm RR-1001 "whatever the existing house is" means no size is owed.
+
+DEFER severity=LOW — PLAN-191-v2 §5 "Design fit removes reno_after_storeys and reno_after_height_m: no designed element (B5 :1435, :1492)" — on Back and up the person may want the combined building's final storeys and height and would now see none — confirm B5 :1435 and :1492 draw no final height or storeys for Back and up, since those mock lines are not in the pasted design.
+
+REJECT — PLAN-191-v2 Description "Option 7 reads "Not yet available" (RR-0762 D2; mock B5 :1472)" — the person still sees no Option 7 numbers after this card — this matches the approved design RR-0762 D2 and mock B5 :1472, so no departure and no dead end.
+
+VERDICT: FAIL on the person's experience
+States checked: first view (unchanged, Option 7 shows Not yet available), after task-138 binds (fitted Back, Back and up), the 9 Back capped cases, the 7 no-new-house-size cases, a house with an existing basement, a renovation type rows.js may stop, a missing not_evaluated fact, repeat visit (no stored row moves)   Dead ends found: 2
+
+---
+⏱  61873ms (61.9s)
+📊 Tokens — total: 42597, input: 29664, output: 12933, reasoning: 12103

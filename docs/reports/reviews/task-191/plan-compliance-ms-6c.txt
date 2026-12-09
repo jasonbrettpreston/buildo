@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:09:01.254Z file_sha256=42e75080b87f7f8661cf4b69b49310a1391bd6016813f7750bec445b81d3ced8 prompt_sha256=741de552a382928d634ec25aab842711cf859d518887cfd9d7d601866077972d
+🔍 Lens review of docs/reports/reviews/task-191/in-plan-compliance-ms-6c.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-1022 "TASK 191 - approved - follow the standardized approach" — PLAN-191-v2 §5 "**Ruled by RR-1022.** The reading stands (Sonnet-Rule-PLANQ); the orchestrator writes it as a dated note on task-191." — the context labels the same reading "Reading (orchestrator, not a ruling; grounder Sonnet-Rule-PLANQ)", so Q2's depth formula and Q4's nine-value change to the approved key rest on no operator words while the plan declares "Open for the operator: none" — re-state Q2 and Q4 as dated one-item operator questions, or cite operator words that name them, before the key re-derivation and commit 0.
+
+BUG severity=HIGH — RR-1001 item 4 "Basement and basement underpinning required no bylaw work - whatever the existing house is." — PLAN-191-v2 §4 "whether rows.js stops a renovation type where detached_house is not permitted (this matters for N6-05/06 under Q5)" — the plan ships the gut-job and basement sizes still unproven for exactly the lots where the new-house size cannot be worked out, so the ruling's basement sentence is unmet for N6-05 and N6-06 by the plan's own admission — measure both cases at key time and, if rows.js stops them, source the fit facts from the owner entry alone and record the result in the prereg expected moves.
+
+BUG severity=HIGH — AC#3 "`write_scope` declared in the brief" / "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — PLAN-191-v2 §8 "**Files line.** It is written once, in the Description (§(b))." — no step anywhere in the plan opens a brief front-matter block or declares write_scope, and §(a) to §(c) are not pasted so the declaration cannot be seen either — add the brief front-matter block with write_scope to O1 and name the file on the Files line.
+
+DEFER severity=MED — AC#7 "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116) — PLAN-191-v2 §9 "6. **Then:** station, output review in 2 parts, separate grounder, close, fold (backlog-fold.mjs)." — the OUTPUT panel record is produced at step 6 after the build commit, and the Files line carries only prereg-MB-121-1.json, panels/MB-121.json (written at commit 0), prereg-MF-134-1.json and panels/MF-134.json, so nothing shows an OUTPUT record committed with the work — add the OUTPUT panel record path to the Files line and to commit D, or to a commit carrying nothing else.
+
+DEFER severity=MED — "keep it simple; no scope creep" (PLAN-PROTOCOL.md:3) and card "One revision of the Back size with its own switch, four envelope facts from the detached house rows, the envelope refusal limited to Back/Back and up and Expand (as data), and one flag word for the depth assumption." — PLAN-191-v2 §6 "**switchboard.json:** 10 switches, ON." and "Plus 1 revision, 4 facts, and 2 audit entries in the form of :145-146." — ten switches and two audit entries are added where the card names one switch and no audit entry — name all ten switches and both audit entries in the card, or cut to the one switch the card names.
+
+DEFER severity=MED — card "Task-277 prices the new Back size at open." — PLAN-191-v2 §6 "costs: task-277 and task-138;" — the card hands the new Back size to task-277, yet no dated note, dependency or launch precondition carries it there, unlike the notes written for task-533 (§7) and task-496 (§7) — add a dated note on task-277 in O1 naming the revision switch id and the capped Back rows.
+
+DEFER severity=MED — increment objective "Owner-input one-lot re-evaluation (renovation, semi): MB-89 / INC-6c" (~/Buildo-scratch/lanes-20261117/replan/SCENARIO-SLICES.md:27) — PLAN-191-v2 §8 "task-191 keeps MB-121 and round-loop1-95" — the increment's owner-input work is registered under MB-89, MB-42 and MB-96, and the plan claims a new MB-121 without referencing any of the three, so this 6c card is not tied to the ids the increment names — add the MB-89/MB-42/MB-96 rows to the prereg rules[] or state in §8 why a new MB id supersedes them.
+
+REJECT — card Q2 "the assumption shown" — change accused of building only a flag word and deferring its display to task-138 — not a real issue, the card itself says "Nothing is shown on the page until task-138 binds the rows", so display is 138's by the card's own words.
+
+MET — AC#1 (.cursor/MCBYLAWS-QUEUE.md:109) — PLAN-191-v2 §9 "2. **0:** prereg-MB-121-1.json and panels/MB-121.json, alone with the task file. rules[] carries ruled rows only, plus the §4 moves and the key sha256." — expected moves and key hash preregistered before any engine code.
+MET — AC#2 (docs/specs/00-architecture/08_agents.md:465) — PLAN-191-v2 §9 commit C "new increment6c-best-fit.logic.test.ts: T1 ... T6" plus §3 hand-worked cases — failing tests named at plan altitude before the code.
+MET — AC#6 (docs/specs/00-architecture/08_agents.md:490) — PLAN-191-v2 §9 commit C (red) precedes "**D:** 1. Code, in this order: building-types → switchboard → catalogue → renovation.js".
+MET — AC#5 (docs/specs/00-architecture/08_agents.md:458) — PLAN-191-v2 §9 "6. **Then:** station, output review in 2 parts, separate grounder, close, fold".
+MET — ST-4 (McSTORAGE-RULINGS.md:112) — PLAN-191-v2 §4 "**Stored dev rows:** none move. The batch has no owner_input (ST-4, renovation.js:17-20)." — no lot row stored without the owner input.
+MET — MD:635 "If the ultimate numbers are not servicing this... or a supporting function the task most likely is not relevant" — PLAN-191-v2 §5 "Design fit removes reno_after_storeys and reno_after_height_m: no designed element (B5 :1435, :1492)."
+MET — RR-0477 (MD:2496) "batch items that touch the same files... need no database step" — PLAN-191-v2 §7 "It joins task-533 (note (c))" with "No migration, so no J6 and no dev GO for this card."
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 6
+Rules met: none
+
+---
+⏱  81789ms (81.8s)
+📊 Tokens — total: 32085, input: 13368, output: 18717, reasoning: 17090

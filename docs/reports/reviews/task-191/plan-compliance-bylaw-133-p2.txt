@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:09:01.209Z file_sha256=59bed0ab892c8be079a4cb82838c3f85c4b594de182ede08a6c4dd43c27d172c prompt_sha256=06d65b1c79739515e250eb48c11e0f7cda9ab09bad8f2447001ce9d01d86e666
+🔍 Lens review of docs/reports/reviews/task-191/in-plan-compliance-bylaw-133-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — lc.41 "The P5.10 table is generated from docs/reference/maxbld-field-lineage.json; every clause, unit, column and logic variable resolves." — PLAN-191-v2 §4 UNVERIFIED "the lineage check;" and the Files line, which lists bylaw-layer2-input.json and maxbld-amendment-index.json but not docs/reference/maxbld-field-lineage.json — nine new catalogue rows, four new facts, one revision and ten switches are added while the lineage regeneration and check (generate-maxbld-lineage.mjs, lc.43 "the two generators") is listed only as UNVERIFIED, so every new column and logic variable is left unresolved — add generate-maxbld-lineage.mjs --write then --check to commit D.2, add docs/reference/maxbld-field-lineage.json to the Files line, and give the nine rows and four facts their lineage entries.
+
+BUG severity=HIGH — m.75 "A sealed draft is corrected by an adjudication, never by editing it." — PLAN-191-v2 §5 "This changes approved key values on 9 cases (§3): L-A0175, UB-A0175-FIN, N6-13, N6-20, N6-25-pool, N6-30, N6-31, N6-34, N6-34-base." — the approved key's nine Back values are corrected by regenerating the key (handcalc-reno-v4, mk-fixture6.landed3) and no adjudication record is named anywhere in §3, §5 or commit 0, so the correction is an edit path, not an M-75 judgement — name one adjudication record for the nine values in the MB prereg (commit 0), with the operator word it rests on, before handcalc-reno-v4 regenerates the key.
+
+BUG severity=HIGH — m.385 "Undecided never means zero (R3-01)." — PLAN-191-v2 §6 "back_gfa = min(raw, rooms); binds stays on raw;" against §3 "N6-20 222.04→0" — the plan states no guard for a room term that is not_evaluated and names no case in T1 to T6 that would catch an undecided floor-space room collapsing to 0, which is exactly the R3-01 failure on a Back of 0 — state in §6 that min with a not_evaluated room returns not_evaluated, and add the case to the increment6c-best-fit test list.
+
+DEFER severity=MED — m.69 "Report-field totality: output ⇄ registry ⇄ rendered." — PLAN-191-v2 §6 "Nothing is shown on the page until task-138 binds the rows." — nine rows enter the generated registry (catalogue-fields.json 2,625, report-v2.decl.json 3,229) while rendering is deferred a card, and the plan does not say how the report-field arm passes with registry rows that nothing renders — declare the rows registry-only behind the render gate in report-v2.decl.json, or land task-138's bind in this card.
+
+DEFER severity=MED — m.476 "A switched-off increment-2 formula row reverts its target to the increment-1 formula, and the result's trace lists the switch as off." — PLAN-191-v2 §9 commit C "T5: revision switch off gives the uncapped Back;" — the test asserts the value only; the trace requirement is unnamed, so a revert that leaves the trace silent passes the plan's own test — extend T5 to assert the trace lists formula:reno_back_gfa_m2:increment_6c as off.
+
+DEFER severity=MED — m.386 "Flags propagate (R3-02)." — PLAN-191-v2 §6 "one flag word for Q2" and §(c) note 13 "the Q2 flag's page text is task-138's" — the depth-assumption flag is named on the assumption alone; the plan never says it reaches reno_back_rear_yard_m, reno_back_footprint_fit_m2 or the headline that task-138 will draw, so a Back figure can be headlined without its input's flag — state the propagation on the dependent rows and pass the flag through to task-138's headline.
+
+DEFER severity=MED — 08_agents.md:465 "are written INTO the plan and reviewed at PLAN altitude" (acceptance #2) — PLAN-191-v2 §9 commit C "T1: rows, facts, switches, envelope_gated, flag word; validateCatalogue returns [];" — T1 to T4 and T6 are one-line intents with no expected values or assertions in the plan, so the red stage cannot be reviewed at plan altitude — write each test's assertion and expected value into §9 commit C, as §3 already does for the key.
+
+DEFER severity=MED — m.339 "Every NOT_EVALUATED code the evaluator can emit has a test fixture that produces it." — PLAN-191-v2 §9 commit C "T4: a missing fit fact touches only its dependent rows;" against §4 UNVERIFIED "how evaluate-l3 reads a {not_evaluated} fact;" — the code a missing fit fact emits is never named, and only fitted_height_above_max gets a counted case (edges 47 to 48), so the closed reason list (m.341) gains an unnamed member — name each new reason word in §6 and name the case in T4 that produces it.
+
+MET — m.0 — PLAN-191-v2 §5 "The old scope (not_applicable no CoA form, LC-49) is withdrawn" and §6 "Expand is unchanged" — each change states what it replaces or withdraws.
+MET — m.11 — PLAN-191-v2 §6 "Nothing is shown on the page until task-138 binds the rows" — the new linkage reports, it does not block the page.
+MET — m.45 — PLAN-191-v2 §4 "Stored records read out_of_date (project.ts:424). They are computed live at open and never served stale." — absent and stale rows stay pending, not failed.
+MET — m.116 — PLAN-191-v2 §9 commit D.2 "then the table_version re-bind (else STOP)" — table_version is re-bound to the one sha across bylaw-layer2-input.json, maxbld-amendment-index.json, expected-172/4d and MB-27L2-G-STOR.json.
+MET — m.483 — PLAN-191-v2 §7 "No migration, so no J6 and no dev GO for this card." — no bylaw_resolution_lots type change is touched.
+REJECT — lc.42 — the change is accused of leaving new operator envelope answers without a verified disposition — the four envelope facts are read from the detached_house by-law rows, not operator envelope answers, so no answer-tracker row is owed.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 8
+Rules met: m.0, m.11, m.45, m.116, m.483
+
+---
+⏱  74518ms (74.5s)
+📊 Tokens — total: 54241, input: 37284, output: 16957, reasoning: 15401

@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:09:01.222Z file_sha256=3f8bddd3a738b9d9af9f7307e5396c94ce40debac91fed705ff8c72cd23953b4 prompt_sha256=0a7cc1b0e0d25f23f1d6b0feb37363b5d4c437b1e09a6902980fa6cfc5e5bdf1
+🔍 Lens review of docs/reports/reviews/task-191/in-plan-compliance-bylaw-133-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — m.211 "the up-storey plate still meets the depth / length caps (additions must comply, 10.5.40.21(2), 10.5.40.31(2)) and, where FSI applies, also fsi × lot − existing GFA; the smaller cap binds." — PLAN-191-v2 §5 "Q3 yes: Back keeps its fit and the up part is cut" — the plan cuts the up part only when the floor-space room is short and never applies the additions depth/length caps to the up plate, and §6 removes "reno_after_storeys and reno_after_height_m" as "no designed element" — compute the up plate depth/length caps per m.211 and take the smaller of that and the FSI room before the up cut.
+
+DEFER severity=MED — m.398 "The basement is read, not assumed (R4-05)." — PLAN-191-v2 §5 "Q5 Gut job and both basement sizes are computed even when the new-house size cannot be worked out" — the plan computes both basement sizes but never states where basement existence is read, so m.398 is not shown met — name the read of the basement fact (owner entry or row) before the basement sizes are computed.
+
+DEFER severity=MED — m.169 "A condition no data can decide is taken as not holding, and its impact is disclosed." — PLAN-191-v2 §3 "N6-04-pool | null lot depth: only the rear yard is not_evaluated", with §4 "how evaluate-l3 reads a {not_evaluated} fact" listed UNVERIFIED — a null lot depth is left not_evaluated and the M-169 not-holding-with-disclosure reading is not shown — state the not-holding value and its disclosure for the null lot depth.
+
+DEFER severity=MED — acceptance criterion #3 "write_scope declared in the brief" — PLAN-191-v2 §8 "The Files line. It is written once, in the Description (§(b))." — the plan declares a Files line but no write_scope front-matter block that the brief must open with — add the brief front-matter write_scope to §8 or commit O1 in §9.
+
+MET — m.183 — PLAN-191-v2 §4 "increment6-owner-input.logic.test.ts:241-254: 'every row not_evaluated' becomes RA and RE refused, the rest computed" — the refusal replaces not_evaluated with does-not-apply, as m.183 requires.
+
+MET — RR-1001 item 4 — PLAN-191-v2 §6 "reno_back_distance_max_m" and §2 "the max distance back needs to be calculated and a best fit made" — the maximum distance back is computed and the best fit made for Back and Back and up, basement sizes without bylaw work.
+
+MET — RR-1022 — PLAN-191-v2 §5 "The reading stands (Sonnet-Rule-PLANQ)" — the five Q1 to Q5 items are followed with no operator question.
+
+MET — RR-0762 D2 — PLAN-191-v2 §5 "The not_applicable:no_coa_form scope is withdrawn (RR-0762 D2; B5 :1472)" — Option 7 reads Not yet available.
+
+MET — acceptance criterion #1 — PLAN-191-v2 §9 commit "0" "prereg-MB-121-1.json and panels/MB-121.json, alone with the task file" — prereg committed alone with rules[] carrying ruled rows and §4 moves.
+
+MET — acceptance criterion #2 — PLAN-191-v2 §9 commit "C" "new increment6c-best-fit.logic.test.ts: T1 ... T6" — failing tests written into the plan at plan altitude.
+
+MET — acceptance criterion #6 — PLAN-191-v2 §9 "4. C (red)" then "5. D: 1. Code, in this order" — red first, then green, on the tip.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 4
+Rules met: m.183
+
+---
+⏱  67250ms (67.3s)
+📊 Tokens — total: 45026, input: 29490, output: 15536, reasoning: 14634

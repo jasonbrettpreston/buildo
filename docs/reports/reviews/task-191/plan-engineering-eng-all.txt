@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T17:09:01.233Z file_sha256=c7ad2272f2181caf96fd3dcdd946300bb7a2acf4fe36a253b3d1f225bd5d0c9f prompt_sha256=0a3a45c404186f51d6e3378ecd3f48c467a8b5cdeda7f44edaad146be38c1b98
+🔍 Lens review of docs/reports/reviews/task-191/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 12. Frontend Foundation Tooling (§12.12) "MUST have at least one `fast-check` property test asserting the invariant" — plan commit C "T2: identities;" plus a Files line with no `src/tests/property/*.property.test.ts` — the new best-fit arithmetic invariants (depth_fit <= distance, distance x wall width = footprint at 4 dp, up_fit + back = reno_addition_gfa_m2) are pinned by example in a logic test only, so §12.12 is unmet — add a property test file to commit C and the Files line asserting those three invariants.
+BUG severity=MED — 5. Testing Standards (§5.2 regression row / §5.5) "a change that adds a schema constraint AND a value-derivation AND a generated artifact needs all three of DB-replay + regression-lock + parity" — plan §3 "**`binds` keeps reading the uncapped sum.** Otherwise N6-20 would flip from fsi_room to fits." with no `*.regression.test.ts` and no Regression Guardian pass anywhere in the plan — a value-derivation plus generated artifact lands with parity but no regression-lock for the behavior the plan itself calls load-bearing — author a regression test pinning binds-on-raw and the Back/Back-and-up/Expand refusal scope, or record the Guardian finding that no fence is unguarded.
+BUG severity=MED — 14. The Prevention Loop "A **behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit**" — plan §5 "the orchestrator writes it as a dated note on task-191" — Q4 changes the approved Back value on 9 cases and withdraws the LC-49 scope, yet only a card note is planned and no spec or runbook file appears on the Files line — name each cited spec/runbook section and add its update to commit 1 or commit D.
+DEFER severity=MED — 2. Error Handling & Stability (§2.3) "Before accessing nested object properties, explicitly check for `null` or `undefined`." — plan UNVERIFIED "how evaluate-l3 reads a {not_evaluated} fact;" against §6 "renovationInputs passes the fit facts, with the {not_evaluated} form for a non-number (evaluate-l3.mjs:447-458)" — the explicit undefined/NaN check at that boundary is left unestablished at plan lock — resolve the evaluate-l3.mjs:447-458 read semantics and state the guard, or extend T4 to cover the not_evaluated value itself.
+DEFER severity=LOW — 11. Plan Compliance Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change" — plan commit D "3. Then the capture files from task-533, the PASS/FAIL list, and round-95 last." — no 5-10 item self-skeptical checklist derived from the governing spec section is written into the plan, and the only PASS/FAIL list scheduled belongs to the witness capture — add the checklist and its PASS/FAIL output at the head of commit D, before the test run.
+MET — 5. Testing Standards (§5.3) — plan "4. **C (red):**" and "`npx vitest run` on the named files only." before "5. **D:** 1. Code, in this order" — red tests are run before any code.
+MET — 5. Testing Standards (§5.2) — plan "new increment6c-best-fit.logic.test.ts" — the new derivation logic lands in the mandated `.logic.test.ts` layer.
+MET — 5. Testing Standards (§5.5 parity row) — plan "Generators, each `--write` then `--check`" — every generated doc on the Files line is re-checked against its generator.
+MET — 11. Plan Compliance Checklist (Database/Migration) — plan "No migration, no dev step" — no UP/DOWN, SQLFluff or validate-migration obligation is triggered.
+REJECT — 10. Frontend/Backend Boundary "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — that the change edits scripts/seeds/bylaw and scripts/lib/compute — the card is LANE-ENGINE, type: build, so the frontend-phase ban does not bind it.
+REJECT — 3. Database Management & Scaling (§3.3) "Any API route that reads from growing database tables" — unbounded select on the detached_house read — no API route is created or modified, so the pagination rule has no surface here.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 24   Unmet: 5
+
+---
+⏱  63511ms (63.5s)
+📊 Tokens — total: 38989, input: 24724, output: 14265, reasoning: 13225

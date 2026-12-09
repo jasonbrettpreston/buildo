@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:09:01.218Z file_sha256=67595f82f27745079753cc9fe20a648ceeb21c8b268c2ac93d6fc46c8aacdef4 prompt_sha256=cd33c66cdb5d695dfb1683bf9fb371514699da76eb0f4e7eff7603fd023289c0
+🔍 Lens review of docs/reports/reviews/task-191/in-plan-compliance-inc-6c.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #3 `write_scope` declared in the brief, "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — Implementation Plan §8 "Files line. It is written once, in the Description (§(b))." — no front-matter block carrying `write_scope` appears anywhere in the pasted plan, and the plan points the write scope at a §(b) that is not in the material, so the declaration cannot be seen at plan altitude — fix: paste the §(b) brief front-matter with `write_scope:` = the Files paths, or add it, and cite it from §8 and commit 0.
+
+BUG severity=HIGH — AC #2 "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465) — plan §9 commit C "new increment6c-best-fit.logic.test.ts: T1: rows, facts, switches, envelope_gated, flag word; validateCatalogue returns [];" — T1 to T6 appear as titles only, so T2 identities, T3 Q5 scope, T4 missing fit fact, T5 revision switch off and T6 binds on 73 cases have no assertions or expected values written into the plan and cannot be reviewed at plan altitude — fix: write the six test bodies with their expected values and pins into the plan before lock.
+
+DEFER severity=MED — AC #4 "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334) — plan §9 O1 "plan review, then the grounder, then OPT, then the launch dry run." — the PLAN panel is named as one undifferentiated "plan review" with no lens set, so the clause cannot be evidenced from the plan — fix: name the lens set and its per-lens records in O1.
+
+DEFER severity=MED — RR-1001 item 4 "Basement and basement underpinning required no bylaw work - whatever the existing house is." — plan §4 "whether rows.js stops a renovation type where detached_house is not permitted (this matters for N6-05/06 under Q5)" — the Q5 outcome this ruling requires rests on an unverified permission stop, so the gut job and basement sizes the operator named may still be refused on those cases — fix: read rows.js at 2f4c18cb3 before lock, or add a Q5 test named on N6-05 and N6-06 with its expected sizes.
+
+DEFER severity=MED — Implementation Notes "the card is retitled and its Description replaced from PLAN-191-v2" — Description "backlog/tasks/task-191 - R6-COA-Renovation-CoA-rows-coa_status-not_applicable-no_coa_form-LC-49-on-RA-RI....md" — the replaced Description still declares the pre-retitle task filename while the plan lists "the retitled task file name" as UNVERIFIED and defers the read-back, so the declared write scope names a file that will not exist — fix: retitle at O1, read the name back with `ls backlog/tasks | grep '^task-191 '`, and reissue the Files line before commit 0.
+
+DEFER severity=LOW — Description "Ids: MB-121, round-loop1-95; MF-134, round-270, round-271 (claimed 2026-12-09 in ~/Buildo-scratch/ids)." — plan §8 "It takes the next free MF and the next two free prereg rounds at O1." — the same ids are stated as already claimed and as still to be claimed, so the claim state the build depends on is contradictory — fix: state one id state in the card and in §8.
+
+MET — AC #1 — plan §9 commit 2 "0: prereg-MB-121-1.json and panels/MB-121.json, alone with the task file." — the pre-registration lands alone, before commit C or D.
+
+REJECT — AC #8 — that McFrontend surface files (report-page.json:402, report-page.logic.test.ts:196, the report-v2 schema set) are edited with no queue row first — not a real issue: O1 writes the MB-121 and MF-134 queue rows and the card is itself the queue row for this lane before commit C or D.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 17   Unmet: 5
+Rules met: none
+
+---
+⏱  75598ms (75.6s)
+📊 Tokens — total: 30564, input: 13214, output: 17350, reasoning: 16361

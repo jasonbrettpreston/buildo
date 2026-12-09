@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:09:01.221Z file_sha256=90c2a7c167dee2cc51aaf3d238c5128e79885e0aca349604def31c69f9811286 prompt_sha256=9b84688d61621102dcf2192d87591c4f6f33cb1093c855e4d9a813361862747c
+🔍 Lens review of docs/reports/reviews/task-191/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — fe.44 "The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths" — plan "Every designed Option 7 number, bound or owed: - box sizes and views: task-138" — the six new length and area rows (rear yard, height, main wall, width, depth, footprint) have no dual-unit pre-format and no conversion-factor content item named as owed to task-138, so the page card can only meet fe.44 by converting in the client — add the both-units pre-format and the conversion factor (content/settings) to the task-138 owed list in §6
+DEFER severity=MED — fe.53 "before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032): routes, what is special, the ruled rules with the operator's words" — plan "- **report-page.json:402:** the tag becomes "task-138"." — the plan edits the page table for Option 7 without citing the §11b.3 row or §11b.7 amendments it read, and §2 "Rules quoted first" lists neither — add the Option 7 §11b.3 row and the §11b.7 rules read to §2 with their cite
+DEFER severity=MED — acceptance #3 "`write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)" — plan "**Files line.** It is written once, in the Description (§(b))." — no commit or step declares write_scope, and no brief front-matter is pasted (cannot see one) — add "write_scope declared in the brief front-matter, value <seeds/tests paths>" to O1 in §9
+DEFER severity=MED — acceptance #1 "Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)" — plan "The key sha256 goes in the MB prereg (commit 0)." together with "The key stays PROVISIONAL until both seats agree." — the prereg's expected moves rest on a key hash the second seat may still change after commit 0, so commit 0 is not a stable pre-registration — gate commit 0 on both seats agreeing, or prereg without the hash and put the hash in the next prereg round
+DEFER severity=LOW — fe.30 "Only a HEADLINE row with no authored label fails (GEN-ROW-NO-LABEL); a detail row shows its row id and the generator lists the labels owed." — plan "Reports: ... the generator lists the labels owed" is absent; plan says only "Nothing is shown on the page until task-138 binds the rows." — the nine new effective-ON rows land with no stated headline/detail status and no labels-owed output named — add one line to commit D stating the nine rows are detail and naming the labels-owed output of the report-fields run
+DEFER severity=LOW — fe.30 "retirement is the switchboard row OFF, never a retired-rows list." — plan "- Design fit removes reno_after_storeys and reno_after_height_m: no designed element (B5 :1435, :1492)." — if those two are existing effective-ON catalogue rows, removing them is not the ruled retirement path — state in §5 whether either exists today and, if so, retire by switchboard row OFF with the catalogue rows kept
+DEFER severity=LOW — acceptance #4 "PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)" — plan "- plan review, then the grounder, then OPT, then the launch dry run." — the review step names no lens set — name the panel's lens set in the O1 step
+
+MET — fe.30 — plan "- seed-report-v2; - report-schema; - report-fields;" — the nine new rows enter the report set only through the one generator, run --write then --check (the fail-closed check of fe.30(3))
+MET — fe.05 — plan "back_gfa = min(raw, rooms); binds stays on raw;" — every new number is computed in renovation.js, nothing derived in the UI
+MET — fe.24 — plan "Generated surface set, MEASURED for task-188's 8 rows:" — new catalogue rows reach the declarations with zero front-end code; the only page-table edit is one tag value
+MET — fe.39 — plan "Task-277 prices the new Back size at open." — cost stays computed at open by the existing cost run, nothing stored
+MET — fe.02 — plan "- This is an engine-only card with no page, sheet or form change" — no screen or archetype code is written
+MET — fe.46 — plan "They are a fitted_family copy if a partial id map is allowed, else rows plus a token-equality lock" — no new library, component kind or binding is introduced
+MET — fe.48 — plan "Scratch, extending the approved chain: - ~/Buildo-scratch/mcbylaws/inc6/mcproof/handcalc-reno-v3.landed.mjs" — the McProof key stays in scratch; only regenerated examples.json lands in the repo
+
+REJECT — fe.06 — plan "The old scope (not_applicable no CoA form, LC-49) is withdrawn: Option 7 reads "Not yet available" (RR-0762 D2; mock B5 :1472)" accused of an unruly status text — the pasted RR-0762 line itself names "Not yet available on Options 4 to 8", so the text is ruled
+REJECT — fe.24 — plan "Nothing is shown on the page until task-138 binds the rows." accused of front-end code for a new row — the zero-code path is the generated report tree, which §4 regenerates, and page parts are task-138's business
+
+VERDICT: PASS
+Clauses checked: 20   Unmet: 0
+Rules met: fe.02, fe.05, fe.24, fe.39, fe.46, fe.48
+
+---
+⏱  95880ms (95.9s)
+📊 Tokens — total: 44490, input: 23041, output: 21449, reasoning: 20042
