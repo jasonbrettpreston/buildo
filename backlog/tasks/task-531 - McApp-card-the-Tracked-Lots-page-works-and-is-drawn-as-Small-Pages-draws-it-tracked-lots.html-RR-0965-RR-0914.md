@@ -3,11 +3,11 @@ id: TASK-531
 title: >-
   McApp card: the Tracked Lots page works and is drawn as Small Pages draws it
   (tracked-lots.html), RR-0965, RR-0914
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcphone531'
 created_date: '2026-12-08T22:40:00Z'
-updated_date: '2026-12-09T04:02:00Z'
+updated_date: '2026-12-09T16:35:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -31,6 +31,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-09/mcphone531/REPORT.md
+  - docs/reports/lanes/2026-12-09/mcphone531/GROUNDER.md
+  - docs/reports/lanes/2026-12-09/mcphone531/TRIAGE.md
 type: build
 ordinal: 205210
 ---
@@ -55,27 +58,27 @@ Not in this card: plan section 6 (frame state 2 New, MF-59; frame state 12 web; 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On a migrated test stack, signed in with a plan, Tracked Lots shows my tracked lots, not the line We couldn’t load your tracked lots. Proven on a live stack by O2 and O3; the database test src/tests/db/user-tracked-lots.db.test.ts is a named close gate; T6 M1 proves it in jest.
-- [ ] #2 Each lot is one white box. Its top line is the small house mark with "The Building Possibilities Report™", "Report" in amber. Below it is the address, the biggest text on the box (T3; walk).
-- [ ] #3 A lot whose hearted option can be drawn reads Your favourite: <option>. A lot with no favourite, and a lot whose hearted option cannot be drawn (hidden on its record, Option 3 with no usable unit count, or no page option), reads Option 1 · Detached House (Pitched Roof). The second case is the plan's reading of RR-0967, derived and not ruled (T1-O1 to T1-O7; T3).
-- [ ] #4 Then Max build <size>, or Max build Not yet evaluated. No box shows Max CoA build, Largest option or View report (T3; T5). In the walk every box reads Max build Not yet evaluated, because MAXBLD_WEB_LIVE is false in the code; sizes are proved by T3 and T6 only, and the operator first tracks lots from a report.
-- [ ] #5 There is clear space above "Latest nearby CoA approval". The label shows on the first box only, with the green-dot address and date under it. Other lots read "None on record" or "Not checked for this lot" (T3).
-- [ ] #6 Each box has a chevron at the right, level with the address. Tapping anywhere on a box opens that lot's report (T3; T6 M2).
-- [ ] #7 Manage shows plain rows with Remove. Remove shows "Removed <address>" with Dismiss. A failed remove shows "We couldn’t remove <address>. Try again." (T3; T4).
+- [x] #1 On a migrated test stack, signed in with a plan, Tracked Lots shows my tracked lots, not the line We couldn’t load your tracked lots. Proven on a live stack by O2 and O3; the database test src/tests/db/user-tracked-lots.db.test.ts is a named close gate; T6 M1 proves it in jest.
+- [x] #2 Each lot is one white box. Its top line is the small house mark with "The Building Possibilities Report™", "Report" in amber. Below it is the address, the biggest text on the box (T3; walk).
+- [x] #3 A lot whose hearted option can be drawn reads Your favourite: <option>. A lot with no favourite, and a lot whose hearted option cannot be drawn (hidden on its record, Option 3 with no usable unit count, or no page option), reads Option 1 · Detached House (Pitched Roof). The second case is the plan's reading of RR-0967, derived and not ruled (T1-O1 to T1-O7; T3).
+- [x] #4 Then Max build <size>, or Max build Not yet evaluated. No box shows Max CoA build, Largest option or View report (T3; T5). In the walk every box reads Max build Not yet evaluated, because MAXBLD_WEB_LIVE is false in the code; sizes are proved by T3 and T6 only, and the operator first tracks lots from a report.
+- [x] #5 There is clear space above "Latest nearby CoA approval". The label shows on the first box only, with the green-dot address and date under it. Other lots read "None on record" or "Not checked for this lot" (T3).
+- [x] #6 Each box has a chevron at the right, level with the address. Tapping anywhere on a box opens that lot's report (T3; T6 M2).
+- [x] #7 Manage shows plain rows with Remove. Remove shows "Removed <address>" with Dismiss. A failed remove shows "We couldn’t remove <address>. Try again." (T3; T4).
 - [ ] #8 One lot reads 1 tracked lot · Toronto, ON. The empty page, the loading blocks, the error with Try again and the offline line equal the frame text (tracked-lots.html:463-500); their code is unchanged and the walk checks them; the new row is checked by the class pins of T3 (T6 M3 to M5).
-- [ ] #9 The goldens are regenerated and every check in plan section 4 passes. The station suite passes; the McFront proof canaries a-f run in the station suite and this card moves none.
+- [x] #9 The goldens are regenerated and every check in plan section 4 passes. The station suite passes; the McFront proof canaries a-f run in the station suite and this card moves none.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
@@ -309,10 +312,18 @@ regression#4 MED folded no frame state draws
 2026-12-09 output review round 2 (lane mcphone531): after STATION PASS cd593cd1e, the code-review lens on the whole range (31 files, 215,597 characters) in three parts at the default bound, nothing exempt; context docs/reports/reviews/task-531/context-r4.md; inputs p1 79,814, p2 94,511, p3 44,275; every review file re-made under the same names. 13 lines in docs/reports/lanes/2026-12-09/mcphone531/FINDINGS.md (LOW 6, NIT 6, and p1#1 a lens line marked BUG severity=<none> that names no defect), untriaged. Grounder owed (a separate round 2 grounder, not this lane). The close also waits on O1 to O3.
 
 2026-12-09 review round 2 outcome, corrected (lane mcphone531; route ruling ~/Buildo-scratch/lanes-20261209/mcphone531/route-r531c.txt.last and its follow-on route-r531d.txt.last, Sonnet-Rule-R531C): the earlier 'review round 2 outcomes' note, added in dde84f4e5, was withdrawn with its revert 9744d8f79 and may be read in git history at dde84f4e5. The true outcome: the separate grounder Sonnet-Rule-OG531R2 ruled 13 lines at 2b61b2949: 2 CONFIRMED NIT (out-code-review-p2#3, p2#4), 11 REJECTED, 0 CONFLICT. The fix dde84f4e5 was taken out by 9744d8f79 because a non-test fix after the last round forces a third whole-range round (08_agents.md:365; check-lane-close.mjs:730); the two NITs are recorded as pile in TRIAGE.md (08_agents.md:363, :365). No third round, no operator ruling. STATION PASS on 9744d8f79. The close waits on O1 (the migrate walk on the test stack), O2 (src/tests/db/user-tracked-lots.db.test.ts on the migrated stack) and O3 (the operator's phone walk); the task stays RUNNING.
+
+2026-12-09 dated note (lane mcphone531, the close): output review round 2 by the separate grounder Sonnet-Rule-OG531R2 at 2b61b2949 (re-issued at the reverted head 9744d8f79): 13 ids, 2 CONFIRMED NIT piled, 11 REJECTED, 0 CONFLICT; no CRITICAL, HIGH or MED open. 9744d8f79 reverts the round 2 NIT fixes dde84f4e5; p2#3 and p2#4 are piled; check-lane-close.mjs --outcomes: checked 2 ids. STATION PASS on 9744d8f79, after which only records changed. O1 done by the orchestrator (the test stack migrated: 10 applied, 311 skipped). O2 met: src/tests/db/user-tracked-lots.db.test.ts passed 6 of 6 in the operator's terminal (lane O2.out:1556); the full database run also showed 9 other reds in 6 files, none in this lane's range (route ruling Sonnet-Rule-R531E, route-r531e-o2.txt). O3, the operator's phone walk, is cancelled: RR-1019 (2026-12-09, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5414), operator, verbatim: "TASK 531 walk-thru cancelled - cloe the task." Acceptance 2 to 7 and 9 ticked on their test evidence; 1 ticked on O1 and O2 for its database half, its live-phone clause (O3) not proven; 8 left open, because its walk clause (the unchanged empty, loading, error and offline states) only the walk would prove. Nothing moves to another card: the walk points were reading notes only (route ruling route-r531e-close.txt). Definition of Done 6 is the orchestrator's queue row on the board; 9 and 10 open. Not folded.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Review round 1: 4 fixed, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcphone531/GROUNDER-r1.md (round 1 as issued by Sonnet-Rule-OG531 at b2292d88b, sha256 94c279028f3a, saved by save-report and checked, then kept outside the lane folder); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcphone531/TRIAGE-r1.md (fix 592e89184)
+
+Landed on wf2/mcphone531: 89d8166b6 C0; 97d604f3f C1 a lot with no favourite is Option 1; 76e3c8f3c C2 the white report box of option C; 61706ee86 red evidence cut to the failing lines; b2292d88b review round 1; 592e89184 round 1 fixes; cd593cd1e the Review round 1 line; 2b61b2949 review round 2; dde84f4e5 round 2 NIT fixes, reverted by 9744d8f79; ed9511d57 round 2 grounder file, TRIAGE.md (two NITs piled) and the corrected note. STATION PASS 9744d8f79.
+
+O1 done (the test stack migrated: 10 applied, 311 skipped). O2 met: src/tests/db/user-tracked-lots.db.test.ts 6 of 6 passed (O2.out:1556). O3, the operator's phone walk, cancelled by RR-1019 ("TASK 531 walk-thru cancelled - cloe the task."); acceptance 8 left open for it.
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/lanes/2026-12-09/mcphone531/GROUNDER.md; triage docs/reports/lanes/2026-12-09/mcphone531/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
