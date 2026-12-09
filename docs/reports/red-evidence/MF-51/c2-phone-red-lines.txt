@@ -1,0 +1,99 @@
+# task-531 (MF-51) red evidence, failing lines only (route ruling R531B option A, 2026-12-09)
+# full output: docs/reports/red-evidence/MF-51/c2-phone-red.out as committed at 76e3c8f3c (git show 76e3c8f3c:docs/reports/red-evidence/MF-51/c2-phone-red.out); 120328 bytes; sha256 3b639ed545e1c0714b3dd8cfc02dcdbc5c0b4be85de79597ac216308e220be04
+# the lines below are cut from that file by script (lane tools/shortred.mjs), verbatim apart from the terminal colour codes removed; each line starts with its line number in the full file
+# kept: the run header, the FAIL/PASS lines, each failing test title (●), its expectation lines, the failing assertion line (> NN |), the array diff lines, the Tests and Test Suites summary and exit=
+1: # task-531 C2 red: phone jest run of T3 to T6 at 97d604f3f with the fixture and test edits only (before any code), 2026-12-09T00:54:13Z
+2: FAIL __tests__/trackedScreens.golden.test.ts (5.04 s)
+3:   ● mobile_tracked_lots goldens (FE-31) › one committed golden per declared state, each equal to trackedProps(situation) exactly
+5:     expect(received).toStrictEqual(expected) // deep equality
+712:     >  98 |       expect(trackedProps(situation(g.situation))).toStrictEqual(g.props);
+720:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › lots: per row, in order, the report line, the address, the option line, Max build and the nearby group
+722:     expect(received).toEqual(expected) // deep equality
+728:     -   "The Building Possibilities Report™",
+730:     +   "Max build 2,670 sq ft · 248 m²",
+731:     +   "Max CoA build Not yet evaluated",
+733:     -   "Max build 2,670 sq ft · 248 m²",
+736:     +   "View report",
+741:     > 125 |     expect(rowLines(t, 0, s)).toEqual([T, '48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
+749:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › the mark: a 14 px tile hidden from the screen reader holding four lines, the points of BUILD_LI_MARK, in its amber; the chevron in the mt-[23px] View
+751:     expect(received).toBe(expected) // Object.is equality
+753:     Expected: "h-[14px] w-[14px] rounded-[3px] border border-report-wordmark"
+754:     Received: "h-[24px] w-[24px] overflow-hidden rounded-[5px] border border-report-line bg-report-card"
+758:     > 137 |     expect(mark.props.className).toBe('h-[14px] w-[14px] rounded-[3px] border border-report-wordmark');
+766:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › the class pins of section 2: box, list, text column, head, report line, address, lines, nearby (mt-2, gap-1), pill margins
+768:     expect(received).toBe(expected) // Object.is equality
+770:     Expected: "h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile"
+771:     Received: "h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-none border-t border-report-line px-0 py-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile"
+775:     > 152 |     expect(r0.props.className).toBe(BOX);
+783:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › edge rows (frame state 3): Address not published, Not checked for this lot, None on record; Option 1 with no size; every favourite name
+785:     expect(received).toEqual(expected) // deep equality
+791:     -   "The Building Possibilities Report™",
+793:     -   "Option 1 · Detached House (Pitched Roof)",
+795:     +   "Max CoA build Not yet evaluated",
+796:     +   "Largest option: Detached House (Pitched Roof)",
+799:     +   "View report",
+804:     > 172 |     expect(rowLines(t, 0, s)).toEqual([T, '48 Larchmere Avenue', O1, 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', 'Address not published · 2 Sep 2026']);
+812:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › an option id with no content name reads Not yet evaluated and draws no option line (never a number alone)
+814:     expect(received).toEqual(expected) // deep equality
+820:     -   "The Building Possibilities Report™",
+823:     +   "Max CoA build Not yet evaluated",
+826:     +   "View report",
+831:     > 184 |     expect(rowLines(trackedProps(s), 0, s)).toEqual([T, '48 Larchmere Avenue', 'Max build Not yet evaluated', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
+839:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › no drawn text in any golden or named case contains Max CoA build, Largest option or View report
+841:     expect(received).toEqual(expected) // deep equality
+848:     -   false,
+849:     +   true,
+854:     > 189 |       expect([k, /Max CoA build|Largest option|View report/.test(textOf(trackedProps(s), s))]).toEqual([k, false]);
+862:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › manage: plain rows in the new order with Remove; no report line, mark or chevron; Done, the Removed notice and Dismiss
+864:     expect(received).toEqual(expected) // deep equality
+871:     +   "Max build 2,670 sq ft · 248 m²",
+872:     +   "Max CoA build Not yet evaluated",
+874:     -   "Max build 2,670 sq ft · 248 m²",
+882:     > 195 |     expect(rowLines(tp, 0, p)).toEqual(['48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026', 'Remove']);
+890:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › remove failed for a lot with no address: the curly sentence with Address not published; one lot reads "1 tracked lot"
+892:     expect(received).toBe(expected) // Object.is equality
+894:     Expected: "We couldn’t remove Address not published. Try again.Dismiss"
+895:     Received: "We couldn't remove Address not published. Try again.Dismiss"
+899:     > 214 |     expect(textOf(byTestID(t, 'parcel-tracked-notice')!, s)).toBe('We couldn’t remove Address not published. Try again.Dismiss');
+907:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › the quoted words equal the content (RR-0967, RR-0973, RR-0974, RR-0542); the retired keys are gone
+909:     expect(received).toEqual(expected) // deep equality
+915:     -   "Option 1 · ",
+916:     -   "Your favourite: ",
+917:     -   "Max build ",
+918:     +   undefined,
+919:     +   "Your favourite: {v}",
+920:     +   "Max build {v}",
+925:     > 236 |     expect([C['tracked.option_one'], C['tracked.favourite'], C['tracked.max_build']]).toEqual(['Option 1 · ', 'Your favourite: ', 'Max build ']);
+933: FAIL __tests__/trackedLotRowLegacyHide.behaviour.test.tsx (5.277 s)
+934:   ● EI-D1 and RR-0542: the Tracked Lots row shows no legacy value and reads "Not yet evaluated" where it has no size › a row with a size shows it with Option 1; the empty Option 1 row reads Not yet evaluated with its Option 1 line; no Max CoA build row
+936:     Unable to find an element with text: Option 1 · Detached House (Pitched Roof)
+1087:     > 46 |     expect(screen.getAllByText('Option 1 · Detached House (Pitched Roof)').length).toBe(2);
+1095: FAIL __tests__/trackedPage.behaviour.test.tsx (5.374 s)
+1096:   ● the Tracked Lots tab (T6) › the row reads the report line, the address as a heading, then the lines in order, and no View report; the mark is hidden from the screen reader
+1098:     expect(received).toEqual(expected) // deep equality
+1104:     -   "The Building Possibilities Report™",
+1106:     -   "Your favourite: Detached House (Pitched Roof)",
+1108:     +   "Your favourite: Detached House (Pitched Roof)",
+1115:     > 63 |     expect(drawn).toEqual(order);
+1123:   ● the Tracked Lots tab (T6) › Manage hides the report line and the rows as links, shows Done and Remove; Done goes back
+1125:     Unable to find an element with text: The Building Possibilities Report™
+1345:     > 83 |     expect(screen.getAllByText('The Building Possibilities Report™').length).toBe(3);
+1353:   ● the Tracked Lots tab (T6) › a failed remove keeps the row and shows the RR-0536 sentence
+1355:     Unable to find an element with text: We couldn’t remove 48 Larchmere Avenue. Try again.
+1585:     > 111 |     expect(screen.getByText('We couldn’t remove 48 Larchmere Avenue. Try again.')).toBeTruthy();
+1595:   ● the Tracked Lots tab (T6) › a lot with no address: "Remove Address not published", "Removed Address not published", and the failure sentence with it
+1597:     Unable to find an element with text: We couldn’t remove Address not published. Try again.
+2226:     > 123 |     expect(screen.getByText('We couldn’t remove Address not published. Try again.')).toBeTruthy();
+2236: FAIL __tests__/trackedScreen.mount.behaviour.test.tsx (6.526 s)
+2237:   ● T6 the real Tracked Lots screen with the real list hook › M1: with a token, one GET of /api/parcels/tracked and the boxes drawn as T3 row 0
+2239:     expect(received).toEqual(expected) // deep equality
+2245:     -   "The Building Possibilities Report™",
+2247:     -   "Your favourite: Detached House (Pitched Roof)",
+2249:     +   "Your favourite: Detached House (Pitched Roof)",
+2256:     > 52 |   expect(row.getAllByText(/./).map((n) => full(n.props.children)).filter((t) => ROW0.includes(t))).toEqual(ROW0);
+2267:   ● T6 the real Tracked Lots screen with the real list hook › M4: a 500 draws the error line and Try again; the press sends one more GET whose 200 draws the boxes; plant twin: a second 500 fails the check
+2269:     Unable to find an element with text: The Building Possibilities Report™
+2489:     > 104 |     await waitFor(checkBoxes);
+2499: Test Suites: 4 failed, 4 total
+2500: Tests:       17 failed, 18 passed, 35 total
+2504: exit=1
