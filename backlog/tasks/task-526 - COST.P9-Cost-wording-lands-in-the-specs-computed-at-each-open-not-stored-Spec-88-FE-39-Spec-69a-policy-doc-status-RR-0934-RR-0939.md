@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords526'
 created_date: '2026-12-08T17:12:00Z'
-updated_date: '2026-12-09T01:06:00Z'
+updated_date: '2026-12-09T01:11:00Z'
 labels:
   - COST
   - LANE-RECORDS
@@ -106,4 +106,8 @@ Generated outputs of Part S (each --write is followed by its --check):
 - STOP condition: if generate-surface-handbook --write moves surface-rule-map.json (a scripts path), the record card cannot carry it. Part S then rides task-79.
 
 2026-12-09 taken on the board at lane launch (lane mcrecords526, worktree /Users/brettpreston_macmini/Buildo-wt-mcrecords526, branch wf2/mcrecords526), RR-0240
+
+2026-12-09 S1, the pre-registration (lane mcrecords526, PLAN-79-v1 section 4 S1, the ST.N1 form of e397aae12): committed alone with this card and the launch context file docs/reports/reviews/task-526/context-r1.md (sha256 524f915f9aa2), which carries the note texts S-A to S-D. Expected moves of S2: Spec 88, one dated paragraph (S-A); Spec 135 FE-39 Status cell, the ruling note dated 2026-12-08 placed before the 2026-11-22 reading and that reading replaced by one reading dated 2026-12-09 restating the notes dated 2026-11-20, 2026-12-01, 2026-12-08 (S-B); doc-16, one status line after the title line 8 and a mark on section 7 point 3 (S-C); Spec 69a, one new row after :698 (S-D); generated Spec 136, the fe.39 line only (the new reading text, +4 dated notes to +5); Spec 133 only if its --check moves. Expected unchanged: scripts/surfaces/_schema/surface-rule-map.json (a move is a STOP) and docs/specs/00-architecture/00_system_map.md (the notes carry no backtick code path). Cites re-read at the worktree head 5422fa767 (after the task-79 fold c9fbc07ea): none of this card's line cites moved (Spec 88 :98, :119, :140; Spec 135 :61; doc-16 :8, :38, :140; Spec 69a :127, :698; generate-surface-handbook.mjs :84, :94, :97; backlog-lane.mjs :65, :195); outside this card's text, the policy cite in doc-16:38 of lineCost's export (parcel-cost.js:578) now reads :601 after task-79 (policy text, not edited here).
+
+2026-12-09 S1 cite precision (lane mcrecords526): the generator lines named in section 2 did not move since the plan's head cbfee7ba1, but they point near, not at, the refusals: the "restate it" refusal is generate-surface-handbook.mjs:89 (the card says :84, the doc comment of readingOf), the own-date refusal is :99 (the card says :94), the 800-character refusal is :102; the LATER-or-WAITS refusal is backlog-lane.mjs:66 (the card says :65). No text of this card's notes depends on these numbers.
 <!-- SECTION:NOTES:END -->
