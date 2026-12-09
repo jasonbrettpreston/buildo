@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T14:12:49.770Z file_sha256=215ae0c864ef96a93ec8c124d27cb118bf6df2dc7eb82e238c1d84edca4de796 prompt_sha256=8a4f0a8e80ee65634a52bd71bcee5bfceead199e61407da9d17b242dceb5680e
+🔍 Lens review of docs/reports/reviews/task-532/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 10.2 Frontend/Backend Boundary "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`" — plan §G "New content keys in scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json" and changed paths "scripts/analysis/bylaw-validation/coa-expected/prereg-MF-131-1.json" — a phone (frontend) card writes under scripts/ and the plan names no ruling that permits it, so the boundary rule is unmet at plan-lock — add the named ruling to the plan's constraints/§H, or move the copy keys to an allowed surface source.
+
+DEFER severity=MED — 11 Plan Compliance Checklist "Touch targets ≥ 44px (§1.1) / 375px viewport test in test plan" — plan §D "C1 red: written before any code, in the two phone tests only, one test per row of §C" — C1 asserts class strings only; no 375px viewport render test is planned, §F "375 px:" is arithmetic, not a test — add a 375px/phone-frame render assertion to C1 or record why the golden class assertions are its equivalent.
+
+DEFER severity=MED — 5.2 Test File Pattern "`*.ui.test.tsx` | React component rendering, interactions | Any new/changed component" — plan §D "In mobile/__tests__/reportScreens.golden.test.ts" and "In mobile/__tests__/reportPage.behaviour.test.tsx" — ReportBinding.tsx and ReportPageHost.tsx are changed components and no `*.ui.test.tsx` is planned — add the ui test file or state in §D that behaviour.test.tsx is the mandated ui layer for these components.
+
+DEFER severity=LOW — 11 Pre-Review Self-Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist ... Output PASS/FAIL per item in the response BEFORE running tests" — plan §E "C2 green: the code and the generated outputs, committed through the real hooks." — C2 carries no PASS/FAIL self-check and no WF3 sibling-bug list — add both to C2 as plan steps.
+
+MET — 5.3 Red-Green "You MUST write and run a failing test (Red Light) BEFORE writing any feature or fix code" — plan §D "C1 red: written before any code, in the two phone tests only, one test per row of §C" with evidence at docs/reports/red-evidence/MF-131/c1-phone-red.txt.
+
+MET — 1.1 / 1.3 Touch Targets "minimum tappable area of 44px x 44px" — plan §C "Back becomes a 44 px round Button (min-h-[44px] min-w-[44px] rounded-full)", §C footer "three Buttons, each min-h-[44px]", §F "Option titles wrap beside the 44 px heart".
+
+MET — 5.5 Parity battery "generated doc ↔ its generator (the drift guard — regenerate to a buffer, diff the committed file)" — plan §E "`node scripts/surfaces/emit-mobile-surfaces.mjs --write`, then `--check`" and "`npx tsx scripts/surfaces/report-page-capture.ts --check` must pass".
+
+MET — 2.3 Assumption Documentation "Do NOT use the non-null assertion operator (`!`) unless the value's existence is mathematically guaranteed ... document why" — plan trap 1 "the ReportBinding.tsx bang pin stays 5 (src/tests/non-null-assertion-comment.logic.test.ts:37) because no `!` is added".
+
+MET — 4.3 Frontend Security "Never place API keys, admin SDK credentials, or database connection strings in `use client` components" — plan §B "bindings.json, SurfaceRenderer.tsx, the page table and every web file are unchanged."
+
+REJECT — 4.3 Frontend Security "Never use `dangerouslySetInnerHTML` without explicit sanitization" — accused of injecting markup via the SvgXml `xml {derived: 'mark'}` ref — the value is the build constant `markXmlOf()` (buildFrame.ts:189), not user input, and the plan names a fallback if it is refused.
+
+REJECT — 1.1 "Card and row layouts MUST stack vertically on mobile and flow horizontally on desktop. Use `flex flex-col md:flex-row`" — accused for base `flex-row` rows such as "The title row comes first, above the picture: flex-row items-start gap-[12px]" — the phone app renders at phone width only (§F "the existing max-w-[430px] column is centred"), so no md:/lg: reflow applies.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 14   Unmet: 4
+
+---
+⏱  46224ms (46.2s)
+📊 Tokens — total: 34478, input: 24292, output: 10186, reasoning: 9109

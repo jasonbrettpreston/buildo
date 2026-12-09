@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:12:49.777Z file_sha256=890d0093ef8ffb8f6d30653c33dc1eb24af37dcb81035a671b9f77cefe5cc558 prompt_sha256=8b9d9623fb4f7cc6687b2f0746a9d58965fc530357316fc4cba5585a020e9518
+🔍 Lens review of docs/reports/reviews/task-532/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card constraint "Not in this card (named so nothing is planned twice): ... the This lot box and the options sheet (task-521)" plus acceptance #1 "Each in-scope row (bar, cover, glance, option frame and title row, tiles, questions, sheets, footer links and text order, column gaps)" — plan §H open item 4 "The lot-size box, ad box and About this lot box take B5's frame here: radius 24, padding and shadow, as class changes in reportPage.ts only. Default yes." — the plan buys box-frame work that no in-scope row of acceptance #1 names, that §H does not list, and that runs on an unapproved default; clause unmet — move open item 4 into §H with the owning card or quote the operator ruling in the card before lock.
+
+DEFER severity=MED — card constraint "Shares mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts and the report goldens with task-485, task-132, task-520 and task-525: the planner measures the overlap and names the order or the second-fold merge (Spec 137 section 7.4)." — plan §E "If task-485, task-132 or task-520 folds first, the second to fold merges by hand by Spec 137 §7.4." — task-525's overlap and fold order are never measured or named, though the card names it as a sharer of the three hand files — bounded fold-time risk — add the task-525 overlap sentence and fold order, or state in §H why task-525 cannot touch the three hand files.
+
+DEFER severity=MED — acceptance #2 "No dark element: every sheet backdrop is the report-scrim colour, and a planted library default fails a test." — plan §C "The backdrop gets style={{ backgroundColor: H.scrim }} and opacity={1}." with one test "The host backdrop has style backgroundColor '#1d1b1847' and opacity 1." — one backdrop is stated and one default is planted; the Add lot size sheet's backdrop (and any second sheet host) is not named, so "every" is unevidenced — state the backdrop per sheet host and plant one failing library default per sheet.
+
+DEFER severity=LOW — card text "the sheet backdrop in the Daylight scrim colour (the report-scrim colour of mobile/tailwind.config.js is defined and unused)" — plan §C "H.scrim '#1d1b1847' is a new REPORT_HEX entry, the twin of report-scrim." — the tailwind key the card names stays unused while a second copy of its value is added, so two sources now carry one colour — derive H.scrim from the single source, or record the twin and the still-unused key in §H.
+
+DEFER severity=LOW — acceptance #1 "or is listed in PLAN-532-v2 §H with the rule, ruling or card that keeps it different" — plan §C cover "Fallback if T3 or the device refuses the derived xml: the cover ships without the mark, and the mark is listed in §H." — a listing decided during the build is not a §H row at lock, so the cover could ship different from B5 with no rule or card recorded — decide the mark before C2 and write the §H row then, or drop the fallback.
+
+DEFER severity=LOW — fe.46 "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" and acceptance #1 "or is listed in PLAN-532-v2 §H" — plan §C sheets "[re-read at launch] Check that the picker accepts the title part a second time in the detail bar. If it does not, the bar shows the panel heading only, and that is listed in §H." — the deviation is settled mid-build, not listed at lock, and a picker change would be an unruled new binding — verify the picker before lock; if it fails, write the §H row now or stop for the fe.46 ruling.
+
+REJECT — RR-0794 "the approved report design is draft v3 (names RR-0794) — obviously the current one" — the plan draws against B5 (B-draft-v4-candidate-5.html) — not a real issue: the pasted Implementation Notes name candidate 5 as "The most recent mock" under RR-0989, and acceptance #1 says "drawn as B5 draws it at phone width".
+
+REJECT — acceptance #1 "footer links and text order" — the plan moves the legal-line order out to task-132 (§H) instead of drawing it — not a real issue: acceptance #5 requires report-page.json byte-identical, so the page-table order cannot move here, and §H names RR-1004 and task-132.
+
+MET — fe.41 — plan §C glance "The heading stays (fe.41)." — the glance heading is kept at the top.
+MET — fe.63 — plan §C option "then the heart Button at the right of the row (fe.63; it is no longer a row of its own)." — heart sits top right of the option card, off the picture.
+MET — RR-0545 — plan §C sheets "This removes the library's black 50% veil, the only dark element on the page (RR-0545)." — the dark veil is removed and a plant keeps it out.
+MET — RR-0964 — plan §G "footer.terms \"Terms of Service\" ... (B5:1599; mobile_parcel_account.content.json:18-20)" — every new content key is taken from B5 and an existing surface, none made up.
+MET — RR-0989 — plan §H "Task-485's six departures (RR-0989), and which card draws each one on the phone" — all six departures are mapped to a card.
+MET — acceptance #5 — plan §E "the props member of src/tests/fixtures/report-page/props/ for the five page states" with report-page.json, report-presentation.json and web_landing.sample.json not moved — only the props member moves, via the reportProps run.
+MET — acceptance #6 — plan §D "C1 red: written before any code, in the two phone tests only, one test per row of §C." with red evidence at docs/reports/red-evidence/MF-131/c1-phone-red.txt — tests red first, then green.
+MET — acceptance #3 — plan §B "bindings.json, SurfaceRenderer.tsx, the page table and every web file are unchanged." — only existing REPORT table parts, icons and actions are used.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 3
+Rules met: none
+
+---
+⏱  76846ms (76.8s)
+📊 Tokens — total: 47999, input: 30340, output: 17659, reasoning: 16177
