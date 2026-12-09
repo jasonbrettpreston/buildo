@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine97'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T16:32:00Z'
+updated_date: '2026-12-09T16:42:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -704,4 +704,6 @@ Dated note 2026-12-09 (lane mcengine97 session 7; task-533 step 7, not an operat
 Dated note 2026-12-09 (lane mcengine97 session 8; plan gap found at build, a lane correction per route ruling Sonnet-Rule-R97G, not an operator ruling; no new operator words): the commit C related run refused one test, P7 of src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts, because the planned edit of the catalogue row reno_fsi_room_m2 (PLAN-97-v4 section 2.5, row 113 of the rows array) is inside the catalogue rows 0 to 139 that P7 hashes (test :317-320). The hash moves 6fc25d7a4f5b -> fcfc46416ca1; no other row, fact, switch or audit entry moves. The file is added to the Files line and PARENT_SHA is re-pinned as a named re-pin in the same commit C, in the form of 8bc532fef. The file is not an input of the loop record or of the MB42-RECAP capture. No code, seed or golden path changes.
 
 2026-12-09 station (lane mcengine97): STATION PASS on the work commit 282a58d58 (commit E, on the board merge 05d5e8dfb and commit C 0397d6e7b; run 282a58d58-20261209-111949; mcbylaws-gate, step-validate, spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0); the pass file is copied into the lane folder as STATION.pass, with red.out (the refused commit C attempt of session 4, typecheck stop).
+
+2026-12-09 output review round 1 inputs (lane mcengine97): after STATION PASS on 282a58d58, the whole-range diff (check-lane-close.mjs --review-diff task-97: 421,871 characters, 73 files) went through lens-input at --max 170000 (RR-1021, operator 2026-12-09: task-97, output review only, the file docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json, 138,942 characters of diff) as four parts (in-out-code-review-p1..p4.txt); the code-review lens ran once per part with --max-chars 170000 --ruling RR-1021, --context docs/reports/reviews/task-97/context-r4.md and the five sections. 15 findings (HIGH 1, MED 3, LOW 11; two MED and four LOW written by the lens as <MED>/<LOW>) listed in FINDINGS.md; none triaged or folded: the separate grounder rules first (RR-0359). grounder owed.
 <!-- SECTION:NOTES:END -->

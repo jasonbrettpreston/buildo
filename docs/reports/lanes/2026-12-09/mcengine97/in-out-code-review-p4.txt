@@ -1,0 +1,1521 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:b86586d910e6313abf5a83d5c46c7e1092cd8a91b5e91cb240b6cc2f0adcb3f5 part 1 of 1 chunk 4 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/lib/parcels/report-compute.ts","src/lib/report-projection/project.ts","src/lib/report-projection/read-stored.ts","src/tests/customer-report-compute.logic.test.ts","src/tests/customer-report-read.logic.test.ts","src/tests/db/parcel-owner-inputs.db.test.ts","src/tests/factories.ts","src/tests/migration-342-parcel-owner-inputs.infra.test.ts","src/tests/parcels-tracked.infra.test.ts","src/tests/report-compute-owner-input.logic.test.ts","src/tests/report-compute-phases.logic.test.ts","src/tests/report-record.infra.test.ts","src/tests/report-record.logic.test.ts","src/tests/src-sql-ledger.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts","src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts","supabase/tests/rls_class_b.test.sql"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/lib/parcels/report-compute.ts b/src/lib/parcels/report-compute.ts
+index 400d37424edb4b75a03e8d1e85128415c1a5b4a1..d09b460b4d9d95b5d176070fb744803d5f7e470a 100644
+--- a/src/lib/parcels/report-compute.ts
++++ b/src/lib/parcels/report-compute.ts
+@@ -23,12 +23,19 @@
+ // task-501 Part A (PLAN-501-v3 section 3 A1; RR-0696 item 12, MORNING-DECISIONS.md:3589 "12 y", read at :3590 as "measure first"; RR-0749, MD:3887): the
+ // entry also returns where its time went (phases, whole ms; the lookup route logs them as compute_phases). The clocks start after the gate. Times only:
+ // no ref, q or address. core_ms is the core call alone; child_ms is null here (task-505, the child process, fills it). A miss returns null, as before.
++// task-97 (MB-42, INC-6c; PLAN-97-v4 section 2.3): the entry also reads the lot-size read (readLotSizeRead, one statement) and sets two request fields on
++// the one batch row it hands the core, never on another: owner_input (the typed house entries readRecordInputs returns, when there are any) and
++// entered_lot_area_m2 (effectiveLotSize, the one FE-20 precedence, only when its provenance is user; a verified value is the City value). No second
++// precedence is written; the batch runner never sets either field. With owner_input set the entry fails closed on a nonzero count of the census the
++// core returns (numbers_without_trace, closure_violations, status_outside_closed_set, not_buildable_with_value). flags_missing is not read: the step
++// descriptor rates it WARN, not blocking, and it is 0 to 3 on lots with no entry (lane correction under oracle ruling O97D point 4).
+ import { pool } from '@/lib/db/client';
+ import { pageForVerdict } from '@/lib/parcels/report-page';
+ import { projectStoredPage, type LotStamp, type StoredRow } from '@/lib/report-projection/project';
+ import { neighboursOrUnavailable, readCoaNeighbours, readLotFacts, readRecordInputs, type RecordInputs } from '@/lib/report-projection/read-stored';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+ import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
++import { effectiveLotSize, readLotSizeRead } from '@/lib/parcels/lot-size-entry';
+ 
+ type Json = Record<string, unknown>;
+ 
+@@ -41,8 +48,11 @@ const POPULATION_SETTING = 'compute_maxbld_scenarios_population_parcel_ids';
+ const UNITS_SQL = 'SELECT unit_key, unit_id FROM bylaw_resolution_units';
+ const TEXTS_SQL = 'SELECT text_key, text FROM bylaw_resolution_texts';
+ 
++/** task-97: the census counts of the core's own output that close a one-lot run with owner input (the step descriptor's FAIL rows). */
++const CENSUS_CLOSE = ['numbers_without_trace', 'closure_violations', 'status_outside_closed_set', 'not_buildable_with_value'] as const;
++
+ interface Core {
+-  materializeRows(sourceRows: Json[], ctx: { config: Json; lookups: Json }): { rows: { e1: Json[] } };
++  materializeRows(sourceRows: Json[], ctx: { config: Json; lookups: Json }): { rows: { e1: Json[] }; matched?: Record<string, unknown> };
+   buildSourceSql(descriptor: unknown, config: Json, opts: Json): { batch_sql: string; batch_binds: string[] };
+ }
+ type ConfigReader = { resolveConfig(db: unknown, descriptor: unknown): Promise<{ values: Json }> };
+@@ -98,6 +108,7 @@ export async function computeLot(parcelRef: string): Promise<ComputedLot | null>
+   const lot = await readLotFacts(pool, parcelRef);
+   if (lot === null) return null;
+   const inputs = await readRecordInputs(pool, lot.id);
++  const lotSize = await readLotSizeRead(pool, parcelRef);
+   const tConfig = Date.now();
+   const core = await import('../../../scripts/lib/compute/compute-maxbld-scenarios.js');
+   const configReader = await import('../../../scripts/lib/step/config.js');
+@@ -119,8 +130,22 @@ export async function computeLot(parcelRef: string): Promise<ComputedLot | null>
+   const row = (await pool.query<Json>(plan.batch_sql, [lot.id - 1, 1])).rows[0];
+   if (!row || Number(row.id) !== lot.id || !row.parcel || !row.lot) return null; // no batch row, another lot, no parcels row, or no Layer 2 stamp: a miss
+ 
++  // task-97: the two request fields of this one row (see the header)
++  const effective = lotSize === null ? null : effectiveLotSize(lotSize);
++  const request: Json = {
++    ...row,
++    ...(inputs.owner_input !== null ? { owner_input: inputs.owner_input } : {}),
++    ...(effective !== null && effective.provenance === 'user' ? { entered_lot_area_m2: effective.sqm } : {}),
++  };
++
+   const tCore = Date.now();
+-  const out = materializeRows([row], { config, lookups });
++  const out = materializeRows([request], { config, lookups });
++  if (inputs.owner_input !== null) {
++    for (const k of CENSUS_CLOSE) {
++      const n = Number(out.matched?.[k] ?? 0);
++      if (n !== 0) throw new Error(`report-compute: the one-lot run with owner input failed closed on the census count ${k} = ${n}`);
++    }
++  }
+   const tProject = Date.now();
+   const raw = row.lot as { lot_gate?: string | null; table_version?: string | null; evaluator_version?: string | null };
+   const stamp: LotStamp = { lot_gate: raw.lot_gate ?? null, table_version: raw.table_version ?? null, evaluator_version: raw.evaluator_version ?? null };
+diff --git a/src/lib/report-projection/project.ts b/src/lib/report-projection/project.ts
+index 27ba1f14d1d3c97bc8540c3ca16478288efa4c47..081656e5d05355c10a876fbc707ead88a1223a3a 100644
+--- a/src/lib/report-projection/project.ts
++++ b/src/lib/report-projection/project.ts
+@@ -410,7 +410,8 @@ const LOST: Record<string, string> = {
+   settings: 'A catalogue setting changed after these numbers were computed: the newer setting values are not in them.',
+   building_types: 'The building types changed after these numbers were computed: newer building-type rows are not in them.',
+   shape: 'The report shows more fields than these numbers were stored for: the newer fields are not in them.',
+-  input: 'The owner lot-size entry changed after these numbers were computed: the newer entry is not in them.',
++  // task-97 (PLAN-97-v4 section 2.2): any owner entry (the lot size or the house details) or its revert moves the stamp; prior text: The owner lot-size entry changed ...
++  input: 'The owner entry changed after these numbers were computed: the newer entry is not in them.',
+ };
+ 
+ /**
+diff --git a/src/lib/report-projection/read-stored.ts b/src/lib/report-projection/read-stored.ts
+index fa126a6f859eeb8846f14aecfaf7cc8434d98b54..a082250c9c36098edd3ea29074fcb5a5409bca63 100644
+--- a/src/lib/report-projection/read-stored.ts
++++ b/src/lib/report-projection/read-stored.ts
+@@ -83,11 +83,23 @@ const ROWS_SQL = `SELECT building_type, field_id, increment, status, value, unit
+ const RECORD_SQL = `SELECT option_key, layer2_table_version, layer2_evaluator_version, settings_sha, catalogue_sha, switchboard_sha, building_types_sha,
+        shape_sha, input_stamp, fields, content_sha
+   FROM parcel_report_records WHERE parcel_pk = $1 ORDER BY option_key`;
+-/** ST.P1: the DB clock (a compute's start, the record's computed_at) and the entered_at of the lot's active owner lot-size entry (null when none), in one row. */
++/** ST.P1: the DB clock (a compute's start, the record's computed_at) and the lot's owner input, in one row.
++ *  task-97 (MB-42, PLAN-97-v4 section 2.2): input_stamp is taken over EVERY row of the lot, active and reverted: each table (parcel_user_inputs for
++ *  lot_area, migration 305; parcel_owner_inputs, migration 342) gives the greater of its newest entered_at and its newest reverted_at, and GREATEST
++ *  skips NULL, so a revert of any entry, an older one included, moves the stamp. lot_area_sqm is the active lot_area value; owner_input the lot's
++ *  active owner rows as one {input_key: text} map (NULL when none), typed by ownerInputOf. Prior text: input_stamp was the active lot_area
++ *  entry's entered_at only. */
+ const RECORD_INPUT_SQL = `SELECT now() AS read_at,
+-       (SELECT u.entered_at FROM parcel_user_inputs u
++       GREATEST(
++         (SELECT GREATEST(max(u.entered_at), max(u.reverted_at)) FROM parcel_user_inputs u
++           WHERE u.parcel_id = $1 AND u.input_key = 'lot_area'),
++         (SELECT GREATEST(max(o.entered_at), max(o.reverted_at)) FROM parcel_owner_inputs o
++           WHERE o.parcel_id = $1)) AS input_stamp,
++       (SELECT u.value_sqm FROM parcel_user_inputs u
+          WHERE u.parcel_id = $1 AND u.input_key = 'lot_area' AND u.status = 'active'
+-         ORDER BY u.entered_at DESC LIMIT 1) AS input_stamp`;
++         ORDER BY u.entered_at DESC LIMIT 1) AS lot_area_sqm,
++       (SELECT json_object_agg(o.input_key, COALESCE(o.value_num::text, o.value_word)) FROM parcel_owner_inputs o
++         WHERE o.parcel_id = $1 AND o.status = 'active') AS owner_input`;
+ 
+ /** task-506: the seven neighbour settings ($2), the DB date (ISO) and the centroid of the lot whose parcels.id is $1 (null when none): always one row. */
+ const REACH_SQL = `SELECT to_char(CURRENT_DATE, 'YYYY-MM-DD') AS today,
+@@ -149,16 +161,60 @@ export interface RecordRow {
+   fields: RecordEntry[];
+   content_sha: string;
+ }
+-/** ST.P1: the DB clock now and the active owner entry stamp of one lot (ISO text). */
+-export interface RecordInputs { read_at: string; input_stamp: string | null }
++/** task-97 (MB-42): the lot's active house entries (migration 342 keys), typed. An unanswered key is absent, never null. */
++export interface OwnerInput {
++  footprint_m2?: number;
++  storeys?: number;
++  basement?: 'none' | 'unfinished' | 'finished';
++  empty_lot?: boolean;
++  lawfully_existing_status?: 'yes' | 'no';
++}
++/** ST.P1: the DB clock now and the owner input stamp of one lot (ISO text); task-97: the active lot-size value and the typed house entries. */
++export interface RecordInputs { read_at: string; input_stamp: string | null; lot_area_sqm: number | null; owner_input: OwnerInput | null }
+ 
+ const isoOrNull = (v: unknown): string | null => (v === null || v === undefined ? null : new Date(v as string).toISOString());
+ 
+-/** ST.P1: the DB clock and the active owner lot-size entry of the lot `parcelPk` (parcels.id). One static statement; a thrown query propagates. */
++/**
++ * task-97 (PLAN-97-v4 section 2.2): the TypeScript key map of migration 342's input_key CHECK. A key added by a later migration ships its entry here in
++ * the same commit as that migration. Numbers are parsed; words stay words; empty_lot yes/no is a boolean.
++ */
++const OWNER_KEYS: Record<keyof OwnerInput, (text: string, key: string) => OwnerInput[keyof OwnerInput]> = {
++  footprint_m2: (t, k) => numberOf(t, k),
++  storeys: (t, k) => numberOf(t, k),
++  basement: (t) => t as OwnerInput['basement'],
++  empty_lot: (t, k) => {
++    if (t === 'yes') return true;
++    if (t === 'no') return false;
++    throw new Error(`read-stored: the owner input ${k} is not yes or no`);
++  },
++  lawfully_existing_status: (t) => t as OwnerInput['lawfully_existing_status'],
++};
++function numberOf(t: string, k: string): number {
++  const n = Number(t);
++  if (t === '' || !Number.isFinite(n)) throw new Error(`read-stored: the owner input ${k} is not a number`);
++  return n;
++}
++
++/** The json_object_agg map of the active owner rows -> the typed owner input (null when none). An unknown key throws (fail closed): the message names
++ *  the key and carries no row content, and the throw propagates to the caller. */
++export function ownerInputOf(raw: unknown): OwnerInput | null {
++  if (raw === null || raw === undefined) return null;
++  const out: Record<string, unknown> = {};
++  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
++    if (!Object.prototype.hasOwnProperty.call(OWNER_KEYS, k)) throw new Error(`read-stored: unknown owner input key ${k}`);
++    if (v === null || v === undefined) continue;
++    out[k] = OWNER_KEYS[k as keyof OwnerInput](String(v), k);
++  }
++  return out as OwnerInput;
++}
++
++/** ST.P1: the DB clock and the owner input of the lot `parcelPk` (parcels.id). One static statement; a thrown query propagates. task-97: a scripted read
++ *  row without the new keys still maps (an absent key reads null). */
+ export async function readRecordInputs(db: Queryable, parcelPk: number): Promise<RecordInputs> {
+-  const r = (await db.query<{ read_at: Date | string; input_stamp: Date | string | null }>(RECORD_INPUT_SQL, [parcelPk])).rows[0];
++  const r = (await db.query<{ read_at: Date | string; input_stamp: Date | string | null; lot_area_sqm?: string | number | null; owner_input?: unknown }>(RECORD_INPUT_SQL, [parcelPk])).rows[0];
+   if (!r) throw new Error('read-stored: the record input read returned no row');
+-  return { read_at: new Date(r.read_at).toISOString(), input_stamp: isoOrNull(r.input_stamp) };
++  const area = r.lot_area_sqm === null || r.lot_area_sqm === undefined ? null : Number(r.lot_area_sqm);
++  return { read_at: new Date(r.read_at).toISOString(), input_stamp: isoOrNull(r.input_stamp), lot_area_sqm: area, owner_input: ownerInputOf(r.owner_input) };
+ }
+ 
+ /** ST.P1 (the read guard CHK.5 names): each record row's own stamp parts, for the projection's record check. */
+diff --git a/src/tests/customer-report-compute.logic.test.ts b/src/tests/customer-report-compute.logic.test.ts
+index 5a7c2b0e16fbb4b38dc1b740c4150c367b796a59..149d7c5ff2c3e3a6fc761abf50b4d0232540e47b 100644
+--- a/src/tests/customer-report-compute.logic.test.ts
++++ b/src/tests/customer-report-compute.logic.test.ts
+@@ -98,6 +98,9 @@ const script = (s: Scenario, stored: PendingOption[] | null = null) => async (te
+   const nb = neighboursPoolAnswer(text, binds, s.neighbours);
+   if (nb) return nb;
+   if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: null }] };
++  // task-97 (MB-42), dated 2026-12-09: computeLot also reads the lot-size read (readLotSizeRead, one statement); no entry here, so the City area stands.
++  // Prior script: without this line.
++  if (/LEFT JOIN parcel_user_inputs u/.test(text)) return { rows: [{ parcel_pk: ROW.id, city_sqm: String(ROW.parcel.lot_size_sqm), city_source: null, entry_id: null, value_sqm: null, entered_at: null }] };
+   if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) return { rows: stored ?? [] };
+   if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: s.parcel === null ? [] : [s.parcel ?? parcelRow(ROW)] };
+   if (/FROM bylaw_resolution_units/.test(text)) return { rows: RAW.bylaw_resolution_units };
+@@ -260,7 +263,7 @@ describe('C5 a gated lot is the deliberate all-not-evaluated page', () => {
+ describe('C6 the fence: pool, projection, switch, the miss rule; lazy core and config; no meter, no auth, no write', () => {
+   const src = (): string => read('src/lib/parcels/report-compute.ts');
+   const BAD_IMPORT = /entitlement|usage|openReport|consumer-lookup|api\/parcels\/lookup(?!\/types)|parcel-tool|report-preview-live|@\/lib\/admin|@\/app\/admin|@\/app\/api\/admin|auth\//;
+-  const STATIC_OK = new Set(['@/lib/db/client', '@/lib/report-projection/project', '@/lib/report-projection/read-stored', '@/lib/report-projection/seed-shas', '@/lib/surfaces/maxbld-web', '@/lib/parcels/report-page']);
++  const STATIC_OK = new Set(['@/lib/db/client', '@/lib/report-projection/project', '@/lib/report-projection/read-stored', '@/lib/report-projection/seed-shas', '@/lib/surfaces/maxbld-web', '@/lib/parcels/report-page', '@/lib/parcels/lot-size-entry']);
+   it('static imports are the allow-list and none is a forbidden module', () => {
+     const imports = [...src().matchAll(/from '([^']+)'/g)].map((m) => m[1] as string);
+     expect(imports.length).toBeGreaterThan(3);
+diff --git a/src/tests/customer-report-read.logic.test.ts b/src/tests/customer-report-read.logic.test.ts
+index e37a769cc2372257e33472bcff9e1296fc161a4e..c3b2cb98308430b52239a826ad30c4f15de28660 100644
+--- a/src/tests/customer-report-read.logic.test.ts
++++ b/src/tests/customer-report-read.logic.test.ts
+@@ -81,7 +81,7 @@ import { GET } from '@/app/api/parcels/lookup/route';
+ import { projectStoredPage, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
+ import { selectNeighbours, type NeighbourFamily, type NeighbourPermit, type NeighbourVariance } from '@/lib/report-projection/neighbours';
+ import NEIGHBOURS_CONTRACT from '../../scripts/surfaces/_schema/coa-neighbours-contract.json';
+-import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, makeNeighbourRow, makeNeighbourSettingRows, makeCoaNoticeVariance, makeCoaNeighbourPermit, neighboursPoolAnswer, NO_NEIGHBOUR_SETTINGS, type NeighboursWorld, type StoredParcelRow } from './factories';
++import { makeStoredScenarioRow, makeRecordInputs, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, makeNeighbourRow, makeNeighbourSettingRows, makeCoaNoticeVariance, makeCoaNeighbourPermit, neighboursPoolAnswer, NO_NEIGHBOUR_SETTINGS, type NeighboursWorld, type StoredParcelRow } from './factories';
+ 
+ type Json = Record<string, unknown>;
+ const ROOT = path.resolve(__dirname, '..', '..');
+@@ -611,7 +611,7 @@ describe('T7 the route: the real lookup route over the real read module', () =>
+   });
+   const COMPUTED = (): ComputedLot => ({
+     response: EXPECTED_CURRENT, parcel_pk: 7, stamp: STAMP, rows: ROWS().map((r) => ({ ...r, content_sha: `c-${r.field_id}` })),
+-    inputs: { read_at: '2026-11-29T12:00:00.000Z', input_stamp: null },
++    inputs: makeRecordInputs({ read_at: '2026-11-29T12:00:00.000Z' }),
+   });
+   it('a stale lot computes and stores (LOAD.1, ST.P1): 200, the page is the mobile view of the computed response, the record is written after the meter', async () => {
+     use({ ...CURRENT_LOT, rows: ROWS({ catalogue_sha: OLD_SHA }) });
+diff --git a/src/tests/db/parcel-owner-inputs.db.test.ts b/src/tests/db/parcel-owner-inputs.db.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..08aab03ee206b342af9cc14f0d79c1dd99191774
+--- /dev/null
++++ b/src/tests/db/parcel-owner-inputs.db.test.ts
+@@ -0,0 +1,196 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 (form -> input contract -> McBylaws re-evaluates -> stored, shared results);
++//   docs/specs/00-architecture/114_rls_policy_catalog.md §2 (Class B: RLS on, no policy, the anon and authenticated grants revoked, D-86), §4, §10.
++//
++// MB-42 / task-97 (PLAN-97-v4 section 4 T3) · live-DB proof of migration 342 (parcel_owner_inputs) and of the new RECORD_INPUT_SQL (readRecordInputs).
++// WRITTEN, NOT RUN in the build lane (no DB there): J6 (task-100) runs it on the test stack under npm run test:db with zero skipped; every write here is
++// inside BEGIN ... ROLLBACK. Times are planted explicitly: now() is fixed inside one transaction, so a default entered_at cannot order two entries.
++//   (a) the exact columns, the three foreign keys, the four indexes;
++//   (b) Class B: RLS on, zero policies, no table grant to anon or authenticated;
++//   (c) every good value accepted; each bad value refused (23514, or 23502 for a NULL key);
++//   (d) entered once per lot and key (23505); after a revert a new active row is accepted; a revert and an insert in one transaction leave one active row;
++//   (e) readRecordInputs: none, a house entry, a newer lot_area entry, a reverted entry (never read, its reverted_at moves the stamp), one row always;
++//   (f) records written for lots A and B, then a plant on A: A's current stamp differs from its record's, B's equals; the revert-older case.
++import type { Pool, PoolClient } from 'pg';
++import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
++import { dbAvailable, getTestPool } from './setup-testcontainer';
++import { makeOwnerEntryRow, type OwnerEntryRow } from '../factories';
++
++// writeLotRecord opens its own transaction through withTransaction; here it is bound to the test's client, so every write stays inside the rollback.
++const bound = vi.hoisted(() => ({ client: null as unknown }));
++vi.mock('@/lib/db/client', async (orig) => ({
++  ...(await orig<typeof import('@/lib/db/client')>()),
++  withTransaction: async (fn: (c: unknown) => Promise<unknown>) => {
++    const c = bound.client as PoolClient;
++    await c.query('SAVEPOINT w');
++    try { const r = await fn(c); await c.query('RELEASE SAVEPOINT w'); return r; } catch (e) { await c.query('ROLLBACK TO SAVEPOINT w'); throw e; }
++  },
++}));
++
++import { readRecordInputs } from '@/lib/report-projection/read-stored';
++import { writeLotRecord, type PendingRecord } from '@/lib/parcels/report-record';
++
++const USER = '00000000-0000-0000-0000-00000000c342';
++const T = (h: number): string => `2026-12-09T${String(h).padStart(2, '0')}:00:00.000Z`;
++let arms = 0;
++
++/** A transaction that always rolls back, with one user and two lots (A and B); returns their pks. */
++const inTxn = async (pool: Pool, fn: (c: PoolClient, a: number, b: number) => Promise<void>): Promise<void> => {
++  const c = await pool.connect();
++  try {
++    await c.query('BEGIN');
++    await c.query('INSERT INTO auth.users (id) VALUES ($1) ON CONFLICT DO NOTHING', [USER]);
++    const a = (await c.query<{ id: number }>("INSERT INTO parcels (parcel_id, lot_size_sqm) VALUES ('MB42-TEST-A', 290) RETURNING id")).rows[0]!.id;
++    const b = (await c.query<{ id: number }>("INSERT INTO parcels (parcel_id, lot_size_sqm) VALUES ('MB42-TEST-B', 310) RETURNING id")).rows[0]!.id;
++    bound.client = c;
++    await fn(c, a, b);
++  } finally {
++    await c.query('ROLLBACK');
++    bound.client = null;
++    c.release();
++  }
++};
++const code = async (c: PoolClient, sql: string, params: unknown[] = []): Promise<string | null> => {
++  await c.query('SAVEPOINT s');
++  try { await c.query(sql, params); await c.query('RELEASE SAVEPOINT s'); return null; } catch (e) { await c.query('ROLLBACK TO SAVEPOINT s'); return (e as { code?: string }).code ?? 'error'; }
++};
++/** The INSERT of one owner entry row (the typed builder's columns), parameterised. */
++const ins = (r: OwnerEntryRow): [string, unknown[]] => {
++  const cols = ['parcel_id', 'input_key', 'value_num', 'value_word', 'source', 'status', 'entered_at', 'reverted_at'] as const;
++  return [`INSERT INTO parcel_owner_inputs (${cols.join(', ')}, entered_by) VALUES (${cols.map((_, i) => `$${i + 1}`).join(', ')}, '${USER}')`, cols.map((k) => r[k])];
++};
++const plant = async (c: PoolClient, r: OwnerEntryRow): Promise<string | null> => { const [s, p] = ins(r); return code(c, s, p); };
++const revert = (c: PoolClient, pk: number, key: string, at: string): Promise<unknown> =>
++  c.query("UPDATE parcel_owner_inputs SET status = 'reverted', reverted_at = $3, reverted_by = $4 WHERE parcel_id = $1 AND input_key = $2 AND status = 'active'", [pk, key, at, USER]);
++const pending = (pk: number, stamp: string | null): PendingRecord => ({
++  parcel_pk: pk,
++  computed_at: T(12),
++  options: [{
++    option_key: 'detached_house', layer2_table_version: 'T1', layer2_evaluator_version: 'E1', settings_sha: 's', catalogue_sha: 'c', switchboard_sha: 'w',
++    building_types_sha: 'b', shape_sha: 'h', input_stamp: stamp,
++    fields: [{ id: 'permitted', increment: 1, status: 'permitted', value: null, unit: null, reason: null, flags: [], switches: [] }], content_sha: 'x1',
++  }],
++});
++const recordStamp = async (c: PoolClient, pk: number): Promise<string | null> => {
++  const v = (await c.query<{ input_stamp: Date | null }>('SELECT input_stamp FROM parcel_report_records WHERE parcel_pk = $1', [pk])).rows[0]?.input_stamp ?? null;
++  return v === null ? null : new Date(v).toISOString();
++};
++
++describe.skipIf(!dbAvailable())('migration 342: parcel_owner_inputs and the record input read (live DB)', () => {
++  let pool: Pool;
++  beforeAll(() => { pool = getTestPool() as Pool; });
++  afterAll(() => { expect(arms).toBe(6); });
++
++  it('(a) the exact columns, the three foreign keys and the four indexes', async () => {
++    const cols = (await pool.query<{ c: string }>(
++      "SELECT column_name || ' ' || data_type || ' ' || is_nullable AS c FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'parcel_owner_inputs' ORDER BY ordinal_position")).rows.map((r) => r.c);
++    expect(cols).toEqual([
++      'id bigint NO', 'parcel_id integer NO', 'input_key text NO', 'value_num numeric YES', 'value_word text YES', 'source text NO',
++      'entered_at timestamp with time zone NO', 'entered_by uuid YES', 'status text NO', 'reverted_at timestamp with time zone YES', 'reverted_by uuid YES',
++    ]);
++    const fks = (await pool.query<{ d: string }>(
++      "SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conrelid = 'public.parcel_owner_inputs'::regclass AND contype = 'f' ORDER BY 1")).rows.map((r) => r.d);
++    expect(fks).toEqual([
++      'FOREIGN KEY (entered_by) REFERENCES auth.users(id) ON DELETE SET NULL',
++      'FOREIGN KEY (parcel_id) REFERENCES parcels(id)',
++      'FOREIGN KEY (reverted_by) REFERENCES auth.users(id) ON DELETE SET NULL',
++    ]);
++    const idx = (await pool.query<{ i: string }>("SELECT indexname AS i FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'parcel_owner_inputs' ORDER BY 1")).rows.map((r) => r.i);
++    expect(idx).toEqual(['idx_parcel_owner_inputs_entered_by', 'idx_parcel_owner_inputs_history', 'parcel_owner_inputs_pkey', 'uq_parcel_owner_inputs_active']);
++    arms++;
++  });
++
++  it('(b) Class B: RLS on, zero policies, no table grant to anon or authenticated', async () => {
++    const rls = (await pool.query<{ r: boolean }>("SELECT relrowsecurity AS r FROM pg_class WHERE oid = 'public.parcel_owner_inputs'::regclass")).rows[0]?.r;
++    expect(rls).toBe(true);
++    const pol = await pool.query("SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'parcel_owner_inputs'");
++    expect(pol.rowCount).toBe(0);
++    const grants = await pool.query("SELECT grantee, privilege_type FROM information_schema.role_table_grants WHERE table_schema = 'public' AND table_name = 'parcel_owner_inputs' AND grantee IN ('anon', 'authenticated')");
++    expect(grants.rows).toEqual([]);
++    arms++;
++  });
++
++  it('(c) each good value is accepted; each bad value is refused', async () => {
++    await inTxn(pool, async (c, a) => {
++      const good: OwnerEntryRow[] = [
++        makeOwnerEntryRow({ parcel_id: a }),
++        makeOwnerEntryRow({ parcel_id: a, input_key: 'storeys', value_num: 1.5 }),
++        makeOwnerEntryRow({ parcel_id: a, input_key: 'basement', value_num: null, value_word: 'finished' }),
++        makeOwnerEntryRow({ parcel_id: a, input_key: 'empty_lot', value_num: null, value_word: 'no' }),
++        makeOwnerEntryRow({ parcel_id: a, input_key: 'lawfully_existing_status', value_num: null, value_word: 'yes' }),
++      ];
++      for (const r of good) expect(await plant(c, r), r.input_key).toBeNull();
++      const bad: [string, OwnerEntryRow][] = [
++        ['footprint 0', makeOwnerEntryRow({ parcel_id: a, value_num: 0 })],
++        ['footprint -1', makeOwnerEntryRow({ parcel_id: a, value_num: -1 })],
++        ['storeys 1.3', makeOwnerEntryRow({ parcel_id: a, input_key: 'storeys', value_num: 1.3 })],
++        ['storeys 0', makeOwnerEntryRow({ parcel_id: a, input_key: 'storeys', value_num: 0 })],
++        ['a NULL value', makeOwnerEntryRow({ parcel_id: a, value_num: null })],
++        ['basement maybe', makeOwnerEntryRow({ parcel_id: a, input_key: 'basement', value_num: null, value_word: 'maybe' })],
++        ['empty_lot true', makeOwnerEntryRow({ parcel_id: a, input_key: 'empty_lot', value_num: null, value_word: 'true' })],
++        ['status unknown', makeOwnerEntryRow({ parcel_id: a, input_key: 'lawfully_existing_status', value_num: null, value_word: 'unknown' })],
++        ['the key wall_distance_m', makeOwnerEntryRow({ parcel_id: a, input_key: 'wall_distance_m', value_num: 3 })],
++        ['source admin', makeOwnerEntryRow({ parcel_id: a, source: 'admin' })],
++        ['reverted without reverted_at', makeOwnerEntryRow({ parcel_id: a, status: 'reverted', reverted_at: null })],
++      ];
++      for (const [name, r] of bad) expect(await plant(c, r), name).toBe('23514');
++    });
++    arms++;
++  });
++
++  it('(d) entered once per lot and key; a revert leaves room; a revert and an insert in one transaction leave one active row', async () => {
++    await inTxn(pool, async (c, a) => {
++      expect(await plant(c, makeOwnerEntryRow({ parcel_id: a, entered_at: T(1) }))).toBeNull();
++      expect(await plant(c, makeOwnerEntryRow({ parcel_id: a, value_num: 80, entered_at: T(2) }))).toBe('23505');
++      await revert(c, a, 'footprint_m2', T(3));
++      expect(await plant(c, makeOwnerEntryRow({ parcel_id: a, value_num: 80, entered_at: T(4) }))).toBeNull();
++      // the correction: a revert then an insert, together
++      await revert(c, a, 'footprint_m2', T(5));
++      expect(await plant(c, makeOwnerEntryRow({ parcel_id: a, value_num: 81, entered_at: T(6) }))).toBeNull();
++      const active = await c.query("SELECT value_num FROM parcel_owner_inputs WHERE parcel_id = $1 AND status = 'active'", [a]);
++      expect(active.rows).toEqual([{ value_num: '81.00' }]);
++      expect((await c.query('SELECT 1 FROM parcel_owner_inputs WHERE parcel_id = $1', [a])).rowCount).toBe(3); // history kept
++      expect((await readRecordInputs(c, a)).owner_input).toEqual({ footprint_m2: 81 });
++    });
++    arms++;
++  });
++
++  it('(e) readRecordInputs: the stamp over every row of the lot, active and reverted; the owner map of the active rows only', async () => {
++    await inTxn(pool, async (c, a) => {
++      const none = await readRecordInputs(c, a);
++      expect(none).toMatchObject({ input_stamp: null, owner_input: null, lot_area_sqm: null });
++      expect(typeof none.read_at).toBe('string');
++      expect(await plant(c, makeOwnerEntryRow({ parcel_id: a, entered_at: T(1) }))).toBeNull();
++      expect(await readRecordInputs(c, a)).toMatchObject({ input_stamp: T(1), owner_input: { footprint_m2: 72.68 }, lot_area_sqm: null });
++      await c.query("INSERT INTO parcel_user_inputs (parcel_id, input_key, value_sqm, typed_value, typed_unit, entered_at) VALUES ($1, 'lot_area', 300, 300, 'm2', $2)", [a, T(2)]);
++      expect(await readRecordInputs(c, a)).toMatchObject({ input_stamp: T(2), lot_area_sqm: 300 });
++      for (const [k, n, w] of [['storeys', 2, null], ['basement', null, 'unfinished'], ['empty_lot', null, 'no'], ['lawfully_existing_status', null, 'yes']] as const) {
++        expect(await plant(c, makeOwnerEntryRow({ parcel_id: a, input_key: k, value_num: n, value_word: w, entered_at: T(1) })), k).toBeNull();
++      }
++      const five = await readRecordInputs(c, a);
++      expect(five.owner_input).toEqual({ footprint_m2: 72.68, storeys: 2, basement: 'unfinished', empty_lot: false, lawfully_existing_status: 'yes' });
++      await revert(c, a, 'storeys', T(3));
++      const after = await readRecordInputs(c, a);
++      expect(after.owner_input).not.toHaveProperty('storeys');
++      expect(after.input_stamp).toBe(T(3)); // the reverted_at moves the stamp
++    });
++    arms++;
++  });
++
++  it('(f) only the planted lot\'s stamp moves; a revert of an older entry moves it too', async () => {
++    await inTxn(pool, async (c, a, b) => {
++      expect(await writeLotRecord(pending(a, (await readRecordInputs(c, a)).input_stamp))).toBe('written');
++      expect(await writeLotRecord(pending(b, (await readRecordInputs(c, b)).input_stamp))).toBe('written');
++      expect(await plant(c, makeOwnerEntryRow({ parcel_id: a, entered_at: T(1) }))).toBeNull();
++      expect((await readRecordInputs(c, a)).input_stamp).not.toBe(await recordStamp(c, a));
++      expect((await readRecordInputs(c, b)).input_stamp).toBe(await recordStamp(c, b));
++      // revert-older: footprint at t1, storeys at t2, the record written, then footprint (the older) reverted
++      expect(await plant(c, makeOwnerEntryRow({ parcel_id: a, input_key: 'storeys', value_num: 2, entered_at: T(2) }))).toBeNull();
++      expect(await writeLotRecord({ ...pending(a, (await readRecordInputs(c, a)).input_stamp), computed_at: T(13) })).toBe('written');
++      expect((await readRecordInputs(c, a)).input_stamp).toBe(await recordStamp(c, a));
++      await revert(c, a, 'footprint_m2', T(4));
++      expect((await readRecordInputs(c, a)).input_stamp).toBe(T(4));
++      expect(await recordStamp(c, a)).toBe(T(2));
++    });
++    arms++;
++  });
++});
+diff --git a/src/tests/factories.ts b/src/tests/factories.ts
+index e004cba469e7e1f5e9e977f67b6c581e5b4651fa..c8a576a11de2757efcbac522a36a735b4bebb999 100644
+--- a/src/tests/factories.ts
++++ b/src/tests/factories.ts
+@@ -1016,3 +1016,32 @@ export function neighboursPoolAnswer(text: string, params: unknown, w: Neighbour
+   if (/JOIN coa_applications/.test(text)) return { rows: w.rows };
+   return undefined;
+ }
++
++// ---- task-97 (MB-42, PLAN-97-v4 section 4): the owner entry row (migration 342) and the record inputs (read-stored.ts RecordInputs) ----
++import type { OwnerInput, RecordInputs } from '@/lib/report-projection/read-stored';
++
++/** One parcel_owner_inputs row as the table holds it (migration 342): one key, a number or a word, source 'user', active unless overridden. */
++export interface OwnerEntryRow {
++  parcel_id: number;
++  input_key: 'footprint_m2' | 'storeys' | 'basement' | 'empty_lot' | 'lawfully_existing_status' | string;
++  value_num: number | null;
++  value_word: string | null;
++  source: string;
++  status: 'active' | 'reverted';
++  entered_at: string;
++  reverted_at: string | null;
++}
++/** A footprint entry of 72.68 m2 on lot 7 (the A0175 key footprint), active. */
++export function makeOwnerEntryRow(o: Partial<OwnerEntryRow> = {}): OwnerEntryRow {
++  return { parcel_id: 7, input_key: 'footprint_m2', value_num: 72.68, value_word: null, source: 'user', status: 'active', entered_at: '2026-12-09T10:00:00.000Z', reverted_at: null, ...o };
++}
++
++/** The record inputs of a lot with no entry (the DB clock only): every stamp, area and owner field null. */
++export function makeRecordInputs(o: Partial<RecordInputs> = {}): RecordInputs {
++  return { read_at: '2026-11-29T12:00:00.000Z', input_stamp: null, lot_area_sqm: null, owner_input: null, ...o };
++}
++
++/** A whole house entry, typed (the A0175 key: footprint 72.68, two storeys, an unfinished basement, not empty, the status unanswered). */
++export function makeOwnerInput(o: Partial<OwnerInput> = {}): OwnerInput {
++  return { footprint_m2: 72.68, storeys: 2, basement: 'unfinished', empty_lot: false, ...o };
++}
+diff --git a/src/tests/migration-342-parcel-owner-inputs.infra.test.ts b/src/tests/migration-342-parcel-owner-inputs.infra.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..3eaedb5f7ecf1d985487619aa5e81d256d8e2c4b
+--- /dev/null
++++ b/src/tests/migration-342-parcel-owner-inputs.infra.test.ts
+@@ -0,0 +1,134 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md section 11a.9 (form -> input contract -> McBylaws re-evaluates -> stored,
++//            shared results; FE-20 verified > user > City); docs/specs/00-architecture/114_rls_policy_catalog.md section 2 (Class B: RLS on, no
++//            policy, the anon and authenticated grants revoked, D-86).
++//
++// MB-42 / MF-129 (task-97, PLAN-97-v4 section 2.1, T2) · reads migrations/342_parcel_owner_inputs.sql as text (no DB; J6 (task-100) rehearses it on the
++// test stack and the operator's typed GO (task-163) applies it, RR-0709). R4 / D-71: "it needs a new table, not a wider check"; "one active row per lot
++// and key, history and revert fields as 305". Checks: one transaction; the eleven columns; the key CHECK with the five keys; one named shape CHECK per
++// key with each value side written IS NOT NULL / IS NULL (a bare "x > 0" is NULL and a CHECK passes on NULL); source and status CHECKs and the revert
++// pairing; the partial unique index, the history index and the entered_by index; RLS on, no policy, the REVOKE; a comment-only DOWN; the words equal
++// the building-types.json renovation words; the header names J6 and the GO. Each RED plant is an in-memory copy of the text, never a file edit.
++import { describe, expect, it } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const ROOT = process.cwd();
++const MIGRATION = 'migrations/342_parcel_owner_inputs.sql';
++const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
++const exists = (p: string): boolean => fs.existsSync(path.join(ROOT, p));
++const upOf = (s: string): string => (s.split(/^--\s*DOWN/m)[0] ?? '').split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
++const headerOf = (s: string): string => s.split(/^BEGIN;/m)[0] ?? '';
++const flat = (s: string): string => s.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')');
++const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
++const SEED = JSON.parse(read('scripts/seeds/bylaw/building-types.json')) as { renovation: { words: { basement: Record<string, string>; lawful: Record<string, string> } } };
++const BASEMENT = Object.values(SEED.renovation.words.basement);
++const LAWFUL = Object.values(SEED.renovation.words.lawful);
++const KEYS = ['footprint_m2', 'storeys', 'basement', 'empty_lot', 'lawfully_existing_status'];
++const list = (ws: string[]): string => ws.map((w) => `'${w}'`).join(', ');
++
++const COLUMNS: [string, RegExp][] = [
++  ['id', /\bid bigserial PRIMARY KEY\b/i],
++  ['parcel_id', /\bparcel_id integer NOT NULL REFERENCES parcels\(id\)/i],
++  ['input_key', /\binput_key text NOT NULL\b/i],
++  ['value_num', /\bvalue_num numeric\(12,2\) NULL\b/i],
++  ['value_word', /\bvalue_word text NULL\b/i],
++  ['source', /\bsource text NOT NULL DEFAULT 'user'/i],
++  ['entered_at', /\bentered_at timestamptz NOT NULL DEFAULT now\(\)/i],
++  ['entered_by', /\bentered_by uuid NULL REFERENCES auth\.users\(id\) ON DELETE SET NULL/i],
++  ['status', /\bstatus text NOT NULL DEFAULT 'active'/i],
++  ['reverted_at', /\breverted_at timestamptz NULL\b/i],
++  ['reverted_by', /\breverted_by uuid NULL REFERENCES auth\.users\(id\) ON DELETE SET NULL/i],
++];
++
++/** The shape CHECK of each key, as PLAN-97-v4 section 2.1 writes it (the words read from the seed). */
++const SHAPES: [string, string][] = [
++  ['footprint_m2', "input_key <> 'footprint_m2' OR (value_num IS NOT NULL AND value_num > 0 AND value_word IS NULL)"],
++  ['storeys', "input_key <> 'storeys' OR (value_num IS NOT NULL AND value_num > 0 AND value_num * 2 = trunc(value_num * 2) AND value_word IS NULL)"],
++  ['basement', `input_key <> 'basement' OR (value_word IS NOT NULL AND value_word IN (${list(BASEMENT)}) AND value_num IS NULL)`],
++  ['empty_lot', `input_key <> 'empty_lot' OR (value_word IS NOT NULL AND value_word IN (${list(LAWFUL)}) AND value_num IS NULL)`],
++  ['lawfully_existing_status', `input_key <> 'lawfully_existing_status' OR (value_word IS NOT NULL AND value_word IN (${list(LAWFUL)}) AND value_num IS NULL)`],
++];
++
++export const migrationProblems = (s: string): string[] => {
++  const up = flat(upOf(s));
++  const out: string[] = [];
++  const need = (re: RegExp, what: string): void => { if (!re.test(up)) out.push(what); };
++  if (!upOf(s).trim().startsWith('BEGIN;') || !upOf(s).trim().endsWith('COMMIT;')) out.push('not one transaction');
++  const table = /CREATE TABLE parcel_owner_inputs \((.*?)\);/i.exec(up)?.[1] ?? '';
++  if (!table) out.push('no CREATE TABLE parcel_owner_inputs');
++  for (const [name, re] of COLUMNS) if (!re.test(table)) out.push(`column ${name}`);
++  const cols = table.split(/,(?![^(]*\))/).map((c) => c.trim()).filter((c) => !/^CONSTRAINT\b/i.test(c));
++  if (cols.length !== COLUMNS.length) out.push(`${cols.length} columns, not ${COLUMNS.length}`);
++  need(new RegExp(`CONSTRAINT chk_parcel_owner_inputs_key CHECK \\(input_key IN \\(${esc(list(KEYS))}\\)\\)`), 'key CHECK with the five keys');
++  for (const [k, body] of SHAPES) need(new RegExp(`CONSTRAINT chk_parcel_owner_inputs_${k} CHECK \\(${esc(body)}\\)`), `shape CHECK ${k}`);
++  // A shape CHECK whose value side has no IS NOT NULL passes on NULL: refuse any bare comparison (no IS NOT NULL before it in the same CHECK).
++  for (const m of up.matchAll(/CONSTRAINT chk_parcel_owner_inputs_(\w+) CHECK \((.*?)\)(?=, CONSTRAINT|\);|$)/g)) {
++    const body = m[2] ?? '';
++    if (/value_num > 0/.test(body) && !/value_num IS NOT NULL AND value_num > 0/.test(body)) out.push(`bare value_num > 0 in ${m[1]}`);
++    if (/value_word IN/.test(body) && !/value_word IS NOT NULL AND value_word IN/.test(body)) out.push(`bare value_word IN in ${m[1]}`);
++  }
++  need(/CONSTRAINT chk_parcel_owner_inputs_source CHECK \(source = 'user'\)/, 'source CHECK');
++  need(/CONSTRAINT chk_parcel_owner_inputs_status CHECK \(status IN \('active', 'reverted'\)\)/, 'status CHECK');
++  need(/CONSTRAINT chk_parcel_owner_inputs_reverted CHECK \(\(status = 'reverted'\) = \(reverted_at IS NOT NULL\)\)/, 'revert pairing CHECK');
++  need(/CREATE UNIQUE INDEX uq_parcel_owner_inputs_active ON parcel_owner_inputs \(parcel_id, input_key\) WHERE status = 'active';/, 'partial unique index (one active row per lot and key)');
++  need(/CREATE INDEX idx_parcel_owner_inputs_history ON parcel_owner_inputs \(parcel_id, input_key, entered_at DESC\);/, 'history index');
++  need(/CREATE INDEX idx_parcel_owner_inputs_entered_by ON parcel_owner_inputs \(entered_by\) WHERE entered_by IS NOT NULL;/, 'entered_by index');
++  need(/ALTER TABLE parcel_owner_inputs ENABLE ROW LEVEL SECURITY;/, 'RLS on');
++  if (/CREATE POLICY/i.test(up)) out.push('a policy (Class B has none)');
++  need(/REVOKE ALL ON parcel_owner_inputs FROM anon, authenticated;/, 'the REVOKE (D-86)');
++  if (/logic_variables|UPDATE |DELETE FROM|INSERT INTO/i.test(up)) out.push('a setting, backfill or row write (none in 342)');
++  if (/\b343_|parcel_cost_lines/i.test(up)) out.push('names an object of 343');
++  const down = (s.split(/^--\s*DOWN/m)[1] ?? '').split('\n').slice(1);
++  if (!/^--\s*DOWN/m.test(s)) out.push('no DOWN section');
++  if (down.some((l) => l.trim() !== '' && !l.trim().startsWith('--'))) out.push('a DOWN line is not a comment');
++  if (!down.join('\n').includes('DROP TABLE IF EXISTS parcel_owner_inputs')) out.push('DOWN misses: DROP TABLE IF EXISTS parcel_owner_inputs');
++  const head = headerOf(s);
++  if (!/WRITTEN, NOT APPLIED/.test(head)) out.push('header: WRITTEN, NOT APPLIED');
++  if (!/J6/.test(head) || !/task-100/.test(head)) out.push('header: J6 (task-100)');
++  if (!/typed GO/.test(head) || !/task-163/.test(head)) out.push('header: the typed GO (task-163)');
++  if (!/TypeScript key map/.test(head)) out.push('header: a later key ships its TypeScript key map in the same commit');
++  if (!/SPEC LINK: docs\/specs\/02-web-admin\/126_maxbld_surface_standard\.md/.test(head)) out.push('header: SPEC LINK 126');
++  if (!/SPEC LINK: docs\/specs\/00-architecture\/114_rls_policy_catalog\.md/.test(head)) out.push('header: SPEC LINK 114');
++  return out;
++};
++
++describe('migration 342: parcel_owner_inputs, the house details store (MB-42, task-97)', () => {
++  it('the migration file exists', () => {
++    expect(exists(MIGRATION)).toBe(true);
++  });
++  it('the committed migration is clean', () => {
++    expect(migrationProblems(read(MIGRATION))).toEqual([]);
++  });
++  it('the word lists equal the building-types.json renovation words (basement three words, the lawful pair two)', () => {
++    expect(BASEMENT).toEqual(['none', 'unfinished', 'finished']);
++    expect(LAWFUL).toEqual(['yes', 'no']);
++  });
++  it('the semi keys (task-213, increment 7) are not admitted', () => {
++    const up = flat(upOf(read(MIGRATION)));
++    expect(up).not.toMatch(/wall_distance|semi/);
++  });
++  it('RED plants: each constraint removed or weakened is caught', () => {
++    const t = exists(MIGRATION) ? read(MIGRATION) : '';
++    const plants: [string, string | RegExp, string][] = [
++      ['a key CHECK naming wall_distance_m', "'lawfully_existing_status'))", "'lawfully_existing_status', 'wall_distance_m'))"],
++      ['storeys without the half-step test', ' AND value_num * 2 = trunc(value_num * 2)', ''],
++      ['the basement list without finished', "'unfinished', 'finished')", "'unfinished')"],
++      ['a bare value_num > 0 (no IS NOT NULL)', "(value_num IS NOT NULL AND value_num > 0 AND value_word IS NULL)", '(value_num > 0 AND value_word IS NULL)'],
++      ['no partial unique index', /CREATE UNIQUE INDEX uq_parcel_owner_inputs_active[^;]*;/, ''],
++      ['the REVOKE missing', /REVOKE ALL ON parcel_owner_inputs FROM anon, authenticated;/, ''],
++      ['no history index', /CREATE INDEX idx_parcel_owner_inputs_history[^;]*;/, ''],
++      ['the revert pairing removed', /,\s*CONSTRAINT chk_parcel_owner_inputs_reverted[^\n]*\n/, '\n'],
++      ['RLS off', 'ALTER TABLE parcel_owner_inputs ENABLE ROW LEVEL SECURITY;', ''],
++    ];
++    for (const [name, from, to] of plants) {
++      const planted = t.replace(from, to);
++      expect(planted, name).not.toBe(t);
++      expect(migrationProblems(planted).length, name).toBeGreaterThan(0);
++    }
++  });
++  it('RED: a CREATE POLICY and an uncommented DOWN line are caught', () => {
++    const t = read(MIGRATION);
++    expect(migrationProblems(t.replace(/COMMIT;/, 'CREATE POLICY p ON parcel_owner_inputs FOR SELECT USING (true);\nCOMMIT;'))).toContain('a policy (Class B has none)');
++    expect(migrationProblems(`${t}\nDROP TABLE parcel_owner_inputs;\n`)).toContain('a DOWN line is not a comment');
++  });
++});
+diff --git a/src/tests/parcels-tracked.infra.test.ts b/src/tests/parcels-tracked.infra.test.ts
+index 6be0f961b3e7bcda739283f13df3407156d3289f..c9512b3a6245596607c2b82828bcb018fc6c9fc7 100644
+--- a/src/tests/parcels-tracked.infra.test.ts
++++ b/src/tests/parcels-tracked.infra.test.ts
+@@ -77,7 +77,7 @@ import { FAVOURITE_OPTIONS } from '@/lib/parcels/tracked';
+ import { pageOptions, pageOptionIds, RECORD_SHAPE_SHA, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
+ import reportPage from '../../scripts/surfaces/_schema/report-page.json';
+ import type { RecordRow } from '@/lib/report-projection/read-stored';
+-import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, neighboursPoolAnswer, type StoredParcelRow } from './factories';
++import { makeStoredScenarioRow, makeRecordInputs, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, neighboursPoolAnswer, type StoredParcelRow } from './factories';
+ 
+ type Json = Record<string, unknown>;
+ const UID = '00000000-0000-0000-0000-000000000269';
+@@ -444,7 +444,7 @@ describe('M the meter', () => {
+ describe('R ST.P1 trigger 2: the track POST makes the record current (task-265, plan R6)', () => {
+   const computed = (l: Lot): ComputedLot => ({
+     response: { page: 'v21', values: {}, hidden: [], not_evaluated: [] }, parcel_pk: l.pk, stamp: makeLotStamp(),
+-    rows: l.rows.map((r) => ({ ...r, content_sha: `c-${r.building_type}-${r.field_id}` })), inputs: { read_at: '2026-11-29T12:00:00.000Z', input_stamp: null },
++    rows: l.rows.map((r) => ({ ...r, content_sha: `c-${r.building_type}-${r.field_id}` })), inputs: makeRecordInputs({ read_at: '2026-11-29T12:00:00.000Z' }),
+   });
+   it('a counted lot with a current record: the POST computes nothing and writes no record', async () => {
+     const res = await POST(req('POST', { parcel_id: 'P-1' }));
+diff --git a/src/tests/report-compute-owner-input.logic.test.ts b/src/tests/report-compute-owner-input.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5cab2e57c25d7d07e2da037bdb7b093af6d0cbf
+--- /dev/null
++++ b/src/tests/report-compute-owner-input.logic.test.ts
+@@ -0,0 +1,238 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 (form -> input contract -> McBylaws re-evaluates -> stored, shared results;
++//            FE-20 verified > user > City; MF-19 D-5/D-6: a lot-size entry recalculates every option); docs/specs/01-pipeline/69a_mcbylaw_register.md M-384
++//            (Layer 3 is the step's own pure core), M-415 (the row seam); backlog/docs/doc-16 (McStorage policy v2, A-ST4: owner input is the third trigger).
++//
++// task-97 (MB-42, INC-6c; PLAN-97-v4 section 2.3 and section 4 T4) · the one-lot compute hands the lot's entries to the core. Red first (Spec 08
++// 08_agents.md:490, RR-0225). No database: the pool is a scripted fake, as in src/tests/customer-report-compute.logic.test.ts.
++//   O1 no entry     the batch row reaches the core with no owner_input and no entered area (the City area stands)
++//   O2 lot size     a user lot-size entry sets entered_lot_area_m2 (user over City, the one FE-20 precedence); a verified source forwards nothing
++//   O3 house        the house entries reach the core as the typed owner_input object
++//   O4 switch off   nothing is read
++//   O5 real core    the real core on the planted lot gives the six Part R area-row pairs of SCENARIO_COST_LINES; without an entry, 443 rows and none of them
++//   O6 unknown key  an unknown owner key throws a message naming the key and no row content, and the throw propagates (no miss, no page)
++//   O7 census       with owner_input set, a nonzero census count makes computeLot fail closed; a planted flags_missing does not (the descriptor rates
++//                   it WARN, not blocking; it is 0 to 3 on lots with no entry: lane correction under oracle ruling O97D point 4)
++//   O8 record       for a house entry the planted lot's record rows differ from the unplanted run only by the input_stamp column
++import path from 'node:path';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
++import { goldenBatch } from './steps/compute_maxbld_scenarios/golden25-harness';
++import { makeOwnerInput } from './factories';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped CommonJS module surface
++const ROOT = path.resolve(__dirname, '..', '..');
++const readJson = (p: string): Json => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
++const rq = createRequire(path.join(ROOT, 'package.json'));
++
++const h = vi.hoisted(() => ({
++  live: { on: true },
++  cfg: { values: {} as Record<string, unknown> },
++  core: { calls: [] as unknown[][], census: 0, flagsMissing: 0 },
++  verified: { on: false },
++}));
++vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
++  ...(await orig<typeof import('@/lib/surfaces/maxbld-web')>()),
++  get MAXBLD_WEB_LIVE(): boolean { return h.live.on; },
++}));
++const poolQuery = vi.fn();
++vi.mock('@/lib/db/client', () => ({ pool: { query: (...a: unknown[]) => poolQuery(...a), connect: async () => ({ query: (...a: unknown[]) => poolQuery(...a), release: () => undefined }) } }));
++vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
++vi.mock('../../scripts/lib/step/config.js', () => ({ resolveConfig: async () => ({ values: h.cfg.values }) }));
++// The real core, wrapped only to record the rows it was handed and (O7) to plant a census count on its own output.
++vi.mock('../../scripts/lib/compute/compute-maxbld-scenarios.js', async () => {
++  const { createRequire: cr } = await import('node:module');
++  const m = cr(`${process.cwd()}/package.json`)(`${process.cwd()}/scripts/lib/compute/compute-maxbld-scenarios.js`) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- CommonJS
++  const materializeRows = (rows: unknown[], ctx: unknown): Json => {
++    h.core.calls.push(rows);
++    const out = m.materializeRows(rows, ctx) as Json;
++    if (h.core.flagsMissing > 0) return { ...out, matched: { ...out.matched, flags_missing: h.core.flagsMissing } };
++    return h.core.census > 0 ? { ...out, matched: { ...out.matched, numbers_without_trace: h.core.census } } : out;
++  };
++  const wrapped = { ...m, materializeRows };
++  return { ...wrapped, default: wrapped };
++});
++// O2: VERIFIED_LOT_AREA_SOURCES is empty today, so a verified provenance is planted on the one FE-20 function (its real body otherwise).
++vi.mock('@/lib/parcels/lot-size-entry', async (orig) => {
++  const real = await orig<typeof import('@/lib/parcels/lot-size-entry')>();
++  return {
++    ...real,
++    effectiveLotSize: (read: Parameters<typeof real.effectiveLotSize>[0]) => (h.verified.on && read.city_sqm !== null ? { sqm: read.city_sqm, provenance: 'verified' as const, entered_at: null } : real.effectiveLotSize(read)),
++  };
++});
++
++import { computeLot } from '@/lib/parcels/report-compute';
++import { buildPendingRecord } from '@/lib/parcels/report-record';
++
++const REF = 'P-123';
++const LOT_ID = 428050;
++const SLOW = 120_000;
++const STAMP_T1 = '2026-12-09T10:00:00.000Z';
++let ROW: Json;
++let RAW: Json;
++
++/** What the scripted pool holds for the lot: the owner map as json_object_agg returns it (numbers as text), the lot-size entry and its source. */
++interface World { owner: Record<string, unknown> | null; stamp: string | null; lotAreaSqm: number | null; entry: { value_sqm: number; entered_at: string } | null; citySource: string | null }
++const NONE: World = { owner: null, stamp: null, lotAreaSqm: null, entry: null, citySource: null };
++const HOUSE: World = { ...NONE, owner: { footprint_m2: '72.68', storeys: '2', basement: 'unfinished', empty_lot: 'no' }, stamp: STAMP_T1 };
++
++const seedConfig = (): Json => {
++  const lv = readJson('scripts/seeds/logic_variables.json');
++  const out: Json = {};
++  for (const d of readJson('scripts/compute-maxbld-scenarios.descriptor.json').config.logic_variables as Json[]) out[d.name] = lv[d.name].default;
++  return out;
++};
++const parcelRow = (row: Json): Json => ({
++  id: row.id, parcel_id: REF, zoning_zn_string: 'R', address: '1 Test St', lot_size_sqm: String(row.parcel.lot_size_sqm), is_corner_lot: row.parcel.is_corner_lot === true,
++  is_heritage_designated: null, is_in_ravine_protection_area: null,
++});
++const use = (w: World): void => {
++  poolQuery.mockImplementation(async (text: string) => {
++    if (/^(BEGIN|COMMIT|ROLLBACK)$/.test(text)) return { rows: [] };
++    if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-12-09T12:00:00.000Z', input_stamp: w.stamp, lot_area_sqm: w.lotAreaSqm === null ? null : String(w.lotAreaSqm), owner_input: w.owner }] };
++    if (/LEFT JOIN parcel_user_inputs u/.test(text)) {
++      return { rows: [{ parcel_pk: ROW.id, city_sqm: String(ROW.parcel.lot_size_sqm), city_source: w.citySource, entry_id: w.entry ? '1' : null, value_sqm: w.entry ? String(w.entry.value_sqm) : null, entered_at: w.entry?.entered_at ?? null }] };
++    }
++    if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: [parcelRow(ROW)] };
++    if (/FROM bylaw_resolution_units/.test(text)) return { rows: RAW.bylaw_resolution_units };
++    if (/FROM bylaw_resolution_texts/.test(text)) return { rows: RAW.bylaw_resolution_texts };
++    if (/WITH page AS/.test(text)) return { rows: [ROW] };
++    if (/FROM bylaw_resolution_lot_stamps/.test(text)) return { rows: [{ lot_gate: ROW.lot.lot_gate, table_version: ROW.lot.table_version, evaluator_version: ROW.lot.evaluator_version }] };
++    // the neighbours read (its own client): no settings stored, so the family options read Not yet available
++    if (/AS centroid_lat/.test(text)) return { rows: [{ today: '2026-12-09', centroid_lat: null, centroid_lng: null, settings: [] }] };
++    if (/FROM logic_variables WHERE variable_key = \$1/.test(text)) return { rows: [{ variable_value: '5000' }] };
++    if (/set_config\('lock_timeout'/.test(text)) return { rows: [{}] };
++    if (/JOIN coa_applications/.test(text)) return { rows: [] };
++    throw new Error(`unexpected pool query: ${text}`);
++  });
++};
++/** The one batch row the core was handed in the last compute. */
++const handed = (): Json => {
++  const last = h.core.calls[h.core.calls.length - 1] as Json[] | undefined;
++  expect(last).toHaveLength(1);
++  return (last as Json[])[0] as Json;
++};
++/** The six Part R pairs of SCENARIO_COST_LINES, read from the module (never copied). */
++const partR = (): Array<[string, string]> => {
++  const pc = rq(path.join(ROOT, 'scripts/lib/parcel-cost.js')) as { SCENARIO_COST_LINES: Array<{ buildingType: string; fieldId: string }> };
++  return pc.SCENARIO_COST_LINES.filter((l) => l.buildingType.startsWith('renovation_')).map((l) => [l.buildingType, l.fieldId] as [string, string]);
++};
++
++beforeAll(() => {
++  const g = goldenBatch();
++  RAW = g.raw;
++  ROW = g.rows.find((r) => r.id === LOT_ID) as Json;
++  h.cfg.values = seedConfig();
++}, SLOW);
++
++beforeEach(() => {
++  poolQuery.mockReset();
++  h.core.calls.length = 0;
++  h.core.census = 0;
++  h.core.flagsMissing = 0;
++  h.live.on = true;
++  h.verified.on = false;
++});
++
++describe('O1 to O4 what the one-lot compute hands the core', () => {
++  it('O1 no entry: no owner_input and no entered area; the City area stands', async () => {
++    use(NONE);
++    const c = await computeLot(REF);
++    expect(c).not.toBeNull();
++    const row = handed();
++    expect(row.owner_input ?? null).toBeNull();
++    expect(row.entered_lot_area_m2 ?? null).toBeNull();
++    expect(row.parcel.lot_size_sqm).toBe(ROW.parcel.lot_size_sqm);
++    expect(c?.inputs).toMatchObject({ input_stamp: null, owner_input: null, lot_area_sqm: null });
++  }, SLOW);
++  it('O2 a user lot-size entry sets entered_lot_area_m2 (user over City); no owner_input', async () => {
++    use({ ...NONE, entry: { value_sqm: 400, entered_at: STAMP_T1 }, stamp: STAMP_T1, lotAreaSqm: 400 });
++    await computeLot(REF);
++    const row = handed();
++    expect(row.entered_lot_area_m2).toBe(400);
++    expect(row.owner_input ?? null).toBeNull();
++    expect(row.parcel.lot_size_sqm).toBe(ROW.parcel.lot_size_sqm); // the batch row's City value is not overwritten; the core reads the request field
++  }, SLOW);
++  it('O2 a verified source forwards nothing (the City value is the verified value)', async () => {
++    h.verified.on = true;
++    use({ ...NONE, entry: { value_sqm: 400, entered_at: STAMP_T1 }, stamp: STAMP_T1, lotAreaSqm: 400 });
++    await computeLot(REF);
++    expect(handed().entered_lot_area_m2 ?? null).toBeNull();
++  }, SLOW);
++  it('O3 house entries reach the core as the typed owner_input object (numbers parsed, words kept, empty_lot a boolean)', async () => {
++    use(HOUSE);
++    const c = await computeLot(REF);
++    expect(handed().owner_input).toEqual(makeOwnerInput());
++    expect(c?.inputs.owner_input).toEqual(makeOwnerInput());
++    expect(c?.inputs.input_stamp).toBe(STAMP_T1);
++  }, SLOW);
++  it('O3 the lawfully-existing answer is carried as its word', async () => {
++    use({ ...HOUSE, owner: { ...HOUSE.owner, lawfully_existing_status: 'no' } });
++    await computeLot(REF);
++    expect(handed().owner_input).toEqual(makeOwnerInput({ lawfully_existing_status: 'no' }));
++  }, SLOW);
++  it('O4 switch off: null and nothing is read', async () => {
++    h.live.on = false;
++    use(HOUSE);
++    expect(await computeLot(REF)).toBeNull();
++    expect(poolQuery).not.toHaveBeenCalled();
++    expect(h.core.calls).toHaveLength(0);
++  });
++});
++
++describe('O5 the real core on the planted lot', () => {
++  it('with a house entry the rows hold the six Part R area-row pairs; without one, 443 rows and none of them', async () => {
++    const pairs = partR();
++    expect(pairs).toHaveLength(6);
++    use(NONE);
++    const bare = await computeLot(REF);
++    expect(bare?.rows).toHaveLength(443);
++    const has = (rows: Array<{ building_type: string; field_id: string }>, [bt, f]: [string, string]): boolean => rows.some((r) => r.building_type === bt && r.field_id === f);
++    for (const p of pairs) expect(has(bare?.rows ?? [], p), p.join('/')).toBe(false);
++    use(HOUSE);
++    const planted = await computeLot(REF);
++    for (const p of pairs) expect(has(planted?.rows ?? [], p), p.join('/')).toBe(true);
++  }, SLOW);
++});
++
++describe('O6 and O7 fail closed', () => {
++  it('O6 an unknown owner key throws a message naming the key and no row content; the throw propagates', async () => {
++    use({ ...HOUSE, owner: { ...HOUSE.owner, wall_distance_m: '3.21' } });
++    const err = await computeLot(REF).then(() => null, (e: unknown) => e as Error);
++    expect(err).toBeInstanceOf(Error);
++    expect(err?.message).toContain('wall_distance_m');
++    expect(err?.message).not.toContain('3.21');
++    expect(err?.message).not.toContain('72.68');
++    expect(h.core.calls).toHaveLength(0);
++  }, SLOW);
++  it('O7 with owner_input set, a renovation number with no trace (a nonzero census count) makes computeLot throw', async () => {
++    h.core.census = 1;
++    use(HOUSE);
++    await expect(computeLot(REF)).rejects.toThrow(/numbers_without_trace/);
++  }, SLOW);
++  it('O7 a planted flags_missing does not refuse a lot with owner_input (WARN in the descriptor; not in the close)', async () => {
++    h.core.flagsMissing = 2;
++    use(HOUSE);
++    await expect(computeLot(REF)).resolves.not.toBeNull();
++  }, SLOW);
++  it('O7 a lot with no entry is unchanged by the census close (the batch census is the step\'s own)', async () => {
++    h.core.census = 1;
++    use(NONE);
++    await expect(computeLot(REF)).resolves.not.toBeNull();
++  }, SLOW);
++});
++
++describe('O8 the record of a house entry', () => {
++  it('the planted lot\'s record rows differ from the unplanted run only by the input_stamp column', async () => {
++    use(NONE);
++    const bare = await computeLot(REF);
++    use(HOUSE);
++    const planted = await computeLot(REF);
++    const a = buildPendingRecord(bare!);
++    const b = buildPendingRecord(planted!);
++    expect(a).not.toBeNull();
++    expect(b?.options.map((o) => o.input_stamp)).toEqual(b?.options.map(() => STAMP_T1));
++    const strip = (o: Json): Json => { const { input_stamp: _s, ...rest } = o; return rest; };
++    expect(b?.options.map(strip)).toEqual(a?.options.map(strip));
++  }, SLOW);
++});
+diff --git a/src/tests/report-compute-phases.logic.test.ts b/src/tests/report-compute-phases.logic.test.ts
+index 1e6f93ce97284a4e537a07eb0acfc6b2beb4d4b7..449085036b5d321b3b7a74d87ec194ded4dd332e 100644
+--- a/src/tests/report-compute-phases.logic.test.ts
++++ b/src/tests/report-compute-phases.logic.test.ts
+@@ -78,6 +78,9 @@ const use = (batch: Json[], stored: PendingOption[] = []): void => {
+     const nb = neighboursPoolAnswer(text, params);
+     if (nb) return nb;
+     if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-12-04T12:00:00.000Z', input_stamp: null }] };
++    // task-97 (MB-42), dated 2026-12-09: computeLot also reads the lot-size read (readLotSizeRead) inside read_ms; no entry, so the City area stands.
++    // Prior script: without this line.
++    if (/LEFT JOIN parcel_user_inputs u/.test(text)) return { rows: [{ parcel_pk: ROW.id, city_sqm: String(ROW.parcel.lot_size_sqm), city_source: null, entry_id: null, value_sqm: null, entered_at: null }] };
+     if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) return { rows: stored };
+     if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: [parcelRow(ROW)] };
+     if (/FROM bylaw_resolution_units/.test(text)) return { rows: RAW.bylaw_resolution_units };
+diff --git a/src/tests/report-record.infra.test.ts b/src/tests/report-record.infra.test.ts
+index 05cd7776e667ed1290cd33a6181cec591a5f37a7..5f61200baa52a71b62b7c0c965eeb76a0ad8eb0d 100644
+--- a/src/tests/report-record.infra.test.ts
++++ b/src/tests/report-record.infra.test.ts
+@@ -50,7 +50,7 @@ import { RECORD_SHAPE_SHA, type LotStamp, type StoredRow } from '@/lib/report-pr
+ import type { RecordRow } from '@/lib/report-projection/read-stored';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+ import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
+-import { makeLotStamp, makeRecordEntry, makeReportRecordRow, makeStoredParcelRow, makeStoredScenarioRow, neighboursPoolAnswer } from './factories';
++import { makeLotStamp, makeRecordEntry, makeRecordInputs, makeReportRecordRow, makeStoredParcelRow, makeStoredScenarioRow, neighboursPoolAnswer } from './factories';
+ 
+ type Json = Record<string, unknown>;
+ const ROOT = path.resolve(__dirname, '..', '..');
+@@ -100,7 +100,7 @@ const COMPUTED = (o: Partial<ComputedLot> = {}): ComputedLot => ({
+   rows: [coreRow('detached_house', 'permitted', 'permitted', null), coreRow('detached_house', 'gfa_pitched_m2', 'computed', 248.05),
+     coreRow('detached_houseplex', 'permitted', 'permitted', null), coreRow('detached_houseplex', 'gfa_max_m2', 'computed', 300),
+     coreRow('garden_suite_rear', 'permitted', 'permitted', null)],
+-  inputs: { read_at: READ_AT, input_stamp: null },
++  inputs: makeRecordInputs({ read_at: READ_AT }),
+   ...o,
+ });
+ const upserts = (): unknown[][] => txQuery.mock.calls.filter((c) => /INSERT INTO parcel_report_records/.test(String(c[0])));
+@@ -179,7 +179,7 @@ describe('T stale: a parcel_report_records record with any stamp part older is r
+   it('stale input_stamp (an owner entry made after the record): never served, recomputed, stamped with the new entry', async () => {
+     world.records = CURRENT();
+     world.inputStamp = '2026-11-29T11:00:00.000Z';
+-    vi.mocked(computeLot).mockResolvedValueOnce(COMPUTED({ inputs: { read_at: READ_AT, input_stamp: '2026-11-29T11:00:00.000Z' } }));
++    vi.mocked(computeLot).mockResolvedValueOnce(COMPUTED({ inputs: makeRecordInputs({ read_at: READ_AT, input_stamp: '2026-11-29T11:00:00.000Z' }) }));
+     const o = await readOrComputeLot(REF, { compute: true });
+     expect(o.source).toBe('computed');
+     expect(o.pending?.options[0]?.input_stamp).toBe('2026-11-29T11:00:00.000Z');
+diff --git a/src/tests/report-record.logic.test.ts b/src/tests/report-record.logic.test.ts
+index 06f30fc06939539fb53d3adb92d0e896c95cc66a..1e493b72bf40fb2889d400de176d877f86914c6c 100644
+--- a/src/tests/report-record.logic.test.ts
++++ b/src/tests/report-record.logic.test.ts
+@@ -28,7 +28,7 @@ import { projectStoredPage, recordMoved, RECORD_FIELDS, RECORD_SHAPE_SHA, RECORD
+ import { recordStampsOf, recordStoredRows, type RecordRow } from '@/lib/report-projection/read-stored';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+ import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
+-import { makeLotStamp, makeRecordEntry, makeReportRecordRow, makeStoredScenarioRow } from './factories';
++import { makeLotStamp, makeRecordEntry, makeRecordInputs, makeReportRecordRow, makeStoredScenarioRow } from './factories';
+ 
+ const CUR: RecordCheck['current'] = { settings_sha: 'S-CUR', building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA, input_stamp: null };
+ const STAMP = makeLotStamp(); // table_version T1, evaluator_version E1
+@@ -87,7 +87,7 @@ describe('P2 the pending record (pure)', () => {
+     coreRow('detached_house', 'trace_only_field_x', 'computed', 1), coreRow('detached_houseplex', 'permitted', 'permitted', null),
+     coreRow('detached_houseplex', 'unit_count', 'computed', 4), coreRow('garden_suite_rear', 'permitted', 'permitted', null),
+   ];
+-  const lot = (rows: StoredRow[] = ROWS(), stamp = STAMP): ComputedLot => ({ response: { page: 'v21' }, parcel_pk: 7, stamp, rows, inputs: { read_at: '2026-11-29T12:00:00.000Z', input_stamp: null } });
++  const lot = (rows: StoredRow[] = ROWS(), stamp = STAMP): ComputedLot => ({ response: { page: 'v21' }, parcel_pk: 7, stamp, rows, inputs: makeRecordInputs({ read_at: '2026-11-29T12:00:00.000Z' }) });
+   it('one option per drawn type with a stored entry, in page order; only permitted and the bound fields; the stamp and the compute start', () => {
+     const p = buildPendingRecord(lot());
+     expect(p?.parcel_pk).toBe(7);
+@@ -147,7 +147,7 @@ describe('P4 task-501 A1: readOrComputeLot passes the compute phases on, and onl
+     parcel_pk: 7,
+   });
+   const computed: ComputedLot = {
+-    response: { page: 'v21' }, parcel_pk: 7, stamp: STAMP, rows: [makeStoredScenarioRow()], inputs: { read_at: '2026-12-04T12:00:00.000Z', input_stamp: null }, phases: PHASES,
++    response: { page: 'v21' }, parcel_pk: 7, stamp: STAMP, rows: [makeStoredScenarioRow()], inputs: makeRecordInputs({ read_at: '2026-12-04T12:00:00.000Z' }), phases: PHASES,
+   };
+   it('a computed page: source computed and phases are computeLot\'s own', async () => {
+     live.on = true;
+diff --git a/src/tests/src-sql-ledger.logic.test.ts b/src/tests/src-sql-ledger.logic.test.ts
+index f4496616da42720545e280f5f430294ed4f26b0e..d6ad43f78dc4b90dd14a12b28efdb95a1a77c22e 100644
+--- a/src/tests/src-sql-ledger.logic.test.ts
++++ b/src/tests/src-sql-ledger.logic.test.ts
+@@ -378,7 +378,9 @@ describe('src-sql-ledger — committed ledger (live)', () => {
+     // is recaptured; then it leaves this list (the precedent above).
+     // task-265 / ST.P1 (2026-11-29; pre-approved decision D-92): parcel_report_records (migration 337, written, not applied; the DB job and the operator's typed
+     // GO apply it) is uncatalogued until the witness catalog is recaptured; then it leaves this list (the precedent above). Inserted in sorted place.
+-    expect(r.membership.uncatalogued).toEqual(['mv_monthly_permit_stats', 'parcel_lot_view', 'parcel_report_records', 'user_tracked_lots']);
++    // task-97 / MB-42 (2026-12-09; pre-approved decision D-92): parcel_owner_inputs (migration 342, written, not applied; J6 (task-100) and the operator's
++    // typed GO (task-163) apply it) is read by RECORD_INPUT_SQL and uncatalogued until the witness catalog is recaptured; then it leaves this list. Inserted in sorted place.
++    expect(r.membership.uncatalogued).toEqual(['mv_monthly_permit_stats', 'parcel_lot_view', 'parcel_owner_inputs', 'parcel_report_records', 'user_tracked_lots']);
+   });
+ 
+   it('exit criterion: every SQL-bearing src/ file is classified', async () => {
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts
+index 3136672d8882dc043660281c0c01d9756c6547f7..f1338530aed5a01e9d30e2af22dfeaa152c73c07 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts
+@@ -325,4 +325,5 @@ describe('P7: tags, types, readings, switches, the exact ten ids and the parent
+ 
+ // the parent hash, taken on the parent of the build commit (catalogue rows 0 to 139, switchboard rows 0 to 182, the eight audit entries with the Option 5 why text blanked)
+ // named re-pin (MB-118, task-508): re-taken at commit D (7cdc9f5e9), where the gfa_max_m2 row gains its second revision and the floor switch row formula:unit_count:increment_3 is inserted inside switchboard rows 0 to 182 (was 094b2d0918a1622f2136aa38f1eecae5d5aace28c9adbd928d8295496609bbbc)
+-const PARENT_SHA = '6fc25d7a4f5bebd1293c8a68113d010caeb18f231b072ad603b479f4f452a00a';
++// named re-pin (task-97, route ruling Sonnet-Rule-R97G): re-taken at commit C, where the planned edit of the catalogue row reno_fsi_room_m2 (row 113 of the rows array, inside catalogue rows 0 to 139) moves the hash; no other row, switch or audit entry moves (was 6fc25d7a4f5bebd1293c8a68113d010caeb18f231b072ad603b479f4f452a00a)
++const PARENT_SHA = 'fcfc46416ca16f85858569e6b774dabcd1147ccfdf698b2b5f1f33b05294d3dd';
+diff --git a/src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e4ab78734089bdfbb412806cf4cd9afd2fdd4cc5
+--- /dev/null
++++ b/src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts
+@@ -0,0 +1,463 @@
++// SPEC LINK: docs/specs/01-pipeline/69a_mcbylaw_register.md M-158, M-192, M-196, M-211, M-415 (the runRow seam: the renovation envelope and units rows);
++//            docs/specs/01-pipeline/78_optimal_lot_configuration.md P5.6 (renovation); docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9
++//            (form -> input contract -> McBylaws re-evaluates -> stored, shared results; MF-19 D-5/D-6); McStorage ST-4 (no entry, no renovation row).
++//
++// task-97 (MB-42, INC-6c; joined task-98) · PLAN-97-v4 section 4 T1 (a) to (g) · RED FIRST (Spec 08 08_agents.md:490, RR-0225): the step core sets
++// no owner_input on a batch row, renovation.js has no renovationInputs, building-types.json has no renovation.facts / envelope_rows / units_row,
++// and reno_fsi_room_m2 reads the fact env_fsi_cap_m2, which no caller supplies, so every case below fails until the commit C code lands.
++// Oracle: src/tests/fixtures/layer3/increment-6/examples.json (the approved McProof key, 2026-11-13; unchanged). A real-lot value that differs
++// from the key is a STOP and an oracle ruling, never a fold (PLAN-97-v4 :131, :352).
++// Units source (oracle ruling O97C, lane folder oracle-o97c.txt.last): env_units_max reads the detached_houseplex row units_max, as the key's
++// exporter does (export-lots.mjs:37); F, G and S read the detached_house rows (envelope_rows). Lines labelled derived change no key value.
++// Suite share (oracle ruling O97D, lane folder oracle-o97d.txt.last): reno_suite_max_interior_m2 reads l2(suite_interior_share_pct) from the
++// house_with_secondary_suite class through renovation.cell_reads and one generic reader (renovation.js withCellReads); the key's 0.45 is that cell.
++import { beforeAll, describe, expect, it } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++import { goldenBatch, readJson, req, ROOT } from './golden25-harness';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped CommonJS module surface
++
++const CORE = ['scripts/lib/compute/compute-maxbld', 'scenarios.js'].join('-');
++const DESCRIPTOR = ['scripts/compute-maxbld', 'scenarios.descriptor.json'].join('-');
++const FIX = readJson('src/tests/fixtures/layer3/increment-6/examples.json');
++const EXAMPLES = FIX.examples as Json[];
++const EDGES = FIX.edge_cases_n6 as Json[];
++const BT = readJson('scripts/seeds/bylaw/building-types.json');
++const CAT = readJson('scripts/seeds/bylaw/layer3-catalogue.json');
++const LV = readJson('scripts/seeds/logic_variables.json');
++const SHARE = 'compute_maxbld_scenarios_reno_basement_livable_share';
++/** One golden lot through the step takes about 3 s (measured 2026-12-09); each case runs a few lots, so each carries this timeout. */
++const SLOW = 240_000;
++const RELIEF = 'compute_maxbld_scenarios_relief_frontage_max_m';
++
++/** Key field -> (renovation type, catalogue row) (derived from renovation.js and the catalogue rows; PLAN-97-v4 T1 (a)). */
++const MAP: Record<string, Record<string, [string, string]>> = {
++  RA: {
++    addition_gfa: ['renovation_addition', 'reno_addition_gfa_m2'], total_after: ['renovation_addition', 'reno_total_after_m2'],
++    up_gfa: ['renovation_addition', 'reno_up_gfa_m2'], back_gfa: ['renovation_addition', 'reno_back_gfa_m2'],
++    back_footprint: ['renovation_addition', 'reno_back_footprint_m2'], back_storeys: ['renovation_addition', 'reno_back_storeys'],
++    up_plate: ['renovation_addition', 'reno_up_plate_m2'], fsi_room: ['renovation_addition', 'reno_fsi_room_m2'],
++    envelope_room: ['renovation_addition', 'reno_envelope_room_m2'],
++  },
++  RE: { gain: ['renovation_expand', 'reno_expand_gain_m2'], existing_gfa: ['renovation_expand', 'reno_existing_gfa_m2'] },
++  RI: {
++    floors_above_grade_count: ['renovation_interior', 'reno_floors_above_count'], basement_level_count: ['renovation_interior', 'reno_basement_level_count'],
++    units_raw: ['renovation_interior', 'reno_units_raw'], units: ['renovation_interior', 'reno_units'], units_gain: ['renovation_interior', 'reno_units_gain'],
++    suite_max_interior: ['renovation_interior', 'reno_suite_max_interior_m2'],
++  },
++  RB: { basement_livable_gain: ['renovation_basement_new', 'reno_basement_new_m2'] },
++  RF: { basement_finish_livable_area: ['renovation_basement_finish', 'reno_basement_finish_m2'] },
++  UB: { basement_livable_area: ['renovation_basement_underpinned', 'reno_basement_underpinned_m2'] },
++};
++/** The key rows that read the half-lot flag (10.5.20.40(6) on a semi half): increment 7 input, task-213; not asserted on a half_lot example. */
++const READS_HALF = new Set(['RI.suite_max_interior']);
++const TYPE_OF: Record<string, string> = Object.fromEntries((BT.renovation.rows as string[]).map((k, i) => [k, (BT.renovation.ids as string[])[i] as string]));
++const RENOVATION_TYPES = BT.renovation.ids as string[];
++
++let S: Json;
++let RV: Json;
++let ROWS: Json;
++let CONFIG: Json;
++let BATCH: { rows: Json[]; raw: Json };
++const CASE_ID = new Map<string, number>();
++
++/** The validated ctx.config: every declared variable at its seed default (the runtime-loader form). */
++function seedConfig(): Json {
++  const D = readJson(DESCRIPTOR);
++  const out: Json = {};
++  for (const d of D.config.logic_variables as Json[]) out[d.name] = LV[d.name].default;
++  return out;
++}
++
++/** The owner entry as readRecordInputs maps it: absent keys stay absent (an unanswered field), never null. */
++function ownerOf(owner: Json): Json {
++  const out: Json = {};
++  for (const [k, v] of Object.entries(owner)) if (v !== null && v !== undefined) out[k] = v;
++  return out;
++}
++
++/** One materializeRows run over the named golden lots, each batch row patched (owner_input, entered_lot_area_m2, parcel fields). */
++const RUNS = new Map<string, Json[]>();
++function runLots(plants: Record<number, Json>, config: Json = CONFIG): Json[] {
++  const memo = JSON.stringify([plants, config === CONFIG ? null : config]);
++  if (!RUNS.has(memo)) RUNS.set(memo, runLotsOnce(plants, config));
++  return RUNS.get(memo) as Json[];
++}
++function runLotsOnce(plants: Record<number, Json>, config: Json): Json[] {
++  const rows = BATCH.rows.filter((r) => Object.prototype.hasOwnProperty.call(plants, r.id)).map((r) => {
++    const p = plants[r.id] as Json;
++    const { parcel: parcelPatch, ...rest } = p;
++    return { ...r, ...(parcelPatch ? { parcel: { ...r.parcel, ...parcelPatch } } : {}), ...rest };
++  });
++  const out = S.materializeRows(rows, { config, lookups: BATCH.raw }) as Json;
++  return out.rows.e1 as Json[];
++}
++const pick = (rows: Json[], pid: number, bt: string, f: string): Json | undefined => rows.find((r) => r.parcel_id === pid && r.building_type === bt && r.field_id === f);
++const lotOf = (ex: Json): number => CASE_ID.get(ex.lot) as number;
++const configFor = (ex: Json): Json => {
++  const own = (ex.input?.settings ?? {}) as Json;
++  return 'reno_basement_livable_share' in own ? { ...CONFIG, [SHARE]: own.reno_basement_livable_share } : CONFIG;
++};
++const settingsFor = (ex: Json): Json => ({
++  houseplex_circulation_share: LV.houseplex_circulation_share.default,
++  houseplex_unit_min_net_m2: LV.houseplex_unit_min_net_m2.default,
++  [SHARE]: ((ex.input?.settings ?? {}) as Json).reno_basement_livable_share ?? LV[SHARE].default,
++  compute_maxbld_scenarios_suite_interior_gfa_share: LV.compute_maxbld_scenarios_suite_interior_gfa_share.default,
++  [RELIEF]: LV[RELIEF].default,
++});
++
++/** The key's own 4 dp rounding (renovation.js r4, building-types.json renovation.params.scale_4dp). */
++const r4 = (x: number): number => Math.round(x * BT.renovation.params.scale_4dp) / BT.renovation.params.scale_4dp;
++
++/** One key field against one stored row: a number equal to the key at 4 dp (the key's rounding); a key object by status and reason; the no-FSI-cap text as status unlimited. */
++function expectField(tag: string, want: unknown, row: Json | undefined): void {
++  expect([tag, row === undefined]).toEqual([tag, false]);
++  const r = row as Json;
++  if (typeof want === 'number') {
++    expect([tag, r.status, typeof r.value]).toEqual([tag, 'computed', 'number']);
++    expect(Math.abs(r4(r.value as number) - want) < 1e-9, `${tag}: ${r.value} (4 dp ${r4(r.value as number)}) against the key ${want}`).toBe(true);
++  } else if (want === BT.renovation.words.text.no_fsi_cap) {
++    expect([tag, r.status, r.value ?? null]).toEqual([tag, 'unlimited', null]);
++  } else if (want && typeof want === 'object') {
++    const w = want as Json;
++    expect([tag, r.status, r.reason ?? null, r.value ?? null]).toEqual([tag, w.status, w.reason ?? null, null]);
++  }
++}
++
++/** Every key row of one example against the stored rows of one lot (PLAN-97-v4 T1 (a)). */
++function expectKey(ex: Json, got: (bt: string, f: string) => Json | undefined, typeRows: (bt: string) => Json[]): void {
++  // the key's flags are the key engine's (the fixture lists status and reason; renovationResults on the fixture input is proven equal to it,
++  // increment6-renovation-examples.logic.test.ts)
++  const engine = RV.renovationResults(ex.input, { ...settingsFor(ex), suite_share_of_interior: 0.45 }) as Json;
++  for (const [K, fields] of Object.entries(MAP)) {
++    const want = ex.expect[K] as Json;
++    const bt = TYPE_OF[K] as string;
++    if (want.status !== 'computed') {
++      const mine = typeRows(bt);
++      expect([ex.id, K, mine.length > 0]).toEqual([ex.id, K, true]);
++      for (const r of mine) expect([ex.id, K, r.field_id, r.status, r.reason, r.value ?? null, [...(r.flags ?? [])].sort()]).toEqual([ex.id, K, r.field_id, want.status, want.reason, null, [...(engine[K].flags ?? [])].sort()]);
++      continue;
++    }
++    for (const [f, [type, rowId]] of Object.entries(fields)) {
++      if (ex.input.half_lot === true && READS_HALF.has(`${K}.${f}`)) continue;
++      if (!(f in want)) continue;
++      expectField(`${ex.id} ${K}.${f} (${type}/${rowId})`, want[f], got(type, rowId));
++    }
++  }
++}
++
++beforeAll(() => {
++  S = req(path.join(ROOT, CORE)) as Json;
++  RV = req(path.join(ROOT, 'scripts/lib/compute/maxbld/renovation.js')) as Json;
++  ROWS = req(path.join(ROOT, 'scripts/lib/compute/maxbld/rows.js')) as Json;
++  CONFIG = seedConfig();
++  BATCH = goldenBatch();
++  const expected = fs.readFileSync(path.join(ROOT, 'src/tests/fixtures/layer3/golden-25/expected.jsonl'), 'utf8')
++    .split('\n').filter((l) => l.trim() !== '').map((l) => JSON.parse(l) as Json);
++  for (const e of expected) CASE_ID.set(String(e.case), e.parcel_id as number);
++}, SLOW);
++
++describe('T1 (a): the approved key through the step, owner_input planted on each real golden lot', () => {
++  it('every example sits on a golden lot, and every computed example has its houseplex units_max row computed with the key number (ruling O97C condition)', () => {
++    for (const ex of EXAMPLES) {
++      expect([ex.id, CASE_ID.has(ex.lot)]).toEqual([ex.id, true]);
++      if (typeof ex.input.units_max !== 'number') continue;
++      const rows = runLots({ [lotOf(ex)]: {} });
++      const u = pick(rows, lotOf(ex), BT.renovation.units_row?.type, BT.renovation.units_row?.field);
++      expect([ex.id, u?.status, u?.value]).toEqual([ex.id, 'computed', ex.input.units_max]);
++    }
++  }, SLOW);
++
++  it.each(EXAMPLES.map((e) => [e.id, e] as [string, Json]))('%s: every reno_* row equals the key at 4 dp; every refused row carries the key status, reason and flags', (_id, ex) => {
++    const pid = lotOf(ex);
++    const rows = runLots({ [pid]: { owner_input: ownerOf(ex.input.owner) } }, configFor(ex));
++    expectKey(ex, (bt, f) => pick(rows, pid, bt, f), (bt) => rows.filter((r) => r.parcel_id === pid && r.building_type === bt));
++  }, SLOW);
++
++  it('the envelope the step stores equals the key envelope on every real lot (F, G, S; a real-lot key cap equals G)', () => {
++    for (const ex of EXAMPLES) {
++      const pid = lotOf(ex);
++      const rows = runLots({ [pid]: {} });
++      const env = ex.input.envelope as Json;
++      for (const [k, field] of Object.entries(BT.renovation.envelope_rows as Json)) {
++        const r = pick(rows, pid, BT.renovation.envelope_by_half_lot.false, field as string) as Json;
++        expect(Math.abs((r.value as number) - (env[k] as number)) < 5e-5, `${ex.id} ${k}`).toBe(true);
++      }
++      if (typeof env.fsi_cap_m2 === 'number') expect(Math.abs((env.fsi_cap_m2 as number) - (env.G_m2 as number)) < 5e-5, `${ex.id} cap`).toBe(true);
++    }
++  }, SLOW);
++
++  it('RB, RF and UB units: the engine on the step-sourced input (envelope_rows and units_row) equals the key on every computed example', () => {
++    for (const ex of EXAMPLES.filter((e) => typeof e.input.units_max === 'number')) {
++      const pid = lotOf(ex);
++      const rows = runLots({ [pid]: {} });
++      const envelope: Json = { status: 'computed' };
++      for (const [k, field] of Object.entries(BT.renovation.envelope_rows as Json)) envelope[k] = (pick(rows, pid, BT.renovation.envelope_by_half_lot.false, field as string) as Json).value;
++      const units = pick(rows, pid, BT.renovation.units_row.type, BT.renovation.units_row.field) as Json;
++      const input = { ...ex.input, envelope: { ...envelope, fsi_cap_m2: ex.input.envelope.fsi_cap_m2 }, units_max: units.value };
++      const facts = RV.renovationInputs(input, settingsFor(ex)) as Json;
++      expect([ex.id, facts.renovation_interior.facts?.[BT.renovation.facts.units_max]]).toEqual([ex.id, ex.input.units_max]);
++      const out = RV.renovationResults(input, { ...settingsFor(ex), suite_share_of_interior: 0.45 }) as Json;
++      for (const K of ['RI', 'RB', 'RF', 'UB']) {
++        if (ex.expect[K].status !== 'computed') continue;
++        expect([ex.id, K, out[K].units]).toEqual([ex.id, K, ex.expect[K].units]);
++      }
++      expect([ex.id, out.RI.units_gain]).toEqual([ex.id, ex.expect.RI.units_gain]);
++    }
++  }, SLOW);
++
++  it('the 47 synthetic edge cases run through runAllRows with renovationInputs facts (an fsi cell of 1 and a lot area equal to the cap, or an unlimited fsi cell when the cap is null)', () => {
++    const seeds = {
++      catalogue: CAT, switchboard: readJson('scripts/seeds/bylaw/switchboard.json'), buildingTypes: BT, logicVariables: LV,
++      vocab: readJson('scripts/seeds/bylaw/vocab.json'), layer2Classes: readJson('scripts/seeds/bylaw/layer2-scope.json').classes,
++      layer2Options: readJson('scripts/seeds/bylaw/layer2-scope.json').options,
++    };
++    for (const ex of EDGES) {
++      const cap = ex.input.envelope.fsi_cap_m2;
++      // the harness supplies the cells directly, suite_interior_share_pct 45 included (150.10.40.40(1)): it does NOT exercise the cross-class
++      // reader (renovation.cell_reads, oracle ruling O97D); the real-lot cases above and the O97D block below do
++      const l2 = {
++        fsi: typeof cap === 'number' ? { s: 'applies', kind: 'number', value: 1, clause: 'harness', reason: null } : { s: 'applies', kind: 'unlimited', value: null, clause: 'harness', reason: null },
++        suite_interior_share_pct: { s: 'applies', kind: 'number', value: 45, clause: 'harness', reason: null },
++      };
++      const per = RV.renovationInputs(ex.input, settingsFor(ex)) as Json;
++      const lvs = { ...LV, [SHARE]: { ...LV[SHARE], value: settingsFor(ex)[SHARE] } };
++      const byType = new Map<string, Json[]>();
++      for (const bt of RENOVATION_TYPES) {
++        const p = per[bt] as Json;
++        let res = ROWS.runAllRows({ seeds: { ...seeds, logicVariables: lvs }, buildingType: bt, l2, geometry: { lot_area_m2: typeof cap === 'number' ? cap : 1000, lot_frontage_m: ex.input.lot.frontage_m }, facts: p.facts ?? {}, flags: {}, perm: {} }) as Json[];
++        if (p.refusal) res = res.map((r) => ({ ...r, status: p.refusal.status, reason: p.refusal.reason, value: null, flags: p.refusal.flags ?? [] }));
++        byType.set(bt, res);
++      }
++      expectKey(ex, (bt, f) => (byType.get(bt) ?? []).find((r) => r.row === f), (bt) => (byType.get(bt) ?? []).map((r) => ({ ...r, field_id: r.row })));
++    }
++  }, SLOW);
++
++  it('derived invariants (labelled derived; no key value moves): expand gain >= addition, and expand gain = max(0, G - existing GFA)', () => {
++    for (const ex of EXAMPLES.filter((e) => e.expect.RA.status === 'computed')) {
++      const pid = lotOf(ex);
++      const rows = runLots({ [pid]: { owner_input: ownerOf(ex.input.owner) } }, configFor(ex));
++      const gain = (pick(rows, pid, 'renovation_expand', 'reno_expand_gain_m2') as Json).value as number;
++      const add = (pick(rows, pid, 'renovation_addition', 'reno_addition_gfa_m2') as Json).value as number;
++      const existing = (pick(rows, pid, 'renovation_expand', 'reno_existing_gfa_m2') as Json).value as number;
++      expect(gain + 5e-5 >= add, ex.id).toBe(true);
++      expect(Math.abs(gain - Math.max(0, (ex.input.envelope.G_m2 as number) - existing)) < 5e-5, ex.id).toBe(true);
++    }
++  }, SLOW);
++});
++
++describe('T1 (a): the suite cell the renovation interior row reads (oracle ruling O97D: renovation.cell_reads, one generic reader)', () => {
++  const CELLS = req(path.join(ROOT, 'scripts/lib/compute/maxbld/layer2-cells.js')) as Json;
++  const reads = (): [string, Json][] => RV.cellReadsOf(BT.renovation, 'renovation_interior') as [string, Json][];
++  const numeric = (): Json[] => EXAMPLES.filter((e) => typeof e.expect.RI?.suite_max_interior === 'number');
++  it('the stored cell the reader gives is 45 pct (150.10.40.40(1)) on every golden lot where the key holds a suite number', () => {
++    expect(reads().length).toBeGreaterThan(0);
++    const lots = new Set(numeric().map((e) => lotOf(e)));
++    expect(lots.size).toBeGreaterThan(0);
++    const own = (BT.rows as Json[]).find((r) => r.id === 'renovation_interior') as Json;
++    for (const pid of lots) {
++      const cells = (BATCH.rows.find((r) => r.id === pid) as Json).cells as Json[];
++      const mine = CELLS.decodeCells(cells, own.class, own.structure).cells as Json;
++      const read = RV.withCellReads(mine, reads(), (cls: string, st: string) => CELLS.decodeCells(cells, cls, st).cells) as Json;
++      for (const [target] of reads()) expect([pid, target, read[target]?.s, read[target]?.kind, read[target]?.value]).toEqual([pid, target, 'applies', 'number', 45]);
++    }
++  }, SLOW);
++  it('a declared cell absent from the declared class is dropped, so the row reads a missing input, never a number', () => {
++    const out = RV.withCellReads({ suite_interior_share_pct: { s: 'applies', kind: 'number', value: 45 } }, reads(), () => ({})) as Json;
++    for (const [target] of reads()) expect(Object.prototype.hasOwnProperty.call(out, target)).toBe(false);
++  }, SLOW);
++  it('plant (must go red without the declaration): with renovation.cell_reads removed, the suite row of L-A0175 is not_evaluated no_candidate', () => {
++    const ex = EXAMPLES.find((e) => e.id === 'L-A0175') as Json;
++    const pid = lotOf(ex);
++    const seedBT = req(path.join(ROOT, 'scripts/seeds/bylaw/building-types.json')) as Json; // the object the step core required
++    const saved = seedBT.renovation.cell_reads;
++    let row: Json | undefined;
++    try {
++      delete seedBT.renovation.cell_reads;
++      row = pick(runLotsOnce({ [pid]: { owner_input: ownerOf(ex.input.owner) } }, CONFIG), pid, 'renovation_interior', 'reno_suite_max_interior_m2');
++    } finally {
++      seedBT.renovation.cell_reads = saved;
++    }
++    expect([row?.status, row?.value ?? null, String(row?.reason).includes('no_candidate')]).toEqual(['not_evaluated', null, true]);
++    const back = pick(runLotsOnce({ [pid]: { owner_input: ownerOf(ex.input.owner) } }, CONFIG), pid, 'renovation_interior', 'reno_suite_max_interior_m2');
++    expectField('L-A0175 suite, declaration restored', ex.expect.RI.suite_max_interior, back);
++  }, SLOW);
++});
++
++describe('T1 (b): each input changes the result, one case per input, on A0175 (task-98)', () => {
++  const base = { footprint_m2: 72.68, storeys: 2, basement: 'unfinished', empty_lot: false };
++  const pidA = (): number => CASE_ID.get('A0175_26NY') as number;
++  const on = (owner: Json | null, extra: Json = {}): Json[] => runLots({ [pidA()]: { ...(owner ? { owner_input: owner } : {}), ...extra } });
++  const v = (rows: Json[], bt: string, f: string): Json => pick(rows, pidA(), bt, f) as Json;
++
++  it('footprint 72.68 -> 80 moves reno_existing_gfa_m2', () => {
++    expect(v(on(base), 'renovation_expand', 'reno_existing_gfa_m2').value).not.toBe(v(on({ ...base, footprint_m2: 80 }), 'renovation_expand', 'reno_existing_gfa_m2').value);
++  }, SLOW);
++  it('storeys 2 -> 1.5 moves reno_existing_gfa_m2', () => {
++    expect(v(on(base), 'renovation_expand', 'reno_existing_gfa_m2').value).not.toBe(v(on({ ...base, storeys: 1.5 }), 'renovation_expand', 'reno_existing_gfa_m2').value);
++  }, SLOW);
++  it('basement unfinished -> none turns renovation_basement_new computed and renovation_basement_finish not_applicable', () => {
++    const before = on(base);
++    const after = on({ ...base, basement: 'none' });
++    expect(v(before, 'renovation_basement_new', 'reno_basement_new_m2').status).toBe('not_applicable');
++    expect(v(after, 'renovation_basement_new', 'reno_basement_new_m2').status).toBe('computed');
++    expect(v(before, 'renovation_basement_finish', 'reno_basement_finish_m2').status).toBe('computed');
++    expect(v(after, 'renovation_basement_finish', 'reno_basement_finish_m2').status).toBe('not_applicable');
++  }, SLOW);
++  it('empty_lot yes with a footprint planted gives not_applicable vacant_lot on all six types (vacant is read first)', () => {
++    const rows = on({ ...base, empty_lot: true }).filter((r) => RENOVATION_TYPES.includes(r.building_type));
++    expect(new Set(rows.map((r) => r.building_type)).size).toBe(6);
++    for (const r of rows) expect([r.building_type, r.field_id, r.status, r.reason]).toEqual([r.building_type, r.field_id, 'not_applicable', BT.renovation.words.reason.vacant_lot]);
++  }, SLOW);
++  it('derived: lawfully_existing_status no with footprint 110 (above F 98.77, frontage 7.61) moves reno_up_plate_m2 from 110 to 98.77; unanswered keeps 110 (relief, R+25)', () => {
++    const unanswered = v(on({ ...base, footprint_m2: 110 }), 'renovation_addition', 'reno_up_plate_m2');
++    const no = v(on({ ...base, footprint_m2: 110, lawfully_existing_status: 'no' }), 'renovation_addition', 'reno_up_plate_m2');
++    expect(Math.abs((unanswered.value as number) - 110) < 5e-5).toBe(true);
++    expect(Math.abs((no.value as number) - 98.77) < 5e-5).toBe(true);
++    const engine = RV.renovationResults({ owner: { ...base, footprint_m2: 110 }, envelope: { F_m2: 98.77, G_m2: 153.252, S_storeys: 4, status: 'computed' }, lot: { frontage_m: 7.61, zone_class: 'R' }, units_max: 4 }, settingsFor({})) as Json;
++    expect(engine.disclosures).toContain(BT.renovation.words.disclosure.relief_71_1_precondition_taken_as_holding);
++  }, SLOW);
++  it('derived boundary pair: a frontage equal to the relief setting gets relief, one step over gets none (the value read from the settings seed)', () => {
++    const at = LV[RELIEF].default as number;
++    const input = (fr: number): Json => ({ owner: { ...base, footprint_m2: 110 }, envelope: { F_m2: 98.77, G_m2: 153.252, S_storeys: 4, status: 'computed' }, lot: { frontage_m: fr, zone_class: 'R' }, units_max: 4 });
++    const relief = BT.renovation.facts.relief as string;
++    expect((RV.renovationInputs(input(at), settingsFor({})) as Json).renovation_addition.facts[relief]).toBe(1);
++    expect((RV.renovationInputs(input(at + 0.01), settingsFor({})) as Json).renovation_addition.facts[relief]).toBe(0);
++  }, SLOW);
++  it('an entered lot area moves gfa_max_m2 on detached_house where FSI binds', () => {
++    const city = v(on(null), 'detached_house', 'gfa_max_m2');
++    const area = (BATCH.rows.find((r) => r.id === pidA()) as Json).parcel.lot_size_sqm as number;
++    const entered = v(on(null, { entered_lot_area_m2: area + 40 }), 'detached_house', 'gfa_max_m2');
++    expect(city.status).toBe('computed');
++    expect(entered.status).toBe('computed');
++    expect(entered.value).toBeGreaterThan(city.value as number);
++  }, SLOW);
++  it('a lot with a null City area and an entry: every renovation row carries the house-row refusal of gfa_max_m2, value null', () => {
++    const rows = on(base, { parcel: { lot_size_sqm: null } });
++    const gfa = v(rows, 'detached_house', 'gfa_max_m2');
++    expect(gfa.status).not.toBe('computed');
++    const reno = rows.filter((r) => RENOVATION_TYPES.includes(r.building_type));
++    expect(reno.length).toBeGreaterThan(0);
++    for (const r of reno) expect([r.building_type, r.field_id, r.status, r.reason, r.value]).toEqual([r.building_type, r.field_id, 'not_evaluated', `${BT.renovation.words.reason.house_row_prefix}${gfa.reason ?? gfa.status}`, null]);
++  }, SLOW);
++});
++
++describe('T1 (c): only that lot moves (whole rows deep-compared, every column)', () => {
++  const A = (): number => CASE_ID.get('A0175_26NY') as number;
++  const B = (): number => CASE_ID.get('A0289_26TEY') as number;
++  const key = (r: Json): string => `${r.parcel_id}|${r.building_type}|${r.field_id}`;
++  it('(c1) a house entry: the other lot and the planted lot non-renovation rows deep-equal a run with no entry; renovation rows only on the planted lot', () => {
++    const none = runLots({ [A()]: {}, [B()]: {} });
++    const planted = runLots({ [A()]: { owner_input: { footprint_m2: 72.68, storeys: 2, basement: 'unfinished' } }, [B()]: {} });
++    const plain = planted.filter((r) => !RENOVATION_TYPES.includes(r.building_type));
++    expect(plain).toEqual(none);
++    const reno = planted.filter((r) => RENOVATION_TYPES.includes(r.building_type));
++    expect(reno.length).toBeGreaterThan(0);
++    expect(new Set(reno.map((r) => r.parcel_id))).toEqual(new Set([A()]));
++  }, SLOW);
++  it('(c2) a lot-size entry: gfa_max_m2 of the planted lot moves, no renovation row exists (ST-4), the other lot deep-equals a run with no entry', () => {
++    const none = runLots({ [A()]: {}, [B()]: {} });
++    const area = (BATCH.rows.find((r) => r.id === A()) as Json).parcel.lot_size_sqm as number;
++    const planted = runLots({ [A()]: { entered_lot_area_m2: area + 40 }, [B()]: {} });
++    expect(planted.filter((r) => RENOVATION_TYPES.includes(r.building_type))).toEqual([]);
++    expect(planted.filter((r) => r.parcel_id === B())).toEqual(none.filter((r) => r.parcel_id === B()));
++    const g = (rows: Json[]): Json => rows.find((r) => key(r) === `${A()}|detached_house|gfa_max_m2`) as Json;
++    expect(g(planted).value).not.toBe(g(none).value);
++  }, SLOW);
++});
++
++describe('T1 (d): the no-FSI-cap proof (H-A0097)', () => {
++  it('reno_fsi_room_m2 stores status unlimited with value null, and reno_addition_gfa_m2 equals the key', () => {
++    const ex = EXAMPLES.find((e) => e.id === 'H-A0097-1') as Json;
++    const pid = lotOf(ex);
++    const rows = runLots({ [pid]: { owner_input: ownerOf(ex.input.owner) } });
++    const room = pick(rows, pid, 'renovation_addition', 'reno_fsi_room_m2') as Json;
++    expect([room.status, room.value ?? null]).toEqual(['unlimited', null]);
++    expectField('H-A0097-1 addition', ex.expect.RA.addition_gfa, pick(rows, pid, 'renovation_addition', 'reno_addition_gfa_m2'));
++  }, SLOW);
++});
++
++describe('T1 (e): data locks', () => {
++  const R = (): Json => BT.renovation;
++  const factIds = (): Set<string> => new Set((CAT.facts as Json[]).map((f) => f.id as string));
++  const renoRows = (): Json[] => (CAT.rows as Json[]).filter((r) => [].concat(r.building_type).some((b: string) => RENOVATION_TYPES.includes(b)));
++  it('every renovation.facts value is a declared catalogue fact, and every fact a renovation row reads from request.owner_input or the M-415 seam is in the map', () => {
++    const values = new Set(Object.values(R().facts as Json) as string[]);
++    for (const v of values) expect([v, factIds().has(v)]).toEqual([v, true]);
++    for (const f of CAT.facts as Json[]) {
++      const src = String(f.source);
++      if (src.startsWith('request.owner_input') || src.includes('M-415 seam')) expect([f.id, values.has(f.id)]).toEqual([f.id, true]);
++    }
++    expect(factIds().has('env_fsi_cap_m2')).toBe(false);
++  }, SLOW);
++  it('the renovation types follow detached_house and detached_houseplex in building-types.json rows (their rows are read first)', () => {
++    const ids = (BT.rows as Json[]).map((r) => r.id as string);
++    for (const t of RENOVATION_TYPES) {
++      expect(ids.indexOf(t)).toBeGreaterThan(ids.indexOf(R().envelope_by_half_lot.false));
++      expect(ids.indexOf(t)).toBeGreaterThan(ids.indexOf(R().units_row.type));
++    }
++  }, SLOW);
++  it('envelope_rows has exactly F_m2, G_m2 and S_storeys, each a field of the detached_house rows; units_row names the detached_houseplex units_max (ruling O97C)', () => {
++    expect(Object.keys(R().envelope_rows).sort()).toEqual(['F_m2', 'G_m2', 'S_storeys']);
++    const fieldsOf = (bt: string): Set<string> => new Set((CAT.rows as Json[]).filter((r) => [].concat(r.building_type).includes(bt as never)).map((r) => r.id as string));
++    for (const f of Object.values(R().envelope_rows) as string[]) expect([f, fieldsOf('detached_house').has(f)]).toEqual([f, true]);
++    expect(R().units_row).toEqual({ type: 'detached_houseplex', field: 'units_max' });
++    expect(fieldsOf('detached_houseplex').has('units_max')).toBe(true);
++    expect(String((CAT.facts as Json[]).find((f) => f.id === R().facts.units_max)?.source)).toContain('detached_houseplex row units_max');
++  }, SLOW);
++  it('every renovation.facts key is a name renovationInputs produces (the facts map is keyed by input name; replaces the dropped ids-order lock, ruling O97D point 4)', () => {
++    const per = RV.renovationInputs({ owner: { footprint_m2: 72.68, storeys: 2, basement: 'unfinished' }, envelope: { F_m2: 98.77, G_m2: 153.252, S_storeys: 4, status: 'computed' }, lot: { frontage_m: 7.61, zone_class: 'R' }, units_max: 4 }, settingsFor({})) as Json;
++    expect(Object.keys(per.renovation_addition.facts as Json).sort()).toEqual((Object.values(R().facts) as string[]).sort());
++  }, SLOW);
++  it('cell_reads (oracle ruling O97D): each entry is exactly {class, structure}, names a class of a building-types row, and its target is read as l2(<target>) by a catalogue row of a renovation type', () => {
++    const entries = Object.entries(R().cell_reads as Json);
++    expect(entries.length).toBeGreaterThan(0);
++    const classes = new Set((BT.rows as Json[]).map((r) => r.class as string));
++    for (const [target, decl] of entries) {
++      expect([target, Object.keys(decl as Json).sort()]).toEqual([target, ['class', 'structure']]);
++      expect([target, classes.has((decl as Json).class)]).toEqual([target, true]);
++      expect([target, (BT.rows as Json[]).some((r) => r.class === (decl as Json).class && r.structure === (decl as Json).structure)]).toEqual([target, true]);
++      expect([target, renoRows().some((r) => String(r.expression).includes(`l2(${target})`))]).toEqual([target, true]);
++    }
++  }, SLOW);
++  it('no catalogue row listing a renovation type reads a neighbour fact (named from the neighbour-facts module, not retyped)', () => {
++    const NF = req(path.join(ROOT, 'scripts/lib/compute/maxbld/neighbour-facts.js')) as Json;
++    const names = Object.keys(NF.neighbourFacts({ user: [], neighbours: [], own: null, street: [], zone: [], ring: [] }, 1).facts as Json);
++    expect(names.length).toBeGreaterThan(0);
++    for (const r of renoRows()) for (const n of names) expect([r.id, n, new RegExp(`\\b${n}\\b`).test(String(r.expression))]).toEqual([r.id, n, false]);
++  }, SLOW);
++});
++
++describe('T1 (f): the cost-line area rows (task-79, RR-0944)', () => {
++  it('with owner_input on A0175 the rows hold each (building_type, field_id) pair of the Part R lines of SCENARIO_COST_LINES; with no owner input none', () => {
++    const PC = req(path.join(ROOT, 'scripts/lib/parcel-cost.js')) as Json;
++    const partR = (PC.SCENARIO_COST_LINES as Json[]).filter((l) => RENOVATION_TYPES.includes(l.buildingType));
++    expect(partR.length).toBe(6);
++    const pid = CASE_ID.get('A0175_26NY') as number;
++    const planted = runLots({ [pid]: { owner_input: { footprint_m2: 72.68, storeys: 2, basement: 'unfinished' } } });
++    const none = runLots({ [pid]: {} });
++    for (const l of partR) {
++      expect([l.id, pick(planted, pid, l.buildingType, l.fieldId) !== undefined]).toEqual([l.id, true]);
++      expect([l.id, pick(none, pid, l.buildingType, l.fieldId) !== undefined]).toEqual([l.id, false]);
++    }
++  }, SLOW);
++});
++
++describe('T1 (g): a renovation switch off is kept under the refusal override', () => {
++  it('renovation_basement_new switched off reads switched_off:<id> with the planted entry, and the refusal does not replace it', () => {
++    const SW = readJson('scripts/seeds/bylaw/switchboard.json');
++    const id = 'building_type:renovation_basement_new';
++    for (const r of SW.rows as Json[]) if (r.id === id) r.state = 'off';
++    const seeds = {
++      catalogue: CAT, switchboard: SW, buildingTypes: BT, logicVariables: LV, vocab: readJson('scripts/seeds/bylaw/vocab.json'),
++      layer2Classes: readJson('scripts/seeds/bylaw/layer2-scope.json').classes, layer2Options: readJson('scripts/seeds/bylaw/layer2-scope.json').options,
++    };
++    const owner = { footprint_m2: 72.68, storeys: 2, basement: 'unfinished' };
++    const per = RV.renovationInputs({ owner, envelope: { F_m2: 98.77, G_m2: 153.252, S_storeys: 4, status: 'computed' }, lot: { frontage_m: 7.61, zone_class: 'R' }, units_max: 4 }, settingsFor({})) as Json;
++    expect(per.renovation_basement_new.refusal?.status).toBe('not_applicable');
++    const rows = S.buildParcelRows({ parcel_id: 1, owner_input: owner, buildingType: 'renovation_basement_new', refusal: per.renovation_basement_new.refusal, facts: {}, geometry: {}, l2: {} }, seeds, {}) as Json[];
++    expect(rows.length).toBeGreaterThan(0);
++    for (const r of rows) expect([r.field_id, r.status, r.reason]).toEqual([r.field_id, 'not_evaluated', `switched_off:${id}`]);
++  }, SLOW);
++});
+diff --git a/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts b/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts
+index 5819efa931523824566b3d9796d5f8b1c9897f59..7fc26f9a894b049a7537a837d5ccd7b63f5fd436 100644
+--- a/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts
++++ b/src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts
+@@ -46,7 +46,8 @@ const PINNED_SHA: Record<string, string> = {
+   // re-pinned 2026-12-04 (MB-118 (task-508, RR-0758, named re-pin), hash fields only): the increment 3 floor revision of gfa_max_m2 and the houseplex_min_units setting; was catalogue: 'a22ca41e65a1fbb28d79dff30be3a936bfc98adb32ebb71ec99ea3805f4c73f3'
+   // re-pinned 2026-12-06 (MB-117 (task-130, RR-0708, named re-pin), hash fields only): the four increment-6 suite rows on house_with_secondary_suite, the key fitted_family.headline_pairing (RR-0799, RR-0804) and the updated fitted_family.pitched.$comment sentence; was catalogue: 'c4d8cd8a9e04c28325108349c6b5443e800f41dd4505c73194c14a6369192159'
+   // re-pinned 2026-12-07 (MB-120 (task-188, RR-0696, RR-0697, named re-pin), hash fields only): the two CoA facts coa_factor_u and coa_unfitted_m2 with their per-type map (by_type) and the eight increment-6 CoA rows (five on the three principal types, three on the three garden-suite types); was catalogue: '6eecc98e2be8946c1d90e06d9663555bb47c3de7ea50dd9d6ef244d73e8c1d76'
+-  catalogue: '8e9734ee6ebe4d47ed4d82b82d1a6c35f6829ec15f4835a90dd6b7580a480b86', // re-pinned 2026-11-16 (MB-27 increment 6, hash fields only): 21 renovation rows, 11 facts, 3 settings entries (the relief setting citation corrected, PANEL-71-3-4); // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 8d8bd376…
++  // re-pinned 2026-12-09 (MB-42 (task-97, PLAN-97-v4 sections 2.5 and 4, named re-pin; oracle ruling O97C), hash fields only): reno_fsi_room_m2 reads l2(fsi) x lot_area_m2, the fact env_fsi_cap_m2 removed, the env_units_max source text names the detached_houseplex row; was catalogue: '8e9734ee6ebe4d47ed4d82b82d1a6c35f6829ec15f4835a90dd6b7580a480b86'
++  catalogue: '6c7cd5952882e7afa7fe4cf42c51861454f42a8843af90b721025be81740d1eb', // re-pinned 2026-11-16 (MB-27 increment 6, hash fields only): 21 renovation rows, 11 facts, 3 settings entries (the relief setting citation corrected, PANEL-71-3-4); // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 8d8bd376…
+   // re-pinned 2026-11-04 (MB-27 switchboard confidence, operator Q-CONF a 'Q CONF a' and 'RP-10 approved, switchboard pin approved, shape low yes'): schema switchboard-v2; every reading row gained confidence and evidence; the seven increment-2 register readings C1-C7 joined as reading rows (M-481).
+   // re-pinned 2026-11-04 (MB-27 increment-2 rows, operator RP-K "pre approved ..." (inc2/open-questions.md:543), version and hash fields only): 39 formula switches (37 rows, 2 revisions; M-378, M-476), four off by "Q-default a".
+   // re-pinned 2026-11-06 (MB-27 the switch-on, operator RP-SW "all recommended" (D-9) and RP-SW2 "a", version and hash fields only): the four Q-DEFAULT switches off -> on, their reason text; was 4aa44e44
+@@ -70,7 +71,8 @@ const PINNED_SHA: Record<string, string> = {
+   // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-4, hash fields only; operator P1 b, item 6 reading 2, M-198(2)): the corner branch of addon_suite_width_m reads max(the stored floor; (front + the house street-side yard) / 2; the house street-side yard), and the refuse word suite_corner_street_side_open (no longer used) leaves, and the buildable_width_m increment 5 revision (narrow lot, own switch) is added; was catalogue: 'ed1280f973cfe0c349931c39965e4af1fd03457e74594ffc70acae284035c100'
+   // re-pinned 2026-12-03 (MB-115 (task-494, RR-0708, RR-0716, named re-pin), hash fields only): split.outputs.emit and split.outputs.at_choice (the eight outputs read at the chosen candidate), total_row on each path; was buildingTypes: '1e7434329847f89e8c4e6cb7d96fb0fbf885d9a9fbddec8819ba619b2e2b091a'
+   // re-pinned 2026-12-06 (MB-119 (task-507, RR-0844, named re-pin), hash fields only): the scenario_census declaration (the five counters, the two tallies, the check id, the cap setting, the outcome words, the six types); was buildingTypes: 'dc491b0d2cc9f7b66fa44d6c63b91f2c35f653a2e430b76c061706e0da153b83'
+-  buildingTypes: 'd25cb4d6d9988cc2c89e71919a00d278f4d17d94eb8d0ed73d74a1612caf5044', // re-pinned 2026-11-16 (MB-27 increment 6 Part B, hash fields only): six renovation types, the renovation block, the split declaration kinds/path_a/crossing/binding_ids keys (MB-67 exception closed); was f0656a71…; // re-pinned 2026-11-16 (MB-27 increment 6, Layer 2 part, hash fields only): the gain.reasons entry 150.10.40.40(1) (suite_share_not_read); // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 81f9715f…
++  // re-pinned 2026-12-09 (MB-42 (task-97, PLAN-97-v4 sections 2.4 and 2.6, named re-pin; oracle rulings O97C and O97D), hash fields only): the renovation block gains envelope_rows, units_row, cell_reads, facts and words.switch_state; was buildingTypes: 'd25cb4d6d9988cc2c89e71919a00d278f4d17d94eb8d0ed73d74a1612caf5044'
++  buildingTypes: '8bcfdbd4364b79296eb9a7e23767c7337e4277556941972c002b6a2aba84f82a', // re-pinned 2026-11-16 (MB-27 increment 6 Part B, hash fields only): six renovation types, the renovation block, the split declaration kinds/path_a/crossing/binding_ids keys (MB-67 exception closed); was f0656a71…; // re-pinned 2026-11-16 (MB-27 increment 6, Layer 2 part, hash fields only): the gain.reasons entry 150.10.40.40(1) (suite_share_not_read); // re-pinned 2026-11-13 (MB-27 increment 5 Part B, lane B5B-6, hash fields only; D-65, Q6 a): the refined pitched-B ceiling crossing, four rafter-span candidate rows, the pitched-B house-first row and its allocation (catalogue, switchboard, building-types split); was 81f9715f…
+ };
+ const ROW_IDS = [
+   'permitted',
+diff --git a/supabase/tests/rls_class_b.test.sql b/supabase/tests/rls_class_b.test.sql
+index f534b847e5784890c61b7edebb2f6185624ecd04..b8924533f16a15924ec30e83d0108e6fab06fe80 100644
+--- a/supabase/tests/rls_class_b.test.sql
++++ b/supabase/tests/rls_class_b.test.sql
+@@ -6,7 +6,7 @@
+ 
+ begin;
+ create extension if not exists pgtap with schema extensions;
+-select plan(10);
++select plan(12);
+ 
+ -- ── §11 guard: every public table has RLS enabled ─────────────────────────
+ -- Definitional, not enumerated: any future table that lands without
+@@ -51,6 +51,12 @@ grant select on parcel_report_records to authenticated;
+ insert into parcel_report_records (parcel_pk, option_key, layer2_table_version, layer2_evaluator_version, settings_sha, catalogue_sha, switchboard_sha,
+                                    building_types_sha, shape_sha, fields, content_sha)
+   select id, 'detached_house', 'T1', 'E1', 's', 'c', 'w', 'b', 'h', '[]'::jsonb, 'x' from parcels where parcel_id = 'MF51-RLS-A';
++-- MB-42 (task-97, migration 342; Spec 114 §2 dated note 2026-12-09): parcel_owner_inputs is Class B (RLS on, no policy, the anon and authenticated
++-- grants revoked, D-86), as parcel_report_records. The grant below is this suite's own (the parcel_user_inputs form), so the zero-rows read further down
++-- comes from RLS and not from a missing grant; one owner row on the same lot, so the read returns 0 because the table is default-deny and not empty.
++grant select on parcel_owner_inputs to authenticated;
++insert into parcel_owner_inputs (parcel_id, input_key, value_num)
++  select id, 'footprint_m2', 72.68 from parcels where parcel_id = 'MF51-RLS-A';
+ 
+ set local role authenticated;
+ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000aa', true);
+@@ -83,6 +89,11 @@ select results_eq(
+   ARRAY[0::bigint],
+   'negative: authenticated reads zero rows from parcel_report_records (ST.P1, Class B)'
+ );
++select results_eq(
++  $$select count(*) from parcel_owner_inputs$$,
++  ARRAY[0::bigint],
++  'negative: authenticated reads zero rows from parcel_owner_inputs (MB-42, Class B)'
++);
+ reset role;
+ 
+ -- MF-19: parcel_user_inputs carries no policy (Class B: RLS on, zero policies; the server owner connection is the only path).
+@@ -103,5 +114,11 @@ select is_empty(
+   'parcel_report_records has no RLS policy (ST.P1, Class B)'
+ );
+ 
++-- MB-42: parcel_owner_inputs carries no policy (Class B: RLS on, zero policies; the server owner connection is the only path).
++select is_empty(
++  $$select policyname::text from pg_policies where tablename = 'parcel_owner_inputs' and schemaname = 'public'$$,
++  'parcel_owner_inputs has no RLS policy (MB-42, Class B)'
++);
++
+ select * from finish();
+ rollback;
+

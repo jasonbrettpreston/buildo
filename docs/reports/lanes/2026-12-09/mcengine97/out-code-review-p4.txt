@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Size bound: 170000 (RR-1021)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T16:40:13.049Z file_sha256=3a0489e505a711ca29f039c822999211b53c87a51f5edf28d8f80056470cca2f prompt_sha256=9437525374a952b232c97e4772c12b0051bec9c4643287477222be378863ae16
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcengine97/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 10859 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 22506 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 34548 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 46770 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 58810 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 70384 chars, answer 13 chars, 90s
+BUG severity=HIGH — src/lib/parcels/report-compute.ts:143 "const n = Number(out.matched?.[k] ?? 0);" — the close is fail-open: `matched` is declared optional (`matched?: Record<string, unknown>`), so a core that returns no census (or renames the field) yields 0 and the guard never fires, and O7 only passes because the mock fabricates `matched` itself ("return h.core.census > 0 ? { ...out, matched: { ...out.matched, numbers_without_trace: h.core.census } } : out;") rather than proving the real `materializeRows` returns it — when owner_input is set and `out.matched === undefined`, throw; and add a test asserting the real core's own output carries `matched`.
+BUG severity=MED — src/lib/report-projection/read-stored.ts:180 "basement: (t) => t as OwnerInput['basement']," — an unchecked cast: any text (a widened CHECK, a manual row) is typed as the three-word union and handed to the core, unlike `empty_lot` which validates ("if (t === 'yes') return true; ... throw new Error(`read-stored: the owner input ${k} is not yes or no`)"); validate `basement` and `lawfully_existing_status` against their word sets and throw as `empty_lot` does.
+DEFER severity=LOW — src/lib/report-projection/read-stored.ts:200 "const area = r.lot_area_sqm === null || r.lot_area_sqm === undefined ? null : Number(r.lot_area_sqm);" — no finiteness check, so a non-numeric value yields NaN typed as `number` and flows into `effectiveLotSize`/`entered_lot_area_m2`, unlike `numberOf` which fails closed ("if (t === '' || !Number.isFinite(n)) throw new Error(...)"); reuse the same guard for the area.
+DEFER severity=LOW — src/tests/factories.ts:1022 "input_key: 'footprint_m2' | 'storeys' | 'basement' | 'empty_lot' | 'lawfully_existing_status' | string;" — the five literals are absorbed by `string`, so they are dead type members and give no safety at the one plant site that needs a bad key ("['the key wall_distance_m', makeOwnerEntryRow({ parcel_id: a, input_key: 'wall_distance_m', value_num: 3 })]"); drop `| string` and cast at that plant, or name the five keys as a type with a separate `bad key` field.
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts:110 "for (const r of mine) expect([ex.id, K, r.field_id, r.status, r.reason, r.value ?? null, [...(r.flags ?? [])].sort()]).toEqual([ex.id, K, r.field_id, want.status, want.reason, null, [...(engine[K].flags ?? [])].sort()]);" — `want.reason` is not normalized while the sibling helper does normalize ("expect([tag, r.status, r.reason ?? null, r.value ?? null]).toEqual([tag, w.status, w.reason ?? null, null])"), so a fixture refusal without a reason compares undefined against null; use `want.reason ?? null`.
+NIT — src/tests/migration-342-parcel-owner-inputs.infra.test.ts:16 "const upOf = (s: string): string => (s.split(/^--\s*DOWN/m)[0] ?? '')" — `?? ''` is unreachable (String.split always returns at least one element), dead code, and the same pattern repeats in "const headerOf = (s: string): string => s.split(/^BEGIN;/m)[0] ?? '';"; drop the `?? ''` in both.
+NIT — src/tests/factories.ts:1020 "import type { OwnerInput, RecordInputs } from '@/lib/report-projection/read-stored';" — an import added after the module body, unlike the file's other imports at the top, which trips an `import/first` style rule and reads as an afterthought; move it to the top with the existing imports.
+REJECT — src/lib/parcels/report-compute.ts:135 "...(effective !== null && effective.provenance === 'user' ? { entered_lot_area_m2: effective.sqm } : {})" — looks like a verified lot size is being dropped from the request — correct: per the header a verified value is the City value the batch row already carries ("only when its provenance is user; a verified value is the City value"), so no second precedence is written.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- The census close defaults a missing `matched` to 0, so the fail-closed guarantee is unreachable if the core omits the field, and no test proves the real core returns it.
+- `basement` and `lawfully_existing_status` are cast to their unions without validation while `empty_lot` throws on a bad word.
+- `lot_area_sqm` is parsed with bare `Number(...)`, so a bad value becomes NaN typed as a number instead of failing closed like `numberOf`.
+
+---
+⏱  94611ms (94.6s)
+📊 Tokens — total: 64897, input: 44334, output: 20563, reasoning: 19380

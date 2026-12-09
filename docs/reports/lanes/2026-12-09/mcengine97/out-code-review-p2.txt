@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Size bound: 170000 (RR-1021)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T16:40:12.950Z file_sha256=d7be3ae881d94eda35ab11b6c4b2b5c0de1768343d0dcfdd373cd059f091a575 prompt_sha256=974097f5870a29bf013b29da7ad1177eab5e32db05f1b8291456643c412d0dfe
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcengine97/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 11529 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 25744 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 37918 chars, answer 0 chars, 45s
+DEFER severity=LOW — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json "The table grew from 804,899 to 851,003 rows: 46,104 new rows = 24 new keys a lot on 1,921 lots (419 to 443 a lot; teststack/PASS.txt rows=851003 lots=1921 per_lot=443 new_rows=46104)." — this same long paragraph is copied verbatim into six entries (pipeline_runs rows_emitted, records_new, summary rows_emitted, summary records_new, table_state content_hash, table_state row_count) — one future change to the count must be edited in six places or the entries drift apart; factor the growth sentence to a single reference or trim the copies to their own claim.
+
+REJECT — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json "Run 1 rewrote 804,899 rows (the committed POST's run 1 rewrote 797,215, the table as it stood before MB-119)." — the figure 804,899 also appears as the old side of "The parcel_maxbld_scenarios row count after the capture: 804,899 to 851,003" and reads like a copy-paste duplication — it is correct: the base table held exactly 804,899 rows and this run rewrote all of them while inserting 46,104 new, so both the new records_updated and the old row_count legitimately coincide.
+
+VERDICT: PASS on code correctness
+
+No executable code is under review here (a single JSON golden-diff record); the change is internally consistent: 24 new keys a lot = 5 principal fields over 3 types (15) plus 3 suite fields over 3 types (9), 24 x 1,921 = 46,104, 804,899 + 46,104 = 851,003, 443 x 1,921 = 851,003, and the 10 stated key differences match the 10 array entries with no stale task-507/scenario_census references left behind.
+
+---
+⏱  49394ms (49.4s)
+📊 Tokens — total: 60814, input: 49016, output: 11798, reasoning: 11342
