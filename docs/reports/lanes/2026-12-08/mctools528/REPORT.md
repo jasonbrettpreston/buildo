@@ -31,3 +31,10 @@ REPORT-session6.md "Differences from the plan" (FQ-D2r reads "changed on both si
 
 ## UNVERIFIED
 - Whether the empty part 2 run should have been reported before the re-run instead of re-run; the lane read it as a failed call (brief: retry a failed lens call up to three times).
+
+## Session 8: round 1 grounded, records and close (no fix)
+- Grounder Sonnet-Rule-OG528 (a separate grounder, not this lane) at 68ada45ef: 8 CONFIRMED (LOW 4: p1#2 and p1#3 (both lens MED, ruled LOW), p2#3, p2#4; NIT 4: p1#7, p3#1, p3#2, p3#3; the hand-over message said 5 LOW and 3 NIT, the verdict lines give 4 and 4), 6 REJECTED (p1#1, p1#4, p1#5, p1#6, p2#1, p2#2), 0 CONFLICT; every fold line pile; no operator question.
+- GROUNDER.md placed by rule-lists.mjs save-report from GROUNDER-out.txt.last, sha256 985063a86bc2... the same before and after (first call refused with its own remedy "GROUNDER.md needs --root <lane worktree>"; run again with --root).
+- TRIAGE.md: the eight ids piled, no fixed line. check-lane-close.mjs --outcomes: "checked 8 ids", exit 0.
+- Card: the grounder's difference 1 note as given, with the difference 7 sentence; the round note.
+- No code or test changed after f8c5c9c8e (the reviewed head); STATION PASS f8c5c9c8e stands.

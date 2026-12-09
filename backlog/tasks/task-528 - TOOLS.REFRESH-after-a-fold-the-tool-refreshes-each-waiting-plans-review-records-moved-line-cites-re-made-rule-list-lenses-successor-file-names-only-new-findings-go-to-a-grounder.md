@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools528'
 created_date: '2026-12-08T17:49:00Z'
-updated_date: '2026-12-09T04:05:00Z'
+updated_date: '2026-12-09T04:12:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -525,4 +525,8 @@ Dated note 2026-12-08 (orchestrator, not a ruling; planner hand-back ~/Buildo-sc
 2026-12-08 review size (the size decision logged by the orchestrator in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5243, orchestrator log of 2026-12-08 night on RR-0968 and the same-night task-531 precedent, an orchestrator log, not operator words; this card's one size decision): the whole-range diff measured 213,673 characters at f8c5c9c8e (check-lane-close.mjs --review-diff task-528; ten files), over the plan's derived 130,000 to 200,000; the output review runs on the whole range at the default 120,000 bound in the parts the lens-input tool cuts (three expected), the bound not raised, nothing exempt, no further card.
 
 2026-12-08 output review round 1 (lane mctools528): after STATION PASS f8c5c9c8e (~/Buildo-scratch/push-station/pass/f8c5c9c8ea0ba5acf9d14b10143ce796f929582d.pass), the code-review lens on the whole range (10 files, 213,673 characters) in three parts at the default bound, nothing exempt, by this card's one size decision (MORNING-DECISIONS.md:5243); context docs/reports/reviews/task-528/context-r5.md; inputs p1 49,543, p2 70,497, p3 95,436. Part 2's first run returned no review text (the model's 65,536 output tokens all spent on reasoning; kept outside the repo) and was run again once. 14 findings (MED 4, LOW 7, NIT 3; no CRITICAL or HIGH) in docs/reports/lanes/2026-12-08/mctools528/FINDINGS.md, untriaged. Grounder owed (a separate grounder, not this lane).
+
+Dated note 2026-12-08 (lane mctools528, task-528; a correction of a test list line, not a ruling). Replace, quoted: 'every path changed on both sides is inside generatedSet(head)' (the FQ-D2r line of the task-527 card). On the real history (head 13fcaa2b3, T daae44441, fold base 1ef17af2d) 113 paths changed on both sides, 6 of them outside the generated set, and those 6 merge clean. FQ-D2r asserts instead that the 107 paths git merge-tree reads as conflicted are exactly the both-sides paths inside generatedSet(head), that none of the 6 is conflicted, and that resolveGenerated takes the board's copy for each. That is the rule the fold enforces (R9: a conflict outside the generated set refuses). rule-lists.mjs :743, :772-:775 and :779 were edited in place, with no line moved, in commit 4.
+
+2026-12-08 session 8: grounder Sonnet-Rule-OG528 ruled the 14 round-1 findings (8 CONFIRMED, 6 REJECTED; 0 CONFLICT). Confirmed, all LOW or NIT, every fold line pile: out-code-review-p1#2 and p1#3 (lens MED, ruled LOW), p2#3, p2#4 (LOW), p1#7, p3#1, p3#2, p3#3 (NIT). Rejected on the code: p1#1, p2#1 (the lens MEDs), p1#4, p1#5, p1#6, p2#2. No MED confirmed, no operator question, no fix commit: the eight ids are piled in TRIAGE.md (check-lane-close.mjs --outcomes: checked 8 ids). GROUNDER.md placed once by save-report (sha256 985063a86bc2) in docs/reports/lanes/2026-12-08/mctools528/. The grounder's difference 1 note above is added as it gives it, with the optional difference 7 sentence.
 <!-- SECTION:NOTES:END -->
