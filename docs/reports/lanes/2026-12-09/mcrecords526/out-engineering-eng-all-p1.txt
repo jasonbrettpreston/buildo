@@ -1,18 +1,20 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T01:18:06.197Z file_sha256=57ca3da4a631db0d9e60d91010dad19998a5e7f54c0c4bcfbb872e258a723d53 prompt_sha256=e1c08a0b078a7a8cfe348f19a755f50015f62826c439d14289377a190183a99c
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T02:41:13.915Z file_sha256=307324020718760cb1a0e3ac16b48db9832a2d76911f77453d70029773de9b74 prompt_sha256=2de5acf4031ea41407f67ba9908d437fe328e4ef1d42977113ae308e93fad956
 🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords526/in-out-engineering-eng-all-p1.txt (model: deepseek-reasoner)
 
-MET — 5.2 Test File Pattern ("Parity battery ... generated doc ↔ generator (drift guard)") — docs/specs/02-web-admin/136_mcfrontend_handbook.md:148 "+5 dated notes" — the generated handbook was regenerated from the register change (fe.39 line carries the 2026-12-08/2026-12-09 reading text and its count moves +4 to +5, matching the five dated notes in the Spec 135 row) and the Spec 133 m.516 line moves "+10" to "+11" with the new 69a row, so generator and generated doc agree.
+MET — 5. Testing Standards — docs/specs/02-web-admin/136_mcfrontend_handbook.md "-**fe.39** ... · +5 dated notes" and docs/specs/01-pipeline/133_bylaw_handbook.md "the m.516 line +10 to +11 dated notes" — the generated artifacts (Spec 136 from generate-surface-handbook.mjs, Spec 133 from generate-bylaw-handbook.mjs) are regenerated inside this diff, and the plan pairs each `--write` with its `--check` plus `handbook-rule-map.logic.test.ts`, so the generated-doc to generator drift guard is met by the committed bytes, not by a test name.
 
-MET — 10.2 Boundary Rules During Frontend Phase ("Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`") — diff file list "backlog/docs/doc-16 - McStorage-policy-v2.md","docs/specs/01-pipeline/133_bylaw_handbook.md",…,"docs/specs/02-web-admin/136_mcfrontend_handbook.md" — every touched path is a doc spec or backlog doc; the pasted plan records "scripts/surfaces/_schema/surface-rule-map.json unchanged", so no scripts/ or migrations/ file is altered.
+REJECT — 5. Testing Standards (5.3 Red-Green) — accused of writing no failing test before the change — no code is written at all, "Records only: no code, no migration, no database step", so the red-green code gate does not attach.
 
-REJECT — 5.2 (parity battery) — the change is accused of touching a generated artifact without its drift guard — the diff carries the regenerated Spec 136 and Spec 133 lines and the plan step says "each --write is followed by its --check" plus "npm run test -- src/tests/surfaces/handbook-rule-map.logic.test.ts", so the accusation does not hold.
+REJECT — 4. Security and API Contracts — accused of not guarding/parameterizing/closing an envelope — the diff touches only six markdown files ("backlog/docs/doc-16 - McStorage-policy-v2.md", "docs/specs/01-pipeline/88_parcel_cost_model.md" and peers) with no `src/app/api/` route, no SQL and no client component.
 
-REJECT — 2.1 / 5.3 (unhappy-path test, red-green) — the change is accused of adding behaviour without a failing test first — no route, handler, script or DB mutation is added, the plan states "Records only: no code, no migration, no database step", so no red-green obligation attaches.
+REJECT — 3. Database Management & Scaling — accused of a migration without UP/DOWN or an unbounded read — the change adds no migration file and changes no query, only dated notes that describe `lineCost` at open.
+
+REJECT — 9. Pipeline & Script Safety — accused of a non-SDK or non-transactional pipeline script — no `scripts/*.js` file is in the diff; the only script references are plan steps that run existing generators in `--check`/`--write` mode.
 
 VERDICT: PASS on the pasted engineering rules
-Clauses checked: 33   Unmet: 0
+Clauses checked: 5   Unmet: 0
 
 ---
-⏱  17787ms (17.8s)
-📊 Tokens — total: 37765, input: 34053, output: 3712, reasoning: 3251
+⏱  11035ms (11.0s)
+📊 Tokens — total: 36197, input: 34458, output: 1739, reasoning: 1306

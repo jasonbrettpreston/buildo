@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords526'
 created_date: '2026-12-08T17:12:00Z'
-updated_date: '2026-12-09T02:40:00Z'
+updated_date: '2026-12-09T02:44:00Z'
 labels:
   - COST
   - LANE-RECORDS
@@ -118,6 +118,8 @@ Generated outputs of Part S (each --write is followed by its --check):
 2026-12-09 output review round 1 outputs (lane mcrecords526): five DeepSeek lens outputs filed unedited (compliance surface-136 p1 4 findings and p2 4, compliance plan-protocol 0, engineering eng-all p1 0 and p2 3; 11 findings: 1 HIGH, 5 MED, 5 LOW) and FINDINGS.md from rule-lists.mjs findings. The lane does not rule its own findings: grounder owed (a separate grounder writes GROUNDER.md in docs/reports/lanes/2026-12-09/mcrecords526/). Status stays RUNNING.
 
 2026-12-09 review round 1 fixes (lane mcrecords526; grounder Sonnet-Rule-OG526, GROUNDER sha256 1dbdd13ed484, 4 CONFIRMED, 7 REJECTED), each by the grounder's fix line: p1#1 and p2#3 (one edit) the Lock cell of the new Spec 69a row names OWED task-277 (ST.C1, cost at open) and keeps that the WAITS Lock of P9 at :698 is answered by the ruling; p1#2 the P9 cite reads doc-16 :40 (not :38) in Spec 88 :127 and Spec 69a :699; correction of the S2 note above: doc-16 section 7 point 3 is now :142, not :141 (the S2 insert added two lines above it); p2#1 the new Spec 69a row marks waiting item (2) of the 2026-11-20 ST-5 row at :697 SUPERSEDED by RR-0934, quoting it, the old text left in place. Cites re-read at the head after the edit: doc-16 :40 is the P9 row, :142 point 3; Spec 69a :697 holds item (2), :698 the P1 to P12 note, :699 the new row; Spec 88 :98, :119 the 2026-11-09 notes, :127 the new note. Both handbook --check green with no move (Specs 136 and 133 unchanged by the fix); the system map unchanged in memory. The round 1 grounder file is kept outside the lane folder (round 2 re-makes the review files under the same names; the task-519 and task-527 form).
+
+2026-12-09 output review round 2 (lane mcrecords526): after STATION PASS on 9ca06f2ff (third run) and the Review round 1 line 6e81bcbc1; fresh context docs/reports/reviews/task-526/context-r3.md; the whole review diff of check-lane-close.mjs --review-diff task-526 (75,726 characters, six files) cut by lens-input into compliance surface-136 p1 and p2, compliance plan-protocol, engineering eng-all p1 to p3 (p3 new in this round); the same names as round 1, overwritten. Six DeepSeek outputs filed unedited: 12 findings (1 HIGH, 3 MED, 8 LOW) in FINDINGS.md. The lane does not rule them: grounder owed.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -1,35 +1,17 @@
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T01:18:06.148Z file_sha256=02baa1fe8628ee4a0f99b2145cd9466fe0bf92cb637835d5420a5013d71714e8 prompt_sha256=24cd6d351d0527fc6cc68a5a8774c189a6d41449c6d955dffcab91f4f631d2aa
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T02:41:13.914Z file_sha256=30474c2351f26423dd973780bd8e5b81f974029313050dabd4910a695e8e9f57 prompt_sha256=5963b0f80d7163c6e93287791cbe2ee3f6b096111525d525a277cde69bd816e4
 🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords526/in-out-compliance-surface-136-p2.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — acceptance #1 "The four dated notes and the policy doc status land with prior text kept" plus the operator words "This needs to be updated and conflicting rulings removed." — docs/specs/01-pipeline/69a_mcbylaw_register.md, the unchanged 2026-11-20 ST-5 row: "(2) the cost wording (rule P9, A-S88 on Spec 88 sections 2.3 and 2.4 and M-67, and the cost sentence of A-FE39; open point 3): until ruled, Spec 88, M-67 and the FE-39 cost sentence stand as written (Spec 88 prices the stored Layer 3 scenario areas)" — the new P9 row supersedes only the P1-P12 note at :698 and its Lock, so the register now states both that cost is not stored and that Spec 88 prices and stores it, with the second statement unmarked — mark the ST-5 row's waiting item (2) SUPERSEDED with prior text kept, as FE-39's own 2026-11-20 sentence was marked.
-
-DEFER severity=LOW — doc-16 section 7 "Waiting, NOT landed here (the four open points of doc-16 section 7 stay with the operator" — docs/specs/01-pipeline/69a_mcbylaw_register.md, same row: "the four open points of doc-16 section 7 stay with the operator" — open point 3 is answered by RR-0934 ("open point 3 is answered yes"), so the count is stale in the same unamended paragraph — append a dated marker reducing it to three, in the same pass as the finding above.
-
-DEFER severity=LOW — fe.56 "A rule without a lock is not yet a rule" — docs/specs/01-pipeline/69a_mcbylaw_register.md, new 2026-12-08 row: "No lock is claimed by this note: it lands text only; the WAITS Lock of P9 at :698 is answered by the ruling." — P9 moves from WAITS to RULED with no lock and no lock-owning task named, unlike P1 to P12 whose Lock cells each carry a task id — name the lock task in that row's Lock cell (records-only card, so the id, not the code).
-
-DEFER severity=LOW — RR-0934 "Just ensure we are using the most up to date cost table (we had a previous one) - we have had issues before using older versions" — docs/specs/01-pipeline/88_parcel_cost_model.md new note: "The rate in force is the live archetype_cost_rates row read at the open, never a copy or an earlier capture" — the ruling is met as table selection only; the card's own S2 log records "the rows of archetype_cost_rates are dated 2026-06-30 (205:25-37) and the rate refresh is MB-90, still WAITS" — say in S-A that the rows in force are the 2026-06-30 seed and point at MB-90, so the freshness half of the ruling is visible in the spec text.
-
-MET — card S-A "S-A. Spec 88: a new paragraph after :98" and its text — docs/specs/01-pipeline/88_parcel_cost_model.md, "Dated note 2026-12-08 (M-246, prior text kept; Spec 88 sections 2.3 and 2.4 ... is computed on the server at each open, joined by (parcel, option), and is not stored" — lands as written, cites :98 and :119 stay inside section 2.4, the recorded placement deviation keeps both true.
-
-MET — card S-B "The Current reading note may not carry the date 2026-12-08 ... land on a later day" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md: "Dated note 2026-12-09 (M-246, prior text kept; FE-39 ...): Current reading: ... (from notes dated 2026-11-20, 2026-12-01, 2026-12-08)" — the reading carries 2026-12-09, the ruling note carries 2026-12-08, and the replaced 2026-11-22 cost sentence is quoted in the SUPERSEDED list.
-
-MET — card S-C "Add after the status paragraph at :8" and "Append to section 7 point 3 (:140): [ANSWERED 2026-12-08 by RR-0934: yes]" — backlog/docs/doc-16 - McStorage-policy-v2.md: "[UPDATE 2026-12-08 by RR-0934 and RR-0939: open point 3 is answered yes." and "cost is arithmetic on a stored size.) [ANSWERED 2026-12-08 by RR-0934: yes]" — both marks land with prior text kept and "Three WAIT" now reads "Two WAIT".
-
-MET — card S-D "a new "| | *Dated note ...*" row after :698, in the same five-cell form as :698" and "last cell: Landed <D> (<card>); P9 ruled 2026-12-08" — docs/specs/01-pipeline/69a_mcbylaw_register.md: "Landed 2026-12-09 (task-526); P9 ruled 2026-12-08" — five cells, placed after :698, M-67 stated unchanged.
-
-MET — card "#2 ... surface-rule-map.json unchanged" and "STOP if scripts/surfaces/_schema/surface-rule-map.json moves" — the diff paths: nothing under scripts/ is touched, and the S2 log records "scripts/surfaces/_schema/surface-rule-map.json unchanged".
-
-MET — card "The lane names in both notes are the lane that writes them" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md and 69a: "lane mcrecords526" in both new notes — the plan's mcrecords79 placeholder is replaced by the writing lane, as the rule requires.
-
-REJECT — card "REPLACE the 2026-11-22 reading note with one reading note in the strict form" — accused of deleting a dated note without a SUPERSEDED marker — the plan expressly orders the replacement, and the deleted reading's only substantive sentence is quoted in the 2026-12-08 SUPERSEDED list.
-
-REJECT — doc-16 frontmatter "updated_date: '2026-12-09T01:14:00Z'" — accused of an edit the card did not name — the S2 log records it as the backlog doc update tool's own field, not a lane edit.
+BUG severity=HIGH — fe.56 "A rule without a lock is not yet a rule" — docs/specs/01-pipeline/69a_mcbylaw_register.md:699 "Lock: OWED task-277 (ST.C1, cost at open); the WAITS Lock of P9 at :698 is answered by the ruling." — P9 is recorded as ruled while its lock is OWED, so the new cost rule is not yet a rule under fe.56 — add the red lock or word the row and the FE-39 note as ruled, lock OWED task-277, not yet a rule until task-277 lands.
+MET — fe.45 — docs/specs/01-pipeline/88_parcel_cost_model.md:127 — "It is computed on the server at each open" puts the cost on the server, satisfying the client-glass boundary.
+MET — fe.47 — docs/specs/01-pipeline/88_parcel_cost_model.md:127 — "the rates read from archetype_cost_rates and logic_variables.cost_escalation_index at that open" reads rates from registered data, not typed thresholds.
+MET — fe.54 — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:61 — "A value with no stored field shows Not yet available, and the cost tiles show it until the cost run" keeps a declared visible state for the cost tile.
+MET — fe.55 — docs/specs/01-pipeline/88_parcel_cost_model.md:127 — "computed on the server at each open, joined by (parcel, option)" adds no parallel admin data path.
 
 VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 16   Unmet: 1
-Rules met: fe.47
+Clauses checked: 5   Unmet: 1
+Rules met: fe.45, fe.47, fe.54, fe.55
 
 ---
-⏱  68539ms (68.5s)
-📊 Tokens — total: 48038, input: 32069, output: 15969, reasoning: 14431
+⏱  141375ms (141.4s)
+📊 Tokens — total: 66498, input: 33784, output: 32714, reasoning: 32309
