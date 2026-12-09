@@ -1,0 +1,48 @@
+d00a PASS: fakehome NIGHT3 copies check out against NIGHT3.sha256
+d00b PASS: fakehome has no test-stack env folder, no dev env file and no lock folder
+d00c PASS: migration 343 at the pin: blob 42ae17b3eb41, sha256 255b428140965c22 (the plan's values)
+d01-costleg.zsh PASS: zsh -n costleg.zsh (rc 0)
+d01-rehearse.zsh PASS: zsh -n rehearse.zsh (rc 0)
+d01-build343.zsh PASS: zsh -n build343.zsh (rc 0)
+d01-job.zsh PASS: zsh -n job.zsh (rc 0)
+d01-run-dry.zsh PASS: zsh -n run-dry.zsh (rc 0)
+d02a PASS: no @BLOB@ or @SHA@ left in the built job.zsh
+d02b PASS: job.zsh sources: PRE=15 POST=15 BK=4 PRE_DEV=0 POST_DEV=0 NEED=205 248 298 316 317 GO=OPERATOR-GO MB94-343 c3x=1 GENSCHEMA=0
+d03-teststack-c1 PASS: c1, JOB_TARGET=teststack, no GO: REFUSED: c1 needs the operator's typed go: export GO='OPERATOR-GO MB94-343' (nothing was written, no lock take (rc 2)
+d03-teststack-c2 PASS: c2, JOB_TARGET=teststack, no GO: REFUSED: c2 needs the operator's typed go: export GO='OPERATOR-GO MB94-343' (nothing was written, no lock take (rc 2)
+d03-teststack-c3 PASS: c3, JOB_TARGET=teststack, no GO: REFUSED: c3 needs the operator's typed go: export GO='OPERATOR-GO MB94-343' (nothing was written, no lock take (rc 2)
+d03-teststack-c4 PASS: c4, JOB_TARGET=teststack, no GO: REFUSED: c4 needs the operator's typed go: export GO='OPERATOR-GO MB94-343' (nothing was written, no lock take (rc 2)
+d03-teststack-r-release PASS: r-release, JOB_TARGET=teststack, no GO: REFUSED: r-release needs the operator's typed go: export GO='OPERATOR-GO MB94-343' (nothing was written, no lo (rc 2)
+d03-teststack-r-restore PASS: r-restore, JOB_TARGET=teststack, no GO: REFUSED: r-restore needs the operator's typed go: export GO='OPERATOR-GO MB94-343' (nothing was written, no lo (rc 2)
+d03-dev-c1 PASS: c1, JOB_TARGET=dev, no GO: REFUSED: c1 needs the operator's typed go: export GO='OPERATOR-GO MB94-343' (nothing was written, no lock take (rc 2)
+d03-dev-c2 PASS: c2, JOB_TARGET=dev, no GO: REFUSED: c2 needs the operator's typed go: export GO='OPERATOR-GO MB94-343' (nothing was written, no lock take (rc 2)
+d03-dev-c3 PASS: c3, JOB_TARGET=dev, no GO: REFUSED: c3 needs the operator's typed go: export GO='OPERATOR-GO MB94-343' (nothing was written, no lock take (rc 2)
+d03-dev-c4 PASS: c4, JOB_TARGET=dev, no GO: REFUSED: c4 needs the operator's typed go: export GO='OPERATOR-GO MB94-343' (nothing was written, no lock take (rc 2)
+d03-dev-r-release PASS: r-release, JOB_TARGET=dev, no GO: REFUSED: r-release needs the operator's typed go: export GO='OPERATOR-GO MB94-343' (nothing was written, no lo (rc 2)
+d03-dev-r-restore PASS: r-restore, JOB_TARGET=dev, no GO: REFUSED: r-restore needs the operator's typed go: export GO='OPERATOR-GO MB94-343' (nothing was written, no lo (rc 2)
+d04-dev-pre PASS: costleg pre, JOB_TARGET=dev: REFUSED: costleg pre: the cost leg runs on JOB_TARGET=teststack only (got 'dev'); it is never part of a dev run (nothing (rc 2)
+d04-dev-post PASS: costleg post, JOB_TARGET=dev: REFUSED: costleg post: the cost leg runs on JOB_TARGET=teststack only (got 'dev'); it is never part of a dev run (nothin (rc 2)
+d04-dev-back PASS: costleg back, JOB_TARGET=dev: REFUSED: costleg back: the cost leg runs on JOB_TARGET=teststack only (got 'dev'); it is never part of a dev run (nothin (rc 2)
+d04-unset PASS: costleg pre, JOB_TARGET unset (rc 2)
+d04-mode PASS: costleg with mode 'run' (rc 2)
+d05-pre PASS: costleg pre, test stack, no job lock: REFUSED: costleg pre: the test-stack dblock is not held by mb94-343-teststack (c1 takes it; the leg runs only inside this job) (nothing was  (rc 2)
+d05-post PASS: costleg post, test stack, no job lock: REFUSED: costleg post: the test-stack dblock is not held by mb94-343-teststack (c1 takes it; the leg runs only inside this job) (nothing was (rc 2)
+d05-back PASS: costleg back, test stack, no job lock: REFUSED: costleg back: the test-stack dblock is not held by mb94-343-teststack (c1 takes it; the leg runs only inside this job) (nothing was (rc 2)
+d05b PASS: after d03-d05: no lock folder and no teststack/ evidence folder was made (nothing was written)
+d06 NOT-RUN: the marker-step refusal with a held lock at the wrong step needs a HELD folder with owner and step files; the lane writes no lock file (standing rule 6, lane-guard), so it is shown by reading costleg.zsh (the CL_WANT case and the STOP rule sit before the GO check) and left to the seat and the rehearsal
+d07 PASS: rehearse.zsh, JOB_TARGET=dev (rc 2)
+d08 PASS: gate, dev target, pinned sandbox with no pass: REFUSED (rehearsal gate, MCINC-7): dev target 127.0.0.1:54322 needs ~/Buildo-scratch/dbjobs/MB94-343/dry/sbx/REHEA (rc 2)
+d09a PASS: restore.sql.txt resolved by r-restore's sed: no placeholder; the ledger DELETE names the 343 file
+d09b-2 PASS: costback.sql.txt resolved with 2 run id(s) {101,102}: no placeholder; the id array and the copy path are filled
+d09b-1 PASS: costback.sql.txt resolved with 1 run id(s) {101}: no placeholder; the id array and the copy path are filled
+d09b-0 PASS: costback.sql.txt resolved with 0 run id(s) {}: no placeholder; the id array and the copy path are filled
+d09c PASS: costback's UPDATE guards all 16 columns (16 IS DISTINCT FROM pairs)
+d10 PASS: one 16-id list: j343 IDS16 16; snap line 2 16; snap line 3 16; snap line 4 16; restore 48 (3 x 16); restore guard tuples equal the migration VALUES: true (rc 0)
+d11a PASS: .gitignore is the same blob at the pin and at the lane HEAD (b98871897)
+d11b PASS: common.zsh:71 is the status test:   [ -z "$(git -C $WT status --porcelain | grep -v node_modules)" ] || "$@" "$WT has uncommitted changes"
+d11c PASS: a new before-image file leaves git status unchanged (ignored by .gitignore:120:docs/reports/golden/*/before-image/); probe removed
+d11d PASS: no before-image path appears in the lane tree's status
+d12a INFO: rehearse.zsh vs MF124-341/rehearse.zsh: 28 lines out, 70 lines in (~/Buildo-scratch/dbjobs/MB94-343/dry/out/d12-rehearse.diff)
+d12b INFO: build343.zsh vs MB118-339/gen/build339.zsh: 5 lines out, 7 lines in (~/Buildo-scratch/dbjobs/MB94-343/dry/out/d12-build.diff)
+d12c PASS: MF124-341/rehearse.zsh is byte-equal to _common/rehearse.zsh (the base)
+SUMMARY: 44 PASS, 0 FAIL, 1 NOT-RUN

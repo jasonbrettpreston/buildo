@@ -1,0 +1,10 @@
+c1 rc=0 2s
+costleg-pre rc=0 38s
+c2 rc=0 1s
+c3 rc=0 0s
+costleg-post rc=0 25s
+costleg-back rc=0 15s
+job tree clean after the two cost runs: yes; new before-image files (ignored, .gitignore:120): 2026-12-09T16-11-24.671Z-parcels.jsonl 2026-12-09T16-11-49.054Z-parcels.jsonl 
+step-validate --staged rc=0; gate.mjs --ci --base cbfee7ba1 rc=0
+live-DB tests (testcontainers) rc=0 5s:  Test Files  3 passed (3)       Tests  79 passed (79) 
+r-restore rc=0 2s

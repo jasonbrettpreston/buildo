@@ -1,0 +1,14 @@
+e01a PASS: first pre, empty run/: the guard passes
+e01b PASS: second pre (files from the first): DIE rec=report: an earlier costleg pre left files in ~/Buildo-scratch/dbjobs/MB94-343/dry/r2tm (rc 1)
+e02a PASS: post with no run-id file (run A wrote no row): the guard passes
+e02b PASS: first post (run A's one id recorded): the guard passes
+e02c PASS: second post (ids of A and B recorded): DIE rec=report: run B already ran in this attempt (~/Buildo-scratch/dbjobs/MB94-343/dry/r2tmp/run/costleg-rids.txt (rc 1)
+e03a PASS: count guard resolved: IF n <> 2 AND n <> 0 THEN   -- 0: a re-r
+e03b PASS: the foreign-row check (rows above PR0 not the leg's recorded slug ids) is unchanged
+e03c PASS: on a re-run (n = 0) the UPDATE is IS DISTINCT guarded on all 16 columns and the DELETE names only the recorded ids, so both match nothing
+e03d NOT-RUN: executing costback twice (the re-run a no-op) needs a database; not run (no database, standing limit). After the re-run the md5 and the run-count checks in costleg back (unchanged) compare against pre as before
+e04a PASS: gen/costleg.zsh differs from blocks/ in 3 diff lines (one changed, one added); gen/costback.sql in 2 (one changed)
+e04b PASS: gen/rehearse.zsh is byte-equal to the built rehearse.zsh
+e04c PASS: blocks/BLOCKS.sha256 still verifies (blocks/ not touched; the orchestrator re-pins)
+e05 PASS: zsh -n gen/costleg.zsh
+SUMMARY: 12 PASS, 0 FAIL, 1 NOT-RUN

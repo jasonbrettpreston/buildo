@@ -1,0 +1,15 @@
+blocks_sha256=4320e8c1d8f2ce1420d1523d592bd3856ef3b3d5e4af8e590ad53fad1d1a9350
+target=127.0.0.1:55322/postgres
+hooks_rc=0
+rehearsed_at=2026-12-09T16:16:05Z
+origin_tip=c9fbc07ea163e4a2457ab5085a713f0187af3201
+table_version=edc07d995c8ab6a6e511522fea7d19f3592192842d35713acdd85d3c0ef69949
+migration=343_mb86_scenario_cost_lines_inc5_inc6.sql sha256=255b428140965c22905268df5e491c18b0fda252d7749a96fc69f073f1436829
+m14_rehearsal_pass_sha256=b6569665c5d0cc500296c2dc7e2e9befeb0411d0e28fc62aef309853aa670557
+restore=PASS fingerprint_equal_c1=yes
+cost_A=rc=0 run_id=4475 status=completed_with_warnings no_rate_line_16=18637 warn_menus=18637 warn_audit=18637 n16=18637
+cost_B=rc=0 run_id=4476 status=completed_with_warnings no_rate_line_16=0 warn_menus=0 warn_audit=0 lots_with_21_keys=1893
+backout=PASS
+acr_md5=c0ae5aed74d83ee51c147e82712da1dd
+rehearse_sha256=45f7184a31d11a329bf06031a03503376a54bb2578bb510d8b44c4209321321c
+timings=c1 rc=0 2s;costleg-pre rc=0 38s;c2 rc=0 1s;c3 rc=0 0s;costleg-post rc=0 25s;costleg-back rc=0 15s;job tree clean after the two cost runs: yes; new before-image files (ignored, .gitignore:120): 2026-12-09T16-11-24.671Z-parcels.jsonl 2026-12-09T16-11-49.054Z-parcels.jsonl ;step-validate --staged rc=0; gate.mjs --ci --base cbfee7ba1 rc=0;live-DB tests (testcontainers) rc=0 5s:  Test Files  3 passed (3)       Tests  79 passed (79) ;r-restore rc=0 2s;
