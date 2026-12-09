@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T02:41:13.914Z file_sha256=f98779f5238be0b756cacfe5738f64fb59b627bc3fde3a4e27f75f6fccb42948 prompt_sha256=829c1c0e62eff877d286f855cc7ff9df9bba082354d7f8467f23cd230c55e6c2
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords526/in-out-compliance-surface-136-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — operator ruling (doc-16 header) "This needs to be updated and conflicting rulings removed." — backlog/docs/doc-16 - McStorage-policy-v2.md:8 "[UPDATE 2026-12-08 by RR-0934 and RR-0939: open point 3 is answered yes. ... \"Three WAIT\" now reads \"Two WAIT\" (the A-ST3 ceiling clause, A-ST5b); prior text kept.]" — the unchanged status line directly below still literally lists "the cost wording (A-S88, rule P9, the A-FE39 cost sentence) on open point 3" among "Three WAIT", so the file shows both "Three WAIT" and "Two WAIT" — safe only under the prior-text-kept convention, strike or tag the cost item in the status line so no live "Three WAIT" remains
+DEFER severity=LOW — fe.09 "with a Lock column that resolves" — docs/specs/01-pipeline/69a_mcbylaw_register.md:699 "Lock: OWED task-277 (ST.C1, cost at open); the WAITS Lock of P9 at :698 is answered by the ruling." — cannot see src/tests/surfaces/register-locks-resolve.infra.test.ts or any run of it, so the trailing sentence after the resolving token may or may not parse — keep the Lock cell to the resolving form "OWED task-277 (ST.C1, cost at open)" and move the answered-WAITS sentence into the note body
+
+MET — fe.39 — docs/specs/02-web-admin/136_mcfrontend_handbook.md — the regenerated fe.39 line carries "Cost is never stored: it is computed on the server at each open by Spec 88's lineCost on the record's size and the current Spec 88 rates (premium 1) and joined by (parcel, option); M-67 is kept" and "Status: OWED · lock owed: src/tests/surfaces/engine-inputs-bind.logic.test.ts · +5 dated notes", matching the pasted clause
+MET — fe.08 — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md — the FE-39 ruling note "cost comes from Spec 88's lineCost on the record's size and the current Spec 88 rates, computed on the server at each open and joined by (parcel, option); no price is stored (M-67 kept)" lands in the register, and the handbook is regenerated, both in docs/specs/02-web-admin
+MET — fe.10 — docs/specs/02-web-admin/136_mcfrontend_handbook.md — "Current reading (lane text, notes 2026-11-20, 2026-12-01, 2026-12-08)" is the generator output, the generator is not moved, and surface-rule-map.json is untouched
+MET — fe.16 — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md — the change edits the 135 register and the 136 handbook and touches no scripts path, no tooling change
+MET — fe.05 — docs/specs/01-pipeline/88_parcel_cost_model.md — "It is computed on the server at each open, joined by (parcel, option), and is not stored" keeps all cost maths server-side, no UI derivation
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 6   Unmet: 0
+Rules met: fe.05, fe.08, fe.10, fe.16, fe.39
+
+---
+⏱  164181ms (164.2s)
+📊 Tokens — total: 73291, input: 34944, output: 38347, reasoning: 37545

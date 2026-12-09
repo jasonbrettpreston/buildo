@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T02:41:13.915Z file_sha256=d5dcaf787e0d945ba0d6019a32d744e418aab865a9ca1fc7cf12f288ce5e73f8 prompt_sha256=732fbd0baaeece9865cc22667d9d81378bc667dd908e522c287925d10df6e60c
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords526/in-out-engineering-eng-all-p2.txt (model: deepseek-reasoner)
+
+MET — 10.2 "Database schema is frozen during frontend work unless a feature genuinely requires a new column. Convenience columns ("I wish this was pre-computed") should be computed in the API layer instead." — docs/specs/01-pipeline/88_parcel_cost_model.md "+It is computed on the server at each open, joined by (parcel, option), and is not stored in the Layer 3 record or anywhere." — cost is computed at read time on the server, so no column, no schema change and no migration is introduced.
+
+MET — 10.2 "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — diff path list "docs/specs/01-pipeline/88_parcel_cost_model.md","docs/specs/02-web-admin/135_mcfrontend_decisions_register.md", plus the 69a/133/136 and doc-16 docs — every changed path is spec/docs prose, no `scripts/`, `migrations/` or `scripts/lib/` file is touched, and the plan records "scripts/surfaces/_schema/surface-rule-map.json unchanged".
+
+MET — 10.1 "The data flow is strictly one-directional: `[Pipelines] → [Database] → [API Routes] → [Frontend]`." — 88 note "the rates read from archetype_cost_rates and logic_variables.cost_escalation_index at that open" — rates are read DB to API at open, the price is never written, so nothing crosses back into a pipeline table.
+
+DEFER severity=LOW — 11 Plan Compliance Checklist, Pre-Review Self-Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change (Behavioral Contract / API Endpoints / Operating Boundaries / §4 Edge Cases). Walk each item against the ACTUAL diff. Output PASS/FAIL per item in the response BEFORE running tests." — NONE (card shows "status: RUNNING · milestone: none · assignee: @lane-mcrecords526 · labels: COST, LANE-RECORDS", and the round 1 record lists only "five DeepSeek lens outputs filed unedited") — no 5-10 item PASS/FAIL self-checklist against the six-file diff appears anywhere in the pasted material — write the checklist into the card before Green Light, since the gate has not yet been reached and the item is due at that point.
+
+REJECT — 10.3 "API routes must be thin ... Business logic belongs in `src/lib/`, not in route handlers." — accusation that the new Spec 88/FE-39 text pushes cost maths into a route handler — the change contains no route code and names "the same exported lineCost" as the single function; where it lives is task-277's build, not this records card.
+
+REJECT — 11 Cross-Layer Contracts Check "Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files" — accusation that the notes duplicate a threshold literal — the notes restate existing values already in force ("premium 1", the 0.60 raise line, the 90 day purge) and introduce no new threshold, so no `contracts.infra.test.ts` row is owed.
+
+REJECT — 10.3 "Avoid returning database column names directly. Map to a stable API field name" — accusation that the new text leaks raw DB columns to the client — the note names only read sources ("archetype_cost_rates and logic_variables.cost_escalation_index") and the join key "(parcel, option)", and it defines no response shape at all; the FE page table (Spec 126) governs field naming.
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 11   Unmet: 0
+
+---
+⏱  37848ms (37.8s)
+📊 Tokens — total: 41520, input: 34402, output: 7118, reasoning: 6271

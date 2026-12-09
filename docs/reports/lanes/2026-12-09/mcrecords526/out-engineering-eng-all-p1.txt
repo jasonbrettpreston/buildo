@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T02:41:13.915Z file_sha256=307324020718760cb1a0e3ac16b48db9832a2d76911f77453d70029773de9b74 prompt_sha256=2de5acf4031ea41407f67ba9908d437fe328e4ef1d42977113ae308e93fad956
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords526/in-out-engineering-eng-all-p1.txt (model: deepseek-reasoner)
+
+MET — 5. Testing Standards — docs/specs/02-web-admin/136_mcfrontend_handbook.md "-**fe.39** ... · +5 dated notes" and docs/specs/01-pipeline/133_bylaw_handbook.md "the m.516 line +10 to +11 dated notes" — the generated artifacts (Spec 136 from generate-surface-handbook.mjs, Spec 133 from generate-bylaw-handbook.mjs) are regenerated inside this diff, and the plan pairs each `--write` with its `--check` plus `handbook-rule-map.logic.test.ts`, so the generated-doc to generator drift guard is met by the committed bytes, not by a test name.
+
+REJECT — 5. Testing Standards (5.3 Red-Green) — accused of writing no failing test before the change — no code is written at all, "Records only: no code, no migration, no database step", so the red-green code gate does not attach.
+
+REJECT — 4. Security and API Contracts — accused of not guarding/parameterizing/closing an envelope — the diff touches only six markdown files ("backlog/docs/doc-16 - McStorage-policy-v2.md", "docs/specs/01-pipeline/88_parcel_cost_model.md" and peers) with no `src/app/api/` route, no SQL and no client component.
+
+REJECT — 3. Database Management & Scaling — accused of a migration without UP/DOWN or an unbounded read — the change adds no migration file and changes no query, only dated notes that describe `lineCost` at open.
+
+REJECT — 9. Pipeline & Script Safety — accused of a non-SDK or non-transactional pipeline script — no `scripts/*.js` file is in the diff; the only script references are plan steps that run existing generators in `--check`/`--write` mode.
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 5   Unmet: 0
+
+---
+⏱  11035ms (11.0s)
+📊 Tokens — total: 36197, input: 34458, output: 1739, reasoning: 1306

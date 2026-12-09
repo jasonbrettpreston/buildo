@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T02:41:13.914Z file_sha256=30474c2351f26423dd973780bd8e5b81f974029313050dabd4910a695e8e9f57 prompt_sha256=5963b0f80d7163c6e93287791cbe2ee3f6b096111525d525a277cde69bd816e4
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords526/in-out-compliance-surface-136-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.56 "A rule without a lock is not yet a rule" — docs/specs/01-pipeline/69a_mcbylaw_register.md:699 "Lock: OWED task-277 (ST.C1, cost at open); the WAITS Lock of P9 at :698 is answered by the ruling." — P9 is recorded as ruled while its lock is OWED, so the new cost rule is not yet a rule under fe.56 — add the red lock or word the row and the FE-39 note as ruled, lock OWED task-277, not yet a rule until task-277 lands.
+MET — fe.45 — docs/specs/01-pipeline/88_parcel_cost_model.md:127 — "It is computed on the server at each open" puts the cost on the server, satisfying the client-glass boundary.
+MET — fe.47 — docs/specs/01-pipeline/88_parcel_cost_model.md:127 — "the rates read from archetype_cost_rates and logic_variables.cost_escalation_index at that open" reads rates from registered data, not typed thresholds.
+MET — fe.54 — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:61 — "A value with no stored field shows Not yet available, and the cost tiles show it until the cost run" keeps a declared visible state for the cost tile.
+MET — fe.55 — docs/specs/01-pipeline/88_parcel_cost_model.md:127 — "computed on the server at each open, joined by (parcel, option)" adds no parallel admin data path.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 5   Unmet: 1
+Rules met: fe.45, fe.47, fe.54, fe.55
+
+---
+⏱  141375ms (141.4s)
+📊 Tokens — total: 66498, input: 33784, output: 32714, reasoning: 32309
