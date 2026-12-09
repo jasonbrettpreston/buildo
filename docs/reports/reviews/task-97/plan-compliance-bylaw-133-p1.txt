@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T23:01:03.139Z file_sha256=f8c5642179f58b3447b7d90b8c8992d8ed70a536a54d39e6c84db0123f10762b prompt_sha256=3abc262b87c1376c5f9bfd3453d8857774523c18c578989d058235fbc5c23979
+🔍 Lens review of docs/reports/reviews/task-97/in-plan-compliance-bylaw-133-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #11 "the renovation rows equal the approved McProof key, including the no-FSI-cap lots, with the six area rows task-79's renovation cost lines name" — increment6c-owner-inputs.logic.test.ts "each real golden lot of the 26 examples (the lane lists them at C; semi examples are excluded, increment 7)" — one of the six no-cap lots named in §0 ("S-A0179") is a semi example and is carved out of the key-equality run, so #11 is unmet for it — run S-A0179 through materializeRows with owner_input planted (the envelope is detached_house under "the M-415 seam", so the increment-7 semi keys do not block it) or record an operator ruling that excludes it.
+
+DEFER severity=MED — acceptance #3 "`write_scope` declared in the brief" / "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — PLAN-97-v3 §11 "its acceptance and process lines (A to E map acceptance #1 to #8 as in task-188 §7)" — no step names a brief file or a write_scope block, the mapping is a pointer to another card, and O1 only "writes the Description and the Files line" — name the brief path and paste its write_scope block into §4 and the Files line.
+
+DEFER severity=MED — m.158 "A lawfully existing building defaults to 'new build'; an answer comes with a caveat, and the existing size is an optional input." — migrations/342_parcel_owner_inputs.sql "lawfully_existing_status: value_word IN ('yes','no') and value_num NULL" — the key stores the answer but no caveat appears anywhere in the plan and §11's not-built list gives the lawfully_existing_caveat no home — add the caveat disclosure to the renovation row output or list it in §11 against task-138.
+
+DEFER severity=MED — m.260 "Enforced by: spec133-bylaw-handbook.logic; generate-bylaw-handbook.mjs --check (pre-commit); spec-split-check --check" — PLAN-97-v3 §5 "node scripts/generate-bylaw-handbook.mjs --check: 0 bytes." with the enumerated generator list ending at "src-sql-ledger" and "The 29 scorecards" — the third enforcement arm, spec-split-check --check, is not enumerated although #15 requires "Every --check is green" — add `spec-split-check --check` to §5 and to the end gate.
+
+DEFER severity=MED — lc.32 "the by-law limits that touch a basement (5.10.1.30(3), the entrance ≤ 1.2 m, 800.50(80), headroom being a Building Code matter)" — PLAN-97-v3 §2.4 "All six renovation types are computed as the key has them, renovation_basement_new (RB) included" — the plan adds the basement renovation path and the `basement` key with no mention of the lc.32 / m.196 readings and no home for their P5.12 disclosures in §11 — name the disclosure home for the basement rows (task-277 or task-138) in §11.
+
+MET — m.211 — PLAN-97-v3 §2.5 — "reno_fsi_room_m2 (:346) becomes max(0 m2; l2(fsi) × lot_area_m2 − reno_existing_gfa_m2)" plus "reno_addition_gfa_m2 keeps the smaller room" is the "where FSI applies, also fsi × lot − existing GFA; the smaller cap binds" reading.
+MET — m.166 — PLAN-97-v3 §2.5 — lot_area_m2 is introduced only as "l2(fsi) × lot_area_m2", the licensed "floor space index" use.
+MET — m.54 — PLAN-97-v3 §2.5 and T1 (d) — "An unregulated FSI cell then stores status unregulated" and "reno_fsi_room_m2 stores unregulated with value null".
+MET — m.183 — PLAN-97-v3 T1 (b) — "empty_lot yes gives not_applicable vacant_lot on all six types" and "renovation_basement_finish not_applicable", so a removed candidate answers does not apply.
+MET — m.376 — PLAN-97-v3 §2.4 and §11 — "adds no literal (arm L)", settings "never a literal", and the semi build is recorded to task-213 as a future build.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 5
+Rules met: m.54, m.166, m.183, m.211, m.376
+
+---
+⏱  105060ms (105.1s)
+📊 Tokens — total: 62864, input: 36098, output: 26766, reasoning: 25692

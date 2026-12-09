@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T23:01:03.141Z file_sha256=feff9b048b365bad6dce981696a2a316767a02068479ab3f627f44ac1852ab6d prompt_sha256=c74a240c2fe2e39172dc976e7e8a44ad24461dfd84651d6f29a01661a4fd3f12
+🔍 Lens review of docs/reports/reviews/task-97/in-plan-compliance-ms-6c.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #12 "Every other lot's rows, and the planted lot's non-renovation rows, are byte-equal to a run with no entry" — plan §4 T1 (c) "every non-renovation row of the planted lot, has a content_sha equal to a run with no owner input", with plan §3 "The Options 1 and 2 record rows of an entered lot keep their content_sha and take the new input_stamp" — #12 asks byte-equality, the plan asserts content_sha equality only, and its own §3 makes the planted lot's stored rows differ by the stamp column, so #12 as written is unmet and no ruling redefines it — fix: have T1 (c) assert full-row bytes with the input_stamp column excluded, or obtain and record a ruling that #12 means content bytes only.
+
+BUG severity=HIGH — acceptance #3 "`write_scope` declared in the brief" "The brief file opens with a front-matter block" — plan Known traps 10 "applies, the Files line is set once, in the Description" — the plan declares a Files line in the card Description, not a write_scope front-matter in a brief file, and no step in §6 writes that brief, so the write boundary the clause asks for is undeclared — fix: name the brief file and its write_scope front-matter in §6 (O1 or A) and add it to the Files line.
+
+BUG severity=HIGH — RR-0744 and RR-0544 "this card is now the one card for Option 7 owner inputs. Joined into it: task-98" and "the planner reads the joined cards whole and carries their scope, acceptance lines and rulings" — plan §11 "the entry sheet, its route, the contract descriptor ... its switch ... Home: the entry card (task-138 holds R+24 and R+25; the route home goes in an orchestrator dated note on task-138)" — the joined card's store half (entry sheet, route, contract, D-4 controls, switch) is moved to task-138 supported only by an orchestrator dated note, so the joined scope is split with no pasted ruling — fix: build R+24 and R+25 here, or obtain an operator ruling splitting them off before plan-lock.
+
+DEFER severity=MED — Increment objectives "Owner-input one-lot re-evaluation is the 6c work (MB-89, MB-42, MB-96)" — plan §1 cites "MB-42 (:765-774)" and MB-42(b) "formerly MB-89" but no MB-96 anywhere in the material — the clause names MB-96 as part of the 6c work and the plan never says where MB-96 is satisfied, so its home cannot be seen — fix: state MB-96's status and home in §1 or §11.
+
+DEFER severity=MED — acceptance #1 "Pre-register the expected moves, committed alone" — plan §6 "A: prereg-MF-129-1.json and MF-129.json, with the task file" — commit A bundles the MF-129 panel record with the prereg, so the prereg is not committed alone, and the plan rests on the fold tool's pre-registration walk (backlog-fold.mjs planFold), which is not a pasted clause — fix: split A into the prereg alone and the panel record in a later commit, or quote the clause that permits the pair.
+
+DEFER severity=LOW — acceptance #4 "PLAN panel run with the lens set, never one generic pass" — plan §6 D "a PASS/FAIL list against the diff → the end gate → the panels → the loop record, last" — the plan names "the panels" and "plan review" but never the lens set, so the never-one-generic-pass condition cannot be checked from the plan — fix: name the lens set for the PLAN review in §6 (O1 and D).
+
+MET — acceptance #9 — plan §2.1 "key: input_key IN ('footprint_m2','storeys','basement','empty_lot','lawfully_existing_status')", "unique (parcel_id, input_key) WHERE status = 'active'", "RLS: ENABLE ROW LEVEL SECURITY with no policy", header "WRITTEN, NOT APPLIED here" — five keys, one active row per lot and key, history and revert, Class B, written and not applied.
+MET — acceptance #10 — plan §2.2 "input_stamp = GREATEST(the active lot_area entered_at, the newest active parcel_owner_inputs entered_at)" — the stamp is computed per lot and moves on a house entry or a lot-size entry.
+MET — acceptance #11 — plan §4 T1 (a) "Every reno_* row equals the key at 4 dp", T1 (d) "on H-A0097, reno_fsi_room_m2 stores unregulated with value null", T1 (f) "the rows include each (building_type, field_id) pair named by the six Part R lines".
+MET — acceptance #14 — plan §4 T1 (f) "With no owner input, none of them is present" and §2.4 "the ST-4 skip (renovation.js:17-20 ...) drops all six renovation types on every lot".
+MET — acceptance #6 — plan §6 "C: T1 to T4 ... red" then "D, in this order: building-types.json → catalogue → renvoation.js → core ..." — red first, green after, through the real hooks.
+MET — acceptance #8 — plan §6 O1 "the MF-129 row after the MF-128 row (:526), with MCFRONTEND-QUEUE.md:5 moved to 'Next free id: MF-130'" — the queue row lands before launch.
+MET — RR-0477 — plan §1 "RR-0477: a database step stays on its own card (task-100, task-163)" — the apply and rehearsal DB step is on separate cards, 342 is written only.
+MET — RR-0709 — plan §7 "Dev, on the operator's typed GO only: migration 342 (--only=342)".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 27   Unmet: 4
+Rules met: none
+
+---
+⏱  59078ms (59.1s)
+📊 Tokens — total: 35264, input: 19976, output: 15288, reasoning: 13904

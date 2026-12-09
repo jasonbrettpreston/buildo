@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T23:01:03.140Z file_sha256=eab9b5f7356f6ee96a059f0f05d822fbf826d8e83057b61ea922eef14412e06c prompt_sha256=159e42b9cf04b588e0923b5555426111ccb2d053ae9f786b53ced51077154690
+🔍 Lens review of docs/reports/reviews/task-97/in-plan-compliance-bylaw-133-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #3 "write_scope declared in the brief" and "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — plan §6 O1 "writes the Description and the Files line; runs plan review; OPT (RR-0695)." — the plan names no writer of the brief front-matter and no write_scope, so the declared write_scope is unmet — add the write_scope front-matter block to the brief and name its writer in O1.
+
+BUG severity=HIGH — lc.28 "All renovation math lives in src/features/leads/lib/renovation-shared.js, which the step and the app both call" — plan §2.4 "renovation.js gains one export, renovationInputs(input, settings). It is pure" — the new renovation math (renovationInputs, the per-type facts map, reliefOf, the refusal mapping) is placed in scripts/lib/compute/maxbld/renovation.js, not the clause's named home, and the plan names no JS/TS parity test and cites no ruling that moves the home — move the shared math to renovation-shared.js or cite the superseding ruling and name the parity test.
+
+DEFER severity=MED — lc.29 "With consent, user-entered dimensions are stored beside the estimate snapshot (existing_house_reports) as an accuracy oracle." — plan §2.1 "source text NOT NULL DEFAULT 'user'" — the plan stores user-entered dimensions in a new table with no consent capture and no existing_house_reports oracle, and §11 gives no home for it — name the oracle's home or cite the ruling that supersedes lc.29.
+
+DEFER severity=MED — lc.24 "every other lawfully-existing relief is disclosed" and lc.52 "Each P5.12 code has one template of at most 45 words" — plan §4 T1(b) "lawfully_existing_status no with footprint 110 (above F 98.77, frontage 7.61) moves reno_up_plate_m2 from 110 to 98.77" — the only test of the new key checks a number, with no disclosure code, no 45-word template and no 12.0 vs 13.0 m boundary case, and no home is named — add the disclosure row and template plus the 12.2 m boundary test, or name the card that owns them.
+
+DEFER severity=MED — lc.53 "Verified by named lock; no partial green." — plan §4 "Green by grep (any other red is a STOP)" lists no bylaw-maxbld-trace.infra, the lock lc.53 names ("verifyLock + red arms in bylaw-maxbld-trace.infra") — the catalogue and building-types.json change while the lane runs named files only, so the named lock cannot fail — add bylaw-maxbld-trace.infra.test.ts to the named green list.
+
+DEFER severity=MED — lc.34 "the pipeline never reads user entries (O-12)" — plan §2.4 "sourceOf (:703): carries owner_input: r.owner_input ?? null" — the compute core now reads a user entry, the plan reconciles only the batch ("The batch runner never sets either field") and never cites O-12, and the tests check that the batch has no entry, not that the batch path refuses one — state O-12's scope in the plan and add a guard test that the batch path refuses an owner_input.
+
+REJECT — m.516 — that the card does not size storage twice with the exact G-STOR on the final tree — m.516 binds "every Layer 2 night and every Layer 3 write night", and this card is "one DB job, no Layer 2 night"; its measured write stays in J6.
+
+REJECT — m.520 — that the catalogue and seed change does not add the three fitted-house rows — m.520 is OWED to MB-113 (the three rows, the increment-5 fixture fitted-walls-rear.json), not this INC-6c owner-input card.
+
+MET — lc.25 — plan §2.1 "input_key IN ('footprint_m2','storeys','basement','empty_lot','lawfully_existing_status')" — the three renovations share the one existing-house input (footprint box, storeys, basement).
+MET — lc.26 — plan §2.3 "only when its provenance is 'user'" — user input takes precedence over the pipeline estimate with no second precedence.
+MET — lc.40 — plan §2.4 "ex_storeys" derived from owner_input plus the ST-4 skip with no entry — existing_storeys is user input only.
+MET — acceptance #9 — plan §2.1 "unique (parcel_id, input_key) WHERE status = 'active'" and "RLS: ENABLE ROW LEVEL SECURITY with no policy (Class B)" — five keys, one active row per lot and key, history and revert, Class B, written not applied.
+MET — acceptance #10 — plan T3(f) "A's current stamp differs from its record's, and B's equals its record's" — a plant on one lot moves only that lot's stamp.
+MET — acceptance #11 — plan T1(a) "Every reno_* row equals the key at 4 dp" and T1(f) "the rows include each (building_type, field_id) pair named by the six Part R lines" — the key including the no-cap lots, plus the six area rows.
+MET — acceptance #12 — plan T1(c) "Every row of the other lot, and every non-renovation row of the planted lot, has a content_sha equal to a run with no owner input" — byte-equality held.
+MET — acceptance #14 — plan §2.4 "the ST-4 skip (renovation.js:17-20; core :197, :453, :475) drops all six renovation types on every lot" and T1(f) "With no owner input, none of them is present" — no entry, no renovation row.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 2
+Rules met: lc.25, lc.26, lc.40
+
+---
+⏱  213429ms (213.4s)
+📊 Tokens — total: 84395, input: 28378, output: 56017, reasoning: 54639

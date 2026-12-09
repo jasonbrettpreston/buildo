@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T23:01:03.144Z file_sha256=785b9e431c21f88458518fd9dc9b94b9a5e1b361c379509c0dba481a81172247 prompt_sha256=575634e16178c16a9f5efd70a35ff4038ecbf343b35c035fb8d1367eceac32e8
+🔍 Lens review of docs/reports/reviews/task-97/in-plan-compliance-bylaw-133-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — the card's planNote dependsOn 6.43 — "planNote: 6: dependsOn 6.43 (optimize-6c/decisions-6c-final.json 6c.6)" — plan §0 "Order. Launch only after all of these hold:" — the launch gate lists five folds and TASK-62 and never names 6.43, and no step records it resolved, so the plan can launch over its own declared dependency — add 6.43 (with its resolving commit or decision line) to the §0 launch list, or record with a dated note why it no longer binds.
+
+BUG severity=HIGH — acceptance #3, write_scope declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — plan header "PLAN-97-v3 (task-97; joined task-98; lane mcengine97)" — the plan opens with a lane/board line and declares no write_scope block anywhere; the only scope statement is the card's Files line, not a front-matter — open the brief with the front-matter block naming write_scope (the files §2 builds), ahead of §0.
+
+DEFER severity=MED — m.380 — "Expected answers are the authority and are protected." — §5 "The coa-expected files are protected; this follows the task-188 precedent" — the plan hand-edits two files it calls protected (expected-172.json:17, expected-4d.json:17) and cites a precedent, not a ruling, as authority — name the ruling that authorises the stamp re-bind, or have the generator write the stamp so no protected byte is hand-edited.
+
+DEFER severity=MED — m.385 — "Undecided never means zero (R3-01)." — §2.5 "reno_fsi_room_m2 (:346) becomes max(0 m2; l2(fsi) × lot_area_m2" — the plan pins the unregulated case (T1 (d)) and states nothing about a not_evaluated l2(fsi) or lot_area, so the zero floor can turn an undecided FSI into a 0 room — state the not_evaluated propagation in §2.5 and add a T1 (d) case where l2(fsi) is not_evaluated and the row must return not_evaluated.
+
+DEFER severity=MED — acceptance #11, the six area rows task-79's cost lines name — "On a lot with owner input, the renovation rows equal the approved McProof key, including the no-FSI-cap lots, with the six area rows task-79's renovation cost lines name." — §0 "So the six renovation cost lines stay no_area_row in the cost step after this card lands." — the criterion is met only at compute level (T1 (f) reads SCENARIO_COST_LINES pairs from materializeRows output), while the stored cost lines keep no_area_row, and the plan amends an MB-94 note but not the acceptance line — register that reading as a dated note on this card's acceptance at O1, or get #11 reworded to "the area rows are computed and asserted", not priced.
+
+DEFER severity=MED — the pasted D7-5 note — "the 6c DB job (J6) is read as 'after push 6', not 'after the inc-6 recapture', unless its one-lot run needs current rows (then it waits for J9)" — §7 "J6 on the test stack, with the real hooks:" — the plan records the job's steps and its free order against 343 but not which reading holds, nor whether the one-lot run needs current rows, so the J9 wait condition is left open — state in §7 which reading applies and, if current rows are needed, that J6 waits for J9.
+
+DEFER severity=LOW — acceptance #6, red then green on the tip — "Red tests first, then the code, through the real hooks." — §4 "T3 src/tests/db/parcel-owner-inputs.db.test.ts (live DB, skipIf; every write in BEGIN ... ROLLBACK)" — T3 is committed at C against a table that D does not apply, so it skips, and its only green point is task-100's J6, which §6 does not make a close condition (the close waits only for task-163's dev run) — add the J6 T3 run to the §6 close conditions, or move T3's green point to the DB card explicitly.
+
+MET — acceptance #1 — plan §6 B — "prereg-MB-42-1.json alone, with the task file." lands the prereg as its own commit, exactly as the criterion asks.
+MET — acceptance #5 — plan §6 "Then: the station, the output review in two parts, a separate grounder." — the fold is re-executed by a separate grounder.
+MET — acceptance #8 — plan §6 O1 "the MF-129 row after the MF-128 row (:526), with MCFRONTEND-QUEUE.md:5 moved to 'Next free id: **MF-130**'" — the queue row exists before any MF work starts.
+MET — acceptance #9 — plan §2.1 "WRITTEN, NOT APPLIED here" with "unique (parcel_id, input_key) WHERE status = 'active'" — five keys, one active row per lot and key, history and revert, Class B, unapplied.
+MET — acceptance #10 — plan §2.2 "input_stamp = GREATEST(the active lot_area entered_at, the newest active parcel_owner_inputs entered_at)" plus T3 (f) — a planted entry moves that lot's stamp only.
+MET — acceptance #12 — plan §4 T1 (c) — "Every row of the other lot, and every non-renovation row of the planted lot, has a content_sha equal to a run with no owner input."
+MET — acceptance #14 — plan §2.4 "so the ST-4 skip (renovation.js:17-20; core :197, :453, :475) drops all six renovation types on every lot" — with no entry no renovation row exists.
+MET — acceptance #15 — plan §5 "node scripts/generate-bylaw-handbook.mjs --check: 0 bytes" and "from 324 (task-79, c9fbc07ea) to 325" — Spec 133 unchanged, goldens move by the decl line only, scorecard row 1 reads 325.
+
+REJECT — m.22 — that the catalogue expression edit is a table edit made to settle a code vs by-law disagreement — the edited file is the Layer 3 formula catalogue, not the bylaw provisions table, and the change aligns it to the approved McProof key, the authority under m.380.
+REJECT — m.75 — that §2.5 edits an approved artefact in place instead of by adjudication — layer3-catalogue.json is a declared seed expression, not a sealed keying draft, and the plan states what it replaces and proves the result in T1 (d).
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 7
+Rules met: m.0, m.1, m.68, m.72
+
+---
+⏱  71807ms (71.8s)
+📊 Tokens — total: 58370, input: 40262, output: 18108, reasoning: 16503

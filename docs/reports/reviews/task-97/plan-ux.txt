@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-08T23:01:03.158Z file_sha256=9b6ed2caaf888cca13ddd2bdc9f8053f79c4eaa01588bce5707c1bb86d197384 prompt_sha256=0fb94c40c47d1a37c19878679f80e0fed28bb03336dbb54dabfe6f61fc697448
+🔍 Lens review of docs/reports/reviews/task-97/context-r2.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-97-v3 §2.3 "entered_lot_area_m2 = effectiveLotSize(...).sqm (src/lib/parcels/lot-size-entry.ts:235, the one FE-20 precedence), only when its provenance is 'user'" vs design "FE-20 "verified > user > City"" — a person on a lot whose area is verified gets numbers computed on the City area, so their report reads the same as an unverified lot — forward the effective lot size when provenance is 'user' or 'verified', or state (with a cite) that the verified value already equals p.lot_size_sqm.
+
+BUG severity=HIGH — PLAN-97-v3 §2.4 "reno_relief (0 or 1, from one shared reliefOf, which renovationResults also uses)" vs design "unanswered = relief applies with disclosure" (doc-9 R+25) — the person who leaves "lawfully existing" unanswered has no drawn state: no test covers unanswered and no disclosure sentence is named anywhere in the plan — add the unanswered case to T1 (relief applies) and name the approved home of the disclosure string, with its test.
+
+BUG severity=MED — PLAN-97-v3 §2.2 "A house entry now moves the lot's stamp, so its record is never served stale and is recomputed (P4)" against §3 "computeLot runs only while MAXBLD_WEB_LIVE is true; it is false (maxbld-web.ts:22)" — while the switch is off an entered lot's stored record is refused as stale and nothing recomputes, and the plan never says what that person sees — write the state the person sees on that lot (a readable screen with a way forward) or hold the stamp move behind the same switch.
+
+BUG severity=MED — PLAN-97-v3 §3 "The one-lot compute computes renovation rows, and no table stores them yet" vs design "on entry they are computed and stored with the stamp for that lot; no screen covers it, the card shows "updating"" — after an entry the card can only sit at "updating" from this card, with no row ever arriving — state the ordering rule that the entry sheet (task-138) cannot ship before Option 7 joins the page table, so the person's waiting state always ends.
+
+DEFER severity=MED — PLAN-97-v3 T1(b) "empty_lot 'yes' gives not_applicable vacant_lot on all six types" — the store admits empty_lot and footprint_m2 on the same lot, so a person can enter a house and mark the lot empty and see the footprint silently dropped with no message — design silent; state what the rows read when both keys are active, or refuse the pair at entry with a line the person can read.
+
+REJECT — PLAN-97-v3 §2.1 "The semi keys (wall distance, semi/detached answer) are not admitted. They are task-213's, at increment 7, with its own migration" — a semi-detached owner cannot enter their house at this increment — matches "no input built early" (MB-42 :768) and the ruled increment order, so no person is promised this input yet.
+
+VERDICT: FAIL on the person's experience
+States checked: first view with no entry (no renovation row), answered entry (engine rows only), refused renovation rows, repeat visit after entry (record rewritten in place), lot-size entry (user over City), verified lot area, lawfully-existing unanswered, semi lot with no entry   Dead ends found: 2
+
+---
+⏱  55149ms (55.1s)
+📊 Tokens — total: 48926, input: 36837, output: 12089, reasoning: 11327

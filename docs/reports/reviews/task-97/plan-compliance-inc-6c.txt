@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T23:01:03.141Z file_sha256=2538f66e700370b341b7ce357a479c5c0cc6bc00c0462f339fd75e014d6cbc95 prompt_sha256=3cd6d24aeba584300340ddb387564bab71dd214913bd92539b3cc70f7e1dc0fb
+🔍 Lens review of docs/reports/reviews/task-97/in-plan-compliance-inc-6c.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #12 "Every other lot's rows, and the planted lot's non-renovation rows, are byte-equal to a run with no entry." — PLAN-97-v3 §4 T1 (b) "an entered lot area moves gfa_max_m2 on detached_house where FSI binds" — the plan designs a lot-size entry to change a non-renovation row on the planted lot (§2.4 "geometry.lot_size_sqm takes r.entered_lot_area_m2 when that is a number"), so AC #12 is unmet for the lot-size half of AC #10, and T1 (c) plants only owner_input while §11 says "Questions: none for the operator" — fix: raise AC #10 against AC #12 as one operator question and state in §4 that T1 (c) covers the house-entry planting only, or remove the entered lot-area read from geometry.
+
+DEFER severity=MED — AC #11 "with the six area rows task-79's renovation cost lines name" — PLAN-97-v3 §3 "the record stores only page types (project.ts:387)" and "no table stores them yet" — the renovation rows and the six area rows exist only inside T1's harness output; no store holds them, so on a real lot with owner input the clause's rows exist nowhere and the close reads #11 on test evidence alone — rationale: add a line to §11 recording AC #11's evidence as the T1 assertions and its store home as task-138.
+
+DEFER severity=MED — AC #15 "Spec 133 is unchanged" — PLAN-97-v3 §5 "the schema md, json and types and maxbld-report-v2.sample.json are expected unchanged; on a move, --write" — no step in the plan names Spec 133 and the one schema gate permits a write, so the unchanged clause has no verifying step — rationale: if the schema md is Spec 133 the --write fallback contradicts the clause; if it is not, the clause is simply unchecked.
+
+DEFER severity=MED — AC #14 "With no entry, no renovation row exists (ST-4)." — PLAN-97-v3 §2.4 "When parcelInput.refusal is set, each runAllRows result becomes {row, status, reason, value: null, flags}" — the plan never states that parcelInput and the refusal override arise only when source.owner_input is set, so a lot with no entry can take six needs_user_input renovation rows, with only T1 (c) asserting otherwise — rationale: gate the refusal override in §2.4 explicitly on owner_input being non-null.
+
+DEFER severity=MED — R+25 "unanswered = relief applies with disclosure" — PLAN-97-v3 §2.4 "{ refusal: {status, reason, flags} }, when renovationResults' row for that type is not computed (needs_user_input, vacant_lot, the house-row reason, ...)" — the plan admits lawfully_existing_status in 342 and builds reno_relief, but names no case or default for an entry whose lawful answer is absent, and no disclosure output — rationale: T1 (b) tests only "lawfully_existing_status no"; the unanswered case is reachable in this card's engine.
+
+DEFER severity=MED — doc-9 H0 "Add lot size sheet (page, every scenario)" and C2 "After-entry line (replaces C1 once a lot size is entered) (page, every scenario)" — PLAN-97-v3 Known traps 12 "no page, sheet or admin form changes in this card" — the Description claims "element ids delivered: H0, C2" while the sheet, its route and the after-entry line are all deferred to task-138 in §11 — rationale: mark H0 and C2 as partial (engine half only) or name the step that touches the page.
+
+DEFER severity=LOW — AC #3 "`write_scope` declared in the brief" — NONE — no plan step writes a brief front-matter write_scope block, O1 only "writes the Description and the Files line" — rationale: the Files line is the write scope in substance, but the clause asks for the brief's front-matter block.
+
+MET — AC #9 — PLAN-97-v3 §2.1 — five keys, partial unique (parcel_id, input_key) WHERE active, history index, revert columns, RLS on with no policy, header "WRITTEN, NOT APPLIED here".
+MET — AC #10 — PLAN-97-v3 §2.2 — "input_stamp = GREATEST(the active lot_area entered_at, the newest active parcel_owner_inputs entered_at)", with T3 (f) A differs and B equals.
+MET — AC #13 — PLAN-97-v3 §4 T1 (b) — six named cases, one per input, rows named.
+MET — AC #6 — PLAN-97-v3 §6 — "C: T1 to T4 ... red; red.out saved" then "D, in this order".
+MET — AC #8 — PLAN-97-v3 §6 O1 — MF-129 claimed and "the MF-129 row after the MF-128 row" written before launch.
+MET — AC #2 — PLAN-97-v3 §4 — T1 to T4 with named assertions written before the build.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 1
+Rules met: none
+
+---
+⏱  106434ms (106.4s)
+📊 Tokens — total: 46007, input: 19822, output: 26185, reasoning: 25001

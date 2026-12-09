@@ -1,0 +1,926 @@
+LIST step-132 sha256:24c4c710133ae4b359d5152281d799c142397c8c546c1c93f43d0a8d33033cc1 material sha256:69bfcc027e33839ac64c7a07413a15909f0e9b409eca55e83b93f7f771526a76 part 1 of 1
+RULE LIST step-132 (docs/specs/01-pipeline/132_step_standard_handbook.md, sections 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+## 2. Every step
+
+What every step declares and does, whatever its archetype.
+
+- **core.1** A step is three files: a descriptor (data only), a compute module and a thin shell that exports `pipeline.step(descriptor, compute)`. File names are hyphenated and need not match the slug; §1 table 1b lists every step's real paths. `scripts/steps/_schema/step.schema.json` is the vocabulary; prose never adds a field. Behaviour lives in descriptor data, a declared check, a shape rule or (last resort) a new schema field, never only in code (Rule 1).
+  *Why:* One place says what a step is, and the schema, not a reviewer, decides what is valid.
+  Rules: `Rule-1` `A1` `R2` · history: `P1` `GAP-G-1`
+
+- **core.2** All 20 categories are present and every field is answered; write `"none"` (with a why where the schema asks) instead of leaving a field out. Declare at least one check.
+  *Why:* An omitted field cannot be told apart from a forgotten one; "none" is a decision someone made.
+  Rules: `Rule-5` `Rule-6` · history: `R-Y` `K1`
+
+- **core.3** Use the closed vocabulary: full-word archetypes; a lock id unique across manifest, one-time and backfill scripts; `guards.schema_drift` none/propagate/pause (rule id V3, alias SPEC122A-V3, which is not the V3 standard); staleness as scope × trigger; typed `empty_source`; and the cross-step majority forms (`batch`, `spec_version`, terminal ids, flat emits with every declared emit present on every run and an empty cursor reading 0 (CHAT-90), notes keys). The old `outputs.writes[].replay` / `append_unsafe` field is deleted (V4, now history).
+  *Why:* Shared names let one library, one gate and one admin page read every step the same way.
+  Rules: `R-DE` `V1` (SPEC122A-V1) `V2` (SPEC122A-V2) `V3` (SPEC122A-V3) `V5` (SPEC122A-V5) `V6` (SPEC122A-V6) · history: `V4` (SPEC122A-V4)
+
+- **core.4** Take the archetype from the code: PH-0 derives it, and the census (`step-archetype-census.json`) must agree with the descriptor (#25). The archetype selects the required and forbidden categories. A step whose only write is a snapshot it exists to record is a RECORDER, not an ASSERT with a hidden write.
+  *Why:* The archetype drives which fields are required, so a wrong label silently drops checks.
+  Rules: `R-AE` `R-AO` `Rule-7`
+
+- **core.5** Where a machine can derive a descriptor value, it is gated rather than trusted: `mode_select` per archetype and emit types that match the captures (#47).
+  *Why:* A value the machine can check should never be the author's word alone.
+  Rules: `R-BH`
+
+- **core.6** The verdict comes only from check rows. Each row is PASS, WARN (through `warn_limit` / `warn_limit_from_config`) or its declared severity. `checks_failed` counts FAIL rows and `checks_warned` counts WARN rows. A metric that is never zero is WARN with a stated retighten condition; INFO is only for a purely descriptive counter. A uniqueness invariant is a check row, not a throw. A legacy exclusive ceiling becomes an inclusive `ceiling_max` with a declared deviation.
+  *Why:* A parallel boolean or a severity chosen to dodge red hides failures from the run row and the admin page.
+  Rules: `R-H` `R-Q` `R-AD` `R-CL` `Rule-10` `Rule-10-addendum-R-H` `GAP-G-5` `R-FD` `R-JV` `R-KD` · history: `W4A-R2`
+
+- **core.7** A rule kept inside compute is still written down: as a check's `why`, or as an Intent Ledger row naming where it lives, never only as a code comment (`checkPreservedInComputeHasWhy`).
+  *Why:* Nothing about a step's behaviour may live only in code.
+  Rules: `Rule-4` · history: `P5` `GAP-G-2`
+
+- **core.8** EXTERNALIZED. Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero. Step variables are named `<slug>_<name>`; a name shared by two or more steps comes only from the closed `SHARED_LOGIC_VARIABLES` map, and legacy shared names are renamed by migration with values carried. Unit constants and definitional windows are pinned (min = max). Runner and gate numbers are pinned `step_*` / `gate_*` / `tooling_*` variables. A missing `logic_variables` row fails the run; `on_invalid` is `fail` for any verdict- or write-affecting variable. A variable is retired by a `config.retired[]` declaration, never deleted. A model constant ratified elsewhere becomes a variable with its existing value as default.
+  *Why:* The operator tunes the system from the admin page; a literal in code is a setting nobody can see or change.
+  Rules: `R-A` `R-G` `R-AW` `R-CV` `R-DR` `R-EB` `Rule-3` `R-FC` `R-FE` `R-JW` `R-KN` `R-KR` `R-LA` · history: `R-AU` `Rule-3-addendum-R-AU` `P4` `GAP-G-4` `W4A-R1` `W4A-R3` `Q-C3`
+
+- **core.9** Compute is pure. It receives `ctx` (config with `$meta`, clock, catalog, descriptor, `withinLimit`), reports every check value through `ctx.report(id, value)` and returns rows, a `write_plan` or `records_meta`. The runner owns every read set-up, write, transaction, session GUC (`execution.read_gucs`), catalog probe (`guards.requires` / `ctx.catalog`), calendar date (`ctx.clock` in `pipeline_timezone`) and the verdict. An ASSERT may read `ctx.pool` read-only over declared relations (R-CA (i)). Compute never branches on PostGIS; it never reads `logic_variables` SQL; a config value aliased inside a check body still counts as compute deciding (PURITY-G7). Gate E purity codes PURITY-G0…PURITY-G13 must read zero for a new conversion; the escape-hatch ban is an ast-grep rule.
+  *Why:* Pure compute can be tested with plain inputs, replayed from captures and reviewed without a database.
+  Rules: `R-W` `R-BZ` `R-CA` `R-CE` `R-CF` `R-CM` `R-CX` `R-CY` `R-DC` `Rule-2` `Rule-2-addendum-R-W` `A2` `K3` `R-KF` `R-KJ` `R-KT` · history: `P2`
+
+- **core.10** Compute reads the `ctx` shape the runner's dispatch for its descriptor actually builds (a multi-primary INGESTOR gets `acquired.primaries[id]` and `written.by_target.<table>`, not the flat shape), and its compute lock builds that ctx through the real dispatch, stubbing only DB and network answers.
+  *Why:* A hand-built ctx in a test can pass while the real run reads zeros.
+  Rules: `R-EW` `R-FG`
+
+- **core.11** Output is observable. `emits[]` equals what the captures emit and stays flat; dynamic-keyed telemetry rides a check row's `detail`, capped by a variable. A step that can skip declares a `when:"pre"` check; one that can scope-defer also declares a `deferred_to_full` terminal. Every run row carries the propagated `chain_run_id`.
+  *Why:* A skipped or deferred run must say why in its own audit table, and runs correlate by id, not by time window.
+  Rules: `R-P` `R-U` `R-BU` `R-EP` `R-KS` · history: `Q-W4G-3`
+
+- **core.12** Declare write discipline per write target, never per step: mechanic ⊥ guard ⊥ scope ⊥ retract. A banned write shape ships only with a dated, SHA-anchored `grandfathered.json` entry naming its why; guard `none` needs a why. A target on an RLS-enabled table declares `guards.requires: rls_bypass_or_policy`. One upsert binds at most 65,535 parameters, so the batch keeps the measured worst case under it.
+  *Why:* Write safety differs per table; a per-step answer is wrong for at least one target.
+  Rules: `R-CT` `R-CU` `Rule-8` `Rule-9` `V7` (SPEC122A-V7) `R-KB`
+
+- **core.13** A destructive retraction declares a truthful crash posture (`recovery.interrupted`) and a `recovery.before_image`; the library writes the before-image before retracting, and the runner forces FULL after an interrupted run.
+  *Why:* A run killed half-way must never leave a half-retracted table that the next run calls unchanged.
+  Rules: `R-B` `R-M` `Rule-12`
+
+- **core.14** Declared equals witnessed. Acquisition reads go in `inputs.reads`; measurement reads (check SQL, emits) in `checks[].reads`; per-mode statement counts in `outputs.write_inventory.by_mode`; version pins in `staleness.pins`; invalidators in `outputs.invalidates[]` with a closed `by`. Fast invariant #44 traces what the step really runs and fails any gap; an unresolved invalidator fails (#44 (i)); a pin on a producer still awaiting captures prints OWED. Prior-run baselines accept only completed/completed_with_warnings runs.
+  *Why:* The cross-step ledger is only true if it is measured, never re-typed.
+  Rules: `R-BF` `R-BG` `R-BJ` `R-BK` `R-BL` `R-BM` `R-BW` `R-CB` `R-CW` `R-DB` `R-DG` `R-DI` `R-DO` `R-EA` `R-ER` `R-ES` `R-FF` `R-GP` `R-HA` `R-JF` · history: `W4A-R4`
+
+- **core.15** Every frozen enum value and every `execution.*` declaration has a disposition in its registry: executed (with a named executor or check), descriptive, or retired.
+  *Why:* A field that looks enforced but has no executor is a promise nobody keeps.
+  Rules: `R-X` `R-AJ` `R-AX` · history: `M4` (SPEC121-M4)
+
+- **core.16** The step is admin-verifiable: its registry, description, table-map and telemetry entries are derived from the descriptor (#51); range badges come from declared check bounds; each logic variable shows whether it is in effect (#53).
+  *Why:* The operator checks a step's output on the admin page, so the page must be derived, not hand-kept.
+  Rules: `R-DL` `R-DV` `R-DW` `R-EO`
+
+- **core.17** A priced or modelled output declares the population it is for, as a query bound on the producing step.
+  *Why:* A number without its population cannot be checked or compared.
+  Rules: `R-AY` `R-BT`
+
+- **core.18** Overrides are honest: `override.dry_run` is `"none"` unless the step honours it, and per-invocation row caps (`--limit=N`) are retired by deviation.
+  *Why:* A dry run that writes, or a cap that hides rows, makes the run report false.
+  Rules: `R-AV` `R-AZ` `R-GS` `R-GT`
+
+## 3. By archetype
+
+The archetype comes from `identity.archetype` (see `step-archetype-census.json`); it selects the required fields, and `execution.shape` selects the phase (§1). Every line in section 2 applies too.
+
+### INGESTOR
+
+Acquires an outside source and writes it into its own tables.
+
+- **ingestor.1** Phases run acquire → validate → write → score. Every "before X" guarantee in the owner spec becomes a `pre_write` check carrying an `order_guarantee` whose anchor is a literal sentence of that spec.
+  *Why:* A FAIL reported after rows are already written is a guarantee broken.
+  Rules: `Rule-11` `GAP-G-3`
+
+- **ingestor.2** A source-version skip is taken only when the target is non-empty.
+  *Why:* Skipping on an unchanged hash over an empty table leaves it empty for good.
+  Rules: `R-DD`
+
+- **ingestor.3** Primaries: a `ckan_datastore` primary is first-class (null geometry, targetless, union groups, per-member truth); a PDF document set is an acquisition format.
+  *Why:* Each source form gets one library path instead of a per-step reader.
+  Rules: `R-BY` `R-DX`
+
+- **ingestor.4** Derived secondary targets are written from a runner-owned prior-state read inside the primary transaction; one may be non-fatal (`on_error: warn_row`) with a declared zero-bound WARN check.
+  *Why:* The derived write stays atomic with its source and a failure still shows up as a row.
+  Rules: `R-DM` `R-DY`
+
+- **ingestor.5** A `written:"seen"` column is a runner-clock column touched for every fed key and excluded from the guard; its target declares `idempotent_rerun: "declared_drift"`, and the rerun proof passes only when rewritten == touched exactly.
+  *Why:* The touch rewrites rows on every run by design, so `zero_writes` would be a false claim.
+  Rules: `R-DZ` `R-EX`
+
+- **ingestor.6** Worked examples (one step each): load_parcels replaces geometry only on a material change beyond a variable tolerance; close_stale_permits folds into load_permits' declared retraction; coa made its change-detection hash timezone-independent at the cost of one measured re-upsert.
+  *Why:* Shows how the general rules were applied where they were first needed.
+  Rules: `R-BS` `R-BX` `R-EN` `R-EV` `R-JB`
+
+### LINK
+
+Joins two populations and writes the link rows or columns.
+
+- **link.1** `mode_select` is `tri_state`, or `none` with a `full_rescan` invalidator (the mode gate itself is R-BH (i), on core.5). Crash posture is `force_full_on_next_run`, and an autonomous FULL run happens only on a chain whose `chain_args` declare `--full`.
+  *Why:* A destructive rescan must be chosen on purpose, never by accident after a crash.
+  Rules: `R-L`
+
+- **link.2** `runLinkPhase` (shape `link`) serves more than one LINK family through opt-in arms; counter names come from the match plan. Other LINK steps run their own phase: shape `link_keyed` (`runLinkKeyedPhase`), `link_column` (`runLinkColumnPhase`); a MATCHER runs `runCascadePhase` (shape `cascade`), which hosts any declared cascade target, link_coa among them (R-JY, from the bundled runner night). §1 table 1a lists which step uses which. A match plan may also declare a closed `extra_counters` set, summed per batch (R-IG, from the bundled RE-FREEZE night).
+  *Why:* One library path, not a copy per link step.
+  Rules: `R-EG` `R-IG` `R-JY`
+
+- **link.3** Worked examples: a link-rate floor's denominator is the entity population, not the source-row count (link_wsib); a full-rescan LINK may keep its junction current with a declared material-geometry trigger (`guards.requires`, link_parcel_abutments).
+  *Why:* Shows the rules applied where they were first needed.
+  Rules: `R-N` `R-CR`
+
+- **link.4** Open operator question Q-B1: a better neighbour front-setback estimator (`front_setback_est_m`; owed to the Spec 130 lane). Since 2026-10-19 (operator ruling; Spec 130:93, Spec 131 LC-58, Spec 69a M-205(1) dated note) averaging is evaluated: max(neighbour estimate + `fya_porch_allowance_m`, the zone default), always "needs survey"; Q-B1 stays open only for a better estimator. A reader must not read a parcel with no abutment pairs (deleted until the next run by R-CR's trigger) as "no neighbours". Separately, R-CR's trigger form is replaced by the fleet keyed-delete arm when that lands; that does not close Q-B1. (124a R-CR's own cell still says averaging stays `not_evaluated` until Q-B1; that cell is stale, owed to a ruling lane.)
+  *Why:* An unanswered question stays visible on its own line, next to the rule that raised it.
+  Rules: `Q-B1`
+
+### MATCHER
+
+A LINK whose join is a fuzzy, tiered match. Everything under LINK applies except the phase: a MATCHER declares shape `cascade` and runs `runCascadePhase`, not `runLinkPhase`.
+
+- **matcher.1** Accuracy is a sampled precision/recall against a before-image, recorded at each repair, never a self-consistent predicate.
+  *Why:* A matcher graded against itself always passes.
+  Rules: `R-O`
+
+### ENRICHER
+
+Adds derived columns to rows another step owns, in scoped passes.
+
+- **enricher.1** No Layer-1 skip: a legacy skip gate moves into the write scope as a declared deviation, or, if it has no runner home and no lineage column, is knowingly retired.
+  *Why:* An ENRICHER that skips whole runs hides rows that changed upstream.
+  Rules: `R-AR` `R-AR.1`
+
+- **enricher.2** `runEnrichPhase` is generic: hooks are optional `enrich_hooks` declarations and intervals come from config. Pass DML goes through `ctx.exec(writesRef, sql, params)`; scope-ledger hygiene DELETEs are library-owned, and a guard-suppressed hygiene action emits one WARN row. Updated counters belong to whichever mechanism wrote the rows this run. One per-batch transaction may carry a step's statements (`ctx.flushBatch([...])`, a SAVEPOINT per warn_row statement), and an ENRICHER may write derived rows (R-JZ, from the bundled runner night). (Dated note 2026-10-26, `2026-10-26-batch-m#CHAT-174.ENRICHER2-HELD-NOTE`: the ENRICHER derive arm is held by CHAT-167 until designed with CLP ②; validate refuses `derive` on an ENRICHER by name.) (Dated note 2026-10-26, `2026-10-26-batch-r#CHAT-189.CLPD-Q4`, `2026-10-26-batch-r#CHAT-189.CLPD-Q5`: the ENRICHER derive arm is ruled for CLP ②; the list form's SAVEPOINT per warn_row statement is retired (a named refusal; the savepoint is the runner's derived-history write), and in an ENRICHER that declares derived rows `ctx.exec`, `joinUpdate` and `retract` refuse its root and history tables.)
+  *Why:* Writes stay behind the runner seam, and counters are not double-counted.
+  Rules: `R-AK` `R-AT` `R-CI` `R-CJ` `R-CK` `R-JZ`
+
+- **enricher.3** `execution.maintenance` may declare a dead-tuple-ratio dynamic-target arm, measured once and shared.
+  *Why:* Vacuum decisions follow the table's real state, from one measurement.
+  Rules: `R-CG`
+
+### MATERIALIZER
+
+Rebuilds a derived table from tables other steps own.
+
+- **materializer.1** `recovery.reset` is not none. `materialize_form` is `insert_select` or `rows` (rows computed in JS; the runner owns reads, writes and transactions), or `replace` (the whole table replaced through the existing staging executor in one transaction; zero rows leave it untouched; R-JX, from the bundled runner night); batch size comes from config.
+  *Why:* Rebuilds must be resumable, and JS rows must not bring their own I/O.
+  Rules: `R-EH` `R-JG` `R-JX` · history: `Q-MZ`
+
+### BACKFILL
+
+Fills historical rows in batches.
+
+- **backfill.1** Batch size comes from config. A one-time backfill leaves its chain once a measured run inserts 0 rows (backfill_realtor_permit_trades).
+  *Why:* A finished backfill should stop costing a chain slot.
+  Rules: `R-EM`
+
+### ASSERT
+
+Measures data quality and writes nothing but its own run row.
+
+- **assert.1** `outputs`, `recovery` and `counters` are none. Compute may read `ctx.pool` read-only over declared relations (R-CA (i), on core.9, corrects older text that says no pool is reachable); vocabulary-coverage reads use a runner-owned READ ONLY snapshot.
+  *Why:* An ASSERT measures; it must not change what it measures.
+  Rules: `R-CH`
+
+- **assert.2** Worked example: assert_schema checks at chain start that every declared logic variable has a DB row.
+  *Why:* A missing variable is caught before any step reads it.
+  Rules: `R-D`
+
+### RECORDER
+
+Records a snapshot it exists to publish.
+
+- **recorder.1** A RECORDER's `outputs` is an object (never `none`) and its snapshot write is declared in `outputs.writes[]`. Either `runRecorderPhase` executes it (shape `recorder`), or the step declares no shape and compute returns a `write_plan` that the runner executes after compute (`runWritePlan`, R-CD). (`outputs.publish` was deleted at a RE-FREEZE; Spec 124 §3's Rule 7 table still names it.)
+  *Why:* The snapshot is the step's purpose, so it is declared, not hidden.
+  Rules: `R-CD`
+
+### EFFECTOR
+
+Acts on the outside world (sends, calls, notifies). Census only until its first RE-FREEZE; not yet in the step.schema.json enum.
+
+- **effector.1** Four gates: a kill switch or injected transport, an exactly-once ledger, captured intended effects, and a dry run. Outside calls are replayed from recorded responses.
+  *Why:* An effect on the outside world cannot be rolled back, so it must be switchable, counted once and rehearsable.
+  Rules: `R-EI`
+
+### RUNNER (a home, not an archetype)
+
+Concerns the runner owns for every step.
+
+- **runner.1** Reconcile runs as a step at the head of the sources chain. A slug whose concern the runner owns (`reconcile`, `observe_chain`) is a declared `runner_owned` exemption, not a conversion; a step is retired, not converted, only under a closed predicate.
+  *Why:* Every chained slug has exactly one honest status.
+  Rules: `R-AP` `R-EJ` `R-EK` `A3`
+
+- **runner.2** Seam validation and chain-end synthesis derive from declared step edges; a chain step row's status is derived from its verdict (PASS → completed, WARN → completed_with_warnings, a covered FAIL → completed_with_errors); a hard-coded `'completed'` is retired.
+  *Why:* A chain that says completed after a FAIL is lying.
+  Rules: `R-V` `R-CC` `Q-S1-a`
+
+## 4. Cross-cutting
+
+### Lifecycle stages
+
+How a step moves from legacy script to converted.
+
+- **x-stages.1** A step's stage is declared data in `converted.json` `pending[]`: `red_suite` → `descriptor_only` → `compute_ported` → `runner_wired` → `shape_clean` (or `shape_clean_pending_recapture`) → converted. Red tests are declared there, never a code skip. The declared stage alone decides which gates cannot yet be answered (`stageAwaitsCaptures`); a pending row with no descriptor file does not block whole-registry selection.
+  *Why:* Progress is visible and a half-built step is graded for what it is.
+  Rules: `R-K` `R-K.1` `R-DU` `R-EF` `R-K.2` · history: `M5` (SPEC121-M5)
+
+- **x-stages.2** The commits are ① red suite + descriptor, ② compute + runner (the shell swap), ③ cutover into `converted[]`. A pending step lands ② at `compute_ported` with its legacy shell live, and may swap its shell before ③ only once every declared upstream (`inputs.reads.steps`) is converted, or pending past ② and not awaiting captures (`stageAwaitsCaptures`); fast invariant #54 checks this, and an unregistered or unknown upstream fails.
+  *Why:* A downstream step never runs on a converted shell before its producer.
+  Rules: `R-EQ` `Q-R-EQ-1` `R-FH` `R-JQ` · history: `W4A-R6`
+
+- **x-stages.3** A net-new step (no legacy predecessor) has no PRE capture; its G8 reference is its committed POST. It is accepted as net-new only with the full R-DK evidence set: census `legacy: "none"`, no git history of the script before its descriptor, no `legacy_citation`, a `recapture.json` entry with `via` bracket or env, a red-evidence artifact (gate K) and a rerun-zero proof on every POST. Otherwise fast invariant #22 refuses it by name, and any PRE file on an accepted slug is RED.
+  *Why:* There is nothing older to compare against.
+  Rules: `R-DK` · history: `R-CS`
+
+- **x-stages.4** A cutover stages every owner spec named in the system map, or declares `Spec-diff: N-A` (#43). Target Files are generated into the owner spec; every spec that names a chained step classifies it; fleet counts are derived from registries, never retyped.
+  *Why:* Specs and registries stay in step with the code without anyone remembering to update them.
+  Rules: `R-AF` `R-AN` `R-BB` `R-BE`
+
+### Captures, goldens and proof
+
+How a conversion proves it changed nothing it did not mean to.
+
+- **x-captures.1** Captures are reproducible from committed data alone: every capture has a `recapture.json` entry, and `node scripts/analysis/capture-step-golden.js --replay-all` prints the retake commands from those entries (plain and env captures first, then brackets; a ledger-gated step whose bracket recipe passes no force env has that bracket retaken before its standalone capture, CHAT-89); capture pairs follow the declared chain variance. Every harness run is ledgered as captured, never a baseline. PRE captures are committed before re-runs. A post witness trace with no golden capture and no `recapture.json` entry is an orphan: it is deleted by literal path only when a recipe-backed trace of the same slug witnesses a superset of its statement fingerprints, otherwise it gets a recipe and is retaken (R-IJ).
+  *Why:* A capture nobody can retake proves nothing.
+  Rules: `R-AC` `R-AI` `R-BQ` `R-CZ` `R-DQ` `R-IJ` `R-JP` `R-KC`
+
+- **x-captures.2** A forced-write table is proven by a bracket: a perturbation cohort (when a guard includes the step's own stamp), delete-and-reinsert (INSERT-only), or derived-status (derived targets), counted through gate G's `count_path`. A PRE taken with a retired input argv stands in only under a closed predicate.
+  *Why:* A rerun that writes nothing proves nothing about a guarded write path.
+  Rules: `R-AS` `R-BD` `R-BR` `R-DN` `R-DP` `R-ET` `R-GZ` `R-JH` `R-KA`
+
+- **x-captures.3** The golden differential is a mechanical fingerprint gate (G8, #38/#40). Every diff is explained only in `docs/reports/golden/<slug>/explained-diffs.json`, citing a Defect Ledger id; an unexplainable differential stops the work.
+  *Why:* A commit message saying "diff is fine" is not evidence.
+  Rules: `R-C` `R-DA` `K4` `G8` (SCORECARD-G8) `R-GR`
+
+- **x-captures.4** A step that calls a paid or outside API is captured and replayed from committed recorded responses.
+  *Why:* Tests and captures must not spend money or depend on someone else's uptime.
+  Rules: `R-EL`
+
+- **x-captures.5** A class-A behaviour (Spec 123 risk class A) is proven by a both-directions lock, shown red then green (scorecard G7; mutation testing is not a gate). Tests write before-images into a per-file sandbox, never the real golden tree. A live test proves its child process completed before asserting on its output.
+  *Why:* A test that cannot fail, or that reads output that never arrived, proves nothing.
+  Rules: `R-E` `R-CO` `R-CP` `G7` (SCORECARD-G7) · history: `M7` (SPEC121-M7)
+
+### Cross-step order
+
+How steps that share tables are ordered and checked.
+
+- **x-crossstep.1** A same-statement write guard is not a chain-order edge. ORDER rows with neither endpoint converted and unproduced reads whose inserter is unconverted are counted against a shrink-only ceiling, not hard. Gate D reads one converted-set view.
+  *Why:* The ledger stays strict for converted steps without blocking on legacy ones.
+  Rules: `R-BN` `R-BO` `R-BP` `R-EE`
+
+### step-validate and the scorecard
+
+The one command that grades a step.
+
+- **x-validate.1** One command grades a step: `node scripts/analysis/step-validate.mjs --step=<slug>` (or `--all`, `--staged`, `--fast`). It validates the DATA (descriptor, fast invariants) and the scorecard grades the PROCESS; it runs in the hooks, never as a separate track.
+  *Why:* One integrated answer, the same at the desk and in the hook.
+  Rules: `R-R` `Rule-13` `Rule-13-addendum-R-T`
+
+- **x-validate.2** The scorecard gates G0–G9 (Spec 123 §6; aliases SCORECARD-G0…SCORECARD-G9, not the Gate E purity codes): G0 boundary freeze, G1 archaeology, G2 churn × complexity, G3 Intent Ledger (only tables with a Disposition column are scored), G4 risk class, G5 seam map, G6 classification with Defect Ledger ids, G7 test adequacy, G8 differential, G9 §R Reflection. Ship bar: ≥14/17 with G6–G8 full; with E3 on it is 17/17. Markdown header and separator rows are never counted as data.
+  *Why:* The assessment is graded by machine, the same for every step.
+  Rules: `R-F` `R-FA` `G0` (SCORECARD-G0) `G1` (SCORECARD-G1) `G2` (SCORECARD-G2) `G3` (SCORECARD-G3) `G4` (SCORECARD-G4) `G5` (SCORECARD-G5) `G6` (SCORECARD-G6) `G9` (SCORECARD-G9) `SHIP-BAR` `R-FB` `R-JD` `R-KM` `R-LC`
+
+### The V3 label
+
+What `standard=V3` means and how it is enforced.
+
+- **x-v3.1** `standard=V3` prints only when all nine R-EY conditions hold, fail closed: (1) compute purity clean, (2) no gate-ledger allowance, (3) #44 PASS with nothing attributed, (4) no blocking registry failure, (5) no stage-gated red, (6) G0–G8 at max with no other hard stop, (7) the five words all PASS with nothing deferred, (8) no unmet `cutover_prereq`, (9) every exception naming the step cites a register id. Otherwise it prints `standard=V2 (fails: …)`. E1 (ratchet: a step that read V3 never drops) and E2 (cutover gate) are on; E3 (every converted step V3) is built off behind `gate_v3_hard_gate_enabled`. R-IH stage 1: `step-validate` prints an advisory `R-EY (9) why-only` line for each step with a deviation whose only register id is in `why`, plus a run total; no verdict changes until stage 3 reads `adjudicated_by` only.
+  *Why:* One list replaces the older "five words", "six parts" and "four conditions"; the label means the same thing everywhere.
+  Rules: `R-IH` `R-IK` `R-JC` `R-BA` `R-CN` `R-DT` `R-EY` `STD-VERSIONS`
+
+- **x-v3.2** An operator decision found only in a plan or assessment (a pilot plan's rulings, an accepted deviation) is recorded as a register row before a step can cite it: the V3 condition-9 backfill recorded 33 such decisions as rows R-FI…R-GO (124a §B21/§B22), and each exception entry they govern cites its row. A citation on a converted descriptor's `deviations[]` entry is appended on the bundled RE-FREEZE night, because the edit moves the capture fingerprint. That night is split (R-II): night 1 carries the citations, and the refresh_snapshot producer-read waits for its own RE-FREEZE at permits ③.
+  *Why:* Condition (9) needs a resolvable id on every exception, and a decision that lives only in a plan file is invisible to the gate.
+  Rules: `R-FI` `R-FJ` `R-FK` `R-FL` `R-FM` `R-FN` `R-FO` `R-FP` `R-FQ` `R-FR` `R-FS` `R-FT` `R-FU` `R-FV` `R-FW` `R-FX` `R-FY` `R-FZ` `R-GA` `R-GB` `R-GC` `R-GD` `R-GE` `R-GG` `R-GH` `R-GI` `R-GJ` `R-GK` `R-GL` `R-GM` `R-GN` `R-GO` `R-II` `R-KG` `R-KH` `R-KV` `R-KX` `R-LE` `R-LS` `R-LT` `R-LU` `R-LV` `R-LW` `R-LX` `R-LY` `R-LZ` `R-MA` `R-MB` `R-MC` · history: `R-GF`
+
+- **x-v3.3** An exception entry with no operator decision found (the condition-9 census class c) goes to the operator as a family ruling, recorded by decision log and register row like any other: the 2026-10-20 rulings are R-HN…R-HZ (V3 Exception Rulings page and chat CHAT-22) and the CoA cutover rulings R-IA…R-IF (R-IB and R-IC also cover enrich_permits' twin deviations, operator CHAT-24). A conversion retires a legacy audit row, `records_meta` key, constant row or log-only query only when the entry cites a consumer grep with zero readers or shows the counted mechanism is gone (R-HR, a named exception to Spec 123 §3.1); a legacy defect corrected inline is ratified per entry, never as a general rule (R-HQ). Citations on a fingerprint-locked descriptor ride the bundled RE-FREEZE night.
+  *Why:* Condition (9) needs every exception to cite a ruling, and a family ruling with its evidence condition stated once is cheaper to check than one ruling per entry.
+  Rules: `R-HN` `R-HO` `R-HP` `R-HQ` `R-HR` `R-HS` `R-HT` `R-HU` `R-HV` `R-HW` `R-HX` `R-HY` `R-HZ` `R-IA` `R-IB` `R-IC` `R-ID` `R-IE` `R-IF` `R-JE` `R-JK` `R-JL` `R-JM` `R-JU` `R-KE`
+
+### Rulings protocol and the resolution ladder
+
+What to do when the standard does not answer your question.
+
+- **x-rulings.1** When no rung answers, use the protocol: one pass discovers and proposes (closed Intent Ledger vocabulary); a different party adjudicates, named and dated; the ruling gets a dated register row in Spec 124 §5 (or a 124a LIVE REGISTER section) that answers the seven admission questions and names a lock; the same commit adds the both-directions test and amends the spec; a pilot-local defect becomes a ruling only if it will recur in another archetype; a document move is tool-performed and verified by a line-set diff. Cited ids must resolve.
+  *Why:* A rule without a lock is not a rule, and the person who found a problem does not get to rule on it.
+  Rules: `R-I` `R-J` `R-AA` `R-AM` `R-DF` `P4-1` `P4-2` `P4-3` `P4-4` `P4-5` `P4-6` `P4-7` `R-KO`
+
+- **x-rulings.2** Resolution ladder: ground the problem (query, grep, read; cite the owner spec from the system map); classify it CONTRACT / INCIDENTAL / DEFECT; resolve at the first fitting rung (descriptor, declared check, logic variable, library change, shape rule, new schema field); if none fits or two conflict, go to the protocol; add a both-directions test and re-run the golden capture; record a Defect Ledger id and a §R Reflection entry when it may recur. Route each learning to the most enforced artifact that can hold it.
+  *Why:* The cheapest enforced answer wins, and lessons are kept where a machine reads them.
+  Rules: `L7-0` `L7-1` `L7-2` `L7-3` `L7-4` `L7-5` · history: `M9` (SPEC121-M9) `M10` (SPEC121-M10)
+
+- **x-rulings.3** Where the standard is written: Spec 122 is the standard (the live schema and behaviour) and the Spec 124 register is the policy; on policy the register governs, on the schema and behaviour Spec 122 does. Spec 123 is the standard for the conversion procedure and its G0–G9 gates. This handbook is Spec 132, generated from both through the rule map; cite a line as `Spec 132 §<line id> (R-xx)`. Every spec opens with one role banner (authority register, standard, design, historical, generated handbook); a historical spec adds no rule id, so a new rule goes to the register.
+  *Why:* Each question has one home, and a reader knows from the first lines what a spec may decide.
+  Rules: `R-GU` `R-GV` `R-GW` `R-GX` `R-HH` `R-HI` `R-HJ` `R-IY`
+
+- **x-rulings.4** Operator decisions are transferred by generator, never by hand: each set of rulings (a review-page export or a chat ruling with its quote, and any later amendment with its quote) is committed verbatim as `docs/reports/decisions/<date>-<slug>.json`; `node scripts/analysis/decision-log.mjs --write` emits a register-row skeleton per approved decision, and every approved decision becomes a register row (Spec 124, Spec 69a or Spec 131 by subject) that cites `<log stem>#<decision id>`; `--check` at pre-commit fails on an uncovered decision or a citation of an unknown one. Each log is re-derived at `--check` from its raw record under `docs/reports/decisions/raw/`, so a hand-edited log fails. Rulings recorded this way for a step not yet built (resolve_bylaws, Spec 134) govern its plan; a report surface has one declaration (R-RS).
+  *Why:* A ruling transferred by hand is a ruling that can be forgotten; the log is the operator's own words and the check proves each one landed.
+  Rules: `R-GY` `R-HB` `R-HC` `R-HD` `R-HE` `R-HF` `R-HG` `R-HK` `R-HL` `R-HM` `R-IL` `R-IM` `R-IN` `R-IO` `R-IP` `R-IQ` `R-IR` `R-IS` `R-IT` `R-IU` `R-IV` `R-IW` `R-IX` `R-IZ` `R-JA` `R-JI` `R-JJ` `R-JN` `R-JO` `R-JR`
+
+### Verification before integration and acceptance
+
+What must be independently checked before work lands.
+
+- **x-verify.1** Before an integrate-N branch is built, a fresh lane that did not write the work verifies every landing lane's claims read-only (cited ids and quotes, red-first tests red on the parent, counts and exit codes reproduced). The report lives at `docs/reports/verification/<branch>.md` and every integrate commit cites it (`.husky/commit-msg`).
+  *Why:* Self-reported results are not evidence; an independent re-check is.
+  Rules: `R-EZ` · history: `M14` (SPEC121-M14)
+
+- **x-verify.2** Cloud acceptance runs are pinned to a commit sha, use partial `--only` / `--from` runs, and form one end-of-sources acceptance set; ceilings are never raised (resize instead); EP-PIN-D17 blocks every post-sources legacy slug. A chain is complete only when converted, with no ledger rows, LDG-10 complete, cloud accepted and tooling integrated.
+  *Why:* Acceptance grades the code that will ship, once, with nothing waved through.
+  Rules: `R-AB` `R-AL` `R-AQ` `R-AQ.1` `R-BC` `R-ED`
+
+### Tooling, hooks and commit form
+
+How the repo machinery runs.
+
+- **x-tooling.1** Pre-commit is file-only, staged-scoped and inside a pinned time budget (#52), and runs every generator `--check`. The full suite runs at pre-push (8 forks; pre-commit 4; never above 10). Tests needing Postgres are `*.db.test.ts` and run only under `npm run test:db`. Lanes serialise DB writers, full suites and landings on the host (R-CQ, a process rule; nothing enforces it). `migrate.js --only` applies chosen migrations in order, failing closed on dependencies.
+  *Why:* Commits stay fast and safe on the shared host; slow and DB work runs where it belongs.
+  Rules: `R-GQ` `R-AG` `R-CQ` `R-DH` `R-DJ` `R-DS` `R-EC` `R-EU` `R-KI` `R-KL` `R-KP` `R-KY` `R-LB` `R-LF` `R-LG` `R-LH` `R-LI` `R-LJ` `R-LK` `R-LL` `R-LM` `R-LN` `R-LO` `R-LP` `R-LQ` · history: `R-BV`
+
+- **x-tooling.2** Commit form: after two full-form conversions of an archetype, later ones may land compressed (three commits), and compressed is then the default; full form needs a stated reason in the assessment.
+  *Why:* Ceremony is spent where an archetype is still new.
+  Rules: `R-PACE-1` `R-AH`
+
+- **x-tooling.3** Programme promises are declared data in `programme-items.json`, generated and gated; a programme-gate precondition is locked both directions, never a printed count. A proposal to add a box states its measured read/write cost at production scale. Stop and redesign if a per-step override is needed.
+  *Why:* Promises that live only in prose get forgotten.
+  Rules: `R-T` `R-Z` `P3` `K2` `R-KK` `R-KQ` `R-KU` `R-LR` `R-KW` `R-KZ` `R-LD`
+
+- **x-tooling.4** This handbook's own success test: a new engineer can build, read and diagnose a step from it alone.
+  *Why:* Spec 120's test, kept from Spec 121 M2.
+  Rules: history: `M2` (SPEC121-M2)
+
+## 6. Rules with no or partial machine check (80 in force)
+
+"A step-standard item that no machine checks is not part of the standard" (R-BA). These in-force rules are not fully machine-checked yet. The list only shrinks: `src/tests/handbook-rule-map.logic.test.ts` caps it, and `step-validate --all` prints the count. 50 have no check and 30 are partial; 20 more entries are retired ids kept so the seed count reconciles.
+
+Enforcement across all 444 mapped ids: 296 lock, 1 lock-db, 37 check, 0 hook, 30 partial (any kind, listed below or retired), 80 none (see the glossary).
+
+| Rule | Class | Line | Reason |
+|---|---|---|---|
+| R-H | partial | core.6 | partial: skip-row WARN locked (skipRecordsMeta); the INFO-vs-WARN choice itself is unchecked (GAP G-5, 124:137) |
+| R-J | none | x-rulings.1 | no machine check: document governance |
+| R-N | none | link.3 | no lock named (commit e01cad11) |
+| R-O | none | matcher.1 | no machine check: assessment-report narrative only |
+| R-AB | partial | x-verify.2 | partial: chain-sources-workflow.infra warns that an unpinned run is "NOT valid as an R-AB acceptance run"; acceptance-set completeness unchecked |
+| R-BT | none | core.17 | no lock: "no lock yet — PLANNED with the step" (124a:237) |
+| R-BY | partial | ingestor.3 | partial: ingest-prereq-pdf-acquire.logic (not named in row) |
+| R-CJ | partial | enricher.2 | partial: purity-s3-exec-seam.logic (scope_retire_lock_held; not named in row) |
+| R-CT | partial | core.12 | partial: per-step locks only (steps/coa/violations D3 and the classify_coa_* violations assert their targets declare rls_bypass_or_policy); write.js assertWritePrivileges checks declared tables at runtime; fleet gate owed (V3 lane C1) |
+| R-CU | partial | core.12 | partial: generator-locked execution.batch (INGESTOR); library split owed (V3 lane C2) |
+| R-DF | partial | x-rulings.1 | partial: spec124-register-locks.logic now reads every register row (widened 2026-10-20, observe-1), but 101 unlabelled and 15 lockless pre-R-CX rows sit on its shrink-only grandfather lists |
+| R-EL | partial | x-captures.4 | partial: c6-rulings.infra; live-call FAIL owed (PIN C6-6-RECORDED) |
+| R-EW | partial | core.10 | partial: src/tests/steps/coa/dispatch.logic.test.ts locks (i) for coa only; (ii) every other converted step's compute lock built through the real dispatch is not asserted (older hand-built locks on the closed list PIN R-EW-LOCKS) |
+| R-EX | partial | ingestor.5 | partial: src/tests/capture-rerun-proof.logic.test.ts locks the seen_drift proof (rewritten == touched, row delta 0, projected hash) and the zero_writes FAIL; no static check that every seen-column target declares declared_drift (caught only when the POST proof runs) |
+| Rule-11 | partial | ingestor.1 | partial: checkOrderGuaranteesCited (declared half only; GAP G-3 open) |
+| Rule-10-addendum-R-H | none | core.6 | no machine check for INFO-vs-WARN (GAP G-5) |
+| P4-1 | none | x-rulings.1 | no machine check: procedural |
+| P4-2 | none | x-rulings.1 | no machine check except R-EZ commit-msg citation for integrate branches |
+| P4-4 | partial | x-rulings.1 | partial: spec124-register-locks.logic names-a-lock arm covers every row, with 15 lockless pre-R-CX rows grandfathered (shrink-only) |
+| P4-6 | none | x-rulings.1 | no machine check: G9 checks the Reflection section exists |
+| L7-0 | none | x-rulings.2 | no machine check found (consolidate-1 inventory) |
+| L7-3 | none | x-rulings.2 | no machine check found (consolidate-1 inventory) |
+| K2 | none | x-tooling.3 | no machine check: programme stop criterion; UNCERTAIN who checks |
+| GAP-G-3 | none | ingestor.1 | no machine check: completeness half open |
+| GAP-G-5 | none | core.6 | no machine check: author judgment |
+| R-FD | none | core.6 | no machine check: assert-coa-freshness.infra locks the two bounds' externalization, not the inclusive form or the retired fail>warn refusal (moved from W4A-R2, whose register row R-FD is) |
+| Q-B1 | none | link.4 | no machine check: an open operator question; its interim constraint (averaging not_evaluated) is prose in the 124a R-CR row |
+| Rule-1 | partial | core.1 | partial: step-conformance.infra — compute-shape rules fire on the known-bad fixture (the compute slice of Rule 1 only) |
+| Rule-5 | partial | core.2 | partial: step-schema.logic — checks may never be "none" (checks:[] minItems not fixture-tested) |
+| V6 | partial | core.3 | partial: s4-empty-source-guard-real-descriptors.logic — typed empty_source string and array forms halt end-to-end (illegal form rejection untested) |
+| R-AW | partial | core.8 | partial: logic-var-parity.logic — seed/code literal parity for the founding instance only; no fleet check |
+| R-FC | partial | core.8 | partial: r-de-vocabulary.logic — <slug>_<name> end-state naming; migration with values carried not asserted (moved from W4A-R1, whose register row R-FC is) |
+| R-CF | partial | core.9 | partial: refresh-snapshot-query-consolidation.logic — one step declares execution.read_gucs and sets no GUC in compute; runner issuing the GUC not asserted |
+| Rule-8 | partial | core.12 | partial: step-schema.logic — per-target guard_why if/then fires; step-level discipline refusal untested |
+| R-FF | none | core.14 | no machine check: classify-coa-scope.infra asserts the legacy script contract, not the by:"pin" watermark form; only the reader side is locked (R-DO/R-ER) (moved from W4A-R4, whose register row R-FF is) |
+| R-AY | partial | core.17 | partial: steps/compute_parcel_cost_estimates/violations — founding step's population bound only; not required fleet-wide |
+| R-EV | partial | ingestor.6 | partial: steps/coa/compute.logic — TZ-independent data_hash; admission conditions (a)-(d) not asserted |
+| R-CR | partial | link.3 | partial: migration-255-parcel-abutments.infra — trigger installed; guards.requires declaration not asserted |
+| R-CI | partial | enricher.2 | partial: purity-s3-exec-seam.logic — undeclared writesRef refused; library-owned hygiene DELETEs not asserted |
+| R-AI | partial | x-captures.1 | partial: step-conformance.infra — indirect: step-validate self-test (expectedCaptureChains fixtures) passes |
+| R-CP | partial | x-captures.5 | partial: gate-score-floor.infra — notLookedReasons locked both ways; not that every live test calls it |
+| Rule-13 | partial | x-validate.1 | partial: step-conformance.infra — scorecard block staleness only |
+| Rule-13-addendum-R-T | partial | x-validate.1 | partial: step-library.logic — invariants/plausibility EVERY_RUN executor rows; DATA-vs-PROCESS split not asserted |
+| P4-3 | partial | x-rulings.1 | partial: spec124-register-locks.logic — register rows parse with unique ids; statement/amends columns unchecked |
+| L7-2 | none | x-rulings.2 | no machine check: rung ordering is a judgement call; no test (verify-12 N1 re-audit) |
+| R-AQ | partial | x-verify.2 | partial: run-chain-selection.logic — --only/--from partial-run mechanism; "one acceptance set" not asserted |
+| R-AH | partial | x-tooling.2 | partial: step-conformance.infra — indirect: step-validate self-test (checkCompressedFormDefault fixtures) passes |
+| R-KF | none | core.9 | OWED MB-31: step-closure.logic.test.ts (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KI | none | x-tooling.1 | OWED MB-68: hook arms; hooks-composition.infra (MB-68) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KJ | none | core.9 | OWED MB-31: the R4-09 input-allowlist test (step-closure.logic.test.ts) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KK | none | x-tooling.3 | OWED MB-67: mcbylaws-queue-check.mjs (MB-67) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KQ | none | x-tooling.3 | OWED MB-73: mcbylaws-promises.logic.test.ts (MB-73) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KS | none | core.11 | OWED MB-31: trace test in catalogue lock (MB-31) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-KT | none | core.9 | OWED MB-31: step-closure.logic.test.ts input allowlist (MB-31) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-KU | none | x-tooling.3 | OWED MB-73: mcbylaws-promises.logic.test.ts red fixtures (MB-73) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-LR | none | x-tooling.3 | OWED MB-67: gate arm (MB-67) refuses any McBylaws script or night whose database target is not 127.0.0.1:54322, red fixture a remote target (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-KW | none | x-tooling.3 | OWED MB-67: mcbylaws-queue-check.mjs on temp repos Q1..Q5 (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-KX | none | x-v3.2 | OWED MB-67: hold.mjs H1..H7 per-commit parent-tree check (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LB | none | x-tooling.1 | OWED MB-67: precommit-budget.mjs --measure with a re-pinned evidence file (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LG | none | x-tooling.1 | OWED MB-68: loop-gate record schema tests (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LH | none | x-tooling.1 | OWED MB-68: loop-gate regression-ratchet and oracle-first red fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LI | none | x-tooling.1 | OWED MB-68: loop-gate oracle-first red fixtures, split-commit and glob-miss cases (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LJ | none | x-tooling.1 | OWED MB-68: loop-gate one-increment fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LK | none | x-tooling.1 | OWED MB-68: loop-gate floor_fell fixture on an OWED line (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LL | none | x-tooling.1 | OWED MB-68: loop-gate --mode ci prints "external groups: not run in CI" (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LM | none | x-tooling.1 | OWED MB-68: loop-gate canary fixture (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LN | none | x-tooling.1 | OWED MB-68: hooks-composition.infra: the loop arm is wired by MB-67 only (MB-67, MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LO | none | x-tooling.1 | OWED MB-68: loop-gate verify --json prints rounds_since_thresholds (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LP | none | x-tooling.1 | OWED MB-68: loop-gate fast-set and full-set runs (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LQ | none | x-tooling.1 | OWED MB-68: loop-gate reason-length red fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LS | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LT | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LU | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LV | none | x-v3.2 | OWED MB-68: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LW | none | x-v3.2 | OWED MB-68: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LX | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LY | none | x-v3.2 | OWED MB-67: the gate tests do not yet name R-LY (recorded 2026-10-31-batch-an) |
+| R-LZ | none | x-v3.2 | OWED MB-79: no test names R-LZ yet (recorded 2026-10-31-batch-an) |
+| R-MB | none | x-v3.2 | OWED MB-84: the lock is the gate exceptions test and the MB-84 push-gate run (recorded 2026-11-03-batch-av) |
+| R-MC | none | x-v3.2 | OWED MB-79 (f): no test names R-MC yet (recorded 2026-11-03-batch-aw) |
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+snapshot: docs/reports/plan-import/raw/2026-11-19/ (sequence.json sha256 12b1774a3bf4)
+Estimate: UNMEASURED
+
+Plan text at the snapshot: WAITING on 6.43; the McProof key can start in scratch now
+planNote: 6: dependsOn 6.43 (optimize-6c/decisions-6c-final.json 6c.6)
+planNote: 6: status WAITING on 6.43; the McProof key can start in scratch now (optimize-6c/decisions-6c-final.json 6c.6)
+note: D7-5 point: the 6c DB job (J6) is read as "after push 6", not "after the inc-6 recapture", unless its one-lot run needs current rows (then it waits for J9). Needs the INC-6c R1/R2/R4 ruling.
+who (plan text): lane
+element ids delivered: H0, C2
+plan source tags: ROW:INC-6c
+
+Card setup 2026-12-08 (from PLAN-97-v3, in the Implementation Plan field; board head c93a1e7a8; task-98 joined, RR-0744 and RR-0544).
+Dependencies:
+- TASK-62 (DONE). task-188 folded (be89b3751). task-522 folded (9cb835a0d). task-519 folded (05f11c52d), task-527 folded (fe4770e5e), task-79 folded (c9fbc07ea).
+- No other engine lane may run beside this one when it changes scripts/seeds/bylaw/** or the step core.
+- The close waits for task-163's dev run (the scheduled fold job folds any closed lane).
+- Scorecard row 1 is re-pinned 324 to 325 here (task-79 folded first).
+Ids: mig-342, round-260, round-261 (claimed); MF-129, round-loop1-94 (claimed at O1).
+Rulings: RR-0744 and RR-0544 (one card, task-98 joined); RR-0477 (the DB job on its own card); RR-0709 (dev only on the typed GO); RR-0944, RR-0955, RR-0962; R4/D-71, R1/R2/A-ST4, MF-19 D-8, FE-20, Spec 126 §11a.9.
+Files: backlog/tasks/task-97 - 6c.6-INC-6c-owner-inputs-and-one-lot-re-evaluation.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-129-1.json, docs/reports/panels/MF-129.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-42-1.json, docs/reports/panels/MB-42.json, scripts/seeds/bylaw/building-types.json, scripts/seeds/bylaw/layer3-catalogue.json, scripts/lib/compute/maxbld/renovation.js, scripts/lib/compute/compute-maxbld-scenarios.js, src/lib/report-projection/read-stored.ts, src/lib/parcels/report-compute.ts, migrations/342_parcel_owner_inputs.sql, supabase/tests/rls_class_b.test.sql, docs/specs/00-architecture/114_rls_policy_catalog.md, src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts, src/tests/migration-342-parcel-owner-inputs.infra.test.ts, src/tests/db/parcel-owner-inputs.db.test.ts, src/tests/report-compute-owner-input.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts, docs/reference/bylaw-layer2-input.json, docs/reference/maxbld-amendment-index.json, scripts/analysis/bylaw-validation/coa-expected/expected-172.json, scripts/analysis/bylaw-validation/coa-expected/expected-4d.json, docs/reports/storage-gates/MB-27L2-G-STOR.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, scripts/steps/_schema/src-sql-ledger.json, src/lib/db/generated/schema.ts, src/lib/db/generated/relations.ts, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/loop-records/1/, docs/reports/2026-08-25-pilot1-assert-schema-assessment.md, docs/reports/2026-08-25-pilot2-load-ravines-assessment.md, docs/reports/2026-08-27-pilot3-link-massing-assessment.md, docs/reports/2026-08-28-pilot4-link-wsib-assessment.md, docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md, docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md, docs/reports/2026-08-30-pilot7-link-parcels-assessment.md, docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md, docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md, docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md, docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md, docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md, docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md, docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md, docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md, docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md, docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md, docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md, docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md, docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md, docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md, docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md, docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md, docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md, docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md, docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md, docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md, docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md, docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+
+
+## Acceptance criteria
+- #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
+- #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
+- #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
+- #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
+- #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
+- #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
+- #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
+- #9 Migration 342 creates parcel_owner_inputs: five keys, one active row per lot and key, history and revert, Class B, written and not applied.
+- #10 A planted house entry or lot-size entry on one lot moves only that lot's input stamp.
+- #11 On a lot with owner input, the renovation rows equal the approved McProof key, including the no-FSI-cap lots, with the six area rows task-79's renovation cost lines name.
+- #12 Every other lot's rows, and the planted lot's non-renovation rows, are byte-equal to a run with no entry.
+- #13 Each of the six inputs changes a named row in a test (task-98).
+- #14 With no entry, no renovation row exists (ST-4).
+- #15 Every --check is green, Spec 133 is unchanged, each golden moves by the decl fingerprint line only, and scorecard row 1 reads 325.
+
+
+## Implementation Plan
+#### PLAN-97-v3 (task-97; joined task-98; lane mcengine97)
+Board head c93a1e7a8 (c93a1e7a8884c54ccdc4447b08bef49c5a538229): every cite below was read at it (c93a1e7a8 adds only the task-531 card over c9fbc07ea, the task-79 fold). Planner, read-only, 2026-12-08. v3 replaces v2 (head 4bf47d38c) as a re-point to today's board: the same decisions; the changes are the folds of task-519, task-527 and task-79, and the rulings RR-0944 to RR-0964. Nothing was run against any database. Lane: engine. Type: build. Execution provider: claude.
+
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+#### 0. Facts this plan rests on
+- Order. Launch only after all of these hold:
+  - task-188 is folded by hand (RR-0928). Done: be89b3751, with its pre-registration steps 0a045bb4d and 13fcaa2b3.
+  - task-522 is folded. Done: 9cb835a0d.
+  - task-519 is folded. Done: 90559fdb9 (step 1) and 05f11c52d (by hand, RR-0961). It changed read-stored.ts only at :306, below every cite here. It moved project.ts by 84 lines; the cites below are re-pointed.
+  - task-527 is folded. Done: fe4770e5e. The fold tool and the close check now carry R6 and the fold proof (§6).
+  - task-79 is folded. Done: 104c3cd9a and c9fbc07ea. It added migration 343, 16 SCENARIO_COST_LINES entries in scripts/lib/parcel-cost.js:398-425 (six renovation lines at :416-421), Spec 88 text, the inventory pair (the parcel-cost.js sha line) and the 29 scorecards with row 1 at 324.
+  - No running engine card changes scripts/seeds/bylaw/** or the step core at the same time.
+  - At launch, re-read every cite and base below. A moved base is a STOP and a re-derive.
+- The one-lot writer exists. task-265 (ST.P1) built it:
+  - computeLot: src/lib/parcels/report-compute.ts:95-139;
+  - buildPendingRecord, writeLotRecord and ensureLotRecord: src/lib/parcels/report-record.ts:96, :171, :194;
+  - the owner-input trigger in the lot-size route: src/app/api/parcels/lot-size/route.ts:92;
+  - the record's input_stamp column, and the stale check src/lib/report-projection/project.ts:426.
+- The stamp today reads only the lot-size entry. RECORD_INPUT_SQL is at src/lib/report-projection/read-stored.ts:87-90 and readRecordInputs at :158. RecordInputs is {read_at, input_stamp} (:153).
+- The step never reads an owner entry:
+  - the batch source carries no owner_input. sourceOf in scripts/lib/compute/compute-maxbld-scenarios.js:703-720 sets no such key, and :483 passes source.owner_input on;
+  - so the ST-4 skip (renovation.js:17-20; core :197, :453, :475) drops all six renovation types on every lot;
+  - the geometry lot area is the City value (:713).
+- The step declares the increment-6 renovation work but never runs it:
+  - the 21 catalogue rows reno_* (scripts/seeds/bylaw/layer3-catalogue.json:340-360) read the facts ex_*, env_* and reno_relief (facts :183-193). Since task-188 the facts list runs to :195, with coa_factor_u and coa_unfitted_m2;
+  - the step runs no renovation row, because no source carries owner_input (core :483, :713) and nothing supplies those facts. A missing fact reads not_evaluated:missing_input (scripts/analysis/bylaw/evaluate-l3.mjs:450-453).
+- renovation.js is the pure key engine (renovationResults :43). It is proven on the 26 McProof examples (src/tests/fixtures/layer3/increment-6/examples.json, approved 2026-11-13), but the step never calls it.
+  - Six examples have no FSI cap: H-A0097-1, H-A0097-2, COV-1, E2, S-A0179 and N-A0097.
+  - A fact holds only a number or a {not_evaluated} object (evaluate-l3.mjs:447-458). So reno_fsi_room_m2 = max(0 m2; env_fsi_cap_m2 − reno_existing_gfa_m2) cannot reproduce the key's "no FSI cap" on those lots.
+  - An unregulated Layer 2 cell passes through arithmetic, and min prefers a number (evaluate-l3.mjs:95-122).
+- task-188's fact injection (scripts/lib/compute/maxbld/rows.js:361-364) fills only facts whose declaration carries by_type, and overrides a caller's entry for those facts alone. No renovation fact has by_type, so facts the caller passes reach rows.js:353 unchanged.
+- Records store only the page's types (RECORD_TYPES, project.ts:387). The web live switch is false (src/lib/surfaces/maxbld-web.ts:22), so computeLot runs only in tests.
+- Migration 305 holds the lot-size entry (parcel_user_inputs, migrations/305_parcel_user_inputs.sql:27-59): one active row per lot and key, history, revert, Class B. Its key CHECK (:40) admits only 'lot_area'.
+- The cost step reads its area rows from the batch table only: SCENARIO_TABLE = 'parcel_maxbld_scenarios' (scripts/lib/compute/compute-parcel-cost-estimates.js:50, :236, :539). A missing row is not_evaluated:no_area_row (parcel-cost.js:523).
+  - This card writes no row to that table: the batch has no owner input, and computeLot writes parcel_report_records only (report-record.ts:45).
+  - So the six renovation cost lines stay no_area_row in the cost step after this card lands. They are priced when task-138 stores Option 7 in the record and task-277 prices the record's size at open (task-79 card :221; RR-0934). See §8 and the MB-94 note correction (§6 O1).
+- Ids at c93a1e7a8:
+  - Migrations: 341, then 343 (task-79). 342 is a gap held for this card. Scorecard row 1 reads 324 (task-79's fold c9fbc07ea; it was 323 at ee37b9e96).
+  - ~/Buildo-scratch/ids holds mig-342, round-260 and round-261, each with the owner line "task-97 ... claimed by the orchestrator 2026-12-08". mig-343 and round-262 are task-79's (folded); round-263 is task-519's (folded).
+  - MF-129 and round-loop1-94 are not claimed yet. The highest MF claim is MF-128. .cursor/MCFRONTEND-QUEUE.md:5 says the next free id is MF-129. The MF-128 row is at :526. The highest loop round is round-loop1-93 (task-188).
+  - task-485's card plan (LATER, PLAN-NEEDS-REFRESH; its card :162, :546) also names MF-129 without a claim, and task-531 (LANE-PHONE, McFrontend queue) claims its id at its plan stage. The first mkdir claim holds (ids/README.md); O1 claims MF-129 here (§6).
+  - Migration 342 keeps its number, though it lands after 343:
+    - no validator orders numbers (scripts/hooks/validate-migrations.sh, scripts/validate-migration.js, check-migration-down-comments.sh);
+    - migrate.js applies every unapplied file in sorted order (:132-138);
+    - --only refuses only a listed file that names an object of a held lower file (scripts/lib/migrate-select.js selectOnly). 342 names nothing 343 creates, and 343 names nothing 342 creates;
+    - board precedents: 315 landed after 317, 316 after 322, and 335 after 336.
+- Seed drag. A byte change under scripts/seeds/bylaw moves table_version, a files hash over scripts/seeds/bylaw and scripts/analysis/bylaw (scripts/generate-bylaw-layer2-input.mjs:12, :40).
+  - At this head table_version is edc07d995c8ab6a6e511522fea7d19f3592192842d35713acdd85d3c0ef69949, set by task-188 (it was c5971d8d...). task-79 moved no seed byte (prereg-MB-94-2.json:2).
+  - The same value sits in docs/reference/bylaw-layer2-input.json, in inputs.table_version of scripts/analysis/bylaw-validation/coa-expected/expected-172.json:17 and expected-4d.json:17, and in the top-level table_version of docs/reports/storage-gates/MB-27L2-G-STOR.json:29.
+- A catalogue byte change also moves the report declaration's inputs sha (scripts/surfaces/_schema/seed-report-v2.mjs:585; catText at :56 reads the catalogue). With it, the decl fingerprint line of every golden moves. The 104 goldens carrying that line are the same count after task-519. Precedent: task-188, one line in each of 104 goldens and in the landing sample, at be89b3751.
+- Review size. The rule-lists.json exempt globs (scripts/analysis/rule-lists.json:264) take the goldens, the 127 pair and the loop records out of the review diff. Paths under docs/reports are optional in the review range (scripts/hooks/check-lane-close.mjs:181, :191).
+
+#### 1. Rules quoted first
+- INC-6c row (.cursor/MCBYLAWS-QUEUE.md:94, :1301-1303):
+  - "the one-lot run after an entry, which writes that lot's rows with the stamp of the input used (ST-4)";
+  - "a planted owner input changes only that lot's rows, each carrying the stamp; every input changes the result in a test";
+  - "one DB job, no Layer 2 night";
+  - "No engine rework, no Layer 2 night, no estimates as input" (:1303).
+- MB-42 (:765-774): "What: the user inputs the catalogue reads. ... Done when: each input changes the result in a test."
+- MB-42(b), formerly MB-89 (:773-774, :843-848):
+  - "a one-lot run on a planted user input changes only that lot's rows, each carrying the stamp";
+  - "re-evaluate one lot after a user input (MF-19)".
+- MB-42 note (:768): "each input is an MB-42 item at its increment, no input built early".
+- R4, the table shape (DECISIONS-6c.md:98, quoting DECISIONS-v2.md:361 D-71):
+  - "it needs a new table, not a wider check";
+  - "one active row per lot and key, history and revert fields as 305".
+- R1 and R2 are ruled (6c.3; MORNING-DECISIONS.md:627, :594). Under A-ST4 (backlog/docs/doc-16 - McStorage-policy-v2.md:79) the owner input is the third trigger of the same store path.
+- doc-16 P2 (:31): "first open, track, owner input. Each runs the same compute-and-store path." Line :113: "owner-entered rows stored for that lot on entry (... then the record)".
+- Spec 126 §11a.9 (docs/specs/02-web-admin/126_maxbld_surface_standard.md:897-905): "form -> input contract -> McBylaws re-evaluates -> stored, shared results"; FE-20 "verified > user > City".
+- R+25 (doc-9): "lawfully existing" unanswered = relief applies with disclosure.
+- The approved McProof key (2026-11-13) governs every renovation number. Changing an oracle case is a ruling (.cursor/MCBYLAWS-QUEUE.md:107); this card changes none. No ruling since v2 changes the key: RR-0944 and RR-0950 to RR-0964 rule cost lines, names, titles and the mock (§11).
+- RR-0944 (MORNING-DECISIONS.md:4930-4933): Option 7 has six costs to build (back; back and up; expand envelope; gut job; basement renovation; basement underpinning; the new basement is disregarded). task-79 built them. This card computes the area rows those lines name, for a lot with owner input (§2.4, T1 (f)).
+- RR-0477: a database step stays on its own card (task-100, task-163). RR-0709: dev only on the operator's typed GO.
+- RR-0744 and RR-0544: one larger card; task-98 is joined here.
+- RR-0962 (MORNING-DECISIONS.md:5079): after task-519, every fold goes through the new tool (backlog-fold.mjs).
+- Size: docs/specs/00-architecture/137_mcqueue.md:209 (§7.1: about 80,000 a part, two parts at most).
+
+#### 2. What is built
+#### 2.1 The store: migrations/342_parcel_owner_inputs.sql (ids/mig-342, claimed)
+- Form: the header in the 305 form (SPEC LINK 126 §11a.9, 114 §2), BEGIN ... COMMIT, then a comment-only DOWN.
+- Header text: "WRITTEN, NOT APPLIED here: J6 (task-100) rehearses it, the operator's typed GO (task-163) applies it."
+- Table parcel_owner_inputs:
+  - id bigserial PK;
+  - parcel_id integer NOT NULL REFERENCES parcels(id);
+  - input_key text NOT NULL;
+  - value_num numeric(12,2) NULL;
+  - value_word text NULL;
+  - source text NOT NULL DEFAULT 'user';
+  - entered_at timestamptz NOT NULL DEFAULT now();
+  - entered_by uuid NULL REFERENCES auth.users(id) ON DELETE SET NULL;
+  - status text NOT NULL DEFAULT 'active';
+  - reverted_at timestamptz NULL;
+  - reverted_by uuid NULL REFERENCES auth.users(id) ON DELETE SET NULL.
+- CHECKs:
+  - key: input_key IN ('footprint_m2','storeys','basement','empty_lot','lawfully_existing_status');
+  - one shape CHECK per key, written with IS NOT NULL (the 324 form):
+    - footprint_m2: value_num > 0 and value_word NULL;
+    - storeys: value_num > 0, value_num*2 = trunc(value_num*2), and value_word NULL;
+    - basement: value_word IN ('none','unfinished','finished') and value_num NULL;
+    - empty_lot: value_word IN ('yes','no') and value_num NULL;
+    - lawfully_existing_status: value_word IN ('yes','no') and value_num NULL;
+  - source = 'user';
+  - status IN ('active','reverted');
+  - (status = 'reverted') = (reverted_at IS NOT NULL).
+- Indexes:
+  - unique (parcel_id, input_key) WHERE status = 'active';
+  - history (parcel_id, input_key, entered_at DESC);
+  - entered_by WHERE NOT NULL.
+- RLS: ENABLE ROW LEVEL SECURITY with no policy (Class B).
+- No logic variables, no switch, no backfill. Nothing in 342 names an object of 343, and nothing in 343 names one of 342 (--only applies either alone).
+- The words equal the building-types.json renovation words (words.basement, words.lawful; scripts/seeds/bylaw/building-types.json:290, :306). The T2 test asserts this.
+- The semi keys (wall distance, semi/detached answer) are not admitted. They are task-213's, at increment 7, with its own migration (§11).
+
+#### 2.2 The read and the stamp (read-stored.ts)
+- RECORD_INPUT_SQL stays one static statement, still matched by "AS read_at". It returns:
+  - read_at;
+  - input_stamp = GREATEST(the active lot_area entered_at, the newest active parcel_owner_inputs entered_at). GREATEST skips NULL.
+  - lot_area_sqm, the active lot_area value_sqm;
+  - owner_input: json_object_agg(input_key, value) over the lot's active rows, or NULL.
+- RecordInputs (:153) gains lot_area_sqm: number | null and owner_input: OwnerInput | null.
+- The mapping, in TypeScript beside readRecordInputs:
+  - footprint_m2 and storeys are parsed to numbers;
+  - basement and lawfully_existing_status stay words;
+  - empty_lot 'yes' becomes true and 'no' becomes false;
+  - an unknown key throws (fail closed).
+- readStoredRecord (:248) and the stale check (project.ts:426) are unchanged. A house entry now moves the lot's stamp, so its record is never served stale and is recomputed (P4). content_sha does not move: it covers row content only.
+
+#### 2.3 The one-lot compute hands the entries to the core (report-compute.ts)
+- After the batch row is read, computeLot sets two request fields on that one row and on no other:
+  - owner_input, when inputs.owner_input is not null;
+  - entered_lot_area_m2 = effectiveLotSize(...).sqm (src/lib/parcels/lot-size-entry.ts:235, the one FE-20 precedence), only when its provenance is 'user'.
+- No second precedence is written. The batch runner never sets either field.
+
+#### 2.4 The core (compute-maxbld-scenarios.js, renovation.js)
+- sourceOf (:703):
+  - carries owner_input: r.owner_input ?? null;
+  - geometry.lot_size_sqm takes r.entered_lot_area_m2 when that is a number, else p.lot_size_sqm.
+- Nothing else reads the entry. The Layer 2 cells and the permission words stay on the City record (no Layer 2 night).
+- renovation.js gains one export, renovationInputs(input, settings). It is pure, reads the same input shape as renovationResults, and adds no literal (arm L).
+- Per renovation type, using renovation.ids[i] ↔ renovation.rows[i], it returns one of:
+  - { refusal: {status, reason, flags} }, when renovationResults' row for that type is not computed (needs_user_input, vacant_lot, the house-row reason, basement_exists, basement_not_unfinished, no_basement);
+  - { facts }, named by the new building-types.json renovation.facts map:
+    - ex_footprint_m2 and ex_storeys;
+    - ex_has_basement (1 unless none) and ex_basement_unfinished;
+    - ex_zone_r;
+    - reno_relief (0 or 1, from one shared reliefOf, which renovationResults also uses);
+    - env_footprint_m2, env_gfa_m2, env_storeys and env_units_max.
+- A not-computed units_max becomes the 188-proven form {not_evaluated: <words.reason.units_max_not_stored>} (the form evaluate-l3.mjs:455-458 reads; task-188's coa facts use it).
+- oneParcel (:453-505), for a renovation type when source.owner_input is set:
+  - the envelope is the perType rows of envelopeTypeFor(false), detached_house (the M-415 seam), with field ids from the new renovation.envelope_rows map;
+  - envelope status and reason are those of gfa_max_m2;
+  - lot frontage comes from geometry; the zone class comes from the core's existing reader (proof P5);
+  - settings are the values rows.js reads (catalogueLib.settingVals, rows.js:305), never a literal.
+- buildParcelRows (:178-191) passes parcelInput.facts, so rows.js:353 reads them with no rows.js edit. When parcelInput.refusal is set, each runAllRows result becomes {row, status, reason, value: null, flags}, keeping its own switches and clauses, before dbRow.
+- All six renovation types are computed as the key has them, renovation_basement_new (RB) included. RR-0944 disregards the new basement for cost only; the key and the catalogue keep RB (§11).
+- Increment 7 is not pulled forward: half_lot stays false, and no semi input is read.
+- No rows.js edit, so no textual overlap with task-188's rows.js lines (:361-364, folded).
+
+#### 2.5 The one catalogue fix (layer3-catalogue.json)
+- reno_fsi_room_m2 (:346) becomes max(0 m2; l2(fsi) × lot_area_m2 − reno_existing_gfa_m2).
+- The renovation types decode the detached_house cells, so this is the same quantity the fact env_fsi_cap_m2 described.
+- An unregulated FSI cell then stores status unregulated, which is the key's "no FSI cap". reno_addition_gfa_m2 keeps the smaller room.
+- The fact env_fsi_cap_m2 (:191) is removed, since nothing else reads it (git grep finds no other reader).
+- No other row, fact, switch or word changes. This matches the catalogue to the approved key; no oracle case changes.
+
+#### 2.6 Seeds data (building-types.json)
+- The renovation block (:254) gains:
+  - facts: the ten fact ids above;
+  - envelope_rows: { F_m2: footprint_max_m2, G_m2: gfa_max_m2, S_storeys: storeys_max, units_max: units_max }.
+- No other key moves.
+
+#### 3. Data source and when it holds a value (trap 8)
+- owner_input: from the active rows of parcel_owner_inputs.
+  - Writer: the entry route, not built here (task-138's card, §11).
+  - So the table holds no row on dev after the GO; values come only from tests and the test-stack rehearsal.
+- entered_lot_area_m2: from parcel_user_inputs, written by the MF-19 route, which stays off (user_lot_size_entry_enabled = 0, 305 header).
+- computeLot runs only while MAXBLD_WEB_LIVE is true; it is false (maxbld-web.ts:22).
+- The one-lot compute computes renovation rows, and no table stores them yet:
+  - the batch has no owner input, so parcel_maxbld_scenarios never holds one, and the cost step's six renovation lines stay not_evaluated:no_area_row on every lot (compute-parcel-cost-estimates.js:50; parcel-cost.js:523);
+  - the record stores only page types (project.ts:387).
+- They reach the record automatically when Option 7 joins the page table (task-138), and are priced at open by task-277.
+- The Options 1 and 2 record rows of an entered lot keep their content_sha and take the new input_stamp.
+
+#### 4. Tests first (commit C red, then D green; npm run test -- <named files>, never the whole suite)
+- T1 src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts:
+  - (a) The key through the step:
+    - each real golden lot of the 26 examples (the lane lists them at C; semi examples are excluded, increment 7) runs through materializeRows with owner_input planted. Every reno_* row equals the key at 4 dp, and every refused row carries the key's status, reason and flags;
+    - the synthetic examples run through runAllRows with renovationInputs' facts. The harness gives an fsi cell of 1 and a lot area equal to the cap, or an unregulated fsi cell when the cap is null;
+    - a real-lot envelope that differs from the key is a STOP (an oracle ruling).
+  - (b) Each input changes the result, one case per input (task-98), on A0175:
+    - footprint 72.68 → 80 moves reno_existing_gfa_m2;
+    - storeys 2 → 1.5 moves it too;
+    - basement unfinished → none turns renovation_basement_new computed and renovation_basement_finish not_applicable;
+    - empty_lot yes gives not_applicable vacant_lot on all six types;
+    - lawfully_existing_status no with footprint 110 (above F 98.77, frontage 7.61) moves reno_up_plate_m2 from 110 to 98.77;
+    - an entered lot area moves gfa_max_m2 on detached_house where FSI binds.
+  - (c) Only that lot: two lots in one materializeRows run, one with owner_input.
+    - Every row of the other lot, and every non-renovation row of the planted lot, has a content_sha equal to a run with no owner input.
+    - Renovation rows appear only for the planted lot.
+  - (d) The no-cap proof: on H-A0097, reno_fsi_room_m2 stores unregulated with value null, and reno_addition_gfa_m2 equals the key.
+  - (e) Data locks:
+    - every renovation.facts value is a declared catalogue fact;
+    - every fact sourced from request.owner_input or the M-415 seam is in the map;
+    - renovation types follow detached_house in building-types.json rows.
+  - (f) The cost-line area rows (task-79, RR-0944): for A0175 with owner_input planted, the rows include each (building_type, field_id) pair named by the six Part R lines of SCENARIO_COST_LINES (parcel-cost.js:416-421), read from the module, not copied. With no owner input, none of them is present.
+- T2 src/tests/migration-342-parcel-owner-inputs.infra.test.ts (file text):
+  - BEGIN and COMMIT; the 11 columns; every CHECK; the three indexes; RLS on; no CREATE POLICY; a comment-only DOWN; the words equal the seed.
+  - Plants, each red: a key CHECK naming wall_distance_m; storeys without the half-step test; the basement list without finished; no partial unique index; a CREATE POLICY.
+- T3 src/tests/db/parcel-owner-inputs.db.test.ts (live DB, skipIf; every write in BEGIN ... ROLLBACK):
+  - (a) exact columns, foreign keys and indexes;
+  - (b) Class B, zero policies;
+  - (c) each good value accepted. Refused: footprint 0 and −1, storeys 1.3 and 0, basement 'maybe', empty_lot 'true', lawfully_existing_status 'unknown', the key wall_distance_m, source 'admin', and reverted without reverted_at;
+  - (d) a second active row for the same lot and key gives 23505; after a revert a new active row is accepted;
+  - (e) readRecordInputs:
+    - no entries reads input_stamp, owner_input and lot_area_sqm all null;
+    - a house entry alone sets the stamp to its entered_at and the owner map;
+    - a newer lot_area entry sets the stamp to the newer of the two, and lot_area_sqm is read;
+    - a reverted entry is never read;
+  - (f) records written for lots A and B (writeLotRecord), then a plant on A: A's current stamp differs from its record's, and B's equals its record's.
+- T4 src/tests/report-compute-owner-input.logic.test.ts (pool mocked as in customer-report-compute):
+  - no entry: the batch row reaches the core with no owner_input and the City area;
+  - a lot-size entry: entered_lot_area_m2 is set (user over City);
+  - house entries: the typed owner_input object is set;
+  - with the switch off, nothing is read.
+- supabase/tests/rls_class_b.test.sql: parcel_owner_inputs reads zero rows and has no policy (the MF-19 and ST.P1 arms).
+- Proof first, at C (the 188 form, a throwaway probe reverted before C commits):
+  - P1: arm L shows zero excess on renovation.js and the core;
+  - P2: validateCatalogue returns [] on the edited catalogue;
+  - P3: (d) above on the evaluator;
+  - P4: the refusal override keeps row ids, units and switches;
+  - P5: name the core's existing zone-class reader (no new parser).
+  - Any refusal is a STOP; there is no other route without a ruling.
+- Re-pins (named; base read at c93a1e7a8, unchanged since the 188 fold): layer3-catalogue.logic.test.ts PINNED_SHA catalogue (now 8e9734ee..., set by task-188) and buildingTypes (now d25cb4d6..., :73). switchboard is asserted unchanged.
+- Row counts are unchanged, because the batch has no owner input: determinism 397, runner-plan 2 × 443, runtime-loader 25 × 443, customer-report-compute 443, increment5-work-guard W3 (all as task-188 left them).
+- Green by grep (any other red is a STOP):
+  - golden-25, determinism, runtime-loader, runner-plan;
+  - increment5-work-guard (the batch has no owner input);
+  - increment5-split-speed W6 (catalogue facts read once);
+  - every increment6-* test;
+  - coa-mechanism;
+  - customer-report-compute, customer-report-read, report-record (logic and infra), parcels-lot-size-route.infra;
+  - task-79's tests, unchanged and green, because none reads a row this card produces (their area rows come from static fixtures and the batch table):
+    - src/tests/parcel-cost-scenario.logic.test.ts: the 400-line no_area_row count (:98-107), COST-9 refused 21 (:181), Part R R1 to R8 (:284 on), R7 every R line no_area_row;
+    - src/tests/compute-parcel-cost-scenario.logic.test.ts: refused 19 (:150-165);
+  - src-sql-ledger;
+  - report-schema, new-row-zero-code.golden, surface-registry.infra, and the stale-scorecard test.
+
+#### 5. Generated outputs (each --write is followed by its --check; one end gate runs every --check again before the loop record)
+- In order, after the seeds are final:
+  - node scripts/generate-bylaw-layer2-input.mjs;
+  - node scripts/analysis/phase3/generate-amendment-index.mjs.
+- Then a hand re-bind of table_version only (every other byte equal, else STOP), from edc07d99... to the new value:
+  - inputs.table_version in expected-172.json:17 and expected-4d.json:17;
+  - the top-level table_version in MB-27L2-G-STOR.json:29.
+  - The coa-expected files are protected; this follows the task-188 precedent (da969d998, folded be89b3751).
+- node scripts/surfaces/_schema/seed-report-v2.mjs:
+  - report-v2.decl.json moves one line, the inputs sha (inputs_sha256_16, decl :14; its value at this head is 634aaae1ee155dfc, set by task-519);
+  - catalogue-fields.json is expected unchanged. It carries no expression; reno_fsi_room_m2 is at :1115-1122.
+- node scripts/analysis/report-schema.mjs --check: the schema md, json and types and maxbld-report-v2.sample.json are expected unchanged; on a move, --write.
+- node scripts/analysis/report-fields.mjs --check: the inventory pair is expected unchanged.
+  - Its inputs (docs/reference/maxbld-report-field-inventory.md:91-110) name none of this card's files. task-79 moved it through the parcel-cost.js sha line (:104); task-132 regenerates it next.
+  - On a move, --write, and the pair joins the Files line.
+- node scripts/analysis/bylaw/generate-maxbld-lineage.mjs --check: expected unchanged; a move is a STOP.
+- npx tsx scripts/surfaces/report-capture.ts, then npx tsx scripts/surfaces/report-page-capture.ts, each then --check. These are the named writers of the 104 goldens and web_landing.sample.json (trap 9).
+  - Golden gate: exactly one changed line per file, the report-v2.decl.json fingerprint; anything else is a STOP. That line is a rebuilt member (backlog-fold.mjs REBUILT_MEMBERS :529), so a fold beside another report-family lane regenerates it and does not refuse it.
+  - A failure of these writers on the launch head is a STOP. Precedents: RR-0930's failed 522 attempt; the 188 fold's tool crash at step 1 (be89b3751 message); the task-519 fold's step-2 writer failure (report-page-capture.ts:143, MORNING-DECISIONS.md:5039).
+- node scripts/analysis/src-sql-ledger.mjs.
+- node scripts/generate-bylaw-handbook.mjs --check: 0 bytes.
+- The 29 scorecards: node scripts/analysis/step-validate.mjs --step=<slug> --fast --write, one per file.
+  - Row 1 moves the migration count by one, from 324 (task-79, c9fbc07ea) to 325. This card is the second of task-79 and task-97 to fold, so it makes the re-pin (task-79 card :317; PLAN-79). Any value at launch other than 324 is a STOP and a re-read.
+  - Any other row moving is a STOP.
+- schema.ts and relations.ts (src/lib/db/generated/): parcel_owner_inputs only, in the introspect form of the 341 and 335 blocks (b8ccecc2a, bd4cfbad8). Migration 343 added no block (rows only). Then scripts/violations/generate-surface-registry.mjs writes the 127 pair.
+- The loop record docs/reports/loop-records/1/round-94.json (scripts/analysis/mcbylaws-loop/loop-gate.mjs) is written once, last (trap 11).
+
+#### 6. Commits and order
+- O1, the orchestrator (before launch):
+  - claims MF-129 and round-loop1-94. mig-342, round-260 and round-261 are already claimed for task-97;
+  - one queue commit:
+    - the MB-42 dated note naming this card and migration 342;
+    - the MF-129 row after the MF-128 row (:526), with MCFRONTEND-QUEUE.md:5 moved to "Next free id: **MF-130**";
+    - the INC-6c status (:1302);
+    - a dated note under the MB-94 note (:806) correcting "until task-97 lands": the cost step's six renovation lines stay no_area_row after task-97 too (the batch table holds no renovation row); they are priced when task-138 stores Option 7 in the record and task-277 prices it at open;
+  - dated notes on task-98 (carried), task-138, task-213, task-100, task-163, task-485 and task-79's successors (§7, §11);
+  - writes the Description and the Files line; runs plan review; OPT (RR-0695).
+  - After launch only the lane writes its card (Spec 137 practice 1, :154; backlog-lane.mjs:168). A board edit of the card after the branch point refuses the fold (R6, backlog-fold.mjs:505-509) until the lane merges the named board commit.
+- A: prereg-MF-129-1.json and MF-129.json, with the task file.
+  - `docs(135_mcfrontend_decisions_register): MF-129 prereg and panel record (task-97 commit A)`
+- B: prereg-MB-42-1.json alone, with the task file.
+  - rules[] holds ruled rows only.
+  - Expected moves: no by-law move; renovation rows exist only on a lot with owner input; the one catalogue expression; table_version re-bound; the cost step's lines unchanged (the batch has no owner input).
+  - `docs(69a_mcbylaw_register): MB-42 prereg 1, committed alone with the task file (task-97)`
+  - A and B are each a prereg, at most its panel and the card, so the fold tool lands them as steps 1 and 2 (backlog-fold.mjs planFold, the pre-registration walk). Trailers: one McBylaws-Task (MB-42) and one McFrontend-Task (MF-129) at most (R7).
+- The lane writes no queue line; queue lines are the orchestrator's (O1).
+- C: T1 to T4, the rls arms and the proof P1-P5, red; red.out saved.
+  - The four new test files are checked against the chk3 component globs; tests take no row (scripts/analysis/policy-checks/chk3-nothing-new.mjs:23).
+- D, in this order:
+  - building-types.json → catalogue → renovation.js → core → read-stored.ts → report-compute.ts;
+  - migration 342 → rls arms → Spec 114 §2 dated note (Class B, the ST.P1 form);
+  - re-pins → §5 generators → schema.ts and relations.ts and the 127 pair;
+  - a PASS/FAIL list against the diff → the end gate → the panels → the loop record, last.
+  - validate-migrations and check-migration-down-comments (scripts/hooks/) run green on D.
+  - `feat(78_optimal_lot_configuration): MB-42 owner inputs: the house details store, the one-lot run reads the entries, renovation rows from the catalogue (task-97)`
+- E: the 29 scorecards, row 1 (324 → 325).
+- Then: the station, the output review in two parts, a separate grounder.
+- The close waits for task-163's dev run. This keeps any board head from reading parcel_owner_inputs before dev holds it:
+  - the Tracked Lots read (src/lib/parcels/tracked.ts:195) calls readStoredRecord, which runs RECORD_INPUT_SQL through readRecordInputs (read-stored.ts:252);
+  - the scheduled fold job (com.maxbld.board-fold, backlog-fold.mjs --next) folds any closed lane by itself, and its only hold is the operator's global STOP file (startRefusal). So the lane writes BUILT only after the dev run is recorded on task-163.
+- Before the close: the lane merges the board commit the orchestrator names, before its last station run (Spec 137 practice 1, :154). The close proves the fold against the board (check-lane-close.mjs:1107-1108, foldProof): a conflict outside the generated set, or a board edit of the card, refuses the close.
+- The fold: backlog-fold.mjs (RR-0962), by --next or --lane mcengine97.
+- No push meanwhile (Spec 137 §7.5).
+- No M-n, LC-n, R-XX, INV-n or BOOT-1 token appears in any subject or trailer (trap 3).
+
+#### 7. The DB job hand-off (task-100 J6, task-163 GO)
+- J6 on the test stack, with the real hooks:
+  - migration 342 alone (migrate.js --only=342). If the stack already holds 343 (task-529), 342 still applies alone: nothing below 342 is held, and neither file names the other's objects (migrate-select.js);
+  - the introspect, checked against D's schema.ts block (a mismatch is a job stop and a fix commit on this lane before the close);
+  - npm run test:db -- src/tests/db/parcel-owner-inputs.db.test.ts;
+  - a measured relation size before and after planting five entries on one lot (ST-3 per-entry growth; D-4 cap of 5 a day).
+- Dev, on the operator's typed GO only: migration 342 (--only=342), in either order with task-530's 343. No row is planted on dev. The MF-19 switch and the web switch stay off (6c.10).
+- task-100's planner owns the job folder.
+
+#### 8. Report fields this card feeds (task-345 gap table, docs/reference/maxbld-report-v2-schema.md)
+- o7 "Max Build Size" (:172, :173), "the renovation gain is stored only after house details (MB-42, INC-6c)": this card builds the engine half (the entries read, the renovation rows computed, the six sizes RR-0955 asks for among them). The rows reach the page when task-138 binds Option 7.
+- o7 "Cost to Build" (:174): not this card. The six lines exist (task-79); their sizes are priced at open by task-277 once the record holds Option 7.
+- o7 "Add house details" (:180): this card builds the store behind the input. The bubble and button stay with task-138, task-137 and task-78.
+- No gap row names task-97. The table's text is not changed; report-schema --check stays green.
+- Overlap with folded and moving cards (shared paths from their Files lines):
+  - task-518, task-502, task-523: no shared path.
+  - task-522 (folded 9cb835a0d): read-stored.ts and project.ts. This card's statement edit lies outside the PARCEL_SQL lines 522 changed (read-stored.ts:53-70).
+  - task-188 (folded be89b3751): the catalogue, the layer3-catalogue pin, the table_version files, the decl, the landing sample and the goldens. Every base above is read after it.
+  - task-519 (folded 05f11c52d): read-stored.ts (:306), project.ts, the decl, the landing sample, both golden folders and the schema outputs. Every base above is read after it.
+  - task-79 (folded c9fbc07ea): the 29 scorecards (row 1, re-pinned here, §5). Code paths (parcel-cost.js, migration 343, Spec 88): none shared. The inventory pair is shared only if this card moves it, which is not expected.
+  - task-527 (folded fe4770e5e): no shared path. Its fold tool and close check govern §6.
+  - task-521 (Report lane, LATER, refresh in progress; RR-0964 moves it beside this card):
+    - shared: report-v2.decl.json, web_landing.sample.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, and docs/reference/maxbld-report-v2-schema.md and maxbld-report-v2.sample.json only if this card moved them, which is not expected;
+    - this card edits none of those by hand (writers only);
+    - if task-521 launches first, the decl :14 and schema md cites above are re-read at launch (trap 4);
+    - each card's fold is refused while the other is in output review or grounded (windowRefusal, backlog-fold.mjs:429), and the second to fold regenerates the report family on the merged tree (Spec 137 §7.4).
+  - task-528 (tooling, LATER, Files set at its plan): no shared path expected; it changes the plan-refresh tooling this card's records may use.
+  - task-531 (Phone lane, Tracked Lots, LATER, Files set at its plan): the Tracked Lots read reaches readStoredRecord and readRecordInputs (tracked.ts:195, read-stored.ts:252). If its Files line names read-stored.ts or tracked.ts, the second card to launch re-reads these cites (trap 4).
+  - task-529 and task-530 (migration 343 DB cards): no shared file. Apply order with 342 is free (§0, §7).
+
+#### 9. Size (MEASURED = git diff | wc -c of the precedent named; GUESS otherwise)
+- Method: the review range is the lane diff minus the exempt globs (rule-lists.json:264). Paths under docs/reports and backlog are optional in the range (check-lane-close.mjs:191), so they are counted apart.
+- Part 1, about 72,500:
+
+| Item | Characters |
+|---|---|
+| MB prereg | 10,400 MEASURED (188's prereg-MB-120-1.json: 10,449) |
+| T1 | 17,500 GUESS (v2's 16,000 plus (f)) |
+| T2 | 10,500 GUESS (341's infra test file: 10,466) |
+| T4 | 4,000 GUESS |
+| migration | 7,000 GUESS (305's add, the same shape: 6,761) |
+| read-stored.ts | 3,500 GUESS |
+| report-compute.ts | 2,000 GUESS |
+| the core | 5,000 GUESS |
+| renovation.js | 4,000 GUESS |
+| building-types.json | 2,000 GUESS |
+| catalogue | 4,000 GUESS (one fact line out, one row expression changed, long-line context) |
+| re-pins | 3,000 GUESS |
+
+- Part 2, about 40,000:
+
+| Item | Characters |
+|---|---|
+| T3 | 15,000 GUESS (305's db test file: 15,111) |
+| MF prereg | 5,500 MEASURED (188's prereg-MF-123-1.json: 5,501) |
+| rls arms | 2,700 MEASURED (265's 9c0afbaa1: 2,666) |
+| Spec 114 note | 2,000 MEASURED (265's 9c0afbaa1: 2,020) |
+| src-sql-ledger | 2,700 MEASURED (265's 9c0afbaa1: 2,685) |
+| table_version files outside docs/reports | 3,500 MEASURED (188: 1,143 + 936 + 690 + 686) |
+| decl and landing sample | 1,400 (landing 901 MEASURED at be89b3751; decl line 500 GUESS) |
+| schema.ts and relations.ts | 7,400 MEASURED (341's b8ccecc2a: 4,140 + 3,209; 335's bd4cfbad8: 5,004) |
+
+- Optional docs/reports paths, about 31,600, which fit in Part 2 if a lens takes them:
+  - the MB-42 panel 3,955 and the MF-129 panel 2,830 (188's MEASURED);
+  - MB-27L2-G-STOR.json 701 MEASURED;
+  - the 29 scorecards, row 1, 24,064 MEASURED (task-79's c9fbc07ea; the same as task-508's 354274f68).
+- Not counted (exempt globs): the 104 goldens (78,112 MEASURED at be89b3751), the 127 pair, the loop record.
+- Total: about 112,500 in range, 144,000 with the optional paths, in two parts, under Spec 137 §7.1's two parts of 80,000. T3 sits in Part 2; with it in Part 1, Part 1 would be about 87,500.
+- If a part measures over 80,000, stop and ask once (Spec 137:209).
+
+#### 10. Storage
+- One table: at most five active rows per lot plus history. No backfill.
+- The record rows of an entered lot are rewritten in place (unique key, no growth).
+- No renovation row is stored until task-138. parcel_maxbld_scenarios gains no row.
+- Measured by J6 (§7).
+
+#### 11. Carried and not built here
+- Carried from task-98:
+  - task-98's "one red-first test per input" (§4 T1 (b));
+  - its acceptance and process lines (A to E map acceptance #1 to #8 as in task-188 §7);
+  - R+24 and R+25, the store half.
+- Carried from the task-79 fold:
+  - the row 1 re-pin (§5, this card second);
+  - the six cost-line area rows produced for a lot with owner input (T1 (f));
+  - the MB-94 note correction (§6 O1).
+- Rulings since v2, each placed:
+  - RR-0944: covered. Six cost lines (task-79, built). The engine keeps RB per the key; there is no cost line for it.
+  - RR-0950 (Option 7 is Back; the five within it): task-277 (its dated note :95, the Option 7 text rows). The engine's rows already hold Back (reno_back_gfa_m2) and the five.
+  - RR-0955 (the Max Build line shows each option's renovation size): the engine half is covered (§8). The size shown in the loading animation is the loading build's question; the orchestrator's reading names task-510's plan.
+  - RR-0957 (1) Gut job shows the whole existing area, and (2) the two basement options show the same figure: covered by the catalogue as approved. reno_existing_gfa_m2 is the Gut job row (:340). reno_basement_finish_m2 and reno_basement_underpinned_m2 (:359, :360) are equal on an unfinished basement. These are mock rulings; no engine change.
+  - RR-0963 (title "Renovation (Back)"): the mock and task-277; not this card.
+  - RR-0964 (report work follows the schema and the mock): no report text or page change in this card; it applies to task-521, task-138 and task-277.
+- Not built, each to a named home:
+  - the entry sheet, its route, the contract descriptor, the D-4 controls (signed-in, five a day, audited admin revert), its switch, the offboarding descriptor row for entered_by, and the typed footprint unit. Home: the entry card (task-138 holds R+24 and R+25; the route home goes in an orchestrator dated note on task-138; OPT-LANE-ENGINE §7);
+  - the semi wall distance and the semi/detached answer (INC-7 B1 and B2): task-213 (GAP.12) at increment 7, adding its keys by its own migration (MB-42 note :768: "no input built early");
+  - storing Option 7 rows: automatic when task-138 puts Option 7 in the page table;
+  - pricing the six renovation sizes: task-277 at open (RR-0934);
+  - the inc-semi test-2 dated note (R2) and the A-ST4 text (task-43): orchestrator records;
+  - J6 and the dev GO: task-100 and task-163;
+  - no reading row is added (M-481 "no reading row beyond the stamp row": the stamp is the record column).
+
+#### Known traps
+1: applies, §4 and §5: the layer3-catalogue PINNED_SHA moves once in D, on the base task-188 set (catalogue 8e9734ee..., buildingTypes d25cb4d6...); row counts stay as 188 left them. Scorecard row 1 moves once in E, 324 → 325: task-79 folded first, so this card makes the second re-pin.
+2: applies, §5 and the Files line: every generated output is named with its writer and exact command.
+3: applies, §6: ids MB-42 and MF-129 only; the token classes are stated.
+4: applies, §0 and §8: every cite is read at one head, c93a1e7a8, after the 188, 522, 519, 527 and 79 folds. No running lane changes a cited file today. task-521 and task-531 may launch beside this card: their shared files are named in §8, and those cites are re-read at launch.
+5: not applicable, this card adds no key to scripts/surfaces/_schema/report-page.json; the goldens move only their decl fingerprint line.
+6: applies, §6 C: the four new test files are checked against the chk3 component globs; tests take no ledger row (chk3-nothing-new.mjs:23).
+7: applies, §4: the re-pins and the green-by-grep list, task-79's cost tests included (none turns red: they read static fixtures and the batch table).
+8: applies, §3 (and §0 on the cost step's source).
+9: applies, §5: the goldens and the landing sample are written by report-capture.ts and report-page-capture.ts under the one-line gate.
+10: applies, the Files line is set once, in the Description.
+11: applies, §5 and §6: round-94 is written once, last.
+12: not applicable, no page, sheet or admin form changes in this card, so there is no 375px or tablet layout.
+13: applies, §2.4: the stored reason words are the approved key's words from building-types.json renovation.words; no page copy is written (RR-0963 and RR-0964 are other cards', §11).
+14: applies, §11: task-98, the task-79 fold's carried items, the OPT-LANE-ENGINE §7 items, and the 6c.6 and 6c.7 decision rows.
+
+Acceptance:
+- Migration 342 creates parcel_owner_inputs: five keys, one active row per lot and key, history and revert, Class B. It is written, not applied.
+- A planted house entry or lot-size entry on one lot:
+  - moves only that lot's stamp;
+  - gives renovation rows that equal the approved key (the no-cap lots included), with the six area rows task-79's cost lines name;
+  - leaves every other lot's rows, and the lot's non-renovation rows, byte-equal.
+- Each of the six inputs changes a named row in a test.
+- With no entry, no renovation row exists (ST-4).
+- Every --check is green. Spec 133 is unchanged. Each golden moves by the decl fingerprint line only. Scorecard row 1 reads 325.
+
+Questions: none for the operator, beyond the yes/no lines the orchestrator carries.
+- The table shape is ruled (R4 / D-71).
+- Stored-on-entry is ruled (R2 / A-ST4).
+- The lot-size re-evaluation is ruled (MF-19 D-8, 11a.9, FE-20).
+- The semi keys are placed (MB-42 :768, task-213).
+- The catalogue fix matches the approved key.
+- Migration 342 keeps its number (§0).
+- Later: only the typed GO (task-163) and, if a part measures over 80,000, one size ruling.
+

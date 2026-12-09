@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T23:01:03.133Z file_sha256=cfcbd6aeba1eec5eb4df812dd25209b2b49ae7d272b30f99e692c65327521b1a prompt_sha256=2849bc059c33d2df623049920ff05fc6f7f751c1c52dc75c8d29d71578216e0a
+🔍 Lens review of docs/reports/reviews/task-97/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #3 "write_scope declared in the brief" ("The brief file opens with a front-matter block", docs/specs/00-architecture/08_agents.md:144) — plan "writes the Description and the Files line; runs plan review; OPT (RR-0695)." — no step opens the brief with a front-matter block, and the Files line is a closed path list, not write_scope — fix: O1 opens the brief with the front-matter block declaring write_scope, and C/D/E edits stay inside it.
+BUG severity=HIGH — fe.20 "verified permit/plan facts outrank user entries" — plan "lawfully_existing_status no with footprint 110 (above F 98.77, frontage 7.61) moves reno_up_plate_m2 from 110 to 98.77" and "No renovation fact has by_type, so facts the caller passes reach rows.js:353 unchanged" — the five-key store supplies ex_footprint_m2, ex_storeys, ex_has_basement, ex_basement_unfinished and lawfully_existing_status with no verified-fact check, and the only precedence written is the lot-area one ("No second precedence is written") — fix: rank each fact before use (verified permit/plan wins, user next, City last) with a test on a lot that holds both.
+DEFER severity=MED — acceptance #1 "Pre-register the expected moves, committed alone" — plan "A: prereg-MF-129-1.json and MF-129.json, with the task file." — the panel record rides in the prereg commit, so that prereg is not committed alone — rationale: the panel carries no behaviour, but the criterion's word is "alone", so move MF-129.json to its own commit or name why not.
+DEFER severity=MED — Description "planNote: 6: dependsOn 6.43 (optimize-6c/decisions-6c-final.json 6c.6)" — plan "Launch only after all of these hold:" lists task-188, task-522, task-519, task-527, task-79 and no 6.43 — the declared upstream dependency is neither shown closed nor listed in the launch gate — rationale: 6.43 may be closed elsewhere, but the plan must say so before launch.
+DEFER severity=MED — fe.09 "A separate decisions spec, 124a/69a form, with a Lock column that resolves." — plan "A: prereg-MF-129-1.json and MF-129.json, with the task file." and green list "report-schema, new-row-zero-code.golden, surface-registry.infra, and the stale-scorecard test" — the lock the new 135 register row names is never stated and register-locks-resolve is absent from the green-by-grep list — rationale: a register row whose Lock column does not resolve turns that lock red on D.
+DEFER severity=LOW — acceptance #5 "one grounder re-executes every claim in the fold" — plan "Then: the station, the output review in two parts, a separate grounder." — the separate grounder is named but re-executing every claim is not stated — rationale: the close's foldProof may cover part of it, but the plan should say it.
+DEFER severity=LOW — acceptance #15 "Every --check is green, Spec 133 is unchanged" — plan "node scripts/generate-bylaw-handbook.mjs --check: 0 bytes." with no 133 check anywhere in §5 — no step proves Spec 133 unchanged — rationale: 133 is outside the Files line so the close diff holds it, but the plan never says so.
+DEFER severity=LOW — Description "unless its one-lot run needs current rows (then it waits for J9)" — plan "J6 on the test stack, with the real hooks:" with "a measured relation size before and after planting five entries on one lot" — the J9 condition is never answered — rationale: a test-stack run reads no current rows, but the plan should state that in §7.
+MET — fe.39 — plan "A house entry now moves the lot's stamp, so its record is never served stale and is recomputed (P4)" — matches "a record whose stamp differs is never served and is recomputed".
+MET — acceptance #9 — plan "RLS: ENABLE ROW LEVEL SECURITY with no policy (Class B)" and "WRITTEN, NOT APPLIED here" — five keys, one active unique index, history and revert, Class B, not applied.
+MET — acceptance #13 — plan "one case per input (task-98), on A0175" — six inputs, six named row moves.
+MET — acceptance #14 — plan "for a renovation type when source.owner_input is set" and "With no owner input, none of them is present" — the ST-4 skip stands.
+MET — fe.24 — plan green list "new-row-zero-code.golden" — no catalogue row is added and the renderer path is untouched.
+MET — acceptance #8 — plan "the MF-129 row after the MF-128 row (:526)" in the O1 queue commit before launch.
+MET — acceptance #6 — plan "C: T1 to T4, the rls arms and the proof P1-P5, red" then "D, in this order".
+MET — fe.05 — plan "reno_fsi_room_m2 (:346) becomes max(0 m2; ...)" with trap 5 "not applicable, this card adds no key ... report-page.json" — the maths lives in the catalogue and the core, none in a surface.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 84   Unmet: 8
+Rules met: fe.05, fe.06, fe.18, fe.24, fe.29, fe.30, fe.39, fe.44
+
+---
+⏱  114334ms (114.3s)
+📊 Tokens — total: 57649, input: 29568, output: 28081, reasoning: 26790

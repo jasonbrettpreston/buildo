@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-08T23:01:03.134Z file_sha256=b190a65126e77c79015ef23a63f0b3ca6c96b8eb410b3d868c4f9e913555a4bd prompt_sha256=5840b49f8b3f9caa427326c3064fa8f46789785a88ec59085a0d3824ec750cb1
+🔍 Lens review of docs/reports/reviews/task-97/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — §5.5 "needs all three of DB-replay + regression-lock + parity" — plan §4 "T1 src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts" — this change adds a schema constraint (342 CHECKs), a value-derivation (renovationInputs, the reno_fsi_room_m2 expression) and generated artifacts (schema.ts, report-v2.decl.json, the 104 goldens), yet the plan plans only the DB-replay layer, no `*.regression.test.ts` pins ST-4 "with no entry, no renovation row" and no parity test locks the generated artifact to its generator, since a manual `--check` at D is not an `npm run test` layer — add a regression test pinning the no-entry/ST-4 behavior and a parity test that regenerates the decl and schema outputs to a buffer and diffs.
+
+BUG severity=HIGH — §3.2 "so any schema change can be reversed with a single rollback" — plan §2.1 "then a comment-only DOWN" — migration 342's DOWN block carries no revert SQL, so the table cannot be reversed with a single rollback and the clause's stated purpose is unmet — write the DOWN as `DROP TABLE parcel_owner_inputs;` and keep the not-applied note as the comment.
+
+BUG severity=MED — §5.1 "You MUST always import typed factories from src/tests/factories.ts" — plan Files line, NONE — Database Impact is YES, so §11 mandates "`src/tests/factories.ts` updated with new fields", but factories.ts appears in neither the plan body nor the Files line while T3 and T4 build parcel_owner_inputs rows and RecordInputs objects carrying the two new fields inline — add factories.ts to the Files line and build the planted rows and the grown RecordInputs through it.
+
+BUG severity=MED — §11 "`npm run typecheck` planned after `db:generate` (§8.2)" — plan §5 "schema.ts and relations.ts (src/lib/db/generated/): parcel_owner_inputs only, in the introspect form of the 341 and 335 blocks" — the plan produces new generated DB types but names no db:generate or introspect command and never plans `npm run typecheck`, so trap 2's "writer and exact command" is also unmet for this output — name the exact generation command and put `npm run typecheck` on D after it.
+
+BUG severity=MED — §12.8 "All NEW migration files must pass `sqlfluff lint --dialect postgres`" — plan §6 D "validate-migrations and check-migration-down-comments (scripts/hooks/) run green on D" — sqlfluff is named nowhere in the plan, so the new migration's lint gate is unmet — add `sqlfluff lint --dialect postgres migrations/342_parcel_owner_inputs.sql` to D's green list.
+
+BUG severity=MED — §2.1 "you MUST include tests for error paths and silent failures" — plan §2.2 "an unknown key throws (fail closed)" — the new fail-closed throw in read-stored.ts is exercised by no test at any layer, T3(e) covers only null entries, a newer lot_area entry and a reverted entry, so neither the throw nor the caller's safe recovery without leaking the raw message is proven — add an unknown-key case to T3(e) that asserts the throw and that the caller logs it via logError/logWarn instead of swallowing it (which §12.11 rule 1 bans).
+
+DEFER severity=LOW — §10.2 "any modification requires `npx vitest related` to verify no API regression" — plan §4 "npm run test -- <named files>, never the whole suite" — read-stored.ts and report-compute.ts are `src/lib/` modules on the API and report path and the plan substitutes a hand-listed grep-green set for the required related run without discharging the rule's condition — run `npx vitest related` on the two changed modules at D and record the result.
+
+MET — §5.3 — plan §4 "C: T1 to T4, the rls arms and the proof P1-P5, red; red.out saved." — the failing tests are written and committed before the code on the tip.
+
+MET — §12.10 — plan §4 "T3 src/tests/db/parcel-owner-inputs.db.test.ts (live DB, skipIf; every write in BEGIN ... ROLLBACK)" — the new CHECK and FK migration lands with a real-Postgres constraint test.
+
+MET — §5.2 — plan §7 "npm run test:db -- src/tests/db/parcel-owner-inputs.db.test.ts" — DB replay is run before push.
+
+MET — §4.2 — plan §2.2 "RECORD_INPUT_SQL stays one static statement" — no string-concatenated dynamic SQL is introduced.
+
+MET — §3.1 — plan §2.1 "No logic variables, no switch, no backfill" — new table and indexes only, no ALTER on a 100K+ row table.
+
+MET — §4.3 — plan §2.2 "lot_area_sqm, the active lot_area value_sqm; owner_input: json_object_agg(input_key, value)" — projected fields only, no `SELECT *`, no secret reaches a client component.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 24   Unmet: 6
+
+---
+⏱  49841ms (49.8s)
+📊 Tokens — total: 44742, input: 31332, output: 13410, reasoning: 12201

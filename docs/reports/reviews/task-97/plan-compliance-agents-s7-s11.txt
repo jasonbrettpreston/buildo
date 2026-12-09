@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T23:01:03.138Z file_sha256=912dd3e20ef3ed024957481c4587b8cde7c3aed1cc75cd36eb2df7ef83c56f3d prompt_sha256=6cb1ab9a463a38733ad3a170f2612318a71826a5dbbe671ef38b4a5071bb033b
+🔍 Lens review of docs/reports/reviews/task-97/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — §11.1 no unexecuted executable claim, "a SQL shape is **parse-tested** against a real DB before any reviewer approves it;" — plan §0 "Nothing was run against any database." — reviewers are asked to approve migration 342's CHECK expressions and the new RECORD_INPUT_SQL unparsed, and the shape text "footprint_m2: value_num > 0 and value_word NULL" is not a valid predicate, so T2 would lock a syntax Postgres rejects (the C7 `$16` CASE incident exactly) — parse-test 342's DDL and the new RECORD_INPUT_SQL in BEGIN/ROLLBACK on the test stack, paste host and `current_database()` in §0, and write `value_word IS NULL`.
+
+BUG severity=HIGH — §11.2 note 2026-11-23 "for a plan launch, the plan grounder itself writes FOLD-CHECK.md, once, after the last fold of the plan" — plan §6 O1 "runs plan review; OPT (RR-0695)." — no plan-fold grounder step and no FOLD-CHECK.md appears anywhere in the plan, though the launch check and the plan-prep commit require the file — add the step: one grounder re-executes every claim in the plan fold and commits docs/reports/reviews/task-97/FOLD-CHECK.md before launch.
+
+BUG severity=HIGH — §11.9 TKT-1 note 2026-11-21 "requires their Seat lines in GROUNDER-PLAN.md" — plan "Type: build. Execution provider: claude." with a Files line naming scripts/seeds/bylaw/building-types.json and scripts/lib/compute/maxbld/renovation.js (paths tracked at the board head) — Integration, Reality-Check and Regression (the last fired by those tracked paths) are never named as plan seats and GROUNDER-PLAN.md is never named, so `planGateErrors` refuses this launch — add a plan-seat step naming all three Seat lines in docs/reports/reviews/task-97/GROUNDER-PLAN.md.
+
+DEFER severity=MED — §7 rule 3 "**Round-2 always** for money/pipeline-critical work (§5.3): panel → DeepSeek+Integration adjudicate the findings → fold survivors, file rejections with reasons." — plan §6 "a PASS/FAIL list against the diff → the end gate → the panels → the loop record, last." — no round 2, no adjudicator and no round cap for a card that moves renovation cost-line area rows and Max Build sizes — name rounds 1 and 2, the adjudicator and the cap, per the rule 6 note of 2026-11-22.
+
+DEFER severity=MED — §11.8 MCINC-4 "The full suite runs on the current origin tip before "ready" (existing memory rule)." — plan §4 "npm run test -- <named files>, never the whole suite" — the plan forbids at every stage the suite run the recipe requires before ready — state where the full suite runs, on which tip, before the station and before BUILT.
+
+DEFER severity=MED — Acceptance #3 "#3 `write_scope` declared in the brief" — plan §6 O1 "writes the Description and the Files line; runs plan review; OPT (RR-0695)." — nothing declares `write_scope`; the Files line is the card's, not the brief's front-matter block — declare write_scope in the brief generated at launch and name it in O1.
+
+DEFER severity=MED — Acceptance #4 "#4 PLAN panel run with the lens set, never one generic pass" — plan §6 O1 "runs plan review; OPT (RR-0695)." — the plan names no resolved rule list, no lens per list (compliance vs engineering, per the task-448 note) and no security word gate, so the plan carries no record of the set — list the lenses and their out- file names at O1.
+
+MET — §11.4 "The failing tests ... are written INTO the plan and reviewed at PLAN altitude" — plan §4 T1 to T4 — cases, fixtures, red plants, data locks and the (f) cost-line rows are in the plan before commit C.
+
+MET — §11.3 "Every lock is proven in BOTH directions" — plan §4 T2 "Plants, each red: a key CHECK naming wall_distance_m; storeys without the half-step test" — one planted red per lock, not a test name only.
+
+MET — §7 rule 10 (a) "No recommendation goes to the operator without its rule quoted with `file:line`" — plan §1 — each ruling is quoted with file:line (:94, :765-774, :897-905, :4930-4933).
+
+MET — §11.8 MCINC-8 "Every MF, FE, MB, migration, prereg round, D and M number is claimed in `~/Buildo-scratch/ids` before it is used anywhere" — plan §0 "mig-342, round-260 and round-261, each with the owner line" — claimed with owners, and MF-129 plus round-loop1-94 are claimed at O1 before commits A and B use them.
+
+MET — RR-0477 "Keep anything with a database step or its own operator question on its own card." — plan §7 "task-100's planner owns the job folder." — the DB apply stays on task-100 and task-163, not on this card.
+
+REJECT — RR-0709 "dev only on the operator's typed GO" — applying 342 to dev at launch — plan §7 "Dev, on the operator's typed GO only: migration 342" keeps it on the GO.
+
+REJECT — MB-42 note "each input is an MB-42 item at its increment, no input built early" — pulling Increment 7 keys forward — plan §2.1 "The semi keys (wall distance, semi/detached answer) are not admitted."
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 7
+Rules met: MCINC-1, MCINC-8
+
+---
+⏱  54469ms (54.5s)
+📊 Tokens — total: 46067, input: 32896, output: 13171, reasoning: 11821

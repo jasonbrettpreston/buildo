@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-08T23:01:03.169Z file_sha256=9b6ed2caaf888cca13ddd2bdc9f8053f79c4eaa01588bce5707c1bb86d197384 prompt_sha256=66eb09db4b78ed4edc864afa439f82d6b00b83cb62eb6c5f0114f2377e10319f
+🔍 Lens review of docs/reports/reviews/task-97/context-r2.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — src/lib/report-projection/read-stored.ts:87-90 "input_stamp = GREATEST(the active lot_area entered_at, the newest active parcel_owner_inputs entered_at). GREATEST skips NULL." — a revert sets status='reverted', the row leaves the GREATEST, so the stamp moves backwards, while "readStoredRecord (:248) and the stale check (project.ts:426) are unchanged" is asserted only for a new entry; if that comparison is not equality (cannot see project.ts:426) the record holding the reverted entry's renovation rows is never recomputed and is served as current — state the comparison and add a T3 case (plant, writeLotRecord, revert, assert the current stamp differs and the record recomputes).
+
+BUG severity=HIGH — migrations/342_parcel_owner_inputs.sql "unique (parcel_id, input_key) WHERE status = 'active'" — a correction (footprint 72.68 to 80) must revert the old active row before the new insert, so mid-correction the lot has no active row and a concurrent one-lot read stores a record with no renovation rows; a retried insert on the still-active row gets 23505 and leaves the lot with no active row at all — name one statement or transaction for revert+insert and add a T3 correction case (revert then insert, one active row, one read).
+
+DEFER severity=MED — src/tests/db/parcel-owner-inputs.db.test.ts "(live DB, skipIf; every write in BEGIN ... ROLLBACK)" — the only proof of the partial unique index and the 23505 refusal is skipped whenever the table is absent, so a green run never shows the dedup key exists — once J6 applies 342 make that one case fail instead of skip, or assert the index from T2's file text.
+
+BUG severity=MED — src/lib/parcels/report-compute.ts "entered_lot_area_m2 = effectiveLotSize(...).sqm (src/lib/parcels/lot-size-entry.ts:235, the one FE-20 precedence), only when its provenance is 'user'" — an entered area of 0, or a null that reduces to 0, still carries provenance 'user', becomes geometry.lot_size_sqm (:713) and drives gfa_max_m2 and every renovation row to 0 with no fallback to the City area; T4 tests only a valid entry — require a finite number > 0 before setting the field, else keep the City area, with a T4 zero case.
+
+DEFER severity=MED — src/lib/report-projection/read-stored.ts:87-90 "owner_input: json_object_agg(input_key, value) over the lot's active rows, or NULL" — nothing asserts the one static statement still returns exactly one row per parcel, so an inline join can fan out read_at across keys or drop the row on a lot with no owner rows, and T3(e) checks only the returned values — add a row-count assertion for zero keys, one key and five keys.
+
+DEFER severity=MED — src/tests/db/parcel-owner-inputs.db.test.ts "(d) a second active row for the same lot and key gives 23505; after a revert a new active row is accepted" — a double tap on the entry sheet is recorded here as an error, the plan names no handler, and the entry route is deferred to task-138, so nothing says a repeat is a no-op rather than a failure — carry one line into task-138's dated note (23505 means already entered, show the stored value) so the duplicate never surfaces as a 500.
+
+DEFER severity=LOW — src/lib/report-projection/read-stored.ts:153 "an unknown key throws (fail closed)" with "The semi keys (wall distance, semi/detached answer) are not admitted. They are task-213's, at increment 7, with its own migration" — a later key migration applied to the DB before the TypeScript map is updated makes readRecordInputs throw for every lot holding that key, taking the report and Tracked Lots read down until the map ships — fail closed is right; note the coupling on task-213 so the map lands first or in the same commit.
+
+REJECT — migrations/342_parcel_owner_inputs.sql "key: input_key IN ('footprint_m2','storeys','basement','empty_lot','lawfully_existing_status')" — an unlisted key reaching the reader throws and looks like a per-lot outage — handled: the CHECK admits only the five keys the map covers and T2 plants a wall_distance_m refusal, so the throw is unreachable except by a later migration (see the LOW above), and failing closed beats silently ignoring an entered value.
+
+VERDICT: FAIL on error-path safety
+Paths walked: entry write duplicate (23505), revert of an owner entry, correction of an owner entry, stale-check recompute, zero/empty user lot area, empty owner_input read (zero rows), unknown key in the read map, one-lot record rewrite, missing-table read before J6/GO, refusal override with null values
+Unguarded: 4
+
+---
+⏱  42819ms (42.8s)
+📊 Tokens — total: 46042, input: 36838, output: 9204, reasoning: 8090
