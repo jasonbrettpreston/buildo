@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine97'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T17:30:00Z'
+updated_date: '2026-12-09T17:33:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -93,33 +93,33 @@ Files: backlog/tasks/task-97 - 6c.6-INC-6c-owner-inputs-and-one-lot-re-evaluatio
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
-- [ ] #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
-- [ ] #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
-- [ ] #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
-- [ ] #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
-- [ ] #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
+- [x] #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
+- [x] #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
+- [x] #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
+- [x] #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
+- [x] #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
 - [ ] #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
-- [ ] #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
+- [x] #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
 - [ ] #9 Migration 342 creates parcel_owner_inputs: five keys, one active row per lot and key, history and revert, Class B with anon and authenticated rights revoked, written and not applied.
 - [ ] #10 A planted house entry or lot-size entry on one lot changes only that lot's rows and stamp; every other lot's rows are byte-equal to a run with no entry; a revert of any entry moves the lot's stamp.
-- [ ] #11 On a lot with owner input, the renovation rows equal the approved McProof key, including the no-FSI-cap lots, with the six area rows task-79's renovation cost lines name.
-- [ ] #12 Every other lot's rows are byte-equal to a run with no entry; the planted lot's non-renovation rows are byte-equal for a house entry, and for a lot-size entry they move only through the entered lot area (MF-19 D-5/D-6); byte-equal means the rows' own bytes, with the record stamp column excluded.
-- [ ] #13 Each of the six inputs changes a named row in a test (task-98).
-- [ ] #14 With no entry, no renovation row exists (ST-4).
-- [ ] #15 Every --check is green (spec-split-check included), Spec 133 is unchanged, each golden moves by the decl fingerprint line only, and scorecard row 1 reads 325.
+- [x] #11 On a lot with owner input, the renovation rows equal the approved McProof key, including the no-FSI-cap lots, with the six area rows task-79's renovation cost lines name.
+- [x] #12 Every other lot's rows are byte-equal to a run with no entry; the planted lot's non-renovation rows are byte-equal for a house entry, and for a lot-size entry they move only through the entered lot area (MF-19 D-5/D-6); byte-equal means the rows' own bytes, with the record stamp column excluded.
+- [x] #13 Each of the six inputs changes a named row in a test (task-98).
+- [x] #14 With no entry, no renovation row exists (ST-4).
+- [x] #15 Every --check is green (spec-split-check included), Spec 133 is unchanged, each golden moves by the decl fingerprint line only, and scorecard row 1 reads 325.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
 - [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
@@ -714,6 +714,12 @@ Dated note 2026-12-09 (lane mcengine97 session 8; plan gap found at build, a lan
 2026-12-09 output review round 2 inputs (lane mcengine97): after STATION PASS on 2f4c18cb3 (recorded de0a422dd), the whole-range diff (check-lane-close.mjs --review-diff task-97: 425,896 characters, 73 files) went through lens-input at --max 170000 (RR-1021) as four parts under the round 1 names; the code-review lens ran once per part with --max-chars 170000 --ruling RR-1021, --context docs/reports/reviews/task-97/context-r5.md and the five sections. 11 findings (MED 2, LOW 8, NIT 1) listed in FINDINGS.md; none triaged or folded: a new separate grounder rules first (RR-0359). grounder owed.
 
 2026-12-09 station (lane mcengine97): STATION PASS on d7f35db0f (the round 2 records: the Final Summary round 1 line 46b70f48f and the round 2 grounder and triage d7f35db0f; mcbylaws-gate, step-validate, spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0); STATION.pass in the lane folder now holds that pass file (it replaces the pass of 2f4c18cb3). RR-1024 (operator, 2026-12-09): task-97 closes and folds once the migration 342 rehearsal (task-100 J6) passes; the dev run follows on his typed line; branch wf2/mcengine97 is kept and not rebased.
+
+Dated note 2026-12-09 (M-246, prior text kept; task-97 · RR-1021, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5426). Operator, verbatim: "yes - The engine is still stopped on your answer: may task-97's review run at a 170,000-character limit, this card only? Recommended yes, the same remedy as task-507 (RR-0858, RR-0859). TASK 124 - Hold on - why do we need this? Not yet evalauted is for which situatons? Is this is only if the COA is not connected please explain." Ruled (orchestrator record): task-97, output review only, the file docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json, bound 170000 for that round (lens-input --max 170000; the review tool --max-chars 170000 --ruling RR-1021). Used in rounds 1 and 2 (ec75a5e54, 756117e75).
+
+Dated note 2026-12-09 (M-246, prior text kept; task-97 · RR-1024, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5444). Operator, verbatim: "yes Still open with you: may task-97 fold once the 342 rehearsal passes, with your dev line afterwards and no push before then? Recommended yes (GROUNDER-PLAN-100-handback.txt, part 3)." Ruled (orchestrator record): task-97 closes and folds once the 342 rehearsal (task-100, J6) passes; migration 342 is applied on dev afterwards on the operator's typed line (task-163); no push before the dev run is recorded. This changes the Description line kept above: "The lane writes BUILT only after task-100 records J6 with T3 run and zero skipped and task-163 records 342 applied on dev" now reads, for the close, after task-100 records J6 only; task-163 follows the fold. Branch wf2/mcengine97 is kept and not rebased.
+
+Dated note 2026-12-09 (lane mcengine97, acceptance evidence before the close; boxes ticked only where met): AC#1 prereg-MB-42-1 committed alone with the task file 6dd806cd0 (and prereg-MF-129-1 b23849dd4). AC#2 the failing tests are in PLAN-97-v4 section 4 (T1-T4) and were reviewed at plan altitude (docs/reports/reviews/task-97/GROUNDER-PLAN.md, TRIAGE-PLAN.md). AC#3 write scope declared in the brief (~/Buildo-scratch/lanes-20261209/mcengine97/BRIEF.md "Write scope"). AC#4 the plan lens set, one per list plus engineering, error-paths and ux, and the seats (docs/reports/reviews/task-97/plan-*.txt, seat-*-1.md). AC#5 FOLD-CHECK.md and GROUNDER-PLAN.md in docs/reports/reviews/task-97/. AC#6 red: the commit C attempt refused (docs/reports/lanes/2026-12-09/mcengine97/red.out), green: commit C 0397d6e7b through the real hooks; round 1 fix red attempt refused (4 failed of 18) then G 15af5a2b7. AC#8 queue row MF-129 written on the board f9228b21b before the build commit C, merged into the lane 05d5e8dfb. AC#11 src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts T1 (a) and T1 (d) (the key on every computed example; the no-FSI-cap H-A0097) and T1 (f) (the six Part R area rows). AC#12 the same file T1 (c) c1 and c2 (whole rows deep-compared). AC#13 T1 (b), one case per input. AC#14 T1 (c) c2 and src/tests/report-compute-owner-input.logic.test.ts O5 (without an entry, 443 rows and no renovation row). AC#15 end gate s7 (every --check rc=0, spec-split-check, Spec 133 unchanged, 104 goldens by the decl fingerprint line only) and commit E 282a58d58 (row 1 reads 325). DoD#1 the card quotes its rules with file:line (Description and PLAN-97-v4). DoD#2 as AC#6. DoD#3 every commit through the real hooks, none bypassed (commit outputs in the lane folder). DoD#5 RR-1021 and RR-1024 verbatim in the dated notes above; the earlier rulings are verbatim in the Description. DoD#8 the Files line was widened only by named route rulings (Sonnet-Rule-R533A for the four captures, Sonnet-Rule-R97G for the P7 re-pin), each with a dated note. Still open: AC#7 (docs/reports/panels/MB-42.json still reads "PLAN RULED; OUTPUT owed"), AC#9 and AC#10 (the live parse of 342 and the revert-moves-stamp proof are T3, src/tests/db/parcel-owner-inputs.db.test.ts, run in J6), DoD#4 (T3 green in J6), DoD#6 (the queue status line is the board's at the close), DoD#7 and DoD#10 (the close itself), DoD#9 (the card names no principle).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
