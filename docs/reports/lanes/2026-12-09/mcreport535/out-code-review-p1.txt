@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T15:44:42.561Z file_sha256=ac1478e3f9529a7302b0f1c45b609759a2bd503baa4c312ae33a18d039ba56c7 prompt_sha256=63a69e60ff2fe5e2f5eb7e876f692b7d60fc5038015a1beab174bdcc75feea7e
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcreport535/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12312 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 24148 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 35911 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 48103 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 59981 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 72273 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 84022 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 95471 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 106872 chars, answer 0 chars, 135s
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts:174 "const f = fs.readdirSync(dir).find((n) => n.startsWith(`${id} - `));" — a missing backlog/tasks dir or an unreadable card file makes the whole suite throw a raw ENOENT/EACCES with no card name, so TG3 fails without naming the card — wrap the readdirSync/readFileSync in try/catch and return a distinct "unreadable card file" kind that carries the id in the message
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts:176 "const labels = /^labels:\n((?:[ \t]+- .*\n?)*)/m.exec(front)?.[1] ?? '';" — the dead-label parser only matches indented block list items, so a card written with a zero-indent list or inline `labels: [LANE-REPORT, dead]` is silently treated as not dead and TG3 passes a dead owner — also test the inline flow form and allow `- dead` at column 0
+NIT severity=NIT — src/tests/surfaces/report-page.logic.test.ts:197 "expect(owners.length).toBeGreaterThan(0);" — this assertion is fully subsumed by the following `expect(owners).toEqual(PINNED_OWNERS)`, which already fails on an empty array, so it adds no coverage — drop the `toBeGreaterThan(0)` line
+REJECT — src/tests/surfaces/report-page.logic.test.ts:171 "const ownerIds = (task: string): string[] => [...task.split(' (')[0]!.matchAll(/task-\d+/g)].map((m) => m[0]);" — the `!` looks like a hidden null, but String.split always returns at least one element so index 0 is never null; the assertion is safe and the split-before-bracket semantics matches the adopted tag convention
+REJECT — src/tests/report-schema.logic.test.ts:318 "const taskCell = (r: string): string => /\| ([^|]*) \|$/.exec(r)?.[1] ?? '';" — the `?? ''` could look like it swallows a parse failure, but gapRows hands it only pipe-delimited data rows ending in " |", so an empty result only arises when the Task cell really is empty, which the next line asserts is zero rows
+
+VERDICT: PASS on code correctness
+
+---
+⏱  139394ms (139.4s)
+📊 Tokens — total: 67705, input: 35200, output: 32505, reasoning: 31960
