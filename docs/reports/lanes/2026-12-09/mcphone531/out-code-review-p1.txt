@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T01:49:33.787Z file_sha256=3d03c5d071d3707e5e3fe9c9d485ea39aae42b1177a0f866162815d17623d86c prompt_sha256=7a498f73ab71e6e78db597a43ae25f5288e4b023db0cbcbcba948ec9b9b2dfd8
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcphone531/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — docs/specs/00-architecture/117_maxbld_brand.md "10 px above the nearby group and 4 px between its label and the pill" vs mobile/__tests__/trackedScreens.golden.test.ts "expect(byKey(r0, 'nearby')!.props.className).toBe('mt-2 items-start gap-1');" — the dated spec note added in this diff says 10 px above the nearby group, the T3 class pin asserts mt-2 (8 px, since gap-3 pins 12 px), so note and code disagree by 2 px — fix which one is right before the pins harden (change the note to 8 px or move the class to mt-[10px]).
+
+DEFER severity=LOW — mobile/__tests__/trackedScreen.mount.behaviour.test.tsx "const { ApiError } = require('@/lib/errors') as { ApiError: new (status: number, message: string) => Error };" — an unchecked cast asserts the constructor's arity and order, so if ApiError is (message, code) or takes a third arg, M4 never produces a 500 and the test still passes by treating any throw as the failure path — construct the error and assert its status (for example "expect((new ApiError(500, 'server') as { status: number }).status).toBe(500)") so M4 proves the 500 it names.
+
+DEFER severity=LOW — mobile/__tests__/trackedScreen.mount.behaviour.test.tsx "const LOTS = fixture.inputs.lots!.list!;" — two non-null assertions on a JSON require; a fixture reshape either throws "Cannot read properties of undefined" at import with no message or silently types a null list as present — guard once with an explicit expect on fixture.inputs.lots.list so the failure names the fixture.
+
+DEFER severity=LOW — mobile/__tests__/trackedScreen.mount.behaviour.test.tsx "const checkNoGetLoading = (): void => { expect(gets()).toBe(0); expect(screen.getByTestId('parcel-tracked-loading')).toBeTruthy(); };" used as "fails(checkNoGetLoading)" — the M3 plant twin conjoins two propositions, so it passes if either the GET count or the loading node is wrong and cannot show which one the check is able to catch — split it into a GET check and a loading check, each with its own twin.
+
+NIT — mobile/__tests__/trackedScreens.golden.test.ts "it('the mark: a 14 px tile hidden from the screen reader holding four lines, the points of BUILD_LI_MARK, in its amber; the chevron in the mt-[23px] View', () => {" — the title ends mid-phrase on the retired "View report" element, a leftover from the removed chevron-in-View-report row — finish or drop the trailing clause so the title describes the chevron it now pins.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking
+
+---
+⏱  118349ms (118.3s)
+📊 Tokens — total: 60975, input: 36052, output: 24923, reasoning: 24252
