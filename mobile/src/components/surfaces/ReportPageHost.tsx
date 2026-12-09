@@ -31,14 +31,18 @@
 // snap, no handle) whose bar (trees.detailBar) sits above the scrolling body (BottomSheetScrollView, already on this host's list); the page tree reads the
 // cover's house mark from data.derived.mark (markXmlOf, the loading cover's drawing); the footer links' open_page opens the MaxBLD page as the Account
 // screen does (openMaxbldPage).
+// task-510 (MF-133; PLAN-510-v3b sections B and C; RR-1017, RR-1018): the stage's cover is the page's cover tree. The host measures its own slot (the
+// host Box's onLayout: the room above the parcel-tool shelf, as Mock 10 measures its slot) and passes it to the stage as slotH; the cover's address is
+// the page's own address parts once the page is in (storyAddressOf), else the stored match address the route passes in the story (story.address),
+// never the address the bar shows (the typed route parameter).
 import * as React from 'react';
-import { BackHandler, View } from 'react-native';
+import { BackHandler, View, type LayoutChangeEvent } from 'react-native';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
 import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
 import { markXmlOf, readyParts } from '@/lib/buildFrame';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
-import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
 import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
@@ -62,8 +66,9 @@ function storyDataOf(checked: CheckedView | null | undefined, content: Readonly<
   return { ready: { rest: checked ? readyParts(checked.ready.text, content['build.report_name'] ?? '').rest : '' } };
 }
 
-/** task-499 W: the story signals the route passes for a lot that plays the loading story (null or absent: none). */
-export type StoryStage = { key: string; startAt: number; reduceMotion: boolean; stage: boolean; stageFailed: boolean; page: PageView | null; onFailed: () => void };
+/** task-499 W: the story signals the route passes for a lot that plays the loading story (null or absent: none). task-510: + address, the stored match
+ *  address (the cover's address until the page is in; null: none). */
+export type StoryStage = { key: string; startAt: number; reduceMotion: boolean; stage: boolean; stageFailed: boolean; page: PageView | null; address: string | null; onFailed: () => void };
 
 export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null, story = null }: {
   view: PageView | null; lifecycle: LifecycleState; content: Record<string, string>; onRetry: () => void; onBack: () => void; wall?: WallView | null;
@@ -90,6 +95,10 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const Stage = COMPONENTS['BuildAnimation'];
   const storyWords = React.useMemo(() => storyWordsOf(content), [content]);
   const storyRows = React.useMemo(() => storyRowsOf(story?.page), [story?.page]);
+  // task-510: the cover's address (the page's once it is in, else the stored match address) and the host slot's measured height
+  const storyAddress = React.useMemo(() => storyAddressOf(story?.page) ?? story?.address ?? '', [story?.page, story?.address]);
+  const [slotH, setSlotH] = React.useState<number | null>(null);
+  const onSlot = React.useCallback((e: LayoutChangeEvent) => setSlotH(e.nativeEvent.layout.height), []);
   const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart' | 'open_page'> = {
     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
@@ -124,12 +133,12 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     const staged = !failed && !wall && story !== null && story.stage && checked !== null && checked !== undefined && (screen === 'checking' || screen === 'ready' || screen === 'holding');
     const loading = failed ? lifecycleProps('error') : checked && screen && screen !== 'view' ? checkedProps(checked, lineElapsedMs, screen, staged) : lifecycleProps(lifecycle);
     return (
-      <Box className={L.host} testID="report-host">
+      <Box className={L.host} testID="report-host" onLayout={onSlot}>
         {top}
         {staged && story ? (
           <Stage
             key={story.key} startAt={story.startAt} reduceMotion={story.reduceMotion} options={storyWords.options} rows={storyRows}
-            texts={{ ...storyWords.texts, address: address ?? '' }} words={storyWords.words} a11yLabel={storyWords.a11y} onFailed={story.onFailed}
+            texts={{ ...storyWords.texts, address: storyAddress }} words={storyWords.words} a11yLabel={storyWords.a11y} onFailed={story.onFailed} slotH={slotH}
           />
         ) : null}
         {wall ? (

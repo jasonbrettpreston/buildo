@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T20:13:07.621Z file_sha256=e878591b472da3ba0a88d6094d577c94d1f4c316d37f9efc2e2458eba6b424e9 prompt_sha256=dd6161007359d54b3d1be5eb472bddaa653413cb9b3dfc970cdd0128f2d98514
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcphone510/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12145 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 25026 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 37026 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 49583 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 61403 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 74284 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 86335 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 99030 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 111608 chars, answer 0 chars, 135s
+[deepseek-review] deepseek-reasoner working… reasoning 123459 chars, answer 0 chars, 150s
+[deepseek-review] deepseek-reasoner working… reasoning 136516 chars, answer 0 chars, 165s
+[deepseek-review] deepseek-reasoner working… reasoning 149258 chars, answer 0 chars, 180s
+DEFER severity=MED — mobile/src/lib/buildFrame.ts "target: { x: r2(stageW / 2 + (lx - w / 2) * fit), y: r2(stageH / 2 + (ly - h / 2) * fit), scale: r4((ppu * vw * fit) / stageW) }," — stageW is never guarded, so a zero-width measure (coverWOf(0) is -32, itemW -18.9, ppu -0.0528) yields a scale of -Infinity in a transform and a negative width style — return a base CoverPlace when stageW <= 0 and clamp coverWOf at 0.
+
+DEFER severity=MED — mobile/src/components/surfaces/ReportPageHost.tsx "const onSlot = React.useCallback((e: LayoutChangeEvent) => setSlotH(e.nativeEvent.layout.height), []);" — the host measures its own height, passes it down as room, and the stage inside it then changes height, so if L.host is not height-constrained (cannot see its class) slotH and room chase each other on every layout — the grounder should confirm L.host fixes the height; otherwise measure the shelf gap, not the container the stage lives in.
+
+DEFER severity=NIT — mobile/src/lib/buildFrame.ts "const stageH = coverH === null ? r2((sw * PHONE_VIEW.H) / PHONE_VIEW.W) : stillStageHOf(coverH);" — stillFrameOf treats coverH 0 as measured (share 1, stageH 24) while coverPlaceOf uses "measured = coverH !== null && coverH > 0" and treats 0 as unmeasured (fit 1) — use the same predicate in both so a degenerate 0 measure cannot give a 24 pt stage with a full-size cover clipped inside it.
+
+DEFER severity=LOW — mobile/src/lib/buildFrame.ts "export const STILL_FRAME: StageFrame = stillFrameOf(null, null);" — BuildAnimation.tsx drops the STILL_FRAME import in this same diff and no other production reader is visible, so a frame is now built at module load for tests only — delete it and let the tests call stillFrameOf, or state the remaining reader.
+
+DEFER severity=LOW — mobile/src/components/surfaces/BuildAnimation.tsx "<X xml={thumbXmls(f.cover.thumbScale)[i] ?? ''} width="100%" height="100%" />" — thumbScale now animates with the fit (coverPlaceOf "thumbScale: r4(ppu * fit)"), so the single-entry cache in thumbXmls is missed every frame of the stage growth and eight SVG strings are rebuilt per frame — derive the pictures from a coarse or fit-1 scale, or set the scale on the SvgXml view instead.
+
+DEFER severity=LOW — mobile/__tests__/buildAnimation.behaviour.test.tsx "const stage = BUILD_STAGE_LAYOUT as unknown as Record<string, string>;" — the double cast makes BA16's comparison "stage[k] !== page[k]" pass for any key that exists in neither object, so a typo in COVER_KEYS is green — assert every key in COVER_KEYS exists in both objects before comparing.
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx "const text = (s?.parts ?? []).filter((p) => p.role === 'address' && !isPending(p)).map((p) => p.text).join('');" — the filter drops any address part whose role is not 'address' and drops pending parts individually, while BA22's expected text joins every part, so the pending and non-'address' branches are untested and a separator part with another role would silently vanish from the cover address — add a fixture case with a pending part and with a non-'address' role part.
+
+REJECT — mobile/src/components/surfaces/BuildAnimation.tsx "}, [reduceMotion, failed, startAt, words, room, coverH]);" — looks like tick closes over room and coverH without them in the deps; both are listed, so a new slot or cover measure restarts the loop and rebuilds the frame.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  189714ms (189.7s)
+📊 Tokens — total: 81419, input: 36259, output: 45160, reasoning: 44237

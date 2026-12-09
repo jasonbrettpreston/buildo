@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T20:13:07.654Z file_sha256=cdc622e94beec9f06ccc20f9823b404de715138fee6a50d555390c619f6241b4 prompt_sha256=836edf148851a67b2f600fea5540615820546189f62047a848a46e02ebb333c1
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcphone510/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 13571 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 27659 chars, answer 0 chars, 30s
+NIT — src/tests/property/buildFrame.property.test.ts "const stageOk = Math.abs(stageH - Math.max(base, room ?? base)) < 0.01 && stageH >= base - 0.01;" — the `&& stageH >= base - 0.01` clause is redundant, since `Math.max(base, room ?? base)` is always >= base, so the equality-to-max check already implies it — drop the trailing clause or keep only it.
+NIT — src/tests/property/buildFrame.property.test.ts "const marks = ((await import(`${PHONE}lib/buildScene.ts`)) as { marks: () => { HOLD_AT: number } }).marks;" — a second dynamic import of buildScene.ts, already imported on the `scene` line above — add `marks` to the existing `scene` cast and destructure it there to keep one import and one cast.
+NIT — src/tests/property/buildFrame.property.test.ts "const fitOk = p.fit > 0 && p.fit <= 1 && (p.fit === 1 || coverH * p.fit <= stageH - 20 + 0.01);" — exact float equality `p.fit === 1`; the `||` fallback makes it safe today, but a tolerance avoids relying on the clamp returning an exact 1 — compare with a small epsilon instead of `=== 1`.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none
+- none
+- none
+
+---
+⏱  31371ms (31.4s)
+📊 Tokens — total: 15402, input: 7165, output: 8237, reasoning: 7916

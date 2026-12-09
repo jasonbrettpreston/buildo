@@ -15,6 +15,11 @@
 // (RR-0769 (6)). listAt builds the fixed check list from BUILD_LIST and the content's words only, never from a server or lot value (RR-0770;
 // RR-0750 (3), RR-0756 (1) (2)); blockGlowOf, flipOf, stageGrowOf and readyParts are the mock's block outline, fold, stage growth and ready line.
 // Removed: STORY_OPTIONS, the bar share, StageFrame.t and thumbXmlOf (no reader); the report mark gives way to the house icon (I1).
+// task-510 (MF-133; PLAN-510-v3b sections B and C; RR-1017, RR-1018; Small Pages v8 what-we-checked-demo.html:809-813, :874-877 and Mock 10
+// loading-animation-mock-v10.html:8682-8683, :8769-8772, references never copied): the cover is the page's own cover tree, drawn whole at the page
+// column width and fitted to the stage by one scale (coverPlaceOf); the stage grows to the room measured above the ready line and View report
+// (roomOf, stageGrowOf), never below its base box (the mocks' Math.max(424, ...) floor); the live model flies to option 8's picture at its derived
+// place and drawn width (flipOf takes the target in points); Reduce Motion draws the cover plus stillPad (stillFrameOf). THUMB_ASPECT is removed.
 import { BUILD_CARD_HEADER, BUILD_CARD_PAIRS, BUILD_LI_MARK, BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
 import {
   camAt, cityLayer, ISO_VB, landAt, lotFillAt, marks, modelSVG, optionAt, PHONE_VIEW, piecesAt, rollerAt, sceneAt, thetaAt, thumbSVG, titleAt, turnStart,
@@ -34,6 +39,7 @@ const eBack = (x: number, s: number): number => { const c = s + 1; return 1 + c 
 const eCount = (x: number): number => 1 - Math.pow(1 - x, 3);
 const r2 = (n: number): number => Math.round(n * 100) / 100 + 0; // + 0 turns -0 into 0
 const r4 = (n: number): number => Math.round(n * 1e4) / 1e4; // task-499 lines: stroke widths and scales, finer than the 2-place positions
+const f4 = (n: number): number => Math.floor(n * 1e4) / 1e4; // task-510: the cover's fit, rounded down so the fitted cover never passes the stage
 
 /** The story's end: the hook's own mark (read from the table, never typed). */
 export const STORY_END_MS = STORY_MS;
@@ -182,8 +188,6 @@ export const thumbXmls = (scale = 1): readonly string[] => {
   if (thumbs === null || thumbs.scale !== scale) thumbs = { scale, xmls: BUILD_OPTION_KEYS.map((_, i) => thumbSVG(i + 1, scale)) };
   return thumbs.xmls;
 };
-/** task-499 lines: the points per unit of a cover picture at stage width w (BUILD_STAGE.cover.thumb, the cover classes; ISO_VB's width). */
-const thumbScaleOf = (w: number): number => { const C = ST.cover.thumb; return r4(((w - C.pad) * C.share - C.inset) / (ISO_VB[2] ?? 1)); };
 let markXml: string | null = null;
 /** The cover's house icon (BUILD_LI_MARK, I1) as one svg string, built once. */
 export function markXmlOf(): string {
@@ -199,7 +203,8 @@ export const CARD = { name: BUILD_CARD_HEADER.name, place: BUILD_CARD_HEADER.pla
 const CARD_COUNTS = { roll: CARD.roll.length, settled: CARD.settled.length };
 /** The live model's move into option 8's cell at the fold, in points (the mock's flip), and the stage's growth over the list window. */
 export type Flip = { x: number; y: number; scale: number };
-export type Grow = { share: number; listH: number; listOpacity: number; stageExtra: number };
+/** task-510: share the growth's eased share; listH and listOpacity the list window; stageH the stage's height in points (base to the grown height). */
+export type Grow = { share: number; listH: number; listOpacity: number; stageH: number };
 /** Everything the stage draws at wall time t, as numbers and strings (BuildAnimation.tsx only places them). */
 export type StageFrame = {
   /** The camera as a view box (translate, scale, translate of the demo's cam group, DEMO:798, folded into one box). */
@@ -211,8 +216,9 @@ export type StageFrame = {
   bylaw: Move & { rollY: number; barWidth: string; ticks: Move[] };
   /** The option label: which option (0-based index), its layer move and its text move during the swap; null before option 1 and after the fold. */
   label: { index: number; turn: number; opacity: number; y: number; textOpacity: number; textY: number } | null;
-  /** task-499 lines: thumbScale, the points per unit a cover picture is drawn at (thumbXmls). */
-  cover: { opacity: number; card: Move; heads: Move; cells: Array<Move & { caption: number }>; thumbScale: number };
+  /** task-499 lines: thumbScale, the points per unit a cover picture is drawn at (thumbXmls). task-510: w the cover's layout width (the page column),
+   *  fit its one scale, target the point and scale option 8's picture is drawn at in the stage; card.y and card.scale carry the placing and the fit. */
+  cover: { opacity: number; card: Move; heads: Move; cells: Array<Move & { caption: number }>; thumbScale: number; w: number; fit: number; target: Flip };
   grow: Grow;
 };
 
@@ -221,9 +227,9 @@ const boxOf = (cx: number, cy: number, fy: number, s: number, dy = 0): string =>
   `${r2(cx - PHONE_VIEW.W / (2 * s))} ${r2(cy - (PHONE_VIEW.H * fy) / s - dy)} ${r2(PHONE_VIEW.W / s)} ${r2(PHONE_VIEW.H / s)}`;
 const LIVE = NOPT - 1;
 
-function coverOf(s: number, calm: boolean): Omit<StageFrame['cover'], 'thumbScale'> {
-  const C = ST.cover;
-  if (!calm && s < T_FOLD) return { opacity: 0, card: NONE, heads: NONE, cells: BUILD_OPTION_KEYS.map(() => ({ ...NONE, caption: 0 })) };
+function coverOf(s: number, calm: boolean, place: CoverPlace): StageFrame['cover'] {
+  const C = ST.cover, at = { thumbScale: place.thumbScale, w: place.w, fit: place.fit, target: place.target };
+  if (!calm && s < T_FOLD) return { opacity: 0, card: NONE, heads: NONE, cells: BUILD_OPTION_KEYS.map(() => ({ ...NONE, caption: 0 })), ...at };
   const bp = calm ? 1 : eOut(prog(s, T_FOLD + FD.card, FD.cardDur));
   const hp = calm ? 1 : eOut(prog(s, T_FOLD + FD.head, FD.headDur));
   const headQ = calm ? 1 : cl((prog(s, T_FOLD + FD.head, FD.headDur) - C.captionFrom) / (1 - C.captionFrom));
@@ -240,24 +246,49 @@ function coverOf(s: number, calm: boolean): Omit<StageFrame['cover'], 'thumbScal
   });
   return {
     opacity: 1,
-    card: { opacity: r2(calm ? 1 : eInOut(prog(s, T_FOLD + FD.card, FD.cardDur))), y: r2((1 - bp) * C.cardShift), scale: r2(C.cardScaleFrom + (1 - C.cardScaleFrom) * bp) },
+    // task-510: the card's own rise and scale-in, placed (centred in the stage) and fitted (one scale for the whole cover)
+    card: { opacity: r2(calm ? 1 : eInOut(prog(s, T_FOLD + FD.card, FD.cardDur))), y: r2(place.y + (1 - bp) * C.cardShift), scale: r4((C.cardScaleFrom + (1 - C.cardScaleFrom) * bp) * place.fit) },
     heads: { opacity: r2(hp), y: r2((1 - hp) * C.headShift), scale: 1 },
     cells,
+    ...at,
   };
 }
 
 /** The block's amber outline as the camera comes down (task-499 F23; BUILD_TIMING.blockGlow, 0.45 to 2.75 s, DEMO:641). */
 export const blockGlowOf = (s: number): number => r2(prog(s, TM.blockGlow.in, TM.blockGlow.fade) * (1 - prog(s, TM.blockGlow.out, TM.blockGlow.fade)));
-/** The live model's move into option 8's cell at the fold (task-499 F23, the mock's flip): from the stage's camera point to the cell (cover.live,
- *  shares of the stage w by h points), shrinking to cover.live.scale. Zero move before the flip. */
-export function flipOf(s: number, w: number, h: number, fy: number): Flip {
-  const q6 = eInOut(prog(s, T_FOLD + FD.flip, FD.flipDur)), qs = 1 - Math.pow(1 - prog(s, T_FOLD + FD.flip, FD.flipDur), 3), LV = ST.cover.live;
-  return { x: r2(lerp(0, w * (LV.x - 0.5), q6)), y: r2(lerp(0, h * (LV.y - fy), q6)), scale: r2(lerp(1, LV.scale, qs)) };
+/** The live model's move into option 8's cell at the fold (task-499 F23, the mock's flip): from the stage's camera point (the centre across, fy down
+ *  the base box w by h) to the target in points from the stage's top left (task-510: coverPlaceOf's target, option 8's picture), shrinking to the
+ *  target's scale. Zero move before the flip. */
+export function flipOf(s: number, w: number, h: number, fy: number, target: Flip): Flip {
+  const q6 = eInOut(prog(s, T_FOLD + FD.flip, FD.flipDur)), qs = 1 - Math.pow(1 - prog(s, T_FOLD + FD.flip, FD.flipDur), 3);
+  return { x: r2(lerp(0, target.x - w / 2, q6)), y: r2(lerp(0, target.y - h * fy, q6)), scale: r4(lerp(1, target.scale, qs)) };
 }
-/** The stage growing over the list window (task-499 F23, DEMO:807-813): from the hold's end, over stageGrow.dur; the window shrinks as the stage grows. */
-export function stageGrowOf(s: number): Grow {
-  const g = eInOut(prog(s, HOLD_AT, ST.stageGrow.dur)), H = ST.listWin.height;
-  return { share: r2(g), listH: r2(H * (1 - g)), listOpacity: r2(1 - g), stageExtra: r2(H * g) };
+/** task-510 (change 1; Mock 10 :8683 pslot.clientHeight - END_H): the room the stage may grow to, in points: the host slot's measured height, less
+ *  the stage root's measured top (the bar above it) and the end area (BUILD_STAGE.endH). Null until both are measured. */
+export const roomOf = (slotH: number | null, rootY: number | null): number | null => (slotH === null || rootY === null ? null : r2(slotH - rootY - ST.endH));
+/** The stage growing over the list window (task-499 F23, DEMO:807-813): from the hold's end, over stageGrow.dur; the window shrinks as the stage grows.
+ *  task-510 (F1): the stage grows from its base box height to the room, never below the base (the mocks' Math.max floor); no room: it keeps the base. */
+export function stageGrowOf(s: number, base: number, room: number | null): Grow {
+  const g = eInOut(prog(s, HOLD_AT, ST.stageGrow.dur)), H = ST.listWin.height, top = Math.max(base, room ?? base);
+  return { share: r2(g), listH: r2(H * (1 - g)), listOpacity: r2(1 - g), stageH: r2(lerp(base, top, g)) };
+}
+/** task-510: the cover's layout width, the page column's inner width (REPORT_PAGE_LAYOUT.column: max-w-[430px], px-[16px] both sides). */
+export const coverWOf = (stageW: number): number => r2(Math.min(stageW, ST.cover.column.max) - ST.cover.column.pad);
+/** task-510 (F2; Small Pages :813, Mock 10 :8682): the Reduce Motion stage height, the laid-out cover plus stillPad. */
+export const stillStageHOf = (coverH: number): number => r2(coverH + ST.cover.stillPad);
+/** task-510: where the cover sits in a stage of stageW by stageH points: its layout width w, its one scale fit (whole, never clipped: min(1, (stageH -
+ *  fitPad) / coverH), Small Pages :874), the shift y that centres it (the mocks' translateY(-50%)), the cover pictures' points per unit, and option 8's
+ *  picture as the flip's target (its centre in stage points, its drawn width over the stage width). Before the cover is measured: fit 1, no shift. */
+export type CoverPlace = { w: number; fit: number; y: number; thumbScale: number; target: Flip };
+export function coverPlaceOf(stageW: number, stageH: number, coverH: number | null): CoverPlace {
+  const C = ST.cover, T = C.thumb, w = coverWOf(stageW), measured = coverH !== null && coverH > 0, h = measured ? coverH : stageH;
+  const fit = measured ? Math.min(1, (stageH - C.fitPad) / h) : 1;
+  const vw = ISO_VB[2] ?? 1, vh = ISO_VB[3] ?? 1, itemW = (w - T.pad) * T.share, ppu = Math.min(itemW / vw, T.h / vh);
+  const lx = w - C.live.right - itemW / 2, ly = h - C.live.bottom - C.live.item + T.h / 2;
+  return {
+    w, fit: f4(fit), y: measured ? r2((stageH - h) / 2) : 0, thumbScale: r4(ppu * fit),
+    target: { x: r2(stageW / 2 + (lx - w / 2) * fit), y: r2(stageH / 2 + (ly - h / 2) * fit), scale: r4((ppu * vw * fit) / stageW) },
+  };
 }
 /** The ready line in two parts (task-499 F25): the report's name (branded) and the rest of the server's sentence; the whole sentence as the rest when
  *  it does not start with the name. */
@@ -270,18 +301,27 @@ export function wordmarkParts(word: string): { lead: string; tail: string } {
   return m ? { lead: m[1] ?? '', tail: m[2] ?? '' } : { lead: word, tail: '' };
 }
 
-/** The still cover (RR-0668 Q7, the demo's calm(), DEMO:977; RR-0771 B): no city, no model, no label, no card; the cover whole; the list window gone. */
-export const STILL_FRAME: StageFrame = (() => {
-  const c = camAt(sceneAt(STORY_MS));
+/** The still cover (RR-0668 Q7, the demo's calm(), DEMO:977; RR-0771 B): no city, no model, no label, no card; the cover whole; the list window gone.
+ *  task-510 (F2): at stage width w (PHONE_VIEW.W before the stage is measured), the stage is the laid-out cover plus stillPad, the cover at fit 1;
+ *  before the cover is measured the stage keeps its base box (grow.share 0: the stage draws its aspect box). */
+export function stillFrameOf(w: number | null, coverH: number | null): StageFrame {
+  const sw = w ?? PHONE_VIEW.W, c = camAt(sceneAt(STORY_MS));
   const vb = boxOf(c.ts[0], c.ts[1], c.fy, c.s);
+  const stageH = coverH === null ? r2((sw * PHONE_VIEW.H) / PHONE_VIEW.W) : stillStageHOf(coverH);
   return { viewBox: vb, city: { opacity: 0, viewBox: vb, stroke: r4(ST.lines.city / c.s) }, model: { xml: wrap(''), opacity: 0, flip: { x: 0, y: 0, scale: 1 } }, wordmark: 0,
-    bylaw: { ...NONE, rollY: 0, barWidth: '0%', ticks: [] }, label: null, cover: { ...coverOf(T_FOLD, true), thumbScale: thumbScaleOf(PHONE_VIEW.W) }, grow: { share: 1, listH: 0, listOpacity: 0, stageExtra: 0 } };
-})();
+    bylaw: { ...NONE, rollY: 0, barWidth: '0%', ticks: [] }, label: null, cover: coverOf(T_FOLD, true, coverPlaceOf(sw, stageH, coverH)),
+    grow: { share: coverH === null ? 0 : 1, listH: 0, listOpacity: 0, stageH } };
+}
+export const STILL_FRAME: StageFrame = stillFrameOf(null, null);
 
 /** The frame at wall time t (0..STORY_MS); the drawing is read at sceneAt(t). Pure: the same t gives the same frame. \`card\` holds the by-law card's
- *  roll and settled line counts (BUILD_CARD_PAIRS); \`size\` the stage's laid-out points, for the fold's move (PHONE_VIEW before the first layout). */
-export function frameOf(t: number, card: { roll: number; settled: number } = CARD_COUNTS, size: { w: number; h: number } = { w: PHONE_VIEW.W, h: PHONE_VIEW.H }): StageFrame {
+ *  roll and settled line counts (BUILD_CARD_PAIRS); \`size\` the stage's laid-out points, for the fold's move (PHONE_VIEW before the first layout).
+ *  task-510: \`size\` is the base box (the scene's aspect box, never the grown stage); \`room\` the measured room (roomOf; null: the stage keeps its base);
+ *  \`coverH\` the cover's laid-out height (null before its first layout: fit 1). */
+export function frameOf(t: number, card: { roll: number; settled: number } = CARD_COUNTS, size: { w: number; h: number } = { w: PHONE_VIEW.W, h: PHONE_VIEW.H },
+  room: number | null = null, coverH: number | null = null): StageFrame {
   const s = sceneAt(t), settled = card.settled;
+  const grow = stageGrowOf(s, size.h, room), place = coverPlaceOf(size.w, grow.stageH, coverH);
   const th = thetaAt(s), c = camAt(s);
   const L = TM.lift, CO = TM.cityOut, B = TM.bylaw;
   // the city sinks and fades while the model lifts (DEMO:823-826)
@@ -322,19 +362,17 @@ export function frameOf(t: number, card: { roll: number; settled: number } = CAR
   return {
     viewBox: boxOf(c.ts[0], c.ts[1], c.fy, c.s),
     city: { opacity: cityOp, viewBox: boxOf(c.ts[0], c.ts[1], c.fy, c.s, sink), stroke: r4(ST.lines.city / ppu) },
-    model: { xml, opacity: modelOp, flip: flipOf(s, size.w, size.h, c.fy) },
+    model: { xml, opacity: modelOp, flip: flipOf(s, size.w, size.h, c.fy, place.target) },
     wordmark: r2(ST.cover.wordmark * (1 - prog(s, T_FOLD, ST.cover.wordmarkOut)) * (1 - bylawOp)),
     bylaw: { opacity: bylawOp, y: r2((1 - bin) * ST.bylaw.enterShift + eIn(bout) * ST.bylaw.exitShift), scale: r2(ST.bylaw.scaleFrom + (1 - ST.bylaw.scaleFrom) * bin),
       rollY: r2(-card.roll * ST.bylaw.rowH * re), barWidth: pctOf(re), ticks },
     label,
-    cover: { ...coverOf(s, false), thumbScale: thumbScaleOf(size.w) },
-    grow: stageGrowOf(s),
+    cover: coverOf(s, false, place),
+    grow,
   };
 }
 /** The stage's width over its height (the phone view the camera frames). */
 export const STAGE_ASPECT = PHONE_VIEW.W / PHONE_VIEW.H;
-/** The cover picture's width over its height (thumbSVG's shared frame, read from ISO_VB, never typed). */
-export const THUMB_ASPECT = (ISO_VB[2] ?? 1) / (ISO_VB[3] ?? 1);
 /** The by-law card's tick (the demo's TICK path, DEMO:147) as one svg string. */
 export const TICK_XML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1a7340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /** A share 0..1 as a width the stage can place ("42%"). */
