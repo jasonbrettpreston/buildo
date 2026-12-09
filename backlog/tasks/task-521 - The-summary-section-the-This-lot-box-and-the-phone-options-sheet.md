@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport521'
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-09T00:08:00Z'
+updated_date: '2026-12-09T00:20:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -379,4 +379,6 @@ DATED NOTE 2026-12-07 night (board record by the orchestrator; a correction, pri
 2026-12-08 station and captures (lane mcreport521): C1 0155135a5 landed through the real hooks (pre-commit related run 67 files passed, 4 skipped; GATE OK; POLICY CHECKS OK). STATION PASS 0155135a5 (run 0155135a5-20261208-184707; mobile-typecheck, mobile-tests and the suite rc=0): the phone tests are green at the station. The pass file is copied into the lane folder as STATION.pass. The two C1 captures (1099 px and 1280 px, and 1280 px scrolled) and CAPTURES.txt are filed in the lane folder docs/reports/lanes/2026-12-08/mcreport521/, not in docs/reports/red-evidence/MF-126/ as the plan's C2 says: a covered path changed after the station sha would void STATION.pass (check-lane-close.mjs stationProblem), so they go where only records live (deviation, lane reading).
 
 2026-12-08 output review round 1 inputs (lane mcreport521; RR-0975 item 2, operator, verbatim "1 y 2y": the output review in three parts, once, this card only, no part over the bound): after STATION PASS on the work commit 0155135a5, the whole-range diff (check-lane-close.mjs --review-diff task-521: 192,508 characters) was cut by lens-input at file boundaries into three chunks under the default bound (inputs 90,931, 91,188 and 13,387 characters); the code-review lens ran once per part with docs/reports/reviews/task-521/context-r3.md and the five sections. 14 findings (MED 3, LOW 7, NIT 4) in FINDINGS.md, none triaged or folded: the separate grounder rules first (RR-0359).
+
+2026-12-08 dated correction (prior text kept; output grounder Sonnet-Rule-O521, round 1, section B): the deviation 5 note above and the red record docs/reports/red-evidence/MF-126/summary-box-red.txt say 29 entries are red by reading and 5 cases pass at HEAD. Corrected: 28 entries are red by reading, not 29, and 6 cases pass at HEAD, not 5: entry 32 (mobile/__tests__/reportScreens.golden.test.ts, every page state builds an options tree whose refs resolve) passes at c177536af, because there options is undefined, so r.options === null is false as the case expects, and refs over undefined returns no ref, so the loop is empty; it moves to the passes-at-HEAD list. The REPORT_RENDERER_PIN assertion (surface-conformance.logic.test.ts, C-2b 103 -> 112 and C-8 214 -> 234) is also red by reading and has no entry. The red record itself is not edited (a covered path changed after the station commit would void STATION.pass). Round 1 close notes: review size bound = 120,000 default; three parts by RR-0975 item 2.
 <!-- SECTION:NOTES:END -->
