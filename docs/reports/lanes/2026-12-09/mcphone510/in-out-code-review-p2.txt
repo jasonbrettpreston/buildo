@@ -1,0 +1,94 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:25f4bb8a2508c1c5971fbd5710f5a9d028bfa75bef8b7cee9c17058b09d220a5 part 1 of 1 chunk 2 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/property/buildFrame.property.test.ts","src/tests/surfaces/build-animation-content.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/property/buildFrame.property.test.ts b/src/tests/property/buildFrame.property.test.ts
+index 5342ab40b84e61d6989a17448cdfc4fed794c5d5..0cba0ee5aff62dfe826b890666ee09b943392fe5 100644
+--- a/src/tests/property/buildFrame.property.test.ts
++++ b/src/tests/property/buildFrame.property.test.ts
+@@ -7,6 +7,9 @@
+ // task-499 F (MF-114; PLAN-499-v4 section 6 F, fold eng-all#4: one fast-check property per new pure function): rollerAt never above its target and
+ // never down (RR-0769 (6), the roll-back retired); sampleOf positive; thetaAt and camAt hold each option's stop and resting scale through its hold.
+ // The task-492 roller property (the rise before the peak share) is retired with the peak share.
++// task-510 (MF-133; PLAN-510-v3b section D; RR-1017): the loading cover placed in the stage, for any width 320-1024, slot 450-1300, bar 60-120 and
++// cover 560-760 points: the fit is in (0, 1]; a cover fitted below 1 fits whole in the stage less 20; the grown stage is max(base, room) and never
++// below the base; option 8's picture (the flip's target) is inside the stage; the Reduce Motion stage is the cover plus 24.
+ import { describe, expect, it, vi } from 'vitest';
+ import fc from 'fast-check';
+ 
+@@ -16,14 +19,23 @@ vi.mock('@/constants/buildAnimation', async () => import(`${process.cwd()}/mobil
+ vi.mock('@/lib/buildScene', async () => import(`${process.cwd()}/mobile/src/lib/buildScene.ts`));
+ const PHONE = `${process.cwd()}/mobile/src/`;
+ 
+-const frame = (await import(`${PHONE}lib/buildFrame.ts`)) as { elapsedAt: (now: number, mark: number) => number; STORY_END_MS: number };
++type Flip = { x: number; y: number; scale: number };
++const frame = (await import(`${PHONE}lib/buildFrame.ts`)) as {
++  elapsedAt: (now: number, mark: number) => number; STORY_END_MS: number; STAGE_ASPECT: number;
++  roomOf: (slotH: number | null, rootY: number | null) => number | null;
++  stageGrowOf: (s: number, base: number, room: number | null) => { share: number; stageH: number };
++  coverPlaceOf: (stageW: number, stageH: number, coverH: number | null) => { fit: number; y: number; target: Flip };
++  stillStageHOf: (coverH: number) => number;
++};
+ const scene = (await import(`${PHONE}lib/buildScene.ts`)) as {
+   landAt: (k: number) => number; turnStart: (k: number) => number; rollerAt: (t: number, k: number, target: number | null) => number;
+   sampleOf: (k: number) => number; thetaAt: (t: number) => number; camAt: (t: number) => { s: number };
+ };
+ const rows = (await import(`${PHONE}constants/buildAnimation.ts`)) as {
+   BUILD_STOPS: readonly number[]; BUILD_CAMERA: { restScales: readonly number[]; holdMs: number }; BUILD_TIMING: { options: { each: number } };
++  BUILD_STAGE: { stageGrow: { dur: number } };
+ };
++const marks = ((await import(`${PHONE}lib/buildScene.ts`)) as { marks: () => { HOLD_AT: number } }).marks;
+ const { elapsedAt, STORY_END_MS } = frame;
+ const { landAt, turnStart, rollerAt, sampleOf, thetaAt, camAt } = scene;
+ const { BUILD_STOPS, BUILD_CAMERA, BUILD_TIMING } = rows;
+@@ -54,4 +66,17 @@ describe('task-492 F18 and task-499 F the stage frame, property', () => {
+     }));
+     expect(BUILD_STOPS).toHaveLength(8);
+   });
++  it('task-510 the cover is fitted whole, the stage is max(base, room), the flip target is inside the stage, the still stage is the cover plus 24', () => {
++    const { roomOf, stageGrowOf, coverPlaceOf, stillStageHOf, STAGE_ASPECT } = frame;
++    const done = marks().HOLD_AT + rows.BUILD_STAGE.stageGrow.dur;
++    fc.assert(fc.property(fc.integer({ min: 320, max: 1024 }), fc.integer({ min: 450, max: 1300 }), fc.integer({ min: 60, max: 120 }), fc.integer({ min: 560, max: 760 }), (w, slotH, rootY, coverH) => {
++      const base = w / STAGE_ASPECT, room = roomOf(slotH, rootY);
++      const stageH = stageGrowOf(done, base, room).stageH;
++      const p = coverPlaceOf(w, stageH, coverH);
++      const fitOk = p.fit > 0 && p.fit <= 1 && (p.fit === 1 || coverH * p.fit <= stageH - 20 + 0.01);
++      const stageOk = Math.abs(stageH - Math.max(base, room ?? base)) < 0.01 && stageH >= base - 0.01;
++      const inside = p.target.x > 0 && p.target.x < w && p.target.y > 0 && p.target.y < stageH;
++      return fitOk && stageOk && inside && stillStageHOf(coverH) === coverH + 24;
++    }));
++  });
+ });
+diff --git a/src/tests/surfaces/build-animation-content.logic.test.ts b/src/tests/surfaces/build-animation-content.logic.test.ts
+index 0c7e85b46a48d9a8efe73eff94bf1afced235e2e..1c315394da37892065a6921846a2ee23854db472 100644
+--- a/src/tests/surfaces/build-animation-content.logic.test.ts
++++ b/src/tests/surfaces/build-animation-content.logic.test.ts
+@@ -6,6 +6,8 @@
+ // (mobile_parcel_detail.content.json, regenerated into the phone slice); the option names and the report name are the report's own (RR-0772,
+ // SW-NAMES-ROUTE built arm: copied and pinned equal here, so the second of task-506 / task-503 to fold re-pins them); the check list is fixed
+ // content, the same for every lot (RR-0770). The phone files are read unchanged from their paths (the property test's form), never copied.
++// task-510 (MF-133; PLAN-510-v3b sections D and G; RR-1017): BC2 gains build.cover_max, the cover's "Max build:" line; BC5 pins it equal to the
++// page's own summary.max (the page cover and the loading cover read the same words; the alert's "Max Build:" is unchanged, BC3).
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { describe, expect, it, vi } from 'vitest';
+@@ -42,7 +44,7 @@ describe('task-499 W the story content (BC1-BC9)', () => {
+     expect(digits).toEqual(['build.check.concepts=3D concepts']);
+   });
+   it('BC2 every key the stage reads is in the content and in the regenerated phone slice, with the same text', () => {
+-    const want = ['build.max', 'build.achieved', 'build.unit', 'build.loading', 'build.not_evaluated', 'build.wordmark', 'build.tm', 'build.report_name', 'build.a11y',
++    const want = ['build.max', 'build.cover_max', 'build.achieved', 'build.unit', 'build.loading', 'build.not_evaluated', 'build.wordmark', 'build.tm', 'build.report_name', 'build.a11y',
+       'build.count', 'build.option_done', 'build.check_on', 'build.check_done',
+       ...CHECKS.map((c) => `build.check.${c}`),
+       ...OPT.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]),
+@@ -64,6 +66,8 @@ describe('task-499 W the story content (BC1-BC9)', () => {
+       expect([k, BUILD[`build.option.${k}.label`], BUILD[`build.option.${k}.title`]]).toEqual([k, pageText(`option.o${i + 1}.label`), pageText(`option.o${i + 1}.title`)]);
+     });
+     expect(BUILD['build.report_name']).toBe(pageText('page.title'));
++    expect(BUILD['build.cover_max']).toBe(pageText('summary.max')); // task-510: "Max build:" on the cover, the page's own word
++    expect(BUILD['build.cover_max']).toBe('Max build:');
+     expect(BUILD['build.list.ravine.done']).toBe(pageText('lot.ravine'));
+     expect(BUILD['build.list.heritage.done']).toBe(pageText('lot.heritage'));
+   });
+
