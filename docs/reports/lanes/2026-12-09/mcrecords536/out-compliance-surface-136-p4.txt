@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:41:47.000Z file_sha256=da03be081f395c521b12d9a788df8692961d5376dd7129496cae408cec1f62db prompt_sha256=5b40630a39960669a6b063f57f1ebaa83188c642392e98887b6d508344b56e1b
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-compliance-surface-136-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — fe.53 "before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032): routes, what is special, the ruled rules with the operator's words" — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 "+> Dated note 2026-12-09 (M-246, prior text kept; lane mcrecords536; RR-1006, RR-1007, RR-0874, RR-0920 d): the pictures and views of an option ... follow the one standard recorded at Spec 135 FE-42" — the report page's picture rule is now stated only in §11a.7, and nothing is added or amended in §11b.7, so a page changer obeying fe.53's required §11b.7 reading never meets it — the owed other-pages handbook card adds a §11b.7 pointer line to this note, or the note states that it does not amend §11b.7.
+
+MET — fe.56 — 126:887 "This note copies none of it." — no rule of its own is added and the note it points to (text A) records "The lock of this row is unchanged. The picture parts have no lock yet; each build card names its own (Spec 135 rule 2)", so lock and status do not move.
+
+MET — AC #2 ("land exactly as written, dated and written 2026-12-09, with prior text kept") — 126:887 — the added paragraph matches text E character for character with "<NNN>" replaced by 536 and the hunk is additions only, no prior line deleted.
+
+MET — AC #2 (placement) — 126:887 — the new quoted paragraph sits directly after the 2026-12-07 MF-124 media_assets note and before "### 11a.8 Performance budget", exactly where the card says text E goes.
+
+MET — RR-0384 "Item 9 stays a pointer, so the page does not grow by copying tables" — 126:887 "This note copies none of it." — pointer only, no table or standard text copied.
+
+MET — AC #2 "every open point reads as open, not as a rule" — 126:887 "This note settles neither; the open point is recorded at Spec 135 FE-42." — the carousel slot is left open, not ruled.
+
+MET — AC #4 — diff hunk "@@ -884,6 +884,8 @@" — no restated FE-39 reading is landed in Spec 126 by this chunk.
+
+REJECT — AC #2 "every open point reads as open, not as a rule" — accused of naming only "the open point" (singular) while text A records eight open points (a) to (h) — not a real issue: the singular wording is the prescribed text E and point (b) at FE-42 is the one at this picture slot.
+
+REJECT — AC #2 "Texts A, C, D and E land exactly as written" — accused of attributing to RR-0920 (d) only the concept carousel, while the operator's words move "picture card concept carousel and see blueprint can move to a new card" — not a real issue: text E lands verbatim as prescribed and text A records both the carousel and See blueprint as task-525's.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 6   Unmet: 0
+Rules met: fe.56
+
+---
+⏱  71975ms (72.0s)
+📊 Tokens — total: 24971, input: 10823, output: 14148, reasoning: 13363

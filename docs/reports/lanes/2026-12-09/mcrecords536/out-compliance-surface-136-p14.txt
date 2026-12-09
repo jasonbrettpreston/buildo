@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:41:10.730Z file_sha256=4a561807042648e5b3752b5bf3787a660b599093ea57b52e8d421221b4a52c7c prompt_sha256=2e29a95e877919f14f4c160581b93f063d49d2b8aaa3ed7eacb4c32f07793725
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-compliance-surface-136-p14.txt (model: deepseek-reasoner)
+
+MET — card AC #5 — docs/specs/02-web-admin/136_mcfrontend_handbook.md diff — "+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +4 dated notes" — only the four named Status lines (fe.06, fe.39, fe.42, fe.64) change, matching "only the Status lines of fe.06, fe.39, fe.42 and fe.64 change (their dated-note counts)"
+
+MET — card AC #6 / fe.56 — "Status: OWED · lock owed: src/tests/surfaces/engine-inputs-bind.logic.test.ts · +6 dated notes" — status words and lock paths are unchanged and FE-39 stays OWED, so "A rule without a lock is not yet a rule" is not breached by claiming a new locked rule
+
+DEFER severity=LOW — card AC #3 "that reading stays the last note, unedited" — pasted S2 note "the 2026-12-08 FE-39 note ends 'The reading is restated by the next note.'; with B inserted, the note that follows it is now B" — inserting text B before the 2026-12-09 reading leaves the 2026-12-08 note's forward reference pointing at B rather than the restatement, so the handbook is internally inconsistent — record the stale reference as an open point for the follow-up other-pages card instead of leaving it silently changed
+
+REJECT — fe.54 "An unhandled state is a FAIL, not a blank screen" — accused that text A leaves "whether a missing side picture, concept or blueprint also leaves an empty box" open — this chunk lands no code and the card explicitly requires open points be "written as open, not as a rule", so the deferral is compliant
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 0
+Rules met: fe.56
+
+---
+⏱  58903ms (58.9s)
+📊 Tokens — total: 20205, input: 12770, output: 7435, reasoning: 6989

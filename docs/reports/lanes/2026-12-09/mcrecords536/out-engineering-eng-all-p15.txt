@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T14:43:06.952Z file_sha256=88af1489dbc6cc7c6e870f65bb9c01c2f67782caa86f0a2dc4381448ec33cb79 prompt_sha256=f302afaf71e899bfdc5c21621903df8848d90414be9148a801c735433bcd0545
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-engineering-eng-all-p15.txt (model: deepseek-reasoner)
+
+MET — 10 Frontend/Backend Boundary, 10.2 "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — diff header "diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md" — the only path in the change is a docs spec file, no pipeline, migration or lib path appears.
+
+MET — 10 Frontend/Backend Boundary, 10.2 "Database schema is frozen during frontend work unless a feature genuinely requires a new column." — diff header "index 8af30948a8c715ae72aea2ba5f96df734d59b253..3761d2ffd6810667933f36390499981942150e29" — a single file reindex, no `migrations/` entry and no schema text, so the freeze is untouched.
+
+MET — 8 Next.js & TypeScript Constraints, 8.1 "Next.js App Router `route.ts` files may ONLY export HTTP handler functions" — "— **fe.42** The REPORT page table gains the part kind drawing" (documentation text only) — no route file is added or edited, so no non-handler export can exist.
+
+MET — 7 Dual Code Path Safety, 7.1 "you MUST update **both** files" — "src/lib/classification/classifier.ts — TypeScript API used by the web app" is not in the diff and neither is `scripts/classify-permits.js` — the change alters no classification rule, so no mirroring is owed.
+
+MET — 7 Dual Code Path Safety, 7.2 "Changes to scope tags, project types, or the `classifyScope()` algorithm must be mirrored in both files." — "docs/specs/02-web-admin/136_mcfrontend_handbook.md" is the sole changed path — scope classification is not touched.
+
+MET — 9 Pipeline & Script Safety, 9.4 "All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK" — "— **fe.64** The report footer's "Data as of" date (brief G2) reads the lot's by-law results date" (register text only) — no `scripts/*.js` file is added or modified by this diff.
+
+REJECT — 9 Pipeline & Script Safety, 9.1 to 9.7 — accused of unguarded transactions, parameter overflow, non-idempotent inserts, inline Pool use, array-accumulation loaders or manifest drift — none is a real issue because the chunk contains only a Spec 136 documentation diff ("Status: RULED 2026-12-01 · Enforced by: src/tests/surfaces/report-footer-date.logic.test.ts · +3 dated notes") and no executable file.
+
+REJECT — 10.3 API Route Discipline "API routes must be thin" / "New API routes must define Request/Response TypeScript interfaces" — accused of business logic in a handler or an untyped route contract — the diff adds no route and no handler code, only dated-note counts in a handbook table.
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 18   Unmet: 0
+
+---
+⏱  9479ms (9.5s)
+📊 Tokens — total: 14331, input: 12510, output: 1821, reasoning: 1101

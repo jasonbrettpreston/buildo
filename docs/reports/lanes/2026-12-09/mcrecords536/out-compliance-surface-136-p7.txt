@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:42:23.506Z file_sha256=93470a4387187dfb17b6dee5f5ff53a23d0bbb4f3bc7874181fc025b801be3d2 prompt_sha256=0179ca0947ee752ed8419f723146cf9139c87f6501df1814f2a057078e9cbad4
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-compliance-surface-136-p7.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — fe.34 "the sections of the page table scripts/surfaces/_schema/report-page.json in screen order; each part is one shown text bound to a declared field ... a content:page text, or a ruled pending text" — 135_mcfrontend_decisions_register.md FE-64 added text "The page table (report-page.json) still says the sentence is left off; a build card follows." — the note rules the footer Sources sentence shown while its one home, report-page.json, still records it as left off, so the page tree carries two disagreeing homes until an unnamed card lands — name the build card and its report-page.json part in the note, or hold the note until that part lands.
+
+DEFER severity=MED — fe.27 "a field bound to a column of the parcels table (a DB field the consumer payload reads, Spec 100 §3.2 whitelist). A column that is not in the migrations, or a path not on the whitelist, fails." — 135 FE-42 added text "(5) Figures (depth, width, storeys, height and the like) come from the stored fields for this lot, never worked out on the page" — no parcels column and no Spec 100 §3.2 path is named for any figure, and the same note says "The picture parts have no lock yet", so fe.27 cannot be checked for width, depth, storeys or height — name each figure's column or whitelist path in the note or in the row of the card that binds it.
+
+DEFER severity=LOW — RR-0762 D2 "Not yet available on Options 4 to 8 for the neighbours answer, task-506" (operator "D2 yes") — 135 FE-39 added text "SUPERSEDED, prior text kept: the sentence "A value with no stored field shows Not yet available, and the cost tiles show it until the cost run (RR-0661 A2, RR-0656 item 2)." of the 2026-12-09 reading" — the supersession is written whole while FE-42 in the same card keeps that reading, "a missing figure reads "Not yet available" ... (FE-06, FE-39)", and the card's OWED READING restores it, so a ruled pending word is left in doubt — restrict the supersession to the cost-tile half of the sentence, or record the pending words once in open point (c).
+
+DEFER severity=LOW — fe.33 "every displayed string, library default strings and form error messages included, comes from content." — 135 FE-39 added text "the label "Cost to Build", then "(estimate)", the value, and See details opening the cost sheet" — three display strings and a control are ruled with no content key named, unlike FE-41's "content tile.size.count", so fe.33 has no named home for them — name the content:page keys for "Cost to Build", "(estimate)" and See details, or the card that adds them.
+
+DEFER severity=LOW — RR-0877, operator verbatim "Corner lot would come first." and "the main image corner lot main images will be used with th right stories" — 135 FE-42 added text "Concepts are chosen by corner lot, then storeys, then lot size, with styling as the variation among them (RR-0877)." — "then lot size" and "styling as the variation" are written as rules on RR-0877's authority but the pasted operator words settle corner lot and storeys only, against the card's "Every point no ruling settles is written as open, not as a rule" — quote the operator words that settle lot size and styling, or move that half of (4) into the open list under (6).
+
+DEFER severity=LOW — fe.29 "The honest lock reads it and holds no copy; the renderer and validator (MF-14, MF-15) read the same file" — NONE, this chunk is cut at file boundaries, "paths: ["docs/specs/02-web-admin/135_mcfrontend_decisions_register.md"]" — text E (Spec 126 section 11a.7) and the regenerated Spec 136 Status lines are in other chunks and cannot be seen, so whether the Spec 126 paragraph points instead of copying cannot be judged here — confirm in the Spec 126 chunk that text E "copies none of it" and in the Spec 136 chunk that only the fe.06, fe.39, fe.42 and fe.64 Status lines moved.
+
+MET — fe.28 — 135 FE-06 added text — "This note does not change the node field confidence or the closed status list." — the closed status list plus none is untouched and no node loses its status.
+MET — fe.29 — 135 FE-06 added text — "This note does not change the node field confidence or the closed status list." — the node contract and its one home are untouched, confidence leaves the page rows, not the node field.
+MET — fe.38 — 135 FE-39 added text — "An answer not built shows pending words, never a number." — no legacy cost menu, scalar or size headline is sent or shown, and a slot that must stay carries a pending word, never a number or $0.
+
+REJECT — fe.38 — that the FE-42 and FE-39 "Not yet available" wording breaches the "Not yet evaluated" rule — fe.38 governs the withheld legacy columns on the mobile parcel screen and the tracked-lots list, while FE-42 and FE-39 govern report pictures and engine fields, so the two pending words do not collide.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 5
+Rules met: fe.28, fe.29, fe.38
+
+---
+⏱  113019ms (113.0s)
+📊 Tokens — total: 57416, input: 34070, output: 23346, reasoning: 22085

@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:40:24.224Z file_sha256=0159e4212f2ef9d22471ae074278b7356bb07f300e240130fa196387fefac216 prompt_sha256=8dd6f0f57f1eeaae0662624374222c01f8dbb46fa690df16f0548cf74f738bda
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-compliance-plan-protocol-p3.txt (model: deepseek-reasoner)
+
+BUG severity=CRIT — none of the pasted plan-protocol part 1 notes or card ACs is violated by this chunk: the four register notes land verbatim and B sits before the reading — NONE — no unmet clause found in the material under review — none.
+
+DEFER severity=LOW — task-536 AC #5 "surface-rule-map.json is byte-for-byte unchanged; the Spec 136 header still reads 67 rules and 19 OWED" — NONE (chunk 2 is the 135 register only; 136 and the schema file are not pasted) — cannot verify the generated handbook or the after-sha from this chunk — check on the chunk that carries 136 and scripts/surfaces/_schema/surface-rule-map.json.
+
+DEFER severity=LOW — plan-protocol note 2 "the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder" — NONE — cannot see lensSet to confirm AC #7's list ("eng-all, surface-136, plan-protocol plus the engineering lens, then grounder and triage") equals the enforced set — verify against rule-lists.mjs when the review harness is visible.
+
+DEFER severity=LOW — task-536 AC #1 "Step S1, the pre-registration commit (context file and card only), lands on its own before any spec text moves" — NONE — cannot see commit history from the diff — confirm on the branch that S1 is a standalone commit before S2.
+
+DEFER severity=LOW — task-536 AC #3 "that reading stays the last note, unedited" with AC #2 "prior text kept" — 135 FE-39 (:61) "The reading is restated by the next note." — with B inserted, the next note is now B not a reading, so the cross-reference is stale — disclosed in the card S2 note; defer to the follow-up card that lands the restated reading.
+
+MET — task-536 AC #2 — 135 FE-42 (:64) — text A lands verbatim ("THE PICTURES AND VIEWS STANDARD, one copy, for every option."), dated/written 2026-12-09, prior text kept.
+
+MET — task-536 AC #3 — 135 FE-39 (:61) — text B inserted immediately before the mcrecords526 reading ("the 2026-12-09 reading that follows this note"), reading kept last and unedited.
+
+MET — task-536 AC #2 — 135 FE-06 (:28) and FE-64 (:86) — texts C and D land verbatim, dated/written 2026-12-09, prior text kept.
+
+MET — task-536 AC #6 — 135 FE-39/FE-42 — no new lock path, FE-39 stays OWED ("OWED `src/tests/surfaces/engine-inputs-bind.logic.test.ts`"), FE-42 note "changes neither the lock nor the status".
+
+MET — task-536 AC #4 — card Implementation Notes "OWED READING (for the follow-up other-pages handbook card, dated 2026-12-10 or later; not in this card)" — restated FE-39 reading recorded as owed, not landed in 135.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 11   Unmet: 0
+Rules met: none
+
+---
+⏱  71479ms (71.5s)
+📊 Tokens — total: 48080, input: 32246, output: 15834, reasoning: 15075

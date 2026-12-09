@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T14:43:38.137Z file_sha256=c3e8ebe255639347a4c3d35cfdbb555912432421f70c33ab1702f01bb457e2b9 prompt_sha256=2f916ea799c200c794b6ad8d52bc0792cbc0502ea628f42d0668d7fe2d41fb19
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-engineering-eng-all-p5.txt (model: deepseek-reasoner)
+
+MET — 12.8 SQL Linting & Migration Safety — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 — the only added line is a quoted dated note, "> Dated note 2026-12-09 (M-246, prior text kept; lane mcrecords536; RR-1006, RR-1007, RR-0874, RR-0920 d)", so there is no new migration to lint, no UP/DOWN to reverse, no index, DROP or WHERE-less UPDATE to catch.
+
+MET — 12.10 Real-DB Integration Tests — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 — no CHECK constraint, FK with cascade or PostGIS expression is added, so no `*.db.test.ts` under `src/tests/db/` is owed by this diff.
+
+MET — 12.11 Footgun Lint Gate — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 — the added text is prose in a spec file, no `try/catch` empty fallback, no `process.env.X || 'default'`, no `.filter((x): x is _ => x !== null)` without `logWarn`, no `new Pool(` outside `src/lib/db/`.
+
+MET — 12.12 Property-Based Tests — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 — "Records only: no code, no migration, no database step, no new FE row, no new lock", so no scoring formula, key normalizer, unit conversion or cursor comparator is added that would need a `fast-check` property.
+
+MET — 12.13 Mutation Testing — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 — the diff touches no mutation surface file; `cost-model.ts`, `distance.ts`, `record-lead-view.ts`, `builder-query.ts` and their `.test.ts` siblings are unchanged, so the path-filtered mutation job is not triggered.
+
+MET — 12.14 Semantic-Diff Narrator — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 — the diff adds no script or hook; the narrator "Fails open on any error" and is "Default OFF", so no commit path is blocked by this change.
+
+DEFER severity=LOW — 12.8 SQL Linting & Migration Safety "All NEW migration files must pass `sqlfluff lint --dialect postgres`" — NONE — this run holds only chunk 1 of 3, the spec 126 doc, so any new migration in chunks 2 and 3 cannot be seen here — the migration rules get their ruling in the chunk that carries the migration files.
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 6   Unmet: 0
+
+---
+⏱  13083ms (13.1s)
+📊 Tokens — total: 13563, input: 10880, output: 2683, reasoning: 2056

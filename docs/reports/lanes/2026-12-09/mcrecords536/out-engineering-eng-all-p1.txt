@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T14:42:28.113Z file_sha256=6fa6576965954d9070c366f18018dc80589ed6dadced6c27b7b269c14836c5d5 prompt_sha256=220b20a6888b9d0094478f45a130a83a27b2b799a201d4da91b8ed8ce3779d96
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-engineering-eng-all-p1.txt (model: deepseek-reasoner)
+
+MET — 3.2 Migration Rollback Safety — pasted card line "Records only: no code, no migration, no database step, no new FE row, no new lock, no status change." — Database Impact is NO for this card, so no migration file and no UP/DOWN block is owed — nothing else to check
+MET — 2.2 The Try-Catch Boundary Rule — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 "the pictures and views of an option (main image, concept pictures, blueprints, From above, From the side) follow the one standard recorded at Spec 135 FE-42" — the diff adds one quoted prose paragraph only, no `export async function GET/POST/...` under `src/app/api/` is created or edited, so the overarching try-catch guardrail binds nothing
+MET — 1.1 Mobile-First UI Mandate — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 "This note copies none of it." — no Tailwind utility, interactive element, card/row layout, tooltip or popover is added by this hunk, so the mobile-first base classes, 44px touch target and flex-col md:flex-row rules have no surface here
+MET — 2.3 Assumption Documentation — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 "This note settles neither; the open point is recorded at Spec 135 FE-42." — the diff is markdown text with no property access, so no `?.`, type guard or documented `!` is required
+MET — 3.3 Pagination Enforcement — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 "the pictures and views of an option" — no API route or SELECT against `permits` / `coa_applications` is added, so no LIMIT boundary is owed
+MET — 3.1 Zero-Downtime Migration Pattern — docs/specs/02-web-admin/126_maxbld_surface_standard.md:884 "> Dated note 2026-12-07 (M-246, prior text kept; MF-124 · task-502" (context line, unedited) — the hunk touches no `ALTER TABLE`, `CREATE INDEX` or column swap, so Add-Backfill-Drop and CONCURRENTLY bind nothing
+MET — 2.1 The "Unhappy Path" Test Mandate — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 "This note settlements neither" is a doc line and no `.infra.test.ts` is created or edited by the hunk — no error-path test is owed by a text-only note
+MET — 1.2 Component Isolation — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 "This note copies none of it." — nothing under `src/components/ui/` is touched, so purity/statelessness is unaffected
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 9   Unmet: 0
+
+---
+⏱  10125ms (10.1s)
+📊 Tokens — total: 12076, input: 10106, output: 1970, reasoning: 1288

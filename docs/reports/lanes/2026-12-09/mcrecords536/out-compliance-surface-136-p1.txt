@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:40:24.220Z file_sha256=a63a0635e115562c771720a2e9dc97312c1307439e9ed7b32030721ebe0db058 prompt_sha256=9f65a659bf5512d2d73b3a4bbcc511b28f004cfbccc816620916f14c14b5376f
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-compliance-surface-136-p1.txt (model: deepseek-reasoner)
+
+MET — AC #2 "Texts A, C, D and E land exactly as written, dated and written 2026-12-09, with prior text kept" — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 — the added blockquote "Dated note 2026-12-09 (M-246, prior text kept; lane mcrecords536; RR-1006, RR-1007, RR-0874, RR-0920 d): ..." matches card Text E word for word, with <NNN> = 536 only.
+MET — AC #2 and card placement "E Spec 126 section 11a.7 (new quoted paragraph directly after the MF-124 note at :885)" — 126:887 — the new paragraph sits between the MF-124 note (old :886 by the hunk header @@ -884,6 +884,8 @@) and "### 11a.8 Performance budget", inside 11a.7 as required; the card's ":885" is one line off but "directly after the MF-124 note" is satisfied.
+MET — AC #2 "every open point reads as open, not as a rule" — 126:887 "This note settles neither; the open point is recorded at Spec 135 FE-42." — the carousel/blueprint clash is recorded as open and the standard itself is not copied ("This note copies none of it").
+MET — fe.10 "The generator lives in the spec: the REPORT section of Spec 126." — 126:887 — the pointer is added inside the REPORT section of Spec 126 and the card states "Records only: no code, no migration, no database step"; the generator's home is untouched.
+MET — fe.16 "all McFrontend specs in docs/specs/02-web-admin; 135 = register; 136 = handbook. No tooling change." — docs/specs/02-web-admin/126_maxbld_surface_standard.md (diff header) — the change stays under 02-web-admin and alters no tooling file.
+MET — fe.09 "A separate decisions spec, 124a/69a form, with a Lock column that resolves." — 126:887 — the added paragraph names no lock path, so no register Lock cell and no resolution changes (FE-42's note keeps "The lock of this row is unchanged.").
+MET — AC #3 "no new reading is added anywhere in this card" — 126:887 — the added text is a dated note only, no "Current reading" wording, and the FE-39 reading is not touched in this chunk.
+DEFER severity=LOW — AC #1 "Step S1, the pre-registration commit (context file and card only), lands on its own before any spec text moves." — NONE — the pasted diff shows only the Spec 126 text change, so the S1 commit and its file list cannot be seen — the lane notes S1 as a separate commit with docs/reports/reviews/task-536/context-r1.md, confirm it in the git log before merge.
+REJECT — fe.15 "the McFront proof canaries a-f, EXECUTABLE ... are in the plan's acceptance criteria" — accused of AC #7 not listing canaries a-f — fe.15 binds the McFrontend plan's acceptance criteria, and this is a records-only card ("Records only: no code, no migration"), so no canary applies.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 11   Unmet: 0
+Rules met: fe.09, fe.10, fe.16
+
+---
+⏱  53842ms (53.8s)
+📊 Tokens — total: 21839, input: 11225, output: 10614, reasoning: 9825

@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T14:43:15.599Z file_sha256=5d0b84add163b9c429711ffae436fa00ca916a4c899f2c21db61d330aa1287ab prompt_sha256=0057d89a3424e47d94c36be0c857fa8e10cd424bcf26df274cb92f10884eeeb0
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-engineering-eng-all-p16.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — 11. Plan Compliance Checklist, Pre-Review Self-Checklist "generate a 5-10 item self-skeptical checklist ... Output PASS/FAIL per item in the response BEFORE running tests" — docs card "Not yet checked:" "The FE-39 status line count goes from +5 to +6, and nothing else on fe.39 moves. I have not run the generator." — the card carries a 2-item "not yet checked" list, not a 5-10 item PASS/FAIL walk of the governing spec text before the generator check — add the 5-10 item PASS/FAIL checklist to the card before Green Light is declared and before the next generator check run
+MET — 11. Plan Compliance Checklist, Frontend Boundary Check "No modifications to `scripts/`, `migrations/`, or `scripts/lib/`" — docs/specs/02-web-admin/136_mcfrontend_handbook.md diff "index 8af30948a8c7..3761d2ffd681" — the only path in the diff is the handbook; no script, migration or scripts/lib file is modified, and the generator is run by --write, not edited
+MET — 11. Plan Compliance Checklist, Database/Migration Check "New migration has DOWN block" — diff "docs/specs/02-web-admin/136_mcfrontend_handbook.md" — no migration file appears in the change; the card is records only
+MET — 12.1 Biome "Biome MUST pass on all files in `src/features/leads/` before commit" — diff "docs/specs/02-web-admin/136_mcfrontend_handbook.md" — no file under src/features/leads/ is touched, and the ESLint scoping note is untouched
+MET — 12.2 Server State "NEVER use `useEffect` for data fetching" — diff "Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +4 dated notes" — the change adds no data fetching, query key or provider code
+MET — 12.3 Form Management "All forms use React Hook Form for state management" — diff "Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +1 dated note" — no form, field state or resolver is introduced
+MET — 12.4 Global State "NEVER use `React.createContext` or `useContext` for global state" — diff "Status: RULED 2026-12-01 · Enforced by: src/tests/surfaces/report-footer-date.logic.test.ts · +3 dated notes" — no Context or Zustand store is added
+REJECT — 12.5 / 12.6 / 12.7 "Any list/feed/grid expected to render more than 50 items MUST be wrapped in `useVirtualizer`" — accused of an unvirtualised list, an unguarded Dialog and a custom alert banner — the change is prose inside a generated handbook markdown file, it renders no list, no modal and no notification
+REJECT — 11. Plan Compliance Checklist, Cross-Layer Contracts Check "Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`" — accused of a threshold not registered in contracts.infra.test.ts — no threshold is added by this diff; the 0.995 and 0.80 figures and the 400 m to 1,000 m reaches quoted are unchanged prior text
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 14   Unmet: 0
+
+---
+⏱  22478ms (22.5s)
+📊 Tokens — total: 17225, input: 12867, output: 4358, reasoning: 3546

@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T14:43:23.815Z file_sha256=2376fae313ef6ccdecb49289a02fa21d74890e229cf8ce83eef19c5aa885145e prompt_sha256=4e601520c5e155c86d224695c8383f2933451422ff986a828ad0a1d6b6ccd870
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-engineering-eng-all-p18.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 14. The Prevention Loop, registry row "A behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit" — docs/specs/02-web-admin/136_mcfrontend_handbook.md:224 "  Status: RULED 2026-12-01 · Enforced by: src/tests/surfaces/report-footer-date.logic.test.ts · +3 dated notes"; plan text D "The page table (report-page.json) still says the sentence is left off; a build card follows." — the FE-64 footer behaviour change lands in the register and handbook while a cited surface still states the opposite, which is the exact drift class this row forbids, deferred to a later card instead of updated here — land the report-page.json change in the same commit, or hold text D until that build card.
+DEFER severity=MED — 14. The Prevention Loop, registry row "A behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit" — plan S2 note "with B inserted, the note that follows it is now B, and the reading it means is the one after B."; docs/specs/02-web-admin/136_mcfrontend_handbook.md:149 "  Status: OWED · lock owed: src/tests/surfaces/engine-inputs-bind.logic.test.ts · +6 dated notes" — inserting B silently re-points the existing 2026-12-08 FE-39 pointer "The reading is restated by the next note." at a note that is not the reading, and the stale cross-ref ships knowingly in the same commit — append to B one clause stating that the 2026-12-08 pointer now resolves past B to the owed reading, prior text kept.
+REJECT — 13.1 Product Telemetry (PostHog) "Every interactive handler in src/features/leads/ ... MUST call captureEvent()" — accused of landing report UI changes with no telemetry call — this diff adds no handler and no client code, only four Status lines of a generated markdown file, so the rule has no surface to bind.
+REJECT — 13.5 Feature Flags "Any new user-facing feature MUST be wrapped in a feature flag check at the route level" — accused of shipping the footer and confidence-row changes with no flag — the card is records only, adds no route and no feature check surface, and names the build card that owns the page-table change.
+MET — 13.4 Performance Monitoring (Lighthouse CI) "Performance: ≥90 mobile ... LCP: <2.5s ... TBT: <200ms" — docs/specs/02-web-admin/136_mcfrontend_handbook.md:50 — no client code, asset or layout ships in this diff, so none of the hard budgets or web vitals are touched.
+MET — 12.9 Animation & Gestures "Use `motion` package ... Never animate layout properties" — docs/specs/02-web-admin/136_mcfrontend_handbook.md:158 — the fe.42 change is a dated-note count only, no keyframes, motion config or layout-property animation is introduced.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 7   Unmet: 1
+
+---
+⏱  48588ms (48.6s)
+📊 Tokens — total: 21749, input: 12079, output: 9670, reasoning: 8965

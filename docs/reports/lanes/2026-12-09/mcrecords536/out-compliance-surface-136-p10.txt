@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:40:24.216Z file_sha256=8f8bd06500fe8d6e0ae8551fe15b6e681a584894522cb0f37b6c775248a04ede prompt_sha256=5bdc5f7124207184e34cd4aaba765440db184e16c7bea71b583ae0b4fa244720
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-compliance-surface-136-p10.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — Task Acceptance #2 "every open point reads as open, not as a rule" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:61,64 "RR-0938" / "RR-0873" — the FE-39 and FE-42 notes cite RR-0938 and RR-0873 as rulings, but the card's own Not yet checked says neither citation is verified — verify both against MORNING-DECISIONS.md before plan-lock; if absent, move the point to the open list.
+DEFER severity=LOW — Task Acceptance #3 "that reading stays the last note, unedited" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:61 "The reading is restated by the next note." — inserting B immediately after the 2026-12-08 note makes the next note B, so the register's cross-reference now points to B rather than the restated reading — record the stale reference for the follow-up other-pages card or add a one-line clarification there.
+MET — fe.64 — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:86 — the new 2026-12-09 note keeps the data_date binding and the no-row dash, and only supersedes the Sources sentence with prior text kept.
+MET — Task Acceptance #2 — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:28,61,64,86 — texts A to D in this chunk match the Implementation Notes, dated and written 2026-12-09, prior text kept; text E is not in this chunk.
+MET — Task Acceptance #3 — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:61 — text B sits immediately before the existing 2026-12-09 FE-39 reading, which remains last and unedited.
+MET — Task Acceptance #6 — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:61 — FE-39 remains OWED and no new lock path appears in the changed rows.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 0
+Rules met: fe.64, fe.65, fe.66, fe.67
+
+---
+⏱  171327ms (171.3s)
+📊 Tokens — total: 73577, input: 32910, output: 40667, reasoning: 40154

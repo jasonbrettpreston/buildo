@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:40:59.789Z file_sha256=1497f9819bbc997d554d38a437839d8ad988fddf4f121ade85836f13820e7cb5 prompt_sha256=a6a32ce760846aa6c337ec94b876f1e7da91b9755d36850247bcbc63e3763d73
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-compliance-surface-136-p12.txt (model: deepseek-reasoner)
+
+BUG/DEFER findings:
+
+DEFER severity=LOW — AC#2 "Texts A, C, D and E land exactly as written, dated and written 2026-12-09, with prior text kept" — NONE, the material's path line reads `paths: ["docs/specs/02-web-admin/136_mcfrontend_handbook.md"]` — the diff shows only four Status lines; the landed note texts A to E sit in Spec 135 and Spec 126, which are not pasted here, so exactness of the note text is cannot see — judge the Spec 135 and Spec 126 hunks in their own run and record the verdict there.
+DEFER severity=LOW — AC#5 "surface-rule-map.json is byte-for-byte unchanged; the Spec 136 header still reads 67 rules and 19 OWED" — NONE, the only evidence is the lane sentence "scripts/surfaces/_schema/surface-rule-map.json unchanged (sha256 518d58daf2dc before and after)" — the map file and the three named locks are not in the material, so this clause rests on a claim, not a shown artifact — paste the map diff or the lock run output with the review record.
+DEFER severity=LOW — AC#3 "that reading stays the last note, unedited, and no new reading is added anywhere in this card" — NONE, the lane states "with B inserted, the note that follows it is now B, and the reading it means is the one after B." — the FE-39 cell now carries the sentence "The reading is restated by the next note." whose "next note" is B, a cost-forms ruling, not a restated reading, so the handbook line misdirects a reader until the owed card lands — in the follow-up card's restated reading, add one sentence that the 2026-12-08 pointer resolves to that reading and nothing else.
+DEFER severity=LOW — AC#1 "Step S1, the pre-registration commit (context file and card only), lands on its own before any spec text moves." — NONE, "2026-12-09 S1, the pre-registration (lane mcrecords536, the task-526 S1 form of c166521f8): committed alone with this card" — commit ordering is asserted on the board record only and no commit line is in the material, so cannot see — cite the S1 commit sha and its parent in the review record.
+
+MET lines:
+
+MET — AC#5 — 136 hunk `@@ -47,7 +47,7 @@` through `@@ -221,7 +221,7 @@` — only the four Status lines move, fe.06 "+3 dated notes" to "+4", fe.39 "+5" to "+6", fe.42 none to "+1 dated note", fe.64 "+2" to "+3", every other handbook line unchanged.
+MET — AC#5 header counts — 136:47 "@@ -47,7 +47,7 @@" — the first hunk opens below the header block, so "67 rules" and "19 OWED" are not touched.
+MET — AC#6 — 136:147 "Status: OWED · lock owed: src/tests/surfaces/engine-inputs-bind.logic.test.ts · +6 dated notes" — no status word changes and FE-39 stays OWED.
+MET — AC#4 — 136:147 "· +6 dated notes" — no restated FE-39 reading is landed in this chunk, only a note count.
+MET — AC#3 — 136:147 "· +5 dated notes" to "· +6 dated notes" — exactly one note is added to fe.39, consistent with text B inserted before the existing 2026-12-09 reading.
+MET — AC#2 placement for A, C, D — 136:50 "· +3 dated notes" to "· +4 dated notes" and 136:224 "· +2 dated notes" to "· +3 dated notes" — one appended note each on fe.06 and fe.64, one on fe.42, none of them a reading.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 0
+Rules met: fe.27, fe.28, fe.29, fe.30, fe.31, fe.32, fe.33, fe.34, fe.35, fe.36, fe.37, fe.38
+
+---
+⏱  44438ms (44.4s)
+📊 Tokens — total: 21398, input: 12857, output: 8541, reasoning: 7561

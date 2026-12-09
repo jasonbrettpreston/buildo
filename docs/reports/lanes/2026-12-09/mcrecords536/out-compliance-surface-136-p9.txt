@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:42:25.743Z file_sha256=d809b2d885cc84f7f7bf5de8eca0eeef3af5e617f0d662a4b4b4273520cbb868 prompt_sha256=36e69f9b8c4661d68edc6f79bf1f43fe8551c272d40c444dc5461a00e3123c92
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-compliance-surface-136-p9.txt (model: deepseek-reasoner)
+
+```
+DEFER severity=LOW — RR-1006 "so there is no confusion" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md "The reading is restated by the next note.<br>Dated note 2026-12-09 (M-246, prior text kept; FE-39 · McFrontend queue · lane mcrecords536" — text B is inserted between the 2026-12-08 note and the 2026-12-09 Current reading, so "The reading is restated by the next note" now names text B (a cost-form ruling note) instead of the reading it means — record in the follow-up other-pages card that the 2026-12-08 "next note" pointer must be repointed or retired (prior text and text B cannot be edited here).
+
+MET — fe.56 "A rule without a lock is not yet a rule" — FE-42 note "The picture parts have no lock yet; each build card names its own (Spec 135 rule 2); until then this is a recorded standard" — the change adds recorded standards under unchanged status, defers each lock to a build card, and flips no status word, so no rule is claimed as locked.
+MET — fe.53 "POINTER, not a copy" — Implementation Notes text E "This note copies none of it" — the page ruling is pointed to by the register record, not duplicated into the §11a.7 paragraph.
+REJECT — fe.61 — that dark classes or a second class table enter the web bindings — the diff touches only FE-06, FE-39, FE-42, FE-64 register notes, no web binding, layout or sign-in file.
+REJECT — fe.55 — that the change adds a parallel admin data path — docs-only register notes, no descriptor or code change.
+REJECT — fe.63 — that the favourite heart behaviour changes — FE-63 is not in this diff; only FE-06, FE-39, FE-42, FE-64 notes move.
+REJECT — fe.59, fe.60, fe.62 — that the static page contract parts change — no schema, binding or staticIcons code is touched by this docs diff.
+```
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 0
+Rules met: fe.53, fe.56
+
+---
+⏱  65599ms (65.6s)
+📊 Tokens — total: 47264, input: 33983, output: 13281, reasoning: 12762

@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T14:42:44.927Z file_sha256=991fb0620a52d184d9136bcbf6fdaf4a1be25826613c8a6b213addad9e378dc1 prompt_sha256=794b00dd12a17f38ecc08670047b22038ad6db951a6131635f9d8e1cc971f642
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-engineering-eng-all-p11.txt (model: deepseek-reasoner)
+
+BUG: none raised. The six pasted clauses all bind code or migration artifacts; this chunk changes one markdown register file only.
+
+REJECT — 12.8 SQL Linting & Migration Safety — accused of shipping unvalidated SQL because the diff names "migration 295" and "migration 309 header" — "All NEW migration files must pass `sqlfluff lint --dialect postgres`. Existing migrations (001-069) are grandfathered." — no `.sql` file is added by this chunk, the mentions are prose references inside register cells, so there is no NEW migration to lint.
+REJECT — 12.10 Real-DB Integration Tests — accused of adding a CHECK constraint, FK cascade or PostGIS expression without a `*.db.test.ts` — "Every NEW migration that adds a CHECK constraint, FK with cascade, or PostGIS expression MUST land with a `*.db.test.ts` file under `src/tests/db/`" — the chunk adds no migration and no schema object, only dated notes in Spec 135, so the trigger never fires.
+MET — 12.11 Footgun Lint Gate — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:1 "diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md" — no file under `src/features/leads/`, `src/lib/` or outside `src/lib/db/` is touched, so none of the five bans can be triggered. Clause: "**pool-boundary** — bans `new Pool(` instantiation outside `src/lib/db/`, `src/tests/`, `scripts/`."
+MET — 12.12 Property-Based Tests — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:1 "diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md" — no pure function is added or changed, so there is no invariant needing a `fast-check` test. Clause: "Pure functions with arithmetic invariants ... MUST have at least one `fast-check` property test asserting the invariant."
+MET — 12.13 Mutation Testing — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:1 "diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md" — the register text discusses cost but changes none of the four mutation-surface modules or their `.test.ts` siblings. Clause: "The 4 high-stakes pure modules (`cost-model.ts`, `distance.ts`, `record-lead-view.ts`, `builder-query.ts`) and their `.test.ts` siblings are the mutation surface."
+MET — 12.14 Semantic-Diff Narrator — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:1 "diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md" — no hook, wrapper or script under `scripts/diff-narrator.js`, `scripts/hooks/diff-narrator.sh` or `.husky/prepare-commit-msg` is changed, and the narrator is opt-in so no commit is gated by it. Clause: "Opt-in via `BUILDO_DIFF_NARRATOR=1`. Default OFF." and "**Fails open** on any error".
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 6   Unmet: 0
+
+---
+⏱  14000ms (14.0s)
+📊 Tokens — total: 36861, input: 34040, output: 2821, reasoning: 2063

@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T14:42:59.034Z file_sha256=4cbc3e3555e302e6f13c8343bba9d1fa4475f4e30cad815bf3894c36b6fe9761 prompt_sha256=3c78424f527d75373efecc62e1710d22dfe911170561250cbc584b7a31c16a36
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-engineering-eng-all-p13.txt (model: deepseek-reasoner)
+
+REJECT — 1.1 Mobile-First UI Mandate — "All Tailwind CSS styling MUST be written mobile-first" — the diff writes no styling, only Status cell counts in docs/specs/02-web-admin/136_mcfrontend_handbook.md "…· +4 dated notes" — no Tailwind class, touch target or breakpoint is authored or changed here
+REJECT — 1.2 Component Isolation — "Shared UI components (`src/components/ui/`) must remain pure and stateless where possible" — no file under src/components/ui/ appears in the diff "docs/specs/02-web-admin/136_mcfrontend_handbook.md" — a handbook status line cannot make a component stateful
+REJECT — 1.3 Mobile Front-End Patterns & UX — "All `Pressable` and `TouchableOpacity` elements must satisfy a minimum tappable area of 44px × 44px" — the mentions of "@gorhom/bottom-sheet" and "react-native-svg" sit in unchanged spec prose (fe.43, fe.42), not in the change — the four edited lines are Status counts only
+REJECT — 2.2 The Try-Catch Boundary Rule — "Every newly created API route ... MUST have an overarching `try-catch` block" — the diff creates no file under `src/app/api/` "docs/specs/02-web-admin/136_mcfrontend_handbook.md" — no handler body exists to wrap
+REJECT — 3.2 Migration Rollback Safety — "Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks" — the card states "Records only: no code, no migration, no database step" and the diff adds no migration file — nothing to reverse
+REJECT — 3.3 Pagination Enforcement — "Any API route that reads from growing database tables (`permits`, `coa_applications`) MUST enforce pagination boundaries" — no query, route or table read is added by "fe.64 ... · +3 dated notes" — a dated-note counter performs no SELECT
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 9   Unmet: 0
+
+---
+⏱  7864ms (7.9s)
+📊 Tokens — total: 13414, input: 12053, output: 1361, reasoning: 884

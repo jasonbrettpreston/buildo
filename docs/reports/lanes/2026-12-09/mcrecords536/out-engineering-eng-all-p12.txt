@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T14:42:58.980Z file_sha256=c63593eff98735a5d2ed0251290da0c11d8594686b6ae5fc2533aa813452867e prompt_sha256=f3beee8c528a3048c271757b7540f7d8bcc9e433d42a3242c01a8c638b198a3c
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-engineering-eng-all-p12.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 14. The Prevention Loop "A **behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit**" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md "The page table (report-page.json) still says the sentence is left off; a build card follows." — the FE-64 ruling (RR-1001 item 6, footer Sources sentence is shown) lands while the cited page table that carries the sentence is knowingly left contradicting it, so the same-commit rule is unmet — amend report-page.json's footer text in this commit, or record a dated exception naming the owning build card and its STOP condition in the same cell.
+BUG severity=MED — 14. The Prevention Loop, registry class "traceability rot; stale cross-refs" "Every source/test file's `SPEC LINK` points at the spec **AND the section (§N)**" — pasted plan S2 "the 2026-12-08 FE-39 note ends \"The reading is restated by the next note.\"; with B inserted, the note that follows it is now B, and the reading it means is the one after B." — the change knowingly lands a broken forward pointer (the "next note" is now B, not the reading) — add one sentence to note B naming the reading it is restated by, so the pointer resolves inside the cell.
+DEFER severity=MED — 14. The Prevention Loop "A **behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit**" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md "| 126 11a.3-5; 128 rule 17 |" with plan "Spec 126 section 11a.7, one quoted paragraph directly after the MF-124 note at :885 (text E)" — the confidence-row withdrawal (RR-0996, RR-1001 item 3) amends what the cited Spec 126 §11a.3 governs, yet only §11a.7 of 126 moves in this commit — land one dated note in 126 §11a.3-5 here, or record it as owed with the card that owns it and its date.
+MET — 14. The Prevention Loop, same-commit rule — plan S2 "E is a new quoted paragraph after the MF-124 note, Spec 126 now :887" — the FE-42 pictures and views standard and its Spec 126 §11a.7 pointer land in the same commit, both directions cited (FE-42 references 126 §11a.7; text E points back to FE-42).
+REJECT — 12.9 Animation & Gestures — accused of not routing the concept carousel or swipe through the `motion` package — no code, component or stylesheet is in this diff; the rule binds implementation, and FE-42 point "(b) whether the MF-38 \"there is no carousel, no dots, no swipe\" ... stops applying" records the question as open, not as a design.
+REJECT — 13.1, 13.2, 13.3, 13.4, 13.5 Observability Standards — accused of no `captureEvent`, no `Sentry.captureException`, no `logInfo`, no Lighthouse budget, no feature flag — this chunk changes only register prose in a docs file; every one of those rules binds handlers, route boundaries, API routes and CI, none of which this diff touches.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 7   Unmet: 2
+
+---
+⏱  27525ms (27.5s)
+📊 Tokens — total: 38472, input: 33292, output: 5180, reasoning: 4404
