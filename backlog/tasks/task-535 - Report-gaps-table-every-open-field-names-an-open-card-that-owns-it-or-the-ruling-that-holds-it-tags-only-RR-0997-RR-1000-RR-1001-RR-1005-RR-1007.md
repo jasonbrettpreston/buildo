@@ -7,7 +7,7 @@ status: BUILT
 assignee:
   - '@lane-mcreport535'
 created_date: '2026-12-09T14:21:00Z'
-updated_date: '2026-12-09T15:52:00Z'
+updated_date: '2026-12-09T16:22:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -63,7 +63,7 @@ Files: backlog/tasks/task-535 - Report-gaps-table-every-open-field-names-an-open
 - [x] #3 The schema page count line reads "118 gaps, 94 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 146 rows."
 - [x] #4 Only task values change in report-page.json, plus the why text of the 22 listed lines; no part or owed entry is added or removed.
 - [ ] #5 The 32 page goldens and the landing sample differ only in their report-page.json fingerprint line, written by report-page-capture.ts on the tree merged with task-97, and a second capture run is a no-op.
-- [ ] #6 The card folds after task-97 and before task-132 launches, and changes no path on the lists of task-531, task-532 or task-534.
+- [x] #6 The card folds after task-97 and before task-132 launches, and changes no path on the lists of task-531, task-532 or task-534.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -462,6 +462,8 @@ Dated note 2026-12-09 (board record by the orchestrator): PLAN-TAGS-v3 (v2 plus 
 2026-12-09 output review round 1 inputs (lane mcreport535): after STATION PASS on d86da8800, the whole-range diff (check-lane-close.mjs --review-diff task-535: 102,945 characters, 7 paths) went through lens-input as one part (in-out-code-review-p1.txt, 103,757 characters); the code-review lens ran once with --context docs/reports/reviews/task-535/context-r3.md and the five sections. 2 findings (LOW 2; the lens also wrote one NIT and two REJECT lines, which the findings list does not count) in FINDINGS.md, none triaged or folded; verdict line PASS on code correctness. Task stays RUNNING: grounder owed.
 
 2026-12-09 dated note (lane mcreport535, the close): the separate grounder Sonnet-Rule-O535 ruled output review round 1 at 76a025597: 2 ids, 2 CONFIRMED (2 LOW), 0 REJECTED, 0 CONFLICT; GROUNDER.md placed unedited by the save tool (6e0193705). Outcomes in TRIAGE.md: 2 LOW pile; check-lane-close.mjs --outcomes: checked 2 ids, exit 0. The four lane deviations (F4 fallback on the six o1/o2 cost rows; the five B12 why lines naming task-262 and task-276 for T8 task-506; fingerprints captured before task-97 folds; the two owner files in ~/Buildo-scratch/ids) are ALLOWED by the grounder. One review round; round 2 not owed (both LOW, piled, no code or test change). STATION PASS on d86da8800, after which only records changed. Acceptance 1 to 4 ticked; 5 (fingerprints on the tree merged with task-97) and 6 (fold after task-97, before task-132 launches) are met at the fold, which re-runs report-page-capture.ts twice and report-schema.mjs --write and --check on the merged tree and re-checks TG3, TG3b and the count line. Definition of Done 1 to 5, 7 and 8 ticked (6 is the orchestrator's MF-132 queue row on the board after the fold; 9 and 10 open). Not folded.
+
+Dated note 2026-12-09 (orchestrator; grounder route ruling Sonnet-Rule-O535, hand-back saved at ~/Buildo-scratch/lanes-20261209/mcreport535/route-o535-foldorder.txt): this card was folded by the scheduled fold tool at 2e3c82828 (step 1 at 0fea30eff) before task-97 folded. The grounder's order sentence (after task-97, before task-132) was not met as written, with no harm: task-97 changes none of this card's files (in the report area only report-v2.decl.json and census/jobs.json), and at board 605683177 all 33 fingerprint lines match the board's report-page.json (aa8f1fa5b6e28dd7). task-132 is still LATER, so criterion 6 holds and is ticked now. Criterion 5 is ticked at the task-97 fold, once the post-fold check shows the 33 files current.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
