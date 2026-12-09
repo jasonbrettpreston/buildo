@@ -1,0 +1,28 @@
+{
+  "task": "MF-134",
+  "item": "The generated surface files of task-191 (MB-121, the Option 7 best fit): the report declaration and the generated reference files gain the nine renovation_addition detail rows as their generators write them, the report golden fingerprints and the web landing sample re-read the declaration sha, and the gaps-table tag R+24 is retagged to task-138. No page part is bound or changed; task-138 binds Option 7.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-09",
+  "head": "prereg 1 (round 270) and this record in the records commit; the generated files land in the build commit",
+  "cards": [
+    "Operator, verbatim (RR-1001 item 4): \"back - the max distance back needs to be calculated and a best fit made - same for back and up. Basement and basement underpinning required no bylaw work - whatever the existing house is.\"",
+    "Operator, verbatim (RR-1022): \"TASK 191 - approved - follow the standardized approach\"",
+    "Operator, verbatim (RR-1025): \"1. done 2, a 3, TASK 510 - there is no view report in the final approved mock (or if there is let me see it?)\""
+  ],
+  "plan": "The task-191 Implementation Plan (PLAN-191-v3e), reviewed by the repo review tool on the task-191 context files (the plan lens set over the rule lists and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-191/GROUNDER-PLAN.md to GROUNDER-PLAN-5.md, TRIAGE-PLAN.md and FOLD-CHECK-3.md (PASS). Tests first: plan section 7.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-09/mcengine191/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN-5.md, FOLD-CHECK-3.md)",
+    "DeepSeek output lens (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "task-138 binds Option 7 and writes the page text of every reason word and the flag; task-276 carries the renovation CoA row; task-533 runs the test-stack witness re-capture"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-09/mcengine191/",
+  "notes": []
+}
