@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-09T14:12:49.774Z file_sha256=235c3710a37f64de14a1b1edb125e8145cafb92cc221af37d73785c1592bd784 prompt_sha256=199c5672d4f55cde70e04e834bca15c4086d22d9862ff0c877ba5e1e38dd2999
+🔍 Lens review of docs/reports/reviews/task-532/context-r1.md (model: deepseek-reasoner)
+
+DEFER severity=MED — plan §C Footer "The host adds open_page to its actions and maps it to openMaxbldPage (mobile/src/lib/maxbldHelp.ts:40), as the account screen does." — the three new footer Buttons emit open_page, and the plan names no handler for a rejected openMaxbldPage (no browser, network), so a failed tap is a silent no-op with no caught failure and no line shown — catch the rejection and show the existing failure line, naming exactly the account screen's handling as proof.
+DEFER severity=MED — plan §C Footer "A links row comes first: flex-row flex-wrap gap-x-[24px], with three Buttons, each min-h-[44px] and transparent:" — two rapid taps on one footer Button call openMaxbldPage twice and can stack two overlays; no in-flight guard or disable is named — ignore taps while an open_page is in flight and add a red test for a double tap.
+DEFER severity=MED — plan §C Sheets "Flag: details_view 'sheet' comes from the server's layout row (view.layout.details). It holds a value on every page view." — the full-height detail path relies on details_view always being present, but no C1 test covers it absent, so a view without layout.details leaves the See details affordance and bar unhandled — add a red test that hides See details when details_view is absent, or assert the field in the props fixture.
+DEFER severity=LOW — plan §C Tiles "count: bg-report-amber-soft text-report-amber-ink, 12/20 bold, h-[20px] min-w-[20px] px-[6px]." — no rule for a zero or missing count, so an absent count renders a min-width 20px empty chip — hide the chip unless count > 0 and add a red test for count 0.
+DEFER severity=LOW — plan §C Footer "The text order becomes change, then sources (the date), then copyright." — no rule for an absent source date, so the sources segment renders empty between change and copyright — omit the sources segment when the date is absent and add a red test for the empty date.
+DEFER severity=LOW — plan §C Cover "Fallback if T3 or the device refuses the derived xml: the cover ships without the mark, and the mark is listed in §H." — the no-mark fallback is described but no plant proves it, so a missing or refused derived mark is untested for throwing in SvgXml — add a plant where mark resolves to undefined and the cover still renders without the mark.
+REJECT — plan §C Bar "the heart-failed and heart-unloaded lines stay, under the row." — a moved heart toggle looks like a new double-submit risk — the failure and unloaded lines stay and the heart tests at :312-325 still pass, so the write path is unchanged.
+
+VERDICT: PASS on error-path safety
+Paths walked: error (open_page), empty (details_view, count chip, sources date), retry/time-out (none touched), double-submit (footer links), degrade-safe (cover mark fallback), idempotency (props goldens byte-identical via report-mobile.logic.test.ts:38, heart write unchanged)   Unguarded: 3
+
+---
+⏱  47918ms (47.9s)
+📊 Tokens — total: 39966, input: 29826, output: 10140, reasoning: 9433

@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:12:49.783Z file_sha256=ede26d72ce089e9f474df2fb4f817153a7c3ae504672ddc58a14f2766c7b5504 prompt_sha256=72de517fac90d673c1de795624ae882b39eb96095f3cd30bd56f6b44d1a443e8
+🔍 Lens review of docs/reports/reviews/task-532/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-1004 "the phone shell doesnt use the same files - can we start that task" and the card's own "It changes phone files only." — PLAN-532-v2 §E "this card's diff touches props/, inside the report family, and task-97's list of changed paths covers src/tests/fixtures/report-page/" — the plan writes src/tests/fixtures/report-page/props/, inside the path set the running, staged task-97 is changing, so the "same files" condition RR-1004 sets is not met, and trap 4's "no path this card changes is in the diff of task-97, task-531, task-534 or task-496" is contradicted by §E of the same plan — either drop the props-golden write from this card and have the reportProps run done at fold, or obtain an operator ruling that the props/ overlap with task-97 is acceptable before launch.
+
+BUG severity=HIGH — AC#1 "Each in-scope row (bar, cover, glance, option frame and title row, tiles, questions, sheets, footer links and text order, column gaps) is drawn as B5 draws it at phone width" and "keep it simple; no scope creep" — §H open item 4 "The lot-size box, ad box and About this lot box take B5's frame here: radius 24, padding and shadow, as class changes in reportPage.ts only. Default yes." and §I.1 "the open item 4 boxes on the default" — the plan adds three boxes to the in-scope set that AC#1 does not name, while the card names the This lot box out to task-521, so work is planned twice — remove open item 4 from this card, or have the operator move those boxes into this card's named in-scope rows before lock.
+
+DEFER severity=MED — AC#1 "or is listed in PLAN-532-v2 §H with the rule, ruling or card that keeps it different" — §H "Default no: it would need a page-table split or a new brand rule." and "Default no: it would need a page-table change, and the sentence is already shown once above." — a planner default is not a rule, a ruling or a card, and neither the amber "Report" title nor the footer legal sentence appears in §H's "Kept different, each with the rule that keeps it" list, so AC#1's escape hatch does not cover them — list both in §H against a named rule, ruling or card, or get the operator's ruling on open items 5 and 6 before lock.
+
+DEFER severity=MED — RR-0535 "report button reads Tracked" — §C "Track this lot stays in the bar (RR-0535)." — the plan cites RR-0535 as authority for keeping a bar label, while the pasted ruling says that button reads "Tracked", so the label is asserted against the ruling rather than taken from it — state the bar button's text against B5 and name the ruling that keeps "Track this lot", or change it to "Tracked".
+
+DEFER severity=LOW — RR-0988 "agreed for the new card for the phone lane - add the right lane label and priority" — §J "The queue row is written by the orchestrator on the board at launch (RR-0690 decision 4)." — the material states no priority for the card while the pasted card row still reads "status: LATER", so half of RR-0988 is unaddressed — state the lane label and priority in §J before launch.
+
+MET — RR-0545 "a dark element is a gap" — §C "The backdrop gets style={{ backgroundColor: H.scrim }} and opacity={1}." — the library's black veil is replaced by the report-scrim colour and a planted library default must fail a test.
+
+MET — RR-0964 "all report tasks follow the schema and the mock" — §B "Parts of the REPORT table (mobile/src/components/surfaces/SurfaceRenderer.tsx:31; mapping.mobile.REPORT in bindings.json)" — every drawn piece is an existing table part, icon or action, with no new binding.
+
+MET — card constraint "the planner measures the overlap and names the order or the second-fold merge (Spec 137 section 7.4)" — §E "If task-485, task-132 or task-520 folds first, the second to fold merges by hand by Spec 137 §7.4." — the shared-file order and the merge rule are both named.
+
+MET — RR-0989 "it needs to match the most recent mock" — §H "Task-485's six departures (RR-0989), and which card draws each one on the phone" — each of the six has one named home against B5.
+
+MET — "the text registry ... built once with this first slice" — §G "New content keys in scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, each taken from B5 and an existing surface" — the new keys enter the one registry through its generator.
+
+MET — AC#2 "every sheet backdrop is the report-scrim colour, and a planted library default fails a test" — §D "Plants, each of which must make a test fail: a default black backdrop" — the clause is carried by a plant, not a comment.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 5
+Rules met: none
+
+---
+⏱  56526ms (56.5s)
+📊 Tokens — total: 25961, input: 12955, output: 13006, reasoning: 11809

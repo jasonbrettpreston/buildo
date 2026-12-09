@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:12:49.768Z file_sha256=bf5ab99047985ce086dd59758d2e1818acf9a2b1d2166387ca9512b187e1ab50 prompt_sha256=5010edabf4c8570a1aa107a336256f1222d37634327571eebed8d238f71f3331
+🔍 Lens review of docs/reports/reviews/task-532/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=MED — card "Shares mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts and the report goldens with task-485, task-132, task-520 and task-525: the planner measures the overlap and names the order or the second-fold merge (Spec 137 section 7.4)" — plan §E "If task-485, task-132 or task-520 folds first, the second to fold merges by hand by Spec 137 §7.4" and §J "task-485, task-132 and task-520 re-read ReportBinding.tsx, reportPage.ts, ReportPageHost.tsx and the props goldens after this card folds" — task-525 is one of the four named sharing cards yet is missing from both the fold-order and the re-read list, and no overlap is measured for it — add task-525 to the §E/§J fold-merge and re-read lists and state its overlap on the shared files.
+
+BUG severity=MED — card not-in-scope "the This lot box and the options sheet (task-521)" and in-scope sheets only "the sheet backdrop in the Daylight scrim colour" — plan §C Sheets "The options sheet and the Add lot size sheet get backgroundStyle white (H.card) with a top radius of 24, and a 40×4 handle in H.buttonBorder. The options sheet title is 20/26 bold" — the plan draws the options-sheet and add-lot-size sheet frame and title, beyond the named backdrop-only sheet row and into task-521/MF-19 scope — limit §C to the H.scrim backdrop plus the glance row form from acceptance 4, and defer the options/add-lot sheet frame and title to their owning cards.
+
+DEFER severity=MED — card "the sheet backdrop in the Daylight scrim colour (the report-scrim colour of mobile/tailwind.config.js is defined and unused)" — plan §C "H.scrim '#1d1b1847' is a new REPORT_HEX entry, the twin of report-scrim" and §H "The options sheet scrim is the report-scrim key (.28), not .32" — the named tailwind report-scrim key stays unused, a hand-copied twin can drift from it, and the plan calls the same value a "key" in §H and a "twin" in §C — derive H.scrim from the tailwind report-scrim value (one source of truth) and align the §H wording.
+
+DEFER severity=LOW — Dated note "this card is re-cut as PLAN-532-v2 (board 0606c7505) to run ahead of task-485 and beside task-97. It changes phone files only" and RR-1004 "the phone shell doesnt use the same files - can we start that task" — plan §E "the props member of src/tests/fixtures/report-page/props/ for the five page states" and trap 4 "task-97's own list of changed paths covers src/tests/fixtures/report-page/ as a directory, but its staged set changes nothing under props/" — the plan writes root fixtures under a directory task-97 declares, so the "does not use the same files" condition rests on task-97's staged set, which cannot be seen — confirm task-97's staged set excludes report-page/props/ or sequence the props-golden write after task-97 folds.
+
+MET — Spec 98 §5 (task-462 note) "the phone typecheck and phone tests also run before every push, as steps mobile-typecheck and mobile-tests of .husky/pre-push-checks.sh" — plan §E "mobile-typecheck and mobile-tests are run by hand (.husky/pre-push-checks.sh:12-13) before the push station" — phone typecheck and tests run before the push.
+
+MET — Spec 98 §4 (M-246 2026-11-10 note) "a render smoke (throws / renders non-empty / finds its test ids, labels and host props) and a screen-behaviour test are not snapshots" — plan §D uses mobile/__tests__/reportPage.behaviour.test.tsx and class/host-prop assertions, with no snapshot file added — no snapshot testing.
+
+MET — acceptance #2 "every sheet backdrop is the report-scrim colour, and a planted library default fails a test" — plan §D "Plants, each of which must make a test fail: a default black backdrop" — the library default is planted to fail a test.
+
+MET — acceptance #4 "The glance is 3 across on the page and keeps its row form in the options sheet" — plan §C "each item is w-[31.5%]" and "The sheet form is the B5 .jlist row" — three across on the page and the row form in the sheet.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 2
+Rules met: none
+
+---
+⏱  140665ms (140.7s)
+📊 Tokens — total: 49076, input: 15832, output: 33244, reasoning: 32168

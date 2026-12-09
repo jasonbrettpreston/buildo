@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:12:49.769Z file_sha256=5946a8d6673e556d85aadcf3c335f4318d98b895e95391c18784954d94aeae1a prompt_sha256=b795bca8b5c90f2bb0cbf526933bfd1d5f8bd15c24384e6f8d9c7b631a0f0a1b
+🔍 Lens review of docs/reports/reviews/task-532/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=MED — fe.45 "Five things may stay client-side (device state · optimistic UI · offline cache · animation · nav position); everything else is server-projected" and fe.18 "every displayed field binds to a source in the closed set catalogue / content / user_input / ad_slot" — plan "The host puts data.derived.mark = markXmlOf() (mobile/src/lib/buildFrame.ts:189)" — the page cover draws a displayed house mark from a host-computed derived value, which is not a member of the closed binding set and has no deviations[] row — bind the mark to a content key (a content field), or use the §H fallback that ships without the mark, otherwise add a deviations[] row with an adjudicator and a date.
+
+BUG severity=MED — task card "Not in this card (named so nothing is planned twice): ... the This lot box and the options sheet (task-521)" — plan "The lot-size box, ad box and About this lot box take B5's frame here: radius 24, padding and shadow, as class changes in reportPage.ts only. Default yes." — open item 4 plans the lot-size box and ad box that AC#1 does not list and that the card assigns to task-521 and other cards — drop the default for the lot-size box and ad box, leave them to their owning cards, keep only the About this lot frame as a class change and list each kept-different box in §H.
+
+DEFER severity=MED — fe.34 "the sections of the page table report-page.json in screen order" — plan "The text order becomes change, then sources (the date), then copyright." — the binding reorders footer text while AC#5 holds report-page.json byte-identical; if the footer order is table-driven this draws the sections out of screen order — confirm the page-table footer order already reads that way, else leave the order as the table has it (report-page.json not visible here to verify).
+
+DEFER severity=LOW — fe.53 "POINTER, not a copy: before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963)" — NONE — the plan's §A Rule quotes cite Spec 136 rules and rulings but show no read of the phone report page's §11b.3 row or §11b.7 amendments before redrawing it — add the §11b.3 row and its §11b.7 amendments for the phone report to §A, or state they were read (prose-only rule, low risk).
+
+MET — fe.63 — plan "the heart Button at the right of the row (fe.63; it is no longer a row of its own)" — the title row sits above the picture with the heart at top right, not on the picture, drawn from host state only.
+
+MET — fe.57 — plan "Back becomes a 44 px round Button (min-h-[44px] min-w-[44px] rounded-full)" and footer "each min-h-[44px]" — 44 px touch-target floor is honoured on the new controls.
+
+MET — RR-0545 — plan "This removes the library's black 50% veil, the only dark element on the page (RR-0545)" — the Daylight scrim replaces the dark library backdrop.
+
+MET — fe.46 — plan acceptance 3 "SurfaceRenderer.tsx COMPONENTS, ICONS and bindings.json are unchanged" — no new component, kind, library or binding is added; existing @gorhom, Svg/SvgXml and ICONS are reused.
+
+MET — fe.41 — plan "The heading stays (fe.41)" — the summary heading keeps showing at the top on every target.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 4
+Rules met: fe.41, fe.46, fe.57, fe.63
+
+---
+⏱  83560ms (83.6s)
+📊 Tokens — total: 41459, input: 22600, output: 18859, reasoning: 18025

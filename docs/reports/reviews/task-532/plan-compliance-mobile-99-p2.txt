@@ -1,0 +1,42 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:12:49.769Z file_sha256=1dc391d9de4fef1e0fdc3c1395413055e73082aa22a688422277752f590c9f34 prompt_sha256=dce760968bd7369e1918ba050d07431f8dbdaba70cc92061c7c70ac9abf095aa
+🔍 Lens review of docs/reports/reviews/task-532/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Description (scope) "Not in this card (named so nothing is planned twice): ... the This lot box and the options sheet (task-521)" — plan §H open item 4 "The lot-size box, ad box and About this lot box take B5's frame here: radius 24, padding and shadow, as class changes in reportPage.ts only. Default yes." plus §I.1 "and the open item 4 boxes on the default" — the plan draws three boxes the card explicitly hands to task-521, on an unresolved default, and extends acceptance #1's closed row list to cover them — delete open item 4 and its §I.1 clause, leave those boxes to task-521
+
+BUG severity=HIGH — acceptance #2 "No dark element: every sheet backdrop is the report-scrim colour, and a planted library default fails a test." — plan §D "The host backdrop has style backgroundColor '#1d1b1847' and opacity 1." with one plant "a default black backdrop" — only one of the three sheet surfaces (options, Add lot size, See details/How?) is asserted, so a library default returning on any other sheet passes CI — add one backdrop assertion and one plant per sheet surface
+
+BUG severity=HIGH — acceptance #5 "No page-table or web change: report-page.json, report-presentation.json, web_landing.sample.json and src/tests/fixtures/report-page/*.json are byte-identical." — plan §C Footer "The text order becomes change, then sources (the date), then copyright." and "The legal line keeps its place in the page table (§H)" — the plan reorders footer text while asserting the page table is byte-identical, without saying the footer text order is a binding-side member; as written either #5 or the footer row fails — state that the footer text order is built in ReportBinding (not a report-page.json member) or move that row to §H
+
+DEFER severity=MED — RR-0794 "obviously the current one" and card body "drawn to match the approved report draft v3 at phone width (~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html; RR-0794 the approved version" — plan "The mock is B-draft-v4-candidate-5.html (~/Buildo-scratch/lanes-20261208/report-draft-v4-c3/; RR-0989, RR-0986), called \"B5\" below." — the plan measures against an artifact the card body does not name as approved, and §A quotes no operator words making candidate 5 supersede draft v3 — add the superseding operator words to §A or measure against B-current.html
+
+DEFER severity=MED — fe.46 "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" and acceptance #3 "No new component, binding or pattern" — plan §C Footer "The host adds open_page to its actions and maps it to openMaxbldPage (mobile/src/lib/maxbldHelp.ts:40), as the account screen does." — the report host takes an action binding it did not carry, and the plan does not show open_page sits in the report surface's approved set, so #3 rests on an unstated ground — cite the §11b.5 row carrying open_page on REPORT, or list the links row in §H
+
+DEFER severity=MED — acceptance #1 "...or is listed in PLAN-532-v2 §H with the rule, ruling or card that keeps it different" — plan §H "It goes to task-132 if the operator agrees (open item 2), otherwise to a later card." — the legal-line order is an in-scope row per the card Description "the footer links and the order of the legal line", and at plan-lock it has no settled keeper, only a recommendation — resolve open item 2 or name the keeper card before launch
+
+DEFER severity=LOW — pasted note 2026-12-08 "This card draws the phone title row above the picture with the number badge, and the phone summary layout" — plan §H "The number badge, with \"Option N\" spoken but not shown ... task-485 draws the badge in this card's title row" — the plan reverses a pasted card instruction and only the plan's own word ("Ruled: task-532 starts now if it does not use the same files as the running work.") rests on a verbatim question — mark the 2026-12-08 note superseded in §A with the operator words RR-1004 quotes
+
+MET — RR-0989 six departures — plan §H items 1 to 6 — each departure has one home (picture box task-485, title row this card, caption task-485, side box none with B5:76, summary this card, Options 5 to 8 tiles task-485)
+
+MET — acceptance #4 — plan §D "the page form is three items per row at w-[31.5%]" and "the options sheet tree keeps the row form" and "the first child of every option is the title row" — glance 3 across on the page, row form in the sheet, title row above the picture
+
+MET — acceptance #6 — plan §D "They are made red with the phone test runner from mobile/ before any code" and §E "mobile-typecheck and mobile-tests are run by hand" — red first, then green, with the evidence file under docs/reports/red-evidence/MF-131/
+
+MET — RR-0545 "Daylight everywhere; a dark element is a gap" — plan §C Sheets "The backdrop gets style={{ backgroundColor: H.scrim }} and opacity={1}. H.scrim '#1d1b1847' is a new REPORT_HEX entry, the twin of report-scrim. This removes the library's black 50% veil" — the one dark element is removed at the sheet stack level
+
+REJECT — §7.2 — the plan adds footer links and regenerates props without a 'query' Sentry breadcrumb — no changed path adds a queryClient.invalidateQueries call, so there is nothing to pair
+
+REJECT — §8.6 — the new content keys footer.terms, footer.privacy, footer.help and detail.back drift the §3.1 matrix — the §8.6 check parses mobile/src/lib/userProfile.schema.ts and the §3.1 table, and the plan changes neither
+
+REJECT — §7.6 — the footer link taps and the See details page ship without PostHog events — §7.6 is a fixed enumeration at named canonical sites, none of which this card touches, and no pasted ruling asks for a new event
+
+REJECT — §8.5 — the plan changes stores or out-of-scope files so storeReset coverage is owed — the changed paths are report surface files, tests and fixtures, none under mobile/src/store/, mobile/app/**/_layout.tsx or mobile/src/lib/debug/stateDebug.ts
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 39   Unmet: 7
+
+Rules met: none
+
+---
+⏱  87293ms (87.3s)
+📊 Tokens — total: 40719, input: 20609, output: 20110, reasoning: 18558

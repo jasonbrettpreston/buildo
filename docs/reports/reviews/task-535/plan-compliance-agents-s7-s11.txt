@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:21:45.815Z file_sha256=400a2819e041893185e4b19fdd02f0c69e18aa017ec7dd183c92f6acc2d9a4e1 prompt_sha256=a0c632f42837aade990de4faa69cf49c5173388d34675c1a90e2a63a5b424308
+🔍 Lens review of docs/reports/reviews/task-535/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=MED — Spec 08 §11.9 note 1 (task-375) "Integration and Reality-Check on every build or fix launch, Regression when the Files line names a path tracked at the board head ... the launch gate ... requires their Seat lines in GROUNDER-PLAN.md" — PLAN-TAGS-v1 §5 "- Launch: now, on the Report lane, which is idle (the running lanes are 97 Engine, 531 Phone, 534 Records)." — no plan-altitude seat is provisioned although the Files line names tracked paths and the whole certainty rests on a 13-card status census and a 33-file fingerprint check — add Integration, Reality-Check and Regression seat steps (Sonnet, with tools) to §5 and name GROUNDER-PLAN.md and its Seat lines as their record.
+BUG severity=MED — Spec 08 §11.8 MCINC-8 "mkdir ~/Buildo-scratch/ids/<kind>-<n> (atomic) with an `owner` file naming the lane and branch" — PLAN-TAGS-v1 §5 "The orchestrator first claims ~/Buildo-scratch/ids/MF-132 and the next free round id by mkdir." — the claim step is the mkdir only, the owner file naming lane and branch is missing — add the owner file for MF-132 and for the round id to the C0 claim step.
+BUG severity=MED — Spec 126:1190, quoted by the plan at §2, "Every waiting part and owed entry of report-page.json carries `task`: the card that owns the gap" — PLAN-TAGS-v1 §7 "Whichever card folds first removes the parts and their tags." — the o1 to o3 cost parts are tagged task-132 while PLAN-532 §H assigns the same RR-0997 removal to task-277, so the table can name a card that never removes the part — settle the owner against RR-0997 before launch and tag that card only.
+DEFER severity=MED — Spec 08 §11.2 note 2026-11-23 "for a plan launch, the plan grounder itself writes FOLD-CHECK.md, once, after the last fold of the plan" — PLAN-TAGS-v1 §5 "Tests green; the panel record last." — no step writes or commits docs/reports/reviews/task-535/FOLD-CHECK.md, which the launch check and the plan-prep commit require — add that step and its path to §5 and to the Files line.
+DEFER severity=LOW — Spec 08 §7 rule 10 note (C2) "a rule is cited by its id and anchor first, with the line number as a hint dated by the commit sha" — PLAN-TAGS-v1 §3a row 13 "task-277's card note of 2026-12-04 (RR-0793, RR-0631)" — those two rulings and RR-0998 (rows 2, 24, 44) carry no item, anchor or line, so the edits resting on them cannot be checked — cite the item or line for each.
+
+MET — Acceptance #3 — PLAN-TAGS-v1 §3d "The new line: 114 gaps, 106 with a task, 8 NO TASK, 12 task-132 retirements and 20 not a gap, over 146 rows." — matches the criterion verbatim and the row arithmetic reconciles at 146 (20 not a gap + 12 retirements + 114 gaps).
+MET — Acceptance #2 — PLAN-TAGS-v1 §4.2 "- o1 to o5 VIEW-S - footer G2 - o8 B7 cost.value - lot F8" — exactly the 8 pinned NO TASK gap rows, and none of the other NO TASK tags survives as a gap.
+MET — Acceptance #1 — PLAN-TAGS-v1 §4.1 "take the task ids before the first ( only" and "Fail when the status is BUILT, DONE, DROPPED or MERGED, or when the labels include dead" — TG3 asserts the criterion and has a planted BUILT card.
+MET — Spec 08 §11.3 — PLAN-TAGS-v1 §4.1 "At this head it is red on task-187 (dead), task-216 (dead) and task-502 (BUILT)." plus the planted pass case — the lock is proven in both directions before red is claimed.
+MET — Spec 08 §11.4 — PLAN-TAGS-v1 §4 "Tests first ... Written and staged alone in C1." — cases, red/green expectations and the C1/C2 invocation are written into the plan.
+MET — Acceptance #5 — PLAN-TAGS-v1 §5 "The fold re-runs report-page-capture.ts and report-schema.mjs on the merged tree (Spec 137 §7.4): a fingerprint-only re-capture." — the goldens are re-captured on the task-97 merged tree.
+MET — Acceptance #6 — PLAN-TAGS-v1 §5 "Fold: right after task-97, and before task-132 launches." and "Files of task-531 and task-534: none touched." — the fold order and the no-touch set are stated.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 5
+Rules met: TKT-5
+
+---
+⏱  141096ms (141.1s)
+📊 Tokens — total: 57435, input: 23568, output: 33867, reasoning: 32708

@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T14:21:45.826Z file_sha256=b8252a614b2519a104a9274efb10085f73406a881ca0509f9b161c4086aa03e0 prompt_sha256=9b06a801c86644c93672dea5ee0adc0fc0cc23b93cb29116dad341556b1e9bc1
+🔍 Lens review of docs/reports/reviews/task-535/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 10. Frontend/Backend Boundary §10.2 "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — plan "Files: ... scripts/surfaces/_schema/report-page.json, scripts/analysis/report-schema.mjs, ... scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json" — this is a McFrontend / LANE-REPORT card that edits files under `scripts/` (103 tag lines in report-page.json plus a fingerprint line in web_landing.sample.json) and no plan line anywhere addresses §10.2 — add a plan line stating which §10.2 branch governs `scripts/surfaces/_schema/report-page.json` (surface definition, not pipeline ingestion) or record the `scripts/` owner's sign-off before lock.
+
+DEFER severity=MED — 5. Testing Standards, §5.2 Parity battery "Any dual-surface or generated artifact (drift guard)" — plan "Run `node scripts/analysis/report-schema.mjs` to regenerate the md, then `--check` (RS-0 to RS-11 PASS)." — the generated doc is guarded only by a one-off manual `--check` in C2; the plan names no standing test that regenerates to a buffer and diffs the committed file, so docs/reference/maxbld-report-v2-schema.md can drift after the fold — name the CI test that runs `report-schema.mjs --check` or add it in C1.
+
+DEFER severity=MED — 11. Plan Compliance Checklist, Pre-Review Self-Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change" — NONE "PLAN-TAGS-v1." — the plan contains no 5-10 item self-skeptical checklist with PASS/FAIL per item, though §11 marks it "always applies, every WF" — add the checklist, one item per acceptance criterion walked against the 103 tag edits and the recomputed count line.
+
+DEFER severity=LOW — 5.1 Typed Factories Only "Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`." — plan "Planted case: a clone whose first owed entry names a BUILT card fails." — both TG3 planted cases are described as hand-cloned report-page.json rows plus fabricated card front matter, with no typed factory — build the planted owed entry and card through a shared helper in `src/tests/factories.ts`.
+
+MET — 5.3 Red-Green Test Cycle — plan "C1 (red): the tests of §4 alone, refused." — the failing TG3 and E-GAP re-pin are written, run and captured to red.out before any tag value is edited.
+
+MET — 5.2 Test File Pattern, regression fences — plan "Unchanged and must stay green: TG1, TG2, TG4 (63 owed, by section), P1" — the existing pins are kept and retagging (not deletion) is chosen for row 8 so P1 and TG4 cannot shift.
+
+REJECT — 3. Database Management & Scaling / 12.8 Migration Safety — accused of missing UP/DOWN, sqlfluff and DB-replay — the card adds no migration and touches no `migrations/` path: "no part or owed entry is added or removed".
+
+REJECT — 11. Cross-Layer Contracts Check (`_contracts.json`) — accused of duplicating a numeric literal across files — the count line is derived by report-schema.mjs from report-page.json, not a threshold crossing spec, SQL, Zod or migration.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 22   Unmet: 4
+
+---
+⏱  48454ms (48.5s)
+📊 Tokens — total: 32753, input: 22004, output: 10749, reasoning: 9900

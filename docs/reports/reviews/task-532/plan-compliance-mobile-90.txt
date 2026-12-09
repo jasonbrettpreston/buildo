@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:12:49.770Z file_sha256=832dbf00286e6759f2693704a29558ed6eebf42142b4f500945756bd100adfe6 prompt_sha256=04db1e52d6f433e72a319ba1442c7feb6efaf130c900b0db4c753b4d1d8d8ef7
+🔍 Lens review of docs/reports/reviews/task-532/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Description "Not in this card (named so nothing is planned twice): ... the This lot box and the options sheet (task-521)" — PLAN-532-v2 §C "The options sheet and the Add lot size sheet get backgroundStyle white (H.card) with a top radius of 24, and a 40×4 handle in H.buttonBorder." and "The options sheet title is 20/26 bold" — the plan draws the options sheet frame and title (task-521's) and the Add lot size sheet frame, which the plan's own §H also excludes: "The lot-size sheet's form (MF-19) and the error screen (frame 9 is DATED): not here" — drop those rows from §C and from the AC #1 scope, keeping only the backdrop scrim AC #2 names and the glance sheet form AC #4 names.
+
+DEFER severity=MED — spec 90 §2 "Tablet (iPad/Android): UI must be responsive. Use NativeWind breakpoints (e.g., `md:flex-row`) to convert stacked mobile cards into side-by-side or grid layouts." — PLAN-532-v2 §F "Tablet (the phone app on iPad): the existing max-w-[430px] column is centred, so the page lays out as on the phone. B5's 768 px and 1100 px rules do not apply to the phone app." — the plan carries the tablet clause off for the phone app on the strength of "PLAN-485 acceptance 4", which is not in the pasted context — bounded: the 430 px column is pre-existing and the card's rows are phone width; cite the ruling or add the md: breakpoint.
+
+DEFER severity=MED — spec 90 §10 "E2E / UI Testing (Maestro): Specs are written in YAML and run directly against the iOS Simulator/Android Emulator." and "Maestro flows MUST include a step that executes `toggleAirplaneMode`" — PLAN-532-v2 §D "C1 red: written before any code, in the two phone tests only" — a redraw of the whole shell, including the sheets and the glance, adds no Maestro flow and no airplane-mode step — bounded: AC #7 is an operator device walk and the card names no Maestro row; state whether an existing flow covers the redrawn page.
+
+DEFER severity=LOW — spec 90 §10 "Unit Testing (Jest): ... Minimum 80% coverage threshold." — PLAN-532-v2 §E "mobile-typecheck and mobile-tests are run by hand (.husky/pre-push-checks.sh:12-13) before the push station" — no coverage threshold is named in the C2 gate for a 90k to 120k character change — bounded: name the threshold or state that mobile-tests enforces it.
+
+MET — spec 90 §9 "Touch targets for all interactive elements MUST be a minimum of 44px by 44px." — PLAN-532-v2 §C "Back becomes a 44 px round Button (min-h-[44px] min-w-[44px] rounded-full)" — every new interactive node (back, heart, footer links) is pinned at 44 px.
+MET — spec 90 §5 "NO HTML/DOM: Never use `<div>`, `<span>`, `<a>`, `<p>`, or `<button>`." — PLAN-532-v2 §B "View, Text, Button, Icon, SafeAreaView, Svg and SvgXml" — only native parts are drawn.
+MET — spec 90 §7 dated note 2026-12-01 "no offline queue, no instant flip and rollback. Every other mutation keeps the two rules." — PLAN-532-v2 §C "The heart state comes from the host's useHeart" — the heart keeps its non-optimistic path and is only moved into the title row.
+MET — card AC #4 "The option title row (label, title, heart) sits above the picture." — PLAN-532-v2 §C "The title row comes first, above the picture: flex-row items-start gap-[12px]" — the row order and the 3-across page glance with the row form in the sheet are drawn.
+
+REJECT — spec 90 §2 Theme Constraint "NativeWind `dark:` variants are required for all UI components." — the plan draws no `dark:` variant anywhere — the pasted 2026-11-30 MF-103 note rules the phone app Daylight only, and the `dark:` twins stay inert, so the clause no longer holds.
+REJECT — RR-0794 "the approved report design is draft v3" — the plan draws B5, candidate 5 of the v4 lane — card AC #1 and the pasted 2026-12-08 note name candidate 5 as the most recent mock, and §H lists every draft v3 departure with its home.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 4
+Rules met: none
+
+---
+⏱  76065ms (76.1s)
+📊 Tokens — total: 34377, input: 17018, output: 17359, reasoning: 16274

@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:21:45.829Z file_sha256=5cf217d7631533a5d21fbcfcf7684786a91e8ca423bd889a5776ef9f180f367b prompt_sha256=f51c715cb8b16ceed21ba343f4dd2c62a7e8e67de4b7598a34f13b5857bc54eb
+🔍 Lens review of docs/reports/reviews/task-535/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — Description "for every unfinished part of the approved report, name a card that is still open and owns it, or say NO TASK and name the ruling that holds it" — plan row 8 "R+15.C (size-sheet Confidence) on o1 to o4 · ... \"NO TASK (no confidence stored, RR-0868 OP-2)\" → \"NO TASK (not a gap: removed by RR-1001 item 3)\"" with §8 "The B5 mock still draws the Confidence row: mock lane." — four unfinished rows leave the gap count as not a gap on RR-1001 item 3, whose text is not pasted, while the plan says the approved mock still draws the row, so no open card owns it and it is not among the 8 NO TASK — paste RR-1001 item 3 and either retire the four rows the way rows 27 to 30 are retired or keep them as NO TASK gaps and re-pin AC #2 and AC #3
+
+DEFER severity=MED — Description "name a card that is still open and owns it", AC #3 "12 task-132 retirements" — plan §7 "PLAN-532-v2 §H names task-277 for the RR-0997 removal, while the tags and PLAN-277 §2 name task-132 on Options 1 to 3. Whichever card folds first removes the parts and their tags." — rows 27 to 30 name task-132 while ownership of the RR-0997 removal is undecided, so the tag may name a card that does not own the part and the pinned "12 task-132 retirements" line breaks if task-277 folds first — settle the owner in one ruling before C2 and write that single id in rows 27 to 30 and in the count line
+
+DEFER severity=MED — AC #6 "changes no file of task-531, task-532 or task-534" — plan §5 "task-532 (RR-1004) owns src/tests/fixtures/report-page/props/. This card's golden entry is the glob src/tests/fixtures/report-page/*.json, which does not reach props/." — the plan clears only props/ of task-532's files while this card also edits src/tests/surfaces/report-page.logic.test.ts and src/tests/report-schema.logic.test.ts, and task-532's file list is not pasted, cannot see that neither is one of its files — list task-532's files in §5 and show none of this card's 11 changed paths is among them, or place TG3 in a file outside task-532's set
+
+DEFER severity=LOW — Implementation Notes "the list of changed paths" — card Files line "scripts/analysis/report-schema.mjs" and "scripts/surfaces/report-page-capture.ts" against §6 "docs/reference/maxbld-report-v2-schema.md ← scripts/analysis/report-schema.mjs (not changed)" — two generators sit on the changed-path list although the plan states they are not changed, so the Files line and AC #4's "Only task values change" scope disagree — mark them as read-only inputs in the plan or drop them from the Files line
+
+MET — AC #1 — plan §4 item 1 "Fail when the status is BUILT, DONE, DROPPED or MERGED, or when the labels include dead" and "Planted case: a clone whose first owed entry names a BUILT card fails." — TG3 reads ids before the first bracket and fails on a planted BUILT card
+
+MET — AC #2 — plan §4 item 2 "- o1 to o5 VIEW-S - footer G2 - o8 B7 cost.value - lot F8" — the pinned NO TASK gap set is exactly the 8 the clause names
+
+MET — AC #3 — plan §3d "114 gaps, 106 with a task, 8 NO TASK, 12 task-132 retirements and 20 not a gap, over 146 rows." — the string matches AC #3 word for word and 114 + 12 + 20 = 146
+
+MET — AC #4 — plan §3a header "Owed entries (63 rows, lines 78 to 450)" with all 63 enumerated and §3c "Tags changed: 103 of 146 (48 owed entries, 55 parts)" — every edit replaces a value in place, TG4's 63 is preserved, and §5 C2 step 2 runs report-schema.mjs then --check
+
+MET — AC #5 — plan §5 "The fold re-runs report-page-capture.ts and report-schema.mjs on the merged tree (Spec 137 §7.4): a fingerprint-only re-capture." — the merged-tree write of the fingerprint line is the fold step, and §6 restricts the diff to that one line per member
+
+MET — AC #6 fold-order half — plan §5 "Fold: right after task-97, and before task-132 launches." and "Files of task-531 and task-534: none touched." — the ordering clause is stated and the 531 and 534 exclusions are asserted
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 8   Unmet: 0
+Rules met: none
+
+---
+⏱  135543ms (135.5s)
+📊 Tokens — total: 46774, input: 14417, output: 32357, reasoning: 31195
