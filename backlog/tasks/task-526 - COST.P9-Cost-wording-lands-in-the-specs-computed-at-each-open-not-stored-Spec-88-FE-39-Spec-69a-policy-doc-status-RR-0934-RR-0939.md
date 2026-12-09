@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords526'
 created_date: '2026-12-08T17:12:00Z'
-updated_date: '2026-12-09T01:15:00Z'
+updated_date: '2026-12-09T01:17:00Z'
 labels:
   - COST
   - LANE-RECORDS
@@ -112,4 +112,6 @@ Generated outputs of Part S (each --write is followed by its --check):
 2026-12-09 S1 cite precision (lane mcrecords526): the generator lines named in section 2 did not move since the plan's head cbfee7ba1, but they point near, not at, the refusals: the "restate it" refusal is generate-surface-handbook.mjs:89 (the card says :84, the doc comment of readingOf), the own-date refusal is :99 (the card says :94), the 800-character refusal is :102; the LATER-or-WAITS refusal is backlog-lane.mjs:66 (the card says :65). No text of this card's notes depends on these numbers.
 
 2026-12-09 S2 (lane mcrecords526): the notes S-A to S-D land as written in section 2, the landing date <D> = 2026-12-09, <card> = task-526, the lane name in the FE-39 and 69a notes = mcrecords526. Placement, recorded as deviations: S-A sits at the end of Spec 88 section 2.4 (after the 2026-11-09 scenario-line-shape note, before 2.5), not directly under :98, because :98 heads a table (:100-:105) that a paragraph would split, and so the cites :98 and :119 inside S-A stay true; S-C's status line is a new line after the title line 8 (doc-16 is updated through backlog doc update, which also set updated_date), and point 3 is now :141. Generated: Spec 136, the fe.39 line only (the new reading, +5 dated notes); Spec 133 moved (its --check was stale after the 69a row): the m.516 line +10 to +11 dated notes, because the new 69a row sits in the continuation rows after :698 as the plan places it. scripts/surfaces/_schema/surface-rule-map.json unchanged; the system map regenerated in memory is identical to the committed file. Cost table (RR-0934 'the most up to date cost table'): the table the notes name is archetype_cost_rates (migration 205:14, seed 205:25, HOUSEPLEX added by 298:30), read whole at each run by readCostContract (scripts/lib/compute/compute-parcel-cost-estimates.js:92-98); the older table is trade_sqft_rates (migration 096:28, the Spec 83 lead cost model), which the parcel cost code does not read; the stored 13-line parcel_cost_menu is the other older price, and S-A says it is not the customer price. Not fixed by this card: the rows of archetype_cost_rates are dated 2026-06-30 (205:25-37) and the rate refresh is MB-90, still WAITS (.cursor/MCBYLAWS-QUEUE.md:853).
+
+2026-12-09 output review round 1 inputs (lane mcrecords526): fresh context docs/reports/reviews/task-526/context-r2.md (backlog-brief.mjs); the whole review diff of check-lane-close.mjs --review-diff task-526 (75,325 characters, six files) cut by rule-lists.mjs lens-input into: compliance surface-136 p1 and p2, compliance plan-protocol (one part), engineering eng-all p1 and p2. The station is not run from this session (orchestrator: no full suite from the lane session); it is owed on the work head 5f97e93d3 before the close.
 <!-- SECTION:NOTES:END -->
