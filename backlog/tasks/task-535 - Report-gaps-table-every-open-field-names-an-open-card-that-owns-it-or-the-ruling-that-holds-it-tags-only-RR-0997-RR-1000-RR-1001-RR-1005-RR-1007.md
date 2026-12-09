@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport535'
 created_date: '2026-12-09T14:21:00Z'
-updated_date: '2026-12-09T15:21:00Z'
+updated_date: '2026-12-09T15:23:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -445,4 +445,6 @@ Dated note 2026-12-09 (board record by the orchestrator): PLAN-TAGS-v2, the amen
 Dated note 2026-12-09 (board record by the orchestrator): PLAN-TAGS-v3 (v2 plus folds F11 and F12 of the re-grounding, commit 0832bb36b), the amended Description and acceptance criteria 1 to 6 placed as the planner handed them back (read at board head f581c0439; saved at ~/Buildo-scratch/lanes-20261209/plan-tags/PLAN-TAGS-v3.txt, hand-back PLAN-TAGS-v3-handback.txt). They fold F1 to F12 of plan review round 1 as ruled by the separate grounder Sonnet-Rule-P535 (docs/reports/reviews/task-535/GROUNDER-PLAN.md). The count line is now "118 gaps, 94 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 146 rows." The MF-132 queue row is a board-only edit by the orchestrator after the fold (RR-0690 decision 4), which is how Definition of Done item 6 is to be read. The grounder's six questions are with the operator; none blocks the launch.
 
 2026-12-09 taken on the board at lane launch (lane mcreport535, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport535, branch wf2/mcreport535), RR-0240
+
+2026-12-09 commit 0 (lane mcreport535): prereg-MF-132-1.json, round 267 (claimed in ~/Buildo-scratch/ids/round-267 by the lane by mkdir; MF-132 owner file written naming lane mcreport535 and branch wf2/mcreport535), committed alone with this card file. Every CoA total is copied by script from prereg-MF-126-1.json (round 264, the newest prereg on this tip). task-97 is RUNNING (not folded) at launch, so the lane captures the fingerprints on its own tree; the fold re-runs report-page-capture.ts and report-schema.mjs on the tree merged with task-97 (plan section 8).
 <!-- SECTION:NOTES:END -->
