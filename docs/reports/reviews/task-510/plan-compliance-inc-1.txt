@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:44:28.481Z file_sha256=54ac8365de1595814684da5b49b036a2de942fb653ed34063c8f8ad3ce8b7e47 prompt_sha256=0434db6c0be6450afa6e1eed55b7ac0547a55d6150d770c553016e12c0e8b26f
+🔍 Lens review of docs/reports/reviews/task-510/.remake-98466-in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0771 B "Reduce Motion shows the still cover and the still list" — PLAN-510-v2 §C "**Reduce Motion:** the same keys and placement. The stage stays at its base height and the still list stays below, as landed (RR-0771 B)" and §F "the clipped Reduce Motion cover" — under Reduce Motion the last frame shows a cover clipped at the base-height stage edge, so the still cover is not the page's cover — Fix: under Reduce Motion set the stage node to the frame's grown cover height (frameOf) so the whole cover shows, or place the cover outside the clipped stage, and assert it in BA19.
+BUG severity=HIGH — card "the eight options 3 across, each with its 56 px picture, Option N, the name, "Max build:" and the value" — PLAN-510-v2 §F "The tail of row 3 sits below the grown stage edge." — even on the motion path the grown stage does not contain the whole cover, so row 3's "Max build:" and value are not in the last frame; the plan's cover for this gap is "RR-1017 b, grounder Q4", which is not pasted and cannot be seen — Fix: grow to the measured cover height (or cut cover spacing) so row 3's value sits inside, and pin the height in BA19/F30.
+BUG severity=MED — card "with the page's own classes (REPORT_PAGE_LAYOUT, referenced, not copied)" — PLAN-510-v2 §B "cellThumb: `h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky` (Small Pages .rc-th :95)" — a copied literal with no page key and no equality pin, so "same" holds by hand and drifts the moment task-485 lands the page's picture — Fix: put the thumb key in REPORT_PAGE_LAYOUT and reference it from BUILD_STAGE_LAYOUT, or pin cellThumb equal to the page key in BA16.
+BUG severity=MED — card "Constraints: existing components, bindings and patterns only (fe.31, fe.46)" — PLAN-510-v2 §E "The rules listed are FE-05, FE-06, FE-07, FE-18 and FE-31, each RULED [re-read at launch], with no FE-46." — the prereg for a card whose own constraint line binds fe.46 ships without fe.46, so the no-new-kind claim is not ruled anywhere in this card's record — Fix: list FE-46 in prereg-MF-133-1.json as RULED with the C2 PASS 1 evidence, or quote the ruling that moves it off this card.
+DEFER severity=MED — RR-1017 "yes they shouldbe the same" and card "the address" — PLAN-510-v2 §C "Source: the host's bar address (ReportPageHost.tsx:132)." against "[re-read at launch] The page draws address_number + linear_name_full + ", Toronto"" — the address clause is left conditional on a launch re-read, and the plan names a source it has not shown equals the page's A2 composition — Fix: read page_v21 A2 now and name the same producer, or make that read a gate before C1 rather than a launch note.
+DEFER severity=LOW — card "Kept different, each with its owner: ... the cover shadow (task-525)" — PLAN-510-v2 §B "The literal-count pin on 'shadow-report-card' stays at 2 (src/tests/surfaces/report-colours.logic.test.ts:100), because references add no literal" against §D plant "a shadow key on the cover" — if the cover stops carrying its own shadow literal the pin must drop below 2, so either the "stays at 2" acceptance item is wrong or the cover keeps a shadow the plant forbids — Fix: re-grep report-colours.logic.test.ts:100 at C1 and state the expected value in acceptance item 5.
+
+MET — card "No heading on the loading cover, as Small Pages v8 draws it." — PLAN-510-v2 §C item 4 "**No heading.** Small Pages v8 draws none (grounder Q3)." — heading absent and planted in BA17.
+MET — card "no maths in BuildAnimation.tsx (fe.05)" — PLAN-510-v2 §D BA19 "the grown stage height comes from the frame" — height arrives from frameOf, report-no-maths is re-grepped.
+MET — card "every word from content (fe.18)" — PLAN-510-v2 §G "New: build.cover_max "Max build:" ... Kept: "Loading…" (build.loading) and "Not yet evaluated"" — every cover word has a content key, BC2 lists it, BC5 pins it to page-text.
+MET — RR-1019 "a walk is not a close gate" — PLAN-510-v2 §I "Optional: the operator looks on his phone or the simulator. This is not a gate" — the look is not a close condition.
+MET — card "It is parked on this card in a dated note until the operator has looked at renovation mock v5" — PLAN-510-v2 §H "The renovation loader. It is parked as a dated line (item (c))." — renovation loader not built, parked with its data dependencies.
+MET — RR-0757 "Timing, story, list and the bottom-left mark stay" — PLAN-510-v2 §C "0 to 35.30 s: unchanged. Mock 10 and task-499." and "36.87 s ready line; 39.79 s View report: unchanged." — timing, check list and bottom-left mark untouched.
+
+REJECT — RR-1017 — that the cover still differs from the page in the "8 options" heading, the glance pictures and "Not yet estimated" — the pasted card names each difference with its owner (summary card, task-485, task-132), so the split is ruled, not a miss.
+REJECT — RR-0757 — that re-deriving BUILD_STAGE.cover.live and thumb alters the story — the fold timing and sequence are unchanged; only the landing point moves to the 3-across cell the same ruling put there.
+REJECT — F-DAYLIGHT — that the new cellThumb class breaks Daylight — bg-report-sky is a named report-* Daylight key, not an invented colour.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 5
+Rules met: F-CHECKED, F-SUMMARY, F-DAYLIGHT
+
+---
+⏱  59749ms (59.7s)
+📊 Tokens — total: 27616, input: 13560, output: 14056, reasoning: 12603

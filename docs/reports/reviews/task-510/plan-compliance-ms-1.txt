@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:44:28.481Z file_sha256=bf7ba70911b35adbe9d7d7f42aa71cc87f8457532ec41c2361eacd0b9de30742 prompt_sha256=c1637f76632dab3ac8fe54a359ae36627c9d2fc080710b15117146a4ff6fca90
+🔍 Lens review of docs/reports/reviews/task-510/.remake-98466-in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card dated note 2026-12-09 "Starts after task-532 folds." — PLAN-510-v2 §J "Order: launch after task-531 folds. task-531 is BUILT at 9ebb86630 and shares no path with this card." — the plan's only start gate names task-531 and never states task-532 has folded, while §B "OWED (task-532 commit 0b, card :449)" shows 532 is mid-flight, so the card's own start condition is unmet — make task-532's fold the start gate in §J and in trap 4, and re-check R5 at that fold.
+BUG severity=MED — card dated note "mobile/src/lib/buildFrame.ts only if timing moves" — §E "buildFrame.ts (flipOf and the stage height; no timing change)" with §C "Now the stage node itself takes the grown height ... Today the stage has a fixed aspect plus an empty block below it" — the plan moves buildFrame.ts and the stage's own box while no timing moves, a landed Mock 10 geometry no pasted clause names — amend the card's dated note (as the cover amendment was) and show the stage-box change is forced by drawing the cover at page size.
+DEFER severity=MED — card cover contents "the address" — §C "The address: 17/24 medium, muted. ... [re-read at launch] If the bar string differs, the lane stops and asks; it builds no join." — the source of a card-named cover line is left unresolved at plan-lock — read ReportPageHost and page_v21 now and pin one source, the bar string or address_number + linear_name_full + ", Toronto".
+DEFER severity=MED — RR-1017 "yes they shouldbe the same" with card "Kept different, each with its owner: the page's heading ... the cover shadow (task-525)" — §C "The surround: stage colour #efe9df on the loading screen, page colour #f4f1eb on the page (tailwind.config.js:23, :55)" — a fifth operator-visible difference is added to the card's closed kept-different list with no card line and no test — add the surround colour to the card as a kept-different item with its owner, or use the page's colour under the cover.
+DEFER severity=LOW — RR-0534 "the animation's end cover is the approved report's own top with the landing-page icon" — §C "The mark is markXmlOf() (buildFrame.ts:189), the page's own drawing (ReportPageHost.tsx:141)" — the plan takes the page's house mark and never ties it to the ruling's landing-page icon — state which drawing is the landing-page icon and confirm the 54 px mark is that one.
+MET — RR-1017 "yes they shouldbe the same" — §B "BUILD_STAGE_LAYOUT's cover keys become references to the REPORT_PAGE_LAYOUT keys, not copies" — sameness holds by construction and is pinned by BA16/BA17.
+MET — RR-1018 "adds it to this existing card" — §E C0 and §H — built on task-510, no new card, renovation loader parked as a dated note.
+MET — card constraint "no maths in BuildAnimation.tsx (fe.05)" — §C "No maths happens in the binding: FE-05, and report-no-maths scans BuildAnimation.tsx".
+MET — RR-0770 "The checklist on the animation no longer pulls" — §C "the story, the check list and the bottom-left mark are unchanged".
+MET — RR-0771 B Reduce Motion — §C "Reduce Motion: the same keys and placement ... the still list stays below, as landed".
+MET — RR-0545 "the landing page is the MaxBLD Lot Intelligence artifact in Daylight" — §B — cover keys reference the Daylight REPORT_PAGE_LAYOUT, not new styling.
+MET — RR-0785 "two-tone wordmark" — §C "MaxBLD: 24/28 bold, BLD in text-report-wordmark (reportPage.ts:122-123)".
+MET — RR-1019 "a walk is not a close gate" — §I item 7 "Optional: the operator looks on his phone or the simulator. This is not a gate".
+REJECT — RR-0527 "Semi lots get their own loading animation; interior renovation zooms inside by a cut-away" — the change builds no semi-specific animation — not a real issue because RR-0948, pasted verbatim, moves the mock to the renovation loader for users who enter house details and task-510's dated note records the semi answered.
+REJECT — increment objective "What the customer sees: Option 1 pitched roof and Option 2 flat roof" — the cover shows eight options — not a real issue because the pasted card names "the eight options 3 across" on the page this cover mirrors and the words come from page-text, so this card sets no option count of its own.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 5
+Rules met: none
+
+---
+⏱  58985ms (59.0s)
+📊 Tokens — total: 23364, input: 9810, output: 13554, reasoning: 12431
