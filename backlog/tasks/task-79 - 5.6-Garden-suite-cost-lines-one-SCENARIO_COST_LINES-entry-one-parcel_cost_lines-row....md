@@ -7,7 +7,7 @@ status: BUILT
 assignee:
   - '@lane-mcrecords79'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T22:27:00Z'
+updated_date: '2026-12-09T13:51:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -479,6 +479,8 @@ Dated note 2026-12-08 (RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-
 2026-12-08 round 1 outcomes (lane mcrecords79): STATION PASS on the test-only fold commit 4759c8823 (run 4759c8823-20261208-153746), its pass file copied as STATION.pass, the form the close check reads for the test-only skip of review round 2 (08_agents.md:366). TRIAGE.md: out-code-review-p2#5 and out-code-review-p2#6 fixed:4759c8823. The board head wf2/board is still d7895f848, merged in ea5dec242, so no new board merge was made. Owed before the close: the grounder re-issues the four verdict lines whose cited test lines the H4 insert moved down by four (out-code-review-p1#5 :411 -> :415, out-code-review-p2#1 :365 -> :369, out-code-review-p2#2 :382 -> :386, out-code-review-p2#3 :371 -> :375); every verdict unchanged.
 
 2026-12-08 dated note (lane mcrecords79, the close): GROUNDER.md is the re-issue of the separate grounder's round 1 file (Sonnet-Rule-OG79, cites at 4ab87328a; sha256 501be907d229), copied byte for byte over the first issue once by RR-0958 in fd0bca5ea (the first issue stays in history at 4a619a6cd). TRIAGE.md and STATION.pass (4ab87328a): out-code-review-p2#5 and p2#6 fixed in the test-only fold 4759c8823, so review round 2 is skipped (08_agents.md:366). The board head 90559fdb9 was merged in 3192e718a and the station passed on it (~/Buildo-scratch/push-station/pass/3192e718abfb8e4804a4748628af45e2bb41f2fc.pass). Acceptance 8 is left open: this is not a McFrontend build, so no McFrontend queue row applies. DoD 6 (the MB-94 queue row) is left to the orchestrator on the board. Open facts, not passes: (1) the output review was cut by file order (lens-input --max 80000), so no part saw the engine, the migration and the test together; the grounder read the cross-file facts at the head; (2) migration 343 has had no SQL lint on this host (npm run sql:lint exit 127, sqlfluff absent); the three migration validators exit 0 and the first parse is the rehearsal card task-529. No database was used.
+
+Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; a plan finding from PLAN-79 section 8, O1, owed on this card and not written before, not a ruling; prior text kept): the stale lines of this card are superseded as PLAN-79 section 8 O1 reads, verbatim: "the stale lines ("captured by the J10 run"; "House-cost basis STILL OPEN" and "waits Q-5-COST"; "one row per garden type", now two; "closes GS-HC, GS-SC" and "element ids delivered", now the lines behind those tiles, which belong to task-277 and task-135/78) superseded; H and R added; R is the RR-0944 six. Implementation Note (2) "Option 5 and Option 6 are done together: the house and the garden suite of Option 5, the house and the laneway suite of Option 6" is superseded: the Option 6 lines are owed at MB-107 build. Two more stale lines are superseded by RR-0943: the Description line "Estimate: GUESS 0.25 day + J10 already planned" and, in the "Stale in this card" paragraph, "(the capture stays for the cohort only, as the sameness check)". The capture and the sameness check are deferred, and task-207, task-214 and task-215 gain and need nothing from this card."
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
