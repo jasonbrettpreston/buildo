@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:21:45.818Z file_sha256=930199b134e56740a4ac5896072c3ce8f6003570613c09ad73649f25ff282d71 prompt_sha256=095e3f7c8dafc3afa4aa1d48b537543940c8636c0950538c16e675b681dfb809
+🔍 Lens review of docs/reports/reviews/task-535/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — RR-1007 (operator verbatim) "We have a number of things for the handbook - standard forms for the costs, main image, side view, top view, blueprints, bylaw variances. We need to ensure the McFront-end handbook reflects the mock report design." — §3a row 9 "RR-1007 item 1" — the pasted ruling text names handbook items and no tag-ownership assignment, so the item text behind 22 tags (rows 9, 10, 36, 37, 38, 39, 40) cannot be seen — attach the RR-1007 item list to the card before plan-lock.
+DEFER severity=MED — rule "the database is created to service the existing report and details as clairfied in the McFrontend" — §3a row 8 "'NO TASK (no confidence stored, RR-0868 OP-2)' → 'NO TASK (not a gap: removed by RR-1001 item 3)'" — four owed entries leave the gap set on an item whose text is not pasted, and §8 "The B5 mock still draws the Confidence row: mock lane" — quote RR-1001 item 3 in the card or cite the dated note it displaces.
+DEFER severity=LOW — criterion #6 "changes no file of task-531, task-532 or task-534" — §5 "Files of task-531 and task-534: none touched." — task-532 gets a path argument ("the glob src/tests/fixtures/report-page/*.json, which does not reach props/"), task-531 gets only an assertion, so the clause cannot be checked for task-531 — list task-531's files or the globs it stages.
+DEFER severity=NIT — five principles "standardization, observability, scalability, accuracy, understandability; keep it simple; no scope creep" — §3a row 30 "'task-132 (retire: v3 draws no such row)' → 'task-132 (retire: RR-0997, one cost form)'" against §3b row 45 ":2805, :2853, :2877 · o3 B9.6, B9.8, B9.10 · 'task-132 (retire: v3 draws no such row)'" — the same v3 removal will carry two different reasons on one page after this card — align the six o3 retirement reasons or state why they differ.
+DEFER severity=NIT — criterion #4 "Only task values change" — §3b row 45 "Unchanged parts (28):" — the header says 28 while the ids bulleted under it number 26 (the other two are row 26's), so an executor cannot tell whether two unchanged parts are unlisted — relabel to "26 here plus the two of row 26".
+MET — criterion #3 "114 gaps, 106 with a task, 8 NO TASK, 12 task-132 retirements and 20 not a gap, over 146 rows" — §3d "The new line: '114 gaps, 106 with a task, 8 NO TASK, 12 task-132 retirements and 20 not a gap, over 146 rows.'" — the classes reconcile with the current pin (51 NO TASK, 45 retagged out, 5 VIEW-S and G2 in, 23 - 6 + 4 - 1 = 20, 6 + 6 = 12, 117 - 4 + 1 = 114).
+MET — criterion #2 "the NO TASK gap rows are exactly the 8 pinned" — §3a rows 6, 25, 35 and §3b row 45 — the eight rows are VIEW-S on o1 to o5, footer G2, o8 B7 cost.value and lot F8, each naming a ruling or saying owed with its reason.
+MET — criterion #1 "fails on a planted BUILT card" — §4 item 1 "Fail when the status is BUILT, DONE, DROPPED or MERGED, or when the labels include dead." — TG3 reads front matter before the first bracket and has the planted BUILT case.
+MET — criterion #5 "written by report-page-capture.ts on the tree merged with task-97" — §5 "The fold re-runs report-page-capture.ts and report-schema.mjs on the merged tree (Spec 137 §7.4): a fingerprint-only re-capture." — the named writer produces the fingerprint line only, on the merged tree.
+MET — criterion #4 "TG1, TG2, TG4 (63 owed by section) and P1 are unchanged, and report-schema.mjs --check passes" — §4 item 4 and §5 C2 step 2 — those tests stay green and --check (RS-0 to RS-11) is run.
+MET — rule "One plan only" — "PLAN-TAGS-v1." — a single plan governs the card and later planners are told only the deltas in §7.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 0
+Rules met: none
+
+---
+⏱  116452ms (116.5s)
+📊 Tokens — total: 38737, input: 10667, output: 28070, reasoning: 26936
