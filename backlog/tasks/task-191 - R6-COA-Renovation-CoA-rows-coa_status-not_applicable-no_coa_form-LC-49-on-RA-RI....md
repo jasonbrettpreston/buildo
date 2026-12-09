@@ -5,11 +5,11 @@ title: >-
   width, footprint, rear yard, height, main wall), Back capped by the
   floor-space limits, the up part cut first in Back and up; Gut job and the
   basement sizes computed without the new-house size
-status: WAITS
+status: RUNNING
 assignee:
-  - '@lane'
+  - '@lane-mcengine191'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T18:22:00Z'
+updated_date: '2026-12-09T19:45:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -18,6 +18,7 @@ labels:
   - R09
   - LANE-ENGINE
   - comp:FIT
+  - OPT(2026-12-09)
 milestone: m-8
 dependencies:
   - TASK-97
@@ -35,6 +36,17 @@ references:
   - docs/reports/reviews/task-191/seat-integration-1.md
   - docs/reports/reviews/task-191/seat-reality-check-1.md
   - docs/reports/reviews/task-191/seat-regression-1.md
+  - compliance:bylaw-133 docs/specs/01-pipeline/133_bylaw_handbook.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-6c backlog/docs/increments/doc-9 -
+    Increment-6c-requirements.md
+  - compliance:ms-6c backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md
 documentation:
   - backlog/docs/increments/doc-9 - Increment-6c-requirements.md
 priority: high
@@ -578,4 +590,6 @@ who (plan text): lane
 Dated note 2026-12-09 (orchestrator; RR-1022, MORNING-DECISIONS.md:5432, operator, verbatim: "TASK 191 - approved - follow the standardized approach"; reading at :5440, the orchestrator's, grounded by Sonnet-Rule-PLANQ and Sonnet-Rule-P191): the five items put to him (Q1 to Q5, PLAN-138-191-handback.txt:267-271) are approved as recommended. Q4 (Back alone capped by the floor-space limits) moves the approved McProof key's Back on 9 cases (L-A0175, UB-A0175-FIN, N6-13, N6-20, N6-25-pool, N6-30, N6-31, N6-34, N6-34-base) and the Back price. One operator question is pending (O-17): whether a Back under 3 m reads No Back fits (A) or is shown as computed (B, recommended, built as the default); the floor is pending and not built. Prior Description kept as text (M-246).
 
 Dated note 2026-12-09 (orchestrator; RR-1025, operator, verbatim: "1. done 2, a 3, TASK 510 - there is no view report in the final approved mock (or if there is let me see it?)"; item 2 is this card): this note supersedes the RR-1022 note of the same date above on one point only. The operator answered O-17 with A: a Back shallower than 3 m (compute_maxbld_scenarios_plate_min_dimension_m) reads No Back fits, and Back and up then counts only the up part. The floor is built inside the Back revision (switch formula:reno_back_gfa_m2:increment_6b). It moves the Back to 0 on 7 key cases (L-A0175, UB-A0175-FIN, L-A0289, V-A0289-NONE, UB-SHARE, E3, N6-31) and N6-31's Back and up to 0. The rest of the RR-1022 note stands.
+
+2026-12-09 taken on the board at lane launch (lane mcengine191, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine191, branch wf2/mcengine191), RR-0240
 <!-- SECTION:NOTES:END -->
