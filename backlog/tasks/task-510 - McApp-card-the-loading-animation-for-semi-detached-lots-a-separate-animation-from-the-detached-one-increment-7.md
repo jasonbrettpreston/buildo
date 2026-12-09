@@ -6,11 +6,11 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-04T18:24:00Z'
-updated_date: '2026-12-09T17:06:00Z'
+updated_date: '2026-12-09T17:29:00Z'
 labels:
   - McApp
   - LANE-PHONE
-milestone: m-9
+milestone: m-3
 dependencies:
   - TASK-499
   - TASK-512
@@ -22,27 +22,22 @@ ordinal: 3005
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-What it brings, in plain words: the phone's loading animation for a detached lot ends its fold on the report page's own cover card. It is drawn at the page's size and in the page's place, so View report opens on the same top the loading ended on. Operator, verbatim (RR-1017, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5401): "yes they shouldbe the same". RR-1018 (:5409) adds it to this existing card. The design is the approved Small Pages v8 Daylight artifact (RR-0533 :2751; what-we-checked-demo.html:60 "after the fold the cover IS the top of the report"). The cover the animation ends on is the report's own top (RR-0534 :2755). Every page is Daylight (RR-0545).
+What it brings, in plain words: the phone's loading animation for a detached lot ends its fold on the report page's own cover card, as the approved Small Pages v8 and Mock 10 draw it.
+- Operator, verbatim (RR-1017, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5401): "yes. I f you look at the small page mocks they are the same - maybe we are looking at different macks - yes they shouldbe the same". RR-1018 (:5409) adds it to this existing card.
+- The cover is the page's own cover tree, by reference to the page's classes. It is drawn whole, fitted to the stage by one scale, as both mocks do (what-we-checked-demo.html:809-813, :874-877; loading-animation-mock-v10.html:8682-8683, :8769-8772). The stage grows to the room left above the ready line and View report.
+- Under Reduce Motion the stage is the cover plus 24 pt and shows every option (RR-0771 B).
+- Top to bottom: MaxBLD with BLD in the wordmark amber; the 54 px house mark beside the title with the TM; the address (the page's own parts once the report is in, the stored match address before); the eight options 3 across, each with its 56 px picture, Option N, the name, Max build: and the value, Loading… or Not yet evaluated.
+- No heading, as Small Pages v8 draws it. The fold's timing, the story, the check list and the bottom-left mark are unchanged (Mock 10, RR-0757; task-499).
+- Kept different, with owners: the page's heading (task-132), the page glance pictures (task-485), the page word Not yet estimated (task-132), the cover shadow (task-525).
+- The renovation loading animation is parked on this card in a dated note until the operator has looked at renovation mock v5.
 
 type: build
 
-What the cover shows, top to bottom, with the page's own classes (REPORT_PAGE_LAYOUT, referenced, not copied):
-- MaxBLD, with BLD in the wordmark amber;
-- the 54 px house mark beside the 28 px title, The Building Possibilities Report with the TM;
-- the address;
-- the eight options 3 across, each with its 56 px picture, Option N, the name, "Max build:" and the value. Before the report arrives the value reads Loading…; an option with no number reads Not yet evaluated.
+Constraints: existing components, bindings and patterns only (fe.31, fe.46); no maths in BuildAnimation.tsx (fe.05); every word from content and every value from its source (fe.18). Acceptance rests on tests; any phone look is optional (RR-1019).
 
-No heading on the loading cover, as Small Pages v8 draws it. The fold's timing, the story, the check list and the bottom-left mark are unchanged (Mock 10, RR-0757; task-499).
+Lane: phone lane (LANE-PHONE), McFrontend queue, MF-133, milestone m-3.
 
-Kept different, each with its owner: the page's heading "8 options" (the page card that next edits the summary); the page glance pictures (task-485); the page word Not yet estimated (task-132); the cover shadow (task-525).
-
-The renovation loading animation (RR-0948 and the rulings after it) is not built here. It is parked on this card in a dated note until the operator has looked at renovation mock v5.
-
-Constraints: existing components, bindings and patterns only (fe.31, fe.46); no maths in BuildAnimation.tsx (fe.05); every word from content (fe.18). Acceptance rests on tests; any phone look is optional (RR-1019).
-
-Lane: phone lane (LANE-PHONE), McFrontend queue, MF-133.
-
-Files: backlog/tasks/task-510 - McApp-card-the-loading-animation-for-semi-detached-lots-a-separate-animation-from-the-detached-one-increment-7.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-133-1.json, docs/reports/panels/MF-133.json, docs/reports/red-evidence/MF-133/, .cursor/MCFRONTEND-QUEUE.md, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/constants/reportPage.ts, mobile/src/constants/buildAnimation.ts, mobile/src/lib/buildFrame.ts, mobile/src/components/surfaces/ReportBinding.tsx, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/buildFrame.logic.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts
+Files: backlog/tasks/task-510 - McApp-card-the-loading-animation-for-semi-detached-lots-a-separate-animation-from-the-detached-one-increment-7.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-133-1.json, docs/reports/panels/MF-133.json, docs/reports/red-evidence/MF-133/, .cursor/MCFRONTEND-QUEUE.md, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/constants/reportPage.ts, mobile/src/constants/buildAnimation.ts, mobile/src/lib/buildFrame.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/app/(app)/parcel-tool/[parcelId].tsx, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/buildFrame.logic.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/property/buildFrame.property.test.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -62,238 +57,280 @@ Files: backlog/tasks/task-510 - McApp-card-the-loading-animation-for-semi-detach
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-510-v2 (phone lane). Read-only, planned at board head wf2/board 67e4fea07.
+PLAN-510-v3 (phone lane, milestone m-3, increment 1 d). Read-only, planned at board head 67e4fea07.
 
-**What v2 changes from v1:**
-- The grounder's rulings in ~/Buildo-scratch/lanes-20261209/route-planq-510-191.txt are applied. Q1 parks the renovation loader on this card and the plan builds the cover only. Q2 is answered by RR-0948. Q3 drops the heading. Q4 and Q5 are yes.
-- The ids are MF-133 and round-269.
+v3 folds every CONFIRMED finding of plan review round 1 (grounder Sonnet-Rule-P510, ~/Buildo-scratch/lanes-20261209/plan510/GROUNDER-PLAN-r1-handback.txt), by fold key F1 to F14, in the order of RULING 4. RULING 1 (fit plus room budget, measured from the artifacts) and RULING 3 (the address source) are applied as ruled. The plan is written against the inc-1 and ms-1 lists:
+- inc-1: backlog/docs/increments/doc-4 - Increment-1-requirements.md:25, F-CHECKED.
+- ms-1: backlog/milestones/m-3 - increment-1·d-detached-house-+-shared-report-page-.md. :95 is the loading screen up to 35,000 ms. :113-114 are RR-0174 and RR-0176, the full set length. Both hold because no timing moves.
 
-**Board move 63c5f29cf to 67e4fea07:**
-- Only six backlog cards changed (git diff --stat). No file under mobile/, src/ or scripts/ moved, so every code cite in v1 holds unchanged.
-- The task-132 cites (card :941, :944) still read the same. Its new line (RR-1023) touches only the page's "Can you build bigger?" rows, not shared phone paths.
-- task-100 (RUNNING, lane mcdb100) names none of this card's paths on its Files line.
-- task-510's dated notes are still at card :63 and :65.
+The Files line changes, so the full new Description is at the end, item (b).
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
 Known traps
-1: not applicable, no count pin is moved by two commits: BC2's key list (src/tests/surfaces/build-animation-content.logic.test.ts:45-51) moves once in C1, and the literal-count pin at mobile/__tests__/buildFrame.logic.test.ts:129-134 is re-grepped at launch and re-pinned in C1 only if C2 adds a number to buildFrame.ts
+1: not applicable, no count pin is moved by two commits: the typed-number pin (buildFrame.logic.test.ts:136), F23 (:258-262), F28 (:330-336) and BC2 (build-animation-content.logic.test.ts:45-51) are each re-pinned once, in C1, against the planned code, and C2 changes no test
 2: applies, §E: the phone slice mobile/src/generated/surfaces/mobile_parcel_detail.json is written by `node scripts/surfaces/emit-mobile-surfaces.mjs --write`, then `--check`
 3: applies, §E: commit messages carry Task: task-510 and McFrontend-Task MF-133, rulings are named in words, and FE ids follow scripts/analysis/mcbylaws/cite-parse.mjs:31
-4: applies, header and §J: every cite was read at 63c5f29cf, and the move to 67e4fea07 touched backlog cards only; no RUNNING card's Files line (task-97 and task-100 included) names a path this card changes; every cite is re-read at launch
+4: applies, header and §J: every cite was read at 67e4fea07, and no RUNNING card's Files line (task-97 and task-100 included) names a path this card changes; every cite is re-read at launch
 5: not applicable, no page-table key is added, removed or moved: scripts/surfaces/_schema/report-page.json is untouched, so no response fixture, page golden or landing-sample fill moves
 6: not applicable, this card creates no new source file under a chk3 component glob; its only new files are the prereg, the panel and the red-evidence files
-7: applies, §D "Re-grepped at launch": every test the change turns red and every exact-list or count pin on the touched files is listed there and re-grepped at launch
-8: applies, §C: each shown value and flag states its data source and when it holds a value
+7: applies, §D "Pins and readers": every test the change turns red and every exact-list or count pin on the touched files is listed with its re-pin or its unaffected reason
+8: applies, §C: each shown value and each measured size states its source and when it holds a value
 9: not applicable, no golden member moves or is carried over: the stage is drawn by the host outside the props trees (ReportPageHost.tsx:129-133), and content-key additions moved no golden in task-532 (its card :447)
 10: applies, the list of changed paths is written once, in the card's Description (item (b))
 11: not applicable, this card writes no loop round or other tool record; C0 writes the prereg and the panel once
-12: applies, §F: the 375 px, 360 px and tablet layout
+12: applies, §F: the room budget at 667, 812 and 844 pt, the widths 375, 360 and 768, and the BA21 case that drives them
 13: applies, §G: Loading… and Not yet evaluated keep their sources (RR-0578; task-499 F14), and the page's Not yet estimated is task-132's to change (RR-1018)
-14: applies, §H: task-532 §H's loading-cover item is carried here; its other items are on task-525 (the shadow and the box frames), task-132 (the page-table items) and task-485 (the badge and the glance picture); task-531's open items are not cover items
+14: applies, §H: task-532 §H's loading-cover item is carried here; the page heading goes to task-132 (item (d)), the shadow to task-525 and the glance pictures to task-485; task-531's open items are not cover items
 
 ## A. Rule quotes
 
-The rulings are in MORNING-DECISIONS.md:
-- **RR-1017** (:5401): "yes they shouldbe the same". Ruled: the loading screen's last frame and the page cover are the same.
-- **RR-1018** (:5409): what is not in a card is added to an existing card.
-- **RR-0533** (:2751): plan from the approved artifact.
-- **RR-0534** (:2755): the end cover is the report's own top.
-- **RR-0964** (:5086): nothing invented.
-- **RR-0545 and RR-0546** (:2818, :2823): Daylight everywhere.
-- **RR-0757** (:3938): Mock 10 is approved. Timing, story, list and the bottom-left mark stay.
-- **RR-0770** (:4025): the check list is fixed content.
-- **RR-0771 B** (:4031): Reduce Motion shows the still cover and the still list.
-- **RR-0601 to RR-0603** (:3093-3103): sample content is illustrative. Here that covers only the pictures and the alert roll's sample.
-- **RR-0948** (:4984): the semi mock becomes a renovation loader for users who enter the house details.
-- **RR-0929** (:4833): task-510 starts.
-- **RR-1019** (:5414): a walk is not a close gate.
+**RR-1017** (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5401), verbatim:
+- Asked (b): "should the loading screen's last frame be redrawn at the page cover's size so the page opens on what the loading ended on".
+- Answer: "yes. I f you look at the small page mocks they are the same - maybe we are looking at different macks - yes they shouldbe the same".
+- RULING 1 reads it: the cover is drawn as the small page mocks draw it. That is the page's own cover tree, whole, fitted to the stage by one uniform scale. It is never clipped.
 
-The artifacts:
-- **Small Pages v8 demo:** "after the fold the cover IS the top of the report" (~/Buildo-scratch/mcfrontend/small-pages-v8/what-we-checked-demo.html:60). The .rc-cover is drawn at :91-114: padding 24/14/16, radius 24, gap 8, glance 3 across with 56 px pictures, "Max build:" (:287), and no visible heading.
-- **Mock 10:** its v5 cover shrink (loading-animation-mock-v10.html:295-300) is overtaken by RR-1017.
+**Other rulings** (same file):
+- RR-0519 item 4 (:2692): the end cover lists every option with this lot's real size.
+- RR-0668 Q7 (:3422): the still cover.
+- RR-0669 (:3426).
+- RR-0771 B (:4031): Reduce Motion shows the still cover and the still list.
+- RR-0533 (:2751): plan from the approved artifact.
+- RR-0534 (:2755): the end cover is the report's own top.
+- RR-0757 (:3938): Mock 10 approved, including the stage surround and the bottom-left mark.
+- RR-0964 (:5086): nothing invented.
+- RR-1018 (:5409): what is not in this card goes on an existing card.
+- RR-1019 (:5414): no walk gate.
+- RR-0545 (:2818): Daylight everywhere.
+- RR-0948 (:4984): the renovation loader is parked on this card.
 
-Principles: P6 same everywhere (fe.07, Spec 136:52), P4 single source (fe.05, :46), P5 honest display (fe.06, :49).
+**What the artifacts do (measured):**
+- **Small Pages v8** (~/Buildo-scratch/mcfrontend/small-pages-v8/what-we-checked-demo.html):
+- The phone is 390 × 844 (:43). Main padding is 4 above (:52).
+- The stage grows to the room left: `hMax = Math.max(424, pm.clientHeight - 4 - 16 - 64)` (:809), reached by lerp (:810).
+- Cover fit: `fit = Math.min(1, (H - 20) / cover.offsetHeight)` (:874), centred with `translateY(-50%) scale(fit)` (:154, :877).
+- Calm (Reduce Motion): stage = `cover.offsetHeight + 24` (:813). The end area comes first (:236) and the main area scrolls (:238).
+- **Mock 10** (loading-animation-mock-v10.html):
+- The same phone (:37), with a 44 pt status bar (:39).
+- `END_H = 120` (:8672). `hMax = Math.max(424, pslot.clientHeight - 4 - 16 - END_H)` (:8683). Calm stage = cover + 24 (:8682).
+- The same fit (:8769-8772).
+- Neither artifact clips the cover. Neither draws it 1:1 on a short stage.
+
+**Spec 136:** fe.05 (:46), fe.06 (:49), fe.07 (:52), fe.18 (:85), fe.31 (:124), fe.39 (:148), fe.41 (:154), fe.45 (:166), fe.46 (:169), fe.48 (:175), fe.54 (:193), fe.56 (:199), fe.57 (:202). Spec 136 ends at fe.67.
+
+Principles: P6 same everywhere (fe.07), P4 single source (fe.05), P5 honest display (fe.06).
 
 ## B. No new component, binding or pattern
 
-- BuildAnimation.tsx keeps its 12-part COMPONENTS table (:35; fe.31, Spec 136:124) and still draws only View, Text and SvgXml.
-- No library or component kind is added (fe.46, :169). The prereg omits FE-46, which is OWED (task-532 commit 0b, card :449).
-- In reportPage.ts, BUILD_STAGE_LAYOUT's cover keys become references to the REPORT_PAGE_LAYOUT keys, not copies. The keys are: cover, coverWordmark, coverWordmarkTail, coverHead, coverMark, title, titleTm, address, glanceList, glanceItem, glanceLabel, glanceTitle, glanceMax, glanceValueRow, glanceValue. Being the same holds by construction.
-- The literal-count pin on 'shadow-report-card' stays at 2 (src/tests/surfaces/report-colours.logic.test.ts:100), because references add no literal.
-- The placement wrapper is REPORT_PAGE_LAYOUT.column (reportPage.ts:58).
-- Two keys are new inside BUILD_STAGE_LAYOUT:
-- cellThumb: `h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky` (Small Pages .rc-th :95).
-- coverPending: the merge of glanceValue with REPORT_PENDING (:11), written out and pinned equal to cn(glanceValue, REPORT_PENDING).
-- One new content key: build.cover_max "Max build:".
-- **ReportBinding.tsx is still needed for one line.** The stage gets its words only through storyWordsOf, which reads STORY_TEXT_KEYS (ReportBinding.tsx:798-804). No existing key holds "Max build:" (build.max is the alert's "Max Build:", BC3 :54-56). STORY_TEXT_KEYS therefore gains coverMax: 'build.cover_max', and STORY_CONTENT_KEYS and SCREEN_CONTENT_KEYS follow automatically.
-- ReportPageHost.tsx is not changed.
+**COMPONENTS.** BuildAnimation.tsx keeps its 12-part COMPONENTS table (:35; fe.31). The Reduce Motion scroll uses its ScrollView entry, which is already in the table and the REPORT mapping (fe.46 holds). No library is added. useWindowDimensions comes from react-native and useSafeAreaInsets from react-native-safe-area-context; BuildAnimation.tsx already imports both packages (:19-20). The prereg omits FE-46, which is OWED (task-532 commit 0b).
 
-## C. What the operator sees, frame by frame
+**The fifteen cover keys.** BUILD_STAGE_LAYOUT's fifteen cover keys are references (identity, `===`) to REPORT_PAGE_LAYOUT: cover, coverWordmark, coverWordmarkTail, coverHead, coverMark, title, titleTm, address, glanceList, glanceItem, glanceLabel, glanceTitle, glanceMax, glanceValueRow, glanceValue. The literal-count pin on 'shadow-report-card' (report-colours.logic.test.ts:100) stays at 2.
+
+**coverPending (F7)** is built in reportPage.ts by the page's own append: `` `${REPORT_PAGE_LAYOUT.glanceValue} ${REPORT_PENDING}` ``, the template of ReportBinding.tsx:96. It is a reference plus the same append, not a written copy.
+
+**New BUILD_STAGE_LAYOUT keys:**
+- cellThumb `h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky` (Small Pages .rc-th :95);
+- scene `absolute left-0 right-0 top-0`: the base-aspect box for the city, the model, the label, the by-law card and the bottom-left mark;
+- coverLayer `absolute inset-0 items-center`;
+- stillScroll: the Reduce Motion scroll.
+
+**New BUILD_STAGE entries** (buildAnimation.ts): endH 118 and barH 56, each typed with its class derivation (§C). Mock 10 types END_H the same way.
+
+**ReportBinding.tsx** changes in two places:
+- STORY_TEXT_KEYS gains coverMax: 'build.cover_max'. storyWordsOf is the stage's only word path (:798-818), and no existing key reads "Max build:".
+- New pure storyAddressOf(page), beside storyRowsOf (:823). It joins the page's own address section parts in page order (RULING 3).
+
+**ReportPageHost.tsx** (StoryStage at :66 gains `address: string | null`, and texts.address becomes `storyAddressOf(story.page) ?? story.address ?? ''`) and **[parcelId].tsx** (story gains `address: r.address`, the stored match address, not addrParam, at :77) change by one prop each.
+
+## C. Frame by frame
 
 Times are wall clock from the pick (task-499 card :55-87).
 
-**0 to 35.30 s: unchanged.** Mock 10 and task-499.
+**First render, before the first frame (F4).** As today, drawn is null and nothing is drawn. The stage takes its base box from aspectRatio STAGE_ASPECT. The scene box's onLayout sets sizeRef. sizeRef only ever sees the base box, never a grown height. flipOf and thumbScaleOf read the base box and the column width (F4, regression#5).
 
-**35.30 to 35.90 s: the stage grows over the list window, at the landed timing** (stageGrowOf, buildFrame.ts:258).
-- Now the stage node itself takes the grown height, which frameOf returns (buildFrame.ts:283). Today the stage has a fixed aspect plus an empty block below it (BuildAnimation.tsx:153, :225).
-- No maths happens in the binding: FE-05, and report-no-maths scans BuildAnimation.tsx.
+**0 to 35.30 s: unchanged.** The scene layer sits in a base-aspect, top-anchored box. The bottom-left MaxBLD mark is anchored to that box, so it does not slide while the stage grows (regression#1).
 
-**From 35.62 s: the fold, same timing.** The white card rises at the page cover's size and place: 16 pt from the sides, 24 pt under the bar, max width 430. Top to bottom it shows:
+**35.30 to 35.90 s: the stage grows to the room left (F1).**
+- Grown stage = lerp(base, max(base, room), g), where g is stageGrowOf's share (buildFrame.ts:258, timing unchanged).
+- room = window height − top inset − bottom inset − barH 56 − endH 118. Mock 10 computes the same room with its END_H.
+- barH 56 is the bar's min-h-[56px] (reportPage.ts:69).
+- endH 118 is the ready-screen end area: checkEnd pt 10 + ready line 22 + gap 6 + View report 48 + gap 6 + dates 14 + pb 12 (reportPage.ts:96-102). [re-read at launch]
+- The list window shrinks by 186 × (1 − g) as landed. Window size comes from useWindowDimensions and the insets from useSafeAreaInsets. The arithmetic is done in buildFrame (fe.05).
 
-1. **"MaxBLD"**: 24/28 bold, BLD in text-report-wordmark (reportPage.ts:122-123).
- - Source: content build.wordmark (mobile_parcel_detail.content.json:23).
- - The stage's own bottom-left mark keeps report-amber.
-2. **The 54 px house mark and the 28/34 title with ™, wrapping beside it.**
- - The mark is markXmlOf() (buildFrame.ts:189), the page's own drawing (ReportPageHost.tsx:141).
- - The title is build.report_name, which BC5 pins equal to page-text page.title (:66). The ™ is build.tm.
-3. **The address**: 17/24 medium, muted.
- - Source: the host's bar address (ReportPageHost.tsx:132).
- - [re-read at launch] The page draws address_number + linear_name_full + ", Toronto" (page_v21 props view, parts A2 to A2.3). If the bar string differs, the lane stops and asks; it builds no join.
-4. **No heading.** Small Pages v8 draws none (grounder Q3).
-5. **The glance, 3 across: eight items**, each with:
- - the 56 px picture (illustrative thumbXmls, as landed);
- - "Option N" at 13/16 amber ink;
- - the name at 12/16, two lines, min-h-32. Both label and name come from build.option.*, which BC5 pins equal to page-text;
- - "Max build:" at 13/17 soft (build.cover_max, pinned equal to page-text summary.max);
- - the value and unit at 14/18 bold.
- - Value source: the page's summary item.value and item.unit parts (storyRowsOf, ReportBinding.tsx:823). That is the option's stored headline size (fe.39, Spec 136:148). It holds a value once the report read has answered and the option is priced.
- - While the page is not in: "Loading…". For a pending option: "Not yet evaluated". Both are in coverPending (coverCellsOf, buildFrame.ts:100).
+**From 35.62 s: the fold, at the landed timing.** The cover is the page-class tree, laid out at the page column width (REPORT_PAGE_LAYOUT.column: 343 at 375, at most 398 inside the 430 column) and measured by onLayout (cover height).
+- frameOf returns `fit = min(1, (stageH − 20) / coverH)` and the offset that centres the scaled card in the stage. These are the mocks' :874 and :8769.
+- Top to bottom the cover shows:
+1. MaxBLD (coverWordmark, with BLD in report-wordmark);
+2. the 54 pt mark beside the 28 pt title with ™;
+3. the address;
+4. the 3-across glance of eight items. Each item has a 56 pt picture, Option N, the name in two lines, "Max build:", and the value and unit (or Loading… / Not yet evaluated in coverPending).
+- No heading.
+- The seven pictures are dealt. The live model flies to Option 8's picture (F5). In points from the stage top, the target is the scaled position of:
+- x = cover right edge − 14 − itemW/2, where itemW = (columnW − 28) × 0.315;
+- y = coverH − 16 − 147 + 28, because row 3 is the last row and an item is 56 + 16 + 32 + 17 + 18 + 4 × 2 = 147 high.
+- The live model's end scale is the thumb's drawn width × fit over the base stage width.
+- thumbScale = min(itemW / ISO_VB[2], 56 / ISO_VB[3]) × fit. This keeps the 56 pt cap and drops THUMB_ASPECT from the cell. THUMB_ASPECT's export is removed if a re-grep finds no other reader.
 
-**The deal and the flip, same timing.**
-- The seven pictures are dealt. The live model shrinks into Option 8's picture, which sits at the right of row 3 (justify-between).
-- BUILD_STAGE.cover.live (buildAnimation.ts:260, today x .75 y .8 scale .4) is re-derived from the page classes at PHONE_VIEW 358 (buildScene.ts:350). It is held in points from the stage top (a flipOf change, buildFrame.ts:253), so the growing stage does not move the target.
-- thumb {pad, share, inset} (:263) is re-derived for the 16+14 insets, 31.5 % share, no inset, capped by the 56 pt height. [re-read at launch: ISO_VB's aspect]
+**Data, and when each value holds:**
+- Wordmark, title, ™ and the option labels and names come from content. BC5 pins them equal to page-text, so they hold from mount.
+- "Max build:" is build.cover_max, pinned equal to page-text summary.max. It holds from mount.
+- Value and unit are the page's summary item.value and item.unit (storyRowsOf). These are the option's stored headline size (fe.39). They hold once the report read has answered and the option is priced. Before that the line reads Loading… (build.loading); for a pending option it reads Not yet evaluated (build.not_evaluated).
+- Address (RULING 3):
+- once the page view is in: the page's own address parts (address_number, sep, linear_name_full, city; report-page.json A2 to A2.3), joined as the page draws them;
+- before that: the stored match address r.address. The typed route param is a user_input source, so it is not used;
+- when empty: no node.
+- Pictures: illustrative thumbXmls (RR-0601 to RR-0603).
+- Mark: markXmlOf, the drawing the page also uses (ReportPageHost.tsx:143).
+
+**Room budget and fit (F8).** Cover heights are arithmetic from the classes. At 375 wide: head 102 if the title takes three lines in 251 pt, 68 if two, so the cover is about 683 (or 649). The grown stage is max(base, room). Base = width × 440 / 358 (461 at 375, 479 at 390). Insets are top 20/44/47 and bottom 0/34/34.
+- 667 pt (375 wide): room 473 → stage 473 → fit (473 − 20) / 683 ≈ 0.66 (0.70 at 649).
+- 812 pt (375 wide): room 560 → stage 560 → fit ≈ 0.79 (0.83).
+- 844 pt (390 wide): room 589 → stage 589 → fit ≈ 0.83 (0.88).
+- Tablet 768 × 1024: base 944 → fit 1. The whole cover shows at full size, centred in the 430 column.
+- All of these are UNVERIFIED arithmetic, pinned by BA21 and the property test. Under this budget the ready line and View report stay on screen, and the cover is always whole.
 
 **36.87 s ready line; 39.79 s View report: unchanged.**
 
-**Reduce Motion:** the same keys and placement. The stage stays at its base height and the still list stays below, as landed (RR-0771 B).
+**Reduce Motion (F2).** The stage height is cover height + 24. buildFrame gives stillStageH(coverH) with the typed 24, as Small Pages :813 and Mock 10 :8682 do. The cover is drawn whole at fit 1 with all eight cells and values, and the still list sits below it. Both are inside the stillScroll ScrollView, whose max height is the room, so the end area stays in view under it. Before the cover's first layout, the still stage shows its base box for one layout pass.
 
-**After View report**, the page opens on the same top. These differences remain, each with its owner:
-- The page shows the "8 options" heading and the loading cover does not. Owner: the page card that next edits the summary section. The page keeps it today under fe.41 (Spec 136:154); B5 draws it and Small Pages v8 does not.
-- The page glance has no pictures until task-485.
-- The page reads "Not yet estimated" until task-132 (RR-1018 note).
-- The surround: stage colour #efe9df on the loading screen, page colour #f4f1eb on the page (tailwind.config.js:23, :55).
-- The page shows the cover's lower part. The loading frame clips it at the end area (RR-1017 b, grounder Q4).
+**At View report.** The page opens on the same cover tree at fit 1 at the column top. The loading frame shows the same tree, scaled to fit, centred in the stage, as the approved mocks do (RULING 1). Kept differences, each with its basis:
+- the page's "8 options" heading: task-132 (item (d));
+- the page glance's missing pictures: task-485;
+- the page word "Not yet estimated": task-132 (RR-1018);
+- the stage surround (report-stage #efe9df against the page's #f4f1eb, tailwind.config.js:55, :23): the approved artifacts' look (RR-0757, RR-0533). No card is owed.
 
-## D. Tests first (C1 red; current values in brackets)
+There is no clip (F3).
 
-**mobile/__tests__/buildAnimation.behaviour.test.tsx**
+## D. Tests first
 
-BA16: each loading-cover node's className equals its page key. Red today:
-- card [absolute inset-0 … pt-[12px], reportPage.ts:327, against :121]
-- wordmark [13/18 against 24/28]
-- tail [text-report-amber against text-report-wordmark]
-- mark [h-[18px] w-[18px] against mt-[8px] h-[54px] w-[54px]]
-- title [16/20 against 28/34]
-- address [13/18 against 17/24 medium]
-- list [gap-y-[6px] against gap-y-[12px]]
-- item [w-[48.5%] bordered p-6 against w-[31.5%] gap-[2px]]
+**C1 red, current values in brackets.**
 
-BA17: the wrapper is REPORT_PAGE_LAYOUT.column. Node order: wordmark, head (mark before title, ™ nested), address, list, with no heading node. Each item is thumb, label, title (numberOfLines 2), max, value row.
+buildAnimation.behaviour.test.tsx:
+- **BA16 (F7):** all fifteen keys are asserted by identity: `expect(BUILD_STAGE_LAYOUT.x).toBe(REPORT_PAGE_LAYOUT.y)` for each pair. Red today, for example: cover ['absolute inset-0 … pt-[12px]', reportPage.ts:327], cells [gap-y-[6px]], cell [w-[48.5%]], mark [h-[18px]].
+- **BA16b:** coverPending equals the className the page draws on a pending glance value. Read from reportProps on the page_not_evaluated view.
+- **BA17:** node order is wordmark, head (mark, then the title with ™ nested), address, list, with no heading node. Each item holds thumb, label, title (numberOfLines 2), max, value row.
+- **BA18:** "Max build:" sits on its own line. Loading… and Not yet evaluated carry coverPending.
+- **BA19 (F4):** the scene box keeps aspectRatio and top 0 while the stage grows. The bottom-left mark's parent is the scene box. sizeRef.h equals the base height after growth.
+- **BA20 (F2):** under Reduce Motion the still stage height is the cover's laid-out height + 24, and all eight build-cell with their values and the still list render. The current STILL_FRAME, with stageExtra 0, fails it.
+- **BA21 (F11):** onLayout and useWindowDimensions are driven at 375 × 812, 360 × 780 and 768 × 1024, with cover heights 683 and 649. The test reads the cover scale (≤ 1, and 1 at 768), cover height × fit ≤ stage − 20, the flip target inside the stage, thumbScale, and the ready-room check (stage + endH + barH + insets ≤ window).
+- **BA22 (F6):** the cover address equals the page's address text for the same view. The match address is used before the page; an empty address draws no node.
+- **Plants that must fail:** a clip (fit fixed at 1 on a 560 stage); the old 2-across cell; a written-out coverPending; a heading node; the mark under a grown layer; the route param used as the address.
 
-BA18: "Max build:" sits on its own line. The pending and loading texts carry coverPending.
+buildFrame.logic.test.ts:
+- F29: the flip target and the thumb scale equal their derivation at 375, 360 and 768.
+- F30: grown stage = max(base, room); stillStageH = cover + 24.
+- Re-pinned in C1:
+- F23: flipOf at :258-260 (the new signature takes the target in points) and stageGrowOf at :262 (returns stageH in place of stageExtra; today `{ share: 1, listH: 0, listOpacity: 0, stageExtra: 186 }`).
+- F28 (:330-336): to the capped derivation.
+- The typed-number pin at :136, today `[0.5, 0.7, 0.5, 0.35, 0.7]`: flipOf's first 0.5 leaves. The new list is written in C1 from the planned code.
 
-BA19: the grown stage height comes from the frame.
-
-Plants that must fail: the 2-across cell, the 16 px title, the amber tail, a shadow key on the cover, the cover outside the column, and a heading node on the cover.
-
-Kept green: BA2 and BA2b eight cells (:92, :108), the BA7 xml regex (:151), BA14 (:217-221).
-
-**mobile/__tests__/buildFrame.logic.test.ts**
-- F29: the live target and thumb constants equal their derivation.
-- F30: the grown height is the base plus listWin.height (186).
-- F23 (:255-265) is re-pinned only if stageGrowOf's return shape changes. Today it is `{ share: 1, listH: 0, listOpacity: 0, stageExtra: 186 }`.
-- F28 (:330-336) stays as it is.
-
-**src/tests/surfaces/build-animation-content.logic.test.ts**
+build-animation-content.logic.test.ts:
 - BC2 (:45-51) gains build.cover_max.
-- BC5 (:62-66) gains build.cover_max === pageText('summary.max'), which is "Max build:" today.
-- BC3 is unchanged.
+- BC5 gains build.cover_max === pageText('summary.max'), which is "Max build:" today.
 
-**Re-grepped at launch**
-- report-colours.logic.test.ts:100 (2)
-- surface-conformance.logic.test.ts:901, :950-951
-- report-no-maths over BuildAnimation.tsx
-- reportPage.behaviour.test.tsx:172 (it follows STORY_CONTENT_KEYS)
-- reportChecked.behaviour.test.tsx:512-534
-- STILL_FRAME (buildFrame.logic.test.ts:182-184)
+src/tests/property/buildFrame.property.test.ts (F11), for random width 320-1024, window height 600-1400 and cover height 400-900:
+- fit is in (0, 1];
+- when fit < 1, coverH × fit ≤ stageH − 20;
+- grown stage ≥ base;
+- the flip target lies inside the stage;
+- stillStageH = coverH + 24.
 
-**Red evidence:** docs/reports/red-evidence/MF-133/c1-phone-red.txt and c1-root-red.txt.
+**Pins and readers re-grepped at launch, unaffected unless noted:**
+- BA7 keeps exactly five xml sites (:151-153).
+- BA2, BA2b and BA14 keep the build-cover, build-cell and build-cover-mark testIDs.
+- report-colours.logic.test.ts:100 stays 2.
+- surface-conformance.logic.test.ts:901, :950-951.
+- report-no-maths over BuildAnimation.tsx.
+- reportPage.behaviour.test.tsx:47 and :172 (the slice keys follow STORY_CONTENT_KEYS, ReportBinding.tsx:843).
+- reportChecked.behaviour.test.tsx:56 and :512-534.
+- reportScreen.mount.behaviour.test.tsx:56.
+- buildScene.logic.test.ts:214.
+- reportScreens.golden.test.ts:537 and :545.
+- STILL_FRAME's F15 fields (buildFrame.logic.test.ts:182-184).
 
-**C2 self-check, each PASS or FAIL:**
-1. COMPONENTS, bindings.json and SurfaceRenderer.tsx are unchanged.
-2. The props/ diff is empty, and `npx tsx scripts/surfaces/report-page-capture.ts --check` passes.
-3. The report-colours pin is still 2.
-4. There is no maths in BuildAnimation.tsx.
-5. mobile-typecheck and mobile-tests are green (.husky/pre-push-checks.sh:12-13).
+**Red commands (F14):**
+- `npm --prefix mobile run test:ci -- --coverage=false __tests__/buildAnimation.behaviour.test.tsx __tests__/buildFrame.logic.test.ts` → docs/reports/red-evidence/MF-133/c1-phone-red.txt
+- `npx vitest run src/tests/surfaces/build-animation-content.logic.test.ts src/tests/property/buildFrame.property.test.ts` → c1-root-red.txt
+
+**C2 self-check (F14), each PASS or FAIL against the artifact and RR-1017:**
+1. A pending option reads Not yet evaluated in the page's pending look.
+2. Loading… shows while the page is out.
+3. The Reduce Motion still cover is whole, with eight cells.
+4. An empty address draws no node; the page address is used once in.
+5. At 360 pt the names hold two lines and nothing overflows.
+6. At 768 pt the fit is 1.
+7. At 667 pt View report is on screen.
+8. No maths in the binding; COMPONENTS and bindings.json are unchanged.
+9. No props golden moves.
+10. mobile-typecheck and mobile-tests are green.
 
 ## E. Commits and generated files
 
-- **C0**, alone with the card: prereg-MF-133-1.json (round 269) and docs/reports/panels/MF-133.json. The rules listed are FE-05, FE-06, FE-07, FE-18 and FE-31, each RULED [re-read at launch], with no FE-46.
-- **C1 red**: the three test files and the red evidence.
-- **C2 green**:
-- BuildAnimation.tsx;
-- reportPage.ts (the BUILD_STAGE_LAYOUT block only);
-- buildAnimation.ts (BUILD_STAGE.cover);
-- buildFrame.ts (flipOf and the stage height; no timing change);
-- ReportBinding.tsx (one STORY_TEXT_KEYS entry);
-- the content json;
-- the slice, by emit-mobile-surfaces `--write` then `--check`.
-- **The 127 registry**: `--check` is run once.
-- **Not run and not moved**: seed-report-v2, report-presentation.json, web_landing.sample.json, and all page and props goldens.
-- **After C2**: station, output review in one part, grounder, close. Never push.
+- **C0**, alone with the card: prereg-MF-133-1.json (round 269; rules FE-05, FE-06, FE-07, FE-18, FE-31, each RULED [re-read at launch]) and docs/reports/panels/MF-133.json.
+- **C1:** the four test files and the red evidence.
+- **C2:**
+- BuildAnimation.tsx, reportPage.ts (the BUILD_STAGE_LAYOUT block only), buildAnimation.ts, buildFrame.ts, ReportBinding.tsx, ReportPageHost.tsx, [parcelId].tsx;
+- the content json; the slice by emit-mobile-surfaces --write then --check;
+- then `npx tsx scripts/surfaces/report-page-capture.ts --check`;
+- then `node scripts/violations/generate-surface-registry.mjs --check`, run after task-531 folds, because 531's branch rewrites the 127 registry files.
+- **Not moved:** seed-report-v2, report-presentation.json, web_landing.sample.json, every page and props golden.
+- **After C2:** station, output review, grounder, close. Never push.
+
+**Round:** no new round. v3 is this round's fold (RULING 4; the task-532 precedent). The orchestrator runs the inc-1 and ms-1 compliance lenses after the re-milestone (RULING 2). The grounder re-grounds as GROUNDER-PLAN-2 at the new Plan hash.
+
+**fps:** task-499's step M (30 frames a second on his iPhone, owed by the operator, Spec 90:110) is measured with this frame when he runs it. It is not a gate. No xml site is added.
 
 ## F. Layout
 
-- **375 pt:**
-- The stage is full width (the host Box has no padding, ReportPageHost.tsx:126; stage w-full, reportPage.ts:299). That is about 461 pt at its base and about 647 pt grown.
-- The cover is 343 pt wide at x 16, top 24, with an inner width of 315.
-- The title wraps beside the mark in about 251 pt. Each glance item is about 99 pt wide, with a 99×56 picture.
-- Estimated cover height is about 640 pt without the heading (UNVERIFIED, arithmetic from the classes). The tail of row 3 sits below the grown stage edge. The Option 8 picture stays inside.
-- **360 pt:** the same, about 15 pt narrower.
-- **Tablet:** centred at a 430 pt max by the column class. The stage is about 944 pt tall at 768 wide, so the whole cover shows.
-- **Optional device look, not a gate:** the stage colour around the cover, the first frame before onLayout, the clipped Reduce Motion cover, the picture scale at 56, and the room left for the ready line and View report.
+- **375 × 812:** column 343, inner 315, glance item 99, picture 99 × 56, title beside the mark in 251. Stage 560, fit about 0.79. End area and bar in view.
+- **375 × 667:** stage 473, fit about 0.66.
+- **360 × 780:** inner 300, item about 94. Names take two lines over min-h-32. Fit is about 0.75 (arithmetic).
+- **390 × 844:** stage 589, fit about 0.83.
+- **Tablet 768 × 1024:** the column is centred at 430, fit 1.
+- All pinned by BA21 and the property test. A device look is optional.
 
 ## G. Words
 
 - New: build.cover_max "Max build:" (Small Pages :287 and page-text summary.max).
-- Kept: "Loading…" (build.loading) and "Not yet evaluated" (build.not_evaluated; RR-0578 :2985).
-- The alert's "Max Build:" is unchanged.
+- Kept: Loading… and Not yet evaluated (RR-0578).
+- The alert's "Max Build:" is unchanged (BC3).
 
 ## H. Not built here
 
-- **The renovation loader.** It is parked as a dated line (item (c)). It waits on his look at mock v5 (REPORT-v5.md §7, ten items) and on its data: task-191 (renovation sizes, RR-0955) and task-97 (the house-details trigger). It becomes its own card when the mock is approved and sized. The analog, task-499, needed five review parts (card :665), which is over Spec 137 §7.1's bound.
-- **The semi animation.** Answered by RR-0948; nothing is built.
-- **The heading on the loading cover.** Not drawn (Small Pages v8). The page's heading is the page card's difference.
-- **The cover shadow**: task-525. A yes there reaches both covers through the shared key.
-- **The page glance pictures**: task-485.
-- **The page's "Not yet evaluated"**: task-132.
-- **The stage colour under the cover**: Mock 10's look.
-- **Reduce Motion stage growth**: not built.
+- **The renovation loader:** parked by the dated line on this card (v2 item (c)).
+- **The heading:** not drawn. The page's heading goes to task-132 (item (d)).
+- **The shadow:** task-525. Its Files line is not written yet, so the shared paths are UNVERIFIED.
+- **The page glance pictures:** task-485.
+- **The page word "Not yet evaluated":** task-132.
+- **The stage surround:** the approved look, no card.
 
-## I. Acceptance
+## I. Acceptance (the close rests on tests, RR-1019)
 
-The close rests on tests (RR-1019).
-1. Every loading-cover class equals its page key by reference (BA16, BA17). There is no heading node. The plants fail.
-2. The cover is placed in the page column (BA17). The stage grows from frameOf (BA19, F30).
-3. The flip target and the thumb constants equal their derivation (F29, F28).
-4. "Max build:" equals page-text (BC5). BC2 lists the new key.
-5. No new component, binding or golden. The report-colours pin stays 2. No maths in the binding.
-6. Red first, then green. mobile-typecheck and mobile-tests pass. Station PASS.
-7. Optional: the operator looks on his phone or the simulator. This is not a gate; with no look, the card closes on 1 to 6.
+1. All fifteen keys equal the page's by identity, and coverPending equals the page's pending class (BA16, BA16b).
+2. Every cover is whole, by the fit, at 667, 812 and 844 and on tablet; View report stays in view (BA21, property test).
+3. The Reduce Motion still cover is whole, with all eight cells (BA20).
+4. The scene box and the bottom-left mark hold still while the stage grows (BA19).
+5. The address equals the page's; the match address is used before; no node when empty (BA22).
+6. The flip target and the thumb scale are derived (F29). F23, F28 and :136 are re-pinned in C1.
+7. "Max build:" equals page-text (BC5). No new component, binding or golden. No maths in the binding.
+8. Red first, then green; station PASS.
+9. Optional, not a gate: his look on the phone.
 
-## J. Queue, collisions, order, size
+## J. Order, collisions, size
 
-- **Queue:** MF-133 and round-269 are claimed by the orchestrator by mkdir. The queue row is written by the orchestrator on the board at launch (RR-0690 decision 4).
-- **Order:** launch after task-531 folds. task-531 is BUILT at 9ebb86630 and shares no path with this card. task-97 and task-100 are RUNNING with no shared path; rule R5 is re-checked at fold time.
-- **Shared files:**
-- task-485 (LATER) shares reportPage.ts and ReportBinding.tsx.
-- task-132 (LATER) shares ReportBinding.tsx. Its card :941-949 may also move build.option.houseplex_4.title in the content json and slice, which would turn BC5 red.
-- task-525 and task-317 (LATER) share reportPage.ts and ReportBinding.tsx.
-- This card folds first. Each of them re-reads after the fold, and the second to fold merges by Spec 137 §7.4 (137:218).
-- UNVERIFIED: whether the slice is among the fold's regenerated outputs.
-- **Size:** the measured analog is task-499 commit L (754b094da), a stage-geometry change: 10 paths, 247 insertions, 41,222 characters. This card is estimated at 35,000 to 60,000 characters, one review part. Time is a guess: half a lane day plus one review round.
+**Order:** launch after task-531 folds, the re-milestone to m-3, the inc-1 and ms-1 lenses, and GROUNDER-PLAN-2. task-97 and task-100 are RUNNING with no shared path; rule R5 is re-checked at fold.
+
+**Overlaps (F10):**
+- **task-317 (LATER):** its Files line names ReportPageHost.tsx, [parcelId].tsx, reportPage.ts, ReportBinding.tsx, the content json and the slice. The slice is a generated-file conflict: the second to fold re-runs `node scripts/surfaces/emit-mobile-surfaces.mjs --write`, then `--check`, after the merge (§7.4, 137:218).
+- **task-485 (LATER):** reportPage.ts, ReportBinding.tsx, ReportPageHost.tsx (v2 dated note (d)).
+- **task-132 (LATER):** ReportBinding.tsx. Its card :941-949 may also move the content json, the slice and BC5.
+- **task-525:** no Files line yet; UNVERIFIED.
+- This card folds first. The others re-read after it.
+
+**Size:**
+- Measured analogs: task-532 C2 code (mobile/src and the content) is 51,315 characters, and its C1 tests are 29,718. task-499 F is 123,314 across 15 files.
+- Estimate: 70,000 to 110,000 characters, so two review parts of at most 80,000 each (§7.1).
+- Time: GUESS, one lane day plus one review round.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -308,4 +345,6 @@ Dated note 2026-12-09 (orchestrator; RR-0948, operator, verbatim: "I want to cha
 - Its data waits on task-191 (renovation size per option, RR-0955 :5025) and on task-97 (the entered house details that trigger it).
 - When the mock is approved and sized, it becomes its own phone card. Its analog, task-499, took five review parts, which is over Spec 137 section 7.1's two-part bound (RR-0688 item 3; RR-0694).
 - The semi-only animation (RR-0579, RR-0527) is answered by RR-0948: users who enter house details get the renovation loader, and others keep today's loading screen. Nothing is built for it.
+
+Dated note 2026-12-09 (orchestrator; grounder Sonnet-Rule-P510 ruling 2 and fold F12, ~/Buildo-scratch/lanes-20261209/plan510/GROUNDER-PLAN-r1-handback.txt; M-246, prior value kept here): milestone moved from m-9 (increment 7, semi and renovation) to m-3, the milestone task-531, task-532 and task-499 carry, because this card now builds the detached loading cover (RR-1017, RR-1018) and the tools attach rule lists by milestone. Fold F13 of the same ruling: the list of changed paths is the Files line of the Description; the narrower Paths wording of the dated note of 2026-12-09 above (buildFrame.ts only if timing moves) is superseded by it.
 <!-- SECTION:NOTES:END -->
