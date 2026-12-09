@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords526'
 created_date: '2026-12-08T17:12:00Z'
-updated_date: '2026-12-09T01:27:00Z'
+updated_date: '2026-12-09T02:40:00Z'
 labels:
   - COST
   - LANE-RECORDS
@@ -119,3 +119,9 @@ Generated outputs of Part S (each --write is followed by its --check):
 
 2026-12-09 review round 1 fixes (lane mcrecords526; grounder Sonnet-Rule-OG526, GROUNDER sha256 1dbdd13ed484, 4 CONFIRMED, 7 REJECTED), each by the grounder's fix line: p1#1 and p2#3 (one edit) the Lock cell of the new Spec 69a row names OWED task-277 (ST.C1, cost at open) and keeps that the WAITS Lock of P9 at :698 is answered by the ruling; p1#2 the P9 cite reads doc-16 :40 (not :38) in Spec 88 :127 and Spec 69a :699; correction of the S2 note above: doc-16 section 7 point 3 is now :142, not :141 (the S2 insert added two lines above it); p2#1 the new Spec 69a row marks waiting item (2) of the 2026-11-20 ST-5 row at :697 SUPERSEDED by RR-0934, quoting it, the old text left in place. Cites re-read at the head after the edit: doc-16 :40 is the P9 row, :142 point 3; Spec 69a :697 holds item (2), :698 the P1 to P12 note, :699 the new row; Spec 88 :98, :119 the 2026-11-09 notes, :127 the new note. Both handbook --check green with no move (Specs 136 and 133 unchanged by the fix); the system map unchanged in memory. The round 1 grounder file is kept outside the lane folder (round 2 re-makes the review files under the same names; the task-519 and task-527 form).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 4 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcrecords526/GROUNDER-r1.md (round 1 as issued by Sonnet-Rule-OG526 on the outputs of 8d747b46e, sha256 1dbdd13ed484, saved once by save-report and moved out before any commit, never committed in the lane folder); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcrecords526/TRIAGE-r1.md (fix 9ca06f2ff, STATION PASS on 9ca06f2ff at the third run; two earlier runs on the same head FAILED with 3 worker timeouts in src/tests/backlog/backlog-lane.logic.test.ts, all reported tests passing, kept as station-run1-9ca06f2ff.fail and station-run2-9ca06f2ff.fail)
+<!-- SECTION:FINAL_SUMMARY:END -->
