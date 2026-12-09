@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone532'
 created_date: '2026-12-09T01:40:00Z'
-updated_date: '2026-12-09T15:12:00Z'
+updated_date: '2026-12-09T15:17:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -436,4 +436,6 @@ Dated note 2026-12-09 (board record by the orchestrator): PLAN-532-v2 placed as 
 Dated note 2026-12-09 (board record by the orchestrator): PLAN-532-v3 and the amended acceptance criteria 1, 2 and 5 placed as the planner handed them back (read at board head 8292d27de; saved at ~/Buildo-scratch/lanes-20261209/plan532/PLAN-532-v3.txt, hand-back PLAN-532-v3-handback.txt). They fold F1 to F15 of plan review round 1 as ruled by the separate grounder Sonnet-Rule-P532 (~/Buildo-scratch/lanes-20261209/plan532/GROUNDER-PLAN-r1.txt), and carry RR-1009 (operator, verbatim: "can we get these right") and RR-1010 (operator, verbatim: "yes just like the mocks"): the cover house mark as the mock draws it; the loading cover is a separate phone card, not this one. The Description and the list of changed paths are unchanged. The plan's section H open items run on the grounder's recommended defaults until the operator answers.
 
 2026-12-09 taken on the board at lane launch (lane mcphone532, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone532, branch wf2/mcphone532), RR-0240
+
+2026-12-09 lane mcphone532 commit 0: prereg-MF-131-1.json (round 266, claimed in ~/Buildo-scratch/ids/round-266 by mkdir; CoA totals copied by script from prereg-MF-126-1.json, round 264, the newest prereg on this tip) and docs/reports/panels/MF-131.json, committed alone with the card before any frontend path moves; the launch context file docs/reports/reviews/task-532/context-r2.md is committed with it.
 <!-- SECTION:NOTES:END -->
