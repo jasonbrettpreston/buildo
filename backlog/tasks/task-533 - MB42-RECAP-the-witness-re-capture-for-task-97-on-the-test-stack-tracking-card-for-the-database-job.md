@@ -7,6 +7,7 @@ status: RUNNING
 assignee:
   - '@orchestrator'
 created_date: '2026-12-09T02:30:00Z'
+updated_date: '2026-12-09T02:53:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -57,3 +58,13 @@ Rulings: RR-0709 (no dev write), RR-0779 items 2 to 4 as forms (self-restore on 
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-08 (orchestrator). Step 1 done: the lane's staged build commit is pinned, ~/Buildo-scratch/lanes-20261209/mcengine97/C-staged.patch, sha256 930286cfc97aa36acf244d69524ba16954fa26a70d181578b98d09fe266f86c4, 144 files, base 6dd806cd0. Step 2 done: builder lane mcdb533 built the job folder, ~/Buildo-scratch/dbjobs/MB42-RECAP/REPORT.md STATUS: DONE (sha256 94432d81b05b1b93817149b4afb0f58a1e32def145178549842196d608b501d2), dry checks only, no database.
+
+Dated note 2026-12-08 (orchestrator; route ruling by grounder Sonnet-Rule-R533A, ~/Buildo-scratch/dbjobs/MB42-RECAP/route-r533a.txt.last, sha256 39c8ad0dec7514b8be04ea662ca798a28c5efce541a4f9041d2cc7063919511d, saved from its hand-back, not edited). Second plan gap found by the builder: task-188 (da969d998, MB-120) added eight CoA catalogue rows, 24 stored keys a lot, and was never captured (its card said no witness recapture was owed, which was right for the witness; no gate reads the stored rows), so the committed golden still describes the MB119 post state (804,899 rows, 419 keys a lot); task-97's own patch adds no key (443 before and after). Ruled: the capture starts from MB119-RECAP's post rows with KEYS_FROM=mb119 and records both changes in one capture (task-97's compute and seed patch; task-188's 46,104 rows), both task ids named in explained-diffs.json, recapture.json and the lane's commit message; precedents RR-0779 item 1 (MB118 folded four earlier cards) and MB119 (task-130's rows). The default KEYS_FROM=pin is not used: its start state was never written by any job. The test stack's last recorded state is neither (624,325 rows, MB119-GO2's rehearsal), so the MB119 post rows are put back first by MB119-GO2's p0 with SRC=post, test stack only, as a separate recorded step right before the start, after a clean read-only preflight; p0 with SRC=post has never run live. Both p0 and the start wait for the operator's start-time word; the ask names both and the task-188 fold-in. A later MB119-GO2 rehearsal that runs p0 keeps its old saved copy, not the 851,003-row state: note for task-530's rehearsal.
+
+Dated note 2026-12-08 (orchestrator). Step 3: the re-run-safety seat Sonnet-Seat-IDEM533 read the pinned blocks, ~/Buildo-scratch/dbjobs/MB42-RECAP/IDEMPOTENCY-LENS.md (sha256 4b3284d5a6ed67ccca828266e976938b927874f9b579585c432a97e85912529c, saved from its hand-back, not edited): no CRITICAL, no HIGH, five MED, nine LOW; "SAFE TO START as built"; every MB119 fix carried. The builder is sent back for the MED items that would need a person after a failed run (idem533#1 to #4, #7), then a re-pin and a second seat read of the fix diff. Orchestrator decision under the pre-approved-decisions criteria (the operator is away, RR-0987; the fixes are files only and remove a wait for a person).
+<!-- SECTION:NOTES:END -->
