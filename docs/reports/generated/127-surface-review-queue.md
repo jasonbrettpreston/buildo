@@ -1190,7 +1190,7 @@ Registry detail: [`C-062`](../../../docs/reports/generated/127-surface-registry.
 
 **1. What does it do, and for whom?**
 
-The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report ("Max build"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line.
+The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report ("Max build"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line. Dated 2026-12-09 (task-531 C1, MF-51; RR-0967, MORNING-DECISIONS.md:5109, operator verbatim "A lot with no favorite is option 1"; prior text kept above): "the largest option's size" above is replaced: the size is the favourite option's when it can be drawn, else Option 1's.
 
 **2. Which tables and columns, produced by which step?**
 

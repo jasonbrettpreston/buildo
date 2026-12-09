@@ -7,6 +7,9 @@
 // id or null; checked against the server's closed list in the route); TrackedLotBodySchema is unchanged. Its 200 body is { parcel_id, favourite }.
 // Each listed lot gains `favourite` (optional in the type, so a lot without it still parses; the server always sends it). A row may now carry an
 // option id with no size: the caller's favourite with no stored size (fold 8), never any other option.
+// Dated 2026-12-09 (task-531 C1; RR-0967, operator, verbatim: "A lot with no favorite is option 1"; the sentence above is kept as history): an option
+// id with no size is the favourite or Option 1 (o1, the first option in report order), never any other option. The phone copy
+// (mobile/src/hooks/useTrackedLots.ts) widens in the same commit.
 import { z } from 'zod';
 
 /** parcels.parcel_id is VARCHAR(20) (migration 011). */
@@ -24,6 +27,9 @@ export type TrackedFavouriteBody = z.infer<typeof TrackedFavouriteBodySchema>;
 export const TrackedFavouriteResponseSchema = z.object({ parcel_id: z.string().min(1), favourite: z.string().min(1).nullable() }).strict();
 export type TrackedFavouriteResponse = z.infer<typeof TrackedFavouriteResponseSchema>;
 
+/** task-531 (RR-0967): Option 1's page option id (pageOptionIds()[0]; the phone's TRACKED_OPTION_ONE; pinned equal in parcels-tracked.infra.test.ts T1-O6). */
+const OPTION_ONE_ID = 'o1';
+
 export const NearbyCoaSchema = z
   .object({ status: z.enum(['found', 'none', 'not_evaluated']), address: z.string().min(1).nullable(), date: z.string().min(1).nullable() })
   .strict();
@@ -40,7 +46,7 @@ export const TrackedLotSchema = z
   })
   .strict()
   .refine((l) => l.maxBuild === null || l.optionId !== null, { message: 'maxBuild is null when optionId is null' })
-  .refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite, { message: 'an option with no size is the favourite only' })
+  .refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite || l.optionId === OPTION_ONE_ID, { message: 'an option with no size is the favourite or Option 1 only' })
   .refine((l) => l.optionId !== null || l.optionUnits === null, { message: 'optionUnits is null when optionId is null' });
 export const TrackedListResponseSchema = z
   .object({ lots: z.array(TrackedLotSchema), count: z.number().int().nonnegative(), jurisdiction: z.string().min(1).nullable() })

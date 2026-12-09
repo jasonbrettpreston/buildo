@@ -24,7 +24,9 @@ export type TrackedLot = {
   parcelId: string;
   /** The lot's stored address; null reads "Address not published" (RR-0542 item 2 b). */
   address: string | null;
-  /** The report option the size belongs to (o1, o2, o3): the largest shown option of the lot's current stored report (RR-0538, RR-0542, RR-0543). */
+  /** The report option the size belongs to (o1, o2, o3): the largest shown option of the lot's current stored report (RR-0538, RR-0542, RR-0543).
+   *  Dated 2026-12-09 (task-531 C1; RR-0967 "A lot with no favorite is option 1"; the sentence above is kept as history): the favourite when it can be
+   *  drawn, else Option 1 (TRACKED_OPTION_ONE); with no size it reads Not yet evaluated. */
   optionId: string | null;
   /** The stored unit count of that option (the houseplex only); fills {n} of its name. */
   optionUnits: number | null;
@@ -39,6 +41,10 @@ export type TrackedLot = {
 };
 
 export type TrackedList = { lots: TrackedLot[]; count: number; jurisdiction: string | null };
+
+/** task-531 (RR-0967): Option 1's page option id, the row's option when there is no favourite (the server's pageOptionIds()[0], pinned equal in
+ *  src/tests/parcels-tracked.infra.test.ts T1-O6). */
+export const TRACKED_OPTION_ONE = 'o1';
 
 /** The query key of the list (Spec 99 §4 B1). The caller's own rows, so no parameter; the cache is cleared at sign-out. */
 export const TRACKED_QUERY_KEY = ['parcel-tracked'] as const;

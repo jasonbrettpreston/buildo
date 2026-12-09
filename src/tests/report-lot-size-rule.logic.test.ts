@@ -234,8 +234,9 @@ describe('L9: Tracked Lots cannot leak a number', () => {
   it('an in-window lot picks an option (not vacuous)', () => {
     expect(pickRowOption(run(395.6).lineage, 'T74-LOT').maxBuild).not.toBeNull();
   });
-  it.each(OUT)('%s m2: no option and no size, so the row reads Not yet evaluated', (m) => {
-    expect(pickRowOption(run(m).lineage, 'T74-LOT')).toEqual({ optionId: null, optionUnits: null, maxBuild: null });
+  // task-531 C1 (dated 2026-12-09; RR-0967 "A lot with no favorite is option 1"; prior title "no option and no size", prior pin all three null)
+  it.each(OUT)('%s m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated', (m) => {
+    expect(pickRowOption(run(m).lineage, 'T74-LOT')).toEqual({ optionId: 'o1', optionUnits: null, maxBuild: null });
   });
 });
 

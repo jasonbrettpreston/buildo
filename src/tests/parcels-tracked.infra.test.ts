@@ -9,6 +9,11 @@
 //   L  largest pick (RR-0538 "1 A", RR-0542 "Largest option"): the largest shown option with a computed size; a tie goes to the earlier option
 //      in report order; hidden and not-evaluated options are never picked; a houseplex pick sends its stored unit count; a houseplex pick whose
 //      unit count is 0, not computed or absent sends optionId, optionUnits and maxBuild null (fail closed on the name, fe.39, logWarn once).
+//   O  dated 2026-12-09 (task-531 C1, PLAN-531-v3 section 3; RR-0967, operator, verbatim: "A lot with no favorite is option 1"; the L text above is kept
+//      as history, its describe is replaced): a lot with no favourite, or whose favourite cannot be drawn, reads Option 1 (pageOptionIds()[0], o1, the
+//      phone's TRACKED_OPTION_ONE) with Option 1's size when the formatter accepts it, else o1 with no size, also when a larger option is shown; with no
+//      lineage (switch off, miss, stale, gated, uncounted, throw) the row is the favourite when it is a page option without a unit count, else o1, both
+//      with no size. The E, P, S, F, A, M and R cases below are re-pinned to this rule (the default lot's Option 1 is 2,670 sq ft, its largest 3,229).
 //   S  source C (RR-0543): maxBuild is the stored value through the report's own formatter and factor, the same numbers the lookup route's page
 //      shows; the compute entry is never called by a list load.
 //   E  empty: no stored rows, an out-of-date record, a gated lot, and every lot while the switch is off send the three fields null; with the
@@ -74,6 +79,7 @@ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
 import { GET, POST, DELETE, PATCH } from '@/app/api/parcels/tracked/route';
 import { FAVOURITE_OPTIONS } from '@/lib/parcels/tracked';
+import * as phoneTracked from '../../mobile/src/lib/trackedLots'; // task-531 T1-O6 (F14): the phone's Option 1 id, read by name so the red run is not a type error
 import { pageOptions, pageOptionIds, RECORD_SHAPE_SHA, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
 import reportPage from '../../scripts/surfaces/_schema/report-page.json';
 import type { RecordRow } from '@/lib/report-projection/read-stored';
@@ -259,35 +265,64 @@ describe('V verbs', () => {
   });
 });
 
-describe('L the largest pick', () => {
-  it('the houseplex strictly largest: its size, its option id and the stored unit count', async () => {
-    const l = await one();
-    expect([l.optionId, l.optionUnits, l.maxBuild]).toEqual(['o3', 4, '3,229 sq ft · 300 m²']);
-  });
-  it('a tie between o1 and o2 with nothing larger goes to o1 (report order)', async () => {
+// task-531 C1 (dated 2026-12-09; RR-0967): describe 'L the largest pick' is replaced by describe O. Each removed case and the case that covers it: the
+// houseplex largest and Option 4 larger (L MF-106) by T1-O1; the o1/o2 tie by T1-O1; hidden and not evaluated by T1-O2; the unit-count warning by T1-O7.
+describe('O Option 1 when there is no favourite (RR-0967)', () => {
+  const pick = (l: Json): unknown[] => [l.optionId, l.optionUnits, l.maxBuild];
+  const O1_SIZE = '2,670 sq ft · 248 m²';
+  it('T1-O1 no favourite, a larger houseplex or Option 4 stored: o1 with Option 1 size', async () => {
+    expect(pick(await one())).toEqual(['o1', null, O1_SIZE]);
+    world.lots = [lot(1, { rows: ROWS().concat([row('house_with_secondary_suite', 'permitted', 'permitted', null), row('house_with_secondary_suite', 'gfa_max_m2', 'computed', '400')]) })];
+    expect(pick(await one())).toEqual(['o1', null, O1_SIZE]);
     world.lots = [lot(1, { rows: ROWS({ pitched: '248.05', flat: '248.05', plexPermitted: null }) })];
-    const l = await one();
-    expect([l.optionId, l.optionUnits, l.maxBuild]).toEqual(['o1', null, '2,670 sq ft · 248 m²']);
+    expect(pick(await one())).toEqual(['o1', null, O1_SIZE]);
   });
-  it('a hidden option is never picked even if it is larger', async () => {
-    world.lots = [lot(1, { rows: ROWS({ plexPermitted: 'not_permitted', plex: '900' }) })];
-    expect((await one()).optionId).toBe('o1');
+  it('T1-O2 no favourite, Option 1 hidden or not evaluated beside a larger shown option: o1 with no size, and GET answers 200', async () => {
+    world.lots = [lot(1, { rows: ROWS({ housePermitted: 'not_permitted' }) })];
+    const hidden = await getList();
+    expect(hidden.status).toBe(200);
+    expect(pick(hidden.data.lots[0]!)).toEqual(['o1', null, null]);
+    world.lots = [lot(1, { rows: ROWS({ pitched: null }) })];
+    const unevaluated = await getList();
+    expect(unevaluated.status).toBe(200);
+    expect(pick(unevaluated.data.lots[0]!)).toEqual(['o1', null, null]);
   });
-  it('a not-evaluated option (no permitted row) is never picked', async () => {
-    world.lots = [lot(1, { rows: ROWS({ plexPermitted: null }).concat([row('detached_houseplex', 'gfa_max_m2', 'computed', '900')]) })];
-    expect((await one()).optionId).toBe('o1');
+  it('T1-O3 no favourite and no stored read: o1, units and size null', async () => {
+    live.on = false;
+    expect(pick(await one())).toEqual(['o1', null, null]);
+    live.on = true;
+    world.lots = [lot(1, { rows: [] })];
+    expect(pick(await one())).toEqual(['o1', null, null]);
   });
-  it.each([['0', 'computed'], ['4', 'not_evaluated'], [null, 'computed']])('a houseplex pick whose unit count is %s (%s) sends the three fields null and warns once', async (units, unitsStatus) => {
-    world.lots = [lot(1, { rows: ROWS({ units, unitsStatus }) })];
-    const l = await one();
-    expect([l.optionId, l.optionUnits, l.maxBuild]).toEqual([null, null, null]);
+  it('T1-O4 a favourite with no stored read: its id with no size; a unit-count favourite gives o1', async () => {
+    live.on = false;
+    world.lots = [lot(1, { favourite: 'o2' })];
+    expect(pick(await one())).toEqual(['o2', null, null]);
+    world.lots = [lot(1, { favourite: 'o3' })];
+    expect(pick(await one())).toEqual(['o1', null, null]);
+  });
+  it('T1-O5 a hidden favourite, or a key that is no page option: o1 with Option 1 size', async () => {
+    world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ plexPermitted: 'not_permitted' }) })];
+    expect(pick(await one())).toEqual(['o1', null, O1_SIZE]);
+    world.lots = [lot(1, { favourite: 'detached_house' })];
+    expect(pick(await one())).toEqual(['o1', null, O1_SIZE]);
+  });
+  it('T1-O6 pageOptionIds()[0] is o1 and equals the phone TRACKED_OPTION_ONE (mobile/src/lib/trackedLots.ts)', () => {
+    expect(pageOptionIds()[0]).toBe('o1');
+    expect((phoneTracked as unknown as Record<string, unknown>).TRACKED_OPTION_ONE).toBe(pageOptionIds()[0]);
+  });
+  it.each([['0', 'computed'], ['4', 'not_evaluated'], [null, 'computed']])('T1-O7 a houseplex favourite whose unit count is %s (%s): o1 and one logWarn naming the parcel and the option', async (units, unitsStatus) => {
+    world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ units, unitsStatus }) })];
+    expect(pick(await one())).toEqual(['o1', null, O1_SIZE]);
     expect(logWarn).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(logWarn.mock.calls[0])).toContain('P-1');
+    expect(JSON.stringify(logWarn.mock.calls[0])).toContain('o3');
   });
 });
 
 describe('S source C: the stored page only', () => {
   it('maxBuild equals the stored value through the report formatter; the lookup page shows the same two numbers for that option', async () => {
+    world.lots = [lot(1, { favourite: 'o3' })]; // task-531 C1 (RR-0967): the houseplex size is read through its favourite; the value is kept
     const l = await one();
     // o3 size 300 m2: the page's o3.size.value "3,229" (sq ft) and o3.size.m2 "300 m²" (the formatter pins of customer-report-read.logic.test.ts)
     expect(l.maxBuild).toBe('3,229 sq ft · 300 m²');
@@ -301,25 +336,26 @@ describe('S source C: the stored page only', () => {
 
 describe('E empty slots', () => {
   const nulls = (l: Json): unknown[] => [l.optionId, l.optionUnits, l.maxBuild];
+  const O1 = ['o1', null, null]; // task-531 C1 (RR-0967): no size reads Option 1 with no size; prior pin [null, null, null]
   it('no stored rows: null, 200', async () => {
     world.lots = [lot(1, { rows: [] })];
     const r = await getList();
     expect(r.status).toBe(200);
-    expect(nulls(r.data.lots[0]!)).toEqual([null, null, null]);
+    expect(nulls(r.data.lots[0]!)).toEqual(O1);
   });
   it('an out-of-date record: null', async () => {
     world.lots = [lot(1, { rows: ROWS({ extra: { catalogue_sha: 'f'.repeat(64) } }) })];
-    expect(nulls(await one())).toEqual([null, null, null]);
+    expect(nulls(await one())).toEqual(O1);
   });
   it('a gated lot: null', async () => {
     world.lots = [lot(1, { stamp: makeLotStamp({ lot_gate: 'under_min_area' }), rows: [] })];
-    expect(nulls(await one())).toEqual([null, null, null]);
+    expect(nulls(await one())).toEqual(O1);
   });
   it('the switch off: every lot null and no stored read at all', async () => {
     live.on = false;
     world.lots = [lot(1), lot(2)];
     const r = await getList();
-    expect(r.data.lots.map(nulls)).toEqual([[null, null, null], [null, null, null]]);
+    expect(r.data.lots.map(nulls)).toEqual([O1, O1]);
     expect(storedReads()).toBe(0);
   });
 });
@@ -329,7 +365,7 @@ describe('F one failing lot', () => {
     world.lots = [1, 2, 3, 4, 5].map((n) => lot(n, n === 3 ? { throwOnRead: true } : {}));
     const r = await getList();
     expect(r.status).toBe(200);
-    expect(r.data.lots.map((l) => l.maxBuild)).toEqual(['3,229 sq ft · 300 m²', '3,229 sq ft · 300 m²', null, '3,229 sq ft · 300 m²', '3,229 sq ft · 300 m²']);
+    expect(r.data.lots.map((l) => l.maxBuild)).toEqual(['2,670 sq ft · 248 m²', '2,670 sq ft · 248 m²', null, '2,670 sq ft · 248 m²', '2,670 sq ft · 248 m²']); // task-531 C1: Option 1's size (prior 3,229 the largest)
     expect(logError).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(logError.mock.calls[0])).toContain('P-3');
   });
@@ -352,7 +388,7 @@ describe('A no address', () => {
     const l = await one();
     expect(l.address).toBeNull();
     expect(l.parcelId).toBe('P-1');
-    expect(l.maxBuild).toBe('3,229 sq ft · 300 m²');
+    expect(l.maxBuild).toBe('2,670 sq ft · 248 m²'); // task-531 C1: Option 1's size
   });
 });
 
@@ -417,7 +453,7 @@ describe('M the meter', () => {
     world.lots = [lot(1), lot(2)];
     world.counted = ['P-1'];
     const r = await getList();
-    expect(r.data.lots.map((l) => l.maxBuild)).toEqual(['3,229 sq ft · 300 m²', null]);
+    expect(r.data.lots.map((l) => l.maxBuild)).toEqual(['2,670 sq ft · 248 m²', null]); // task-531 C1: Option 1's size
     expect(storedReads()).toBe(1);
   });
   it('a lot counted only in an earlier window (not in this window) sends null, no stored read', async () => {
@@ -490,7 +526,7 @@ describe('R ST.P1 trigger 2: the track POST makes the record current (task-265, 
   it('a lot with only long-form rows reads Not yet evaluated: no size (card 3\'s own empty slot)', async () => {
     world.lots = [lot(1, { longFormOnly: true })];
     const l = await one();
-    expect([l.optionId, l.optionUnits, l.maxBuild]).toEqual([null, null, null]);
+    expect([l.optionId, l.optionUnits, l.maxBuild]).toEqual(['o1', null, null]); // task-531 C1 (RR-0967): Option 1 with no size
   });
 });
 
@@ -591,8 +627,8 @@ describe('H MF-106 the heart write path: PATCH { parcel_id, favourite } (task-48
 
 describe('L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542)', () => {
   const pick = (l: Json): unknown[] => [l.favourite, l.optionId, l.optionUnits, l.maxBuild];
-  it('no favourite: favourite null and the largest, as before', async () => {
-    expect(pick(await one())).toEqual([null, 'o3', 4, '3,229 sq ft · 300 m²']);
+  it('no favourite: favourite null and Option 1 with its size (task-531 C1, RR-0967; prior: the largest)', async () => {
+    expect(pick(await one())).toEqual([null, 'o1', null, '2,670 sq ft · 248 m²']);
   });
   it('a favourite still drawn is the row option with its stored size, even when another option is larger', async () => {
     world.lots = [lot(1, { favourite: 'o1' })];
@@ -609,32 +645,29 @@ describe('L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542)', () 
   // task-484 round 1 fix (out-code-review-p4#1, grounder Cedar-Rule-H9; dated 2026-12-01; prior case "sends its id and no size" replaced): the Option 3
   // name carries its unit count ("Houseplex ({n} Units)"), so a houseplex favourite with no usable count, no stored size, or not shown is never drawn by
   // name; it falls back to the largest, as a hidden favourite does (fold 8). With units 0 the largest is the houseplex itself, so the row has no option.
-  it('a houseplex favourite whose unit count is 0 falls back to the largest (fe.39 never 0; no name with an empty count)', async () => {
+  it('a houseplex favourite whose unit count is 0 falls back to Option 1 (fe.39 never 0; no name with an empty count; task-531 C1, prior: the largest)', async () => {
     world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ units: '0' }) })];
-    expect(pick(await one())).toEqual(['o3', null, null, null]);
+    expect(pick(await one())).toEqual(['o3', 'o1', null, '2,670 sq ft · 248 m²']);
   });
-  it('a houseplex favourite with no stored size, or not evaluated, falls back to the largest', async () => {
+  it('a houseplex favourite with no stored size, or not evaluated, falls back to Option 1', async () => {
     world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ plex: null }) })];
     expect(pick(await one())).toEqual(['o3', 'o1', null, '2,670 sq ft · 248 m²']);
     world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ plexPermitted: 'not_evaluated' }) })];
     expect(pick(await one())).toEqual(['o3', 'o1', null, '2,670 sq ft · 248 m²']);
   });
-  it('a favourite on a later-hidden option falls back to the largest', async () => {
+  it('a favourite on a later-hidden option falls back to Option 1', async () => {
     world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ plexPermitted: 'not_permitted' }) })];
     expect(pick(await one())).toEqual(['o3', 'o1', null, '2,670 sq ft · 248 m²']);
   });
-  it('a stored key that is no page option is sent as null and the largest is picked', async () => {
+  it('a stored key that is no page option is sent as null and Option 1 is picked', async () => {
     world.lots = [lot(1, { favourite: 'detached_house' })];
-    expect(pick(await one())).toEqual([null, 'o3', 4, '3,229 sq ft · 300 m²']);
+    expect(pick(await one())).toEqual([null, 'o1', null, '2,670 sq ft · 248 m²']);
   });
-  it('Option 4 larger than Option 3 is the largest, with its name in the content file', async () => {
-    world.lots = [lot(1, { rows: ROWS().concat([row('house_with_secondary_suite', 'permitted', 'permitted', null), row('house_with_secondary_suite', 'gfa_max_m2', 'computed', '400')]) })];
-    expect(pick(await one())).toEqual([null, 'o4', null, '4,306 sq ft · 400 m²']);
-  });
-  it('with the live switch off (no stored read) the favourite is still sent and the row has no option', async () => {
+  // task-531 C1: the case 'Option 4 larger than Option 3 is the largest' is removed; T1-O1 covers it (Option 4 stored, the row reads Option 1).
+  it('with the live switch off (no stored read) the favourite is still sent and is the row option with no size (task-531 C1; prior: no option)', async () => {
     live.on = false;
     world.lots = [lot(1, { favourite: 'o2' })];
-    expect(pick(await one())).toEqual(['o2', null, null, null]);
+    expect(pick(await one())).toEqual(['o2', 'o2', null, null]);
   });
   it('a PATCH then a GET: the row shows the written favourite', async () => {
     tracked.add('P-1');
@@ -645,8 +678,8 @@ describe('L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542)', () 
 });
 
 describe('P a pre-widening record is never served (fold 8)', () => {
-  it('a record stamped with an earlier record shape: no size, no option', async () => {
+  it('a record stamped with an earlier record shape: no size, Option 1 (task-531 C1; prior: no option)', async () => {
     world.lots = [lot(1, { shape: 'f'.repeat(64) })];
-    expect([(await one()).optionId, (await one()).maxBuild]).toEqual([null, null]);
+    expect([(await one()).optionId, (await one()).maxBuild]).toEqual(['o1', null]);
   });
 });
