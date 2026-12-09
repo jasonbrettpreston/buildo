@@ -1,0 +1,112 @@
+{
+ "$comment": "Pre-registration, task MF-51 (task-531, the Tracked Lots page drawn as Small Pages v8 option C draws it; lane mcphone531), prereg 2, round 265 (claimed in ~/Buildo-scratch/ids/round-265 by the lane by mkdir; round 264 is held by task-521, not on this tip), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-531 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-51-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine, catalogue or SQL schema path is touched (the row option pick in src/lib/parcels/tracked.ts reads stored records only; no new field), so every CoA total below is copied by script from prereg-MF-122-1.json (round 263, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05 (no maths in the UI: the option and size are served), FE-06 (Not yet evaluated, never 0), FE-18 (every displayed string from content), FE-31 (existing components and the content-and-binding pattern), FE-32 (the contract binding: the key set of the tracked contract is unchanged), FE-36 (the whole box is a route), FE-38 (no legacy size shown), FE-54 (every failure state visible). No FE id is taken (the next free id is unchanged). The surface moves the plan expects are in expected_other_moves.",
+ "schema": "coa-round-prereg-v1",
+ "round": 265,
+ "task": "MF-51",
+ "increment": "1",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-18",
+  "FE-31",
+  "FE-32",
+  "FE-36",
+  "FE-38",
+  "FE-54"
+ ],
+ "rulings": [
+  "RR-0965 (MD, \"Let's just build the page in the small pages. We can correct it later - now nothing happens and nothing loads\"): this card",
+  "RR-0967 (MD, \"A lot with no favorite is option 1\"): the row option rule",
+  "RR-0973 (MD, \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\")",
+  "RR-0974 (MD, \"Option C ... Approved\"): the frame option C with its two spacing changes",
+  "RR-0964 (MD, \"All report tasks should be following the schema and the mock\"): nothing outside the frame and the schema",
+  "RR-0969 to RR-0971: the white Building Possibilities Report box with the Lot Intelligence mark, no View report",
+  "RR-0542 2a and 2b (MD:2796): Not yet evaluated and Address not published stand"
+ ],
+ "plan_ref": "backlog task-531 Implementation Plan (PLAN-531-v3, plan review round 1 folded F1 to F16); docs/reports/reviews/task-531/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "C1 (the server rule and both parsers): parcels-tracked.infra (describe O, T1-O1 to T1-O7, and the E, P, S, F, M re-pins), report-lot-size-rule.logic (:238), the phone useTrackedLots; user-tracked-lots.db (:161) red by reading, green at O2; red first by a refused commit and, for the phone, by a saved run",
+  "C2 (the row of option C): the phone trackedScreens.golden, trackedPage.behaviour, trackedLotRowLegacyHide.behaviour and the new trackedScreen.mount.behaviour; parcels-tracked.infra (:371 and the names lock); red first by saved phone runs and a refused commit"
+ ],
+ "expected_other_moves": [
+  "contract_parcels_tracked.descriptor.json and census/contracts.json: dated note (the favourite option size, else Option 1); the registry and review queue regenerated",
+  "mobile_tracked_lots content: -largest -max_coa -view_report, +option_one +report_lead +report_word; census/mobile-product.json dated note; the descriptor, the eight tracked *.mobile.json, the slice and goldens.json regenerated; 26 surfaces, 148 goldens and 683 strings unchanged",
+  "docs/reference/maxbld-report-field-inventory.md and .json regenerated (sha lines only)",
+  "Spec 100 section 4 and :118 dated notes; Spec 117 section 6.3 dated note"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line moves; floors-172.json unchanged",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; every by-law number on the page"
+}
