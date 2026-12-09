@@ -1,0 +1,1205 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:2e4bb3f6cd229582f64f3794462f9161f2a290a5f71a455ecb058c581868d69d part 1 of 1 chunk 1 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reports/panels/MF-131.json","docs/reports/red-evidence/MF-131/c1-phone-red.txt","mobile/__tests__/reportPage.behaviour.test.tsx","mobile/__tests__/reportScreen.mount.behaviour.test.tsx","mobile/__tests__/reportScreens.golden.test.ts","mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/components/surfaces/ReportPageHost.tsx","mobile/src/constants/reportPage.ts","mobile/src/generated/surfaces/mobile_parcel_detail.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-131-1.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reports/panels/MF-131.json b/docs/reports/panels/MF-131.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..12b6d22896fa21d2c13e90b5b2db4ce24f4de112
+--- /dev/null
++++ b/docs/reports/panels/MF-131.json
+@@ -0,0 +1,28 @@
++{
++  "task": "MF-131",
++  "item": "task-532, the phone report shell drawn as the approved mock (B5) draws it: cover card with the wordmark and house mark, top bar, glance 3 across, option card frame with the title row above the picture, tiles, questions without inner boxes, the Daylight scrim behind the three sheets, See details as a full-height page, footer links and the order of change, sources and copyright, column gaps (RR-0984, RR-1004, RR-1009, RR-1010).",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-09",
++  "head": "prereg-MF-131-1 (round 266) in commit 0 (records only); red tests in C1; code and generated outputs in C2",
++  "cards": [
++    "Operator, verbatim (RR-0984, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5213): \"If the phone lane needs a card its going to be the phone report shell looks nothing like the mock. That needs to be sorted\".",
++    "Operator, verbatim (RR-1004, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5327): \"the phone shell doesnt use the same files - can we start that task - basically everything is waiting for the capture job\"."
++  ],
++  "plan": "The task-532 Implementation Plan (PLAN-532-v3, the fold of plan review round 1), reviewed by the repo review tool on docs/reports/reviews/task-532/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-532/GROUNDER-PLAN.md.",
++  "output": "OUTPUT review owed at the lane output stage, after the full station suite (RR-0751): the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-09/mcphone532/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "DeepSeek output lens set (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "the loading cover and its hand-over to the page cover: a separate phone card (RR-1010, plan open item 9)",
++    "the legal-line order: a page-table card after task-97 folds (plan open item 2)",
++    "the number badge and the glance picture tile: task-485 in this card title row and glance forms (plan open item 3)"
++  ],
++  "notes": []
++}
+diff --git a/docs/reports/red-evidence/MF-131/c1-phone-red.txt b/docs/reports/red-evidence/MF-131/c1-phone-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..50ba641ab39a273c9b3fd9ac7febc621f0d7bf6c
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-131/c1-phone-red.txt
+@@ -0,0 +1,55 @@
++task-532 C1 red (MF-131): the two phone tests run on the HEAD code (5f4935974) before any code, from mobile/: npx jest __tests__/reportScreens.golden.test.ts __tests__/reportPage.behaviour.test.tsx --ci (exit 1)
++Test Suites: 2 failed, 2 total
++Tests:       16 failed, 84 passed, 100 total
++Failing tests:
++  ● MF-48 lifecycle states and the action table › T-B7 (MF-48 Stage B, B-4 b): only the error state has Retry, its text the approved "Try again", and a press calls onRetry once; Back is drawn in every state and calls onBack
++  ● task-532 the phone report shell (MF-131) › See details is a full-height page: snap 100 %, no handle, the bar outside the scroll part, the body inside it; the bar back closes it; Android Back closes it
++  ● task-532 the phone report shell (MF-131) › the cover: the wordmark, the house mark (the host feeds derived.mark), the title with its TM and the address
++  ● task-532 the phone report shell (MF-131) › the detail, lot-size and options sheets each draw the report-scrim backdrop at opacity 1; a planted default backdrop fails on each
++  ● task-532 the phone report shell (MF-131) › the footer links: pressing Terms, Privacy and Help opens each page once, in that order
++  ● task-532 the phone report shell (MF-131) › the option title part shows in the detail bar and in the option card (the picker shows a part twice)
++  ● task-532 the phone report shell as B5 draws it (MF-131) › bar: 56 high with the hairline and the small shadow; Back is a 44 px round button holding the ChevronLeft icon, no word, spoken as back.text
++  ● task-532 the phone report shell as B5 draws it (MF-131) › column: max 430 centred, 32 between sections, 16 sides, 24 top, 48 bottom
++  ● task-532 the phone report shell as B5 draws it (MF-131) › cover: the white card first in the column holding the wordmark, the title row (mark then title with the nested TM), the address and the glance
++  ● task-532 the phone report shell as B5 draws it (MF-131) › footer: the three links first (Terms, Privacy, Help: open_page, 44 px), then change, sources (the dated part, not pending), copyright
++  ● task-532 the phone report shell as B5 draws it (MF-131) › glance: three across on the page (31.5 %), no box; label, title on two lines over 32, max, then value and unit in one bold block; the options sheet keeps its rows
++  ● task-532 the phone report shell as B5 draws it (MF-131) › option: the card at radius 24 and padding 8 with no border; the title row first (label, title as header, then the heart), above the picture; no picture head
++  ● task-532 the phone report shell as B5 draws it (MF-131) › questions: one divider above the block, no inner boxes; a hairline between questions; question 18/24, answer 17/28
++  ● task-532 the phone report shell as B5 draws it (MF-131) › RED (planted): a bordered tile, the label drawn inside the picture, a footer link under 44 px, the mark after the title each fail
++  ● task-532 the phone report shell as B5 draws it (MF-131) › See details bar: a separate tree (back to close_detail spoken as detail.back, the option title part, the panel heading part); none while closed; How? heads with its question
++  ● task-532 the phone report shell as B5 draws it (MF-131) › tiles: left aligned, no border, radius 16, value 30/36; the badge across the top edge at 13/18; the pill radius 12 with the small shadow; the count chip amber-soft 13/20
++First failure lines:
++    Expected: ArrayContaining ["mx-auto", "w-full", "max-w-[430px]", "gap-[32px]", "px-[16px]", "pt-[24px]", "pb-[48px]"]
++    Received: ["mx-auto", "w-full", "max-w-[430px]", "gap-[24px]", "px-[16px]", "pb-[56px]", "pt-[16px]"]
++    - Expected  - 9
++    + Received  + 2
++    - Expected  - 3
++    + Received  + 1
++    Expected: ArrayContaining ["min-h-[56px]", "border-b", "border-report-line", "shadow-report-small", "pl-[4px]", "pr-[16px]"]
++    Received: ["min-h-[44px]", "flex-row", "items-center", "gap-[8px]"]
++    - Expected  - 3
++    + Received  + 7
++    Expected: ArrayContaining ["flex-1", "items-start", "rounded-[16px]", "bg-report-tile", "pt-[24px]", "pr-[12px]", "pb-[12px]", "pl-[16px]"]
++    Received: ["flex-1", "items-center", "gap-[2px]", "rounded-[12px]", "border", "border-report-tile-border", "bg-report-tile", "px-[12px]", "pb-[12px]", "pt-[18px]"]
++    Expected: ArrayContaining ["mt-[32px]", "pt-[32px]", "border-t", "border-report-line", "gap-[12px]"]
++    Received: ["gap-[20px]", "border-t", "border-report-outer-border", "px-[2px]", "pb-[2px]", "pt-[16px]"]
++    Expected: ArrayContaining ["border-t", "border-report-button-border", "pt-[24px]", "gap-[8px]"]
++    Received: ["gap-[8px]", "border-t", "border-report-line", "pt-[16px]"]
++    Received: undefined
++    - Expected  -  0
++    + Received  + 34
++    - Expected  - 2
++    + Received  + 2
++    - Expected  - 2
++    + Received  + 2
++    - Expected  - 4
++    + Received  + 2
++    Unable to find an element with testID: report-detail-bar
++    Unable to find an element with testID: report-footer-terms
++    Unable to find an element with testID: report-cover
++
++Dated note 2026-12-09 (C2; route ruling route-p532-fe46.txt deviation 4): the behaviour test "the cover: the wordmark, the house mark ..." was red at C1 for the
++reason shown above ("Unable to find an element with testID: report-cover", line 1 of the test, unchanged in C2: the old code draws no cover). Its second
++line looked the mark up without includeHiddenElements, a query bug (the mark is aria-hidden, as B5 draws it), found when the code landed; C2 adds
++{ includeHiddenElements: true } and weakens no assertion. The mark's place is also held by the golden planted case "the mark after the title", red on
++the C1 code with the other task-532 golden cases above.
+diff --git a/mobile/__tests__/reportPage.behaviour.test.tsx b/mobile/__tests__/reportPage.behaviour.test.tsx
+index 25a082c173274572c2d0a1a37648873647770258..3589e931ae4505d0901ac3fc2916a51236cbb7df 100644
+--- a/mobile/__tests__/reportPage.behaviour.test.tsx
++++ b/mobile/__tests__/reportPage.behaviour.test.tsx
+@@ -11,8 +11,8 @@ require('react-native-css-interop/test');
+ import * as React from 'react';
+ import fs from 'node:fs';
+ import path from 'node:path';
+-import { BackHandler, View } from 'react-native';
+-import BottomSheet from '@gorhom/bottom-sheet';
++import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
++import BottomSheet, { BottomSheetBackdrop, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
+ import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react-native';
+ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+ import { useHeart, useTrackedLotWrites } from '@/hooks/useTrackedLots';
+@@ -32,6 +32,9 @@ jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBread
+ const mockSuccess = jest.fn();
+ const mockError = jest.fn();
+ jest.mock('@/lib/haptics', () => ({ successNotification: () => mockSuccess(), errorNotification: () => mockError() }));
++// task-532 (MF-131): the footer links open the MaxBLD pages through openMaxbldPage (the account screen's helper), observed, never opened.
++const mockOpen = jest.fn();
++jest.mock('@/lib/maxbldHelp', () => ({ ...jest.requireActual('@/lib/maxbldHelp'), openMaxbldPage: (...a: unknown[]) => mockOpen(...a) }));
+ 
+ type Json = Record<string, unknown>;
+ const REPO = path.resolve(__dirname, '..', '..');
+@@ -180,7 +183,9 @@ describe('MF-48 lifecycle states and the action table', () => {
+         fireEvent.press(screen.getByTestId('report-retry'));
+         expect(onRetry).toHaveBeenCalledTimes(1);
+       }
+-      expect(label('report-back')).toBe('Back');
++      // task-532 (MF-131, dated 2026-12-09; B5 and the approved loading mock draw an icon-only chevron; prior pin: label('report-back') equal to 'Back'): Back
++      // is the round chevron button with no word, spoken as back.text.
++      expect([screen.getByTestId('report-back').props.accessibilityLabel, within(screen.getByTestId('report-back')).queryAllByText(/.+/).length]).toEqual(['Back', 0]);
+       fireEvent.press(screen.getByTestId('report-back'));
+       expect([onBack.mock.calls.length, onRetry.mock.calls.length]).toEqual([1, s === 'error' ? 1 : 0]);
+       screen.unmount();
+@@ -679,3 +684,93 @@ describe('task-521 the phone options sheet', () => {
+     expect([o[0], o.at(-1), o.filter((r) => r === 'item.title').length]).toEqual(['list.heading', 'close', 8]);
+   });
+ });
++
++// task-532 (MF-131; RR-0984, RR-0545 Daylight everywhere: a dark element is a gap; PLAN-532-v3 sections C and D): the phone report shell on the host. Each
++// sheet's backdrop is the Daylight scrim (the report-scrim colour at full opacity, never the library's black veil); See details is a full-height page whose
++// bar sits outside the scroll; the footer links open the MaxBLD pages; the cover draws the house mark from the host's derived data.
++describe('task-532 the phone report shell (MF-131)', () => {
++  const SCRIM = '#1d1b1847';
++  type SheetProps = { backdropComponent: (p: Record<string, unknown>) => React.ReactElement<{ style?: unknown; opacity?: number }>; snapPoints?: unknown; handleComponent?: unknown; onClose: () => void };
++  /** The backdrop a sheet draws, as [colour, opacity]. */
++  const scrimOf = (backdrop: SheetProps['backdropComponent']): [unknown, unknown] => {
++    const el = backdrop({ style: undefined, animatedIndex: { value: 0 }, animatedPosition: { value: 0 } });
++    return [StyleSheet.flatten(el.props.style as never)?.backgroundColor, el.props.opacity];
++  };
++  const sheetOf = (testID: string): SheetProps => {
++    let n = screen.getByTestId(testID).parent;
++    while (n && n.type !== BottomSheet) n = n.parent;
++    if (!n) throw new Error(`no sheet holds ${testID}`);
++    return n.props as SheetProps;
++  };
++  const plantDefault: SheetProps['backdropComponent'] = (p) => <BottomSheetBackdrop {...(p as unknown as BottomSheetBackdropProps)} />;
++  const host = (v: PageView = view('page_v21')) => render(<ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="12 Main St" />);
++  beforeEach(() => mockOpen.mockReset());
++  it('the detail, lot-size and options sheets each draw the report-scrim backdrop at opacity 1; a planted default backdrop fails on each', () => {
++    host();
++    fireEvent.press(screen.getByTestId('report-o1-size-open'));
++    fireEvent.press(screen.getByTestId('report-options-open'));
++    const sheets = { detail: sheetOf('report-o1-size-panel'), lot: sheetOf('report-sheet'), options: sheetOf('report-options') };
++    for (const [name, sh] of Object.entries(sheets)) {
++      expect([name, ...scrimOf(sh.backdropComponent)]).toEqual([name, SCRIM, 1]);
++      expect([name, scrimOf(plantDefault)]).not.toEqual([name, [SCRIM, 1]]);
++    }
++  });
++  it('See details is a full-height page: snap 100 %, no handle, the bar outside the scroll part, the body inside it; the bar back closes it; Android Back closes it', () => {
++    const handlers: (() => boolean)[] = [];
++    const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => { handlers.push(h as () => boolean); return { remove: jest.fn() }; });
++    host();
++    fireEvent.press(screen.getByTestId('report-o1-size-open'));
++    const sh = sheetOf('report-o1-size-panel');
++    expect([sh.snapPoints, sh.handleComponent]).toEqual([['100%'], null]);
++    const inScroll = (testID: string): boolean => {
++      let n = screen.getByTestId(testID).parent;
++      while (n && n.type !== BottomSheet) { if (n.type === ScrollView) return true; n = n.parent; }
++      return false;
++    };
++    expect([inScroll('report-detail-back'), inScroll('report-o1-size-panel')]).toEqual([false, true]);
++    expect(screen.getByTestId('report-detail-back').props.accessibilityLabel).toBe('Back to the report');
++    fireEvent.press(screen.getByTestId('report-detail-back'));
++    expect([screen.queryByTestId('report-o1-size-panel'), screen.queryByTestId('report-detail-back')]).toEqual([null, null]);
++    fireEvent.press(screen.getByTestId('report-o1-size-open'));
++    let used = false;
++    React.act(() => { used = handlers.at(-1)!(); });
++    expect([used, screen.queryByTestId('report-o1-size-panel')]).toEqual([true, null]);
++    spy.mockRestore();
++  });
++  it('RED (planted): a detail bar drawn inside the scroll part is found', () => {
++    const inside = <BottomSheet index={0}><ScrollView><View testID="planted-back" /></ScrollView></BottomSheet>;
++    render(inside);
++    let n = screen.getByTestId('planted-back').parent;
++    let found = false;
++    while (n && n.type !== BottomSheet) { if (n.type === ScrollView) found = true; n = n.parent; }
++    expect(found).toBe(true);
++  });
++  it('the option title part shows in the detail bar and in the option card (the picker shows a part twice)', () => {
++    host();
++    fireEvent.press(screen.getByTestId('report-o1-size-open'));
++    const title = 'Detached House (Pitched Roof)';
++    expect(within(screen.getByTestId('report-detail-bar')).getByText(title)).toBeTruthy();
++    expect(within(screen.getByTestId('report-o1')).getByText(title)).toBeTruthy();
++  });
++  it('a view without details_view: sheet mounts no detail sheet and no bar', () => {
++    const v = view('page_v21');
++    host({ ...v, layout: { ...v.layout, details_view: 'inline' } } as PageView);
++    fireEvent.press(screen.getByTestId('report-o1-size-open'));
++    expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
++    expect(screen.queryByTestId('report-detail-back')).toBeNull();
++  });
++  it('the footer links: pressing Terms, Privacy and Help opens each page once, in that order', () => {
++    host();
++    for (const p of ['terms', 'privacy', 'help']) fireEvent.press(screen.getByTestId(`report-footer-${p}`));
++    expect(mockOpen.mock.calls).toEqual([['terms'], ['privacy'], ['help']]);
++    expect(within(screen.getByTestId('report-footer')).getByText('Terms of Service')).toBeTruthy();
++  });
++  it('the cover: the wordmark, the house mark (the host feeds derived.mark), the title with its TM and the address', () => {
++    host();
++    const cover = screen.getByTestId('report-cover');
++    // the mark is hidden from assistive tech (aria-hidden, B5 .bpr-mark), so it is found with the hidden elements included
++    expect(within(cover).getByTestId('report-cover-mark', { includeHiddenElements: true })).toBeTruthy();
++    expect(within(cover).getByText(/The Building Possibilities Report/)).toBeTruthy();
++    expect(within(cover).getByTestId('report-summary')).toBeTruthy();
++  });
++});
+diff --git a/mobile/__tests__/reportScreen.mount.behaviour.test.tsx b/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
+index 3914f1987c4d1de04e7f5824296af233c22c2d92..89f0dcd1003306e9fd13951c5ae8d9889de014b0 100644
+--- a/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
++++ b/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
+@@ -213,7 +213,9 @@ describe('T-B2 Back is a route (FE-36; NAV-AUDIT #3, the MF-53 rule)', () => {
+     render(<Screen />);
+     const back = screen.getByTestId('report-back');
+     expect(back.props.accessibilityRole).toBe('button');
+-    expect(within(back).getByText(OWN['back.text']!)).toBeTruthy();
++    // task-532 (MF-131, dated 2026-12-09; B5 and the approved loading mock draw an icon-only chevron; prior pin: the visible text back.text inside the
++    // button): the label is the spoken one.
++    expect(back.props.accessibilityLabel).toBe(OWN['back.text']);
+     fireEvent.press(back);
+     expect([mockBack.mock.calls.length, mockReplace.mock.calls.length]).toEqual([1, 0]);
+   });
+diff --git a/mobile/__tests__/reportScreens.golden.test.ts b/mobile/__tests__/reportScreens.golden.test.ts
+index 731a7dec93050d578ece0214be0f6c366a6fabe4..4e5e00a086ca70869608497eb3e39d6c9a38cf99 100644
+--- a/mobile/__tests__/reportScreens.golden.test.ts
++++ b/mobile/__tests__/reportScreens.golden.test.ts
+@@ -14,7 +14,7 @@
+ // carries Back to search (RR-0490 4 B) and the label Checks for this lot is content (RR-0493).
+ import fs from 'node:fs';
+ import path from 'node:path';
+-import { backProps, checkedProps, lifecycleProps, reportProps, reportScreenState, REPORT_UI_CLOSED, UNSHOWN, type CheckedView, type LifecycleState, type PageView, type PropsNode, type ReportScreen, type ReportUi, type ScreenSignals } from '@/components/surfaces/ReportBinding';
++import { backProps, checkedProps, lifecycleProps, reportProps, reportScreenState, REPORT_UI_CLOSED, UNSHOWN, type CheckedView, type HeartState, type LifecycleState, type PageView, type PropsNode, type ReportScreen, type ReportUi, type ScreenSignals } from '@/components/surfaces/ReportBinding';
+ import { resolveValue, type SurfaceActions } from '@/components/surfaces/SurfaceRenderer';
+ import { REPORT_PENDING } from '@/constants/reportPage';
+ 
+@@ -23,9 +23,20 @@ const MOBILE = path.resolve(__dirname, '..');
+ const REPO = path.resolve(MOBILE, '..');
+ const rj = (p: string): Json => JSON.parse(fs.readFileSync(p, 'utf8'));
+ const DIR = path.join(REPO, 'src/tests/fixtures/report-page/props');
+-const goldens = Object.fromEntries(fs.readdirSync(DIR).filter((f) => f.endsWith('.mobile.json')).sort().map((f) => [f.slice(0, -'.mobile.json'.length), rj(path.join(DIR, f))]));
+-const bindings = rj(path.join(REPO, 'scripts/surfaces/_schema/bindings.json')) as { mapping: { mobile: Record<string, string[]> }; touch_targets: { mobile: Record<string, string[]> }; ref_kinds: string[]; non_display_keys: string[] };
+ const PAGE_STATES = ['page_all_null', 'page_no_ad', 'page_not_evaluated', 'page_option_hidden', 'page_v21'];
++// task-532 (MF-131; PLAN-532-v3 section E, trap 9): the committed, off-by-default write mode of the five page props goldens. With REPORT_PROPS_WRITE=1, at
++// module load and before the goldens are read, each page golden's `props` member (and nothing else) is replaced by reportProps(view) and the file is
++// written in the form report-page-capture.ts writes (two-space JSON and a newline); the member order is kept. Unset, nothing is written.
++if (process.env.REPORT_PROPS_WRITE === '1') {
++  for (const n of PAGE_STATES) {
++    const f = path.join(DIR, `${n}.mobile.json`);
++    const g = rj(f);
++    g.props = reportProps(g.view as PageView);
++    fs.writeFileSync(f, `${JSON.stringify(g, null, 2)}\n`);
++  }
++}
++const goldens =Object.fromEntries(fs.readdirSync(DIR).filter((f) => f.endsWith('.mobile.json')).sort().map((f) => [f.slice(0, -'.mobile.json'.length), rj(path.join(DIR, f))]));
++const bindings = rj(path.join(REPO, 'scripts/surfaces/_schema/bindings.json')) as { mapping: { mobile: Record<string, string[]> }; touch_targets: { mobile: Record<string, string[]> }; ref_kinds: string[]; non_display_keys: string[] };
+ const LIFE_STATES = ['error', 'loading', 'miss'];
+ const CHECKED_STATES = ['checking', 'error_lines', 'holding', 'miss_lines', 'ready'];
+ const viewOf = (n: string): PageView => goldens[n]!.view as PageView;
+@@ -44,7 +55,8 @@ const refs = (v: unknown, kind: string): string[] => {
+   return Object.values(o).flatMap((x) => refs(x, kind));
+ };
+ // task-521 (MF-126, dated 2026-12-08): + the options sheet tree, so T1 totality and T4 run over the page, sheet, detail and options trees.
+-const both = (r: { page: PropsNode; sheet: PropsNode | null; detail?: PropsNode | null; options?: PropsNode | null }): PropsNode[] => [r.page, ...(r.sheet ? [r.sheet] : []), ...(r.detail ? [r.detail] : []), ...(r.options ? [r.options] : [])]; // MF-83: + the See details sheet tree
++// task-532 (MF-131, dated 2026-12-09): + the See details bar tree (detailBar), so T1 totality and T4 cover it.
++const both = (r: { page: PropsNode; sheet: PropsNode | null; detail?: PropsNode | null; detailBar?: PropsNode | null; options?: PropsNode | null }): PropsNode[] => [r.page, ...(r.sheet ? [r.sheet] : []), ...(r.detail ? [r.detail] : []), ...(r.detailBar ? [r.detailBar] : []), ...(r.options ? [r.options] : [])]; // MF-83: + the See details sheet tree
+ const optionIds = (v: PageView): string[] => v.sections.filter((s) => s.kind === 'option').map((s) => s.id);
+ const uiAll = (v: PageView, panel: 'size' | 'cost' | null, how: boolean): ReportUi => ({
+   panel: Object.fromEntries(optionIds(v).map((id) => [id, panel])), how: Object.fromEntries(optionIds(v).map((id) => [id, how])),
+@@ -478,3 +490,186 @@ describe('task-521 the summary box parts on the phone', () => {
+     }
+   });
+ });
++
++// task-532 (MF-131; RR-0984 "the phone report shell looks nothing like the mock. That needs to be sorted", RR-1004 phone files only, RR-1009 and RR-1010 the
++// cover house mark as the mock draws it; PLAN-532-v3 sections C and D): the phone report shell as B5 (B-draft-v4-candidate-5.html) draws it at phone width.
++// The checks are functions (shellProblems below) so each has a planted case that must fail: a bordered tile, the label drawn inside the picture, a footer
++// link without the 44 px floor, and the mark after the title.
++const cls = (n: PropsNode | undefined): string[] => String(n?.props.className ?? '').split(/\s+/).filter(Boolean);
++const kidNodes = (n: PropsNode | undefined): PropsNode[] => (n?.children ?? []).filter(isNode);
++const roleOf = (v: PageView, r: string): string => { const [id, at] = r.split('.'); return v.sections.find((s) => s.id === id)?.parts[Number(at)]?.role ?? ''; };
++const partRoles = (v: PageView, n: PropsNode | undefined): string[] => (n ? refs(n.children.filter((c) => !isNode(c)), 'part').map((r) => roleOf(v, r)) : []);
++const byKey = (t: PropsNode, k: string): PropsNode | undefined => nodes(t).find((x) => x.props.key === k);
++/** The shell rows of one page tree: each line a row that is not drawn as B5 draws it. */
++export function shellProblems(t: PropsNode, v: PageView): string[] {
++  const out: string[] = [];
++  const col = kidNodes(t)[0];
++  const cover = kidNodes(col)[0];
++  if (cover?.props.testID !== 'report-cover') out.push('the cover is not the first child of the column');
++  const row = byKey(t, 'title');
++  const [mark, title] = kidNodes(row);
++  if (mark?.props.testID !== 'report-cover-mark' || title?.component !== 'Text') out.push('the mark is not before the title in the title row');
++  for (const o of v.sections.filter((s) => s.kind === 'option')) {
++    const opt = byKey(t, o.id);
++    if (!opt) continue;
++    const kids = kidNodes(opt);
++    if (kids[0]?.props.key !== `${o.id}-title-row`) out.push(`${o.id}: the title row is not the first child of the option`);
++    const pic = byKey(opt, `${o.id}-picture`);
++    if (pic && nodes(pic).some((n) => partRoles(v, n).some((r) => r === 'label' || r === 'title'))) out.push(`${o.id}: the label or the title is drawn inside the picture`);
++    for (const k of nodes(opt).filter((n) => String(n.props.key).endsWith('-tile'))) if (cls(k).some((c) => c === 'border' || c.startsWith('border-report'))) out.push(`${String(k.props.key)}: a bordered tile`);
++  }
++  for (const b of nodes(t).filter((n) => String(n.props.testID ?? '').startsWith('report-footer-'))) if (!cls(b).includes('min-h-[44px]')) out.push(`${String(b.props.testID)}: a footer link under 44 px`);
++  return out;
++}
++
++describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
++  const v = viewOf('page_v21');
++  const r = reportProps(v);
++  const col = kidNodes(r.page)[0]!;
++  const cover = kidNodes(col)[0]!;
++  it('column: max 430 centred, 32 between sections, 16 sides, 24 top, 48 bottom', () => {
++    expect(cls(col)).toEqual(expect.arrayContaining(['mx-auto', 'w-full', 'max-w-[430px]', 'gap-[32px]', 'px-[16px]', 'pt-[24px]', 'pb-[48px]']));
++  });
++  it('cover: the white card first in the column holding the wordmark, the title row (mark then title with the nested TM), the address and the glance', () => {
++    expect([cover.props.testID, cls(cover)]).toEqual(['report-cover', expect.arrayContaining(['rounded-[24px]', 'bg-report-card', 'px-[14px]', 'pt-[24px]', 'pb-[16px]', 'gap-[8px]'])]);
++    expect(kidNodes(col).slice(1).map((n) => String(n.props.key)).filter((k) => ['title', 'address', 'summary'].includes(k))).toEqual([]);
++    const [wm, row, addr, glance] = kidNodes(cover);
++    expect([wm?.component, wm?.children, wm?.props.accentTail]).toEqual(['Text', [{ content: 'build.wordmark' }], 'text-report-wordmark']);
++    expect(cls(wm)).toEqual(expect.arrayContaining(['text-[24px]', 'leading-[28px]', 'font-bold']));
++    expect([row?.props.key, cls(row)]).toEqual(['title', expect.arrayContaining(['flex-row', 'items-start', 'gap-[10px]'])]);
++    const [mark, title] = kidNodes(row);
++    expect([mark?.props.testID, mark?.props['aria-hidden'], cls(mark)]).toEqual(['report-cover-mark', true, expect.arrayContaining(['h-[54px]', 'w-[54px]', 'mt-[8px]'])]);
++    expect(kidNodes(mark).map((n) => [n.component, n.props.xml])).toEqual([['SvgXml', { derived: 'mark' }]]);
++    expect([title?.props.role, cls(title)]).toEqual(['header', expect.arrayContaining(['flex-1', 'text-[28px]', 'leading-[34px]', 'font-bold'])]);
++    expect(partRoles(v, title)).toEqual(['title']);
++    expect(kidNodes(title).map((n) => [n.component, n.children])).toEqual([['Text', [{ content: 'build.tm' }]]]);
++    const addrText = kidNodes(addr)[0];
++    expect(cls(addrText)).toEqual(expect.arrayContaining(['text-[17px]', 'leading-[24px]', 'font-medium', 'text-report-muted']));
++    expect(cls(addrText)).not.toContain('-mt-[16px]');
++    expect(glance?.props.key).toBe('summary');
++  });
++  it('glance: three across on the page (31.5 %), no box; label, title on two lines over 32, max, then value and unit in one bold block; the options sheet keeps its rows', () => {
++    const glance = kidNodes(cover)[3]!;
++    const [heading, list] = kidNodes(glance);
++    expect(partRoles(v, heading)).toEqual(['heading']);
++    expect(cls(list)).toEqual(expect.arrayContaining(['flex-row', 'flex-wrap', 'justify-between', 'gap-y-[12px]']));
++    const items = kidNodes(list);
++    expect(items.length).toBe(8);
++    for (const it of items) {
++      expect([it.props.key, cls(it)]).toEqual([it.props.key, expect.arrayContaining(['w-[31.5%]'])]);
++      expect(cls(it).some((c) => c === 'border' || c.startsWith('bg-'))).toBe(false);
++      const [label, title, max, block] = kidNodes(it);
++      expect([partRoles(v, label), cls(label)]).toEqual([['item.label'], expect.arrayContaining(['text-[13px]', 'leading-[16px]', 'font-semibold', 'text-report-amber-ink'])]);
++      expect([partRoles(v, title), title?.props.numberOfLines, cls(title)]).toEqual([['item.title'], 2, expect.arrayContaining(['min-h-[32px]', 'text-[12px]', 'leading-[16px]', 'font-semibold'])]);
++      expect([partRoles(v, max), cls(max)]).toEqual([['item.max'], expect.arrayContaining(['text-[13px]', 'leading-[17px]', 'text-report-soft'])]);
++      const blockRoles = kidNodes(block).map((n) => partRoles(v, n)[0]);
++      expect([it.props.key, blockRoles[0], blockRoles.every((x) => x === 'item.value' || x === 'item.unit')]).toEqual([it.props.key, 'item.value', true]); // Options 5 to 8 carry no unit part
++      for (const n of kidNodes(block)) expect(cls(n)).toEqual(expect.arrayContaining(['text-[14px]', 'leading-[18px]', 'font-bold', 'text-report-ink']));
++    }
++    const sheetItems = kidNodes(byKey(r.options!, 'options-list'));
++    expect(sheetItems.length).toBe(8);
++    for (const it of sheetItems) {
++      expect(cls(it)).toEqual(expect.arrayContaining(['border', 'rounded-[12px]', 'bg-report-card']));
++      expect(cls(it)).not.toContain('w-[31.5%]');
++    }
++  });
++  it('bar: 56 high with the hairline and the small shadow; Back is a 44 px round button holding the ChevronLeft icon, no word, spoken as back.text', () => {
++    const top = backProps(true);
++    const bar = kidNodes(top)[0]!;
++    expect(cls(bar)).toEqual(expect.arrayContaining(['min-h-[56px]', 'border-b', 'border-report-line', 'shadow-report-small', 'pl-[4px]', 'pr-[16px]']));
++    const back = byKey(top, 'back')!;
++    expect([back.props.accessibilityLabel, cls(back)]).toEqual([{ content: 'back.text' }, expect.arrayContaining(['min-h-[44px]', 'min-w-[44px]', 'rounded-full'])]);
++    expect(kidNodes(back).map((n) => [n.component, n.props.icon])).toEqual([['Icon', 'ChevronLeft']]);
++    expect(cls(byKey(top, 'title'))).toEqual(expect.arrayContaining(['text-[16px]', 'leading-[24px]', 'font-semibold']));
++  });
++  it('option: the card at radius 24 and padding 8 with no border; the title row first (label, title as header, then the heart), above the picture; no picture head', () => {
++    const heart: HeartState = { favourite: null, busy: false, failed: null, unloaded: false };
++    const withHeart = reportProps(v, REPORT_UI_CLOSED, heart);
++    for (const id of optionIds(v)) {
++      for (const [t, h] of [[r.page, false], [withHeart.page, true]] as const) {
++        const opt = byKey(t, id)!;
++        expect([id, cls(opt)]).toEqual([id, expect.arrayContaining(['rounded-[24px]', 'p-[8px]', 'bg-report-outer'])]);
++        expect([id, cls(opt).includes('border')]).toEqual([id, false]);
++        const kids = kidNodes(opt);
++        const row = kids[0]!;
++        expect([id, row.props.key, cls(row)]).toEqual([id, `${id}-title-row`, expect.arrayContaining(['flex-row', 'items-start', 'gap-[12px]', 'px-[12px]', 'pt-[12px]', 'pb-[16px]'])]);
++        expect([id, kids.findIndex((k) => k.props.key === `${id}-picture`) > 0]).toEqual([id, true]);
++        const [text, ...rest] = kidNodes(row);
++        expect([id, kidNodes(text).map((n) => partRoles(v, n)[0])]).toEqual([id, ['label', 'title']]);
++        expect([id, kidNodes(text)[1]?.props.role, cls(kidNodes(text)[1])]).toEqual([id, 'header', expect.arrayContaining(['text-[22px]', 'leading-[28px]', 'font-bold'])]);
++        expect([id, rest.map((n) => n.props.testID)]).toEqual([id, h ? [`report-${id}-heart`] : []]);
++        expect([id, nodes(opt).some((n) => n.props.key === `${id}-heart-row` || n.props.key === `${id}-head`)]).toEqual([id, false]);
++      }
++    }
++    expect(shellProblems(r.page, v)).toEqual([]);
++    expect(shellProblems(withHeart.page, v)).toEqual([]);
++  });
++  it('tiles: left aligned, no border, radius 16, value 30/36; the badge across the top edge at 13/18; the pill radius 12 with the small shadow; the count chip amber-soft 13/20', () => {
++    const t = byKey(r.page, 'o1-size-tile')!;
++    expect(cls(t)).toEqual(expect.arrayContaining(['flex-1', 'items-start', 'rounded-[16px]', 'bg-report-tile', 'pt-[24px]', 'pr-[12px]', 'pb-[12px]', 'pl-[16px]']));
++    expect(cls(t).some((c) => c === 'border' || c === 'items-center' || c === 'text-center')).toBe(false);
++    expect(cls(byKey(r.page, 'o1-size-label'))).not.toContain('text-center');
++    expect(cls(byKey(r.page, 'o1-size-value'))).toEqual(expect.arrayContaining(['text-[30px]', 'leading-[36px]', 'font-bold']));
++    expect(cls(byKey(r.page, 'o1-size-unit'))).toEqual(expect.arrayContaining(['text-[14px]', 'leading-[20px]', 'font-semibold', 'text-report-muted']));
++    expect(cls(byKey(r.page, 'o1-size-badge'))).toEqual(expect.arrayContaining(['absolute', '-top-[12px]', 'left-[12px]', 'text-[13px]', 'leading-[18px]']));
++    const pill = byKey(r.page, 'o1-size-open')!;
++    expect(cls(pill)).toEqual(expect.arrayContaining(['rounded-[12px]', 'shadow-report-small', 'min-h-[44px]']));
++    expect(cls(pill)).not.toContain('rounded-full');
++    expect(cls(byKey(r.page, 'o1-size-open-label'))).toEqual(expect.arrayContaining(['text-[14px]', 'leading-[20px]']));
++    expect(cls(byKey(r.page, 'o1-size-count'))).toEqual(expect.arrayContaining(['bg-report-amber-soft', 'text-report-amber-ink', 'text-[13px]', 'leading-[20px]', 'font-bold', 'h-[20px]', 'min-w-[20px]', 'px-[6px]']));
++  });
++  it('questions: one divider above the block, no inner boxes; a hairline between questions; question 18/24, answer 17/28', () => {
++    const vars = byKey(r.page, 'o1-vars')!;
++    expect(cls(vars)).toEqual(expect.arrayContaining(['mt-[32px]', 'pt-[32px]', 'border-t', 'border-report-line', 'gap-[12px]']));
++    const big = byKey(r.page, 'o1-bigger')!;
++    expect(cls(big).some((c) => c === 'border' || c.startsWith('bg-') || /^p[xytb]?-/.test(c))).toBe(false);
++    expect(cls(byKey(r.page, 'o1-nbr'))).toEqual(expect.arrayContaining(['border-t', 'border-report-line', 'pt-[24px]', 'mt-[16px]']));
++    expect(cls(big)).not.toContain('border-t');
++    expect(cls(byKey(r.page, 'o1-bigger-q'))).toEqual(expect.arrayContaining(['text-[18px]', 'leading-[24px]', 'font-semibold']));
++    expect(cls(byKey(r.page, 'o1-bigger-answer'))).toEqual(expect.arrayContaining(['text-[17px]', 'leading-[28px]', 'font-normal']));
++  });
++  it('footer: the three links first (Terms, Privacy, Help: open_page, 44 px), then change, sources (the dated part, not pending), copyright', () => {
++    const f = byKey(r.page, 'footer')!;
++    expect(cls(f)).toEqual(expect.arrayContaining(['border-t', 'border-report-button-border', 'pt-[24px]', 'gap-[8px]']));
++    const [links, ...texts] = kidNodes(f);
++    expect(cls(links)).toEqual(expect.arrayContaining(['flex-row', 'flex-wrap', 'gap-x-[24px]']));
++    expect(kidNodes(links).map((b) => [b.component, b.props.testID, b.props.onPress, cls(b).includes('min-h-[44px]'), refs(b, 'content')])).toEqual(
++      (['terms', 'privacy', 'help'] as const).map((p) => ['Button', `report-footer-${p}`, { action: 'open_page', page: p }, true, [`footer.${p}`]]),
++    );
++    for (const b of kidNodes(links)) expect(cls(kidNodes(b)[0])).toEqual(expect.arrayContaining(['text-[13px]', 'leading-[18px]', 'font-normal', 'text-report-muted']));
++    expect(texts.map((n) => partRoles(v, n)[0])).toEqual(['change', 'sources', 'copyright']);
++    for (const n of texts) expect(cls(n)).toEqual(expect.arrayContaining(['text-[13px]', 'leading-[18px]', 'text-report-soft']));
++    const src = v.sections.find((s) => s.kind === 'footer')!.parts.find((p) => p.role === 'sources')!;
++    expect(src.kind).not.toBe('pending');
++  });
++  it('See details bar: a separate tree (back to close_detail spoken as detail.back, the option title part, the panel heading part); none while closed; How? heads with its question', () => {
++    expect(r.detailBar).toBeNull();
++    const open = reportProps(v, { panel: { o1: 'size' }, how: {} });
++    const bar = open.detailBar!;
++    const back = nodes(bar).find((n) => n.props.testID === 'report-detail-back')!;
++    expect([back.component, back.props.onPress, back.props.accessibilityLabel, kidNodes(back).map((n) => n.props.icon)]).toEqual(['Button', { action: 'close_detail' }, { content: 'detail.back' }, ['ChevronLeft']]);
++    const texts = nodes(bar).filter((n) => n.component === 'Text').map((n) => partRoles(v, n)[0]);
++    expect(texts).toEqual(['title', 'size.panel.h']);
++    expect(nodes(bar).filter((n) => n.component === 'Text').map((n) => cls(n).slice(0, 2))).toEqual([['text-[13px]', 'leading-[18px]'], ['text-[17px]', 'leading-[22px]']]);
++    // the picker shows a part twice: the option title is in the bar and in the option card
++    const titleRef = refs(bar, 'part').find((x) => roleOf(v, x) === 'title');
++    expect(refs(open.page, 'part')).toContain(titleRef);
++    expect(nodes(reportProps(v, { panel: {}, how: { o1: true } }).detailBar!).filter((n) => n.component === 'Text').map((n) => partRoles(v, n)[0])).toEqual(['title', 'bigger.q']);
++    expect([reportLayoutProblems(bar), textProblems(bar, 'detailBar')]).toEqual([[], []]);
++    const inline = { ...v, layout: { ...v.layout, details_view: 'inline' } };
++    expect(reportProps(inline, { panel: { o1: 'size' }, how: {} }).detailBar).toBeNull();
++  });
++  it('RED (planted): a bordered tile, the label drawn inside the picture, a footer link under 44 px, the mark after the title each fail', () => {
++    const plant = (f: (t: PropsNode) => void): string[] => { const t = clone(r.page); f(t); return shellProblems(t, v); };
++    expect(plant((t) => { const k = byKey(t, 'o1-size-tile')!; k.props.className = `${String(k.props.className)} border border-report-line`; })).toEqual(['o1-size-tile: a bordered tile']);
++    expect(plant((t) => {
++      const opt = byKey(t, 'o1')!;
++      const row = opt.children.shift() as PropsNode;
++      const pic = byKey(opt, 'o1-picture')!;
++      pic.children.push(...row.children);
++      opt.children.unshift({ component: 'View', props: { key: 'x' }, children: [] });
++    })).toEqual(['o1: the title row is not the first child of the option', 'o1: the label or the title is drawn inside the picture']);
++    expect(plant((t) => { const b = nodes(t).find((n) => n.props.testID === 'report-footer-help')!; b.props.className = String(b.props.className).replace('min-h-[44px]', 'min-h-[40px]'); })).toEqual(['report-footer-help: a footer link under 44 px']);
++    expect(plant((t) => { const row = byKey(t, 'title')!; row.children.reverse(); })).toEqual(['the mark is not before the title in the title row']);
++  });
++});
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index 8e67a9ebff29c0c45222e67fe185d076bac1c204..725ee20e0f4ed7216b30a288f624572a87a642bf 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -24,7 +24,12 @@
+ // carries one heart Button in a row above the picture (top right of the card, not on the image): selected on the favourite, busy and disabled while a press
+ // runs, named by the content texts heart.mark / heart.marked with the option's label part; the press is the closed `heart` action with the option id. A
+ // failed press draws the heart.failed line on that frame; a failed Tracked Lots read draws the heart.unloaded line where the heart would be.
+-import { REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
++// task-532 (MF-131; RR-0984, RR-1004, RR-1009, RR-1010; PLAN-532-v3): the shell as B5 (B-draft-v4-candidate-5.html) draws it at phone width: the title, address and
++// summary sections drawn in one cover card at the head of the column (the wordmark, the house mark from data.derived.mark beside the title, the TM nested in
++// the title); the glance three across on the page (summaryItems' page form; the options sheet keeps the row form); the option title row (label, title,
++// heart) above the picture; the icon-only Back; the footer links (the closed open_page action) before change, sources and copyright; and, with
++// details_view sheet, the See details bar as its own tree (detailBar: Back to close_detail, the option title part, the panel heading part).
++import { REPORT_BACK as BACK, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+ import slice from '@/generated/surfaces/mobile_parcel_detail.json';
+ // task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
+ import type { ListWords, StoryRow } from '@/lib/buildFrame';
+@@ -59,6 +64,8 @@ export type HeartState = { favourite: string | null; busy: boolean; failed: stri
+ const EXPANDED = 'expanded';
+ const DETAILS = [EXPANDED, 'collapsed']; // report-layout.json closed.details
+ const DETAIL_VIEWS = ['inline', 'sheet']; // report-layout.json closed.details_view (MF-83, FE-43)
++/** task-532 (MF-131): the section kinds drawn inside the cover card (B5 .rc-cover: the title, the address and the options at a glance). */
++const COVER_KINDS = ['title', 'address', 'summary'];
+ /** Parts the v21 page does not show, by section kind and role, with when (web parity, ReportPage.tsx): the count chip while its count is pending;
+  * the sheet's input error until the input exists (MF-19). */
+ // task-519 (MF-122; dated 2026-12-08, prior list: option size.count only): + nbr.scroll, the strip's pointer word (Scroll): the phone is a touch screen and
+@@ -269,25 +276,36 @@ function strip(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
+   }, [node('View', { key: `${id}-nbr-strip-row`, className: L.stripRow }, briefs.map(card))])];
+ }
+ 
+-/** MF-106: the heart row of one option frame (none without the host's heart state). */
+-function heartRow(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
+-  if (heart === null) return [];
++/** MF-106: the heart Button of one option frame (none without the host's heart state, or while the list read failed). task-532 (MF-131; fe.63, B5 :1090-1111):
++ *  it sits at the right of the option's title row (prior: a row of its own above the picture, heartRow). */
++function heartButton(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
++  if (heart === null || heart.unloaded) return [];
+   const id = s.id;
+-  if (heart.unloaded) return [node('View', { key: `${id}-heart-row`, className: L.heartRow }, [node('Text', { key: `${id}-heart-unloaded`, testID: `report-${id}-heart-unloaded`, className: L.heartNote }, [{ content: 'heart.unloaded' }])])];
+   const on = heart.favourite === id;
+   const li = P.one('label');
+   const name = li === undefined ? { content: on ? 'heart.marked' : 'heart.mark' } : { text: { content: on ? 'heart.marked' : 'heart.mark' }, vars: { label: P.ref(li) } };
+-  return [node('View', { key: `${id}-heart-row`, className: L.heartRow }, [
+-    ...(heart.failed === id ? [node('Text', { key: `${id}-heart-failed`, testID: `report-${id}-heart-failed`, className: L.heartFailed, role: 'alert' }, [{ content: 'heart.failed' }])] : []),
+-    node('Button', {
+-      key: `${id}-heart`, testID: `report-${id}-heart`, className: heart.busy ? L.heartBusy : L.heart, accessibilityRole: 'button', accessibilityLabel: name,
+-      accessibilityState: { selected: on, busy: heart.busy, disabled: heart.busy }, disabled: heart.busy,
+-      onPress: heart.busy ? null : { action: 'heart', option: id },
+-    }, [node('Icon', { key: `${id}-heart-icon`, icon: 'Heart', size: HEART.size, color: on ? HEART.on : HEART.off, fill: on ? HEART.on : HEART.none })]),
+-  ])];
++  return [node('Button', {
++    key: `${id}-heart`, testID: `report-${id}-heart`, className: heart.busy ? L.heartBusy : L.heart, accessibilityRole: 'button', accessibilityLabel: name,
++    accessibilityState: { selected: on, busy: heart.busy, disabled: heart.busy }, disabled: heart.busy,
++    onPress: heart.busy ? null : { action: 'heart', option: id },
++  }, [node('Icon', { key: `${id}-heart-icon`, icon: 'Heart', size: HEART.size, color: on ? HEART.on : HEART.off, fill: on ? HEART.on : HEART.none })])];
++}
++
++/** MF-106: the heart's lines under the title row: the failed-save alert on the frame of the failed press, or the list-read note (the first frame only,
++ *  reportProps' heartOf). task-532: they no longer wrap the title. */
++function heartNotes(id: string, heart: HeartState | null): PropsNode[] {
++  if (heart === null) return [];
++  if (heart.unloaded) return [node('Text', { key: `${id}-heart-unloaded`, testID: `report-${id}-heart-unloaded`, className: L.heartNote }, [{ content: 'heart.unloaded' }])];
++  return heart.failed === id ? [node('Text', { key: `${id}-heart-failed`, testID: `report-${id}-heart-failed`, className: L.heartFailed, role: 'alert' }, [{ content: 'heart.failed' }])] : [];
+ }
+ 
+-function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null): { node: PropsNode; detail: PropsNode | null } {
++/** task-532 (MF-131; B5 :57, :1080): an icon-only 44 px round Back (the ChevronLeft icon, the closed Icon kind), spoken by its content label. */
++const backButton = (key: string, testID: string, action: string, label: string): PropsNode =>
++  node('Button', { key, testID, className: L.back, accessibilityRole: 'button', accessibilityLabel: { content: label }, onPress: { action } }, [
++    node('Icon', { key: `${key}-icon`, icon: 'ChevronLeft', size: BACK.size, color: BACK.color, 'aria-hidden': true }),
++  ]);
++
++function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null): { node: PropsNode; detail: PropsNode | null; detailBar: PropsNode | null } {
+   const P = picker(s);
+   const id = s.id;
+   const openPanel = ui.panel[id] ?? null;
+@@ -358,7 +376,8 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+   ])];
+   if (how && expanded) P.mark('bigger.how');
+   if (how && !howOpen) P.mark('bigger.how.steps');
+-  if (P.has('nbr.q')) qa.push(node('View', { key: `${id}-nbr`, testID: `report-${id}-nbr`, className: L.qa }, [
++  // task-532 (MF-131; B5 :155 .qa + .qa): the neighbours question follows Can you build bigger?, so it carries the hairline between questions.
++  if (P.has('nbr.q')) qa.push(node('View', { key: `${id}-nbr`, testID: `report-${id}-nbr`, className: `${L.qa} ${L.qaNext}` }, [
+     ...P.text('nbr.q', `${id}-nbr-q`, L.qaQ, { role: 'header' }),
+     ...P.text('nbr.answer', `${id}-nbr-answer`, L.qaAnswer),
+     ...(P.has('nbr.recent') ? [node('View', { key: `${id}-nbr-recent`, className: L.recent }, [
+@@ -375,57 +394,89 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+     ...strip(s, P),
+   ]));
+ 
++  // task-532 (MF-131; B5 :86, :94-98, :499-500; fe.63): the title row first (the label until task-485's number badge, the title as the header, the heart at
++  // its right), the heart's lines under it, then the picture (its tag and caption; the label and title no longer drawn on it), then the body.
+   const out = node('View', { key: id, testID: `report-${id}`, className: L.option }, [
+-    node('View', { key: `${id}-top`, className: L.optionTop }, [
+-      ...heartRow(s, P, heart),
+-      node('View', { key: `${id}-picture`, className: L.picture }, [
+-        node('View', { key: `${id}-ground`, className: L.ground }),
+-        node('View', { key: `${id}-head`, className: L.pictureHead }, [
+-          ...P.text('label', `${id}-label`, L.optionLabel),
+-          ...P.text('title', `${id}-title`, L.optionTitle, { role: 'header' }),
+-        ]),
+-        ...P.text('tag', `${id}-tag`, L.tag),
+-        ...P.text('picture.caption', `${id}-caption`, L.caption),
++    node('View', { key: `${id}-title-row`, testID: `report-${id}-title-row`, className: L.optionHead }, [
++      node('View', { key: `${id}-title-text`, className: L.optionHeadText }, [
++        ...P.text('label', `${id}-label`, L.optionLabel),
++        ...P.text('title', `${id}-title`, L.optionTitle, { role: 'header' }),
+       ]),
++      ...heartButton(s, P, heart),
++    ]),
++    ...heartNotes(id, heart),
++    node('View', { key: `${id}-picture`, className: L.picture }, [
++      node('View', { key: `${id}-ground`, className: L.ground }),
++      ...P.text('tag', `${id}-tag`, L.tag),
++      ...P.text('picture.caption', `${id}-caption`, L.caption),
++    ]),
++    node('View', { key: `${id}-body`, className: L.optionBody }, [
+       ...lotView(s, P),
+       ...faces(s, P),
+       ...P.text('spec_label', `${id}-spec`, L.specLabel),
+       node('View', { key: `${id}-tiles`, className: L.tiles }, tiles),
+       ...(sheetMode ? [] : panels),
++      ...(P.has('var_label') ? [node('View', { key: `${id}-vars`, className: L.vars }, [...P.text('var_label', `${id}-var`, L.varLabel), ...qa])] : []), // task-484: Options 4 to 8 carry no variances block yet
++    ]),
++  ]);
++  const detail = sheetMode ? (panels[0] ?? steps) : null;
++  // task-532 (MF-131; B5 :1810-1835 .ds-bar): the See details bar, a tree of its own the host draws above the scrolling body: Back (close_detail, spoken as
++  // detail.back), the option's title part (the picker shows a part twice) and the open panel's heading part (How? heads with its question).
++  const head = openPanel !== null && panels.length !== 0 ? `${openPanel}.panel.h` : 'bigger.q';
++  const detailBar = detail === null ? null : node('SafeAreaView', { key: `${id}-detail-top`, className: L.detailTop, edges: { top: 'additive' } }, [
++    node('View', { key: `${id}-detail-bar`, testID: 'report-detail-bar', className: L.detailBar }, [
++      backButton(`${id}-detail-back`, 'report-detail-back', 'close_detail', 'detail.back'),
++      node('View', { key: `${id}-detail-head`, className: L.detailHead }, [
++        ...P.text('title', `${id}-detail-title`, L.detailOption),
++        ...P.text(head, `${id}-detail-h`, L.detailH, { role: 'header' }),
++      ]),
+     ]),
+-    ...(P.has('var_label') ? [node('View', { key: `${id}-vars`, className: L.vars }, [...P.text('var_label', `${id}-var`, L.varLabel), ...qa])] : []), // task-484: Options 4 to 8 carry no variances block yet
+   ]);
+   P.done();
+-  return { node: out, detail: sheetMode ? (panels[0] ?? steps) : null };
++  return { node: out, detail, detailBar };
+ }
+ 
+-function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: PropsNode[], heart: HeartState | null): PropsNode {
++/** A See details tree and its bar (task-532: the bar is the host's fixed header of the full-height page). */
++type Detail = { detail: PropsNode; bar: PropsNode | null };
++
++function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null): PropsNode {
+   const P = picker(s);
+   let out: PropsNode;
+   switch (s.kind) {
+     case 'option': {
+       const o = option(s, ui, expanded, sheetMode, heart);
+-      if (o.detail) details.push(o.detail);
++      if (o.detail) details.push({ detail: o.detail, bar: o.detailBar });
+       return o.node;
+     }
+-    case 'title':
+-      out = node('View', { key: s.id }, P.text('title', `${s.id}-title`, L.title, { role: 'header' }));
++    case 'title': {
++      // task-532 (MF-131; B5 :350, :653-654, :1088; RR-1009, RR-1010): the title row of the cover: the house mark (the loading cover's drawing,
++      // data.derived.mark, hidden from assistive tech) then the title, which wraps beside it; the TM is a nested Text of the screen content (build.tm).
++      const title = P.text('title', `${s.id}-title`, L.title, { role: 'header' });
++      for (const t of title) t.children.push(node('Text', { key: `${s.id}-tm`, className: L.titleTm }, [{ content: 'build.tm' }]));
++      out = node('View', { key: s.id, className: L.coverHead }, [
++        node('View', { key: `${s.id}-mark`, testID: 'report-cover-mark', className: L.coverMark, 'aria-hidden': true }, [
++          node('SvgXml', { key: `${s.id}-mark-svg`, xml: { derived: 'mark' }, width: '100%', height: '100%' }),
++        ]),
++        ...title,
++      ]);
+       break;
++    }
+     case 'address':
+       out = node('View', { key: s.id }, P.line(P.at('address'), `${s.id}-address`, L.address)); // task-484: number, space, street, city
+       break;
+     case 'summary': {
+       // MF-83 (FE-41): options at a glance; every text is a part ref (the option's own built part). Mobile shows text only: no jump yet (no scroll host).
+       const ids = [...new Set(s.parts.flatMap((p) => (p.option === undefined ? [] : [p.option])))];
+-      const cell = (o: string, role: string, cls: string): PropsNode[] => {
++      const cell = (o: string, role: string, cls: string, extra: Record<string, unknown> = {}): PropsNode[] => {
+         const i = s.parts.findIndex((p) => p.option === o && p.role === role);
+         if (i < 0) return [];
+         P.used.add(i);
+-        return [node('Text', { key: `${s.id}-${o}-${role}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [P.ref(i)])];
++        return [node('Text', { key: `${s.id}-${o}-${role}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls, ...extra }, [P.ref(i)])];
+       };
++      // task-532 (MF-131; B5 :371-383): the page form, three across in one wrapping list (the sheet keeps the row form, optionsBody).
+       out = node('View', { key: s.id, testID: `report-${s.id}`, className: L.summary }, [
+         ...P.text('heading', `${s.id}-heading`, L.summaryHeading, { role: 'header' }),
+-        ...summaryItems(s, P, ids, cell),
++        node('View', { key: `${s.id}-list`, className: L.glanceList }, summaryItems(s, P, ids, cell, 'page')),
+       ]);
+       // task-521 (MF-126): the list heading and Close are placed by the options sheet tree (optionsBody), not on the page.
+       P.mark('list.heading');
+@@ -460,9 +511,16 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
+       out = node('View', { key: s.id, testID: `report-${s.id}` }, P.text('line', `${s.id}-line`, L.legal));
+       break;
+     case 'footer':
++      // task-532 (MF-131; B5 :216-219, :1598-1604): the links first (Terms of Service, Privacy Policy, Help & Support: the closed open_page action of the
++      // Account binding, RR-0525, RR-0526, reused pending the operator, plan open item 8), then change, sources (the date), copyright. Prior order:
++      // sources, change, copyright, with no links.
+       out = node('View', { key: s.id, testID: `report-${s.id}`, className: L.footer }, [
+-        ...P.text('sources', `${s.id}-sources`, L.footerText),
++        node('View', { key: `${s.id}-links`, className: L.footerLinks }, (['terms', 'privacy', 'help'] as const).map((page) =>
++          node('Button', { key: `${s.id}-${page}`, testID: `report-footer-${page}`, className: L.footerLink, accessibilityRole: 'link', onPress: { action: 'open_page', page } }, [
++            node('Text', { key: `${s.id}-${page}-label`, className: L.footerLinkText }, [{ content: `footer.${page}` }]),
++          ]))),
+         ...P.text('change', `${s.id}-change`, L.footerText),
++        ...P.text('sources', `${s.id}-sources`, L.footerText),
+         ...P.text('copyright', `${s.id}-copyright`, L.footerText),
+       ]);
+       break;
+@@ -473,9 +531,16 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
+   return out;
+ }
+ 
+-/** MF-83 (FE-41): the summary's option items, one View per option, its label, title and size line (the cells the caller places). task-521 (MF-126; fe.31):
+- *  ONE item form, drawn on the page and in the options sheet. */
+-function summaryItems(s: PageSection, P: ReturnType<typeof picker>, ids: string[], cell: (o: string, role: string, cls: string) => PropsNode[], at = s.id): PropsNode[] {
++/** MF-83 (FE-41): the summary's option items, one View per option, its label, title and size line (the cells the caller places). task-521 (MF-126; fe.31)
++ *  and task-532 (MF-131, dated 2026-12-09; prior text: ONE item form, drawn on the page and in the options sheet): one set of parts, two class sets. The
++ *  page form (B5 :371-383) is a tile of the three-across glance: label, title on two lines over a reserved 32, max, then value and unit in one bold block;
++ *  the sheet form keeps the row (label, title, then max, value and unit on one line). */
++type Cell = (o: string, role: string, cls: string, extra?: Record<string, unknown>) => PropsNode[];
++function summaryItems(s: PageSection, P: ReturnType<typeof picker>, ids: string[], cell: Cell, form: 'page' | 'sheet', at = s.id): PropsNode[] {
++  if (form === 'page') return ids.map((o) => node('View', { key: `${at}-${o}`, testID: `report-${at}-${o}`, className: L.glanceItem }, [
++    ...cell(o, 'item.label', L.glanceLabel), ...cell(o, 'item.title', L.glanceTitle, { numberOfLines: GLANCE.titleLines }), ...cell(o, 'item.max', L.glanceMax),
++    node('View', { key: `${at}-${o}-size`, className: L.glanceValueRow }, [...cell(o, 'item.value', L.glanceValue), ...cell(o, 'item.unit', L.glanceValue)]),
++  ]));
+   return ids.map((o) => node('View', { key: `${at}-${o}`, testID: `report-${at}-${o}`, className: L.summaryItem }, [
+     ...cell(o, 'item.label', L.summaryLabel), ...cell(o, 'item.title', L.summaryTitle),
+     node('View', { key: `${at}-${o}-size`, className: L.summarySize }, [...cell(o, 'item.max', L.summaryMax), ...cell(o, 'item.value', L.summaryValue), ...cell(o, 'item.unit', L.summaryMax)]),
+@@ -496,7 +561,7 @@ function optionsBody(s: PageSection): PropsNode | null {
+   };
+   return node('View', { key: 'options', testID: 'report-options-body', className: L.sheet }, [
+     ...P.text('list.heading', 'options-heading', L.sheetTitle, { role: 'header' }),
+-    node('View', { key: 'options-list', className: L.summary }, summaryItems(s, P, ids, cell, 'options')),
++    node('View', { key: 'options-list', className: L.summary }, summaryItems(s, P, ids, cell, 'sheet', 'options')),
+     node('Button', { key: 'options-close', testID: 'report-options-close', className: L.cancel, accessibilityRole: 'button', onPress: { action: 'close_options' } },
+       P.text('close', 'options-close-label', L.cancelText)),
+   ]);
+@@ -550,24 +615,32 @@ function sheetBody(s: PageSection): PropsNode {
+ }
+ 
+ /** The page tree and the sheet body tree of one view, for the given UI state. */
+-export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState | null = null): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null; options: PropsNode | null } {
++export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState | null = null): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null; detailBar: PropsNode | null; options: PropsNode | null } {
+   if (!DETAILS.includes(view.layout.details)) throw new Error(`ReportBinding: unknown layout details ${String(view.layout.details)}`); // OUTPUT fold CR LOW-1
+   if (view.layout.details_view !== undefined && !DETAIL_VIEWS.includes(view.layout.details_view)) throw new Error(`ReportBinding: unknown layout details_view ${String(view.layout.details_view)}`);
+   const expanded = view.layout.details === EXPANDED;
+   const sheetMode = view.layout.details_view === 'sheet' && !expanded;
+-  const details: PropsNode[] = [];
++  const details: Detail[] = [];
+   const sheets = view.sections.filter((s) => s.kind === 'sheet');
+   if (sheets.length > 1) throw new Error('ReportBinding: more than one sheet section');
+   // task-484 round 1 fix (grounder G7-2, dated 2026-12-01; plan fold 10 and Question 10 "one content line"): a failed Tracked Lots read draws the
+   // heart.unloaded line once, on the first option section; every other section gets no heart state, so it draws nothing.
+   const firstOption = view.sections.find((s) => s.kind === 'option')?.id;
+   const heartOf = (s: PageSection): HeartState | null => (heart !== null && heart.unloaded && s.id !== firstOption ? null : heart);
++  // task-532 (MF-131; B5 :366-383, :1088): the title, address and summary sections are drawn inside one cover card at the head of the column, under the
++  // wordmark (the screen content build.wordmark, BLD in the wordmark amber through accentTail); the other sections follow in table order.
++  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s)) }));
++  const inCover = drawn.filter((d) => COVER_KINDS.includes(d.kind)).map((d) => d.n);
++  const cover = inCover.length === 0 ? [] : [node('View', { key: 'cover', testID: 'report-cover', className: L.cover }, [
++    node('Text', { key: 'cover-wordmark', className: L.coverWordmark, accentTail: L.coverWordmarkTail, 'aria-hidden': true }, [{ content: 'build.wordmark' }]),
++    ...inCover,
++  ])];
+   const page = node('ScrollView', { key: 'report', testID: 'report-page', className: L.scroll }, [
+-    node('View', { key: 'report-column', className: L.column }, view.sections.filter((s) => s.kind !== 'sheet').map((s) => section(s, ui, expanded, sheetMode, details, heartOf(s)))),
++    node('View', { key: 'report-column', className: L.column }, [...cover, ...drawn.filter((d) => !COVER_KINDS.includes(d.kind)).map((d) => d.n)]),
+   ]);
+   // task-521 (MF-126): the options sheet body, from the summary (none with no summary: no drawn option).
+   const summary = view.sections.find((s) => s.kind === 'summary');
+-  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0] ?? null, options: summary ? optionsBody(summary) : null };
++  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0]?.detail ?? null, detailBar: details[0]?.bar ?? null, options: summary ? optionsBody(summary) : null };
+ }
+ 
+ /** A lifecycle state (no page view): the approved text, never a blank or the dash; loading adds a spinner. No new copy (D-6).
+@@ -702,9 +775,9 @@ export function backProps(title = false, track: TrackState | null = null, option
+     : [titleText];
+   return node('SafeAreaView', { key: 'report-top', className: L.top, edges: { top: 'additive' } }, [
+     node('View', { key: 'report-bar', className: L.bar }, [
+-      node('Button', { key: 'back', testID: 'report-back', className: L.back, accessibilityRole: 'button', onPress: { action: 'back' } }, [
+-        node('Text', { key: 'back-label', className: L.backText }, [{ content: 'back.text' }]),
+-      ]),
++      // task-532 (MF-131; B5 :57, :1080 and the approved loading mock (RR-0491) draw an icon-only chevron; prior: the word Back in the button): the round
++      // 44 px chevron, spoken as back.text. The miss screen keeps its worded Back to search.
++      backButton('back', 'report-back', 'back', 'back.text'),
+       // task-267 (PLAN-267-v2 section 3, O6; RR-0486 "it may not be the users lot"): the bar names the lot (data.derived.address, the stored display
+       // address of the answer); with no address there is no title node at all.
+       ...titleNodes,
+@@ -765,7 +838,9 @@ const NOTE_MARKER_KEYS = ['note.marker.0', 'note.marker.1', 'note.marker.2', 'no
+ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
+ /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
+  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
+-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS)
++/** task-532 (MF-131): the footer links' words and the See details bar's spoken Back (B5 :1599, :1811; the account surface's three link words). */
++const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back'];
++export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS)
+ 
+ /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
+  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or
+diff --git a/mobile/src/components/surfaces/ReportPageHost.tsx b/mobile/src/components/surfaces/ReportPageHost.tsx
+index 8f3747775c3404a431edbe7c5fbdb59e21f5f8e7..14df199aeed75f440e69cbb37335412d78c79fab 100644
+--- a/mobile/src/components/surfaces/ReportPageHost.tsx
++++ b/mobile/src/components/surfaces/ReportPageHost.tsx
+@@ -26,18 +26,26 @@
+ // draws the server lines as far as they got with the error end area, a miss the centred screen (SW-ENDING built arm). A failed stage draws the error
+ // state with no lines (lifecycleProps('error'), RR-0769 (12)). The stage's words come from the screen content (storyWordsOf), its rows from the page's
+ // summary items (storyRowsOf), the address from the bar; the stage is keyed by the lot and the pick mark.
++// task-532 (MF-131; RR-0984, RR-0545 Daylight everywhere; PLAN-532-v3 section C): every sheet's backdrop is the report-scrim colour at full opacity (H.scrim,
++// the hand twin of the tailwind key; prior: the library's default black veil, the page's one dark element); See details is a full-height page (one 100 %
++// snap, no handle) whose bar (trees.detailBar) sits above the scrolling body (BottomSheetScrollView, already on this host's list); the page tree reads the
++// cover's house mark from data.derived.mark (markXmlOf, the loading cover's drawing); the footer links' open_page opens the MaxBLD page as the Account
++// screen does (openMaxbldPage).
+ import * as React from 'react';
+ import { BackHandler, View } from 'react-native';
+ import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
+ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
+ import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
+-import { readyParts } from '@/lib/buildFrame';
++import { markXmlOf, readyParts } from '@/lib/buildFrame';
++import { openMaxbldPage } from '@/lib/maxbldHelp';
+ import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+-import { REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
++import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
+ import type { WallView } from '@/hooks/useWallState';
+ 
+ const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetScrollView, BottomSheetBackdrop, BuildAnimation };
+ const NO_DATA = { contract: {}, derived: {} };
++/** task-532: the full-height detail page's one snap point, built once (a stable array, so the sheet never re-measures on a render). */
++const DETAIL_SNAP: string[] = [...DETAIL.snap];
+ 
+ /** The pure state changes of the host's UI (exported for the behaviour test). One panel open per option; the same opener closes it. */
+ export const REPORT_UI = {
+@@ -82,7 +90,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+   const Stage = COMPONENTS['BuildAnimation'];
+   const storyWords = React.useMemo(() => storyWordsOf(content), [content]);
+   const storyRows = React.useMemo(() => storyRowsOf(story?.page), [story?.page]);
+-  const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart'> = {
++  const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart' | 'open_page'> = {
+     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
+     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
+     open_sheet: () => setSheetOpen(true),
+@@ -95,6 +103,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+     submit: () => onOpen?.(), // task-267: View report
+     save_lot: () => track?.onTrack(), // task-269: Track this lot
+     heart: (option) => heart?.onHeart(option), // MF-106: the favourite heart
++    open_page: (page) => { void openMaxbldPage(page); }, // task-532: the footer links (the Account screen's form, account.tsx)
+   };
+   const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h));
+   // task-521 (MF-126): Android Back closes the options sheet first, then the lot-size sheet, then the detail; closed, Back is not intercepted.
+@@ -104,7 +113,9 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+     return () => sub.remove();
+   }, [optionsOpen, sheetOpen, detailOpen]);
+   React.useEffect(() => { if (view === null) setOptionsOpen(false); }, [view]);
+-  const backdrop = React.useCallback((p: BottomSheetBackdropProps) => <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />, [Backdrop]);
++  const backdrop = React.useCallback((p: BottomSheetBackdropProps) => (
++    <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" opacity={1} style={[p.style, { backgroundColor: H.scrim }]} />
++  ), [Backdrop]);
+   const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content) } };
+   const trees = view === null ? null : reportProps(view, ui, heart?.state ?? null);
+   const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options)) as SurfaceTree} content={content} data={screenData} actions={actions} />;
+@@ -129,7 +140,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+       </Box>
+     );
+   }
+-  const data = { ...NO_DATA, page: view };
++  const data = { ...NO_DATA, derived: { mark: markXmlOf() }, page: view };
+   return (
+     <Box className={L.host} testID="report-host">
+       {top}
+@@ -137,15 +148,19 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+       {trees.detail ? (
+         <Sheet
+           index={0}
++          snapPoints={DETAIL_SNAP}
++          handleComponent={null}
+           enablePanDownToClose
+           onClose={actions.close_detail}
+           backdropComponent={backdrop}
+           backgroundStyle={{ backgroundColor: H.inner }}
+-          handleIndicatorStyle={{ backgroundColor: H.buttonBorder }}
+         >
+-          <SheetBody>
+-            <Renderer tree={trees.detail as SurfaceTree} content={content} data={data} actions={actions} />
+-          </SheetBody>
++          {trees.detailBar ? <Renderer tree={trees.detailBar as SurfaceTree} content={content} data={data} actions={actions} /> : null}
++          <SheetScroll>
++            <Box className={L.detailBody}>
++              <Renderer tree={trees.detail as SurfaceTree} content={content} data={data} actions={actions} />
++            </Box>
++          </SheetScroll>
+         </Sheet>
+       ) : null}
+       {trees.sheet ? (
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index 42be65d5d698f08f4e597d7f37fd3b55ac8b7c4e..a6db7b1cf6694fed0804ac14492ab5f8e5c81f63 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -28,6 +28,8 @@ export const REPORT_HEX = {
+   // task-480 commit 6 (dated 2026-12-01; RR-0651 item 1, RR-0575): the search placeholder (report-soft) and the clock rows' icon (report-field), twins of mobile/tailwind.config.js
+   soft: '#655f55',
+   field: '#8a8172',
++  // task-532 (MF-131; RR-0545 Daylight everywhere): the sheet backdrop colour, the twin of report-scrim in mobile/tailwind.config.js (B5 :224 the scrim)
++  scrim: '#1d1b1847',
+ } as const;
+ 
+ /** task-519 (MF-122): the project card description's lines on screen (a prop, not a class; the Text holds the whole City text). */
+@@ -38,25 +40,34 @@ export const REPORT_HEART = { size: 22, on: REPORT_HEX.amberInk, off: REPORT_HEX
+ 
+ /** task-521 (MF-126; Question 1 PENDING, the recommended default built meanwhile; v3 B-current.html:1079 the chevron beside the address): the bar's down
+  *  chevron (a prop, not a class), in the muted colour; a no to Question 1 removes it. */
+-export const REPORT_BAR_CHEVRON = { size: 18, color: REPORT_HEX.muted } as const;
++// task-532 (MF-131; B5 :1080 .abar-c 16 px in the soft colour; prior value size 18 in the muted colour).
++export const REPORT_BAR_CHEVRON = { size: 16, color: REPORT_HEX.soft } as const;
++
++/** task-532 (MF-131; B5 :57, :1080 the 22 px back chevron): the bar's and the See details bar's Back icon (a prop, not a class). */
++export const REPORT_BACK = { size: 22, color: REPORT_HEX.ink } as const;
++
++/** task-532 (MF-131; B5 :380 two lines over a reserved 32 px): the glance title's lines on the page (a prop, not a class). */
++export const REPORT_GLANCE = { titleLines: 2 } as const;
++
++/** task-532 (MF-131; B5 :1810-1835 See details as a full-height page): the detail sheet's one snap point (a prop, not a class). */
++export const REPORT_DETAIL = { snap: ['100%'] } as const;
+ 
+ export const REPORT_PAGE_LAYOUT = {
+   host: 'flex-1 bg-report-page',
+   scroll: 'flex-1 bg-report-page',
+-  column: 'mx-auto w-full max-w-[430px] gap-[24px] px-[16px] pb-[56px] pt-[16px]',
++  column: 'mx-auto w-full max-w-[430px] gap-[32px] px-[16px] pb-[48px] pt-[24px]',
+   lifecycle: 'flex-1 items-center justify-center gap-[12px] bg-report-page px-[16px] py-[56px]',
+   lifecycleText: 'text-center text-[16px] leading-[24px] font-normal text-report-muted',
+   // MF-48 Stage B (B-4 b; nav audit #3 / review F-11): the error state's Retry and the screen's Back, in the existing hide / cancel button styles
+   retry: 'min-h-[44px] rounded-[12px] border border-report-line bg-transparent px-[18px] h-auto shadow-none opacity-100 active:bg-report-line',
+   retryText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+-  top: 'bg-report-page px-[8px]',
+-  back: 'min-h-[44px] self-start rounded-[12px] bg-transparent px-[8px] h-auto shadow-none opacity-100 active:bg-report-line',
+-  backText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
++  top: 'bg-report-page',
++  back: 'min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-transparent px-0 h-auto shadow-none opacity-100 active:bg-report-line',
+   // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 8; approved mock MOCK-LOADING-ENDINGS-v3, RR-0491): the bar with the lot's address, and the loading
+   // screen: the label, the lines (a waiting line: spinner and the muted verb; a done line: the ok mark and the finding), the dates, and the end area
+   // (the ready line and View report; the centred spinner and words, RR-0491's one change; the failure or no-report sentence and its button).
+-  bar: 'min-h-[44px] flex-row items-center gap-[8px]',
+-  barTitle: 'flex-1 text-[15px] leading-[20px] font-bold text-report-ink',
++  bar: 'min-h-[56px] flex-row items-center gap-[4px] border-b border-report-line bg-report-page pl-[4px] pr-[16px] shadow-report-small',
++  barTitle: 'flex-1 text-[16px] leading-[24px] font-semibold text-report-ink',
+   // task-521 (MF-126; v3 B-current.html:1079, :71, :2079-2085): on a drawn page the address is a 44-point button that opens the options sheet (the Text
+   // inside it unchanged); the sheet's list scrolls inside 60 % of the screen height.
+   barOptions: 'min-h-[44px] flex-1 flex-row items-center gap-[4px] rounded-[12px] bg-transparent px-0 h-auto shadow-none opacity-100 active:bg-report-line',
+@@ -102,8 +113,17 @@ export const REPORT_PAGE_LAYOUT = {
+   missBack: 'min-h-[48px] w-full items-center justify-center rounded-[14px] border border-report-field bg-transparent h-auto shadow-none opacity-100 active:bg-report-line',
+   missBackText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+   // page top
+-  title: 'text-[28px] leading-[34px] font-bold tracking-tight text-report-ink',
+-  address: 'text-[18px] leading-[24px] font-semibold text-report-ink -mt-[16px]',
++  title: 'flex-1 text-[28px] leading-[34px] font-bold tracking-tight text-report-ink',
++  address: 'text-[17px] leading-[24px] font-medium text-report-muted',
++  // task-532 (MF-131; B5 :366-370, :694, :1088; RR-1009, RR-1010): the cover card at the head of the column (the white card, radius 24, padding 24/14/16,
++  // gap 8; no card shadow: report-colours.logic keeps the card shadow key to the option card and the lot-size box), the two-tone wordmark (BLD in the wordmark
++  // amber), the title row (the 54 px house mark beside the title, B5 :653-654), the TM nested in the title.
++  cover: 'gap-[8px] rounded-[24px] bg-report-card px-[14px] pb-[16px] pt-[24px]',
++  coverWordmark: 'text-[24px] leading-[28px] font-bold text-report-ink',
++  coverWordmarkTail: 'text-report-wordmark',
++  coverHead: 'flex-row items-start gap-[10px]',
++  coverMark: 'mt-[8px] h-[54px] w-[54px]',
++  titleTm: 'text-[28px] leading-[34px] font-bold text-report-ink',
+   // options at a glance (MF-83, FE-41): existing report-* colour names only
+   summary: 'gap-[8px]',
+   summaryHeading: 'text-[17px] leading-[24px] font-semibold text-report-ink',
+@@ -113,43 +133,55 @@ export const REPORT_PAGE_LAYOUT = {
+   summarySize: 'flex-row items-baseline gap-[4px]',
+   summaryMax: 'text-[14px] leading-[20px] font-normal text-report-muted',
+   summaryValue: 'text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums',
++  // task-532 (MF-131; B5 :371-383): the glance's page form, three across (the BUILD_STAGE_LAYOUT.cells flex-wrap pattern), no box; the summary* keys above
++  // stay the options sheet's row form.
++  glanceList: 'flex-row flex-wrap justify-between gap-y-[12px]',
++  glanceItem: 'w-[31.5%] gap-[2px]',
++  glanceLabel: 'text-[13px] leading-[16px] font-semibold text-report-amber-ink',
++  glanceTitle: 'min-h-[32px] text-[12px] leading-[16px] font-semibold text-report-ink',
++  glanceMax: 'text-[13px] leading-[17px] font-normal text-report-soft',
++  glanceValueRow: 'flex-row flex-wrap items-baseline gap-x-[4px]',
++  glanceValue: 'text-[14px] leading-[18px] font-bold text-report-ink tabular-nums',
+   // lot view (MF-83 group 2, FE-42)
+   lotView: 'mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]',
+   lotViewLabel: 'text-[13px] leading-[18px] font-semibold text-report-muted',
+   lotViewNote: 'text-[13px] leading-[18px] font-normal text-report-muted',
+   lotViewCaption: 'text-[12px] leading-[16px] font-normal text-report-soft',
+   // option card
+-  option: 'gap-[14px] rounded-[20px] border border-report-outer-border bg-report-outer p-[12px] shadow-report-card',
+-  optionTop: 'gap-[12px] pb-[14px]',
++  option: 'rounded-[24px] bg-report-outer p-[8px] shadow-report-card',
++  // task-532 (MF-131; B5 :86, :94-98, :499-500, :1090-1111; fe.63): the title row first, above the picture (label and title, the heart at its right), then the
++  // picture, then the body (padding 24/12/12). Prior keys kept as text: optionTop 'gap-[12px] pb-[14px]'; heartRow 'flex-row items-center justify-end gap-[8px]';
++  // pictureHead 'absolute left-[16px] right-[16px] top-[14px]'.
++  optionHead: 'flex-row items-start gap-[12px] px-[12px] pb-[16px] pt-[12px]',
++  optionHeadText: 'flex-1',
++  optionBody: 'gap-[12px] px-[12px] pb-[12px] pt-[24px]',
+   // MF-106 (task-484 commit 5, fold 10; RR-0652 "top right corner", not on the main image): the heart row above the picture, the 44-point heart (the
+   // report's outline button, as Track this lot), busy muted, the failed-save line in the refused red, the not-loaded line in the quiet note style.
+-  heartRow: 'flex-row items-center justify-end gap-[8px]',
+   heart: 'min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-report-button-border bg-report-button h-auto shadow-none opacity-100 active:bg-report-line',
+   heartBusy: 'min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-report-line bg-transparent h-auto shadow-none opacity-100',
+-  heartFailed: 'text-[14px] leading-[20px] font-normal text-report-no',
+-  heartNote: 'text-[13px] leading-[20px] font-normal text-report-quiet',
++  heartFailed: 'px-[12px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',
++  heartNote: 'px-[12px] pb-[8px] text-[13px] leading-[20px] font-normal text-report-quiet',
+   picture: 'relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky',
+   ground: 'absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line',
+-  pictureHead: 'absolute left-[16px] right-[16px] top-[14px]',
+   optionLabel: 'text-[14px] leading-[18px] font-bold uppercase tracking-widest text-report-option-label',
+-  optionTitle: 'mt-[4px] text-[22px] leading-[28px] font-bold text-report-ink',
++  optionTitle: 'text-[22px] leading-[28px] font-bold tracking-tight text-report-ink',
+   tag: 'absolute bottom-[12px] left-[16px] overflow-hidden rounded-full bg-report-sky px-[8px] py-[2px] text-[12px] leading-[18px] font-semibold text-report-ink border border-report-line',
+   caption: 'absolute bottom-[15px] right-[16px] overflow-hidden rounded-[4px] bg-report-chip px-[8px] py-[2px] text-[11px] leading-[16px] font-normal text-report-muted',
+-  specLabel: 'mx-[2px] mt-[2px] text-[11px] leading-[14px] font-semibold uppercase tracking-wider text-report-soft mb-[8px]',
+-  tiles: 'mx-[2px] flex-row flex-wrap gap-[10px] px-[2px]',
+-  tile: 'flex-1 items-center gap-[2px] rounded-[12px] border border-report-tile-border bg-report-tile px-[12px] pb-[12px] pt-[18px]',
+-  tileWide: 'mt-[12px] w-full items-center gap-[2px] rounded-[12px] border border-report-tile-border bg-report-tile px-[12px] pb-[12px] pt-[18px]',
+-  badge: 'absolute -top-[11px] self-center overflow-hidden border border-report-line rounded-full bg-report-tile px-[8px] py-[2px] text-[11px] leading-[16px] font-semibold text-report-dim',
+-  tileLabel: 'text-center text-[14px] leading-[20px] font-semibold text-report-ink',
+-  tileSub: 'text-center text-[12px] leading-[16px] font-normal text-report-quiet',
+-  tileValueRow: 'mt-[8px] flex-row items-baseline gap-[4px]',
+-  tileValue: 'text-[26px] leading-[30px] font-bold text-report-ink tabular-nums',
+-  tileUnitWord: 'text-[13px] leading-[18px] font-semibold text-report-dim', // MF-57 D-J: the unit is its own part, in the smaller v21 unit style
++  specLabel: 'mb-[24px] mt-[8px] text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-soft',
++  tiles: 'flex-row flex-wrap gap-[8px]',
++  tile: 'flex-1 items-start gap-[8px] rounded-[16px] bg-report-tile pb-[12px] pl-[16px] pr-[12px] pt-[24px]',
++  tileWide: 'mt-[24px] w-full flex-row flex-wrap items-baseline justify-between gap-[8px] rounded-[16px] bg-report-tile px-[16px] pb-[16px] pt-[24px]',
++  badge: 'absolute -top-[12px] left-[12px] overflow-hidden rounded-full border border-report-button-border bg-report-card px-[10px] py-[2px] text-[13px] leading-[18px] font-semibold text-report-muted',
++  tileLabel: 'text-[14px] leading-[20px] font-semibold text-report-ink',
++  tileSub: 'text-[13px] leading-[18px] font-normal text-report-soft',
++  tileValueRow: 'flex-row items-baseline gap-[4px]',
++  tileValue: 'text-[30px] leading-[36px] font-bold text-report-ink tabular-nums',
++  tileUnitWord: 'text-[14px] leading-[20px] font-semibold text-report-muted', // MF-57 D-J: the unit is its own part, in the smaller v21 unit style
+   tileUnit: 'text-[12px] leading-[16px] font-normal text-report-quiet',
+-  pill: 'mt-[10px] min-h-[44px] w-full flex-row items-center justify-center gap-[4px] rounded-full border border-report-button-border bg-report-button px-[8px] h-auto shadow-none opacity-100 active:bg-report-sky',
++  pill: 'mt-[4px] min-h-[44px] w-full flex-row items-center justify-center gap-[8px] rounded-[12px] border border-report-button-border bg-report-button px-[8px] h-auto shadow-report-small opacity-100 active:bg-report-sky',
+   pillOpen: 'border-report-amber-ink bg-report-amber-soft',
+-  pillText: 'text-[13px] leading-[18px] font-semibold text-report-ink',
+-  count: 'overflow-hidden rounded-full bg-report-amber px-[4px] text-[11px] leading-[18px] font-bold text-report-count-ink h-[18px] min-w-[18px] text-center',
++  pillText: 'text-[14px] leading-[20px] font-semibold text-report-ink',
++  count: 'overflow-hidden rounded-full bg-report-amber-soft px-[6px] text-[13px] leading-[20px] font-bold text-report-amber-ink h-[20px] min-w-[20px] text-center',
+   // details panels (a plain View, present only while open)
+   panel: 'mx-[2px] rounded-[14px] border border-report-tile-border bg-report-tile px-[16px] pb-[8px] pt-[12px]',
+   panelH: 'my-[4px] text-[14px] leading-[20px] font-semibold text-report-muted',
+@@ -169,12 +201,13 @@ export const REPORT_PAGE_LAYOUT = {
+   hide: 'mb-[8px] mt-[12px] min-h-[44px] w-full rounded-[12px] border border-report-line bg-transparent h-auto shadow-none opacity-100 active:bg-report-line',
+   hideText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+   // the variables box
+-  vars: 'gap-[20px] border-t border-report-outer-border px-[2px] pb-[2px] pt-[16px]',
++  vars: 'mt-[32px] gap-[12px] border-t border-report-line pt-[32px]',
+   varLabel: 'mb-[4px] text-[11px] leading-[14px] font-semibold uppercase tracking-wider text-report-soft',
+-  qa: 'gap-[10px] rounded-[12px] border border-report-tile-border bg-report-tile px-[14px] pb-[14px] pt-[18px]',
+-  qaQ: 'text-[16px] leading-[22px] font-bold text-report-ink',
++  qa: 'gap-[8px]',
++  qaNext: 'mt-[16px] border-t border-report-line pt-[24px]', // task-532 (MF-131; B5 :155 .qa + .qa): the hairline before each question after the first
++  qaQ: 'text-[18px] leading-[24px] font-semibold text-report-ink',
+   qaRow: 'flex-row items-center justify-between gap-[8px]',
+-  qaAnswer: 'flex-1 text-[15px] leading-[22px] font-normal text-report-ink',
++  qaAnswer: 'flex-1 text-[17px] leading-[28px] font-normal text-report-ink',
+   how: 'min-h-[44px] rounded-full border border-report-button-border bg-report-button px-[18px] h-auto shadow-none opacity-100 active:bg-report-sky',
+   howSteps: 'text-[14px] leading-[20px] font-normal text-report-muted',
+   recent: 'mt-[4px] flex-row items-center justify-between border-t border-report-outer-border pt-[10px]',
+@@ -218,8 +251,20 @@ export const REPORT_PAGE_LAYOUT = {
+   factValueCol: 'shrink items-end',
+   factSource: 'text-right text-[13px] leading-[18px] font-normal text-report-soft',
+   legal: 'text-[14px] leading-[20px] font-normal text-report-muted',
+-  footer: 'gap-[8px] border-t border-report-line pt-[16px]',
+-  footerText: 'text-[14px] leading-[20px] font-normal text-report-soft',
++  footer: 'gap-[8px] border-t border-report-button-border pt-[24px]',
++  footerText: 'text-[13px] leading-[18px] font-normal text-report-soft',
++  // task-532 (MF-131; B5 :216-219, :1598-1604): the footer links row (Terms, Privacy, Help: 44 px text links, the muted colour), first in the footer.
++  footerLinks: 'flex-row flex-wrap gap-x-[24px]',
++  footerLink: 'min-h-[44px] justify-center rounded-[12px] bg-transparent px-0 h-auto shadow-none opacity-100 active:bg-report-line',
++  footerLinkText: 'text-[13px] leading-[18px] font-normal text-report-muted',
++  // task-532 (MF-131; B5 :1810-1835 .ds-bar and .ds-body): See details as a full-height page: the bar (Back, the option title, the panel heading) fixed
++  // above the scrolling body.
++  detailTop: 'bg-report-inner',
++  detailBar: 'min-h-[56px] flex-row items-center gap-[4px] border-b border-report-line pl-[4px] pr-[16px]',
++  detailHead: 'flex-1',
++  detailOption: 'text-[13px] leading-[18px] font-semibold text-report-soft',
++  detailH: 'text-[17px] leading-[22px] font-bold text-report-ink',
++  detailBody: 'px-[16px] pb-[32px] pt-[24px]',
+   // the Add lot size sheet body (the host holds the sheet itself)
+   sheet: 'gap-[12px] px-[16px] pb-[24px] pt-[12px]',
+   sheetTitle: 'mt-[4px] text-[18px] leading-[24px] font-bold text-report-ink',
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_detail.json b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+index 791af9ea2f2398b3e9483c3347753c48b2a4d569..4a4929921bbb74fc59ca4f1e8a96c3ab2d0220dd 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_detail.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha dd3702136d6a9317)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha a203931af5484b6d)",
+   "surface": "mobile_parcel_detail",
+   "config": {},
+   "content": {
+@@ -80,6 +80,10 @@
+     "build.list.lotArea.load": "Measuring the lot…",
+     "build.list.lotArea.done": "Lot area",
+     "build.list.limits.load": "Matching by-law limits…",
+-    "build.list.limits.done": "{n} by-law checks across {t} house types"
++    "build.list.limits.done": "{n} by-law checks across {t} house types",
++    "footer.terms": "Terms of Service",
++    "footer.privacy": "Privacy Policy",
++    "footer.help": "Help & Support",
++    "detail.back": "Back to the report"
+   }
+ }
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-131-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-131-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b5b9411e6d25a2bc3c3cb545da2afdc0646d1533
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-131-1.json
+@@ -0,0 +1,107 @@
++{
++ "$comment": "Pre-registration, task MF-131 (task-532, the phone report shell drawn as the approved mock draws it: cover card, top bar, glance, option card frame and title row, tiles, questions, the sheet backdrop and the See details page, footer links and order, column gaps; lane mcphone532), prereg 1, round 266 (claimed in ~/Buildo-scratch/ids/round-266 by the lane by mkdir), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-532 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-131-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine, catalogue, SQL or page-table path is touched (phone files only, RR-1004), so every CoA total below is copied by script from prereg-MF-126-1.json (round 264, the newest prereg on this tip), not typed. rules[] holds Spec 135 rows only: FE-07 (same everywhere: the phone draws the mock the web draws), FE-18 (every displayed field binds to a source in the closed set: the new footer and detail words are content keys), FE-31 (reuse: existing components, bindings and patterns only), FE-41 (the summary section, the glance, every item a reference), FE-46 (no new library, component kind or binding), FE-63 (the heart top right of the option card, not on its picture). No FE id is taken. The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 266,
++ "task": "MF-131",
++ "increment": "1",
++ "rules": [
++  "FE-07",
++  "FE-18",
++  "FE-31",
++  "FE-41",
++  "FE-46",
++  "FE-63"
++ ],
++ "rulings": [
++  "RR-0984 (MD:5213, \"the phone report shell looks nothing like the mock. That needs to be sorted\"): the card",
++  "RR-0989 (MD:5238, \"Definetly, drop them from task 485 - it needs to match the most recent mock.\"): the most recent mock governs (B5)",
++  "RR-1004 (MD:5327, \"the phone shell doesnt use the same files - can we start that task - basically everything is waiting for the capture job\"): phone files only, the card starts now",
++  "RR-1009 (MD:5356, \"can we get these right\") and RR-1010 (MD:5362, \"yes just like the mocks\"): the cover house mark as the mock draws it; the loading cover is a separate phone card",
++  "RR-0545 (MD:2818): Daylight everywhere; a dark element is a gap (the sheet backdrop)",
++  "RR-0525 and RR-0526 (MD:2717, MD:2721): the open_page action approved for the Account binding, reused for the report footer links (pending the operator, plan open item 8)"
++ ],
++ "plan_ref": "backlog task-532 Implementation Plan (PLAN-532-v3, plan review round 1 folds F1 to F15); docs/reports/reviews/task-532/GROUNDER-PLAN.md, TRIAGE-PLAN.md and the three seat reports; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "C1 (red): the phone reportScreens.golden and reportPage.behaviour, red by a saved phone jest run on the HEAD code (docs/reports/red-evidence/MF-131/c1-phone-red.txt)",
++  "C2 (green): the same two phone tests; root report-mobile.logic, report-favourite.logic, report-failure.logic, nav-by-route.logic, surface-conformance.logic and report-colours.logic stay green unchanged"
++ ],
++ "expected_other_moves": [
++  "the props member of the five page props goldens (page_v21, page_all_null, page_no_ad, page_not_evaluated, page_option_hidden .mobile.json) rewritten by the golden test write mode; the other eight props goldens byte-identical",
++  "mobile_parcel_detail.content.json gains footer.terms, footer.privacy, footer.help and detail.back; the phone slice mobile/src/generated/surfaces/mobile_parcel_detail.json follows by emit-mobile-surfaces.mjs --write"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; every by-law number on the page"
++}
+

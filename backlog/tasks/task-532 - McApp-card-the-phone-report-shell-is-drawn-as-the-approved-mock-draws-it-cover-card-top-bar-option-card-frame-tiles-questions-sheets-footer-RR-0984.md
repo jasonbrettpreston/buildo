@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone532'
 created_date: '2026-12-09T01:40:00Z'
-updated_date: '2026-12-09T15:59:00Z'
+updated_date: '2026-12-09T16:05:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -448,4 +448,8 @@ Dated note 2026-12-09 (lane mcphone532; RR-1017, operator, verbatim: "yes.", ~/B
 Dated note 2026-12-09 (lane mcphone532; route ruling ~/Buildo-scratch/lanes-20261209/mcphone532/route-p532-fe46.txt, section 4; for PLAN-532-v3 section H, kept different, appended, no sentence replaced): (1) The cover card is drawn without the card shadow: src/tests/surfaces/report-colours.logic.test.ts:87 and :100 pin shadow-report-card in reportPage.ts to two uses, the option card and the lot-size box (operator fix 5); the root test is not changed. Question for the operator's walk: 'B5 draws a soft shadow on the cover card; your earlier rule limits it to the option cards and the lot-size box; add the cover? (recommended yes, a later one-line pin change)'. (2) mobile/__tests__/reportScreen.mount.behaviour.test.tsx T-B2 read the visible word Back, gone with the ruled icon-only Back; it now reads the spoken label; the path was added to the Files line through the CLI in commit 0b 5098d8863 (UNVERIFIED whether the close gate reads the Files line against the plan hash). (3) The tiles keep flex-wrap so the wide unit tile takes its own full row, as B5:103 (.key.wide grid-column 1 / -1) draws it; device look owed. (4) The C1 cover behaviour test is corrected in C2 for a query bug (the aria-hidden mark needs includeHiddenElements), no assertion weakened; it was red at C1 because the old code draws no cover (docs/reports/red-evidence/MF-131/c1-phone-red.txt dated note).
 
 2026-12-09 station (lane mcphone532): STATION PASS on the work commit a6b720194 (run a6b720194-20261209-104709; every step rc=0, mobile-typecheck, mobile-tests and the suite included, so the root tests that read the phone files ran); the pass file is copied into the lane folder as STATION.pass.
+
+2026-12-09 output review round 1 inputs (lane mcphone532): after STATION PASS on a6b720194, the whole-range diff (check-lane-close.mjs --review-diff task-532: 104,660 characters, 12 paths) went through lens-input in two parts (in-out-code-review-p1.txt, in-out-code-review-p2.txt); the code-review lens ran once per part with --context docs/reports/reviews/task-532/context-r3.md and the five sections. 5 findings (MED 2, LOW 3) in FINDINGS.md, none triaged or folded. Task stays RUNNING: grounder owed. Card homes (RR-1018, route ruling ~/Buildo-scratch/lanes-20261209/mcphone532/route-p532-homes.txt, recorded in the lane REPORT.md): the later items of section H now have homes on existing cards (task-132 page-table items, task-525 the three box frames and the cover shadow question, task-510 the loading cover).
+
+2026-12-09 output review round 1, correction (lane mcphone532): the first run of part 2 ended with no VERDICT line and the commit was refused by check-lane-close ('out-code-review-p2.txt: no VERDICT line (a failed run is not a lens output)'); part 2 was run again with the same command and the tool's output replaced. The counts are now 7 findings (MED 3, LOW 4), superseding the '5 findings (MED 2, LOW 3)' of the note above.
 <!-- SECTION:NOTES:END -->
