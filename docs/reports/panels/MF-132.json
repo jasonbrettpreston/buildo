@@ -1,0 +1,30 @@
+{
+  "task": "MF-132",
+  "item": "task-535 (the report gaps table, tags only; RR-0997, RR-1000, RR-1001, RR-1005, RR-1007): every waiting part and owed entry of report-page.json names, before its first bracket, only an open card that owns it, or NO TASK with owed: or held: and the ruling; the Report gaps by section table regenerated; TG3 and TG3b lock it; nothing on the page changes.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-09",
+  "head": "prereg-MF-132-1 (round 267) in commit 0 (2e4bd59eb, records only); the tags, the 22 why texts, the tests, the generated schema page, the fingerprint-only goldens and this record in the work commit C2",
+  "cards": [
+    "Operator, verbatim (RR-1007, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): \"We have a number of things for the handbook - standard forms for the costs, main image, side view, top view, blueprints, bylaw variances. We need to ensure the McFront-end handbook reflects the mock report design.  Also the search and others . yes to all\"",
+    "Operator, verbatim (RR-1000 items 3 and 4): \"1. y 2.y 3 y 4 y\"",
+    "Operator, verbatim (RR-1001 items 1 to 6): \"... 1. As per teh Questions. yes - but which milestone do they go into and is this updated 2. yes 3. yes 4. I have a question about this ... 5. y 6. footer is a must 7 yes\"",
+    "Operator, verbatim (RR-1005): \"Well let's stick with the side view images and then get the picture tuner and use the picture tuner to create them now.\"",
+    "Operator, verbatim (RR-0997): \"for 3. approved 1. let's do it - properly label the card. ...\""
+  ],
+  "plan": "The task-535 Implementation Plan (PLAN-TAGS-v3, plan review round 1 and its re-grounding), reviewed by the repo review tool on docs/reports/reviews/task-535/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by the separate plan grounder Sonnet-Rule-P535 in docs/reports/reviews/task-535/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 5 of the plan governs (red by a refused commit, red.out).",
+  "output": "OUTPUT review owed at the lane output stage, after the full station suite (RR-0751): the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-09/mcreport535/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder Sonnet-Rule-P535 (GROUNDER-PLAN.md)",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "the fold re-runs report-page-capture.ts and report-schema.mjs on the tree merged with task-97 (fingerprint-only re-capture; plan section 8)",
+    "F4 fallback applied: the task-132 dated note was absent at C2, so the six o1 and o2 cost retire rows read NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands); a later card retags them task-132 (retire: RR-0997, one cost form) once the note lands",
+    "the dated notes owed on tasks 132, 262, 276 and 277 (plan section 11) are orchestrator board edits"
+  ]
+}

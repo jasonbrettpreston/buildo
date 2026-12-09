@@ -69,6 +69,8 @@ describe('P1 the page table covers the brief and binds only what exists', () => 
   // task-345 (MF-120): P1 checks the set of ids only, both ways; each plant is a mutated copy of the committed table.
   // task-518 (MF-121 commit 1b, dated 2026-12-07; plan C1b, integration#5): F2.1 is now a content part, not an owed entry, so the plant drops the owed
   // entries holding R+15.C (Options 1 to 4), which stay owed after task-522 (NO TASK, RR-0868 OP-2); prior plant: the only owed entry holding F2.1.
+  // task-535 (MF-132), dated 2026-12-09: RR-1001 item 3 now holds the R+15.C rows (it removes the size-sheet Confidence row); they stay owed NO TASK until
+  // the mock drops the row, so this plant holds; prior reason: RR-0868 OP-2 (no confidence stored).
   it('task-345: dropping the owed entries holding R+15.C, or adding an id not in the list, breaks P1', () => {
     const drop = clone(table());
     expect((drop.owed as Json[]).filter((o) => o.brief === 'R+15.C').map((o) => o.section)).toEqual(['o1', 'o2', 'o3', 'o4']);
@@ -154,6 +156,113 @@ describe('TG2 task-345: every task a tag names has a card on the board', () => {
     const t = clone(table());
     (t.owed as Json[])[0]!.task = 'task-99999';
     expect(missing(tagTaskIds(t))).toEqual(['task-99999']);
+  });
+});
+
+// task-535 (MF-132; RR-0997, RR-1000, RR-1001, RR-1005, RR-1007; Spec 126 :1190 "A card that closes a gap removes its tag in the same commit"), dated
+// 2026-12-09: TG2 checks only that a named card file exists; TG3 adds that every id named before the first bracket of a tag is an OPEN card (status LATER,
+// WAITS or RUNNING, no dead label). Ids inside the bracket are checked for existence only (TG2). A board-only status change turns TG3 red by design:
+// the card that closes a gap retags it in the same commit. Every plant is a mutated copy of the committed table (fe.56: both directions).
+const OPEN_STATUSES = new Set(['LATER', 'WAITS', 'RUNNING']);
+type TagRow = { where: string; task: string };
+const tagRows = (t: Json): TagRow[] => [
+  ...(t.sections as Json[]).flatMap((s) => (s.parts as Json[]).filter((p) => p.pending !== undefined).map((p) => ({ where: `${String(s.id)} ${String(p.brief)} ${String(p.role)}`, task: String(p.task ?? '') }))),
+  ...(t.owed as Json[]).map((o) => ({ where: `${String(o.section)} ${String(o.brief)} owed`, task: String(o.task ?? '') })),
+];
+/** The ids a tag names before its first " (" (the owners); bracket ids are not owners. */
+const ownerIds = (task: string): string[] => [...task.split(' (')[0]!.matchAll(/task-\d+/g)].map((m) => m[0]);
+type Card = { status: string | null; dead: boolean } | null;
+/** The status and dead label of a card file's front matter; null when no card file exists. */
+const readCard = (dir: string, id: string): Card => {
+  const f = fs.readdirSync(dir).find((n) => n.startsWith(`${id} - `));
+  if (f === undefined) return null;
+  const front = /^---\n([\s\S]*?)\n---/.exec(fs.readFileSync(path.join(dir, f), 'utf8'))?.[1] ?? '';
+  const status = /^status:[ \t]*([A-Z][A-Z-]*)[ \t]*$/m.exec(front)?.[1] ?? null;
+  const labels = /^labels:\n((?:[ \t]+- .*\n?)*)/m.exec(front)?.[1] ?? '';
+  const dead = labels.split('\n').some((l) => /^[ \t]+- ['"]?dead['"]?[ \t]*$/.test(l));
+  return { status, dead };
+};
+const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
+  const out: string[] = [];
+  for (const r of tagRows(t)) {
+    for (const id of ownerIds(r.task)) {
+      const c = card(id);
+      const why = c === null ? 'no card file' : c.status === null ? 'no readable status' : !OPEN_STATUSES.has(c.status) ? `status ${c.status}` : c.dead ? 'labelled dead' : '';
+      if (why !== '') out.push(`${id} (${why}) named before the bracket at ${r.where}: retag to the next owner or to NO TASK with the ruling; never just delete the tag`);
+    }
+  }
+  return out;
+};
+const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-191', 'task-262', 'task-276', 'task-277', 'task-485', 'task-520', 'task-525'];
+
+describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
+  const dir = path.join(ROOT, 'backlog/tasks');
+  const card = (id: string): Card => readCard(dir, id);
+  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 10', () => {
+    const t = table();
+    expect(openCardProblems(t, card)).toEqual([]);
+    const owners = [...new Set(tagRows(t).flatMap((r) => ownerIds(r.task)))].sort();
+    expect(owners.length).toBeGreaterThan(0);
+    expect(owners).toEqual(PINNED_OWNERS);
+  });
+  it('a BUILT card before a bracket fails, by name', () => {
+    const t = clone(table());
+    (t.owed as Json[])[0]!.task = 'task-188';
+    expect(openCardProblems(t, card)).toEqual([expect.stringMatching(/^task-188 \(status BUILT\) named before the bracket at /)]);
+  });
+  it('a bracket naming a BUILT card passes (bracket ids are checked for existence only, by TG2)', () => {
+    const t = clone(table());
+    (t.owed as Json[])[0]!.task = 'task-132 (data: task-188)';
+    expect(openCardProblems(t, card)).toEqual([]);
+  });
+  it('a dead-labelled card, an absent card file and an unreadable status each fail by name', () => {
+    const t = clone(table());
+    (t.owed as Json[])[0]!.task = 'task-216';
+    (t.owed as Json[])[1]!.task = 'task-99999';
+    (t.owed as Json[])[2]!.task = 'task-77777';
+    const fake = (id: string): Card => (id === 'task-77777' ? { status: null, dead: false } : card(id));
+    const ps = openCardProblems(t, fake);
+    expect(ps).toHaveLength(3);
+    expect(ps[0]).toMatch(/^task-216 \(labelled dead\)/);
+    expect(ps[1]).toMatch(/^task-99999 \(no card file\)/);
+    expect(ps[2]).toMatch(/^task-77777 \(no readable status\)/);
+  });
+});
+
+// task-535 (MF-132), dated 2026-12-09: the NO TASK gap rows and the retire rows, pinned by section, brief and role. A 25th NO TASK gap, or a swapped
+// retire row, needs a re-pin with its reason (a not-a-gap row is neither).
+const PINNED_NO_TASK_GAPS = [
+  'o1 VIEW-S owed', 'o2 VIEW-S owed', 'o3 VIEW-S owed', 'o4 VIEW-S owed', 'o5 VIEW-S owed',
+  'o1 R+15.C owed', 'o2 R+15.C owed', 'o3 R+15.C owed', 'o4 R+15.C owed',
+  'o6 B17 owed', 'o6 B6 size.badge', 'o6 B6 size.value', 'o6 B14 nbr.answer',
+  'o8 R+31 owed', 'o8 B8 owed', 'o8 B17 owed', 'o8 ROOF owed', 'o8 B5 owed', 'o8 B6 size.badge', 'o8 B6 size.value', 'o8 B14 nbr.answer',
+  'o8 B7 cost.value',
+  'footer G2 owed',
+  'lot F8 row.value',
+].sort();
+const PINNED_RETIRE = [
+  'o1 B7 cost.badge', 'o1 B7 cost.rate', 'o1 B10.5 cost.row.value',
+  'o2 B7 cost.badge', 'o2 B7 cost.rate', 'o2 B10.5 cost.row.value',
+  'o3 B7 cost.badge', 'o3 B7 cost.rate', 'o3 B10.5 cost.row.value',
+  'o3 B9.6 size.row.value', 'o3 B9.8 size.row.value', 'o3 B9.10 size.row.value',
+].sort();
+const noTaskGaps = (t: Json): string[] => tagRows(t).filter((r) => r.task.startsWith('NO TASK') && !r.task.startsWith('NO TASK (not a gap:') && !r.task.includes('(retire:')).map((r) => r.where).sort();
+const retireRows = (t: Json): string[] => tagRows(t).filter((r) => r.task.includes('(retire:')).map((r) => r.where).sort();
+
+describe('TG3b task-535: the 24 NO TASK gap rows and the 12 retire rows', () => {
+  it('the NO TASK gaps are exactly the pinned 24 and the retire rows exactly the pinned 12', () => {
+    expect(PINNED_NO_TASK_GAPS).toHaveLength(24);
+    expect(PINNED_RETIRE).toHaveLength(12);
+    expect(noTaskGaps(table())).toEqual(PINNED_NO_TASK_GAPS);
+    expect(retireRows(table())).toEqual(PINNED_RETIRE);
+  });
+  it('a 25th NO TASK gap, or a retire row swapped for a gap, breaks the pins', () => {
+    const add = clone(table());
+    (add.owed as Json[]).find((o) => o.task === 'task-525')!.task = 'NO TASK (owed: planted)';
+    expect(noTaskGaps(add)).not.toEqual(PINNED_NO_TASK_GAPS);
+    const swap = clone(table());
+    waiting(swap).find((p) => String(p.task).includes('(retire:'))!.task = 'task-132';
+    expect(retireRows(swap)).not.toEqual(PINNED_RETIRE);
   });
 });
 

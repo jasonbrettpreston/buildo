@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport535'
 created_date: '2026-12-09T14:21:00Z'
-updated_date: '2026-12-09T15:23:00Z'
+updated_date: '2026-12-09T15:30:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -447,4 +447,10 @@ Dated note 2026-12-09 (board record by the orchestrator): PLAN-TAGS-v3 (v2 plus 
 2026-12-09 taken on the board at lane launch (lane mcreport535, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport535, branch wf2/mcreport535), RR-0240
 
 2026-12-09 commit 0 (lane mcreport535): prereg-MF-132-1.json, round 267 (claimed in ~/Buildo-scratch/ids/round-267 by the lane by mkdir; MF-132 owner file written naming lane mcreport535 and branch wf2/mcreport535), committed alone with this card file. Every CoA total is copied by script from prereg-MF-126-1.json (round 264, the newest prereg on this tip). task-97 is RUNNING (not folded) at launch, so the lane captures the fingerprints on its own tree; the fold re-runs report-page-capture.ts and report-schema.mjs on the tree merged with task-97 (plan section 8).
+
+2026-12-09 C1 (red, lane mcreport535): TG3 and TG3b added to src/tests/surfaces/report-page.logic.test.ts, the E-GAP re-pin with its dated note in src/tests/report-schema.logic.test.ts, and the dated comment on the P1 R+15.C plant; staged alone with this card file, the commit attempt is refused by the pre-commit related run (red.out in docs/reports/lanes/2026-12-09/mcreport535/).
+
+2026-12-09 C2 (green, lane mcreport535): 103 task values and the 22 listed why texts of report-page.json edited in place by a line script that asserted each old value (0 mismatches); report-schema.mjs --write then --check (RS-0 to RS-11 PASS), count line '118 gaps, 94 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 146 rows.'; report-page-capture.ts run twice: first run 33 changed (32 page goldens and web_landing.sample.json, the report-page.json fingerprint line only, 1834eae84f553fe3 -> f68ab87cf224ea94), second run 0 changed, --check current. Deviation (plan F4 fallback, as the plan provides): the task-132 dated note of plan section 11 is absent at C2 start (task-132 carries only the G2 note of 2026-12-09), so the six o1 and o2 rows (:1224, :1248, :1595, :2027, :2051, :2404) read 'NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands)'; both forms count as retirements, the count line is unchanged. task-97 is not folded at C2, so the fingerprints are captured on this tree; the fold re-captures on the merged tree (AC 5, plan section 8). The task-132 G2 note (pending the operator's choice of owner) leaves G2 as planned: NO TASK owed.
+
+2026-12-09 C2 deviation (lane mcreport535): the first C2 commit attempt was refused by the related run on T8 task-506 (report-page.logic.test.ts:1316-1319, 'every Not yet available part of the neighbours and of Can you build bigger? names its owner task in why', /task-\d+/), which the plan's grep of tag strings did not find: the plan's B12 why text for Options 4 to 8 read 'tasks 262 and 276 produce the real answer'. The five why lines (:3137, :3256, :3347, :3429, :3520) now read 'task-262 and task-276 produce the real answer (RR-1007 item 3)'; no test changed. Fingerprint re-captured: f68ab87cf224ea94 superseded, second capture 0 changed.
 <!-- SECTION:NOTES:END -->

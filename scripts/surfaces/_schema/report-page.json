@@ -75,13 +75,13 @@
     {
       "brief": "B4",
       "section": "options",
-      "task": "task-485, task-502",
+      "task": "task-485",
       "why": "picture and its caption: the reused MF-38 figure (src/components/report/ReportView.tsx Picture) inside the option picture box, caption in report-soft (operator 2026-11-11 \"y to all as built\", MF-38 ruling; WCAG 2.1 SC 1.4.3). The image item is the declared field card_image (content:illustrations; caption from content.illustrations.caption_default \"Illustrative — not this lot\", which replaces the v21 \"Illustration\" chip and closes brief v4 open item 5) with a URL from the server read that signs image URLs (MF-44 / MF-22), owed; until then the ruled empty state: no figure and no caption (MF-38: empty is nothing)"
     },
     {
       "brief": "D2",
       "section": "o3",
-      "task": "task-216",
+      "task": "task-132",
       "why": "ad after Option 3: slot key ad_scenario_detached_houseplex is not declared (open item 17; MF-61); no empty box (MF-20)"
     },
     {
@@ -93,20 +93,20 @@
     {
       "brief": "GAL",
       "section": "o1",
-      "task": "task-485",
+      "task": "task-525",
       "why": "Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet"
     },
     {
       "brief": "BP",
       "section": "o1",
-      "task": "task-485",
+      "task": "task-525",
       "why": "See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored"
     },
     {
       "brief": "VIEW-S",
       "section": "o1",
-      "task": "task-485",
-      "why": "Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures)"
+      "task": "NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet)",
+      "why": "Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet"
     },
     {
       "brief": "B9.22",
@@ -117,38 +117,38 @@
     {
       "brief": "B9",
       "section": "o1",
-      "task": "NO TASK (no stored field holds the floor-area limit sentence)",
+      "task": "task-132",
       "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound"
     },
     {
       "brief": "R+15.C",
       "section": "o1",
-      "task": "NO TASK (no confidence stored, RR-0868 OP-2)",
-      "why": "Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2)"
+      "task": "NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it)",
+      "why": "Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet"
     },
     {
       "brief": "B13",
       "section": "o1",
-      "task": "NO TASK (wording, open item 19)",
+      "task": "task-132",
       "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19"
     },
     {
       "brief": "GAL",
       "section": "o2",
-      "task": "task-485",
+      "task": "task-525",
       "why": "Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet"
     },
     {
       "brief": "BP",
       "section": "o2",
-      "task": "task-485",
+      "task": "task-525",
       "why": "See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored"
     },
     {
       "brief": "VIEW-S",
       "section": "o2",
-      "task": "task-485",
-      "why": "Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures)"
+      "task": "NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet)",
+      "why": "Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet"
     },
     {
       "brief": "B9.22",
@@ -159,38 +159,38 @@
     {
       "brief": "B9",
       "section": "o2",
-      "task": "NO TASK (no stored field holds the floor-area limit sentence)",
+      "task": "task-132",
       "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound"
     },
     {
       "brief": "R+15.C",
       "section": "o2",
-      "task": "NO TASK (no confidence stored, RR-0868 OP-2)",
-      "why": "Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2)"
+      "task": "NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it)",
+      "why": "Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet"
     },
     {
       "brief": "B13",
       "section": "o2",
-      "task": "NO TASK (wording, open item 19)",
+      "task": "task-132",
       "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19"
     },
     {
       "brief": "GAL",
       "section": "o3",
-      "task": "task-485",
+      "task": "task-525",
       "why": "Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet"
     },
     {
       "brief": "BP",
       "section": "o3",
-      "task": "task-485",
+      "task": "task-525",
       "why": "See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored"
     },
     {
       "brief": "VIEW-S",
       "section": "o3",
-      "task": "task-485",
-      "why": "Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures)"
+      "task": "NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet)",
+      "why": "Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet"
     },
     {
       "brief": "B17",
@@ -231,44 +231,44 @@
     {
       "brief": "B9.22",
       "section": "o3",
-      "task": "task-132",
+      "task": "task-520",
       "why": "By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page"
     },
     {
       "brief": "ROOF",
       "section": "o3",
-      "task": "task-132",
+      "task": "task-132, task-277",
       "why": "Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; roof_form_headline and the flat and pitched rows; held by RR-0793"
     },
     {
       "brief": "R+15.C",
       "section": "o3",
-      "task": "NO TASK (no confidence stored, RR-0868 OP-2)",
-      "why": "Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2)"
+      "task": "NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it)",
+      "why": "Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet"
     },
     {
       "brief": "B13",
       "section": "o3",
-      "task": "NO TASK (wording, open item 19)",
+      "task": "task-132",
       "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19"
     },
     {
       "brief": "GAL",
       "section": "o4",
-      "task": "task-485",
+      "task": "task-525",
       "why": "Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet"
     },
     {
       "brief": "BP",
       "section": "o4",
-      "task": "task-485",
+      "task": "task-525",
       "why": "See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored"
     },
     {
       "brief": "VIEW-S",
       "section": "o4",
-      "task": "task-485",
-      "why": "Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures)"
+      "task": "NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet)",
+      "why": "Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet"
     },
     {
       "brief": "B17",
@@ -309,146 +309,146 @@
     {
       "brief": "ROOF",
       "section": "o4",
-      "task": "task-132",
+      "task": "task-132, task-277",
       "why": "Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; held by RR-0793"
     },
     {
       "brief": "SUITE",
       "section": "o4",
-      "task": "task-132, task-289",
-      "why": "Suite Size: the Suite Size (up to) tile and its See details; suite_interior_sqm is declared and not placed (task-289 holds the suite drawing data)"
+      "task": "task-132",
+      "why": "Suite Size: the Suite Size (up to) tile and its See details; suite_interior_sqm is declared and not placed; task-132 places it on Option 4"
     },
     {
       "brief": "B9.22",
       "section": "o4",
-      "task": "task-132",
+      "task": "task-520",
       "why": "By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page"
     },
     {
       "brief": "R+15.C",
       "section": "o4",
-      "task": "NO TASK (no confidence stored, RR-0868 OP-2)",
-      "why": "Size sheet Confidence: the Confidence line of the size sheet; no confidence is stored and no card owns it (RR-0868 OP-2)"
+      "task": "NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it)",
+      "why": "Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet"
     },
     {
       "brief": "B13",
       "section": "o4",
-      "task": "NO TASK (wording, open item 19)",
+      "task": "task-132",
       "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19"
     },
     {
       "brief": "GAL",
       "section": "o5",
-      "task": "task-485",
+      "task": "task-525",
       "why": "Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet"
     },
     {
       "brief": "VIEW-S",
       "section": "o5",
-      "task": "task-485",
-      "why": "Side picture: the fixed From the side image per scenario; no image file is in the repo yet (judgement: task-485 holds the pictures)"
+      "task": "NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet)",
+      "why": "Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet"
     },
     {
       "brief": "GS-HS",
       "section": "o5",
-      "task": "task-135, task-78",
+      "task": "task-135 (data: task-134, RR-1000 item 4)",
       "why": "House Max Build Size: one of the four ruled tiles of the garden-suite face; the single size tile waits for a total the face does not show (RR-0655 item 4)"
     },
     {
       "brief": "GS-SS",
       "section": "o5",
-      "task": "task-135, task-78, task-289",
-      "why": "Garden suite Max Build Size: one of the four ruled tiles, with the house and garden-suite views; task-289 holds the suite drawing data"
+      "task": "task-135 (data: task-134, RR-1000 item 4)",
+      "why": "Garden suite Max Build Size: one of the four ruled tiles, with the house and garden-suite views; task-135 places it from the task-134 split outputs (RR-1000 item 4)"
     },
     {
       "brief": "GS-SC",
       "section": "o5",
-      "task": "task-135, task-78",
+      "task": "task-135, task-277",
       "why": "Garden suite Cost to Build: one of the four ruled tiles; no suite cost line is stored"
     },
     {
       "brief": "R+22",
       "section": "o5",
-      "task": "task-135, task-78",
+      "task": "task-135 (data: task-134, RR-1000 item 4)",
       "why": "Adds a home line: Adds a home, X m² less floor area in total, in See details"
     },
     {
       "brief": "B17",
       "section": "o6",
-      "task": "NO TASK (held: RR-0060)",
-      "why": "Laneway suite face: the house and laneway-suite views, the suite tiles and the lane line; the laneway suite is held until MB-107"
+      "task": "NO TASK (owed: RR-1001 item 2 lifts the hold on the Option 6 states; no card carries them; the laneway numbers stay held, RR-0060, task-300)",
+      "why": "Laneway suite face: the house and laneway-suite views, the suite tiles and the lane line; RR-1001 item 2 builds the states as the mock draws them; the laneway numbers stay held until MB-107 (task-300)"
     },
     {
       "brief": "REN",
       "section": "o7",
-      "task": "task-138, task-137, task-78",
+      "task": "task-138",
       "why": "Renovation scenarios: the Shown line, the house view and the five scenario blocks with Size (up to), Cost and the two sheets"
     },
     {
       "brief": "REN-UB",
       "section": "o7",
-      "task": "task-138, task-137, task-78",
+      "task": "task-138",
       "why": "Basement underpinning: the underpinning scenario block v3 draws; the task-138 title leaves it until designed"
     },
     {
       "brief": "RIMG",
       "section": "o7",
-      "task": "task-138, task-137, task-78",
+      "task": "task-138",
       "why": "Scenario pictures: the three pictures of each renovation scenario"
     },
     {
       "brief": "R+24",
       "section": "o7",
-      "task": "task-138, task-137, task-78",
+      "task": "task-138, task-191",
       "why": "Add house details: the bubble and button for the owner input of the existing house (increment 6c)"
     },
     {
       "brief": "GAL",
       "section": "o8",
-      "task": "task-485",
+      "task": "task-525",
       "why": "Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet"
     },
     {
       "brief": "BP",
       "section": "o8",
-      "task": "task-485",
+      "task": "task-525",
       "why": "See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored"
     },
     {
       "brief": "R+31",
       "section": "o8",
-      "task": "task-186, task-187",
+      "task": "NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8)",
       "why": "CoA approval only badge: the route badge in the card header; the route field is not stored (Increment 8)"
     },
     {
       "brief": "B8",
       "section": "o8",
-      "task": "task-186, task-187",
+      "task": "NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8)",
       "why": "Size per unit (6 units): the unit tile of the sixplex; not placed"
     },
     {
       "brief": "B17",
       "section": "o8",
-      "task": "task-186, task-187",
+      "task": "NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8)",
       "why": "Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the sixplex engine is not built"
     },
     {
       "brief": "ROOF",
       "section": "o8",
-      "task": "task-186, task-187",
+      "task": "NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8)",
       "why": "Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; the sixplex engine is not built"
     },
     {
       "brief": "B5",
       "section": "o8",
-      "task": "task-186, task-187",
+      "task": "NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8)",
       "why": "By-law specifications, How? and the sheets: the Option 8 headings, steps and sheets; not in the page table"
     },
     {
       "brief": "G2",
       "section": "footer",
-      "task": "NO TASK (not a gap: ruled, fe.64, task-127)",
-      "why": "Sources sentence: the footer line naming the sources, drawn by v3 and left off the page as ruled (fe.64; task-127)"
+      "task": "NO TASK (owed: RR-1001 item 6 rules the Sources sentence shown; no open card carries it)",
+      "why": "Sources sentence: the footer line naming the sources; RR-1001 item 6 rules it shown, replacing the fe.64 drop; no open card carries it yet"
     }
   ],
   "fe05_flagged_rules": [
@@ -1221,7 +1221,7 @@
           "role": "cost.badge",
           "brief": "B7",
           "pending": "estimated",
-          "task": "NO TASK (not a gap: v3 draws no such row)",
+          "task": "NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands)",
           "why": "MB-86 area_confidence not on origin"
         },
         {
@@ -1238,14 +1238,14 @@
           "role": "cost.value",
           "brief": "B7",
           "pending": "available",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
         },
         {
           "role": "cost.rate",
           "brief": "B7",
           "pending": "estimated",
-          "task": "NO TASK (not a gap: v3 draws no such row)",
+          "task": "NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands)",
           "why": "MB-86 per_sqm; rate_sqft_unit FE-05 FLAG"
         },
         {
@@ -1544,7 +1544,7 @@
           "role": "cost.row.value",
           "brief": "B10.1",
           "pending": "estimated",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -1556,7 +1556,7 @@
           "role": "cost.row.value",
           "brief": "B10.2",
           "pending": "estimated",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -1568,7 +1568,7 @@
           "role": "cost.row.value",
           "brief": "B10.3",
           "pending": "estimated",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -1580,7 +1580,7 @@
           "role": "cost.row.value",
           "brief": "B10.4",
           "pending": "estimated",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -1592,7 +1592,7 @@
           "role": "cost.row.value",
           "brief": "B10.5",
           "pending": "estimated",
-          "task": "NO TASK (not a gap: v3 draws no such row)",
+          "task": "NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands)",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -1611,14 +1611,14 @@
           "role": "cost.panel.note",
           "brief": "B10",
           "pending": "estimated",
-          "task": "NO TASK (cost wording, open item 24)",
+          "task": "task-277",
           "why": "open item 24"
         },
         {
           "role": "cost.panel.ver",
           "brief": "B10",
           "pending": "estimated",
-          "task": "NO TASK (no cost date stored, open item 24)",
+          "task": "task-277",
           "why": "no computed-date field on the cost line; open item 24"
         },
         {
@@ -1640,7 +1640,7 @@
           "role": "bigger.answer",
           "brief": "B12",
           "pending": "estimated",
-          "task": "NO TASK (data: task-188)",
+          "task": "task-262, task-276 (RR-1007 item 3)",
           "why": "coa_status / coa_gfa_sqm: no report field declared (brief: undeclared)"
         },
         {
@@ -1652,7 +1652,7 @@
           "role": "bigger.how.steps",
           "brief": "B13",
           "pending": "estimated",
-          "task": "NO TASK (How? steps, open item 19)",
+          "task": "task-132",
           "why": "open item 19 (How? steps; lawyer check owed)"
         },
         {
@@ -2024,7 +2024,7 @@
           "role": "cost.badge",
           "brief": "B7",
           "pending": "estimated",
-          "task": "NO TASK (not a gap: v3 draws no such row)",
+          "task": "NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands)",
           "why": "MB-86 area_confidence not on origin"
         },
         {
@@ -2041,14 +2041,14 @@
           "role": "cost.value",
           "brief": "B7",
           "pending": "available",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
         },
         {
           "role": "cost.rate",
           "brief": "B7",
           "pending": "estimated",
-          "task": "NO TASK (not a gap: v3 draws no such row)",
+          "task": "NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands)",
           "why": "MB-86 per_sqm; rate_sqft_unit FE-05 FLAG"
         },
         {
@@ -2353,7 +2353,7 @@
           "role": "cost.row.value",
           "brief": "B10.1",
           "pending": "estimated",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -2365,7 +2365,7 @@
           "role": "cost.row.value",
           "brief": "B10.2",
           "pending": "estimated",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -2377,7 +2377,7 @@
           "role": "cost.row.value",
           "brief": "B10.3",
           "pending": "estimated",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -2389,7 +2389,7 @@
           "role": "cost.row.value",
           "brief": "B10.4",
           "pending": "estimated",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -2401,7 +2401,7 @@
           "role": "cost.row.value",
           "brief": "B10.5",
           "pending": "estimated",
-          "task": "NO TASK (not a gap: v3 draws no such row)",
+          "task": "NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands)",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -2420,14 +2420,14 @@
           "role": "cost.panel.note",
           "brief": "B10",
           "pending": "estimated",
-          "task": "NO TASK (cost wording, open item 24)",
+          "task": "task-277",
           "why": "open item 24"
         },
         {
           "role": "cost.panel.ver",
           "brief": "B10",
           "pending": "estimated",
-          "task": "NO TASK (no cost date stored, open item 24)",
+          "task": "task-277",
           "why": "no computed-date field on the cost line; open item 24"
         },
         {
@@ -2449,7 +2449,7 @@
           "role": "bigger.answer",
           "brief": "B12",
           "pending": "estimated",
-          "task": "NO TASK (data: task-188)",
+          "task": "task-262, task-276 (RR-1007 item 3)",
           "why": "coa_status / coa_gfa_sqm: no report field declared (brief: undeclared)"
         },
         {
@@ -2461,7 +2461,7 @@
           "role": "bigger.how.steps",
           "brief": "B13",
           "pending": "estimated",
-          "task": "NO TASK (How? steps, open item 19)",
+          "task": "task-132",
           "why": "open item 19 (How? steps; lawyer check owed)"
         },
         {
@@ -2644,7 +2644,7 @@
           "role": "cost.badge",
           "brief": "B7",
           "pending": "estimated",
-          "task": "task-132 (retire: v3 draws no such row)",
+          "task": "task-132 (retire: RR-0997, one cost form)",
           "why": "MB-86 area_confidence not on origin; open item 1"
         },
         {
@@ -2663,14 +2663,14 @@
           "role": "cost.value",
           "brief": "B7",
           "pending": "available",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
         },
         {
           "role": "cost.rate",
           "brief": "B7",
           "pending": "estimated",
-          "task": "task-132 (retire: v3 draws no such row)",
+          "task": "task-132 (retire: RR-0997, one cost form)",
           "why": "MB-86 per_sqm; rate_sqft_unit FE-05 FLAG"
         },
         {
@@ -2903,7 +2903,7 @@
           "role": "cost.row.value",
           "brief": "B10.1",
           "pending": "estimated",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -2915,7 +2915,7 @@
           "role": "cost.row.value",
           "brief": "B10.2",
           "pending": "estimated",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -2927,7 +2927,7 @@
           "role": "cost.row.value",
           "brief": "B10.3",
           "pending": "estimated",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -2939,7 +2939,7 @@
           "role": "cost.row.value",
           "brief": "B10.4",
           "pending": "estimated",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -2951,7 +2951,7 @@
           "role": "cost.row.value",
           "brief": "B10.5",
           "pending": "estimated",
-          "task": "task-132 (retire: v3 draws no such row)",
+          "task": "task-132 (retire: RR-0997, one cost form)",
           "why": "MB-86 not on origin; open item 1"
         },
         {
@@ -2970,14 +2970,14 @@
           "role": "cost.panel.note",
           "brief": "B10",
           "pending": "estimated",
-          "task": "NO TASK (cost wording, open item 24)",
+          "task": "task-277",
           "why": "open item 24"
         },
         {
           "role": "cost.panel.ver",
           "brief": "B10",
           "pending": "estimated",
-          "task": "NO TASK (no cost date stored, open item 24)",
+          "task": "task-277",
           "why": "no computed-date field on the cost line; open item 24"
         },
         {
@@ -2999,7 +2999,7 @@
           "role": "bigger.answer",
           "brief": "B12",
           "pending": "estimated",
-          "task": "NO TASK (data: task-188)",
+          "task": "task-262, task-276 (RR-1007 item 3)",
           "why": "CoA fields: no report field declared (brief: undeclared); open item 15"
         },
         {
@@ -3116,7 +3116,7 @@
           "role": "cost.value",
           "brief": "B7",
           "pending": "available",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
         },
         {
@@ -3133,8 +3133,8 @@
           "role": "bigger.answer",
           "brief": "B12",
           "pending": "available",
-          "task": "NO TASK (data: task-188)",
-          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
+          "task": "task-262, task-276 (RR-1007 item 3)",
+          "why": "Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3)"
         },
         {
           "role": "nbr.q",
@@ -3211,7 +3211,7 @@
           "role": "size.badge",
           "brief": "B6",
           "pending": "available",
-          "task": "task-135, task-78",
+          "task": "task-135 (data: task-134, RR-1000 item 4)",
           "why": "MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655)"
         },
         {
@@ -3223,7 +3223,7 @@
           "role": "size.value",
           "brief": "B6",
           "pending": "available",
-          "task": "task-135, task-78",
+          "task": "task-135 (data: task-134, RR-1000 item 4)",
           "why": "MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655)"
         },
         {
@@ -3235,7 +3235,7 @@
           "role": "cost.value",
           "brief": "B7",
           "pending": "available",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
         },
         {
@@ -3252,8 +3252,8 @@
           "role": "bigger.answer",
           "brief": "B12",
           "pending": "available",
-          "task": "NO TASK (data: task-188)",
-          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
+          "task": "task-262, task-276 (RR-1007 item 3)",
+          "why": "Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3)"
         },
         {
           "role": "nbr.q",
@@ -3302,7 +3302,7 @@
           "role": "size.badge",
           "brief": "B6",
           "pending": "available",
-          "task": "NO TASK (held: RR-0060)",
+          "task": "NO TASK (owed: RR-1001 item 2 lifts the hold on the Option 6 states; no card carries them; the laneway numbers stay held, RR-0060, task-300)",
           "why": "MB-107: the laneway suite increment is not built (RR-0654)"
         },
         {
@@ -3314,7 +3314,7 @@
           "role": "size.value",
           "brief": "B6",
           "pending": "available",
-          "task": "NO TASK (held: RR-0060)",
+          "task": "NO TASK (owed: RR-1001 item 2 lifts the hold on the Option 6 states; no card carries them; the laneway numbers stay held, RR-0060, task-300)",
           "why": "MB-107: the laneway suite increment is not built (RR-0654)"
         },
         {
@@ -3326,7 +3326,7 @@
           "role": "cost.value",
           "brief": "B7",
           "pending": "available",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277 (Option 6 laneway values wait for MB-107, task-300)",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
         },
         {
@@ -3343,8 +3343,8 @@
           "role": "bigger.answer",
           "brief": "B12",
           "pending": "available",
-          "task": "NO TASK (data: task-188)",
-          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
+          "task": "task-262, task-276 (RR-1007 item 3)",
+          "why": "Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3)"
         },
         {
           "role": "nbr.q",
@@ -3355,7 +3355,7 @@
           "role": "nbr.answer",
           "brief": "B14",
           "pending": "available",
-          "task": "NO TASK (held: RR-0060)",
+          "task": "NO TASK (owed: RR-1001 item 2 lifts the hold on the Option 6 states; no card carries them; the laneway numbers stay held, RR-0060, task-300)",
           "why": "task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2)"
         }
       ]
@@ -3384,8 +3384,8 @@
           "role": "size.badge",
           "brief": "B6",
           "pending": "available",
-          "task": "task-138, task-78",
-          "why": "task-78 and the Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c)"
+          "task": "task-138",
+          "why": "The Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c); task-138 binds it"
         },
         {
           "role": "size.label",
@@ -3396,8 +3396,8 @@
           "role": "size.value",
           "brief": "B6",
           "pending": "available",
-          "task": "task-138, task-78",
-          "why": "task-78 and the Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c)"
+          "task": "task-138",
+          "why": "The Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c); task-138 binds it"
         },
         {
           "role": "cost.label",
@@ -3408,7 +3408,7 @@
           "role": "cost.value",
           "brief": "B7",
           "pending": "available",
-          "task": "NO TASK (data: task-214)",
+          "task": "task-277, task-138",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
         },
         {
@@ -3425,8 +3425,8 @@
           "role": "bigger.answer",
           "brief": "B12",
           "pending": "available",
-          "task": "NO TASK (data: task-188)",
-          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
+          "task": "task-262, task-276 (RR-1007 item 3)",
+          "why": "Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3)"
         },
         {
           "role": "nbr.q",
@@ -3475,8 +3475,8 @@
           "role": "size.badge",
           "brief": "B6",
           "pending": "available",
-          "task": "task-186, task-187",
-          "why": "task-186 and task-187: Increment 8 (the sixplex) is not built"
+          "task": "NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8)",
+          "why": "Increment 8 (the sixplex) is not built; the engine card is task-186 and no Option 8 page card exists"
         },
         {
           "role": "size.label",
@@ -3487,8 +3487,8 @@
           "role": "size.value",
           "brief": "B6",
           "pending": "available",
-          "task": "task-186, task-187",
-          "why": "task-186 and task-187: Increment 8 (the sixplex) is not built"
+          "task": "NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8)",
+          "why": "Increment 8 (the sixplex) is not built; the engine card is task-186 and no Option 8 page card exists"
         },
         {
           "role": "cost.label",
@@ -3499,7 +3499,7 @@
           "role": "cost.value",
           "brief": "B7",
           "pending": "available",
-          "task": "NO TASK (data: task-214)",
+          "task": "NO TASK (held: RR-0940, Option 8 cost waits)",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
         },
         {
@@ -3516,8 +3516,8 @@
           "role": "bigger.answer",
           "brief": "B12",
           "pending": "available",
-          "task": "NO TASK (data: task-188)",
-          "why": "task-188: the Can you build bigger answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8)"
+          "task": "task-262, task-276 (RR-1007 item 3)",
+          "why": "Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3)"
         },
         {
           "role": "nbr.q",
@@ -3528,7 +3528,7 @@
           "role": "nbr.answer",
           "brief": "B14",
           "pending": "available",
-          "task": "task-186, task-187",
+          "task": "NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8)",
           "why": "task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2)"
         }
       ]
