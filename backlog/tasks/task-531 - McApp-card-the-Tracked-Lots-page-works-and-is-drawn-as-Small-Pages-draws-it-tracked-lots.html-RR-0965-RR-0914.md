@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone531'
 created_date: '2026-12-08T22:40:00Z'
-updated_date: '2026-12-09T00:35:00Z'
+updated_date: '2026-12-09T00:38:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -287,4 +287,6 @@ regression#4 MED folded no frame state draws
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-09 taken on the board at lane launch (lane mcphone531, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone531, branch wf2/mcphone531), RR-0240
+
+2026-12-09 commit 0 (lane mcphone531): prereg-MF-51-2.json, round 265 (claimed in ~/Buildo-scratch/ids/round-265 by the lane by mkdir; round 264 is held by task-521, not on this tip), and a dated note on the panel record docs/reports/panels/MF-51.json, committed alone with this card before any frontend path moves; the CoA totals are copied by script from prereg-MF-122-1.json (round 263, the newest prereg on this tip). No register row is taken. Launch head 1338ff830 (board head c23937c7f plus the plan evidence commit 128b4e172 and the board edits commit).
 <!-- SECTION:NOTES:END -->

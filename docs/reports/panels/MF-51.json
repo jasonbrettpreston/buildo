@@ -34,5 +34,7 @@
     "the New mark and alerts: MF-59 (task-270)"
   ],
   "evidence": "docs/reports/lanes/2026-11-28/BL-MCAPP269/",
-  "notes": []
+  "notes": [
+    "Dated note 2026-12-09 (task-531 commit 0, lane mcphone531; RR-0965 \"Let's just build the page in the small pages. We can correct it later - now nothing happens and nothing loads\"; RR-0974 option C approved): the panel record of the second Tracked Lots card. prereg-MF-51-2.json (round 265). Plan PLAN-531-v3 on the task-531 card, reviewed at the plan by the repo review tool on docs/reports/reviews/task-531/context-r1.md with three seats; every finding ruled by a separate plan grounder in docs/reports/reviews/task-531/GROUNDER-PLAN.md and TRIAGE-PLAN.md. A lot with no favourite reads Option 1 (RR-0967); the row is the white report box of option C; no Max CoA build, Largest option or View report. OUTPUT review owed at the lane output stage, after the station suite on the work commit: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-09/mcphone531/; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT."
+  ]
 }
