@@ -5,7 +5,7 @@ status: WAITS
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T15:26:00Z'
+updated_date: '2026-12-09T13:36:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -76,3 +76,9 @@ plan source tags: GO:J6 J6:go
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-09 (orchestrator, a plan finding recorded here, not a ruling; PLAN-97-v4 on the task-97 card, its section 7; route-rs1209 section E): the dev step here is migration 342 alone, on the operator's own typed GO only (RR-0709), after task-100 records the rehearsal. It may run in either order with task-530's migration 343. No row is planted on dev; the owner-input switches stay off (6c.10). task-97's lane writes BUILT only after this card records 342 applied on dev.
+<!-- SECTION:NOTES:END -->

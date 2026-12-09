@@ -5,7 +5,7 @@ status: WAITS
 assignee:
   - '@runner'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-06T19:05:00Z'
+updated_date: '2026-12-09T13:36:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -90,4 +90,6 @@ plan source tags: ROW:J6 J6:rehearsal
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-11-18 (M-246, prior text kept; RR-0162 · task-100 · Backlog; operator, verbatim: "ONE-1 "y"")
+
+Dated note 2026-12-09 (orchestrator, a plan finding recorded here, not a ruling; PLAN-97-v4 on the task-97 card, its section 7 "The DB job hand-off"; route-rs1209 section E): J6 is read as after push 6, which has landed; it does not wait for J9. On the test stack with the real hooks J6 is: migration 342 alone (first parse of 342 and of the new owner-input read); the schema generate step, diffed against task-97's hand-written block (a mismatch is a job stop and a fix commit on the task-97 lane before its close); the owner-inputs database test, recorded with zero skipped; one measured relation size before and after five planted entries on one lot. task-97's lane writes BUILT only after this card records J6 with that test run and zero skipped, and task-163 records 342 applied on dev. This card's planner owns the job folder. The test stack is in use by the MB42-RECAP capture (task-533) today; J6 runs after it ends.
 <!-- SECTION:NOTES:END -->
