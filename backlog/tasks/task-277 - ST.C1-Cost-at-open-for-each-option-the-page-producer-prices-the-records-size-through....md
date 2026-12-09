@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T19:34:00Z'
+updated_date: '2026-12-09T13:51:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -17,7 +17,7 @@ labels:
   - R11
   - LANE-RECORDS
   - COST
-milestone: m-13
+milestone: m-3
 dependencies:
   - TASK-265
   - TASK-79
