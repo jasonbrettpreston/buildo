@@ -6,6 +6,8 @@
 // (mobile_parcel_detail.content.json, regenerated into the phone slice); the option names and the report name are the report's own (RR-0772,
 // SW-NAMES-ROUTE built arm: copied and pinned equal here, so the second of task-506 / task-503 to fold re-pins them); the check list is fixed
 // content, the same for every lot (RR-0770). The phone files are read unchanged from their paths (the property test's form), never copied.
+// task-510 (MF-133; PLAN-510-v3b sections D and G; RR-1017): BC2 gains build.cover_max, the cover's "Max build:" line; BC5 pins it equal to the
+// page's own summary.max (the page cover and the loading cover read the same words; the alert's "Max Build:" is unchanged, BC3).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -42,7 +44,7 @@ describe('task-499 W the story content (BC1-BC9)', () => {
     expect(digits).toEqual(['build.check.concepts=3D concepts']);
   });
   it('BC2 every key the stage reads is in the content and in the regenerated phone slice, with the same text', () => {
-    const want = ['build.max', 'build.achieved', 'build.unit', 'build.loading', 'build.not_evaluated', 'build.wordmark', 'build.tm', 'build.report_name', 'build.a11y',
+    const want = ['build.max', 'build.cover_max', 'build.achieved', 'build.unit', 'build.loading', 'build.not_evaluated', 'build.wordmark', 'build.tm', 'build.report_name', 'build.a11y',
       'build.count', 'build.option_done', 'build.check_on', 'build.check_done',
       ...CHECKS.map((c) => `build.check.${c}`),
       ...OPT.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]),
@@ -64,6 +66,8 @@ describe('task-499 W the story content (BC1-BC9)', () => {
       expect([k, BUILD[`build.option.${k}.label`], BUILD[`build.option.${k}.title`]]).toEqual([k, pageText(`option.o${i + 1}.label`), pageText(`option.o${i + 1}.title`)]);
     });
     expect(BUILD['build.report_name']).toBe(pageText('page.title'));
+    expect(BUILD['build.cover_max']).toBe(pageText('summary.max')); // task-510: "Max build:" on the cover, the page's own word
+    expect(BUILD['build.cover_max']).toBe('Max build:');
     expect(BUILD['build.list.ravine.done']).toBe(pageText('lot.ravine'));
     expect(BUILD['build.list.heritage.done']).toBe(pageText('lot.heritage'));
   });

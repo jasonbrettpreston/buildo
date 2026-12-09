@@ -318,8 +318,9 @@ describe('task-510 the loading cover is the page cover (BA16-BA22)', () => {
     at(9000);
     expect(within(screen.getByTestId('build-scene')).getByTestId('build-wordmark')).toBeTruthy();
     at(STORY_MS);
-    const scene = flat(screen.getByTestId('build-scene'));
-    expect([scene.aspectRatio, scene.top]).toEqual([frameLib.STAGE_ASPECT, 0]);
+    // the scene box: its own base aspect (a style) and anchored at the stage's top (its class; the test renderer does not resolve the class)
+    expect(flat(screen.getByTestId('build-scene')).aspectRatio).toBe(frameLib.STAGE_ASPECT);
+    expect(BUILD_STAGE_LAYOUT.scene.split(' ')).toEqual(expect.arrayContaining(['absolute', 'top-0', 'left-0', 'right-0']));
     expect(flat(screen.getByTestId('build-stage')).height).toBe(474);
     expect(sizes[sizes.length - 1]).toEqual({ w: 375, h: 461 });
   });

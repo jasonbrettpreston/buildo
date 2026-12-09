@@ -294,10 +294,22 @@ export const REPORT_PAGE_LAYOUT = {
  *  (DEMO:125); the Max Build alert (label 15/20/600, number 24/30/700, unit and small Achieved 15/20/600, late Achieved 24/30/400, no-number
  *  Achieved 22/28/400; the tick 18 pt, 20 pt beside a headline Achieved; RR-0739, RR-0750 (1), RR-0756 (3)); the by-law card's header; the list
  *  window (186 pt, rows of 28 pt, the indented row 26 pt more) and the still list in flow for Reduce Motion; the stage's growth; the cover's
- *  house icon (I2). No card shadow class and no second amber key. */
+ *  house icon (I2). No card shadow class and no second amber key.
+ *  task-510 (MF-133; PLAN-510-v3b section B; RR-1017 "yes they shouldbe the same", RR-1018; Small Pages v8 and Mock 10, references never copied): the
+ *  cover is the page's own cover tree: its fifteen keys are REPORT_PAGE_LAYOUT's classes by reference (identity, never a written copy), and the waiting
+ *  word is the page's pending glance value (glanceValue with REPORT_PENDING appended, the page's own append, ReportBinding.tsx summary cell). New: the
+ *  cover picture box (Small Pages .rc-th, 56 high), the scene (the base-aspect box at the top of the stage that holds the city, model, label, by-law
+ *  card and bottom-left mark while the stage grows), the cover layer and the Reduce Motion scroll. Prior keys kept as text: layer 'absolute inset-0';
+ *  cover 'absolute inset-0 gap-[8px] bg-report-card px-[14px] pt-[12px]'; coverWordmark 'text-[13px] leading-[18px] font-bold text-report-ink';
+ *  coverHead 'flex-row items-center gap-[8px]'; coverMark 'h-[18px] w-[18px]'; coverTitle 'flex-1 text-[16px] leading-[20px] font-bold text-report-ink';
+ *  coverAddress 'text-[13px] leading-[18px] font-normal text-report-muted'; cells 'flex-row flex-wrap justify-between gap-y-[6px]'; cell 'w-[48.5%]
+ *  gap-[2px] rounded-[10px] border border-report-line bg-report-tile p-[6px]'; cellThumb 'w-full'; cellOption 'text-[10px] leading-[14px] font-semibold
+ *  uppercase text-report-option-label'; cellTitle and cellMax 'text-[12px] leading-[16px] font-semibold text-report-ink' and '... font-normal
+ *  text-report-muted'; cellFigure '... font-bold text-report-ink tabular-nums'; cellPending '... font-normal text-report-quiet'; stageExtra 'w-full
+ *  bg-report-stage' (the stage now grows by its own height). */
 export const BUILD_STAGE_LAYOUT = {
   stage: 'relative w-full overflow-hidden rounded-[16px] bg-report-stage',
-  layer: 'absolute inset-0',
+  scene: 'absolute left-0 right-0 top-0',
   wordmark: 'absolute bottom-[12px] left-[16px] text-[13px] leading-[18px] font-bold text-report-ink',
   wordmarkTail: 'text-report-amber',
   label: 'absolute bottom-[14px] left-[16px] right-[16px] items-center',
@@ -324,22 +336,26 @@ export const BUILD_STAGE_LAYOUT = {
   cardId: 'text-[13px] leading-[18px] font-semibold text-report-ink tabular-nums',
   cardTitle: 'flex-1 text-[13px] leading-[18px] font-normal text-report-muted',
   cardTick: 'h-[14px] w-[14px]',
-  cover: 'absolute inset-0 gap-[8px] bg-report-card px-[14px] pt-[12px]',
-  coverWordmark: 'text-[13px] leading-[18px] font-bold text-report-ink',
-  coverHead: 'flex-row items-center gap-[8px]',
-  coverMark: 'h-[18px] w-[18px]',
-  coverTitle: 'flex-1 text-[16px] leading-[20px] font-bold text-report-ink',
-  coverAddress: 'text-[13px] leading-[18px] font-normal text-report-muted',
-  cells: 'flex-row flex-wrap justify-between gap-y-[6px]',
-  cell: 'w-[48.5%] gap-[2px] rounded-[10px] border border-report-line bg-report-tile p-[6px]',
-  cellThumb: 'w-full',
-  cellOption: 'text-[10px] leading-[14px] font-semibold uppercase text-report-option-label',
-  cellTitle: 'text-[12px] leading-[16px] font-semibold text-report-ink',
-  cellMax: 'text-[12px] leading-[16px] font-normal text-report-muted',
-  cellFigure: 'text-[12px] leading-[16px] font-bold text-report-ink tabular-nums',
-  cellPending: 'text-[12px] leading-[16px] font-normal text-report-quiet',
-  // the stage's growth over the list window, and the list window under the stage
-  stageExtra: 'w-full bg-report-stage',
+  coverLayer: 'absolute inset-0 items-center',
+  cover: REPORT_PAGE_LAYOUT.cover,
+  coverWordmark: REPORT_PAGE_LAYOUT.coverWordmark,
+  coverWordmarkTail: REPORT_PAGE_LAYOUT.coverWordmarkTail,
+  coverHead: REPORT_PAGE_LAYOUT.coverHead,
+  coverMark: REPORT_PAGE_LAYOUT.coverMark,
+  title: REPORT_PAGE_LAYOUT.title,
+  titleTm: REPORT_PAGE_LAYOUT.titleTm,
+  address: REPORT_PAGE_LAYOUT.address,
+  glanceList: REPORT_PAGE_LAYOUT.glanceList,
+  glanceItem: REPORT_PAGE_LAYOUT.glanceItem,
+  glanceLabel: REPORT_PAGE_LAYOUT.glanceLabel,
+  glanceTitle: REPORT_PAGE_LAYOUT.glanceTitle,
+  glanceMax: REPORT_PAGE_LAYOUT.glanceMax,
+  glanceValueRow: REPORT_PAGE_LAYOUT.glanceValueRow,
+  glanceValue: REPORT_PAGE_LAYOUT.glanceValue,
+  coverPending: `${REPORT_PAGE_LAYOUT.glanceValue} ${REPORT_PENDING}`,
+  cellThumb: 'h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky',
+  // the list window under the stage; Reduce Motion's scroll holding the still cover and the still list (its height capped at the measured room)
+  stillScroll: 'w-full',
   listWin: 'mt-[12px] overflow-hidden rounded-[16px] border border-report-line bg-report-card px-[6px] py-[8px]',
   listClip: 'relative h-[168px] overflow-hidden',
   listRow: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[30px]',

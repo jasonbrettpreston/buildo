@@ -23,6 +23,7 @@
   "build.wordmark": "MaxBLD",
   "build.a11y": "Building your report",
   "build.max": "Max Build:",
+  "build.cover_max": "Max build:",
   "build.achieved": "Achieved",
   "build.unit": "sq ft",
   "build.loading": "Loading…",
