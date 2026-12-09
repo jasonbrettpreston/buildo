@@ -3,16 +3,34 @@ id: TASK-531
 title: >-
   McApp card: the Tracked Lots page works and is drawn as Small Pages draws it
   (tracked-lots.html), RR-0965, RR-0914
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcphone531'
 created_date: '2026-12-08T22:40:00Z'
-updated_date: '2026-12-08T23:55:00Z'
+updated_date: '2026-12-09T00:35:00Z'
 labels:
   - LANE-PHONE
   - McApp
   - McFrontend
 milestone: m-3
 dependencies: []
+references:
+  - docs/reports/reviews/task-531/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-531/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-531/seat-integration-1.md
+  - docs/reports/reviews/task-531/seat-reality-check-1.md
+  - docs/reports/reviews/task-531/seat-regression-1.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 type: build
 ordinal: 205210
 ---
@@ -26,24 +44,26 @@ Rulings (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): RR-0965, operat
 
 The planner finds first, by reading the code at the board head, why the page loads nothing (the route, the read, the entitlement or sign-in state, the binding) and states it with file:line; whether earlier Tracked Lots cards (task-269, task-484 and the LS cards) built parts that exist but are not reached; the Files line; the size; and which user states reach the page. Corrections to the design come later by his word and are not part of this card. Not in this card: Committee of Adjustment alerts (task-270); the web page unless the planner shows the same read serves both at no extra size.
 
-Files: backlog/tasks/task-531 - McApp-card-the-Tracked-Lots-page-works-and-is-drawn-as-Small-Pages-draws-it-tracked-lots.html-RR-0965-RR-0914.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-2.json, docs/reports/panels/MF-51.json, docs/reports/red-evidence/MF-51/, src/lib/parcels/tracked.ts, src/app/api/parcels/tracked/types.ts, mobile/src/hooks/useTrackedLots.ts, mobile/src/components/surfaces/TrackedBinding.tsx, mobile/src/constants/parcelSearch.ts, scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json, mobile/src/generated/surfaces/mobile_tracked_lots.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, src/tests/fixtures/surfaces/mobile_tracked_lots/, mobile/__tests__/fixtures/surfaces/mobile_tracked_lots.goldens.json, mobile/__tests__/fixtures/tracked.situations.json, mobile/__tests__/trackedScreens.golden.test.ts, mobile/__tests__/trackedPage.behaviour.test.tsx, mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx, mobile/__tests__/useTrackedLots.test.ts, mobile/__tests__/trackedScreen.mount.behaviour.test.tsx, src/tests/parcels-tracked.infra.test.ts, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/specs/00-architecture/117_maxbld_brand.md
-Plan: PLAN-531-v2 (option C, RR-0974), in the Implementation Plan field; board head 50f18a568. Lane mcphone531. McFrontend row MF-51. Card setup 2026-12-08.
+Files: backlog/tasks/task-531 - McApp-card-the-Tracked-Lots-page-works-and-is-drawn-as-Small-Pages-draws-it-tracked-lots.html-RR-0965-RR-0914.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-2.json, docs/reports/panels/MF-51.json, docs/reports/red-evidence/MF-51/, src/lib/parcels/tracked.ts, src/app/api/parcels/tracked/types.ts, mobile/src/hooks/useTrackedLots.ts, mobile/src/lib/trackedLots.ts, mobile/src/components/surfaces/TrackedBinding.tsx, mobile/src/constants/parcelSearch.ts, scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json, mobile/src/generated/surfaces/mobile_tracked_lots.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reference/maxbld-report-field-inventory.md, docs/reference/maxbld-report-field-inventory.json, src/tests/fixtures/surfaces/mobile_tracked_lots/, mobile/__tests__/fixtures/surfaces/mobile_tracked_lots.goldens.json, mobile/__tests__/fixtures/tracked.situations.json, mobile/__tests__/trackedScreens.golden.test.ts, mobile/__tests__/trackedPage.behaviour.test.tsx, mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx, mobile/__tests__/useTrackedLots.test.ts, mobile/__tests__/trackedScreen.mount.behaviour.test.tsx, src/tests/parcels-tracked.infra.test.ts, src/tests/report-lot-size-rule.logic.test.ts, src/tests/db/user-tracked-lots.db.test.ts, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/specs/00-architecture/117_maxbld_brand.md
+Plan: PLAN-531-v3 (option C, RR-0974; plan review round 1 folded, F1 to F16), in the Implementation Plan field; board head c23937c7f. Lane mcphone531. McFrontend row MF-51.
+Pending Q1 (operator): whether any copy of the phone app other than his walk build is installed. Built as for no; if yes, the server change waits for the new phone build (plan section 7).
+User states and earlier cards (task-269, task-484, task-265, LS.5, LS.12): plan section 1.
 Rulings added 2026-12-08 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): RR-0966; RR-0967, operator, verbatim: "A lot with no favorite is option 1"; RR-0969, RR-0970, RR-0971, RR-0972; RR-0973, operator, verbatim: "the address needs to be bigger than the title" and "eliminate the MAX COA Build row"; RR-0974, operator, verbatim: "Option C - the only small change is more spacing between Max Build Line and LAtest Nearby CoA approval and slightly more spacing between Lastest Nearby and the COa address.  Please update this mock to small pages (c) and then proceed with the CARd.  Approved"; RR-0964, operator, verbatim: "All report tasks should be following the schema and the mock - do make up werid stuff not connected to either".
 Cause of "nothing loads" (planner, read at the board head): the walk database lacked user_tracked_lots (~/Buildo-scratch/lanes-20261207/walk/web-next-3101b.log:2081); no code fault; the orchestrator migrates the test stack before the walk (plan section 1, O1 to O3).
-Not in this card: plan section 6 (frame state 2 New, MF-59; frame state 12 web; retry feedback; the Option 7 rename; dropping the always-null maxCoaBuild from the contract; the Small Pages records).
+Not in this card: plan section 6 (frame state 2 New, MF-59; frame state 12 web; retry feedback; the Option 7 rename; dropping the always-null maxCoaBuild; The ™ small and raised: needs one content key (+1, count 683 to 684, two pin files) and a raise the phone cannot draw; carried as a line on the pile after task-521 folds, not a new card (RR-0694); the Small Pages records).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On a migrated test stack, signed in with a plan, Tracked Lots shows my tracked lots, not "We couldn't load your tracked lots." (O3 walk; T6 M1).
+- [ ] #1 On a migrated test stack, signed in with a plan, Tracked Lots shows my tracked lots, not the line We couldn’t load your tracked lots. Proven on a live stack by O2 and O3; the database test src/tests/db/user-tracked-lots.db.test.ts is a named close gate; T6 M1 proves it in jest.
 - [ ] #2 Each lot is one white box. Its top line is the small house mark with "The Building Possibilities Report™", "Report" in amber. Below it is the address, the biggest text on the box (T3; walk).
-- [ ] #3 A lot I hearted reads "Your favourite: <option>". A lot with no favourite reads "Option 1 · Detached House (Pitched Roof)" (T1 O1 to O5; T3).
-- [ ] #4 Then "Max build <size>", or "Max build Not yet evaluated". No box shows "Max CoA build", "Largest option" or "View report" (T3; T5).
+- [ ] #3 A lot whose hearted option can be drawn reads Your favourite: <option>. A lot with no favourite, and a lot whose hearted option cannot be drawn (hidden on its record, Option 3 with no usable unit count, or no page option), reads Option 1 · Detached House (Pitched Roof). The second case is the plan's reading of RR-0967, derived and not ruled (T1-O1 to T1-O7; T3).
+- [ ] #4 Then Max build <size>, or Max build Not yet evaluated. No box shows Max CoA build, Largest option or View report (T3; T5). In the walk every box reads Max build Not yet evaluated, because MAXBLD_WEB_LIVE is false in the code; sizes are proved by T3 and T6 only, and the operator first tracks lots from a report.
 - [ ] #5 There is clear space above "Latest nearby CoA approval". The label shows on the first box only, with the green-dot address and date under it. Other lots read "None on record" or "Not checked for this lot" (T3).
 - [ ] #6 Each box has a chevron at the right, level with the address. Tapping anywhere on a box opens that lot's report (T3; T6 M2).
 - [ ] #7 Manage shows plain rows with Remove. Remove shows "Removed <address>" with Dismiss. A failed remove shows "We couldn’t remove <address>. Try again." (T3; T4).
-- [ ] #8 One lot reads "1 tracked lot · Toronto, ON". The empty page, loading blocks, the error with Try again, and the offline line look as the frame draws them (T3 goldens; T6 M3 to M5).
-- [ ] #9 The goldens are regenerated and every check in plan section 4 passes. The station suite passes.
+- [ ] #8 One lot reads 1 tracked lot · Toronto, ON. The empty page, the loading blocks, the error with Try again and the offline line equal the frame text (tracked-lots.html:463-500); their code is unchanged and the walk checks them; the new row is checked by the class pins of T3 (T6 M3 to M5).
+- [ ] #9 The goldens are regenerated and every check in plan section 4 passes. The station suite passes; the McFront proof canaries a-f run in the station suite and this card moves none.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -63,183 +83,208 @@ Not in this card: plan section 6 (frame state 2 New, MF-59; frame state 12 web; 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-# PLAN-531-v2 · task-531 · the Tracked Lots page, drawn as Small Pages v8 option C draws it · board HEAD 50f18a568143290d818711138d4f94af5272fdaf
+# PLAN-531-v3 · task-531 · the Tracked Lots page, drawn as Small Pages v8 option C draws it · board HEAD c23937c7ff2e37fd21578282cd042908669ff7d6
 Type build. Lane mcphone531 (LANE-PHONE). McFrontend row MF-51. Lane folder docs/reports/lanes/<date>/mcphone531/.
 Files: written once in the card Description; this plan does not repeat it.
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+Round 1 folded: grounder Sonnet-Rule-PG531, folds F1 to F16, rulings A to I, and the rulings on the two planner objections (P1 the planner's, P2 ruled (a)). Every cite re-read at c23937c7f; between 50f18a568 and c23937c7f only the task-531 card changed.
+Pending Q1 (operator): whether any copy of the phone app other than his walk build is installed. Built as for no; section 7 says what changes if yes.
 
 0. Law and rulings (MORNING-DECISIONS.md; a Reading line is not a ruling)
-Design law: ~/Buildo-scratch/mcfrontend/small-pages-v8/tracked-lots.html (option C, RR-0974), with the mock lane's REPORT.md "Final row spec".
-- RR-0965: build the page as the Small Pages draws it.
-- RR-0914: walk finding, the page did not work.
-- RR-0964: schema and mock only, nothing invented.
-- RR-0967: "A lot with no favorite is option 1". This replaces "Largest option" of RR-0538 item 1, RR-0539 Q-A and the RR-0542 dialog.
-- RR-0969 to RR-0971: the white Building Possibilities Report box at the top, the Lot Intelligence icon, nothing else. No "View report" element (RR-0971 Reading). This replaces RR-0538 item 3 and RR-0539 Q-B.
-- RR-0973: the address is bigger than the title; order address, then title, then the rest; "eliminate the MAX COA Build row" (this replaces RR-0966's row list and RR-0537's CoA number); logo inline with the report line.
+Design law: ~/Buildo-scratch/mcfrontend/small-pages-v8/tracked-lots.html (option C, RR-0974), with the mock lane's REPORT.md final row spec.
+- RR-0965: build the page as the Small Pages draws it. RR-0914: the walk finding. RR-0964: schema and mock only, nothing invented.
+- RR-0967: 'A lot with no favorite is option 1'. RR-0967 names RR-0538 and RR-0539; the RR-0542 dialog that chose Largest option is replaced in effect.
+- RR-0969 to RR-0971: the white Building Possibilities Report box at the top, with the Lot Intelligence icon. No View report element: RR-0971 verbatim 'and that's it', and RR-0974 (the approved frame has none). This replaces RR-0538 item 3 and RR-0539 Q-B.
+- RR-0973 (order of visibility, not drawn order): the address is the biggest, then the title, then the other rows, which are smaller; the drawn order is frame option C, report line first and address second; 'eliminate the MAX COA Build row' replaces RR-0966's row list and RR-0537's CoA number; the logo sits inline with the report line.
 - RR-0974: option C approved, with (a) more space above the nearby line and (b) slightly more between its label and the pill.
-- RR-0542 2a ("Not yet evaluated") and 2b ("Address not published") stand.
-- RR-0545: Daylight.
+- RR-0542 2a ('Not yet evaluated') and 2b ('Address not published') stand. RR-0545: Daylight.
+- fe.53 reads done: Spec 126 §11b.3 (now 126:973; fe.53 cites :963), §11b.7 (now 126:1056; fe.53 cites :1032) and the A5 row at 126:1081. No route or page is added, so no §11b.7 amendment. The dated note at 126:1084 stays as history, superseded by the Spec 100 §4 note of C2.
 
-1. Cause, and what the card owes for it
+1. Cause, user states and earlier cards
+Cause: the walk database had no user_tracked_lots (web-next-3101b.log:2081; 12 lines of GET /api/parcels/tracked 500). The 500 came from tracked.ts:205, the list query, against a database without migration 335. No code fault; the card owes the orchestrator steps O1 to O3, not code.
 - The chain is built and reached: tracked.tsx, useTrackedLots.ts:80-89 (enabled on the session token), route.ts:76-86, tracked.ts:204-230.
-- The 500 came from tracked.ts:205, the list query, against a database without migration 335.
-- Lane: no code for it. The mount test (T6) proves the real screen with the real hook loads and draws the rows.
-- Orchestrator (not lane commits, no database from the lane):
-O1 Before the walk, on the walk test stack only (never dev): `node scripts/migrate.js --dry-run`, record the pending list in the lane folder, apply it there. Stop and ask if the target is not the test stack.
-O2 `npm run test:db` on src/tests/db/user-tracked-lots.db.test.ts (container stack).
-O3 The operator's phone walk on the migrated stack, against acceptance 1 to 8.
-- MAXBLD_WEB_LIVE is false on the board (src/lib/surfaces/maxbld-web.ts:22), so every walked row reads "Max build Not yet evaluated" unless the walk tree switches it on (trap 8).
+- User states:
+- Signed out: AuthGate at mobile/app/_layout.tsx:90 routes to sign-in; the page is not reached.
+- Signed in, MaxBLD build: (app)/_layout.tsx:303 draws MaxbldAppGate; while the plan read loads, is offline or fails, the Opening page (MaxbldAppGate.tsx:124-126).
+- Signed in with no plan: the MaxbldAppGate no-plan page (MaxbldAppGate.tsx:128-129), and server 403 at route.ts:44-47.
+- In the deletion window: Keep your account? (MaxbldAppGate.tsx:131-134); the redirect case goes to Lookup (:135).
+- Signed in with a plan: the Slot (:136), the tracked tab (parcel-tool/_layout.tsx:60), the hook enabled at useTrackedLots.ts:86, then route.ts:76-86.
+- Server 401 (route.ts:41), 403 (:47) and 429 (:53) reaching the tab draw the error state. Offline is the paused state (trackedLots.ts:48-52, offline at :50).
+- Earlier cards:
+- task-269 (LS.4, DONE) built the table (migration 335), the API, the converted page and Track this lot on the report ([parcelId].tsx:59, :66); all reached for a signed-in user with a plan on a migrated database.
+- task-484 (BUILT) built the heart on the report (ReportBinding.tsx:22-23), reached, and the Your favourite row line (tracked.ts:136-156, TrackedBinding.tsx:74), built but not reached on the board: with the switch off no stored read is made (tracked.ts:219-226), the served optionId is null and the line never draws. Section 3 reaches it.
+- task-265 (ST.P1, BUILT) built the record write on track (tracked.ts:249-259), reached only while the switch is on (:250 returns skipped).
+- LS.5 task-270 (alerts, LATER) is not built and is out of this card; LS.12 task-287 (WAITS) owns the switch flip.
+- The switch: MAXBLD_WEB_LIVE is a source constant, false (maxbld-web.ts:22), and no walk mechanism exists, so every walked box reads Max build Not yet evaluated. A box with no favourite reads Option 1 · Detached House (Pitched Roof), a box with a drawable hearted option reads Your favourite: <name>, and a hearted Option 3 reads Option 1. Sizes are proved by T3 and T6 only. The lane does not flip the flag; an orchestrator walk-tree flip stays outside the card.
+- Lane: no code for the cause. T6 proves the real screen with the real hook loads and draws the boxes.
+- Orchestrator (not lane commits; no database from the lane):
+O1 Before the walk, on the walk test stack only (never dev): node scripts/migrate.js --dry-run, record the pending list in the lane folder, apply it there; stop and ask if the target is not the test stack.
+O2 npm run test:db on src/tests/db/user-tracked-lots.db.test.ts (container stack), re-pinned by C1 at :161 to ['o1', null, null, null]. It is the named close gate for AC1.
+O3 The operator's phone walk on the migrated stack, against acceptance 1 to 8. The operator first tracks one or more lots from a report. The walk phone bundle is served from the lane tree at C2, not an older install. He is told that the ™ is one run with Report at line size, not drawn small and raised as in the frame (section 6), and that every box reads Max build Not yet evaluated.
 
 2. Row and states mapped (frame line, then the source)
-Box = one Button per lot, the whole box a route (fe.36; TrackedBinding.tsx:125-135, kept). Its look follows tracked-lots.html:42 (.rows > a.rbx):
-- Class: h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile.
-- Tokens are mobile/tailwind.config.js:24, :26, :36 and shadow :68. The shadow class has a precedent at parcelSearch.ts:273.
-- The list becomes "w-full gap-3 pt-3": 12 px between boxes and above the first (frame --sp-3). Manage keeps the hairline list (parcelSearch.ts:96).
-Text column: "min-w-0 flex-1 gap-3" (frame .rbx .txt gap 12, :44). Inside it:
+Box = one Button per lot, the whole box a route (fe.36; TrackedBinding.tsx:125-135, kept). Look per tracked-lots.html:42 (.rows > a.rbx):
+- Class: h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile (tokens tailwind.config.js:24, :26, :36, shadow :68; precedent parcelSearch.ts:273).
+- The list becomes 'w-full gap-3 pt-3' (12 px between boxes and above the first, frame --sp-3). Manage keeps the hairline list (parcelSearch.ts:96).
+Text column 'min-w-0 flex-1 gap-3' (frame .rbx .txt gap 12, :44):
  a. Head group, gap-[2px] (:45):
- - Title line, first. View "flex-row items-center gap-[6px]" (:47, :57).
- - The mark is a 14 px tile: View "h-[14px] w-[14px] rounded-[3px] border border-report-wordmark" (tailwind :60 #b45309). Inside it an Svg, viewBox "2 2 24 24", 12x12, holding four SvgLine segments of the house: 7,20-7,12, 7,12-14,7, 14,7-21,12, 21,12-21,20. Stroke #b45309, width 2, round caps. Hidden from the screen reader.
- - The geometry is the repo's own Lot Intelligence mark: BUILD_LI_MARK, mobile/src/constants/buildAnimation.ts:195-200; src/app/(maxbld)/parcel-tool/icon.svg:1. Frame row SVG at tracked-lots.html:291.
- - Then the Text "text-[12px] leading-[16px] font-semibold text-report-muted": content tracked.report_lead "The Building Possibilities ", with a nested Text "text-report-amber-ink" (tailwind :53 #9a4a07) holding content tracked.report_word "Report™".
- - Address, second: Text role header, "text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink" (frame :46; tracking precedent authPage.ts:60). Contract lots.i.address, else content tracked.address_not_published (RR-0542 2b).
- b. Lines group, gap-[2px] (:49). Lines are "text-[13px] leading-[18px] font-normal text-report-muted" (:50). Values are a nested Text "font-semibold text-report-ink" (frame .rows .m b, :146 of the frame CSS block).
- 1. Option line:
-    - "Your favourite: <name>" when lot.favourite === lot.optionId (content tracked.favourite, new value "Your favourite: ").
-    - Else "Option 1 · <name>" when optionId is o1 (new content tracked.option_one "Option 1 · "; RR-0967; frame row 2).
-    - Name: content tracked.option_name_<id>, with {n} from contract optionUnits (TrackedBinding.tsx:61-65, kept).
-    - Unknown id: no option line (kept). Long names wrap (RR-0973 "two rows").
- 2. "Max build <size>": content tracked.max_build, new value "Max build ". Value from contract lots.i.maxBuild, or tracked.not_evaluated (RR-0542 2a). A size never shows without its name (kept).
- 3. Nearby group, last, "mt-2 items-start gap-1":
-    - RR-0974 (a): the 2 px group gap plus mt-2 (8 px, frame --sp-2) = 10 px. RR-0974 (b): gap-1, 4 px (frame --sp-1). Frame :60-62.
-    - Label tracked.nearby_label, visible on row 0 only, spoken-only after (L.spokenOnly, kept; frame .vh).
-    - Then the green-dot pill (L.pill plus self-start; contract nearbyCoa.address and date; tracked.nearby_found), or the line tracked.nearby_none or tracked.nearby_not_checked.
-    - DB source: coa_applications through the lateral join at tracked.ts:74-89.
-Chevron: Icon ChevronRight 18 px, colour report-soft, inside a View "mt-[23px]". That puts it at the right, level with the address (frame .oc .chev :59). L.chevron (parcelSearch.ts:114) is re-pointed.
-Removed (built has, frame has not): the Max CoA build Text (TrackedBinding.tsx:89; RR-0973); viewReport (:97-104), TRACKED_REPORT_MARK (parcelSearch.ts:167-172), L.viewReport/mark/viewReportText (:116-118), Z.mark/markViewBox and the three mark hexes (RR-0971); the "Largest option" text (RR-0967); the `nested` helper (:56-58).
-Manage rows (frame state 4): no box, no head group, no mark, no chevron. Address 18/24 (L.address :103) and lines 14/20 (L.line :105) with values in L.value (:106, declared today and unused). Order: address, option line, Max build, nearby (L.nearby :107 kept), Remove (kept).
-Order change: the option line now comes before Max build (today it comes after Max CoA, :86-94).
-Copy: tracked.remove_failed becomes "We couldn’t remove {address}. Try again." with the curly apostrophe of frame state 6.
-States, frame to built (all on the phone; goldens unchanged in number, 8):
-- 1 Lots tracked: lots golden.
-- 3 Honest edge rows: edge_rows.
-- 4 Manage: manage_plain.
-- 5 Removed: manage golden.
-- 6 Remove failed: remove_failed_address, and the remove_failed golden.
-- 7 One lot: one_lot, plus the remove_failed golden's "1 tracked lot".
-- 8 Empty: empty. 9 Loading: loading (the frame's three blocks equal the skeleton at :204-212).
-- 10 Error: error. 11 Offline: offline.
-Not built: state 2 "New" (frame note "Ships with MF-59", task-270); state 12 Web (W7; card scope).
-Contract and DB fields:
-- address: parcels.address_number and linear_name_full.
-- favourite: user_tracked_lots.favourite_scenario_key (migration 335:25).
-- optionId, optionUnits, maxBuild: the stored record parcel_report_records through readStoredRecord.
-- nearbyCoa: coa_applications. count and jurisdiction: user_tracked_lots.
-- maxCoaBuild stays in the contract as always null (types.ts:37, useTrackedLots.ts:46), so a strict parser built before the change still parses. The surface stops reading it, and the descriptor's inputs.field_whitelist drops it.
+ - Title line first: View 'flex-row items-center gap-[6px]' (:47, :57). The mark is a 14 px tile, View 'h-[14px] w-[14px] rounded-[3px] border border-report-wordmark' (tailwind :60, #b45309). Inside it an Svg, viewBox '2 2 24 24', 12x12, with four SvgLine segments 7,20-7,12 / 7,12-14,7 / 14,7-21,12 / 21,12-21,20, stroke #b45309, width 2, round caps, hidden from the screen reader. The geometry is BUILD_LI_MARK (buildAnimation.ts:195-200; src/app/(maxbld)/parcel-tool/icon.svg:1).
+ - Then the Text 'text-[12px] leading-[16px] font-semibold text-report-muted': tracked.report_lead 'The Building Possibilities ', and a nested Text 'text-report-amber-ink' (tailwind :53) holding tracked.report_word 'Report™' as one run at line size (section 6).
+ - Address second: Text role header, 'text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink' (frame :46; tracking precedent authPage.ts:60). Contract lots.i.address, else tracked.address_not_published (RR-0542 2b).
+ b. Lines group, gap-[2px] (:49). Lines 'text-[13px] leading-[18px] font-normal text-report-muted' (:50); values a nested Text 'font-semibold text-report-ink' (frame .rows .m b).
+ 1. Option line. When lot.favourite === lot.optionId it reads tracked.favourite, value 'Your favourite: '. Else, when optionId equals TRACKED_OPTION_ONE, it reads tracked.option_one, value 'Option 1 · ' (RR-0967; frame row 2). The name is tracked.option_name_<id>, with {n} from optionUnits (TrackedBinding.tsx:61-65, kept). An unknown id draws no option line (kept). Long names wrap (RR-0973).
+ 2. Max build: tracked.max_build, value 'Max build '; the value is lots.i.maxBuild or tracked.not_evaluated (RR-0542 2a); a size never shows without its name (kept).
+ 3. Nearby group, last, 'mt-2 items-start gap-1'. RR-0974 (a): 2 px plus mt-2 is 10 px (frame --sp-2). RR-0974 (b): gap-1, 4 px (frame --sp-1). Frame :60-62.
+    - Label tracked.nearby_label, visible on row 0 only, spoken-only after (L.spokenOnly, out of the flow).
+    - Pill: L.pill plus self-start (nearbyCoa.address and date; tracked.nearby_found), or the line tracked.nearby_none or tracked.nearby_not_checked. On rows after the first the pill also takes mt-1, so about 14 px sits above it, as the frame keeps its pill margin (read from CSS only).
+    - Row 0 with no pill (None on record, Not checked for this lot) reads the label, 4 px, then the line: the plan's reading.
+Chevron: Icon ChevronRight 18 px, report-soft, inside a View 'mt-[23px]': at the right, level with the address (frame .oc .chev :59; L.chevron parcelSearch.ts:114 re-pointed).
+Removed (built has, frame has not): the Max CoA build Text (TrackedBinding.tsx:89; RR-0973); viewReport (:97-104), TRACKED_REPORT_MARK (parcelSearch.ts:167-172), L.viewReport, mark and viewReportText (:116-118), Z.mark, markViewBox and the three mark hexes; the Largest option text (RR-0967); the nested helper (:56-58).
+Manage rows (frame state 4): no box, head group, mark or chevron. Address 18/24 (L.address :103), lines 14/20 (L.line :105), values L.value (:106, unused today). Order: address, option line, Max build, nearby (L.nearby :107), Remove.
+Order change: the option line now comes before Max build (today after Max CoA, TrackedBinding.tsx:86-94).
+Copy: tracked.remove_failed becomes 'We couldn’t remove {address}. Try again.' (curly, frame state 6).
+States (frame line, then where built):
+- 1 Lots tracked (:285): lots golden. 3 Honest edge rows: edge_rows. 4 Manage: manage_plain. 5 Removed: manage. 6 Remove failed: remove_failed_address and the remove_failed golden. 7 One lot (:447): one_lot.
+- 8 Empty (:463), 9 Loading (:479), 10 Error (:487), 11 Offline (:495): their text equals the frame (tracked-lots.html:463-500; content.json:32-39); their code is unchanged and the walk checks them.
+- The goldens are the code's own output, so the new row is checked by the class pins of T3, not by golden equality.
+- Not built: 2 New (MF-59, task-270); 12 Web (W7).
+Contract and DB fields: address from parcels.address_number and linear_name_full; favourite from user_tracked_lots.favourite_scenario_key (migration 335:25); optionId, optionUnits and maxBuild from parcel_report_records through readStoredRecord; nearbyCoa from coa_applications; count and jurisdiction from user_tracked_lots. maxCoaBuild stays in the contract as always null (types.ts:37, useTrackedLots.ts:46), so the key set is unchanged for an older parser; an older installed phone does not accept the widened row (an o1 row with no size; its refine is useTrackedLots.ts:52). The surface stops reading it, and the descriptor's inputs.field_whitelist drops it.
 
 3. Server rule (RR-0967), src/lib/parcels/tracked.ts
 - pickRowOption (:160-180): the favourite's pick (favouritePick :137-156, unchanged), else Option 1, the first of OPTION_SIZES in report order (pageOptionIds()[0], pinned to be o1).
-- Option 1 shown with a size the formatter accepts gives its size. Otherwise optionId o1 with null size.
+- Option 1 shown with a size the formatter accepts gives its size; otherwise o1 with null size, also when a larger option is shown (the literal reading of RR-0967 and the frame, ruling A(i)).
 - No lineage (switch off, miss, stale, gated, uncounted, stored read throws; :196, :219-226) gives the favourite when it is a page option without a unit count, else o1, both with null size.
-- "Largest" is gone, along with its logWarn text.
-- Refine "an option with no size is the favourite only": the server copy (types.ts:43) and the phone copy (useTrackedLots.ts:52) widen to "the favourite or Option 1". It lands in the same commit as the pick, so neither the route parse (route.ts:82) nor the phone parse can refuse a served row.
+- Reading of RR-0967, derived and not ruled: no frame state draws a third form, and a houseplex name without its count is the task-484 guard (tracked.ts:142-145). So a hearted option that cannot be drawn (hidden on its record, Option 3 with no usable unit count, or no page option) reads Option 1.
+- The largest pick goes. The warning at tracked.ts:152 is reworded to say the row falls back to Option 1; the warning at :176 is deleted with the largest pick.
+- The phone's Option 1 id is TRACKED_OPTION_ONE = 'o1' in mobile/src/lib/trackedLots.ts (no side-effect imports, so the root suite can load it); the TrackedLot comment at :27 is rewritten under the dated note.
+- Refine: the server copy (types.ts:43) and the phone copy (useTrackedLots.ts:52) widen to 'the favourite or Option 1'. They land in the same commit as the pick, so neither the route parse (route.ts:82) nor the phone parse can refuse a served row in this tree; an installed build with the old refine refuses the list (error state); the repo shows no store or TestFlight record (mobile/app.json 1.0.0, eas.json channels).
 
-4. Commits (each test red at the head before green; red output saved once under docs/reports/red-evidence/MF-51/)
+4. Commits
+In each commit the lane writes the tests first and proves them red at the head before it writes any code; code and tests are never written together.
+Red evidence route (ruling C), each output saved once under docs/reports/red-evidence/MF-51/:
+- Root-suite tests (src/tests): red is the refused commit attempt with only the red tests staged (the related run at .husky/pre-commit:56), output saved; green in the real commit.
+- Phone tests (mobile/__tests__): red by named phone jest runs at the head before the code (npx jest <file> in mobile/), output saved; green after. Where a run cannot be made, the card gets red by reading, green at the station, in the task-503 form.
+- The database test is red by reading (the old pin at user-tracked-lots.db.test.ts:161), green at O2.
+- The record states plainly which tests were run red and which were not.
 C0 (plan-prep, the tool's commit): prereg-MF-51-2.json and docs/reports/panels/MF-51.json.
-C1 "Tracked Lots: a lot with no favourite is Option 1, on the server and in both parsers".
-T1 src/tests/parcels-tracked.infra.test.ts: a new describe "O Option 1 when there is no favourite (RR-0967)" replaces "L the largest pick" (:262-287).
- - O1: no favourite, a larger houseplex stored: optionId o1 with Option 1's size. Fails today: o3 is picked.
- - O2: no favourite, Option 1 hidden or not evaluated: o1, size null, GET 200. Fails today: another option, and the refine would 500.
- - O3: no favourite and no stored read: o1, units and size null. Fails today: null.
- - O4: a favourite with no stored read: its id, no size; a unit-count favourite gives o1. Fails today: null.
- - O5: hidden favourite, unusable-count houseplex favourite, or a key that is no page option: o1. Fails today: largest.
- - O6: pageOptionIds()[0] is o1. A guard, red by a plant of the expected id.
- - Re-pinned in the same file: E (:302-325) and F (:327-335) to optionId o1 with null size, and the P case (:647-). The uncounted-lot M cases (:416-433) also go to optionId o1 with null size. :594-645 move to Option 1 in place of the largest; :634 now expects option = favourite.
-T2 mobile/__tests__/useTrackedLots.test.ts (:32-38): o1 with no size and a null favourite parses (fails today at useTrackedLots.ts:52); o5 with no size and not the favourite is still refused.
-Code: tracked.ts, types.ts, useTrackedLots.ts.
-Contract descriptor dated note (prior text kept): purpose, data_story, under_126 now say "the favourite option's size, else Option 1's". Written in census/contracts.json, emitted by generate-surface-registry.mjs --emit-descriptors.
-Generated in C1: the contract descriptor, then the registry and the review queue (generate-surface-registry.mjs, plain run).
-Checks at C1:
- - The hooks: typecheck, lint, the root suite's related run.
- - parcels-tracked.infra.test.ts, and phone jest on useTrackedLots.test.ts.
- - generate-surface-registry.mjs --check; surface-validate --check (unchanged stdout).
-C2 "Tracked Lots: the row is the white report box of option C".
-Fixture mobile/__tests__/fixtures/tracked.situations.json, re-pointed to the frame:
- - lots: P-48 favourite o1 2,670; P-17 o1 2,282; P-9 o1 2,002, None on record.
- - edge_rows: the frame's state-3 rows (an Address-not-published pill, not checked, a no-address lot), plus o1 with no size, and favourites o2, o3 (4 units), o4 and o5 to o8, so every name key stays used by a golden.
- - Every non-favourite row carries optionId o1, as the server now sends.
-T3 mobile/__tests__/trackedScreens.golden.test.ts. Fails today: the old row.
- - Rows (:109-152): row 0 of lots reads, in order, "The Building Possibilities Report™", "48 Larchmere Avenue", "Your favourite: Detached House (Pitched Roof)", "Max build 2,670 sq ft · 248 m²", "Latest nearby CoA approval", "42 Larchmere Ave · 14 Oct 2026". Rows 1-2 read "Option 1 · Detached House (Pitched Roof)".
- - The mark: four SvgLine, hidden from the screen reader, equal to BUILD_LI_MARK's path points.
- - The chevron is in the mt-[23px] View after the text column. The box, list, nearby (mt-2, gap-1), address and title classes are as section 2 gives them.
- - No drawn text in any golden or named case contains "Max CoA build", "Largest option" or "View report".
- - edge_rows and unknown_option as section 2.
+C1 'Tracked Lots: a lot with no favourite is Option 1, on the server and in both parsers'.
+ Step 1, tests first, proven red:
+T1 src/tests/parcels-tracked.infra.test.ts: the describe 'L the largest pick' (:262-287) becomes 'O Option 1 when there is no favourite (RR-0967)':
+ - T1-O1 no favourite, a larger houseplex or Option 4 stored: optionId o1 with Option 1's size (today o3 or o4).
+ - T1-O2 no favourite, Option 1 hidden or not evaluated: o1 with null size and GET 200, while a larger shown option exists beside the hidden Option 1 (today another option; the refine would 500).
+ - T1-O3 no favourite and no stored read: o1, units and size null (today null).
+ - T1-O4 a favourite with no stored read: its id, no size; a unit-count favourite gives o1 (today null).
+ - T1-O5 a hidden favourite, or a key that is no page option: o1 with Option 1's size (today the largest).
+ - T1-O6 pageOptionIds()[0] is o1 and equals TRACKED_OPTION_ONE from mobile/src/lib/trackedLots.ts (the F14 pin; it runs in the root suite because pageOptionIds() is a server module).
+ - T1-O7 a houseplex favourite whose unit count is 0, not computed or absent: o1 plus one logWarn naming the parcel and the option (today the largest, :612).
+ - Cases removed, with the case that covers each: :263 houseplex largest and :630 Option 4 by T1-O1; :267 tie by T1-O1; :272 hidden and :276 not evaluated by T1-O2; :280 warning by T1-O7.
+ - Re-pinned in the same file (red today): E (:302-325) to optionId o1 with the other two null; P (:650) to ['o1', null]; :594 to Option 1; :612 to o1 with Option 1's size; :626 to o1; :634 to the favourite as the row option.
+ - Re-pinned in the same file, red today (the default lot's largest pick o3 at 3,229 was the old value, Option 1's size is 2,670): S :293 (setup with favourite o3, value kept), F :332, :355 and M :420 to '2,670 sq ft · 248 m²' (null where it is null today).
+src/tests/report-lot-size-rule.logic.test.ts:238 re-pinned to { optionId: 'o1', optionUnits: null, maxBuild: null } (the case title at :237 reworded; :235 kept).
+src/tests/db/user-tracked-lots.db.test.ts:161 re-pinned to ['o1', null, null, null] (the comment at :160 reworded).
+T2 mobile/__tests__/useTrackedLots.test.ts (:32-38): o1 with no size and a null favourite parses (today refused at useTrackedLots.ts:52); o2, o3 and o5 with no size and not the favourite are refused; o1 with a size and a favourite o4 still parses.
+Red: the refused commit attempt for T1 and report-lot-size-rule (c1-src-red.out); the phone jest run of T2 at the head (c1-phone-red.out); the database test by reading.
+ Step 2, code: tracked.ts, types.ts, useTrackedLots.ts, trackedLots.ts (TRACKED_OPTION_ONE and the :27 comment).
+ Contract descriptor, dated note with prior text kept: purpose, data_story and under_126 say the favourite option's size, else Option 1's. Its tracked.ts cites (:31, :38, :209, :219, already stale) are re-pointed to the lines at this commit. Written in census/contracts.json and emitted by --emit-descriptors.
+ Generated in C1, in order: the contract descriptor (generate-surface-registry.mjs --emit-descriptors); the registry and the review queue (the plain run); docs/reference/maxbld-report-field-inventory.md and .json (node scripts/analysis/report-fields.mjs --write, after the descriptor and trackedLots.ts edits); then each --check.
+ Checks at C1: the hooks (typecheck, lint, report-fields --check, registry --check, the related run); phone jest on useTrackedLots.test.ts; surface-validate --check (stdout unchanged).
+C2 'Tracked Lots: the row is the white report box of option C'.
+ Step 1, inputs and tests first, proven red:
+Fixture mobile/__tests__/fixtures/tracked.situations.json, re-pointed to the frame. lots: P-48 favourite o1 2,670; P-17 o1 2,282; P-9 o1 2,002 with None on record. edge_rows: the state-3 rows of the frame, plus o1 with no size and favourites o2, o3 (4 units), o4 and o5 to o8, so every name key stays used. Every non-favourite row carries optionId o1.
+T3 mobile/__tests__/trackedScreens.golden.test.ts (fails today on the old row):
+ - Rows (:109-152): row 0 of lots reads, in order, The Building Possibilities Report™, 48 Larchmere Avenue, Your favourite: Detached House (Pitched Roof), Max build 2,670 sq ft · 248 m², Latest nearby CoA approval, 42 Larchmere Ave · 14 Oct 2026. Rows 1 and 2 read Option 1 · Detached House (Pitched Roof).
+ - The mark is four SvgLine, hidden from the screen reader, equal to BUILD_LI_MARK's points. The chevron sits in the mt-[23px] View.
+ - Class pins as in section 2: box, list, nearby (mt-2, gap-1), address, title. On rows after the first the pill carries mt-1.
+ - No drawn text in any golden or named case contains Max CoA build, Largest option or View report.
  - Manage (:153-163): plain rows in the new order, with no title line, mark or chevron.
- - Quoted words (:187-192): option_one, favourite, max_build, report_lead, report_word, and the curly remove_failed. The keys largest, max_coa and view_report are absent.
- - The equality (:85-93) and every-key-used (:98-102) checks hold after the capture.
-T4 mobile/__tests__/trackedPage.behaviour.test.tsx. Fails today on texts and copy.
- - Re-pinned: :52-59 (header, then the lines in order, no View report); :67-76 (Manage toggles, no View report count); the curly sentence at :101 and :111.
- - :117-122: unknown option.
-T5 mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx (:28-47):
- - The sized row reads "Option 1 · Detached House (Pitched Roof)" and "Max build 2,670 sq ft · 248 m²". The empty row (o1, null size) reads "Max build Not yet evaluated" with its Option 1 line.
- - No "Max CoA build" anywhere. The legacy refusal is unchanged.
- - Fails today: Largest option and the Max CoA lines.
-T6 new mobile/__tests__/trackedScreen.mount.behaviour.test.tsx renders the real tracked.tsx with the real useTrackedLots and a QueryClient. It mocks only fetchWithAuth, authStore, expo-router, Sentry and safe-area (the mocks of useTrackedLots.test.ts and trackedPage.behaviour.test.tsx).
- - M1: with a token, one GET of /api/parcels/tracked, and the boxes drawn as T3 row 0. Fails today on the row.
- - M2: a box press pushes '/(app)/parcel-tool/<id>'.
+ - Quoted words (:187-192): option_one, favourite, max_build, report_lead, report_word, curly remove_failed; the keys largest, max_coa and view_report are absent.
+ - Equality (:85-93) and every-key-used (:98-102) hold after the capture.
+T4 mobile/__tests__/trackedPage.behaviour.test.tsx: :52-59 and :67-76 re-pinned (header, lines in order, no View report); the curly sentence at :102 and :114; :117-122 the unknown option.
+T5 mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx (:28-47): the sized row reads Option 1 · Detached House (Pitched Roof) and Max build 2,670 sq ft · 248 m². The empty row (o1, null size) reads Max build Not yet evaluated with its Option 1 line. No Max CoA build; the legacy refusal is unchanged.
+T6 new mobile/__tests__/trackedScreen.mount.behaviour.test.tsx, the real tracked.tsx with the real useTrackedLots and a QueryClient; fetchWithAuth, authStore, expo-router, Sentry and safe-area mocked.
+ - M1: with a token, one GET of /api/parcels/tracked and the boxes drawn as T3 row 0.
+ - M2: a box press pushes /(app)/parcel-tool/<id>.
  - M3: no token, no GET, the Loading state.
- - M4: a 500 draws "We couldn’t load your tracked lots." and Try again; the press sends a second GET whose 200 draws the boxes.
+ - M4: a 500 draws the error line and Try again; the press sends a second GET whose 200 draws the boxes.
  - M5: an empty list draws the empty page; Search an address navigates to Lookup.
- - M2 to M5 are guards, proven red on named plants in a scratch copy (the path, the enabled gate, the push route, the navigate call) and recorded.
-Code:
- - TrackedBinding.tsx: rowLines, row and the dated header note.
- - parcelSearch.ts: new layout keys (box, boxList, boxText, head, titleRow, liTile, title, titleWord, boxAddress, boxLines, boxLine, boxNearby) and TRACKED_LI_MARK (viewBox "2 2 24 24", size "12", four segments, stroke and width); retired keys as section 2.
- - mobile_tracked_lots.content.json: -largest -max_coa -view_report, +option_one +report_lead +report_word, values for max_build, favourite and remove_failed.
- - Census row in census/mobile-product.json, a dated note with prior text kept: purpose, render.list.item_archetype, checks[0].why, limitations[0], the field_whitelist without maxCoaBuild.
- - Spec 100 §4 and Spec 117 §6.3 dated notes (the row of option C, RR-0967, RR-0969 to RR-0974; the 24 px house-mark and "View report" use of the §6.3 note is superseded).
-Generated in C2 (writers):
- - mobile/src/generated/surfaces/mobile_tracked_lots.json and mobile/__tests__/fixtures/surfaces/mobile_tracked_lots.goldens.json: scripts/surfaces/emit-mobile-surfaces.mjs --write.
- - The eight src/tests/fixtures/surfaces/mobile_tracked_lots/*.mobile.json: scripts/surfaces/tracked-golden-capture.ts --write, run with tsx and the mobile tsconfig. Each is written whole, and all eight move because they carry the descriptor/content fingerprint.
- - mobile_tracked_lots.descriptor.json: generate-surface-registry.mjs --emit-descriptors.
- - 127-surface-registry.md and 127-surface-review-queue.md: the plain run.
- - Order: capture, emit, then every --check.
-Checks at C2:
- - The hooks; phone typecheck.
- - Phone jest on T3 to T6 plus useTrackedLots.test.ts and daylightSearchPages.golden.test.ts.
- - tracked-golden-capture.ts --check, emit-mobile-surfaces.mjs --check, generate-surface-registry.mjs --check.
- - surface-validate --check: the stdout must still read "26 surfaces, 148 goldens" and "26 surfaces, 683 strings". Three keys out, three in. Stop and ask if it moves: one of the two pins sits in task-521's running file.
-Then: the station suite on C2, the review inputs, the review in two parts, a separate grounder, the close (records only).
+ - M2 to M5 each have a plant twin in the same file: an in-memory case that runs the same check against a wrong value (M2 another lot's route, M3 a token present, M4 a second answer of 500, M5 a list with one lot) and expects the check to fail. No scratch copy of the repo.
+src/tests/parcels-tracked.infra.test.ts:371 re-pinned to 'Your favourite: ', and the names lock gains tracked.option_one.
+Red: phone jest runs at the head of T3, T4, T5 and T6 (c2-phone-red.out); the refused attempt for :371 (c2-src-red.out); M2 to M5 by their plant twins.
+ Step 2, code: TrackedBinding.tsx (rowLines, row, the dated header note); parcelSearch.ts (new layout keys and TRACKED_LI_MARK; retired keys as section 2); the content file (-largest -max_coa -view_report, +option_one +report_lead +report_word; new values for max_build, favourite and remove_failed).
+Census row in census/mobile-product.json, dated note with prior text kept: purpose, render.list.item_archetype, checks[0].why, checks[2].why (the curly apostrophe), limitations[0], and the field_whitelist without maxCoaBuild.
+Specs: Spec 100 §4 dated note and a dated note at Spec 100:118 (the MAX COA BUILD row is removed, RR-0973); Spec 117 §6.3 dated note (the option C row and its 14 px mark).
+ Generated in C2, in order: the eight *.mobile.json (tracked-golden-capture.ts --write); the slice and goldens.json (emit-mobile-surfaces.mjs --write); the descriptor (--emit-descriptors); the registry and the review queue (the plain run); the inventory (report-fields.mjs --write, after the binding and descriptor edits); then every --check.
+ Checks at C2: the hooks; phone typecheck; phone jest on T3 to T6, useTrackedLots.test.ts and daylightSearchPages.golden.test.ts; capture, emit, registry and report-fields --check; surface-validate --check must still read 26 surfaces, 148 goldens and 683 strings. Stop and ask if it moves.
+Then: the station suite on C2 (its mobile-tests step is the green for the phone tests), the review inputs, the review in two parts, a separate grounder, the close.
 
-5. Size (Spec 137 §7.1: about 80,000 per part, two parts). GUESS, from file shapes, not measured.
-- Part 1 = C1, about 25,000: tracked.ts 4k, types and phone schema 2k, infra test 12k, schema test 1.5k, contract census and descriptor 4k, red evidence 1.5k.
-- Part 2 = C2, about 62,000: binding 10k, constants 6k, content and slice 3k, fixture 8k, golden test 8k, page and legacy tests 6.5k, mount test 10k, census and descriptor 6k, specs 3k, red evidence 1.5k.
-- Exempt from the review range: the *.mobile.json goldens, goldens.json, the registry and the review queue.
-- Stop and ask if check-lane-close.mjs --review-diff task-531 shows either part over 80,000.
+5. Size and order
+Size, GUESS (Spec 137 §7.1): Part 1 (C1) about 30,000 to 34,000. Part 2 (C2) about 66,000 to 76,000. Exempt: the goldens, goldens.json, the registry and the review queue. The two inventory files are not exempt, but only sha lines move. Stop and ask if check-lane-close.mjs --review-diff task-531 shows either part over 80,000; part 2 has the thinner margin.
+Order: Shared with task-97: src/tests/parcels-tracked.infra.test.ts plus the registry and review queue. Shared with task-485: census/contracts.json plus the registry and review queue. No lane is held. The lane that folds second merges the board head, resolves hand files by hand in a merge commit, runs generate-surface-registry.mjs --emit-descriptors and then the plain run, then --check (Spec 137 7.4; .husky/pre-commit:38). task-521, task-528 and task-132 share nothing.
 
 6. Not built (named)
-- Frame state 2 "New" (MF-59, task-270).
-- Frame state 12 web (W7): it needs its own route and binding, more than "no extra size".
-- Retry feedback while Try again runs.
-- RR-0963 Option 7 rename (it follows the report title).
-- Dropping the contract's always-null maxCoaBuild: its own card, after no installed phone parses it.
-- The ™ drawn half-size and raised: React Native nested Text cannot raise it, so it runs at line size, as BuildAnimation.tsx:195 does.
-- v1's McTest J-API tracked steps: the lane runs no database and could not prove them red then green; O1 to O3 cover the cause.
-- J-WEB-FULL and J-PHONE track_lot stay waits.
-- No walk-readiness tool.
-- Small Pages DECISIONS.md:61 and :83 records (the mock lane's owed list; outside the repo).
+- Frame state 2 New (MF-59, task-270); state 12 web (W7: its own route and binding, more than no extra size).
+- Retry feedback while Try again runs; the RR-0963 Option 7 rename.
+- Dropping the always-null maxCoaBuild from the contract.
+- The ™ small and raised: needs one content key (+1, count 683 to 684, two pin files) and a raise the phone cannot draw; carried as a line on the pile after task-521 folds, not a new card (RR-0694).
+- v1's McTest J-API probe (the lane runs no database); the J-WEB-FULL and J-PHONE track_lot waits; a walk-readiness tool.
+- The Small Pages DECISIONS.md:61 and :83 records (outside the repo).
+
+7. If Q1 is answered yes
+The server change of C1 (tracked.ts and types.ts) must not reach a server those phones read until a phone build carrying the widened refine of useTrackedLots.ts:52 is installed on each of them. The lane splits C1 into the phone refine first and the server change second, and the orchestrator holds the server change until the operator says the new build is installed. Nothing else changes.
 
 Known traps:
-1: not applicable, no count moves in two commits: the golden count 8 (trackedScreens.golden.test.ts:87), 148 goldens and 683 strings stay
-2: applies, section 4 C1 and C2: every generated output (slice, goldens.json, eight *.mobile.json, two descriptors, registry, review queue) is on the Files line with its writer named
+1: not applicable, no test count moves in two commits: the golden count 8 (trackedScreens.golden.test.ts:87), 148 goldens and 683 strings stay
+2: applies, section 4: every generated output (slice, goldens.json, eight *.mobile.json, two descriptors, registry, review queue, the two field-inventory files by report-fields.mjs --write) is on the Files line with its writer named
 3: applies, commit subjects name the work in words; trailers Task: task-531 and McFrontend-Task: MF-51 only; no M-n, LC-n, R-XX, INV-n or BOOT-1 token
-4: applies, every line cite read at 50f18a568; bindings.json, SurfaceRenderer.tsx, the conformance pin, the 136 handbook (task-521) and 137 (task-528) are named without line cites and are not changed
+4: applies, every line cite re-read at c23937c7f; bindings.json, SurfaceRenderer.tsx and the conformance pin (task-521) and 137 (task-528) are named without line cites and are not changed
 5: not applicable, no page-table key of report-page.json is added or removed; only the Tracked Lots content file changes keys
 6: not applicable, the one new file is mobile/__tests__/trackedScreen.mount.behaviour.test.tsx, outside every chk3 component glob (policy-config.json)
-7: applies, section 4: T1 re-pins E, F, M, P and the favourite block of parcels-tracked.infra.test.ts; T3 to T5 re-pin the row texts; the two string pins are checked unchanged
-8: applies, sections 1 and 3: MAXBLD_WEB_LIVE (maxbld-web.ts:22, false on the board) gates every size; favourite reads user_tracked_lots.favourite_scenario_key at list time; the token comes from authStore at sign-in
+7: applies, section 4: T1 re-pins E, P and the favourite block; report-lot-size-rule.logic.test.ts:238 and user-tracked-lots.db.test.ts:161 are re-pinned; S :293, F :332, :355 and M :420 are re-pinned; T3 to T5 re-pin the row texts; the two string pins are checked unchanged
+8: applies, sections 1 and 3: MAXBLD_WEB_LIVE (maxbld-web.ts:22, a source constant, false) gates every size; favourite reads user_tracked_lots.favourite_scenario_key at list time; the token comes from authStore at sign-in
 9: applies, C2: goldens.json members are carried by emit-mobile-surfaces.mjs from the *.mobile.json; each *.mobile.json is written whole by tracked-golden-capture.ts
 10: applies, the Files line is written once in the card Description; this plan refers to it
 11: applies, each red-evidence file and each seat and grounder report is written once (save-report); a second run takes the next name
-12: applies, section 2: at 375 px the box text column is about 283 px; the address wraps, never truncates; long favourite names wrap to two lines; label and pill stack. On tablet the column stays capped at SEARCH_MAX_WIDTH and centred (TrackedBinding.tsx:257); the same boxes
-13: applies, section 2: "Not yet evaluated" (RR-0542 2a), "Address not published" (RR-0542 2b), "None on record" and "Not checked for this lot" (frame state 3 note), "Option 1 · Detached House (Pitched Roof)" (RR-0967, frame row 2)
+12: applies, section 2: at 375 px the box text column is about 283 px; the address wraps, never truncates; long names wrap to two lines; the pill takes mt-1 on rows after the first. On tablet the column stays capped at SEARCH_MAX_WIDTH and centred (TrackedBinding.tsx:257)
+13: applies, sections 2 and 3: Not yet evaluated (RR-0542 2a), Address not published (RR-0542 2b), None on record and Not checked for this lot (frame state 3), Option 1 · Detached House (Pitched Roof) (RR-0967; for an undrawable favourite, the plan's derived reading)
 14: applies, section 6 carries v1's not-built items (MF-59 New, W7 web, retry feedback, RR-0963, the J-WEB-FULL and J-PHONE waits) and v1's dropped J-API probe
+
+Plan review round 1: 56 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-531/GROUNDER-PLAN.md; triage docs/reports/reviews/task-531/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 MED folded Reading of RR-0967,
+plan-compliance-inc-1#2 MED folded Signed in, MaxBLD bu
+plan-compliance-mobile-90#1 MED folded the hook enabled at
+plan-compliance-mobile-98#1 MED folded Signed in with no pl
+plan-compliance-mobile-98#3 MED folded a houseplex name wit
+plan-compliance-mobile-98#4 MED folded RR-0973 (order of vi
+plan-compliance-mobile-99-p1#1 MED folded In the deletion wind
+plan-compliance-mobile-99-p1#3 MED folded So a hearted option
+plan-compliance-mobile-99-p2#1 MED folded the drawn order is f
+plan-compliance-mobile-99-p2#2 MED folded Signed in with a pla
+plan-compliance-mobile-99-p2#5 MED folded task-484 (BUILT) bui
+plan-compliance-ms-1#1 MED folded with the switch off
+plan-compliance-ms-1#2 MED folded the address is the b
+plan-compliance-ms-1#4 MED folded Signed out: AuthGate
+plan-compliance-ms-1#5 MED folded task-269 (LS.4, DONE
+plan-compliance-plan-protocol#1 MED folded LS.5 task-270 (alert
+plan-compliance-step-132#1 MED folded RR-0973 (order of vi
+plan-compliance-step-132#3 MED folded Server 401 (route.ts
+plan-compliance-step-132#4 MED folded task-265 (ST.P1, BUI
+plan-ux#1 MED folded Option 3 with no usa
+plan-ux#3 MED folded then the other rows,
+integration#1 HIGH folded src/tests/report-lot
+integration#2 HIGH folded src/tests/db/user-tr
+integration#3 HIGH folded node scripts/analysi
+integration#4 MED folded The lane that folds
+reality-check#1 MED folded an installed build w
+reality-check#2 MED folded Reading of RR-0967,
+reality-check#3 MED folded MAXBLD_WEB_LIVE is a
+reality-check#4 MED folded red is the refused c
+reality-check#5 MED folded report line first an
+regression#1 HIGH folded so the key set is un
+regression#4 MED folded no frame state draws
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-09 taken on the board at lane launch (lane mcphone531, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone531, branch wf2/mcphone531), RR-0240
+<!-- SECTION:NOTES:END -->
