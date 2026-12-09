@@ -1,0 +1,29 @@
+# REPORT · lane mcdb100 · task-100 (6c.9, J6) · step 1: the MB42-342 job files
+
+Status line (Spec 137 rule 3): mcdb100 lane · 6c.9 Rehearse J6: job files written in gen/, syntax-checked, NOT BUILT, NOT PINNED, NOT REHEARSED.
+
+## What was written (files only; no database, no job tree, no worktree, no git write)
+Folder: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcdb100/MB42-342 (inside the lane write scope; the orchestrator places it at ~/Buildo-scratch/dbjobs/MB42-342).
+- gen/j342.zsh 9ab83483f6e0 — job constants; PIN=@PIN@, BRANCH=wf2/mcengine97, MIG_BLOB=@BLOB@, MIG_SHA=@SHA@; NEED_APPLIED 011 305 316; PRE 5, POST 11, BK 2; job_c1_extra (dev: 10 GiB); job_c3_extra (snap fields 2-6); T3 alone, T2 in DBTESTS; GENSCHEMA=1.
+- gen/snap342.sql be6968b8db62 — 6-field fingerprint.
+- gen/restore342.sql ca0d2077e453 — guarded: refuses if the table holds a row; DROP TABLE IF EXISTS; ledger DELETE.
+- gen/sizeleg.zsh 0cbea67e1600 — test stack only, step verified only, one rolled-back write of five entries, sizes recorded.
+- gen/schemacmp.zsh 6d73937e7d01 — equal / op_labels_only pass; DIFFERENT exit 1; NOBLOCK exit 3 (never a pass).
+- gen/rehearse.zsh 8b2df827b74f — c1, c2, c3, sizeleg, hooks (introspect, schemacmp, step-validate --staged, gate --ci, T3 alone with count check, T2), r-restore, REHEARSAL.pass last.
+- gen/build342.zsh 36f88e1b7a0a — resolves @PIN@ from the job tree HEAD, @BLOB@ and @SHA@ from its migration; refuses unless the HEAD is on wf2/mcengine97.
+- gen/make-job-tree-342.sh 3ed68d1b8217 — the job-tree command file (make-job-tree-343.sh form, DRY=1, job tree only); refuses while PIN=@PIN@.
+- gen/RUN.md 42cb3a73cd43 — states the G-STOR line, the no-parcels-pipeline-on-dev-during-c2 line, the keep-the-branch line, the re-pin rule.
+- dry/run-dry.zsh d16f6f17e905 — the dry tests, written, NOT RUN.
+
+## Checks made by the lane
+- zsh -n on the five zsh files and run-dry.zsh: rc 0 each; bash -n on make-job-tree-342.sh: rc 0. No CR byte in any gen/ file.
+- The POST checks want equals the nine check() lines of task-97's hand-written block at 15af5a2b7 under the CHECK ((text)) mapping (node, static read): 9 checks, equal=true.
+- Migration 342 at 15af5a2b7: blob 2cfaeb837729, sha256 6e09fe5db34c, no CR; 011, 305, 316 and 342 present; T3 and T2 present (git show, git cat-file).
+- No station pass file exists yet for 15af5a2b7 (push-station/pass lists 282a58d58 only): the pin stays @PIN@.
+
+## UNVERIFIED
+- The grounder file ~/Buildo-scratch/lanes-20261209/plan100/GROUNDER-PLAN-100-handback.txt holds only the coordinator's prompt, not the ruling text; the lane built from the brief and the orchestrator's summary of the conditions.
+- The POST column defaults, FK, PK and index texts are derived (Postgres deparse, the j341 form), not seen live; a miss is re-pinned from the rehearsal log.
+- schemacmp's block extraction and the dry tests were not run (syntax only).
+- The test runner's summary line form used for the T3 count is read from the precedent logs, not from a run of T3.
+- The reading that the rolled-back size leg meets AC #4 is the plan's and the brief's, not a ruling the lane checked.
