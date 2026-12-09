@@ -18,6 +18,16 @@
 // drawn" no longer holds for the favourite): when the row's option is the caller's favourite (lot.favourite === lot.optionId, the server's pick) the
 // option line reads "Your favourite: {v}" (tracked.favourite) in place of "Largest option: {v}", and it is drawn even when the favourite has no stored
 // size, with Max build reading Not yet evaluated; any other option with no size still draws no option line.
+// Dated 2026-12-09 (task-531 C2, PLAN-531-v3 section 2; RR-0965 "Let's just build the page in the small pages"; RR-0974 option C approved; RR-0973 "the
+// address needs to be bigger than the title" and "eliminate the MAX COA Build row"; RR-0967 "A lot with no favorite is option 1"; RR-0969 to RR-0971, the
+// white Building Possibilities Report box with the Lot Intelligence mark and no View report; the text above is kept as history and the row it describes
+// is replaced): each lot is one white box (tracked-lots.html:42-62, option C), the whole box a route (fe.36). Its text column holds the head group (the
+// report line: the 14 px mark and "The Building Possibilities Report™", "Report™" in amber; then the address, the biggest text) and the lines group: the
+// option line ("Your favourite: <name>" when the server's option is the caller's favourite, else "Option 1 · <name>" when it is Option 1, the name in a
+// bold Text), Max build (its size or Not yet evaluated, bold), and the nearby group last (10 px above it, 4 px between its label and the pill; the label
+// drawn on the first box only, spoken only after). The chevron sits at the right, level with the address. Max CoA build, Largest option and View report
+// are gone. An option with no name, or a non-favourite option that is not Option 1, draws no option line and no size, so a number never shows without its
+// name. Manage draws plain rows (no box, report line, mark or chevron): the address, the option line, Max build, the nearby group, Remove.
 // Classes, hexes, sizes and the drawings come from the layout table (mobile/src/constants/parcelSearch.ts). FE-05: no numeric literal but 0 and 1.
 import slice from '@/generated/surfaces/mobile_tracked_lots.json';
 import { LOT_MAP_BOTTOM_PADDING } from '@/constants/lotMap';
@@ -28,11 +38,11 @@ import {
   TRACKED_LOTS_HEX as H,
   TRACKED_LOTS_LAYOUT as L,
   TRACKED_LOTS_SIZES as Z,
-  TRACKED_REPORT_MARK,
+  TRACKED_LI_MARK,
 } from '@/constants/parcelSearch';
 import { PARCEL_TAB_ROUTE } from '@/lib/parcelSearchMatch';
-import { trackedLotRoute, type TrackedKind, type TrackedList, type TrackedLot } from '@/lib/trackedLots';
-import type { Child, PropsNode, Ref, Template } from '@/components/surfaces/SearchBinding';
+import { TRACKED_OPTION_ONE, trackedLotRoute, type TrackedKind, type TrackedList, type TrackedLot } from '@/lib/trackedLots';
+import type { Child, PropsNode, Ref } from '@/components/surfaces/SearchBinding';
 
 /** The generated slice: the content strings (scripts/surfaces/emit-mobile-surfaces.mjs). */
 export const TRACKED_SLICE: { surface: string; config: Record<string, number>; content: Record<string, string> } = slice;
@@ -53,9 +63,7 @@ const lotRef = (i: number, field: string): Ref => contract(`lots.${i}.${field}`)
 const node = (component: string, props: Record<string, unknown>, children: Child[] = []): PropsNode => ({ component, props, children });
 const NOT_EVALUATED = content('tracked.not_evaluated');
 const testID = (id: string): string => `parcel-tracked-${id}`;
-/** A template whose var is itself a template (the option name inside "Largest option: {v}", its {n} the unit count). SurfaceRenderer.resolveValue resolves a
- *  var recursively; the shared Child type (SearchBinding.tsx) names one level only, so the one nested use is typed here. */
-const nested = (text: Ref, vars: Record<string, Ref | Template>): Child => ({ text, vars }) as unknown as Child;
+// task-531 C2: the nested-template helper (the option name inside "Largest option: {v}") is retired; the name is now its own bold Text (frame .m b).
 
 /** The content key of an option's name, or null when the content file has none (fail closed: no option line, no number). */
 export function optionNameKey(optionId: string | null): string | null {
@@ -67,47 +75,59 @@ export function optionNameKey(optionId: string | null): string | null {
 /** The lot's address, or the ruled fallback (RR-0542 item 2 b). */
 const addressOf = (lot: TrackedLot, i: number): Child => (lot.address === null ? content('tracked.address_not_published') : lotRef(i, 'address'));
 
-/** The lines of one row, in the mock's order: address; Max build; Max CoA build; the option line; the nearby approval. */
-function rowLines(lot: TrackedLot, i: number): PropsNode[] {
+/** task-531 (RR-0967): the lead of the option line: the favourite's when the server picked it, else Option 1's when the option is Option 1, else none. */
+function optionLead(lot: TrackedLot): string | null {
+  if (lot.favourite != null && lot.favourite === lot.optionId) return 'tracked.favourite';
+  return lot.optionId === TRACKED_OPTION_ONE ? 'tracked.option_one' : null;
+}
+
+/** One row's address and lines (task-531 option C order): the option line, Max build, then the nearby group. Manage uses the plain row classes. */
+function rowParts(lot: TrackedLot, i: number, manage: boolean): { address: PropsNode; lines: PropsNode[] } {
   const name = optionNameKey(lot.optionId);
-  const sized = lot.maxBuild !== null && name !== null;
-  const favourite = lot.favourite != null && lot.favourite === lot.optionId; // MF-106: the server picked the caller's favourite
+  const lead = optionLead(lot);
+  const sized = lot.maxBuild !== null && name !== null && lead !== null;
+  const line = manage ? L.line : L.boxLine;
+  const value = manage ? L.value : L.boxValue;
   const nearby = lot.nearbyCoa;
-  const label = node('Text', { key: 'nearby-label', className: i === 0 ? L.line : L.spokenOnly }, [content('tracked.nearby_label')]);
+  const label = node('Text', { key: 'nearby-label', className: i === 0 ? line : L.spokenOnly }, [content('tracked.nearby_label')]);
+  const pill = manage ? L.pill : [L.pill, L.selfStart, ...(i === 0 ? [] : [L.boxPillAfter])].join(' ');
   const nearbyValue = nearby.status === 'found'
-    ? node('View', { key: 'nearby-pill', className: L.pill }, [
+    ? node('View', { key: 'nearby-pill', className: pill }, [
       node('View', { key: 'nearby-dot', className: L.pillDot, importantForAccessibility: 'no-hide-descendants', accessibilityElementsHidden: true }),
       node('Text', { key: 'nearby-text', className: L.pillText }, [{
         text: content('tracked.nearby_found'),
         vars: { address: nearby.address === null ? content('tracked.address_not_published') : lotRef(i, 'nearbyCoa.address'), date: lotRef(i, 'nearbyCoa.date') },
       }]),
     ])
-    : node('Text', { key: 'nearby-text', className: L.line }, [content(nearby.status === 'none' ? 'tracked.nearby_none' : 'tracked.nearby_not_checked')]);
-  return [
-    node('Text', { key: 'address', className: L.address, role: 'header' }, [addressOf(lot, i)]),
-    node('Text', { key: 'max-build', className: L.line }, [{ text: content('tracked.max_build'), vars: { v: sized ? lotRef(i, 'maxBuild') : NOT_EVALUATED } }]),
-    node('Text', { key: 'max-coa', className: L.line }, [{ text: content('tracked.max_coa'), vars: { v: lot.maxCoaBuild === null ? NOT_EVALUATED : lotRef(i, 'maxCoaBuild') } }]),
-    ...((sized || favourite) && name !== null
-      ? [node('Text', { key: 'option', className: L.line }, [nested(content(favourite ? 'tracked.favourite' : 'tracked.largest'), { v: { text: content(name), vars: { n: lotRef(i, 'optionUnits') } } })])]
-      : []),
-    node('View', { key: 'nearby', className: L.nearby }, [label, nearbyValue]),
-  ];
+    : node('Text', { key: 'nearby-text', className: line }, [content(nearby.status === 'none' ? 'tracked.nearby_none' : 'tracked.nearby_not_checked')]);
+  const option = name !== null && lead !== null
+    ? [node('Text', { key: 'option', className: line }, [content(lead), node('Text', { key: 'option-value', className: value }, [{ text: content(name), vars: { n: lotRef(i, 'optionUnits') } }])])]
+    : [];
+  return {
+    address: node('Text', { key: 'address', className: manage ? L.address : L.boxAddress, role: 'header' }, [addressOf(lot, i)]),
+    lines: [
+      ...option,
+      node('Text', { key: 'max-build', className: line }, [content('tracked.max_build'), node('Text', { key: 'max-build-value', className: value }, [sized ? lotRef(i, 'maxBuild') : NOT_EVALUATED])]),
+      node('View', { key: 'nearby', className: manage ? L.nearby : L.boxNearby }, [label, nearbyValue]),
+    ],
+  };
 }
 
-/** RR-0538 "View report - but brand it!", RR-0539 Q-B A: the 24 px report mark (hidden from the screen reader), then "View report". */
-const viewReport = (): PropsNode =>
-  node('View', { key: 'view-report', className: L.viewReport }, [
-    node('View', { key: 'mark', className: L.mark, importantForAccessibility: 'no-hide-descendants', accessibilityElementsHidden: true }, [
-      node('Svg', { key: 'mark-svg', viewBox: Z.markViewBox, width: Z.mark, height: Z.mark }, TRACKED_REPORT_MARK.map((p) => node('SvgPolygon', { ...p }))),
+/** RR-0969 to RR-0971 (frame option C .oc .rt): the 14 px Lot Intelligence mark (hidden from the screen reader), then "The Building Possibilities Report™". */
+const reportLine = (): PropsNode =>
+  node('View', { key: 'report-line', className: L.reportLine }, [
+    node('View', { key: 'mark', className: L.liMark, importantForAccessibility: 'no-hide-descendants', accessibilityElementsHidden: true }, [
+      node('Svg', { key: 'mark-svg', viewBox: Z.liMarkViewBox, width: Z.liMark, height: Z.liMark }, TRACKED_LI_MARK.map((l) => node('SvgLine', { ...l }))),
     ]),
-    node('Text', { key: 'view-report-text', className: L.viewReportText }, [content('tracked.view_report')]),
+    node('Text', { key: 'report-text', className: L.reportText }, [content('tracked.report_lead'), node('Text', { key: 'report-word', className: L.reportWord }, [content('tracked.report_word')])]),
   ]);
 
-/** A row: one button that opens the lot's report (fe.36: a route), or in Manage a plain row with Remove. */
+/** A row: one white box that opens the lot's report (fe.36: a route), or in Manage a plain row with Remove. */
 function row(lot: TrackedLot, i: number, manage: boolean): PropsNode {
+  const parts = rowParts(lot, i, manage);
   if (manage) {
     return node('View', { key: `row-${lot.parcelId}`, testID: testID(`row-${i}`), className: L.rowStatic }, [
-      node('View', { key: 'text', className: L.rowText }, rowLines(lot, i)),
+      node('View', { key: 'text', className: L.rowText }, [parts.address, ...parts.lines]),
       node('Button', {
         key: 'remove',
         testID: testID(`remove-${i}`),
@@ -126,12 +146,15 @@ function row(lot: TrackedLot, i: number, manage: boolean): PropsNode {
     key: `row-${lot.parcelId}`,
     testID: testID(`row-${i}`),
     variant: 'ghost',
-    className: L.row,
+    className: L.box,
     accessibilityRole: 'button',
     onPress: { action: 'push', route: trackedLotRoute(lot.parcelId) },
   }, [
-    node('View', { key: 'text', className: L.rowText }, [...rowLines(lot, i), viewReport()]),
-    node('Icon', { key: 'chevron', icon: 'ChevronRight', size: Z.icon, color: H.icon }),
+    node('View', { key: 'text', className: L.boxText }, [
+      node('View', { key: 'head', className: L.head }, [reportLine(), parts.address]),
+      node('View', { key: 'lines', className: L.lines }, parts.lines),
+    ]),
+    node('View', { key: 'chevron', className: L.chevron }, [node('Icon', { key: 'chevron-icon', icon: 'ChevronRight', size: Z.icon, color: H.icon })]),
   ]);
 }
 
@@ -242,7 +265,7 @@ export function trackedProps(s: TrackedSituation): PropsNode {
         return [
           countLine(list),
           ...(s.notice === null ? [] : [notice(s.notice)]),
-          node('View', { key: 'rows', testID: testID('rows'), className: L.list, role: 'list', accessibilityLabel: content('tracked.title') },
+          node('View', { key: 'rows', testID: testID('rows'), className: s.manage ? L.list : L.boxList, role: 'list', accessibilityLabel: content('tracked.title') },
             list.lots.map((lot, i) => row(lot, i, s.manage))),
         ];
       }

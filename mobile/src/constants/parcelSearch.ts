@@ -94,6 +94,30 @@ export const TRACKED_LOTS_LAYOUT = {
   /** mock .sec-h: 12/16 600, uppercase, letter-spaced, soft. */
   meta: 'text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft',
   list: 'w-full border-b border-report-line',
+  /** task-531 C2 (dated 2026-12-09; RR-0974 option C, RR-0973; tracked-lots.html:42-62): the list of white boxes, 12 px between boxes and above the first
+   *  (frame --sp-3); Manage keeps the hairline list above. */
+  boxList: 'w-full gap-3 pt-3',
+  /** frame .rows > a.rbx: one white box per lot, the whole box a route (radius 12, card tokens, sh-1, padding 16 16 16 12 from the right). */
+  box: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile',
+  /** frame .rbx .txt (gap 12), .hd and .ls (gap 2). */
+  boxText: 'min-w-0 flex-1 gap-3',
+  head: 'gap-[2px]',
+  lines: 'gap-[2px]',
+  /** frame .oc .rt: the report line, the mark then the title, 6 px apart; 12/16 600 muted; "Report" in amber (RR-0969 to RR-0971). */
+  reportLine: 'flex-row items-center gap-[6px]',
+  liMark: 'h-[14px] w-[14px] rounded-[3px] border border-report-wordmark',
+  reportText: 'text-[12px] leading-[16px] font-semibold text-report-muted',
+  reportWord: 'text-report-amber-ink',
+  /** frame .rbx .hd .ad: 22/28 bold, the biggest text on the box (RR-0973). */
+  boxAddress: 'text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink',
+  /** frame .rbx .ls .m: 13/18 muted, the value in 600 ink (.m b). */
+  boxLine: 'text-[13px] leading-[18px] font-normal text-report-muted',
+  boxValue: 'font-semibold text-report-ink',
+  /** RR-0974 (a): 2 px plus mt-2 is 10 px above the nearby group (frame --sp-2); (b) gap-1, 4 px between the label and the pill (frame --sp-1). */
+  boxNearby: 'mt-2 items-start gap-1',
+  /** frame .dpill margin kept on the rows after the first, where the label is spoken only. */
+  boxPillAfter: 'mt-1',
+  selfStart: 'self-start',
   /** mock .rows > a: a hairline above, 12 px top and bottom; the whole row is one button. */
   row: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-none border-t border-report-line px-0 py-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
   /** mock .rows > div (Manage): the same row, not a button. */
@@ -111,11 +135,9 @@ export const TRACKED_LOTS_LAYOUT = {
   pill: 'flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-2 pr-[10px]',
   pillDot: 'h-[7px] w-[7px] rounded-full bg-report-ok',
   pillText: 'text-[13px] leading-[18px] font-semibold text-report-ink',
-  chevron: 'mt-[2px] text-report-soft',
-  /** RR-0539 Q-B A (form A): the 24 px report mark, 8 px, "View report" 14 px 600 in the row's ink. */
-  viewReport: 'mt-1 flex-row items-center gap-2',
-  mark: 'h-[24px] w-[24px] overflow-hidden rounded-[5px] border border-report-line bg-report-card',
-  viewReportText: 'text-[14px] leading-[20px] font-semibold text-report-ink',
+  /** task-531 C2 (frame .oc .chev, margin-top 23 px): the chevron level with the address. Prior value 'mt-[2px] text-report-soft'; the colour is the Icon's. Retired
+   *  with RR-0971 ("and that's it": no View report element): viewReport, mark and viewReportText. */
+  chevron: 'mt-[23px]',
   /** mock .btn.d.sm: Remove, a 44 px text button in the refused red. */
   remove: 'min-h-[44px] flex-row gap-1 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
   removeText: 'text-[15px] leading-[20px] font-semibold text-report-no',
@@ -146,7 +168,9 @@ export const TRACKED_LOTS_LAYOUT = {
 } as const;
 
 /** Sizes the parts take as numbers (icons, the mark, the drawing). */
-export const TRACKED_LOTS_SIZES = { icon: 18, mark: '24', markViewBox: '0 0 32 32', drawingViewBox: '0 0 358 196', drawingHeight: '196' } as const;
+// task-531 C2 (dated 2026-12-09): mark and markViewBox retire with the View report mark; liMark and liMarkViewBox draw the 12 px Lot Intelligence house inside
+// its 14 px tile (BUILD_LI_MARK's 28 box less its 2 px frame: the view box '2 2 24 24').
+export const TRACKED_LOTS_SIZES = { icon: 18, liMark: '12', liMarkViewBox: '2 2 24 24', drawingViewBox: '0 0 358 196', drawingHeight: '196' } as const;
 
 /**
  * Colour values for the parts that take a colour, not a class (the icons, the mark, the drawing). The report mark is the 24-47 px glyph house-mark-32.svg
@@ -158,18 +182,19 @@ export const TRACKED_LOTS_HEX = {
   remove: '#b3261e', // report-no
   ink: '#1d1b18', // report-ink
   white: '#ffffff', // report-card
-  markLotFill: 'rgba(245,158,11,0.25)',
-  markLotStroke: '#d98a00',
-  markHouseShade: '#e6dfd2',
 } as const;
 
-/** The report mark at 24-47 px (house-mark-32.svg), as four polygons on the white tile (the tile is the TRACKED_LOTS_LAYOUT.mark View). */
-export const TRACKED_REPORT_MARK = [
-  { key: 'mark-lot', points: '3,22 16,15.5 29,22 16,28.5', fill: TRACKED_LOTS_HEX.markLotFill, stroke: TRACKED_LOTS_HEX.markLotStroke, strokeWidth: '2' },
-  { key: 'mark-house', points: '9,22.5 9,13 16,6.5 23,13 23,22.5', fill: TRACKED_LOTS_HEX.white },
-  { key: 'mark-shade', points: '16,6.5 23,13 23,22.5 16,22.5', fill: TRACKED_LOTS_HEX.markHouseShade },
-  { key: 'mark-outline', points: '9,22.5 9,13 16,6.5 23,13 23,22.5', fill: 'none', stroke: TRACKED_LOTS_HEX.ink, strokeWidth: '1.5' },
-] as const;
+/** task-531 C2 (dated 2026-12-09; RR-0969 to RR-0971, frame option C .oc .rt .bpr-mark; prior: TRACKED_REPORT_MARK, the 24 px house-mark-32 polygons of View
+ *  report, and its three hexes markLotFill, markLotStroke and markHouseShade, retired with it): the Lot Intelligence house of the report line, the path of
+ *  BUILD_LI_MARK (mobile/src/constants/buildAnimation.ts, 'M7 20V12l7-5 7 5v8') as four lines in its amber; the rounded square is the liMark tile's border.
+ *  This file stays import-free (SV-GEN GEN-SOURCE-IMPORT), so the stroke and width are typed here and pinned equal to BUILD_LI_MARK by
+ *  mobile/__tests__/trackedScreens.golden.test.ts (T3). The round caps of the plan are not drawn: strokeLinecap is not a non-display key of scripts/surfaces/_schema/bindings.json (SV-SBIND), which this card does not change. */
+export const TRACKED_LI_MARK = [
+  { key: 'li-left', x1: '7', y1: '20', x2: '7', y2: '12' },
+  { key: 'li-roof-left', x1: '7', y1: '12', x2: '14', y2: '7' },
+  { key: 'li-roof-right', x1: '14', y1: '7', x2: '21', y2: '12' },
+  { key: 'li-right', x1: '21', y1: '12', x2: '21', y2: '20' },
+].map((l) => ({ ...l, stroke: '#b45309', strokeWidth: '2' }));
 
 /** The empty state's drawing (tracked-lots.html state 6): every rect as four corners, the round shrubs as octagons, the road's dashed line. */
 export const TRACKED_EMPTY_DRAWING: readonly { key: string; points: string; fill: string; stroke?: string; strokeWidth?: string }[] = [

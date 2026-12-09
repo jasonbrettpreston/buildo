@@ -11,11 +11,18 @@
 // Manage shows no View report and no chevron. The quoted words equal the content.
 // MF-106 (task-484 commit 4, fold 8): the edge rows add Option 4 as the largest and the favourite rows (Your favourite: <name>, Options 2 and 5 to 8; with no
 // stored size Max build reads Not yet evaluated), so every option name and tracked.favourite is used by a golden.
+// Dated 2026-12-09 (task-531 C2, PLAN-531-v3 sections 2 and 4, T3; RR-0974 "Option C ... Approved", RR-0973 "the address needs to be bigger than the title"
+// and "eliminate the MAX COA Build row", RR-0967 "A lot with no favorite is option 1", RR-0969 to RR-0971; the row text above is kept as history and the
+// rows describe is replaced): each lot is one white box (frame option C, tracked-lots.html:42-62): the report line (the 14 px Lot Intelligence mark and
+// "The Building Possibilities Report™"), the address (the biggest text), the option line (Your favourite: <name>, or Option 1 · <name>), Max build, and
+// the nearby group; the chevron level with the address. No Max CoA build, Largest option or View report. Manage shows plain rows with no report line,
+// mark or chevron. The goldens are the code's own output, so the new row is checked by the class pins below.
 import fs from 'node:fs';
 import path from 'node:path';
 import { resolveValue } from '@/components/surfaces/SurfaceRenderer';
 import { TRACKED_DERIVED_NAMES, TRACKED_SLICE, trackedData, trackedProps, type TrackedSituation } from '@/components/surfaces/TrackedBinding';
 import type { PropsNode } from '@/components/surfaces/SearchBinding';
+import { BUILD_LI_MARK } from '@/constants/buildAnimation';
 
 type Json = Record<string, unknown>;
 const MOBILE = path.resolve(__dirname, '..');
@@ -106,68 +113,110 @@ describe('mobile_tracked_lots goldens (FE-31)', () => {
   });
 });
 
-describe('the Tracked Lots rows (T5)', () => {
-  it('lots: per row, in order, the address, the two sizes, the option line and the nearby line, then View report', () => {
+describe('the Tracked Lots rows: the white report box of option C (T3, task-531)', () => {
+  const T = 'The Building Possibilities Report™';
+  const O1 = 'Option 1 · Detached House (Pitched Roof)';
+  const BOX = 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile';
+  const byKey = (n: PropsNode, key: string): PropsNode | undefined => nodes(n).find((x) => x.props.key === key);
+  const classes = (n: PropsNode | undefined): string[] => String(n?.props.className ?? '').split(/\s+/);
+  it('lots: per row, in order, the report line, the address, the option line, Max build and the nearby group', () => {
     const s = situation('lots');
     const t = trackedProps(s);
-    expect(rowLines(t, 0, s)).toEqual(['48 Larchmere Avenue', 'Max build 2,670 sq ft · 248 m²', 'Max CoA build Not yet evaluated', 'Largest option: Detached House (Pitched Roof)',
-      'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026', 'View report']);
-    expect(rowLines(t, 1, s)).toEqual(['17 Brindle Court', 'Max build 2,282 sq ft · 212 m²', 'Max CoA build Not yet evaluated', 'Largest option: Houseplex (4 Units)',
-      '23 Brindle Ct · 3 Mar 2026', 'View report']);
-    expect(rowLines(t, 2, s)).toEqual(['9 Oakhollow Crescent', 'Max build 2,002 sq ft · 186 m²', 'Max CoA build Not yet evaluated', 'Largest option: Detached House (Flat Roof)',
-      'None on record', 'View report']);
+    expect(rowLines(t, 0, s)).toEqual([T, '48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
+    expect(rowLines(t, 1, s)).toEqual([T, '17 Brindle Court', O1, 'Max build 2,282 sq ft · 212 m²', '23 Brindle Ct · 3 Mar 2026']);
+    expect(rowLines(t, 2, s)).toEqual([T, '9 Oakhollow Crescent', O1, 'Max build 2,002 sq ft · 186 m²', 'None on record']);
     expect(textOf(byTestID(t, 'parcel-tracked-meta')!, s)).toBe('3 tracked lots · Toronto, ON');
-    // the mark sits before View report and is hidden from the screen reader; the chevron closes the row
     const r = byTestID(t, 'parcel-tracked-row-0')!;
-    const mark = nodes(r).find((n) => n.props.key === 'mark')!;
-    expect([mark.props.importantForAccessibility, mark.props.accessibilityElementsHidden]).toEqual(['no-hide-descendants', true]);
-    expect(nodes(mark).filter((n) => n.component === 'SvgPolygon').length).toBe(4);
-    expect(nodes(r).some((n) => n.component === 'Icon' && n.props.icon === 'ChevronRight')).toBe(true);
     expect(r.props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool/P-48' });
   });
-  it('edge rows: no size reads Not yet evaluated with no option line; a null approval address and no address read Address not published', () => {
-    const s = situation('edge_rows');
-    const t = trackedProps(s);
-    expect(rowLines(t, 0, s)).toEqual(['48 Larchmere Avenue', 'Max build 2,670 sq ft · 248 m²', 'Max CoA build Not yet evaluated', 'Largest option: Detached House (Pitched Roof)',
-      'Latest nearby CoA approval', 'Address not published · 2 Sep 2026', 'View report']);
-    expect(rowLines(t, 1, s)).toEqual(['17 Brindle Court', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'Not checked for this lot', 'View report']);
-    expect(rowLines(t, 2, s)).toEqual(['Address not published', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'None on record', 'View report']);
+  it('the mark: a 14 px tile hidden from the screen reader holding four lines, the points of BUILD_LI_MARK, in its amber; the chevron in the mt-[23px] View', () => {
+    const t = trackedProps(situation('lots'));
+    const r = byTestID(t, 'parcel-tracked-row-0')!;
+    const mark = byKey(r, 'mark')!;
+    expect([mark.props.importantForAccessibility, mark.props.accessibilityElementsHidden]).toEqual(['no-hide-descendants', true]);
+    expect(mark.props.className).toBe('h-[14px] w-[14px] rounded-[3px] border border-report-wordmark');
+    const svg = nodes(mark).find((n) => n.component === 'Svg')!;
+    expect([svg.props.viewBox, svg.props.width, svg.props.height]).toEqual(['2 2 24 24', '12', '12']);
+    expect(BUILD_LI_MARK.d).toBe('M7 20V12l7-5 7 5v8');
+    const lines = nodes(mark).filter((n) => n.component === 'SvgLine').map((n) => [n.props.x1, n.props.y1, n.props.x2, n.props.y2].join(','));
+    expect(lines).toEqual(['7,20,7,12', '7,12,14,7', '14,7,21,12', '21,12,21,20']);
+    for (const l of nodes(mark).filter((n) => n.component === 'SvgLine')) expect([l.props.stroke, l.props.strokeWidth]).toEqual([BUILD_LI_MARK.stroke, String(BUILD_LI_MARK.strokeWidth)]); // no strokeLinecap: not a non-display key of bindings.json (SV-SBIND)
+    const chev = byKey(r, 'chevron')!;
+    expect(chev.props.className).toBe('mt-[23px]');
+    expect(chev.children.filter(isNode).map((n) => [n.component, n.props.icon])).toEqual([['Icon', 'ChevronRight']]);
   });
-  it('MF-106 (task-484 commit 4, fold 8; RR-0539 Q-A, RR-0542): Option 4 as the largest; a favourite reads Your favourite, with its size or with Not yet evaluated', () => {
+  it('the class pins of section 2: box, list, text column, head, report line, address, lines, nearby (mt-2, gap-1), pill margins', () => {
+    const t = trackedProps(situation('lots'));
+    const r0 = byTestID(t, 'parcel-tracked-row-0')!;
+    const r1 = byTestID(t, 'parcel-tracked-row-1')!;
+    expect(r0.props.className).toBe(BOX);
+    expect(byTestID(t, 'parcel-tracked-rows')!.props.className).toBe('w-full gap-3 pt-3');
+    expect(byKey(r0, 'text')!.props.className).toBe('min-w-0 flex-1 gap-3');
+    expect(byKey(r0, 'head')!.props.className).toBe('gap-[2px]');
+    expect(byKey(r0, 'report-line')!.props.className).toBe('flex-row items-center gap-[6px]');
+    expect(byKey(r0, 'report-text')!.props.className).toBe('text-[12px] leading-[16px] font-semibold text-report-muted');
+    expect(byKey(r0, 'report-word')!.props.className).toBe('text-report-amber-ink');
+    const address = byKey(r0, 'address')!;
+    expect([address.props.className, address.props.role]).toEqual(['text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink', 'header']);
+    expect(byKey(r0, 'lines')!.props.className).toBe('gap-[2px]');
+    for (const k of ['option', 'max-build']) expect([k, byKey(r0, k)!.props.className]).toEqual([k, 'text-[13px] leading-[18px] font-normal text-report-muted']);
+    expect(byKey(r0, 'option-value')!.props.className).toBe('font-semibold text-report-ink');
+    expect(byKey(r0, 'nearby')!.props.className).toBe('mt-2 items-start gap-1');
+    expect(classes(byKey(r0, 'nearby-pill'))).toContain('self-start');
+    expect(classes(byKey(r0, 'nearby-pill'))).not.toContain('mt-1');
+    expect(classes(byKey(r1, 'nearby-pill'))).toEqual(expect.arrayContaining(['self-start', 'mt-1']));
+  });
+  it('edge rows (frame state 3): Address not published, Not checked for this lot, None on record; Option 1 with no size; every favourite name', () => {
     const s = situation('edge_rows');
     const t = trackedProps(s);
-    const tail = ['Max CoA build Not yet evaluated'];
-    expect(rowLines(t, 3, s)).toEqual(['21 Brindle Court', 'Max build 4,306 sq ft · 400 m²', ...tail, 'Largest option: House with a Secondary Suite', 'None on record', 'View report']);
-    expect(rowLines(t, 4, s)).toEqual(['22 Brindle Court', 'Max build 1,292 sq ft · 120 m²', ...tail, 'Your favourite: Detached House (Flat Roof)', 'None on record', 'View report']);
-    // Dated 2026-12-01 (task-484; RR-0674 "Option 8 name: Houseplex (6 Units)", RR-0676): Option 8's name is the ruled name, no longer "Houseplex".
-    // Dated 2026-12-06 (task-503, MF-113; RR-0777 a "task 503 a) yes", RR-0772 "yes Question: shall Option 6 become"; RR-0773 item 1 the phone keeps its own
-    // copy, guarded here): prior pins 'Garden Suite + Detached house' and 'Laneway Suite'.
+    expect(rowLines(t, 0, s)).toEqual([T, '48 Larchmere Avenue', O1, 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', 'Address not published · 2 Sep 2026']);
+    expect(rowLines(t, 1, s)).toEqual([T, '17 Brindle Court', O1, 'Max build 2,282 sq ft · 212 m²', 'Not checked for this lot']);
+    expect(rowLines(t, 2, s)).toEqual([T, 'Address not published', O1, 'Max build 2,002 sq ft · 186 m²', 'None on record']);
+    expect(rowLines(t, 3, s)).toEqual([T, '21 Brindle Court', O1, 'Max build Not yet evaluated', 'None on record']);
+    expect(rowLines(t, 4, s)).toEqual([T, '22 Brindle Court', 'Your favourite: Detached House (Flat Roof)', 'Max build 1,292 sq ft · 120 m²', 'None on record']);
+    expect(rowLines(t, 5, s)).toEqual([T, '23 Brindle Court', 'Your favourite: Houseplex (4 Units)', 'Max build 3,229 sq ft · 300 m²', 'None on record']);
+    expect(rowLines(t, 6, s)).toEqual([T, '24 Brindle Court', 'Your favourite: House with a Secondary Suite', 'Max build 4,306 sq ft · 400 m²', 'None on record']);
     const names = ['Garden Suite + Detached House', 'Laneway Suite + Detached House', 'Renovation (Expand Envelope)', 'Houseplex (6 Units)'];
-    names.forEach((n, k) => expect(rowLines(t, 5 + k, s)).toEqual([`${23 + k} Brindle Court`, 'Max build Not yet evaluated', ...tail, `Your favourite: ${n}`, 'None on record', 'View report']));
+    names.forEach((n, k) => expect(rowLines(t, 7 + k, s)).toEqual([T, `${25 + k} Brindle Court`, `Your favourite: ${n}`, 'Max build Not yet evaluated', 'None on record']));
   });
   it('an option id with no content name reads Not yet evaluated and draws no option line (never a number alone)', () => {
     const s = situation('unknown_option');
-    expect(rowLines(trackedProps(s), 0, s)).toEqual(['48 Larchmere Avenue', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'Latest nearby CoA approval',
-      '42 Larchmere Ave · 14 Oct 2026', 'View report']);
+    expect(rowLines(trackedProps(s), 0, s)).toEqual([T, '48 Larchmere Avenue', 'Max build Not yet evaluated', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
   });
-  it('manage: Done, the Removed notice and Dismiss, Remove on each row, no View report and no chevron', () => {
+  it('no drawn text in any golden or named case contains Max CoA build, Largest option or View report', () => {
+    for (const k of ALL) {
+      const s = situation(k);
+      expect([k, /Max CoA build|Largest option|View report/.test(textOf(trackedProps(s), s))]).toEqual([k, false]);
+    }
+  });
+  it('manage: plain rows in the new order with Remove; no report line, mark or chevron; Done, the Removed notice and Dismiss', () => {
+    const p = situation('manage_plain');
+    const tp = trackedProps(p);
+    expect(rowLines(tp, 0, p)).toEqual(['48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026', 'Remove']);
+    expect(rowLines(tp, 1, p)).toEqual(['17 Brindle Court', O1, 'Max build 2,282 sq ft · 212 m²', '23 Brindle Ct · 3 Mar 2026', 'Remove']);
+    expect(byKey(byTestID(tp, 'parcel-tracked-row-0')!, 'address')!.props.className).toBe('text-[18px] leading-[24px] font-bold text-report-ink');
+    expect(byTestID(tp, 'parcel-tracked-rows')!.props.className).toBe('w-full border-b border-report-line');
     const s = situation('manage');
     const t = trackedProps(s);
     expect(textOf(byTestID(t, 'parcel-tracked-manage')!, s)).toBe('Done');
     expect(textOf(byTestID(t, 'parcel-tracked-notice')!, s)).toBe('Removed 48 Larchmere AvenueDismiss');
     expect(textOf(byTestID(t, 'parcel-tracked-meta')!, s)).toBe('2 tracked lots · Toronto, ON');
-    expect(refs(t, 'content')).not.toContain('tracked.view_report');
-    expect(nodes(t).some((n) => n.props.icon === 'ChevronRight')).toBe(false);
+    for (const tree of [t, tp]) {
+      expect(nodes(tree).some((n) => n.props.icon === 'ChevronRight' || n.props.key === 'mark' || n.props.key === 'report-line')).toBe(false);
+      expect(refs(tree, 'content')).not.toContain('tracked.report_lead');
+    }
     const rm = byTestID(t, 'parcel-tracked-remove-0')!;
     expect([resolveValue(rm.props.accessibilityLabel, ctxOf(s)), rm.props.onPress]).toEqual(['Remove 17 Brindle Court', { action: 'remove_lot', parcelId: { contract: 'contract_parcels_tracked.lots.0.parcelId' } }]);
   });
-  it('remove failed for a lot with no address: the RR-0536 sentence with Address not published; one lot reads "1 tracked lot"', () => {
+  it('remove failed for a lot with no address: the curly sentence with Address not published; one lot reads "1 tracked lot"', () => {
     const s = situation('remove_failed');
     const t = trackedProps(s);
-    expect(textOf(byTestID(t, 'parcel-tracked-notice')!, s)).toBe("We couldn't remove Address not published. Try again.Dismiss");
+    expect(textOf(byTestID(t, 'parcel-tracked-notice')!, s)).toBe('We couldn’t remove Address not published. Try again.Dismiss');
     expect(byTestID(t, 'parcel-tracked-notice')!.props.role).toBe('alert');
     expect(textOf(byTestID(t, 'parcel-tracked-meta')!, s)).toBe('1 tracked lot · Toronto, ON');
     expect(resolveValue(byTestID(t, 'parcel-tracked-remove-0')!.props.accessibilityLabel, ctxOf(s))).toBe('Remove Address not published');
+    const one = situation('one_lot');
+    expect(textOf(byTestID(trackedProps(one), 'parcel-tracked-meta')!, one)).toBe('1 tracked lot · Toronto, ON');
   });
   it('the empty, loading, error and offline pages draw no Manage; the empty page has the drawing and Search an address', () => {
     for (const k of ['empty', 'loading', 'error', 'offline']) expect([k, !!byTestID(trackedProps(situation(k)), 'parcel-tracked-manage')]).toEqual([k, false]);
@@ -175,19 +224,20 @@ describe('the Tracked Lots rows (T5)', () => {
     expect(byTestID(t, 'parcel-tracked-search')!.props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool' });
     expect(nodes(byTestID(t, 'parcel-tracked-drawing')!).filter((n) => n.component === 'SvgPolygon').length).toBe(38);
   });
-  // task-484 commit 5 fix (dated 2026-12-01; MF-106, plan fold 8): MF-55's heart is built (commit 4), so Your favourite is drawn on a favourite row and is
-  // guarded by the fold 8 test above; it leaves this list (prior list: Your favourite, New, a dash, a 0 size).
   it('no row text reads New (MF-59), a dash or a 0 size', () => {
     for (const k of ALL) {
       const s = situation(k);
       const all = textOf(trackedProps(s), s);
-      expect([k, /\bNew\b|—|Max build 0|Max CoA build 0/.test(all)]).toEqual([k, false]);
+      expect([k, /\bNew\b|—|Max build 0/.test(all)]).toEqual([k, false]);
     }
   });
-  it('the quoted words equal the content (RR-0536, RR-0538, RR-0539, RR-0542)', () => {
+  it('the quoted words equal the content (RR-0967, RR-0973, RR-0974, RR-0542); the retired keys are gone', () => {
     expect([C['tracked.option_name_o1'], C['tracked.option_name_o2'], C['tracked.option_name_o3']]).toEqual(['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex ({n} Units)']);
-    expect([C['tracked.not_evaluated'], C['tracked.address_not_published'], C['tracked.largest'], C['tracked.view_report']]).toEqual(['Not yet evaluated', 'Address not published', 'Largest option: {v}', 'View report']);
-    expect([C['tracked.remove_failed'], C['tracked.meta_one']]).toEqual(["We couldn't remove {address}. Try again.", '1 tracked lot · {jurisdiction}']);
+    expect([C['tracked.option_one'], C['tracked.favourite'], C['tracked.max_build']]).toEqual(['Option 1 · ', 'Your favourite: ', 'Max build ']);
+    expect([C['tracked.report_lead'], C['tracked.report_word']]).toEqual(['The Building Possibilities ', 'Report™']);
+    expect([C['tracked.not_evaluated'], C['tracked.address_not_published']]).toEqual(['Not yet evaluated', 'Address not published']);
+    expect([C['tracked.remove_failed'], C['tracked.meta_one']]).toEqual(['We couldn’t remove {address}. Try again.', '1 tracked lot · {jurisdiction}']);
+    for (const k of ['tracked.largest', 'tracked.max_coa', 'tracked.view_report']) expect([k, k in C]).toEqual([k, false]);
     expect(JSON.stringify(C)).not.toMatch(/http|www|\$|maxbld\.ca/);
   });
 });

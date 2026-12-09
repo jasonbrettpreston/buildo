@@ -18,6 +18,8 @@
 // task-523 round-1 fix (out-code-review-p1#3, dated 2026-12-08): logTrackedReadFailure logs a failed read of this list for a screen that reads only part of
 //   it (the Account tab's count), with the caller's read name and never a user field; it lives here because a mount file may not import the Sentry
 //   library (C-2, the import boundary, scripts/surfaces/_schema/bindings.json mount_internal).
+// task-531 C1 (dated 2026-12-09; RR-0967, operator, verbatim: "A lot with no favorite is option 1"): an option with no size parses as the favourite or
+//   Option 1 (TRACKED_OPTION_ONE), as the server's TrackedLotSchema (src/app/api/parcels/tracked/types.ts) widens in the same commit; prior rule: the favourite only.
 // It does not reuse the lead-gen save machinery (useSaveLead, admin_watchlist, /api/leads/save): MaxBLD is its own product (OD5).
 import { useCallback, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -28,7 +30,7 @@ import { logQueryInvalidate } from '@/lib/queryTelemetry';
 import { useAuthStore } from '@/store/authStore';
 import { ParcelLookupSchemaError, shouldRetryParcelLookup } from '@/hooks/useParcelLookup';
 import { errorNotification, successNotification } from '@/lib/haptics';
-import { TRACKED_QUERY_KEY, withFavourite, withoutLot, type TrackedList } from '@/lib/trackedLots';
+import { TRACKED_OPTION_ONE, TRACKED_QUERY_KEY, withFavourite, withoutLot, type TrackedList } from '@/lib/trackedLots';
 import type { HeartState } from '@/components/surfaces/ReportBinding';
 
 const NearbyCoaSchema = z
@@ -49,7 +51,7 @@ export const TrackedLotSchema = z
   })
   .strict()
   .refine((l) => l.maxBuild === null || l.optionId !== null, { message: 'maxBuild is null when optionId is null' })
-  .refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite, { message: 'an option with no size is the favourite only' })
+  .refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite || l.optionId === TRACKED_OPTION_ONE, { message: 'an option with no size is the favourite or Option 1 only' })
   .refine((l) => l.optionId !== null || l.optionUnits === null, { message: 'optionUnits is null when optionId is null' });
 
 export const TrackedListSchema = z

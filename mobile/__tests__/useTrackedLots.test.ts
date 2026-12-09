@@ -36,6 +36,12 @@ describe('T7 the tracked-lots boundary schema', () => {
     expect(ok({ optionId: 'o5', optionUnits: null, maxBuild: null, favourite: 'o5' })).toBe(true);
     expect(ok({ optionId: 'o5', optionUnits: null, maxBuild: null, favourite: 'o2' })).toBe(false);
   });
+  it('task-531 T2 (RR-0967 "A lot with no favorite is option 1"): an option with no size is the favourite or Option 1 only', () => {
+    expect(ok({ optionId: 'o1', optionUnits: null, maxBuild: null, favourite: null })).toBe(true);
+    expect(ok({ optionId: 'o1', optionUnits: null, maxBuild: null })).toBe(true);
+    for (const id of ['o2', 'o3', 'o5']) expect([id, ok({ optionId: id, optionUnits: null, maxBuild: null, favourite: null })]).toEqual([id, false]);
+    expect(ok({ optionId: 'o1', optionUnits: null, maxBuild: '2,670 sq ft · 248 m²', favourite: 'o4' })).toBe(true);
+  });
   it('optionUnits is null or a whole number above 0, and null when optionId is null', () => {
     expect(ok({ optionUnits: 0 })).toBe(false);
     expect(ok({ optionUnits: 2.5 })).toBe(false);

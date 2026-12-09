@@ -7,6 +7,9 @@
 // route and ends with "View report" with the mark hidden from the screen reader; Manage hides View report and shows Remove; Remove calls DELETE once and
 // shows "Removed <address>"; a failed remove keeps the row and shows the RR-0536 sentence; the no-address words; an unknown option id; Dismiss; "1 tracked
 // lot"; the empty page's button; the same render with isFetching true and false in every state; Manage, Done, Dismiss and Remove 44 px high.
+// Dated 2026-12-09 (task-531 C2, T4; RR-0974 option C, RR-0973, RR-0967, RR-0971 "and that's it"; the text above is kept as history): the row is the white
+// report box: the report line, the address as a heading, the option line (Your favourite or Option 1), Max build, the nearby group; no View report, no
+// Max CoA build; Manage shows plain rows with Remove; the failure sentence is curly ("We couldn’t remove").
 require('react-native-css-interop/test');
 import * as React from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
@@ -41,6 +44,11 @@ beforeEach(() => { mockRouter.push.mockClear(); mockRouter.navigate.mockClear();
 /** The host's 44 or 48 px floor: NativeWind keeps the class on the host in jest (no style is computed), so the class token is what is checked. */
 const minHeight = (id: string): number => Number(/(?:^|\s)min-h-\[(\d+)px\]/.exec(String(screen.getByTestId(id).props.className ?? ''))?.[1] ?? 0);
 const textOf = (v: unknown): string => (Array.isArray(v) ? v.map(textOf).join('') : typeof v === 'string' ? v : '');
+/** task-531: the full text of a host Text with nested Text children (a value drawn in its own Text, frame .m b), read from the rendered instances. */
+const full = (n: { children: unknown[] }): string => n.children.map((c) => (typeof c === 'string' ? c : full(c as { children: unknown[] }))).join('');
+/** The outermost host Text nodes under a row, in tree order (a nested value Text is read through its parent). */
+const hostTexts = (root: { findAll: (p: (n: { type: unknown; parent: { type: unknown } | null }) => boolean) => unknown[] }): Array<{ children: unknown[] }> =>
+  root.findAll((n) => n.type === 'Text' && n.parent?.type !== 'Text') as Array<{ children: unknown[] }>;
 const manage = () => fireEvent.press(screen.getByTestId('parcel-tracked-manage'));
 
 describe('the Tracked Lots tab (T6)', () => {
@@ -49,13 +57,18 @@ describe('the Tracked Lots tab (T6)', () => {
     fireEvent.press(screen.getByTestId('parcel-tracked-row-1'));
     expect(mockRouter.push).toHaveBeenCalledWith('/(app)/parcel-tool/P-17');
   });
-  it('the row reads the address as a heading, then the lines, then "View report"; the mark is hidden from the screen reader', () => {
+  it('the row reads the report line, the address as a heading, then the lines in order, and no View report; the mark is hidden from the screen reader', () => {
     render(<Tracked />);
     const row = within(screen.getByTestId('parcel-tracked-row-0'));
     expect(textOf(row.getByRole('header').props.children)).toBe('48 Larchmere Avenue');
-    const texts = row.getAllByText(/./).map((n) => textOf(n.props.children));
-    expect(texts.at(-1)).toBe('View report');
-    expect(texts).toContain('Largest option: Detached House (Pitched Roof)');
+    const order = ['The Building Possibilities Report™', '48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026'];
+    const read = (want: string[]): void => expect(hostTexts(screen.getByTestId('parcel-tracked-row-0')).map(full).filter((t) => want.includes(t))).toEqual(want);
+    read(order);
+    // plant twin (task-531 route ruling R531 item 2 (i)): the same reader against a wrong text (the retired Largest option line) must fail
+    expect(() => read(order.map((t) => (t.startsWith('Your favourite') ? 'Largest option: Detached House (Pitched Roof)' : t)))).toThrow();
+    expect(row.queryByText('View report')).toBeNull();
+    expect(row.queryByText(/Max CoA build|Largest option/)).toBeNull();
+    expect(within(screen.getByTestId('parcel-tracked-row-1')).getByText('Option 1 · Detached House (Pitched Roof)')).toBeTruthy();
     const hidden = screen.getByTestId('parcel-tracked-row-0').findAll((n: { props: Record<string, unknown> }) => n.props.accessibilityElementsHidden === true && n.props.importantForAccessibility === 'no-hide-descendants');
     expect(hidden.length).toBeGreaterThan(0);
   });
@@ -64,15 +77,16 @@ describe('the Tracked Lots tab (T6)', () => {
     const ids = screen.getAllByRole('button').map((b) => b.props.testID);
     expect(ids.slice(0, 4)).toEqual(['parcel-tracked-manage', 'parcel-tracked-row-0', 'parcel-tracked-row-1', 'parcel-tracked-row-2']);
   });
-  it('Manage hides View report and the rows as links, shows Done and Remove; Done goes back', () => {
+  it('Manage hides the report line and the rows as links, shows Done and Remove; Done goes back', () => {
     render(<Tracked />);
     manage();
-    expect(screen.queryByText('View report')).toBeNull();
+    expect(screen.queryByText('The Building Possibilities Report™')).toBeNull();
     expect(screen.getByText('Done')).toBeTruthy();
     // the visible word Remove is hidden from the screen reader (the button's label is Remove <address>), so the buttons are counted
     expect(['parcel-tracked-remove-0', 'parcel-tracked-remove-1', 'parcel-tracked-remove-2'].map((id) => !!screen.queryByTestId(id))).toEqual([true, true, true]);
     fireEvent.press(screen.getByTestId('parcel-tracked-manage'));
-    expect(screen.getAllByText('View report').length).toBe(3);
+    expect(screen.getAllByText('The Building Possibilities Report™').length).toBe(3);
+    expect(screen.queryByText('View report')).toBeNull();
   });
   it('Remove calls DELETE once for the lot and shows "Removed <address>"; Dismiss clears it', async () => {
     mockRemove.mockResolvedValue(undefined);
@@ -99,7 +113,7 @@ describe('the Tracked Lots tab (T6)', () => {
     render(<Tracked />);
     manage();
     await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-0')); });
-    expect(screen.getByText("We couldn't remove 48 Larchmere Avenue. Try again.")).toBeTruthy();
+    expect(screen.getByText('We couldn’t remove 48 Larchmere Avenue. Try again.')).toBeTruthy();
     expect(screen.getByText('48 Larchmere Avenue')).toBeTruthy();
   });
   it('a lot with no address: "Remove Address not published", "Removed Address not published", and the failure sentence with it', async () => {
@@ -111,14 +125,14 @@ describe('the Tracked Lots tab (T6)', () => {
     await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-2')); });
     expect(screen.getByText('Removed Address not published')).toBeTruthy();
     await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-2')); });
-    expect(screen.getByText("We couldn't remove Address not published. Try again.")).toBeTruthy();
+    expect(screen.getByText('We couldn’t remove Address not published. Try again.')).toBeTruthy();
   });
   it('an option id with no content name shows Not yet evaluated and no option line', () => {
     const one = listOf('lots');
     mockRead = { ...READS.lots!, data: { ...one, lots: [{ ...one.lots[0], optionId: 'o9' }], count: 1 }, isFetching: false, refetch: jest.fn() };
     render(<Tracked />);
     expect(screen.getByText('Max build Not yet evaluated')).toBeTruthy();
-    expect(screen.queryByText(/Largest option/)).toBeNull();
+    expect(screen.queryByText(/Largest option|Your favourite|Option 1 ·/)).toBeNull();
     expect(screen.getByText('1 tracked lot · Toronto, ON')).toBeTruthy();
   });
   it('the empty page: Search an address goes to the Lookup tab with navigate, not push (fe.51)', () => {

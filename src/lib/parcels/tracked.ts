@@ -29,6 +29,14 @@
 // still drawn (any option the lineage does not mark hidden) is the row's option, with its stored size when the report formatter accepts it, else its
 // id with no size (the row reads Not yet evaluated); a favourite on a later-hidden option falls back to the largest. The favourite is the caller's own
 // Class B data: it is never put into the shared page response or the stored record.
+// Dated 2026-12-09 (task-531 C1, PLAN-531-v3 section 3; RR-0967, operator, verbatim: "A lot with no favorite is option 1"; the two paragraphs above are
+// kept as history: "the largest shown option ... a tie goes to the earlier option" and "a favourite on a later-hidden option falls back to the largest"
+// are replaced): the row's option is the favourite's pick (favouritePick, unchanged), else Option 1 (OPTION_ONE, the first option in report order, o1;
+// the phone's TRACKED_OPTION_ONE). Option 1 gives its size when it is shown with a computed size the report formatter accepts, else o1 with no size,
+// also when a larger option is shown. With no lineage (switch off, a miss, a stale or gated record, an uncounted lot, a stored read that throws) the row
+// is the favourite when it is a page option without a unit count, else o1, both with no size (noLineagePick). The largest pick is gone. A hearted option
+// that cannot be drawn (hidden on its record, Option 3 with no usable unit count, or no page option) reads Option 1: the plan's reading of RR-0967,
+// derived and not ruled.
 import { NORMALIZED_APPROVED_DECISIONS, NORMALIZED_FINAL_AND_BINDING_DECISIONS } from '@/lib/classification/lifecycle-phase';
 import { readCountedParcelRefs, type Queryable } from '@/lib/entitlements';
 import { logError, logWarn } from '@/lib/logger';
@@ -125,22 +133,27 @@ const OPTION_SIZES: OptionSize[] = (() => {
   });
 })();
 
-const NO_SIZE = { optionId: null, optionUnits: null, maxBuild: null } as const;
 type Pick = { optionId: string | null; optionUnits: number | null; maxBuild: string | null };
+/** task-531 (RR-0967): Option 1, the first option in report order (pageOptionIds()[0], pinned to be o1 and to equal the phone's TRACKED_OPTION_ONE). */
+const OPTION_ONE: OptionSize = (() => {
+  const first = OPTION_SIZES[0];
+  if (!first) throw new Error('MF-51: the page table has no option');
+  return first;
+})();
 
 const computedValue = (lineage: Lineage, buildingType: string, fieldId: string): number | null => {
   const f = lineage.fields.find((x) => x.building_type === buildingType && x.field_id === fieldId && x.status === COMPUTED);
   return f && typeof f.value === 'number' && Number.isFinite(f.value) ? f.value : null;
 };
 
-/** MF-106 fold 8: the favourite's own pick, or null when there is none or it is hidden (the caller then picks the largest). */
+/** MF-106 fold 8: the favourite's own pick, or null when there is none or it is hidden (the caller then picks Option 1, task-531). */
 function favouritePick(lineage: Lineage, parcelId: string, favourite: string | null): Pick | null {
   if (favourite === null || !FAVOURITE_OPTIONS.includes(favourite)) return null;
   const state = lineage.options[favourite]?.shown_as;
   if (state === HIDDEN) return null;
   const o = OPTION_SIZES.find((x) => x.id === favourite);
   // task-484 round 1 fix (out-code-review-p4#1, dated 2026-12-01): an option whose name carries its unit count (Option 3, "Houseplex ({n} Units)") is
-  // never drawn by name without a usable count: it gives null, so the caller picks the largest, as for a hidden favourite.
+  // never drawn by name without a usable count: it gives null, so the caller picks Option 1 (task-531; prior: the largest), as for a hidden favourite.
   const nameOnly: Pick | null = o?.unitsField ? null : { optionId: favourite, optionUnits: null, maxBuild: null };
   if (!o || state !== SHOWN) return nameOnly; // an option with no stored rows (Options 5 to 8) or not evaluated: the name, no size
   const m2 = computedValue(lineage, o.building_type, o.sizeField);
@@ -149,34 +162,28 @@ function favouritePick(lineage: Lineage, parcelId: string, favourite: string | n
   if (o.unitsField === null) return { optionId: o.id, optionUnits: null, maxBuild: text };
   const units = computedValue(lineage, o.building_type, o.unitsField);
   if (units === null || !Number.isInteger(units) || units <= 0) {
-    logWarn(TAG, 'favourite option has no usable unit count; the row falls back to the largest', { parcel_id: parcelId, option: o.id, units });
+    logWarn(TAG, 'favourite option has no usable unit count; the row falls back to Option 1', { parcel_id: parcelId, option: o.id, units });
     return nameOnly;
   }
   return { optionId: o.id, optionUnits: units, maxBuild: text };
 }
 
-/** The row's option from one lot's lineage (pure). `null` fields = no shown option with a size, or the picked option's count is not a whole number above zero.
- *  MF-106: a favourite that is still drawn wins (favouritePick); else the largest. */
+/** The row's option from one lot's lineage (pure). MF-106: a favourite that is still drawn wins (favouritePick); else Option 1 (task-531, RR-0967):
+ *  its size when it is shown with a computed size the report formatter accepts, else o1 with no size, also when a larger option is shown. */
 export function pickRowOption(lineage: Lineage, parcelId: string, favourite: string | null = null): Pick {
   const fav = favouritePick(lineage, parcelId, favourite);
   if (fav !== null) return fav;
-  let best: { o: OptionSize; m2: number; text: string } | null = null;
-  for (const o of OPTION_SIZES) {
-    if (lineage.options[o.id]?.shown_as !== SHOWN) continue;
-    const m2 = computedValue(lineage, o.building_type, o.sizeField);
-    if (m2 === null) continue;
-    const text = formatPageRule(ROW_RULE, m2, SQFT_PER_M2)?.value;
-    if (!text) continue;
-    if (best === null || m2 > best.m2) best = { o, m2, text }; // strictly larger: a tie keeps the earlier option
-  }
-  if (best === null) return { ...NO_SIZE };
-  if (best.o.unitsField === null) return { optionId: best.o.id, optionUnits: null, maxBuild: best.text };
-  const units = computedValue(lineage, best.o.building_type, best.o.unitsField);
-  if (units === null || !Number.isInteger(units) || units <= 0) {
-    logWarn(TAG, 'picked option has no usable unit count; row shows no size', { parcel_id: parcelId, option: best.o.id, units });
-    return { ...NO_SIZE };
-  }
-  return { optionId: best.o.id, optionUnits: units, maxBuild: best.text };
+  const noSize: Pick = { optionId: OPTION_ONE.id, optionUnits: null, maxBuild: null };
+  if (lineage.options[OPTION_ONE.id]?.shown_as !== SHOWN || OPTION_ONE.unitsField !== null) return noSize;
+  const m2 = computedValue(lineage, OPTION_ONE.building_type, OPTION_ONE.sizeField);
+  const text = m2 === null ? undefined : formatPageRule(ROW_RULE, m2, SQFT_PER_M2)?.value;
+  return text ? { optionId: OPTION_ONE.id, optionUnits: null, maxBuild: text } : noSize;
+}
+
+/** task-531 (RR-0967): the row with no lineage: the favourite when it is a page option without a unit count, else Option 1; both with no size. */
+export function noLineagePick(favourite: string | null): Pick {
+  const fav = favourite !== null && FAVOURITE_OPTIONS.includes(favourite) && !OPTION_SIZES.find((o) => o.id === favourite)?.unitsField;
+  return { optionId: fav ? favourite : OPTION_ONE.id, optionUnits: null, maxBuild: null };
 }
 
 /** The nearby approval of one row (the decision date is a DATE: read at noon UTC so the Toronto label is that calendar day). */
@@ -193,7 +200,7 @@ const favouriteOf = (key: string | null): string | null => (key !== null && FAVO
 /** One lot's size from its stored record, or no size (a miss, a stale record, or a gated lot). */
 async function storedSize(db: Queryable, parcelId: string, settingsSha: string, favourite: string | null): Promise<Pick> {
   const stored = await readStoredRecord(db, parcelId, settingsSha);
-  if (stored === null || pageForVerdict(stored) === null) return { ...NO_SIZE };
+  if (stored === null || pageForVerdict(stored) === null) return noLineagePick(favourite);
   return pickRowOption(stored.lineage, parcelId, favourite);
 }
 
@@ -216,7 +223,7 @@ export async function listTrackedLots(db: Queryable, uid: string, opts: { access
   const lots: TrackedLot[] = [];
   for (const r of rows) {
     const favourite = favouriteOf(r.favourite_scenario_key);
-    let size: Pick = { ...NO_SIZE };
+    let size: Pick = noLineagePick(favourite);
     if (MAXBLD_WEB_LIVE && settingsSha !== null && (counted === null || counted.has(r.parcel_id))) {
       try {
         size = await storedSize(db, r.parcel_id, settingsSha, favourite);

@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T03:16:42.874Z file_sha256=0601604dfa88554fbbe23c10afc63cd7e89b303d747ec3edfe4fa97516e46923 prompt_sha256=c69a63f99354221a1b81d51d82ad586b40942f8dfa838a6956134d22edf2e701
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcphone531/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+VERDICT: PASS on code correctness
+
+DEFER severity=LOW — src/lib/parcels/tracked.ts "if (lineage.options[OPTION_ONE.id]?.shown_as !== SHOWN || OPTION_ONE.unitsField !== null) return noSize;" — the `OPTION_ONE.unitsField !== null` arm is unreachable for o1 (Detached House, no unit count) and is asymmetric with favouritePick: if Option 1 ever gained a unit count it would silently drop the size instead of computing units — fix: compute units for Option 1 as favouritePick does, or delete the arm and note it, since for the committed table it only reduces to the `shown_as !== SHOWN` check.
+
+DEFER severity=LOW — src/lib/parcels/tracked.ts "const fav = favourite !== null && FAVOURITE_OPTIONS.includes(favourite) && !OPTION_SIZES.find((o) => o.id === favourite)?.unitsField;" — the "page option" test here is unit-field truthiness, not OPTION_SIZES membership, so a FAVOURITE_OPTIONS member absent from OPTION_SIZES would be emitted as optionId (contradicting the function comment) and would still pass the schema via `l.optionId === l.favourite` — fix: `const opt = OPTION_SIZES.find((o) => o.id === favourite); return { optionId: opt !== undefined && opt.unitsField === null ? favourite : OPTION_ONE.id, optionUnits: null, maxBuild: null };`.
+
+REJECT — src/app/api/parcels/tracked/types.ts "const OPTION_ONE_ID = 'o1';" — looks like a duplicated magic literal that can drift from tracked.ts's `OPTION_ONE = OPTION_SIZES[0]`, so the schema could reject the server's own response — it is correct now because T1-O6 pins `expect(pageOptionIds()[0]).toBe('o1')`, which fails before release on any page reorder that would break the coupling.
+
+REJECT — src/lib/parcels/tracked.ts "const noSize: Pick = { optionId: OPTION_ONE.id, optionUnits: null, maxBuild: null };" — looks like it forces an option id onto every lot even when the report has no size (a contract change from all-null) — it is correct: AC3/AC4 require Option 1 to be drawn with "Not yet evaluated", and the widened refine (`l.optionId === OPTION_ONE_ID`) admits exactly this shape, so the response validates.
+
+Top 3 defects (if FAIL): none, no blocking correctness, typing, error-handling or dead-code defect found in the pasted chunk.
+
+---
+⏱  117995ms (118.0s)
+📊 Tokens — total: 46562, input: 19914, output: 26648, reasoning: 26054

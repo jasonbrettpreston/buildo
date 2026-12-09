@@ -1,0 +1,172 @@
+# task-531 (MF-51) red evidence, failing lines only (route ruling R531B option A, 2026-12-09)
+# full output: docs/reports/red-evidence/MF-51/c1-src-red.out as committed at 97d604f3f (git show 97d604f3f:docs/reports/red-evidence/MF-51/c1-src-red.out); 86634 bytes; sha256 6e405f861cb82cd73de28157ca0fa32e6731108496fba5c420270a2ac1e9a0c0
+# the lines below are cut from that file by script (lane tools/shortred.mjs), verbatim apart from the terminal colour codes removed; each line starts with its line number in the full file
+# kept: the attempt header, each failing test (×) and FAIL title, the assertion message, the failing source line and location, the Test Files and Tests summary and exit=
+1: # task-531 C1 red: commit attempt at 89d8166b6 with only the root red tests and the task file staged (before any code), 2026-12-09T00:42:16Z
+45:  Test Files  1 passed (1)
+46:       Tests  13 passed (13)
+745:  ❯ src/tests/parcels-tracked.infra.test.ts (72 tests | 22 failed) 35ms
+746:    × O Option 1 when there is no favourite (RR-0967) > T1-O1 no favourite, a larger houseplex or Option 4 stored: o1 with Option 1 size 4ms
+747:      → expected [ 'o3', 4, '3,229 sq ft · 300 m²' ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
+748:    × O Option 1 when there is no favourite (RR-0967) > T1-O2 no favourite, Option 1 hidden or not evaluated beside a larger shown option: o1 with no size, and GET answers 200 1ms
+749:      → expected [ 'o3', 4, '3,229 sq ft · 300 m²' ] to deeply equal [ 'o1', null, null ]
+750:    × O Option 1 when there is no favourite (RR-0967) > T1-O3 no favourite and no stored read: o1, units and size null 1ms
+751:      → expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
+752:    × O Option 1 when there is no favourite (RR-0967) > T1-O4 a favourite with no stored read: its id with no size; a unit-count favourite gives o1 0ms
+753:      → expected [ null, null, null ] to deeply equal [ 'o2', null, null ]
+754:    × O Option 1 when there is no favourite (RR-0967) > T1-O5 a hidden favourite, or a key that is no page option: o1 with Option 1 size 1ms
+755:      → expected [ 'o3', 4, '3,229 sq ft · 300 m²' ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
+756:    × O Option 1 when there is no favourite (RR-0967) > T1-O6 pageOptionIds()[0] is o1 and equals the phone TRACKED_OPTION_ONE (mobile/src/lib/trackedLots.ts) 0ms
+757:      → expected undefined to be 'o1' // Object.is equality
+758:    × O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is 0 (computed): o1 and one logWarn naming the parcel and the option 1ms
+759:      → expected [ null, null, null ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
+760:    × O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is 4 (not_evaluated): o1 and one logWarn naming the parcel and the option 0ms
+761:      → expected [ null, null, null ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
+762:    × O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is null (computed): o1 and one logWarn naming the parcel and the option 0ms
+763:      → expected [ null, null, null ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
+764:    × E empty slots > no stored rows: null, 200 0ms
+765:      → expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
+766:    × E empty slots > an out-of-date record: null 0ms
+767:      → expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
+768:    × E empty slots > a gated lot: null 0ms
+769:      → expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
+770:    × E empty slots > the switch off: every lot null and no stored read at all 0ms
+771:      → expected [ [ null, null, null ], …(1) ] to deeply equal [ [ 'o1', null, null ], …(1) ]
+772:    × F one failing lot > the third of five throws: that lot null, one logError naming it, 200, the other four keep their values 3ms
+773:      → expected [ '3,229 sq ft · 300 m²', …(4) ] to deeply equal [ '2,670 sq ft · 248 m²', …(4) ]
+774:    × A no address > a lot whose number and street are empty sends address null and stays in the list with its other fields 1ms
+775:      → expected '3,229 sq ft · 300 m²' to be '2,670 sq ft · 248 m²' // Object.is equality
+776:    × M the meter > an at-limit user: an uncounted lot sends null and gets no stored read; the counted lot keeps its size 0ms
+777:      → expected [ '3,229 sq ft · 300 m²', null ] to deeply equal [ '2,670 sq ft · 248 m²', null ]
+778:    × R ST.P1 trigger 2: the track POST makes the record current (task-265, plan R6) > a lot with only long-form rows reads Not yet evaluated: no size (card 3's own empty slot) 0ms
+779:      → expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
+780:    × L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > no favourite: favourite null and Option 1 with its size (task-531 C1, RR-0967; prior: the largest) 0ms
+781:      → expected [ null, 'o3', 4, …(1) ] to deeply equal [ null, 'o1', null, …(1) ]
+782:    × L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a houseplex favourite whose unit count is 0 falls back to Option 1 (fe.39 never 0; no name with an empty count; task-531 C1, prior: the largest) 0ms
+783:      → expected [ 'o3', null, null, null ] to deeply equal [ 'o3', 'o1', null, …(1) ]
+784:    × L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a stored key that is no page option is sent as null and Option 1 is picked 0ms
+785:      → expected [ null, 'o3', 4, …(1) ] to deeply equal [ null, 'o1', null, …(1) ]
+786:    × L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > with the live switch off (no stored read) the favourite is still sent and is the row option with no size (task-531 C1; prior: no option) 0ms
+787:      → expected [ 'o2', null, null, null ] to deeply equal [ 'o2', 'o2', null, null ]
+788:    × P a pre-widening record is never served (fold 8) > a record stamped with an earlier record shape: no size, Option 1 (task-531 C1; prior: no option) 0ms
+789:      → expected [ null, null ] to deeply equal [ 'o1', null ]
+790:  ❯ src/tests/report-lot-size-rule.logic.test.ts (52 tests | 4 failed | 1 skipped) 129ms
+791:    × L9: Tracked Lots cannot leak a number > 49.9 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated 4ms
+792:      → expected { optionId: null, …(2) } to deeply equal { optionId: 'o1', …(2) }
+793:    × L9: Tracked Lots cannot leak a number > 5000.1 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated 0ms
+794:      → expected { optionId: null, …(2) } to deeply equal { optionId: 'o1', …(2) }
+795:    × L9: Tracked Lots cannot leak a number > 0.4 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated 0ms
+796:      → expected { optionId: null, …(2) } to deeply equal { optionId: 'o1', …(2) }
+797:    × L9: Tracked Lots cannot leak a number > 22820 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated 0ms
+798:      → expected { optionId: null, …(2) } to deeply equal { optionId: 'o1', …(2) }
+802:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O1 no favourite, a larger houseplex or Option 4 stored: o1 with Option 1 size
+803: AssertionError: expected [ 'o3', 4, '3,229 sq ft · 300 m²' ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
+805: - Expected
+806: + Received
+817:  ❯ src/tests/parcels-tracked.infra.test.ts:274:31
+827:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O2 no favourite, Option 1 hidden or not evaluated beside a larger shown option: o1 with no size, and GET answers 200
+828: AssertionError: expected [ 'o3', 4, '3,229 sq ft · 300 m²' ] to deeply equal [ 'o1', null, null ]
+830: - Expected
+831: + Received
+842:  ❯ src/tests/parcels-tracked.infra.test.ts:284:40
+852:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O3 no favourite and no stored read: o1, units and size null
+853: AssertionError: expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
+855: - Expected
+856: + Received
+865:  ❯ src/tests/parcels-tracked.infra.test.ts:292:31
+875:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O4 a favourite with no stored read: its id with no size; a unit-count favourite gives o1
+876: AssertionError: expected [ null, null, null ] to deeply equal [ 'o2', null, null ]
+878: - Expected
+879: + Received
+888:  ❯ src/tests/parcels-tracked.infra.test.ts:300:31
+898:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O5 a hidden favourite, or a key that is no page option: o1 with Option 1 size
+899: AssertionError: expected [ 'o3', 4, '3,229 sq ft · 300 m²' ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
+901: - Expected
+902: + Received
+913:  ❯ src/tests/parcels-tracked.infra.test.ts:308:31
+923:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O6 pageOptionIds()[0] is o1 and equals the phone TRACKED_OPTION_ONE (mobile/src/lib/trackedLots.ts)
+924: AssertionError: expected undefined to be 'o1' // Object.is equality
+926: - Expected: 
+929: + Received: 
+932:  ❯ src/tests/parcels-tracked.infra.test.ts:312:85
+937:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is 0 (computed): o1 and one logWarn naming the parcel and the option
+938:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is 4 (not_evaluated): o1 and one logWarn naming the parcel and the option
+939:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is null (computed): o1 and one logWarn naming the parcel and the option
+940: AssertionError: expected [ null, null, null ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
+942: - Expected
+943: + Received
+953:  ❯ src/tests/parcels-tracked.infra.test.ts:316:31
+958:  FAIL  src/tests/parcels-tracked.infra.test.ts > E empty slots > no stored rows: null, 200
+959: AssertionError: expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
+961: - Expected
+962: + Received
+971:  ❯ src/tests/parcels-tracked.infra.test.ts:344:36
+981:  FAIL  src/tests/parcels-tracked.infra.test.ts > E empty slots > an out-of-date record: null
+982: AssertionError: expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
+984: - Expected
+985: + Received
+994:  ❯ src/tests/parcels-tracked.infra.test.ts:348:32
+1004:  FAIL  src/tests/parcels-tracked.infra.test.ts > E empty slots > a gated lot: null
+1005: AssertionError: expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
+1007: - Expected
+1008: + Received
+1017:  ❯ src/tests/parcels-tracked.infra.test.ts:352:32
+1027:  FAIL  src/tests/parcels-tracked.infra.test.ts > E empty slots > the switch off: every lot null and no stored read at all
+1028: AssertionError: expected [ [ null, null, null ], …(1) ] to deeply equal [ [ 'o1', null, null ], …(1) ]
+1030: - Expected
+1031: + Received
+1048:  ❯ src/tests/parcels-tracked.infra.test.ts:358:36
+1058:  FAIL  src/tests/parcels-tracked.infra.test.ts > F one failing lot > the third of five throws: that lot null, one logError naming it, 200, the other four keep their values
+1059: AssertionError: expected [ '3,229 sq ft · 300 m²', …(4) ] to deeply equal [ '2,670 sq ft · 248 m²', …(4) ]
+1061: - Expected
+1062: + Received
+1076:  ❯ src/tests/parcels-tracked.infra.test.ts:368:48
+1081:  FAIL  src/tests/parcels-tracked.infra.test.ts > A no address > a lot whose number and street are empty sends address null and stays in the list with its other fields
+1082: AssertionError: expected '3,229 sq ft · 300 m²' to be '2,670 sq ft · 248 m²' // Object.is equality
+1087:  ❯ src/tests/parcels-tracked.infra.test.ts:391:24
+1097:  FAIL  src/tests/parcels-tracked.infra.test.ts > M the meter > an at-limit user: an uncounted lot sends null and gets no stored read; the counted lot keeps its size
+1098: AssertionError: expected [ '3,229 sq ft · 300 m²', null ] to deeply equal [ '2,670 sq ft · 248 m²', null ]
+1100: - Expected
+1101: + Received
+1109:  ❯ src/tests/parcels-tracked.infra.test.ts:456:48
+1119:  FAIL  src/tests/parcels-tracked.infra.test.ts > R ST.P1 trigger 2: the track POST makes the record current (task-265, plan R6) > a lot with only long-form rows reads Not yet evaluated: no size (card 3's own empty slot)
+1120: AssertionError: expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
+1122: - Expected
+1123: + Received
+1132:  ❯ src/tests/parcels-tracked.infra.test.ts:529:53
+1142:  FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > no favourite: favourite null and Option 1 with its size (task-531 C1, RR-0967; prior: the largest)
+1143: AssertionError: expected [ null, 'o3', 4, …(1) ] to deeply equal [ null, 'o1', null, …(1) ]
+1145: - Expected
+1146: + Received
+1158:  ❯ src/tests/parcels-tracked.infra.test.ts:631:31
+1168:  FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a houseplex favourite whose unit count is 0 falls back to Option 1 (fe.39 never 0; no name with an empty count; task-531 C1, prior: the largest)
+1169: AssertionError: expected [ 'o3', null, null, null ] to deeply equal [ 'o3', 'o1', null, …(1) ]
+1171: - Expected
+1172: + Received
+1183:  ❯ src/tests/parcels-tracked.infra.test.ts:650:31
+1193:  FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a stored key that is no page option is sent as null and Option 1 is picked
+1194: AssertionError: expected [ null, 'o3', 4, …(1) ] to deeply equal [ null, 'o1', null, …(1) ]
+1196: - Expected
+1197: + Received
+1209:  ❯ src/tests/parcels-tracked.infra.test.ts:664:31
+1219:  FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > with the live switch off (no stored read) the favourite is still sent and is the row option with no size (task-531 C1; prior: no option)
+1220: AssertionError: expected [ 'o2', null, null, null ] to deeply equal [ 'o2', 'o2', null, null ]
+1222: - Expected
+1223: + Received
+1233:  ❯ src/tests/parcels-tracked.infra.test.ts:670:31
+1243:  FAIL  src/tests/parcels-tracked.infra.test.ts > P a pre-widening record is never served (fold 8) > a record stamped with an earlier record shape: no size, Option 1 (task-531 C1; prior: no option)
+1244: AssertionError: expected [ null, null ] to deeply equal [ 'o1', null ]
+1246: - Expected
+1247: + Received
+1255:  ❯ src/tests/parcels-tracked.infra.test.ts:683:62
+1265:  FAIL  src/tests/report-lot-size-rule.logic.test.ts > L9: Tracked Lots cannot leak a number > 49.9 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated
+1266:  FAIL  src/tests/report-lot-size-rule.logic.test.ts > L9: Tracked Lots cannot leak a number > 5000.1 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated
+1267:  FAIL  src/tests/report-lot-size-rule.logic.test.ts > L9: Tracked Lots cannot leak a number > 0.4 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated
+1268:  FAIL  src/tests/report-lot-size-rule.logic.test.ts > L9: Tracked Lots cannot leak a number > 22820 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated
+1269: AssertionError: expected { optionId: null, …(2) } to deeply equal { optionId: 'o1', …(2) }
+1271: - Expected
+1272: + Received
+1281:  ❯ src/tests/report-lot-size-rule.logic.test.ts:239:54
+1291:  Test Files  2 failed | 1 skipped (3)
+1292:       Tests  26 failed | 97 passed | 6 skipped | 1 todo (130)
+1296: exit=1

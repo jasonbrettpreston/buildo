@@ -1,5 +1,5 @@
 {
-  "$comment": "task-269 McApp card 3 (PLAN-269-v6 M5, T5): the render situations of S-072 mobile_tracked_lots. goldens: one per declared state (the descriptor states), drawn by scripts/surfaces/tracked-golden-capture.ts; named: cases the tests render that carry no golden. The rows are the mock's (small pages v8 tracked-lots.html, frame 14); the sizes and dates are server display strings as GET /api/parcels/tracked sends them.",
+  "$comment": "task-269 McApp card 3 (PLAN-269-v6 M5, T5): the render situations of S-072 mobile_tracked_lots. goldens: one per declared state (the descriptor states), drawn by scripts/surfaces/tracked-golden-capture.ts; named: cases the tests render that carry no golden. The rows are the mock's (small pages v8 tracked-lots.html, frame 14); the sizes and dates are server display strings as GET /api/parcels/tracked sends them. Dated 2026-12-09 (task-531 C2, PLAN-531-v3 section 4; RR-0974 option C, RR-0967 \"A lot with no favorite is option 1\"; prior rows kept in git history): the rows are re-pointed to frame option C of tracked-lots.html: lots is state 1 (P-48 the favourite o1, P-17 and P-9 Option 1); edge_rows is state 3 plus Option 1 with no size and the favourites o2, o3 (4 units), o4 and o5 to o8, so every name key stays used; every non-favourite row carries optionId o1 (the unknown_option case keeps its o9); one_lot is state 7.",
   "goldens": {
     "loading": {
       "state": "loading",
@@ -63,25 +63,27 @@
               "status": "found",
               "address": "42 Larchmere Ave",
               "date": "14 Oct 2026"
-            }
+            },
+            "favourite": "o1"
           },
           {
             "parcelId": "P-17",
             "address": "17 Brindle Court",
-            "optionId": "o3",
-            "optionUnits": 4,
+            "optionId": "o1",
+            "optionUnits": null,
             "maxBuild": "2,282 sq ft · 212 m²",
             "maxCoaBuild": null,
             "nearbyCoa": {
               "status": "found",
               "address": "23 Brindle Ct",
               "date": "3 Mar 2026"
-            }
+            },
+            "favourite": null
           },
           {
             "parcelId": "P-9",
             "address": "9 Oakhollow Crescent",
-            "optionId": "o2",
+            "optionId": "o1",
             "optionUnits": null,
             "maxBuild": "2,002 sq ft · 186 m²",
             "maxCoaBuild": null,
@@ -89,7 +91,8 @@
               "status": "none",
               "address": null,
               "date": null
-            }
+            },
+            "favourite": null
           }
         ],
         "count": 3,
@@ -113,40 +116,43 @@
               "status": "found",
               "address": null,
               "date": "2 Sep 2026"
-            }
+            },
+            "favourite": null
           },
           {
             "parcelId": "P-17",
             "address": "17 Brindle Court",
-            "optionId": null,
+            "optionId": "o1",
             "optionUnits": null,
-            "maxBuild": null,
+            "maxBuild": "2,282 sq ft · 212 m²",
             "maxCoaBuild": null,
             "nearbyCoa": {
               "status": "not_evaluated",
               "address": null,
               "date": null
-            }
+            },
+            "favourite": null
           },
           {
             "parcelId": "P-9",
             "address": null,
-            "optionId": null,
+            "optionId": "o1",
             "optionUnits": null,
-            "maxBuild": null,
+            "maxBuild": "2,002 sq ft · 186 m²",
             "maxCoaBuild": null,
             "nearbyCoa": {
               "status": "none",
               "address": null,
               "date": null
-            }
+            },
+            "favourite": null
           },
           {
             "parcelId": "P-21",
             "address": "21 Brindle Court",
-            "optionId": "o4",
+            "optionId": "o1",
             "optionUnits": null,
-            "maxBuild": "4,306 sq ft · 400 m²",
+            "maxBuild": null,
             "maxCoaBuild": null,
             "nearbyCoa": {
               "status": "none",
@@ -172,6 +178,34 @@
           {
             "parcelId": "P-23",
             "address": "23 Brindle Court",
+            "optionId": "o3",
+            "optionUnits": 4,
+            "maxBuild": "3,229 sq ft · 300 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            },
+            "favourite": "o3"
+          },
+          {
+            "parcelId": "P-24",
+            "address": "24 Brindle Court",
+            "optionId": "o4",
+            "optionUnits": null,
+            "maxBuild": "4,306 sq ft · 400 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            },
+            "favourite": "o4"
+          },
+          {
+            "parcelId": "P-25",
+            "address": "25 Brindle Court",
             "optionId": "o5",
             "optionUnits": null,
             "maxBuild": null,
@@ -184,8 +218,8 @@
             "favourite": "o5"
           },
           {
-            "parcelId": "P-24",
-            "address": "24 Brindle Court",
+            "parcelId": "P-26",
+            "address": "26 Brindle Court",
             "optionId": "o6",
             "optionUnits": null,
             "maxBuild": null,
@@ -198,8 +232,8 @@
             "favourite": "o6"
           },
           {
-            "parcelId": "P-25",
-            "address": "25 Brindle Court",
+            "parcelId": "P-27",
+            "address": "27 Brindle Court",
             "optionId": "o7",
             "optionUnits": null,
             "maxBuild": null,
@@ -212,8 +246,8 @@
             "favourite": "o7"
           },
           {
-            "parcelId": "P-26",
-            "address": "26 Brindle Court",
+            "parcelId": "P-28",
+            "address": "28 Brindle Court",
             "optionId": "o8",
             "optionUnits": null,
             "maxBuild": null,
@@ -226,7 +260,7 @@
             "favourite": "o8"
           }
         ],
-        "count": 9,
+        "count": 11,
         "jurisdiction": "Toronto, ON"
       },
       "manage": false,
@@ -239,20 +273,21 @@
           {
             "parcelId": "P-17",
             "address": "17 Brindle Court",
-            "optionId": "o3",
-            "optionUnits": 4,
+            "optionId": "o1",
+            "optionUnits": null,
             "maxBuild": "2,282 sq ft · 212 m²",
             "maxCoaBuild": null,
             "nearbyCoa": {
               "status": "found",
               "address": "23 Brindle Ct",
               "date": "3 Mar 2026"
-            }
+            },
+            "favourite": null
           },
           {
             "parcelId": "P-9",
             "address": "9 Oakhollow Crescent",
-            "optionId": "o2",
+            "optionId": "o1",
             "optionUnits": null,
             "maxBuild": "2,002 sq ft · 186 m²",
             "maxCoaBuild": null,
@@ -260,7 +295,8 @@
               "status": "none",
               "address": null,
               "date": null
-            }
+            },
+            "favourite": null
           }
         ],
         "count": 2,
@@ -279,7 +315,7 @@
           {
             "parcelId": "P-9",
             "address": null,
-            "optionId": null,
+            "optionId": "o1",
             "optionUnits": null,
             "maxBuild": null,
             "maxCoaBuild": null,
@@ -287,7 +323,8 @@
               "status": "none",
               "address": null,
               "date": null
-            }
+            },
+            "favourite": null
           }
         ],
         "count": 1,
@@ -336,25 +373,27 @@
               "status": "found",
               "address": "42 Larchmere Ave",
               "date": "14 Oct 2026"
-            }
+            },
+            "favourite": "o1"
           },
           {
             "parcelId": "P-17",
             "address": "17 Brindle Court",
-            "optionId": "o3",
-            "optionUnits": 4,
+            "optionId": "o1",
+            "optionUnits": null,
             "maxBuild": "2,282 sq ft · 212 m²",
             "maxCoaBuild": null,
             "nearbyCoa": {
               "status": "found",
               "address": "23 Brindle Ct",
               "date": "3 Mar 2026"
-            }
+            },
+            "favourite": null
           },
           {
             "parcelId": "P-9",
             "address": "9 Oakhollow Crescent",
-            "optionId": "o2",
+            "optionId": "o1",
             "optionUnits": null,
             "maxBuild": "2,002 sq ft · 186 m²",
             "maxCoaBuild": null,
@@ -362,7 +401,8 @@
               "status": "none",
               "address": null,
               "date": null
-            }
+            },
+            "favourite": null
           }
         ],
         "count": 3,
@@ -376,17 +416,18 @@
       "list": {
         "lots": [
           {
-            "parcelId": "P-17",
-            "address": "17 Brindle Court",
-            "optionId": "o3",
-            "optionUnits": 4,
-            "maxBuild": "2,282 sq ft · 212 m²",
+            "parcelId": "P-48",
+            "address": "48 Larchmere Avenue",
+            "optionId": "o1",
+            "optionUnits": null,
+            "maxBuild": "2,670 sq ft · 248 m²",
             "maxCoaBuild": null,
             "nearbyCoa": {
               "status": "found",
-              "address": "23 Brindle Ct",
-              "date": "3 Mar 2026"
-            }
+              "address": "42 Larchmere Ave",
+              "date": "14 Oct 2026"
+            },
+            "favourite": "o1"
           }
         ],
         "count": 1,
@@ -410,7 +451,8 @@
               "status": "found",
               "address": "42 Larchmere Ave",
               "date": "14 Oct 2026"
-            }
+            },
+            "favourite": null
           }
         ],
         "count": 1,
@@ -434,7 +476,8 @@
               "status": "found",
               "address": "42 Larchmere Ave",
               "date": "14 Oct 2026"
-            }
+            },
+            "favourite": "o1"
           }
         ],
         "count": 1,
@@ -461,20 +504,22 @@
               "status": "found",
               "address": "42 Larchmere Ave",
               "date": "14 Oct 2026"
-            }
+            },
+            "favourite": "o1"
           },
           {
             "parcelId": "P-17",
             "address": "17 Brindle Court",
-            "optionId": "o3",
-            "optionUnits": 4,
+            "optionId": "o1",
+            "optionUnits": null,
             "maxBuild": "2,282 sq ft · 212 m²",
             "maxCoaBuild": null,
             "nearbyCoa": {
               "status": "found",
               "address": "23 Brindle Ct",
               "date": "3 Mar 2026"
-            }
+            },
+            "favourite": null
           }
         ],
         "count": 2,

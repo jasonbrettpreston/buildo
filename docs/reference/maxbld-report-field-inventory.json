@@ -142,11 +142,11 @@
     },
     {
       "path": "mobile/src/components/surfaces/TrackedBinding.tsx",
-      "sha256": "93259f5e5ce33dd6"
+      "sha256": "d1fdb3e1efd138f0"
     },
     {
       "path": "mobile/src/lib/trackedLots.ts",
-      "sha256": "cc3abad89e06ba5d"
+      "sha256": "df3d634cb7b8b1ef"
     },
     {
       "path": "scripts/lib/build-norms.js",
@@ -194,7 +194,7 @@
     },
     {
       "path": "scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json",
-      "sha256": "df2314bcb71ba87e"
+      "sha256": "ba962dc552afd5be"
     }
   ],
   "logic_variables": [],

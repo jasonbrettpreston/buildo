@@ -216,56 +216,23 @@
                           {
                             "component": "Text",
                             "props": {
-                              "key": "max-build",
-                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "text": {
-                                  "content": "tracked.max_build"
-                                },
-                                "vars": {
-                                  "v": {
-                                    "contract": "contract_parcels_tracked.lots.0.maxBuild"
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "component": "Text",
-                            "props": {
-                              "key": "max-coa",
-                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "text": {
-                                  "content": "tracked.max_coa"
-                                },
-                                "vars": {
-                                  "v": {
-                                    "content": "tracked.not_evaluated"
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "component": "Text",
-                            "props": {
                               "key": "option",
                               "className": "text-[14px] leading-[20px] font-normal text-report-muted"
                             },
                             "children": [
                               {
-                                "text": {
-                                  "content": "tracked.largest"
+                                "content": "tracked.option_one"
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "key": "option-value",
+                                  "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
                                 },
-                                "vars": {
-                                  "v": {
+                                "children": [
+                                  {
                                     "text": {
-                                      "content": "tracked.option_name_o3"
+                                      "content": "tracked.option_name_o1"
                                     },
                                     "vars": {
                                       "n": {
@@ -273,7 +240,31 @@
                                       }
                                     }
                                   }
-                                }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "max-build",
+                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "content": "tracked.max_build"
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "key": "max-build-value",
+                                  "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                },
+                                "children": [
+                                  {
+                                    "contract": "contract_parcels_tracked.lots.0.maxBuild"
+                                  }
+                                ]
                               }
                             ]
                           },
@@ -426,56 +417,23 @@
                           {
                             "component": "Text",
                             "props": {
-                              "key": "max-build",
-                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "text": {
-                                  "content": "tracked.max_build"
-                                },
-                                "vars": {
-                                  "v": {
-                                    "contract": "contract_parcels_tracked.lots.1.maxBuild"
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "component": "Text",
-                            "props": {
-                              "key": "max-coa",
-                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "text": {
-                                  "content": "tracked.max_coa"
-                                },
-                                "vars": {
-                                  "v": {
-                                    "content": "tracked.not_evaluated"
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "component": "Text",
-                            "props": {
                               "key": "option",
                               "className": "text-[14px] leading-[20px] font-normal text-report-muted"
                             },
                             "children": [
                               {
-                                "text": {
-                                  "content": "tracked.largest"
+                                "content": "tracked.option_one"
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "key": "option-value",
+                                  "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
                                 },
-                                "vars": {
-                                  "v": {
+                                "children": [
+                                  {
                                     "text": {
-                                      "content": "tracked.option_name_o2"
+                                      "content": "tracked.option_name_o1"
                                     },
                                     "vars": {
                                       "n": {
@@ -483,7 +441,31 @@
                                       }
                                     }
                                   }
-                                }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "max-build",
+                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "content": "tracked.max_build"
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "key": "max-build-value",
+                                  "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
+                                },
+                                "children": [
+                                  {
+                                    "contract": "contract_parcels_tracked.lots.1.maxBuild"
+                                  }
+                                ]
                               }
                             ]
                           },
@@ -586,8 +568,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json": "eab743776e2ac5de",
-      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json": "8f41225944b177b1"
+      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json": "0720a41e647811f0",
+      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json": "5a5d64f458d176da"
     }
   }
 }

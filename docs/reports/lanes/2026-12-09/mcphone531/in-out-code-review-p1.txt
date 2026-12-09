@@ -1,0 +1,1062 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:f5f9501f0daf114fcab0c86ac38bd4f58b2cb15052b123e60818c57f24139236 part 1 of 1 chunk 1 of 3
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-field-inventory.json","docs/reference/maxbld-report-field-inventory.md","docs/reports/panels/MF-51.json","docs/reports/red-evidence/MF-51/c1-phone-red-lines.txt","docs/reports/red-evidence/MF-51/c1-src-red-lines.txt","docs/reports/red-evidence/MF-51/c2-phone-red-lines.txt","docs/reports/red-evidence/MF-51/c2-src-red-lines.txt","docs/specs/00-architecture/117_maxbld_brand.md","docs/specs/03-mobile/100_mobile_parcel_cost_tool.md","mobile/__tests__/fixtures/tracked.situations.json","mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx","mobile/__tests__/trackedPage.behaviour.test.tsx","mobile/__tests__/trackedScreen.mount.behaviour.test.tsx"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/maxbld-report-field-inventory.json b/docs/reference/maxbld-report-field-inventory.json
+index e013e17953720d8dc4b119797a4c133566ddcce1..32f30662af0b498839f40b1d56b301535c57e4a1 100644
+--- a/docs/reference/maxbld-report-field-inventory.json
++++ b/docs/reference/maxbld-report-field-inventory.json
+@@ -142,11 +142,11 @@
+     },
+     {
+       "path": "mobile/src/components/surfaces/TrackedBinding.tsx",
+-      "sha256": "93259f5e5ce33dd6"
++      "sha256": "d1fdb3e1efd138f0"
+     },
+     {
+       "path": "mobile/src/lib/trackedLots.ts",
+-      "sha256": "cc3abad89e06ba5d"
++      "sha256": "df3d634cb7b8b1ef"
+     },
+     {
+       "path": "scripts/lib/build-norms.js",
+@@ -194,7 +194,7 @@
+     },
+     {
+       "path": "scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json",
+-      "sha256": "df2314bcb71ba87e"
++      "sha256": "ba962dc552afd5be"
+     }
+   ],
+   "logic_variables": [],
+diff --git a/docs/reference/maxbld-report-field-inventory.md b/docs/reference/maxbld-report-field-inventory.md
+index 8b479c9cc9c5b5ca861880492ce11b21644601b3..60f8708be7a6169cdd34703f98eaef196039fedb 100644
+--- a/docs/reference/maxbld-report-field-inventory.md
++++ b/docs/reference/maxbld-report-field-inventory.md
+@@ -94,8 +94,8 @@ none
+ - `docs/reports/witness/enrich_parcels/post/sources_run1.trace.json` sha256 `cc5686e6c200d816`
+ - `migrations/205_archetype_cost_rates.sql` sha256 `9d8da50c991f1258`
+ - `migrations/248_parcel_cost_lines.sql` sha256 `9f3caeb84373ef43`
+-- `mobile/src/components/surfaces/TrackedBinding.tsx` sha256 `93259f5e5ce33dd6`
+-- `mobile/src/lib/trackedLots.ts` sha256 `cc3abad89e06ba5d`
++- `mobile/src/components/surfaces/TrackedBinding.tsx` sha256 `d1fdb3e1efd138f0`
++- `mobile/src/lib/trackedLots.ts` sha256 `df3d634cb7b8b1ef`
+ - `scripts/lib/build-norms.js` sha256 `79277fd3c64dd57b`
+ - `scripts/lib/compute/compute-parcel-cost-estimates.js` sha256 `8c9c837f8bd4533a`
+ - `scripts/lib/compute/enrich-parcels.js` sha256 `8e76004b9bef01de`
+@@ -107,4 +107,4 @@ none
+ - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
+ - `scripts/seeds/logic_variables.json` sha256 `724a5dd11cb6e7da`
+ - `scripts/surfaces/_schema/report-fields.decl.json` sha256 `5886ad04955c0fa3`
+-- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `df2314bcb71ba87e`
++- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `ba962dc552afd5be`
+diff --git a/docs/reports/panels/MF-51.json b/docs/reports/panels/MF-51.json
+index a7cc4cc0cba235a45f176ba79ecc0b4aed46afab..111ab2c0ce35967a4874ae87eba62bf2fed850be 100644
+--- a/docs/reports/panels/MF-51.json
++++ b/docs/reports/panels/MF-51.json
+@@ -34,5 +34,7 @@
+     "the New mark and alerts: MF-59 (task-270)"
+   ],
+   "evidence": "docs/reports/lanes/2026-11-28/BL-MCAPP269/",
+-  "notes": []
++  "notes": [
++    "Dated note 2026-12-09 (task-531 commit 0, lane mcphone531; RR-0965 \"Let's just build the page in the small pages. We can correct it later - now nothing happens and nothing loads\"; RR-0974 option C approved): the panel record of the second Tracked Lots card. prereg-MF-51-2.json (round 265). Plan PLAN-531-v3 on the task-531 card, reviewed at the plan by the repo review tool on docs/reports/reviews/task-531/context-r1.md with three seats; every finding ruled by a separate plan grounder in docs/reports/reviews/task-531/GROUNDER-PLAN.md and TRIAGE-PLAN.md. A lot with no favourite reads Option 1 (RR-0967); the row is the white report box of option C; no Max CoA build, Largest option or View report. OUTPUT review owed at the lane output stage, after the station suite on the work commit: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-09/mcphone531/; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT."
++  ]
+ }
+diff --git a/docs/reports/red-evidence/MF-51/c1-phone-red-lines.txt b/docs/reports/red-evidence/MF-51/c1-phone-red-lines.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ce7ff63fde158e9b99d081d3630e8ccf485aee5
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-51/c1-phone-red-lines.txt
+@@ -0,0 +1,14 @@
++# task-531 (MF-51) red evidence, failing lines only (route ruling R531B option A, 2026-12-09)
++# full output: docs/reports/red-evidence/MF-51/c1-phone-red.out as committed at 97d604f3f (git show 97d604f3f:docs/reports/red-evidence/MF-51/c1-phone-red.out); 1470 bytes; sha256 18ad12d83360c781c80a1fe848b6dcc5c0db18bc2d31db433310cb6ec3f06f26
++# the lines below are cut from that file by script (lane tools/shortred.mjs), verbatim apart from the terminal colour codes removed; each line starts with its line number in the full file
++# kept: the run header, the FAIL/PASS lines, each failing test title (●), its expectation lines, the failing assertion line (> NN |), the array diff lines, the Tests and Test Suites summary and exit=
++1: # task-531 C1 red: phone jest run of mobile/__tests__/useTrackedLots.test.ts at 89d8166b6 with the test edit only (before any code), 2026-12-09T00:41:59Z
++2: FAIL __tests__/useTrackedLots.test.ts (6.004 s)
++3:   ● T7 the tracked-lots boundary schema › task-531 T2 (RR-0967 "A lot with no favorite is option 1"): an option with no size is the favourite or Option 1 only
++5:     expect(received).toBe(expected) // Object.is equality
++7:     Expected: true
++8:     Received: false
++12:     > 40 |     expect(ok({ optionId: 'o1', optionUnits: null, maxBuild: null, favourite: null })).toBe(true);
++20: Test Suites: 1 failed, 1 total
++21: Tests:       1 failed, 10 passed, 11 total
++25: exit=1
+diff --git a/docs/reports/red-evidence/MF-51/c1-src-red-lines.txt b/docs/reports/red-evidence/MF-51/c1-src-red-lines.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..da69ccf0deffbb24e1115dfe22b6ec64737fc31e
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-51/c1-src-red-lines.txt
+@@ -0,0 +1,172 @@
++# task-531 (MF-51) red evidence, failing lines only (route ruling R531B option A, 2026-12-09)
++# full output: docs/reports/red-evidence/MF-51/c1-src-red.out as committed at 97d604f3f (git show 97d604f3f:docs/reports/red-evidence/MF-51/c1-src-red.out); 86634 bytes; sha256 6e405f861cb82cd73de28157ca0fa32e6731108496fba5c420270a2ac1e9a0c0
++# the lines below are cut from that file by script (lane tools/shortred.mjs), verbatim apart from the terminal colour codes removed; each line starts with its line number in the full file
++# kept: the attempt header, each failing test (×) and FAIL title, the assertion message, the failing source line and location, the Test Files and Tests summary and exit=
++1: # task-531 C1 red: commit attempt at 89d8166b6 with only the root red tests and the task file staged (before any code), 2026-12-09T00:42:16Z
++45:  Test Files  1 passed (1)
++46:       Tests  13 passed (13)
++745:  ❯ src/tests/parcels-tracked.infra.test.ts (72 tests | 22 failed) 35ms
++746:    × O Option 1 when there is no favourite (RR-0967) > T1-O1 no favourite, a larger houseplex or Option 4 stored: o1 with Option 1 size 4ms
++747:      → expected [ 'o3', 4, '3,229 sq ft · 300 m²' ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
++748:    × O Option 1 when there is no favourite (RR-0967) > T1-O2 no favourite, Option 1 hidden or not evaluated beside a larger shown option: o1 with no size, and GET answers 200 1ms
++749:      → expected [ 'o3', 4, '3,229 sq ft · 300 m²' ] to deeply equal [ 'o1', null, null ]
++750:    × O Option 1 when there is no favourite (RR-0967) > T1-O3 no favourite and no stored read: o1, units and size null 1ms
++751:      → expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
++752:    × O Option 1 when there is no favourite (RR-0967) > T1-O4 a favourite with no stored read: its id with no size; a unit-count favourite gives o1 0ms
++753:      → expected [ null, null, null ] to deeply equal [ 'o2', null, null ]
++754:    × O Option 1 when there is no favourite (RR-0967) > T1-O5 a hidden favourite, or a key that is no page option: o1 with Option 1 size 1ms
++755:      → expected [ 'o3', 4, '3,229 sq ft · 300 m²' ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
++756:    × O Option 1 when there is no favourite (RR-0967) > T1-O6 pageOptionIds()[0] is o1 and equals the phone TRACKED_OPTION_ONE (mobile/src/lib/trackedLots.ts) 0ms
++757:      → expected undefined to be 'o1' // Object.is equality
++758:    × O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is 0 (computed): o1 and one logWarn naming the parcel and the option 1ms
++759:      → expected [ null, null, null ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
++760:    × O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is 4 (not_evaluated): o1 and one logWarn naming the parcel and the option 0ms
++761:      → expected [ null, null, null ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
++762:    × O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is null (computed): o1 and one logWarn naming the parcel and the option 0ms
++763:      → expected [ null, null, null ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
++764:    × E empty slots > no stored rows: null, 200 0ms
++765:      → expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
++766:    × E empty slots > an out-of-date record: null 0ms
++767:      → expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
++768:    × E empty slots > a gated lot: null 0ms
++769:      → expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
++770:    × E empty slots > the switch off: every lot null and no stored read at all 0ms
++771:      → expected [ [ null, null, null ], …(1) ] to deeply equal [ [ 'o1', null, null ], …(1) ]
++772:    × F one failing lot > the third of five throws: that lot null, one logError naming it, 200, the other four keep their values 3ms
++773:      → expected [ '3,229 sq ft · 300 m²', …(4) ] to deeply equal [ '2,670 sq ft · 248 m²', …(4) ]
++774:    × A no address > a lot whose number and street are empty sends address null and stays in the list with its other fields 1ms
++775:      → expected '3,229 sq ft · 300 m²' to be '2,670 sq ft · 248 m²' // Object.is equality
++776:    × M the meter > an at-limit user: an uncounted lot sends null and gets no stored read; the counted lot keeps its size 0ms
++777:      → expected [ '3,229 sq ft · 300 m²', null ] to deeply equal [ '2,670 sq ft · 248 m²', null ]
++778:    × R ST.P1 trigger 2: the track POST makes the record current (task-265, plan R6) > a lot with only long-form rows reads Not yet evaluated: no size (card 3's own empty slot) 0ms
++779:      → expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
++780:    × L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > no favourite: favourite null and Option 1 with its size (task-531 C1, RR-0967; prior: the largest) 0ms
++781:      → expected [ null, 'o3', 4, …(1) ] to deeply equal [ null, 'o1', null, …(1) ]
++782:    × L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a houseplex favourite whose unit count is 0 falls back to Option 1 (fe.39 never 0; no name with an empty count; task-531 C1, prior: the largest) 0ms
++783:      → expected [ 'o3', null, null, null ] to deeply equal [ 'o3', 'o1', null, …(1) ]
++784:    × L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a stored key that is no page option is sent as null and Option 1 is picked 0ms
++785:      → expected [ null, 'o3', 4, …(1) ] to deeply equal [ null, 'o1', null, …(1) ]
++786:    × L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > with the live switch off (no stored read) the favourite is still sent and is the row option with no size (task-531 C1; prior: no option) 0ms
++787:      → expected [ 'o2', null, null, null ] to deeply equal [ 'o2', 'o2', null, null ]
++788:    × P a pre-widening record is never served (fold 8) > a record stamped with an earlier record shape: no size, Option 1 (task-531 C1; prior: no option) 0ms
++789:      → expected [ null, null ] to deeply equal [ 'o1', null ]
++790:  ❯ src/tests/report-lot-size-rule.logic.test.ts (52 tests | 4 failed | 1 skipped) 129ms
++791:    × L9: Tracked Lots cannot leak a number > 49.9 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated 4ms
++792:      → expected { optionId: null, …(2) } to deeply equal { optionId: 'o1', …(2) }
++793:    × L9: Tracked Lots cannot leak a number > 5000.1 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated 0ms
++794:      → expected { optionId: null, …(2) } to deeply equal { optionId: 'o1', …(2) }
++795:    × L9: Tracked Lots cannot leak a number > 0.4 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated 0ms
++796:      → expected { optionId: null, …(2) } to deeply equal { optionId: 'o1', …(2) }
++797:    × L9: Tracked Lots cannot leak a number > 22820 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated 0ms
++798:      → expected { optionId: null, …(2) } to deeply equal { optionId: 'o1', …(2) }
++802:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O1 no favourite, a larger houseplex or Option 4 stored: o1 with Option 1 size
++803: AssertionError: expected [ 'o3', 4, '3,229 sq ft · 300 m²' ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
++805: - Expected
++806: + Received
++817:  ❯ src/tests/parcels-tracked.infra.test.ts:274:31
++827:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O2 no favourite, Option 1 hidden or not evaluated beside a larger shown option: o1 with no size, and GET answers 200
++828: AssertionError: expected [ 'o3', 4, '3,229 sq ft · 300 m²' ] to deeply equal [ 'o1', null, null ]
++830: - Expected
++831: + Received
++842:  ❯ src/tests/parcels-tracked.infra.test.ts:284:40
++852:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O3 no favourite and no stored read: o1, units and size null
++853: AssertionError: expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
++855: - Expected
++856: + Received
++865:  ❯ src/tests/parcels-tracked.infra.test.ts:292:31
++875:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O4 a favourite with no stored read: its id with no size; a unit-count favourite gives o1
++876: AssertionError: expected [ null, null, null ] to deeply equal [ 'o2', null, null ]
++878: - Expected
++879: + Received
++888:  ❯ src/tests/parcels-tracked.infra.test.ts:300:31
++898:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O5 a hidden favourite, or a key that is no page option: o1 with Option 1 size
++899: AssertionError: expected [ 'o3', 4, '3,229 sq ft · 300 m²' ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
++901: - Expected
++902: + Received
++913:  ❯ src/tests/parcels-tracked.infra.test.ts:308:31
++923:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O6 pageOptionIds()[0] is o1 and equals the phone TRACKED_OPTION_ONE (mobile/src/lib/trackedLots.ts)
++924: AssertionError: expected undefined to be 'o1' // Object.is equality
++926: - Expected: 
++929: + Received: 
++932:  ❯ src/tests/parcels-tracked.infra.test.ts:312:85
++937:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is 0 (computed): o1 and one logWarn naming the parcel and the option
++938:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is 4 (not_evaluated): o1 and one logWarn naming the parcel and the option
++939:  FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is null (computed): o1 and one logWarn naming the parcel and the option
++940: AssertionError: expected [ null, null, null ] to deeply equal [ 'o1', null, '2,670 sq ft · 248 m²' ]
++942: - Expected
++943: + Received
++953:  ❯ src/tests/parcels-tracked.infra.test.ts:316:31
++958:  FAIL  src/tests/parcels-tracked.infra.test.ts > E empty slots > no stored rows: null, 200
++959: AssertionError: expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
++961: - Expected
++962: + Received
++971:  ❯ src/tests/parcels-tracked.infra.test.ts:344:36
++981:  FAIL  src/tests/parcels-tracked.infra.test.ts > E empty slots > an out-of-date record: null
++982: AssertionError: expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
++984: - Expected
++985: + Received
++994:  ❯ src/tests/parcels-tracked.infra.test.ts:348:32
++1004:  FAIL  src/tests/parcels-tracked.infra.test.ts > E empty slots > a gated lot: null
++1005: AssertionError: expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
++1007: - Expected
++1008: + Received
++1017:  ❯ src/tests/parcels-tracked.infra.test.ts:352:32
++1027:  FAIL  src/tests/parcels-tracked.infra.test.ts > E empty slots > the switch off: every lot null and no stored read at all
++1028: AssertionError: expected [ [ null, null, null ], …(1) ] to deeply equal [ [ 'o1', null, null ], …(1) ]
++1030: - Expected
++1031: + Received
++1048:  ❯ src/tests/parcels-tracked.infra.test.ts:358:36
++1058:  FAIL  src/tests/parcels-tracked.infra.test.ts > F one failing lot > the third of five throws: that lot null, one logError naming it, 200, the other four keep their values
++1059: AssertionError: expected [ '3,229 sq ft · 300 m²', …(4) ] to deeply equal [ '2,670 sq ft · 248 m²', …(4) ]
++1061: - Expected
++1062: + Received
++1076:  ❯ src/tests/parcels-tracked.infra.test.ts:368:48
++1081:  FAIL  src/tests/parcels-tracked.infra.test.ts > A no address > a lot whose number and street are empty sends address null and stays in the list with its other fields
++1082: AssertionError: expected '3,229 sq ft · 300 m²' to be '2,670 sq ft · 248 m²' // Object.is equality
++1087:  ❯ src/tests/parcels-tracked.infra.test.ts:391:24
++1097:  FAIL  src/tests/parcels-tracked.infra.test.ts > M the meter > an at-limit user: an uncounted lot sends null and gets no stored read; the counted lot keeps its size
++1098: AssertionError: expected [ '3,229 sq ft · 300 m²', null ] to deeply equal [ '2,670 sq ft · 248 m²', null ]
++1100: - Expected
++1101: + Received
++1109:  ❯ src/tests/parcels-tracked.infra.test.ts:456:48
++1119:  FAIL  src/tests/parcels-tracked.infra.test.ts > R ST.P1 trigger 2: the track POST makes the record current (task-265, plan R6) > a lot with only long-form rows reads Not yet evaluated: no size (card 3's own empty slot)
++1120: AssertionError: expected [ null, null, null ] to deeply equal [ 'o1', null, null ]
++1122: - Expected
++1123: + Received
++1132:  ❯ src/tests/parcels-tracked.infra.test.ts:529:53
++1142:  FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > no favourite: favourite null and Option 1 with its size (task-531 C1, RR-0967; prior: the largest)
++1143: AssertionError: expected [ null, 'o3', 4, …(1) ] to deeply equal [ null, 'o1', null, …(1) ]
++1145: - Expected
++1146: + Received
++1158:  ❯ src/tests/parcels-tracked.infra.test.ts:631:31
++1168:  FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a houseplex favourite whose unit count is 0 falls back to Option 1 (fe.39 never 0; no name with an empty count; task-531 C1, prior: the largest)
++1169: AssertionError: expected [ 'o3', null, null, null ] to deeply equal [ 'o3', 'o1', null, …(1) ]
++1171: - Expected
++1172: + Received
++1183:  ❯ src/tests/parcels-tracked.infra.test.ts:650:31
++1193:  FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a stored key that is no page option is sent as null and Option 1 is picked
++1194: AssertionError: expected [ null, 'o3', 4, …(1) ] to deeply equal [ null, 'o1', null, …(1) ]
++1196: - Expected
++1197: + Received
++1209:  ❯ src/tests/parcels-tracked.infra.test.ts:664:31
++1219:  FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > with the live switch off (no stored read) the favourite is still sent and is the row option with no size (task-531 C1; prior: no option)
++1220: AssertionError: expected [ 'o2', null, null, null ] to deeply equal [ 'o2', 'o2', null, null ]
++1222: - Expected
++1223: + Received
++1233:  ❯ src/tests/parcels-tracked.infra.test.ts:670:31
++1243:  FAIL  src/tests/parcels-tracked.infra.test.ts > P a pre-widening record is never served (fold 8) > a record stamped with an earlier record shape: no size, Option 1 (task-531 C1; prior: no option)
++1244: AssertionError: expected [ null, null ] to deeply equal [ 'o1', null ]
++1246: - Expected
++1247: + Received
++1255:  ❯ src/tests/parcels-tracked.infra.test.ts:683:62
++1265:  FAIL  src/tests/report-lot-size-rule.logic.test.ts > L9: Tracked Lots cannot leak a number > 49.9 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated
++1266:  FAIL  src/tests/report-lot-size-rule.logic.test.ts > L9: Tracked Lots cannot leak a number > 5000.1 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated
++1267:  FAIL  src/tests/report-lot-size-rule.logic.test.ts > L9: Tracked Lots cannot leak a number > 0.4 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated
++1268:  FAIL  src/tests/report-lot-size-rule.logic.test.ts > L9: Tracked Lots cannot leak a number > 22820 m2: Option 1 with no size, so the row reads Option 1 and Not yet evaluated
++1269: AssertionError: expected { optionId: null, …(2) } to deeply equal { optionId: 'o1', …(2) }
++1271: - Expected
++1272: + Received
++1281:  ❯ src/tests/report-lot-size-rule.logic.test.ts:239:54
++1291:  Test Files  2 failed | 1 skipped (3)
++1292:       Tests  26 failed | 97 passed | 6 skipped | 1 todo (130)
++1296: exit=1
+diff --git a/docs/reports/red-evidence/MF-51/c2-phone-red-lines.txt b/docs/reports/red-evidence/MF-51/c2-phone-red-lines.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..5fae1ab04109c298402ab736af53197334bf0c4a
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-51/c2-phone-red-lines.txt
+@@ -0,0 +1,99 @@
++# task-531 (MF-51) red evidence, failing lines only (route ruling R531B option A, 2026-12-09)
++# full output: docs/reports/red-evidence/MF-51/c2-phone-red.out as committed at 76e3c8f3c (git show 76e3c8f3c:docs/reports/red-evidence/MF-51/c2-phone-red.out); 120328 bytes; sha256 3b639ed545e1c0714b3dd8cfc02dcdbc5c0b4be85de79597ac216308e220be04
++# the lines below are cut from that file by script (lane tools/shortred.mjs), verbatim apart from the terminal colour codes removed; each line starts with its line number in the full file
++# kept: the run header, the FAIL/PASS lines, each failing test title (●), its expectation lines, the failing assertion line (> NN |), the array diff lines, the Tests and Test Suites summary and exit=
++1: # task-531 C2 red: phone jest run of T3 to T6 at 97d604f3f with the fixture and test edits only (before any code), 2026-12-09T00:54:13Z
++2: FAIL __tests__/trackedScreens.golden.test.ts (5.04 s)
++3:   ● mobile_tracked_lots goldens (FE-31) › one committed golden per declared state, each equal to trackedProps(situation) exactly
++5:     expect(received).toStrictEqual(expected) // deep equality
++712:     >  98 |       expect(trackedProps(situation(g.situation))).toStrictEqual(g.props);
++720:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › lots: per row, in order, the report line, the address, the option line, Max build and the nearby group
++722:     expect(received).toEqual(expected) // deep equality
++728:     -   "The Building Possibilities Report™",
++730:     +   "Max build 2,670 sq ft · 248 m²",
++731:     +   "Max CoA build Not yet evaluated",
++733:     -   "Max build 2,670 sq ft · 248 m²",
++736:     +   "View report",
++741:     > 125 |     expect(rowLines(t, 0, s)).toEqual([T, '48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
++749:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › the mark: a 14 px tile hidden from the screen reader holding four lines, the points of BUILD_LI_MARK, in its amber; the chevron in the mt-[23px] View
++751:     expect(received).toBe(expected) // Object.is equality
++753:     Expected: "h-[14px] w-[14px] rounded-[3px] border border-report-wordmark"
++754:     Received: "h-[24px] w-[24px] overflow-hidden rounded-[5px] border border-report-line bg-report-card"
++758:     > 137 |     expect(mark.props.className).toBe('h-[14px] w-[14px] rounded-[3px] border border-report-wordmark');
++766:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › the class pins of section 2: box, list, text column, head, report line, address, lines, nearby (mt-2, gap-1), pill margins
++768:     expect(received).toBe(expected) // Object.is equality
++770:     Expected: "h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile"
++771:     Received: "h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-none border-t border-report-line px-0 py-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile"
++775:     > 152 |     expect(r0.props.className).toBe(BOX);
++783:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › edge rows (frame state 3): Address not published, Not checked for this lot, None on record; Option 1 with no size; every favourite name
++785:     expect(received).toEqual(expected) // deep equality
++791:     -   "The Building Possibilities Report™",
++793:     -   "Option 1 · Detached House (Pitched Roof)",
++795:     +   "Max CoA build Not yet evaluated",
++796:     +   "Largest option: Detached House (Pitched Roof)",
++799:     +   "View report",
++804:     > 172 |     expect(rowLines(t, 0, s)).toEqual([T, '48 Larchmere Avenue', O1, 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', 'Address not published · 2 Sep 2026']);
++812:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › an option id with no content name reads Not yet evaluated and draws no option line (never a number alone)
++814:     expect(received).toEqual(expected) // deep equality
++820:     -   "The Building Possibilities Report™",
++823:     +   "Max CoA build Not yet evaluated",
++826:     +   "View report",
++831:     > 184 |     expect(rowLines(trackedProps(s), 0, s)).toEqual([T, '48 Larchmere Avenue', 'Max build Not yet evaluated', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
++839:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › no drawn text in any golden or named case contains Max CoA build, Largest option or View report
++841:     expect(received).toEqual(expected) // deep equality
++848:     -   false,
++849:     +   true,
++854:     > 189 |       expect([k, /Max CoA build|Largest option|View report/.test(textOf(trackedProps(s), s))]).toEqual([k, false]);
++862:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › manage: plain rows in the new order with Remove; no report line, mark or chevron; Done, the Removed notice and Dismiss
++864:     expect(received).toEqual(expected) // deep equality
++871:     +   "Max build 2,670 sq ft · 248 m²",
++872:     +   "Max CoA build Not yet evaluated",
++874:     -   "Max build 2,670 sq ft · 248 m²",
++882:     > 195 |     expect(rowLines(tp, 0, p)).toEqual(['48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026', 'Remove']);
++890:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › remove failed for a lot with no address: the curly sentence with Address not published; one lot reads "1 tracked lot"
++892:     expect(received).toBe(expected) // Object.is equality
++894:     Expected: "We couldn’t remove Address not published. Try again.Dismiss"
++895:     Received: "We couldn't remove Address not published. Try again.Dismiss"
++899:     > 214 |     expect(textOf(byTestID(t, 'parcel-tracked-notice')!, s)).toBe('We couldn’t remove Address not published. Try again.Dismiss');
++907:   ● the Tracked Lots rows: the white report box of option C (T3, task-531) › the quoted words equal the content (RR-0967, RR-0973, RR-0974, RR-0542); the retired keys are gone
++909:     expect(received).toEqual(expected) // deep equality
++915:     -   "Option 1 · ",
++916:     -   "Your favourite: ",
++917:     -   "Max build ",
++918:     +   undefined,
++919:     +   "Your favourite: {v}",
++920:     +   "Max build {v}",
++925:     > 236 |     expect([C['tracked.option_one'], C['tracked.favourite'], C['tracked.max_build']]).toEqual(['Option 1 · ', 'Your favourite: ', 'Max build ']);
++933: FAIL __tests__/trackedLotRowLegacyHide.behaviour.test.tsx (5.277 s)
++934:   ● EI-D1 and RR-0542: the Tracked Lots row shows no legacy value and reads "Not yet evaluated" where it has no size › a row with a size shows it with Option 1; the empty Option 1 row reads Not yet evaluated with its Option 1 line; no Max CoA build row
++936:     Unable to find an element with text: Option 1 · Detached House (Pitched Roof)
++1087:     > 46 |     expect(screen.getAllByText('Option 1 · Detached House (Pitched Roof)').length).toBe(2);
++1095: FAIL __tests__/trackedPage.behaviour.test.tsx (5.374 s)
++1096:   ● the Tracked Lots tab (T6) › the row reads the report line, the address as a heading, then the lines in order, and no View report; the mark is hidden from the screen reader
++1098:     expect(received).toEqual(expected) // deep equality
++1104:     -   "The Building Possibilities Report™",
++1106:     -   "Your favourite: Detached House (Pitched Roof)",
++1108:     +   "Your favourite: Detached House (Pitched Roof)",
++1115:     > 63 |     expect(drawn).toEqual(order);
++1123:   ● the Tracked Lots tab (T6) › Manage hides the report line and the rows as links, shows Done and Remove; Done goes back
++1125:     Unable to find an element with text: The Building Possibilities Report™
++1345:     > 83 |     expect(screen.getAllByText('The Building Possibilities Report™').length).toBe(3);
++1353:   ● the Tracked Lots tab (T6) › a failed remove keeps the row and shows the RR-0536 sentence
++1355:     Unable to find an element with text: We couldn’t remove 48 Larchmere Avenue. Try again.
++1585:     > 111 |     expect(screen.getByText('We couldn’t remove 48 Larchmere Avenue. Try again.')).toBeTruthy();
++1595:   ● the Tracked Lots tab (T6) › a lot with no address: "Remove Address not published", "Removed Address not published", and the failure sentence with it
++1597:     Unable to find an element with text: We couldn’t remove Address not published. Try again.
++2226:     > 123 |     expect(screen.getByText('We couldn’t remove Address not published. Try again.')).toBeTruthy();
++2236: FAIL __tests__/trackedScreen.mount.behaviour.test.tsx (6.526 s)
++2237:   ● T6 the real Tracked Lots screen with the real list hook › M1: with a token, one GET of /api/parcels/tracked and the boxes drawn as T3 row 0
++2239:     expect(received).toEqual(expected) // deep equality
++2245:     -   "The Building Possibilities Report™",
++2247:     -   "Your favourite: Detached House (Pitched Roof)",
++2249:     +   "Your favourite: Detached House (Pitched Roof)",
++2256:     > 52 |   expect(row.getAllByText(/./).map((n) => full(n.props.children)).filter((t) => ROW0.includes(t))).toEqual(ROW0);
++2267:   ● T6 the real Tracked Lots screen with the real list hook › M4: a 500 draws the error line and Try again; the press sends one more GET whose 200 draws the boxes; plant twin: a second 500 fails the check
++2269:     Unable to find an element with text: The Building Possibilities Report™
++2489:     > 104 |     await waitFor(checkBoxes);
++2499: Test Suites: 4 failed, 4 total
++2500: Tests:       17 failed, 18 passed, 35 total
++2504: exit=1
+diff --git a/docs/reports/red-evidence/MF-51/c2-src-red-lines.txt b/docs/reports/red-evidence/MF-51/c2-src-red-lines.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..cd7793f73e02a20bde87e69ce5e5571d33b50c9d
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-51/c2-src-red-lines.txt
+@@ -0,0 +1,16 @@
++# task-531 (MF-51) red evidence, failing lines only (route ruling R531B option A, 2026-12-09)
++# full output: docs/reports/red-evidence/MF-51/c2-src-red.out as committed at 76e3c8f3c (git show 76e3c8f3c:docs/reports/red-evidence/MF-51/c2-src-red.out); 63991 bytes; sha256 136a7127746d6947debdf36c1d4ec0ccb4eb60b6bc1fd20e951dee94b6a67b2c
++# the lines below are cut from that file by script (lane tools/shortred.mjs), verbatim apart from the terminal colour codes removed; each line starts with its line number in the full file
++# kept: the attempt header, each failing test (×) and FAIL title, the assertion message, the failing source line and location, the Test Files and Tests summary and exit=
++1: # task-531 C2 red: commit attempt at 97d604f3f with only the root red test and the task file staged (before any code), 2026-12-09T00:54:33Z
++45:  Test Files  1 passed (1)
++46:       Tests  13 passed (13)
++744:  ❯ src/tests/parcels-tracked.infra.test.ts (72 tests | 1 failed) 21ms
++745:    × N names lock > MF-106 fold 8: every option section of the page (a favourite can be any of them) has a name, and the favourite label has its text 2ms
++746:      → expected 'Your favourite: {v}' to be 'Your favourite: ' // Object.is equality
++750:  FAIL  src/tests/parcels-tracked.infra.test.ts > N names lock > MF-106 fold 8: every option section of the page (a favourite can be any of them) has a name, and the favourite label has its text
++751: AssertionError: expected 'Your favourite: {v}' to be 'Your favourite: ' // Object.is equality
++756:  ❯ src/tests/parcels-tracked.infra.test.ts:408:42
++766:  Test Files  1 failed (1)
++767:       Tests  1 failed | 71 passed (72)
++771: exit=1
+diff --git a/docs/specs/00-architecture/117_maxbld_brand.md b/docs/specs/00-architecture/117_maxbld_brand.md
+index b70e93ea638ec4d037d2710e0f5df1d1d2435f0f..c12cb38d88cbf1dc90ac9a156f685d20f9152a27 100644
+--- a/docs/specs/00-architecture/117_maxbld_brand.md
++++ b/docs/specs/00-architecture/117_maxbld_brand.md
+@@ -312,6 +312,8 @@ This is the first MaxBLD surface that **stacks three layers** — a sticky heade
+ 
+ **Icons** follow the same substitution as §6.2: the specification named `@expo/vector-icons` Ionicons, which is not a declared dependency, so these are `lucide-react-native` — `Bookmark`, `SlidersHorizontal`, `User`, `Gavel`, `Trash2`, `ChevronRight`.
+ 
++> Dated note 2026-12-09 (M-246, prior text kept; MF-51 · task-531 C2 · lane mcphone531; RR-0974, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:5156, operator, verbatim: "Option C - the only small change is more spacing between Max Build Line and LAtest Nearby CoA approval and slightly more spacing between Lastest Nearby and the COa address.  Please update this mock to small pages (c) and then proceed with the CARd.  Approved"; RR-0969 to RR-0971; RR-0545 Daylight): the S-072 row is the option C box of Small Pages v8 tracked-lots.html, in the Daylight report-* tokens (the dark table above is history, RR-0546): a white card (`bg-report-card`, `border-report-line`, radius 12, `shadow-report-small`), 12 px between boxes; the report line carries the Lot Intelligence house (the path of `BUILD_LI_MARK`, `mobile/src/constants/buildAnimation.ts`) at 14 px in a tile bordered in `report-wordmark` (#b45309), with "The Building Possibilities Report™" at 12/16 600 muted and "Report™" in `report-amber-ink`; the address at 22/28 bold is the biggest text; the lines at 13/18 muted with their values in 600 ink; 10 px above the nearby group and 4 px between its label and the pill. The 24 px house-mark-32 mark of View report and its three hexes are retired. The ™ is drawn at line size, not small and raised as the frame draws it (the phone has no raise; carried on the pile).
++
+ ## 7. Token single-source rule
+ 
+ Brand tokens live in exactly two places today, and MUST be updated together:
+diff --git a/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md b/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
+index 4427414824b840630ce18c133b83880c22246e36..c76b837a0ab80abc0d09add9ed3f2159c6da22dd 100644
+--- a/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
++++ b/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
+@@ -117,6 +117,8 @@ Everything else in `parcels` — zoning internals, bylaw fields, heritage/ravine
+ >
+ > The mobile parcel screen shows none of the withheld values. Its "What it costs" slot reads "Not yet evaluated" (Spec 126 §11a.3, FE-06), never a number or $0. The tracked-lots "Max Build" and "MAX COA BUILD" read "Not yet evaluated". The §2 item 4 label rule is carried into the declared report. Lock: `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts` (server), with mobile behaviour locks `mobile/__tests__/parcelDetailW0Hide.behaviour.test.tsx` (the W-0 lock, case 2 reversed) and `mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx`. This is a stopgap and does not discharge MB-37.
+ 
++> Dated note 2026-12-09 (M-246, prior text kept; MF-51 · task-531 C2 · lane mcphone531; RR-0973, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, operator, verbatim: "eliminate the MAX COA Build row"): the Tracked Lots row no longer draws a MAX COA BUILD (Max CoA build) line; its one size line reads "Max build <size>" or "Max build Not yet evaluated". The contract keeps `maxCoaBuild`, always null, so the key set is unchanged.
++
+ > Dated note 2026-11-12 (M-246, prior text kept; MB-94 part (a) · McBylaws queue · engine-inputs lane; Spec 135 FE-38; operator, verbatim: "1 b 2 a" (2026-11-12 ~10:46); record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, the "1 b 2 a" entry under "Lot views v9 (2026-11-12)"; it answers the two points the EI-D1 OUTPUT panel flagged above):
+ > - **(1 b) The meter.** A lookup counts against the monthly allowance (the MF-45 `usage_events` row through `openReport`) only when at least one option has an evaluated value: a cost-menu line carrying a number (`hasEvaluatedOption`, `src/lib/parcels/consumer-lookup.ts`). Any other hit is served and logged `meter: not_evaluated`, with no meter read and no row. It is served even at the limit, because it costs nothing. While the legacy menu is withheld no lookup counts; the engine's scenario lines count once MB-94 sends them. This replaces the "meter knowingly unchanged" sentence above. Locks: `src/tests/parcel-lookup-gate.infra.test.ts` (the "1 b" block; the earlier metering cases now run on a payload with one evaluated option, with dated comments).
+ > - **(2 a) Withheld too.** `max_buildable_footprint_sqm`, `envelope_constrained` and `envelope_constraint_reason` join `CONSUMER_WITHHELD_LEGACY_COLS`, and `compStats.neighbourhoodCostPremium` is sent as null; all keys are kept. This replaces the "Kept" list above for these four. The mobile parcel screen no longer shows the "Envelope constrained" note (comment-for-line, 231 lines kept). Locks: `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts` (extended) and `mobile/__tests__/parcelDetailW0Hide.behaviour.test.tsx` (an envelope case).
+@@ -193,6 +195,8 @@ Everything else in `parcels` — zoning internals, bylaw fields, heritage/ravine
+ 
+ > Dated note 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4 · MF-99 · lane BL-MCFIX267; operator, verbatim, RR-0491: "Teh mock looks great! 1 Change (1) Still building - Loading the report shuld be centered horizontally as opposed to left justified. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2563); RR-0492: "3. If there is a report - the animation needs to complete but if the it fails then the user should know right away" (:2567); RR-0493: "approved" (:2571); RR-0494: "A" (:2575); RR-0497: "As per the 3 questions 2. A - whatever the existing animation does - I assume this is the checklines 3. a 1 a" (:2588)): **the loading screen and its endings** (approved mock MOCK-LOADING-ENDINGS-v3). At the pick the report screen sends the fast read, then the report read once the fast read settles with no page. The check lines play from the pick (the label Checks for this lot is shown, RR-0493, replacing Spec 126:869 for this one label); with a report the lines always run to completion and View report shows only when the lines are done and the report is in (RR-0176; no auto-open, no Skip); still building (lines done, no report) keeps the lines with the centred spinner and Loading the report…; a failure (after the 3 ruled retries) or 60 s from the pick shows Could not load this report. Try again. with Try again **at once** (RR-0492 item 3, RR-0497); a lot with no report shows No report for this lot yet. with Back to search **at once** (RR-0490 4 B, RR-0494); on both endings the lines stay as far as they got (RR-0492 item 2). **60 s is a failure bound, not the animation length:** RR-0491 and RR-0493 bound RR-0176's "however long that takes" at 60 s from the pick; between 23 and 60 s the button appears the moment the report lands. The give-up reads the registered maxbld_page_continue_wait_ms (shared with the semi wait; an own row is a later card, RR-0477). **The lines are skipped** (a new rule from RR-0485 item 5 and the mock's table) for a lot whose page is in this phone's cache, and for a page with no checked view (a stored lot); the null arm (no checked view for an unknown lot or unusable pace) is a fallback, not a ruled skip. Not built now: tracked lots (useTrackedLots.ts is a stub; a tracked lot is stored, MD:699, so the stored rule covers it once task-269 and task-265 land), and a lot already counted this month but off this phone's cache (the server-side skip needs an entitlements read on the fast read; its own later card). **The at-limit wall moves**: a new lot at the limit now meets the 403 wall on the report screen after the compute (RR-0497 Q-g A), not on the search page from a q hit; this changes task-452 AC#2. A stored lot at the limit meets it at once from the fast read.
+ 
++> Dated note 2026-12-09 (M-246, prior text kept; MF-51 · task-531 · lane mcphone531; RR-0965, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:5093, operator, verbatim: "Let's just build the page in the small pages. We can correct it later - now nothing happens and nothing loads"; RR-0974, :5156, "Option C ... Approved"; RR-0967, :5109, "A lot with no favorite is option 1"; RR-0973, "the address needs to be bigger than the title" and "eliminate the MAX COA Build row"): the Tracked Lots screen draws each lot as one white box (Small Pages v8 tracked-lots.html, option C): the report line (the 14 px Lot Intelligence mark and "The Building Possibilities Report™", "Report" in amber), the address (the biggest text), the option line ("Your favourite: <name>" when the caller's hearted option can be drawn, else "Option 1 · Detached House (Pitched Roof)"), "Max build <size>" or "Max build Not yet evaluated", and the latest nearby CoA approval with more space above it, its label on the first box only; a chevron at the right, level with the address; the whole box opens the lot's report. No box shows Max CoA build, Largest option or View report. The server's row option follows: the favourite's pick, else Option 1 with Option 1's size when stored and shown, else Option 1 with no size (the tracked-lots row builder on the card's Files line). A hearted option that cannot be drawn reads Option 1: the plan's reading of RR-0967, derived and not ruled. This note supersedes the Tracked Lots row of the dated note of 2026-11-28 above and the history note at Spec 126 :1084.
++
+ ## 5. Subscription-check exception (documented)
+ 
+ Consumer/mobile routes historically enforce subscription state at the **client** (the `AppLayout` gate, Spec 96 §10). This route additionally enforces it **server-side** because the response is the proprietary cost model — a value payload we will not serve to a lapsed or deleted account even if a stale client bypasses the UI gate. The gate reads the already-fetched `ctx.subscription_status`; the allowed set mirrors `AppLayout` app-content access (`trial | active | past_due | admin_managed`). The mobile `AppLayout` subscription gate remains the UX enforcement; the two are defense-in-depth, not redundancy. Parcel lookups do **not** touch the permit-shaped trial counter — a future `parcel_view_events` counter is a separate migration if ever wanted.
+diff --git a/mobile/__tests__/fixtures/tracked.situations.json b/mobile/__tests__/fixtures/tracked.situations.json
+index 448ac12b66740b57f52d62ccbce594866521aa48..7d52dfd939369d4abb8eeeaa133691fa7037d1a5 100644
+--- a/mobile/__tests__/fixtures/tracked.situations.json
++++ b/mobile/__tests__/fixtures/tracked.situations.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "task-269 McApp card 3 (PLAN-269-v6 M5, T5): the render situations of S-072 mobile_tracked_lots. goldens: one per declared state (the descriptor states), drawn by scripts/surfaces/tracked-golden-capture.ts; named: cases the tests render that carry no golden. The rows are the mock's (small pages v8 tracked-lots.html, frame 14); the sizes and dates are server display strings as GET /api/parcels/tracked sends them.",
++  "$comment": "task-269 McApp card 3 (PLAN-269-v6 M5, T5): the render situations of S-072 mobile_tracked_lots. goldens: one per declared state (the descriptor states), drawn by scripts/surfaces/tracked-golden-capture.ts; named: cases the tests render that carry no golden. The rows are the mock's (small pages v8 tracked-lots.html, frame 14); the sizes and dates are server display strings as GET /api/parcels/tracked sends them. Dated 2026-12-09 (task-531 C2, PLAN-531-v3 section 4; RR-0974 option C, RR-0967 \"A lot with no favorite is option 1\"; prior rows kept in git history): the rows are re-pointed to frame option C of tracked-lots.html: lots is state 1 (P-48 the favourite o1, P-17 and P-9 Option 1); edge_rows is state 3 plus Option 1 with no size and the favourites o2, o3 (4 units), o4 and o5 to o8, so every name key stays used; every non-favourite row carries optionId o1 (the unknown_option case keeps its o9); one_lot is state 7.",
+   "goldens": {
+     "loading": {
+       "state": "loading",
+@@ -63,25 +63,27 @@
+               "status": "found",
+               "address": "42 Larchmere Ave",
+               "date": "14 Oct 2026"
+-            }
++            },
++            "favourite": "o1"
+           },
+           {
+             "parcelId": "P-17",
+             "address": "17 Brindle Court",
+-            "optionId": "o3",
+-            "optionUnits": 4,
++            "optionId": "o1",
++            "optionUnits": null,
+             "maxBuild": "2,282 sq ft · 212 m²",
+             "maxCoaBuild": null,
+             "nearbyCoa": {
+               "status": "found",
+               "address": "23 Brindle Ct",
+               "date": "3 Mar 2026"
+-            }
++            },
++            "favourite": null
+           },
+           {
+             "parcelId": "P-9",
+             "address": "9 Oakhollow Crescent",
+-            "optionId": "o2",
++            "optionId": "o1",
+             "optionUnits": null,
+             "maxBuild": "2,002 sq ft · 186 m²",
+             "maxCoaBuild": null,
+@@ -89,7 +91,8 @@
+               "status": "none",
+               "address": null,
+               "date": null
+-            }
++            },
++            "favourite": null
+           }
+         ],
+         "count": 3,
+@@ -113,40 +116,43 @@
+               "status": "found",
+               "address": null,
+               "date": "2 Sep 2026"
+-            }
++            },
++            "favourite": null
+           },
+           {
+             "parcelId": "P-17",
+             "address": "17 Brindle Court",
+-            "optionId": null,
++            "optionId": "o1",
+             "optionUnits": null,
+-            "maxBuild": null,
++            "maxBuild": "2,282 sq ft · 212 m²",
+             "maxCoaBuild": null,
+             "nearbyCoa": {
+               "status": "not_evaluated",
+               "address": null,
+               "date": null
+-            }
++            },
++            "favourite": null
+           },
+           {
+             "parcelId": "P-9",
+             "address": null,
+-            "optionId": null,
++            "optionId": "o1",
+             "optionUnits": null,
+-            "maxBuild": null,
++            "maxBuild": "2,002 sq ft · 186 m²",
+             "maxCoaBuild": null,
+             "nearbyCoa": {
+               "status": "none",
+               "address": null,
+               "date": null
+-            }
++            },
++            "favourite": null
+           },
+           {
+             "parcelId": "P-21",
+             "address": "21 Brindle Court",
+-            "optionId": "o4",
++            "optionId": "o1",
+             "optionUnits": null,
+-            "maxBuild": "4,306 sq ft · 400 m²",
++            "maxBuild": null,
+             "maxCoaBuild": null,
+             "nearbyCoa": {
+               "status": "none",
+@@ -172,6 +178,34 @@
+           {
+             "parcelId": "P-23",
+             "address": "23 Brindle Court",
++            "optionId": "o3",
++            "optionUnits": 4,
++            "maxBuild": "3,229 sq ft · 300 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "none",
++              "address": null,
++              "date": null
++            },
++            "favourite": "o3"
++          },
++          {
++            "parcelId": "P-24",
++            "address": "24 Brindle Court",
++            "optionId": "o4",
++            "optionUnits": null,
++            "maxBuild": "4,306 sq ft · 400 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "none",
++              "address": null,
++              "date": null
++            },
++            "favourite": "o4"
++          },
++          {
++            "parcelId": "P-25",
++            "address": "25 Brindle Court",
+             "optionId": "o5",
+             "optionUnits": null,
+             "maxBuild": null,
+@@ -184,8 +218,8 @@
+             "favourite": "o5"
+           },
+           {
+-            "parcelId": "P-24",
+-            "address": "24 Brindle Court",
++            "parcelId": "P-26",
++            "address": "26 Brindle Court",
+             "optionId": "o6",
+             "optionUnits": null,
+             "maxBuild": null,
+@@ -198,8 +232,8 @@
+             "favourite": "o6"
+           },
+           {
+-            "parcelId": "P-25",
+-            "address": "25 Brindle Court",
++            "parcelId": "P-27",
++            "address": "27 Brindle Court",
+             "optionId": "o7",
+             "optionUnits": null,
+             "maxBuild": null,
+@@ -212,8 +246,8 @@
+             "favourite": "o7"
+           },
+           {
+-            "parcelId": "P-26",
+-            "address": "26 Brindle Court",
++            "parcelId": "P-28",
++            "address": "28 Brindle Court",
+             "optionId": "o8",
+             "optionUnits": null,
+             "maxBuild": null,
+@@ -226,7 +260,7 @@
+             "favourite": "o8"
+           }
+         ],
+-        "count": 9,
++        "count": 11,
+         "jurisdiction": "Toronto, ON"
+       },
+       "manage": false,
+@@ -239,20 +273,21 @@
+           {
+             "parcelId": "P-17",
+             "address": "17 Brindle Court",
+-            "optionId": "o3",
+-            "optionUnits": 4,
++            "optionId": "o1",
++            "optionUnits": null,
+             "maxBuild": "2,282 sq ft · 212 m²",
+             "maxCoaBuild": null,
+             "nearbyCoa": {
+               "status": "found",
+               "address": "23 Brindle Ct",
+               "date": "3 Mar 2026"
+-            }
++            },
++            "favourite": null
+           },
+           {
+             "parcelId": "P-9",
+             "address": "9 Oakhollow Crescent",
+-            "optionId": "o2",
++            "optionId": "o1",
+             "optionUnits": null,
+             "maxBuild": "2,002 sq ft · 186 m²",
+             "maxCoaBuild": null,
+@@ -260,7 +295,8 @@
+               "status": "none",
+               "address": null,
+               "date": null
+-            }
++            },
++            "favourite": null
+           }
+         ],
+         "count": 2,
+@@ -279,7 +315,7 @@
+           {
+             "parcelId": "P-9",
+             "address": null,
+-            "optionId": null,
++            "optionId": "o1",
+             "optionUnits": null,
+             "maxBuild": null,
+             "maxCoaBuild": null,
+@@ -287,7 +323,8 @@
+               "status": "none",
+               "address": null,
+               "date": null
+-            }
++            },
++            "favourite": null
+           }
+         ],
+         "count": 1,
+@@ -336,25 +373,27 @@
+               "status": "found",
+               "address": "42 Larchmere Ave",
+               "date": "14 Oct 2026"
+-            }
++            },
++            "favourite": "o1"
+           },
+           {
+             "parcelId": "P-17",
+             "address": "17 Brindle Court",
+-            "optionId": "o3",
+-            "optionUnits": 4,
++            "optionId": "o1",
++            "optionUnits": null,
+             "maxBuild": "2,282 sq ft · 212 m²",
+             "maxCoaBuild": null,
+             "nearbyCoa": {
+               "status": "found",
+               "address": "23 Brindle Ct",
+               "date": "3 Mar 2026"
+-            }
++            },
++            "favourite": null
+           },
+           {
+             "parcelId": "P-9",
+             "address": "9 Oakhollow Crescent",
+-            "optionId": "o2",
++            "optionId": "o1",
+             "optionUnits": null,
+             "maxBuild": "2,002 sq ft · 186 m²",
+             "maxCoaBuild": null,
+@@ -362,7 +401,8 @@
+               "status": "none",
+               "address": null,
+               "date": null
+-            }
++            },
++            "favourite": null
+           }
+         ],
+         "count": 3,
+@@ -376,17 +416,18 @@
+       "list": {
+         "lots": [
+           {
+-            "parcelId": "P-17",
+-            "address": "17 Brindle Court",
+-            "optionId": "o3",
+-            "optionUnits": 4,
+-            "maxBuild": "2,282 sq ft · 212 m²",
++            "parcelId": "P-48",
++            "address": "48 Larchmere Avenue",
++            "optionId": "o1",
++            "optionUnits": null,
++            "maxBuild": "2,670 sq ft · 248 m²",
+             "maxCoaBuild": null,
+             "nearbyCoa": {
+               "status": "found",
+-              "address": "23 Brindle Ct",
+-              "date": "3 Mar 2026"
+-            }
++              "address": "42 Larchmere Ave",
++              "date": "14 Oct 2026"
++            },
++            "favourite": "o1"
+           }
+         ],
+         "count": 1,
+@@ -410,7 +451,8 @@
+               "status": "found",
+               "address": "42 Larchmere Ave",
+               "date": "14 Oct 2026"
+-            }
++            },
++            "favourite": null
+           }
+         ],
+         "count": 1,
+@@ -434,7 +476,8 @@
+               "status": "found",
+               "address": "42 Larchmere Ave",
+               "date": "14 Oct 2026"
+-            }
++            },
++            "favourite": "o1"
+           }
+         ],
+         "count": 1,
+@@ -461,20 +504,22 @@
+               "status": "found",
+               "address": "42 Larchmere Ave",
+               "date": "14 Oct 2026"
+-            }
++            },
++            "favourite": "o1"
+           },
+           {
+             "parcelId": "P-17",
+             "address": "17 Brindle Court",
+-            "optionId": "o3",
+-            "optionUnits": 4,
++            "optionId": "o1",
++            "optionUnits": null,
+             "maxBuild": "2,282 sq ft · 212 m²",
+             "maxCoaBuild": null,
+             "nearbyCoa": {
+               "status": "found",
+               "address": "23 Brindle Ct",
+               "date": "3 Mar 2026"
+-            }
++            },
++            "favourite": null
+           }
+         ],
+         "count": 2,
+diff --git a/mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx b/mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx
+index a77d0f597383971165c745c70c10cec7287954d4..1205feddebfc8f15bca462f2a3e4119bdec89d59 100644
+--- a/mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx
++++ b/mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx
+@@ -8,6 +8,9 @@
+ // build Not yet evaluated" with no option line; "Max CoA build Not yet evaluated" always; never 0, a bare number or a dash; no "Your favourite" in this
+ // card. The EI-D1 lock stays: a payload still carrying maxBuildGfaSqm 4123 and maxCoaBuildGfaSqm 6317 is refused by the strict hook schema, and nothing
+ // matching 4,123 or 6,317 renders.
++// Dated 2026-12-09 (task-531 C2, T5; RR-0973 "eliminate the MAX COA Build row", RR-0967 "A lot with no favorite is option 1"; the text above is kept as
++// history): the sized row reads "Option 1 · Detached House (Pitched Roof)" and "Max build 2,670 sq ft · 248 m²"; the empty row (o1, no size) reads "Max
++// build Not yet evaluated" with its Option 1 line; no Max CoA build row is drawn. The EI-D1 refusal is unchanged.
+ require('react-native-css-interop/test');
+ jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBreadcrumb: jest.fn() }));
+ jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: jest.fn() }));
+@@ -27,7 +30,7 @@ const NOOP = (): void => undefined;
+ const actions: SurfaceActions = { change_input: NOOP, set_input: NOOP, retry: NOOP, select: NOOP, push: NOOP, back: NOOP, toggle_manage: NOOP, remove_lot: NOOP, dismiss_notice: NOOP };
+ const nearby = { status: 'none', address: null, date: null };
+ const sized = { parcelId: 'P-1', address: '26 Hurlingham Cres', optionId: 'o1', optionUnits: null, maxBuild: '2,670 sq ft · 248 m²', maxCoaBuild: null, nearbyCoa: nearby };
+-const empty = { ...sized, parcelId: 'P-2', address: '18 Wanless Ave', optionId: null, maxBuild: null };
++const empty = { ...sized, parcelId: 'P-2', address: '18 Wanless Ave', optionId: 'o1', maxBuild: null };
+ const legacy = { ...empty, parcelId: 'P-3', maxBuildGfaSqm: 4123, maxCoaBuildGfaSqm: 6317 };
+ 
+ const show = (lots: unknown[]) => {
+@@ -37,14 +40,13 @@ const show = (lots: unknown[]) => {
+ };
+ 
+ describe('EI-D1 and RR-0542: the Tracked Lots row shows no legacy value and reads "Not yet evaluated" where it has no size', () => {
+-  it('a row with a size shows it with its option name; a row without reads Not yet evaluated with no option line; the CoA slot always reads Not yet evaluated', () => {
++  it('a row with a size shows it with Option 1; the empty Option 1 row reads Not yet evaluated with its Option 1 line; no Max CoA build row', () => {
+     show([sized, empty]);
+     expect(screen.getByText('Max build 2,670 sq ft · 248 m²')).toBeTruthy();
+-    expect(screen.getByText('Largest option: Detached House (Pitched Roof)')).toBeTruthy();
++    expect(screen.getAllByText('Option 1 · Detached House (Pitched Roof)').length).toBe(2);
+     expect(screen.getAllByText('Max build Not yet evaluated').length).toBe(1);
+-    expect(screen.getAllByText('Max CoA build Not yet evaluated').length).toBe(2);
+-    expect(screen.getAllByText(/^Largest option/).length).toBe(1);
+-    expect(screen.queryByText(/Your favourite|—|Max build 0|Max CoA build 0|^\d[\d,]*$/)).toBeNull();
++    expect(screen.queryByText(/Max CoA build|Largest option/)).toBeNull();
++    expect(screen.queryByText(/Your favourite|—|Max build 0|^\d[\d,]*$/)).toBeNull();
+   });
+   it('a payload still carrying the two legacy keys is refused by the strict schema, and 4,123 and 6,317 never render', () => {
+     expect(TrackedListSchema.safeParse({ lots: [legacy], count: 1, jurisdiction: 'Toronto, ON' }).success).toBe(false);
+diff --git a/mobile/__tests__/trackedPage.behaviour.test.tsx b/mobile/__tests__/trackedPage.behaviour.test.tsx
+index 1cf3f107f4ff6af52298361ae128681eefb55eaa..2ebd97e4db8a983c0d2b246125a5b22241000453 100644
+--- a/mobile/__tests__/trackedPage.behaviour.test.tsx
++++ b/mobile/__tests__/trackedPage.behaviour.test.tsx
+@@ -7,6 +7,9 @@
+ // route and ends with "View report" with the mark hidden from the screen reader; Manage hides View report and shows Remove; Remove calls DELETE once and
+ // shows "Removed <address>"; a failed remove keeps the row and shows the RR-0536 sentence; the no-address words; an unknown option id; Dismiss; "1 tracked
+ // lot"; the empty page's button; the same render with isFetching true and false in every state; Manage, Done, Dismiss and Remove 44 px high.
++// Dated 2026-12-09 (task-531 C2, T4; RR-0974 option C, RR-0973, RR-0967, RR-0971 "and that's it"; the text above is kept as history): the row is the white
++// report box: the report line, the address as a heading, the option line (Your favourite or Option 1), Max build, the nearby group; no View report, no
++// Max CoA build; Manage shows plain rows with Remove; the failure sentence is curly ("We couldn’t remove").
+ require('react-native-css-interop/test');
+ import * as React from 'react';
+ import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+@@ -41,6 +44,11 @@ beforeEach(() => { mockRouter.push.mockClear(); mockRouter.navigate.mockClear();
+ /** The host's 44 or 48 px floor: NativeWind keeps the class on the host in jest (no style is computed), so the class token is what is checked. */
+ const minHeight = (id: string): number => Number(/(?:^|\s)min-h-\[(\d+)px\]/.exec(String(screen.getByTestId(id).props.className ?? ''))?.[1] ?? 0);
+ const textOf = (v: unknown): string => (Array.isArray(v) ? v.map(textOf).join('') : typeof v === 'string' ? v : '');
++/** task-531: the full text of a host Text with nested Text children (a value drawn in its own Text, frame .m b), read from the rendered instances. */
++const full = (n: { children: unknown[] }): string => n.children.map((c) => (typeof c === 'string' ? c : full(c as { children: unknown[] }))).join('');
++/** The outermost host Text nodes under a row, in tree order (a nested value Text is read through its parent). */
++const hostTexts = (root: { findAll: (p: (n: { type: unknown; parent: { type: unknown } | null }) => boolean) => unknown[] }): Array<{ children: unknown[] }> =>
++  root.findAll((n) => n.type === 'Text' && n.parent?.type !== 'Text') as Array<{ children: unknown[] }>;
+ const manage = () => fireEvent.press(screen.getByTestId('parcel-tracked-manage'));
+ 
+ describe('the Tracked Lots tab (T6)', () => {
+@@ -49,13 +57,18 @@ describe('the Tracked Lots tab (T6)', () => {
+     fireEvent.press(screen.getByTestId('parcel-tracked-row-1'));
+     expect(mockRouter.push).toHaveBeenCalledWith('/(app)/parcel-tool/P-17');
+   });
+-  it('the row reads the address as a heading, then the lines, then "View report"; the mark is hidden from the screen reader', () => {
++  it('the row reads the report line, the address as a heading, then the lines in order, and no View report; the mark is hidden from the screen reader', () => {
+     render(<Tracked />);
+     const row = within(screen.getByTestId('parcel-tracked-row-0'));
+     expect(textOf(row.getByRole('header').props.children)).toBe('48 Larchmere Avenue');
+-    const texts = row.getAllByText(/./).map((n) => textOf(n.props.children));
+-    expect(texts.at(-1)).toBe('View report');
+-    expect(texts).toContain('Largest option: Detached House (Pitched Roof)');
++    const order = ['The Building Possibilities Report™', '48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026'];
++    const read = (want: string[]): void => expect(hostTexts(screen.getByTestId('parcel-tracked-row-0')).map(full).filter((t) => want.includes(t))).toEqual(want);
++    read(order);
++    // plant twin (task-531 route ruling R531 item 2 (i)): the same reader against a wrong text (the retired Largest option line) must fail
++    expect(() => read(order.map((t) => (t.startsWith('Your favourite') ? 'Largest option: Detached House (Pitched Roof)' : t)))).toThrow();
++    expect(row.queryByText('View report')).toBeNull();
++    expect(row.queryByText(/Max CoA build|Largest option/)).toBeNull();
++    expect(within(screen.getByTestId('parcel-tracked-row-1')).getByText('Option 1 · Detached House (Pitched Roof)')).toBeTruthy();
+     const hidden = screen.getByTestId('parcel-tracked-row-0').findAll((n: { props: Record<string, unknown> }) => n.props.accessibilityElementsHidden === true && n.props.importantForAccessibility === 'no-hide-descendants');
+     expect(hidden.length).toBeGreaterThan(0);
+   });
+@@ -64,15 +77,16 @@ describe('the Tracked Lots tab (T6)', () => {
+     const ids = screen.getAllByRole('button').map((b) => b.props.testID);
+     expect(ids.slice(0, 4)).toEqual(['parcel-tracked-manage', 'parcel-tracked-row-0', 'parcel-tracked-row-1', 'parcel-tracked-row-2']);
+   });
+-  it('Manage hides View report and the rows as links, shows Done and Remove; Done goes back', () => {
++  it('Manage hides the report line and the rows as links, shows Done and Remove; Done goes back', () => {
+     render(<Tracked />);
+     manage();
+-    expect(screen.queryByText('View report')).toBeNull();
++    expect(screen.queryByText('The Building Possibilities Report™')).toBeNull();
+     expect(screen.getByText('Done')).toBeTruthy();
+     // the visible word Remove is hidden from the screen reader (the button's label is Remove <address>), so the buttons are counted
+     expect(['parcel-tracked-remove-0', 'parcel-tracked-remove-1', 'parcel-tracked-remove-2'].map((id) => !!screen.queryByTestId(id))).toEqual([true, true, true]);
+     fireEvent.press(screen.getByTestId('parcel-tracked-manage'));
+-    expect(screen.getAllByText('View report').length).toBe(3);
++    expect(screen.getAllByText('The Building Possibilities Report™').length).toBe(3);
++    expect(screen.queryByText('View report')).toBeNull();
+   });
+   it('Remove calls DELETE once for the lot and shows "Removed <address>"; Dismiss clears it', async () => {
+     mockRemove.mockResolvedValue(undefined);
+@@ -99,7 +113,7 @@ describe('the Tracked Lots tab (T6)', () => {
+     render(<Tracked />);
+     manage();
+     await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-0')); });
+-    expect(screen.getByText("We couldn't remove 48 Larchmere Avenue. Try again.")).toBeTruthy();
++    expect(screen.getByText('We couldn’t remove 48 Larchmere Avenue. Try again.')).toBeTruthy();
+     expect(screen.getByText('48 Larchmere Avenue')).toBeTruthy();
+   });
+   it('a lot with no address: "Remove Address not published", "Removed Address not published", and the failure sentence with it', async () => {
+@@ -111,14 +125,14 @@ describe('the Tracked Lots tab (T6)', () => {
+     await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-2')); });
+     expect(screen.getByText('Removed Address not published')).toBeTruthy();
+     await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-2')); });
+-    expect(screen.getByText("We couldn't remove Address not published. Try again.")).toBeTruthy();
++    expect(screen.getByText('We couldn’t remove Address not published. Try again.')).toBeTruthy();
+   });
+   it('an option id with no content name shows Not yet evaluated and no option line', () => {
+     const one = listOf('lots');
+     mockRead = { ...READS.lots!, data: { ...one, lots: [{ ...one.lots[0], optionId: 'o9' }], count: 1 }, isFetching: false, refetch: jest.fn() };
+     render(<Tracked />);
+     expect(screen.getByText('Max build Not yet evaluated')).toBeTruthy();
+-    expect(screen.queryByText(/Largest option/)).toBeNull();
++    expect(screen.queryByText(/Largest option|Your favourite|Option 1 ·/)).toBeNull();
+     expect(screen.getByText('1 tracked lot · Toronto, ON')).toBeTruthy();
+   });
+   it('the empty page: Search an address goes to the Lookup tab with navigate, not push (fe.51)', () => {
+diff --git a/mobile/__tests__/trackedScreen.mount.behaviour.test.tsx b/mobile/__tests__/trackedScreen.mount.behaviour.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..873428b7365662639aea55e80f29d368cfff279c
+--- /dev/null
++++ b/mobile/__tests__/trackedScreen.mount.behaviour.test.tsx
+@@ -0,0 +1,136 @@
++// SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (Tracked Lots), docs/specs/03-mobile/98_mobile_testing_protocol.md (behaviour tests),
++//            docs/specs/03-mobile/99_mobile_state_architecture.md §4 B1 (['parcel-tracked']) and §6.5 (state from data and settled status),
++//            docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.36 (a row is a route), fe.54 (a visible state for every failure).
++//
++// task-531 C2 (PLAN-531-v3 section 4, T6; RR-0965 "Let's just build the page in the small pages. We can correct it later - now nothing happens and nothing
++// loads", RR-0914) · the REAL Tracked Lots screen (mobile/app/(app)/parcel-tool/tracked.tsx) with the REAL useTrackedLots and a QueryClient; only
++// fetchWithAuth, the auth store, expo-router, Sentry and the safe area are mocked. It proves the page loads and draws:
++//   M1 with a token, one GET of /api/parcels/tracked and the boxes drawn as T3 row 0 (with a plant twin of its row reader, added by the route ruling R531);
++//   M2 a box press pushes /(app)/parcel-tool/<id>;
++//   M3 no token, no GET, the Loading state;
++//   M4 a 500 draws the error line and Try again; the press sends one more GET, whose 200 draws the boxes (the hook's own retries of the 500 come first);
++//   M5 an empty list draws the empty page; Search an address navigates to Lookup.
++// M2 to M5 each have a plant twin in this file: the same check run in memory against a wrong value (another lot's route, a token present, a second answer
++// of 500, a list with one lot) must fail, so each check is shown able to fail. No scratch copy of the repo.
++require('react-native-css-interop/test');
++import * as React from 'react';
++import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
++import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
++
++jest.mock('react-native-safe-area-context', () => {
++  const { View } = jest.requireActual('react-native');
++  return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
++});
++jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBreadcrumb: jest.fn() }));
++const mockRouter = { push: jest.fn(), navigate: jest.fn(), back: jest.fn(), replace: jest.fn() };
++jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
++const mockFetch = jest.fn();
++jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: (...a: unknown[]) => mockFetch(...a) }));
++let mockToken: string | null = 'token';
++jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: { accessToken: string | null }) => unknown) => sel({ accessToken: mockToken }) }));
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const Tracked = require('../app/(app)/parcel-tool/tracked').default as React.ComponentType;
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const { ApiError } = require('@/lib/errors') as { ApiError: new (status: number, message: string) => Error };
++const fixture = require('./fixtures/tracked.situations.json') as { inputs: Record<string, { list: { lots: unknown[]; count: number; jurisdiction: string | null } | null }> };
++const LOTS = fixture.inputs.lots!.list!;
++const EMPTY = { lots: [], count: 0, jurisdiction: null };
++const ROW0 = ['The Building Possibilities Report™', '48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026'];
++const PATH = '/api/parcels/tracked';
++
++const mount = () => {
++  const client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0, gcTime: Infinity } } });
++  return render(<QueryClientProvider client={client}><Tracked /></QueryClientProvider>);
++};
++const gets = (): number => mockFetch.mock.calls.filter((c) => c[0] === PATH && (c[1] === undefined || (c[1] as { method?: string }).method === undefined)).length;
++const full = (n: { children: unknown[] }): string => n.children.map((c) => (typeof c === 'string' ? c : full(c as { children: unknown[] }))).join('');
++/** The outermost host Text nodes under a row, in tree order (a nested value Text is read through its parent). */
++const hostTexts = (root: { findAll: (p: (n: { type: unknown; parent: { type: unknown } | null }) => boolean) => unknown[] }): Array<{ children: unknown[] }> =>
++  root.findAll((n) => n.type === 'Text' && n.parent?.type !== 'Text') as Array<{ children: unknown[] }>;
++
++/** The checks, each a function so its plant twin can run it against a wrong value. */
++const checkRow0 = (want: string[] = ROW0): void => {
++  expect(hostTexts(screen.getByTestId('parcel-tracked-row-0')).map(full).filter((t) => want.includes(t))).toEqual(want);
++};
++const checkPushed = (route: string): void => expect(mockRouter.push).toHaveBeenCalledWith(route);
++// task-531 review round 1 fix (out-code-review-p1#4, grounder Sonnet-Rule-OG531): the GET check and the loading check are split so each runs red in its own
++// twin (prior: one checkNoGetLoading, whose twin threw on its first half, so the loading half never ran red).
++const checkNoGet = (): void => expect(gets()).toBe(0);
++const checkLoading = (): void => expect(screen.getByTestId('parcel-tracked-loading')).toBeTruthy();
++const checkBoxes = (): void => expect(screen.getAllByText('The Building Possibilities Report™').length).toBe(3);
++const checkEmpty = (): void => { expect(screen.getByText('No tracked lots yet')).toBeTruthy(); expect(screen.queryByTestId('parcel-tracked-row-0')).toBeNull(); };
++const fails = (f: () => void): void => expect(f).toThrow();
++
++beforeEach(() => {
++  mockFetch.mockReset();
++  mockRouter.push.mockClear();
++  mockRouter.navigate.mockClear();
++  mockToken = 'token';
++});
++
++describe('T6 the real Tracked Lots screen with the real list hook', () => {
++  it('M1: with a token, one GET of /api/parcels/tracked and the boxes drawn as T3 row 0', async () => {
++    mockFetch.mockResolvedValue({ data: LOTS });
++    mount();
++    await waitFor(() => expect(screen.getByTestId('parcel-tracked-row-0')).toBeTruthy());
++    expect(gets()).toBe(1);
++    checkRow0();
++    // plant twin (route ruling R531 item 2 (i)): the row reader against a wrong text (the retired Max CoA build line) must fail
++    fails(() => checkRow0(ROW0.map((t) => (t.startsWith('Max build') ? 'Max CoA build Not yet evaluated' : t))));
++    expect(screen.getByText('3 tracked lots · Toronto, ON')).toBeTruthy();
++  });
++  it('M2: a box press pushes the report route of that lot; plant twin: another lot\'s route fails the check', async () => {
++    mockFetch.mockResolvedValue({ data: LOTS });
++    mount();
++    await waitFor(() => expect(screen.getByTestId('parcel-tracked-row-1')).toBeTruthy());
++    fireEvent.press(screen.getByTestId('parcel-tracked-row-1'));
++    checkPushed('/(app)/parcel-tool/P-17');
++    fails(() => checkPushed('/(app)/parcel-tool/P-48'));
++  });
++  it('M3: no token, no GET and the Loading state; plant twins: a token present fails the GET check, the drawn list fails the loading check', async () => {
++    mockToken = null;
++    mockFetch.mockResolvedValue({ data: LOTS });
++    mount();
++    checkNoGet();
++    checkLoading();
++    screen.unmount();
++    mockToken = 'token';
++    mount();
++    await waitFor(() => expect(screen.getByTestId('parcel-tracked-row-0')).toBeTruthy());
++    expect(gets()).toBe(1);
++    fails(checkNoGet);
++    fails(checkLoading);
++  });
++  it('M4: a 500 draws the error line and Try again; the press sends one more GET whose 200 draws the boxes; plant twin: a second 500 fails the check', async () => {
++    let answer: 'fail' | 'ok' = 'fail';
++    mockFetch.mockImplementation(async () => { if (answer === 'fail') throw new ApiError(500, 'server'); return { data: LOTS }; });
++    mount();
++    await waitFor(() => expect(screen.getByText('We couldn’t load your tracked lots.')).toBeTruthy());
++    expect(screen.getByTestId('parcel-tracked-retry')).toBeTruthy();
++    const before = gets();
++    answer = 'ok';
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-retry')); });
++    await waitFor(checkBoxes);
++    expect(gets()).toBe(before + 1);
++    screen.unmount();
++    answer = 'fail';
++    mount();
++    await waitFor(() => expect(screen.getByTestId('parcel-tracked-retry')).toBeTruthy());
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-retry')); });
++    await waitFor(() => expect(screen.getByText('We couldn’t load your tracked lots.')).toBeTruthy());
++    fails(checkBoxes);
++  });
++  it('M5: an empty list draws the empty page and Search an address navigates to Lookup; plant twin: a list with one lot fails the check', async () => {
++    mockFetch.mockResolvedValue({ data: EMPTY });
++    mount();
++    await waitFor(checkEmpty);
++    fireEvent.press(screen.getByTestId('parcel-tracked-search'));
++    expect(mockRouter.navigate).toHaveBeenCalledWith('/(app)/parcel-tool');
++    screen.unmount();
++    mockFetch.mockResolvedValue({ data: { ...LOTS, lots: LOTS.lots.slice(0, 1), count: 1 } });
++    mount();
++    await waitFor(() => expect(screen.getByTestId('parcel-tracked-row-0')).toBeTruthy());
++    fails(checkEmpty);
++  });
++});
+

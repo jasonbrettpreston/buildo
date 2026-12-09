@@ -8,6 +8,9 @@
 // build Not yet evaluated" with no option line; "Max CoA build Not yet evaluated" always; never 0, a bare number or a dash; no "Your favourite" in this
 // card. The EI-D1 lock stays: a payload still carrying maxBuildGfaSqm 4123 and maxCoaBuildGfaSqm 6317 is refused by the strict hook schema, and nothing
 // matching 4,123 or 6,317 renders.
+// Dated 2026-12-09 (task-531 C2, T5; RR-0973 "eliminate the MAX COA Build row", RR-0967 "A lot with no favorite is option 1"; the text above is kept as
+// history): the sized row reads "Option 1 · Detached House (Pitched Roof)" and "Max build 2,670 sq ft · 248 m²"; the empty row (o1, no size) reads "Max
+// build Not yet evaluated" with its Option 1 line; no Max CoA build row is drawn. The EI-D1 refusal is unchanged.
 require('react-native-css-interop/test');
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBreadcrumb: jest.fn() }));
 jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: jest.fn() }));
@@ -27,7 +30,7 @@ const NOOP = (): void => undefined;
 const actions: SurfaceActions = { change_input: NOOP, set_input: NOOP, retry: NOOP, select: NOOP, push: NOOP, back: NOOP, toggle_manage: NOOP, remove_lot: NOOP, dismiss_notice: NOOP };
 const nearby = { status: 'none', address: null, date: null };
 const sized = { parcelId: 'P-1', address: '26 Hurlingham Cres', optionId: 'o1', optionUnits: null, maxBuild: '2,670 sq ft · 248 m²', maxCoaBuild: null, nearbyCoa: nearby };
-const empty = { ...sized, parcelId: 'P-2', address: '18 Wanless Ave', optionId: null, maxBuild: null };
+const empty = { ...sized, parcelId: 'P-2', address: '18 Wanless Ave', optionId: 'o1', maxBuild: null };
 const legacy = { ...empty, parcelId: 'P-3', maxBuildGfaSqm: 4123, maxCoaBuildGfaSqm: 6317 };
 
 const show = (lots: unknown[]) => {
@@ -37,14 +40,13 @@ const show = (lots: unknown[]) => {
 };
 
 describe('EI-D1 and RR-0542: the Tracked Lots row shows no legacy value and reads "Not yet evaluated" where it has no size', () => {
-  it('a row with a size shows it with its option name; a row without reads Not yet evaluated with no option line; the CoA slot always reads Not yet evaluated', () => {
+  it('a row with a size shows it with Option 1; the empty Option 1 row reads Not yet evaluated with its Option 1 line; no Max CoA build row', () => {
     show([sized, empty]);
     expect(screen.getByText('Max build 2,670 sq ft · 248 m²')).toBeTruthy();
-    expect(screen.getByText('Largest option: Detached House (Pitched Roof)')).toBeTruthy();
+    expect(screen.getAllByText('Option 1 · Detached House (Pitched Roof)').length).toBe(2);
     expect(screen.getAllByText('Max build Not yet evaluated').length).toBe(1);
-    expect(screen.getAllByText('Max CoA build Not yet evaluated').length).toBe(2);
-    expect(screen.getAllByText(/^Largest option/).length).toBe(1);
-    expect(screen.queryByText(/Your favourite|—|Max build 0|Max CoA build 0|^\d[\d,]*$/)).toBeNull();
+    expect(screen.queryByText(/Max CoA build|Largest option/)).toBeNull();
+    expect(screen.queryByText(/Your favourite|—|Max build 0|^\d[\d,]*$/)).toBeNull();
   });
   it('a payload still carrying the two legacy keys is refused by the strict schema, and 4,123 and 6,317 never render', () => {
     expect(TrackedListSchema.safeParse({ lots: [legacy], count: 1, jurisdiction: 'Toronto, ON' }).success).toBe(false);

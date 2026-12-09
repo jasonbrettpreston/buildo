@@ -94,8 +94,8 @@ none
 - `docs/reports/witness/enrich_parcels/post/sources_run1.trace.json` sha256 `cc5686e6c200d816`
 - `migrations/205_archetype_cost_rates.sql` sha256 `9d8da50c991f1258`
 - `migrations/248_parcel_cost_lines.sql` sha256 `9f3caeb84373ef43`
-- `mobile/src/components/surfaces/TrackedBinding.tsx` sha256 `93259f5e5ce33dd6`
-- `mobile/src/lib/trackedLots.ts` sha256 `cc3abad89e06ba5d`
+- `mobile/src/components/surfaces/TrackedBinding.tsx` sha256 `d1fdb3e1efd138f0`
+- `mobile/src/lib/trackedLots.ts` sha256 `df3d634cb7b8b1ef`
 - `scripts/lib/build-norms.js` sha256 `79277fd3c64dd57b`
 - `scripts/lib/compute/compute-parcel-cost-estimates.js` sha256 `8c9c837f8bd4533a`
 - `scripts/lib/compute/enrich-parcels.js` sha256 `8e76004b9bef01de`
@@ -107,4 +107,4 @@ none
 - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
 - `scripts/seeds/logic_variables.json` sha256 `724a5dd11cb6e7da`
 - `scripts/surfaces/_schema/report-fields.decl.json` sha256 `5886ad04955c0fa3`
-- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `df2314bcb71ba87e`
+- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `ba962dc552afd5be`

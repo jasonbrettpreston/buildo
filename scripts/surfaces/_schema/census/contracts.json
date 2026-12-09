@@ -23406,9 +23406,9 @@
     "kind": "CONTRACT",
     "status": "exists",
     "docs": {
-      "purpose": "The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report (\"Max build\"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line.",
-      "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads \"Not yet evaluated\". It still writes nothing and never meters. Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): each lot also carries the caller's favourite (`user_tracked_lots.favourite_scenario_key`, already read by the list SQL), sent as `favourite` when it is a page option id, else null. The row's option is that favourite while it is still drawn (with its stored size, or its id with no size when none is stored); a favourite on a later-hidden option falls back to the largest. The favourite is written by the PATCH (contract_parcels_tracked_favourite). It still writes nothing and never meters.",
-      "under_126": "A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived \"new nearby ruling\" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a). Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): the whitelist gains `favourite` (optional in TrackedLotSchema); a row may carry an option id with no size only for the favourite."
+      "purpose": "The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report (\"Max build\"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line. Dated 2026-12-09 (task-531 C1, MF-51; RR-0967, MORNING-DECISIONS.md:5109, operator verbatim \"A lot with no favorite is option 1\"; prior text kept above): \"the largest option's size\" above is replaced: the size is the favourite option's when it can be drawn, else Option 1's.",
+      "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads \"Not yet evaluated\". It still writes nothing and never meters. Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): each lot also carries the caller's favourite (`user_tracked_lots.favourite_scenario_key`, already read by the list SQL), sent as `favourite` when it is a page option id, else null. The row's option is that favourite while it is still drawn (with its stored size, or its id with no size when none is stored); a favourite on a later-hidden option falls back to the largest. The favourite is written by the PATCH (contract_parcels_tracked_favourite). It still writes nothing and never meters. Dated 2026-12-09 (task-531 C1, MF-51; RR-0967, MORNING-DECISIONS.md:5109, operator verbatim \"A lot with no favorite is option 1\"; prior text kept above): the row's option is the favourite while it can be drawn (unchanged), else Option 1 (o1, the first option in report order), with Option 1's stored size when it is shown with a computed size the report formatter accepts, else o1 with no size, also when a larger option is shown; with no stored size read (the switch off, a miss, a stale or gated record, an uncounted lot, a read that throws) the row is the favourite when it is a page option without a unit count, else o1, both with no size. \"falls back to the largest\" above is replaced by \"falls back to Option 1\"; the largest pick is gone. It still writes nothing and never meters.",
+      "under_126": "A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived \"new nearby ruling\" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a). Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): the whitelist gains `favourite` (optional in TrackedLotSchema); a row may carry an option id with no size only for the favourite. Dated 2026-12-09 (task-531 C1, MF-51; RR-0967, MORNING-DECISIONS.md:5109, operator verbatim \"A lot with no favorite is option 1\"; prior text kept above): a row may carry an option id with no size only for the favourite or Option 1 (o1); the refine of TrackedLotSchema widens in the server copy and the phone copy in the same commit. The key set is unchanged (maxCoaBuild stays, always null)."
     },
     "evidence": {
       "files": [
@@ -23421,7 +23421,7 @@
         "src/lib/api/with-api-envelope.ts:27-52"
       ],
       "tables": [
-        "src/lib/parcels/tracked.ts:74-89 (TRACKED_LIST_SQL)",
+        "src/lib/parcels/tracked.ts:82-97 (TRACKED_LIST_SQL)",
         "src/lib/report-projection/read-stored.ts:166-180 (readStoredRecord)",
         "src/lib/entitlements/index.ts:622 (readCountedParcelRefs)",
         "migrations/335_user_tracked_lots.sql",
@@ -23432,14 +23432,14 @@
         "in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:40 (FIRST await); null -> 401 at src/app/api/parcels/tracked/route.ts:41"
       ],
       "states": [
-        "hit: src/lib/parcels/tracked.ts:146-162 (the caller's rows)",
+        "hit: src/lib/parcels/tracked.ts:211-237 (the caller's rows)",
         "empty: a caller with no rows (count 0, lots [])",
         "unauthorized: src/app/api/parcels/tracked/route.ts:41",
         "rate_limited: src/app/api/parcels/tracked/route.ts:53",
         "error: src/app/api/parcels/tracked/route.ts:84"
       ],
       "emits": [
-        "src/app/api/parcels/tracked/route.ts — one logInfo per call (uid, verb, outcome, duration_ms); src/lib/parcels/tracked.ts:156 logError for one failing stored read; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
+        "src/app/api/parcels/tracked/route.ts — one logInfo per call (uid, verb, outcome, duration_ms); src/lib/parcels/tracked.ts:231 logError for one failing stored read; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
       ]
     },
     "identity": {
@@ -23474,7 +23474,7 @@
       "answer": "app_outputs",
       "why": "It reads the caller's own user_tracked_lots rows (server-written), parcels and coa_applications (pipeline-materialised), and per lot the stored report (parcels, bylaw_resolution_lot_stamps, parcel_maxbld_scenarios) through the shared stored read, plus the caller's entitlement row and report ledger for the current window. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is the record table parcel_report_records (src/lib/report-projection/read-stored.ts:166 readStoredRecord), not parcel_maxbld_scenarios.",
       "evidence": [
-        "src/lib/parcels/tracked.ts:74-89",
+        "src/lib/parcels/tracked.ts:82-97",
         "src/lib/report-projection/read-stored.ts:60-73",
         "src/lib/entitlements/index.ts:622",
         "src/lib/report-projection/read-stored.ts:166 (readStoredRecord)"
@@ -23513,7 +23513,7 @@
           "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
           "evidence": [
             "migrations/335_user_tracked_lots.sql",
-            "src/lib/parcels/tracked.ts:55-70"
+            "src/lib/parcels/tracked.ts:82-97"
           ]
         },
         {
@@ -23531,7 +23531,7 @@
           "chain_position": "sources[4]",
           "owner_spec": "docs/specs/01-pipeline/55_source_parcels.md",
           "evidence": [
-            "src/lib/parcels/tracked.ts:55-70",
+            "src/lib/parcels/tracked.ts:82-97",
             "src/lib/report-projection/read-stored.ts (the stored read's own parcels statement)"
           ]
         },
@@ -23552,7 +23552,7 @@
           "chain_position": "coa[1]",
           "owner_spec": "docs/specs/01-pipeline/42_chain_coa.md",
           "evidence": [
-            "src/lib/parcels/tracked.ts:55-70 (the lateral join; the rule of fetchCoaProjects, src/lib/admin/parcel-lookup.ts)"
+            "src/lib/parcels/tracked.ts:82-97 (the lateral join; the rule of fetchCoaProjects, src/lib/admin/parcel-lookup.ts)"
           ]
         },
         {
@@ -23610,7 +23610,7 @@
           "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
           "evidence": [
             "src/lib/report-projection/read-stored.ts:42 (RECORD_SQL)",
-            "src/lib/parcels/tracked.ts:153 (listTrackedLots)",
+            "src/lib/parcels/tracked.ts:211 (listTrackedLots)",
             "migrations/337_parcel_report_records.sql"
           ]
         }
@@ -23620,7 +23620,7 @@
       "answer": "none",
       "why": "It writes nothing: SELECTs only; the report meter is never called (parcel-tool-meter.logic.test.ts T13: only the lookup route imports openReport).",
       "evidence": [
-        "src/lib/parcels/tracked.ts:146-162"
+        "src/lib/parcels/tracked.ts:211-237"
       ],
       "contract_ref": [],
       "tables": []
@@ -23637,7 +23637,7 @@
       "answer": "live",
       "why": "The tracked rows and the nearby approval are read on each request; a size is the stored record only when it is current (a stale record is never served, doc-16).",
       "evidence": [
-        "src/lib/parcels/tracked.ts:146-162"
+        "src/lib/parcels/tracked.ts:211-237"
       ],
       "offline": "blocked"
     },

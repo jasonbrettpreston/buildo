@@ -1,0 +1,16 @@
+# task-531 (MF-51) red evidence, failing lines only (route ruling R531B option A, 2026-12-09)
+# full output: docs/reports/red-evidence/MF-51/c2-src-red.out as committed at 76e3c8f3c (git show 76e3c8f3c:docs/reports/red-evidence/MF-51/c2-src-red.out); 63991 bytes; sha256 136a7127746d6947debdf36c1d4ec0ccb4eb60b6bc1fd20e951dee94b6a67b2c
+# the lines below are cut from that file by script (lane tools/shortred.mjs), verbatim apart from the terminal colour codes removed; each line starts with its line number in the full file
+# kept: the attempt header, each failing test (×) and FAIL title, the assertion message, the failing source line and location, the Test Files and Tests summary and exit=
+1: # task-531 C2 red: commit attempt at 97d604f3f with only the root red test and the task file staged (before any code), 2026-12-09T00:54:33Z
+45:  Test Files  1 passed (1)
+46:       Tests  13 passed (13)
+744:  ❯ src/tests/parcels-tracked.infra.test.ts (72 tests | 1 failed) 21ms
+745:    × N names lock > MF-106 fold 8: every option section of the page (a favourite can be any of them) has a name, and the favourite label has its text 2ms
+746:      → expected 'Your favourite: {v}' to be 'Your favourite: ' // Object.is equality
+750:  FAIL  src/tests/parcels-tracked.infra.test.ts > N names lock > MF-106 fold 8: every option section of the page (a favourite can be any of them) has a name, and the favourite label has its text
+751: AssertionError: expected 'Your favourite: {v}' to be 'Your favourite: ' // Object.is equality
+756:  ❯ src/tests/parcels-tracked.infra.test.ts:408:42
+766:  Test Files  1 failed (1)
+767:       Tests  1 failed | 71 passed (72)
+771: exit=1

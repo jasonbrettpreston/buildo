@@ -1,0 +1,990 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:b9c562adbbba5dccbda19ff8e7cb9111ce31a5fbcd70d51d36b44f3005297bd2 part 1 of 1 chunk 2 of 3
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/__tests__/trackedScreens.golden.test.ts","mobile/__tests__/useTrackedLots.test.ts","mobile/src/components/surfaces/TrackedBinding.tsx","mobile/src/constants/parcelSearch.ts","mobile/src/generated/surfaces/mobile_tracked_lots.json","mobile/src/hooks/useTrackedLots.ts","mobile/src/lib/trackedLots.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-2.json","scripts/surfaces/_schema/census/contracts.json","scripts/surfaces/_schema/census/mobile-product.json","scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json","scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/__tests__/trackedScreens.golden.test.ts b/mobile/__tests__/trackedScreens.golden.test.ts
+index 605a4939d11f425110b6bf50e0b5c92f54b4eb04..63974cc722c67d739eb486c8d7cbe94c99eb77a9 100644
+--- a/mobile/__tests__/trackedScreens.golden.test.ts
++++ b/mobile/__tests__/trackedScreens.golden.test.ts
+@@ -11,11 +11,18 @@
+ // Manage shows no View report and no chevron. The quoted words equal the content.
+ // MF-106 (task-484 commit 4, fold 8): the edge rows add Option 4 as the largest and the favourite rows (Your favourite: <name>, Options 2 and 5 to 8; with no
+ // stored size Max build reads Not yet evaluated), so every option name and tracked.favourite is used by a golden.
++// Dated 2026-12-09 (task-531 C2, PLAN-531-v3 sections 2 and 4, T3; RR-0974 "Option C ... Approved", RR-0973 "the address needs to be bigger than the title"
++// and "eliminate the MAX COA Build row", RR-0967 "A lot with no favorite is option 1", RR-0969 to RR-0971; the row text above is kept as history and the
++// rows describe is replaced): each lot is one white box (frame option C, tracked-lots.html:42-62): the report line (the 14 px Lot Intelligence mark and
++// "The Building Possibilities Report™"), the address (the biggest text), the option line (Your favourite: <name>, or Option 1 · <name>), Max build, and
++// the nearby group; the chevron level with the address. No Max CoA build, Largest option or View report. Manage shows plain rows with no report line,
++// mark or chevron. The goldens are the code's own output, so the new row is checked by the class pins below.
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { resolveValue } from '@/components/surfaces/SurfaceRenderer';
+ import { TRACKED_DERIVED_NAMES, TRACKED_SLICE, trackedData, trackedProps, type TrackedSituation } from '@/components/surfaces/TrackedBinding';
+ import type { PropsNode } from '@/components/surfaces/SearchBinding';
++import { BUILD_LI_MARK } from '@/constants/buildAnimation';
+ 
+ type Json = Record<string, unknown>;
+ const MOBILE = path.resolve(__dirname, '..');
+@@ -106,68 +113,110 @@ describe('mobile_tracked_lots goldens (FE-31)', () => {
+   });
+ });
+ 
+-describe('the Tracked Lots rows (T5)', () => {
+-  it('lots: per row, in order, the address, the two sizes, the option line and the nearby line, then View report', () => {
++describe('the Tracked Lots rows: the white report box of option C (T3, task-531)', () => {
++  const T = 'The Building Possibilities Report™';
++  const O1 = 'Option 1 · Detached House (Pitched Roof)';
++  const BOX = 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile';
++  const byKey = (n: PropsNode, key: string): PropsNode | undefined => nodes(n).find((x) => x.props.key === key);
++  const classes = (n: PropsNode | undefined): string[] => String(n?.props.className ?? '').split(/\s+/);
++  it('lots: per row, in order, the report line, the address, the option line, Max build and the nearby group', () => {
+     const s = situation('lots');
+     const t = trackedProps(s);
+-    expect(rowLines(t, 0, s)).toEqual(['48 Larchmere Avenue', 'Max build 2,670 sq ft · 248 m²', 'Max CoA build Not yet evaluated', 'Largest option: Detached House (Pitched Roof)',
+-      'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026', 'View report']);
+-    expect(rowLines(t, 1, s)).toEqual(['17 Brindle Court', 'Max build 2,282 sq ft · 212 m²', 'Max CoA build Not yet evaluated', 'Largest option: Houseplex (4 Units)',
+-      '23 Brindle Ct · 3 Mar 2026', 'View report']);
+-    expect(rowLines(t, 2, s)).toEqual(['9 Oakhollow Crescent', 'Max build 2,002 sq ft · 186 m²', 'Max CoA build Not yet evaluated', 'Largest option: Detached House (Flat Roof)',
+-      'None on record', 'View report']);
++    expect(rowLines(t, 0, s)).toEqual([T, '48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
++    expect(rowLines(t, 1, s)).toEqual([T, '17 Brindle Court', O1, 'Max build 2,282 sq ft · 212 m²', '23 Brindle Ct · 3 Mar 2026']);
++    expect(rowLines(t, 2, s)).toEqual([T, '9 Oakhollow Crescent', O1, 'Max build 2,002 sq ft · 186 m²', 'None on record']);
+     expect(textOf(byTestID(t, 'parcel-tracked-meta')!, s)).toBe('3 tracked lots · Toronto, ON');
+-    // the mark sits before View report and is hidden from the screen reader; the chevron closes the row
+     const r = byTestID(t, 'parcel-tracked-row-0')!;
+-    const mark = nodes(r).find((n) => n.props.key === 'mark')!;
+-    expect([mark.props.importantForAccessibility, mark.props.accessibilityElementsHidden]).toEqual(['no-hide-descendants', true]);
+-    expect(nodes(mark).filter((n) => n.component === 'SvgPolygon').length).toBe(4);
+-    expect(nodes(r).some((n) => n.component === 'Icon' && n.props.icon === 'ChevronRight')).toBe(true);
+     expect(r.props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool/P-48' });
+   });
+-  it('edge rows: no size reads Not yet evaluated with no option line; a null approval address and no address read Address not published', () => {
+-    const s = situation('edge_rows');
+-    const t = trackedProps(s);
+-    expect(rowLines(t, 0, s)).toEqual(['48 Larchmere Avenue', 'Max build 2,670 sq ft · 248 m²', 'Max CoA build Not yet evaluated', 'Largest option: Detached House (Pitched Roof)',
+-      'Latest nearby CoA approval', 'Address not published · 2 Sep 2026', 'View report']);
+-    expect(rowLines(t, 1, s)).toEqual(['17 Brindle Court', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'Not checked for this lot', 'View report']);
+-    expect(rowLines(t, 2, s)).toEqual(['Address not published', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'None on record', 'View report']);
++  it('the mark: a 14 px tile hidden from the screen reader holding four lines, the points of BUILD_LI_MARK, in its amber; the chevron in the mt-[23px] View', () => {
++    const t = trackedProps(situation('lots'));
++    const r = byTestID(t, 'parcel-tracked-row-0')!;
++    const mark = byKey(r, 'mark')!;
++    expect([mark.props.importantForAccessibility, mark.props.accessibilityElementsHidden]).toEqual(['no-hide-descendants', true]);
++    expect(mark.props.className).toBe('h-[14px] w-[14px] rounded-[3px] border border-report-wordmark');
++    const svg = nodes(mark).find((n) => n.component === 'Svg')!;
++    expect([svg.props.viewBox, svg.props.width, svg.props.height]).toEqual(['2 2 24 24', '12', '12']);
++    expect(BUILD_LI_MARK.d).toBe('M7 20V12l7-5 7 5v8');
++    const lines = nodes(mark).filter((n) => n.component === 'SvgLine').map((n) => [n.props.x1, n.props.y1, n.props.x2, n.props.y2].join(','));
++    expect(lines).toEqual(['7,20,7,12', '7,12,14,7', '14,7,21,12', '21,12,21,20']);
++    for (const l of nodes(mark).filter((n) => n.component === 'SvgLine')) expect([l.props.stroke, l.props.strokeWidth]).toEqual([BUILD_LI_MARK.stroke, String(BUILD_LI_MARK.strokeWidth)]); // no strokeLinecap: not a non-display key of bindings.json (SV-SBIND)
++    const chev = byKey(r, 'chevron')!;
++    expect(chev.props.className).toBe('mt-[23px]');
++    expect(chev.children.filter(isNode).map((n) => [n.component, n.props.icon])).toEqual([['Icon', 'ChevronRight']]);
++  });
++  it('the class pins of section 2: box, list, text column, head, report line, address, lines, nearby (mt-2, gap-1), pill margins', () => {
++    const t = trackedProps(situation('lots'));
++    const r0 = byTestID(t, 'parcel-tracked-row-0')!;
++    const r1 = byTestID(t, 'parcel-tracked-row-1')!;
++    expect(r0.props.className).toBe(BOX);
++    expect(byTestID(t, 'parcel-tracked-rows')!.props.className).toBe('w-full gap-3 pt-3');
++    expect(byKey(r0, 'text')!.props.className).toBe('min-w-0 flex-1 gap-3');
++    expect(byKey(r0, 'head')!.props.className).toBe('gap-[2px]');
++    expect(byKey(r0, 'report-line')!.props.className).toBe('flex-row items-center gap-[6px]');
++    expect(byKey(r0, 'report-text')!.props.className).toBe('text-[12px] leading-[16px] font-semibold text-report-muted');
++    expect(byKey(r0, 'report-word')!.props.className).toBe('text-report-amber-ink');
++    const address = byKey(r0, 'address')!;
++    expect([address.props.className, address.props.role]).toEqual(['text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink', 'header']);
++    expect(byKey(r0, 'lines')!.props.className).toBe('gap-[2px]');
++    for (const k of ['option', 'max-build']) expect([k, byKey(r0, k)!.props.className]).toEqual([k, 'text-[13px] leading-[18px] font-normal text-report-muted']);
++    expect(byKey(r0, 'option-value')!.props.className).toBe('font-semibold text-report-ink');
++    expect(byKey(r0, 'nearby')!.props.className).toBe('mt-2 items-start gap-1');
++    expect(classes(byKey(r0, 'nearby-pill'))).toContain('self-start');
++    expect(classes(byKey(r0, 'nearby-pill'))).not.toContain('mt-1');
++    expect(classes(byKey(r1, 'nearby-pill'))).toEqual(expect.arrayContaining(['self-start', 'mt-1']));
+   });
+-  it('MF-106 (task-484 commit 4, fold 8; RR-0539 Q-A, RR-0542): Option 4 as the largest; a favourite reads Your favourite, with its size or with Not yet evaluated', () => {
++  it('edge rows (frame state 3): Address not published, Not checked for this lot, None on record; Option 1 with no size; every favourite name', () => {
+     const s = situation('edge_rows');
+     const t = trackedProps(s);
+-    const tail = ['Max CoA build Not yet evaluated'];
+-    expect(rowLines(t, 3, s)).toEqual(['21 Brindle Court', 'Max build 4,306 sq ft · 400 m²', ...tail, 'Largest option: House with a Secondary Suite', 'None on record', 'View report']);
+-    expect(rowLines(t, 4, s)).toEqual(['22 Brindle Court', 'Max build 1,292 sq ft · 120 m²', ...tail, 'Your favourite: Detached House (Flat Roof)', 'None on record', 'View report']);
+-    // Dated 2026-12-01 (task-484; RR-0674 "Option 8 name: Houseplex (6 Units)", RR-0676): Option 8's name is the ruled name, no longer "Houseplex".
+-    // Dated 2026-12-06 (task-503, MF-113; RR-0777 a "task 503 a) yes", RR-0772 "yes Question: shall Option 6 become"; RR-0773 item 1 the phone keeps its own
+-    // copy, guarded here): prior pins 'Garden Suite + Detached house' and 'Laneway Suite'.
++    expect(rowLines(t, 0, s)).toEqual([T, '48 Larchmere Avenue', O1, 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', 'Address not published · 2 Sep 2026']);
++    expect(rowLines(t, 1, s)).toEqual([T, '17 Brindle Court', O1, 'Max build 2,282 sq ft · 212 m²', 'Not checked for this lot']);
++    expect(rowLines(t, 2, s)).toEqual([T, 'Address not published', O1, 'Max build 2,002 sq ft · 186 m²', 'None on record']);
++    expect(rowLines(t, 3, s)).toEqual([T, '21 Brindle Court', O1, 'Max build Not yet evaluated', 'None on record']);
++    expect(rowLines(t, 4, s)).toEqual([T, '22 Brindle Court', 'Your favourite: Detached House (Flat Roof)', 'Max build 1,292 sq ft · 120 m²', 'None on record']);
++    expect(rowLines(t, 5, s)).toEqual([T, '23 Brindle Court', 'Your favourite: Houseplex (4 Units)', 'Max build 3,229 sq ft · 300 m²', 'None on record']);
++    expect(rowLines(t, 6, s)).toEqual([T, '24 Brindle Court', 'Your favourite: House with a Secondary Suite', 'Max build 4,306 sq ft · 400 m²', 'None on record']);
+     const names = ['Garden Suite + Detached House', 'Laneway Suite + Detached House', 'Renovation (Expand Envelope)', 'Houseplex (6 Units)'];
+-    names.forEach((n, k) => expect(rowLines(t, 5 + k, s)).toEqual([`${23 + k} Brindle Court`, 'Max build Not yet evaluated', ...tail, `Your favourite: ${n}`, 'None on record', 'View report']));
++    names.forEach((n, k) => expect(rowLines(t, 7 + k, s)).toEqual([T, `${25 + k} Brindle Court`, `Your favourite: ${n}`, 'Max build Not yet evaluated', 'None on record']));
+   });
+   it('an option id with no content name reads Not yet evaluated and draws no option line (never a number alone)', () => {
+     const s = situation('unknown_option');
+-    expect(rowLines(trackedProps(s), 0, s)).toEqual(['48 Larchmere Avenue', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'Latest nearby CoA approval',
+-      '42 Larchmere Ave · 14 Oct 2026', 'View report']);
++    expect(rowLines(trackedProps(s), 0, s)).toEqual([T, '48 Larchmere Avenue', 'Max build Not yet evaluated', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
+   });
+-  it('manage: Done, the Removed notice and Dismiss, Remove on each row, no View report and no chevron', () => {
++  it('no drawn text in any golden or named case contains Max CoA build, Largest option or View report', () => {
++    for (const k of ALL) {
++      const s = situation(k);
++      expect([k, /Max CoA build|Largest option|View report/.test(textOf(trackedProps(s), s))]).toEqual([k, false]);
++    }
++  });
++  it('manage: plain rows in the new order with Remove; no report line, mark or chevron; Done, the Removed notice and Dismiss', () => {
++    const p = situation('manage_plain');
++    const tp = trackedProps(p);
++    expect(rowLines(tp, 0, p)).toEqual(['48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026', 'Remove']);
++    expect(rowLines(tp, 1, p)).toEqual(['17 Brindle Court', O1, 'Max build 2,282 sq ft · 212 m²', '23 Brindle Ct · 3 Mar 2026', 'Remove']);
++    expect(byKey(byTestID(tp, 'parcel-tracked-row-0')!, 'address')!.props.className).toBe('text-[18px] leading-[24px] font-bold text-report-ink');
++    expect(byTestID(tp, 'parcel-tracked-rows')!.props.className).toBe('w-full border-b border-report-line');
+     const s = situation('manage');
+     const t = trackedProps(s);
+     expect(textOf(byTestID(t, 'parcel-tracked-manage')!, s)).toBe('Done');
+     expect(textOf(byTestID(t, 'parcel-tracked-notice')!, s)).toBe('Removed 48 Larchmere AvenueDismiss');
+     expect(textOf(byTestID(t, 'parcel-tracked-meta')!, s)).toBe('2 tracked lots · Toronto, ON');
+-    expect(refs(t, 'content')).not.toContain('tracked.view_report');
+-    expect(nodes(t).some((n) => n.props.icon === 'ChevronRight')).toBe(false);
++    for (const tree of [t, tp]) {
++      expect(nodes(tree).some((n) => n.props.icon === 'ChevronRight' || n.props.key === 'mark' || n.props.key === 'report-line')).toBe(false);
++      expect(refs(tree, 'content')).not.toContain('tracked.report_lead');
++    }
+     const rm = byTestID(t, 'parcel-tracked-remove-0')!;
+     expect([resolveValue(rm.props.accessibilityLabel, ctxOf(s)), rm.props.onPress]).toEqual(['Remove 17 Brindle Court', { action: 'remove_lot', parcelId: { contract: 'contract_parcels_tracked.lots.0.parcelId' } }]);
+   });
+-  it('remove failed for a lot with no address: the RR-0536 sentence with Address not published; one lot reads "1 tracked lot"', () => {
++  it('remove failed for a lot with no address: the curly sentence with Address not published; one lot reads "1 tracked lot"', () => {
+     const s = situation('remove_failed');
+     const t = trackedProps(s);
+-    expect(textOf(byTestID(t, 'parcel-tracked-notice')!, s)).toBe("We couldn't remove Address not published. Try again.Dismiss");
++    expect(textOf(byTestID(t, 'parcel-tracked-notice')!, s)).toBe('We couldn’t remove Address not published. Try again.Dismiss');
+     expect(byTestID(t, 'parcel-tracked-notice')!.props.role).toBe('alert');
+     expect(textOf(byTestID(t, 'parcel-tracked-meta')!, s)).toBe('1 tracked lot · Toronto, ON');
+     expect(resolveValue(byTestID(t, 'parcel-tracked-remove-0')!.props.accessibilityLabel, ctxOf(s))).toBe('Remove Address not published');
++    const one = situation('one_lot');
++    expect(textOf(byTestID(trackedProps(one), 'parcel-tracked-meta')!, one)).toBe('1 tracked lot · Toronto, ON');
+   });
+   it('the empty, loading, error and offline pages draw no Manage; the empty page has the drawing and Search an address', () => {
+     for (const k of ['empty', 'loading', 'error', 'offline']) expect([k, !!byTestID(trackedProps(situation(k)), 'parcel-tracked-manage')]).toEqual([k, false]);
+@@ -175,19 +224,20 @@ describe('the Tracked Lots rows (T5)', () => {
+     expect(byTestID(t, 'parcel-tracked-search')!.props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool' });
+     expect(nodes(byTestID(t, 'parcel-tracked-drawing')!).filter((n) => n.component === 'SvgPolygon').length).toBe(38);
+   });
+-  // task-484 commit 5 fix (dated 2026-12-01; MF-106, plan fold 8): MF-55's heart is built (commit 4), so Your favourite is drawn on a favourite row and is
+-  // guarded by the fold 8 test above; it leaves this list (prior list: Your favourite, New, a dash, a 0 size).
+   it('no row text reads New (MF-59), a dash or a 0 size', () => {
+     for (const k of ALL) {
+       const s = situation(k);
+       const all = textOf(trackedProps(s), s);
+-      expect([k, /\bNew\b|—|Max build 0|Max CoA build 0/.test(all)]).toEqual([k, false]);
++      expect([k, /\bNew\b|—|Max build 0/.test(all)]).toEqual([k, false]);
+     }
+   });
+-  it('the quoted words equal the content (RR-0536, RR-0538, RR-0539, RR-0542)', () => {
++  it('the quoted words equal the content (RR-0967, RR-0973, RR-0974, RR-0542); the retired keys are gone', () => {
+     expect([C['tracked.option_name_o1'], C['tracked.option_name_o2'], C['tracked.option_name_o3']]).toEqual(['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex ({n} Units)']);
+-    expect([C['tracked.not_evaluated'], C['tracked.address_not_published'], C['tracked.largest'], C['tracked.view_report']]).toEqual(['Not yet evaluated', 'Address not published', 'Largest option: {v}', 'View report']);
+-    expect([C['tracked.remove_failed'], C['tracked.meta_one']]).toEqual(["We couldn't remove {address}. Try again.", '1 tracked lot · {jurisdiction}']);
++    expect([C['tracked.option_one'], C['tracked.favourite'], C['tracked.max_build']]).toEqual(['Option 1 · ', 'Your favourite: ', 'Max build ']);
++    expect([C['tracked.report_lead'], C['tracked.report_word']]).toEqual(['The Building Possibilities ', 'Report™']);
++    expect([C['tracked.not_evaluated'], C['tracked.address_not_published']]).toEqual(['Not yet evaluated', 'Address not published']);
++    expect([C['tracked.remove_failed'], C['tracked.meta_one']]).toEqual(['We couldn’t remove {address}. Try again.', '1 tracked lot · {jurisdiction}']);
++    for (const k of ['tracked.largest', 'tracked.max_coa', 'tracked.view_report']) expect([k, k in C]).toEqual([k, false]);
+     expect(JSON.stringify(C)).not.toMatch(/http|www|\$|maxbld\.ca/);
+   });
+ });
+diff --git a/mobile/__tests__/useTrackedLots.test.ts b/mobile/__tests__/useTrackedLots.test.ts
+index 32f3c4f9071941799e291cf3a24accb1e15d8937..b11e10abf86ce444b8eadc2a8f98128352ff9726 100644
+--- a/mobile/__tests__/useTrackedLots.test.ts
++++ b/mobile/__tests__/useTrackedLots.test.ts
+@@ -36,6 +36,12 @@ describe('T7 the tracked-lots boundary schema', () => {
+     expect(ok({ optionId: 'o5', optionUnits: null, maxBuild: null, favourite: 'o5' })).toBe(true);
+     expect(ok({ optionId: 'o5', optionUnits: null, maxBuild: null, favourite: 'o2' })).toBe(false);
+   });
++  it('task-531 T2 (RR-0967 "A lot with no favorite is option 1"): an option with no size is the favourite or Option 1 only', () => {
++    expect(ok({ optionId: 'o1', optionUnits: null, maxBuild: null, favourite: null })).toBe(true);
++    expect(ok({ optionId: 'o1', optionUnits: null, maxBuild: null })).toBe(true);
++    for (const id of ['o2', 'o3', 'o5']) expect([id, ok({ optionId: id, optionUnits: null, maxBuild: null, favourite: null })]).toEqual([id, false]);
++    expect(ok({ optionId: 'o1', optionUnits: null, maxBuild: '2,670 sq ft · 248 m²', favourite: 'o4' })).toBe(true);
++  });
+   it('optionUnits is null or a whole number above 0, and null when optionId is null', () => {
+     expect(ok({ optionUnits: 0 })).toBe(false);
+     expect(ok({ optionUnits: 2.5 })).toBe(false);
+diff --git a/mobile/src/components/surfaces/TrackedBinding.tsx b/mobile/src/components/surfaces/TrackedBinding.tsx
+index 73969a20febc84cea97fbc51fd6cc5051816fc66..533ce4b1cb10c3271d8d7b858bad2e7f51f19f0b 100644
+--- a/mobile/src/components/surfaces/TrackedBinding.tsx
++++ b/mobile/src/components/surfaces/TrackedBinding.tsx
+@@ -18,6 +18,16 @@
+ // drawn" no longer holds for the favourite): when the row's option is the caller's favourite (lot.favourite === lot.optionId, the server's pick) the
+ // option line reads "Your favourite: {v}" (tracked.favourite) in place of "Largest option: {v}", and it is drawn even when the favourite has no stored
+ // size, with Max build reading Not yet evaluated; any other option with no size still draws no option line.
++// Dated 2026-12-09 (task-531 C2, PLAN-531-v3 section 2; RR-0965 "Let's just build the page in the small pages"; RR-0974 option C approved; RR-0973 "the
++// address needs to be bigger than the title" and "eliminate the MAX COA Build row"; RR-0967 "A lot with no favorite is option 1"; RR-0969 to RR-0971, the
++// white Building Possibilities Report box with the Lot Intelligence mark and no View report; the text above is kept as history and the row it describes
++// is replaced): each lot is one white box (tracked-lots.html:42-62, option C), the whole box a route (fe.36). Its text column holds the head group (the
++// report line: the 14 px mark and "The Building Possibilities Report™", "Report™" in amber; then the address, the biggest text) and the lines group: the
++// option line ("Your favourite: <name>" when the server's option is the caller's favourite, else "Option 1 · <name>" when it is Option 1, the name in a
++// bold Text), Max build (its size or Not yet evaluated, bold), and the nearby group last (10 px above it, 4 px between its label and the pill; the label
++// drawn on the first box only, spoken only after). The chevron sits at the right, level with the address. Max CoA build, Largest option and View report
++// are gone. An option with no name, or a non-favourite option that is not Option 1, draws no option line and no size, so a number never shows without its
++// name. Manage draws plain rows (no box, report line, mark or chevron): the address, the option line, Max build, the nearby group, Remove.
+ // Classes, hexes, sizes and the drawings come from the layout table (mobile/src/constants/parcelSearch.ts). FE-05: no numeric literal but 0 and 1.
+ import slice from '@/generated/surfaces/mobile_tracked_lots.json';
+ import { LOT_MAP_BOTTOM_PADDING } from '@/constants/lotMap';
+@@ -28,11 +38,11 @@ import {
+   TRACKED_LOTS_HEX as H,
+   TRACKED_LOTS_LAYOUT as L,
+   TRACKED_LOTS_SIZES as Z,
+-  TRACKED_REPORT_MARK,
++  TRACKED_LI_MARK,
+ } from '@/constants/parcelSearch';
+ import { PARCEL_TAB_ROUTE } from '@/lib/parcelSearchMatch';
+-import { trackedLotRoute, type TrackedKind, type TrackedList, type TrackedLot } from '@/lib/trackedLots';
+-import type { Child, PropsNode, Ref, Template } from '@/components/surfaces/SearchBinding';
++import { TRACKED_OPTION_ONE, trackedLotRoute, type TrackedKind, type TrackedList, type TrackedLot } from '@/lib/trackedLots';
++import type { Child, PropsNode, Ref } from '@/components/surfaces/SearchBinding';
+ 
+ /** The generated slice: the content strings (scripts/surfaces/emit-mobile-surfaces.mjs). */
+ export const TRACKED_SLICE: { surface: string; config: Record<string, number>; content: Record<string, string> } = slice;
+@@ -53,9 +63,7 @@ const lotRef = (i: number, field: string): Ref => contract(`lots.${i}.${field}`)
+ const node = (component: string, props: Record<string, unknown>, children: Child[] = []): PropsNode => ({ component, props, children });
+ const NOT_EVALUATED = content('tracked.not_evaluated');
+ const testID = (id: string): string => `parcel-tracked-${id}`;
+-/** A template whose var is itself a template (the option name inside "Largest option: {v}", its {n} the unit count). SurfaceRenderer.resolveValue resolves a
+- *  var recursively; the shared Child type (SearchBinding.tsx) names one level only, so the one nested use is typed here. */
+-const nested = (text: Ref, vars: Record<string, Ref | Template>): Child => ({ text, vars }) as unknown as Child;
++// task-531 C2: the nested-template helper (the option name inside "Largest option: {v}") is retired; the name is now its own bold Text (frame .m b).
+ 
+ /** The content key of an option's name, or null when the content file has none (fail closed: no option line, no number). */
+ export function optionNameKey(optionId: string | null): string | null {
+@@ -67,47 +75,59 @@ export function optionNameKey(optionId: string | null): string | null {
+ /** The lot's address, or the ruled fallback (RR-0542 item 2 b). */
+ const addressOf = (lot: TrackedLot, i: number): Child => (lot.address === null ? content('tracked.address_not_published') : lotRef(i, 'address'));
+ 
+-/** The lines of one row, in the mock's order: address; Max build; Max CoA build; the option line; the nearby approval. */
+-function rowLines(lot: TrackedLot, i: number): PropsNode[] {
++/** task-531 (RR-0967): the lead of the option line: the favourite's when the server picked it, else Option 1's when the option is Option 1, else none. */
++function optionLead(lot: TrackedLot): string | null {
++  if (lot.favourite != null && lot.favourite === lot.optionId) return 'tracked.favourite';
++  return lot.optionId === TRACKED_OPTION_ONE ? 'tracked.option_one' : null;
++}
++
++/** One row's address and lines (task-531 option C order): the option line, Max build, then the nearby group. Manage uses the plain row classes. */
++function rowParts(lot: TrackedLot, i: number, manage: boolean): { address: PropsNode; lines: PropsNode[] } {
+   const name = optionNameKey(lot.optionId);
+-  const sized = lot.maxBuild !== null && name !== null;
+-  const favourite = lot.favourite != null && lot.favourite === lot.optionId; // MF-106: the server picked the caller's favourite
++  const lead = optionLead(lot);
++  const sized = lot.maxBuild !== null && name !== null && lead !== null;
++  const line = manage ? L.line : L.boxLine;
++  const value = manage ? L.value : L.boxValue;
+   const nearby = lot.nearbyCoa;
+-  const label = node('Text', { key: 'nearby-label', className: i === 0 ? L.line : L.spokenOnly }, [content('tracked.nearby_label')]);
++  const label = node('Text', { key: 'nearby-label', className: i === 0 ? line : L.spokenOnly }, [content('tracked.nearby_label')]);
++  const pill = manage ? L.pill : [L.pill, L.selfStart, ...(i === 0 ? [] : [L.boxPillAfter])].join(' ');
+   const nearbyValue = nearby.status === 'found'
+-    ? node('View', { key: 'nearby-pill', className: L.pill }, [
++    ? node('View', { key: 'nearby-pill', className: pill }, [
+       node('View', { key: 'nearby-dot', className: L.pillDot, importantForAccessibility: 'no-hide-descendants', accessibilityElementsHidden: true }),
+       node('Text', { key: 'nearby-text', className: L.pillText }, [{
+         text: content('tracked.nearby_found'),
+         vars: { address: nearby.address === null ? content('tracked.address_not_published') : lotRef(i, 'nearbyCoa.address'), date: lotRef(i, 'nearbyCoa.date') },
+       }]),
+     ])
+-    : node('Text', { key: 'nearby-text', className: L.line }, [content(nearby.status === 'none' ? 'tracked.nearby_none' : 'tracked.nearby_not_checked')]);
+-  return [
+-    node('Text', { key: 'address', className: L.address, role: 'header' }, [addressOf(lot, i)]),
+-    node('Text', { key: 'max-build', className: L.line }, [{ text: content('tracked.max_build'), vars: { v: sized ? lotRef(i, 'maxBuild') : NOT_EVALUATED } }]),
+-    node('Text', { key: 'max-coa', className: L.line }, [{ text: content('tracked.max_coa'), vars: { v: lot.maxCoaBuild === null ? NOT_EVALUATED : lotRef(i, 'maxCoaBuild') } }]),
+-    ...((sized || favourite) && name !== null
+-      ? [node('Text', { key: 'option', className: L.line }, [nested(content(favourite ? 'tracked.favourite' : 'tracked.largest'), { v: { text: content(name), vars: { n: lotRef(i, 'optionUnits') } } })])]
+-      : []),
+-    node('View', { key: 'nearby', className: L.nearby }, [label, nearbyValue]),
+-  ];
++    : node('Text', { key: 'nearby-text', className: line }, [content(nearby.status === 'none' ? 'tracked.nearby_none' : 'tracked.nearby_not_checked')]);
++  const option = name !== null && lead !== null
++    ? [node('Text', { key: 'option', className: line }, [content(lead), node('Text', { key: 'option-value', className: value }, [{ text: content(name), vars: { n: lotRef(i, 'optionUnits') } }])])]
++    : [];
++  return {
++    address: node('Text', { key: 'address', className: manage ? L.address : L.boxAddress, role: 'header' }, [addressOf(lot, i)]),
++    lines: [
++      ...option,
++      node('Text', { key: 'max-build', className: line }, [content('tracked.max_build'), node('Text', { key: 'max-build-value', className: value }, [sized ? lotRef(i, 'maxBuild') : NOT_EVALUATED])]),
++      node('View', { key: 'nearby', className: manage ? L.nearby : L.boxNearby }, [label, nearbyValue]),
++    ],
++  };
+ }
+ 
+-/** RR-0538 "View report - but brand it!", RR-0539 Q-B A: the 24 px report mark (hidden from the screen reader), then "View report". */
+-const viewReport = (): PropsNode =>
+-  node('View', { key: 'view-report', className: L.viewReport }, [
+-    node('View', { key: 'mark', className: L.mark, importantForAccessibility: 'no-hide-descendants', accessibilityElementsHidden: true }, [
+-      node('Svg', { key: 'mark-svg', viewBox: Z.markViewBox, width: Z.mark, height: Z.mark }, TRACKED_REPORT_MARK.map((p) => node('SvgPolygon', { ...p }))),
++/** RR-0969 to RR-0971 (frame option C .oc .rt): the 14 px Lot Intelligence mark (hidden from the screen reader), then "The Building Possibilities Report™". */
++const reportLine = (): PropsNode =>
++  node('View', { key: 'report-line', className: L.reportLine }, [
++    node('View', { key: 'mark', className: L.liMark, importantForAccessibility: 'no-hide-descendants', accessibilityElementsHidden: true }, [
++      node('Svg', { key: 'mark-svg', viewBox: Z.liMarkViewBox, width: Z.liMark, height: Z.liMark }, TRACKED_LI_MARK.map((l) => node('SvgLine', { ...l }))),
+     ]),
+-    node('Text', { key: 'view-report-text', className: L.viewReportText }, [content('tracked.view_report')]),
++    node('Text', { key: 'report-text', className: L.reportText }, [content('tracked.report_lead'), node('Text', { key: 'report-word', className: L.reportWord }, [content('tracked.report_word')])]),
+   ]);
+ 
+-/** A row: one button that opens the lot's report (fe.36: a route), or in Manage a plain row with Remove. */
++/** A row: one white box that opens the lot's report (fe.36: a route), or in Manage a plain row with Remove. */
+ function row(lot: TrackedLot, i: number, manage: boolean): PropsNode {
++  const parts = rowParts(lot, i, manage);
+   if (manage) {
+     return node('View', { key: `row-${lot.parcelId}`, testID: testID(`row-${i}`), className: L.rowStatic }, [
+-      node('View', { key: 'text', className: L.rowText }, rowLines(lot, i)),
++      node('View', { key: 'text', className: L.rowText }, [parts.address, ...parts.lines]),
+       node('Button', {
+         key: 'remove',
+         testID: testID(`remove-${i}`),
+@@ -126,12 +146,15 @@ function row(lot: TrackedLot, i: number, manage: boolean): PropsNode {
+     key: `row-${lot.parcelId}`,
+     testID: testID(`row-${i}`),
+     variant: 'ghost',
+-    className: L.row,
++    className: L.box,
+     accessibilityRole: 'button',
+     onPress: { action: 'push', route: trackedLotRoute(lot.parcelId) },
+   }, [
+-    node('View', { key: 'text', className: L.rowText }, [...rowLines(lot, i), viewReport()]),
+-    node('Icon', { key: 'chevron', icon: 'ChevronRight', size: Z.icon, color: H.icon }),
++    node('View', { key: 'text', className: L.boxText }, [
++      node('View', { key: 'head', className: L.head }, [reportLine(), parts.address]),
++      node('View', { key: 'lines', className: L.lines }, parts.lines),
++    ]),
++    node('View', { key: 'chevron', className: L.chevron }, [node('Icon', { key: 'chevron-icon', icon: 'ChevronRight', size: Z.icon, color: H.icon })]),
+   ]);
+ }
+ 
+@@ -242,7 +265,7 @@ export function trackedProps(s: TrackedSituation): PropsNode {
+         return [
+           countLine(list),
+           ...(s.notice === null ? [] : [notice(s.notice)]),
+-          node('View', { key: 'rows', testID: testID('rows'), className: L.list, role: 'list', accessibilityLabel: content('tracked.title') },
++          node('View', { key: 'rows', testID: testID('rows'), className: s.manage ? L.list : L.boxList, role: 'list', accessibilityLabel: content('tracked.title') },
+             list.lots.map((lot, i) => row(lot, i, s.manage))),
+         ];
+       }
+diff --git a/mobile/src/constants/parcelSearch.ts b/mobile/src/constants/parcelSearch.ts
+index 1d3331206eeb9755eae19b8649e2c5c7a06dc18b..32f83843cc861ebe7407421af7352930c829cb39 100644
+--- a/mobile/src/constants/parcelSearch.ts
++++ b/mobile/src/constants/parcelSearch.ts
+@@ -94,6 +94,30 @@ export const TRACKED_LOTS_LAYOUT = {
+   /** mock .sec-h: 12/16 600, uppercase, letter-spaced, soft. */
+   meta: 'text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft',
+   list: 'w-full border-b border-report-line',
++  /** task-531 C2 (dated 2026-12-09; RR-0974 option C, RR-0973; tracked-lots.html:42-62): the list of white boxes, 12 px between boxes and above the first
++   *  (frame --sp-3); Manage keeps the hairline list above. */
++  boxList: 'w-full gap-3 pt-3',
++  /** frame .rows > a.rbx: one white box per lot, the whole box a route (radius 12, card tokens, sh-1, padding 16 16 16 12 from the right). */
++  box: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile',
++  /** frame .rbx .txt (gap 12), .hd and .ls (gap 2). */
++  boxText: 'min-w-0 flex-1 gap-3',
++  head: 'gap-[2px]',
++  lines: 'gap-[2px]',
++  /** frame .oc .rt: the report line, the mark then the title, 6 px apart; 12/16 600 muted; "Report" in amber (RR-0969 to RR-0971). */
++  reportLine: 'flex-row items-center gap-[6px]',
++  liMark: 'h-[14px] w-[14px] rounded-[3px] border border-report-wordmark',
++  reportText: 'text-[12px] leading-[16px] font-semibold text-report-muted',
++  reportWord: 'text-report-amber-ink',
++  /** frame .rbx .hd .ad: 22/28 bold, the biggest text on the box (RR-0973). */
++  boxAddress: 'text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink',
++  /** frame .rbx .ls .m: 13/18 muted, the value in 600 ink (.m b). */
++  boxLine: 'text-[13px] leading-[18px] font-normal text-report-muted',
++  boxValue: 'font-semibold text-report-ink',
++  /** RR-0974 (a): 2 px plus mt-2 is 10 px above the nearby group (frame --sp-2); (b) gap-1, 4 px between the label and the pill (frame --sp-1). */
++  boxNearby: 'mt-2 items-start gap-1',
++  /** frame .dpill margin kept on the rows after the first, where the label is spoken only. */
++  boxPillAfter: 'mt-1',
++  selfStart: 'self-start',
+   /** mock .rows > a: a hairline above, 12 px top and bottom; the whole row is one button. */
+   row: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-none border-t border-report-line px-0 py-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
+   /** mock .rows > div (Manage): the same row, not a button. */
+@@ -111,11 +135,9 @@ export const TRACKED_LOTS_LAYOUT = {
+   pill: 'flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-2 pr-[10px]',
+   pillDot: 'h-[7px] w-[7px] rounded-full bg-report-ok',
+   pillText: 'text-[13px] leading-[18px] font-semibold text-report-ink',
+-  chevron: 'mt-[2px] text-report-soft',
+-  /** RR-0539 Q-B A (form A): the 24 px report mark, 8 px, "View report" 14 px 600 in the row's ink. */
+-  viewReport: 'mt-1 flex-row items-center gap-2',
+-  mark: 'h-[24px] w-[24px] overflow-hidden rounded-[5px] border border-report-line bg-report-card',
+-  viewReportText: 'text-[14px] leading-[20px] font-semibold text-report-ink',
++  /** task-531 C2 (frame .oc .chev, margin-top 23 px): the chevron level with the address. Prior value 'mt-[2px] text-report-soft'; the colour is the Icon's. Retired
++   *  with RR-0971 ("and that's it": no View report element): viewReport, mark and viewReportText. */
++  chevron: 'mt-[23px]',
+   /** mock .btn.d.sm: Remove, a 44 px text button in the refused red. */
+   remove: 'min-h-[44px] flex-row gap-1 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
+   removeText: 'text-[15px] leading-[20px] font-semibold text-report-no',
+@@ -146,7 +168,9 @@ export const TRACKED_LOTS_LAYOUT = {
+ } as const;
+ 
+ /** Sizes the parts take as numbers (icons, the mark, the drawing). */
+-export const TRACKED_LOTS_SIZES = { icon: 18, mark: '24', markViewBox: '0 0 32 32', drawingViewBox: '0 0 358 196', drawingHeight: '196' } as const;
++// task-531 C2 (dated 2026-12-09): mark and markViewBox retire with the View report mark; liMark and liMarkViewBox draw the 12 px Lot Intelligence house inside
++// its 14 px tile (BUILD_LI_MARK's 28 box less its 2 px frame: the view box '2 2 24 24').
++export const TRACKED_LOTS_SIZES = { icon: 18, liMark: '12', liMarkViewBox: '2 2 24 24', drawingViewBox: '0 0 358 196', drawingHeight: '196' } as const;
+ 
+ /**
+  * Colour values for the parts that take a colour, not a class (the icons, the mark, the drawing). The report mark is the 24-47 px glyph house-mark-32.svg
+@@ -158,18 +182,19 @@ export const TRACKED_LOTS_HEX = {
+   remove: '#b3261e', // report-no
+   ink: '#1d1b18', // report-ink
+   white: '#ffffff', // report-card
+-  markLotFill: 'rgba(245,158,11,0.25)',
+-  markLotStroke: '#d98a00',
+-  markHouseShade: '#e6dfd2',
+ } as const;
+ 
+-/** The report mark at 24-47 px (house-mark-32.svg), as four polygons on the white tile (the tile is the TRACKED_LOTS_LAYOUT.mark View). */
+-export const TRACKED_REPORT_MARK = [
+-  { key: 'mark-lot', points: '3,22 16,15.5 29,22 16,28.5', fill: TRACKED_LOTS_HEX.markLotFill, stroke: TRACKED_LOTS_HEX.markLotStroke, strokeWidth: '2' },
+-  { key: 'mark-house', points: '9,22.5 9,13 16,6.5 23,13 23,22.5', fill: TRACKED_LOTS_HEX.white },
+-  { key: 'mark-shade', points: '16,6.5 23,13 23,22.5 16,22.5', fill: TRACKED_LOTS_HEX.markHouseShade },
+-  { key: 'mark-outline', points: '9,22.5 9,13 16,6.5 23,13 23,22.5', fill: 'none', stroke: TRACKED_LOTS_HEX.ink, strokeWidth: '1.5' },
+-] as const;
++/** task-531 C2 (dated 2026-12-09; RR-0969 to RR-0971, frame option C .oc .rt .bpr-mark; prior: TRACKED_REPORT_MARK, the 24 px house-mark-32 polygons of View
++ *  report, and its three hexes markLotFill, markLotStroke and markHouseShade, retired with it): the Lot Intelligence house of the report line, the path of
++ *  BUILD_LI_MARK (mobile/src/constants/buildAnimation.ts, 'M7 20V12l7-5 7 5v8') as four lines in its amber; the rounded square is the liMark tile's border.
++ *  This file stays import-free (SV-GEN GEN-SOURCE-IMPORT), so the stroke and width are typed here and pinned equal to BUILD_LI_MARK by
++ *  mobile/__tests__/trackedScreens.golden.test.ts (T3). The round caps of the plan are not drawn: strokeLinecap is not a non-display key of scripts/surfaces/_schema/bindings.json (SV-SBIND), which this card does not change. */
++export const TRACKED_LI_MARK = [
++  { key: 'li-left', x1: '7', y1: '20', x2: '7', y2: '12' },
++  { key: 'li-roof-left', x1: '7', y1: '12', x2: '14', y2: '7' },
++  { key: 'li-roof-right', x1: '14', y1: '7', x2: '21', y2: '12' },
++  { key: 'li-right', x1: '21', y1: '12', x2: '21', y2: '20' },
++].map((l) => ({ ...l, stroke: '#b45309', strokeWidth: '2' }));
+ 
+ /** The empty state's drawing (tracked-lots.html state 6): every rect as four corners, the round shrubs as octagons, the road's dashed line. */
+ export const TRACKED_EMPTY_DRAWING: readonly { key: string; points: string; fill: string; stroke?: string; strokeWidth?: string }[] = [
+diff --git a/mobile/src/generated/surfaces/mobile_tracked_lots.json b/mobile/src/generated/surfaces/mobile_tracked_lots.json
+index 1282b49b45155111ced238252eb5233ac2fe354f..60b2017682cbd998c5492cfc30dd113f0d2ef4b2 100644
+--- a/mobile/src/generated/surfaces/mobile_tracked_lots.json
++++ b/mobile/src/generated/surfaces/mobile_tracked_lots.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 72f8261d56af1f08)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha d70f8b40bb6cf583)",
+   "surface": "mobile_tracked_lots",
+   "config": {},
+   "content": {
+@@ -9,12 +9,13 @@
+     "tracked.meta": "{n} tracked lots · {jurisdiction}",
+     "tracked.meta_one": "1 tracked lot · {jurisdiction}",
+     "tracked.meta_empty": "Toronto, ON",
++    "tracked.report_lead": "The Building Possibilities ",
++    "tracked.report_word": "Report™",
+     "tracked.address_not_published": "Address not published",
+-    "tracked.max_build": "Max build {v}",
+-    "tracked.max_coa": "Max CoA build {v}",
++    "tracked.max_build": "Max build ",
+     "tracked.not_evaluated": "Not yet evaluated",
+-    "tracked.largest": "Largest option: {v}",
+-    "tracked.favourite": "Your favourite: {v}",
++    "tracked.option_one": "Option 1 · ",
++    "tracked.favourite": "Your favourite: ",
+     "tracked.option_name_o1": "Detached House (Pitched Roof)",
+     "tracked.option_name_o2": "Detached House (Flat Roof)",
+     "tracked.option_name_o3": "Houseplex ({n} Units)",
+@@ -27,11 +28,10 @@
+     "tracked.nearby_found": "{address} · {date}",
+     "tracked.nearby_none": "None on record",
+     "tracked.nearby_not_checked": "Not checked for this lot",
+-    "tracked.view_report": "View report",
+     "tracked.remove": "Remove",
+     "tracked.remove_label": "Remove {address}",
+     "tracked.removed": "Removed {address}",
+-    "tracked.remove_failed": "We couldn't remove {address}. Try again.",
++    "tracked.remove_failed": "We couldn’t remove {address}. Try again.",
+     "tracked.dismiss": "Dismiss",
+     "tracked.empty_drawing": "Drawing of this lot and its block, built up as each check resolves",
+     "tracked.empty_title": "No tracked lots yet",
+diff --git a/mobile/src/hooks/useTrackedLots.ts b/mobile/src/hooks/useTrackedLots.ts
+index c075a91a0b3a7a42397114dcf62ed9f05928136f..9cfa55bc6d0de34032250185c9a1b730a97a4e8e 100644
+--- a/mobile/src/hooks/useTrackedLots.ts
++++ b/mobile/src/hooks/useTrackedLots.ts
+@@ -18,6 +18,8 @@
+ // task-523 round-1 fix (out-code-review-p1#3, dated 2026-12-08): logTrackedReadFailure logs a failed read of this list for a screen that reads only part of
+ //   it (the Account tab's count), with the caller's read name and never a user field; it lives here because a mount file may not import the Sentry
+ //   library (C-2, the import boundary, scripts/surfaces/_schema/bindings.json mount_internal).
++// task-531 C1 (dated 2026-12-09; RR-0967, operator, verbatim: "A lot with no favorite is option 1"): an option with no size parses as the favourite or
++//   Option 1 (TRACKED_OPTION_ONE), as the server's TrackedLotSchema (src/app/api/parcels/tracked/types.ts) widens in the same commit; prior rule: the favourite only.
+ // It does not reuse the lead-gen save machinery (useSaveLead, admin_watchlist, /api/leads/save): MaxBLD is its own product (OD5).
+ import { useCallback, useRef, useState } from 'react';
+ import { useQuery, useQueryClient } from '@tanstack/react-query';
+@@ -28,7 +30,7 @@ import { logQueryInvalidate } from '@/lib/queryTelemetry';
+ import { useAuthStore } from '@/store/authStore';
+ import { ParcelLookupSchemaError, shouldRetryParcelLookup } from '@/hooks/useParcelLookup';
+ import { errorNotification, successNotification } from '@/lib/haptics';
+-import { TRACKED_QUERY_KEY, withFavourite, withoutLot, type TrackedList } from '@/lib/trackedLots';
++import { TRACKED_OPTION_ONE, TRACKED_QUERY_KEY, withFavourite, withoutLot, type TrackedList } from '@/lib/trackedLots';
+ import type { HeartState } from '@/components/surfaces/ReportBinding';
+ 
+ const NearbyCoaSchema = z
+@@ -49,7 +51,7 @@ export const TrackedLotSchema = z
+   })
+   .strict()
+   .refine((l) => l.maxBuild === null || l.optionId !== null, { message: 'maxBuild is null when optionId is null' })
+-  .refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite, { message: 'an option with no size is the favourite only' })
++  .refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite || l.optionId === TRACKED_OPTION_ONE, { message: 'an option with no size is the favourite or Option 1 only' })
+   .refine((l) => l.optionId !== null || l.optionUnits === null, { message: 'optionUnits is null when optionId is null' });
+ 
+ export const TrackedListSchema = z
+diff --git a/mobile/src/lib/trackedLots.ts b/mobile/src/lib/trackedLots.ts
+index 43d85336686aede7495c977e3c542ca598c05c6a..f2faa70bbe70ac2ac9414748201e671a8155634f 100644
+--- a/mobile/src/lib/trackedLots.ts
++++ b/mobile/src/lib/trackedLots.ts
+@@ -24,7 +24,9 @@ export type TrackedLot = {
+   parcelId: string;
+   /** The lot's stored address; null reads "Address not published" (RR-0542 item 2 b). */
+   address: string | null;
+-  /** The report option the size belongs to (o1, o2, o3): the largest shown option of the lot's current stored report (RR-0538, RR-0542, RR-0543). */
++  /** The report option the size belongs to (o1, o2, o3): the largest shown option of the lot's current stored report (RR-0538, RR-0542, RR-0543).
++   *  Dated 2026-12-09 (task-531 C1; RR-0967 "A lot with no favorite is option 1"; the sentence above is kept as history): the favourite when it can be
++   *  drawn, else Option 1 (TRACKED_OPTION_ONE); with no size it reads Not yet evaluated. */
+   optionId: string | null;
+   /** The stored unit count of that option (the houseplex only); fills {n} of its name. */
+   optionUnits: number | null;
+@@ -40,6 +42,10 @@ export type TrackedLot = {
+ 
+ export type TrackedList = { lots: TrackedLot[]; count: number; jurisdiction: string | null };
+ 
++/** task-531 (RR-0967): Option 1's page option id, the row's option when there is no favourite (the server's pageOptionIds()[0], pinned equal in
++ *  src/tests/parcels-tracked.infra.test.ts T1-O6). */
++export const TRACKED_OPTION_ONE = 'o1';
++
+ /** The query key of the list (Spec 99 §4 B1). The caller's own rows, so no parameter; the cache is cleared at sign-out. */
+ export const TRACKED_QUERY_KEY = ['parcel-tracked'] as const;
+ 
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-2.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..db80f20f302541625bf862642e5a0c60824e89d2
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-2.json
+@@ -0,0 +1,112 @@
++{
++ "$comment": "Pre-registration, task MF-51 (task-531, the Tracked Lots page drawn as Small Pages v8 option C draws it; lane mcphone531), prereg 2, round 265 (claimed in ~/Buildo-scratch/ids/round-265 by the lane by mkdir; round 264 is held by task-521, not on this tip), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-531 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-51-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine, catalogue or SQL schema path is touched (the row option pick in src/lib/parcels/tracked.ts reads stored records only; no new field), so every CoA total below is copied by script from prereg-MF-122-1.json (round 263, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05 (no maths in the UI: the option and size are served), FE-06 (Not yet evaluated, never 0), FE-18 (every displayed string from content), FE-31 (existing components and the content-and-binding pattern), FE-32 (the contract binding: the key set of the tracked contract is unchanged), FE-36 (the whole box is a route), FE-38 (no legacy size shown), FE-54 (every failure state visible). No FE id is taken (the next free id is unchanged). The surface moves the plan expects are in expected_other_moves.",
++ "schema": "coa-round-prereg-v1",
++ "round": 265,
++ "task": "MF-51",
++ "increment": "1",
++ "rules": [
++  "FE-05",
++  "FE-06",
++  "FE-18",
++  "FE-31",
++  "FE-32",
++  "FE-36",
++  "FE-38",
++  "FE-54"
++ ],
++ "rulings": [
++  "RR-0965 (MD, \"Let's just build the page in the small pages. We can correct it later - now nothing happens and nothing loads\"): this card",
++  "RR-0967 (MD, \"A lot with no favorite is option 1\"): the row option rule",
++  "RR-0973 (MD, \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\")",
++  "RR-0974 (MD, \"Option C ... Approved\"): the frame option C with its two spacing changes",
++  "RR-0964 (MD, \"All report tasks should be following the schema and the mock\"): nothing outside the frame and the schema",
++  "RR-0969 to RR-0971: the white Building Possibilities Report box with the Lot Intelligence mark, no View report",
++  "RR-0542 2a and 2b (MD:2796): Not yet evaluated and Address not published stand"
++ ],
++ "plan_ref": "backlog task-531 Implementation Plan (PLAN-531-v3, plan review round 1 folded F1 to F16); docs/reports/reviews/task-531/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "C1 (the server rule and both parsers): parcels-tracked.infra (describe O, T1-O1 to T1-O7, and the E, P, S, F, M re-pins), report-lot-size-rule.logic (:238), the phone useTrackedLots; user-tracked-lots.db (:161) red by reading, green at O2; red first by a refused commit and, for the phone, by a saved run",
++  "C2 (the row of option C): the phone trackedScreens.golden, trackedPage.behaviour, trackedLotRowLegacyHide.behaviour and the new trackedScreen.mount.behaviour; parcels-tracked.infra (:371 and the names lock); red first by saved phone runs and a refused commit"
++ ],
++ "expected_other_moves": [
++  "contract_parcels_tracked.descriptor.json and census/contracts.json: dated note (the favourite option size, else Option 1); the registry and review queue regenerated",
++  "mobile_tracked_lots content: -largest -max_coa -view_report, +option_one +report_lead +report_word; census/mobile-product.json dated note; the descriptor, the eight tracked *.mobile.json, the slice and goldens.json regenerated; 26 surfaces, 148 goldens and 683 strings unchanged",
++  "docs/reference/maxbld-report-field-inventory.md and .json regenerated (sha lines only)",
++  "Spec 100 section 4 and :118 dated notes; Spec 117 section 6.3 dated note"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line moves; floors-172.json unchanged",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; every by-law number on the page"
++}
+diff --git a/scripts/surfaces/_schema/census/contracts.json b/scripts/surfaces/_schema/census/contracts.json
+index fa41c125773e44c018e27f05e876ff1f0c4d1654..42d9c8c671b06d04f9aec67a56ec88314bb2b206 100644
+--- a/scripts/surfaces/_schema/census/contracts.json
++++ b/scripts/surfaces/_schema/census/contracts.json
+@@ -23406,9 +23406,9 @@
+     "kind": "CONTRACT",
+     "status": "exists",
+     "docs": {
+-      "purpose": "The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report (\"Max build\"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line.",
+-      "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads \"Not yet evaluated\". It still writes nothing and never meters. Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): each lot also carries the caller's favourite (`user_tracked_lots.favourite_scenario_key`, already read by the list SQL), sent as `favourite` when it is a page option id, else null. The row's option is that favourite while it is still drawn (with its stored size, or its id with no size when none is stored); a favourite on a later-hidden option falls back to the largest. The favourite is written by the PATCH (contract_parcels_tracked_favourite). It still writes nothing and never meters.",
+-      "under_126": "A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived \"new nearby ruling\" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a). Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): the whitelist gains `favourite` (optional in TrackedLotSchema); a row may carry an option id with no size only for the favourite."
++      "purpose": "The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report (\"Max build\"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line. Dated 2026-12-09 (task-531 C1, MF-51; RR-0967, MORNING-DECISIONS.md:5109, operator verbatim \"A lot with no favorite is option 1\"; prior text kept above): \"the largest option's size\" above is replaced: the size is the favourite option's when it can be drawn, else Option 1's.",
++      "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads \"Not yet evaluated\". It still writes nothing and never meters. Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): each lot also carries the caller's favourite (`user_tracked_lots.favourite_scenario_key`, already read by the list SQL), sent as `favourite` when it is a page option id, else null. The row's option is that favourite while it is still drawn (with its stored size, or its id with no size when none is stored); a favourite on a later-hidden option falls back to the largest. The favourite is written by the PATCH (contract_parcels_tracked_favourite). It still writes nothing and never meters. Dated 2026-12-09 (task-531 C1, MF-51; RR-0967, MORNING-DECISIONS.md:5109, operator verbatim \"A lot with no favorite is option 1\"; prior text kept above): the row's option is the favourite while it can be drawn (unchanged), else Option 1 (o1, the first option in report order), with Option 1's stored size when it is shown with a computed size the report formatter accepts, else o1 with no size, also when a larger option is shown; with no stored size read (the switch off, a miss, a stale or gated record, an uncounted lot, a read that throws) the row is the favourite when it is a page option without a unit count, else o1, both with no size. \"falls back to the largest\" above is replaced by \"falls back to Option 1\"; the largest pick is gone. It still writes nothing and never meters.",
++      "under_126": "A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived \"new nearby ruling\" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a). Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): the whitelist gains `favourite` (optional in TrackedLotSchema); a row may carry an option id with no size only for the favourite. Dated 2026-12-09 (task-531 C1, MF-51; RR-0967, MORNING-DECISIONS.md:5109, operator verbatim \"A lot with no favorite is option 1\"; prior text kept above): a row may carry an option id with no size only for the favourite or Option 1 (o1); the refine of TrackedLotSchema widens in the server copy and the phone copy in the same commit. The key set is unchanged (maxCoaBuild stays, always null)."
+     },
+     "evidence": {
+       "files": [
+@@ -23421,7 +23421,7 @@
+         "src/lib/api/with-api-envelope.ts:27-52"
+       ],
+       "tables": [
+-        "src/lib/parcels/tracked.ts:74-89 (TRACKED_LIST_SQL)",
++        "src/lib/parcels/tracked.ts:82-97 (TRACKED_LIST_SQL)",
+         "src/lib/report-projection/read-stored.ts:166-180 (readStoredRecord)",
+         "src/lib/entitlements/index.ts:622 (readCountedParcelRefs)",
+         "migrations/335_user_tracked_lots.sql",
+@@ -23432,14 +23432,14 @@
+         "in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:40 (FIRST await); null -> 401 at src/app/api/parcels/tracked/route.ts:41"
+       ],
+       "states": [
+-        "hit: src/lib/parcels/tracked.ts:146-162 (the caller's rows)",
++        "hit: src/lib/parcels/tracked.ts:211-237 (the caller's rows)",
+         "empty: a caller with no rows (count 0, lots [])",
+         "unauthorized: src/app/api/parcels/tracked/route.ts:41",
+         "rate_limited: src/app/api/parcels/tracked/route.ts:53",
+         "error: src/app/api/parcels/tracked/route.ts:84"
+       ],
+       "emits": [
+-        "src/app/api/parcels/tracked/route.ts — one logInfo per call (uid, verb, outcome, duration_ms); src/lib/parcels/tracked.ts:156 logError for one failing stored read; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
++        "src/app/api/parcels/tracked/route.ts — one logInfo per call (uid, verb, outcome, duration_ms); src/lib/parcels/tracked.ts:231 logError for one failing stored read; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
+       ]
+     },
+     "identity": {
+@@ -23474,7 +23474,7 @@
+       "answer": "app_outputs",
+       "why": "It reads the caller's own user_tracked_lots rows (server-written), parcels and coa_applications (pipeline-materialised), and per lot the stored report (parcels, bylaw_resolution_lot_stamps, parcel_maxbld_scenarios) through the shared stored read, plus the caller's entitlement row and report ledger for the current window. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is the record table parcel_report_records (src/lib/report-projection/read-stored.ts:166 readStoredRecord), not parcel_maxbld_scenarios.",
+       "evidence": [
+-        "src/lib/parcels/tracked.ts:74-89",
++        "src/lib/parcels/tracked.ts:82-97",
+         "src/lib/report-projection/read-stored.ts:60-73",
+         "src/lib/entitlements/index.ts:622",
+         "src/lib/report-projection/read-stored.ts:166 (readStoredRecord)"
+@@ -23513,7 +23513,7 @@
+           "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+           "evidence": [
+             "migrations/335_user_tracked_lots.sql",
+-            "src/lib/parcels/tracked.ts:55-70"
++            "src/lib/parcels/tracked.ts:82-97"
+           ]
+         },
+         {
+@@ -23531,7 +23531,7 @@
+           "chain_position": "sources[4]",
+           "owner_spec": "docs/specs/01-pipeline/55_source_parcels.md",
+           "evidence": [
+-            "src/lib/parcels/tracked.ts:55-70",
++            "src/lib/parcels/tracked.ts:82-97",
+             "src/lib/report-projection/read-stored.ts (the stored read's own parcels statement)"
+           ]
+         },
+@@ -23552,7 +23552,7 @@
+           "chain_position": "coa[1]",
+           "owner_spec": "docs/specs/01-pipeline/42_chain_coa.md",
+           "evidence": [
+-            "src/lib/parcels/tracked.ts:55-70 (the lateral join; the rule of fetchCoaProjects, src/lib/admin/parcel-lookup.ts)"
++            "src/lib/parcels/tracked.ts:82-97 (the lateral join; the rule of fetchCoaProjects, src/lib/admin/parcel-lookup.ts)"
+           ]
+         },
+         {
+@@ -23610,7 +23610,7 @@
+           "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+           "evidence": [
+             "src/lib/report-projection/read-stored.ts:42 (RECORD_SQL)",
+-            "src/lib/parcels/tracked.ts:153 (listTrackedLots)",
++            "src/lib/parcels/tracked.ts:211 (listTrackedLots)",
+             "migrations/337_parcel_report_records.sql"
+           ]
+         }
+@@ -23620,7 +23620,7 @@
+       "answer": "none",
+       "why": "It writes nothing: SELECTs only; the report meter is never called (parcel-tool-meter.logic.test.ts T13: only the lookup route imports openReport).",
+       "evidence": [
+-        "src/lib/parcels/tracked.ts:146-162"
++        "src/lib/parcels/tracked.ts:211-237"
+       ],
+       "contract_ref": [],
+       "tables": []
+@@ -23637,7 +23637,7 @@
+       "answer": "live",
+       "why": "The tracked rows and the nearby approval are read on each request; a size is the stored record only when it is current (a stale record is never served, doc-16).",
+       "evidence": [
+-        "src/lib/parcels/tracked.ts:146-162"
++        "src/lib/parcels/tracked.ts:211-237"
+       ],
+       "offline": "blocked"
+     },
+diff --git a/scripts/surfaces/_schema/census/mobile-product.json b/scripts/surfaces/_schema/census/mobile-product.json
+index c007033a6827f9486d00e88146205d838188ac5f..8d208e6f8d9cceede1d7c64d66cd276248ba6c45 100644
+--- a/scripts/surfaces/_schema/census/mobile-product.json
++++ b/scripts/surfaces/_schema/census/mobile-product.json
+@@ -9493,7 +9493,7 @@
+     "kind": "SURFACE",
+     "status": "generated",
+     "docs": {
+-      "purpose": "The Tracked Lots tab of the MaxBLD phone app (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)), drawn from frame 14 of small pages v8 Daylight. The top bar reads \"Tracked Lots\" with Manage (Done in Manage) while there are rows. The count line reads \"3 tracked lots · Toronto, ON\" (\"1 tracked lot · Toronto, ON\" for one). Each row is one button that opens the lot's report: the address as a heading (\"Address not published\" for a lot with none), \"Max build <size>\" (\"Max build Not yet evaluated\" when no current stored record gives one), \"Max CoA build Not yet evaluated\" (no source yet), \"Largest option: <name>\" with the approved report mock's names \"Detached House (Pitched Roof)\", \"Detached House (Flat Roof)\" and \"Houseplex (<n> Units)\" (absent when there is no size), the latest nearby CoA approval (\"<address> · <date>\" on a green-dot pill, \"None on record\" or \"Not checked for this lot\"), then the report mark and \"View report\" with a chevron. Manage hides \"View report\" and the chevron and shows Remove on each row; Remove deletes at once (no undo) and shows \"Removed <address>\" with Dismiss, or \"We couldn't remove <address>. Try again.\" on a failure. With no rows: \"Toronto, ON\", the lot drawing, \"No tracked lots yet\", the lead line and \"Search an address\". While the list loads, three grey row blocks; when it fails \"We couldn’t load your tracked lots.\" and Try again; with no network and no saved list \"You’re offline. Tracked Lots will load when you reconnect.\"",
++      "purpose": "The Tracked Lots tab of the MaxBLD phone app (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)), drawn from frame 14 of small pages v8 Daylight. The top bar reads \"Tracked Lots\" with Manage (Done in Manage) while there are rows. The count line reads \"3 tracked lots · Toronto, ON\" (\"1 tracked lot · Toronto, ON\" for one). Each row is one button that opens the lot's report: the address as a heading (\"Address not published\" for a lot with none), \"Max build <size>\" (\"Max build Not yet evaluated\" when no current stored record gives one), \"Max CoA build Not yet evaluated\" (no source yet), \"Largest option: <name>\" with the approved report mock's names \"Detached House (Pitched Roof)\", \"Detached House (Flat Roof)\" and \"Houseplex (<n> Units)\" (absent when there is no size), the latest nearby CoA approval (\"<address> · <date>\" on a green-dot pill, \"None on record\" or \"Not checked for this lot\"), then the report mark and \"View report\" with a chevron. Manage hides \"View report\" and the chevron and shows Remove on each row; Remove deletes at once (no undo) and shows \"Removed <address>\" with Dismiss, or \"We couldn't remove <address>. Try again.\" on a failure. With no rows: \"Toronto, ON\", the lot drawing, \"No tracked lots yet\", the lead line and \"Search an address\". While the list loads, three grey row blocks; when it fails \"We couldn’t load your tracked lots.\" and Try again; with no network and no saved list \"You’re offline. Tracked Lots will load when you reconnect.\" Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): the row is now one white box (frame option C of tracked-lots.html): the report line (the 14 px Lot Intelligence mark and \"The Building Possibilities Report™\", \"Report\" in amber), the address (the biggest text), the option line (\"Your favourite: <name>\", or \"Option 1 · <name>\" for a lot with no favourite or whose favourite cannot be drawn), \"Max build <size>\" or \"Max build Not yet evaluated\", then the latest nearby CoA approval with more space above it (the label on the first box only); the chevron at the right, level with the address. The rows reading \"Max CoA build\", \"Largest option\" and \"View report\" above are gone. Manage shows plain rows (no box, report line, mark or chevron) with Remove; the failure sentence is \"We couldn’t remove <address>. Try again.\".",
+       "data_story": "It reads one contract, GET /api/parcels/tracked (contract_parcels_tracked), through useTrackedLots under the query key ['parcel-tracked'], parsed by a strict schema: every size, date and address is a server display string, the option id picks a content name and the unit count fills it (FE-05). The list is stored results only (RR-0543): the server reads the lot's stored report and never computes on load. Remove calls DELETE /api/parcels/tracked (contract_parcels_tracked_remove) with the body { parcel_id }; a 200 takes the row out of the cache at once and the list refetches. It emits **no analytics event**.",
+       "under_126": "**CONVERTED (task-269)** — LIST, a props tree hand-built by TrackedBinding.tsx (the report and lot map precedent; no screens row in static-page.json) and drawn by the shared SurfaceRenderer.tsx; mounted by the thin host tracked.tsx. The hand-built TrackedLotRow.tsx and TrackedLotsHeader.tsx are deleted. A converted surface owns no component (C-4); the binding is owned by binding_mobile_list."
+     },
+@@ -9571,7 +9571,6 @@
+         "optionId",
+         "optionUnits",
+         "maxBuild",
+-        "maxCoaBuild",
+         "nearbyCoa",
+         "status",
+         "date",
+@@ -9649,7 +9648,7 @@
+       "breakpoints": "mobile_first",
+       "export": "none",
+       "list": {
+-        "item_archetype": "mobile/src/components/surfaces/TrackedBinding.tsx row() — the address heading, Max build, Max CoA build, the option line, the nearby approval, the report mark and View report, and a chevron; in Manage a plain row with Remove",
++        "item_archetype": "mobile/src/components/surfaces/TrackedBinding.tsx row() — the address heading, Max build, Max CoA build, the option line, the nearby approval, the report mark and View report, and a chevron; in Manage a plain row with Remove. Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): one white box: the report line (mark and title), the address heading, the option line, Max build, the nearby group, and a chevron level with the address; in Manage a plain row (address, option line, Max build, nearby, Remove).",
+         "pagination": "none",
+         "recycling": "none — a ScrollView; the tracked set is small and bounded by the user (panel-v2: ScrollView, no cap)"
+       }
+@@ -9661,7 +9660,7 @@
+         "severity": "FAIL",
+         "blocking": true,
+         "when": "pre",
+-        "why": "A size the list does not send reads \"Not yet evaluated\" in both size slots, never 0, a bare number or a dash (fe.38, fe.39, RR-0542 item 2 a); a size never shows without its option name (RR-0538 item 1). Locked by mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx and trackedScreens.golden.test.ts."
++        "why": "A size the list does not send reads \"Not yet evaluated\" in both size slots, never 0, a bare number or a dash (fe.38, fe.39, RR-0542 item 2 a); a size never shows without its option name (RR-0538 item 1). Locked by mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx and trackedScreens.golden.test.ts. Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): there is one size slot (Max build); \"in both size slots\" above no longer holds. An Option 1 row with no size reads \"Max build Not yet evaluated\" with its Option 1 line."
+       },
+       {
+         "id": "trackedlots_no_legacy_keys",
+@@ -9677,7 +9676,7 @@
+         "severity": "FAIL",
+         "blocking": true,
+         "when": "post",
+-        "why": "Remove is one DELETE at once with no undo (D-9 a): a 200 shows \"Removed <address>\"; a failure keeps the row and shows \"We couldn't remove <address>. Try again.\" (RR-0536). Locked by mobile/__tests__/trackedPage.behaviour.test.tsx."
++        "why": "Remove is one DELETE at once with no undo (D-9 a): a 200 shows \"Removed <address>\"; a failure keeps the row and shows \"We couldn't remove <address>. Try again.\" (RR-0536). Locked by mobile/__tests__/trackedPage.behaviour.test.tsx. Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): the failure sentence is \"We couldn’t remove <address>. Try again.\" with the curly apostrophe of frame state 6."
+       },
+       {
+         "id": "trackedlots_empty_state",
+@@ -9810,7 +9809,7 @@
+     ],
+     "limitations": [
+       {
+-        "what": "Max CoA build reads \"Not yet evaluated\" on every row: the report has no CoA size yet (L.5, task-258). The favourite line (MF-55) and the New mark (MF-59) are not drawn.",
++        "what": "Max CoA build reads \"Not yet evaluated\" on every row: the report has no CoA size yet (L.5, task-258). The favourite line (MF-55) and the New mark (MF-59) are not drawn. Dated 2026-12-09 (task-531 C2, MF-51; RR-0974, MORNING-DECISIONS.md:5156, operator verbatim \"Option C ... Approved\"; RR-0973 \"the address needs to be bigger than the title\" and \"eliminate the MAX COA Build row\"; RR-0967 \"A lot with no favorite is option 1\"; prior text kept above): no box draws a Max CoA build row; maxCoaBuild stays in the contract, always null, and this surface no longer reads it (dropped from inputs.field_whitelist). The favourite line is drawn (MF-106); the New mark (MF-59) is not.",
+         "measured": "src/app/api/parcels/tracked/types.ts — maxCoaBuild: z.null()",
+         "check_id": "trackedlots_empty_size_not_evaluated"
+       },
+diff --git a/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json b/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json
+index 44be352aa99d69117c26f60690ddfada16bdf613..273c87e67e6fde1ba1a5c89891ec10a858d35e46 100644
+--- a/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json
++++ b/scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json
+@@ -2,9 +2,9 @@
+   "kind": "CONTRACT",
+   "status": "exists",
+   "docs": {
+-    "purpose": "The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report (\"Max build\"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line.",
+-    "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads \"Not yet evaluated\". It still writes nothing and never meters. Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): each lot also carries the caller's favourite (`user_tracked_lots.favourite_scenario_key`, already read by the list SQL), sent as `favourite` when it is a page option id, else null. The row's option is that favourite while it is still drawn (with its stored size, or its id with no size when none is stored); a favourite on a later-hidden option falls back to the largest. The favourite is written by the PATCH (contract_parcels_tracked_favourite). It still writes nothing and never meters.",
+-    "under_126": "A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived \"new nearby ruling\" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a). Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): the whitelist gains `favourite` (optional in TrackedLotSchema); a row may carry an option id with no size only for the favourite."
++    "purpose": "The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report (\"Max build\"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line. Dated 2026-12-09 (task-531 C1, MF-51; RR-0967, MORNING-DECISIONS.md:5109, operator verbatim \"A lot with no favorite is option 1\"; prior text kept above): \"the largest option's size\" above is replaced: the size is the favourite option's when it can be drawn, else Option 1's.",
++    "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads \"Not yet evaluated\". It still writes nothing and never meters. Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): each lot also carries the caller's favourite (`user_tracked_lots.favourite_scenario_key`, already read by the list SQL), sent as `favourite` when it is a page option id, else null. The row's option is that favourite while it is still drawn (with its stored size, or its id with no size when none is stored); a favourite on a later-hidden option falls back to the largest. The favourite is written by the PATCH (contract_parcels_tracked_favourite). It still writes nothing and never meters. Dated 2026-12-09 (task-531 C1, MF-51; RR-0967, MORNING-DECISIONS.md:5109, operator verbatim \"A lot with no favorite is option 1\"; prior text kept above): the row's option is the favourite while it can be drawn (unchanged), else Option 1 (o1, the first option in report order), with Option 1's stored size when it is shown with a computed size the report formatter accepts, else o1 with no size, also when a larger option is shown; with no stored size read (the switch off, a miss, a stale or gated record, an uncounted lot, a read that throws) the row is the favourite when it is a page option without a unit count, else o1, both with no size. \"falls back to the largest\" above is replaced by \"falls back to Option 1\"; the largest pick is gone. It still writes nothing and never meters.",
++    "under_126": "A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived \"new nearby ruling\" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a). Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): the whitelist gains `favourite` (optional in TrackedLotSchema); a row may carry an option id with no size only for the favourite. Dated 2026-12-09 (task-531 C1, MF-51; RR-0967, MORNING-DECISIONS.md:5109, operator verbatim \"A lot with no favorite is option 1\"; prior text kept above): a row may carry an option id with no size only for the favourite or Option 1 (o1); the refine of TrackedLotSchema widens in the server copy and the phone copy in the same commit. The key set is unchanged (maxCoaBuild stays, always null)."
+   },
+   "evidence": {
+     "files": [
+@@ -17,7 +17,7 @@
+       "src/lib/api/with-api-envelope.ts:27-52"
+     ],
+     "tables": [
+-      "src/lib/parcels/tracked.ts:74-89 (TRACKED_LIST_SQL)",
++      "src/lib/parcels/tracked.ts:82-97 (TRACKED_LIST_SQL)",
+       "src/lib/report-projection/read-stored.ts:166-180 (readStoredRecord)",
+       "src/lib/entitlements/index.ts:622 (readCountedParcelRefs)",
+       "migrations/335_user_tracked_lots.sql",
+@@ -28,14 +28,14 @@
+       "in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:40 (FIRST await); null -> 401 at src/app/api/parcels/tracked/route.ts:41"
+     ],
+     "states": [
+-      "hit: src/lib/parcels/tracked.ts:146-162 (the caller's rows)",
++      "hit: src/lib/parcels/tracked.ts:211-237 (the caller's rows)",
+       "empty: a caller with no rows (count 0, lots [])",
+       "unauthorized: src/app/api/parcels/tracked/route.ts:41",
+       "rate_limited: src/app/api/parcels/tracked/route.ts:53",
+       "error: src/app/api/parcels/tracked/route.ts:84"
+     ],
+     "emits": [
+-      "src/app/api/parcels/tracked/route.ts — one logInfo per call (uid, verb, outcome, duration_ms); src/lib/parcels/tracked.ts:156 logError for one failing stored read; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
++      "src/app/api/parcels/tracked/route.ts — one logInfo per call (uid, verb, outcome, duration_ms); src/lib/parcels/tracked.ts:231 logError for one failing stored read; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
+     ]
+   },
+   "identity": {
+@@ -70,7 +70,7 @@
+     "answer": "app_outputs",
+     "why": "It reads the caller's own user_tracked_lots rows (server-written), parcels and coa_applications (pipeline-materialised), and per lot the stored report (parcels, bylaw_resolution_lot_stamps, parcel_maxbld_scenarios) through the shared stored read, plus the caller's entitlement row and report ledger for the current window. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is the record table parcel_report_records (src/lib/report-projection/read-stored.ts:166 readStoredRecord), not parcel_maxbld_scenarios.",
+     "evidence": [
+-      "src/lib/parcels/tracked.ts:74-89",
++      "src/lib/parcels/tracked.ts:82-97",
+       "src/lib/report-projection/read-stored.ts:60-73",
+       "src/lib/entitlements/index.ts:622",
+       "src/lib/report-projection/read-stored.ts:166 (readStoredRecord)"
+@@ -109,7 +109,7 @@
+         "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+         "evidence": [
+           "migrations/335_user_tracked_lots.sql",
+-          "src/lib/parcels/tracked.ts:55-70"
++          "src/lib/parcels/tracked.ts:82-97"
+         ]
+       },
+       {
+@@ -127,7 +127,7 @@
+         "chain_position": "sources[4]",
+         "owner_spec": "docs/specs/01-pipeline/55_source_parcels.md",
+         "evidence": [
+-          "src/lib/parcels/tracked.ts:55-70",
++          "src/lib/parcels/tracked.ts:82-97",
+           "src/lib/report-projection/read-stored.ts (the stored read's own parcels statement)"
+         ]
+       },
+@@ -148,7 +148,7 @@
+         "chain_position": "coa[1]",
+         "owner_spec": "docs/specs/01-pipeline/42_chain_coa.md",
+         "evidence": [
+-          "src/lib/parcels/tracked.ts:55-70 (the lateral join; the rule of fetchCoaProjects, src/lib/admin/parcel-lookup.ts)"
++          "src/lib/parcels/tracked.ts:82-97 (the lateral join; the rule of fetchCoaProjects, src/lib/admin/parcel-lookup.ts)"
+         ]
+       },
+       {
+@@ -206,7 +206,7 @@
+         "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+         "evidence": [
+           "src/lib/report-projection/read-stored.ts:42 (RECORD_SQL)",
+-          "src/lib/parcels/tracked.ts:153 (listTrackedLots)",
++          "src/lib/parcels/tracked.ts:211 (listTrackedLots)",
+           "migrations/337_parcel_report_records.sql"
+         ]
+       }
+@@ -216,7 +216,7 @@
+     "answer": "none",
+     "why": "It writes nothing: SELECTs only; the report meter is never called (parcel-tool-meter.logic.test.ts T13: only the lookup route imports openReport).",
+     "evidence": [
+-      "src/lib/parcels/tracked.ts:146-162"
++      "src/lib/parcels/tracked.ts:211-237"
+     ],
+     "contract_ref": [],
+     "tables": []
+@@ -233,7 +233,7 @@
+     "answer": "live",
+     "why": "The tracked rows and the nearby approval are read on each request; a size is the stored record only when it is current (a stale record is never served, doc-16).",
+     "evidence": [
+-      "src/lib/parcels/tracked.ts:146-162"
++      "src/lib/parcels/tracked.ts:211-237"
+     ],
+     "offline": "blocked"
+   },
+diff --git a/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json b/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json
+index a46a36d5d8df7a95ec0155a9c2259ee080e8f897..4e27e15c237fc853eb1461e76e6774dbb34182ca 100644
+--- a/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json
++++ b/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json
+@@ -5,12 +5,13 @@
+   "tracked.meta": "{n} tracked lots · {jurisdiction}",
+   "tracked.meta_one": "1 tracked lot · {jurisdiction}",
+   "tracked.meta_empty": "Toronto, ON",
++  "tracked.report_lead": "The Building Possibilities ",
++  "tracked.report_word": "Report™",
+   "tracked.address_not_published": "Address not published",
+-  "tracked.max_build": "Max build {v}",
+-  "tracked.max_coa": "Max CoA build {v}",
++  "tracked.max_build": "Max build ",
+   "tracked.not_evaluated": "Not yet evaluated",
+-  "tracked.largest": "Largest option: {v}",
+-  "tracked.favourite": "Your favourite: {v}",
++  "tracked.option_one": "Option 1 · ",
++  "tracked.favourite": "Your favourite: ",
+   "tracked.option_name_o1": "Detached House (Pitched Roof)",
+   "tracked.option_name_o2": "Detached House (Flat Roof)",
+   "tracked.option_name_o3": "Houseplex ({n} Units)",
+@@ -23,11 +24,10 @@
+   "tracked.nearby_found": "{address} · {date}",
+   "tracked.nearby_none": "None on record",
+   "tracked.nearby_not_checked": "Not checked for this lot",
+-  "tracked.view_report": "View report",
+   "tracked.remove": "Remove",
+   "tracked.remove_label": "Remove {address}",
+   "tracked.removed": "Removed {address}",
+-  "tracked.remove_failed": "We couldn't remove {address}. Try again.",
++  "tracked.remove_failed": "We couldn’t remove {address}. Try again.",
+   "tracked.dismiss": "Dismiss",
+   "tracked.empty_drawing": "Drawing of this lot and its block, built up as each check resolves",
+   "tracked.empty_title": "No tracked lots yet",
+
