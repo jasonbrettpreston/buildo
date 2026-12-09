@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:56314c5e67d67ff8843f4a78389c3c32e285bbe697a73d979ac8b02bb07ad40b part 1 of 1 chunk 3 of 4
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reports/golden/compute_maxbld_scenarios/post/standalone.json","docs/reports/golden/compute_maxbld_scenarios/recapture.json","docs/reports/panels/MB-42.json","docs/reports/panels/MF-129.json","docs/reports/storage-gates/MB-27L2-G-STOR.json","docs/reports/witness/compute_maxbld_scenarios/post/standalone.trace.json","docs/specs/00-architecture/114_rls_policy_catalog.md","migrations/342_parcel_owner_inputs.sql","scripts/analysis/bylaw-validation/coa-expected/expected-172.json","scripts/analysis/bylaw-validation/coa-expected/expected-4d.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MB-42-1.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-129-1.json","scripts/lib/compute/compute-maxbld-scenarios.js","scripts/lib/compute/maxbld/renovation.js","scripts/seeds/bylaw/building-types.json","scripts/seeds/bylaw/layer3-catalogue.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/census/jobs.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/estate_other/F93/jobs/job_offboarding_sweep_30day.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/lib/db/generated/relations.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:68332c6f65450345611001812230d444b195870449010f203d4152e2d9c85eae part 1 of 1 chunk 3 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reports/golden/compute_maxbld_scenarios/post/standalone.json","docs/reports/golden/compute_maxbld_scenarios/recapture.json","docs/reports/panels/MB-42.json","docs/reports/panels/MF-129.json","docs/reports/storage-gates/MB-27L2-G-STOR.json","docs/reports/witness/compute_maxbld_scenarios/post/standalone.trace.json","docs/specs/00-architecture/114_rls_policy_catalog.md","migrations/342_parcel_owner_inputs.sql","scripts/analysis/bylaw-validation/coa-expected/expected-172.json","scripts/analysis/bylaw-validation/coa-expected/expected-4d.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MB-42-1.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-129-1.json","scripts/lib/compute/compute-maxbld-scenarios.js","scripts/lib/compute/maxbld/renovation.js","scripts/seeds/bylaw/building-types.json","scripts/seeds/bylaw/layer3-catalogue.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/census/jobs.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/estate_other/F93/jobs/job_offboarding_sweep_30day.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/lib/db/generated/relations.ts","src/lib/db/generated/schema.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -1260,7 +1260,7 @@ index c85c7ba72ec6e66fe0876647a886a327fb47dfee..1a2fce687da5193d7562f8d191d2487a
        "scripts/surfaces/_schema/report-page.schema.json": "5505454beea950e9"
      }
 diff --git a/src/lib/db/generated/relations.ts b/src/lib/db/generated/relations.ts
-index 1f103e7e5834e36715695eeaa3d362732e12fe92..c41eee7b95db31f90954fc202657f1565d20e902 100644
+index 1f103e7e5834e36715695eeaa3d362732e12fe92..4518e22ca68f889249e15be54d921e79bb39aaf8 100644
 --- a/src/lib/db/generated/relations.ts
 +++ b/src/lib/db/generated/relations.ts
 @@ -1,5 +1,5 @@
@@ -1301,14 +1301,14 @@ index 1f103e7e5834e36715695eeaa3d362732e12fe92..c41eee7b95db31f90954fc202657f156
 +
 +// task-97 (MB-42, migration 342): hand-written in the introspect form (bd4cfbad8, b8ccecc2a); J6 (task-100) diffs it against npm run db:generate.
 +export const parcelOwnerInputsRelations = relations(parcelOwnerInputs, ({one}) => ({
-+	parcel: one(parcels, {
-+		fields: [parcelOwnerInputs.parcelId],
-+		references: [parcels.id]
-+	}),
 +	usersInAuth_enteredBy: one(usersInAuth, {
 +		fields: [parcelOwnerInputs.enteredBy],
 +		references: [usersInAuth.id],
 +		relationName: "parcelOwnerInputs_enteredBy_usersInAuth_id"
++	}),
++	parcel: one(parcels, {
++		fields: [parcelOwnerInputs.parcelId],
++		references: [parcels.id]
 +	}),
 +	usersInAuth_revertedBy: one(usersInAuth, {
 +		fields: [parcelOwnerInputs.revertedBy],
@@ -1316,4 +1316,59 @@ index 1f103e7e5834e36715695eeaa3d362732e12fe92..c41eee7b95db31f90954fc202657f156
 +		relationName: "parcelOwnerInputs_revertedBy_usersInAuth_id"
 +	}),
 +}));
+diff --git a/src/lib/db/generated/schema.ts b/src/lib/db/generated/schema.ts
+index 308c3da53700249d0b373c3fc718bc35c8de8697..b0b9e53cc274ec366c70778ba7e9fbbfc221dfca 100644
+--- a/src/lib/db/generated/schema.ts
++++ b/src/lib/db/generated/schema.ts
+@@ -1102,6 +1102,50 @@ export const mediaAssets = pgTable("media_assets", {
+ 	check("media_assets_rule_report_only", sql`(kind = 'report_image'::text) OR (rule IS NULL)`),
+ ]);
+ 
++// task-97 (MB-42, migration 342, PLAN-97-v4 section 5): hand-written in the introspect form of the 335 and 341 blocks (bd4cfbad8, b8ccecc2a); the lane runs no
++// database. J6 (task-100) runs npm run db:generate on the test stack and diffs this block (a mismatch is a fix commit on the lane before the close).
++export const parcelOwnerInputs = pgTable("parcel_owner_inputs", {
++	id: bigserial({ mode: "bigint" }).primaryKey().notNull(),
++	parcelId: integer("parcel_id").notNull(),
++	inputKey: text("input_key").notNull(),
++	valueNum: numeric("value_num", { precision: 12, scale:  2 }),
++	valueWord: text("value_word"),
++	source: text().default('user').notNull(),
++	enteredAt: timestamp("entered_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
++	enteredBy: uuid("entered_by"),
++	status: text().default('active').notNull(),
++	revertedAt: timestamp("reverted_at", { withTimezone: true, mode: 'string' }),
++	revertedBy: uuid("reverted_by"),
++}, (table) => [
++	index("idx_parcel_owner_inputs_entered_by").using("btree", table.enteredBy.asc().nullsLast().op("uuid_ops")).where(sql`(entered_by IS NOT NULL)`),
++	index("idx_parcel_owner_inputs_history").using("btree", table.parcelId.asc().nullsLast().op("timestamptz_ops"), table.inputKey.asc().nullsLast().op("text_ops"), table.enteredAt.desc().nullsFirst().op("text_ops")),
++	uniqueIndex("uq_parcel_owner_inputs_active").using("btree", table.parcelId.asc().nullsLast().op("int4_ops"), table.inputKey.asc().nullsLast().op("int4_ops")).where(sql`(status = 'active'::text)`),
++	foreignKey({
++			columns: [table.enteredBy],
++			foreignColumns: [users.id],
++			name: "parcel_owner_inputs_entered_by_fkey"
++		}).onDelete("set null"),
++	foreignKey({
++			columns: [table.parcelId],
++			foreignColumns: [parcels.id],
++			name: "parcel_owner_inputs_parcel_id_fkey"
++		}),
++	foreignKey({
++			columns: [table.revertedBy],
++			foreignColumns: [users.id],
++			name: "parcel_owner_inputs_reverted_by_fkey"
++		}).onDelete("set null"),
++	check("chk_parcel_owner_inputs_basement", sql`(input_key <> 'basement'::text) OR ((value_word IS NOT NULL) AND (value_word = ANY (ARRAY['none'::text, 'unfinished'::text, 'finished'::text])) AND (value_num IS NULL))`),
++	check("chk_parcel_owner_inputs_empty_lot", sql`(input_key <> 'empty_lot'::text) OR ((value_word IS NOT NULL) AND (value_word = ANY (ARRAY['yes'::text, 'no'::text])) AND (value_num IS NULL))`),
++	check("chk_parcel_owner_inputs_footprint_m2", sql`(input_key <> 'footprint_m2'::text) OR ((value_num IS NOT NULL) AND (value_num > (0)::numeric) AND (value_word IS NULL))`),
++	check("chk_parcel_owner_inputs_key", sql`input_key = ANY (ARRAY['footprint_m2'::text, 'storeys'::text, 'basement'::text, 'empty_lot'::text, 'lawfully_existing_status'::text])`),
++	check("chk_parcel_owner_inputs_lawfully_existing_status", sql`(input_key <> 'lawfully_existing_status'::text) OR ((value_word IS NOT NULL) AND (value_word = ANY (ARRAY['yes'::text, 'no'::text])) AND (value_num IS NULL))`),
++	check("chk_parcel_owner_inputs_reverted", sql`(status = 'reverted'::text) = (reverted_at IS NOT NULL)`),
++	check("chk_parcel_owner_inputs_source", sql`source = 'user'::text`),
++	check("chk_parcel_owner_inputs_status", sql`status = ANY (ARRAY['active'::text, 'reverted'::text])`),
++	check("chk_parcel_owner_inputs_storeys", sql`(input_key <> 'storeys'::text) OR ((value_num IS NOT NULL) AND (value_num > (0)::numeric) AND ((value_num * (2)::numeric) = trunc((value_num * (2)::numeric))) AND (value_word IS NULL))`),
++]);
++
+ export const parcelsCohortBak20261019T1212Z = pgTable("parcels_cohort_bak_20261019t1212z", {
+ 	id: integer().primaryKey().notNull(),
+ 	ravineDatasetVersionWhenEnriched: text("ravine_dataset_version_when_enriched"),
 

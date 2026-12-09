@@ -1,21 +1,17 @@
-◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
-Size bound: 170000 (RR-1021)
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T17:10:49.393Z file_sha256=d7be3ae881d94eda35ab11b6c4b2b5c0de1768343d0dcfdd373cd059f091a575 prompt_sha256=8d157af6846ea3e3054c46b490c24d737833d384c37e4df31af36408f29a5023
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+Size bound: 180000 (RR-1029)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T18:53:49.694Z file_sha256=d7be3ae881d94eda35ab11b6c4b2b5c0de1768343d0dcfdd373cd059f091a575 prompt_sha256=76d011586333b0f0b130ad31a1e1362e67112a8b138efe3c7b494a8a803abe3f
 🔍 Lens review of docs/reports/lanes/2026-12-09/mcengine97/in-out-code-review-p2.txt (model: deepseek-reasoner)
 
-[deepseek-review] deepseek-reasoner working… reasoning 12326 chars, answer 0 chars, 15s
-[deepseek-review] deepseek-reasoner working… reasoning 28881 chars, answer 0 chars, 30s
-[deepseek-review] deepseek-reasoner working… reasoning 44599 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 13124 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 26902 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 40778 chars, answer 0 chars, 45s
+DEFER severity=LOW — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json "Run 1 inserted 46,104 rows (the committed POST's run 1 inserted 7,684, the four keys a lot of MB-119)." — the 7,684 baseline rows are credited to MB-119, but the baseline text this diff removes attributes those four keys to task-130/MB-117 (7441fe00f, "folded before the base a8e422cdb and never captured until now"), so the provenance now reads as if MB-119 introduced them — restore the task-130/MB-117 attribution so the captured-first-time origin is not lost.
+
 VERDICT: PASS on code correctness
 
-Top 3 defects (if FAIL): none, the change is a JSON golden-report artifact with valid structure and internally consistent numbers
-
-Notes reviewed and rejected as non-defects (not findings, shown for the walking only):
-- The `diffs[]` array holds 10 distinct keys matching the `source` line's "10 differences, 10 keys" ("10 differences, 10 keys after every [n] is read as []"); no duplicate `"key"` value, so no JSON last-key-wins data loss.
-- Arithmetic is self-consistent everywhere: "24 new keys a lot on 1,921 lots ... 46,104 new rows" (24*1921=46,104), "rows=851003 lots=1921 per_lot=443" (443*1921=851,003), "804,899 to 851,003" delta = 46,104, and "804,899 + 46,104 = 851,003" for records_updated/records_new.
-- Hash chaining is coherent: old `content_hash` "to" `84f5df823e65c0eac0930e61d19d3f22` equals the new "from", and the old stamp fingerprint "to" `228fcf9d2344cf838c221a348bdf4f75` equals the new `pipeline_runs[].records_updated` "from".
-- Dropping the `stdout_lines[]` entry is correct given acceptance #9 "Migration 342 ... written and not applied", so the applied-migration count does not move and the removed audit/`scenarios_*` entries (MB-119 artifacts) legitimately vanish from this capture.
+The artifact is internally consistent: 851003 - 804899 = 46104 = 24 keys x 1921 lots = 15 + 9 rows, records_updated 804899 plus records_new 46104 = rows_emitted/rows_written 851003, and the 10 diff entries match the source line's "10 differences, 10 keys." The content_hash move (84f5df82... to a661c516...) is coherent with 46,104 added rows plus 804,899 restamped rows. I found no wrong branch/variable, no swallowed error, no unhandled path, no dead or duplicate entry within this file.
 
 ---
-⏱  48467ms (48.5s)
-📊 Tokens — total: 63410, input: 49654, output: 13756, reasoning: 13384
+⏱  55636ms (55.6s)
+📊 Tokens — total: 66069, input: 52025, output: 14044, reasoning: 13742

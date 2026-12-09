@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine97'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T18:38:00Z'
+updated_date: '2026-12-09T19:01:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -726,6 +726,10 @@ Dated note 2026-12-09 (lane mcengine97; route ruling Sonnet-Rule-C97, a reading,
 2026-12-09 J6 follow-up (lane mcengine97; route ruling Sonnet-Rule-J342B, ~/Buildo-scratch/lanes-20261209/plan100/route-j342b-schemacmp.txt): the 342 rehearsal (job MB42-342, task-100) passed every leg but the schema compare, DIFFERENT on the foreign-key order (schema.ts) and the relation order (relations.ts) of the hand-written parcelOwnerInputs blocks (evidence ~/Buildo-scratch/dbjobs/MB42-342/teststack/schema-block.cmp). Fix: the two blocks copied verbatim from the J6 introspect (~/Buildo-scratch/dbjobs/MB42-342/teststack/introspect/); schemacmp schema_block=equal relations_block=equal; typecheck clean. What follows: the re-pin at this commit, the third rehearsal, and the output review round re-made at HEAD (the fix touches non-test code).
 
 2026-12-09 station (lane mcengine97): STATION PASS on dfea56381 (the J6 schema fix; mcbylaws-gate, step-validate, spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0); STATION.pass in the lane folder now holds that pass file (it replaces the pass of d7f35db0f). The output review round is re-made at HEAD next (the fix touches non-test code; route ruling Sonnet-Rule-J342B).
+
+Dated note 2026-12-09 (M-246, prior text kept; task-97 · RR-1029, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5474). Operator, verbatim: "yes. Picture Tuner - From the Side - Changes (1) Opt 2, Opt 3a, Opt 4b - I don't think we should have the inset top floor because then then hieght of the main wall calculation is wrong.  For 2 story flat roofs non boday inset the top floor.  (2) Opt 7 - main house missing a pitched roof and the addition should match stories or change with it but with no roof to match the main image. (3) Renovation 4 - Exapnd Envelope should be all white becuase it is essentailly a new build. TASK 97 - this is turning into a mess - yes. Please get this right - follow the McLane rules - we delivered the tooling changes as well - we should be making these mistakes" Ruled (orchestrator record): task-97, the re-made output review round only (after the J6 schema fix dfea56381), the file docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json, bound 180000 (lens-input --max 180000; the review tool --max-chars 180000 --ruling RR-1029); RR-1021's 170000 was refused because context-r6.md grew (room 132826 < 138942). Round inputs (lane mcengine97): the whole-range diff (check-lane-close.mjs --review-diff task-97: 425,896 characters, 73 files) as four parts under the same names with context-r6.md and the five sections; 16 findings in FINDINGS.md, untriaged; grounder owed.
+
+2026-12-09 re-made round, part 4 (lane mcengine97; route ruling Sonnet-Rule-L97V): the first part 4 lens run gave no VERDICT line and the commit was refused (check-lane-close: out-code-review-p4.txt: no VERDICT line, a failed run is not a lens output). Part 4 was run twice: one re-run, same command, same input (in-out-code-review-p4.txt sha256 f8a51932574a), bound 180000 (RR-1029); the first run (six findings, sha256 3d9577efda94) is kept at ~/Buildo-scratch/lanes-20261209/mcengine97/s19/out-code-review-p4.run1-failed.txt and is not a lens output. The round's FINDINGS.md is rebuilt from the four valid outputs: 16 findings (MED 3, LOW 10, NIT 3).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
