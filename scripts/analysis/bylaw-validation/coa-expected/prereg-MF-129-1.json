@@ -1,0 +1,105 @@
+{
+ "$comment": "Pre-registration, task MF-129 (task-97, 6c.6 INC-6c owner inputs and one-lot re-evaluation, joined task-98; lane mcengine97), prereg 1, round 260 (claimed in ~/Buildo-scratch/ids/round-260 by the orchestrator 2026-12-08), committed in the MF-129 records commit (commit A) before any surface path of task-97 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-129-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No page part is bound or changed and no report field is added: the surface paths of the build commit move only as their writers rewrite them: report-v2.decl.json moves one line, the inputs sha (seed-report-v2.mjs reads the catalogue, whose one renovation expression changes), the report golden fingerprints and web_landing.sample.json re-read that sha (one line each, report-capture.ts and report-page-capture.ts), the offboarding sweep descriptor and its census row gain the parcel_owner_inputs row (the two auth.users keys of migration 342, the 305 and 335 form), and the 127 surface registry pair follows its generator. Every CoA total is copied by script from prereg-MF-122-1.json (round 263, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05, FE-06, FE-18, FE-24, FE-30 (as prereg-MF-123-1.json, the generated declaration moving with catalogue rows), FE-19 and FE-20 (the owner entries are shared, kept with provenance, one active entry per lot and key, history and revert; the store behind them is migration 342; the entry sheet and its route are task-138). No FE id is taken.",
+ "schema": "coa-round-prereg-v1",
+ "round": 260,
+ "task": "MF-129",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-18",
+  "FE-19",
+  "FE-20",
+  "FE-24",
+  "FE-30"
+ ],
+ "rulings": [
+  "RR-0744 (MD:3856, \"Proceed with the big board optimization recommendation ...\"): one larger card for Option 7 owner inputs; task-98 joined into task-97 (with RR-0544, MD:2808, larger cards)",
+  "RR-0944 (MD:4930, \"for renovations - we have back, back and up, expand envelope, gut job, basement reno and basement underpinning - (disregard new basement) - 6 cost to builds\"): the six area rows the cost lines of task-79 name are computed in the one-lot run",
+  "RR-0955 (MD:5025, \"The max build needs to calculate the renovation sq footage.. for each option\"): the engine half is this card; the page shows the rows when task-138 binds Option 7",
+  "RR-0934 (MD:4874): prices are computed at open (task-277) and not stored",
+  "RR-0968 (MD:5114, \"we do have the option of expanding the size first and then expand to another card - if expansion to a reasonable level fails then add the card as a lat resort\"): the review size rule of this card"
+ ],
+ "plan_ref": "backlog task-97 Implementation Plan (PLAN-97-v4, plan review round 1 grounder Sonnet-Rule-PG97: 66 confirmed, folds F1 to F37); docs/reports/reviews/task-97/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "expected_tests": [
+  "E (commit D, carries McFrontend-Task: MF-129): report-v2.decl.json moves by the inputs sha line only (seed-report-v2.mjs --write, then --check clean); catalogue-fields.json byte-equal (reno_fsi_room_m2 carries no expression there); report-schema.mjs --check clean, the schema md, json, types and sample unchanged; report-fields.mjs --check clean, the inventory pair unchanged; the report golden fingerprints and web_landing.sample.json re-captured by report-capture.ts and report-page-capture.ts, each moving by the decl-fingerprint line only against the lane merge base, --check clean (FE-24, FE-30)",
+  "the offboarding sweep descriptor scripts/surfaces/estate_other/F93/jobs/job_offboarding_sweep_30day.descriptor.json and its census row in scripts/surfaces/_schema/census/jobs.json gain one parcel_owner_inputs row each, equal to each other (the c2f4bc3fc and 4b1482035 form); generate-surface-registry.mjs --emit-descriptors, the plain run, then --check (Spec 137 7.4)"
+ ],
+ "expected_other_moves": [
+  "docs/reports/generated/127-surface-registry.md and 127-surface-review-queue.md follow their generator; no page part binds a new field; no value on any golden lot moves on any report target; new-row-zero-code (FE-24) stays green; the renovation rows reach the page only when task-138 binds Option 7"
+ ],
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure",
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
