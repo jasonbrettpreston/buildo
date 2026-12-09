@@ -1,10 +1,11 @@
 ---
 id: TASK-43
 title: 6.26 + ; the ST-4 text is A-ST4 (owner input stored on entry, stamped)
-status: LATER
+status: DONE
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-09T13:49:00Z'
 due_date: '2026-11-26'
 labels:
   - '6'
@@ -70,3 +71,9 @@ plan source tags: ROW:ST-order-6
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in b44c739d7 (task-90 ST.N1, A-ST4 dated note in Spec 78; worded again by bc48872bf), an ancestor of the board head. Landed line on the current tree: docs/specs/01-pipeline/78_optimal_lot_configuration.md:752 "McStorage strategy ST-4 (2026-11-12) · McBylaws queue · lane BL-STN1, task-90 (ST.N1)".
+<!-- SECTION:NOTES:END -->

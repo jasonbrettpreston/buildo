@@ -10,6 +10,7 @@ Increment 7: semi-detached (renovation only)
 ## Problems
 - Display-text registry empty, so the renderer throws (~/Buildo-scratch/plan-gen/out/finalplan.json:21159) "Display-text registry empty, so the renderer throws"
 - Cost lines exist for only 5 scenarios (~/Buildo-scratch/plan-gen/out/finalplan.json:21165) "Cost lines exist for only 5 scenarios"
+- Dated note 2026-12-09 (M-246, prior text kept; task-534 RECORDS.SWEEP, lane mcrecords534; this direct edit allowed by RR-1008, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones"; the problem lines above stay as written): "Cost lines exist for only 5 scenarios" is overtaken: task-79 added the 16 new cost lines (fold c9fbc07ea).
 
 ## Project objectives
 - Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"

@@ -12,6 +12,7 @@ Increment 8: sixplex (houseplex 5-6 units)
 - Display-text registry empty, so the renderer throws (~/Buildo-scratch/plan-gen/out/finalplan.json:22982) "Display-text registry empty, so the renderer throws"
 - CoA: no owner, no catalogue rows (~/Buildo-scratch/plan-gen/out/finalplan.json:22988) "CoA: no owner, no catalogue rows"
 - Cost lines exist for only 5 scenarios (~/Buildo-scratch/plan-gen/out/finalplan.json:22994) "Cost lines exist for only 5 scenarios"
+- Dated note 2026-12-09 (M-246, prior text kept; task-534 RECORDS.SWEEP, lane mcrecords534; this direct edit allowed by RR-1008, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones"; the problem lines above stay as written): "All-lot headline fill not built (MB-38)" is overtaken: the 2026-11-18 storage ruling computes a lot's numbers on its first open and stores them, with no all-lot fill (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:702-705; McStorage policy v2, backlog/docs/doc-16). "CoA: no owner, no catalogue rows" is overtaken: task-188 built the CoA catalogue rows (fold be89b3751). "Cost lines exist for only 5 scenarios" is overtaken: task-79 added the 16 new cost lines (fold c9fbc07ea).
 
 ## Project objectives
 - Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"

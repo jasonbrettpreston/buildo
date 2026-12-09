@@ -1,10 +1,11 @@
 ---
 id: TASK-54
 title: 6.37 Land dated exception for 14 by-law literals on MB-67
-status: WAITS
+status: DONE
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-09T13:49:00Z'
 due_date: '2026-11-26'
 labels:
   - '6'
@@ -69,3 +70,9 @@ plan source tags: RUL:12
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in a8ce7ad79 (push 6 records commit, R-LA dated note covering items 6.21 and 6.37), an ancestor of the board head. Landed line on the current tree: docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:1055 "Part B moves the 14 split.js literals into the building-types".
+<!-- SECTION:NOTES:END -->

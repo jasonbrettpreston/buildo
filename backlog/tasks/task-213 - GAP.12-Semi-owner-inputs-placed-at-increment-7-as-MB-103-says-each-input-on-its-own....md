@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-06T19:05:00Z'
+updated_date: '2026-12-09T13:51:00Z'
 due_date: '2026-11-26'
 labels:
   - '7'
@@ -69,3 +69,9 @@ who (plan text): lane (owner-entry schema; DB job rehearsed, operator GO)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; a plan finding from PLAN-97-v4 on the task-97 card, not a ruling; prior text kept): the task-97 plan leaves the semi keys to this card. PLAN-97-v4 section 2: "The semi keys (wall distance, semi/detached answer) are not admitted. They are task-213's, at increment 7, with its own migration (§11)." Section 11: "the semi wall distance and the semi/detached answer (INC-7 B1 and B2): task-213 at increment 7, by its own migration, with its TypeScript key map in the same commit (MB-42 note :768);" The same plan keeps only the semi-only disclosures of the nine half_lot examples for this card. Nothing of this card is built by task-97.
+<!-- SECTION:NOTES:END -->

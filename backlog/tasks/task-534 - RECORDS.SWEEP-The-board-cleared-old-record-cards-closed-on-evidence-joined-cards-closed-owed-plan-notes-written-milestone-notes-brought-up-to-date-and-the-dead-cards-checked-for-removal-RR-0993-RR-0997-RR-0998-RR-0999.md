@@ -4,16 +4,20 @@ title: >-
   RECORDS.SWEEP The board cleared: old record cards closed on evidence, joined
   cards closed, owed plan notes written, milestone notes brought up to date, and
   the dead cards checked for removal (RR-0993, RR-0997, RR-0998, RR-0999)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcrecords534'
 created_date: '2026-12-09T13:36:00Z'
-updated_date: '2026-12-09T13:43:00Z'
+updated_date: '2026-12-09T15:08:00Z'
 labels:
   - LANE-RECORDS
 dependencies: []
 references:
   - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - docs/reports/lanes/2026-12-09/mcrecords534/REPORT.md
+  - docs/reports/lanes/2026-12-09/mcrecords534/GROUNDER.md
+  - docs/reports/lanes/2026-12-09/mcrecords534/TRIAGE.md
+  - docs/reports/lanes/2026-12-09/mcrecords534/DEAD-CHECK.md
 priority: high
 type: record
 ordinal: 4005
@@ -45,25 +49,25 @@ Files: backlog/tasks/task-33 - 6.16-UNCHANGED-while-D7-runs-caveat-lots-07bc0ba7
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each S1 card has its listed outcome: a DONE move carries its landing commit sha and the landed line; an owed note quotes the ruling verbatim with prior text kept; a card whose evidence does not match stays open and is listed
-- [ ] #2 task-98 is DROPPED quoting RR-0998 verbatim with the line merged-into: task-97; task-504 carries its note; task-208 is unchanged
-- [ ] #3 The S3 notes are written as plain findings; the cards of tasks 97, 531, 132, 485, 496, 520, 532, 277, 100 and 163 are unchanged by one byte
-- [ ] #4 Each milestone note keeps prior text and sits under Description or Problems; no objectives section changes
-- [ ] #5 DEAD-CHECK.md lists every dead card, removable or held with its reason, and the counts per milestone
-- [ ] #6 No queue file, spec, code or migration changes; every commit that stages other cards names each in a Task: line
-- [ ] #7 The compliance output and a separate GROUNDER.md are committed and the close check passes
+- [x] #1 Each S1 card has its listed outcome: a DONE move carries its landing commit sha and the landed line; an owed note quotes the ruling verbatim with prior text kept; a card whose evidence does not match stays open and is listed
+- [x] #2 task-98 is DROPPED quoting RR-0998 verbatim with the line merged-into: task-97; task-504 carries its note; task-208 is unchanged
+- [x] #3 The S3 notes are written as plain findings; the cards of tasks 97, 531, 132, 485, 496, 520, 532, 277, 100 and 163 are unchanged by one byte
+- [x] #4 Each milestone note keeps prior text and sits under Description or Problems; no objectives section changes
+- [x] #5 DEAD-CHECK.md lists every dead card, removable or held with its reason, and the counts per milestone
+- [x] #6 No queue file, spec, code or migration changes; every commit that stages other cards names each in a Task: line
+- [x] #7 The compliance output and a separate GROUNDER.md are committed and the close check passes
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
 - [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
 - [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
@@ -72,4 +76,23 @@ Files: backlog/tasks/task-33 - 6.16-UNCHANGED-while-D7-runs-caveat-lots-07bc0ba7
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-09 taken on the board at lane launch (lane mcrecords534, worktree /Users/brettpreston_macmini/Buildo-wt-mcrecords534, branch wf2/mcrecords534), RR-0240
+
+Dated note 2026-12-09 (lane mcrecords534; ruling RR-1000, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5303, operator, verbatim: "1. y 2.y 3 y 4 y", answering "1. Close task-208 as dropped? It was joined into task-79 (RR-0942)."; sent to the lane as text by the orchestrator; prior text kept): item 1 replaces the Description line "task-208: not changed; it waits for the operator's word." task-208 is now in scope: it is set DROPPED with a dated note quoting RR-1000 item 1 verbatim and naming the join into task-79. Items 2 to 4 of RR-1000 are not this card's (the ten push-6 cards, task-277, the Option 5 and Option 7 cards stay untouched).
+
+Dated note 2026-12-09 (lane mcrecords534; orchestrator text sent to the lane; prior text kept): (1) S3's task-138 note is withdrawn: task-138 is an Option 7 card that RR-1000 item 4 merges with tasks 137 and 139 (MORNING-DECISIONS.md:5305, operator, verbatim: "1. y 2.y 3 y 4 y"), so it is left untouched and its note goes to the Option 7 planner as text from the orchestrator. (2) S4 and the task-115 note are written directly in the milestone files, allowed by RR-1008 (MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones") under the conditions of grounder Sonnet-Rule-MS1209 (~/Buildo-scratch/lanes-20261209/mcrecords534/route-ms1209.txt.last): one dated note per file, under Description or Problems only, prior text kept, no new heading, front matter and objectives sections untouched, in a work commit.
+
+Dated note 2026-12-09 (lane mcrecords534): output review round 1 made on context-r2.md: one compliance lens output for plan-protocol (out-compliance-plan-protocol.txt, one part, 7 findings: 2 HIGH, 2 MED, 1 DEFER MED, 2 DEFER LOW), listed in FINDINGS.md in docs/reports/lanes/2026-12-09/mcrecords534/; findings untriaged and not folded; grounder owed (a separate grounder launched by the orchestrator). Status stays RUNNING.
+
+Dated note 2026-12-09 (lane mcrecords534; outcome of finding out-compliance-plan-protocol#4, CONFIRMED MED by the separate grounder Sonnet-Rule-O534; prior text kept): the milestone notes of 084b52a59 carry more than the S4 text names. The orchestrator's resume message asked for this morning's rulings to be carried in the milestone notes; that was not in the card's S4 text, and the orchestrator's message is not a ruling. The extra rulings carried, by id and milestone: RR-1001 item 1 (m-3, the 12 cards named as a proposal), RR-1001 item 2 (m-6), RR-1001 item 4 (m-7 and m-8), RR-1001 item 5 (m-3 and m-13), RR-1005, RR-1006 and RR-1007 (m-3). The operator's word that allowed the milestone updates is RR-1008 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350), verbatim: "yes. the planner can update the milestones". The orchestrator confirms it asked for this and reported it to the operator on 2026-12-09. If the operator declines, only the sentences that are not about overtaken problem lines are removed, in a follow-up under RR-1008. The notes are not stripped now.
+
+2026-12-09 dated note (lane mcrecords534, the close): the separate grounder Sonnet-Rule-O534 ruled output review round 1 (7 ids): 1 CONFIRMED (out-compliance-plan-protocol#4, MED, fixed in 51f627c7a, the dated note above on the extra rulings in the milestone notes), 6 REJECTED, 0 CONFLICT; nothing CRITICAL, HIGH or MED is open, so no round 2. GROUNDER.md is its file placed byte for byte by the save tool (committed 94b287857). Acceptance #2 is ticked with task-208 DROPPED under RR-1000 item 1, as the dated line of 644eb960f records. Definition of Done ticked: 1, 3, 5, 7, 8; open: 2 and 4 (records only, no test owed), 6 (the queue row is the orchestrator's), 9, 10. The orchestrator ruled no station run for this record card; the close check run dry at 94b287857 passed and demanded none. Not folded.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed on wf2/mcrecords534 (records only): 644eb960f launch context, the RR-1000 line, task-36 DONE; 3facda6eb S1, twenty record cards DONE on their landing commits; 13b5921e2 S2, task-98 and task-208 DROPPED, the task-504 note; c12cdecf3 S3, notes on task-213 and task-79 (task-138 withdrawn); a99b5f721 S5, DEAD-CHECK.md; 084b52a59 S4, one dated note on eleven milestone pages under RR-1008 and task-115 DONE; 65cb2922b review round 1 records; 51f627c7a the #4 fix; 94b287857 the grounder file and TRIAGE.md. Left open for the operator (REPORT.md): tasks 35, 104, 42, 39, 57 (evidence in part or owed), 117 and 119 (owed in a spec or queue file), the drop list 58, 83, 116, 118, 120, 157, 168.
+
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-09/mcrecords534/GROUNDER.md; triage docs/reports/lanes/2026-12-09/mcrecords534/TRIAGE.md
+out-compliance-plan-protocol#4 MED fixed 51f627c
+<!-- SECTION:FINAL_SUMMARY:END -->

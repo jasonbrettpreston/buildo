@@ -1,0 +1,3 @@
+# TRIAGE r1 (output review, compliance lens on plan-protocol, out-compliance-plan-protocol.txt; grounder Sonnet-Rule-O534)
+Round 1 resolves CRITICAL, HIGH and MED; LOW and NIT are recorded, not fixed (Spec 08 dated note 2026-11-22, RR-0385). The grounder rejected #1, #2, #3, #5, #6 and #7 and confirmed #4 (MED), whose fix is the dated note on the task-534 card in 51f627c7a, as the grounder ruled it (the milestone notes are not stripped).
+out-compliance-plan-protocol#4 fixed:51f627c7a backlog/tasks/task-534 - RECORDS.SWEEP-The-board-cleared-old-record-cards-closed-on-evidence-joined-cards-closed-owed-plan-notes-written-milestone-notes-brought-up-to-date-and-the-dead-cards-checked-for-removal-RR-0993-RR-0997-RR-0998-RR-0999.md

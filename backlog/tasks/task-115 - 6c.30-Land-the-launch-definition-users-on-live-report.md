@@ -1,10 +1,11 @@
 ---
 id: TASK-115
 title: 6c.30 Land the launch definition (users on live report)
-status: LATER
+status: DONE
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-09T14:20:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -69,3 +70,9 @@ plan source tags: RUL:15
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; prior text kept): DONE. The launch definition is written in this commit as a dated note under "## Description" of the launch-gate milestone file (backlog/milestones/m-13 - launch-gate-[l].md), quoting the operator verbatim from ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:567: "1. launch is users on live reprot ."; the direct edit of the milestone file is allowed by RR-1008 (MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones").
+<!-- SECTION:NOTES:END -->
