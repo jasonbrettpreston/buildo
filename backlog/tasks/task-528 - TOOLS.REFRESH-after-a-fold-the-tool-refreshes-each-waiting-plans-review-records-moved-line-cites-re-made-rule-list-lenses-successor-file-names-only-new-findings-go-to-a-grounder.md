@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools528'
 created_date: '2026-12-08T17:49:00Z'
-updated_date: '2026-12-09T00:59:00Z'
+updated_date: '2026-12-09T01:41:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -513,4 +513,6 @@ Dated note 2026-12-08 (orchestrator, not a ruling; planner hand-back ~/Buildo-sc
 2026-12-08 lane mctools528 commit 2 (B): rule-lists.mjs exports RECORD_RE, latestRecord and nextRecord after stationLockError; the close (check-lane-close.mjs:744, :747), the gate (:831, :838, :865), --outcomes (:1228, :1266), laneStage (backlog-fold.mjs:88), plan-prep --new-round (:820, :834), post (:853), commit (:932), save-report and the grounder brief (backlog-brief.mjs:257, :275, :276) read through them, every edit in place. save-report saves GROUNDER-<n>.md, GROUNDER-PLAN-<n>.md and FOLD-CHECK-<n>.md only after the base and under the next number, keeps the base's Lane header, refuses a changed verdict word on an unchanged lens output or seat report, prints the ids whose cite moved, and names the next name on an existing name or a lost race (pid temp name). Spec 137 :212 gains the successor sentence. Tests CL-S1 to CL-S5, PG-S1, SV11 to SV15 (task-528), BN-S1, NR-S, NR-S2, RM5, BR-S1, BR-S2, FQ-ST.
 
 2026-12-08 lane mctools528 commit 3 (A mechanical and D4): plan-prep refresh (a phase of planPrep, its body refreshPhase after the name rule block of rule-lists.mjs) re-points a ruled plan's cites by the one rule repointCites/proveMove (the quote on the from-line at the ground commit, the -U0 diff maps the line outside any changed hunk, the quote on that line and no other, the boilerplate rule) into its own record REFRESH-PLAN-<n>.md, commits it through the real hooks and runs the launch dry run; the gate (check-lane-close.mjs refreshMoves, grounderErrors moved) re-proves every move by its own git reads. foldLockState and liveFoldError (rule-lists.mjs) are the one lock rule: takeLock reads it, and plan-prep (every phase, dry runs excepted) and save-report refuse during a live fold. Tests RP1, RP2, RP-real (check-lane-close), RF1 to RF7, RF9 to RF14 and RF8 (backlog-lane); red evidence red-3.out in the lane folder.
+
+2026-12-08 lane mctools528 commit 4 (A lens): plan-prep refresh --remake re-makes only the rule list lenses whose text changed (changedLists, the gate's own whitespace-free test, one exported copy that refresh and --remake read), with the lens-input and review argv of plan-prep review (reviewTools and reviewCalls at module level; :772-:775 and :779 edited in place, no line moves) on the newest committed context-rN.md, under .remake-<pid>- temp names in the folder; renamed in only after every call, the REVIEW header and VERDICT check and lensCountErrors pass, in a fixed order with the old files set aside; a failed call or rename leaves the folder byte-identical (renamed back), or names the mixed files when the rollback fails; exit 3. A joined-form review is refused naming --new-round. Tests RM1 to RM4, RM6 (real history, read only), RM7; red evidence red-4.out in the lane folder.
 <!-- SECTION:NOTES:END -->

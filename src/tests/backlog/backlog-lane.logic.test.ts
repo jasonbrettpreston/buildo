@@ -2076,3 +2076,127 @@ describe('task-528 D4: plan-prep and save-report refuse during a live fold (RF8)
     expect(r.status, r.stdout + r.stderr).toBe(0);
   });
 });
+
+// task-528 A, commit 4 (PLAN-528-v3 section 3.3): plan-prep refresh --remake re-makes only the rule list lenses whose text changed, all or nothing
+describe('task-528 A: plan-prep refresh --remake', () => {
+  const PP = 'docs/specs/00-architecture/plan-protocol.md';
+  const INC = 'backlog/docs/increments/doc-1 - Increment-F-requirements.md';
+  // a review stub whose output passes the launch gate: the REVIEW header carries the input's sha256 and the prompt hash the gate recomputes (lensPromptHash on the template, the input and the context sections)
+  const GOOD = (() => {
+    const p = path.join(tmp('stub-good'), 'review-good.mjs');
+    fs.writeFileSync(p, `import fs from 'node:fs'; import crypto from 'node:crypto'; import path from 'node:path'; import { createRequire } from 'node:module';
+const ROOT = ${JSON.stringify(ROOT)};
+const rl = await import('file://' + ROOT + '/scripts/analysis/rule-lists.mjs');
+const rt = createRequire(ROOT + '/x.js')(ROOT + '/scripts/lib/review-template.js');
+const a = process.argv; const file = a[3]; const tpl = a[a.indexOf('--template') + 1]; const ctx = a[a.indexOf('--context') + 1];
+if (process.env.STUB_LOG) fs.appendFileSync(process.env.STUB_LOG, path.basename(file) + '\\n');
+if (process.env.STUB_FAIL && path.basename(file).includes(process.env.STUB_FAIL)) { console.error('stub: failing on ' + file); process.exit(1); }
+const inputText = fs.readFileSync(file, 'utf8');
+const context = rt.extractSections(fs.readFileSync(ctx, 'utf8'), rt.CONTEXT_SECTIONS);
+console.log('REVIEW template=' + path.basename(tpl) + ' model=stub at=2026-12-08T00:00:00.000Z file_sha256=' + crypto.createHash('sha256').update(inputText).digest('hex') + ' prompt_sha256=' + rl.lensPromptHash({ templateText: fs.readFileSync(tpl, 'utf8'), inputText, context }));
+console.log('MET - c - d - e');
+console.log('VERDICT: PASS on stub');
+`);
+    return p;
+  })();
+  const remake = (f: Fx, extra: string[] = [], env: Record<string, string> = {}) => prep(f, 'refresh', ['--remake', '--review-bin', GOOD, ...extra], env);
+  const snap = (f: Fx) => Object.fromEntries(fs.readdirSync(dirOf(f)).sort().map((n) => { const p = path.join(dirOf(f), n); return [n, fs.statSync(p).isFile() ? crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex') : 'dir']; }));
+  const foldLists = (f: Fx, files: string[]) => { for (const x of files) fs.appendFileSync(path.join(f.board, x), '\nA new rule the fold added to this list.\n'); git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'a fold that changes rule lists'); };
+  const LENS = (id: string) => new RegExp(`^(in-)?plan-compliance-${id}(-p\\d+)?\\.txt$`);
+  const temps = (f: Fx) => fs.readdirSync(dirOf(f)).filter((n) => n.startsWith('.remake-'));
+
+  it('RM1: --remake re-makes only the changed list\'s files and names the owed GROUNDER-PLAN-2.md; with a good -2 saved through save-report and committed, the gate passes', () => {
+    const f = prepFixture({ evidence: true });
+    foldLists(f, [PP]);
+    const before = snap(f);
+    const log = path.join(f.base, 'good.log'); fs.writeFileSync(log, '');
+    const r = remake(f, [], { STUB_LOG: log });
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    const calls = fs.readFileSync(log, 'utf8').split('\n').filter(Boolean);
+    expect(calls.length).toBeGreaterThan(0);
+    for (const c of calls) expect(c).toMatch(/plan-compliance-plan-protocol(-p\d+)?\.txt$/);
+    const after = snap(f);
+    const changedNames = Object.keys(after).filter((n) => after[n] !== before[n]);
+    expect(changedNames.length).toBeGreaterThan(0);
+    for (const n of changedNames) expect(n).toMatch(LENS('plan-protocol'));
+    expect(Object.keys(after).sort()).toEqual(Object.keys(before).sort());
+    expect(temps(f)).toEqual([]);
+    expect(r.stdout).toMatch(/plan-prep refresh --remake: re-made plan-compliance-plan-protocol/);
+    expect(r.stderr).toMatch(/one separate grounder rules every finding of the re-made lens .*GROUNDER-PLAN-2\.md through save-report/);
+    // the orchestrator commits the re-made files, the grounder saves GROUNDER-PLAN-2.md (the Ruled lines of the re-made outputs), and the launch gate passes
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 're-made lens');
+    let g = fs.readFileSync(path.join(dirOf(f), 'GROUNDER-PLAN.md'), 'utf8');
+    for (const n of changedNames.filter((x) => x.startsWith('plan-'))) {
+      const t = fs.readFileSync(path.join(dirOf(f), n), 'utf8');
+      g = g.replace(new RegExp(`^Ruled: ${n.replace(/[.]/g, '\\.')} sha256:[0-9a-f]{12} findings:\\d+$`, 'm'), `Ruled: ${n} sha256:${crypto.createHash('sha256').update(t).digest('hex').slice(0, 12)} findings:0`);
+    }
+    const s = run('node', [RL, 'save-report', '--task', f.task, '--name', 'GROUNDER-PLAN-2.md', '--root', f.board], { input: g, env: { ...ID, HOME: homeDir() } });
+    expect(s.status, s.stdout + s.stderr).toBe(0);
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'the grounder ruling of the re-made lens');
+    const ok = prep(f, 'refresh');
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    expect(ok.stdout).toMatch(/nothing to refresh/);
+    expect(ok.stdout).toMatch(/plan gate ok/);
+  });
+  it('RM2: no changed list: "nothing to re-make", no review call, nothing written', () => {
+    const f = prepFixture({ evidence: true });
+    const before = snap(f);
+    const log = path.join(f.base, 'good.log'); fs.writeFileSync(log, '');
+    const r = remake(f, [], { STUB_LOG: log });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/plan-prep refresh --remake: nothing to re-make/);
+    expect(fs.readFileSync(log, 'utf8')).toBe('');
+    expect(snap(f)).toEqual(before);
+    expect(status(f)).toBe('');
+  });
+  it('RM3: a joined-form plan review is refused for --remake, naming --new-round; nothing written', () => {
+    const f = prepFixture({ evidence: true });
+    fs.writeFileSync(path.join(dirOf(f), 'in-plan-compliance-rules.txt'), 'a joined-form input\n');
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'a joined-form input');
+    foldLists(f, [PP]);
+    const before = snap(f);
+    refusal(remake(f), /--remake: the plan review of task-\d+ is in the joined form \(in-plan-compliance-rules\*\).*--new-round/);
+    expect(snap(f)).toEqual(before);
+  });
+  it('RM4: the second of two review calls fails: the folder is byte-identical, the refusal says so, exit 3', () => {
+    const f = prepFixture({ evidence: true });
+    expect(names(f, LENS('inc-F')).length).toBeGreaterThan(0);
+    foldLists(f, [PP, INC]);
+    const before = snap(f);
+    const r = remake(f, [], { STUB_FAIL: 'inc-F' });
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/--remake: 1 review call\(s\) failed: \S+inc-F\S* \(exit 1: stub: failing on/);
+    expect(r.stderr).toMatch(/the folder is unchanged/);
+    expect(snap(f)).toEqual(before);
+    expect(temps(f)).toEqual([]);
+  });
+  it('RM7: a rename fails (a directory at an output name): the files already moved are renamed back, exit 3', () => {
+    const f = prepFixture({ evidence: true });
+    foldLists(f, [PP]);
+    const out0 = names(f, LENS('plan-protocol')).filter((n) => n.startsWith('plan-'))[0]!;
+    fs.rmSync(path.join(dirOf(f), out0)); fs.mkdirSync(path.join(dirOf(f), out0)); fs.writeFileSync(path.join(dirOf(f), out0, 'x'), 'x\n');
+    const before = snap(f);
+    const r = remake(f);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(new RegExp(`--remake: renaming the re-made files in failed at ${out0.replace(/[.]/g, '\\.')} \\(E[A-Z]+`));
+    expect(r.stderr).toMatch(/every file already moved was renamed back; the folder is unchanged/);
+    expect(snap(f)).toEqual(before);
+    expect(temps(f)).toEqual([]);
+  });
+  const REAL = '430df22e1';
+  const hasReal = run('git', ['cat-file', '-e', `${REAL}^{commit}`], { cwd: ROOT }).status === 0;
+  it.skipIf(!hasReal)('RM6: read-only real history: the surface-136 list at 430df22e1 differs from task-485\'s committed input; at the commit that added that input it does not', async () => {
+    const rl = await import(RL) as { changedLists: (a: { lists: { id: string; file: string }[]; names: string[]; readIn: (n: string) => string | null; root: string }) => { lens: string; why: string }[] };
+    const at = (ref: string, p: string) => { const x = run('git', ['show', `${ref}:${p}`], { cwd: ROOT }); return x.status === 0 ? x.stdout : null; };
+    const ev = 'docs/reports/reviews/task-485';
+    const names485 = run('git', ['ls-tree', '--name-only', REAL, `${ev}/`], { cwd: ROOT }).stdout.split('\n').filter(Boolean).map((x) => path.posix.basename(x));
+    const table = JSON.parse(at(REAL, 'scripts/analysis/rule-lists.json') as string) as { lists: Record<string, { file: string }> };
+    const l = { id: 'surface-136', ...table.lists['surface-136']! };
+    const rootAt = (ref: string) => { const d = tmp('rm6'); fs.mkdirSync(path.dirname(path.join(d, l.file)), { recursive: true }); fs.writeFileSync(path.join(d, l.file), at(ref, l.file) as string); return d; };
+    const readIn = (n: string) => at(REAL, `${ev}/${n}`);
+    expect(rl.changedLists({ lists: [l], names: names485, readIn, root: rootAt(REAL) })).toEqual([{ lens: 'plan-compliance-surface-136', why: 'the rule list text changed' }]);
+    const added = run('git', ['log', '--diff-filter=A', '--format=%H', '-1', REAL, '--', `${ev}/in-plan-compliance-surface-136.txt`], { cwd: ROOT }).stdout.trim();
+    expect(added).toMatch(/^[0-9a-f]{40}$/);
+    expect(rl.changedLists({ lists: [l], names: names485, readIn, root: rootAt(added) })).toEqual([]);
+  });
+});

@@ -12,7 +12,7 @@
 //   check-tasks [--table f] [--root dir]                    every open task of backlog/tasks: resolves (with the every_task and milestone lists verified) or is listed by id as not yet resolvable, with the reason
 //   page [--write|--check] [--table f] [--root dir]          the generated page docs/reports/generated/rule-lists-by-kind.md: per kind of work the documents and part counts
 //   findings --dir d                                        the finding ids of the lens outputs in d (<file stem>#<ordinal among BUG and DEFER lines>)
-//   plan-prep <review|post|commit|refresh> --task task-N --lane <name> [--board dir] [--dry-run]   task-418 (LAUNCH.PREP): the MECHANICAL steps before a build launch (see planPrep below); it rules nothing; refresh (task-528 A): after a fold, the clean cite moves of a ruled plan in the tool's own record REFRESH-PLAN-<n>.md (refreshPhase)
+//   plan-prep <review|post|commit|refresh> --task task-N --lane <name> [--board dir] [--dry-run] [refresh: --remake]   task-418 (LAUNCH.PREP): the MECHANICAL steps before a build launch (see planPrep below); it rules nothing; refresh (task-528 A): after a fold, the clean cite moves of a ruled plan in the tool's own record REFRESH-PLAN-<n>.md (refreshPhase); --remake (commit 4) re-makes only the rule list lenses whose text changed, all or nothing (remakeLenses)
 //   save-report --task task-N --name <file> [--lane-dir d] [--root dir] [--from f]   task-498 C2 (RR-0744): a seat or grounder session's text saved once, checked by the close check first
 // Rules: Spec 08 section 7 rule 4 and section 5.3 (08_agents.md), 00_engineering_standards.md section 14, operator 2026-11-20 (see the table's $comment); PLAN-PROTOCOL.md:3 simple.
 // Reused, not rebuilt: the glob matcher of scripts/analysis/mcbylaws/paths.mjs, the path maps of mcbylaws/protected-paths.json (globs_from), the Files grammar of check-task-files.mjs.
@@ -686,7 +686,7 @@ export async function planPrep(a) {
   const phase = a._?.[0];
   const taskId = str('task', '').toLowerCase();
   const lane = str('lane', '');
-  if (!['review', 'post', 'commit', 'refresh'].includes(phase) || !/^task-\d+$/.test(taskId) || !lane) { process.stderr.write('plan-prep: usage: plan-prep <review|post|commit|refresh> --task task-N --lane <planned lane name> [--board <dir>] [--dry-run] [review or post: --new-round] [review: --max-chars N --ruling RR-NNNN]\n'); return 2; }
+  if (!['review', 'post', 'commit', 'refresh'].includes(phase) || !/^task-\d+$/.test(taskId) || !lane) { process.stderr.write('plan-prep: usage: plan-prep <review|post|commit|refresh> --task task-N --lane <planned lane name> [--board <dir>] [--dry-run] [review or post: --new-round] [refresh: --remake] [review: --max-chars N --ruling RR-NNNN]\n'); return 2; }
   const dry = a['dry-run'] === true;
   // task-493 D5 (F6): the size bound of the review calls, checked before anything is read; a raise is passed to every spawn as the pair and recorded in FINDINGS-PLAN.md
   const bound = sizeBound({ flagMax: a['max-chars'], flagRuling: a.ruling, env: process.env });
@@ -740,7 +740,7 @@ export async function planPrep(a) {
 
     if (phase === 'review') return await reviewPhase();
     if (phase === 'post') return await postPhase();
-    return phase === 'refresh' ? await refreshPhase({ taskId, lane, board, ev, evAbs, env, git, t, type, dry, refuse, notDirty, sh, say, launchArgs }) : commitPhase(); // task-528 A: the refresh phase's body follows the name rule block
+    return phase === 'refresh' ? await refreshPhase({ taskId, lane, board, ev, evAbs, env, git, t, type, dry, refuse, notDirty, sh, say, launchArgs, runAsync, remake: a.remake === true, reviewBinFlag: str('review-bin', '') }) : commitPhase(); // task-528 A: the refresh phase's body follows the name rule block
 
     // ---- review ----
     async function reviewPhase() {
@@ -769,14 +769,14 @@ export async function planPrep(a) {
 
       const rt = createRequire(import.meta.url)(path.join(REPO, 'scripts/lib/review-template.js'));
       const ctxRel = `${ev}/context-r${rt.contextRound(evAbs)}.md`;
-      const reviewBin = str('review-bin', '') ? path.resolve(home(str('review-bin', ''))) : 'scripts/deepseek-review.js';
-      const dotenv = [path.join(os.homedir(), 'Buildo/node_modules/dotenv/config'), path.join(REPO, 'node_modules/dotenv/config')].find((c) => fs.existsSync(`${c}.js`)) ?? path.join(os.homedir(), 'Buildo/node_modules/dotenv/config');
-      const denv = { DOTENV_CONFIG_PATH: process.env.DOTENV_CONFIG_PATH || path.join(os.homedir(), 'Buildo', '.env') };
-      const reviewArgv = (file, tpl) => ['node', '-r', dotenv, reviewBin, 'review', file, '--template', `.claude/review-templates/${tpl}`, '--context', ctxRel, ...rt.CONTEXT_SECTIONS.flatMap((s) => ['--section', s])];
+      const { reviewBin, dotenv, denv } = reviewTools(str('review-bin', '')); // task-528 A (commit 4): the review binary, the dotenv preload and its env, one module-level copy
+      const calls = reviewCalls({ board, ev, ctxRel, reviewBin, dotenv }); // the review call of one input and the lens-input call of one rule list, built once at module level
+      // (plan-prep refresh --remake builds its calls from the same two functions, so a re-made lens is made exactly as this phase makes it)
+      const reviewArgv = calls.reviewArgv;
       const lenses = lensSet({ type, files: filesText(t.body) }).plan.map((l) => ({ out: `plan-${l}.txt`, tpl: l === 'plan-review-deepseek' ? 'plan-review-deepseek.md' : `lens-${l}.md`, file: ctxRel }));
       const lists = type === 'build' ? r.lists : []; // a fix task needs the plan lens outputs only (check-lane-close.mjs:604); RR-0374: the per-document form is the default, the joined form is only accepted by the checks
       const briefArgv = ['node', path.join(HERE, 'backlog-brief.mjs'), '--task', taskId, '--lane', lane, '--root', board];
-      const inputArgv = (l) => ['node', path.join(HERE, 'rule-lists.mjs'), 'lens-input', '--root', board, '--list', l.id, '--context', ctxRel, '--material-from', ctxRel, '--out', `${ev}/in-plan-${seatOf(l)}-${l.id}`, '--template', path.join(REPO, `.claude/review-templates/lens-${seatOf(l)}.md`)]; // task-438: named and sized by the list's seat
+      const inputArgv = calls.inputArgv; // task-438: named and sized by the list's seat
       if (dry) {
         say(board, briefArgv);
         for (const l of lists) say(board, inputArgv(l));
@@ -1122,6 +1122,104 @@ export function parseRefresh(text) {
 }
 const moveKey = (r) => JSON.stringify([r.gName, r.gSha, r.ground, r.plan, r.moves.map((m) => `${m.id} ${m.file}:${m.from} -> ${m.to} ${m.qsha}`).sort()]);
 
+// ---- task-528 A, commit 4 (PLAN-528-v3 section 3.3): the rule list lenses whose text changed, and their re-make ----
+/** The review binary (the --review-bin test seam, else scripts/deepseek-review.js), the dotenv preload and its env: ONE copy, read by plan-prep review and plan-prep refresh --remake. */
+export function reviewTools(flag) {
+  const reviewBin = flag ? path.resolve(home(flag)) : 'scripts/deepseek-review.js';
+  const dotenv = [path.join(os.homedir(), 'Buildo/node_modules/dotenv/config'), path.join(REPO, 'node_modules/dotenv/config')].find((c) => fs.existsSync(`${c}.js`)) ?? path.join(os.homedir(), 'Buildo/node_modules/dotenv/config');
+  const denv = { DOTENV_CONFIG_PATH: process.env.DOTENV_CONFIG_PATH || path.join(os.homedir(), 'Buildo', '.env') };
+  return { reviewBin, dotenv, denv };
+}
+/** The two argv of a plan review on the context ctxRel, ONE copy: reviewArgv(file, tpl) reviews one input on a template; inputArgv(l, out) writes rule list l's lens inputs under the prefix out (by default <ev>/in-plan-<seat>-<id>, named and sized by the list's seat, task-438). */
+export function reviewCalls({ board, ev, ctxRel, reviewBin, dotenv }) {
+  const rt = createRequire(import.meta.url)(path.join(REPO, 'scripts/lib/review-template.js'));
+  return {
+    reviewArgv: (file, tpl) => ['node', '-r', dotenv, reviewBin, 'review', file, '--template', `.claude/review-templates/${tpl}`, '--context', ctxRel, ...rt.CONTEXT_SECTIONS.flatMap((s) => ['--section', s])],
+    inputArgv: (l, out = `${ev}/in-plan-${seatOf(l)}-${l.id}`) => ['node', path.join(HERE, 'rule-lists.mjs'), 'lens-input', '--root', board, '--list', l.id, '--context', ctxRel, '--material-from', ctxRel, '--out', out, '--template', path.join(REPO, `.claude/review-templates/lens-${seatOf(l)}.md`)],
+  };
+}
+/**
+ * The rule lists whose text changed since their committed plan inputs, by the launch gate's own test: the list parts of chunk 1 of the inputs, joined with whitespace removed, against the list now
+ * (wholeListText under root), whitespace removed. A list with no input is newly resolved; a selector that now fails counts as changed. names: the folder's file names; readIn(name): an input's text.
+ * Returns [{ lens, why }] (lens: plan-<seat>-<id>). A whitespace-only rewrap is not a change (RF7).
+ */
+export function changedLists({ lists, names, readIn, root }) {
+  const changed = [];
+  for (const l of lists) {
+    const lens = `plan-${seatOf(l)}-${l.id}`;
+    const ins = names.filter((n) => new RegExp(`^in-${reEsc(lens)}(-p\\d+)?\\.txt$`).test(n));
+    if (!ins.length) { changed.push({ lens, why: 'newly resolved' }); continue; }
+    let whole;
+    try { whole = wholeListText(l, root, l.id); } catch (e) { changed.push({ lens, why: `the selector fails: ${first(e.message, 1)}` }); continue; }
+    const parts = ins.map((n) => parseLensInput(readIn(n) ?? '')).filter((p) => p && (p.chunk ?? 1) === 1).sort((x, y) => x.part - y.part);
+    if (parts.map((p) => p.listPart).join('').replace(/\s+/g, '') !== whole.replace(/\s+/g, '')) changed.push({ lens, why: 'the rule list text changed' });
+  }
+  return changed;
+}
+/**
+ * plan-prep refresh --remake: re-make the lens of each changed list (ls, rule list objects), and only those, with reviewCalls on the newest committed context-rN.md. Every input and output is written
+ * under a .remake-<pid>- temp name in the folder; they are renamed in only after every call has passed and every output holds its template's REVIEW header in its first 15 lines, a VERDICT line and
+ * the close check's finding count (lensCountErrors). The renames run in a fixed order (per list, its inputs then its outputs, by name), each earlier file of the same name set aside first; a stale
+ * part of the earlier set is set aside too, and the set-aside files are removed only after the last rename. On a rename error every step already taken is undone in reverse (renamed back); when an
+ * undo fails the files not as they were are named. A failed call leaves the folder byte-identical. Every failure is exit 3. Returns the re-made names (null on a dry run). It commits nothing.
+ */
+async function remakeLenses({ ls, board, ev, evAbs, headNames, reviewBinFlag, runAsync, sh, say, dry, taskId }) {
+  const ctxN = Math.max(0, ...headNames.map((n) => /^context-r(\d+)\.md$/.exec(n)).filter(Boolean).map((m) => Number(m[1])));
+  if (!ctxN) throw new Stop(3, `refused: --remake: ${ev}/ holds no committed context-rN.md to re-make the lens on`);
+  const ctxRel = `${ev}/context-r${ctxN}.md`;
+  const { reviewBin, dotenv, denv } = reviewTools(reviewBinFlag);
+  const calls = reviewCalls({ board, ev, ctxRel, reviewBin, dotenv });
+  const tag = `.remake-${process.pid}-`;
+  const lensOf = (l) => `plan-${seatOf(l)}-${l.id}`;
+  if (dry) {
+    for (const l of ls) { say(board, calls.inputArgv(l, `${ev}/${tag}in-${lensOf(l)}`)); say(board, calls.reviewArgv(`${ev}/${tag}in-${lensOf(l)}[-pN].txt`, `lens-${seatOf(l)}.md`), denv); }
+    console.log(`plan-prep refresh --remake: would re-make ${ls.map(lensOf).join(', ')} on ${ctxRel}; nothing written`);
+    return null;
+  }
+  const temps = () => fs.readdirSync(evAbs).filter((n) => n.startsWith(tag));
+  const clean = () => { for (const n of temps()) fs.rmSync(path.join(evAbs, n), { recursive: true, force: true }); };
+  const failed = (m) => { throw new Stop(3, `--remake: ${m}; nothing is kept, the folder is unchanged`); };
+  let keep = false;
+  try {
+    for (const l of ls) {
+      const argv = calls.inputArgv(l, `${ev}/${tag}in-${lensOf(l)}`);
+      say(board, argv);
+      const x = sh(argv);
+      if (x.status !== 0) failed(`lens-input failed for list ${l.id}: ${first(x.stderr || x.stdout, 3).replace(/\n/g, ' | ')}`);
+    }
+    const jobs = [];
+    for (const l of ls) for (const f of temps().filter((n) => new RegExp(`^${reEsc(tag)}in-${reEsc(lensOf(l))}(-p\\d+)?\\.txt$`).test(n)).sort()) jobs.push({ l, tmpIn: f, name: f.slice(tag.length + 3), tpl: `lens-${seatOf(l)}.md` });
+    const done = await Promise.all(jobs.map((j) => { const argv = calls.reviewArgv(`${ev}/${j.tmpIn}`, j.tpl); say(board, argv, denv); return runAsync(argv, denv).then((x) => ({ j, x })); }));
+    const bad = done.filter(({ x }) => x.status !== 0);
+    if (bad.length) failed(`${bad.length} review call(s) failed: ${bad.map(({ j, x }) => `${j.tmpIn} (${x.signal ?? `exit ${x.status}`}: ${first(x.stderr || x.stdout, 2).replace(/\n/g, ' | ')})`).join('; ')}`);
+    const nohdr = done.filter(({ j, x }) => !new RegExp(`^REVIEW template=${reEsc(j.tpl)} `, 'm').test(x.stdout.split('\n').slice(0, 15).join('\n')) || !/^VERDICT:/m.test(x.stdout));
+    if (nohdr.length) failed(`${nohdr.length} output(s) lack the REVIEW header of their template in the first 15 lines or the VERDICT line: ${nohdr.map(({ j }) => j.name).join(', ')}`);
+    const counted = (await import('../hooks/check-lane-close.mjs')).lensCountErrors(done.map(({ j, x }) => ({ name: j.name, text: x.stdout })), taskId);
+    if (counted.length) failed(counted.join('; '));
+    for (const { j, x } of done) fs.writeFileSync(path.join(evAbs, `${tag}${j.name}`), x.stdout);
+    // the fixed order: per list, its inputs then its outputs, by name
+    const moves = ls.flatMap((l) => { const mine = jobs.filter((j) => j.l === l); return [...mine.map((j) => ({ tmp: j.tmpIn, name: `in-${j.name}` })), ...mine.map((j) => ({ tmp: `${tag}${j.name}`, name: j.name }))]; });
+    const isFile = (n) => fs.lstatSync(path.join(evAbs, n), { throwIfNoEntry: false })?.isFile() === true;
+    const stale = fs.readdirSync(evAbs).filter((n) => ls.some((l) => new RegExp(`^(in-)?${reEsc(lensOf(l))}(-p\\d+)?\\.txt$`).test(n)) && !moves.some((m) => m.name === n) && isFile(n)).sort();
+    const steps = [];
+    const mv = (from, to) => { fs.renameSync(path.join(evAbs, from), path.join(evAbs, to)); steps.push({ from, to }); };
+    let at = null;
+    try {
+      for (const m of moves) { at = m.name; if (isFile(m.name)) mv(m.name, `${tag}old-${m.name}`); mv(m.tmp, m.name); }
+      for (const n of stale) { at = n; mv(n, `${tag}old-${n}`); }
+    } catch (e) {
+      const stuck = [];
+      for (const s of steps.reverse()) { try { fs.renameSync(path.join(evAbs, s.to), path.join(evAbs, s.from)); } catch { stuck.push(s.from, s.to); } }
+      const why = `renaming the re-made files in failed at ${at} (${e.code ?? first(e.message, 1)})`;
+      if (stuck.length) { keep = true; throw new Stop(3, `--remake: ${why}, and renaming back failed too: the folder holds a mixed set; these files are not as they were: ${[...new Set(stuck)].join(', ')} (the earlier files are committed at HEAD under ${ev}/; the temp files ${tag}* are kept)`); }
+      throw new Stop(3, `--remake: ${why}; every file already moved was renamed back; the folder is unchanged`);
+    }
+    for (const n of temps()) fs.rmSync(path.join(evAbs, n), { recursive: true, force: true }); // the set-aside earlier files
+    console.log(`plan-prep refresh --remake: re-made ${ls.map(lensOf).join(', ')} on ${ctxRel}: ${moves.map((m) => m.name).join(', ')} (not committed)`);
+    return moves.map((m) => m.name);
+  } catch (e) { if (!keep) clean(); throw e; }
+}
+
 /**
  * plan-prep refresh (task-528 A, PLAN-528-v3 section 3.5), the body of planPrep's refresh phase: c carries planPrep's own readers (git, sh, say, refuse, notDirty, launchArgs) and facts.
  * Refuses on the index lock, the station lock or a dirty board; reads the latest grounder plan file committed unmodified at HEAD; refuses a card changed after the ruling. When the launch
@@ -1129,7 +1227,7 @@ const moveKey = (r) => JSON.stringify([r.gName, r.gSha, r.ground, r.plan, r.move
  * the same move set for the same grounder file, ground commit and Plan line), every refused cite and changed rule list is named as owed, and the launch dry run runs. Exit 3 when owed.
  */
 async function refreshPhase(c) {
-  const { taskId, lane, board, ev, evAbs, env, git, t, type, dry, refuse, notDirty, sh, say, launchArgs } = c;
+  const { taskId, lane, board, ev, evAbs, env, git, t, type, dry, refuse, notDirty, sh, say, launchArgs, runAsync, remake = false, reviewBinFlag = '' } = c;
   env.GIT_OPTIONAL_LOCKS = '0'; // its git status and the launch dry run's never take index.lock, so a peer run's record commit is never refused by them
   const clc = await import('../hooks/check-lane-close.mjs');
   const lock = path.resolve(board, git('rev-parse', '--git-path', 'index.lock').stdout.trim() || '.git/index.lock');
@@ -1153,8 +1251,11 @@ async function refreshPhase(c) {
   const planLine = `Plan: ${taskId} sha256:${want}`;
   const gateArgv = ['node', path.join(HERE, 'backlog-lane.mjs'), ...launchArgs(), '--task', taskId, '--lane', lane, '--board', board, '--dry-run'];
   const launch = () => { say(board, gateArgv); const gx = sh(gateArgv); process.stdout.write(gx.stdout); process.stderr.write(gx.stderr); return gx.status ?? 1; };
+  const joined = headNames.some((n) => n.startsWith(`in-plan-compliance-${JOINED_ID}`));
+  if (remake && joined) refuse(`--remake: the plan review of ${taskId} is in the joined form (in-plan-compliance-${JOINED_ID}*): its lists are reviewed together, so a changed list is re-made by a new round (plan-prep review --task ${taskId} --lane ${lane} --new-round), not by --remake`);
+  const NOTHING = 'plan-prep refresh --remake: nothing to re-make (no rule list text changed)';
   const gate0 = clc.planGateAt({ board, taskId, lane });
-  if (!gate0.errors.length) { console.log('plan-prep refresh: nothing to refresh (the launch gate passes)'); return launch(); }
+  if (!gate0.errors.length) { console.log('plan-prep refresh: nothing to refresh (the launch gate passes)'); if (remake) console.log(NOTHING); return launch(); }
   // the clean moves and the refused cites
   const ground = groundCommitOf(git, rel);
   if (!ground) refuse(`no commit at HEAD adds ${rel}: the ground commit cannot be read`);
@@ -1162,18 +1263,12 @@ async function refreshPhase(c) {
   const rp = repointCites({ verdicts: clc.parseVerdicts(gText), readRepo: showHead, gitRun: git, ground });
   // the rule lists whose text changed (the gate's own test: the committed parts joined, whitespace removed, against the list at HEAD); a fix plan carries no list lens
   const changed = [];
-  if (type === 'build' && !headNames.some((n) => n.startsWith(`in-plan-compliance-${JOINED_ID}`))) {
+  let lists = [];
+  if (type === 'build' && !joined) {
     let r = null;
     try { r = resolveTask({ table: readTable(DEFAULT_TABLE), root: board, body: t.body, type, letter: milestoneLetter(board, t.fm.milestone) }); } catch (e) { refuse(`${taskId}: cannot read the rule-list table or one of its path maps under ${board}: ${first(e.message, 1)}`); }
-    for (const l of r?.lists ?? []) {
-      const lens = `plan-${seatOf(l)}-${l.id}`;
-      const ins = headNames.filter((n) => new RegExp(`^in-${reEsc(lens)}(-p\\d+)?\\.txt$`).test(n));
-      if (!ins.length) { changed.push({ lens, why: 'newly resolved' }); continue; }
-      let whole;
-      try { whole = wholeListText(l, board, l.id); } catch (e) { changed.push({ lens, why: `the selector fails: ${first(e.message, 1)}` }); continue; }
-      const parts = ins.map((n) => parseLensInput(showHead(`${ev}/${n}`) ?? '')).filter((p) => p && (p.chunk ?? 1) === 1).sort((x, y) => x.part - y.part);
-      if (parts.map((p) => p.listPart).join('').replace(/\s+/g, '') !== whole.replace(/\s+/g, '')) changed.push({ lens, why: 'the rule list text changed' });
-    }
+    lists = r?.lists ?? [];
+    changed.push(...changedLists({ lists, names: headNames, readIn: (n) => showHead(`${ev}/${n}`), root: board })); // commit 4: one copy of the test, read by --remake too
   }
   // the record: written once and committed when there is a clean move and the latest record does not hold the same move set for the same grounder file, ground commit and Plan line
   const cur = { gName, gSha: sha256(Buffer.from(gText)).slice(0, 12), ground, plan: planLine, moves: rp.moved };
@@ -1211,15 +1306,21 @@ async function refreshPhase(c) {
       }
     }
   }
+  // commit 4: --remake re-makes the changed lists' lenses, and only those, after the record (on demand; the fold's refresh step never passes it, Q1)
+  let remade = null;
+  if (remake) {
+    if (!changed.length) console.log(NOTHING);
+    else remade = await remakeLenses({ ls: changed.map((x) => lists.find((l) => `plan-${seatOf(l)}-${l.id}` === x.lens)).filter(Boolean), board, ev, evAbs, headNames, reviewBinFlag, runAsync, sh, say, dry, taskId });
+  }
   // what is still owed after the record: the refused cites, the changed lists, and any other refusal of the gate, named
   const gate1 = dry ? gate0 : clc.planGateAt({ board, taskId, lane });
   const ours = (e) => rp.refused.some((x) => e.includes(`finding ${x.id}:`)) || (dry && rp.moved.some((x) => e.includes(`finding ${x.id}:`))) || changed.some((x) => e.includes(x.lens.replace(/^plan-(compliance|engineering)-/, '')));
   const other = gate1.errors.filter((e) => !ours(e));
-  const owed = [...rp.refused.map((x) => `${x.id} (${x.cls}: ${x.why})`), ...changed.map((x) => `lens ${x.lens} (${x.why})`)];
+  const owed = [...rp.refused.map((x) => `${x.id} (${x.cls}: ${x.why})`), ...changed.map((x) => `lens ${x.lens} (${x.why}${remade ? '; re-made, not committed' : ''})`)];
   const code = launch();
   if (owed.length || other.length) {
     const names0 = fs.existsSync(evAbs) ? fs.readdirSync(evAbs) : [];
-    if (owed.length) process.stderr.write(`plan-prep refresh: owed: ${owed.join('; ')}; ${changed.length ? 're-make the changed list lens with plan-prep refresh --remake, then ' : ''}one separate grounder rules ${changed.length ? 'every finding of the re-made lens and ' : ''}each owed id and saves the whole ruling as ${nextRecord(names0, 'GROUNDER-PLAN')} through save-report\n`);
+    if (owed.length) process.stderr.write(`plan-prep refresh: owed: ${owed.join('; ')}; ${changed.length ? (remade ? `commit the re-made files (${remade.length}), then ` : 're-make the changed list lens with plan-prep refresh --remake, then ') : ''}one separate grounder rules ${changed.length ? 'every finding of the re-made lens and ' : ''}each owed id and saves the whole ruling as ${nextRecord(names0, 'GROUNDER-PLAN')} through save-report\n`);
     for (const e of other.slice(0, 5)) process.stderr.write(`plan-prep refresh: the launch gate also refuses: ${first(e, 1)}\n`);
     return 3;
   }
