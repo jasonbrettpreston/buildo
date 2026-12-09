@@ -1,0 +1,29 @@
+{
+  "task": "MF-129",
+  "item": "The generated surface files of task-97 (MB-42, the owner inputs store and the one-lot run that reads the entries; joined task-98): report-v2.decl.json moves its inputs sha with the one catalogue expression change, the report golden fingerprints and the web landing sample re-read the declaration sha, and the offboarding sweep descriptor and its census row gain the parcel_owner_inputs row of migration 342. No page part is bound or changed; task-138 binds Option 7 and owns the entry sheet, its route and its switch.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-09",
+  "head": "prereg 1 (round 260) and this record in commit A (records only); the generated files land in the build commit",
+  "cards": [
+    "Operator, verbatim (RR-0744): \"Proceed with the big board optimization recommendation ...\" (task-98 joined into task-97)",
+    "Operator, verbatim (RR-0944): \"for renovations - we have back, back and up, expand envelope, gut job, basement reno and basement underpinning - (disregard new basement) - 6 cost to builds\"",
+    "Operator, verbatim (RR-0955): \"The max build needs to calculate the renovation sq footage.. for each option\"",
+    "Operator, verbatim (RR-0968): \"we do have the option of expanding the size first and then expand to another card - if expansion to a reasonable level fails then add the card as a lat resort\""
+  ],
+  "plan": "The task-97 Implementation Plan (PLAN-97-v4: the folds F1 to F37 of plan review round 1), reviewed by the repo review tool on the task-97 context files (the plan lens set over the rule lists and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-97/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: plan section 4.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-09/mcengine97/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "task-138 binds Option 7, stores its rows and builds the entry sheet, route, contract and switch; task-277 prices the six renovation sizes at open; task-100 rehearses migration 342 (J6) and task-163 applies it on dev on the operator typed GO; task-213 adds the semi keys at increment 7; the dev recompute after the seed change is a line on task-504 or a new database card"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-09/mcengine97/",
+  "notes": []
+}
