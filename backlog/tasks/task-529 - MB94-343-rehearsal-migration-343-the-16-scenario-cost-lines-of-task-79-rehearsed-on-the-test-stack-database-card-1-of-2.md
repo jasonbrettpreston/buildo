@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcdb529'
 created_date: '2026-12-08T19:16:00Z'
-updated_date: '2026-12-09T14:44:00Z'
+updated_date: '2026-12-09T16:17:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -381,4 +381,6 @@ On run B, a non-zero WARN with `no_rate_line` 0 (for example a pre-existing `are
 Dated note 2026-12-09 (board record by the orchestrator): PLAN-529-v2 and the amended Description placed as the planner handed them back (re-read at board head 8292d27de; saved at ~/Buildo-scratch/lanes-20261209/plan529/PLAN-529-v2.txt, hand-back PLAN-529-v2-handback.txt), with the corrections of the route ruling of grounder Sonnet-Rule-DB529 (~/Buildo-scratch/lanes-20261209/plan529/route-db529.txt), which rules the plan may be placed and the lane launched after them. Lane mcdb529. The cost leg (two cost runs on the test stack, the cost columns copied and put back, the leg's own two run records deleted) was put to the operator on 2026-12-09 with the grounder's recommended answer yes; the lane builds the files meanwhile and the rehearsal does not run before his word.
 
 2026-12-09 taken on the board at lane launch (lane mcdb529, worktree /Users/brettpreston_macmini/Buildo-wt-mcdb529, branch wf2/mcdb529), RR-0240
+
+2026-12-09 lane mcdb529, steps ticked with evidence (docs/reports/lanes/2026-12-09/mcdb529/REPORT.md). Step 1 DONE: job files in ~/Buildo-scratch/dbjobs/MB94-343/gen/, dry tests 44 PASS, 1 not run (commits 923fcebb0, 9b58901ca). Step 2 DONE: separate seat IDEMPOTENCY-LENS.md (1 HIGH, 4 MED), grounder GROUNDER-LENS.md; lane fixes F1, F3, F4 in gen/costleg.zsh and gen/costback.sql, F2 and F5 lines in RUN.md (round 2 dry tests 12 PASS, 1 not run); orchestrator re-pin 4320e8c1d8f2; seat re-read IDEMPOTENCY-LENS-2.md 0 CRITICAL, 0 HIGH, one new LOW N1 open for the grounder. Step 3 DONE: rehearsal PASS on the test stack 2026-12-09T16:16:05Z, first attempt (REHEARSAL.pass sha256 f8c1ed26af3e; run A no_rate_line on the 16 = 18637, run B 0 and WARN 0, lots with all 21 keys 1893; backout PASS, 16 cost columns md5 equal pre, runs 4475 and 4476 deleted, pipeline_runs back at 4432; hooks rc 0, 79 tests passed; r-restore PASS, fingerprint equal c1). Owed: output review (compliance, plan-protocol), the separate grounder, the close. Dev is task-530.
 <!-- SECTION:NOTES:END -->

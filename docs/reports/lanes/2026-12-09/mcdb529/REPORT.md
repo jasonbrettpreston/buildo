@@ -65,3 +65,29 @@ Only read, NOT RUN: d06, costleg with the job's lock held at a wrong step (needs
 - The gate's ci check runs over merge-base(PIN, origin/wf1/mb-rulings)..PIN, the whole unpushed board range: a failure on commits that are not this job's goes to the operator (the MB119-GO2 message, kept).
 - r-release and r-restore move run/ aside with bk-pcost.copy in it (likely hundreds of MB to a few GB): free it by hand after a PASS.
 - The lane's worktree holds the uncommitted docs/reports/reviews/task-529/context-r1.md; the brief says commit it with the work, the hand-back limits the lane's commit to the report folder: left uncommitted for the orchestrator's call.
+
+## Round 2: the seat's read, the grounder's ruling, three fixes (2026-12-09)
+- The separate seat's read IDEMPOTENCY-LENS.md (sha256 47fc05e05528…, digest bdeaf56e7594): 1 HIGH, 4 MED, 5 LOW, 2 NIT. The grounder's ruling GROUNDER-LENS.md (sha256 f3d9941499ec…): F1, F3, F4 FIX NOW; F2, F5 RUN.md lines; F6 to F12 no action. Both copied byte-equal into this folder.
+- The lane's fixes, in gen/ only: costleg.zsh:88 a leftover-files stop names report (F1); costleg.zsh:130 post stops when run/costleg-rids.txt already holds two ids (F4); costback.sql:7 `IF n <> @@NRUNS@@ AND n <> 0` (F3); RUN.md the F2 and F5 lines (in gen/RUN.md and the job folder's RUN.md). gen/costleg.zsh sha256 7cb8cf9ab0b5…, gen/costback.sql c581d59f644c….
+- Round 2 dry tests (dry/run-dry-r2.zsh): 12 PASS, 0 FAIL, 1 NOT RUN (executing costback twice needs a database); DRY-SUMMARY-R2.txt. Round 1 re-run: 44 PASS, 0 FAIL, 1 NOT RUN.
+- The orchestrator rebuilt and re-pinned: blocks digest 4320e8c1d8f2. The seat's re-read IDEMPOTENCY-LENS-2.md (sha256 bfaadb0f4270…): 0 CRITICAL, 0 HIGH open; one new LOW, N1 (rehearse.zsh does not remove an old teststack/costleg-back.txt at start, so the F2 RUN.md check could read an earlier attempt's backout=PASS). N1 did not apply to this first attempt; it is OPEN for the grounder.
+
+## Rehearsal on the test stack: PASS (the orchestrator, first attempt, 2026-12-09T16:16:05Z)
+Copied byte-equal into this folder: REHEARSAL.pass (sha256 f8c1ed26af3e…), RUN.md (3a4369c3c217…), and from teststack/ as rehearsal-*: timings.txt (f79184bd61e2…), costleg-A.txt (78dc73072548…), costleg-B.txt (bb17af933aa8…), costleg-back.txt (f390ad1e14f9…), cost-A.out (9f33fd68bf1d…), cost-B.out (8d04b7ce088c…), hooks-gate-ci.log (1f263032ee58…). Cited by sha256 only (they carry the home path or are large), in ~/Buildo-scratch/dbjobs/MB94-343/: rehearse.out d8a05e51bb44…, teststack/job.log 3357f8fd5161…, teststack/costleg-pre.txt 2cac4cbc1ddd…, teststack/hooks-stepvalidate.log c1dfb9c63db9…, teststack/hooks-dbtests.log 9990a3707cea…, teststack/r-restore.console 05f6c1f2a731…, teststack/c2-mig.out 40b060350f23…, blocks/BLOCKS.sha256 4320e8c1d8f2….
+- c1 PASS: preconditions, copies plc 18 (13 plain + 5 old scenario lines) and acr 13.
+- costleg pre PASS: triggers as pinned, no foreign key onto pipeline_runs; copy 496,536 rows (sha256 34fad94073e0…), estimate 834,014,291 bytes (text), need 4,649,526,521, free 31,683,260,416; md5 of the 16 columns cd20450944e1…; PR0 4474, runs 4432. Run A: rc 0, run 4475 completed_with_warnings, no unknown-id halt; no_rate_line on the 16 = 18637, scenario WARN (menus) 18637, audit row 18637, N16 18637 (recorded, not gated).
+- c2 PASS: 343 applied, ledger row recorded once. c3 PASS: parcel_cost_lines 34 = c1 18 + 16, the 16 exact rows, the 21 ids as a list, no renovation_basement_new row, checksum = pinned sha256, every other row, ledger row and archetype_cost_rates unchanged (rates md5 c0ae5aed74d8…).
+- costleg post PASS: run B rc 0, run 4476 completed_with_warnings, no_rate_line on the 16 = 0, scenario WARN 0 (menus and audit row), lots with all 21 keys 1893.
+- costleg back PASS: the 16 cost columns equal pre (md5 cd20450944e1…), runs 4475 and 4476 deleted, pipeline_runs back at 4432.
+- Job tree clean after the two runs; two new ignored before-image files (.gitignore:120).
+- Hooks rc 0: step-validate --staged rc 0; gate.mjs --ci --base cbfee7ba1 rc 0; the three live-DB test files on a throw-away container: 3 files, 79 tests passed.
+- r-restore PASS: the DOWN deleted the 16 ids and the 343 ledger row; fingerprint byte-equal to c1; locks released.
+
+## Card steps (Description, "Steps, in order"; the card has no Acceptance Criteria or Definition of Done items)
+1. Job files written, files only: DONE (gen/ hashes above; commits 923fcebb0, 9b58901ca).
+2. Separate Sonnet seat before the rehearsal, CRITICAL or HIGH fixed and re-pinned: DONE (IDEMPOTENCY-LENS.md, GROUNDER-LENS.md, fixes, re-pin 4320e8c1d8f2, IDEMPOTENCY-LENS-2.md 0 CRITICAL, 0 HIGH).
+3. Rehearsal in the card's order with every named check: DONE (REHEARSAL.pass, rehearse.out). The operator's word on the cost leg: RR-1016 (named by GROUNDER-LENS.md; the lane did not read its text).
+
+## Still owed
+- The output review of this card (compliance lens on the plan-protocol list), the separate grounder's GROUNDER.md, then the close. N1 (LOW) is open for that grounder.
+- task-530 (dev, the operator's typed GO) is not this card.
