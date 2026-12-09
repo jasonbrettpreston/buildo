@@ -44,7 +44,7 @@ Only read, NOT RUN: d06, costleg with the job's lock held at a wrong step (needs
 - REHEARSAL.pass adds cost_A, cost_B, backout, acr_md5, rehearse_sha256.
 
 ## Built differently from the plan's text (for the seat and the orchestrator)
-1. Size gate: the plan's pg_column_size sum is computed and recorded, and so is the text length of the copied rows; the gate uses the larger (the copy file is text; jsonb is stored compressed). Stricter, not looser.
+1. Size gate: the plan's pg_column_size sum is computed and recorded, and so is the text length of the rows in the copy; the gate uses the larger (the copy file is text; jsonb is stored compressed). Stricter, not looser.
 2. The 16-column md5 is md5 of the per-row md5s in id order: one string_agg of whole rows over about 437,279 menus may pass Postgres's 1 GB text limit (UNVERIFIED size).
 3. costleg reads the lock owner and step before its GO check (file reads only), so the refusals are provable with no GO; the claim is night_start's form without its marker rule so back can run after a STOP; it never writes HELD/step; a failure in pre names r-release, in post r-restore, in back report.
 4. Run gates are the plan's (exit 0; exactly one new run row; no unknown-id line) plus: no other pipeline's row above the baseline, and no advisory_lock_held_elsewhere line (the MB119-GO2 c2 form). The run status is recorded, not gated.
