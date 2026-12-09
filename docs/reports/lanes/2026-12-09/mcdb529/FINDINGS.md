@@ -1,0 +1,11 @@
+# FINDINGS: task-529 output review round 1 (compliance, plan-protocol), from rule-lists.mjs findings --dir docs/reports/lanes/2026-12-09/mcdb529
+
+```
+Ruled: out-compliance-plan-protocol.txt sha256:f038abfc76b6 findings:4
+out-compliance-plan-protocol#1	DEFER severity=MED — Card step 3, cost-leg gate "the cost leg runs only after the operator's word on rewriting the test stack's parcel cost columns twice and putting them back (asked 2026-12-09, recommended yes)" — docs/reports/lanes/2026-12-09/mcdb529/REPORT.md "The operator's word on the cost leg: RR-1016 (named by GROUNDER-LENS.md; the lane did not read its text)." — the gate is cleared by ruling id only, RR-1016 is not pasted and the report says its text was never read, so compliance rests on an unquoted ruling (cannot see) — paste RR-1016 verbatim into RUN.md and cite it at the rehearsal header in REPORT.md.
+out-compliance-plan-protocol#2	DEFER severity=LOW — Card step 3 "rehearse.zsh after MB42-RECAP's locks are released" — REPORT.md "c1 PASS: preconditions, copies plc 18 (13 plain + 5 old scenario lines) and acr 13." — no line in the material records the MB42-RECAP c4 release check; c1's PASS shows only this job's own lock taken — record the MB42-RECAP c4 release check and its output in rehearse.out and REPORT.md.
+out-compliance-plan-protocol#3	DEFER severity=LOW — Card step 3 "the cost columns and the leg's own two run records put back exactly as before" — REPORT.md "The 16-column md5 is md5 of the per-row md5s in id order" — exactness of the put-back is asserted through a derived hash, not a direct row compare, so a collision or a changed id set would still read equal — state that the pre and backout hashes use the identical ordered construction, or add one direct count/compare.
+out-compliance-plan-protocol#4	DEFER severity=LOW — 2026-11-20 note item 4 "plus its separate grounder (Spec 08 section 7 rules 5 and 7, docs/specs/00-architecture/08_agents.md:339 and :341)" — REPORT.md "Still owed ... the separate grounder's GROUNDER.md, then the close" — the lane task's separate grounder is not in the material, so the close check this ruling enforces cannot pass yet — land GROUNDER.md before the close and cite it in the card.
+```
+
+Grounder owed: a separate grounder rules every id. The lane does not rule its own findings.
