@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:06:48.564Z file_sha256=7ec3c729d7b8d49419bea8f912c2dc703fe9c4bbedd768a7940d386cfa0615c6 prompt_sha256=d74d5155119258b4bd2c882c593a1f618aa4a063c2d63a9c299b60a3546b7c81
+🔍 Lens review of docs/reports/reviews/task-510/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0771 B "Reduce Motion shows the still cover and the still list" — PLAN-510-v2 §H "Reduce Motion stage growth: not built" — under Reduce Motion the stage keeps its base height while the cover is about 640 pt, so the still cover is the one the plan itself calls "the clipped Reduce Motion cover" (§F) and RR-0771 B is met only by an optional, ungated look — derive a Reduce Motion stage height that fits the cover and pin it in F30/BA19 rather than leaving the still cover clipped.
+
+BUG severity=MED — Spec 90 §12 dated note 2026-12-04 (RR-0771 "A yes B yes C 30") "the loading story (BuildAnimation, a JavaScript-driven SvgXml stage) has a frame-rate pass mark: 30 frames a second with no stall over 100 ms" — PLAN-510-v2 §I "Optional: the operator looks on his phone or the simulator. This is not a gate" — the plan adds eight SvgXml thumbs and eight cells to the JS-driven stage yet carries no fps step and makes the only phone measurement optional — add a Release-build fps measurement as a post-C2 step and record it in docs/reports/lanes/.../fps.out.
+
+BUG severity=MED — RR-1017 "yes they shouldbe the same" — PLAN-510-v2 §C "The surround: stage colour #efe9df on the loading screen, page colour #f4f1eb on the page (tailwind.config.js:23, :55)" — the end frame keeps a ground colour the page does not have, and the surround is neither in the card's kept-different list (heading, glance pictures, Not yet estimated, cover shadow) nor in any pasted ruling — match #f4f1eb under the cover at the end frame, or add the surround to the card's kept-different list with a named owner and ruling.
+
+DEFER severity=MED — RR-1017 "yes they shouldbe the same" — PLAN-510-v2 §C "BUILD_STAGE.cover.live (buildAnimation.ts:260, today x .75 y .8 scale .4) is re-derived from the page classes at PHONE_VIEW 358 (buildScene.ts:350)" — the flip target is derived at one width only, while §F has the cover at 360 pt "the same, about 15 pt narrower" and capped at 430 pt on tablet, so the shrinking model need not land on the page's Option 8 picture at those widths — derive the target from the page column at the measured width and pin F29 at 375, 360 and tablet.
+
+DEFER severity=LOW — RR-1018 "what is not in a card is added to an existing card" — PLAN-510-v2 §H "The heading on the loading cover. Not drawn (Small Pages v8). The page's heading is the page card's difference." — the heading difference is assigned to a page card that is never identified, unlike task-485, task-132 and task-525 — name that card's id in the card's kept-different list.
+
+DEFER severity=LOW — RR-0534 "the animation's end cover is the approved report's own top with the landing-page icon" — PLAN-510-v2 §C "The mark is markXmlOf() (buildFrame.ts:189), the page's own drawing (ReportPageHost.tsx:141)" — the plan never shows that markXmlOf() is the landing-page icon the ruling names — add a check that the 54 px mark equals the landing-page icon in the artifact.
+
+DEFER severity=LOW — RR-1017 "yes they shouldbe the same" — PLAN-510-v2 §C "The page shows the cover's lower part. The loading frame clips it at the end area (RR-1017 b, grounder Q4)" — the kept clip difference rests on RR-1017 part b and grounder Q4, neither of which is pasted, so the exception cannot be audited against the ruling — quote that ruling text in §A.
+
+MET — Spec 90 §5 "NO standard `<Image>`: Never use the base React Native `<Image>` for external URLs" — PLAN-510-v2 §B "still draws only View, Text and SvgXml" — the 56 px pictures are SvgXml, no base Image.
+MET — Spec 90 §3 "It MUST NOT perform complex data mutation, geographic PostGIS math, or algorithmic sorting" — PLAN-510-v2 §C "No maths happens in the binding: FE-05, and report-no-maths scans BuildAnimation.tsx" — geometry stays in buildFrame.ts and the binding stays word-only.
+MET — Spec 90 §2 dated note 2026-11-30 (RR-0546) "the MaxBLD phone app is Daylight only" — PLAN-510-v2 §C "BLD in text-report-wordmark (reportPage.ts:122-123)" — Daylight tokens only, no dark: class added.
+MET — Spec 90 §2 "Tablet (iPad/Android): UI must be responsive" — PLAN-510-v2 §F "Tablet: centred at a 430 pt max by the column class" — 375 pt, 360 pt and tablet are laid out.
+MET — Spec 90 §7 "All Zustand stores, MMKV blobs, TanStack Query keys, and cross-layer bridges MUST conform to Spec 99" — PLAN-510-v2 §B "STORY_TEXT_KEYS therefore gains coverMax: 'build.cover_max'" — extends the existing binding, no new store, blob or query key.
+MET — RR-0757 "Timing, story, list and the bottom-left mark stay" — PLAN-510-v2 §C "0 to 35.30 s: unchanged. Mock 10 and task-499" — the fold, story, check list and bottom-left mark are untouched.
+MET — RR-0964 "nothing invented" — PLAN-510-v2 §G "New: build.cover_max \"Max build:\" (Small Pages :287 and page-text summary.max)" — the one new word is taken from the artifact and the page text.
+MET — RR-1019 "a walk is not a close gate" — PLAN-510-v2 §I "The close rests on tests (RR-1019)" — the operator look is optional and acceptance sits on tests.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 38   Unmet: 3
+Rules met: none
+
+---
+⏱  87982ms (88.0s)
+📊 Tokens — total: 34071, input: 13873, output: 20198, reasoning: 18785

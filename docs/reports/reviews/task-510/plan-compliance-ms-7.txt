@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:06:48.573Z file_sha256=8f93c118d0f8cd6ea9c6e0b6f36ee8a45543fb3c80b24c22bccee74e917b0120 prompt_sha256=45e5a23919aee0345566d8ad1a263e820d86033c620be7d3054cf20efef07a3a
+🔍 Lens review of docs/reports/reviews/task-510/in-plan-compliance-ms-7.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — increment objective "Semi means renovation only in increment 7" (origin:.cursor/MCBYLAWS-QUEUE.md:866) — PLAN-510-v2 description "the phone's loading animation for a detached lot ends its fold on the report page's own cover card", and §H "The semi animation. Answered by RR-0948; nothing is built." — a card in the renovation-only increment delivers detached-lot work and no renovation item, so the increment scope clause is unmet — move the detached cover to the increment that holds detached lots, or carry the renovation item here.
+BUG severity=HIGH — RR-0948 "I want to change the mock animation from the semi to renovtion loading screen for any user that inputs the details of the existing house" — PLAN-510-v2 §H "It waits on his look at mock v5 (REPORT-v5.md §7, ten items) and on its data" — the ruling asks for the renovation loading screen and the plan parks it, resting on ~/Buildo-scratch/lanes-20261209/route-planq-510-191.txt which is not pasted, so I cannot see its authority — build the renovation loader here or paste the ruling that authorises the park.
+BUG severity=HIGH — RR-1017 "yes they shouldbe the same" — PLAN-510-v2 §C "The page shows the \"8 options\" heading and the loading cover does not", "The page glance has no pictures until task-485", "The page reads \"Not yet estimated\" until task-132" — the last loading frame is knowingly not the page's cover in three visible ways, so the ruling is not satisfied by this plan — draw those three on the cover in this card, or bring the page to the same frame in this card.
+BUG severity=HIGH — RR-0771 "A yes B yes C 30 Additional Question - server's off is enough." (Reduce Motion, per the plan's own §A "Reduce Motion shows the still cover and the still list") — PLAN-510-v2 §C "The stage stays at its base height" and §F "the clipped Reduce Motion cover" — under Reduce Motion the still cover is clipped to the base stage, so the approved still cover is not shown — grow the Reduce Motion stage to the cover's full height.
+BUG severity=MED — RR-0534 "the covr the animation ends on is not the report we agreed on - this is very ugly" — PLAN-510-v2 §C "The page shows the cover's lower part. The loading frame clips it at the end area (RR-1017 b, grounder Q4)" — the frame ends on a clipped cover, not the report's top, and "RR-1017 b" is not in the pasted text, so I cannot see that authority — show the whole cover at the end frame or paste RR-1017 b.
+BUG severity=MED — RR-1018 "what is not in a card is added to an existing card" — PLAN-510-v2 §C "Owner: the page card that next edits the summary section" and "The surround: stage colour #efe9df on the loading screen, page colour #f4f1eb on the page" — one difference is owned by a card that does not exist in the pasted context and the surround difference has no owner, so both sit outside any card — name an existing card for each.
+DEFER severity=MED — card description "with the page's own classes (REPORT_PAGE_LAYOUT, referenced, not copied)" — PLAN-510-v2 §B "coverPending: the merge of glanceValue with REPORT_PENDING (:11), written out and pinned equal to cn(glanceValue, REPORT_PENDING)" — the pending class is written out and held only by a test pin, not referenced, so sameness does not hold by construction — build coverPending from referenced keys only.
+DEFER severity=LOW — Increment objectives "Semi scope ruling (2026-11-15)" "for semi" — NONE — the pasted ruling is a three-word fragment and its content cannot be seen, so it could not be judged — paste the full ruling line at MORNING-DECISIONS.md:342.
+MET — RR-0785 "All of these are approved" (two-tone wordmark) — PLAN-510-v2 §C — "BLD in text-report-wordmark (reportPage.ts:122-123)" draws the approved two-tone wordmark.
+MET — card "existing components, bindings and patterns only (fe.31, fe.46)" — PLAN-510-v2 §B — "still draws only View, Text and SvgXml", no component, binding or library kind added.
+MET — RR-0546 "Every web or app page is in Dayligtht - no confusion" — PLAN-510-v2 §B — the cover keys become references to REPORT_PAGE_LAYOUT, so the cover uses the Daylight page classes.
+MET — card "The fold's timing, the story, the check list and the bottom-left mark are unchanged (Mock 10, RR-0757; task-499)" — PLAN-510-v2 §E — "buildFrame.ts (flipOf and the stage height; no timing change)".
+MET — card "no maths in BuildAnimation.tsx (fe.05)" — PLAN-510-v2 §C — "No maths happens in the binding", frameOf and buildScene carry the derivation.
+MET — project objective "The database exists to service the designed report, details and search page" — PLAN-510-v2 §C — the loading frame is drawn as the report page's own top, serving the designed report page.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 7
+Rules met: none
+
+---
+⏱  82977ms (83.0s)
+📊 Tokens — total: 29078, input: 9789, output: 19289, reasoning: 18045

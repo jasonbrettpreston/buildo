@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:06:48.593Z file_sha256=554423d9920381d05682e8ba5e35b4629baad976207f649201dd8da598345797 prompt_sha256=8c082a25865fec14ad04e8d4165d17899fb8954ff97af95736af5070ea39cd40
+🔍 Lens review of docs/reports/reviews/task-510/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-1017 "yes they shouldbe the same", plan §A "Ruled: the loading screen's last frame and the page cover are the same" — §C "3. **The address**: 17/24 medium, muted. - Source: the host's bar address (ReportPageHost.tsx:132). - [re-read at launch] The page draws address_number + linear_name_full + ", Toronto" (page_v21 props view, parts A2 to A2.3). If the bar string differs, the lane stops and asks; it builds no join." — the same-top clause has no step that satisfies it for the address: the cover takes the host bar string while the page takes three page parts, and the plan's only answer is a launch-time stop, so the fold can end on a different line than the page opens on — at plan time either pin the bar string equal to the page's A2 to A2.3 parts in BA16/BA17, or make the cover render the page's own parts.
+
+DEFER severity=MED — RR-0771 "RR-0771 task-499: screen reader, Reduce Motion, 30 frames a second, the server's off as the switch" — BA17 "Node order: wordmark, head (mark before title, ™ nested), address, list, with no heading node." and §C "4. **No heading.** Small Pages v8 draws none (grounder Q3)." — the approved screen-reader answer is not mentioned once while the cover's node order changes and a heading node goes, so the fold's end may read differently to a screen reader with no test holding the approved behaviour — state the cover's screen-reader reading and add it to BA17, or cite where the host's announcement is unchanged.
+
+DEFER severity=MED — card Description "with the page's own classes (REPORT_PAGE_LAYOUT, referenced, not copied)" — §B "coverPending: the merge of glanceValue with REPORT_PENDING (:11), written out and pinned equal to cn(glanceValue, REPORT_PENDING)." and BA18 "the pending and loading texts carry coverPending" — the pending style is a copy written out and no named test pins the equality the plan claims, so "referenced, not copied" does not hold for the one key that shows the loading and not-evaluated words — add an assertion that coverPending equals cn(glanceValue, REPORT_PENDING), or compose the key by reference instead of copy.
+
+DEFER severity=MED — card Description "MaxBLD, with BLD in the wordmark amber" — BA16 "tail [text-report-amber against text-report-wordmark]" and "Plants that must fail: ... the amber tail" — the plan turns the amber tail into a defect and moves BLD to text-report-wordmark, which contradicts the card's amber wording unless that token renders amber, and could drop the two-tone wordmark approved in RR-0785 — confirm at launch, and quote, that text-report-wordmark is the amber token, or keep the amber token in the assertion.
+
+DEFER severity=MED — card Description "Kept different, each with its own owner: ... the cover shadow (task-525)" — "Plants that must fail: ... a shadow key on the cover" and §B "The literal-count pin on 'shadow-report-card' stays at 2 (src/tests/surfaces/report-colours.logic.test.ts:100), because references add no literal." — if the cover's class must equal the page key, the loading cover's shadow either disappears now, discharging task-525's item early, or the pin cannot stay at 2; the plan says neither where the loading cover's shadow lives nor why the literal count is unmoved — name the node that carries the cover shadow and show the 'shadow-report-card' count before and after C2.
+
+DEFER severity=MED — card Description "Kept different, each with its own owner: the page's heading "8 options" ...; the page glance pictures (task-485); the page word Not yet estimated (task-132); the cover shadow (task-525)." — §C "The surround: stage colour #efe9df on the loading screen, page colour #f4f1eb on the page" and "The page shows the cover's lower part. The loading frame clips it at the end area (RR-1017 b, grounder Q4)." — two further end-frame differences are kept with no owner in the card's closed list and rest on an RR-1017 "b" and a grounder reading that are not in the pasted ruling text, so "the same" is claimed on text this review cannot see — give each an owning card, or record the operator's word for them on this card.
+
+DEFER severity=LOW — card Description "with the page's own classes (REPORT_PAGE_LAYOUT, referenced, not copied)" — §D BA16 asserts 8 nodes (card, wordmark, tail, mark, title, address, list, item) against §I.1 "Every loading-cover class equals its page key by reference (BA16, BA17)" — seven of the fifteen named keys (titleTm, coverHead, glanceLabel, glanceTitle, glanceMax, glanceValueRow, glanceValue) have no assertion behind the acceptance claim, so a later re-copy of any of them would not be caught — add the missing assertions, or restate §I.1 as references-by-construction for those keys.
+
+MET — fe.31 — §B "BuildAnimation.tsx keeps its 12-part COMPONENTS table (:35; fe.31, Spec 136:124) and still draws only View, Text and SvgXml." — no new component kind, library or binding is added.
+
+MET — fe.05 — §C "No maths happens in the binding: FE-05, and report-no-maths scans BuildAnimation.tsx." — the size and unit are the page's summary parts, and the grown height comes from frameOf.
+
+MET — fe.18 — §B "One new content key: build.cover_max "Max build:"." with §D "BC2 (:45-51) gains build.cover_max." — every added word is a content key.
+
+MET — fe.06 — §C "While the page is not in: "Loading…". For a pending option: "Not yet evaluated"." — the not-evaluated state is shown, never a 0.
+
+MET — fe.56 — §D "Plants that must fail: the 2-across cell, the 16 px title, the amber tail, a shadow key on the cover, the cover outside the column, and a heading node on the cover." — the lock is proven red first, with docs/reports/red-evidence/MF-133/c1-phone-red.txt named.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 1
+Rules met: fe.05, fe.06, fe.18, fe.31, fe.56
+
+---
+⏱  98169ms (98.2s)
+📊 Tokens — total: 40763, input: 19464, output: 21299, reasoning: 19790

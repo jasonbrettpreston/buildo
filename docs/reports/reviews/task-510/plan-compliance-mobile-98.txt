@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:06:48.584Z file_sha256=d00352190d2f010674a24c2047176b76b592d4da315254c88f3d5f27e7c2c81a prompt_sha256=82f5e0b52b4513bf9b95ae5d236aca014a8a4f78015324b5b0c7c5d24278d6e1
+🔍 Lens review of docs/reports/reviews/task-510/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0771 B "Reduce Motion shows the still cover and the still list." — PLAN-510-v2 §H "**Reduce Motion stage growth**: not built." and §C "Reduce Motion: the same keys and placement. The stage stays at its base height and the still list stays below" — the ruling requires the still cover to show, but the cover needs about 640 pt (§F) inside a base stage of about 461 pt, so the still frame clips the cover and the plan lists "the clipped Reduce Motion cover" only as an optional device look — size the still stage from the same grown frame as the animated end and pin that height in the still-frame test.
+
+DEFER severity=MED — RR-1017 "yes they shouldbe the same" — PLAN-510-v2 §C "The page shows the cover's lower part. The loading frame clips it at the end area (RR-1017 b, grounder Q4)." — the last frame is not the full page cover and the sanctioning Q4 lives in an unpasted file, cannot see — paste Q4's words or drop the clip so the end frame is the page cover.
+
+DEFER severity=MED — card note "Paths: ... mobile/src/lib/buildFrame.ts only if timing moves" — PLAN-510-v2 §E "buildFrame.ts (flipOf and the stage height; no timing change)" — the pasted note conditions the buildFrame.ts edit on timing moving and the plan edits it without any timing change — cite the authority for the geometry edit, or keep flipOf and the grown height out of buildFrame.ts.
+
+DEFER severity=MED — RR-1017 same cover includes "the address" — PLAN-510-v2 §C "[re-read at launch] ... If the bar string differs, the lane stops and asks; it builds no join." — the address sameness rests on a future launch check with no comparison in the plan, so by rule a check named but not done is unmet — read the page's address_number + linear_name_full + ", Toronto" now and record the equality, or name the fallback string.
+
+DEFER severity=MED — Spec 98 §4 "Unit tests focus strictly on business logic, state machines, and Expo Router guards." — PLAN-510-v2 §D "BA16: each loading-cover node's className equals its page key." — every cover node's class list and node order is asserted, which is UI structure beyond the ids, labels and host props the pasted MF-35 note permits and outside §4's boundary — cite the permitting bylaw in the prereg for BA16/BA17, or narrow the assertions to what the page key reference makes checkable.
+
+DEFER severity=LOW — card "existing components, bindings and patterns only (fe.31, fe.46)" — PLAN-510-v2 §E "The rules listed are FE-05, FE-06, FE-07, FE-18 and FE-31 [re-read at launch], with no FE-46." — the card names fe.46 yet the prereg carries no FE-46 rule, so the lane record does not cover a constraint the card states — include FE-46 in the prereg or cite the ruling that defers it.
+
+MET — Spec 98 §5 dated note (task-462) — PLAN-510-v2 §D "mobile-typecheck and mobile-tests are green (.husky/pre-push-checks.sh:12-13)" — the phone pre-push steps are run as the spec note requires.
+MET — RR-0770 "The checklist on the animation no longer pulls" — PLAN-510-v2 §C "the check list and the bottom-left mark are unchanged" — the fixed check list is left alone.
+MET — card "No heading on the loading cover, as Small Pages v8 draws it." — PLAN-510-v2 §D "BA17: ... list, with no heading node" — the cover is drawn without the page heading.
+MET — RR-1019 "a walk is not a close gate" — PLAN-510-v2 §I "Optional: the operator looks on his phone or the simulator. This is not a gate" — the close does not depend on a look.
+MET — RR-0785 "All of these are approved" (two-tone wordmark) — PLAN-510-v2 §D "tail [text-report-amber against text-report-wordmark]" — the tail is drawn in the wordmark amber as approved.
+MET — card note (task-463) "there is no phone lint step" — PLAN-510-v2 §D "C2 self-check" — no lint step is added or run.
+MET — RR-0948 "I want to change the mock animation from the semi to renovtion loading screen" — PLAN-510-v2 §H "**The renovation loader.** It is parked as a dated line (item (c))." — the renovation loader is not built and nothing of the semi is built.
+MET — RR-0533 "this new version is missing most of the key items" — PLAN-510-v2 §A "The .rc-cover is drawn at :91-114" — the cover is built from the approved Small Pages v8 artifact, not the rejected sketch.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 1
+Rules met: none
+
+---
+⏱  60767ms (60.8s)
+📊 Tokens — total: 25612, input: 12687, output: 12925, reasoning: 11782

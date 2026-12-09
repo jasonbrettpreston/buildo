@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:06:48.601Z file_sha256=b27cd8c339e12720f44714e70263d1e7c4faaa7d7af0ab2a95fe3d76487aa366 prompt_sha256=d159e4dfd829be85019b489261ff86a29c3299a07a216597937a7b363f00a68c
+🔍 Lens review of docs/reports/reviews/task-510/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0771 B "Reduce Motion shows the still cover and the still list" — PLAN-510-v2 §F "Optional device look, not a gate: ... the clipped Reduce Motion cover" — clause unmet: with the stage held at base height (§C "the stage stays at its base height") the cover is clipped, and §D adds no Reduce Motion case, so the ruling rides on a non-gated look — add a BA case asserting the Reduce Motion frame draws the whole still cover with the still list, or get the clipped form ruled before C2.
+
+BUG severity=MED — card Description "MaxBLD, with BLD in the wordmark amber" — PLAN §D "Plants that must fail: ... the amber tail" — the plan requires the cover's BLD tail to stop being amber and take text-report-wordmark; tailwind.config.js is not pasted so whether that token is the wordmark amber cannot be seen — pin the tail colour in a test or confirm text-report-wordmark resolves to the wordmark amber before C1.
+
+BUG severity=MED — card Description "with the page's own classes (REPORT_PAGE_LAYOUT, referenced, not copied)" — PLAN §B "coverPending: the merge of glanceValue with REPORT_PENDING, written out and pinned equal to cn(glanceValue, REPORT_PENDING)" — a written-out string is a copy held equal by a test, not by construction, which is what the card's "referenced, not copied" forbids — define coverPending as cn(REPORT_PAGE_LAYOUT.glanceValue, REPORT_PENDING) so equality holds by construction.
+
+BUG severity=MED — card Constraints "existing components, bindings and patterns only (fe.31, fe.46)" — PLAN §E C0 "The rules listed are FE-05, FE-06, FE-07, FE-18 and FE-31, each RULED [re-read at launch], with no FE-46" — the card names fe.46 as binding this change, so a prereg with no FE-46 row leaves a named constraint unruled — add an FE-46 row with a RULED verdict, or record the owner card and the debt in the same C0 commit.
+
+BUG severity=MED — card Implementation Notes "mobile/src/lib/buildFrame.ts only if timing moves" — PLAN §E C2 "buildFrame.ts (flipOf and the stage height; no timing change)" — the pasted note gates buildFrame.ts on timing moving and the plan states timing does not move, so the geometry change sits outside the note's path list — amend the dated note with the grounder before launch, or express the flipOf change in a path the note names.
+
+DEFER severity=LOW — RR-1018 "what is not in a card is added to an existing card" — PLAN §C "The surround: stage colour #efe9df on the loading screen, page colour #f4f1eb on the page" — listed under "These differences remain, each with its owner" yet no owner card is named, the only pointer is §H "Mock 10's look" — name the owning card for the surround colour or add it as a dated note on an existing card.
+
+REJECT — RR-0948 "I want to change the mock animation from the semi to renovtion loading screen" — the plan is accused of not building the renovation loader — the card's dated note and PT Q1 park it until the operator has looked at renovation mock v5, so leaving it unbuilt is what the ruling requires here.
+
+MET — RR-1017 "yes they shouldbe the same" — PLAN §D BA16 — every loading-cover className is asserted equal to its REPORT_PAGE_LAYOUT key.
+MET — RR-0534 "the covr the animation ends on is not the report we agreed on" — PLAN §B — cover keys become references to REPORT_PAGE_LAYOUT keys, so the end cover is the report's own top.
+MET — card Description "No heading on the loading cover, as Small Pages v8 draws it" — PLAN §D BA17 — node order has no heading node and "a heading node on the cover" is a must-fail plant.
+MET — fe.18 "every word from content" — PLAN §G — build.cover_max is added to the content json and the emitted slice.
+MET — fe.05 "no maths in BuildAnimation.tsx" — PLAN §D — report-no-maths scans BuildAnimation.tsx and C2 self-check item 4 asserts it.
+MET — RR-1019 "a walk is not a close gate" — PLAN §I 7 — the phone look is optional and the card closes on tests 1 to 6.
+MET — RR-0757 "Timing, story, list and the bottom-left mark stay" — PLAN §E C2 — buildFrame.ts carries no timing change and F23 is re-pinned only if the return shape moves.
+MET — Spec 99 §10 "All `mobile/src/store/*.ts` ... All `mobile/app/**/_layout.tsx` ... `mobile/src/lib/debug/stateDebug.ts`" — plan Files — no store, layout, stateDebug or useUserProfile path is changed.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 5
+Rules met: fe.05, fe.18, fe.31
+
+---
+⏱  78629ms (78.6s)
+📊 Tokens — total: 31766, input: 14238, output: 17528, reasoning: 16376

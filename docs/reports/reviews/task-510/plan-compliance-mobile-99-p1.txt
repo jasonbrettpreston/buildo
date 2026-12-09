@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:06:48.570Z file_sha256=9e90d9c1b4ab7567ae228ae2d6daf65a298de5bb2c1e020a1882e4d5187c063a prompt_sha256=cea4646e3e9255903fbc79a59d39f42855cb1090eeda4de0c03d51d24f680e3d
+🔍 Lens review of docs/reports/reviews/task-510/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-1017 "yes they shouldbe the same" — plan §C "The page shows the cover's lower part. The loading frame clips it at the end area (RR-1017 b, grounder Q4)." — the last frame shows a clipped cover, so it is not the same as the page cover, and the only permission cited is an RR-1017 part (b) that is not in the pasted context — paste RR-1017 b into the review context or make the end frame show the whole cover, and pin it in BA16/BA17.
+BUG severity=HIGH — RR-0771 B "Reduce Motion shows the still cover and the still list." — plan §F "the clipped Reduce Motion cover" — with the stage held at base height the still cover is clipped, so Reduce Motion does not show the still cover the ruling requires — show the whole cover under Reduce Motion (grow the stage or place the cover above the list) and add a test for it.
+DEFER severity=MED — RR-0534 "the end cover is the report's own top" — plan §C "Source: the host's bar address (ReportPageHost.tsx:132)." — the cover address is read from the host bar and its equality with the page's address_number + linear_name_full + ", Toronto" is left to a launch-time stop-and-ask, so the report's own top is unproven at plan-lock — resolve both strings now and cite them equal, or source the cover from the page's own address parts.
+BUG severity=MED — task Description "with the page's own classes (REPORT_PAGE_LAYOUT, referenced, not copied)" — plan §B "coverPending: the merge of glanceValue with REPORT_PENDING (:11), written out and pinned equal to cn(glanceValue, REPORT_PENDING)." — a written-out class string is a copy, and no test in §D asserts the pin the plan claims — add a BA case asserting coverPending equals cn(glanceValue, REPORT_PENDING), or compose it from the referenced key.
+BUG severity=MED — task Description "Constraints: existing components, bindings and patterns only (fe.31, fe.46)" — plan §E "The rules listed are FE-05, FE-06, FE-07, FE-18 and FE-31, each RULED [re-read at launch], with no FE-46." — the card names fe.46 and the prereg omits it, so the constraint is not registered as ruled — add FE-46 to the C0 prereg or record the OWED dependency as an explicit open clause with owner and date.
+BUG severity=MED — RR-1018 "what is not in a card is added to an existing card" — plan §H "The page's heading is the page card's difference." — the page's "8 options" heading keeps the two tops different under RR-1017, and no existing card is named to remove it, only a future one — name the existing card that owns the page heading, or add it to this card.
+MET — Spec 99 §1 "Adding a new Zustand store, a new MMKV blob, a new hydration bridge, or a new routing useEffect requires either matching an existing pattern in §3-§5 or amending this spec." — PLAN-510-v2 §B — no store, MMKV blob, bridge or routing effect is added, only layout keys, one content key and stage geometry.
+MET — Spec 99 §2.1 "Layer 5 ... NEVER drives routing, gating, or business logic." — PLAN-510-v2 §C — the stage stays animation, timing unchanged, the View report press unchanged.
+MET — Spec 99 §6.5 "Gate conditions MUST be stable signals" — PLAN-510-v2 §C — the pending and loading texts come from data presence (coverCellsOf), not isFetching.
+MET — RR-0757 "Mock 10 is approved. Timing, story, list and the bottom-left mark stay." — PLAN-510-v2 §C — "0 to 35.30 s: unchanged" and the bottom-left mark keeps report-amber.
+MET — RR-0770 "The checklist on the animation no longer pulls" — PLAN-510-v2 §C — the check list is unchanged.
+MET — RR-1019 "a walk is not a close gate" — PLAN-510-v2 §I 7 — the phone look is optional and the close rests on tests 1 to 6.
+MET — fe.05 "no maths in BuildAnimation.tsx" — PLAN-510-v2 §C — no maths in the binding, report-no-maths scans BuildAnimation.tsx.
+MET — fe.31 "existing components, bindings and patterns only" — PLAN-510-v2 §B — the 12-part COMPONENTS table is unchanged, View, Text and SvgXml only.
+REJECT — Spec 99 §3 Field Ownership Matrix "Adding a field to the mobile app requires adding a row here." — a new state field is claimed — the change adds content and layout keys, not a state field, so no §3.1 row is owed.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 5
+Rules met: none
+
+---
+⏱  87311ms (87.3s)
+📊 Tokens — total: 50612, input: 30420, output: 20192, reasoning: 19058

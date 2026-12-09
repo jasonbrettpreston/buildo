@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:06:48.555Z file_sha256=70771db1ca25327bdf0956782db4f4f051ebc81ef0f290c4c8d2caed20c13de7 prompt_sha256=cfc7caa448982e87f0d95bfec1c29348b220a7b763b88e4dd7695b9caf560481
+🔍 Lens review of docs/reports/reviews/task-510/in-plan-compliance-inc-7.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — pasted card note "Paths: mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/constants/reportPage.ts (BUILD_STAGE_LAYOUT cover keys), mobile/src/lib/buildFrame.ts only if timing moves" — plan §E "buildFrame.ts (flipOf and the stage height; no timing change)" — buildFrame.ts is changed with no timing move, and buildAnimation.ts, ReportBinding.tsx, the content json and the slice are changed though the pasted note lists none of them — fix: get the grounder to amend the note's path list for buildFrame.ts, buildAnimation.ts, ReportBinding.tsx and the content json, or drop those changes.
+
+BUG severity=HIGH — card "with the page's own classes (REPORT_PAGE_LAYOUT, referenced, not copied)" — plan §B "coverPending: the merge of glanceValue with REPORT_PENDING (:11), written out and pinned equal to cn(glanceValue, REPORT_PENDING)" — the pending cell's class is a copied literal held equal only by a test, so §B's "Being the same holds by construction" is false for that cell — fix: derive coverPending from cn(glanceValue, REPORT_PENDING) once and have BUILD_STAGE_LAYOUT reference that value.
+
+BUG severity=HIGH — RR-1017 pasted "yes they shouldbe the same" — plan §C "Source: the host's bar address (ReportPageHost.tsx:132)" against its own note "The page draws address_number + linear_name_full" — the cover's address is taken from the bar while the page composes its own string, so sameness of the top is conditional and handed to a launch-time check, not built — fix: source the cover address from the page's own address parts (page_v21 A2 to A2.3) and pin it equal in a test.
+
+DEFER severity=MED — RR-0534 pasted "the animation's end cover is the approved report's own top with the landing-page icon" — plan §C "the 54 px house mark beside the 28 px title" — the plan names the mark, the title and the address but never says which drawn node is the landing-page icon RR-0534 requires — fix: name the icon's node and its drawing source in §C and in BA17.
+
+DEFER severity=MED — pasted note "Starts after task-532 folds." — plan §J "Order: launch after task-531 folds." — the plan gates on task-531 and never records that task-532 folded, though the pasted note makes that fold the start gate — fix: cite task-532's fold commit or gate the launch on it.
+
+DEFER severity=MED — card "Kept different, each with its owner" and "the cover shadow (task-525)" — plan §C "The surround: stage colour #efe9df on the loading screen, page colour #f4f1eb on the page (tailwind.config.js:23, :55)" and "The loading frame clips it at the end area" — two kept differences carry no owner card, so every remaining difference is not routed to an existing card — fix: name an owner card for the surround colour and the end-area clip in the Description's kept-different list.
+
+REJECT — doc-10 "R+27 | Renovation cards on a semi half ... | NOT BUILT", "R+28 ... NOT BUILT" — accused of delivering none of increment 7's semi elements — the pasted 2026-12-09 note parks the renovation loader until mock v5 is approved and RR-0948 answers the semi animation, so those NOT BUILT rows are other cards' clauses, not this card's.
+
+MET — RR-0785 — plan §C item 1 "BLD in text-report-wordmark (reportPage.ts:122-123)" — the approved two-tone wordmark is drawn on the cover.
+MET — RR-0770 — plan "the check list ... unchanged" — the fixed check list is untouched.
+MET — RR-0771 B — plan "Reduce Motion: the same keys and placement" — the still cover and still list are kept.
+MET — card "No heading on the loading cover, as Small Pages v8 draws it." — plan BA17 "with no heading node" — no heading node on the cover.
+MET — RR-0545 — plan "Every page is Daylight (RR-0545)" with the cover drawn from REPORT_PAGE_LAYOUT keys — no new palette or colour literal is introduced for the cover.
+MET — RR-0533 / RR-0534 — plan "The placement wrapper is REPORT_PAGE_LAYOUT.column (reportPage.ts:58)" and what-we-checked-demo.html:60 "after the fold the cover IS the top of the report" — the cover is placed as the page's own top.
+MET — RR-0757 — plan "the fold's timing, the story, the check list and the bottom-left mark are unchanged" plus §E "no timing change" — Mock 10 timing is kept.
+MET — card "existing components, bindings and patterns only (fe.31, fe.46)" — plan §B "BuildAnimation.tsx keeps its 12-part COMPONENTS table" and "No library or component kind is added" — no new component or binding kind.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 6
+Rules met: none
+
+---
+⏱  57966ms (58.0s)
+📊 Tokens — total: 22893, input: 9839, output: 13054, reasoning: 11876

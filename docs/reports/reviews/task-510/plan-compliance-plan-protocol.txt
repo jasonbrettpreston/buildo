@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T17:06:48.570Z file_sha256=18d8c3c1e54eb0dd5a1c8a8844f2f4e7915850dfd9991d044a101aae0f97ff0d prompt_sha256=bef81627d8711897236e39db70b8aeb697479cd3888b0ee6e858cc53097ff4d7
+🔍 Lens review of docs/reports/reviews/task-510/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Implementation Notes, dated note 2026-12-09 "Paths: mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/constants/reportPage.ts (BUILD_STAGE_LAYOUT cover keys), mobile/src/lib/buildFrame.ts only if timing moves" — PLAN-510-v2 §E "buildFrame.ts (flipOf and the stage height; no timing change)" — the path line admits buildFrame.ts only when timing moves, and the plan states no timing moves while rewriting flipOf and the stage height — fix: cite the timing move that opens the path, or take the flip target and the stage height out of buildFrame.ts, or record a dated note widening the path.
+
+BUG severity=MED — card Description "existing components, bindings and patterns only (fe.31, fe.46)" — PLAN-510-v2 §E "The rules listed are FE-05, FE-06, FE-07, FE-18 and FE-31, each RULED [re-read at launch], with no FE-46." — fe.46 is a constraint the card names and the plan drops it from the prereg, so the recorded rule set does not cover a clause the card binds — fix: list FE-46 in prereg-MF-133-1.json with its ruling, or record its OWED status and source line (task-532, card :449) inside the prereg.
+
+BUG severity=MED — card Description "The fold's timing, the story, the check list and the bottom-left mark are unchanged (Mock 10, RR-0757; task-499)" — PLAN-510-v2 §C "Now the stage node itself takes the grown height, which frameOf returns (buildFrame.ts:283)." — a stage that grows and takes a grown height is new frame behaviour no pasted clause or ruling names — fix: cite the ruling or grounder answer that names the stage growth (the plan only invokes an unpasted Q4), or keep the landed stage height and let the frame clip.
+
+BUG severity=MED — RR-1017 "yes they shouldbe the same" — PLAN-510-v2 §C "The page shows the cover's lower part. The loading frame clips it at the end area (RR-1017 b, grounder Q4)." — the exception rests on an item "b" of RR-1017 and on grounder Q4, whose texts are not pasted, so the exception cannot be checked; cannot see — fix: paste the RR-1017 b words and the Q4 question and answer, or drop the clipping difference.
+
+DEFER severity=LOW — card Implementation Notes, dated note 2026-12-09 path list as quoted above — PLAN-510-v2 §E "ReportBinding.tsx (one STORY_TEXT_KEYS entry)" and "the slice, by emit-mobile-surfaces --write then --check" — ReportBinding.tsx, the content json, the generated slice and build-animation-content.logic.test.ts are changed under no path line of the dated note, only under the card Files line — fix: name the card Files line as the authority for those four paths in §E, or add them to the dated note.
+
+DEFER severity=LOW — plan-protocol §2 step D "Lenses on the artifacts each build task will touch (file:line), red-first tests named, exact commands." — PLAN-510-v2 §D "BA16: each loading-cover node's className equals its page key. Red today:" — the red run is named by test id only, with exact commands given only for emit-mobile-surfaces and report-page-capture, so the command that turns BA16 to BA19 and F29 to F30 red is absent — fix: add the exact command or commands that run the three test files red before C2.
+
+MET — card Description "No heading on the loading cover, as Small Pages v8 draws it." — PLAN-510-v2 §C item 4 "No heading. Small Pages v8 draws none (grounder Q3)." — no heading node is drawn and BA17 with its plant enforces it.
+
+MET — card Description "no maths in BuildAnimation.tsx (fe.05)" — PLAN-510-v2 §C2 item 4 "There is no maths in BuildAnimation.tsx." — report-no-maths over BuildAnimation.tsx is in the re-grep list and in the C2 self-check.
+
+MET — card Description "every word from content (fe.18)" — PLAN-510-v2 §G "New: build.cover_max \"Max build:\"" — the one new word is a content key, BC2 lists it and BC5 pins it to page-text summary.max.
+
+MET — card Description "Acceptance rests on tests; any phone look is optional (RR-1019)" — PLAN-510-v2 §I item 7 "Optional: the operator looks on his phone or the simulator. This is not a gate" — the close rests on items 1 to 6 and the look is not gated.
+
+REJECT — RR-0527 "Semi lots get their own loading animation" — the plan is accused of not building the semi loader — the pasted dated note answers it: users who enter house details get the renovation loader and nothing is built for semi.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 6
+Rules met: none
+
+---
+⏱  48400ms (48.4s)
+📊 Tokens — total: 23900, input: 11576, output: 12324, reasoning: 11165

@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T17:06:48.578Z file_sha256=58d40b8cddeae508f4112b58e212b0b1758a59c86b5097916922f7dacce7ea85 prompt_sha256=cb196bcb44bc1dec28d4bbd991888568c52dbfe36e5732d5ebd5936bedd1ceb5
+🔍 Lens review of docs/reports/reviews/task-510/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 10. Frontend/Backend Boundary "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — plan Files line "scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json" (and §E "prereg-MF-133-1.json (round 269)" under scripts/analysis/, and "the content json" in C2) — a frontend/phone lane writes two files under scripts/, so the boundary rule is unmet — record a written exception in the panel naming surface content as the sanctioned word source (fe.18), or move both writes to the lane that owns scripts/, before lock.
+
+BUG severity=HIGH — 11. Plan Compliance Checklist "If UI Component Created/Modified: - [ ] 375px viewport test in test plan" — plan §I "Optional: the operator looks on his phone or the simulator. This is not a gate; with no look, the card closes on 1 to 6." — no 375 px viewport test appears in §D, BA16 to BA19 are className assertions and §F's 375 numbers are self-marked "UNVERIFIED, arithmetic from the classes" — add a 375 px render assertion (cover 343 wide at x 16, three glance columns, 99x56 thumbs) to buildAnimation.behaviour.test.tsx and list it in §D.
+
+BUG severity=MED — 12.12 Property-Based Tests "Pure functions with arithmetic invariants ... MUST have at least one `fast-check` property test asserting the invariant." — plan §D "F29: the live target and thumb constants equal their derivation." — the changed buildFrame.ts arithmetic (flipOf target, thumb pad/share/inset, grown height) gets only example pins F29/F30 — add src/tests/property/build-frame.property.test.ts with forAll invariants (live target stays inside the stage for any base height, grown height >= base).
+
+DEFER severity=LOW — 5.2 Test File Pattern "`*.ui.test.tsx` | React component rendering, interactions | Any new/changed component" — plan §D "mobile/__tests__/buildAnimation.behaviour.test.tsx" — the changed BuildAnimation.tsx has no `*.ui.test.tsx` in the plan — the existing behaviour harness is the mobile rendering proof and the plan keeps BA2/BA2b/BA14 green, so this is a naming deferral, not an untested component.
+
+DEFER severity=LOW — 11. Plan Compliance Checklist "generate a 5-10 item self-skeptical checklist from the spec section that governs the change" — plan §D "C2 self-check, each PASS or FAIL: 1. COMPONENTS, bindings.json and SurfaceRenderer.tsx are unchanged." — the self-check is structural, not drawn from the cover's edge cases — rewrite it from Small Pages v8 / RR-1017 edges (pending value, Reduce Motion still cover, address absent) before lock.
+
+MET — 5.3 Red-Green Test Cycle — plan §E "**C1 red**: the three test files and the red evidence." — failing tests plus captured red evidence precede C2 feature code.
+
+MET — 5.5 Test-Layer Map, parity battery — plan §E "the slice, by emit-mobile-surfaces `--write` then `--check`" — the generated surface artifact is regenerated and diffed, and BC5 pins build.cover_max to page-text.
+
+MET — 2.3 Assumption Documentation — plan §C "While the page is not in: \"Loading…\". For a pending option: \"Not yet evaluated\"." — absent values are guarded with defined fallbacks, no assertion operator introduced.
+
+MET — 1.1 Mobile-First UI Mandate — plan §F "The cover is 343 pt wide at x 16, top 24, with an inner width of 315." — unprefixed base classes carry the mobile layout and 360/tablet are derived from them, not retrofitted.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 22   Unmet: 3
+
+---
+⏱  61182ms (61.2s)
+📊 Tokens — total: 34320, input: 21147, output: 13173, reasoning: 12276

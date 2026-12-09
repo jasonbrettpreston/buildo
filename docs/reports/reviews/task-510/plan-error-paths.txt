@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-09T17:06:48.570Z file_sha256=81613c8853e6e458194c7ca1d47c21dc4968713833e9049f659e2000066b8751 prompt_sha256=9a453926115a77e6693a4d9614cd9221e7d65f768ce9b418cccc213add1c8569
+🔍 Lens review of docs/reports/reviews/task-510/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — “The stage stays at its base height and the still list stays below, as landed (RR-0771 B).” — with the stage at its base (~461 pt per §F) and the cover estimated at ~640 pt, the Reduce Motion cover loses its lower rows (option values, Option 8 picture) and no test pins that state, yet RR-0771 B requires the still cover be shown — add a behaviour test that pins the Reduce Motion cover's visible height (size the stage to the cover, or pin the deliberate clip and raise it out of “optional look”) before lock.
+BUG severity=MED — “While the page is not in: "Loading…". For a pending option: "Not yet evaluated". Both are in coverPending (coverCellsOf, buildFrame.ts:100).” — coverPending has only loading and not-yet-evaluated states, so a failed or timed-out report read (RR-0492 “a failure shows right away”, RR-0341 60 s give-up) has no cover state and the plan never says whether the fold is skipped or the cover is drawn full of Loading… — state the ordering against RR-0492/0493 in §C and add a BA case that a failed read never leaves the cover reading Loading… .
+BUG severity=MED — “The address: 17/24 medium, muted. - Source: the host's bar address (ReportPageHost.tsx:132).” — no empty state: a lot whose address is not published (RR-0542 “Address not published”) gives an empty or null bar string and the cover draws a blank address line, with no BA17/BA18 case for it — define what the cover draws for an empty address at launch and add the case beside the existing “if the bar string differs, the lane stops and asks” check.
+BUG severity=MED — “F30: the grown height is the base plus listWin.height (186).” — the grown stage height is a fixed 186 pinned in F30 while the cover height is “about 640 pt without the heading (UNVERIFIED, arithmetic from the classes)”, so if the class-derived cover runs past ~647 pt (font scale, a wrapped name) the bottom row clips and F30 stays green — test that the grown height is at least the measured cover height, or clamp and pin the overflow behaviour.
+DEFER severity=LOW — “the value and unit at 14/18 bold.” — no case where value is present and unit missing, or the reverse (storyRowsOf parts at ReportBinding.tsx:823), so a cell can render a dangling value or a bare unit — define the cell for one part present and fall to the pending text otherwise.
+REJECT — “the slice, by emit-mobile-surfaces `--write` then `--check`.” — a second emit looks like a double write of the generated slice — handled: --check fails on drift, so a repeated write is a no-op and the check proves it.
+REJECT — “36.87 s ready line; 39.79 s View report: unchanged.” — a double tap on View report could double-navigate — not introduced here: the button, its handler and its timing are unchanged by this card.
+
+VERDICT: FAIL on error-path safety
+Paths walked: Reduce Motion still cover, failed and timed-out report read on the cover, empty address, cover overflow past the fixed grown height, missing value/unit part, generated-slice re-emit, double tap on View report   Unguarded: 5
+
+---
+⏱  40861ms (40.9s)
+📊 Tokens — total: 36088, input: 27580, output: 8508, reasoning: 7760

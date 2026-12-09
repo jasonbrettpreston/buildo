@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-09T17:06:48.574Z file_sha256=81613c8853e6e458194c7ca1d47c21dc4968713833e9049f659e2000066b8751 prompt_sha256=109d09420d3bb2bcde868e801df43b80a42ce91ab2787c1c9559b33a02ea390d
+🔍 Lens review of docs/reports/reviews/task-510/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan §C "Reduce Motion: the same keys and placement. The stage stays at its base height and the still list stays below, as landed (RR-0771 B)." vs design "the eight options 3 across, each with its 56 px picture, Option N, the name" — the cover is about 640 pt (plan §F) and the still stage about 461 pt, so a person with Reduce Motion on loses the last row, two of the eight options and their values, and plan §F lists this only as an optional look ("the clipped Reduce Motion cover") — state where the still cover's last row sits and add a test that the eight cells and values show, or name the ruling that hides them and move it out of the optional list.
+
+DEFER severity=MED — plan §C "The stage's own bottom-left mark keeps report-amber." — the cover now runs to the stage's bottom edge ("The tail of row 3 sits below the grown stage edge") and the plan gives the mark's colour but never its place, so the person can see the amber animation mark sitting on the report cover or lose it under the cover — state where the mark sits once the fold ends and pin it in the BA17 node order.
+
+DEFER severity=MED — plan §D "BA17: the wrapper is REPORT_PAGE_LAYOUT.column. Node order: wordmark, head (mark before title, ™ nested), address, list, with no heading node." — nothing states what a screen reader announces on the new last frame (the eight items, their Loading… values, the 56 px pictures), though RR-0771 A required the loading screen to be screen-reader friendly and only RR-0771 B is carried — add one acceptance line for the cover's read order and labels, or say it is carried unchanged from task-499.
+
+DEFER severity=MED — plan §C "[re-read at launch] The page draws address_number + linear_name_full + ', Toronto' ... If the bar string differs, the lane stops and asks; it builds no join." — whether the person sees the same address line on the loading cover and on the page is left open until launch, so nobody can say today — name what the cover shows if the two strings differ, and confirm the bar string is the lot address before BA16 is pinned.
+
+DEFER severity=LOW — plan §B "coverPending: the merge of glanceValue with REPORT_PENDING (:11), written out and pinned equal to cn(glanceValue, REPORT_PENDING)." vs design "with the page's own classes (REPORT_PAGE_LAYOUT, referenced, not copied)" — the pending cells are a written copy, so when the page's glanceValue or pending class later changes the loading cover can drift from the page until a test is re-run — make coverPending read cn(glanceValue, REPORT_PENDING) or record why a copy is needed.
+
+REJECT — plan §C "The page shows the '8 options' heading and the loading cover does not." — a person tapping View report sees a heading appear above the same eight cells, so the shared top shifts below the address — the pasted design text owns it: "the page's heading '8 options' (the page card that next edits the summary)".
+
+REJECT — design "an option with no number reads Not yet evaluated" and "the page word Not yet estimated (task-132)" — the same slot reads two different words one tap apart, though RR-1017 says "yes they shouldbe the same" — the pasted design text assigns the page word to task-132 and keeps the difference on purpose.
+
+VERDICT: FAIL on the person's experience
+States checked: fold landing on the grown stage, cover with values answered, cover before the report answers (Loading…), option with no number (Not yet evaluated), Reduce Motion still cover, View report into the page top, page top with the 8 options heading, lot with no report, 375 and 360 pt widths, tablet centring, lane stop when the bar address differs   Dead ends found: 0
+
+---
+⏱  119021ms (119.0s)
+📊 Tokens — total: 52202, input: 27579, output: 24623, reasoning: 23757
