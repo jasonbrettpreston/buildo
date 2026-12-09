@@ -4,11 +4,11 @@ title: >-
   McApp card: the phone report shell is drawn as the approved mock draws it
   (cover card, top bar, option card frame, tiles, questions, sheets, footer),
   RR-0984
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcphone532'
 created_date: '2026-12-09T01:40:00Z'
-updated_date: '2026-12-09T15:12:00Z'
+updated_date: '2026-12-09T16:10:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -31,6 +31,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-09/mcphone532/REPORT.md
+  - docs/reports/lanes/2026-12-09/mcphone532/GROUNDER.md
+  - docs/reports/lanes/2026-12-09/mcphone532/TRIAGE.md
 priority: high
 type: build
 ordinal: 206210
@@ -51,30 +54,30 @@ Constraints: existing components, bindings and patterns only (RR-0978 item 1 clo
 
 Dated note 2026-12-09 (operator, verbatim: "the phone shell doesnt use the same files - can we start that task - basically everything is waiting for the capture job"; RR-0996 (2): "if they dont share files maybe we can run some in other lanes"): this card is re-cut as PLAN-532-v2 (board 0606c7505) to run ahead of task-485 and beside task-97. It changes phone files only. The legal-line order (a page-table change) leaves this card. The number badge and the glance picture tile are drawn by task-485 in this card's title row and glance forms. Until then the option label shows as a small label above the title. Order: task-532 is no longer after task-485; task-485, task-132 and task-520 re-read the shared hand files after this card folds, and the second to fold merges by Spec 137 §7.4.
 
-Files: backlog/tasks/task-532 - McApp-card-the-phone-report-shell-is-drawn-as-the-approved-mock-draws-it-cover-card-top-bar-option-card-frame-tiles-questions-sheets-footer-RR-0984.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-131-1.json, docs/reports/panels/MF-131.json, docs/reports/red-evidence/MF-131/, .cursor/MCFRONTEND-QUEUE.md, mobile/src/constants/reportPage.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, src/tests/fixtures/report-page/props/, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx
+Files: backlog/tasks/task-532 - McApp-card-the-phone-report-shell-is-drawn-as-the-approved-mock-draws-it-cover-card-top-bar-option-card-frame-tiles-questions-sheets-footer-RR-0984.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-131-1.json, docs/reports/panels/MF-131.json, docs/reports/red-evidence/MF-131/, .cursor/MCFRONTEND-QUEUE.md, mobile/src/constants/reportPage.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, src/tests/fixtures/report-page/props/, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-131-2.json
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each in-scope row (bar, cover, glance, option frame and title row, tiles, questions, the sheet backdrop and the See details page, footer links and the order of change, sources and copyright, column gaps) is drawn as B5 draws it at phone width, or is listed in PLAN-532-v3 §H with the rule, ruling or card that keeps it different.
-- [ ] #2 No dark element: each of the three sheets (detail, lot size, options) draws the report-scrim backdrop, and a planted default backdrop fails a test on each.
-- [ ] #3 No new component, binding or pattern: SurfaceRenderer.tsx COMPONENTS, ICONS and bindings.json are unchanged.
-- [ ] #4 The option title row (label, title, heart) sits above the picture. The glance is 3 across on the page and keeps its row form in the options sheet.
-- [ ] #5 No page-table or web change: report-page.json, report-presentation.json, web_landing.sample.json and src/tests/fixtures/report-page/*.json are byte-identical. Only the props member of the five page props goldens moves, written by the write mode of reportScreens.golden.test.ts; the other eight props goldens are byte-identical.
-- [ ] #6 The tests were red first, then green; mobile-typecheck and mobile-tests pass.
+- [x] #1 Each in-scope row (bar, cover, glance, option frame and title row, tiles, questions, the sheet backdrop and the See details page, footer links and the order of change, sources and copyright, column gaps) is drawn as B5 draws it at phone width, or is listed in PLAN-532-v3 §H with the rule, ruling or card that keeps it different.
+- [x] #2 No dark element: each of the three sheets (detail, lot size, options) draws the report-scrim backdrop, and a planted default backdrop fails a test on each.
+- [x] #3 No new component, binding or pattern: SurfaceRenderer.tsx COMPONENTS, ICONS and bindings.json are unchanged.
+- [x] #4 The option title row (label, title, heart) sits above the picture. The glance is 3 across on the page and keeps its row form in the options sheet.
+- [x] #5 No page-table or web change: report-page.json, report-presentation.json, web_landing.sample.json and src/tests/fixtures/report-page/*.json are byte-identical. Only the props member of the five page props goldens moves, written by the write mode of reportScreens.golden.test.ts; the other eight props goldens are byte-identical.
+- [x] #6 The tests were red first, then green; mobile-typecheck and mobile-tests pass.
 - [ ] #7 The operator walks the phone report on his device against B5 and accepts it.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
@@ -436,4 +439,30 @@ Dated note 2026-12-09 (board record by the orchestrator): PLAN-532-v2 placed as 
 Dated note 2026-12-09 (board record by the orchestrator): PLAN-532-v3 and the amended acceptance criteria 1, 2 and 5 placed as the planner handed them back (read at board head 8292d27de; saved at ~/Buildo-scratch/lanes-20261209/plan532/PLAN-532-v3.txt, hand-back PLAN-532-v3-handback.txt). They fold F1 to F15 of plan review round 1 as ruled by the separate grounder Sonnet-Rule-P532 (~/Buildo-scratch/lanes-20261209/plan532/GROUNDER-PLAN-r1.txt), and carry RR-1009 (operator, verbatim: "can we get these right") and RR-1010 (operator, verbatim: "yes just like the mocks"): the cover house mark as the mock draws it; the loading cover is a separate phone card, not this one. The Description and the list of changed paths are unchanged. The plan's section H open items run on the grounder's recommended defaults until the operator answers.
 
 2026-12-09 taken on the board at lane launch (lane mcphone532, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone532, branch wf2/mcphone532), RR-0240
+
+2026-12-09 lane mcphone532 commit 0: prereg-MF-131-1.json (round 266, claimed in ~/Buildo-scratch/ids/round-266 by mkdir; CoA totals copied by script from prereg-MF-126-1.json, round 264, the newest prereg on this tip) and docs/reports/panels/MF-131.json, committed alone with the card before any frontend path moves; the launch context file docs/reports/reviews/task-532/context-r2.md is committed with it.
+
+2026-12-09 lane mcphone532 C1 red: the two phone tests (reportScreens.golden: column, cover, glance, bar, option title row, tiles, questions, footer, detail bar, the planted cases; reportPage.behaviour: the three sheet scrims with a planted default backdrop, the full-height detail page with its bar outside the scroll, the footer links, the cover mark, T-B7 reading the back label) written before any code and run on the HEAD code: 16 failed, 84 passed (docs/reports/red-evidence/MF-131/c1-phone-red.txt). The golden test gains the off-by-default REPORT_PROPS_WRITE write mode (plan section E). Deviation recorded: src/tests/surfaces/report-colours.logic.test.ts pins shadow-report-card in reportPage.ts to two uses (the option card and the lot-size box only, operator fix 5), so the cover is drawn without the card shadow (the white card, radius 24, its padding and gap as B5); B5 draws the cover with --sh-2; question for the operator, the root test is not changed.
+
+2026-12-09 lane mcphone532 C2 green: the code and the generated outputs. Self-check (Engineering Standards, Pre-Review Self-Checklist): 1 PASS five props goldens moved (page_all_null, page_no_ad, page_not_evaluated, page_option_hidden, page_v21; only the props member, checked member by member against HEAD), the other eight byte-identical; 2 PASS bindings.json, SurfaceRenderer.tsx, report-page.json, report-presentation.json and tailwind.config.js unchanged; 3 PASS each sheet backdrop is H.scrim at opacity 1 (behaviour test), the detail closes by its bar Back, onClose (swipe, backdrop) and Android Back; 4 PASS the 54 px mark before the title in the title row (flex-1 title wraps beside it); 5 PASS no root test re-pinned, report-favourite pins kept (the reportProps signature line and the heart onPress expression unchanged); 6 PASS mobile-typecheck and mobile-tests (84 suites, 1474 tests) green, no non-null assertion added (8 before, 8 after). report-page-capture --check, emit-mobile-surfaces --check and the 127 registry --check pass. Deviations: (a) the cover has no card shadow (report-colours.logic pins the card shadow to the option card and the lot-size box, operator fix 5; question for the operator); (b) a third phone test, mobile/__tests__/reportScreen.mount.behaviour.test.tsx T-B2, read the visible word Back; it now reads the spoken label, and the path is added to the Files line through the CLI (the task-523 commit 0 precedent); (c) tiles keep flex-wrap so the wide unit tile takes its own row; (d) the C1 cover test looked the aria-hidden mark up without includeHiddenElements and is corrected in C2.
+
+Dated note 2026-12-09 (lane mcphone532; RR-1017, operator, verbatim: "yes.", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5401; route ruling ~/Buildo-scratch/lanes-20261209/mcphone532/route-p532-fe46.txt): the first C2 attempt was refused by the commit gate (FAIL:C:not-ruled:FE-46: the FE-46 row of Spec 135 is OWED, not RULED; cite-arms.mjs:161). Commit 0b lands prereg-MF-131-2.json (round 268, claimed in ~/Buildo-scratch/ids/round-268; round 267 is held by lane mcreport535), prereg 1 with FE-46 removed, alone with the card; prereg-MF-131-1.json is not edited. FE-31 (RULED) keeps the reuse rule. Its path and mobile/__tests__/reportScreen.mount.behaviour.test.tsx (T-B2 read the visible word Back, gone with the ruled icon-only Back) are added to the Files line through the CLI.
+
+Dated note 2026-12-09 (lane mcphone532; route ruling ~/Buildo-scratch/lanes-20261209/mcphone532/route-p532-fe46.txt, section 4; for PLAN-532-v3 section H, kept different, appended, no sentence replaced): (1) The cover card is drawn without the card shadow: src/tests/surfaces/report-colours.logic.test.ts:87 and :100 pin shadow-report-card in reportPage.ts to two uses, the option card and the lot-size box (operator fix 5); the root test is not changed. Question for the operator's walk: 'B5 draws a soft shadow on the cover card; your earlier rule limits it to the option cards and the lot-size box; add the cover? (recommended yes, a later one-line pin change)'. (2) mobile/__tests__/reportScreen.mount.behaviour.test.tsx T-B2 read the visible word Back, gone with the ruled icon-only Back; it now reads the spoken label; the path was added to the Files line through the CLI in commit 0b 5098d8863 (UNVERIFIED whether the close gate reads the Files line against the plan hash). (3) The tiles keep flex-wrap so the wide unit tile takes its own full row, as B5:103 (.key.wide grid-column 1 / -1) draws it; device look owed. (4) The C1 cover behaviour test is corrected in C2 for a query bug (the aria-hidden mark needs includeHiddenElements), no assertion weakened; it was red at C1 because the old code draws no cover (docs/reports/red-evidence/MF-131/c1-phone-red.txt dated note).
+
+2026-12-09 station (lane mcphone532): STATION PASS on the work commit a6b720194 (run a6b720194-20261209-104709; every step rc=0, mobile-typecheck, mobile-tests and the suite included, so the root tests that read the phone files ran); the pass file is copied into the lane folder as STATION.pass.
+
+2026-12-09 output review round 1 inputs (lane mcphone532): after STATION PASS on a6b720194, the whole-range diff (check-lane-close.mjs --review-diff task-532: 104,660 characters, 12 paths) went through lens-input in two parts (in-out-code-review-p1.txt, in-out-code-review-p2.txt); the code-review lens ran once per part with --context docs/reports/reviews/task-532/context-r3.md and the five sections. 5 findings (MED 2, LOW 3) in FINDINGS.md, none triaged or folded. Task stays RUNNING: grounder owed. Card homes (RR-1018, route ruling ~/Buildo-scratch/lanes-20261209/mcphone532/route-p532-homes.txt, recorded in the lane REPORT.md): the later items of section H now have homes on existing cards (task-132 page-table items, task-525 the three box frames and the cover shadow question, task-510 the loading cover).
+
+2026-12-09 output review round 1, correction (lane mcphone532): the first run of part 2 ended with no VERDICT line and the commit was refused by check-lane-close ('out-code-review-p2.txt: no VERDICT line (a failed run is not a lens output)'); part 2 was run again with the same command and the tool's output replaced. The counts are now 7 findings (MED 3, LOW 4), superseding the '5 findings (MED 2, LOW 3)' of the note above.
+
+2026-12-09 dated note (lane mcphone532, the close): the separate grounder Sonnet-Rule-O532 ruled output review round 1 at 9e15bff78: 7 ids, 3 CONFIRMED (3 LOW), 4 REJECTED, 0 CONFLICT; GROUNDER.md placed unedited by the save tool (edc9dcb73). Outcomes in TRIAGE.md: 3 LOW pile; check-lane-close.mjs --outcomes: checked 3 ids, exit 0. The four lane deviations (the cover without the card shadow; the third phone test on the Files line; the tiles keep flex-wrap; the C1 cover test query fix) are ALLOWED (route-p532-fe46.txt). One review round; no round 2 (no MED stands, no code or test change after round 1). STATION PASS on a6b720194, after which only records changed. Acceptance 1 to 6 ticked; 7 (the operator walk against B5) stays open. The cover-shadow question is the operator's, asked at his walk; its home is task-525 (RR-1018, route-p532-homes.txt), as are the three box frames; the page-table items are on task-132 and the loading cover on task-510. Definition of Done 6 is the orchestrator's queue row on the board; 9 and 10 open. Not folded: the fold waits for task-97 to leave the review window (rule R5).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed on wf2/mcphone532: 5f4935974 commit 0, prereg-MF-131-1 (round 266) and the MF-131 panel with the card; 77ad4de34 C1 red (the two phone tests on the HEAD code: 16 failed, 84 passed; docs/reports/red-evidence/MF-131/c1-phone-red.txt); 5098d8863 commit 0b, prereg-MF-131-2 (round 268) without FE-46 (OWED row; RR-1017); a6b720194 C2 green: the phone report shell as B5 draws it (cover card with the wordmark, the 54 px house mark beside the title and the glance three across; the 56 px bar with the icon-only Back; the option title row above the picture with the heart; tiles, questions, footer links then change, sources, copyright; the report-scrim backdrop on the three sheets; See details as a full-height page with its own bar), the five page props goldens' props member, the phone slice with four content keys; mobile-typecheck and mobile-tests (84 suites, 1474 tests) green; 4ca7fbdd1 STATION.pass (STATION PASS a6b720194); 9e15bff78 output review round 1 (code-review lens, two parts, 7 findings); edc9dcb73 grounder file and TRIAGE.md.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 3 pile; grounder docs/reports/lanes/2026-12-09/mcphone532/GROUNDER.md; triage docs/reports/lanes/2026-12-09/mcphone532/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

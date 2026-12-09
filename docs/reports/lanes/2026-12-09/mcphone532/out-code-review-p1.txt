@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T15:59:52.815Z file_sha256=1bd6c6d6adbbf20ad81de955b27b947518ca803833980524926755f699e553d6 prompt_sha256=89bb8dffe0b657ba685158c28cd95d7fe8e69a9565e1f60627f4e857f6e98c59
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcphone532/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 11787 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 25243 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 38013 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 51433 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 64961 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 76344 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 88211 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 100161 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 112562 chars, answer 0 chars, 135s
+[deepseek-review] deepseek-reasoner working… reasoning 125286 chars, answer 0 chars, 150s
+[deepseek-review] deepseek-reasoner working… reasoning 138045 chars, answer 0 chars, 165s
+[deepseek-review] deepseek-reasoner working… reasoning 149652 chars, answer 179 chars, 180s
+DEFER severity=MED — mobile/src/components/surfaces/ReportPageHost.tsx:106 "open_page: (page) => { void openMaxbldPage(page); }" — the page open runs as a floating promise that is explicitly discarded, so a rejection has no catch and nothing is logged or captured, a dead footer link leaves no trace — append .catch((e) => captureException(e)) (or a log) so the failure is recorded.
+
+DEFER severity=MED — mobile/__tests__/reportPage.behaviour.test.tsx "const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(" — the spy is restored only by the last statement of the test body, so one failed expect leaves the BackHandler stub installed and later tests in this file register their handlers into the stub instead of the real module (a possible silent pass) — restore in afterEach (jest.restoreAllMocks) or in a try/finally.
+
+NIT — mobile/__tests__/reportPage.behaviour.test.tsx "React.act(() => { used = handlers.at(-1)!(); });" — handlers.at(-1)! throws a TypeError when no handler was registered instead of failing the assertion it is meant to make — assert handlers.length before invoking, then call it without the non-null assertion.
+
+NIT — mobile/__tests__/reportPage.behaviour.test.tsx "return [StyleSheet.flatten(el.props.style as never)?.backgroundColor, el.props.opacity];" — as never launders an unknown style past the checker, so the helper would still typecheck if the sheet stopped passing a style at all — declare the element props as style?: StyleProp<ViewStyle> and drop the cast.
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportPageHost.tsx:143 "const data = { ...NO_DATA, derived: { mark: markXmlOf() }, page: view };" — markXmlOf() runs on every render (every panel toggle and heart update) while the neighbouring derivations are memoised (storyWords and storyRows use React.useMemo), so if it parses or reads the mark each call it is paid again on every keystroke of UI state — hoist it to a module constant or wrap it in React.useMemo.
+
+NIT — mobile/__tests__/reportScreens.golden.test.ts "export function shellProblems(t: PropsNode, v: PageView): string[] {" — the export has no importer in this change (the only calls are in the describe below), so the export keyword is dead surface — make it a plain function.
+
+REJECT — mobile/src/components/surfaces/ReportBinding.tsx "node('View', { key: `${id}-detail-bar`, testID: 'report-detail-bar', className: L.detailBar }, [" — a fixed testID built once per option looks like duplicate testIDs when two options have a panel open — only one bar is ever mounted, reportProps returns detailBar from details[0] only, so the testID is unique in the rendered tree.
+
+REJECT — mobile/__tests__/reportScreens.golden.test.ts "g.props = reportProps(g.view as PageView);" — a test rewriting the golden it then reads looks like it defeats the assertion — the block runs only when REPORT_PROPS_WRITE=1 and the goldens are read after the write, so the compare still runs against the file contents.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  182207ms (182.2s)
+📊 Tokens — total: 76767, input: 36027, output: 40740, reasoning: 40005

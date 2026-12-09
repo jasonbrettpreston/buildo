@@ -1,0 +1,55 @@
+task-532 C1 red (MF-131): the two phone tests run on the HEAD code (5f4935974) before any code, from mobile/: npx jest __tests__/reportScreens.golden.test.ts __tests__/reportPage.behaviour.test.tsx --ci (exit 1)
+Test Suites: 2 failed, 2 total
+Tests:       16 failed, 84 passed, 100 total
+Failing tests:
+  ● MF-48 lifecycle states and the action table › T-B7 (MF-48 Stage B, B-4 b): only the error state has Retry, its text the approved "Try again", and a press calls onRetry once; Back is drawn in every state and calls onBack
+  ● task-532 the phone report shell (MF-131) › See details is a full-height page: snap 100 %, no handle, the bar outside the scroll part, the body inside it; the bar back closes it; Android Back closes it
+  ● task-532 the phone report shell (MF-131) › the cover: the wordmark, the house mark (the host feeds derived.mark), the title with its TM and the address
+  ● task-532 the phone report shell (MF-131) › the detail, lot-size and options sheets each draw the report-scrim backdrop at opacity 1; a planted default backdrop fails on each
+  ● task-532 the phone report shell (MF-131) › the footer links: pressing Terms, Privacy and Help opens each page once, in that order
+  ● task-532 the phone report shell (MF-131) › the option title part shows in the detail bar and in the option card (the picker shows a part twice)
+  ● task-532 the phone report shell as B5 draws it (MF-131) › bar: 56 high with the hairline and the small shadow; Back is a 44 px round button holding the ChevronLeft icon, no word, spoken as back.text
+  ● task-532 the phone report shell as B5 draws it (MF-131) › column: max 430 centred, 32 between sections, 16 sides, 24 top, 48 bottom
+  ● task-532 the phone report shell as B5 draws it (MF-131) › cover: the white card first in the column holding the wordmark, the title row (mark then title with the nested TM), the address and the glance
+  ● task-532 the phone report shell as B5 draws it (MF-131) › footer: the three links first (Terms, Privacy, Help: open_page, 44 px), then change, sources (the dated part, not pending), copyright
+  ● task-532 the phone report shell as B5 draws it (MF-131) › glance: three across on the page (31.5 %), no box; label, title on two lines over 32, max, then value and unit in one bold block; the options sheet keeps its rows
+  ● task-532 the phone report shell as B5 draws it (MF-131) › option: the card at radius 24 and padding 8 with no border; the title row first (label, title as header, then the heart), above the picture; no picture head
+  ● task-532 the phone report shell as B5 draws it (MF-131) › questions: one divider above the block, no inner boxes; a hairline between questions; question 18/24, answer 17/28
+  ● task-532 the phone report shell as B5 draws it (MF-131) › RED (planted): a bordered tile, the label drawn inside the picture, a footer link under 44 px, the mark after the title each fail
+  ● task-532 the phone report shell as B5 draws it (MF-131) › See details bar: a separate tree (back to close_detail spoken as detail.back, the option title part, the panel heading part); none while closed; How? heads with its question
+  ● task-532 the phone report shell as B5 draws it (MF-131) › tiles: left aligned, no border, radius 16, value 30/36; the badge across the top edge at 13/18; the pill radius 12 with the small shadow; the count chip amber-soft 13/20
+First failure lines:
+    Expected: ArrayContaining ["mx-auto", "w-full", "max-w-[430px]", "gap-[32px]", "px-[16px]", "pt-[24px]", "pb-[48px]"]
+    Received: ["mx-auto", "w-full", "max-w-[430px]", "gap-[24px]", "px-[16px]", "pb-[56px]", "pt-[16px]"]
+    - Expected  - 9
+    + Received  + 2
+    - Expected  - 3
+    + Received  + 1
+    Expected: ArrayContaining ["min-h-[56px]", "border-b", "border-report-line", "shadow-report-small", "pl-[4px]", "pr-[16px]"]
+    Received: ["min-h-[44px]", "flex-row", "items-center", "gap-[8px]"]
+    - Expected  - 3
+    + Received  + 7
+    Expected: ArrayContaining ["flex-1", "items-start", "rounded-[16px]", "bg-report-tile", "pt-[24px]", "pr-[12px]", "pb-[12px]", "pl-[16px]"]
+    Received: ["flex-1", "items-center", "gap-[2px]", "rounded-[12px]", "border", "border-report-tile-border", "bg-report-tile", "px-[12px]", "pb-[12px]", "pt-[18px]"]
+    Expected: ArrayContaining ["mt-[32px]", "pt-[32px]", "border-t", "border-report-line", "gap-[12px]"]
+    Received: ["gap-[20px]", "border-t", "border-report-outer-border", "px-[2px]", "pb-[2px]", "pt-[16px]"]
+    Expected: ArrayContaining ["border-t", "border-report-button-border", "pt-[24px]", "gap-[8px]"]
+    Received: ["gap-[8px]", "border-t", "border-report-line", "pt-[16px]"]
+    Received: undefined
+    - Expected  -  0
+    + Received  + 34
+    - Expected  - 2
+    + Received  + 2
+    - Expected  - 2
+    + Received  + 2
+    - Expected  - 4
+    + Received  + 2
+    Unable to find an element with testID: report-detail-bar
+    Unable to find an element with testID: report-footer-terms
+    Unable to find an element with testID: report-cover
+
+Dated note 2026-12-09 (C2; route ruling route-p532-fe46.txt deviation 4): the behaviour test "the cover: the wordmark, the house mark ..." was red at C1 for the
+reason shown above ("Unable to find an element with testID: report-cover", line 1 of the test, unchanged in C2: the old code draws no cover). Its second
+line looked the mark up without includeHiddenElements, a query bug (the mark is aria-hidden, as B5 draws it), found when the code landed; C2 adds
+{ includeHiddenElements: true } and weakens no assertion. The mark's place is also held by the golden planted case "the mark after the title", red on
+the C1 code with the other task-532 golden cases above.

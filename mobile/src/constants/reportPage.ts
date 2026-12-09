@@ -28,6 +28,8 @@ export const REPORT_HEX = {
   // task-480 commit 6 (dated 2026-12-01; RR-0651 item 1, RR-0575): the search placeholder (report-soft) and the clock rows' icon (report-field), twins of mobile/tailwind.config.js
   soft: '#655f55',
   field: '#8a8172',
+  // task-532 (MF-131; RR-0545 Daylight everywhere): the sheet backdrop colour, the twin of report-scrim in mobile/tailwind.config.js (B5 :224 the scrim)
+  scrim: '#1d1b1847',
 } as const;
 
 /** task-519 (MF-122): the project card description's lines on screen (a prop, not a class; the Text holds the whole City text). */
@@ -38,25 +40,34 @@ export const REPORT_HEART = { size: 22, on: REPORT_HEX.amberInk, off: REPORT_HEX
 
 /** task-521 (MF-126; Question 1 PENDING, the recommended default built meanwhile; v3 B-current.html:1079 the chevron beside the address): the bar's down
  *  chevron (a prop, not a class), in the muted colour; a no to Question 1 removes it. */
-export const REPORT_BAR_CHEVRON = { size: 18, color: REPORT_HEX.muted } as const;
+// task-532 (MF-131; B5 :1080 .abar-c 16 px in the soft colour; prior value size 18 in the muted colour).
+export const REPORT_BAR_CHEVRON = { size: 16, color: REPORT_HEX.soft } as const;
+
+/** task-532 (MF-131; B5 :57, :1080 the 22 px back chevron): the bar's and the See details bar's Back icon (a prop, not a class). */
+export const REPORT_BACK = { size: 22, color: REPORT_HEX.ink } as const;
+
+/** task-532 (MF-131; B5 :380 two lines over a reserved 32 px): the glance title's lines on the page (a prop, not a class). */
+export const REPORT_GLANCE = { titleLines: 2 } as const;
+
+/** task-532 (MF-131; B5 :1810-1835 See details as a full-height page): the detail sheet's one snap point (a prop, not a class). */
+export const REPORT_DETAIL = { snap: ['100%'] } as const;
 
 export const REPORT_PAGE_LAYOUT = {
   host: 'flex-1 bg-report-page',
   scroll: 'flex-1 bg-report-page',
-  column: 'mx-auto w-full max-w-[430px] gap-[24px] px-[16px] pb-[56px] pt-[16px]',
+  column: 'mx-auto w-full max-w-[430px] gap-[32px] px-[16px] pb-[48px] pt-[24px]',
   lifecycle: 'flex-1 items-center justify-center gap-[12px] bg-report-page px-[16px] py-[56px]',
   lifecycleText: 'text-center text-[16px] leading-[24px] font-normal text-report-muted',
   // MF-48 Stage B (B-4 b; nav audit #3 / review F-11): the error state's Retry and the screen's Back, in the existing hide / cancel button styles
   retry: 'min-h-[44px] rounded-[12px] border border-report-line bg-transparent px-[18px] h-auto shadow-none opacity-100 active:bg-report-line',
   retryText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
-  top: 'bg-report-page px-[8px]',
-  back: 'min-h-[44px] self-start rounded-[12px] bg-transparent px-[8px] h-auto shadow-none opacity-100 active:bg-report-line',
-  backText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+  top: 'bg-report-page',
+  back: 'min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-transparent px-0 h-auto shadow-none opacity-100 active:bg-report-line',
   // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 8; approved mock MOCK-LOADING-ENDINGS-v3, RR-0491): the bar with the lot's address, and the loading
   // screen: the label, the lines (a waiting line: spinner and the muted verb; a done line: the ok mark and the finding), the dates, and the end area
   // (the ready line and View report; the centred spinner and words, RR-0491's one change; the failure or no-report sentence and its button).
-  bar: 'min-h-[44px] flex-row items-center gap-[8px]',
-  barTitle: 'flex-1 text-[15px] leading-[20px] font-bold text-report-ink',
+  bar: 'min-h-[56px] flex-row items-center gap-[4px] border-b border-report-line bg-report-page pl-[4px] pr-[16px] shadow-report-small',
+  barTitle: 'flex-1 text-[16px] leading-[24px] font-semibold text-report-ink',
   // task-521 (MF-126; v3 B-current.html:1079, :71, :2079-2085): on a drawn page the address is a 44-point button that opens the options sheet (the Text
   // inside it unchanged); the sheet's list scrolls inside 60 % of the screen height.
   barOptions: 'min-h-[44px] flex-1 flex-row items-center gap-[4px] rounded-[12px] bg-transparent px-0 h-auto shadow-none opacity-100 active:bg-report-line',
@@ -102,8 +113,17 @@ export const REPORT_PAGE_LAYOUT = {
   missBack: 'min-h-[48px] w-full items-center justify-center rounded-[14px] border border-report-field bg-transparent h-auto shadow-none opacity-100 active:bg-report-line',
   missBackText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
   // page top
-  title: 'text-[28px] leading-[34px] font-bold tracking-tight text-report-ink',
-  address: 'text-[18px] leading-[24px] font-semibold text-report-ink -mt-[16px]',
+  title: 'flex-1 text-[28px] leading-[34px] font-bold tracking-tight text-report-ink',
+  address: 'text-[17px] leading-[24px] font-medium text-report-muted',
+  // task-532 (MF-131; B5 :366-370, :694, :1088; RR-1009, RR-1010): the cover card at the head of the column (the white card, radius 24, padding 24/14/16,
+  // gap 8; no card shadow: report-colours.logic keeps the card shadow key to the option card and the lot-size box), the two-tone wordmark (BLD in the wordmark
+  // amber), the title row (the 54 px house mark beside the title, B5 :653-654), the TM nested in the title.
+  cover: 'gap-[8px] rounded-[24px] bg-report-card px-[14px] pb-[16px] pt-[24px]',
+  coverWordmark: 'text-[24px] leading-[28px] font-bold text-report-ink',
+  coverWordmarkTail: 'text-report-wordmark',
+  coverHead: 'flex-row items-start gap-[10px]',
+  coverMark: 'mt-[8px] h-[54px] w-[54px]',
+  titleTm: 'text-[28px] leading-[34px] font-bold text-report-ink',
   // options at a glance (MF-83, FE-41): existing report-* colour names only
   summary: 'gap-[8px]',
   summaryHeading: 'text-[17px] leading-[24px] font-semibold text-report-ink',
@@ -113,43 +133,55 @@ export const REPORT_PAGE_LAYOUT = {
   summarySize: 'flex-row items-baseline gap-[4px]',
   summaryMax: 'text-[14px] leading-[20px] font-normal text-report-muted',
   summaryValue: 'text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums',
+  // task-532 (MF-131; B5 :371-383): the glance's page form, three across (the BUILD_STAGE_LAYOUT.cells flex-wrap pattern), no box; the summary* keys above
+  // stay the options sheet's row form.
+  glanceList: 'flex-row flex-wrap justify-between gap-y-[12px]',
+  glanceItem: 'w-[31.5%] gap-[2px]',
+  glanceLabel: 'text-[13px] leading-[16px] font-semibold text-report-amber-ink',
+  glanceTitle: 'min-h-[32px] text-[12px] leading-[16px] font-semibold text-report-ink',
+  glanceMax: 'text-[13px] leading-[17px] font-normal text-report-soft',
+  glanceValueRow: 'flex-row flex-wrap items-baseline gap-x-[4px]',
+  glanceValue: 'text-[14px] leading-[18px] font-bold text-report-ink tabular-nums',
   // lot view (MF-83 group 2, FE-42)
   lotView: 'mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]',
   lotViewLabel: 'text-[13px] leading-[18px] font-semibold text-report-muted',
   lotViewNote: 'text-[13px] leading-[18px] font-normal text-report-muted',
   lotViewCaption: 'text-[12px] leading-[16px] font-normal text-report-soft',
   // option card
-  option: 'gap-[14px] rounded-[20px] border border-report-outer-border bg-report-outer p-[12px] shadow-report-card',
-  optionTop: 'gap-[12px] pb-[14px]',
+  option: 'rounded-[24px] bg-report-outer p-[8px] shadow-report-card',
+  // task-532 (MF-131; B5 :86, :94-98, :499-500, :1090-1111; fe.63): the title row first, above the picture (label and title, the heart at its right), then the
+  // picture, then the body (padding 24/12/12). Prior keys kept as text: optionTop 'gap-[12px] pb-[14px]'; heartRow 'flex-row items-center justify-end gap-[8px]';
+  // pictureHead 'absolute left-[16px] right-[16px] top-[14px]'.
+  optionHead: 'flex-row items-start gap-[12px] px-[12px] pb-[16px] pt-[12px]',
+  optionHeadText: 'flex-1',
+  optionBody: 'gap-[12px] px-[12px] pb-[12px] pt-[24px]',
   // MF-106 (task-484 commit 5, fold 10; RR-0652 "top right corner", not on the main image): the heart row above the picture, the 44-point heart (the
   // report's outline button, as Track this lot), busy muted, the failed-save line in the refused red, the not-loaded line in the quiet note style.
-  heartRow: 'flex-row items-center justify-end gap-[8px]',
   heart: 'min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-report-button-border bg-report-button h-auto shadow-none opacity-100 active:bg-report-line',
   heartBusy: 'min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-report-line bg-transparent h-auto shadow-none opacity-100',
-  heartFailed: 'text-[14px] leading-[20px] font-normal text-report-no',
-  heartNote: 'text-[13px] leading-[20px] font-normal text-report-quiet',
+  heartFailed: 'px-[12px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',
+  heartNote: 'px-[12px] pb-[8px] text-[13px] leading-[20px] font-normal text-report-quiet',
   picture: 'relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky',
   ground: 'absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line',
-  pictureHead: 'absolute left-[16px] right-[16px] top-[14px]',
   optionLabel: 'text-[14px] leading-[18px] font-bold uppercase tracking-widest text-report-option-label',
-  optionTitle: 'mt-[4px] text-[22px] leading-[28px] font-bold text-report-ink',
+  optionTitle: 'text-[22px] leading-[28px] font-bold tracking-tight text-report-ink',
   tag: 'absolute bottom-[12px] left-[16px] overflow-hidden rounded-full bg-report-sky px-[8px] py-[2px] text-[12px] leading-[18px] font-semibold text-report-ink border border-report-line',
   caption: 'absolute bottom-[15px] right-[16px] overflow-hidden rounded-[4px] bg-report-chip px-[8px] py-[2px] text-[11px] leading-[16px] font-normal text-report-muted',
-  specLabel: 'mx-[2px] mt-[2px] text-[11px] leading-[14px] font-semibold uppercase tracking-wider text-report-soft mb-[8px]',
-  tiles: 'mx-[2px] flex-row flex-wrap gap-[10px] px-[2px]',
-  tile: 'flex-1 items-center gap-[2px] rounded-[12px] border border-report-tile-border bg-report-tile px-[12px] pb-[12px] pt-[18px]',
-  tileWide: 'mt-[12px] w-full items-center gap-[2px] rounded-[12px] border border-report-tile-border bg-report-tile px-[12px] pb-[12px] pt-[18px]',
-  badge: 'absolute -top-[11px] self-center overflow-hidden border border-report-line rounded-full bg-report-tile px-[8px] py-[2px] text-[11px] leading-[16px] font-semibold text-report-dim',
-  tileLabel: 'text-center text-[14px] leading-[20px] font-semibold text-report-ink',
-  tileSub: 'text-center text-[12px] leading-[16px] font-normal text-report-quiet',
-  tileValueRow: 'mt-[8px] flex-row items-baseline gap-[4px]',
-  tileValue: 'text-[26px] leading-[30px] font-bold text-report-ink tabular-nums',
-  tileUnitWord: 'text-[13px] leading-[18px] font-semibold text-report-dim', // MF-57 D-J: the unit is its own part, in the smaller v21 unit style
+  specLabel: 'mb-[24px] mt-[8px] text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-soft',
+  tiles: 'flex-row flex-wrap gap-[8px]',
+  tile: 'flex-1 items-start gap-[8px] rounded-[16px] bg-report-tile pb-[12px] pl-[16px] pr-[12px] pt-[24px]',
+  tileWide: 'mt-[24px] w-full flex-row flex-wrap items-baseline justify-between gap-[8px] rounded-[16px] bg-report-tile px-[16px] pb-[16px] pt-[24px]',
+  badge: 'absolute -top-[12px] left-[12px] overflow-hidden rounded-full border border-report-button-border bg-report-card px-[10px] py-[2px] text-[13px] leading-[18px] font-semibold text-report-muted',
+  tileLabel: 'text-[14px] leading-[20px] font-semibold text-report-ink',
+  tileSub: 'text-[13px] leading-[18px] font-normal text-report-soft',
+  tileValueRow: 'flex-row items-baseline gap-[4px]',
+  tileValue: 'text-[30px] leading-[36px] font-bold text-report-ink tabular-nums',
+  tileUnitWord: 'text-[14px] leading-[20px] font-semibold text-report-muted', // MF-57 D-J: the unit is its own part, in the smaller v21 unit style
   tileUnit: 'text-[12px] leading-[16px] font-normal text-report-quiet',
-  pill: 'mt-[10px] min-h-[44px] w-full flex-row items-center justify-center gap-[4px] rounded-full border border-report-button-border bg-report-button px-[8px] h-auto shadow-none opacity-100 active:bg-report-sky',
+  pill: 'mt-[4px] min-h-[44px] w-full flex-row items-center justify-center gap-[8px] rounded-[12px] border border-report-button-border bg-report-button px-[8px] h-auto shadow-report-small opacity-100 active:bg-report-sky',
   pillOpen: 'border-report-amber-ink bg-report-amber-soft',
-  pillText: 'text-[13px] leading-[18px] font-semibold text-report-ink',
-  count: 'overflow-hidden rounded-full bg-report-amber px-[4px] text-[11px] leading-[18px] font-bold text-report-count-ink h-[18px] min-w-[18px] text-center',
+  pillText: 'text-[14px] leading-[20px] font-semibold text-report-ink',
+  count: 'overflow-hidden rounded-full bg-report-amber-soft px-[6px] text-[13px] leading-[20px] font-bold text-report-amber-ink h-[20px] min-w-[20px] text-center',
   // details panels (a plain View, present only while open)
   panel: 'mx-[2px] rounded-[14px] border border-report-tile-border bg-report-tile px-[16px] pb-[8px] pt-[12px]',
   panelH: 'my-[4px] text-[14px] leading-[20px] font-semibold text-report-muted',
@@ -169,12 +201,13 @@ export const REPORT_PAGE_LAYOUT = {
   hide: 'mb-[8px] mt-[12px] min-h-[44px] w-full rounded-[12px] border border-report-line bg-transparent h-auto shadow-none opacity-100 active:bg-report-line',
   hideText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
   // the variables box
-  vars: 'gap-[20px] border-t border-report-outer-border px-[2px] pb-[2px] pt-[16px]',
+  vars: 'mt-[32px] gap-[12px] border-t border-report-line pt-[32px]',
   varLabel: 'mb-[4px] text-[11px] leading-[14px] font-semibold uppercase tracking-wider text-report-soft',
-  qa: 'gap-[10px] rounded-[12px] border border-report-tile-border bg-report-tile px-[14px] pb-[14px] pt-[18px]',
-  qaQ: 'text-[16px] leading-[22px] font-bold text-report-ink',
+  qa: 'gap-[8px]',
+  qaNext: 'mt-[16px] border-t border-report-line pt-[24px]', // task-532 (MF-131; B5 :155 .qa + .qa): the hairline before each question after the first
+  qaQ: 'text-[18px] leading-[24px] font-semibold text-report-ink',
   qaRow: 'flex-row items-center justify-between gap-[8px]',
-  qaAnswer: 'flex-1 text-[15px] leading-[22px] font-normal text-report-ink',
+  qaAnswer: 'flex-1 text-[17px] leading-[28px] font-normal text-report-ink',
   how: 'min-h-[44px] rounded-full border border-report-button-border bg-report-button px-[18px] h-auto shadow-none opacity-100 active:bg-report-sky',
   howSteps: 'text-[14px] leading-[20px] font-normal text-report-muted',
   recent: 'mt-[4px] flex-row items-center justify-between border-t border-report-outer-border pt-[10px]',
@@ -218,8 +251,20 @@ export const REPORT_PAGE_LAYOUT = {
   factValueCol: 'shrink items-end',
   factSource: 'text-right text-[13px] leading-[18px] font-normal text-report-soft',
   legal: 'text-[14px] leading-[20px] font-normal text-report-muted',
-  footer: 'gap-[8px] border-t border-report-line pt-[16px]',
-  footerText: 'text-[14px] leading-[20px] font-normal text-report-soft',
+  footer: 'gap-[8px] border-t border-report-button-border pt-[24px]',
+  footerText: 'text-[13px] leading-[18px] font-normal text-report-soft',
+  // task-532 (MF-131; B5 :216-219, :1598-1604): the footer links row (Terms, Privacy, Help: 44 px text links, the muted colour), first in the footer.
+  footerLinks: 'flex-row flex-wrap gap-x-[24px]',
+  footerLink: 'min-h-[44px] justify-center rounded-[12px] bg-transparent px-0 h-auto shadow-none opacity-100 active:bg-report-line',
+  footerLinkText: 'text-[13px] leading-[18px] font-normal text-report-muted',
+  // task-532 (MF-131; B5 :1810-1835 .ds-bar and .ds-body): See details as a full-height page: the bar (Back, the option title, the panel heading) fixed
+  // above the scrolling body.
+  detailTop: 'bg-report-inner',
+  detailBar: 'min-h-[56px] flex-row items-center gap-[4px] border-b border-report-line pl-[4px] pr-[16px]',
+  detailHead: 'flex-1',
+  detailOption: 'text-[13px] leading-[18px] font-semibold text-report-soft',
+  detailH: 'text-[17px] leading-[22px] font-bold text-report-ink',
+  detailBody: 'px-[16px] pb-[32px] pt-[24px]',
   // the Add lot size sheet body (the host holds the sheet itself)
   sheet: 'gap-[12px] px-[16px] pb-[24px] pt-[12px]',
   sheetTitle: 'mt-[4px] text-[18px] leading-[24px] font-bold text-report-ink',

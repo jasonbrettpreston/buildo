@@ -11,8 +11,8 @@ require('react-native-css-interop/test');
 import * as React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BackHandler, View } from 'react-native';
-import BottomSheet from '@gorhom/bottom-sheet';
+import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import BottomSheet, { BottomSheetBackdrop, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useHeart, useTrackedLotWrites } from '@/hooks/useTrackedLots';
@@ -32,6 +32,9 @@ jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBread
 const mockSuccess = jest.fn();
 const mockError = jest.fn();
 jest.mock('@/lib/haptics', () => ({ successNotification: () => mockSuccess(), errorNotification: () => mockError() }));
+// task-532 (MF-131): the footer links open the MaxBLD pages through openMaxbldPage (the account screen's helper), observed, never opened.
+const mockOpen = jest.fn();
+jest.mock('@/lib/maxbldHelp', () => ({ ...jest.requireActual('@/lib/maxbldHelp'), openMaxbldPage: (...a: unknown[]) => mockOpen(...a) }));
 
 type Json = Record<string, unknown>;
 const REPO = path.resolve(__dirname, '..', '..');
@@ -180,7 +183,9 @@ describe('MF-48 lifecycle states and the action table', () => {
         fireEvent.press(screen.getByTestId('report-retry'));
         expect(onRetry).toHaveBeenCalledTimes(1);
       }
-      expect(label('report-back')).toBe('Back');
+      // task-532 (MF-131, dated 2026-12-09; B5 and the approved loading mock draw an icon-only chevron; prior pin: label('report-back') equal to 'Back'): Back
+      // is the round chevron button with no word, spoken as back.text.
+      expect([screen.getByTestId('report-back').props.accessibilityLabel, within(screen.getByTestId('report-back')).queryAllByText(/.+/).length]).toEqual(['Back', 0]);
       fireEvent.press(screen.getByTestId('report-back'));
       expect([onBack.mock.calls.length, onRetry.mock.calls.length]).toEqual([1, s === 'error' ? 1 : 0]);
       screen.unmount();
@@ -677,5 +682,95 @@ describe('task-521 the phone options sheet', () => {
     expect(refs(t.page).filter((r) => r.startsWith('summary.')).map(role).some((r) => ['list.heading', 'close'].includes(r) || r.startsWith('lot.'))).toBe(false);
     const o = refs(t.options as PropsNode).map(role);
     expect([o[0], o.at(-1), o.filter((r) => r === 'item.title').length]).toEqual(['list.heading', 'close', 8]);
+  });
+});
+
+// task-532 (MF-131; RR-0984, RR-0545 Daylight everywhere: a dark element is a gap; PLAN-532-v3 sections C and D): the phone report shell on the host. Each
+// sheet's backdrop is the Daylight scrim (the report-scrim colour at full opacity, never the library's black veil); See details is a full-height page whose
+// bar sits outside the scroll; the footer links open the MaxBLD pages; the cover draws the house mark from the host's derived data.
+describe('task-532 the phone report shell (MF-131)', () => {
+  const SCRIM = '#1d1b1847';
+  type SheetProps = { backdropComponent: (p: Record<string, unknown>) => React.ReactElement<{ style?: unknown; opacity?: number }>; snapPoints?: unknown; handleComponent?: unknown; onClose: () => void };
+  /** The backdrop a sheet draws, as [colour, opacity]. */
+  const scrimOf = (backdrop: SheetProps['backdropComponent']): [unknown, unknown] => {
+    const el = backdrop({ style: undefined, animatedIndex: { value: 0 }, animatedPosition: { value: 0 } });
+    return [StyleSheet.flatten(el.props.style as never)?.backgroundColor, el.props.opacity];
+  };
+  const sheetOf = (testID: string): SheetProps => {
+    let n = screen.getByTestId(testID).parent;
+    while (n && n.type !== BottomSheet) n = n.parent;
+    if (!n) throw new Error(`no sheet holds ${testID}`);
+    return n.props as SheetProps;
+  };
+  const plantDefault: SheetProps['backdropComponent'] = (p) => <BottomSheetBackdrop {...(p as unknown as BottomSheetBackdropProps)} />;
+  const host = (v: PageView = view('page_v21')) => render(<ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="12 Main St" />);
+  beforeEach(() => mockOpen.mockReset());
+  it('the detail, lot-size and options sheets each draw the report-scrim backdrop at opacity 1; a planted default backdrop fails on each', () => {
+    host();
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    fireEvent.press(screen.getByTestId('report-options-open'));
+    const sheets = { detail: sheetOf('report-o1-size-panel'), lot: sheetOf('report-sheet'), options: sheetOf('report-options') };
+    for (const [name, sh] of Object.entries(sheets)) {
+      expect([name, ...scrimOf(sh.backdropComponent)]).toEqual([name, SCRIM, 1]);
+      expect([name, scrimOf(plantDefault)]).not.toEqual([name, [SCRIM, 1]]);
+    }
+  });
+  it('See details is a full-height page: snap 100 %, no handle, the bar outside the scroll part, the body inside it; the bar back closes it; Android Back closes it', () => {
+    const handlers: (() => boolean)[] = [];
+    const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => { handlers.push(h as () => boolean); return { remove: jest.fn() }; });
+    host();
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    const sh = sheetOf('report-o1-size-panel');
+    expect([sh.snapPoints, sh.handleComponent]).toEqual([['100%'], null]);
+    const inScroll = (testID: string): boolean => {
+      let n = screen.getByTestId(testID).parent;
+      while (n && n.type !== BottomSheet) { if (n.type === ScrollView) return true; n = n.parent; }
+      return false;
+    };
+    expect([inScroll('report-detail-back'), inScroll('report-o1-size-panel')]).toEqual([false, true]);
+    expect(screen.getByTestId('report-detail-back').props.accessibilityLabel).toBe('Back to the report');
+    fireEvent.press(screen.getByTestId('report-detail-back'));
+    expect([screen.queryByTestId('report-o1-size-panel'), screen.queryByTestId('report-detail-back')]).toEqual([null, null]);
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    let used = false;
+    React.act(() => { used = handlers.at(-1)!(); });
+    expect([used, screen.queryByTestId('report-o1-size-panel')]).toEqual([true, null]);
+    spy.mockRestore();
+  });
+  it('RED (planted): a detail bar drawn inside the scroll part is found', () => {
+    const inside = <BottomSheet index={0}><ScrollView><View testID="planted-back" /></ScrollView></BottomSheet>;
+    render(inside);
+    let n = screen.getByTestId('planted-back').parent;
+    let found = false;
+    while (n && n.type !== BottomSheet) { if (n.type === ScrollView) found = true; n = n.parent; }
+    expect(found).toBe(true);
+  });
+  it('the option title part shows in the detail bar and in the option card (the picker shows a part twice)', () => {
+    host();
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    const title = 'Detached House (Pitched Roof)';
+    expect(within(screen.getByTestId('report-detail-bar')).getByText(title)).toBeTruthy();
+    expect(within(screen.getByTestId('report-o1')).getByText(title)).toBeTruthy();
+  });
+  it('a view without details_view: sheet mounts no detail sheet and no bar', () => {
+    const v = view('page_v21');
+    host({ ...v, layout: { ...v.layout, details_view: 'inline' } } as PageView);
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
+    expect(screen.queryByTestId('report-detail-back')).toBeNull();
+  });
+  it('the footer links: pressing Terms, Privacy and Help opens each page once, in that order', () => {
+    host();
+    for (const p of ['terms', 'privacy', 'help']) fireEvent.press(screen.getByTestId(`report-footer-${p}`));
+    expect(mockOpen.mock.calls).toEqual([['terms'], ['privacy'], ['help']]);
+    expect(within(screen.getByTestId('report-footer')).getByText('Terms of Service')).toBeTruthy();
+  });
+  it('the cover: the wordmark, the house mark (the host feeds derived.mark), the title with its TM and the address', () => {
+    host();
+    const cover = screen.getByTestId('report-cover');
+    // the mark is hidden from assistive tech (aria-hidden, B5 .bpr-mark), so it is found with the hidden elements included
+    expect(within(cover).getByTestId('report-cover-mark', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(cover).getByText(/The Building Possibilities Report/)).toBeTruthy();
+    expect(within(cover).getByTestId('report-summary')).toBeTruthy();
   });
 });
