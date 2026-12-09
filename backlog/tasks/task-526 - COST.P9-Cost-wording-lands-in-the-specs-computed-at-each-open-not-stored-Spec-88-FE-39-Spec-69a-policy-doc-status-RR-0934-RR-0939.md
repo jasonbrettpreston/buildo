@@ -3,11 +3,11 @@ id: TASK-526
 title: >-
   COST.P9 Cost wording lands in the specs: computed at each open, not stored
   (Spec 88, FE-39, Spec 69a, policy doc status; RR-0934, RR-0939)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcrecords526'
 created_date: '2026-12-08T17:12:00Z'
-updated_date: '2026-12-09T02:44:00Z'
+updated_date: '2026-12-09T02:49:00Z'
 labels:
   - COST
   - LANE-RECORDS
@@ -16,6 +16,9 @@ references:
   - compliance:eng-all docs/specs/00_engineering_standards.md
   - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
   - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - docs/reports/lanes/2026-12-09/mcrecords526/REPORT.md
+  - docs/reports/lanes/2026-12-09/mcrecords526/GROUNDER.md
+  - docs/reports/lanes/2026-12-09/mcrecords526/TRIAGE.md
 type: record
 ordinal: 204210
 ---
@@ -30,20 +33,20 @@ Files: docs/specs/01-pipeline/88_parcel_cost_model.md, docs/specs/02-web-admin/1
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The four dated notes and the policy doc status land with prior text kept
-- [ ] #2 FE-39 Current reading restates the notes; every generator check is green; surface-rule-map.json unchanged
+- [x] #1 The four dated notes and the policy doc status land with prior text kept
+- [x] #2 FE-39 Current reading restates the notes; every generator check is green; surface-rule-map.json unchanged
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
 - [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
@@ -120,10 +123,16 @@ Generated outputs of Part S (each --write is followed by its --check):
 2026-12-09 review round 1 fixes (lane mcrecords526; grounder Sonnet-Rule-OG526, GROUNDER sha256 1dbdd13ed484, 4 CONFIRMED, 7 REJECTED), each by the grounder's fix line: p1#1 and p2#3 (one edit) the Lock cell of the new Spec 69a row names OWED task-277 (ST.C1, cost at open) and keeps that the WAITS Lock of P9 at :698 is answered by the ruling; p1#2 the P9 cite reads doc-16 :40 (not :38) in Spec 88 :127 and Spec 69a :699; correction of the S2 note above: doc-16 section 7 point 3 is now :142, not :141 (the S2 insert added two lines above it); p2#1 the new Spec 69a row marks waiting item (2) of the 2026-11-20 ST-5 row at :697 SUPERSEDED by RR-0934, quoting it, the old text left in place. Cites re-read at the head after the edit: doc-16 :40 is the P9 row, :142 point 3; Spec 69a :697 holds item (2), :698 the P1 to P12 note, :699 the new row; Spec 88 :98, :119 the 2026-11-09 notes, :127 the new note. Both handbook --check green with no move (Specs 136 and 133 unchanged by the fix); the system map unchanged in memory. The round 1 grounder file is kept outside the lane folder (round 2 re-makes the review files under the same names; the task-519 and task-527 form).
 
 2026-12-09 output review round 2 (lane mcrecords526): after STATION PASS on 9ca06f2ff (third run) and the Review round 1 line 6e81bcbc1; fresh context docs/reports/reviews/task-526/context-r3.md; the whole review diff of check-lane-close.mjs --review-diff task-526 (75,726 characters, six files) cut by lens-input into compliance surface-136 p1 and p2, compliance plan-protocol, engineering eng-all p1 to p3 (p3 new in this round); the same names as round 1, overwritten. Six DeepSeek outputs filed unedited: 12 findings (1 HIGH, 3 MED, 8 LOW) in FINDINGS.md. The lane does not rule them: grounder owed.
+
+2026-12-09 dated note (lane mcrecords526, the close): the separate grounder Sonnet-Rule-OG526R2 ruled output review round 2 at e8d932e04: 12 ids, 0 CONFIRMED, 12 REJECTED (the lens HIGH surface-136-p2#1 and the three lens MEDs among them), 0 CONFLICT; no CRITICAL, HIGH or MED open, so no ruling:RR-0385 line is owed and no round 3. GROUNDER.md is its file placed byte for byte by save-report (sha256 36e6718e9e7b); TRIAGE.md carries the round 2 header and no outcome line; check-lane-close.mjs --outcomes: checked 0 ids. Acceptance at the close: #1 ticked (evidence: 5f97e93d3 S-A Spec 88, S-B Spec 135 FE-39, S-C doc-16 status and point 3, S-D Spec 69a, prior text kept; 9ca06f2ff round 1 fixes); #2 ticked (evidence: FE-39 Current reading dated 2026-12-09 restates the notes dated 2026-11-20, 2026-12-01, 2026-12-08; surface-handbook and bylaw-handbook --check green; scripts/surfaces/_schema/surface-rule-map.json unchanged; STATION PASS on 9ca06f2ff, the handbook-rule-map lock green in it). Definition of Done 1, 3, 4, 5, 7, 8 ticked; 2 left open (records only: no test was written, none was owed); 6 left to the orchestrator (the queue row on the board); 9 left open (the card names no principles); 10 is the reply's. Station: runs 1 and 2 on 9ca06f2ff FAILED on three test-runner worker timeouts in src/tests/backlog/backlog-lane.logic.test.ts (every reported test passing), run 3 PASSED; after it only records changed.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Review round 1: 4 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcrecords526/GROUNDER-r1.md (round 1 as issued by Sonnet-Rule-OG526 on the outputs of 8d747b46e, sha256 1dbdd13ed484, saved once by save-report and moved out before any commit, never committed in the lane folder); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcrecords526/TRIAGE-r1.md (fix 9ca06f2ff, STATION PASS on 9ca06f2ff at the third run; two earlier runs on the same head FAILED with 3 worker timeouts in src/tests/backlog/backlog-lane.logic.test.ts, all reported tests passing, kept as station-run1-9ca06f2ff.fail and station-run2-9ca06f2ff.fail)
+
+Landed on wf2/mcrecords526 (records only): c166521f8 S1 pre-registration with the launch context; 5f97e93d3 S2 the notes S-A to S-D (Spec 88, Spec 135 FE-39 with its Current reading restated, doc-16 status and point 3, Spec 69a P9 row) and the generated Specs 136 and 133; 58556cf7d and 8d747b46e review round 1 records; 9ca06f2ff round 1 fixes; 6e81bcbc1 the round 1 line; e8d932e04 review round 2 records; the round 2 grounder and triage commit. Hooks green on every commit; STATION PASS ~/Buildo-scratch/push-station/pass/9ca06f2ff7f83febd0406147e08782c80889a059.pass (third run; runs 1 and 2 on the same head failed on test-runner worker timeouts, kept on record). surface-rule-map.json and the system map unchanged. Open, outside this card: the archetype_cost_rates rows are the 2026-06-30 seed and the rate refresh MB-90 still waits.
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-09/mcrecords526/GROUNDER.md; triage docs/reports/lanes/2026-12-09/mcrecords526/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
