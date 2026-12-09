@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T03:55:16.323Z file_sha256=7f56bacc19fb83c8bf88b6d321e0264a199eb8d27277d8763466c2da0ba40b97 prompt_sha256=277df6ff4bb72d51577c6f97293c9df0a51cc3f1cf8b6b3f8783237b90c1e4c5
+🔍 Lens review of docs/reports/lanes/2026-12-08/mctools528/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/analysis/backlog-fold.mjs "try { await afterRun({ board, signals: state0, childMaxMs: CHILD_MAX_MS, refreshBin: null, say, err, lines }); }" — afterRun takes no dry flag and this call site has no guard, while the same step in foldNext is guarded by "if (ran && !dry && ...)"; any --lane path that reaches here writes BOARD-STATUS-FOLD.txt and lets the refresh children commit — pass dry into afterRun and skip the refresh and the status write when it is set.
+DEFER severity=MED — scripts/analysis/backlog-fold.mjs "c.on('close', (code, sig) => end(code ?? sig));" — end() has no settled guard, and a failed spawn emits 'error' and then 'close', so the child is pushed into children twice and resolve is called twice — set a done flag inside end() and return early on the second call.
+DEFER severity=MED — scripts/analysis/backlog-fold.mjs "if (T === null) return null;" — the new R6 landing proof is opt-in: a caller that omits T silently skips it (fail open), and both call sites shown pass T, so the branch is unreachable today — make T required and drop the default and the branch.
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "if (!fb) return { refuse: `the merge base of HEAD and ${sha.slice(0, 9)} cannot be read (fail closed)` };" — the replaced line carried git's reason ("git merge-base HEAD ${sha.slice(0, 9)} failed: ${first(mb.stderr)}"), so a step refusal now names no cause for the unreadable base — keep the git stderr text in the refusal.
+DEFER severity=LOW — scripts/analysis/backlog-fold.mjs "const why = [...lines].reverse().find((x) => x.startsWith('backlog-fold: refused: '))?.slice('backlog-fold: refused: '.length)" — lines is never reset per lane, so when landPlan returns 3 without printing that prefix the summary attributes an earlier lane's refusal to this one — search only the lines appended since this lane started.
+DEFER severity=LOW — scripts/analysis/backlog-brief.mjs "nextRecord(fs.readdirSync(dir), mode === 'plan' ? 'GROUNDER-PLAN' : 'GROUNDER')" — readdirSync throws ENOENT when the review folder does not exist yet, and the FOLD-CHECK name comes from a second, separate listing of the same folder, so the two names can disagree — read once into a guarded variable and pass that list to both calls.
+DEFER severity=NIT — scripts/analysis/backlog-lane.mjs "let text = null;" — the initializer is dead, the catch returns before any use — declare it without an initial value.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  154488ms (154.5s)
+📊 Tokens — total: 55370, input: 20313, output: 35057, reasoning: 34415

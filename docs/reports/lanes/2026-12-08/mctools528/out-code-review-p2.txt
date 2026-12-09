@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-09T04:00:04.389Z file_sha256=8836f48f5ab69833301563c1594130c8ddc0eb92ec6adc72ae552f8339906a13 prompt_sha256=111d70b3bc08929c1bdb9aa7aa5f2e3b81a69240f9e30b51392049e1589b01ea
+🔍 Lens review of docs/reports/lanes/2026-12-08/mctools528/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+BUG severity=MED — scripts/hooks/check-lane-close.mjs "const g = rd(latestRecord(fs.readdirSync(abs), 'GROUNDER')); // task-528 B" — readdirSync runs before the null check, so a missing or non-directory path now throws ENOENT where the old "no GROUNDER.md in <dir>" branch used to handle it — guard the read: "const names = fs.existsSync(abs) && fs.statSync(abs).isDirectory() ? fs.readdirSync(abs) : [];" then "rd(latestRecord(names, 'GROUNDER'))"
+DEFER severity=LOW — scripts/analysis/rule-lists.mjs "changed.some((x) => e.includes(x.lens.replace(/^plan-(compliance|engineering)-/, '')))" — only two seat names are stripped, so a changed rule list under any other seat lens never matches its own gate error and is misfiled into "other" (double reported, and its owed line loses the changed-list attribution) — carry the list id in changedLists' result and match that id, not a seat-name strip
+DEFER severity=LOW — scripts/analysis/rule-lists.mjs "process.stdout.write(gx.stdout); process.stderr.write(gx.stderr); return gx.status ?? 1;" — spawnSync with encoding returns null stdout/stderr when the spawn itself fails, and write(null) throws instead of the launch failure being reported — write "gx.stdout ?? ''" and "gx.stderr ?? ''"
+DEFER severity=LOW — scripts/analysis/rule-lists.mjs "const readRec = (n) => parseRefresh(fs.readFileSync(path.join(evAbs, n), 'utf8'));" — an ENOENT (a peer removing or renaming a record between the readdir and this read) escapes the commit loop uncaught — wrap the read in try/catch and return null so the loop continues
+NIT — scripts/hooks/check-lane-close.mjs "const argAfter =(k) => { const i = process.argv.indexOf(k, 4); return i > 0 ? process.argv[i + 1] : undefined; };" — the line was re-emitted only to insert refreshMoves above it and lost the space after "=", breaking the file's spacing — restore "const argAfter = (k)"
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- outcomesCli reads the directory before its null check (crash on a missing/non-directory path instead of the friendly message)
+- refreshPhase's "ours" classification strips only compliance/engineering seats, misfiling changed lists of other seats
+- the launch dry run writes gx.stdout/gx.stderr unguarded, throwing on a null spawn result instead of reporting it
+
+---
+⏱  314577ms (314.6s)
+📊 Tokens — total: 73438, input: 27540, output: 45898, reasoning: 45298
