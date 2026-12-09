@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T13:51:00Z'
+updated_date: '2026-12-09T17:07:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -93,4 +93,6 @@ Dated note 2026-12-08 (RR-0943; prior text kept). Operator, verbatim, RR-0943 (2
 Dated note 2026-12-08 (task-79, PLAN-79-v5 section 8 O1; plan review ruled by grounder Sonnet-Rule-PG79, fold check PASS, evidence commit 5a9c86111): the line definitions for the other-roof-form block (Options 3 and 4) and the six renovation costs are on task-79; this card prices them at open and binds them. It corrects the o1 to o8 'task-214' rows in report-page.json (o8 :189 keeps its text until Option 8 is released, RR-0940, but its owner reading task-214 is stale under RR-0943). Show Back and Expand with their own size and a 'before limits' word where the engine records that a limit binds (renovation.js:96): Back and Expand envelope are priced before the FSI and envelope limits that Back and up carries, so where a limit binds Back can price above Back and up. That wording is this card's page text; whether it can read that word from a stored row is UNVERIFIED; a capped back-only row would be a later engine card, not built. No operator question.
 
 Dated note 2026-12-08 (operator RR-0950, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, verbatim: "Sorry the report label is wrong for the Report  - Option 7 is back - look at the reno photo - just built back. And then the five we have - need to update the report here. 6 options including Option 7 - Back"): the report's Option 7 label 'Addition (Back/Up)' (approved draft v3, pub-v3/B-current.html) is wrong. Option 7 itself is Back; the options within it are Back and up, Expand envelope, Gut job, Basement renovation, Basement underpinning: six in all, matching RR-0944's six cost lines built on task-79. This card corrects the Option 7 text rows on the report page to that; the approved draft is revised with it. The exact on-screen wording of each of the six is the operator's to approve on the renovation loading mock (RR-0948, RR-0949). Orchestrator's reading: this card is the carrier because it already owns the Option 7 text rows; not a grounder's ruling.
+
+Dated note 2026-12-09 (orchestrator; RR-1022 Q4; PLAN-191-v2): after task-191, reno_back_gfa_m2 is capped by the floor-space limits, so the Back size priced at open falls where the room is short (9 of the 73 key cases, e.g. L-A0175 52.18 to 7.892 m2). The Back and up total (reno_addition_gfa_m2) is unchanged. No cost line id changes.
 <!-- SECTION:NOTES:END -->

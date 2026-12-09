@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-09T04:31:00Z'
+updated_date: '2026-12-09T17:05:00Z'
 labels:
   - McFrontend
   - R03
@@ -919,4 +919,9 @@ Dated note 2026-12-08 (orchestrator; RR-0989, operator, verbatim: "Definetly, dr
 DATED NOTE 2026-12-08 night (board record by the orchestrator): PLAN-485-v7 posted as the planner handed it back (read at board head ec208dbf5; saved at ~/Buildo-scratch/lanes-20261209/plan485/PLAN-485-v7.txt), replacing v6 whole: the board moved under v6 (folds of tasks 502, 523, 522, 188, 519, 527, 79, 521, 526) and the operator ruled RR-0979 to RR-0989. The title, Description, acceptance criteria 1 to 9 and the Files line are the planner's texts, placed through the card tool; the first Files path is the card file's real name after the title change. The queue id is MF-130 (MF-129 is task-97's; claimed in ~/Buildo-scratch/ids/MF-130). Dependencies: task-520 removed (RR-0980, operator, verbatim: "485 first"), task-97 added (shared files; this card launches after task-97 folds). The label PLAN-NEEDS-REFRESH stays until the plan review of v7 is ruled. The plan's questions Q-B, Q-C and fact D go to the operator; Q-A (review size) is the orchestrator's under RR-0968.
 
 DATED NOTE 2026-12-08 night (board record by the orchestrator): PLAN-485-v7.2 placed as the planner handed it back (saved at ~/Buildo-scratch/lanes-20261209/plan485/PLAN-485-v7.2.txt), replacing v7. The review tool refused a new round on v7 because round 1's folded findings were no longer in the plan (08_agents.md:346; rule-lists.mjs:831). v7.2 carries 72 of the 99 round 1 folds word for word; 27 are superseded and listed with their reasons (SUPERSEDED-485.txt beside the plan). A plan route grounder (Sonnet-Rule-PR485; route-pr485.txt.last beside the plan, sha256 c995295f5f70f6078762da0d2df608c3d1d2a54d3a298536d5c5da01c9611d4f) ruled how round 1 closes: each superseded HIGH or MED by an operator ruling or a re-quote of the same fold judged by a separate grounder, each LOW by a reason; a planner's own design choice closes none. Decision records 366 to 368 written for RR-0922, RR-0923, RR-0989. Two points wait for the operator (the plan's Q-1, the stored picture key; Q-3, task-520 after task-485), so round 1's outcomes are not re-issued yet and no new round is started. The acceptance criteria and Scope item 6 are the planner's v7.1 texts. The round 1 block below the plan is the tool's own, unchanged.
+
+Dated note 2026-12-09 (orchestrator; RR-1017, operator, verbatim: "yes they shouldbe the same", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5401; RR-1018 :5409; PLAN-510-v2):
+- task-510 draws the loading screen's last frame with the page cover's own keys, by reference in mobile/src/constants/reportPage.ts. It adds BUILD_STAGE_LAYOUT.cellThumb, `h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky`, the 56 px glance picture as Small Pages v8 draws it (what-we-checked-demo.html:95).
+- When this card adds the glance picture tile to the page (task-532 plan section H), it uses the same class, and preferably the same key. That way the page cover and the loading cover stay the same.
+- If task-510 folds first, this card re-reads reportPage.ts and ReportBinding.tsx after that fold. The second to fold merges by Spec 137 section 7.4.
 <!-- SECTION:NOTES:END -->
