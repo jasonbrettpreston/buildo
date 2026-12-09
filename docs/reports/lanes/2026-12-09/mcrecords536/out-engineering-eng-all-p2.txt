@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T14:43:26.558Z file_sha256=06f4abe51afe418fd092f03e6ceb9d1537b989caeeed818685a19453754fee5f prompt_sha256=eb7167d063e32a11c1e072eff39a2302b7abef1ab078e2aace53d73fff7db09b
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-engineering-eng-all-p2.txt (model: deepseek-reasoner)
+
+MET — 4.1 Route Guarding "Never leave administrative routes unprotected." — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 "> Dated note 2026-12-09 (M-246, prior text kept; lane mcrecords536; RR-1006, RR-1007, RR-0874, RR-0920 d)" — the only change is one quoted doc paragraph; no handler, middleware arm or route classification moves, so verifyAdminAuth-first and the source scan are untouched — nothing to fix.
+
+MET — 4.2 Parameterization "Raw SQL statements must utilize Drizzle parameterized queries" — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 "the pictures and views of an option (main image, concept pictures, blueprints, From above, From the side)" — prose only, no query, no order-by or search concatenation added — nothing to fix.
+
+MET — 4.3 Frontend Security "API routes must return only the fields the UI needs." — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 "This note copies none of it." — the paragraph adds no response field, no dangerouslySetInnerHTML and no client component; it points at Spec 135 FE-42 instead of duplicating content — nothing to fix.
+
+MET — 5.2 Test File Pattern "Two parallel implementations stay in sync ... generated doc ↔ generator (drift guard)" — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 "follow the one standard recorded at Spec 135 FE-42, the 2026-12-09 note. This note copies none of it." — the pointer copies no rule text, so there is no second surface of this text to drift against; the spec-136 generation and its lock parity belong to the Spec 135/136 chunks — nothing to fix.
+
+MET — 5.3 Red-Green Test Cycle "Code may not be written until the test demonstrably fails." — docs/specs/02-web-admin/126_maxbld_surface_standard.md diff header "--- a/docs/specs/02-web-admin/126_maxbld_surface_standard.md" — the diff writes no feature or fix code, only a dated doc note, so no Red test is owed here — nothing to fix.
+
+MET — 6.1 logError Mandate "All server-side error logging MUST use logError() from src/lib/logger.ts" — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 "This note settles neither; the open point is recorded at Spec 135 FE-42." — no server-side file is touched, so no console.error path is introduced — nothing to fix.
+
+REJECT — 5.2 Test File Pattern — accused of landing this Spec 126 note without a generator parity battery or a `*.logic.test.ts` drift guard of its own — the section 11a.7 text is hand-written doc prose in chunk 1 of 3; the generated Spec 136 lines and their parity locks (handbook-rule-map.logic, rules-acc-notes.logic, register-locks-resolve.infra) sit in the other chunks and are reviewed there.
+
+REJECT — 5.5 Test-Layer Map "a change that adds a schema constraint AND a value-derivation AND a generated artifact needs all three" — accused of skipping DB-replay and regression-lock — this chunk adds no schema constraint and no value derivation, only a quoted pointer paragraph, so the conjunctive trigger is not reached.
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 6   Unmet: 0
+
+---
+⏱  13621ms (13.6s)
+📊 Tokens — total: 13277, input: 10695, output: 2582, reasoning: 1781

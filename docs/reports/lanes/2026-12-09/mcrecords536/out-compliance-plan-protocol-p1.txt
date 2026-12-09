@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:39:51.192Z file_sha256=5f99af1ba0782736a762fc6982242723b60618f87a3b047c38e33cb653405cad prompt_sha256=995017a61e5d9a0c43ab59c8592d3c4cb3046fc55867e40e24e51019229f5b20
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-compliance-plan-protocol-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — AC #1 "Step S1, the pre-registration commit (context file and card only), lands on its own before any spec text moves." — NONE — a diff chunk cannot show commit ordering; the only evidence S1 landed alone is the card's own note line — check `git log` for lane mcrecords536 shows the pre-registration commit separate from the S2 spec-text commit before merge
+DEFER severity=LOW — AC #5 "surface-rule-map.json is byte-for-byte unchanged; the Spec 136 header still reads 67 rules and 19 OWED" — NONE — cannot see surface-rule-map.json or the generated Spec 136 in chunk 1 of 3 (only 126_maxbld_surface_standard.md is in this chunk) — confirm in the chunk carrying Spec 136
+DEFER severity=LOW — AC #3 "Text B (the FE-39 ruling note) sits immediately before the existing FE-39 reading dated 2026-12-09" and AC #4 "The restated FE-39 reading (dated 2026-12-10 or later) is recorded as owed to the follow-up other-pages handbook card" — NONE — cannot see 135_mcfrontend_decisions_register.md in this chunk — confirm in the chunk carrying Spec 135
+MET — AC #2 "Texts A, C, D and E land exactly as written, dated and written 2026-12-09, with prior text kept" — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 — the added quoted paragraph matches text E word for word with <NNN> resolved to 536, carries "Dated note 2026-12-09 (M-246, prior text kept; lane mcrecords536; RR-1006, RR-1007, RR-0874, RR-0920 d)", and the hunk is additions only, no prior text removed
+MET — Text E "a pointer that copies nothing" / Description "Spec 126 section 11a.7: a pointer that copies nothing" — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 — "follow the one standard recorded at Spec 135 FE-42, the 2026-12-09 note. This note copies none of it." names the five views but restates no rule of the standard
+MET — text E placement "new quoted paragraph directly after the MF-124 note" — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 — the new block sits immediately after the "> Dated note 2026-12-07 (M-246, prior text kept; MF-124 · task-502; ...)" note and before "### 11a.8 Performance budget"
+MET — AC #2 "every open point reads as open, not as a rule" — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 — "This note settles neither; the open point is recorded at Spec 135 FE-42."
+MET — Records only "no code, no migration, no database step, no new FE row, no new lock, no status change" — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 — the whole hunk adds one quoted note paragraph plus its blank line, no lock path, no status word and no schema line
+MET — STOP "STOP if ... any row other than FE-39 would carry a reading (12 rows are pinned)" — docs/specs/02-web-admin/126_maxbld_surface_standard.md:887 — the only row this chunk touches is Spec 126 section 11a.7's pointer note, not a register row
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 9   Unmet: 0
+Rules met: none
+
+---
+⏱  25564ms (25.6s)
+📊 Tokens — total: 14364, input: 9086, output: 5278, reasoning: 4426

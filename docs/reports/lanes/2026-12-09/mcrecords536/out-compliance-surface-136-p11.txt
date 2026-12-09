@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:40:24.218Z file_sha256=31cbb6f8a537870d1ca585ac9be3569003ff3d5f26e064390d40e5ebb3f601a6 prompt_sha256=c6781c7b3263887e3a9e26927d4775c4a4ebf883f68c6d244a60ab2002294327
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-compliance-surface-136-p11.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — fe.06 "P5 Honest display: disclosures, confidence, "at least", not_evaluated, not_modelled always shown; closed status list; oracle = catalogue flags." — docs/specs/02-web-admin/136_mcfrontend_handbook.md:50 "Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +4 dated notes" — the fe.06 line still states confidence always shown while its own fourth dated note (text C) removes the confidence rows on size and cost sheets, so Spec 136 alone shows a rule its newest note reverses — reconcile by having the line point to the note, or track it under FE-42 open point (h) for the handbook's own lines.
+
+MET — fe.08 — docs/specs/02-web-admin/136_mcfrontend_handbook.md:50,155,221 — the diff edits 136 only (the generated handbook) inside docs/specs/02-web-admin, matching "135 = decisions register; 136 = generated handbook."
+
+MET — fe.10 — docs/specs/02-web-admin/136_mcfrontend_handbook.md:50 — Spec 136 moves only the four Status counts, consistent with its generator (S2 "generate-surface-handbook.mjs --write, then --check (exit 0, 67 rules)").
+
+MET — fe.16 — docs/specs/02-web-admin/136_mcfrontend_handbook.md:50 — 136 stays in docs/specs/02-web-admin and no new tooling is added, matching "135 = register; 136 = handbook. No tooling change."
+
+MET — fe.02 — docs/specs/02-web-admin/136_mcfrontend_handbook.md:50 — records only, no archetype or page code added, so "a screen is a descriptor; the only code is the shared archetype components" holds.
+
+MET — fe.24 — docs/specs/02-web-admin/136_mcfrontend_handbook.md:50 — no catalogue row is added, so the zero-code row path and the renderer's unknown-field throw are untouched.
+
+MET — AC #5 "only the Status lines of fe.06, fe.39, fe.42 and fe.64 change (their dated-note counts)" — docs/specs/02-web-admin/136_mcfrontend_handbook.md:50,152,158,227 — exactly fe.06 (+3 to +4), fe.39 (+5 to +6), fe.42 (none to +1), fe.64 (+2 to +3) change and the header is not touched.
+
+MET — AC #6 "No new lock path appears in any register cell and no row's status word changes; FE-39 stays OWED." — docs/specs/02-web-admin/136_mcfrontend_handbook.md:152 "Status: OWED · lock owed: src/tests/surfaces/engine-inputs-bind.logic.test.ts · +6 dated notes" — fe.39 stays OWED and its lock path is unchanged, so no new lock path and no status word change.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 0
+Rules met: fe.02, fe.08, fe.10, fe.16, fe.24
+
+---
+⏱  123839ms (123.8s)
+📊 Tokens — total: 37640, input: 13172, output: 24468, reasoning: 23722

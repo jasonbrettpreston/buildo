@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T14:43:51.274Z file_sha256=a77dfa2257344ea4d39e3540ea2c70ed546291b88d19bd45f022903c67d0872e prompt_sha256=28671a9d6420223b79df8a2fdf466d33256a0cd3396865b9ca3032b5ee8385ec
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-engineering-eng-all-p8.txt (model: deepseek-reasoner)
+
+REJECT — 4.1 Route Guarding "The **authoritative gate for every `/api/admin/**` route is `verifyAdminAuth(request)` as the FIRST statement of the handler**" — the diff is accused of adding an unguarded admin route — the material under review is one markdown file, "diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md", and no path under `src/app/api/` appears in it — rule has nothing to bind on a register edit.
+
+REJECT — 4.2 Parameterization "Raw SQL statements must utilize Drizzle parameterized queries to prevent SQL injection" — the diff is accused of writing unparameterized SQL — the only SQL-adjacent text is a decision record, "Cost is computed on the server at each open on the current Spec 88 rates and is never stored", with no statement written — not a real issue.
+
+REJECT — 4.3 Frontend Security "API routes must return only the fields the UI needs. Never `SELECT *`" — the diff is accused of widening an API payload — FE-42's recorded standard says "Figures (depth, width, storeys, height and the like) come from the stored fields for this lot, never worked out on the page", but no producer, query or projection is added or changed here — not a real issue.
+
+REJECT — 4.4 API Design "All API routes must return a consistent envelope: `{ data, error, meta }`. Never return raw arrays or ad-hoc shapes" — the diff is accused of defining an ad-hoc response shape — the only shape text is a filing decision, "It is filed by option and, where an option has more than one roof form, by house type (roof form)", and no route file is touched — not a real issue.
+
+REJECT — 5.1 Typed Factories Only "You MUST always import typed factories from `src/tests/factories.ts`" — the diff is accused of inline untyped mocks — no test file is added or edited; the diff's only `src/tests/` mentions are unchanged lock paths such as "Lock: `src/tests/surfaces/report-page.logic.test.ts`" — not a real issue.
+
+REJECT — 5.3 Red-Green Test Cycle "You MUST write and run a **failing test** (Red Light) BEFORE writing any feature or fix code" — the diff is accused of landing behaviour with no preceding failing test — the card states "Records only: no code, no migration, no database step, no new FE row, no new lock, no status change", and the diff carries notes only (FE-39 "Cost is computed on the server at each open on the current Spec 88 rates"), so there is no code to precede — not a real issue.
+
+REJECT — 6.1 logError Mandate "All server-side error logging MUST use `logError()` from `src/lib/logger.ts`" — the diff is accused of bare `console.error()` in server code — the diff touches no module under `src/lib/` or `src/app/api/`, only the register row text — not a real issue.
+
+MET — 5.2 Test File Pattern, DB replay row "Any migration touching schema/constraints/indexes (run before push)" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md — no migration, schema constraint or index is added; the FE-64 note refers only to an existing column ("`table_version` of the same one row (bytea since migration 295)"), so no DB replay is owed by this change.
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 19   Unmet: 0
+
+---
+⏱  21920ms (21.9s)
+📊 Tokens — total: 37928, input: 33855, output: 4073, reasoning: 3274

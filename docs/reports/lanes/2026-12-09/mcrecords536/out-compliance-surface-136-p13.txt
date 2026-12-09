@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:41:04.174Z file_sha256=ccd873f3e7fe8cd7b37b6b535c8a4d31f9392c19ec3702c90a3f7cf4fc6955f8 prompt_sha256=2eecd0122201fa2afe2a30e8c6130a0605fb3815668da4523aac5566db471135
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-compliance-surface-136-p13.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — text B (FE-39 note, 2026-12-09) "that reading stays as written until a later card restates it" — docs/specs/02-web-admin/136_mcfrontend_handbook.md:148 "A value with no stored field shows Not yet available, and the cost tiles show it until the cost run (RR-0661 A2, RR-0656 item 2)." — the only move on this row is the count at :149 (+5 to +6), so the handbook, the generated governing text, still prints the sentence its register note marks SUPERSEDED with no supersession marker or pointer, so the pasted clauses can be read two ways — the follow-up other-pages card (AC #4) lands the restated reading and Spec 136 is regenerated, so handbook and register agree.
+DEFER severity=LOW — AC #3 "that reading stays the last note, unedited, and no new reading is added anywhere in this card" — docs/specs/02-web-admin/136_mcfrontend_handbook.md:149 "Status: OWED · lock owed: src/tests/surfaces/engine-inputs-bind.logic.test.ts · +6 dated notes" — with B inserted, the kept prior sentence "The reading is restated by the next note." now points at B, a ruling note, not a reading, and the S2 note records this without changing it — correct that sentence when the follow-up card restates the reading.
+DEFER severity=LOW — AC #7 "The station suite passes on the last work commit" — NONE — cannot see any station suite result in the pasted material, the S2 note reports only generate-surface-handbook --write and --check exit 0 — attach the last-work-commit suite tail to the review packet.
+MET — fe.39 — docs/specs/02-web-admin/136_mcfrontend_handbook.md:149 — status word OWED and lock path engine-inputs-bind.logic.test.ts kept, one count increment only, reading text unedited (AC #5, AC #6).
+MET — fe.42 — docs/specs/02-web-admin/136_mcfrontend_handbook.md:158 "Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +1 dated note" — RULED kept, lock unchanged, one note counted, draw, fail-closed and derived-value text untouched.
+MET — fe.40, fe.43, fe.44, fe.45, fe.47, fe.49 — the diff has exactly four changed lines (fe.06, fe.39, fe.42, fe.64) and no hunk touches these rows, the mctest catalogue, the details_view key, the unit toggle, the Rule 2 boundary or the Spec 128 R-03 fence.
+MET — AC #6 "No new lock path appears in any register cell and no row's status word changes; FE-39 stays OWED." — all four changed lines keep their lock path and status word.
+MET — AC #5 "only the Status lines of fe.06, fe.39, fe.42 and fe.64 change (their dated-note counts)" — the four hunks are exactly those four Status lines, +3 to +4, +5 to +6, none to +1, +2 to +3.
+REJECT — fe.64 — the handbook line at :224 still reads "The Sources sentence stays dropped (task-127)." after text D supersedes it — text D itself records "The page table (report-page.json) still says the sentence is left off; a build card follows", so the deferral is the ruling's own.
+REJECT — fe.42 — the row gains a pictures and views standard while its only declared lock is report-page.logic.test.ts — no clause pasted in this part requires a lock per dated note (Spec 135 rule 2 is cited by text A, not pasted), and text A states "this note changes neither the lock nor the status."
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 0
+Rules met: fe.40, fe.41, fe.42, fe.43, fe.44, fe.45, fe.46, fe.47, fe.48, fe.49
+
+---
+⏱  81516ms (81.5s)
+📊 Tokens — total: 29029, input: 12841, output: 16188, reasoning: 15229

@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:41:18.125Z file_sha256=40f0aac61d06de376e16c7ad7d5f87f6dbb9a4a184984607d9283a080e9c2d57 prompt_sha256=d5850d84c3ca5138be8a86d7a05308572d665b15fbf836de81342b5614d82269
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-compliance-surface-136-p15.txt (model: deepseek-reasoner)
+
+BUG lines: none. The diff is docs-only, four Status-line count bumps, and no pasted rule or card clause is contradicted by it. Findings and confirmations below.
+
+DEFER severity=LOW — AC #5 "The handbook generator's check and the locks handbook-rule-map.logic, rules-acc-notes.logic and register-locks-resolve.infra are green" — docs/specs/02-web-admin/136_mcfrontend_handbook.md (@@ -47,7 +47,7 @@) "+4 dated notes" and (@@ -221,7 +221,7 @@) "+3 dated notes" — the four count bumps (fe.06 +4, fe.39 +6, fe.42 +1, fe.64 +3) are correct only if note texts A, B, C and D actually landed in the Spec 135 rows, and Spec 135 is not in this chunk (cannot see) — confirm the Spec 135 Status-cell notes and the generator --check exit in the chunk that carries them.
+
+MET — fe.64 — docs/specs/02-web-admin/136_mcfrontend_handbook.md (@@ -221,7 +221,7 @@) "+  Status: RULED 2026-12-01 · Enforced by: src/tests/surfaces/report-footer-date.logic.test.ts · +3 dated notes" — the fe.64 rule text is byte-identical and only its dated-note count moves, which is exactly the S2 expectation "+2 to +3 dated notes".
+MET — AC #5 — docs/specs/02-web-admin/136_mcfrontend_handbook.md (@@ -155,7 +155,7 @@) "Enforced by: src/tests/surfaces/report-page.logic.test.ts · +1 dated note" — fe.42 moves from no note count to +1, and no other row's text is touched; the four hunks at 47, 146, 155 and 221 are the only changes.
+MET — AC #6 — docs/specs/02-web-admin/136_mcfrontend_handbook.md (@@ -146,7 +146,7 @@) "+  Status: OWED · lock owed: src/tests/surfaces/engine-inputs-bind.logic.test.ts · +6 dated notes" — FE-39 stays OWED, its lock path is unchanged, and no cell gains a lock path.
+MET — card "Records only: no code, no migration, no database step, no new FE row, no new lock, no status change." — docs/specs/02-web-admin/136_mcfrontend_handbook.md "@@ -47,7 +47,7 @@, @@ -146,7 +146,7 @@, @@ -155,7 +155,7 @@, @@ -221,7 +221,7 @@" — nothing but four note counts moves, so no behaviour the card did not name is added.
+MET — AC #5 "surface-rule-map.json is byte-for-byte unchanged; the Spec 136 header still reads 67 rules and 19 OWED" — docs/specs/02-web-admin/136_mcfrontend_handbook.md (diff has no hunk above line 47 and no json file) — no header hunk and no surface-rule-map.json hunk appear in the material.
+
+REJECT — fe.64 — leaving the page text footer "The Sources sentence stays dropped (task-127)" out of step with note D (RR-1001 item 6 "footer is a must") — the card rules this out of scope, "Bringing the page table footer (report-page.json) in line with the FE-64 note, which belongs to a build card", so the build change is not this card's clause to meet.
+REJECT — fe.64 — the rule text keeping the superseded dropped-Sources sentence rather than rewriting it — the M-246 pattern pasted in the note texts is "prior text kept", superseded by a dated note, which is what S2 records, so the surviving sentence is the sanctioned form.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 13 Unmet: 0
+Rules met: fe.64, fe.65, fe.66, fe.67
+
+---
+⏱  28821ms (28.8s)
+📊 Tokens — total: 16964, input: 11697, output: 5267, reasoning: 4340

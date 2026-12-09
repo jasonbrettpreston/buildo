@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T14:43:54.802Z file_sha256=8c8ae0f344443169f892ec073bedb317e47212f4852426d51d14f6f63d1d565b prompt_sha256=438daf917b053e613fdc1f250b6099e03b310a88207617e799065fc0fbc758c5
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-engineering-eng-all-p9.txt (model: deepseek-reasoner)
+
+MET — 10.2 Database schema frozen, convenience values computed in the API layer "Database schema is frozen during frontend work unless a feature genuinely requires a new column. Convenience columns ... should be computed in the API layer instead." — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (FE-39 row) "Cost is computed on the server at each open on the current Spec 88 rates and is never stored" — the note keeps cost out of a stored column and puts it in the server projection, exactly the boundary the rule asks for
+MET — 10.2 Frontend WFs must not modify scripts/, migrations/, scripts/lib/ "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — prompt material header "paths: [\"docs/specs/02-web-admin/135_mcfrontend_decisions_register.md\"]" — the only file in this chunk is a docs register, no script, migration or lib file moves
+MET — 10.2 Shared src/lib module "any modification requires `npx vitest related` to verify no API regression" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (FE-42 row) "The lock of this row is unchanged." — no src/lib file is touched in the diff, so no related-test obligation is triggered
+MET — 10.3 Map DB column names to a stable API field "Avoid returning database column names directly. Map to a stable API field name" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (FE-64 row) "the column `table_version` ... bound by the declared field bylaw_version" — the stored column is exposed under a declared API field, not its schema name
+MET — 10.1 One-directional data flow "Frontend components never write to pipeline tables. Pipelines never read frontend state." — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (FE-42 row) "the server sends the drawing already built ... the client only draws it" — the new standard keeps every figure server-computed and the page read-only
+REJECT — 9.2 PostgreSQL Parameter Limit "When adding columns to a table that has a batch insert script, recalculate `MAX_ROWS_PER_INSERT`" — the change is accused of adding a table column — the FE-64 note adds a binding-source member (`table_version`, bytea since migration 295) to a closed binding set, not a DB column, and no `scripts/*.js` insert is touched
+REJECT — 9.6 Pipeline Manifest "Pipeline metadata ... MUST be declared in `scripts/manifest.json` as the single source of truth" — the change is accused of moving pipeline metadata — no chain definition, script path or manifest entry appears in the diff; the notes move only register text and a Spec 126 pointer
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 14   Unmet: 0
+
+---
+⏱  14361ms (14.4s)
+📊 Tokens — total: 36476, input: 33723, output: 2753, reasoning: 2093

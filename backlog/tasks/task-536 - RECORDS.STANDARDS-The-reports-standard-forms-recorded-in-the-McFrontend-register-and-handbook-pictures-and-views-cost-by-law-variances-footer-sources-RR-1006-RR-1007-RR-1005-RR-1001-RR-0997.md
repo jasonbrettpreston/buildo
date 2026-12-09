@@ -4,11 +4,11 @@ title: >-
   RECORDS.STANDARDS The report's standard forms recorded in the McFrontend
   register and handbook: pictures and views, cost, by-law variances, footer
   sources (RR-1006, RR-1007, RR-1005, RR-1001, RR-0997)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcrecords536'
 created_date: '2026-12-09T14:34:00Z'
-updated_date: '2026-12-09T14:34:00Z'
+updated_date: '2026-12-09T15:31:00Z'
 labels:
   - LANE-RECORDS
   - McFrontend
@@ -17,6 +17,9 @@ references:
   - compliance:eng-all docs/specs/00_engineering_standards.md
   - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
   - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - docs/reports/lanes/2026-12-09/mcrecords536/REPORT.md
+  - docs/reports/lanes/2026-12-09/mcrecords536/GROUNDER.md
+  - docs/reports/lanes/2026-12-09/mcrecords536/TRIAGE.md
 priority: high
 type: record
 ordinal: 4006
@@ -58,25 +61,25 @@ Files: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Step S1, the pre-registration commit (context file and card only), lands on its own before any spec text moves.
-- [ ] #2 Texts A, C, D and E land exactly as written, dated and written 2026-12-09, with prior text kept; every open point reads as open, not as a rule.
-- [ ] #3 Text B (the FE-39 ruling note) sits immediately before the existing FE-39 reading dated 2026-12-09; that reading stays the last note, unedited, and no new reading is added anywhere in this card.
-- [ ] #4 The restated FE-39 reading (dated 2026-12-10 or later) is recorded as owed to the follow-up other-pages handbook card, with its text, and is not landed by this card.
-- [ ] #5 The handbook generator's check and the locks handbook-rule-map.logic, rules-acc-notes.logic and register-locks-resolve.infra are green; surface-rule-map.json is byte-for-byte unchanged; the Spec 136 header still reads 67 rules and 19 OWED; only the Status lines of fe.06, fe.39, fe.42 and fe.64 change (their dated-note counts).
-- [ ] #6 No new lock path appears in any register cell and no row's status word changes; FE-39 stays OWED.
-- [ ] #7 The station suite passes on the last work commit; the output review (compliance lenses eng-all, surface-136, plan-protocol plus the engineering lens, then grounder and triage) runs within one part of about 80,000 characters.
+- [x] #1 Step S1, the pre-registration commit (context file and card only), lands on its own before any spec text moves.
+- [x] #2 Texts A, C, D and E land exactly as written, dated and written 2026-12-09, with prior text kept; every open point reads as open, not as a rule.
+- [x] #3 Text B (the FE-39 ruling note) sits immediately before the existing FE-39 reading dated 2026-12-09; that reading stays the last note, unedited, and no new reading is added anywhere in this card.
+- [x] #4 The restated FE-39 reading (dated 2026-12-10 or later) is recorded as owed to the follow-up other-pages handbook card, with its text, and is not landed by this card.
+- [x] #5 The handbook generator's check and the locks handbook-rule-map.logic, rules-acc-notes.logic and register-locks-resolve.infra are green; surface-rule-map.json is byte-for-byte unchanged; the Spec 136 header still reads 67 rules and 19 OWED; only the Status lines of fe.06, fe.39, fe.42 and fe.64 change (their dated-note counts).
+- [x] #6 No new lock path appears in any register cell and no row's status word changes; FE-39 stays OWED.
+- [x] #7 The station suite passes on the last work commit; the output review (compliance lenses eng-all, surface-136, plan-protocol plus the engineering lens, then grounder and triage) runs within one part of about 80,000 characters.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
 - [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
@@ -117,4 +120,35 @@ Not yet checked:
 - Whether MORNING-DECISIONS.md holds a ruling entry for RR-0873 and RR-0938 in the words cited. Neither is quoted verbatim in the notes; both are cited as the grounder named them.
 
 2026-12-09 taken on the board at lane launch (lane mcrecords536, worktree /Users/brettpreston_macmini/Buildo-wt-mcrecords536, branch wf2/mcrecords536), RR-0240
+
+2026-12-09 S1, the pre-registration (lane mcrecords536, the task-526 S1 form of c166521f8): committed alone with this card and the launch context file docs/reports/reviews/task-536/context-r1.md (sha256 46dcd4507e1f), which carries the note texts A to E. Expected moves of S2: Spec 135 FE-42 (:64) Status cell, one dated note appended (text A); FE-39 (:61) Status cell, the ruling note dated 2026-12-09 (text B) inserted immediately before the existing 2026-12-09 Current reading, which stays the last note and is not edited (separator br, as the row has it); FE-06 (:28) one dated note appended (text C); FE-64 (:86) one dated note appended (text D); Spec 126 section 11a.7, one quoted paragraph directly after the MF-124 note at :885 (text E). Generated Spec 136: the Status lines of fe.06 (+3 to +4 dated notes), fe.39 (+5 to +6), fe.42 (none to +1) and fe.64 (+2 to +3) only; the header stays 67 rules, 19 OWED. Expected unchanged: scripts/surfaces/_schema/surface-rule-map.json (sha256 518d58daf2dc; a move is a STOP), every other handbook line, every row status word and lock path. Quote check before S2: every operator quote of texts A to E was found character for character with grep -F in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md (RR-1006 :5340, RR-1007 :5346, RR-1005 :5335, RR-1002 :5317, RR-0991 :5253, RR-0995 :5275, RR-0877 :4619, RR-0632 :3235, RR-0986 :5225, RR-0874 :4613, RR-0920 :4752, RR-0964 :5087, RR-0996 :5281, RR-0997 :5287, RR-1000 :5305, RR-1001 :5311, RR-0937 :4893, RR-0940 :4909, RR-0934 :4876, RR-0943 :4924, RR-0762 :3969) and the R-IMG remark in ~/Buildo-scratch/mcfrontend/phase1/open-questions.md:1144; the Spec 126 quote "there is no carousel, no dots, no swipe" and "0-1 b" at 126:863; the mock labels at B-draft-v4-candidate-5.html :1346, :1348, :1388 and the Sources sentence at :1602. The restated FE-39 reading is not landed by this card (owed to the other-pages handbook card, dated 2026-12-10 or later).
+
+2026-12-09 S2 (lane mcrecords536): the notes A to E land as written in the Implementation Notes, <NNN> = 536, written 2026-12-09. Placement: A, C and D are appended to the Status cells of FE-42, FE-06 and FE-64, separated by one space as those rows' earlier notes are; B is inserted with a br separator immediately before the existing FE-39 reading dated 2026-12-09 (lane mcrecords526), which stays the last note, unedited; E is a new quoted paragraph after the MF-124 note, Spec 126 now :887. Generated by generate-surface-handbook.mjs --write, then --check (exit 0, 67 rules): Spec 136 moves only the Status lines of fe.06 (+3 to +4 dated notes), fe.39 (+5 to +6), fe.42 (+1 dated note) and fe.64 (+2 to +3); the header still reads 67 rules, 19 OWED. scripts/surfaces/_schema/surface-rule-map.json unchanged (sha256 518d58daf2dc before and after). parseRegisterRows (cite-parse.mjs:98) gives the same status and lock list for all 67 rows before and after. Noted for the review, not changed (prior text kept): the 2026-12-08 FE-39 note ends "The reading is restated by the next note."; with B inserted, the note that follows it is now B, and the reading it means is the one after B. The restated FE-39 reading stays owed to the other-pages handbook card (2026-12-10 or later).
+
+2026-12-09 output review round 1 inputs (lane mcrecords536): context-r2.md written by backlog-brief.mjs; review diff of check-lane-close.mjs --review-diff task-536 is 92,994 characters in three files (Spec 135 alone 81,973), cut by rule-lists.mjs lens-input into 3 chunks: in-out-compliance-surface-136-p1..p15, in-out-compliance-plan-protocol-p1..p6, in-out-engineering-eng-all-p1..p18 (39 inputs, the task-526 lens set). AC #7's one part of about 80,000 characters does not hold for this diff; reported to the orchestrator. Station owed on the work head 49c2b7226 (not run from the lane session).
+
+2026-12-09 output review round 1 outputs (lane mcrecords536): 39 DeepSeek lens outputs filed unedited beside their inputs; 78 findings (2 CRIT, 5 HIGH, 24 MED, 46 LOW, 1 NIT) listed with their ids in docs/reports/lanes/2026-12-09/mcrecords536/FINDINGS.md. Untriaged; grounder owed. Task stays RUNNING.
+
+2026-12-09 F1 (lane mcrecords536; grounder Sonnet-Rule-O536, fold F1, finding out-compliance-plan-protocol-p2#5): acceptance criterion 7, the review size. Replace, quoted: 'runs within one part of about 80,000 characters' with 'runs within two parts of about 80,000 characters at most (Spec 137 line 209), the review diff being 92,994 characters (Spec 135 81,973; Specs 126 and 136 about 11,000)'. No size ruling was needed and no new card.
+
+2026-12-09 F3 (lane mcrecords536; grounder Sonnet-Rule-O536, fold F3, findings out-compliance-plan-protocol-p4#1, out-compliance-plan-protocol-p4#5, out-compliance-plan-protocol-p5#2, out-compliance-plan-protocol-p5#3, out-compliance-surface-136-p11#1, out-compliance-surface-136-p5#1): owed elsewhere, not in this card.
+- RR-1007's "the search and others" goes to the other-pages handbook card, which the orchestrator opens after this card folds; the meaning of "the search and others" is the orchestrator's Reading at MORNING-DECISIONS.md:5346, not a ruling.
+- The RR-1011 answers (MORNING-DECISIONS.md:5368) are recorded by the other-pages handbook card, one dated note each on FE-42 and FE-39 quoting RR-1011 verbatim; this card's notes stay as landed.
+- The mock aside (this card's MOCK NOTE) is landed by the orchestrator at the mock's next candidate; its last sentence "Still open: figures as rows or on the view" is answered by RR-1011 item 7 and is updated when it lands.
+- The fe.06, fe.64 and fe.42 handbook headlines go to the small handbook code card (RR-1011 item 4, yes), not yet raised.
+- The page table footer lines (scripts/surfaces/_schema/report-page.json :450 and :451) go to a build card not yet raised (task-535 only re-tags :450).
+
+2026-12-09 F2 station result (lane mcrecords536; grounder Sonnet-Rule-O536, fold F2, findings out-compliance-plan-protocol-p5#4, out-compliance-plan-protocol-p5#6): the station suite, run by the orchestrator through the push station on 265692141, which contains the last work commit 49c2b7226, PASSED (last line "STATION PASS 265692141"; pass file ~/Buildo-scratch/push-station/pass/265692141daff36d2e4ba00bee53e64c29339f04.pass; output ~/Buildo-scratch/lanes-20261209/mcrecords536/station-265692141.out, suite rc=0). The full suite includes handbook-rule-map.logic, rules-acc-notes.logic and register-locks-resolve.infra in src/tests/surfaces; the output does not print them by name.
+
+2026-12-09 dated note (lane mcrecords536, the close): the separate grounder Sonnet-Rule-O536 ruled output review round 1 at d3b94ccab: 78 ids, 10 CONFIRMED (2 MED, 8 LOW), 68 REJECTED (both CRIT lines among them), 0 CONFLICT; GROUNDER.md placed unedited by the save tool (0ef0aa4cf). Outcomes in TRIAGE.md: 8 LOW pile; out-compliance-plan-protocol-p4#1 fixed:265692141 (the F3 card note); out-compliance-surface-136-p5#1 task:task-132 (the note on task-132, pending the operator's choice of owner), readable after the board merge fd69f4dc7 (route ruled by the grounder; 59 record files, no covered path). check-lane-close.mjs --outcomes: checked 10 ids, exit 0. After the merge: generate-surface-handbook --check up to date, 67 rules, header 67 in force, 19 OWED; --review-diff task-536 still 92,994 characters, byte-identical. STATION PASS on 265692141 (contains 49c2b7226). One review round; no round 2 (the folds touch only the card). Acceptance 1 to 7 ticked (7 as amended by the F1 note); Definition of Done 1, 3, 4, 5, 7 and 8 ticked (2 open: records only, no test owed; 6 is the orchestrator's queue row on the board; 9 and 10 open). Not folded.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed on wf2/mcrecords536 (records only): e998fc18f S1 pre-registration with the launch context; 49c2b7226 S2 the notes A to E (Spec 135 FE-42, FE-39 before its 2026-12-09 reading, FE-06, FE-64; Spec 126 section 11a.7 pointer) and the generated Spec 136 (four Status lines); cace26a10 and d3b94ccab review round 1 records; 0ef0aa4cf grounder file and TRIAGE.md; 265692141 folds F1 and F3 (card notes); 296c3ee60 the F2 station line and the two MED outcome lines; fd69f4dc7 merge of wf2/board 138070cbe (route ruled by the grounder). STATION PASS on 265692141, which contains 49c2b7226.
+
+Review round 1: 1 fixed, 1 task, 0 ruling, 0 wontfix, 8 pile; grounder docs/reports/lanes/2026-12-09/mcrecords536/GROUNDER.md; triage docs/reports/lanes/2026-12-09/mcrecords536/TRIAGE.md
+out-compliance-plan-protocol-p4#1 MED fixed 2656921
+out-compliance-surface-136-p5#1 MED task task-132
+<!-- SECTION:FINAL_SUMMARY:END -->

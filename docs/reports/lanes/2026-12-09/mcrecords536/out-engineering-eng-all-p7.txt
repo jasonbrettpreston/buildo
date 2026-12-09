@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-09T14:43:40.967Z file_sha256=e5b291e66f030736c6ef48cc0b74ce8bbb2b72881773ddb3e19ae421d03ea610 prompt_sha256=2bfd4de92ff1681e26f8720dd936b09afbc3afee274d911c262a402f089d09e4
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-engineering-eng-all-p7.txt (model: deepseek-reasoner)
+
+REJECT — 1.1 Mobile-First UI Mandate — "All Tailwind CSS styling MUST be written mobile-first." — the change touches only "diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md" and adds register prose, no utility class or breakpoint, so the rule has nothing to bind in this diff.
+REJECT — 1.2 Component Isolation — "Shared UI components (`src/components/ui/`) must remain pure and stateless where possible." — the diff contains no component file; the nearest text is prior FE-42 prose "the client only draws it (inline SVG on web, `react-native-svg` on mobile) with no geometry maths", untouched by this change.
+REJECT — 1.3 Mobile Front-End Patterns & UX — "All `Pressable` and `TouchableOpacity` elements must satisfy a minimum tappable area of 44px × 44px." — the added notes govern content ("There is no cost badge, no cost per sq ft line on the tile and no confidence row on any option") not touch targets, haptics, `font-mono` or `dark:` tokens, so no styling rule is engaged.
+REJECT — 2.1 The "Unhappy Path" Test Mandate — "When writing integration tests (`.infra.test.ts`), you MUST include tests for error paths and silent failures." — no test file is added; the card is "Records only: no code, no migration, no database step, no new FE row, no new lock, no status change." and FE-39 rightly stays "OWED `src/tests/surfaces/engine-inputs-bind.logic.test.ts`".
+REJECT — 2.2 The Try-Catch Boundary Rule — "Every newly created API route ... MUST have an overarching `try-catch` block" — the diff creates no route; the only moved lines are Status cells such as "+| FE-42 | ... | RULED 2026-11-14, lock lands with the MF-83 group 2 commit."
+REJECT — 2.3 Assumption Documentation — "Before accessing nested object properties, explicitly check for `null` or `undefined`." — no property access is added anywhere; the added text is markdown prose inside register cells.
+REJECT — 3.1 Zero-Downtime Migration Pattern and 3.2 Migration Rollback Safety — "Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks" — the diff adds no file under `migrations/`; the card states "Records only: no code, no migration, no database step".
+REJECT — 3.3 Pagination Enforcement — "Any API route that reads from growing database tables (`permits`, `coa_applications`) MUST enforce pagination boundaries." — no read is added or changed; the FE-65/FE-67 rows that touch `coa_neighbours` sit in the diff only as unchanged context.
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 9   Unmet: 0
+
+---
+⏱  17252ms (17.3s)
+📊 Tokens — total: 36631, input: 33266, output: 3365, reasoning: 2702

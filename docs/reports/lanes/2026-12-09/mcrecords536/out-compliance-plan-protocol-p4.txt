@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-09T14:40:24.216Z file_sha256=465f1f014b6630acbda20c995885b3f225dbb2f752921968058851c48a7238ac prompt_sha256=a3234eff077613209e765edf834d8473984ef563d3ad1938d2bac762dcbb2396
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcrecords536/in-out-compliance-plan-protocol-p4.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-1007 "standard forms for the costs, main image, side view, top view, blueprints, bylaw variances" and "Also the search and others . yes to all" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md "What it brings: five dated notes" and the card line "Files: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md" — the search and other standard forms named in the same operator sentence have no landed note, no owed line and no file in this card, and no pasted line says another card owns them (cannot see one) — add one owed line naming the card that records the search and other standard forms, or land a sixth note.
+
+DEFER severity=MED — RR-0997 "for 3. approved" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md added FE-06 note "No option shows a confidence row on its size sheet or its cost sheet, and there is no cost badge." — the badge and no-per-sq-ft-on-the-tile rules are recorded as settled while the item-3 text the operator approved is not pasted, and the card says unsettled points read as open — cite the item-3 text in the note, or move the badge and per-sq-ft claims to FE-39 open point (a).
+
+DEFER severity=MED — card "Whether MORNING-DECISIONS.md holds a ruling entry for RR-0873 and RR-0938 in the words cited" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md added FE-42 note "See blueprint shows only on a concept that has one (RR-0873)" — two rulings are landed as settled while the card itself records them as not checked and no verbatim for either is pasted — record the grep result for both in the S2 note or write both as cited-unverified.
+
+DEFER severity=LOW — FE-39 2026-12-08 note "The reading is restated by the next note." — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md added FE-39 note "Dated note 2026-12-09 (M-246, prior text kept; FE-39 · McFrontend queue · lane mcrecords536; RR-0996 item 3" — the next note is now text B, a cost-form ruling that restates no reading, so the pointer is false and is disclosed but unrepaired — have the owed other-pages reading add the restating sentence, or have B name the note that restates the reading.
+
+DEFER severity=LOW — RR-1006 "the Mcokc report should note this as well" — card "Place: once, as a new aside directly after line 1137 of B-draft-v4-candidate-5.html" — the mock file is not in the card Files list and this chunk touches only the register, so the mock-report half of the ruling has no landed or owed line here — name B-draft-v4-candidate-5.html in the card Files or record the mock aside as owed.
+
+DEFER severity=NIT — card "The seven open points were put to the operator on 2026-12-09" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md added FE-42 note "(a) whether the main image is chosen first by option and roof form, then corner lot, then storeys, then frame" through "(h) whether this standard, the confidence change (FE-06) and the footer change (FE-64) are to show on the handbook's own lines" — text A records eight open points, so the card's count of seven does not match what landed — correct the count or name which of (a) to (h) was not put to the operator.
+
+MET — AC #2, "Texts A, C, D and E land exactly as written" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md — the appended FE-42, FE-06 and FE-64 notes match card texts A, C and D character for character, dated and written 2026-12-09, lane mcrecords536, prior text kept.
+
+MET — AC #3, "Text B ... sits immediately before the existing FE-39 reading dated 2026-12-09" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md — B is inserted with a br immediately before the mcrecords526 reading, which stays the last note and is unedited; only B's SUPERSEDED sentence names one of its sentences.
+
+MET — AC #5, "only the Status lines of fe.06, fe.39, fe.42 and fe.64 change" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md — the three hunks change only the Status cells of FE-06, FE-39, FE-42 and FE-64; every other shown row (FE-03 to FE-05, FE-36 to FE-38, FE-40, FE-41, FE-43 to FE-45, FE-61 to FE-63, FE-65 to FE-67) is context.
+
+MET — AC #6, "No new lock path appears in any register cell and no row's status word changes; FE-39 stays OWED" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md — FE-39's Status cell still opens "OWED `src/tests/surfaces/engine-inputs-bind.logic.test.ts`", and the FE-42 note states "The lock of this row is unchanged" and "this note changes neither the lock nor the status".
+
+MET — AC #4, "is recorded as owed to the follow-up other-pages handbook card, with its text, and is not landed by this card" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md — the restated FE-39 reading appears only under "=== OWED READING ===" in the card, not in the register diff, and the mcrecords526 reading is untouched.
+
+MET — card "Records only: no code, no migration, no database step, no new FE row, no new lock, no status change" — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md — the diff adds prose to four Status cells only, no lock path, no status word, no new row.
+
+REJECT — plan-protocol section 2 step A "Every new task carries its SOURCE" — that the four notes add plan work without sources — the change adds no task and no sequence.json item, it is spec text only, so the task-source rule does not apply here.
+
+REJECT — AC #3 "no new reading is added anywhere in this card" — that the FE-39 2026-12-09 insert is a second reading — it is text B, a cost-form ruling, and the only reading in the row remains the mcrecords526 note, last and unedited.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 1
+Rules met: none
+
+---
+⏱  102606ms (102.6s)
+📊 Tokens — total: 53897, input: 33730, output: 20167, reasoning: 18540

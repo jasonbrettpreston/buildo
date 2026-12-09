@@ -884,6 +884,8 @@ Render states (minimum): permitted, not_permitted, not_buildable, not_evaluated,
 
 > Dated note 2026-12-07 (M-246, prior text kept; MF-124 · task-502; RR-0874, RR-0877, IMG-1 b): media_assets rows carry a role, main, concept or blueprint (migration 341); a blueprint links to one concept, at most five. The main image list is corner, storeys, frontage band; concepts are corner, storeys, lot-size band, six bands with five edges as settings. selectConcepts returns every picture of the chosen set in position order. Lock: src/tests/surfaces/report-image-select.logic.test.ts.
 
+> Dated note 2026-12-09 (M-246, prior text kept; lane mcrecords536; RR-1006, RR-1007, RR-0874, RR-0920 d): the pictures and views of an option (main image, concept pictures, blueprints, From above, From the side) follow the one standard recorded at Spec 135 FE-42, the 2026-12-09 note. This note copies none of it. The MF-38 note's "there is no carousel, no dots, no swipe" (operator "0-1 b") and RR-0920 (d), which moves the concept carousel to task-525, meet at the picture slot. This note settles neither; the open point is recorded at Spec 135 FE-42.
+
 ### 11a.8 Performance budget (REPORT only; other archetypes on conversion)
 
 Operator verbatim, Q-MF5: "QMf5 a". Card answer: measure first, then set. The first McFrontend build task times the current report screen and the 25 golden lots on mobile and web, then proposes budget numbers for the operator to rule. Ruled numbers go in a protected, tighten-only file. Spec 135 FE-04's lock stays OWED until the numbers are ruled.
