@@ -1,11 +1,11 @@
 ---
 id: TASK-98
 title: 6c.7 MB-42 Product inputs
-status: WAITS
+status: DROPPED
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-04T12:36:00Z'
+updated_date: '2026-12-09T13:50:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -60,6 +60,7 @@ planNote: 6: status BLOCKED by 6c.6 and 6c.3 (R4); WAITING on 6.43 (optimize-6c/
 who (plan text): lane
 element ids delivered: H0, C2, R+24, R+25
 queue row: MB-42 (row status WAITS · since 2026-11-17 · expires when INC-6c starts · next: placed in INC-6c (the non-shadow part, with MB-42(b)); the shadow-dependent part stays after MB-38 (waits: push 6 for INC-6c; MB-38 for the shadow part)); the row stays the record (Spec 137 rule 2) and the lane edits the row and this task in the same commit (rule 3)
+merged-into: task-97
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -92,4 +93,6 @@ queue row: MB-42 (row status WAITS · since 2026-11-17 · expires when INC-6c st
 
 <!-- SECTION:NOTES:BEGIN -->
 DATED NOTE 2026-12-04 (board record by the orchestrator; RR-0744 (2026-12-04, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), operator, verbatim: "Proceed with the big board optimization recommendation"; RR-0544 (larger cards)): this card joins task-97 (Option 7 owner inputs); it is labelled dead and is no longer its own work. Its scope, acceptance lines and rulings are carried into task-97's plan at the plan stage; nothing of it is dropped without a line in that plan saying so.
+
+Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; prior text kept): DROPPED. Ruling RR-0998 (2026-12-09, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5293), operator, verbatim: "For those labelled dead - I beleive they are all dead and can be removed from teh board with limited review. They are also in milestones that have for the most part been achieved". This card carries the dead label. Its scope was joined into task-97 under RR-0744 and RR-0544 (the task-97 card: "Joined into it: task-98 (each labelled dead)"; PLAN-97-v4 carries its items under "Carried from task-98"), so the line merged-into: task-97 is added at the end of the Description; no other Description text changes.
 <!-- SECTION:NOTES:END -->

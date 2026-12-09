@@ -3,11 +3,11 @@ id: TASK-208
 title: >-
   R6-COST Renovation cost line: HELD pending a ruling. Rule today: a cost line
   is...
-status: WAITS
+status: DROPPED
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T18:12:00Z'
+updated_date: '2026-12-09T13:50:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -97,4 +97,6 @@ who (plan text): lane
 Dated note 2026-12-08 (RR-0934, RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-scratch/queues-20261113/grounder-costset-1208.txt.last; prior text kept). Operator, verbatim, RR-0940: 'We should inlcude option 7 as well because the increment creating it is complete.' RR-0942: '1. yes' to joining this card's Option 7 line definitions into task-79 (one file, one lane, RR-0544). The HELD text and 'the choice among a, b, c stays with the operator' are superseded: the price is computed at each open from the owner-entered record and is not stored (policy v2 P9). The line definitions are planned on task-79; this card builds nothing more and is closed as joined when task-79's plan carries them.
 
 Dated note 2026-12-08 (task-79, PLAN-79-v5 section 8 O1; plan review ruled by grounder Sonnet-Rule-PG79, fold check PASS, evidence commit 5a9c86111): joined into task-79 (RR-0942 '1. yes'); the six Option 7 cost lines are RR-0944's six and are built there. This card closes as joined when task-79 folds.
+
+Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; prior text kept): DROPPED. Ruling RR-1000 (2026-12-09, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5303-5305), asked: "1. Close task-208 as dropped? It was joined into task-79 (RR-0942)."; operator, verbatim: "1. y 2.y 3 y 4 y" (item 1: "1. y"). The card's Option 7 cost lines were joined into task-79 under RR-0942 (operator, verbatim: "1. yes but what is 2"), as the 2026-12-08 note above records; this card is closed, not merged, and changes nothing else.
 <!-- SECTION:NOTES:END -->

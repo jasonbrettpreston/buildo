@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-03T21:21:00Z'
-updated_date: '2026-12-07T20:58:00Z'
+updated_date: '2026-12-09T13:50:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -65,4 +65,6 @@ Size: not measured; set at the plan stage (yesterday's estimates ran low: tasks 
 DATED NOTE 2026-12-04 (board record by the orchestrator; RR-0744 (2026-12-04, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), operator, verbatim: "Proceed with the big board optimization recommendation"; RR-0544 (larger cards)): this card joins task-496 (the dev recompute that stores the fitted rows of tasks 486 and 494 in one run (the plan measured 60 new rows per lot at the pushed tip)); it is labelled dead and is no longer its own work. Its scope, acceptance lines and rulings are carried into task-496's plan at the plan stage; nothing of it is dropped without a line in that plan saying so.
 
 DATED NOTE 2026-12-07 (board record by the orchestrator; the O1 line of PLAN-188-v3 on task-188): the dev recompute that task-188's eight CoA answer rows need is owned by this card, as one more line of this dev re-run (RR-0709 item 2 form). Task-496's recompute is not re-run for task-188. Until that re-run, stored records read out of date and lots compute live at open. Dev waits for the operator's own typed GO.
+
+Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; a plan finding from PLAN-97-v4, not a ruling; prior text kept): the task-97 plan names this card. PLAN-97-v4 section 6, O1: "names the dev recompute owner: a line on task-504 (the dev re-run card), or a new database card in its form (RR-0709 item 2), ordered after this card"; section 11: "the dev recompute after the seed change: task-504 or a new DB card (O1)". The owner of the dev recompute after task-97 is a new database card of the orchestrator's, in this card's form and ordered after task-97; this card is not that owner and stays as it is (it carries the dead label).
 <!-- SECTION:NOTES:END -->
