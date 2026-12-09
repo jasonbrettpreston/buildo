@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcrecords534'
 created_date: '2026-12-09T13:36:00Z'
-updated_date: '2026-12-09T14:20:00Z'
+updated_date: '2026-12-09T14:22:00Z'
 labels:
   - LANE-RECORDS
 dependencies: []
@@ -76,4 +76,6 @@ Files: backlog/tasks/task-33 - 6.16-UNCHANGED-while-D7-runs-caveat-lots-07bc0ba7
 Dated note 2026-12-09 (lane mcrecords534; ruling RR-1000, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5303, operator, verbatim: "1. y 2.y 3 y 4 y", answering "1. Close task-208 as dropped? It was joined into task-79 (RR-0942)."; sent to the lane as text by the orchestrator; prior text kept): item 1 replaces the Description line "task-208: not changed; it waits for the operator's word." task-208 is now in scope: it is set DROPPED with a dated note quoting RR-1000 item 1 verbatim and naming the join into task-79. Items 2 to 4 of RR-1000 are not this card's (the ten push-6 cards, task-277, the Option 5 and Option 7 cards stay untouched).
 
 Dated note 2026-12-09 (lane mcrecords534; orchestrator text sent to the lane; prior text kept): (1) S3's task-138 note is withdrawn: task-138 is an Option 7 card that RR-1000 item 4 merges with tasks 137 and 139 (MORNING-DECISIONS.md:5305, operator, verbatim: "1. y 2.y 3 y 4 y"), so it is left untouched and its note goes to the Option 7 planner as text from the orchestrator. (2) S4 and the task-115 note are written directly in the milestone files, allowed by RR-1008 (MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones") under the conditions of grounder Sonnet-Rule-MS1209 (~/Buildo-scratch/lanes-20261209/mcrecords534/route-ms1209.txt.last): one dated note per file, under Description or Problems only, prior text kept, no new heading, front matter and objectives sections untouched, in a work commit.
+
+Dated note 2026-12-09 (lane mcrecords534): output review round 1 made on context-r2.md: one compliance lens output for plan-protocol (out-compliance-plan-protocol.txt, one part, 7 findings: 2 HIGH, 2 MED, 1 DEFER MED, 2 DEFER LOW), listed in FINDINGS.md in docs/reports/lanes/2026-12-09/mcrecords534/; findings untriaged and not folded; grounder owed (a separate grounder launched by the orchestrator). Status stays RUNNING.
 <!-- SECTION:NOTES:END -->

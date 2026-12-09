@@ -1,0 +1,901 @@
+LIST plan-protocol sha256:18d509bc25994c3bafce34d9fd7c7f5e9007ae5b54982c90ed8207d3e7f55759 material sha256:7d3356b054cb5ee3bb0151915d2ff4e513c2aa1e545c9dcc74718d208fd5b246 part 1 of 1 chunk 1 of 1
+RULE LIST plan-protocol (docs/specs/00-architecture/plan-protocol.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["backlog/milestones/m-10 - increment-8-sixplex-(houseplex-5-6-units)-[8].md","backlog/milestones/m-11 - increment-9-merged-measure-(the-25,-coa-172,-4d)-[.md","backlog/milestones/m-12 - increment-10-mcproof-proof-set-[10].md","backlog/milestones/m-13 - launch-gate-[l].md","backlog/milestones/m-2 - increment-1·c-launch-shared-parts-[1-2].md","backlog/milestones/m-3 - increment-1·d-detached-house-+-shared-report-page-.md","backlog/milestones/m-4 - increment-3-detached-houseplex-(2-4-units)-[3].md","backlog/milestones/m-6 - increment-5-garden-suite-add-on-[5].md","backlog/milestones/m-7 - increment-6-renovations-finish-[6].md","backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md","backlog/milestones/m-9 - increment-7-semi-detached-(renovation-only)-[7].md","backlog/tasks/task-115 - 6c.30-Land-the-launch-definition-users-on-live-report.md","backlog/tasks/task-172 - 8.7-the-list-names-the-records-queryable-columns-A-ST6.md","backlog/tasks/task-208 - R6-COST-Renovation-cost-line-HELD-pending-a-ruling.-Rule-today-a-cost-line-is....md","backlog/tasks/task-213 - GAP.12-Semi-owner-inputs-placed-at-increment-7-as-MB-103-says-each-input-on-its-own....md","backlog/tasks/task-238 - 10.1-Record-MB-111-after-increment-9-ruled-2026-11-16.md","backlog/tasks/task-33 - 6.16-UNCHANGED-while-D7-runs-caveat-lots-07bc0ba7b615-rows-70bcf4259d2d....md","backlog/tasks/task-36 - 6.19-Regenerate-loop-record-round-85-at-the-final-commit.md","backlog/tasks/task-37 - 6.20-Record-D7-once-ruling-dated-note-R-LR-carve-out-db_target-55322.md","backlog/tasks/task-38 - 6.21-Keep-hold-the-inc-6-C2a-expiry.md","backlog/tasks/task-40 - 6.23-Tidy-two-LOW-records-329-widths-relief-setting-name.md","backlog/tasks/task-41 - 6.24-Write-card-6-stair-rows-on-10.5.40.603.md","backlog/tasks/task-43 - 6.26-the-ST-4-text-is-A-ST4-owner-input-stored-on-entry-stamped.md","backlog/tasks/task-44 - 6.27-Apply-suite-runs-on-latest-suite-green-tip-one-dated-line-records-operator-P3.md","backlog/tasks/task-47 - 6.30-Apply-TKT-1-header-and-TKT-2-status-line-form.md","backlog/tasks/task-48 - 6.31-Land-corner-floor-through-lot-rulings-P1-P2-P3-M-198.md","backlog/tasks/task-49 - 6.32-Land-fitted-storeys-and-A0553-rulings-Q1-Q4-Spec-78-AR-7.md","backlog/tasks/task-50 - 6.33-Land-principal-coverage-target-B5A-1-B5A-2-M-198-M-234.md","backlog/tasks/task-504 - DB-card-the-dev-re-run-that-stores-card-As-rows-task-494-the-Option-5-fitted-house-and-the-house-plus-suite-total.md","backlog/tasks/task-51 - 6.34-Land-D-65-refined-crossing-method-note-M-403.md","backlog/tasks/task-52 - 6.35-Land-713-citation-correction-Spec-78-N2-Spec-131-LC-24.md","backlog/tasks/task-53 - 6.36-Land-literal-gate-hybrid-note-Spec-124a-R-LA.md","backlog/tasks/task-54 - 6.37-Land-dated-exception-for-14-by-law-literals-on-MB-67.md","backlog/tasks/task-55 - 6.38-Land-test-stack-guard-line-Spec-08-11.8-queue-lanes-row-D.md","backlog/tasks/task-56 - 6.39-Land-M-2111-FSI-wording-note-in-the-Part-B-commit.md","backlog/tasks/task-60 - 6.18-Refresh-scorecards-Rule-13-after-the-Part-B-commit.md","backlog/tasks/task-79 - 5.6-Garden-suite-cost-lines-one-SCENARIO_COST_LINES-entry-one-parcel_cost_lines-row....md","backlog/tasks/task-98 - 6c.7-MB-42-Product-inputs.md"]
+
+> **Role: standard.**
+> Dated note 2026-11-20 (M-246, prior text kept; operator, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, entry "2026-11-20 · Operator RULES on five open items", :1504; item 3 put to him: "3. Plan protocol line 8 superseded by Spec 137: recommended yes."; operator, verbatim: "yes to all"): the first bullet of section 0 below ("The ONLY plan is ~/Buildo-scratch/plan-gen/sequence.json (and the board).", line 8 of this file before this note was added) is superseded by Spec 137 (RR-0205, `docs/specs/00-architecture/137_mcqueue.md:18`): the board is the plan.
+> Dated note 2026-11-20 (M-246, prior text kept; same entry, :1504; item 4 put to him: "4. Narrow lens set binds a lane task: recommended yes."; operator, verbatim: "yes to all"): the nine-seat roster below (seats R,C,I,D,G,O,W,X then F: the Panel row of the section 2 table and the "Per increment" line of section 3, lines 20 and 34 of this file before this note was added) applies to the whole-increment plan review; a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder (Spec 08 section 7 rules 5 and 7, `docs/specs/00-architecture/08_agents.md:339` and `:341`).
+
+# Plan protocol: scenario slices on the existing plan (operator 2026-11-17 ~22:00)
+Operator, verbatim: "re add the earlier increments and we can start there but I want to use the existing plan - with all the tasks which we can remove later depending if they fit the plan ... These early plans need to be reviewed, grounded with the panel. We need a build pass and then optimization. The biggest thing is this cant take forever ... simple and no scope creep ... Dont make more ungrounded recommendations."
+Principles (buildo-grounded-rules): standardization, observability, scalability, accuracy, understandability; keep it simple; no scope creep.
+
+## 0. One plan, no new plan
+- The ONLY plan is ~/Buildo-scratch/plan-gen/sequence.json (and the board). Nothing is re-written from scratch. Every existing task stays until a step below removes it with a cited reason.
+- Increments 1-5 are RE-OPENED in sequence.json as increments "1".."5", one per built scenario: 1-2 detached house, 3 houseplex 2-4, 4 house with secondary suite, 5 garden suite. Their engine work stays DONE (cited); only the missing slice parts are added as tasks.
+- Every new task carries its SOURCE (the file:line of the gap, ruling or sweep row it comes from). A task with no source is not added.
+
+## 1. Done = the scenario works for a customer (the slice definition)
+An increment is done only when, on a real lot on the real page: (1) engine rows right (answer key); (2) stored as ruled (headline / on demand, per the storage sitting); (3) page section + binding; (4) display text; (5) public route; (6) cost line; (7) CoA per option; (8) search hand-off where the scenario needs one; (9) measured check on the page. Built ONCE with the first slice (detached house): the route (MB-44 W), the headline table (MB-38), the text registry, the cost capture, the CoA mechanism, the check. Later slices add data + one check.
+
+## 2. Steps, in order (per increment, 1 first)
+| Step | What | Gate |
+|---|---|---|
+| A. Merge | Add the slice tasks to sequence.json from the existing sources only: gap-register/REGISTER.md, resolve-design/items.json, replan SCENARIO-SLICES.md (18 slice items), CoA regression, storage-outcome. Duplicates merged, never doubled. Old tasks untouched. | every added task has a source line; board re-rendered |
+| B. Fit check | Tag every task in the increment: SLICE part (1)-(9) / SUPPORT S1-S8 / NONE. NONE goes on a removal list with its evidence (grep), not deleted. | design-fit seat X |
+| C. Panel | Seats R,C,I,D,G,O,W,X then F on the increment's task list (tasks, order, dependencies). Beyond-research parts GROUNDED / STRIPPED / STILL OPEN. | check.mjs, check-cites, check-quotes PASS |
+| D. Build pass | Lenses on the artifacts each build task will touch (file:line), red-first tests named, exact commands. | PASS lines |
+| E. Optimisation | Merge, fold into existing nights/pushes, drop the removal list items the operator approves; nothing new added here. | F on the final wording |
+| F. One sitting | One page per increment: the task list, the removal list, rulings only where a rule is genuinely open (searched first). | operator's words logged |
+
+## 3. Simplicity guards (to stop task growth)
+- No new research topics. Only the sources in step A.
+- A step may add a task only if it fills one of the nine slice parts or one supporting function, with a source.
+- Every step reports: tasks before, added (with source), removed-candidate, after. The count must not grow without a source per task.
+- Rulings: only when a search of the record finds none; the search is quoted.
+- One lane per increment at a time; increment 1-2 (detached house) first, the others queue behind it.
+
+## 4. Operator order, 2026-11-17 ~22:20 (supersedes the step order in section 2)
+Operator, verbatim: "Build this increment by incrememt - add the tasks to the plan - ensure the increment plan is reviewed ie grounded, reality check, integration, context, compliance etc. (for every task) 2 - optimize all the tasks within the increment (we need to complete this quickly) and then runa build pass and review any potential pushes in advance. When you get to incremement six - need to incorporate all the relevant tasks from the current plan. Do all nine increments this way tonight. In the end like today this needs to be one plan... we know what we are working on.. keep it simple."
+Per increment: 1. ADD the slice tasks (section 2 step A) and REVIEW every task (seats R,C,I,D,G,O,W,X then F; every task gets a verdict). 2. OPTIMISE the increment's tasks (merge, fold into existing nights/pushes, removal list; nothing new). 3. BUILD PASS on the artifacts + PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step). Then the one-page sitting.
+Increments: 1-2 detached house, 3 houseplex, 4 house with suite, 5 garden suite, 6 renovations (with 6c owner inputs; incorporate every relevant task already in the current plan), 7 semi renovation, 8 sixplex, 9 merged measure, 10 proof set (+ Launch gate L). Output per increment: ~/Buildo-scratch/lanes-20261117/inc-plan/<inc>/seq-patch.json (delta only: new items with source, folds, removal candidates, status/dependsOn changes with reason) + SITTING.md + PASS lines. The orchestrator applies each patch to sequence.json after checking, so the end result is ONE plan.
+
+## 5. Joining steps (operator 2026-11-17 ~22:40, verbatim: "we need one plan - we can only execute one plan 1. i agree fill this gap 2. yes make a home - our objective is to finish a completed project ie a database that works and is ready 3. yes - this is the mess we created we need to clean it up 4. yes. 5. yes we need to finish this as quickly as possible today was a massive setback - we cant continue to make these mistakes - the infastrcuture may need to change as per your earlier grounding issues etc. yes add them")
+1. INTEGRATION PASS (after the last increment, before the board is final): across all increments check ids/dependsOn exist, one DB job at a time (Spec 137 rule 9), one recapture per increment, push order and contents, storage room vs the ST-3 line, shared-piece ids from increment 1-2 used consistently. Panel R,C,I,D,G,W,X then F. Output: one sequence.json.
+2. LAUNCH-SHARED home: work that serves the finished product but no single scenario (search fixes, McFrontend launch list MCFRONTEND-QUEUE.md:498 - billing, account, tracked lots, landing, lawyer check -, McTest harness, the shared pieces) lives in increment "1-2 shared" or the Launch gate, from the gap register and the launch list only. Objective: a completed project - a database that works and is ready, served to the customer.
+3. ONE SITTING: the orchestrator merges every increment's SITTING.md and the pending sittings (6c, 7, 8, 9, 10, design, gaps, storage) into one, duplicates merged, anything already ruled recorded not asked (search quoted).
+4. HELD MERGE: when the CoA regression and the storage review land, their items go into their increments and only those items are re-reviewed (seats + F).
+5. TIME: every task carries an estimate (MEASURED with source, or GUESS labelled); the integration pass shows the critical path to the customer-ready product.
+6. INFRASTRUCTURE that caused today's errors is fixed only where it blocks this plan (infra freeze rule) and is listed in the plan as tasks with sources: e.g. ground.mjs pack contention, the forbidden-name guard on command lines, lanes reading only seat tails, design-fit check in every panel (done: seat X).
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/backlog/milestones/m-10 - increment-8-sixplex-(houseplex-5-6-units)-[8].md b/backlog/milestones/m-10 - increment-8-sixplex-(houseplex-5-6-units)-[8].md
+index bb3dbaaf02b6b8ce356b628a0b8149d1ae536829..4dcc72b8656b171d063d7d5379f1f328c7d41443 100644
+--- a/backlog/milestones/m-10 - increment-8-sixplex-(houseplex-5-6-units)-[8].md	
++++ b/backlog/milestones/m-10 - increment-8-sixplex-(houseplex-5-6-units)-[8].md	
+@@ -12,6 +12,7 @@ Increment 8: sixplex (houseplex 5-6 units)
+ - Display-text registry empty, so the renderer throws (~/Buildo-scratch/plan-gen/out/finalplan.json:22982) "Display-text registry empty, so the renderer throws"
+ - CoA: no owner, no catalogue rows (~/Buildo-scratch/plan-gen/out/finalplan.json:22988) "CoA: no owner, no catalogue rows"
+ - Cost lines exist for only 5 scenarios (~/Buildo-scratch/plan-gen/out/finalplan.json:22994) "Cost lines exist for only 5 scenarios"
++- Dated note 2026-12-09 (M-246, prior text kept; task-534 RECORDS.SWEEP, lane mcrecords534; this direct edit allowed by RR-1008, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones"; the problem lines above stay as written): "All-lot headline fill not built (MB-38)" is overtaken: the 2026-11-18 storage ruling computes a lot's numbers on its first open and stores them, with no all-lot fill (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:702-705; McStorage policy v2, backlog/docs/doc-16). "CoA: no owner, no catalogue rows" is overtaken: task-188 built the CoA catalogue rows (fold be89b3751). "Cost lines exist for only 5 scenarios" is overtaken: task-79 added the 16 new cost lines (fold c9fbc07ea).
+ 
+ ## Project objectives
+ - Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"
+diff --git a/backlog/milestones/m-11 - increment-9-merged-measure-(the-25,-coa-172,-4d)-[.md b/backlog/milestones/m-11 - increment-9-merged-measure-(the-25,-coa-172,-4d)-[.md
+index 12c4311a38b8ec9366953b9c77c701a4b61fac21..2995d61ce132c6fb0776d67437e6ca3e99114007 100644
+--- a/backlog/milestones/m-11 - increment-9-merged-measure-(the-25,-coa-172,-4d)-[.md	
++++ b/backlog/milestones/m-11 - increment-9-merged-measure-(the-25,-coa-172,-4d)-[.md	
+@@ -9,6 +9,7 @@ Increment 9: merged measure (the 25, CoA 172, 4d)
+ 
+ ## Problems
+ - Cost lines exist for only 5 scenarios (~/Buildo-scratch/plan-gen/out/finalplan.json:24278) "Cost lines exist for only 5 scenarios"
++- Dated note 2026-12-09 (M-246, prior text kept; task-534 RECORDS.SWEEP, lane mcrecords534; this direct edit allowed by RR-1008, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones"; the problem lines above stay as written): "Cost lines exist for only 5 scenarios" is overtaken: task-79 added the 16 new cost lines (fold c9fbc07ea).
+ 
+ ## Project objectives
+ - Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"
+diff --git a/backlog/milestones/m-12 - increment-10-mcproof-proof-set-[10].md b/backlog/milestones/m-12 - increment-10-mcproof-proof-set-[10].md
+index 0ad6ed0400754f21d77003f2febae1ed93f19ded..f584e377bb499a11d058d015d0730e9139f536a2 100644
+--- a/backlog/milestones/m-12 - increment-10-mcproof-proof-set-[10].md	
++++ b/backlog/milestones/m-12 - increment-10-mcproof-proof-set-[10].md	
+@@ -10,6 +10,7 @@ Increment 10: McProof proof set
+ ## Problems
+ - All-lot headline fill not built (MB-38); the 1,921 lots are the test cohort by design (~/Buildo-scratch/plan-gen/out/finalplan.json:24507) "All-lot headline fill not built (MB-38); the 1,921 lots are the test cohort by design"
+ - 80,682 addon_cand rows stored, never shown (~/Buildo-scratch/plan-gen/out/finalplan.json:24513) "80,682 addon_cand rows stored, never shown"
++- Dated note 2026-12-09 (M-246, prior text kept; task-534 RECORDS.SWEEP, lane mcrecords534; this direct edit allowed by RR-1008, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones"; the problem lines above stay as written): "All-lot headline fill not built (MB-38)" is overtaken: the 2026-11-18 storage ruling computes a lot's numbers on its first open and stores them, with no all-lot fill (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:702-705; McStorage policy v2, backlog/docs/doc-16). "80,682 addon_cand rows stored, never shown" is not closed here: the operator's RR-1002 and RR-1003 answers on deleting the unused garden-suite rows are read by the orchestrator as a database card still to be made.
+ 
+ ## Project objectives
+ - Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"
+diff --git a/backlog/milestones/m-13 - launch-gate-[l].md b/backlog/milestones/m-13 - launch-gate-[l].md
+index 81ef51354c3b259c734df8086dc5b0f03d62c2ea..cfe4331aba2ea74d75391d41533ac819c68d08ab 100644
+--- a/backlog/milestones/m-13 - launch-gate-[l].md	
++++ b/backlog/milestones/m-13 - launch-gate-[l].md	
+@@ -7,6 +7,8 @@ title: "Launch gate [L]"
+ 
+ Launch gate
+ 
++Dated note 2026-12-09 (M-246, prior text kept; task-534 RECORDS.SWEEP, lane mcrecords534; this direct edit allowed by RR-1008, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones"; the Problems lines below stay as written): Launch definition (task-115; RR of 2026-11-17, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:567, operator, verbatim: "1. launch is users on live reprot ."): launch means users on the live report. "Customer report returns nothing (page:null until MB-44)" is overtaken: the report shell, task-484, is BUILT (fold 09b43367a). "All-lot headline fill not built (MB-38)" is overtaken: the 2026-11-18 storage ruling computes a lot's numbers on its first open and stores them, with no all-lot fill (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:702-705; McStorage policy v2, backlog/docs/doc-16). "CoA: no owner, no catalogue rows" is overtaken: task-188 built the CoA catalogue rows (fold be89b3751). "Cost lines exist for only 5 scenarios" is overtaken: task-79 added the 16 new cost lines (fold c9fbc07ea). RR-1001, asked "5. Move the cost card from the launch milestone into 1·D?", operator, verbatim: "5. y": the cost card, task-277, belongs to 1·D (m-3), not to the launch gate (the card's own milestone field is not changed by this note).
++
+ ## Problems
+ - Customer report returns nothing (page:null until MB-44) (~/Buildo-scratch/plan-gen/out/finalplan.json:24778) "Customer report returns nothing (page:null until MB-44)"
+ - All-lot headline fill not built (MB-38); the 1,921 lots are the test cohort by design (~/Buildo-scratch/plan-gen/out/finalplan.json:24784) "All-lot headline fill not built (MB-38); the 1,921 lots are the test cohort by design"
+diff --git a/backlog/milestones/m-2 - increment-1·c-launch-shared-parts-[1-2].md b/backlog/milestones/m-2 - increment-1·c-launch-shared-parts-[1-2].md
+index 5dbcd0e526ebee00957deb84306308da9a631280..143e0c540d14d2ef54d7043f1b389a6a98292a33 100644
+--- a/backlog/milestones/m-2 - increment-1·c-launch-shared-parts-[1-2].md	
++++ b/backlog/milestones/m-2 - increment-1·c-launch-shared-parts-[1-2].md	
+@@ -11,6 +11,7 @@ Launch-shared (1-2): report page, search, public route parts
+ - Customer report returns nothing (page:null until MB-44) (~/Buildo-scratch/plan-gen/out/finalplan.json:159) "Customer report returns nothing (page:null until MB-44)"
+ - All-lot headline fill not built (MB-38); the 1,921 lots are the test cohort by design (~/Buildo-scratch/plan-gen/out/finalplan.json:166) "All-lot headline fill not built (MB-38); the 1,921 lots are the test cohort by design"
+ - Search defects (E/W wrong lot, units, ranges): search page, not a scenario (~/Buildo-scratch/plan-gen/out/finalplan.json:173) "Search defects (E/W wrong lot, units, ranges): search page, not a scenario"
++- Dated note 2026-12-09 (M-246, prior text kept; task-534 RECORDS.SWEEP, lane mcrecords534; this direct edit allowed by RR-1008, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones"; the problem lines above stay as written): "Customer report returns nothing (page:null until MB-44)" is overtaken: the report shell, task-484, is BUILT (fold 09b43367a). "All-lot headline fill not built (MB-38)" is overtaken: the 2026-11-18 storage ruling computes a lot's numbers on its first open and stores them, with no all-lot fill (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:702-705; McStorage policy v2, backlog/docs/doc-16).
+ 
+ ## Project objectives
+ - Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"
+diff --git a/backlog/milestones/m-3 - increment-1·d-detached-house-+-shared-report-page-.md b/backlog/milestones/m-3 - increment-1·d-detached-house-+-shared-report-page-.md
+index 3786f61e625744a3fb911ceee641723ec30df867..e2491b6e4afccb0259a7ca6d6378753205b03d70 100644
+--- a/backlog/milestones/m-3 - increment-1·d-detached-house-+-shared-report-page-.md	
++++ b/backlog/milestones/m-3 - increment-1·d-detached-house-+-shared-report-page-.md	
+@@ -13,6 +13,7 @@ Increments 1-2: detached house
+ - Display-text registry empty, so the renderer throws (~/Buildo-scratch/plan-gen/out/finalplan.json:1441) "Display-text registry empty, so the renderer throws"
+ - Report declaration generated from the catalogue, not designed (design-fit) (~/Buildo-scratch/plan-gen/out/finalplan.json:1447) "Report declaration generated from the catalogue, not designed (design-fit)"
+ - CoA: no owner, no catalogue rows (~/Buildo-scratch/plan-gen/out/finalplan.json:1453) "CoA: no owner, no catalogue rows"
++- Dated note 2026-12-09 (M-246, prior text kept; task-534 RECORDS.SWEEP, lane mcrecords534; this direct edit allowed by RR-1008, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones"; the problem lines above stay as written): "Customer report returns nothing (page:null until MB-44)" is overtaken: the report shell, task-484, is BUILT (fold 09b43367a). "All-lot headline fill not built (MB-38)" is overtaken: the 2026-11-18 storage ruling computes a lot's numbers on its first open and stores them, with no all-lot fill (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:702-705; McStorage policy v2, backlog/docs/doc-16). "Report declaration generated from the catalogue, not designed (design-fit)" is overtaken: task-345 built the report page table that gives every gap of the approved report its task (fold cf2f16acf). "CoA: no owner, no catalogue rows" is overtaken: task-188 built the CoA catalogue rows (fold be89b3751). RR-1001, asked "5. Move the cost card from the launch milestone into 1·D?", operator, verbatim: "5. y": the cost card, task-277, belongs to 1·D (m-3), not to the launch gate (the card's own milestone field is not changed by this note). RR-1001 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5309), asked "1. Merge into the 12 cards above?", operator, verbatim: "As per teh Questions. yes - but which milestone do they go into and is this updated". The 12 cards are a proposal in ~/Buildo-scratch/lanes-20261209/COVERAGE-MAP-20261209.md, not built and not yet placed in milestones. RR-1005 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5333), operator, verbatim: "Well let's stick with the side view images and then get the picture tuner and use the picture tuner to create them now." RR-1006 (:5338), verbatim: "We need to record this stadnardization policy as well.  This should be held in McFrotnend or McReport as our standard and the Mcokc report should note this as well - so there is no confusion". RR-1007 (:5344), verbatim in part: "We have a number of things for the handbook - standard forms for the costs, main image, side view, top view, blueprints, bylaw variances. We need to ensure the McFront-end handbook reflects the mock report design." The side view is a saved image on every option, and the standard is to be held in the McFrontend handbook; neither is written yet.
+ 
+ ## Project objectives
+ - Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"
+diff --git a/backlog/milestones/m-4 - increment-3-detached-houseplex-(2-4-units)-[3].md b/backlog/milestones/m-4 - increment-3-detached-houseplex-(2-4-units)-[3].md
+index 75d1f1ab8b2270de71be2db3a29194885888f229..4ceb26b334429ac32c8561bc3782e33afb129ad6 100644
+--- a/backlog/milestones/m-4 - increment-3-detached-houseplex-(2-4-units)-[3].md	
++++ b/backlog/milestones/m-4 - increment-3-detached-houseplex-(2-4-units)-[3].md	
+@@ -9,6 +9,7 @@ Increment 3: detached houseplex (2-4 units)
+ 
+ ## Problems
+ - Report declaration generated from the catalogue, not designed (design-fit) (~/Buildo-scratch/plan-gen/out/finalplan.json:6402) "Report declaration generated from the catalogue, not designed (design-fit)"
++- Dated note 2026-12-09 (M-246, prior text kept; task-534 RECORDS.SWEEP, lane mcrecords534; this direct edit allowed by RR-1008, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones"; the problem lines above stay as written): "Report declaration generated from the catalogue, not designed (design-fit)" is overtaken: task-345 built the report page table that gives every gap of the approved report its task (fold cf2f16acf).
+ 
+ ## Project objectives
+ - Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"
+diff --git a/backlog/milestones/m-6 - increment-5-garden-suite-add-on-[5].md b/backlog/milestones/m-6 - increment-5-garden-suite-add-on-[5].md
+index 2421efda5dea7f84cda4fe8818a7faf2670bf83c..28b95282f5fa8c37e92977a37144ebf3423cd26d 100644
+--- a/backlog/milestones/m-6 - increment-5-garden-suite-add-on-[5].md	
++++ b/backlog/milestones/m-6 - increment-5-garden-suite-add-on-[5].md	
+@@ -15,6 +15,7 @@ Increment 5: garden suite add-on
+ - CoA: no owner, no catalogue rows (~/Buildo-scratch/plan-gen/out/finalplan.json:13419) "CoA: no owner, no catalogue rows"
+ - Cost lines exist for only 5 scenarios (~/Buildo-scratch/plan-gen/out/finalplan.json:13425) "Cost lines exist for only 5 scenarios"
+ - 8-10 s per lot (garden-suite split): slows a first open (up to 33.6 s measured) and owner input; the all-lot fill itself is dropped by the storage ruling (MORNING-DECISIONS.md:702) (~/Buildo-scratch/plan-gen/out/finalplan.json:13432) "8-10 s per lot (garden-suite split): slows a first open (up to 33.6 s measured) and owner input; the all-lot fill itself is dropped by the storage ruling (MORNING-DECISIONS.md:702)"
++- Dated note 2026-12-09 (M-246, prior text kept; task-534 RECORDS.SWEEP, lane mcrecords534; this direct edit allowed by RR-1008, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones"; the problem lines above stay as written): "All-lot headline fill not built (MB-38)" is overtaken: the 2026-11-18 storage ruling computes a lot's numbers on its first open and stores them, with no all-lot fill (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:702-705; McStorage policy v2, backlog/docs/doc-16). "CoA: no owner, no catalogue rows" is overtaken: task-188 built the CoA catalogue rows (fold be89b3751). "Cost lines exist for only 5 scenarios" is overtaken: task-79 added the 16 new cost lines (fold c9fbc07ea). "80,682 addon_cand rows stored, never shown" is not closed here: the operator's RR-1002 and RR-1003 answers on deleting the unused garden-suite rows are read by the orchestrator as a database card still to be made. RR-1001, asked "2. Build Option 6 as the mock draws it now ("Not yet evaluated" / "Not Applicable"), not held?", operator, verbatim: "2. yes": Option 6 is built as the mock draws it, not held back.
+ 
+ ## Project objectives
+ - Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"
+diff --git a/backlog/milestones/m-7 - increment-6-renovations-finish-[6].md b/backlog/milestones/m-7 - increment-6-renovations-finish-[6].md
+index 25e7b8ea3455d608354b069c7857c9cdddca7da7..6e971765189dcb10677f292567880994c272ecf2 100644
+--- a/backlog/milestones/m-7 - increment-6-renovations-finish-[6].md	
++++ b/backlog/milestones/m-7 - increment-6-renovations-finish-[6].md	
+@@ -9,6 +9,7 @@ Increment 6: renovations finish
+ 
+ ## Problems
+ - 80,682 addon_cand rows stored, never shown (~/Buildo-scratch/plan-gen/out/finalplan.json:16846) "80,682 addon_cand rows stored, never shown"
++- Dated note 2026-12-09 (M-246, prior text kept; task-534 RECORDS.SWEEP, lane mcrecords534; this direct edit allowed by RR-1008, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones"; the problem lines above stay as written): "80,682 addon_cand rows stored, never shown" is not closed here: the operator's RR-1002 and RR-1003 answers on deleting the unused garden-suite rows are read by the orchestrator as a database card still to be made. RR-1001, asked "4. Option 7: follow the mock and show "By-law variances: Not yet available"?", operator, verbatim: "What I told you about Option 7 earlier regarding the mock - the back option is shown in the summary and the main image - but is reported in its own box as well within the report as seen in the mock" and "4. I have a question about this because we need best fit here as well - expand envelope is the same as a new build, gut job - doesnt change any bylaws, back - the max distance back needs to be calculated and a best fit made - same for back and up.  Basement and basement underpinning required no bylaw work - whatever the existing house is.  Just two back and back up and envelope mirror deaaaaatched house.  We should be able to do this." This reaches the m-7 objective line "renovation cards RA, RE, RI, RB, RF with no CoA block", which is a rule list and is not edited here.
+ 
+ ## Project objectives
+ - Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"
+diff --git a/backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md b/backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md
+index f6496cc90a0360853b24129106b69090013d2d7b..0979334ab83f1cfb257f6c80fbb55c02bdd97e7a 100644
+--- a/backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md	
++++ b/backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md	
+@@ -13,6 +13,7 @@ Increment 6c: owner inputs
+ - 80,682 addon_cand rows stored, never shown (~/Buildo-scratch/plan-gen/out/finalplan.json:20749) "80,682 addon_cand rows stored, never shown"
+ - CoA: no owner, no catalogue rows (~/Buildo-scratch/plan-gen/out/finalplan.json:20755) "CoA: no owner, no catalogue rows"
+ - Cost lines exist for only 5 scenarios (~/Buildo-scratch/plan-gen/out/finalplan.json:20761) "Cost lines exist for only 5 scenarios"
++- Dated note 2026-12-09 (M-246, prior text kept; task-534 RECORDS.SWEEP, lane mcrecords534; this direct edit allowed by RR-1008, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones"; the problem lines above stay as written): "All-lot headline fill not built (MB-38)" is overtaken: the 2026-11-18 storage ruling computes a lot's numbers on its first open and stores them, with no all-lot fill (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:702-705; McStorage policy v2, backlog/docs/doc-16). "CoA: no owner, no catalogue rows" is overtaken: task-188 built the CoA catalogue rows (fold be89b3751). "Cost lines exist for only 5 scenarios" is overtaken: task-79 added the 16 new cost lines (fold c9fbc07ea). RR-1001, asked "4. Option 7: follow the mock and show "By-law variances: Not yet available"?", operator, verbatim: "What I told you about Option 7 earlier regarding the mock - the back option is shown in the summary and the main image - but is reported in its own box as well within the report as seen in the mock" and "4. I have a question about this because we need best fit here as well - expand envelope is the same as a new build, gut job - doesnt change any bylaws, back - the max distance back needs to be calculated and a best fit made - same for back and up.  Basement and basement underpinning required no bylaw work - whatever the existing house is.  Just two back and back up and envelope mirror deaaaaatched house.  We should be able to do this."
+ 
+ ## Project objectives
+ - Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"
+diff --git a/backlog/milestones/m-9 - increment-7-semi-detached-(renovation-only)-[7].md b/backlog/milestones/m-9 - increment-7-semi-detached-(renovation-only)-[7].md
+index 90917d20ce9dd7d9e065f4cd16ad552f8bc1dcbc..9463f1577f06a31521b5efebf8985047c061311d 100644
+--- a/backlog/milestones/m-9 - increment-7-semi-detached-(renovation-only)-[7].md	
++++ b/backlog/milestones/m-9 - increment-7-semi-detached-(renovation-only)-[7].md	
+@@ -10,6 +10,7 @@ Increment 7: semi-detached (renovation only)
+ ## Problems
+ - Display-text registry empty, so the renderer throws (~/Buildo-scratch/plan-gen/out/finalplan.json:21159) "Display-text registry empty, so the renderer throws"
+ - Cost lines exist for only 5 scenarios (~/Buildo-scratch/plan-gen/out/finalplan.json:21165) "Cost lines exist for only 5 scenarios"
++- Dated note 2026-12-09 (M-246, prior text kept; task-534 RECORDS.SWEEP, lane mcrecords534; this direct edit allowed by RR-1008, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones"; the problem lines above stay as written): "Cost lines exist for only 5 scenarios" is overtaken: task-79 added the 16 new cost lines (fold c9fbc07ea).
+ 
+ ## Project objectives
+ - Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"
+diff --git a/backlog/tasks/task-115 - 6c.30-Land-the-launch-definition-users-on-live-report.md b/backlog/tasks/task-115 - 6c.30-Land-the-launch-definition-users-on-live-report.md
+index a51c701f613ecf62a3fbab8984c46ec7ce8586ae..1f684dc7061e3e5b3a122308c86a6fc4af251c75 100644
+--- a/backlog/tasks/task-115 - 6c.30-Land-the-launch-definition-users-on-live-report.md	
++++ b/backlog/tasks/task-115 - 6c.30-Land-the-launch-definition-users-on-live-report.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-115
+ title: 6c.30 Land the launch definition (users on live report)
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T14:20:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - 6c
+@@ -69,3 +70,9 @@ plan source tags: RUL:15
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; prior text kept): DONE. The launch definition is written in this commit as a dated note under "## Description" of the launch-gate milestone file (backlog/milestones/m-13 - launch-gate-[l].md), quoting the operator verbatim from ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:567: "1. launch is users on live reprot ."; the direct edit of the milestone file is allowed by RR-1008 (MORNING-DECISIONS.md:5350, operator, verbatim: "yes. the planner can update the milestones").
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-172 - 8.7-the-list-names-the-records-queryable-columns-A-ST6.md b/backlog/tasks/task-172 - 8.7-the-list-names-the-records-queryable-columns-A-ST6.md
+index dda9a16b1c2d75edcf444484f94bbc26002b5c3b..1e2dc9d1c6f48f16ab96ec7e77fc55574b91f197 100644
+--- a/backlog/tasks/task-172 - 8.7-the-list-names-the-records-queryable-columns-A-ST6.md	
++++ b/backlog/tasks/task-172 - 8.7-the-list-names-the-records-queryable-columns-A-ST6.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-172
+ title: 8.7 + ; the list names the record's queryable columns (A-ST6)
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '8'
+@@ -76,3 +77,9 @@ plan source tags: ROW:ST-order-7
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in b44c739d7 (task-90 ST.N1, A-ST6 dated note in Spec 69a), an ancestor of the board head. Landed line on the current tree: docs/specs/01-pipeline/69a_mcbylaw_register.md:701 "McStorage strategy ST-6 (2026-11-12) · McBylaws queue · lane BL-STN1, task-90 (ST.N1)".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-208 - R6-COST-Renovation-cost-line-HELD-pending-a-ruling.-Rule-today-a-cost-line-is....md b/backlog/tasks/task-208 - R6-COST-Renovation-cost-line-HELD-pending-a-ruling.-Rule-today-a-cost-line-is....md
+index d73bd995204f0562f67b3746528011e4e6769ba6..10fbf4865666b7a6df7f8494a2adcd68d90ff294 100644
+--- a/backlog/tasks/task-208 - R6-COST-Renovation-cost-line-HELD-pending-a-ruling.-Rule-today-a-cost-line-is....md	
++++ b/backlog/tasks/task-208 - R6-COST-Renovation-cost-line-HELD-pending-a-ruling.-Rule-today-a-cost-line-is....md	
+@@ -3,11 +3,11 @@ id: TASK-208
+ title: >-
+   R6-COST Renovation cost line: HELD pending a ruling. Rule today: a cost line
+   is...
+-status: WAITS
++status: DROPPED
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
+-updated_date: '2026-12-08T18:12:00Z'
++updated_date: '2026-12-09T13:50:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - 6c
+@@ -97,4 +97,6 @@ who (plan text): lane
+ Dated note 2026-12-08 (RR-0934, RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-scratch/queues-20261113/grounder-costset-1208.txt.last; prior text kept). Operator, verbatim, RR-0940: 'We should inlcude option 7 as well because the increment creating it is complete.' RR-0942: '1. yes' to joining this card's Option 7 line definitions into task-79 (one file, one lane, RR-0544). The HELD text and 'the choice among a, b, c stays with the operator' are superseded: the price is computed at each open from the owner-entered record and is not stored (policy v2 P9). The line definitions are planned on task-79; this card builds nothing more and is closed as joined when task-79's plan carries them.
+ 
+ Dated note 2026-12-08 (task-79, PLAN-79-v5 section 8 O1; plan review ruled by grounder Sonnet-Rule-PG79, fold check PASS, evidence commit 5a9c86111): joined into task-79 (RR-0942 '1. yes'); the six Option 7 cost lines are RR-0944's six and are built there. This card closes as joined when task-79 folds.
++
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; prior text kept): DROPPED. Ruling RR-1000 (2026-12-09, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5303-5305), asked: "1. Close task-208 as dropped? It was joined into task-79 (RR-0942)."; operator, verbatim: "1. y 2.y 3 y 4 y" (item 1: "1. y"). The card's Option 7 cost lines were joined into task-79 under RR-0942 (operator, verbatim: "1. yes but what is 2"), as the 2026-12-08 note above records; this card is closed, not merged, and changes nothing else.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-213 - GAP.12-Semi-owner-inputs-placed-at-increment-7-as-MB-103-says-each-input-on-its-own....md b/backlog/tasks/task-213 - GAP.12-Semi-owner-inputs-placed-at-increment-7-as-MB-103-says-each-input-on-its-own....md
+index ae733020fbcee35efb5bbd8f09505e30dffff860..6f1f61697555ab3dda576fdfaf214b84f1a5ba13 100644
+--- a/backlog/tasks/task-213 - GAP.12-Semi-owner-inputs-placed-at-increment-7-as-MB-103-says-each-input-on-its-own....md	
++++ b/backlog/tasks/task-213 - GAP.12-Semi-owner-inputs-placed-at-increment-7-as-MB-103-says-each-input-on-its-own....md	
+@@ -7,7 +7,7 @@ status: LATER
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
+-updated_date: '2026-12-06T19:05:00Z'
++updated_date: '2026-12-09T13:51:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '7'
+@@ -69,3 +69,9 @@ who (plan text): lane (owner-entry schema; DB job rehearsed, operator GO)
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; a plan finding from PLAN-97-v4 on the task-97 card, not a ruling; prior text kept): the task-97 plan leaves the semi keys to this card. PLAN-97-v4 section 2: "The semi keys (wall distance, semi/detached answer) are not admitted. They are task-213's, at increment 7, with its own migration (§11)." Section 11: "the semi wall distance and the semi/detached answer (INC-7 B1 and B2): task-213 at increment 7, by its own migration, with its TypeScript key map in the same commit (MB-42 note :768);" The same plan keeps only the semi-only disclosures of the nine half_lot examples for this card. Nothing of this card is built by task-97.
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-238 - 10.1-Record-MB-111-after-increment-9-ruled-2026-11-16.md b/backlog/tasks/task-238 - 10.1-Record-MB-111-after-increment-9-ruled-2026-11-16.md
+index ee7942166379f466192b11850ecd2009c757e359..8f271944ab28d4b24d6a0e7537bb4ef79a718f15 100644
+--- a/backlog/tasks/task-238 - 10.1-Record-MB-111-after-increment-9-ruled-2026-11-16.md	
++++ b/backlog/tasks/task-238 - 10.1-Record-MB-111-after-increment-9-ruled-2026-11-16.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-238
+ title: '10.1 Record: MB-111 after increment 9 (ruled 2026-11-16)'
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '10'
+@@ -73,3 +74,9 @@ plan source tags: ROW:DB-ORDER
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in f96e582cf (2026-11-16, subject "MB-111 deferred to after increment 9, ST-3 line 1,650 provisional"), an ancestor of the board head. Landed line on the current tree: .cursor/MCBYLAWS-QUEUE.md:1028 "deferred to after increment 9. The ST-3 line is 1,650 MiB".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-33 - 6.16-UNCHANGED-while-D7-runs-caveat-lots-07bc0ba7b615-rows-70bcf4259d2d....md b/backlog/tasks/task-33 - 6.16-UNCHANGED-while-D7-runs-caveat-lots-07bc0ba7b615-rows-70bcf4259d2d....md
+index 081abfd6955b2154cb4a46545993f4bc2797edf4..e3386749478f53ea9057bae61d2b42440d0676e2 100644
+--- a/backlog/tasks/task-33 - 6.16-UNCHANGED-while-D7-runs-caveat-lots-07bc0ba7b615-rows-70bcf4259d2d....md	
++++ b/backlog/tasks/task-33 - 6.16-UNCHANGED-while-D7-runs-caveat-lots-07bc0ba7b615-rows-70bcf4259d2d....md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-33
+ title: '6.16 UNCHANGED while D7 runs (caveat: lots 07bc0ba7b615, rows 70bcf4259d2d,...'
+-status: WAITS
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -75,3 +76,9 @@ plan source tags: ROW:OPTA:d7-record-caveat
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in 517df6c22 (push 6 Part B commit; its message carries the caveat: "the Layer 3 rows carry the lots' Layer 2 night stamp 07bc0ba7b615") and a8ce7ad79 (push 6 records commit, the queue row), an ancestor of the board head. Landed line on the current tree: .cursor/MCBYLAWS-QUEUE.md:1364 "stamp label-only: lots keep 07bc0ba7b615, rows end on 70bcf4259d2d; the D7 record states the caveat".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-36 - 6.19-Regenerate-loop-record-round-85-at-the-final-commit.md b/backlog/tasks/task-36 - 6.19-Regenerate-loop-record-round-85-at-the-final-commit.md
+index d25612c771eff6a7444bb28e10b2ddebaf3d2c52..4f9636735437cf1f022d2d1b5f3145bbec9eb2e9 100644
+--- a/backlog/tasks/task-36 - 6.19-Regenerate-loop-record-round-85-at-the-final-commit.md	
++++ b/backlog/tasks/task-36 - 6.19-Regenerate-loop-record-round-85-at-the-final-commit.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-36
+ title: 6.19 Regenerate loop record round-85 at the final commit
+-status: WAITS
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:47:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -70,3 +71,9 @@ plan source tags: ROW:PARTB:loop-record
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in 517df6c22 (push 6 Part B commit, an ancestor of the board head), which adds the file docs/reports/loop-records/1/round-85.json; its message reads "loop record round-85". The file is present on the tree.
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-37 - 6.20-Record-D7-once-ruling-dated-note-R-LR-carve-out-db_target-55322.md b/backlog/tasks/task-37 - 6.20-Record-D7-once-ruling-dated-note-R-LR-carve-out-db_target-55322.md
+index 4d8f9096ef804e26d2c257ca6d31d1a2da76dcc2..631e3ef062ebb3201b7dec483444e6453da27297 100644
+--- a/backlog/tasks/task-37 - 6.20-Record-D7-once-ruling-dated-note-R-LR-carve-out-db_target-55322.md	
++++ b/backlog/tasks/task-37 - 6.20-Record-D7-once-ruling-dated-note-R-LR-carve-out-db_target-55322.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-37
+ title: '6.20 Record D7-once ruling: dated note, R-LR carve-out, db_target 55322'
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -70,3 +71,9 @@ plan source tags: D7:5 D7dev:superseded
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in a8ce7ad79 (push 6 records commit, R-LR dated note), an ancestor of the board head. Landed line on the current tree: docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:1038 "D7 (INC6-RECAP) runs once, on the test stack".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-38 - 6.21-Keep-hold-the-inc-6-C2a-expiry.md b/backlog/tasks/task-38 - 6.21-Keep-hold-the-inc-6-C2a-expiry.md
+index 059768ee648b4fecf28dc3f08f2e1cac64dcca7f..5a397591e1ea1a4a394949927810e3182b21652d 100644
+--- a/backlog/tasks/task-38 - 6.21-Keep-hold-the-inc-6-C2a-expiry.md	
++++ b/backlog/tasks/task-38 - 6.21-Keep-hold-the-inc-6-C2a-expiry.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-38
+ title: 6.21 Keep; hold the inc-6 C2a expiry
+-status: WAITS
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -72,3 +73,9 @@ plan source tags: ROW:INC5-F1
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in a8ce7ad79 (push 6 records commit, R-LA dated note covering items 6.21 and 6.37), an ancestor of the board head. Landed line on the current tree: docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:1055 "covers decided items 6.21 and 6.37".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-40 - 6.23-Tidy-two-LOW-records-329-widths-relief-setting-name.md b/backlog/tasks/task-40 - 6.23-Tidy-two-LOW-records-329-widths-relief-setting-name.md
+index 28deb9d09329dbffa046c0e7cec3c32d651b239b..9e86ed742951d492827cfea0e4381c9a52975013 100644
+--- a/backlog/tasks/task-40 - 6.23-Tidy-two-LOW-records-329-widths-relief-setting-name.md	
++++ b/backlog/tasks/task-40 - 6.23-Tidy-two-LOW-records-329-widths-relief-setting-name.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-40
+ title: 6.23 Tidy two LOW records (329 widths, relief setting name)
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -70,3 +71,9 @@ plan source tags: ROW:INC6-LOW
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in a8ce7ad79 (push 6 records commit, two Spec 69a dated notes), an ancestor of the board head. Landed lines on the current tree: docs/specs/01-pipeline/69a_mcbylaw_register.md:364 "its key is prefixed"; docs/specs/01-pipeline/69a_mcbylaw_register.md:365 "Migration 329 width: two quoted values, UNRECONCILED".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-41 - 6.24-Write-card-6-stair-rows-on-10.5.40.603.md b/backlog/tasks/task-41 - 6.24-Write-card-6-stair-rows-on-10.5.40.603.md
+index cd08e5323511d631782d90b4b6f4045f197e2749..59261e45ebd81f4b55631139d57c095e0d76d749 100644
+--- a/backlog/tasks/task-41 - 6.24-Write-card-6-stair-rows-on-10.5.40.603.md	
++++ b/backlog/tasks/task-41 - 6.24-Write-card-6-stair-rows-on-10.5.40.603.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-41
+ title: '6.24 Write card: 6 stair rows on 10.5.40.60(3)'
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -70,3 +71,9 @@ plan source tags: ROW:card-stair-rows
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in a8ce7ad79 (push 6 records commit, the McBylaws queue card), an ancestor of the board head. Landed line on the current tree: .cursor/MCBYLAWS-QUEUE.md:1533 "CARD-COA-STAIR-ROWS: six 2026 stair rows on 10.5.40.60(3)(A)(iii)".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-43 - 6.26-the-ST-4-text-is-A-ST4-owner-input-stored-on-entry-stamped.md b/backlog/tasks/task-43 - 6.26-the-ST-4-text-is-A-ST4-owner-input-stored-on-entry-stamped.md
+index 79c8170668ab8908f97a9b71a0187c0d8fa25487..dc5f199ed47587ab60f4511daf7cbe73cd9332ff 100644
+--- a/backlog/tasks/task-43 - 6.26-the-ST-4-text-is-A-ST4-owner-input-stored-on-entry-stamped.md	
++++ b/backlog/tasks/task-43 - 6.26-the-ST-4-text-is-A-ST4-owner-input-stored-on-entry-stamped.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-43
+ title: 6.26 + ; the ST-4 text is A-ST4 (owner input stored on entry, stamped)
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -70,3 +71,9 @@ plan source tags: ROW:ST-order-6
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in b44c739d7 (task-90 ST.N1, A-ST4 dated note in Spec 78; worded again by bc48872bf), an ancestor of the board head. Landed line on the current tree: docs/specs/01-pipeline/78_optimal_lot_configuration.md:752 "McStorage strategy ST-4 (2026-11-12) · McBylaws queue · lane BL-STN1, task-90 (ST.N1)".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-44 - 6.27-Apply-suite-runs-on-latest-suite-green-tip-one-dated-line-records-operator-P3.md b/backlog/tasks/task-44 - 6.27-Apply-suite-runs-on-latest-suite-green-tip-one-dated-line-records-operator-P3.md
+index 20824d6a33b27f8243a07d45123ccf4cdfabf449..f48aa9040aa958169d1f7c3a3e2d5870660cb589 100644
+--- a/backlog/tasks/task-44 - 6.27-Apply-suite-runs-on-latest-suite-green-tip-one-dated-line-records-operator-P3.md	
++++ b/backlog/tasks/task-44 - 6.27-Apply-suite-runs-on-latest-suite-green-tip-one-dated-line-records-operator-P3.md	
+@@ -3,10 +3,11 @@ id: TASK-44
+ title: >-
+   6.27 Apply: suite runs on latest suite-green tip; one dated line records
+   operator P3
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -72,3 +73,9 @@ plan source tags: ROW:RULE-CONFLICTS:2 RCMD:1
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in a8ce7ad79 (push 6 records commit, Spec 08 dated note), an ancestor of the board head. Landed line on the current tree: docs/specs/00-architecture/08_agents.md:536 "under the operator's P3 the base is the current mb-rul tip".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-47 - 6.30-Apply-TKT-1-header-and-TKT-2-status-line-form.md b/backlog/tasks/task-47 - 6.30-Apply-TKT-1-header-and-TKT-2-status-line-form.md
+index 2b209fcb016587e66730de9342793d0cb8492f0a..553325665941175b63073faa2577c70b5d5c69b4 100644
+--- a/backlog/tasks/task-47 - 6.30-Apply-TKT-1-header-and-TKT-2-status-line-form.md	
++++ b/backlog/tasks/task-47 - 6.30-Apply-TKT-1-header-and-TKT-2-status-line-form.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-47
+ title: '6.30 Apply: TKT-1 header and TKT-2 status line form'
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -67,3 +68,9 @@ plan source tags: ROW:RULE-CONFLICTS:8 RCMD:7
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in 886d7692e (2026-11-19, BL.0 R4: the TKT-1 ticket line is generated by scripts/analysis/backlog-brief.mjs, the TKT-2 close line kept; the plan-gen rule-conflicts panel, section 7, found the spec forms apply over the memory tag and no ruling is needed), an ancestor of the board head. Landed lines on the current tree: docs/specs/00-architecture/08_agents.md:445 "the TICKET line of this template is produced by"; scripts/analysis/backlog-brief.mjs:199 "`Ticket: ${taskId} (${label}) · lane ${lane} · stage ${stage}`"; docs/specs/00-architecture/08_agents.md:545 "(TKT-2) Closed reply status. Every reply ends with one line".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-48 - 6.31-Land-corner-floor-through-lot-rulings-P1-P2-P3-M-198.md b/backlog/tasks/task-48 - 6.31-Land-corner-floor-through-lot-rulings-P1-P2-P3-M-198.md
+index c2e5f7cbf6a358d9855648d6284f6769ec89eff7..8bc000016b0299dab19fdc542c7f687c47354446 100644
+--- a/backlog/tasks/task-48 - 6.31-Land-corner-floor-through-lot-rulings-P1-P2-P3-M-198.md	
++++ b/backlog/tasks/task-48 - 6.31-Land-corner-floor-through-lot-rulings-P1-P2-P3-M-198.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-48
+ title: 6.31 Land corner-floor, through-lot rulings P1/P2/P3 (M-198)
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -68,3 +69,9 @@ plan source tags: RUL:1
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in a8ce7ad79 (push 6 records commit, Spec 69a dated note), an ancestor of the board head. Landed line on the current tree: docs/specs/01-pipeline/69a_mcbylaw_register.md:337 "Corner-floor and through-lot rulings P1 (b), P2 (a), P3 (a)".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-49 - 6.32-Land-fitted-storeys-and-A0553-rulings-Q1-Q4-Spec-78-AR-7.md b/backlog/tasks/task-49 - 6.32-Land-fitted-storeys-and-A0553-rulings-Q1-Q4-Spec-78-AR-7.md
+index 3c7981fde3db5b81417d249c30a80300cdbfcff0..069dc67a7dbd6d954cad35890f90c23688b14c02 100644
+--- a/backlog/tasks/task-49 - 6.32-Land-fitted-storeys-and-A0553-rulings-Q1-Q4-Spec-78-AR-7.md	
++++ b/backlog/tasks/task-49 - 6.32-Land-fitted-storeys-and-A0553-rulings-Q1-Q4-Spec-78-AR-7.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-49
+ title: 6.32 Land fitted-storeys and A0553 rulings Q1-Q4 (Spec 78 AR-7)
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -65,3 +66,9 @@ plan source tags: RUL:2
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in a8ce7ad79 (push 6 records commit, Spec 69a and Spec 78 dated notes), an ancestor of the board head. Landed lines on the current tree: docs/specs/01-pipeline/69a_mcbylaw_register.md:685 "A0553 split rows (Q1 a, Q2 a), apart from the AR-7 fitted rows"; docs/specs/01-pipeline/78_optimal_lot_configuration.md:1228 "AR-7 (b), restated: units_fit counts on the FITTED storeys".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-50 - 6.33-Land-principal-coverage-target-B5A-1-B5A-2-M-198-M-234.md b/backlog/tasks/task-50 - 6.33-Land-principal-coverage-target-B5A-1-B5A-2-M-198-M-234.md
+index f9425c5b7211218152b30598cb5869918b0518bf..19380650ec2878e979f7f43b1bbbaef5341d6ec4 100644
+--- a/backlog/tasks/task-50 - 6.33-Land-principal-coverage-target-B5A-1-B5A-2-M-198-M-234.md	
++++ b/backlog/tasks/task-50 - 6.33-Land-principal-coverage-target-B5A-1-B5A-2-M-198-M-234.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-50
+ title: 6.33 Land principal coverage target B5A-1/B5A-2 (M-198, M-234)
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -66,3 +67,9 @@ plan source tags: RUL:3
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in a8ce7ad79 (push 6 records commit, Spec 69a dated note), an ancestor of the board head. Landed line on the current tree: docs/specs/01-pipeline/69a_mcbylaw_register.md:396 "Principal coverage target B5A-1 (c) and the Layer 3 proxy B5A-2 (a)".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-504 - DB-card-the-dev-re-run-that-stores-card-As-rows-task-494-the-Option-5-fitted-house-and-the-house-plus-suite-total.md b/backlog/tasks/task-504 - DB-card-the-dev-re-run-that-stores-card-As-rows-task-494-the-Option-5-fitted-house-and-the-house-plus-suite-total.md
+index 19b3aaea057268fbf07eabf2fc77b7032336a515..d8d80c789d0876eb9f396e1e02982dbc5b0d7330 100644
+--- a/backlog/tasks/task-504 - DB-card-the-dev-re-run-that-stores-card-As-rows-task-494-the-Option-5-fitted-house-and-the-house-plus-suite-total.md	
++++ b/backlog/tasks/task-504 - DB-card-the-dev-re-run-that-stores-card-As-rows-task-494-the-Option-5-fitted-house-and-the-house-plus-suite-total.md	
+@@ -6,7 +6,7 @@ title: >-
+ status: LATER
+ assignee: []
+ created_date: '2026-12-03T21:21:00Z'
+-updated_date: '2026-12-07T20:58:00Z'
++updated_date: '2026-12-09T13:50:00Z'
+ labels:
+   - LANE-RECORDS
+   - McBylaws
+@@ -65,4 +65,6 @@ Size: not measured; set at the plan stage (yesterday's estimates ran low: tasks
+ DATED NOTE 2026-12-04 (board record by the orchestrator; RR-0744 (2026-12-04, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), operator, verbatim: "Proceed with the big board optimization recommendation"; RR-0544 (larger cards)): this card joins task-496 (the dev recompute that stores the fitted rows of tasks 486 and 494 in one run (the plan measured 60 new rows per lot at the pushed tip)); it is labelled dead and is no longer its own work. Its scope, acceptance lines and rulings are carried into task-496's plan at the plan stage; nothing of it is dropped without a line in that plan saying so.
+ 
+ DATED NOTE 2026-12-07 (board record by the orchestrator; the O1 line of PLAN-188-v3 on task-188): the dev recompute that task-188's eight CoA answer rows need is owned by this card, as one more line of this dev re-run (RR-0709 item 2 form). Task-496's recompute is not re-run for task-188. Until that re-run, stored records read out of date and lots compute live at open. Dev waits for the operator's own typed GO.
++
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; a plan finding from PLAN-97-v4, not a ruling; prior text kept): the task-97 plan names this card. PLAN-97-v4 section 6, O1: "names the dev recompute owner: a line on task-504 (the dev re-run card), or a new database card in its form (RR-0709 item 2), ordered after this card"; section 11: "the dev recompute after the seed change: task-504 or a new DB card (O1)". The owner of the dev recompute after task-97 is a new database card of the orchestrator's, in this card's form and ordered after task-97; this card is not that owner and stays as it is (it carries the dead label).
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-51 - 6.34-Land-D-65-refined-crossing-method-note-M-403.md b/backlog/tasks/task-51 - 6.34-Land-D-65-refined-crossing-method-note-M-403.md
+index 0541361c172418a84a4993ec55db0ff7b2286911..137a8ed392ab36fc92c472bc58454c7793ccdcb9 100644
+--- a/backlog/tasks/task-51 - 6.34-Land-D-65-refined-crossing-method-note-M-403.md	
++++ b/backlog/tasks/task-51 - 6.34-Land-D-65-refined-crossing-method-note-M-403.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-51
+ title: 6.34 Land D-65 refined crossing method note (M-403)
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -68,3 +69,9 @@ plan source tags: RUL:4
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in a8ce7ad79 (push 6 records commit, Spec 69a dated note), an ancestor of the board head. Landed line on the current tree: docs/specs/01-pipeline/69a_mcbylaw_register.md:686 "D-65 refined crossing method.".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-52 - 6.35-Land-713-citation-correction-Spec-78-N2-Spec-131-LC-24.md b/backlog/tasks/task-52 - 6.35-Land-713-citation-correction-Spec-78-N2-Spec-131-LC-24.md
+index 9eefd832575c7e8f8455f8ef1a0156518efd10fb..67b9ca1e2111bd5ca91174a5155e944a5847e448 100644
+--- a/backlog/tasks/task-52 - 6.35-Land-713-citation-correction-Spec-78-N2-Spec-131-LC-24.md	
++++ b/backlog/tasks/task-52 - 6.35-Land-713-citation-correction-Spec-78-N2-Spec-131-LC-24.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-52
+ title: 6.35 Land 71(3) citation correction (Spec 78 N2, Spec 131 LC-24)
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -67,3 +68,9 @@ plan source tags: RUL:10
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in a8ce7ad79 (push 6 records commit, Spec 78 and Spec 131a dated notes), an ancestor of the board head. Landed lines on the current tree: docs/specs/01-pipeline/78_optimal_lot_configuration.md:1017 "Citation correction of the N2 / relief record (option c)"; docs/specs/01-pipeline/131a_lot_configuration_register.md:72 "Citation correction (option c)".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-53 - 6.36-Land-literal-gate-hybrid-note-Spec-124a-R-LA.md b/backlog/tasks/task-53 - 6.36-Land-literal-gate-hybrid-note-Spec-124a-R-LA.md
+index 624a034bf900ea6ed988de20b3fd109f7d4218a7..649a2ce62eff0a3c9639c32bf3641bb3dd84044b 100644
+--- a/backlog/tasks/task-53 - 6.36-Land-literal-gate-hybrid-note-Spec-124a-R-LA.md	
++++ b/backlog/tasks/task-53 - 6.36-Land-literal-gate-hybrid-note-Spec-124a-R-LA.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-53
+ title: 6.36 Land literal-gate hybrid note (Spec 124a R-LA)
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -67,3 +68,9 @@ plan source tags: RUL:11
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in 4b9b0bc2c (2026-11-16, before push 6; the inc6 record map row 14 marks it already landed, no edit; the line has moved from :1049 to :1055), an ancestor of the board head. Landed line on the current tree: docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:1055 "we get rid of the 51 errors and save teh rest".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-54 - 6.37-Land-dated-exception-for-14-by-law-literals-on-MB-67.md b/backlog/tasks/task-54 - 6.37-Land-dated-exception-for-14-by-law-literals-on-MB-67.md
+index 82903172eac7570696185271754402b914b07bab..a97e7500587e9275f1f0b1db36d11f9b31d57022 100644
+--- a/backlog/tasks/task-54 - 6.37-Land-dated-exception-for-14-by-law-literals-on-MB-67.md	
++++ b/backlog/tasks/task-54 - 6.37-Land-dated-exception-for-14-by-law-literals-on-MB-67.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-54
+ title: 6.37 Land dated exception for 14 by-law literals on MB-67
+-status: WAITS
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -69,3 +70,9 @@ plan source tags: RUL:12
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in a8ce7ad79 (push 6 records commit, R-LA dated note covering items 6.21 and 6.37), an ancestor of the board head. Landed line on the current tree: docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:1055 "Part B moves the 14 split.js literals into the building-types".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-55 - 6.38-Land-test-stack-guard-line-Spec-08-11.8-queue-lanes-row-D.md b/backlog/tasks/task-55 - 6.38-Land-test-stack-guard-line-Spec-08-11.8-queue-lanes-row-D.md
+index 3e8d4e49167d92372efe12d2a3ac4f1db525dc55..bfa98aba5bb82978eaf1b693cf1034ed1d6412bd 100644
+--- a/backlog/tasks/task-55 - 6.38-Land-test-stack-guard-line-Spec-08-11.8-queue-lanes-row-D.md	
++++ b/backlog/tasks/task-55 - 6.38-Land-test-stack-guard-line-Spec-08-11.8-queue-lanes-row-D.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-55
+ title: 6.38 Land test-stack guard line (Spec 08 11.8 / queue lanes row D)
+-status: LATER
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -67,3 +68,9 @@ plan source tags: RUL:14
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in a8ce7ad79 (push 6 records commit, Spec 08 dated note), an ancestor of the board head. Landed line on the current tree: docs/specs/00-architecture/08_agents.md:538 "the test-stack guard checks the target database only".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-56 - 6.39-Land-M-2111-FSI-wording-note-in-the-Part-B-commit.md b/backlog/tasks/task-56 - 6.39-Land-M-2111-FSI-wording-note-in-the-Part-B-commit.md
+index d5548643575987b6c12e9ac6b1ace45da884eee6..90ec14a04afdd5e53354b94ae81bed798895d22a 100644
+--- a/backlog/tasks/task-56 - 6.39-Land-M-2111-FSI-wording-note-in-the-Part-B-commit.md	
++++ b/backlog/tasks/task-56 - 6.39-Land-M-2111-FSI-wording-note-in-the-Part-B-commit.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-56
+ title: 6.39 Land M-211(1) FSI wording note in the Part B commit
+-status: WAITS
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -69,3 +70,9 @@ plan source tags: RUL:18
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in 517df6c22 (push 6 Part B commit; its message reads "Spec 69a and Spec 78: the FSI wording note for the 2026-11-16 ruling"), an ancestor of the board head. Landed lines on the current tree: docs/specs/01-pipeline/69a_mcbylaw_register.md:361 "M-211(1) y approve"; docs/specs/01-pipeline/78_optimal_lot_configuration.md:857 "M-211(1) y approve".
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-60 - 6.18-Refresh-scorecards-Rule-13-after-the-Part-B-commit.md b/backlog/tasks/task-60 - 6.18-Refresh-scorecards-Rule-13-after-the-Part-B-commit.md
+index e8f67e1464630690c1d4b2de6c8f6e1425c6c84f..feef2f340050d72233fe8a8a69146b055b2edc3f 100644
+--- a/backlog/tasks/task-60 - 6.18-Refresh-scorecards-Rule-13-after-the-Part-B-commit.md	
++++ b/backlog/tasks/task-60 - 6.18-Refresh-scorecards-Rule-13-after-the-Part-B-commit.md	
+@@ -1,10 +1,11 @@
+ ---
+ id: TASK-60
+ title: 6.18 Refresh scorecards (Rule 13) after the Part B commit
+-status: WAITS
++status: DONE
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
++updated_date: '2026-12-09T13:49:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '6'
+@@ -76,3 +77,9 @@ plan source tags: ROW:PARTB:scorecards
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; RR-0997; evidence read on the current tree; prior text kept): DONE. The work landed in bd1f246cc (push 6, subject "Rule 13 scorecard refresh after the increment-6 Part B commit (C1)", 42 scorecard files regenerated), an ancestor of the board head.
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-79 - 5.6-Garden-suite-cost-lines-one-SCENARIO_COST_LINES-entry-one-parcel_cost_lines-row....md b/backlog/tasks/task-79 - 5.6-Garden-suite-cost-lines-one-SCENARIO_COST_LINES-entry-one-parcel_cost_lines-row....md
+index 24e6d91966b531a97486bd089512a3f4b5cb62ee..33ad1be60f694268bf99b52a6a081244733d4522 100644
+--- a/backlog/tasks/task-79 - 5.6-Garden-suite-cost-lines-one-SCENARIO_COST_LINES-entry-one-parcel_cost_lines-row....md	
++++ b/backlog/tasks/task-79 - 5.6-Garden-suite-cost-lines-one-SCENARIO_COST_LINES-entry-one-parcel_cost_lines-row....md	
+@@ -7,7 +7,7 @@ status: BUILT
+ assignee:
+   - '@lane-mcrecords79'
+ created_date: '2026-11-19T04:57:00Z'
+-updated_date: '2026-12-08T22:27:00Z'
++updated_date: '2026-12-09T13:51:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '5'
+@@ -479,6 +479,8 @@ Dated note 2026-12-08 (RR-0940, RR-0942; grounder Sonnet-Rule-COSTSET, ~/Buildo-
+ 2026-12-08 round 1 outcomes (lane mcrecords79): STATION PASS on the test-only fold commit 4759c8823 (run 4759c8823-20261208-153746), its pass file copied as STATION.pass, the form the close check reads for the test-only skip of review round 2 (08_agents.md:366). TRIAGE.md: out-code-review-p2#5 and out-code-review-p2#6 fixed:4759c8823. The board head wf2/board is still d7895f848, merged in ea5dec242, so no new board merge was made. Owed before the close: the grounder re-issues the four verdict lines whose cited test lines the H4 insert moved down by four (out-code-review-p1#5 :411 -> :415, out-code-review-p2#1 :365 -> :369, out-code-review-p2#2 :382 -> :386, out-code-review-p2#3 :371 -> :375); every verdict unchanged.
+ 
+ 2026-12-08 dated note (lane mcrecords79, the close): GROUNDER.md is the re-issue of the separate grounder's round 1 file (Sonnet-Rule-OG79, cites at 4ab87328a; sha256 501be907d229), copied byte for byte over the first issue once by RR-0958 in fd0bca5ea (the first issue stays in history at 4a619a6cd). TRIAGE.md and STATION.pass (4ab87328a): out-code-review-p2#5 and p2#6 fixed in the test-only fold 4759c8823, so review round 2 is skipped (08_agents.md:366). The board head 90559fdb9 was merged in 3192e718a and the station passed on it (~/Buildo-scratch/push-station/pass/3192e718abfb8e4804a4748628af45e2bb41f2fc.pass). Acceptance 8 is left open: this is not a McFrontend build, so no McFrontend queue row applies. DoD 6 (the MB-94 queue row) is left to the orchestrator on the board. Open facts, not passes: (1) the output review was cut by file order (lens-input --max 80000), so no part saw the engine, the migration and the test together; the grounder read the cross-file facts at the head; (2) migration 343 has had no SQL lint on this host (npm run sql:lint exit 127, sqlfluff absent); the three migration validators exit 0 and the first parse is the rehearsal card task-529. No database was used.
++
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; a plan finding from PLAN-79 section 8, O1, owed on this card and not written before, not a ruling; prior text kept): the stale lines of this card are superseded as PLAN-79 section 8 O1 reads, verbatim: "the stale lines ("captured by the J10 run"; "House-cost basis STILL OPEN" and "waits Q-5-COST"; "one row per garden type", now two; "closes GS-HC, GS-SC" and "element ids delivered", now the lines behind those tiles, which belong to task-277 and task-135/78) superseded; H and R added; R is the RR-0944 six. Implementation Note (2) "Option 5 and Option 6 are done together: the house and the garden suite of Option 5, the house and the laneway suite of Option 6" is superseded: the Option 6 lines are owed at MB-107 build. Two more stale lines are superseded by RR-0943: the Description line "Estimate: GUESS 0.25 day + J10 already planned" and, in the "Stale in this card" paragraph, "(the capture stays for the cohort only, as the sameness check)". The capture and the sameness check are deferred, and task-207, task-214 and task-215 gain and need nothing from this card."
+ <!-- SECTION:NOTES:END -->
+ 
+ ## Final Summary
+diff --git a/backlog/tasks/task-98 - 6c.7-MB-42-Product-inputs.md b/backlog/tasks/task-98 - 6c.7-MB-42-Product-inputs.md
+index dcb5cb30dbb681d9468f086a8c47258fe4f4e798..97c4ae7c030ddd07e70978c5a05a94c355acbf82 100644
+--- a/backlog/tasks/task-98 - 6c.7-MB-42-Product-inputs.md	
++++ b/backlog/tasks/task-98 - 6c.7-MB-42-Product-inputs.md	
+@@ -1,11 +1,11 @@
+ ---
+ id: TASK-98
+ title: 6c.7 MB-42 Product inputs
+-status: WAITS
++status: DROPPED
+ assignee:
+   - '@lane'
+ created_date: '2026-11-19T04:57:00Z'
+-updated_date: '2026-12-04T12:36:00Z'
++updated_date: '2026-12-09T13:50:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - 6c
+@@ -60,6 +60,7 @@ planNote: 6: status BLOCKED by 6c.6 and 6c.3 (R4); WAITING on 6.43 (optimize-6c/
+ who (plan text): lane
+ element ids delivered: H0, C2, R+24, R+25
+ queue row: MB-42 (row status WAITS · since 2026-11-17 · expires when INC-6c starts · next: placed in INC-6c (the non-shadow part, with MB-42(b)); the shadow-dependent part stays after MB-38 (waits: push 6 for INC-6c; MB-38 for the shadow part)); the row stays the record (Spec 137 rule 2) and the lane edits the row and this task in the same commit (rule 3)
++merged-into: task-97
+ <!-- SECTION:DESCRIPTION:END -->
+ 
+ ## Acceptance Criteria
+@@ -92,4 +93,6 @@ queue row: MB-42 (row status WAITS · since 2026-11-17 · expires when INC-6c st
+ 
+ <!-- SECTION:NOTES:BEGIN -->
+ DATED NOTE 2026-12-04 (board record by the orchestrator; RR-0744 (2026-12-04, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), operator, verbatim: "Proceed with the big board optimization recommendation"; RR-0544 (larger cards)): this card joins task-97 (Option 7 owner inputs); it is labelled dead and is no longer its own work. Its scope, acceptance lines and rulings are carried into task-97's plan at the plan stage; nothing of it is dropped without a line in that plan saying so.
++
++Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; prior text kept): DROPPED. Ruling RR-0998 (2026-12-09, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5293), operator, verbatim: "For those labelled dead - I beleive they are all dead and can be removed from teh board with limited review. They are also in milestones that have for the most part been achieved". This card carries the dead label. Its scope was joined into task-97 under RR-0744 and RR-0544 (the task-97 card: "Joined into it: task-98 (each labelled dead)"; PLAN-97-v4 carries its items under "Carried from task-98"), so the line merged-into: task-97 is added at the end of the Description; no other Description text changes.
+ <!-- SECTION:NOTES:END -->
+
