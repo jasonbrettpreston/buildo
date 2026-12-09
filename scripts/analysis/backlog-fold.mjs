@@ -398,7 +398,7 @@ async function main() {
   // task-527 section 2: every live fold takes the run lock and writes its full output to the dated file
   const when = new Date();
   const lock = takeLock(board, when.getTime());
-  if (lock.refuse) { err(`backlog-fold: refused: ${lock.refuse}`); return 3; }
+  if (lock.refuse) { err(`backlog-fold: refused: ${lock.refuse}`); writeRun({ when, lines, seen: true, summary: null }); return 3; } // task-528 commit 7, pile (c): the refusal is kept in the dated file
   const state = { signal: state0.signal, child: null, bounds: null, out: [] };
   state0.current = state;
   let folded = false;
@@ -615,7 +615,7 @@ function abortOwn({ board, gs, own }) {
 }
 
 /** task-527 D3: a first-parent commit is walked past when it has two parents, its second parent is an ancestor of the board head, and its tree equals git merge-tree of its parents. */
-function walkPast({ board, c, head }) {
+export function walkPast({ board, c, head }) {
   const ps = gitIn(board, 'rev-list', '--parents', '-n', '1', c).stdout.trim().split(' ').slice(1);
   if (ps.length !== 2) return false;
   if (gitIn(board, 'merge-base', '--is-ancestor', ps[1], head).status !== 0) return false;
@@ -759,9 +759,16 @@ export async function foldNext({ board, dry = false, childMaxMs = CHILD_MAX_MS, 
       signals.current = state;
       const r = await landPlan({ board, p, state, say, err });
       for (const o of state.out) lines.push(o);
+      if (r.code === 3) { // task-528 commit 7, pile (a): landPlan's re-read refused (nothing merged): that lane is a refused candidate, logged, with no marker, and the run goes on
+        const why = [...lines].reverse().find((x) => x.startsWith('backlog-fold: refused: '))?.slice('backlog-fold: refused: '.length) ?? 'refused before the merge (exit 3)';
+        refusals.push(`${l.lane}: ${why}`); err(`backlog-fold: ${l.lane} skipped: ${why}`); continue;
+      }
       if (r.code) {
-        if (r.code === 1) try { fs.mkdirSync(path.dirname(markerOf(l)), { recursive: true }); fs.writeFileSync(markerOf(l), `${lines.join('\n')}\n`, { flag: 'wx' }); } catch { /* the marker exists already */ }
-        refusals.push(`${l.lane}: ${[...lines].reverse().find((x) => x.startsWith('backlog-fold: FAILED')) ?? `failed (exit ${r.code})`}`); return finish(r.code);
+        let unwritten = null; // task-528 commit 7, pile (b): only EEXIST means the marker is there; any other error is said, and the same failing merge is retried on the next run
+        try { fs.mkdirSync(path.dirname(markerOf(l)), { recursive: true }); fs.writeFileSync(markerOf(l), `${lines.join('\n')}\n`, { flag: 'wx' }); } catch (e) { if (e?.code !== 'EEXIST') { unwritten = e?.code ?? first(e?.message ?? e); err(`backlog-fold: ${l.lane}: the marker ${markerOf(l)} was not written (${unwritten}); the same failing merge is tried again on the next run`); } }
+        refusals.push(`${l.lane}: ${[...lines].reverse().find((x) => x.startsWith('backlog-fold: FAILED')) ?? `failed (exit ${r.code})`}`);
+        if (unwritten) refusals.push(`${l.lane}: marker not written, will retry (${unwritten})`);
+        return finish(r.code);
       }
       landed++;
       say(`backlog-fold: ${l.lane} landed ${p.task} at ${r.last}`); say(`backlog-fold: station owed on ${r.last}`); say(queueLineOf(p));
