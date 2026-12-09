@@ -1,11 +1,11 @@
 ---
 id: TASK-97
 title: 6c.6 INC-6c owner inputs and one-lot re-evaluation
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcengine97'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T19:01:00Z'
+updated_date: '2026-12-09T19:10:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -58,6 +58,9 @@ references:
     compliance:inc-6c backlog/docs/increments/doc-9 -
     Increment-6c-requirements.md
   - compliance:ms-6c backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md
+  - docs/reports/lanes/2026-12-09/mcengine97/REPORT.md
+  - docs/reports/lanes/2026-12-09/mcengine97/TRIAGE.md
+  - docs/reports/lanes/2026-12-09/mcengine97/GROUNDER.md
 documentation:
   - backlog/docs/increments/doc-9 - Increment-6c-requirements.md
 priority: high
@@ -101,8 +104,8 @@ Files: backlog/tasks/task-97 - 6c.6-INC-6c-owner-inputs-and-one-lot-re-evaluatio
 - [x] #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
 - [x] #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
 - [x] #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
-- [ ] #9 Migration 342 creates parcel_owner_inputs: five keys, one active row per lot and key, history and revert, Class B with anon and authenticated rights revoked, written and not applied.
-- [ ] #10 A planted house entry or lot-size entry on one lot changes only that lot's rows and stamp; every other lot's rows are byte-equal to a run with no entry; a revert of any entry moves the lot's stamp.
+- [x] #9 Migration 342 creates parcel_owner_inputs: five keys, one active row per lot and key, history and revert, Class B with anon and authenticated rights revoked, written and not applied.
+- [x] #10 A planted house entry or lot-size entry on one lot changes only that lot's rows and stamp; every other lot's rows are byte-equal to a run with no entry; a revert of any entry moves the lot's stamp.
 - [x] #11 On a lot with owner input, the renovation rows equal the approved McProof key, including the no-FSI-cap lots, with the six area rows task-79's renovation cost lines name.
 - [x] #12 Every other lot's rows are byte-equal to a run with no entry; the planted lot's non-renovation rows are byte-equal for a house entry, and for a lot-size entry they move only through the entered lot area (MF-19 D-5/D-6); byte-equal means the rows' own bytes, with the record stamp column excluded.
 - [x] #13 Each of the six inputs changes a named row in a test (task-98).
@@ -115,13 +118,13 @@ Files: backlog/tasks/task-97 - 6c.6-INC-6c-owner-inputs-and-one-lot-re-evaluatio
 - [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
 - [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
 - [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
 - [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -730,10 +733,17 @@ Dated note 2026-12-09 (lane mcengine97; route ruling Sonnet-Rule-C97, a reading,
 Dated note 2026-12-09 (M-246, prior text kept; task-97 · RR-1029, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5474). Operator, verbatim: "yes. Picture Tuner - From the Side - Changes (1) Opt 2, Opt 3a, Opt 4b - I don't think we should have the inset top floor because then then hieght of the main wall calculation is wrong.  For 2 story flat roofs non boday inset the top floor.  (2) Opt 7 - main house missing a pitched roof and the addition should match stories or change with it but with no roof to match the main image. (3) Renovation 4 - Exapnd Envelope should be all white becuase it is essentailly a new build. TASK 97 - this is turning into a mess - yes. Please get this right - follow the McLane rules - we delivered the tooling changes as well - we should be making these mistakes" Ruled (orchestrator record): task-97, the re-made output review round only (after the J6 schema fix dfea56381), the file docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json, bound 180000 (lens-input --max 180000; the review tool --max-chars 180000 --ruling RR-1029); RR-1021's 170000 was refused because context-r6.md grew (room 132826 < 138942). Round inputs (lane mcengine97): the whole-range diff (check-lane-close.mjs --review-diff task-97: 425,896 characters, 73 files) as four parts under the same names with context-r6.md and the five sections; 16 findings in FINDINGS.md, untriaged; grounder owed.
 
 2026-12-09 re-made round, part 4 (lane mcengine97; route ruling Sonnet-Rule-L97V): the first part 4 lens run gave no VERDICT line and the commit was refused (check-lane-close: out-code-review-p4.txt: no VERDICT line, a failed run is not a lens output). Part 4 was run twice: one re-run, same command, same input (in-out-code-review-p4.txt sha256 f8a51932574a), bound 180000 (RR-1029); the first run (six findings, sha256 3d9577efda94) is kept at ~/Buildo-scratch/lanes-20261209/mcengine97/s19/out-code-review-p4.run1-failed.txt and is not a lens output. The round's FINDINGS.md is rebuilt from the four valid outputs: 16 findings (MED 3, LOW 10, NIT 3).
+
+2026-12-09 lane mcengine97, J6 evidence for the close (RR-1024): the 342 rehearsal 3 (job MB42-342, task-100) passed at pin dfea5638149cbc996566c1c876f547a8cbdc05ab, ~/Buildo-scratch/dbjobs/MB42-342/REHEARSAL.pass: hooks_rc=0, restore=PASS, t3=rc=0 passed=6 skipped=0 (src/tests/db/parcel-owner-inputs.db.test.ts), dbtests_rc=0, schema_block=equal, relations_block=equal. AC#9 migration 342 creates parcel_owner_inputs on the test stack (T3 arms on the shape, the one active row per lot and key, history, revert and Class B); AC#10 a planted entry moves only that lot's rows (T1 (c)) and a revert moves the lot's stamp (T3 (e), (f)); DoD#4 the named tests green, T3 included. Migration 342 on dev follows the fold on the operator's typed line (task-163).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-97 (MB-42, MF-129, joined task-98), lane mcengine97. Commit A b23849dd4 (prereg-MF-129-1 and the MF-129 panel record) and B 6dd806cd0 (prereg-MB-42-1, round 261); build commit C 0397d6e7b: migration 342 parcel_owner_inputs (written, not applied; J6 task-100 rehearsed it, task-163 applies it on dev after the fold, RR-1024), the record read of the owner entries and the active lot area, the one-lot run hands them to the core and fails closed on the census, renovation rows from the catalogue (reno_fsi_room_m2 reads l2(fsi) x lot_area_m2), the MB42-RECAP capture (task-97 and task-188's 46,104 rows) and the P7 re-pin; board merge 05d5e8dfb (queue row of 342); E 282a58d58 (29 scorecards, row 1 325); round 1 fix G 15af5a2b7 (the census close with no counts, the owner word sets, the lot area guard); J6 schema fix dfea56381 (the parcelOwnerInputs blocks verbatim from the J6 introspect; 342 rehearsal 3 PASS at that pin). Loop round 94: no scorer move (1194 cases). Station PASS on the last work commit dfea56381 (STATION.pass) and on the closing tip.
+
 Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcengine97/GROUNDER-round1-as-committed-2f4c18cb3.md (round 1 as ruled, Sonnet-Rule-O97, outputs at ec75a5e54, re-cited at 15af5a2b7); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261209/mcengine97/TRIAGE-round1-as-committed-2f4c18cb3.md
+
+Review round 2: 0 fixed, 0 task, 1 ruling, 0 wontfix, 10 pile; grounder docs/reports/lanes/2026-12-09/mcengine97/GROUNDER.md; triage docs/reports/lanes/2026-12-09/mcengine97/TRIAGE.md
+out-code-review-p4#1 MED ruling RR-0385
 <!-- SECTION:FINAL_SUMMARY:END -->
