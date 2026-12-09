@@ -26,3 +26,7 @@ Dead cards: DEAD-CHECK.md path above; the orchestrator recomputes at removal (th
 
 ## Review
 Record card, compliance lens only (plan-protocol), outputs in docs/reports/lanes/2026-12-09/mcrecords534/; the separate grounder is the orchestrator's to launch. Findings are not folded before the grounder rules.
+
+## Review and close
+- Round 1 (65cb2922b): one compliance output for plan-protocol, 7 findings. Separate grounder Sonnet-Rule-O534 (GROUNDER.md, committed 94b287857): 1 CONFIRMED (#4 MED), 6 REJECTED, 0 CONFLICT. #4 fixed in 51f627c7a: a dated note on the task-534 card recording that the extra rulings in the milestone notes (RR-1001 items 1, 2, 4, 5; RR-1005, RR-1006, RR-1007) came from the orchestrator's message, not the card's S4 text, under RR-1008; the notes are not stripped. TRIAGE.md: one outcome line, fixed:51f627c7a. No round 2 (the fix touched only this card, outside the reviewed diff, which is byte-identical at the close).
+- Current-checks pass (surfaces, surface registry, rule-lists page). Close check dry at 94b287857: pass, no station demanded; the orchestrator ruled no station run. Closing commit: records only, status BUILT. Not folded (the scheduled tool folds).
