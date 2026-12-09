@@ -47,3 +47,9 @@ First failure lines:
     Unable to find an element with testID: report-detail-bar
     Unable to find an element with testID: report-footer-terms
     Unable to find an element with testID: report-cover
+
+Dated note 2026-12-09 (C2; route ruling route-p532-fe46.txt deviation 4): the behaviour test "the cover: the wordmark, the house mark ..." was red at C1 for the
+reason shown above ("Unable to find an element with testID: report-cover", line 1 of the test, unchanged in C2: the old code draws no cover). Its second
+line looked the mark up without includeHiddenElements, a query bug (the mark is aria-hidden, as B5 draws it), found when the code landed; C2 adds
+{ includeHiddenElements: true } and weakens no assertion. The mark's place is also held by the golden planted case "the mark after the title", red on
+the C1 code with the other task-532 golden cases above.

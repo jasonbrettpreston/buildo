@@ -73,5 +73,9 @@
   "build.list.lotArea.load": "Measuring the lot…",
   "build.list.lotArea.done": "Lot area",
   "build.list.limits.load": "Matching by-law limits…",
-  "build.list.limits.done": "{n} by-law checks across {t} house types"
+  "build.list.limits.done": "{n} by-law checks across {t} house types",
+  "footer.terms": "Terms of Service",
+  "footer.privacy": "Privacy Policy",
+  "footer.help": "Help & Support",
+  "detail.back": "Back to the report"
 }

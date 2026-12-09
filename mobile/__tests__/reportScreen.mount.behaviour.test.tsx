@@ -213,7 +213,9 @@ describe('T-B2 Back is a route (FE-36; NAV-AUDIT #3, the MF-53 rule)', () => {
     render(<Screen />);
     const back = screen.getByTestId('report-back');
     expect(back.props.accessibilityRole).toBe('button');
-    expect(within(back).getByText(OWN['back.text']!)).toBeTruthy();
+    // task-532 (MF-131, dated 2026-12-09; B5 and the approved loading mock draw an icon-only chevron; prior pin: the visible text back.text inside the
+    // button): the label is the spoken one.
+    expect(back.props.accessibilityLabel).toBe(OWN['back.text']);
     fireEvent.press(back);
     expect([mockBack.mock.calls.length, mockReplace.mock.calls.length]).toEqual([1, 0]);
   });

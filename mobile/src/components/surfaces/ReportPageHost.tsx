@@ -26,18 +26,26 @@
 // draws the server lines as far as they got with the error end area, a miss the centred screen (SW-ENDING built arm). A failed stage draws the error
 // state with no lines (lifecycleProps('error'), RR-0769 (12)). The stage's words come from the screen content (storyWordsOf), its rows from the page's
 // summary items (storyRowsOf), the address from the bar; the stage is keyed by the lot and the pick mark.
+// task-532 (MF-131; RR-0984, RR-0545 Daylight everywhere; PLAN-532-v3 section C): every sheet's backdrop is the report-scrim colour at full opacity (H.scrim,
+// the hand twin of the tailwind key; prior: the library's default black veil, the page's one dark element); See details is a full-height page (one 100 %
+// snap, no handle) whose bar (trees.detailBar) sits above the scrolling body (BottomSheetScrollView, already on this host's list); the page tree reads the
+// cover's house mark from data.derived.mark (markXmlOf, the loading cover's drawing); the footer links' open_page opens the MaxBLD page as the Account
+// screen does (openMaxbldPage).
 import * as React from 'react';
 import { BackHandler, View } from 'react-native';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
 import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
-import { readyParts } from '@/lib/buildFrame';
+import { markXmlOf, readyParts } from '@/lib/buildFrame';
+import { openMaxbldPage } from '@/lib/maxbldHelp';
 import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
-import { REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
+import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
 const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetScrollView, BottomSheetBackdrop, BuildAnimation };
 const NO_DATA = { contract: {}, derived: {} };
+/** task-532: the full-height detail page's one snap point, built once (a stable array, so the sheet never re-measures on a render). */
+const DETAIL_SNAP: string[] = [...DETAIL.snap];
 
 /** The pure state changes of the host's UI (exported for the behaviour test). One panel open per option; the same opener closes it. */
 export const REPORT_UI = {
@@ -82,7 +90,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const Stage = COMPONENTS['BuildAnimation'];
   const storyWords = React.useMemo(() => storyWordsOf(content), [content]);
   const storyRows = React.useMemo(() => storyRowsOf(story?.page), [story?.page]);
-  const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart'> = {
+  const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart' | 'open_page'> = {
     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
     open_sheet: () => setSheetOpen(true),
@@ -95,6 +103,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     submit: () => onOpen?.(), // task-267: View report
     save_lot: () => track?.onTrack(), // task-269: Track this lot
     heart: (option) => heart?.onHeart(option), // MF-106: the favourite heart
+    open_page: (page) => { void openMaxbldPage(page); }, // task-532: the footer links (the Account screen's form, account.tsx)
   };
   const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h));
   // task-521 (MF-126): Android Back closes the options sheet first, then the lot-size sheet, then the detail; closed, Back is not intercepted.
@@ -104,7 +113,9 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     return () => sub.remove();
   }, [optionsOpen, sheetOpen, detailOpen]);
   React.useEffect(() => { if (view === null) setOptionsOpen(false); }, [view]);
-  const backdrop = React.useCallback((p: BottomSheetBackdropProps) => <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />, [Backdrop]);
+  const backdrop = React.useCallback((p: BottomSheetBackdropProps) => (
+    <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" opacity={1} style={[p.style, { backgroundColor: H.scrim }]} />
+  ), [Backdrop]);
   const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content) } };
   const trees = view === null ? null : reportProps(view, ui, heart?.state ?? null);
   const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options)) as SurfaceTree} content={content} data={screenData} actions={actions} />;
@@ -129,7 +140,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
       </Box>
     );
   }
-  const data = { ...NO_DATA, page: view };
+  const data = { ...NO_DATA, derived: { mark: markXmlOf() }, page: view };
   return (
     <Box className={L.host} testID="report-host">
       {top}
@@ -137,15 +148,19 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
       {trees.detail ? (
         <Sheet
           index={0}
+          snapPoints={DETAIL_SNAP}
+          handleComponent={null}
           enablePanDownToClose
           onClose={actions.close_detail}
           backdropComponent={backdrop}
           backgroundStyle={{ backgroundColor: H.inner }}
-          handleIndicatorStyle={{ backgroundColor: H.buttonBorder }}
         >
-          <SheetBody>
-            <Renderer tree={trees.detail as SurfaceTree} content={content} data={data} actions={actions} />
-          </SheetBody>
+          {trees.detailBar ? <Renderer tree={trees.detailBar as SurfaceTree} content={content} data={data} actions={actions} /> : null}
+          <SheetScroll>
+            <Box className={L.detailBody}>
+              <Renderer tree={trees.detail as SurfaceTree} content={content} data={data} actions={actions} />
+            </Box>
+          </SheetScroll>
         </Sheet>
       ) : null}
       {trees.sheet ? (

@@ -12,7 +12,7 @@ import * as React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
-import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetBackdrop, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useHeart, useTrackedLotWrites } from '@/hooks/useTrackedLots';
@@ -702,7 +702,7 @@ describe('task-532 the phone report shell (MF-131)', () => {
     if (!n) throw new Error(`no sheet holds ${testID}`);
     return n.props as SheetProps;
   };
-  const plantDefault: SheetProps['backdropComponent'] = (p) => <BottomSheetBackdrop {...(p as never)} />;
+  const plantDefault: SheetProps['backdropComponent'] = (p) => <BottomSheetBackdrop {...(p as unknown as BottomSheetBackdropProps)} />;
   const host = (v: PageView = view('page_v21')) => render(<ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="12 Main St" />);
   beforeEach(() => mockOpen.mockReset());
   it('the detail, lot-size and options sheets each draw the report-scrim backdrop at opacity 1; a planted default backdrop fails on each', () => {
@@ -768,7 +768,8 @@ describe('task-532 the phone report shell (MF-131)', () => {
   it('the cover: the wordmark, the house mark (the host feeds derived.mark), the title with its TM and the address', () => {
     host();
     const cover = screen.getByTestId('report-cover');
-    expect(within(cover).getByTestId('report-cover-mark')).toBeTruthy();
+    // the mark is hidden from assistive tech (aria-hidden, B5 .bpr-mark), so it is found with the hidden elements included
+    expect(within(cover).getByTestId('report-cover-mark', { includeHiddenElements: true })).toBeTruthy();
     expect(within(cover).getByText(/The Building Possibilities Report/)).toBeTruthy();
     expect(within(cover).getByTestId('report-summary')).toBeTruthy();
   });
