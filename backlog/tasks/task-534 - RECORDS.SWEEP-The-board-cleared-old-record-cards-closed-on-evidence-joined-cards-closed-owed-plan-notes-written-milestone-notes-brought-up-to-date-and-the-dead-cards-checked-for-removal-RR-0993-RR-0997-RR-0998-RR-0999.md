@@ -4,11 +4,11 @@ title: >-
   RECORDS.SWEEP The board cleared: old record cards closed on evidence, joined
   cards closed, owed plan notes written, milestone notes brought up to date, and
   the dead cards checked for removal (RR-0993, RR-0997, RR-0998, RR-0999)
-status: LATER
+status: RUNNING
 assignee:
-  - '@lane'
+  - '@lane-mcrecords534'
 created_date: '2026-12-09T13:36:00Z'
-updated_date: '2026-12-09T13:36:00Z'
+updated_date: '2026-12-09T13:43:00Z'
 labels:
   - LANE-RECORDS
 dependencies: []
@@ -67,3 +67,9 @@ Files: backlog/tasks/task-33 - 6.16-UNCHANGED-while-D7-runs-caveat-lots-07bc0ba7
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-09 taken on the board at lane launch (lane mcrecords534, worktree /Users/brettpreston_macmini/Buildo-wt-mcrecords534, branch wf2/mcrecords534), RR-0240
+<!-- SECTION:NOTES:END -->
