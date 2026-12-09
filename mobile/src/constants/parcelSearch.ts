@@ -173,15 +173,13 @@ export const TRACKED_LOTS_LAYOUT = {
 export const TRACKED_LOTS_SIZES = { icon: 18, liMark: '12', liMarkViewBox: '2 2 24 24', drawingViewBox: '0 0 358 196', drawingHeight: '196' } as const;
 
 /**
- * Colour values for the parts that take a colour, not a class (the icons, the mark, the drawing). The report mark is the 24-47 px glyph house-mark-32.svg
- * of the brand README (tracked-lots.html:12-37, "Do not recolour the mark"); its lot stroke #d98a00, lot fill and house shade #e6dfd2 have no phone token
- * (PLAN-269-v6 section 2). The drawing is the mock's state 6 figure, its colours as drawn.
+ * Colour values for the parts that take a colour, not a class: the icons (the chevron and Remove). The Lot Intelligence lines of the report line carry their
+ * amber in TRACKED_LI_MARK, and the empty drawing (the mock's state 6 figure) its colours as drawn in TRACKED_EMPTY_DRAWING. task-531 review round 2 fix
+ * (out-code-review-p2#3, grounder Sonnet-Rule-OG531R2): the house-mark-32 sentences are dropped with the mark they described (prior text in git history).
  */
 export const TRACKED_LOTS_HEX = {
   icon: '#655f55', // report-soft (mock .chev)
   remove: '#b3261e', // report-no
-  ink: '#1d1b18', // report-ink
-  white: '#ffffff', // report-card
 } as const;
 
 /** task-531 C2 (dated 2026-12-09; RR-0969 to RR-0971, frame option C .oc .rt .bpr-mark; prior: TRACKED_REPORT_MARK, the 24 px house-mark-32 polygons of View
