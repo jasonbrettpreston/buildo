@@ -1,10 +1,11 @@
 ---
 id: TASK-100
 title: '6c.9 Rehearse J6: MB-89 one-lot run with MB-42 on test stack'
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcdb100'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T16:57:00Z'
+updated_date: '2026-12-09T16:59:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -103,6 +104,8 @@ Dated note 2026-11-18 (M-246, prior text kept; RR-0162 · task-100 · Backlog; o
 Dated note 2026-12-09 (orchestrator, a plan finding recorded here, not a ruling; PLAN-97-v4 on the task-97 card, its section 7 "The DB job hand-off"; route-rs1209 section E): J6 is read as after push 6, which has landed; it does not wait for J9. On the test stack with the real hooks J6 is: migration 342 alone (first parse of 342 and of the new owner-input read); the schema generate step, diffed against task-97's hand-written block (a mismatch is a job stop and a fix commit on the task-97 lane before its close); the owner-inputs database test, recorded with zero skipped; one measured relation size before and after five planted entries on one lot. task-97's lane writes BUILT only after this card records J6 with that test run and zero skipped, and task-163 records 342 applied on dev. This card's planner owns the job folder. The test stack is in use by the MB42-RECAP capture (task-533) today; J6 runs after it ends.
 
 Dated note 2026-12-09 (orchestrator; grounder rulings Sonnet-Rule-R97G4 part 1 and 3 and Sonnet-Rule-DB529 plan grounding part 6): the Description is rewritten from PLAN-100-v1 as grounded (earlier text kept at its foot); the dependency on task-97 is removed: it made a second loop (task-97 writes BUILT only after this card records J6, while this card waited on task-97). The job is pinned to a task-97 lane commit, as MF124-341 was pinned to a lane commit (RR-0920 c).
+
+2026-12-09 taken on the board at lane launch (lane mcdb100, worktree /Users/brettpreston_macmini/Buildo-wt-mcdb100, branch wf2/mcdb100), RR-0240
 
 2026-12-09 taken on the board at lane launch (lane mcdb100, worktree /Users/brettpreston_macmini/Buildo-wt-mcdb100, branch wf2/mcdb100), RR-0240
 <!-- SECTION:NOTES:END -->
