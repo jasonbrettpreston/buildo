@@ -12,4 +12,4 @@ What I re-executed against the card at that head:
 - Card changes the planner lists for other cards and queue rows (task-98, task-138, task-213, task-485, task-132, task-100, task-163, task-504, task-277, INC-6c row, MB-94, MB-42, MF-129 row) are the ones ruled; they are orchestrator steps at launch.
 
 Verdict: PASS
-Plan: task-97 sha256:1a94f6bb6ed7
+Plan: task-97 sha256:88b5ba2bdf84

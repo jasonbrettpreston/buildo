@@ -135,4 +135,4 @@ regression#11 CONFIRMED scripts/lib/parcel-cost.js:415 "record (task-97), so unt
 regression#12 CONFIRMED src/lib/report-projection/project.ts:413 "input: 'The owner lot-size entry changed after these numbers were computed: the newer entry is not in them.'," LOW because the text names only the lot-size entry and a house entry now moves the same stamp; no test pins the wording. Fold F1: project.ts joins the Files line and the text becomes The owner entry changed ...; the plan sentence that project.ts is unchanged is replaced.
 regression#13 CONFIRMED scripts/lib/compute/maxbld/rows.js:354 "if (!facts && inputs.neighbours !== undefined) {" LOW because caller facts replace the neighbour facts wholesale, which today is safe only because all 21 reno_* rows read ex_*, env_* and reno_relief, and nothing locks it. Fold F24: T1 (e) adds a data lock that no catalogue row listing a renovation type reads a neighbour fact (user_n, nbr_*, own_n, ring facts, named from the catalogue not retyped).
 
-Plan: task-97 sha256:1a94f6bb6ed7
+Plan: task-97 sha256:88b5ba2bdf84
