@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools539'
 created_date: '2026-12-10T20:12:00Z'
-updated_date: '2026-12-10T22:19:00Z'
+updated_date: '2026-12-10T22:44:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -346,4 +346,6 @@ regression#3 MED folded stage only the new t
 2026-12-10 output review round 1 (lane mctools539): after STATION PASS on 0896dd976 (the last work commit), the whole-range diff (check-lane-close.mjs --review-diff task-539: 108,801 characters, 37 paths) went through lens-input in two parts cut at file boundaries; the review tool ran once per part with lens-code-review.md, --context docs/reports/reviews/task-539/context-r3.md (written by backlog-brief for this round) and the five sections. 10 findings (HIGH 1, MED 3, LOW 4, NIT 2) in docs/reports/lanes/2026-12-10/mctools539/FINDINGS.md; part 1 VERDICT PASS (two REJECT lines, not counted by the findings list), part 2 VERDICT FAIL. None triaged or folded: grounder owed (RR-0359). The database job TOOLS539-344 rehearsal file ~/Buildo-scratch/dbjobs/TOOLS539-344/REHEARSAL.pass reads rehearsed_at=2026-12-10T22:10:04Z, hooks_rc=0, restore=PASS fingerprint_equal_c1=yes, apply_334=0, origin_tip=58715c9e3; the dev run is the operator's, on his typed GO.
 
 2026-12-10 review round 1 fix (lane mctools539), test only, on the grounder Sonnet-Out-G539 folds 1 and 2: src/tests/migration-344-precommit-budget.infra.test.ts gains two RED plants, the DOWN marker line removed (expects 'no -- DOWN section', out-code-review-p2#1) and the DOWN value 33.2 replaced by 99 (expects 'the DOWN does not restore 33.2', out-code-review-p2#2), and the two checks in migrationProblems after the existing DOWN comment check, so no line the grounder cites moves. Red first: a commit attempt with only the test and this card staged, before the checks, is refused by the related run on the two new plants (red-fix.out in the lane folder). Migration 344, the seed and every non-test file are unchanged, so the job pin 58715c9e3 and the rehearsal stand.
+
+2026-12-10 review round 1 fix, layout (lane mctools539), test only: f431bd568 put the two new checks on two lines, which moved the plant line 59 that GROUNDER.md cites for out-code-review-p2#3 to line 61 (check-lane-close.mjs --outcomes: the quote is not on src/tests/migration-344-precommit-budget.infra.test.ts:59). The two checks now share one line and the blank line before describe is dropped, so every cited line (20, 31, 35, 37, 38, 59) is back at its number; the checks, the plants and the messages are unchanged. --outcomes with the file staged: checked 6 ids, no refusal. The station runs again on this commit.
 <!-- SECTION:NOTES:END -->

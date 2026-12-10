@@ -36,11 +36,9 @@ export const migrationProblems = (s: string): string[] => {
   if (m[2] !== sql(s0.description)) out.push(`${KEY}: the description is not byte-identical to the seed`);
   const down = (s.split(/^--\s*DOWN/m)[1] ?? '').split('\n').slice(1);
   if (down.some((l) => l.trim() !== '' && !l.trim().startsWith('--'))) out.push('a DOWN line is not a comment');
-  if (!/^--\s*DOWN/m.test(s)) out.push('no -- DOWN section'); // review round 1 out-code-review-p2#1
-  if (!/variable_value = 33\.2\b/.test(down.join('\n'))) out.push('the DOWN does not restore 33.2'); // review round 1 out-code-review-p2#2
+  if (!/^--\s*DOWN/m.test(s)) out.push('no -- DOWN section'); if (!/variable_value = 33\.2\b/.test(down.join('\n'))) out.push('the DOWN does not restore 33.2'); // review round 1 out-code-review-p2#1, p2#2 (one line and no blank line before describe, so no line the grounder cites moves)
   return out;
 };
-
 describe('migration 344: the registry-input pre-commit budget re-pinned to 37.5 s (RR-1073, RR-1074)', () => {
   it('the seed registry key is default = min = max = 37.5, a number, admin-hidden internal', () => {
     expect(SEED[KEY]).toMatchObject({ default: 37.5, type: 'number', min: 37.5, max: 37.5, admin: { hidden: 'internal' } });
