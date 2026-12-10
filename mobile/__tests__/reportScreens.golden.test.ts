@@ -279,7 +279,8 @@ describe('MF-48 mobile REPORT props goldens', () => {
     // task-492 C2 (dated 2026-12-03; fold F7; RR-0708 reading): + SvgXml, the loading animation's engine strings (prior pin ended at 'SvgLine').
     // task-521 (MF-126, dated 2026-12-08; RR-0922 item 2, the phone icon table gains the down chevron; draft v3 B-current.html:1079): + Icon, the bar chevron
     // beside the address (the closed Icon component SEARCH and LIST already map); prior pin ended at 'SvgXml'.
-    expect(bindings.mapping.mobile.REPORT).toEqual(['ScrollView', 'View', 'Text', 'Button', 'Input', 'ActivityIndicator', 'SafeAreaView', 'Svg', 'SvgPolygon', 'SvgLine', 'SvgXml', 'Icon']);
+    // task-485 (MF-130, dated 2026-12-10; RR-0922 (3), the Expo image component): + Image, the option picture and its tiles; prior pin ended at 'Icon'.
+    expect(bindings.mapping.mobile.REPORT).toEqual(['ScrollView', 'View', 'Text', 'Button', 'Input', 'ActivityIndicator', 'SafeAreaView', 'Svg', 'SvgPolygon', 'SvgLine', 'SvgXml', 'Icon', 'Image']);
     expect(['back', reportLayoutProblems(backProps()), textProblems(backProps(), 'back')]).toEqual(['back', [], []]);
     expect(['back+title', reportLayoutProblems(backProps(true)), textProblems(backProps(true), 'back')]).toEqual(['back+title', [], []]); // task-267: the bar names the lot
     // task-269 (PLAN-269-v6 M6): the bar's Track this lot in its three states keeps the REPORT layout rules (a 44 px Button, sized and coloured Text, refs only).
@@ -558,7 +559,9 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
     for (const it of items) {
       expect([it.props.key, cls(it)]).toEqual([it.props.key, expect.arrayContaining(['w-[31.5%]'])]);
       expect(cls(it).some((c) => c === 'border' || c.startsWith('bg-'))).toBe(false);
-      const [label, title, max, block] = kidNodes(it);
+      // task-485 (MF-130, dated 2026-12-10; RR-1004, RR-1018; B5 :375): the 56 px tile (BUILD_STAGE_LAYOUT.cellThumb) leads each item; prior: label first.
+      const [tile, label, title, max, block] = kidNodes(it);
+      expect([it.props.key, cls(tile)]).toEqual([it.props.key, ['h-[56px]', 'w-full', 'overflow-hidden', 'rounded-[10px]', 'bg-report-sky']]);
       expect([partRoles(v, label), cls(label)]).toEqual([['item.label'], expect.arrayContaining(['text-[13px]', 'leading-[16px]', 'font-semibold', 'text-report-amber-ink'])]);
       expect([partRoles(v, title), title?.props.numberOfLines, cls(title)]).toEqual([['item.title'], 2, expect.arrayContaining(['min-h-[32px]', 'text-[12px]', 'leading-[16px]', 'font-semibold'])]);
       expect([partRoles(v, max), cls(max)]).toEqual([['item.max'], expect.arrayContaining(['text-[13px]', 'leading-[17px]', 'text-report-soft'])]);

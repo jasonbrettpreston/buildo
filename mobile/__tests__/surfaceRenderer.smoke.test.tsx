@@ -8,6 +8,8 @@
 // Notices are found by testID: the RNR Alert is a plain View with role="alert" that RNTL does not find by role (spike log §6).
 require('react-native-css-interop/test');
 import * as React from 'react';
+import fs from 'node:fs';
+import path from 'node:path';
 import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { resolveValue, SurfaceRenderer, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
@@ -204,6 +206,15 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
     const data = searchData(S.static as SearchSituation);
     render(<SurfaceRenderer tree={{ component: 'SvgXml', props: { key: 'x', testID: 'sr1-xml', xml: '<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>', width: '100%', height: '100%' }, children: [] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={actions()} />);
     expect(screen.getByTestId('sr1-xml')).toBeTruthy();
+  });
+  it('task-485 (MF-130; RR-0922 (3)): an Image node renders through COMPONENTS from a derived link, and no mobile module imports Image from react-native', () => {
+    const data = { ...searchData(S.static as SearchSituation), derived: { images: { o1: { src: 'https://store.test/o1.png', alt: 'Option 1' } } } };
+    render(<SurfaceRenderer tree={{ component: 'Image', props: { key: 'i', testID: 'sr-img', source: { derived: 'images.o1.src' }, accessibilityLabel: { derived: 'images.o1.alt' }, contentFit: 'contain' }, children: [] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={actions()} />);
+    expect(screen.getByTestId('sr-img').props.accessibilityLabel).toBe('Option 1');
+    const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []));
+    const rn = /import\s*\{[^}]*\bImage\b[^}]*\}\s*from\s*'react-native'/;
+    const roots = ['src', 'app'].map((r) => path.resolve(__dirname, '..', r));
+    expect(roots.flatMap(walk).filter((p) => rn.test(fs.readFileSync(p, 'utf8'))).map((p) => path.relative(path.resolve(__dirname, '..'), p))).toEqual([]);
   });
   it('RED: an unmapped component, an unknown icon, an unknown content key, an unknown action all throw', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);

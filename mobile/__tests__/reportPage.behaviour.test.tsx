@@ -194,7 +194,7 @@ describe('MF-48 lifecycle states and the action table', () => {
   it('each REPORT action calls its callback with exactly its arguments; an unknown panel and an unknown action throw', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     // task-521 (MF-126, dated 2026-12-08): + open_options and close_options (buttons g and h).
-    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), open_options: jest.fn(), close_options: jest.fn(), retry: jest.fn(), back: jest.fn() };
+    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), open_options: jest.fn(), close_options: jest.fn(), retry: jest.fn(), back: jest.fn(), picture_failed: jest.fn() }; // task-485: + picture_failed (the Image's failed load)
     const data = { contract: {}, derived: {} };
     const btn = (onPress: Json, id: string): SurfaceTree => ({ component: 'Button', props: { key: id, testID: id, onPress }, children: [] });
     const tree: SurfaceTree = { component: 'View', props: {}, children: [
@@ -772,5 +772,61 @@ describe('task-532 the phone report shell (MF-131)', () => {
     expect(within(cover).getByTestId('report-cover-mark', { includeHiddenElements: true })).toBeTruthy();
     expect(within(cover).getByText(/The Building Possibilities Report/)).toBeTruthy();
     expect(within(cover).getByTestId('report-summary')).toBeTruthy();
+  });
+});
+
+// task-485 (MF-130; RR-0922 (3), RR-0989, RR-1004, RR-1018; plan section 3 "Phone drawing" and section 4 "Phone"): the option's main picture with the Expo
+// image component, its caption chip only with a picture, a failed load removing both and its tiles, the 28 px number badge, and a tile on every glance item
+// (56 px, the loading cover's cellThumb) and every options sheet row (72 x 52). The red was run by the phone runner from mobile/ before the code.
+describe('task-485 the main pictures on the phone (MF-130)', () => {
+  const IMG = { asset_id: '00000000-0000-4000-8000-000000000001', alt: 'Option 1, a pitched-roof house on this lot', caption: 'Not from a survey. Illustrative.', src: 'https://store.test/o1.png', expires_at: '2099-01-01T00:00:00.000Z' };
+  const withImg = (v: PageView = view('page_v21')): PageView => ({ ...v, images: { o1: IMG } });
+  const tree = (n: PropsNode): PropsNode[] => [n, ...n.children.flatMap((c) => (typeof c === 'object' && c !== null && 'component' in c ? tree(c as PropsNode) : []))];
+  const ids = (v: PageView): string[] => v.sections.filter((s) => s.kind === 'option').map((s) => s.id);
+  it('the picture box is 204 high, radius 18, on the stage, with no ground strip, on every option', () => {
+    const all = tree(reportProps(view('page_v21')).page);
+    for (const o of ids(view('page_v21'))) expect([o, all.find((n) => n.props.key === `${o}-picture`)?.props.className]).toEqual([o, 'relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage']);
+    expect(all.some((n) => String(n.props.key).endsWith('-ground'))).toBe(false);
+  });
+  it('an option with a picture draws the contained Image spoken by its alt and the caption chip; an option without draws neither', () => {
+    render(<ReportPageHost view={withImg()} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+    const img = screen.getByTestId('report-o1-image');
+    expect([img.props.accessibilityLabel, img.props.contentFit]).toEqual([IMG.alt, 'contain']);
+    expect(within(screen.getByTestId('report-o1-picture')).getByText(IMG.caption)).toBeTruthy();
+    expect([screen.queryByTestId('report-o2-image'), screen.queryByTestId('report-o2-caption')]).toEqual([null, null]);
+  });
+  it('a failed load removes the Image, its caption chip and its glance tile picture; the others stay', () => {
+    render(<ReportPageHost view={{ ...withImg(), images: { o1: IMG, o2: { ...IMG, asset_id: '00000000-0000-4000-8000-000000000002', alt: 'Option 2' } } }} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+    act(() => { fireEvent(screen.getByTestId('report-o1-image'), 'error', { nativeEvent: { error: 'load failed' } }); });
+    expect([screen.queryByTestId('report-o1-image'), screen.queryByTestId('report-o1-caption'), screen.queryByTestId('report-summary-o1-thumb-image')]).toEqual([null, null, null]);
+    expect(screen.getByTestId('report-o2-image')).toBeTruthy();
+    expect(screen.getByTestId('report-summary-o1-thumb')).toBeTruthy(); // the empty tile stays
+  });
+  it('every glance item has a 56 px tile (the loading cover class) and every options sheet row a 72 x 52 tile; only a pictured option holds an Image', () => {
+    const t = reportProps(withImg());
+    const page = tree(t.page);
+    const sheet = tree(t.options as PropsNode);
+    for (const o of ids(view('page_v21'))) {
+      expect([o, page.find((n) => n.props.key === `summary-${o}-thumb`)?.props.className]).toEqual([o, 'h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky']);
+      expect([o, sheet.find((n) => n.props.key === `options-${o}-thumb`)?.props.className]).toEqual([o, 'h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage']);
+    }
+    expect(page.filter((n) => n.component === 'Image').map((n) => n.props.key)).toEqual(['summary-o1-thumb-image', 'o1-image']);
+    expect(sheet.filter((n) => n.component === 'Image').map((n) => n.props.key)).toEqual(['options-o1-thumb-image']);
+  });
+  it('with a number part the title row leads with the 28 px badge, spoken by the label part; the label is not drawn as text', () => {
+    const v = view('page_v21');
+    const planted = { ...v, sections: v.sections.map((s) => (s.id === 'o1' ? { ...s, parts: [...s.parts, { role: 'number', brief: 'B0.N', kind: 'content' as const, text: '1' }] } : s)) };
+    render(<ReportPageHost view={planted} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+    const badge = screen.getByTestId('report-o1-badge');
+    expect(within(badge).getByText('1', { includeHiddenElements: true })).toBeTruthy(); // the number is hidden from assistive tech; the badge speaks the label
+    expect(badge.props.accessibilityLabel).toBe('Option 1');
+    expect(within(screen.getByTestId('report-o1-title-row')).queryByText('Option 1')).toBeNull();
+    expect(within(screen.getByTestId('report-o2-title-row')).getByText('Option 2')).toBeTruthy(); // no number part: the label stays
+  });
+  it('the phone schema keeps images and drops a bad entry, keeping the page', () => {
+    const v = view('page_v21');
+    const parsed = ReportPageViewSchema.parse({ ...v, images: { o1: IMG, o2: { alt: 'no link' } } });
+    expect(parsed.images).toEqual({ o1: IMG });
+    expect(parsed.sections.length).toBe(v.sections.length);
   });
 });

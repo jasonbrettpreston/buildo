@@ -812,7 +812,9 @@ describe('C-11m the generated mobile theme (MF-35; scripts/surfaces/emit-mobile-
 // MF-53 (dated 2026-11-11; plan v4 §8 item 1): + react-native-maps, whose own MapView, Polygon and Marker the renderer draws for the map
 // projection (S-071). It is a part source here, not a libraries.mobile entry (two Buildo-app files import it; the MF-48 L-1 precedent).
 // MF-83 group 2 (dated 2026-11-14; FE-42): + react-native-svg, whose Svg, Polygon and Line the renderer draws for the REPORT lot view (the existing dependency of the Buildo app; the MF-53 precedent).
-const MOBILE_PARTS = ['react-native', 'react-native-safe-area-context', 'react-native-maps', 'react-native-svg'];
+// task-485 (MF-130, dated 2026-12-10; RR-0922 (3), operator "3y": the phone draws pictures with the Expo image component): + expo-image, whose own Image the
+// renderer draws for the option picture and its tiles (an installed dependency, mobile/package.json); prior list ended at react-native-svg.
+const MOBILE_PARTS = ['react-native', 'react-native-safe-area-context', 'react-native-maps', 'react-native-svg', 'expo-image'];
 // MF-48 (dated 2026-11-11; D-3 a, Spec 126 §11b.4 dated note 2026-11-11): the C-8m HOST LIST. A listed host module's COMPONENTS table equals
 // mapping.mobile.<archetype>_HOST, and its values may also come from the packages listed for it here: the app's existing bottom sheet and the one
 // shared renderer. Any other package still fails, and no other module may take a part from them.
@@ -879,6 +881,14 @@ const svgXmlImporters = (root: string, extra: Record<string, string> = {}): stri
   return [...files, ...Object.entries(extra)].filter(([, t]) => SVGXML_IMPORT.test(t)).map(([p]) => p).sort();
 };
 
+// task-485 (MF-130): the modules that import expo-image (the svgXmlImporters form); a planted importer fails the pin above.
+const EXPO_IMAGE_IMPORT = /from\s+['"]expo-image['"]/;
+const expoImageImporters = (root: string, extra: Record<string, string> = {}): string[] => {
+  const walkTs = (d: string): string[] => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkTs(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : [])) : []);
+  const files = [...walkTs(path.join(root, 'mobile/src')), ...walkTs(path.join(root, 'mobile/app'))].map((p) => [path.relative(root, p), fs.readFileSync(p, 'utf8')] as const);
+  return [...files, ...Object.entries(extra)].filter(([, t]) => EXPO_IMAGE_IMPORT.test(t)).map(([p]) => p).sort();
+};
+
 describe('C-8m the mobile closed table (MF-35; every element of a mobile binding module comes through COMPONENTS = mapping.mobile)', () => {
   const mods = B.modules.filter((m: Json) => m.platform === 'mobile');
   it('the real tree: the mobile modules render only through a COMPONENTS table equal to mapping.mobile for their archetypes (SEARCH; the renderer SEARCH and LIST); no FlashList', () => {
@@ -899,8 +909,11 @@ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding
     // MF-83 group 2 (dated 2026-11-14; FE-42): the REPORT list adds exactly react-native-svg's three parts (the lot view); the table gains them.
     // task-492 C2 (dated 2026-12-03; PLAN-492-v1 folds F5 and F7; RR-0708, the orchestrator's reading of "yes to all."): + SvgXml, the loading animation's
     // engine strings (prior pin ['Svg', 'SvgPolygon', 'SvgLine']). SvgXml is imported only by the stage and the shared renderer (the lock below).
-    expect((B.mapping.mobile.REPORT as string[]).filter((c) => !B.mapping.mobile.SEARCH.includes(c))).toEqual(['Svg', 'SvgPolygon', 'SvgLine', 'SvgXml']);
+    // task-485 (MF-130, dated 2026-12-10; RR-0922 (3)): + Image, expo-image's part (prior pin ended at 'SvgXml'). Its importers are exactly the shared renderer and the
+    // stage, which lists it only (C-8m: its table equals mapping.mobile.REPORT; orchestrator decision 2026-12-10 "task-485 Files line, BuildAnimation.tsx", basis RR-0570).
+    expect((B.mapping.mobile.REPORT as string[]).filter((c) => !B.mapping.mobile.SEARCH.includes(c))).toEqual(['Svg', 'SvgPolygon', 'SvgLine', 'SvgXml', 'Image']);
     expect(svgXmlImporters(REPO)).toEqual(['mobile/src/components/surfaces/BuildAnimation.tsx', 'mobile/src/components/surfaces/SurfaceRenderer.tsx']);
+    expect(expoImageImporters(REPO)).toEqual(['mobile/src/components/surfaces/BuildAnimation.tsx', 'mobile/src/components/surfaces/SurfaceRenderer.tsx']);
     expect(B.mapping.mobile.REPORT).not.toContain('FlashList');
     // MF-53: the LIST table adds exactly react-native-maps' three parts to the SEARCH parts it reuses, and no FlashList.
     // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): + Svg, SvgPolygon and SvgLine (the report mark and the empty page's drawing; prior pin ['MapView', 'Polygon', 'Marker']).
@@ -909,6 +922,9 @@ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding
   });
   it('task-492 RED (in memory): a third file importing SvgXml breaks the two-file lock', () => {
     expect(svgXmlImporters(REPO, { 'mobile/src/components/Planted.tsx': "import { SvgXml } from 'react-native-svg';" })).toContain('mobile/src/components/Planted.tsx');
+  });
+  it('task-485 RED (in memory): a third file importing expo-image breaks the two-file lock', () => {
+    expect(expoImageImporters(REPO, { 'mobile/src/components/Planted.tsx': "import { Image } from 'expo-image';" })).toContain('mobile/src/components/Planted.tsx');
   });
   it('MF-53 RED (in memory): a map part taken from any other package is not an imported library part', () => {
     const real = fs.readFileSync(path.join(REPO, 'mobile/src/components/surfaces/SurfaceRenderer.tsx'), 'utf8');

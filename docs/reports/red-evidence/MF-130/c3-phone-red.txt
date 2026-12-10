@@ -1,0 +1,33 @@
+task-485 C3 phone part red (lane mcreport485 session 3, 2026-12-10), in the form of departure ruling 6 of mcreport485-GROUNDER-DEPARTURES-3.txt.
+
+A. Phone red, by the phone runner from mobile/ (the task-532 precedent, MF-131 c1-phone-red.txt): npx jest __tests__/reportPage.behaviour.test.tsx __tests__/useParcelLookup.test.ts __tests__/surfaceRenderer.smoke.test.tsx __tests__/reportScreens.golden.test.ts --ci, started 2026-12-10T21:35:51Z.
+Order: HEAD ba490cb54; the new phone code (BuildAnimation.tsx, ReportBinding.tsx, ReportPageHost.tsx, SurfaceRenderer.tsx, reportPage.ts, bindings.json) was copied to ~/Buildo-scratch/lanes-20261210/mcreport485/c3-phone-mine/ and the HEAD text put back with git show HEAD:<path> > <path>; useParcelLookup.ts at HEAD plus one uncommitted stub line (dropExpiredImages returns the page unchanged, so the expiry test fails at its assertion, not at an import); the tests ran; the new code was copied back with cp and the stub line went with the HEAD copy.
+● task-485 dropExpiredImages (the route hook drops an expired picture) › drops an image whose link has expired, keeps a live one and one with no expiry; a page with no images is returned as is
+    expect(received).toEqual(expected) // deep equality
+● mobile render smoke (FE-33 mobile case) › task-485 (MF-130; RR-0922 (3)): an Image node renders through COMPONENTS from a derived link, and no mobile module imports Image from react-native
+    SurfaceRenderer: unmapped component "Image"
+● MF-48 mobile REPORT props goldens › T4: the REPORT layout rules hold on every golden tree and every UI state
+    expect(received).toEqual(expected) // deep equality
+● task-485 the main pictures on the phone (MF-130) › the picture box is 204 high, radius 18, on the stage, with no ground strip, on every option
+    expect(received).toEqual(expected) // deep equality
+● task-485 the main pictures on the phone (MF-130) › an option with a picture draws the contained Image spoken by its alt and the caption chip; an option without draws neither
+    Unable to find an element with testID: report-o1-image
+● task-485 the main pictures on the phone (MF-130) › a failed load removes the Image, its caption chip and its glance tile picture; the others stay
+    Unable to find an element with testID: report-o1-image
+● task-485 the main pictures on the phone (MF-130) › every glance item has a 56 px tile (the loading cover class) and every options sheet row a 72 x 52 tile; only a pictured option holds an Image
+    expect(received).toEqual(expected) // deep equality
+● task-485 the main pictures on the phone (MF-130) › with a number part the title row leads with the 28 px badge, spoken by the label part; the label is not drawn as text
+    > 162 |       throw new Error(`ReportBinding: part ${s.id}.${i}.${p.role} of a ${s.kind} section is not placed`);
+● task-485 the main pictures on the phone (MF-130) › the phone schema keeps images and drops a bad entry, keeping the page
+    expect(received).toEqual(expected) // deep equality
+Test Suites: 4 failed, 4 total
+Tests:       9 failed, 165 passed, 174 total
+exit 1
+
+B. Web red, the conformance pins (src/tests/surfaces/surface-conformance.logic.test.ts staged alone; bindings.json, SurfaceRenderer.tsx and BuildAnimation.tsx put back to their HEAD text with git show for the attempt, then copied back from ~/Buildo-scratch/lanes-20261210/mcreport485/c3-web-mine/). Commit attempt 2026-12-10T21:37:57Z to 2026-12-10T21:38:44Z, refused, hook exit 1, nothing landed:
+      Tests  13 passed (13)
+ FAIL  src/tests/surfaces/surface-conformance.logic.test.ts > C-8m the mobile closed table (MF-35; every element of a mobile binding module comes through COMPONENTS = mapping.mobile) > the real tree: the mobile modules render only through a COMPONENTS table equal to mapping.mobile for their archetypes (SEARCH; the renderer SEARCH and LIST); no FlashList
+AssertionError: expected [ Array(4) ] to deeply equal [ Array(5) ]
+ Test Files  1 failed (1)
+      Tests  1 failed | 66 passed (67)
+Survive-the-fix lock, not red: the in-memory plant "a third file importing expo-image breaks the two-file lock" passes on both shapes.

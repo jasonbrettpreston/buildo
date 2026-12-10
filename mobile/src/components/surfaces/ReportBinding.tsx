@@ -29,7 +29,7 @@
 // the title); the glance three across on the page (summaryItems' page form; the options sheet keeps the row form); the option title row (label, title,
 // heart) above the picture; the icon-only Back; the footer links (the closed open_page action) before change, sources and copyright; and, with
 // details_view sheet, the See details bar as its own tree (detailBar: Back to close_detail, the option title part, the panel heading part).
-import { REPORT_BACK as BACK, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+import { BUILD_STAGE_LAYOUT, REPORT_BACK as BACK, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 import slice from '@/generated/surfaces/mobile_parcel_detail.json';
 // task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
 import type { ListWords, StoryRow } from '@/lib/buildFrame';
@@ -42,7 +42,10 @@ export type PagePart = { role: string; brief: string; kind: 'value' | 'content' 
 export type LotDrawing = { state: string; outline: number[][]; edges: { class: string; line: number[][] }[]; envelope?: number[][]; footprint?: number[][] };
 export type PageAd = { field: string; slot: string; value: string; disclosure: string };
 export type PageSection = { kind: string; id: string; scenario?: string; ad?: PageAd; parts: PagePart[] };
-export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[] };
+/** task-485 (MF-130; RR-0923 (a)): one option's main picture as the server signed it (core ViewImage): the phone frame's link, its words and expiry. The
+ *  binding reads only whether an option has one; every shown value is a {"derived": "images.<option id>.<field>"} ref the host feeds (data.derived.images). */
+export type PageImage = { asset_id: string; alt: string; caption: string; src: string; expires_at?: string };
+export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage> };
 export type PanelName = 'size' | 'cost';
 /** Screen-local UI state (Spec 99: ephemeral, never persisted; every visit starts closed). Keyed by option section id. */
 export type ReportUi = { panel: Record<string, PanelName | null>; how: Record<string, boolean> };
@@ -305,7 +308,14 @@ const backButton = (key: string, testID: string, action: string, label: string):
     node('Icon', { key: `${key}-icon`, icon: 'ChevronLeft', size: BACK.size, color: BACK.color, 'aria-hidden': true }),
   ]);
 
-function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null): { node: PropsNode; detail: PropsNode | null; detailBar: PropsNode | null } {
+/** task-485 (MF-130): the option's picture, a contained expo-image Image of the phone-framed still (RR-0922 (3)), spoken by its alt; a failed load calls the
+ *  closed picture_failed action with the option id, and the host drops that picture (the Image, its caption and its tiles go). */
+const pictureNode = (o: string, key: string, testID: string, cls: string): PropsNode => node('Image', {
+  key, testID, className: cls, source: { derived: `images.${o}.src` }, contentFit: 'contain', accessibilityLabel: { derived: `images.${o}.alt` },
+  onError: { action: 'picture_failed', option: o },
+});
+
+function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null, pictured: boolean): { node: PropsNode; detail: PropsNode | null; detailBar: PropsNode | null } {
   const P = picker(s);
   const id = s.id;
   const openPanel = ui.panel[id] ?? null;
@@ -396,19 +406,30 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
 
   // task-532 (MF-131; B5 :86, :94-98, :499-500; fe.63): the title row first (the label until task-485's number badge, the title as the header, the heart at
   // its right), the heart's lines under it, then the picture (its tag and caption; the label and title no longer drawn on it), then the body.
+  // task-485 (MF-130; RR-1018 item 3, B5 :96): with a number part the title row leads with the 28 px badge holding it, and the label part is the badge's
+  // spoken name (shown on the web as a visually hidden word; the phone has no hidden text, so it is the accessibilityLabel). Without one the label stays.
+  // The picture box (RR-0989): the option's Image and its caption chip only when the server sent a picture (the caption is the image's own words, the
+  // page text the server attached); with none, the box is the ruled empty state (MF-38: no figure, no caption). No ground strip.
+  const ni = P.one('number');
+  const li = P.one('label');
+  if (ni !== undefined) { P.used.add(ni); if (li !== undefined) P.used.add(li); }
+  const badge = ni === undefined ? [] : [node('View', { key: `${id}-badge`, testID: `report-${id}-badge`, className: L.badge28, accessible: true, ...(li === undefined ? {} : { accessibilityLabel: P.ref(li) }) }, [
+    node('Text', { key: `${id}-number`, className: L.badgeNumber, 'aria-hidden': true }, [P.ref(ni)]),
+  ])];
   const out = node('View', { key: id, testID: `report-${id}`, className: L.option }, [
     node('View', { key: `${id}-title-row`, testID: `report-${id}-title-row`, className: L.optionHead }, [
+      ...badge,
       node('View', { key: `${id}-title-text`, className: L.optionHeadText }, [
-        ...P.text('label', `${id}-label`, L.optionLabel),
+        ...(ni === undefined ? P.text('label', `${id}-label`, L.optionLabel) : []),
         ...P.text('title', `${id}-title`, L.optionTitle, { role: 'header' }),
       ]),
       ...heartButton(s, P, heart),
     ]),
     ...heartNotes(id, heart),
-    node('View', { key: `${id}-picture`, className: L.picture }, [
-      node('View', { key: `${id}-ground`, className: L.ground }),
+    node('View', { key: `${id}-picture`, testID: `report-${id}-picture`, className: L.picture }, [
+      ...(pictured ? [pictureNode(id, `${id}-image`, `report-${id}-image`, L.pictureImage)] : []),
       ...P.text('tag', `${id}-tag`, L.tag),
-      ...P.text('picture.caption', `${id}-caption`, L.caption),
+      ...(pictured ? [node('Text', { key: `${id}-caption`, testID: `report-${id}-caption`, className: L.caption }, [{ derived: `images.${id}.caption` }])] : []),
     ]),
     node('View', { key: `${id}-body`, className: L.optionBody }, [
       ...lotView(s, P),
@@ -439,12 +460,12 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
 /** A See details tree and its bar (task-532: the bar is the host's fixed header of the full-height page). */
 type Detail = { detail: PropsNode; bar: PropsNode | null };
 
-function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null): PropsNode {
+function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null, pictured: Set<string>): PropsNode {
   const P = picker(s);
   let out: PropsNode;
   switch (s.kind) {
     case 'option': {
-      const o = option(s, ui, expanded, sheetMode, heart);
+      const o = option(s, ui, expanded, sheetMode, heart, pictured.has(s.id));
       if (o.detail) details.push({ detail: o.detail, bar: o.detailBar });
       return o.node;
     }
@@ -476,7 +497,7 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
       // task-532 (MF-131; B5 :371-383): the page form, three across in one wrapping list (the sheet keeps the row form, optionsBody).
       out = node('View', { key: s.id, testID: `report-${s.id}`, className: L.summary }, [
         ...P.text('heading', `${s.id}-heading`, L.summaryHeading, { role: 'header' }),
-        node('View', { key: `${s.id}-list`, className: L.glanceList }, summaryItems(s, P, ids, cell, 'page')),
+        node('View', { key: `${s.id}-list`, className: L.glanceList }, summaryItems(s, P, ids, cell, 'page', pictured)),
       ]);
       // task-521 (MF-126): the list heading and Close are placed by the options sheet tree (optionsBody), not on the page.
       P.mark('list.heading');
@@ -536,21 +557,31 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
  *  page form (B5 :371-383) is a tile of the three-across glance: label, title on two lines over a reserved 32, max, then value and unit in one bold block;
  *  the sheet form keeps the row (label, title, then max, value and unit on one line). */
 type Cell = (o: string, role: string, cls: string, extra?: Record<string, unknown>) => PropsNode[];
-function summaryItems(s: PageSection, P: ReturnType<typeof picker>, ids: string[], cell: Cell, form: 'page' | 'sheet', at = s.id): PropsNode[] {
+// task-485 (MF-130; RR-1004, RR-1018; the card's RR-1017 note; B5 :294-295, :375): every option item carries a tile: on the page a full-width 56 px tile
+// above the label (BUILD_STAGE_LAYOUT.cellThumb, the loading cover's own class, by reference), in the options sheet a 72 x 52 tile at the row's left. A
+// tile holds the option's picture when the server sent one; with none it is the tile's empty background, with no words.
+const thumb = (o: string, at: string, cls: string, pictured: Set<string>): PropsNode =>
+  node('View', { key: `${at}-${o}-thumb`, testID: `report-${at}-${o}-thumb`, className: cls }, pictured.has(o) ? [pictureNode(o, `${at}-${o}-thumb-image`, `report-${at}-${o}-thumb-image`, L.thumbImage)] : []);
+function summaryItems(s: PageSection, P: ReturnType<typeof picker>, ids: string[], cell: Cell, form: 'page' | 'sheet', pictured: Set<string>, at = s.id): PropsNode[] {
   if (form === 'page') return ids.map((o) => node('View', { key: `${at}-${o}`, testID: `report-${at}-${o}`, className: L.glanceItem }, [
+    thumb(o, at, BUILD_STAGE_LAYOUT.cellThumb, pictured),
     ...cell(o, 'item.label', L.glanceLabel), ...cell(o, 'item.title', L.glanceTitle, { numberOfLines: GLANCE.titleLines }), ...cell(o, 'item.max', L.glanceMax),
     node('View', { key: `${at}-${o}-size`, className: L.glanceValueRow }, [...cell(o, 'item.value', L.glanceValue), ...cell(o, 'item.unit', L.glanceValue)]),
   ]));
-  return ids.map((o) => node('View', { key: `${at}-${o}`, testID: `report-${at}-${o}`, className: L.summaryItem }, [
-    ...cell(o, 'item.label', L.summaryLabel), ...cell(o, 'item.title', L.summaryTitle),
-    node('View', { key: `${at}-${o}-size`, className: L.summarySize }, [...cell(o, 'item.max', L.summaryMax), ...cell(o, 'item.value', L.summaryValue), ...cell(o, 'item.unit', L.summaryMax)]),
+  // the sheet row (prior class kept as text: summaryItem, the texts directly in the item): the tile, then the texts beside it
+  return ids.map((o) => node('View', { key: `${at}-${o}`, testID: `report-${at}-${o}`, className: L.sheetRow }, [
+    thumb(o, at, L.sheetThumb, pictured),
+    node('View', { key: `${at}-${o}-text`, className: L.sheetText }, [
+      ...cell(o, 'item.label', L.summaryLabel), ...cell(o, 'item.title', L.summaryTitle),
+      node('View', { key: `${at}-${o}-size`, className: L.summarySize }, [...cell(o, 'item.max', L.summaryMax), ...cell(o, 'item.value', L.summaryValue), ...cell(o, 'item.unit', L.summaryMax)]),
+    ]),
   ]));
 }
 
 /** task-521 (MF-126; RR-0867 item 3, RR-0794: draft v3 B-current.html:2079-2085): the phone options sheet body, from the summary's own parts: the list heading
  *  ("8 Possibilities"), the drawn option items in the summary's item form (text rows, no jump: Question 2, ruled) and Close. None when the summary holds no
  *  list heading. Its other parts (the heading and the box parts) are placed by the page tree or are web only. */
-function optionsBody(s: PageSection): PropsNode | null {
+function optionsBody(s: PageSection, pictured: Set<string>): PropsNode | null {
   const P = picker(s);
   if (!P.has('list.heading')) return null;
   const ids = [...new Set(s.parts.flatMap((p) => (p.option === undefined ? [] : [p.option])))];
@@ -561,7 +592,7 @@ function optionsBody(s: PageSection): PropsNode | null {
   };
   return node('View', { key: 'options', testID: 'report-options-body', className: L.sheet }, [
     ...P.text('list.heading', 'options-heading', L.sheetTitle, { role: 'header' }),
-    node('View', { key: 'options-list', className: L.summary }, summaryItems(s, P, ids, cell, 'sheet', 'options')),
+    node('View', { key: 'options-list', className: L.summary }, summaryItems(s, P, ids, cell, 'sheet', pictured, 'options')),
     node('Button', { key: 'options-close', testID: 'report-options-close', className: L.cancel, accessibilityRole: 'button', onPress: { action: 'close_options' } },
       P.text('close', 'options-close-label', L.cancelText)),
   ]);
@@ -621,6 +652,8 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
   const expanded = view.layout.details === EXPANDED;
   const sheetMode = view.layout.details_view === 'sheet' && !expanded;
   const details: Detail[] = [];
+  // task-485 (MF-130): the options the server sent a picture for (the host has already dropped an expired or failed one)
+  const pictured = new Set(Object.keys(view.images ?? {}));
   const sheets = view.sections.filter((s) => s.kind === 'sheet');
   if (sheets.length > 1) throw new Error('ReportBinding: more than one sheet section');
   // task-484 round 1 fix (grounder G7-2, dated 2026-12-01; plan fold 10 and Question 10 "one content line"): a failed Tracked Lots read draws the
@@ -629,7 +662,7 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
   const heartOf = (s: PageSection): HeartState | null => (heart !== null && heart.unloaded && s.id !== firstOption ? null : heart);
   // task-532 (MF-131; B5 :366-383, :1088): the title, address and summary sections are drawn inside one cover card at the head of the column, under the
   // wordmark (the screen content build.wordmark, BLD in the wordmark amber through accentTail); the other sections follow in table order.
-  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s)) }));
+  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s), pictured) }));
   const inCover = drawn.filter((d) => COVER_KINDS.includes(d.kind)).map((d) => d.n);
   const cover = inCover.length === 0 ? [] : [node('View', { key: 'cover', testID: 'report-cover', className: L.cover }, [
     node('Text', { key: 'cover-wordmark', className: L.coverWordmark, accentTail: L.coverWordmarkTail, 'aria-hidden': true }, [{ content: 'build.wordmark' }]),
@@ -640,7 +673,7 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
   ]);
   // task-521 (MF-126): the options sheet body, from the summary (none with no summary: no drawn option).
   const summary = view.sections.find((s) => s.kind === 'summary');
-  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0]?.detail ?? null, detailBar: details[0]?.bar ?? null, options: summary ? optionsBody(summary) : null };
+  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0]?.detail ?? null, detailBar: details[0]?.bar ?? null, options: summary ? optionsBody(summary, pictured) : null };
 }
 
 /** A lifecycle state (no page view): the approved text, never a blank or the dash; loading adds a spinner. No new copy (D-6).
