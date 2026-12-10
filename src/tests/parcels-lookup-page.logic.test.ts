@@ -255,3 +255,4 @@ describe('task-485 the main pictures ride the page', () => {
     expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: { ...IMG, desktop: { ...IMG.desktop, path: 'x' } } } }).success).toBe(false);
   });
 });
+// task-485 C3 part A red proof redone 2026-12-10 (departure ruling 8, grounder Sonnet-Depart-G485): run against signature-only stubs; docs/reports/red-evidence/MF-130/c3a-red.txt.

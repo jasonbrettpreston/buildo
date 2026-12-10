@@ -1,3 +1,74 @@
+task-485 C3 part A red proof, REDONE 2026-12-10 (lane mcreport485 session 3; departure ruling 8 of grounder Sonnet-Depart-G485, method accepted with conditions 1-6 in mcreport485-GROUNDER-DEPARTURES-3.txt). A test-run red: the pre-commit related run executed the four test files against signature-only stubs and refused the commit at the assertions.
+
+Order of events:
+1. HEAD was f7d97c348 (C4 part A, the real code committed).
+2. The real src/lib/report-projection/pictures.ts (sha256 ec726b580a2e...) and src/lib/supabase/report-media-signer.ts (sha256 6dafa9bedbe0...) were copied to the lane folder ~/Buildo-scratch/lanes-20261210/mcreport485/c3a-real/.
+3. Both were overwritten in the working tree with signature-only stubs (never staged): the same exports and types; pictures.ts: STOREY_SETS frozen [], clampStoreys returns null, pictureFactsOf returns {}, mainKeyOf returns null, readOptionPictures returns {}, REPORT_SIGNER throws "not built"; PICTURES_SQL keeps the real SQL text (a first attempt with an empty string was refused by the SQL ledger gate before any test ran, not counted as red); report-media-signer.ts: signReportPaths throws "not built". npm run typecheck passed with the stubs.
+4. Staged alone (git diff --cached --stat): the four test files (one comment line each pointing here; the TS7006 defect at report-pictures.logic.test.ts:89 was already fixed at f7d97c348, k: string) and the card. Commit attempt started 2026-12-10T21:31:44Z, ended 2026-12-10T21:32:42Z: refused, hook exit 1, nothing landed (HEAD stayed f7d97c348).
+5. The real files were copied back with cp from the lane folder; git diff HEAD on the two paths is empty and the sha256 of each equals git show HEAD:<path> (ec726b580a2e..., 6dafa9bedbe0...).
+
+Survive-the-fix lock (08_agents.md 11.3 wording), not red: src/tests/parcels-lookup-page.logic.test.ts stayed green (26 tests) on the stubs: its picture block reads lookup-flow.ts's wiring with the picture read mocked, and the stubs leave lookup-flow.ts real.
+
+Failing lines from the related run (the refusal):
+FAIL  src/tests/report-pictures.logic.test.ts > the facts: o1 and o2 read the storeys their side line states; the page gates hold > o1 storeys is storeys_fit_pitched, o2 is storeys_fit; o3 to o8 state none (null)
+  AssertionError: expected undefined to be 2 // Object.is equality
+FAIL  src/tests/report-pictures.logic.test.ts > the facts: o1 and o2 read the storeys their side line states; the page gates hold > a row not computed, or an option not shown, gives no storeys fact
+  AssertionError: expected undefined to be null
+FAIL  src/tests/report-pictures.logic.test.ts > the facts: o1 and o2 read the storeys their side line states; the page gates hold > a non-whole or non-finite storeys value gives null (the page prints nothing for it)
+  AssertionError: expected undefined to be null
+FAIL  src/tests/report-pictures.logic.test.ts > the facts: o1 and o2 read the storeys their side line states; the page gates hold > corner true, false and null, as read
+  AssertionError: expected undefined to be true // Object.is equality
+FAIL  src/tests/report-pictures.logic.test.ts > the facts: o1 and o2 read the storeys their side line states; the page gates hold > pictureFactsOf is pure over its inputs and gives every option section a fact set
+  AssertionError: expected {} to deeply equal { o1: { corner: true, …(4) }, …(1) }
+FAIL  src/tests/report-pictures.logic.test.ts > the nearest declared set (RR-1047 item 2, RR-1071 item 1) > the declared sets are 2, 3 and 4 storeys (report-images.json storey_sets)
+  AssertionError: expected [] to deeply equal [ 2, 3, 4 ]
+FAIL  src/tests/report-pictures.logic.test.ts > the nearest declared set (RR-1047 item 2, RR-1071 item 1) > 1 takes 2, 5 or more takes 4, 2 to 4 unchanged, null stays null
+  AssertionError: expected [ null, null, null, null, null, null ] to deeply equal [ 2, 2, 3, 4, 4, 4 ]
+FAIL  src/tests/report-pictures.logic.test.ts > the picture place each option reads > o1 and o2 their fixed keys; o3, o4 and o8 the house type plus the roof fact; a null roof reads no key
+  AssertionError: expected null to be 'o1/detached_house/pitched' // Object.is equality
+FAIL  src/tests/report-pictures.logic.test.ts > the picture place each option reads > o5 and o6 read no key until task-135 binds the suite storeys; o7 reads its fixed key
+  AssertionError: expected null to be 'o7/renovation_addition/back' // Object.is equality
+FAIL  src/tests/report-pictures.logic.test.ts > readOptionPictures: the choice > a 4-storey interior lot gets the phone picture and the desktop picture of the 4-storey set
+  AssertionError: expected undefined to be '00000000-0000-4000-8000-000000000001' // Object.is equality
+FAIL  src/tests/report-pictures.logic.test.ts > readOptionPictures: the choice > nearest set: 1 storey gets the 2-storey set, 5 or more the 4-storey set; 2, 3 and 4 match exactly
+  AssertionError: expected undefined to be '00000000-0000-4000-8000-000000000005' // Object.is equality
+FAIL  src/tests/report-pictures.logic.test.ts > readOptionPictures: the choice > the default is served when no set matches, and an option stating none gets only a set naming none
+  AssertionError: expected undefined to be '00000000-0000-4000-8000-000000000008' // Object.is equality
+FAIL  src/tests/report-pictures.logic.test.ts > readOptionPictures: the choice > an unknown corner matches no corner set
+  AssertionError: expected undefined to be '00000000-0000-4000-8000-000000000010' // Object.is equality
+FAIL  src/tests/report-pictures.logic.test.ts > readOptionPictures: the choice > phone and desktop are chosen separately: a missing desktop stays empty and the phone picture is never offered as the desktop one
+  AssertionError: expected undefined to be '00000000-0000-4000-8000-000000000011' // Object.is equality
+FAIL  src/tests/report-pictures.logic.test.ts > readOptionPictures: the choice > o3 never receives an o8 row; a null roof reads no key; pitched reads only the pitched key
+  AssertionError: expected undefined to be '00000000-0000-4000-8000-000000000015' // Object.is equality
+FAIL  src/tests/report-pictures.logic.test.ts > readOptionPictures: the choice > the rows of two options sharing one rule are each served
+  AssertionError: expected [ undefined, undefined ] to deeply equal [ …(2) ]
+FAIL  src/tests/report-pictures.logic.test.ts > readOptionPictures: the read, the links and the failures > one SQL over kind report_image and role main, the keys the options name, ordered by key and position
+  AssertionError: expected [] to have a length of 1 but got +0
+FAIL  src/tests/report-pictures.logic.test.ts > readOptionPictures: the read, the links and the failures > signs in one batch with the TTL and timeout of the media limits; expires_at is now plus the TTL
+  AssertionError: expected [] to deeply equal [ { paths: [ …(3) ], ttl: 600, …(1) } ]
+FAIL  src/tests/report-pictures.logic.test.ts > readOptionPictures: the read, the links and the failures > an ImageSelectError on one option is logged and that option is empty; the others are served
+  AssertionError: expected undefined to be '00000000-0000-4000-8000-000000000024' // Object.is equality
+FAIL  src/tests/report-pictures.logic.test.ts > readOptionPictures: the read, the links and the failures > a database error, a signing error and the deadline each give {} and are logged with no URL
+  AssertionError: expected 0 to be greater than or equal to 3
+FAIL  src/tests/report-pictures.property.test.ts > the nearest declared set > any whole fact lands inside [lowest, highest]; an in-range fact is unchanged
+  Error: Property failed after 1 tests
+FAIL  src/tests/supabase-report-media-signer.security.test.ts > the signer file > only src/lib/report-projection/pictures.ts imports it
+  AssertionError: expected [] to deeply equal [ Array(1) ]
+FAIL  src/tests/supabase-report-media-signer.security.test.ts > signReportPaths > signs only report_image/<uuid>.png|.jpg|.webp; any other path is skipped (null) and the rest are signed in one call
+  Error: not built
+FAIL  src/tests/supabase-report-media-signer.security.test.ts > signReportPaths > an empty or all-refused list signs nothing
+  Error: not built
+✓ src/tests/system-map.infra.test.ts (13 tests) 452ms
+Test Files  1 passed (1)
+Tests  13 passed (13)
+❯ src/tests/supabase-report-media-signer.security.test.ts (6 tests | 3 failed) 46ms
+❯ src/tests/report-pictures.property.test.ts (2 tests | 1 failed) 14ms
+❯ src/tests/report-pictures.logic.test.ts (26 tests | 20 failed) 23ms
+✓ src/tests/parcels-lookup-page.logic.test.ts (26 tests) 141ms
+Test Files  3 failed | 1 passed (4)
+Tests  24 failed | 36 passed (60)
+
+SUPERSEDED AND INVALID (kept as the earlier record only): the first C3 part A red, made in session 2, was refused at the typecheck step (missing modules, TS2307/TS2353/TS7006), so no test ran and no assertion was reached. Its lines:
 task-485 C3 part A red (lane mcreport485, 2026-12-10): the four test files staged alone with the card; the pre-commit refused the commit at its typecheck step (the modules the tests name do not exist yet; LotOutcome has no picture_facts). Failing lines from the hook output:
 src/tests/parcels-lookup-page.logic.test.ts(230,93): error TS2353: Object literal may only specify known properties, and 'picture_facts' does not exist in type 'LotOutcome'.
 src/tests/parcels-lookup-page.logic.test.ts(242,93): error TS2353: Object literal may only specify known properties, and 'picture_facts' does not exist in type 'LotOutcome'.

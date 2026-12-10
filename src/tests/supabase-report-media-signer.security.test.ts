@@ -77,3 +77,4 @@ describe('signReportPaths', () => {
     expect(createSignedUrls).not.toHaveBeenCalled();
   });
 });
+// task-485 C3 part A red proof redone 2026-12-10 (departure ruling 8, grounder Sonnet-Depart-G485): run against signature-only stubs; docs/reports/red-evidence/MF-130/c3a-red.txt.
