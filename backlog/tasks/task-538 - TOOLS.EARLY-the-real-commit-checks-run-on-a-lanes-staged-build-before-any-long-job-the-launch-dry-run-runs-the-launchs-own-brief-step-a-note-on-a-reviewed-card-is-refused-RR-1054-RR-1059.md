@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools538'
 created_date: '2026-12-10T02:08:00Z'
-updated_date: '2026-12-10T20:51:00Z'
+updated_date: '2026-12-10T21:11:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -684,4 +684,8 @@ regression#7 MED folded Flags are read as ar
 2026-12-10 lane mctools538 commit 3 (T6) landed at 0e846c05d through the real hooks (red: red-3.out, PB-1 to PB-5 failed, and red-3b.out for PB-6; green: 429 passed in the related run). Commit 4 (T3, migration form only): check-lane-close.mjs --review-diff refuses a covered range that adds or changes migrations/<f> when no REHEARSAL.pass under ~/Buildo-scratch/dbjobs on the test stack (port 55322) names that file with the sha256 of its HEAD blob, in the singular or plural form; fail closed when dbjobs cannot be read; Spec 137 7.2 note. Tests RD-M1 to RD-M8 and the pure migrationRehearsalErrors case; red evidence red-4.out.
 
 2026-12-10 lane mctools538 commit 4: the first green attempt was refused by the related run on RD-M1 only, a fixture defect of the new test (an empty pass set made no dbjobs folder, so the fail-closed refusal answered instead; green-4.out kept as green-4-refused.out); the fixture now makes the folder.
+
+2026-12-10 lane mctools538 commit 4 (T3) landed at b274cf860 through the real hooks (red: red-4.out, 6 cases failed, RD-M2, RD-M5 and RD-M7 passed both ways as guards; green: 438 passed). Commit 5 (T5, tool half only): backlog-next --lanes keeps its label lines first and then prints each waiting card's plan gate line, each live lane, each RUNNING card with no live lane, the push line and the SUITE.lock and test-stack dblock holders; it refuses nothing. NX1, NX3 and NX5 compare the first line, NX2 the first line plus the waiting line; tests NX6 to NX9 with HOME a temp folder; red evidence red-5.out.
+
+2026-12-10 lane mctools538 commit 5: the first green attempt was refused by the related run on NX6 only, a test defect (the worktree path the test expected was not the real path that git worktree list prints on macOS; green-5-refused.out); the test now compares the real path.
 <!-- SECTION:NOTES:END -->

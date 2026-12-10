@@ -1699,7 +1699,8 @@ describe('task-498 C5: planGateAt, the launch bytes and next card ready', () => 
     git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'label');
     const r = run('node', [path.join(ROOT, 'scripts/analysis/backlog-next.mjs'), '--root', f.board, '--lanes'], { env: ID });
     expect(r.status, r.stdout + r.stderr).toBe(0);
-    expect(r.stdout.trim()).toMatch(new RegExp(`^LANE-X: no running card; next ${f.task}: plan reviewed \\(Plan sha256:[0-9a-f]{12}\\)$`));
+    expect(r.stdout.trim().split('\n')[0]).toMatch(new RegExp(`^LANE-X: no running card; next ${f.task}: plan reviewed \\(Plan sha256:[0-9a-f]{12}\\)$`)); // task-538 T5: the label line stays first; the added lines follow
+    expect(r.stdout).toMatch(new RegExp(`^waiting ${f.task} \\(\\S+\\): plan reviewed \\(Plan sha256:[0-9a-f]{12}\\)$`, 'm'));
     expect(lane(f, ['--dry-run']).status).toBe(0); // the launch gate agrees
   });
   it('LG1: the launch dry run prints the exact "plan gate ok" line; a refusal is stderr lines "backlog-lane: refused: plan gate: ..." and exit 3', async () => {

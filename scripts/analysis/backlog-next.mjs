@@ -9,6 +9,8 @@
 // --lanes (task-498 C5, RR-0754 "can we add something to Task 498 to help with this"): one line per LANE-* label: the running card and its stage (liveLanes of backlog-fold.mjs) and whether the
 // next card of the label (its LATER or WAITS card with the lowest ordinal) has a plan that passes the launch gate (planGateAt, with the lane of its GROUNDER-PLAN.md Lane header), read at call time
 // from the card files, the live worktrees and the plan evidence at HEAD. The default output is built first and is unchanged; --lanes prints only the lane lines.
+// task-538 T5 (RR-1054, RR-1059; PLAN-538-v2 section 5): after the label lines --lanes also prints each waiting card's plan gate state (waitingCards, planGateAt), each live lane, each RUNNING
+// card with no live lane, the push line (pushState) and the holders of ~/Buildo-scratch/SUITE.lock and ~/Buildo-scratch/dblock-teststack/HELD, read at call time. It refuses nothing; nothing in the repo parses these lines.
 // Rules: Spec 137 section 4 rule 7 (137_mcqueue.md:98) and rule 12 (:115); RR-0205, RR-0212.
 import path from 'node:path';
 import { args, asList, descriptionOf, planLabels, readItems, REPO, today } from './backlog-lib.mjs';
@@ -55,7 +57,7 @@ if (a.lanes === true) process.stdout.write(`${(await laneLines()).join('\n')}\n`
 else process.stdout.write(`${out.join('\n')}\n`);
 
 async function laneLines() {
-  const { liveLanes } = await import('./backlog-fold.mjs');
+  const { liveLanes, waitingCards, pushState } = await import('./backlog-fold.mjs');
   const { planGateAt } = await import('../hooks/check-lane-close.mjs');
   const { spawnSync } = await import('node:child_process');
   const cards = items.filter((t) => !t.draft);
@@ -64,7 +66,7 @@ async function laneLines() {
   const ord = (t) => (Number.isFinite(Number(t.fm.ordinal)) ? Number(t.fm.ordinal) : Infinity);
   const { gitFreeEnv } = await import('./rule-lists.mjs');
   const headOf = (p) => { const r = spawnSync('git', ['show', `HEAD:${p}`], { cwd: root, encoding: 'utf8', env: gitFreeEnv() }); return r.status === 0 ? r.stdout : null; }; // round 1 fix p1#4: a hook-set GIT_DIR cannot point it elsewhere
-  return labels.map((label) => {
+  const labelLines = labels.map((label) => {
     const running = live.lanes.filter((l) => l.label === label);
     const head = running.length ? running.map((l) => `${l.task} ${l.stage}`).join(', ') : 'no running card';
     const next = cards.filter((t) => asList(t.fm.labels).map(String).includes(label) && ['LATER', 'WAITS'].includes(status(t))).sort((x, y) => ord(x) - ord(y) || byNum(x, y))[0];
@@ -76,4 +78,43 @@ async function laneLines() {
       ? `${label}: ${head}; next ${next.id}: plan reviewed (${gate.line.replace(/^Plan: \S+ /, 'Plan ')})`
       : `${label}: ${head}; next ${next.id}: NO reviewed plan; start its plan review now (RR-0754)`;
   });
+  return [...labelLines, ...(await statusLines({ live, planGateAt, cards, waitingCards, pushState }))];
+}
+
+/** task-538 T5: the waiting plans, the live lanes, the RUNNING cards with no live lane, the push line and the lock holders, each read at call time; a read error is printed, never thrown. */
+async function statusLines({ live, planGateAt, cards, waitingCards, pushState }) {
+  const fs = (await import('node:fs')).default;
+  const os = (await import('node:os')).default;
+  const one = (e) => String((e && e.message) || e).trim().split('\n')[0];
+  const out = [];
+  let waiting = [];
+  try { waiting = waitingCards(root); } catch (e) { out.push(`waiting: unread: ${one(e)}`); }
+  for (const w of waiting) {
+    if (w.error) { out.push(`waiting ${w.id}: unread: ${w.error}`); continue; }
+    try {
+      const gate = planGateAt({ board: root, taskId: w.id, lane: w.lane });
+      out.push(gate.errors.length === 0 ? `waiting ${w.id} (${w.lane}): plan reviewed (${gate.line.replace(/^Plan: \S+ /, 'Plan ')})` : `waiting ${w.id} (${w.lane}): NO reviewed plan: ${gate.errors[0]}`);
+    } catch (e) { out.push(`waiting ${w.id}: unread: ${one(e)}`); }
+  }
+  for (const l of live.lanes) out.push(`running ${l.task} ${l.lane} ${l.stage} (${l.worktree})`);
+  for (const e of live.errors) out.push(`running ${e.lane}: unread: ${e.error}`);
+  const laneOfCard = (t) => asList(t.fm.assignee).map(String).map((x) => /^@lane-(.+)$/.exec(x)?.[1]).find(Boolean);
+  const seen = new Set(live.lanes.map((l) => l.task)); const erred = new Set(live.errors.map((e) => e.lane));
+  for (const t of cards.filter((c) => status(c) === 'RUNNING' && !seen.has(c.id) && !erred.has(laneOfCard(c))).sort(byNum)) out.push(`running ${t.id}: RUNNING with no live lane (no worktree on its branch, or its tip is already in the board)`);
+  let push; try { push = pushState(root); } catch (e) { push = `unread: ${one(e)}`; }
+  out.push(`push: ${push}`);
+  const scratch = path.join(process.env.HOME || os.homedir(), 'Buildo-scratch');
+  // a lock is a file (the push station) or a directory of owner files (a database job): its text, or each owner file's name and first line
+  const holder = (p) => {
+    let st; try { st = fs.statSync(p); } catch { return null; }
+    try {
+      if (st.isDirectory()) { const names = fs.readdirSync(p).sort(); return names.length ? names.map((n) => { let t = ''; try { t = fs.readFileSync(path.join(p, n), 'utf8').trim().split('\n')[0]; } catch { t = '(unreadable)'; } return `${n}: ${t}`; }).join('; ') : '(an empty directory)'; }
+      return fs.readFileSync(p, 'utf8').trim().split('\n')[0] || '(an empty file)';
+    } catch (e) { return `unread: ${one(e)}`; }
+  };
+  const sl = holder(path.join(scratch, 'SUITE.lock'));
+  out.push(sl === null ? 'SUITE.lock: free' : `SUITE.lock: held: ${sl}`);
+  const db = holder(path.join(scratch, 'dblock-teststack/HELD'));
+  out.push(db === null ? 'test-stack dblock: free' : `test-stack dblock: held: ${db}`);
+  return out;
 }
