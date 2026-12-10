@@ -1,0 +1,913 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:0d4e9c9d01283899892c4e41b83b2f0431a4758f6274400bc7db92df234d6d23 part 1 of 1 chunk 1 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/logic-variables-registry.md","docs/reference/maxbld-report-field-inventory.json","docs/reference/maxbld-report-field-inventory.md","docs/reports/2026-08-25-pilot1-assert-schema-assessment.md","docs/reports/2026-08-25-pilot2-load-ravines-assessment.md","docs/reports/2026-08-27-pilot3-link-massing-assessment.md","docs/reports/2026-08-28-pilot4-link-wsib-assessment.md","docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md","docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md","docs/reports/2026-08-30-pilot7-link-parcels-assessment.md","docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md","docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md","docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md","docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md","docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md","docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md","docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md","docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md","docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md","docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md","docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md","docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md","docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md","docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md","docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md","docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md","docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md","docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md","docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md","docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md","docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md","docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md","docs/specs/01-pipeline/124a_step_standard_policy_appendix.md","migrations/344_precommit_budget_registry_remeasured.sql","scripts/seeds/logic_variables.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/logic-variables-registry.md b/docs/reference/logic-variables-registry.md
+index 34e5e696bf0f5e0262c69a9f8338ba53baea2e22..b8a3a3a280ff46c7b23f63f50757e0f7d4cbee27 100644
+--- a/docs/reference/logic-variables-registry.md
++++ b/docs/reference/logic-variables-registry.md
+@@ -1155,7 +1155,7 @@ Total: **1154** logic variables (1136 numeric, 13 JSONB, 5 string).
+ | `stripe_tax_enabled` | numeric | 0 | 0 – 1 | — | seed | group: MaxBLD Plan | MF-47 (RULED 2026-11-14 under the operator acceptance, DECISIONS.md "Ruled 2026-11-14"; plan ~/Buildo-scratch/mcfrontend/MF-47/build-plan.md): 1 = MaxBLD checkout passes automatic_tax, customer_update address auto and billing address collection (Stripe Tax computes GST/HST/PST); 0 = off. Keep 0 until the operator has added the tax registrations in the Stripe dashboard. Inserted by migration 322. CONSUMED by src/lib/stripe/parcel-checkout.ts. |
+ | `suburban_coverage_ratio` | numeric | 0.4 | 0.01 – 1 | — | seed | group: Coverage & Quality | GFA coverage ratio applied to suburban parcels when estimating construction area (Spec 83 §3) |
+ | `tooling_precommit_budget_docs_only_s` | numeric | 25.3 | 25.3 – 25.3 | — | seed | hidden: internal | McDonald's Airtight V3 EXT-1 part c (operator y 2026-10-18; Spec 124 R-EC, R-DJ (2)): the time budget (seconds) for the file-only stages of .husky/pre-commit on a docs-only commit, measured per stage on the Mac mini (23.0 s x 1.10). Fast invariant #52 compares docs/reports/generated/precommit-budget.json against it. Pinned min = max = 25.3 (R-CV form): read file-only by scripts/analysis/gates/variables.mjs gateVariable(), never tunable from admin; a change is a reviewed seed + migration commit. CONSUMED by scripts/analysis/precommit-budget.mjs. |
+-| `tooling_precommit_budget_registry_s` | numeric | 33.2 | 33.2 – 33.2 | — | seed | hidden: internal | McDonald's Airtight V3 EXT-1 part c (operator y 2026-10-18; Spec 124 R-EC, R-DJ (2)): the time budget (seconds) for the file-only stages of .husky/pre-commit on a registry-input commit (step-validate selects the whole registry), measured per stage on the Mac mini (25.0 s x 1.10 on 2026-10-18). Re-pinned from 27.5 to 33.2 on 2026-11-20 (migration 334): the operator first approved 32.1 s (MORNING-DECISIONS.md:1504, item 2); the fresh measurement with the new pre-commit stage was registry_s 33.19 s (docs/reports/generated/precommit-budget.json); the operator then confirmed 33.2 s (MORNING-DECISIONS.md:1526: "yesThe hook budget: 33.2 seconds (recommended)"). Fast invariant #52 compares that file against it. Pinned min = max = 33.2 (R-CV form): read file-only by scripts/analysis/gates/variables.mjs gateVariable(), never tunable from admin; a change is a reviewed seed + migration commit. CONSUMED by scripts/analysis/precommit-budget.mjs. |
++| `tooling_precommit_budget_registry_s` | numeric | 37.5 | 37.5 – 37.5 | — | seed | hidden: internal | McDonald's Airtight V3 EXT-1 part c (operator y 2026-10-18; Spec 124 R-EC, R-DJ (2)): the time budget (seconds) for the file-only stages of .husky/pre-commit on a registry-input commit (step-validate selects the whole registry), measured per stage on the Mac mini (25.0 s x 1.10 on 2026-10-18). Re-pinned from 27.5 to 33.2 on 2026-11-20 (migration 334): the measurement 33.19 s rounded up to 0.1 s, confirmed by the operator (MORNING-DECISIONS.md:1526). Re-pinned from 33.2 to 37.5 on 2026-12-10 (migration 344): the median of seven warm measures by precommit-budget.mjs --measure on 2026-12-10 (five on the task-538 hook, two on the board hook; a cold first run of 54.92 s and a run of 39.04 s at load 8.4 set aside), 34.07 s, x 1.10, rounded up to 0.1 s; operator, RR-1073 "1 yes" and RR-1074 "1 yes 2 yes" (MORNING-DECISIONS.md:5741, :5746); a quiet re-measure may lower it, never raise it without asking him. Fast invariant #52 compares docs/reports/generated/precommit-budget.json against it. Pinned min = max = 37.5 (R-CV form): read file-only by scripts/analysis/gates/variables.mjs gateVariable(), never tunable from admin; a change is a reviewed seed + migration commit. CONSUMED by scripts/analysis/precommit-budget.mjs. |
+ | `tooling_spawn_max_buffer_mb` | numeric | 256 | 256 – 256 | — | seed | hidden: internal | McDonald's Airtight V3 EXT-1 (operator y 2026-10-18; Spec 124 R-EB): the stdout buffer (MiB) a gate allows a spawned git / ast-grep child before it fails. One value for every caller (the largest former literal, so no limit shrinks): formerly 256 (net-new), 32 (score-floor), 64 (owner-spec-diff) and 32 (compute-literals). Pinned min = max = 256 (R-CV form): read file-only by scripts/analysis/gates/variables.mjs gateVariable(), never tunable from admin; a change is a reviewed seed + migration commit. CONSUMED by scripts/analysis/gates/net-new.mjs, score-floor.mjs, owner-spec-diff.mjs, compute-literals.mjs. |
+ | `trust_threshold_pct` | numeric | 0.25 | 0.01 – 1 | — | seed | group: Coverage & Quality | Minimum fraction of permits with parcel-linked cost data before a coverage ratio is trusted (Spec 83 §4) |
+ | `urban_coverage_ratio` | numeric | 0.7 | 0.01 – 1 | — | seed | group: Coverage & Quality | GFA coverage ratio applied to urban parcels when estimating construction area (Spec 83 §3) |
+diff --git a/docs/reference/maxbld-report-field-inventory.json b/docs/reference/maxbld-report-field-inventory.json
+index 517942182e01caf7e692330e3cbe288208792eb2..4a06156588ee3346e85f4339d1a6c2606c08ca38 100644
+--- a/docs/reference/maxbld-report-field-inventory.json
++++ b/docs/reference/maxbld-report-field-inventory.json
+@@ -186,7 +186,7 @@
+     },
+     {
+       "path": "scripts/seeds/logic_variables.json",
+-      "sha256": "724a5dd11cb6e7da"
++      "sha256": "aa21a0796f74121a"
+     },
+     {
+       "path": "scripts/surfaces/_schema/report-fields.decl.json",
+diff --git a/docs/reference/maxbld-report-field-inventory.md b/docs/reference/maxbld-report-field-inventory.md
+index 0be05c3bebb7bf8e7a65867af5975ee83ac22cff..0f77c09f52c9214e7b6edacf84084ccaed6f7f37 100644
+--- a/docs/reference/maxbld-report-field-inventory.md
++++ b/docs/reference/maxbld-report-field-inventory.md
+@@ -105,6 +105,6 @@ none
+ - `scripts/lib/zoning-precedence.js` sha256 `e16e85624e597d70`
+ - `scripts/seeds/bylaw/vocab.json` sha256 `b4ec1e907197f848`
+ - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
+-- `scripts/seeds/logic_variables.json` sha256 `724a5dd11cb6e7da`
++- `scripts/seeds/logic_variables.json` sha256 `aa21a0796f74121a`
+ - `scripts/surfaces/_schema/report-fields.decl.json` sha256 `5886ad04955c0fa3`
+ - `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `ba962dc552afd5be`
+diff --git a/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md b/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
+index 21b56b9cbd5f18af3c5cf452d5fb951b26fbdbe6..6a3c1b9429745489d154a53d3ff0b85ab3aaf9bd 100644
+--- a/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
++++ b/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
+@@ -474,7 +474,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_schema | PASS | min_migration=41 <= migrations count=325 |
++| 1 | assert_schema | PASS | min_migration=41 <= migrations count=326 |
+ | 2 | assert_schema | PASS | 3 declared, missing from seeds: none |
+ | 3 | assert_schema | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_schema | PASS | SPEC LINK header present=true |
+@@ -507,12 +507,12 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md b/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
+index da6e2bddc8c48ffdb49f6ee0353b39776f2946cb..4d7e2d391463fcc4d3a8bb694ac7c7ba73f2009b 100644
+--- a/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
++++ b/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
+@@ -493,7 +493,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_ravines | PASS | min_migration=167 <= migrations count=325 |
++| 1 | load_ravines | PASS | min_migration=167 <= migrations count=326 |
+ | 2 | load_ravines | PASS | 9 declared, missing from seeds: none |
+ | 3 | load_ravines | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_ravines | PASS | SPEC LINK header present=true |
+@@ -526,12 +526,12 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-08-27-pilot3-link-massing-assessment.md b/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
+index bd2bd069ea6757544b3a51d1f58576d3248b206a..1ab00f06c9f46d3d7c99b7920fc4bcdf31742cd1 100644
+--- a/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
++++ b/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
+@@ -544,7 +544,7 @@ Plan `.cursor/wf2_link_massing_nonzero_close_active_task.md` (operator-approved
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_massing | PASS | min_migration=81 <= migrations count=325 |
++| 1 | link_massing | PASS | min_migration=81 <= migrations count=326 |
+ | 2 | link_massing | PASS | 10 declared, missing from seeds: none |
+ | 3 | link_massing | PASS | retired=1 overlap-with-declared=none |
+ | 7 | link_massing | PASS | SPEC LINK header present=true |
+@@ -577,12 +577,12 @@ Plan `.cursor/wf2_link_massing_nonzero_close_active_task.md` (operator-approved
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md b/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
+index 35ca025c5540229a2b4a9068cd57d2b449b7453d..2dd72ee67f91697bc80dd1f370fd50bad2a570ea 100644
+--- a/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
++++ b/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
+@@ -748,7 +748,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_wsib | PASS | min_migration=240 <= migrations count=325 |
++| 1 | link_wsib | PASS | min_migration=240 <= migrations count=326 |
+ | 2 | link_wsib | PASS | 10 declared, missing from seeds: none |
+ | 3 | link_wsib | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_wsib | PASS | SPEC LINK header present=true |
+@@ -781,12 +781,12 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md b/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
+index 9840ea4521872a329432f4373b788df991c86538..cd77a67c1b540ea10711895e31f92f938c035c92 100644
+--- a/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
++++ b/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
+@@ -746,7 +746,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcel_addresses | PASS | min_migration=159 <= migrations count=325 |
++| 1 | link_parcel_addresses | PASS | min_migration=159 <= migrations count=326 |
+ | 2 | link_parcel_addresses | PASS | 7 declared, missing from seeds: none |
+ | 3 | link_parcel_addresses | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcel_addresses | PASS | SPEC LINK header present=true |
+@@ -779,12 +779,12 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md b/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
+index 371e9f84410b6d5de5f7e1f98b8e43c190062979..38c19e5a2b6c617bfc82d25452aa7cbb1fba4f86 100644
+--- a/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
++++ b/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
+@@ -1394,7 +1394,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | compute_centroids | PASS | min_migration=16 <= migrations count=325 |
++| 1 | compute_centroids | PASS | min_migration=16 <= migrations count=326 |
+ | 2 | compute_centroids | PASS | 3 declared, missing from seeds: none |
+ | 3 | compute_centroids | PASS | retired=0 overlap-with-declared=none |
+ | 7 | compute_centroids | PASS | SPEC LINK header present=true |
+@@ -1427,12 +1427,12 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md b/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
+index bb1126c2b36c9773baeb3e18cc304ac1505da000..0d9673b88ee908a5a0b5a32a700fdef5d9b675a3 100644
+--- a/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
++++ b/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
+@@ -2333,7 +2333,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcels | PASS | min_migration=12 <= migrations count=325 |
++| 1 | link_parcels | PASS | min_migration=12 <= migrations count=326 |
+ | 2 | link_parcels | PASS | 8 declared, missing from seeds: none |
+ | 3 | link_parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcels | PASS | SPEC LINK header present=true |
+@@ -2366,12 +2366,12 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md b/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
+index 3d0a4bce0dd95c7aaae8a2689a8ed999d1b7168f..3bbe0cae9f0b40cc57db2e1c6a6bf816407c1575 100644
+--- a/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
++++ b/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
+@@ -788,7 +788,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | refresh_snapshot | PASS | min_migration=15 <= migrations count=325 |
++| 1 | refresh_snapshot | PASS | min_migration=15 <= migrations count=326 |
+ | 2 | refresh_snapshot | PASS | 10 declared, missing from seeds: none |
+ | 3 | refresh_snapshot | PASS | retired=0 overlap-with-declared=none |
+ | 7 | refresh_snapshot | PASS | SPEC LINK header present=true |
+@@ -821,12 +821,12 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md b/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
+index 799ccd7715593430f18e105509feabadc9ca8236..e3f31ef7352be5ddbd3b96fc6eae2620fefd7304 100644
+--- a/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
++++ b/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
+@@ -1001,7 +1001,7 @@ Captures C1–C4 ran 2026-10-07/08 (C4 = the heal `--full`, pipeline runs 2365 +
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_parcels | PASS | min_migration=254 <= migrations count=325 |
++| 1 | enrich_parcels | PASS | min_migration=254 <= migrations count=326 |
+ | 2 | enrich_parcels | PASS | 52 declared, missing from seeds: none |
+ | 3 | enrich_parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_parcels | PASS | SPEC LINK header present=true |
+@@ -1034,12 +1034,12 @@ Captures C1–C4 ran 2026-10-07/08 (C4 = the heal `--full`, pipeline runs 2365 +
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md b/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
+index 7dc02687792bb644b79a495562f098c0d2eea6c6..3e2e9a0cf656afb72ead6eb00a4dff6143b5b85e 100644
+--- a/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
++++ b/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
+@@ -836,7 +836,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_global_coverage | PASS | min_migration=241 <= migrations count=325 |
++| 1 | assert_global_coverage | PASS | min_migration=241 <= migrations count=326 |
+ | 2 | assert_global_coverage | PASS | 25 declared, missing from seeds: none |
+ | 3 | assert_global_coverage | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_global_coverage | PASS | SPEC LINK header present=true |
+@@ -869,12 +869,12 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md b/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
+index fccb83d358fe2033e1678422533a19122704ebaf..a3ec91c7fcec3d389f2ed12ec651b5d98f4c7bf4 100644
+--- a/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
++++ b/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
+@@ -758,7 +758,7 @@ The 5 cases are preserved with the SAME claims, re-expressed against the new mec
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_data_bounds | PASS | min_migration=244 <= migrations count=325 |
++| 1 | assert_data_bounds | PASS | min_migration=244 <= migrations count=326 |
+ | 2 | assert_data_bounds | PASS | 33 declared, missing from seeds: none |
+ | 3 | assert_data_bounds | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_data_bounds | PASS | SPEC LINK header present=true |
+@@ -791,12 +791,12 @@ The 5 cases are preserved with the SAME claims, re-expressed against the new mec
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md b/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
+index 87bbb8f2343e5e4d1e6a9e52a50bdeb05fa204b2..849b9db434dcc7b22e20c68d1a66b6789f6807ec 100644
+--- a/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
++++ b/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
+@@ -341,7 +341,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_engine_health | PASS | min_migration=48 <= migrations count=325 |
++| 1 | assert_engine_health | PASS | min_migration=48 <= migrations count=326 |
+ | 2 | assert_engine_health | PASS | 8 declared, missing from seeds: none |
+ | 3 | assert_engine_health | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_engine_health | PASS | SPEC LINK header present=true |
+@@ -374,12 +374,12 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md b/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
+index 41952288eda09fa4cbb8c1d59a3e899bbcfa2b86..9e6862477e8f3e93368ec139ae519708a6c54c80 100644
+--- a/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
++++ b/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
+@@ -492,7 +492,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_neighbourhoods | PASS | min_migration=106 <= migrations count=325 |
++| 1 | link_neighbourhoods | PASS | min_migration=106 <= migrations count=326 |
+ | 2 | link_neighbourhoods | PASS | 5 declared, missing from seeds: none |
+ | 3 | link_neighbourhoods | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_neighbourhoods | PASS | SPEC LINK header present=true |
+@@ -525,12 +525,12 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md b/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
+index 8563e3be4d8a3c0a57c7faa1394d40fb12885a8f..65fd1311d76f93231299b0d9d43b5667cc6271b3 100644
+--- a/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
++++ b/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
+@@ -800,7 +800,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | geocode_permits | PASS | min_migration=18 <= migrations count=325 |
++| 1 | geocode_permits | PASS | min_migration=18 <= migrations count=326 |
+ | 2 | geocode_permits | PASS | 3 declared, missing from seeds: none |
+ | 3 | geocode_permits | PASS | retired=0 overlap-with-declared=none |
+ | 7 | geocode_permits | PASS | SPEC LINK header present=true |
+@@ -833,12 +833,12 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md b/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
+index d573f4bcd76315e93441a3be2a9d426e0e56875e..70c59cfab7f6102f9213897dfba96f7fcd3f77f7 100644
+--- a/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
++++ b/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
+@@ -190,7 +190,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_parcel_sanity | PASS | min_migration=244 <= migrations count=325 |
++| 1 | assert_parcel_sanity | PASS | min_migration=244 <= migrations count=326 |
+ | 2 | assert_parcel_sanity | PASS | 38 declared, missing from seeds: none |
+ | 3 | assert_parcel_sanity | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_parcel_sanity | PASS | SPEC LINK header present=true |
+@@ -223,12 +223,12 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md b/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
+index 09a12b1f5d37ea8bf049a06290b367b36bff75f3..72f5caadd04ae58db71cb4331c640005582502c6 100644
+--- a/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
++++ b/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
+@@ -578,7 +578,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_ravines | PASS | min_migration=244 <= migrations count=325 |
++| 1 | enrich_ravines | PASS | min_migration=244 <= migrations count=326 |
+ | 2 | enrich_ravines | PASS | 9 declared, missing from seeds: none |
+ | 3 | enrich_ravines | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_ravines | PASS | SPEC LINK header present=true |
+@@ -611,12 +611,12 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md b/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
+index c96256329f4cee46fe61d6a5169dc21629ae0412..e34916f1e9bc73e2b23aeddc4fd1fcd358fae6ea 100644
+--- a/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
++++ b/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
+@@ -379,7 +379,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_heritage | PASS | min_migration=244 <= migrations count=325 |
++| 1 | enrich_heritage | PASS | min_migration=244 <= migrations count=326 |
+ | 2 | enrich_heritage | PASS | 10 declared, missing from seeds: none |
+ | 3 | enrich_heritage | PASS | retired=1 overlap-with-declared=none |
+ | 7 | enrich_heritage | PASS | SPEC LINK header present=true |
+@@ -412,12 +412,12 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md b/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
+index 96cce218cb72109007babdf5122614d2f4b684b2..2096afa34295695951f97640a2c855b39565c72b 100644
+--- a/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
++++ b/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
+@@ -606,7 +606,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | compute_parcel_cost_estimates | PASS | min_migration=201 <= migrations count=325 |
++| 1 | compute_parcel_cost_estimates | PASS | min_migration=201 <= migrations count=326 |
+ | 2 | compute_parcel_cost_estimates | PASS | 20 declared, missing from seeds: none |
+ | 3 | compute_parcel_cost_estimates | PASS | retired=0 overlap-with-declared=none |
+ | 7 | compute_parcel_cost_estimates | PASS | SPEC LINK header present=true |
+@@ -639,12 +639,12 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md b/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
+index 12b52a9d489ea97ad19a155090675384e4f5c93c..b14dd198554c12bbea3a005d60ff8aa7a350caa9 100644
+--- a/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
++++ b/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
+@@ -718,7 +718,7 @@ this doc pass, golden recapture, the forced-change proof, and landed the commit.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | address_points | PASS | min_migration=18 <= migrations count=325 |
++| 1 | address_points | PASS | min_migration=18 <= migrations count=326 |
+ | 2 | address_points | PASS | 6 declared, missing from seeds: none |
+ | 3 | address_points | PASS | retired=0 overlap-with-declared=none |
+ | 7 | address_points | PASS | SPEC LINK header present=true |
+@@ -751,12 +751,12 @@ this doc pass, golden recapture, the forced-change proof, and landed the commit.
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md b/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
+index 79bb6a5a160052c4bf1481fc1dbfb4e2d8701ff1..550920267c9d1278a2e6e93e4dd1dc09c7a55561 100644
+--- a/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
+@@ -628,7 +628,7 @@ No `table_state`, `invariants`, `verdict`, `records_total`, `records_new`, or `r
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_centreline | PASS | min_migration=175 <= migrations count=325 |
++| 1 | load_centreline | PASS | min_migration=175 <= migrations count=326 |
+ | 2 | load_centreline | PASS | 8 declared, missing from seeds: none |
+ | 3 | load_centreline | PASS | retired=1 overlap-with-declared=none |
+ | 7 | load_centreline | PASS | SPEC LINK header present=true |
+@@ -661,12 +661,12 @@ No `table_state`, `invariants`, `verdict`, `records_total`, `records_new`, or `r
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md b/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
+index 86bc2d7d225d81352214b607e888e128a35a2c77..3a98c3ad21b61b59bdab43caa65193e0b97725e7 100644
+--- a/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
+@@ -736,7 +736,7 @@ seat re-runs **before ②** and **before ③**.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | massing | PASS | min_migration=227 <= migrations count=325 |
++| 1 | massing | PASS | min_migration=227 <= migrations count=326 |
+ | 2 | massing | PASS | 7 declared, missing from seeds: none |
+ | 3 | massing | PASS | retired=0 overlap-with-declared=none |
+ | 7 | massing | PASS | SPEC LINK header present=true |
+@@ -769,12 +769,12 @@ seat re-runs **before ②** and **before ③**.
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md b/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
+index 2146fae4e06434933f48b1ca3bf158d2bf95ce51..3839f0b45ac17852def7c59cb3c95c68a9c30151 100644
+--- a/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
+@@ -691,7 +691,7 @@ The commit ③ cutover seat, on rebasing this worktree onto `fff52b7a` to recapt
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | parcels | PASS | min_migration=11 <= migrations count=325 |
++| 1 | parcels | PASS | min_migration=11 <= migrations count=326 |
+ | 2 | parcels | PASS | 9 declared, missing from seeds: none |
+ | 3 | parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | parcels | PASS | SPEC LINK header present=true |
+@@ -724,12 +724,12 @@ The commit ③ cutover seat, on rebasing this worktree onto `fff52b7a` to recapt
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md b/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
+index d9661605eab6e7a57947d16333e8c0d69800ef46..797005fc9a5a4c05f0fa271d0c900a0a0cf20417 100644
+--- a/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
++++ b/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
+@@ -998,7 +998,7 @@ count toward the 8; it is listed for completeness of the suite's `Tests 20 passe
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | neighbourhoods | PASS | min_migration=227 <= migrations count=325 |
++| 1 | neighbourhoods | PASS | min_migration=227 <= migrations count=326 |
+ | 2 | neighbourhoods | PASS | 4 declared, missing from seeds: none |
+ | 3 | neighbourhoods | PASS | retired=0 overlap-with-declared=none |
+ | 7 | neighbourhoods | PASS | SPEC LINK header present=true |
+@@ -1031,12 +1031,12 @@ count toward the 8; it is listed for completeness of the suite's `Tests 20 passe
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md b/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
+index ef53c7c717c59a23e6079fadb380c7425012bfd1..62d7c92ab1bf8531b6e2223906092187e125462d 100644
+--- a/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
++++ b/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
+@@ -680,7 +680,7 @@ The harness uses a fake pool, so the run wrote nothing to any database.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_wsib | PASS | min_migration=66 <= migrations count=325 |
++| 1 | load_wsib | PASS | min_migration=66 <= migrations count=326 |
+ | 2 | load_wsib | PASS | 2 declared, missing from seeds: none |
+ | 3 | load_wsib | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_wsib | PASS | SPEC LINK header present=true |
+@@ -713,12 +713,12 @@ The harness uses a fake pool, so the run wrote nothing to any database.
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md b/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
+index 34b314657f5263cdc1ead108aeaa92a15d503f6a..5ffc4c7ac4ecdb12d85a088416e70f7341dd4525 100644
+--- a/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
++++ b/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
+@@ -533,7 +533,7 @@ legacy full-shape reference for D2, though it is not a harness golden).
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_centreline | PASS | min_migration=225 <= migrations count=325 |
++| 1 | enrich_centreline | PASS | min_migration=225 <= migrations count=326 |
+ | 2 | enrich_centreline | PASS | 19 declared, missing from seeds: none |
+ | 3 | enrich_centreline | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_centreline | PASS | SPEC LINK header present=true |
+@@ -566,12 +566,12 @@ legacy full-shape reference for D2, though it is not a harness golden).
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md b/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
+index 31f7ee69e4137743dc115785f85f3b072144da94..c06b58f38ed47be7436f2a9f79e5572a52bdcb38 100644
+--- a/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
++++ b/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
+@@ -781,7 +781,7 @@ Every table and column the LEGACY step's SQL touches (reads and writes, includin
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_heritage | PASS | min_migration=227 <= migrations count=325 |
++| 1 | load_heritage | PASS | min_migration=227 <= migrations count=326 |
+ | 2 | load_heritage | PASS | 7 declared, missing from seeds: none |
+ | 3 | load_heritage | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_heritage | PASS | SPEC LINK header present=true |
+@@ -814,12 +814,12 @@ Every table and column the LEGACY step's SQL touches (reads and writes, includin
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md b/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
+index 9df37ecd9dd8a2f0fc1a74848146c24bf1f0a616..80b6657ec750ab8a6fd4f60c4a003745e55fcbce 100644
+--- a/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
++++ b/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
+@@ -810,7 +810,7 @@ Transcribed from `.cursor/engine-briefs/zn-1-facts.md`; each bullet names the qu
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_zoning | PASS | min_migration=227 <= migrations count=325 |
++| 1 | load_zoning | PASS | min_migration=227 <= migrations count=326 |
+ | 2 | load_zoning | PASS | 15 declared, missing from seeds: none |
+ | 3 | load_zoning | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_zoning | PASS | SPEC LINK header present=true |
+@@ -843,12 +843,12 @@ Transcribed from `.cursor/engine-briefs/zn-1-facts.md`; each bullet names the qu
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md b/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
+index b2f3c4774aa587705fa1b735c1b85d1a3b607e88..f9bfc0ccd8e5c2c7b9d746c26b34c420623a65fe 100644
+--- a/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
++++ b/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
+@@ -147,7 +147,7 @@ The generated validation scorecard is appended at capture (H6 runbook step 3) by
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_bylaw_map_areas | PASS | min_migration=254 <= migrations count=325 |
++| 1 | load_bylaw_map_areas | PASS | min_migration=254 <= migrations count=326 |
+ | 2 | load_bylaw_map_areas | PASS | 0 declared, missing from seeds: none |
+ | 3 | load_bylaw_map_areas | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_bylaw_map_areas | PASS | SPEC LINK header present=true |
+@@ -180,12 +180,12 @@ The generated validation scorecard is appended at capture (H6 runbook step 3) by
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md b/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+index 3ccb15d3577caff2e9711ea77f5fa4b795710eac..dba8dbb37ab1caf6b05e399c86ebe3d6d6d1efb3 100644
+--- a/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
++++ b/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+@@ -136,7 +136,7 @@ measurement replacing notes `expected_shape` ("inferred, not measured").
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcel_abutments | PASS | min_migration=255 <= migrations count=325 |
++| 1 | link_parcel_abutments | PASS | min_migration=255 <= migrations count=326 |
+ | 2 | link_parcel_abutments | PASS | 7 declared, missing from seeds: none |
+ | 3 | link_parcel_abutments | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcel_abutments | PASS | SPEC LINK header present=true |
+@@ -169,12 +169,12 @@ measurement replacing notes `expected_shape` ("inferred, not measured").
+ | 42 | (registry) | PASS | DEFECT-PREFIX-UNIQUE: 49 slug(s), every defect prefix unique |
+ | 45 | (registry) | PASS | NOTES-CAP: 22 declaring notes file(s), every one <= 12 prose entries |
+ | 46 | (registry) | PASS | report-only (adoption); enforced by #44 (a)/(c) (R-DB; fold 9 C7-1/C7-2): checks[].reads declared by 3/29 step(s); write_inventory.by_mode declared by 0/29 |
+-| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 33.2 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
++| 52 | (registry) | PASS | PRECOMMIT-BUDGET (R-EC): docs-only 22.84 s <= 25.3 s; registry-input 33.19 s <= 37.5 s; measured 2026-11-20T19:37:21.468Z on Bretts-Mac-Mini.local (darwin arm64, 12 cpu), hook sha matches |
+ | 47 | (registry) | PASS | MODE-EMITS-TYPE (P2-C5): 29 step(s) mode_select per archetype; 560 emits.type check(s), 0 mismatches |
+ | 48 | (registry) | PASS | LOGIC-VERSION (P2-C3): 29 step(s) logic_version <=> code_version trigger; 35 fingerprint_inputs entr(y/ies) examined, 0 violations |
+ | 49 | (registry) | PASS | TERMINALS-RECORDS-META (#75): 29 step(s); 344 declared-key check(s), 0 violations; 170 terminal(s) unwitnessed (no capture) |
+ | 51 | (registry) | PASS | ADMIN-REGISTRATION (R-DL/R-DW): 49 converted/pending step(s) admin-verifiable (7 without a descriptor: slug arms only, R-DV); no hand-written range on a converted step |
+-| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 223 take effect at cutover, 30 not read; admin badges current |
++| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |
+ | 54 | (registry) | PASS | SWAP-ORDER (R-EQ): every swapped pending step's declared upstreams are converted or swapped (R-EQ) |
+ 
+ ### Captures (item iv)
+diff --git a/docs/specs/01-pipeline/124a_step_standard_policy_appendix.md b/docs/specs/01-pipeline/124a_step_standard_policy_appendix.md
+index ef7277efe798c468d759424b22cf301adeb1e660..177a2e780993478309745d5714c017e08b6ffe01 100644
+--- a/docs/specs/01-pipeline/124a_step_standard_policy_appendix.md
++++ b/docs/specs/01-pipeline/124a_step_standard_policy_appendix.md
+@@ -514,7 +514,7 @@ Dated note 2026-11-18 (M-246, amends R-DK above; MB-27 push 6 C6; operator verba
+ 
+ Dated note 2026-11-20 (M-246, prior text kept, amends R-DJ (2) above and R-EC (§B24); task-406 V2.LIST round 3; operator, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1504`, entry "2026-11-20 · Operator RULES on five open items", item 2 put to him: "2. Commit hook budget re-pinned to 32.1 seconds: recommended yes."; operator, verbatim: "yes to all"): the registry-input budget `tooling_precommit_budget_registry_s` is re-pinned from 27.5 s to 33.2 s, the fresh dated measurement (`docs/reports/generated/precommit-budget.json`, registry_s 33.19 s, 2026-11-20) rounded up to 0.1 s, in the R-EB (b) form (seed `scripts/seeds/logic_variables.json` + migration 334, written not applied); the docs-only budget stays 25.3 s; and `node scripts/analysis/rule-lists.mjs page --check` is wired into `.husky/pre-commit` with the other chain-era generator checks (R-DJ (1), the count in `hooks-composition.infra.test.ts` goes 18 to 19).
+ 
+-Dated note 2026-11-20 (M-246, prior text kept, corrects the attribution of the note above; task-406 V2.LIST): the note above reads as if the 33.2 s pin rested on the operator's first ruling, which said 32.1 s. The history is: the operator first approved 32.1 s (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1504`, item 2, "2. Commit hook budget re-pinned to 32.1 seconds: recommended yes.", "yes to all"); the fresh measurement with the new pre-commit stage was registry_s 33.19 s; the operator then confirmed 33.2 s (`MORNING-DECISIONS.md:1526`, entry "2026-11-20 · Operator CONFIRMS the pre-commit hook budget at 33.2 seconds": put to him "is the hook budget 33.2 seconds (recommended), or 32.1 with the hook trimmed?"; operator, verbatim: "yesThe hook budget: 33.2 seconds (recommended)"). The pin of record is 33.2 s on that confirmation.
++Dated note 2026-11-20 (M-246, prior text kept, corrects the attribution of the note above; task-406 V2.LIST): the note above reads as if the 33.2 s pin rested on the operator's first ruling, which said 32.1 s. The history is: the operator first approved 32.1 s (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1504`, item 2, "2. Commit hook budget re-pinned to 32.1 seconds: recommended yes.", "yes to all"); the fresh measurement with the new pre-commit stage was registry_s 33.19 s; the operator then confirmed 33.2 s (`MORNING-DECISIONS.md:1526`, entry "2026-11-20 · Operator CONFIRMS the pre-commit hook budget at 33.2 seconds": put to him "is the hook budget 33.2 seconds (recommended), or 32.1 with the hook trimmed?"; operator, verbatim: "yesThe hook budget: 33.2 seconds (recommended)"). The pin of record is 33.2 s on that confirmation. Dated note 2026-12-10 (M-246, prior text kept, amends R-EC (§B24) and the two 2026-11-20 notes above; task-539 TOOLS.BUDGET, lane mctools539; operator, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5741`, entry "## RR-1073 (2026-12-10)", put to him: "Decision for you: how should the lane get past the 33.2-second limit? 1. Raise the limit on its own small card. This is the plan's recommendation. It is a settings change plus a database migration, so it is rehearsed on the test stack first and then needs your typed GO on dev. The new number would be a measured one that I bring you. 2. Another route you name."; operator, verbatim: "1 yes"; and `MORNING-DECISIONS.md:5746`, entry "## RR-1074 (2026-12-10)", put to him: "1. May the commit hook's time limit go from 33.2 to 37.5 seconds? (37.5 is the middle of the seven warm measurements (34.07) plus 10%. The docs-only limit stays at 25.3. A quiet-machine re-measure could later lower the number but never raise it without asking you again.) 2. May the same database job also put the waiting 33.2 change (migration 334) on dev? (The reason: if it is left waiting, a later run of it would set the limit back to 33.2. The job is still rehearsed on the test stack first and still needs your typed GO on dev.)"; operator, verbatim: "1 yes 2 yes"): the registry-input budget `tooling_precommit_budget_registry_s` is re-pinned from 33.2 s to 37.5 s in the R-EB (b) form (seed `scripts/seeds/logic_variables.json` + migration 344, written not applied; DB job TOOLS539-344 applies 334 and then 344 on dev, rehearsed on the test stack first), and this note supersedes the sentence "The pin of record is 33.2 s on that confirmation." above. Measure: `node scripts/analysis/precommit-budget.mjs --measure`, empty index, Mac mini, 2026-12-10, seven warm runs 33.14, 33.83, 33.97, 34.07, 34.09, 34.71, 34.85 s (five on the task-538 hook, two on the board hook); a cold first run (54.92 s, no TypeScript build info) and a run at load 8.4 (39.04 s) set aside; median 34.07 s x 1.10, the 2026-10-18 form of this budget, rounded up to 0.1 s. The 2026-11-20 pin had no margin, and the same hook measured 33.14 s and 34.09 s minutes apart. 37.5 s leaves 4.3 s (13 %) over the committed evidence (33.19 s): it bounds the hook's stage list, it is not the hook's real time. A quiet re-measure may lower 37.5 s, never raise it without asking him. The docs-only budget stays 25.3 s (warm runs 22.62 to 23.61 s).
+ 
+ ---
+ 
+diff --git a/migrations/344_precommit_budget_registry_remeasured.sql b/migrations/344_precommit_budget_registry_remeasured.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..1348d2ec45903b9562a7d2799b9a56520cb262cc
+--- /dev/null
++++ b/migrations/344_precommit_budget_registry_remeasured.sql
+@@ -0,0 +1,18 @@
++-- 344: tooling_precommit_budget_registry_s re-pinned from 33.2 to 37.5 seconds (claimed ids/mig-344; task-539, lane mctools539).
++--
++-- History, one sentence each: on 2026-11-20 the budget was re-pinned from 27.5 s to 33.2 s (migration 334), the measurement 33.19 s rounded up to 0.1 s, confirmed by the operator (MORNING-DECISIONS.md:1526); on 2026-12-10 it is re-pinned from 33.2 s to 37.5 s, the median of seven warm measures times 1.10, rounded up to 0.1 s.
++-- The measures, by scripts/analysis/precommit-budget.mjs --measure on 2026-12-10 (empty index, Mac mini): seven warm runs 33.14, 33.83, 33.97, 34.07, 34.09, 34.71, 34.85 s (five on the task-538 hook, two on the board hook); a cold first run of 54.92 s (no TypeScript build info) and a run of 39.04 s at load 8.4 set aside; median 34.07 s x 1.10 = 37.477, rounded up to 37.5. The docs-only budget stays 25.3 s.
++-- Operator: RR-1073 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5741, "## RR-1073 (2026-12-10)"), verbatim "1 yes" (raise the limit on its own small card, a settings change plus a database migration; the number a measured one); RR-1074 (MORNING-DECISIONS.md:5746, "## RR-1074 (2026-12-10)"), verbatim "1 yes 2 yes" (item 1: 33.2 s to 37.5 s, docs-only stays 25.3 s, a quiet re-measure may lower it, never raise it without asking him; item 2: the same job applies the waiting migration 334 on dev).
++-- The seed (scripts/seeds/logic_variables.json, min = max = 37.5) is what the file-only gates read; this UPDATE brings an existing database to the same value and description. Written, not applied; rehearsed on the test stack first (MCINC-7); applied on dev after migration 334 by DB job TOOLS539-344 on the operator's typed GO (RR-1074 item 2).
++--
++-- SPEC LINK: docs/specs/01-pipeline/124_step_standard_policy.md (R-EB, R-CV)
++-- SPEC LINK: docs/specs/01-pipeline/124a_step_standard_policy_appendix.md (R-EC, R-DJ (2))
++
++-- UP
++UPDATE logic_variables
++   SET variable_value = 37.5,
++       description = 'McDonald''s Airtight V3 EXT-1 part c (operator y 2026-10-18; Spec 124 R-EC, R-DJ (2)): the time budget (seconds) for the file-only stages of .husky/pre-commit on a registry-input commit (step-validate selects the whole registry), measured per stage on the Mac mini (25.0 s x 1.10 on 2026-10-18). Re-pinned from 27.5 to 33.2 on 2026-11-20 (migration 334): the measurement 33.19 s rounded up to 0.1 s, confirmed by the operator (MORNING-DECISIONS.md:1526). Re-pinned from 33.2 to 37.5 on 2026-12-10 (migration 344): the median of seven warm measures by precommit-budget.mjs --measure on 2026-12-10 (five on the task-538 hook, two on the board hook; a cold first run of 54.92 s and a run of 39.04 s at load 8.4 set aside), 34.07 s, x 1.10, rounded up to 0.1 s; operator, RR-1073 "1 yes" and RR-1074 "1 yes 2 yes" (MORNING-DECISIONS.md:5741, :5746); a quiet re-measure may lower it, never raise it without asking him. Fast invariant #52 compares docs/reports/generated/precommit-budget.json against it. Pinned min = max = 37.5 (R-CV form): read file-only by scripts/analysis/gates/variables.mjs gateVariable(), never tunable from admin; a change is a reviewed seed + migration commit. CONSUMED by scripts/analysis/precommit-budget.mjs.'
++ WHERE variable_key = 'tooling_precommit_budget_registry_s';
++
++-- DOWN — manual rollback only, intentionally not transactional (matches migrations 159, 283, 294, 296, 316 and 334).
++-- UPDATE logic_variables SET variable_value = 33.2, description = 'McDonald''s Airtight V3 EXT-1 part c (operator y 2026-10-18; Spec 124 R-EC, R-DJ (2)): the time budget (seconds) for the file-only stages of .husky/pre-commit on a registry-input commit (step-validate selects the whole registry), measured per stage on the Mac mini (25.0 s x 1.10 on 2026-10-18). Re-pinned from 27.5 to 33.2 on 2026-11-20 (migration 334): the operator first approved 32.1 s (MORNING-DECISIONS.md:1504, item 2); the fresh measurement with the new pre-commit stage was registry_s 33.19 s (docs/reports/generated/precommit-budget.json); the operator then confirmed 33.2 s (MORNING-DECISIONS.md:1526: "yesThe hook budget: 33.2 seconds (recommended)"). Fast invariant #52 compares that file against it. Pinned min = max = 33.2 (R-CV form): read file-only by scripts/analysis/gates/variables.mjs gateVariable(), never tunable from admin; a change is a reviewed seed + migration commit. CONSUMED by scripts/analysis/precommit-budget.mjs.' WHERE variable_key = 'tooling_precommit_budget_registry_s';
+diff --git a/scripts/seeds/logic_variables.json b/scripts/seeds/logic_variables.json
+index 618a595ef62e98ea1c42eddcd1559ed51f254dd1..966126ed15edab0b59bbba9ad4e5bbab9dbfe3d9 100644
+--- a/scripts/seeds/logic_variables.json
++++ b/scripts/seeds/logic_variables.json
+@@ -9785,11 +9785,11 @@
+     }
+   },
+   "tooling_precommit_budget_registry_s": {
+-    "default": 33.2,
++    "default": 37.5,
+     "type": "number",
+-    "min": 33.2,
+-    "max": 33.2,
+-    "description": "McDonald's Airtight V3 EXT-1 part c (operator y 2026-10-18; Spec 124 R-EC, R-DJ (2)): the time budget (seconds) for the file-only stages of .husky/pre-commit on a registry-input commit (step-validate selects the whole registry), measured per stage on the Mac mini (25.0 s x 1.10 on 2026-10-18). Re-pinned from 27.5 to 33.2 on 2026-11-20 (migration 334): the operator first approved 32.1 s (MORNING-DECISIONS.md:1504, item 2); the fresh measurement with the new pre-commit stage was registry_s 33.19 s (docs/reports/generated/precommit-budget.json); the operator then confirmed 33.2 s (MORNING-DECISIONS.md:1526: \"yesThe hook budget: 33.2 seconds (recommended)\"). Fast invariant #52 compares that file against it. Pinned min = max = 33.2 (R-CV form): read file-only by scripts/analysis/gates/variables.mjs gateVariable(), never tunable from admin; a change is a reviewed seed + migration commit. CONSUMED by scripts/analysis/precommit-budget.mjs.",
++    "min": 37.5,
++    "max": 37.5,
++    "description": "McDonald's Airtight V3 EXT-1 part c (operator y 2026-10-18; Spec 124 R-EC, R-DJ (2)): the time budget (seconds) for the file-only stages of .husky/pre-commit on a registry-input commit (step-validate selects the whole registry), measured per stage on the Mac mini (25.0 s x 1.10 on 2026-10-18). Re-pinned from 27.5 to 33.2 on 2026-11-20 (migration 334): the measurement 33.19 s rounded up to 0.1 s, confirmed by the operator (MORNING-DECISIONS.md:1526). Re-pinned from 33.2 to 37.5 on 2026-12-10 (migration 344): the median of seven warm measures by precommit-budget.mjs --measure on 2026-12-10 (five on the task-538 hook, two on the board hook; a cold first run of 54.92 s and a run of 39.04 s at load 8.4 set aside), 34.07 s, x 1.10, rounded up to 0.1 s; operator, RR-1073 \"1 yes\" and RR-1074 \"1 yes 2 yes\" (MORNING-DECISIONS.md:5741, :5746); a quiet re-measure may lower it, never raise it without asking him. Fast invariant #52 compares docs/reports/generated/precommit-budget.json against it. Pinned min = max = 37.5 (R-CV form): read file-only by scripts/analysis/gates/variables.mjs gateVariable(), never tunable from admin; a change is a reviewed seed + migration commit. CONSUMED by scripts/analysis/precommit-budget.mjs.",
+     "admin": {
+       "hidden": "internal"
+     }
+

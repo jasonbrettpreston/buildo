@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-10T22:11:11.763Z file_sha256=bcf949b2c99973645929175b3fc5dc27f50f9c86df74f69f4680ed108fe60942 prompt_sha256=e3ecd7e6de8d950be8f3c71a587aa042025b633b8db759ec11cdf068a8d1ea1d
+🔍 Lens review of docs/reports/lanes/2026-12-10/mctools539/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12438 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 25809 chars, answer 0 chars, 30s
+DEFER severity=MED — migrations/344_precommit_budget_registry_remeasured.sql:13 "SET variable_value = 37.5," — the UPDATE moves only the value and the description, while the seed pins "min": 37.5 and "max": 37.5 and the registry doc shows range 37.5 – 37.5; if logic_variables carries bound columns (cannot see the schema) the dev row after 344 keeps 33.2 bounds, or a value-between-bounds CHECK refuses the UPDATE outright — add the bound columns to the SET list, or state in the comment that the bounds live only in the seed.
+
+DEFER severity=MED — migrations/344_precommit_budget_registry_remeasured.sql:15 " WHERE variable_key = 'tooling_precommit_budget_registry_s';" — a missing or renamed row makes this UPDATE touch zero rows and the migration still counts as applied, with nothing raised and nothing logged — assert the affected count (raise unless exactly 1 row) so a silent no-op cannot pass for success.
+
+DEFER severity=LOW — docs/reports/2026-08-25-pilot1-assert-schema-assessment.md:515 "| 53 | (registry) | PASS | VARIABLE-EFFECT (R-EO): 222 take effect at cutover, 30 not read; admin badges current |" — the take-effect count drops 223 to 222 while the not-read count stays 30 and nothing in the seed, migration or note adds, removes or reclassifies a variable; rows 1 (325 to 326) and 52 (33.19 s <= 37.5 s) are explained by this change, this one is not, and the #53 gate is not in this chunk so I cannot see how it derives 222 — have the grounder confirm 222 is the true count, the same check on the other 28 reports.
+
+DEFER severity=NIT — migrations/344_precommit_budget_registry_remeasured.sql:17 "-- DOWN — manual rollback only, intentionally not transactional (matches migrations 159, 283, 294, 296, 316 and 334)." — "not transactional" does not describe a comment-only rollback, there is nothing to wrap, so the caveat reads as copied from an earlier migration and sends the next reader looking for a transactional DOWN that is not there — reword to say the DOWN is the commented UPDATE below, kept for a manual rollback to 33.2.
+
+REJECT — migrations/344_precommit_budget_registry_remeasured.sql:18 "-- UPDATE logic_variables SET variable_value = 33.2, description = '...' WHERE variable_key = 'tooling_precommit_budget_registry_s';" — commented-out code, which this lens normally rejects as dead code — it is correct here because acceptance criterion #2 asks for a comment-only DOWN to 33.2 and the infra test locks that shape, and the header claims the same form as migrations 159, 283, 294, 296, 316 and 334 (cannot see those files, the grounder can).
+
+REJECT — docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:517 "The pin of record is 33.2 s on that confirmation. Dated note 2026-12-10 (M-246," — the new dated note is glued onto the end of the 2026-11-20 paragraph instead of starting its own dated-note block like every neighbour above it — it is correct because acceptance criterion #3 requires that no 124a line moves, so the note can only be appended in place on line 517.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none (PASS)
+
+---
+⏱  42919ms (42.9s)
+📊 Tokens — total: 49396, input: 39292, output: 10104, reasoning: 9296

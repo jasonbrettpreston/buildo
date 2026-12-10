@@ -3,11 +3,11 @@ id: TASK-539
 title: >-
   TOOLS.BUDGET - the commit hook time limit is re-pinned to a measured number
   (RR-1073)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctools539'
 created_date: '2026-12-10T20:12:00Z'
-updated_date: '2026-12-10T21:00:00Z'
+updated_date: '2026-12-10T22:57:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -25,6 +25,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-10/mctools539/REPORT.md
+  - docs/reports/lanes/2026-12-10/mctools539/TRIAGE.md
+  - docs/reports/lanes/2026-12-10/mctools539/GROUNDER.md
 priority: high
 type: fix
 project: McIncrement
@@ -42,32 +45,32 @@ Ruling: RR-1073 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), operato
 
 Order: task-538 waits on this card for its commit 1. The plan is PLAN-539-v2; it is reviewed before any lane.
 
-Files: scripts/seeds/logic_variables.json, migrations/344_precommit_budget_registry_remeasured.sql, src/tests/migration-344-precommit-budget.infra.test.ts, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md, docs/reference/logic-variables-registry.md, docs/reference/maxbld-report-field-inventory.json, docs/reference/maxbld-report-field-inventory.md, docs/reports/2026-08-25-pilot1-assert-schema-assessment.md, docs/reports/2026-08-25-pilot2-load-ravines-assessment.md, docs/reports/2026-08-27-pilot3-link-massing-assessment.md, docs/reports/2026-08-28-pilot4-link-wsib-assessment.md, docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md, docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md, docs/reports/2026-08-30-pilot7-link-parcels-assessment.md, docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md, docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md, docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md, docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md, docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md, docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md, docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md, docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md, docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md, docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md, docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md, docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md, docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md, docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md, docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md, docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md, docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md, docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md, docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md, docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md, docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md, docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+Files: scripts/seeds/logic_variables.json, migrations/344_precommit_budget_registry_remeasured.sql, src/tests/migration-344-precommit-budget.infra.test.ts, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md, docs/reference/logic-variables-registry.md, docs/reference/maxbld-report-field-inventory.json, docs/reference/maxbld-report-field-inventory.md, docs/reports/2026-08-25-pilot1-assert-schema-assessment.md, docs/reports/2026-08-25-pilot2-load-ravines-assessment.md, docs/reports/2026-08-27-pilot3-link-massing-assessment.md, docs/reports/2026-08-28-pilot4-link-wsib-assessment.md, docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md, docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md, docs/reports/2026-08-30-pilot7-link-parcels-assessment.md, docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md, docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md, docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md, docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md, docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md, docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md, docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md, docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md, docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md, docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md, docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md, docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md, docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md, docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md, docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md, docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md, docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md, docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md, docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md, docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md, docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md, docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md, src/tests/property/reno-best-fit.property.test.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The seed key tooling_precommit_budget_registry_s holds default = min = max = 37.5 (RR-1074 item 1). Its description names the seven warm measures (five on the task-538 hook), the two runs set aside with their reasons, the method (median 34.07 s x 1.10, rounded up to 0.1 s), RR-1073, RR-1074 and migration 344. The docs-only key stays 25.3.
-- [ ] #2 Migration 344 (mig-344) holds one UPDATE of that key, setting 37.5 and a description byte-identical to the seed, with a comment-only DOWN to 33.2. The new infra test locks this. It was red by a refused commit that staged the test alone (red-1.out), then green.
-- [ ] #3 The 124a note is appended on line 517 in the full dated-note form. It quotes both questions and his verbatim words, records the measures, the method and the headroom, and supersedes the 33.2 s pin-of-record sentence. No 124a line moves, and R-EC in §B24 is unchanged. The date is the same in the seed, the migration and the note.
-- [ ] #4 The generated outputs are regenerated by their generators, and their --checks pass in the hook. In the 29 reports, exactly rows 1 (325 to 326), 52 and 53 move, with no database read. Any other moved line stops the lane.
-- [ ] #5 #52 (precommit-budget.mjs --check) is green on the unchanged hook (33.19 s <= 37.5 s). No path on task-538's Files line is changed.
-- [ ] #6 Job TOOLS539-344 (pinned two-migration blocks) is rehearsed on the test stack with the real hooks before the output review. REHEARSAL.pass exists. The restore equals c1's own fingerprint on key, value, description and ledger, with 334 kept.
+- [x] #1 The seed key tooling_precommit_budget_registry_s holds default = min = max = 37.5 (RR-1074 item 1). Its description names the seven warm measures (five on the task-538 hook), the two runs set aside with their reasons, the method (median 34.07 s x 1.10, rounded up to 0.1 s), RR-1073, RR-1074 and migration 344. The docs-only key stays 25.3.
+- [x] #2 Migration 344 (mig-344) holds one UPDATE of that key, setting 37.5 and a description byte-identical to the seed, with a comment-only DOWN to 33.2. The new infra test locks this. It was red by a refused commit that staged the test alone (red-1.out), then green.
+- [x] #3 The 124a note is appended on line 517 in the full dated-note form. It quotes both questions and his verbatim words, records the measures, the method and the headroom, and supersedes the 33.2 s pin-of-record sentence. No 124a line moves, and R-EC in §B24 is unchanged. The date is the same in the seed, the migration and the note.
+- [x] #4 The generated outputs are regenerated by their generators, and their --checks pass in the hook. In the 29 reports, exactly rows 1 (325 to 326), 52 and 53 move, with no database read. Any other moved line stops the lane.
+- [x] #5 #52 (precommit-budget.mjs --check) is green on the unchanged hook (33.19 s <= 37.5 s). No path on task-538's Files line is changed.
+- [x] #6 Job TOOLS539-344 (pinned two-migration blocks) is rehearsed on the test stack with the real hooks before the output review. REHEARSAL.pass exists. The restore equals c1's own fingerprint on key, value, description and ledger, with 334 kept.
 - [ ] #7 On his typed GO in his own terminal (RR-1074 item 2), dev applies 334 and then 344. c3 shows the dev row equal to the seed, the docs-only row present and unchanged, and the ledger checksums equal to the pinned blobs.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -334,4 +337,30 @@ regression#3 MED folded stage only the new t
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-10 taken on the board at lane launch (lane mctools539, worktree /Users/brettpreston_macmini/Buildo-wt-mctools539, branch wf2/mctools539), RR-0240
+
+2026-12-10 build: red 1 attempt, the new test src/tests/migration-344-precommit-budget.infra.test.ts staged alone with the task file (seed, migration and 124a untouched in the worktree).
+
+2026-12-10 build: red 1 refused (red-1.out: 7 failed, 1 passed, ENOENT on migration 344); commit 1 adds the seed re-pin, migration 344, the 124a note on line 517 and the regenerated registry doc and inventory.
+
+2026-12-10 build: commit 1 a6c1b482a landed through the real hooks (green-1.out: 8/8 related tests). Red 2 (red-2.out): step-validate --step=assert_schema --fast prints count=326 against the committed 325. Commit 2 regenerates the 29 step reports one at a time (--step --fast --write, no database); each moved exactly rows 1, 52 and 53 (numstat 3/3 each, 87/87 in all).
+
+2026-12-10 lane mctools539 session 2, Files line: src/tests/property/reno-best-fit.property.test.ts is added to the single Files line (nothing else in the body changes), by RR-1079 item 1 (operator, verbatim: '1 yes'; ruled: the test line is changed on task-539, test only) and the orchestrator decision logged under it (MORNING-DECISIONS.md, RR-1079, 'Orchestrator decision under item 1 (not a ruling)': the lane adds the path through the backlog CLI with a dated note, the task-480/485 form). The station on 58715c9e3 failed that test at line 75 (fail file ~/Buildo-scratch/push-station/fail/58715c9e309aea2ef95ee73c9afc534b154d80d8.fail); grounder Sonnet-Station-G539 ruled it a test defect: both sides are rounded to four decimals independently and the limit is exactly one step (1e-4), no engine defect. The hook's refusal form for an edit off the line is: 'check-task-files: src/tests/property/reno-best-fit.property.test.ts is outside the Files: line of task-539 (Files: ...). Declare it on the task or move it to its own task.' (scripts/hooks/check-task-files.mjs:72). Only the line-75 limit moves, 1e-4 -> 2e-4; no code change (RR-1056).
+
+2026-12-10 output review round 1 (lane mctools539): after STATION PASS on 0896dd976 (the last work commit), the whole-range diff (check-lane-close.mjs --review-diff task-539: 108,801 characters, 37 paths) went through lens-input in two parts cut at file boundaries; the review tool ran once per part with lens-code-review.md, --context docs/reports/reviews/task-539/context-r3.md (written by backlog-brief for this round) and the five sections. 10 findings (HIGH 1, MED 3, LOW 4, NIT 2) in docs/reports/lanes/2026-12-10/mctools539/FINDINGS.md; part 1 VERDICT PASS (two REJECT lines, not counted by the findings list), part 2 VERDICT FAIL. None triaged or folded: grounder owed (RR-0359). The database job TOOLS539-344 rehearsal file ~/Buildo-scratch/dbjobs/TOOLS539-344/REHEARSAL.pass reads rehearsed_at=2026-12-10T22:10:04Z, hooks_rc=0, restore=PASS fingerprint_equal_c1=yes, apply_334=0, origin_tip=58715c9e3; the dev run is the operator's, on his typed GO.
+
+2026-12-10 review round 1 fix (lane mctools539), test only, on the grounder Sonnet-Out-G539 folds 1 and 2: src/tests/migration-344-precommit-budget.infra.test.ts gains two RED plants, the DOWN marker line removed (expects 'no -- DOWN section', out-code-review-p2#1) and the DOWN value 33.2 replaced by 99 (expects 'the DOWN does not restore 33.2', out-code-review-p2#2), and the two checks in migrationProblems after the existing DOWN comment check, so no line the grounder cites moves. Red first: a commit attempt with only the test and this card staged, before the checks, is refused by the related run on the two new plants (red-fix.out in the lane folder). Migration 344, the seed and every non-test file are unchanged, so the job pin 58715c9e3 and the rehearsal stand.
+
+2026-12-10 review round 1 fix, layout (lane mctools539), test only: f431bd568 put the two new checks on two lines, which moved the plant line 59 that GROUNDER.md cites for out-code-review-p2#3 to line 61 (check-lane-close.mjs --outcomes: the quote is not on src/tests/migration-344-precommit-budget.infra.test.ts:59). The two checks now share one line and the blank line before describe is dropped, so every cited line (20, 31, 35, 37, 38, 59) is back at its number; the checks, the plants and the messages are unchanged. --outcomes with the file staged: checked 6 ids, no refusal. The station runs again on this commit.
+
+2026-12-10 station (lane mctools539): STATION PASS on bdaa6be18, the last work commit after the round 1 fix (run bdaa6be18-20261210-174444; typecheck, mobile-typecheck, mobile-tests and the suite rc=0); it also passed on f431bd568 (run f431bd568-20261210-173122). The pass file is copied into the lane folder as STATION.pass and TRIAGE.md gains the outcome lines out-code-review-p2#1 and p2#2 fixed:f431bd568. The fix touched test files only, so no round 2 runs (task-470 form). check-lane-close.mjs --outcomes: checked 6 ids, no refusal.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-539 (TOOLS.BUDGET), lane mctools539. Commit 1 a6c1b482a: the registry-input budget tooling_precommit_budget_registry_s re-pinned from 33.2 s to 37.5 s (RR-1073 "1 yes", RR-1074 "1 yes 2 yes") in the seed (default = min = max = 37.5) and migration 344 (one UPDATE of that key, description byte-identical to the seed, comment-only DOWN to 33.2), the infra test (red-1.out, then green), the 124a dated note on line 517, the registry doc and the inventory regenerated; the docs-only budget stays 25.3 s. Commit 2 58715c9e3: the 29 step reports regenerated (rows 1, 52 and 53 only); the job pin (migration 344 sha256 2a3d1e93). Commit 3 0896dd976: the best-fit property test tolerance (RR-1079 item 1). DB job TOOLS539-344 rehearsed on the test stack with the real hooks (~/Buildo-scratch/dbjobs/TOOLS539-344/REHEARSAL.pass: c1 c2 c3 rc=0, restore PASS equal to c1, 334 kept). Round 1 fix f431bd568 and layout bdaa6be18, test only; STATION PASS on bdaa6be18 (STATION.pass). Status BUILT: the dev run of 334 then 344 is the operator's, on his typed GO (RR-1074 item 2); the plan says the fold does not wait for it and the card is DONE only after it (AC 7 open).
+
+Review round 1: 2 fixed, 0 task, 0 ruling, 0 wontfix, 4 pile; grounder docs/reports/lanes/2026-12-10/mctools539/GROUNDER.md; triage docs/reports/lanes/2026-12-10/mctools539/TRIAGE.md
+out-code-review-p2#1 MED fixed f431bd568
+out-code-review-p2#2 MED fixed f431bd568
+<!-- SECTION:FINAL_SUMMARY:END -->
