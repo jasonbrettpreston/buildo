@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools538'
 created_date: '2026-12-10T02:08:00Z'
-updated_date: '2026-12-10T20:35:00Z'
+updated_date: '2026-12-10T20:51:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -680,4 +680,8 @@ regression#7 MED folded Flags are read as ar
 2026-12-10 lane mctools538 commit 2 (T4) landed at c920a0096 through the real hooks (red: red-2.out, 5 of the new cases failed, BL-T4e passed both ways as the after-take guard; green: 169 passed in the related run). Commit 3 (T6, repo half): check-lane-close.mjs:856 reads the last Plan line through lastPlanLine(text); planBoundAt({ root, taskId }) returns whether a LATER or WAITS card's latest GROUNDER-PLAN file at root HEAD ends with the Plan hash of the card on disk; Spec 137 7.3 note. Tests PB-1 to PB-5; red evidence red-3.out. The lane-guard rule N1 is LOCAL and is drafted in the lane folder (lane-guard.mjs.new, test-hook.mjs.new), not installed.
 
 2026-12-10 lane mctools538 commit 3: the first green attempt was stopped by the lane before it landed, because the drafted guard proof (lane folder chk/n1-green.out) showed planBoundAt reporting an error for a committed board with no grounder folder (latestRecord names the base file when the folder holds none). planBoundAt now returns bound false with no error then; test PB-6 added (red evidence red-3b.out). The drafted guard passes all 58 cases of test-hook.mjs.new against this predicate and fails the three N1 refusal cases with the base guard.
+
+2026-12-10 lane mctools538 commit 3 (T6) landed at 0e846c05d through the real hooks (red: red-3.out, PB-1 to PB-5 failed, and red-3b.out for PB-6; green: 429 passed in the related run). Commit 4 (T3, migration form only): check-lane-close.mjs --review-diff refuses a covered range that adds or changes migrations/<f> when no REHEARSAL.pass under ~/Buildo-scratch/dbjobs on the test stack (port 55322) names that file with the sha256 of its HEAD blob, in the singular or plural form; fail closed when dbjobs cannot be read; Spec 137 7.2 note. Tests RD-M1 to RD-M8 and the pure migrationRehearsalErrors case; red evidence red-4.out.
+
+2026-12-10 lane mctools538 commit 4: the first green attempt was refused by the related run on RD-M1 only, a fixture defect of the new test (an empty pass set made no dbjobs folder, so the fail-closed refusal answered instead; green-4.out kept as green-4-refused.out); the fixture now makes the folder.
 <!-- SECTION:NOTES:END -->

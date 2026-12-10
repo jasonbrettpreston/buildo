@@ -2325,3 +2325,75 @@ describe('task-538 T6: planBoundAt, the plan-hash predicate for the lane guard',
     expect(r).toEqual({ bound: false, status: 'LATER' });
   });
 });
+
+
+// task-538 T3, migration form only (RR-1060 "The new rule that a database rehearsal comes before the output review"; plan PLAN-538-v2 section 4): --review-diff refuses a covered
+// range that adds or changes migrations/<f> when no test-stack REHEARSAL.pass under ~/Buildo-scratch/dbjobs names that file with the sha256 of its HEAD blob. HOME is a temp folder in every case.
+describe('task-538 T3: a database rehearsal comes before the output review (migration form)', () => {
+  const MIG = 'select 1;\n';
+  const MIG_SHA = sha(MIG);
+  const homeWith = (passes: Record<string, string> | null) => {
+    const h = tmp('t3home');
+    if (passes) fs.mkdirSync(path.join(h, 'Buildo-scratch/dbjobs'), { recursive: true }); // an empty object is a readable dbjobs with no pass
+    if (passes) for (const [job, text] of Object.entries(passes)) { const p = path.join(h, 'Buildo-scratch/dbjobs', job); fs.mkdirSync(p, { recursive: true }); fs.writeFileSync(path.join(p, 'REHEARSAL.pass'), text); }
+    return h;
+  };
+  const diffWith = (home: string, o: Opts) => {
+    let dir = '';
+    scenario({ ...o, reviewDiff: true, afterStage: (x) => { dir = x; } });
+    return run('node', [path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'), '--review-diff', 'task-7'], { cwd: dir, env: { HOME: home } });
+  };
+  const withMig: Opts = { files: 'src/a.ts, migrations/999_x.sql', laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, 'migrations/999_x.sql': MIG } };
+  const single = (shaHex: string, target = '127.0.0.1:55322/postgres') => `blocks_sha256=${HEX64}\ntarget=${target}\nhooks_rc=0\nmigration=999_x.sql sha256=${shaHex}\nrestore=PASS\n`;
+  const REFUSAL = /^check-lane-close: task-7: the range adds or changes migrations\/999_x\.sql \(sha256 [0-9a-f]{12}\) and no test-stack REHEARSAL\.pass under ~\/Buildo-scratch\/dbjobs names it with that sha256: run the database rehearsal of this migration on the test stack first, then make the review diff \(RR-1060: a database rehearsal comes before the output review\)$/m;
+  it('RD-M1: a covered range adding migrations/999_x.sql with no pass is refused, exit 1, no diff printed', () => {
+    const r = diffWith(homeWith({}), withMig);
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toMatch(REFUSAL);
+    expect(r.stdout).toBe('');
+  });
+  it('RD-M2: a singular-form pass on port 55322 with the right sha256 prints the diff', () => {
+    const r = diffWith(homeWith({ 'MBX-999': single(MIG_SHA) }), withMig);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain('diff --git a/migrations/999_x.sql b/migrations/999_x.sql');
+  });
+  it('RD-M3: a pass with another sha256 is refused', () => {
+    expect(diffWith(homeWith({ 'MBX-999': single('b'.repeat(64)) }), withMig).stderr).toMatch(REFUSAL);
+  });
+  it('RD-M4: a pass whose target is the dev port 54322 is refused', () => {
+    expect(diffWith(homeWith({ 'MBX-999': single(MIG_SHA, '127.0.0.1:54322/postgres') }), withMig).stderr).toMatch(REFUSAL);
+  });
+  it('RD-M5: no migration in range: the diff is unchanged, even with dbjobs missing', () => {
+    const r = diffWith(homeWith(null), {});
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toBe(LAST_MATERIAL);
+  });
+  it('RD-M6: dbjobs unreadable with a migration in range: refused, fail closed', () => {
+    const h = homeWith(null);
+    fs.mkdirSync(path.join(h, 'Buildo-scratch'), { recursive: true });
+    fs.writeFileSync(path.join(h, 'Buildo-scratch/dbjobs'), 'not a folder\n');
+    const r = diffWith(h, withMig);
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toMatch(/the rehearsal cannot be proven \(fail closed\)/);
+  });
+  it('RD-M7: a migration outside the Files line (as a board merge brings it, Spec 137 7.4) gives no refusal', () => {
+    const r = diffWith(homeWith({}), { laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, 'migrations/998_y.sql': MIG } });
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).not.toContain('migrations/998_y.sql');
+  });
+  it('RD-M8: a plural-form pass naming the file with the right sha256 prints the diff; a free-text pass does not count', () => {
+    const plural = `target=127.0.0.1:55322/postgres\nmigrations=998_other.sql sha256=${'c'.repeat(64)} (present); 999_x.sql sha256=${MIG_SHA} (applied by c2, undone by r-restore)\n`;
+    expect(diffWith(homeWith({ 'MBX-GO2': plural }), withMig).status).toBe(0);
+    const free = `REHEARSAL PASS MBX 2026-12-05\ntarget=127.0.0.1:55322/postgres\nhooks: 999_x.sql sha256=${MIG_SHA} rehearsed\n`;
+    expect(diffWith(homeWith({ 'MBX-RECAP': free }), withMig).stderr).toMatch(REFUSAL);
+  });
+  it('migrationRehearsalErrors (pure): a matching entry on localhost:55322 passes; no entry, a wrong port or a wrong sha256 each gives one line', async () => {
+    const m = (await import('../../../scripts/hooks/check-lane-close.mjs')) as unknown as { migrationRehearsalErrors?: (i: { migrations: { path: string; sha256: string }[]; passes: { name: string; text: string }[] }) => string[] };
+    expect(typeof m.migrationRehearsalErrors).toBe('function');
+    const mig = [{ path: 'migrations/999_x.sql', sha256: MIG_SHA }];
+    expect(m.migrationRehearsalErrors!({ migrations: mig, passes: [{ name: 'a', text: single(MIG_SHA, 'localhost:55322/postgres') }] })).toEqual([]);
+    expect(m.migrationRehearsalErrors!({ migrations: mig, passes: [] })).toHaveLength(1);
+    expect(m.migrationRehearsalErrors!({ migrations: mig, passes: [{ name: 'a', text: single(MIG_SHA, '127.0.0.1:55323/postgres') }] })).toHaveLength(1);
+    expect(m.migrationRehearsalErrors!({ migrations: [], passes: [] })).toEqual([]);
+  });
+});
