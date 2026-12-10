@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-10T23:44:37.257Z file_sha256=e106609bb5c55fe39b2b239e8822ec0b7cb9519877e9ac826a916aaf42e75ffb prompt_sha256=1511d4637df2e5920fcec09eef8a43ddaa804be819c243e1b626c4076d4979f7
+🔍 Lens review of docs/reports/lanes/2026-12-10/mctools538/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 13573 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 27355 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 42690 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 56260 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 70740 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 85109 chars, answer 0 chars, 90s
+BUG severity=HIGH — scripts/hooks/check-lane-close.mjs (reviewDiffCli, task-538 T3 line) "return b.status === 0 ? { path: p, sha256: sha(b.stdout) } : null; }).filter(Boolean);" — a non-zero `git cat-file blob HEAD:<migration>` (a transient git read failure as well as a real deletion) is silently dropped, so the range proceeds with no rehearsal line and no message, while the two neighbouring git reads in the same function fail closed ("the changed paths cannot be recomputed (fail closed)", "the review diff cannot be printed (fail closed)") — fix: keep the path when the read fails for any reason other than a deletion in the range, and `return fail([...])` naming the path, or print a line for each skipped path — Distinguish deletion from a failed read before `.filter(Boolean)`.
+
+DEFER severity=LOW — scripts/analysis/backlog-next.mjs (statusLines, `holder`) "let st; try { st = fs.statSync(p); } catch { return null; }" — any stat error (EACCES, EIO), not only ENOENT, returns null, so the caller prints "SUITE.lock: free" / "test-stack dblock: free" for a lock it could not read — fix: `catch (e) { return e.code === 'ENOENT' ? null : \`unread: ${one(e)}\`; }` — A held lock shown as free is the one direction the line must never report.
+
+DEFER severity=LOW — scripts/hooks/check-lane-close.mjs (readRehearsalPasses) "const dir = path.join(process.env.HOME || '', 'Buildo-scratch/dbjobs');" — with HOME unset this is a path relative to cwd, so the check either refuses every migration range or reads an unrelated folder, and it breaks the pattern its sibling uses, "const scratch = path.join(process.env.HOME || os.homedir(), 'Buildo-scratch');" (backlog-next.mjs) — fix: `path.join(os.homedir(), 'Buildo-scratch/dbjobs')`.
+
+DEFER severity=LOW — scripts/hooks/check-lane-close.mjs (readRehearsalPasses) "for (const j of jobs) { try { list.push({ name: j, text: fs.readFileSync(path.join(dir, j, 'REHEARSAL.pass'), 'utf8') }); } catch { /* a job with no pass file */ } }" — an existing but unreadable REHEARSAL.pass (EACCES) is swallowed as if absent, so the operator is told "no rehearsal names it" instead of "cannot read it" — fix: rethrow anything whose `e.code !== 'ENOENT'` into the `{ error }` return so the caller fails closed with the reason.
+
+DEFER severity=LOW — scripts/analysis/backlog-lane.mjs (T4 pre-take check) "const pre = spawnSync('node', [path.join(pt, 'brief.mjs'), '--spec', '/dev/stdin'], { cwd: pt, input: JSON.stringify(briefSpec), encoding: 'utf8', maxBuffer: 1 << 26, env: gitFreeEnv() });" — `spawnSync` and `gitFreeEnv` are used here and nowhere else in the pasted diff, and no import line for either appears in it; cannot see the file's import block, so confirm both are bound — if unbound every launch throws before the take instead of refusing with the one line the tests expect.
+
+DEFER severity=NIT — scripts/analysis/precommit-budget.mjs "return { pass: d.pass, problems: d.problems, detail, stages: hookStages(listText) };" — a new `stages` field with no consumer in this chunk (cannot see the callers or the R-EC tests), recomputed from disk on every fast invariant run — rationale: if nothing reads it, it is dead output added by the diff.
+
+REJECT — .husky/pre-commit-checks.sh ". ./.husky/pre-commit-checks.sh" inside .husky/pre-commit "bash scripts/hooks/check-partial-staging.sh && \" followed by "# MB-67 ... no flag or environment variable turns it off." — a comment pasted directly after a trailing `&& \` looks like a syntax break — the backslash-newline join yields `bash ... && # comment`, the comment is stripped before the next command token, and the AND-list continues on the next line exactly as it did in the old hook, where those two comment lines sat in the same place.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- reviewDiffCli silently drops a covered migration whose HEAD blob could not be read (git failure treated as "no migration"), bypassing the new rehearsal refusal with no message.
+- backlog-next's holder() reports a lock as "free" on any statSync failure other than ENOENT.
+- readRehearsalPasses builds the dbjobs path from `process.env.HOME || ''`, giving a cwd-relative path when HOME is unset, and swallows an unreadable REHEARSAL.pass as absent.
+
+---
+⏱  96270ms (96.3s)
+📊 Tokens — total: 60447, input: 35057, output: 25390, reasoning: 24238

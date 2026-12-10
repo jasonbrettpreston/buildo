@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools538'
 created_date: '2026-12-10T02:08:00Z'
-updated_date: '2026-12-10T23:31:00Z'
+updated_date: '2026-12-10T23:47:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -696,4 +696,6 @@ regression#7 MED folded Flags are read as ar
 2026-12-10 lane mctools538 commit 1 (T1) after the merge b4fe377aa: red re-proved with only the five test files and this card staged (lane folder red-1b.out: 30 failed, 143 passed, the same 30 as red-1.out; the R-EC local budgets object now reads registry_s 37.5, RR-1074). The 1.3 (e) re-measure, warm (not the first run in this worktree): two runs with the merge at HEAD gave docs-only 33.4 s and 33.41 s (measure-c1.out, measure-c1-2.out), because with an empty index step-validate --staged falls back to HEAD~1..HEAD (step-validate.mjs:406-410) and the merge's diff carries scripts/seeds/logic_variables.json, which selects the whole registry (10.83 s and 11.01 s for that one stage; with one docs file in a private index the same stage takes 0.29 s, diag-sv.out). The launch context file context-r3.md was therefore committed first on its own (1b089c66b), and the measure re-run on the unchanged worktree: docs-only 22.84 s <= 25.3 s, registry-input 33.33 s <= 37.5 s (measure-c1-3.out), the evidence committed here. 33.2 grepped again before this commit: the remaining hits are the seed's history text and task-539's DOWN checks of migration 344.
 
 2026-12-10 lane mctools538 commit 1: the first green attempt was refused by the related run on PC3 only (lane folder green-1-refused.out: 1 failed, 247 passed), a test defect: the planted case replaced the first $SV_EXTRA of the list, which is in its header comment, so the step check line was unchanged; the case now replaces '--fast $SV_EXTRA' on the step check line itself. No code change; the budget evidence is unchanged (the test file is not in the hook hash).
+
+2026-12-10 output review round 1 (lane mctools538): after STATION PASS on e27d30cf1 (the last work commit; ~/Buildo-scratch/push-station/pass/e27d30cf1c5c0bf6c609629031da19f5e71cad7e.pass), the whole-range diff (check-lane-close.mjs --review-diff task-538: 144,801 characters, 17 paths) went through lens-input in two parts cut at file boundaries; the review tool ran once per part with lens-code-review.md, --context docs/reports/reviews/task-538/context-r4.md (written by backlog-brief for this round) and the five sections. 12 findings (HIGH 1, LOW 6, NIT 5) in docs/reports/lanes/2026-12-10/mctools538/FINDINGS.md; part 1 VERDICT FAIL, part 2 VERDICT PASS (one REJECT line in each part, not counted by the findings list). None triaged or folded: grounder owed (RR-0359).
 <!-- SECTION:NOTES:END -->

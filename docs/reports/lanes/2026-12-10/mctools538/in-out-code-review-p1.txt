@@ -1,0 +1,1128 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:7bac44cf5aeaeb90a98a40892e35f65ee5b9969a9edc03c944eb6fffc32a4651 part 1 of 1 chunk 1 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".husky/pre-commit",".husky/pre-commit-checks.sh","docs/reports/generated/precommit-budget.json","docs/specs/00-architecture/137_mcqueue.md","scripts/analysis/backlog-lane.mjs","scripts/analysis/backlog-next.mjs","scripts/analysis/precommit-budget.mjs","scripts/analysis/step-validate.mjs","scripts/hooks/check-lane-close.mjs","src/tests/backlog/backlog-lane.logic.test.ts","src/tests/backlog/backlog-next.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/.husky/pre-commit b/.husky/pre-commit
+index d0a86000420e315fee3bc6812fc902700794b9c8..b9d476e93e8a15a2671e84b275e233589a604b75 100755
+--- a/.husky/pre-commit
++++ b/.husky/pre-commit
+@@ -13,74 +13,8 @@
+ # runs here, file-only (no DB, no network); the budget is measured per stage.
+ # Item 5 (WF2 conversion simplification): the hook tests the INDEX — a staged
+ # file that also has unstaged edits is blocked before any check reads the tree.
+-bash scripts/hooks/check-partial-staging.sh && \
+-# MB-67 (R-KM, R-KP): the McBylaws gate, file-only, AFTER the partial-staging refusal (so the staged files are the
+-# worktree files) and before any other check; no flag or environment variable turns it off.
+-node scripts/analysis/mcbylaws/gate.mjs --staged && \
+-node scripts/analysis/step-churn-complexity.mjs --check && \
+-  node scripts/steps/_schema/generate-template-freeze.mjs --check && \
+-  node scripts/analysis/generate-target-files.mjs --check && \
+-  node scripts/analysis/src-sql-ledger.mjs --check && \
+-  node scripts/analysis/generate-chain-args.mjs --check && \
+-  node scripts/generate-bylaw-provisions.mjs --check && \
+-  node scripts/generate-ingest-batch.js --check && \
+-  node scripts/generate-sharing-phase.js --check && \
+-  node scripts/generate-logic-variable-groups.mjs --check && \
+-  node scripts/generate-logic-vars-docs.mjs --check && \
+-  node scripts/generate-assert-schema-probe-lists.js --check && \
+-  node scripts/generate-assert-parcel-sanity-descriptor.js --check && \
+-  node scripts/generate-assert-global-coverage-descriptor.js --check && \
+-  node scripts/generate-assert-data-bounds-descriptor.js --check && \
+-  node scripts/analysis/generate-last-measured.mjs --check && \
+-  node scripts/analysis/report-fields.mjs --check && \
+-  node scripts/violations/generate-conversion-roadmap.mjs --check && \
+-  node scripts/violations/generate-programme-backlog.mjs --check && \
+-  node scripts/violations/generate-surface-registry.mjs --check && \
+-  node scripts/generate-step-handbook.mjs --check && \
+-  node scripts/generate-bylaw-handbook.mjs --check && \
+-  node scripts/analysis/decision-log.mjs --check && \
+-  node scripts/analysis/report-schema.mjs --check && \
+-  node scripts/generate-bylaw-layer2-input.mjs --check && \
+-  node scripts/analysis/rule-lists.mjs page --check && \
+-  node scripts/analysis/spec-split-check.mjs --check && \
+-  node scripts/violations/schema-to-vocab.mjs --check docs/reports/generated/122-vocabulary.md && \
+-  npx vitest src/tests/system-map.infra.test.ts --run && \
+-  node scripts/analysis/gates/generated-docs.mjs && \
+-  node scripts/analysis/step-validate.mjs --staged --fast && \
+-  npx lint-staged --allow-empty && \
+-  bash scripts/hooks/validate-migrations.sh && \
+-  bash scripts/hooks/check-migration-down-comments.sh && \
+-  bash scripts/hooks/ast-grep-leads.sh && \
+-  npm run typecheck && \
+-  npm run lint && \
+-  RELATED_FILES="$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^(src|scripts)/.*\.(ts|tsx|js|mjs)$' || true)" && \
+-  STAGED_LIB="$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^scripts/lib/(step|compute)/' || true)" && \
+-  if [ -n "$STAGED_LIB" ]; then
+-    # Gate J2 (Spec 124 §5 R-BA, WF2 "standardized gates", 2026-09-26) — a
+-    # scripts/lib/step/** or scripts/lib/compute/** change can break a
+-    # text-reading lock `vitest related`'s import-graph analysis cannot see
+-    # (lesson 2026-09-23: cb21b6f3 broke load_ravines' F2 fence and the
+-    # lander's `vitest related` run never caught it — it surfaced only at a
+-    # later full run). Run every converted step's violation suite too.
+-    echo "pre-commit: scripts/lib/step|compute staged — running the full src/tests/steps/ suite (gate J2)" && \
+-    VITEST_MIN_FORKS=4 VITEST_MAX_FORKS=4 npx vitest src/tests/steps/ --run || exit 1
+-  fi && \
+-  if [ -z "$RELATED_FILES" ]; then
+-    # Code Reviewer 2026-09-14: `vitest related` on a non-source file (package.json, a
+-    # .md report, a JSON registry) falls back to a WIDE run of unrelated suites, not a
+-    # skip — so only src/** and scripts/** source files are ever passed to it.
+-    echo "pre-commit: no staged src/ or scripts/ source files — skipping the related-tests run"
+-  else
+-    # One path per line, converted to NUL-separated for `xargs -0`, keeps paths with spaces intact
+-    # (POSIX sh has no arrays). WF3 B1 (2026-10-15, Mac mini): was `xargs -d '\n'`, which BSD/macOS
+-    # xargs rejects (`xargs: invalid option -- d`); `tr | xargs -0` works on GNU and BSD.
+-    # VITEST_MAX_FORKS is the real cap for vitest's default `forks` pool — VITEST_MAX_WORKERS
+-    # is not read by vitest at all (measured 2026-09-14; a 4-fork run was OS-killed for memory).
+-    # VITEST_MIN_FORKS is required alongside the cap: vitest derives its default minForks from
+-    # the CPU count (12 here) and throws "minThreads and maxThreads must not conflict" otherwise.
+-    # History: ONE fork for `related` from 2026-09-16 (I5 commit 9: at two forks the step-conformance
+-    # suite died on `[vitest-worker]: Timeout calling "onTaskUpdate"`; suite-speed step 1 removed that
+-    # cause, R-BV). R-CQ (Spec 124, 2026-10-15, Mac mini): FOUR forks here and for the J2 steps run
+-    # above; pre-push runs eight; never above ten.
+-    printf '%s\n' "$RELATED_FILES" | tr '\n' '\0' | VITEST_MIN_FORKS=4 VITEST_MAX_FORKS=4 xargs -0 npx vitest related --run
+-  fi
++# task-538 (RR-1054, RR-1059, RR-1060): the checks live in the ONE list .husky/pre-commit-checks.sh, also run by the
++# push station's precommit mode on a lane's staged build. The hook sets SV_EXTRA empty itself, so no value in a
++# commit's environment, no lock and no flag can reach the step check's pre-capture form from a commit.
++SV_EXTRA=
++. ./.husky/pre-commit-checks.sh
+diff --git a/.husky/pre-commit-checks.sh b/.husky/pre-commit-checks.sh
+new file mode 100644
+index 0000000000000000000000000000000000000000..05359b51a8b43e2bc8648af29dd6fbac97dcc79e
+--- /dev/null
++++ b/.husky/pre-commit-checks.sh
+@@ -0,0 +1,79 @@
++#!/bin/sh
++# task-538 (RR-1054, RR-1059, RR-1060): the ONE list of the pre-commit checks, in order; the && chain stops at the first failure.
++# It is sourced, never run (mode 100644, as .husky/pre-push-checks.sh). The caller sets SV_EXTRA and sources this file:
++#   .husky/pre-commit sets SV_EXTRA empty itself, so nothing in a commit's environment reaches the step check's flags;
++#   the push station's precommit mode (station.sh precommit <worktree>, outside the repo) sets SV_EXTRA=--pre-capture, the
++#   named pre-capture form of the step check, and runs this list on a lane's staged build before a capture job may start.
++# The lines below are the checks .husky/pre-commit held before task-538, byte for byte, except that the step check line
++# carries $SV_EXTRA. Pinned by src/tests/hooks-composition.infra.test.ts (task-538, one pre-commit list).
++bash scripts/hooks/check-partial-staging.sh && \
++# MB-67 (R-KM, R-KP): the McBylaws gate, file-only, AFTER the partial-staging refusal (so the staged files are the
++# worktree files) and before any other check; no flag or environment variable turns it off.
++node scripts/analysis/mcbylaws/gate.mjs --staged && \
++node scripts/analysis/step-churn-complexity.mjs --check && \
++  node scripts/steps/_schema/generate-template-freeze.mjs --check && \
++  node scripts/analysis/generate-target-files.mjs --check && \
++  node scripts/analysis/src-sql-ledger.mjs --check && \
++  node scripts/analysis/generate-chain-args.mjs --check && \
++  node scripts/generate-bylaw-provisions.mjs --check && \
++  node scripts/generate-ingest-batch.js --check && \
++  node scripts/generate-sharing-phase.js --check && \
++  node scripts/generate-logic-variable-groups.mjs --check && \
++  node scripts/generate-logic-vars-docs.mjs --check && \
++  node scripts/generate-assert-schema-probe-lists.js --check && \
++  node scripts/generate-assert-parcel-sanity-descriptor.js --check && \
++  node scripts/generate-assert-global-coverage-descriptor.js --check && \
++  node scripts/generate-assert-data-bounds-descriptor.js --check && \
++  node scripts/analysis/generate-last-measured.mjs --check && \
++  node scripts/analysis/report-fields.mjs --check && \
++  node scripts/violations/generate-conversion-roadmap.mjs --check && \
++  node scripts/violations/generate-programme-backlog.mjs --check && \
++  node scripts/violations/generate-surface-registry.mjs --check && \
++  node scripts/generate-step-handbook.mjs --check && \
++  node scripts/generate-bylaw-handbook.mjs --check && \
++  node scripts/analysis/decision-log.mjs --check && \
++  node scripts/analysis/report-schema.mjs --check && \
++  node scripts/generate-bylaw-layer2-input.mjs --check && \
++  node scripts/analysis/rule-lists.mjs page --check && \
++  node scripts/analysis/spec-split-check.mjs --check && \
++  node scripts/violations/schema-to-vocab.mjs --check docs/reports/generated/122-vocabulary.md && \
++  npx vitest src/tests/system-map.infra.test.ts --run && \
++  node scripts/analysis/gates/generated-docs.mjs && \
++  node scripts/analysis/step-validate.mjs --staged --fast $SV_EXTRA && \
++  npx lint-staged --allow-empty && \
++  bash scripts/hooks/validate-migrations.sh && \
++  bash scripts/hooks/check-migration-down-comments.sh && \
++  bash scripts/hooks/ast-grep-leads.sh && \
++  npm run typecheck && \
++  npm run lint && \
++  RELATED_FILES="$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^(src|scripts)/.*\.(ts|tsx|js|mjs)$' || true)" && \
++  STAGED_LIB="$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^scripts/lib/(step|compute)/' || true)" && \
++  if [ -n "$STAGED_LIB" ]; then
++    # Gate J2 (Spec 124 §5 R-BA, WF2 "standardized gates", 2026-09-26) — a
++    # scripts/lib/step/** or scripts/lib/compute/** change can break a
++    # text-reading lock `vitest related`'s import-graph analysis cannot see
++    # (lesson 2026-09-23: cb21b6f3 broke load_ravines' F2 fence and the
++    # lander's `vitest related` run never caught it — it surfaced only at a
++    # later full run). Run every converted step's violation suite too.
++    echo "pre-commit: scripts/lib/step|compute staged — running the full src/tests/steps/ suite (gate J2)" && \
++    VITEST_MIN_FORKS=4 VITEST_MAX_FORKS=4 npx vitest src/tests/steps/ --run || exit 1
++  fi && \
++  if [ -z "$RELATED_FILES" ]; then
++    # Code Reviewer 2026-09-14: `vitest related` on a non-source file (package.json, a
++    # .md report, a JSON registry) falls back to a WIDE run of unrelated suites, not a
++    # skip — so only src/** and scripts/** source files are ever passed to it.
++    echo "pre-commit: no staged src/ or scripts/ source files — skipping the related-tests run"
++  else
++    # One path per line, converted to NUL-separated for `xargs -0`, keeps paths with spaces intact
++    # (POSIX sh has no arrays). WF3 B1 (2026-10-15, Mac mini): was `xargs -d '\n'`, which BSD/macOS
++    # xargs rejects (`xargs: invalid option -- d`); `tr | xargs -0` works on GNU and BSD.
++    # VITEST_MAX_FORKS is the real cap for vitest's default `forks` pool — VITEST_MAX_WORKERS
++    # is not read by vitest at all (measured 2026-09-14; a 4-fork run was OS-killed for memory).
++    # VITEST_MIN_FORKS is required alongside the cap: vitest derives its default minForks from
++    # the CPU count (12 here) and throws "minThreads and maxThreads must not conflict" otherwise.
++    # History: ONE fork for `related` from 2026-09-16 (I5 commit 9: at two forks the step-conformance
++    # suite died on `[vitest-worker]: Timeout calling "onTaskUpdate"`; suite-speed step 1 removed that
++    # cause, R-BV). R-CQ (Spec 124, 2026-10-15, Mac mini): FOUR forks here and for the J2 steps run
++    # above; pre-push runs eight; never above ten.
++    printf '%s\n' "$RELATED_FILES" | tr '\n' '\0' | VITEST_MIN_FORKS=4 VITEST_MAX_FORKS=4 xargs -0 npx vitest related --run
++  fi
+diff --git a/docs/reports/generated/precommit-budget.json b/docs/reports/generated/precommit-budget.json
+index 430e1ccb6f42dbfd4f25439d2e56a97a310d426f..17ac0b82d6a9f05311e1d660b8096f37279f88e3 100644
+--- a/docs/reports/generated/precommit-budget.json
++++ b/docs/reports/generated/precommit-budget.json
+@@ -1,8 +1,8 @@
+ {
+-  "$comment": "R-EC (Spec 124): per-stage timings of .husky/pre-commit file-only stages, one command at a time (never a whole-hook run). registry_s replaces the staged step-validate stage with the whole-registry selection. Checked file-only by fast invariant #52 against tooling_precommit_budget_*_s.",
+-  "measured_at": "2026-11-20T19:37:21.468Z",
++  "$comment": "R-EC (Spec 124): per-stage timings of the file-only stages of .husky/pre-commit and the list it sources, .husky/pre-commit-checks.sh (task-538), one command at a time (never a whole-hook run). hook_sha256 is the sha256 of the hook text, a NUL, then the list text. registry_s replaces the staged step-validate stage with the whole-registry selection. Checked file-only by fast invariant #52 against tooling_precommit_budget_*_s.",
++  "measured_at": "2026-12-10T23:29:28.131Z",
+   "host": "Bretts-Mac-Mini.local (darwin arm64, 12 cpu)",
+-  "hook_sha256": "9dccc6ac9438a823a3da34047599b9e3b9ff9bd7eed0716cabf955c21f15458d",
++  "hook_sha256": "dfcb3db4d8a6c9ec0e4870df6438d264387d4d5b553fdc38652a5fce8671ed0d",
+   "stages": [
+     {
+       "command": "bash scripts/hooks/check-partial-staging.sh",
+@@ -14,11 +14,11 @@
+     },
+     {
+       "command": "node scripts/analysis/step-churn-complexity.mjs --check",
+-      "s": 0.88
++      "s": 0.86
+     },
+     {
+       "command": "node scripts/steps/_schema/generate-template-freeze.mjs --check",
+-      "s": 0.04
++      "s": 0.05
+     },
+     {
+       "command": "node scripts/analysis/generate-target-files.mjs --check",
+@@ -26,23 +26,23 @@
+     },
+     {
+       "command": "node scripts/analysis/src-sql-ledger.mjs --check",
+-      "s": 0.39
++      "s": 0.4
+     },
+     {
+       "command": "node scripts/analysis/generate-chain-args.mjs --check",
+-      "s": 0.04
++      "s": 0.03
+     },
+     {
+       "command": "node scripts/generate-bylaw-provisions.mjs --check",
+-      "s": 7.33
++      "s": 7.05
+     },
+     {
+       "command": "node scripts/generate-ingest-batch.js --check",
+-      "s": 0.12
++      "s": 0.11
+     },
+     {
+       "command": "node scripts/generate-sharing-phase.js --check",
+-      "s": 0.05
++      "s": 0.04
+     },
+     {
+       "command": "node scripts/generate-logic-variable-groups.mjs --check",
+@@ -74,7 +74,7 @@
+     },
+     {
+       "command": "node scripts/analysis/report-fields.mjs --check",
+-      "s": 0.29
++      "s": 0.28
+     },
+     {
+       "command": "node scripts/violations/generate-conversion-roadmap.mjs --check",
+@@ -90,11 +90,11 @@
+     },
+     {
+       "command": "node scripts/generate-step-handbook.mjs --check",
+-      "s": 0.17
++      "s": 0.16
+     },
+     {
+       "command": "node scripts/generate-bylaw-handbook.mjs --check",
+-      "s": 0.63
++      "s": 0.6
+     },
+     {
+       "command": "node scripts/analysis/decision-log.mjs --check",
+@@ -106,15 +106,15 @@
+     },
+     {
+       "command": "node scripts/generate-bylaw-layer2-input.mjs --check",
+-      "s": 0.13
++      "s": 0.12
+     },
+     {
+       "command": "node scripts/analysis/rule-lists.mjs page --check",
+-      "s": 0.09
++      "s": 0.08
+     },
+     {
+       "command": "node scripts/analysis/spec-split-check.mjs --check",
+-      "s": 2.75
++      "s": 3.06
+     },
+     {
+       "command": "node scripts/violations/schema-to-vocab.mjs --check docs/reports/generated/122-vocabulary.md",
+@@ -122,15 +122,15 @@
+     },
+     {
+       "command": "npx vitest src/tests/system-map.infra.test.ts --run",
+-      "s": 0.77
++      "s": 0.72
+     },
+     {
+       "command": "node scripts/analysis/gates/generated-docs.mjs",
+       "s": 0.03
+     },
+     {
+-      "command": "node scripts/analysis/step-validate.mjs --staged --fast",
+-      "s": 0.35
++      "command": "node scripts/analysis/step-validate.mjs --staged --fast $SV_EXTRA",
++      "s": 0.31
+     },
+     {
+       "command": "bash scripts/hooks/validate-migrations.sh",
+@@ -142,21 +142,21 @@
+     },
+     {
+       "command": "bash scripts/hooks/ast-grep-leads.sh",
+-      "s": 3.49
++      "s": 3.48
+     },
+     {
+       "command": "npm run typecheck",
+-      "s": 2.86
++      "s": 3.08
+     },
+     {
+       "command": "npm run lint",
+-      "s": 1.35
++      "s": 1.3
+     }
+   ],
+   "registry_stage": {
+     "command": "node scripts/analysis/step-validate.mjs --all --fast",
+-    "s": 10.7
++    "s": 10.8
+   },
+   "docs_only_s": 22.84,
+-  "registry_s": 33.19
++  "registry_s": 33.33
+ }
+diff --git a/docs/specs/00-architecture/137_mcqueue.md b/docs/specs/00-architecture/137_mcqueue.md
+index c46fee0c6f371f6429105b2c023aecbb2fd0912b..a8d48978c8fe5d947424b037697b3e0d4b45b368 100644
+--- a/docs/specs/00-architecture/137_mcqueue.md
++++ b/docs/specs/00-architecture/137_mcqueue.md
+@@ -206,13 +206,13 @@ Operator, 2026-12-02, verbatim (RR-0699, `~/Buildo-scratch/queues-20261113/MORNI
+ **This page is the McLane policy.** "McLane policies" means this page: the McLane note in §1, the rules in §4 and this section. The review rules stay in Spec 08 (§5.3 adjudication, §7 rules and economics, §11 grounded verification); this section points to them and does not copy them. Where a tool and this text differ, the tool's refusal is what happens and the difference is carded.
+ 
+ ### 7.1 Launch and brief
+-A card is created with its type; a card that names code files (src, scripts, mobile, migrations) is type build or fix, and the planner brief, plan-prep review and the launch all refuse it otherwise, the planner brief first. Its planner gets `node scripts/analysis/backlog-brief.mjs --task task-N --lane <name> --planner`, which carries the known traps (§7.6). The plan review is made with `node scripts/analysis/rule-lists.mjs plan-prep review|post|commit`; a changed plan whose earlier round is committed and closed is reviewed again with `--new-round`; a plan over the size bound is reviewed with `--max-chars N --ruling RR-NNNN` (ceiling 200000, RR-0716), recorded in FINDINGS-PLAN.md (RR-0710). `node scripts/analysis/backlog-lane.mjs --task task-N --lane <name>` takes the task, makes the worktree, links node_modules from the board checkout, writes the ticket and review context (`scripts/analysis/backlog-brief.mjs`) and prints the brief, the lane's only instruction. Before any write it refuses a task not LATER or WAITS, a code card that is not build or fix, a board dirty outside backlog/ (another card's untracked review files excepted), an existing worktree or branch, a Files line no row of `scripts/analysis/rule-lists.json` matches, and a build or fix task whose checked plan is not on the board (planGateErrors in `scripts/hooks/check-lane-close.mjs`). The Files line is written once, in the Description, and names every path the work changes, generated outputs included (`scripts/hooks/check-task-files.mjs`); queue rows are written by the orchestrator on the board (RR-0690 decision 4). A review range stays within about 80,000 characters of diff per part, two parts at most, no phases; a larger piece is its own card (RR-0688 item 3, RR-0690 decision 5, RR-0691); a size ruling is made once per card (RR-0688 item 1, RR-0702). A gap becomes a line on an existing card; a new card replaces part of a running card or is asked for (RR-0694); OPT(date) follows a passed plan review (RR-0695).
++A card is created with its type; a card that names code files (src, scripts, mobile, migrations) is type build or fix, and the planner brief, plan-prep review and the launch all refuse it otherwise, the planner brief first. Its planner gets `node scripts/analysis/backlog-brief.mjs --task task-N --lane <name> --planner`, which carries the known traps (§7.6). The plan review is made with `node scripts/analysis/rule-lists.mjs plan-prep review|post|commit`; a changed plan whose earlier round is committed and closed is reviewed again with `--new-round`; a plan over the size bound is reviewed with `--max-chars N --ruling RR-NNNN` (ceiling 200000, RR-0716), recorded in FINDINGS-PLAN.md (RR-0710). `node scripts/analysis/backlog-lane.mjs --task task-N --lane <name>` takes the task, makes the worktree, links node_modules from the board checkout, writes the ticket and review context (`scripts/analysis/backlog-brief.mjs`) and prints the brief, the lane's only instruction. Before any write it refuses a task not LATER or WAITS, a code card that is not build or fix, a board dirty outside backlog/ (another card's untracked review files excepted), an existing worktree or branch, a Files line no row of `scripts/analysis/rule-lists.json` matches, and a build or fix task whose checked plan is not on the board (planGateErrors in `scripts/hooks/check-lane-close.mjs`). The Files line is written once, in the Description, and names every path the work changes, generated outputs included (`scripts/hooks/check-task-files.mjs`); queue rows are written by the orchestrator on the board (RR-0690 decision 4). A review range stays within about 80,000 characters of diff per part, two parts at most, no phases; a larger piece is its own card (RR-0688 item 3, RR-0690 decision 5, RR-0691); a size ruling is made once per card (RR-0688 item 1, RR-0702). A gap becomes a line on an existing card; a new card replaces part of a running card or is asked for (RR-0694); OPT(date) follows a passed plan review (RR-0695). Dated note 2026-12-10 (M-246, prior text kept; task-538, lane mctools538; operator, verbatim, RR-1059 "yes I am open to a new tooling card", on the grounded tooling plan of RR-1054): before the take the launch also refuses a launch whose brief.mjs refuses the launch's own spec; a refusal that depends on the real ticket still comes after the take.
+ 
+ ### 7.2 What a close contains
+-What Rule 3 as amended and the notes under it in §4 require; `scripts/hooks/check-lane-close.mjs` is the check and its refusal names what is missing. `--review-diff task-N` prints the range the review covers; `--outcomes <lane report dir>` checks the grounder file before the closing session (the lane practices, §4 note 2026-12-02); `--outcomes <plan folder> --task task-N --lane <name>` checks a plan grounder file and its triage outcome form when the triage is written. The station suite passes on the last work commit before the review inputs are made (lane practice 4, §4 note 2026-12-02 dated 2026-12-04). A seat or grounder report is saved with `node scripts/analysis/rule-lists.mjs save-report --task task-N --name <file>`, which checks it with the close check's own functions and writes it once; a later file of the same kind is saved under the next number (GROUNDER-2.md, GROUNDER-PLAN-2.md, FOLD-CHECK-2.md), only when the first exists, and the checks read the highest number (§7.7). The grounder and seat prompt is `node scripts/analysis/backlog-brief.mjs --grounder plan|out --task task-N --lane <name>`, printed from the check's exports; it refuses a lens output whose strict and loose finding counts differ. The review and grounding rules are Spec 08 §5.3, §7 and §11. A change to the check, its table, the review tool or the hooks lands in a commit before the close (`protected_paths` in the table). The close also refuses a lane whose merge with the board head conflicts outside the generated set, or whose card was edited on the board since the branch point (dated 2026-12-08, task-527; RR-0936 item 3).
++What Rule 3 as amended and the notes under it in §4 require; `scripts/hooks/check-lane-close.mjs` is the check and its refusal names what is missing. `--review-diff task-N` prints the range the review covers; `--outcomes <lane report dir>` checks the grounder file before the closing session (the lane practices, §4 note 2026-12-02); `--outcomes <plan folder> --task task-N --lane <name>` checks a plan grounder file and its triage outcome form when the triage is written. The station suite passes on the last work commit before the review inputs are made (lane practice 4, §4 note 2026-12-02 dated 2026-12-04). A seat or grounder report is saved with `node scripts/analysis/rule-lists.mjs save-report --task task-N --name <file>`, which checks it with the close check's own functions and writes it once; a later file of the same kind is saved under the next number (GROUNDER-2.md, GROUNDER-PLAN-2.md, FOLD-CHECK-2.md), only when the first exists, and the checks read the highest number (§7.7). The grounder and seat prompt is `node scripts/analysis/backlog-brief.mjs --grounder plan|out --task task-N --lane <name>`, printed from the check's exports; it refuses a lens output whose strict and loose finding counts differ. The review and grounding rules are Spec 08 §5.3, §7 and §11. A change to the check, its table, the review tool or the hooks lands in a commit before the close (`protected_paths` in the table). The close also refuses a lane whose merge with the board head conflicts outside the generated set, or whose card was edited on the board since the branch point (dated 2026-12-08, task-527; RR-0936 item 3). Dated note 2026-12-10 (M-246, prior text kept; task-538, lane mctools538; operator, verbatim, RR-1060 "The new rule that a database rehearsal comes before the output review"): --review-diff refuses a range whose covered paths add or change a migration that no test-stack REHEARSAL.pass under ~/Buildo-scratch/dbjobs names with its sha256.
+ 
+ ### 7.3 What a session is refused outright
+-A hook outside the repo (LOCAL `~/.claude/hooks/lane-guard.mjs`) refuses before the tool runs: an env file read, written or named in a command (R1, W1, B3); a lock, HELD or STOP file written, moved or removed (W1, B2); code written in a worktree whose `.cursor/active_task.md` is not Implementation, or a lane whose write scope names one (G1, A3); an Agent call whose model is not sonnet or opus (fable only for a planner) (A1); a lane Agent without a brief made by brief.mjs (A2); a forbidden step name written whole (B1); git reset, stash, commit --amend, --no-verify, push, worktree remove, and rm of a worktree (B4); git switch, checkout or restore in a protected or unclaimed worktree (B5); the full suite from a session (B6). Python is refused by `block-python.sh`. In the repo every commit goes through the real hooks (Spec 08 §11.8 MCINC-4); a refusal is met by its own named remedy or the work stops, and no tool gets round the intention of a rule (RR-0672).
++A hook outside the repo (LOCAL `~/.claude/hooks/lane-guard.mjs`) refuses before the tool runs: an env file read, written or named in a command (R1, W1, B3); a lock, HELD or STOP file written, moved or removed (W1, B2); code written in a worktree whose `.cursor/active_task.md` is not Implementation, or a lane whose write scope names one (G1, A3); an Agent call whose model is not sonnet or opus (fable only for a planner) (A1); a lane Agent without a brief made by brief.mjs (A2); a forbidden step name written whole (B1); git reset, stash, commit --amend, --no-verify, push, worktree remove, and rm of a worktree (B4); git switch, checkout or restore in a protected or unclaimed worktree (B5); the full suite from a session (B6). Python is refused by `block-python.sh`. In the repo every commit goes through the real hooks (Spec 08 §11.8 MCINC-4); a refusal is met by its own named remedy or the work stops, and no tool gets round the intention of a rule (RR-0672). Dated note 2026-12-10 (M-246, prior text kept; task-538, lane mctools538; operator, verbatim, RR-1060 "Editing the lane guard to refuse notes on reviewed cards"): on a LATER or WAITS card whose latest grounder plan file ends with the card's current Plan hash (planBoundAt in scripts/hooks/check-lane-close.mjs), the lane guard refuses a backlog task edit that carries a flag outside the allowlist, or a hand edit that changes the hash (N1).
+ 
+ ### 7.4 Fold
+ A lane is folded into the board with `node scripts/analysis/backlog-fold.mjs --lane <name>` (task-498), in the form of a3e3eb653: a merge commit with no fast-forward and the board as first parent, so every running lane keeps its launch commit (launchCommitOf in the close check reads the board's first-parent chain). Close first and grounder first: it folds only a lane whose task is BUILT or DONE in the lane's tree, whose close commit holds the lane's GROUNDER.md and after which only records changed; there is no fold before the close (RR-0762 D3 b). Before any write it refuses a board not on wf2/board; a dirty board (backlog/ edits not yet committed, a staged file, an index lock file or a MERGE_HEAD included); a missing or already folded branch; a lane that is not closed; a running lane (a RUNNING task whose branch is checked out in a worktree) between its review inputs and its close whose covered paths the fold changes (its Files entries at its launch commit, at its tip, on disk in its worktree and on the board head, and its own card, against the paths the lane's diff changes and the outputs the fold's writers rewrite), any such lane when the fold changes base_ref, finished_statuses, protected_paths or exempt in scripts/analysis/rule-lists.json, which its close compares with the board's, and any lane whose stage or covered paths cannot be read (dated 2026-12-06, task-516 part C; operator, verbatim, RR-0842 "Q2 yes"; before it every fold waited for any lane in that window; the intention kept, RR-0672: no fold makes a lane in its window review again or its close refuse; no override flag, and --dry-run refuses the same); a card edited on the board since the branch point; two ids of one kind among the McBylaws-Task or McFrontend-Task trailers; an owed Spec-diff N-A line no lane commit carries; and a conflict in a hand-written file, which is resolved by hand in a merge commit of the same form. Leading merges of the board are walked past; a leading lane commit that registers a pre-registration alone with the card (and its panel record) is folded first as its own merge. `--next` folds each closed lane in turn, backs out its own failed merge, saves its full output, and never pushes (dated 2026-12-08, task-527; operator, verbatim, RR-0936 "yes to all  - if this will solve the proble"; before it the walk stopped at a leading board merge and planned no pre-registration step; the launchd job com.maxbld.board-fold runs --next, loaded by the operator). It regenerates the generated files on the merged tree (the documents whose `generated_by` in the table is a script, the rule-lists page, the system map, and the report family: each conflicted generated file first takes the board's copy, or the lane's when only the lane changed a golden's or the landing sample's authored members, and one both sides changed is refused before any write; a landing sample that merged clean keeps the merged copy (dated 2026-12-08, task-527, RR-0936; before it the landing sample was always taken from the board's side); then seed-report-v2, report-schema, report-capture and report-page-capture, each with its --check) and commits through the real hooks; a merge concluded with git commit after git merge --no-commit runs the whole .husky/pre-commit (no merge skip; line 56), and only a merge made by git merge itself skips it. On any failure after the merge began (a refused commit, a failed writer or check, INT or TERM) it stages the paths its own writers changed and undoes its own unfinished merge and leaves the board clean (RR-0762 D3 a). It prints the station run and the queue row owed and writes neither; `--dry-run` runs the same refusals and writes nothing. Never push (B4). A running lane merges another lane's fold before its own close only when that fold touches none of its covered paths, because its close would review that diff again (coverageOf); it merges a named board commit, never the latest tip. A merge of a named board commit into a lane, whoever makes it, carries Task: task-N and the one McBylaws-Task and McFrontend-Task id the lane's commits carry, as the fold collects them (backlog-fold.mjs:208-212); the commit-time gate judges the merge by its combined diff, as the station does. Make the merge with git merge --no-ff --no-commit <commit>, then git commit, as backlog-fold.mjs:292 does; a message that begins Merge and is committed with no MERGE_HEAD is judged as an ordinary commit and refused with this remedy.
+diff --git a/scripts/analysis/backlog-lane.mjs b/scripts/analysis/backlog-lane.mjs
+index 7dd6311581c1d4ab43a89afeeb9207d0818f950f..4dadedc257168ceadf882d9eef0d4acc4b9bd7aa 100644
+--- a/scripts/analysis/backlog-lane.mjs
++++ b/scripts/analysis/backlog-lane.mjs
+@@ -12,6 +12,9 @@
+ // COMPLY.2 (task-366): the task's `Files:` line is resolved through scripts/analysis/rule-lists.json (data decides, --rule-lists overrides the table path): the brief names every governing rule list (READ whole before planning) and the compliance lens runs once per list. A task with no Files line (a record-only task gets the every-task, increment and milestone lists only, since task-448) or a Files path no row matches is refused before any write, the path named.
+ // Refusals (exit 3, one line): task not LATER or WAITS, a card that names code files whose type is not build or fix (task-493 F4), worktree exists or its parent is missing, branch exists, board dirty outside backlog/,
+ // backlog binary or an input missing; all before any write except two checks after the take (the 4 minute wait ran out, or the task is not RUNNING for the lane after the commit), which also exit 3 and name the undo command. Usage errors exit 2. A failure after the take exits 1 and prints the command that undoes the take.
++// task-538 T4 (RR-1054, RR-1059): after the plan gate and before the take, the launch (a dry run too) runs brief.mjs on the launch's own spec read from stdin (--spec /dev/stdin, no --out:
++// brief.mjs prints and writes nothing); a refusal there (its REFUSED line, or any non-zero exit) and a --spec that does not parse exit 3 with nothing taken. That spec carries the ticket
++// placeholder; a refusal that depends on the real ticket comes from the second brief.mjs run, after the take and the G1 ticket, and keeps the undo text.
+ // --dry-run prints every command (cd <dir> && <command>) and the task.json, writes nothing.
+ // Test flags (documented, not config): --no-launchd runs scripts/board/board-commit.zsh inline instead of launchctl; --wait-ms <n> shortens the wait;
+ // --lane-dir, --main (default: the board checkout, whose node_modules are linked), --panel-tools, --backlog-bin, --date override the defaults. Rules: PLAN-PROTOCOL.md:3 simple, no scope creep.
+@@ -86,7 +89,7 @@ if (st.status !== 0) refuse(`git status failed on ${board}: ${st.stderr.trim().s
+ const dirty = dirtyOutside(st.stdout, { own: `docs/reports/reviews/${taskId}` }); // the node_modules links of a worktree are untracked (the .gitignore pattern has a trailing slash and a link is not a directory); task-493 F3: another card's untracked review files are not dirt
+ if (dirty.length) refuse(`board checkout ${board} is dirty outside backlog/: ${dirty.slice(0, 5).join(', ')}${dirty.length > 5 ? ', ...' : ''}`);
+ 
+-// ---- task-375 D5: THE LAUNCH GATE, the LAST refusal before the take. A build or fix task is launched only when its folded plan was checked: the plan evidence in docs/reports/reviews/<id>/ at the board HEAD
++// ---- task-375 D5: THE LAUNCH GATE, the last refusal before the take but one (task-538 T4: the brief check below comes after it). A build or fix task is launched only when its folded plan was checked: the plan evidence in docs/reports/reviews/<id>/ at the board HEAD
+ // (context, plan compliance outputs per list, GROUNDER-PLAN.md of a separate grounder, the required seat reports, outcomes, the round block and references on the task, the Plan hash line). No flag or
+ // environment variable turns it off. If the gate has a defect and blocks every launch, the rollback is a git revert of the commit that added this block; --dry-run diagnoses without a take.
+ const gateType = String(t.fm.type ?? '').toLowerCase();
+@@ -114,43 +117,8 @@ const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0,
+ const note = `${date} taken on the board at lane launch (lane ${lane}, worktree ${wt}, branch ${branch}), RR-0240`;
+ const head0 = dry ? '' : git('rev-parse', 'HEAD').stdout.trim();
+ 
+-// 1-2. take, kickstart, wait
+-// task-375 B1: the compliance references of the resolved lists the task does not carry yet go in the same edit (his :1541: a compliance document is labelled)
+-const addRefs = complianceRefs(resolved.lists, asList(t.fm.references)).add.flatMap((e) => ['--add-ref', e]);
+-step('take', board, [bin, 'task', 'edit', taskId, '-s', 'RUNNING', '-a', `@lane-${lane}`, '--append-notes', note, ...addRefs]);
+-taken = !dry;
+-if (a['no-launchd'] === true) step('board commit job', board, ['zsh', '-f', jobScript], { env: { BOARD_ROOT: board } });
+-else step('kickstart', board, ['launchctl', 'kickstart', '-k', `gui/${process.getuid()}/com.maxbld.board-commit`]);
+-if (!dry) {
+-  const t0 = Date.now();
+-  for (;;) {
+-    const clean = git('status', '--porcelain', '--', 'backlog').stdout.trim() === '';
+-    if (clean && git('rev-parse', 'HEAD').stdout.trim() !== head0) break;
+-    if (Date.now() - t0 >= waitMs) refuse(`board commit did not land within ${waitMs} ms (backlog/ of ${board} still dirty or HEAD unchanged); ${taskId} is taken but not committed, undo with: ${undo}`);
+-    sleep(500);
+-  }
+-  const now = readItems(board).find((x) => x.id === taskId);
+-  if (!now || String(now.fm.status).toUpperCase() !== 'RUNNING' || !asList(now.fm.assignee).includes(`@lane-${lane}`)) refuse(`after the board commit ${taskId} is not RUNNING for @lane-${lane}; undo with: ${undo}`);
+-}
+-
+-// 3. worktree, links, plan copy; a throw from here on still names the undo command
+-try {
+-const head = dry ? '<board HEAD after the take commit>' : git('rev-parse', 'HEAD').stdout.trim();
+-step('worktree add', board, ['git', 'worktree', 'add', '-b', branch, wt, head]);
+-step('link node_modules', board, ['ln', '-s', path.join(main, 'node_modules'), path.join(wt, 'node_modules')]);
+-step('link mobile/node_modules', board, ['ln', '-s', path.join(main, 'mobile/node_modules'), path.join(wt, 'mobile/node_modules')]);
+-const plan = path.join(board, '.cursor/active_task.md');
+-if (dry || fs.existsSync(plan)) {
+-  step('make .cursor', board, ['mkdir', '-p', path.join(wt, '.cursor')]);
+-  step('copy plan', board, ['cp', plan, path.join(wt, '.cursor/active_task.md')]);
+-}
+-
+-// 4. G1 ticket
++// 4-5. the spec (task-538 T4: built before the take, with no write; the G1 ticket path is known before it is written)
+ const g1 = path.join(laneDir, `G1-${taskId}.md`);
+-step('make lane dir', board, ['mkdir', '-p', laneDir]);
+-const g1r = step('G1 ticket', wt, ['node', briefScript, '--task', taskId, '--lane', lane, '--stage', stage, '--root', wt, '--date', date], { out: g1 });
+-
+-// 5. task.json and the brief
+ const acBlock = /<!-- AC:BEGIN -->([\s\S]*?)<!-- AC:END -->/.exec(t.body)?.[1] ?? '';
+ const pathy = acBlock.split(/[\s`"'(),;]+/).map((w) => w.replace(/[.:]+$/, '')).filter((w) => /\//.test(w) && /\.\w+$/.test(w) && !/^[a-z]+:\/\//i.test(w) && !/[<>*]/.test(w));
+ const abs = (p) => (p.startsWith('~/') ? home(p) : path.isAbsolute(p) ? p : path.join(wt, p));
+@@ -195,7 +163,7 @@ const lensLine = (task, ctx, lists) => {
+   return `Review lens set (Spec 08 section 7 rule 4, 08_agents.md:334 "NEVER run one generic pass"; lens table in .claude/review-templates/README.md; task type ${task.fm.type ?? 'unknown'}${code ? '' : ', record-only: compliance only'}). Output review lenses (the diff; the pasted spec clauses, rulings and design text in the context file ${ctx}, which holds the task's Description, Acceptance criteria, Implementation Plan and Notes and the decisions naming it, one --section per entry; without --context a lens sees "(no pasted context provided)"): ${out.map(f).join(', ')}, each \`${cmd} <diff file> --template .claude/review-templates/<lens file> ${ctxArgs}\`. ${per}${layout} Run the lenses in parallel, one call each, outputs out-<lens>.txt in the lane report dir; then a separate grounder rules every finding in GROUNDER.md (below).${grounder}${validate}`;
+ };
+ const ctxRel = `docs/reports/reviews/${taskId}/context-r${contextRound(path.join(board, 'docs/reports/reviews', taskId))}.md`; // the round the brief writes at launch: the same count (review-template.js contextRound) over the same tree
+-const ticket = (!dry && /^Ticket:.*$/m.exec(g1r.stdout)?.[0]) || `Ticket: ${taskId} (<label from the G1 ticket>) · lane ${lane} · stage ${stage}`;
++const ticket = `Ticket: ${taskId} (<label from the G1 ticket>) · lane ${lane} · stage ${stage}`; // task-538 T4: the placeholder the dry run uses; the real ticket replaces extra[0] after G1
+ const ruleBlock = [
+   `THE RULE LISTS THAT GOVERN THIS TASK (Rule lists that govern this task; resolved from the Files line through scripts/analysis/rule-lists.json: data decides; ${resolved.lists.length} lists; READ each whole before planning, never hand-pick a clause):`,
+   ...resolved.lists.map((l) => `- ${l.id}: ${l.file} (${l.whole ? 'whole file' : `sections: ${l.sections.join('; ')}`}) [${l.generated_by}${l.status ? `; status: ${l.status}` : ''}] why: ${l.why.join(' | ')}`),
+@@ -215,25 +183,71 @@ const spec = {
+   writeScope: [laneDir, wt],
+   extra: [ticket, MODEL_LINE, ...PRACTICE_LINES, MERGE_LINE, ...(['build', 'fix'].includes(String(t.fm.type ?? '').toLowerCase()) ? [PRACTICE_4] : []), lensLine(t, ctxRel, resolved.lists)], // the lens line stays last: the --spec merge below reads it there
+ };
+-let specPath = specGiven ?? path.join(laneDir, 'task.json');
+-if (!specGiven) {
+-  if (dry) console.log(`TASK-JSON ${specPath}: ${JSON.stringify(spec)}`);
+-  else fs.writeFileSync(specPath, JSON.stringify(spec, null, 2) + '\n');
+-} else {
+-  // task-366 fix: a --spec the orchestrator supplies used to REPLACE the generated spec, so its rule-list block and per-list lens line never reached the brief (six launches, 2026-11-20).
+-  // The given spec is kept as it is; a merged copy (rule block first in inputs, lens line last in extra, each only when not already there) is what brief.mjs reads. The given file is not rewritten.
+-  const given = JSON.parse(fs.readFileSync(specGiven, 'utf8'));
++// task-538 T4 (RR-1054, RR-1059; PLAN-538-v2 section 2): the spec brief.mjs reads is built with no write; a --spec is merged here (task-366 fix: the given file is kept, the merged copy is what brief.mjs reads)
++let briefSpec = spec;
++if (specGiven) {
++  let given;
++  try { given = JSON.parse(fs.readFileSync(specGiven, 'utf8')); } catch (e) { refuse(`before the take: --spec ${specGiven} does not parse: ${String(e && e.message).split('\n')[0]}; nothing was taken`); }
+   const inputs = Array.isArray(given.inputs) ? given.inputs : [];
+   const extra = Array.isArray(given.extra) ? given.extra : [];
+-  const merged = {
++  briefSpec = {
+     ...given,
+     inputs: inputs.some((x) => /Rule lists that govern this task/.test(String(x))) ? inputs : [spec.inputs[0], ...inputs],
+     extra: [...(extra.some((x) => /Compliance lens, (ONCE PER RULE LIST|ONE JOINED RUN PER STAGE)/.test(String(x))) ? extra : [...extra, spec.extra[spec.extra.length - 1]]), ...(extra.includes(MODEL_LINE) ? [] : [MODEL_LINE])], // task-436: the model line once
+   };
+-  specPath = path.join(laneDir, 'task.merged.json');
+-  if (dry) console.log(`TASK-JSON ${specPath}: ${JSON.stringify(merged)}`);
+-  else fs.writeFileSync(specPath, JSON.stringify(merged) + '\n');
+ }
++// task-538 T4: brief.mjs on that spec, before the take, from stdin with no --out (it prints the brief and writes nothing, brief.mjs:49; its REFUSED lines go to stdout, :12-24). The body is
++// discarded; any non-zero exit is a refusal (exit 3, nothing taken), even with no REFUSED word.
++{
++  const pre = spawnSync('node', [path.join(pt, 'brief.mjs'), '--spec', '/dev/stdin'], { cwd: pt, input: JSON.stringify(briefSpec), encoding: 'utf8', maxBuffer: 1 << 26, env: gitFreeEnv() });
++  if (pre.error || pre.status !== 0) {
++    const firstLine = (x) => String(x ?? '').split('\n').map((l) => l.trim()).find(Boolean);
++    const why = /^REFUSED:.*$/m.exec(pre.stdout ?? '')?.[0] ?? firstLine(pre.stderr) ?? firstLine(pre.stdout) ?? (pre.error ? String(pre.error.message) : `exit ${pre.status}`);
++    refuse(`before the take: brief.mjs refused this launch's brief: ${why}. Remedy: fix the card text or the --spec it names (a guarded name: launch with --spec whose goal is the card title and a pointer to backlog task view, the task-507 form); nothing was taken`);
++  }
++}
++
++// 1-2. take, kickstart, wait
++// task-375 B1: the compliance references of the resolved lists the task does not carry yet go in the same edit (his :1541: a compliance document is labelled)
++const addRefs = complianceRefs(resolved.lists, asList(t.fm.references)).add.flatMap((e) => ['--add-ref', e]);
++step('take', board, [bin, 'task', 'edit', taskId, '-s', 'RUNNING', '-a', `@lane-${lane}`, '--append-notes', note, ...addRefs]);
++taken = !dry;
++if (a['no-launchd'] === true) step('board commit job', board, ['zsh', '-f', jobScript], { env: { BOARD_ROOT: board } });
++else step('kickstart', board, ['launchctl', 'kickstart', '-k', `gui/${process.getuid()}/com.maxbld.board-commit`]);
++if (!dry) {
++  const t0 = Date.now();
++  for (;;) {
++    const clean = git('status', '--porcelain', '--', 'backlog').stdout.trim() === '';
++    if (clean && git('rev-parse', 'HEAD').stdout.trim() !== head0) break;
++    if (Date.now() - t0 >= waitMs) refuse(`board commit did not land within ${waitMs} ms (backlog/ of ${board} still dirty or HEAD unchanged); ${taskId} is taken but not committed, undo with: ${undo}`);
++    sleep(500);
++  }
++  const now = readItems(board).find((x) => x.id === taskId);
++  if (!now || String(now.fm.status).toUpperCase() !== 'RUNNING' || !asList(now.fm.assignee).includes(`@lane-${lane}`)) refuse(`after the board commit ${taskId} is not RUNNING for @lane-${lane}; undo with: ${undo}`);
++}
++
++// 3. worktree, links, plan copy; a throw from here on still names the undo command
++try {
++const head = dry ? '<board HEAD after the take commit>' : git('rev-parse', 'HEAD').stdout.trim();
++step('worktree add', board, ['git', 'worktree', 'add', '-b', branch, wt, head]);
++step('link node_modules', board, ['ln', '-s', path.join(main, 'node_modules'), path.join(wt, 'node_modules')]);
++step('link mobile/node_modules', board, ['ln', '-s', path.join(main, 'mobile/node_modules'), path.join(wt, 'mobile/node_modules')]);
++const plan = path.join(board, '.cursor/active_task.md');
++if (dry || fs.existsSync(plan)) {
++  step('make .cursor', board, ['mkdir', '-p', path.join(wt, '.cursor')]);
++  step('copy plan', board, ['cp', plan, path.join(wt, '.cursor/active_task.md')]);
++}
++
++// 4. G1 ticket
++step('make lane dir', board, ['mkdir', '-p', laneDir]);
++const g1r = step('G1 ticket', wt, ['node', briefScript, '--task', taskId, '--lane', lane, '--stage', stage, '--root', wt, '--date', date], { out: g1 });
++
++// 5. task.json and the brief, with the real ticket (task-538 T4: the writes come after G1)
++if (!dry) { const real = /^Ticket:.*$/m.exec(g1r.stdout)?.[0]; if (real) spec.extra[0] = real; }
++const specPath = specGiven ? path.join(laneDir, 'task.merged.json') : path.join(laneDir, 'task.json');
++if (dry) console.log(`TASK-JSON ${specPath}: ${JSON.stringify(specGiven ? briefSpec : spec)}`);
++else fs.writeFileSync(specPath, specGiven ? JSON.stringify(briefSpec) + '\n' : JSON.stringify(spec, null, 2) + '\n');
++
+ const briefOut = path.join(laneDir, 'BRIEF.md');
+ step('brief.mjs', laneDir, ['node', path.join(pt, 'brief.mjs'), '--spec', specPath, '--out', briefOut]);
+ const AGENT_MODEL = 'AGENT-MODEL: opus (RR-0385: set model "opus" on the Agent call that takes the BRIEF-FILE line below)'; // task-436: on the line before BRIEF-FILE, which stays last (lane-guard reads it)
+diff --git a/scripts/analysis/backlog-next.mjs b/scripts/analysis/backlog-next.mjs
+index ab6519d5e3f58ca4855dd30e6ba40932f4f0498a..26c80519f2fe93e52e3bc4b9048bb13beeea412a 100644
+--- a/scripts/analysis/backlog-next.mjs
++++ b/scripts/analysis/backlog-next.mjs
+@@ -9,6 +9,8 @@
+ // --lanes (task-498 C5, RR-0754 "can we add something to Task 498 to help with this"): one line per LANE-* label: the running card and its stage (liveLanes of backlog-fold.mjs) and whether the
+ // next card of the label (its LATER or WAITS card with the lowest ordinal) has a plan that passes the launch gate (planGateAt, with the lane of its GROUNDER-PLAN.md Lane header), read at call time
+ // from the card files, the live worktrees and the plan evidence at HEAD. The default output is built first and is unchanged; --lanes prints only the lane lines.
++// task-538 T5 (RR-1054, RR-1059; PLAN-538-v2 section 5): after the label lines --lanes also prints each waiting card's plan gate state (waitingCards, planGateAt), each live lane, each RUNNING
++// card with no live lane, the push line (pushState) and the holders of ~/Buildo-scratch/SUITE.lock and ~/Buildo-scratch/dblock-teststack/HELD, read at call time. It refuses nothing; nothing in the repo parses these lines.
+ // Rules: Spec 137 section 4 rule 7 (137_mcqueue.md:98) and rule 12 (:115); RR-0205, RR-0212.
+ import path from 'node:path';
+ import { args, asList, descriptionOf, planLabels, readItems, REPO, today } from './backlog-lib.mjs';
+@@ -55,7 +57,7 @@ if (a.lanes === true) process.stdout.write(`${(await laneLines()).join('\n')}\n`
+ else process.stdout.write(`${out.join('\n')}\n`);
+ 
+ async function laneLines() {
+-  const { liveLanes } = await import('./backlog-fold.mjs');
++  const { liveLanes, waitingCards, pushState } = await import('./backlog-fold.mjs');
+   const { planGateAt } = await import('../hooks/check-lane-close.mjs');
+   const { spawnSync } = await import('node:child_process');
+   const cards = items.filter((t) => !t.draft);
+@@ -64,7 +66,7 @@ async function laneLines() {
+   const ord = (t) => (Number.isFinite(Number(t.fm.ordinal)) ? Number(t.fm.ordinal) : Infinity);
+   const { gitFreeEnv } = await import('./rule-lists.mjs');
+   const headOf = (p) => { const r = spawnSync('git', ['show', `HEAD:${p}`], { cwd: root, encoding: 'utf8', env: gitFreeEnv() }); return r.status === 0 ? r.stdout : null; }; // round 1 fix p1#4: a hook-set GIT_DIR cannot point it elsewhere
+-  return labels.map((label) => {
++  const labelLines = labels.map((label) => {
+     const running = live.lanes.filter((l) => l.label === label);
+     const head = running.length ? running.map((l) => `${l.task} ${l.stage}`).join(', ') : 'no running card';
+     const next = cards.filter((t) => asList(t.fm.labels).map(String).includes(label) && ['LATER', 'WAITS'].includes(status(t))).sort((x, y) => ord(x) - ord(y) || byNum(x, y))[0];
+@@ -76,4 +78,43 @@ async function laneLines() {
+       ? `${label}: ${head}; next ${next.id}: plan reviewed (${gate.line.replace(/^Plan: \S+ /, 'Plan ')})`
+       : `${label}: ${head}; next ${next.id}: NO reviewed plan; start its plan review now (RR-0754)`;
+   });
++  return [...labelLines, ...(await statusLines({ live, planGateAt, cards, waitingCards, pushState }))];
++}
++
++/** task-538 T5: the waiting plans, the live lanes, the RUNNING cards with no live lane, the push line and the lock holders, each read at call time; a read error is printed, never thrown. */
++async function statusLines({ live, planGateAt, cards, waitingCards, pushState }) {
++  const fs = (await import('node:fs')).default;
++  const os = (await import('node:os')).default;
++  const one = (e) => String((e && e.message) || e).trim().split('\n')[0];
++  const out = [];
++  let waiting = [];
++  try { waiting = waitingCards(root); } catch (e) { out.push(`waiting: unread: ${one(e)}`); }
++  for (const w of waiting) {
++    if (w.error) { out.push(`waiting ${w.id}: unread: ${w.error}`); continue; }
++    try {
++      const gate = planGateAt({ board: root, taskId: w.id, lane: w.lane });
++      out.push(gate.errors.length === 0 ? `waiting ${w.id} (${w.lane}): plan reviewed (${gate.line.replace(/^Plan: \S+ /, 'Plan ')})` : `waiting ${w.id} (${w.lane}): NO reviewed plan: ${gate.errors[0]}`);
++    } catch (e) { out.push(`waiting ${w.id}: unread: ${one(e)}`); }
++  }
++  for (const l of live.lanes) out.push(`running ${l.task} ${l.lane} ${l.stage} (${l.worktree})`);
++  for (const e of live.errors) out.push(`running ${e.lane}: unread: ${e.error}`);
++  const laneOfCard = (t) => asList(t.fm.assignee).map(String).map((x) => /^@lane-(.+)$/.exec(x)?.[1]).find(Boolean);
++  const seen = new Set(live.lanes.map((l) => l.task)); const erred = new Set(live.errors.map((e) => e.lane));
++  for (const t of cards.filter((c) => status(c) === 'RUNNING' && !seen.has(c.id) && !erred.has(laneOfCard(c))).sort(byNum)) out.push(`running ${t.id}: RUNNING with no live lane (no worktree on its branch, or its tip is already in the board)`);
++  let push; try { push = pushState(root); } catch (e) { push = `unread: ${one(e)}`; }
++  out.push(`push: ${push}`);
++  const scratch = path.join(process.env.HOME || os.homedir(), 'Buildo-scratch');
++  // a lock is a file (the push station) or a directory of owner files (a database job): its text, or each owner file's name and first line
++  const holder = (p) => {
++    let st; try { st = fs.statSync(p); } catch { return null; }
++    try {
++      if (st.isDirectory()) { const names = fs.readdirSync(p).sort(); return names.length ? names.map((n) => { let t = ''; try { t = fs.readFileSync(path.join(p, n), 'utf8').trim().split('\n')[0]; } catch { t = '(unreadable)'; } return `${n}: ${t}`; }).join('; ') : '(an empty directory)'; }
++      return fs.readFileSync(p, 'utf8').trim().split('\n')[0] || '(an empty file)';
++    } catch (e) { return `unread: ${one(e)}`; }
++  };
++  const sl = holder(path.join(scratch, 'SUITE.lock'));
++  out.push(sl === null ? 'SUITE.lock: free' : `SUITE.lock: held: ${sl}`);
++  const db = holder(path.join(scratch, 'dblock-teststack/HELD'));
++  out.push(db === null ? 'test-stack dblock: free' : `test-stack dblock: held: ${db}`);
++  return out;
+ }
+diff --git a/scripts/analysis/precommit-budget.mjs b/scripts/analysis/precommit-budget.mjs
+index 6c73724d097d6a4fa477d287b44581b237b67bfd..b5c24978838512c1e07b4529f2e399f19717e82e 100644
+--- a/scripts/analysis/precommit-budget.mjs
++++ b/scripts/analysis/precommit-budget.mjs
+@@ -17,6 +17,11 @@
+ //              hook_sha256 differs from the live hook (re-measure owed), when a total exceeds its
+ //              variable, or when a variable is unpinned. Timing never fails a developer's commit, so a
+ //              loaded machine cannot flake it; the hook TEXT is what is proven. Fast invariant #52.
++//
++// task-538 (RR-1054, RR-1059, RR-1060): the checks moved into the ONE list .husky/pre-commit-checks.sh, which the
++// hook sources. R-EC's "each file-only stage of .husky/pre-commit" and "the live hook" are read as the hook together
++// with the list it sources (as task-424 read pre-push): the stages are parsed from the list, and hook_sha256 is the
++// sha256 of the hook text, a NUL, then the list text, so a one-byte change to either file owes a re-measure.
+ 
+ import fs from 'node:fs';
+ import os from 'node:os';
+@@ -30,6 +35,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
+ const REPO_ROOT = path.resolve(HERE, '..', '..');
+ 
+ export const HOOK_REL_PATH = '.husky/pre-commit';
++export const LIST_REL_PATH = '.husky/pre-commit-checks.sh';
+ export const EVIDENCE_REL_PATH = 'docs/reports/generated/precommit-budget.json';
+ export const BUDGET_VARIABLES = Object.freeze({
+   docs_only_s: 'tooling_precommit_budget_docs_only_s',
+@@ -44,6 +50,11 @@ export function sha256(text) {
+   return crypto.createHash('sha256').update(String(text).replace(/\r\n/g, '\n')).digest('hex');
+ }
+ 
++/** task-538: the evidence key, over both files (the hook text, a NUL, then the list text). PURE. */
++export function hookSha(hookText, listText) {
++  return sha256(`${hookText}\0${listText}`);
++}
++
+ /**
+  * The hook's file-only stage commands, in order. PURE over the hook text: every `&&`-chained command
+  * line before the staged-dependent tail (lint-staged, `vitest related`, gate J2).
+@@ -66,10 +77,10 @@ export function hookStages(hookText) {
+ 
+ /**
+  * The budget verdict. PURE.
+- * @param {{evidence: object|null, hookText: string, budgets: Record<string, number|Error>}} input
++ * @param {{evidence: object|null, hookText: string, listText: string, budgets: Record<string, number|Error>}} input
+  * @returns {{pass: boolean, problems: string[]}}
+  */
+-export function budgetDecision({ evidence, hookText, budgets }) {
++export function budgetDecision({ evidence, hookText, listText, budgets }) {
+   const problems = [];
+   for (const [field, name] of Object.entries(BUDGET_VARIABLES)) {
+     if (budgets[field] instanceof Error) problems.push(`${name}: ${budgets[field].message}`);
+@@ -78,8 +89,9 @@ export function budgetDecision({ evidence, hookText, budgets }) {
+     problems.push(`${EVIDENCE_REL_PATH} is missing or unparsable — run \`node scripts/analysis/precommit-budget.mjs --measure\``);
+     return { pass: false, problems };
+   }
+-  if (evidence.hook_sha256 !== sha256(hookText)) {
+-    problems.push(`${EVIDENCE_REL_PATH} was measured against another ${HOOK_REL_PATH} (hook_sha256 ${String(evidence.hook_sha256).slice(0, 12)} vs live ${sha256(hookText).slice(0, 12)}) — re-measure owed`);
++  const live = hookSha(hookText, listText);
++  if (evidence.hook_sha256 !== live) {
++    problems.push(`${EVIDENCE_REL_PATH} was measured against another ${HOOK_REL_PATH} + ${LIST_REL_PATH} (hook_sha256 ${String(evidence.hook_sha256).slice(0, 12)} vs live ${live.slice(0, 12)}) — re-measure owed`);
+   }
+   for (const field of Object.keys(BUDGET_VARIABLES)) {
+     const got = evidence[field];
+@@ -102,9 +114,10 @@ function readBudgets() {
+   return out;
+ }
+ 
+-/** Fast invariant #52, file-only. DISK. */
++/** Fast invariant #52, file-only. DISK. A missing list file reads as empty text (the key then differs: RED). */
+ export function checkPrecommitBudget(repoRoot = REPO_ROOT) {
+   const hookText = fs.readFileSync(path.join(repoRoot, HOOK_REL_PATH), 'utf8');
++  const listText = readList(repoRoot);
+   let evidence = null;
+   try {
+     evidence = JSON.parse(fs.readFileSync(path.join(repoRoot, EVIDENCE_REL_PATH), 'utf8'));
+@@ -112,11 +125,16 @@ export function checkPrecommitBudget(repoRoot = REPO_ROOT) {
+     evidence = null;
+   }
+   const budgets = readBudgets();
+-  const d = budgetDecision({ evidence, hookText, budgets });
++  const d = budgetDecision({ evidence, hookText, listText, budgets });
+   const detail = d.pass
+     ? `PRECOMMIT-BUDGET (R-EC): docs-only ${evidence.docs_only_s} s <= ${budgets.docs_only_s} s; registry-input ${evidence.registry_s} s <= ${budgets.registry_s} s; measured ${evidence.measured_at} on ${evidence.host}, hook sha matches`
+     : `PRECOMMIT-BUDGET (R-EC): RED [${d.problems.join('; ')}]`;
+-  return { pass: d.pass, problems: d.problems, detail };
++  return { pass: d.pass, problems: d.problems, detail, stages: hookStages(listText) };
++}
++
++function readList(repoRoot) {
++  const p = path.join(repoRoot, LIST_REL_PATH);
++  return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
+ }
+ 
+ function timeCommand(cmd, repoRoot) {
+@@ -132,8 +150,9 @@ export function measure(repoRoot = REPO_ROOT) {
+   const staged = spawnSync('git', ['diff', '--cached', '--name-only'], { cwd: repoRoot, encoding: 'utf8' }).stdout.trim();
+   if (staged) throw new Error('--measure needs an empty index (the docs-only class times step-validate --staged with nothing staged)');
+   const hookText = fs.readFileSync(path.join(repoRoot, HOOK_REL_PATH), 'utf8');
++  const listText = readList(repoRoot);
+   const stages = [];
+-  for (const command of hookStages(hookText)) {
++  for (const command of hookStages(listText)) {
+     const s = timeCommand(command, repoRoot);
+     stages.push({ command, s });
+     process.stdout.write(`  ${s.toFixed(2).padStart(6)} s  ${command}\n`);
+@@ -141,13 +160,14 @@ export function measure(repoRoot = REPO_ROOT) {
+   const registryStage = timeCommand(WHOLE_REGISTRY_STEP_VALIDATE, repoRoot);
+   const sum = (xs) => Math.round(xs.reduce((a, b) => a + b, 0) * 100) / 100;
+   const docsOnly = sum(stages.map((x) => x.s));
+-  const stagedStage = stages.find((x) => x.command === STAGED_STEP_VALIDATE);
++  // task-538: the list line carries the caller's $SV_EXTRA, so the staged stage is matched by prefix.
++  const stagedStage = stages.find((x) => x.command.startsWith(STAGED_STEP_VALIDATE));
+   const registry = sum([docsOnly, registryStage, stagedStage ? -stagedStage.s : 0]);
+   const doc = {
+-    $comment: 'R-EC (Spec 124): per-stage timings of .husky/pre-commit file-only stages, one command at a time (never a whole-hook run). registry_s replaces the staged step-validate stage with the whole-registry selection. Checked file-only by fast invariant #52 against tooling_precommit_budget_*_s.',
++    $comment: 'R-EC (Spec 124): per-stage timings of the file-only stages of .husky/pre-commit and the list it sources, .husky/pre-commit-checks.sh (task-538), one command at a time (never a whole-hook run). hook_sha256 is the sha256 of the hook text, a NUL, then the list text. registry_s replaces the staged step-validate stage with the whole-registry selection. Checked file-only by fast invariant #52 against tooling_precommit_budget_*_s.',
+     measured_at: new Date().toISOString(),
+     host: `${os.hostname()} (${os.platform()} ${os.arch()}, ${os.cpus().length} cpu)`,
+-    hook_sha256: sha256(hookText),
++    hook_sha256: hookSha(hookText, listText),
+     stages,
+     registry_stage: { command: WHOLE_REGISTRY_STEP_VALIDATE, s: registryStage },
+     docs_only_s: docsOnly,
+@@ -161,16 +181,20 @@ export function measure(repoRoot = REPO_ROOT) {
+ /** In-memory fixtures, both directions. Throws on the first failure. */
+ export function selfTest() {
+   const fail = (m) => { throw new Error(`precommit-budget self-test FAILED: ${m}`); };
+-  const hook = ['#!/bin/sh', '# comment', 'bash scripts/hooks/a.sh && \\', '  node x.mjs --check && \\', '  npx lint-staged --allow-empty && \\', '  npm run lint && \\', '  RELATED_FILES="$(git diff)" && \\', '  npx vitest related'].join('\n');
+-  const st = hookStages(hook);
++  // task-538: the stages are parsed from the list; the key is over both files.
++  const hook = ['#!/bin/sh', 'SV_EXTRA=', '. ./.husky/pre-commit-checks.sh'].join('\n');
++  const list = ['#!/bin/sh', '# comment', 'bash scripts/hooks/a.sh && \\', '  node x.mjs --check && \\', '  npx lint-staged --allow-empty && \\', '  npm run lint && \\', '  RELATED_FILES="$(git diff)" && \\', '  npx vitest related'].join('\n');
++  const st = hookStages(list);
+   if (JSON.stringify(st) !== JSON.stringify(['bash scripts/hooks/a.sh', 'node x.mjs --check', 'npm run lint'])) fail(`hookStages ${JSON.stringify(st)}`);
+   const budgets = { docs_only_s: 25.3, registry_s: 27.5 };
+-  const good = { hook_sha256: sha256(hook), docs_only_s: 20, registry_s: 22 };
+-  if (!budgetDecision({ evidence: good, hookText: hook, budgets }).pass) fail('matching evidence under budget must be GREEN');
+-  if (budgetDecision({ evidence: null, hookText: hook, budgets }).pass) fail('missing evidence must be RED');
+-  if (budgetDecision({ evidence: { ...good, hook_sha256: 'x' }, hookText: hook, budgets }).pass) fail('a hook sha mismatch must be RED');
+-  if (budgetDecision({ evidence: { ...good, docs_only_s: 30 }, hookText: hook, budgets }).pass) fail('over budget must be RED');
+-  if (budgetDecision({ evidence: good, hookText: hook, budgets: { ...budgets, registry_s: new Error('unpinned') } }).pass) fail('an unpinned variable must be RED');
++  const good = { hook_sha256: hookSha(hook, list), docs_only_s: 20, registry_s: 22 };
++  if (!budgetDecision({ evidence: good, hookText: hook, listText: list, budgets }).pass) fail('matching evidence under budget must be GREEN');
++  if (budgetDecision({ evidence: null, hookText: hook, listText: list, budgets }).pass) fail('missing evidence must be RED');
++  if (budgetDecision({ evidence: { ...good, hook_sha256: 'x' }, hookText: hook, listText: list, budgets }).pass) fail('a hook sha mismatch must be RED');
++  if (budgetDecision({ evidence: good, hookText: `${hook} `, listText: list, budgets }).pass) fail('a one-byte hook change must be RED');
++  if (budgetDecision({ evidence: good, hookText: hook, listText: `${list} `, budgets }).pass) fail('a one-byte list change must be RED');
++  if (budgetDecision({ evidence: { ...good, docs_only_s: 30 }, hookText: hook, listText: list, budgets }).pass) fail('over budget must be RED');
++  if (budgetDecision({ evidence: good, hookText: hook, listText: list, budgets: { ...budgets, registry_s: new Error('unpinned') } }).pass) fail('an unpinned variable must be RED');
+ }
+ 
+ function main(argv) {
+diff --git a/scripts/analysis/step-validate.mjs b/scripts/analysis/step-validate.mjs
+index b7426eed50144f2b38b5169603bed38693f63964..8b96001f04cb4307c0041db23dd9c14e5a9addd9 100644
+--- a/scripts/analysis/step-validate.mjs
++++ b/scripts/analysis/step-validate.mjs
+@@ -354,17 +354,19 @@ const LEDGER_STATUS_VOCAB = /\b(CLOSED|PIN)\b/i;
+ // CLI
+ // ---------------------------------------------------------------------------
+ function parseArgs(argv) {
+-  const out = { fast: false, write: false, all: false, staged: false, step: null, selfTestOnly: false, v3Json: null };
++  const out = { fast: false, write: false, all: false, staged: false, step: null, selfTestOnly: false, v3Json: null, preCapture: false };
+   for (const a of argv) {
+     if (a === '--all') out.all = true;
+     else if (a === '--staged') out.staged = true;
+     else if (a === '--write') out.write = true;
+     else if (a === '--fast') out.fast = true;
+     else if (a === '--self-test-only') out.selfTestOnly = true;
++    else if (a === '--pre-capture') out.preCapture = true; // task-538: the push station's pre-capture form (preCaptureTolerance)
+     else if (a.startsWith('--step=')) out.step = a.slice('--step='.length);
+     else if (a.startsWith('--v3-json=')) out.v3Json = a.slice('--v3-json='.length); // R-EY: the E1 generator's input
+     else throw new Error(`unrecognised argument: ${a}`);
+   }
++  if (out.preCapture && !out.staged) throw new Error("usage: --pre-capture needs --staged (the push station's pre-capture form; a commit never passes it)");
+   if (!out.all && !out.staged && !out.step && !out.selfTestOnly) {
+     throw new Error('usage: --step=<slug> | --all | --staged [--write] [--fast] [--v3-json=<path>]');
+   }
+@@ -510,6 +512,22 @@ function filterToStaged(registry) {
+   return stagedRowsFor(registry, gitStagedFiles(), { exists: (rel) => existsSync(path.join(REPO_ROOT, rel)) });
+ }
+ 
++/**
++ * task-538 (RR-1054, RR-1059, RR-1060; plan PLAN-538-v2 1.3 (c)): the pre-capture tolerance. PURE.
++ * Read only under --pre-capture, which parseArgs accepts only with --staged and only the push station's precommit mode
++ * passes (.husky/pre-commit sets SV_EXTRA empty itself). A #44 result is tolerated when it has no attribution and every
++ * row is FAIL:STALE:<slug>:<invocation>: the capture that follows rewrites those traces. Every other #44 kind, the #44
++ * attribution and every registry row stay hard; a real commit never reaches this.
++ * @param {{witness44: {rows?: string[], attributed?: string[]}|null}} input
++ * @returns {boolean}
++ */
++export function preCaptureTolerance({ witness44 }) {
++  if (!witness44 || typeof witness44 !== 'object') return false;
++  if ((witness44.attributed || []).length > 0) return false;
++  const rows = Array.isArray(witness44.rows) ? witness44.rows : [];
++  return rows.length > 0 && rows.every((r) => /^FAIL:STALE:[^:\s]+:[^:\s]+$/.test(String(r)));
++}
++
+ /**
+  * Whether a row's own hard stop gates the run. PURE over an injected `exists(relPath)`.
+  * `--staged` sets `row.blocking` (stagedRowsFor) and that answer stands. For `--all` / `--step`
+@@ -2545,7 +2563,7 @@ function fastInvariants(rows, converted, pending, puritySites = []) {
+   }
+ 
+   // 52. PRECOMMIT-BUDGET (Spec 124 R-EC, the R-DJ (2) budget registered and observed) — file-only: the
+-  // committed per-stage evidence must be keyed to the live .husky/pre-commit sha256 and inside the two
++  // committed per-stage evidence must be keyed to the live .husky/pre-commit and its list (task-538) and inside the two
+   // pinned tooling_precommit_budget_*_s variables. Timing never runs here (precommit-budget.mjs --measure
+   // does, one stage at a time on the Mac mini), so a loaded machine cannot flake a commit.
+   {
+@@ -6424,7 +6442,7 @@ async function main() {
+       console.log(`[step-validate] ${row.slug}: hard-stop scored but NOT gating — ${row.blocking === undefined ? 'pending with no descriptor yet (Spec 124 R-DU)' : 'only its report/tests are staged, not its code (--staged doc-only rule), or pending with no descriptor (R-DU)'}`);
+     }
+     if (sc.hardStop && isBlocking) anyHardStop = true;
+-    if (witness44 && witness44.hardStop && isBlocking) { anyHardStop = true; console.error(`[step-validate] HARD STOP: #44 WITNESS failed for ${row.stage} slug ${row.slug}`); }
++    if (witness44 && witness44.hardStop && isBlocking) { if (opts.preCapture && preCaptureTolerance({ witness44 })) console.log(`[step-validate] PRE-CAPTURE: #44 WITNESS stale for ${row.slug}, tolerated (the capture fixes it; the real commit still refuses it)`); else { anyHardStop = true; console.error(`[step-validate] HARD STOP: #44 WITNESS failed for ${row.stage} slug ${row.slug}`); } }
+     // R-BZ: #44 compute-attributed FAILs turn hard at max(CP-S1, P1-C9); both are BUILT (P1-C9 folded into LDG-10, R-DI).
+     if (witness44 && (witness44.attributed || []).length > 0 && isBlocking) { anyHardStop = true; console.error(`[step-validate] HARD STOP: #44 ATTRIBUTION — ${witness44.attributed.length} compute-attributed FAIL(s) for ${row.slug}`); }
+     summaries.push({ slug: row.slug, total: sc.total, maxTotal: sc.maxTotal, hardStop: sc.hardStop, blocking: isBlocking, fiveWord, attributedFails: (witness44 && witness44.attributed ? witness44.attributed.length : 0) });
+diff --git a/scripts/hooks/check-lane-close.mjs b/scripts/hooks/check-lane-close.mjs
+index 9a5b97b5c776bebf9f1a48dcf89f048d786abfbd..7680a9f3260604d758469abc31aca5ce59e449b2 100644
+--- a/scripts/hooks/check-lane-close.mjs
++++ b/scripts/hooks/check-lane-close.mjs
+@@ -853,7 +853,7 @@ function planGateInner(i) {
+     errors.push(...oc.errors.map((x) => x.replace(/Final Summary/g, 'Implementation Plan field')));
+     findings = ge.verdicts.size;
+     // the Plan line, last
+-    const pl = [...g.matchAll(/^\s*Plan:\s*(\S+)\s+sha256:([0-9a-f]{12})\s*$/gm)].pop();
++    const pl = lastPlanLine(g); // task-538 T6: the one reader of the last Plan line, shared with planBoundAt
+     if (!pl) errors.push(`GROUNDER-PLAN.md: no last "Plan: <task id> sha256:<12 hex>" line; expected: ${line}`);
+     else if (`Plan: ${pl[1]} sha256:${pl[2]}` !== line) errors.push(`GROUNDER-PLAN.md: the Plan line "Plan: ${pl[1]} sha256:${pl[2]}" is not the hash of the task as it is now (the title or body was edited after the grounder ruled, so the plan must be grounded again); expected: ${line}`);
+     // references on the task: the repo paths of the grounder file, the triage file (when there is one) and every seat report
+@@ -1325,6 +1325,9 @@ export function reviewDiffCli(taskArg) {
+   const cv = coverageOf({ L, end: 'HEAD', entries, exempt: boardTable.exempt ?? [], num });
+   if (!cv) return fail([`${id}: git diff --name-only ${L.slice(0, 9)} HEAD failed: the changed paths cannot be recomputed (fail closed)`]);
+   if (cv.expected.length === 0) return fail([emptyRangeLine(id)]);
++  // task-538 T3 (RR-1060 "The new rule that a database rehearsal comes before the output review"; PLAN-538-v2 section 4): a covered migration needs a test-stack rehearsal of its sha256
++  const migs = cv.expected.filter((p) => MIGRATION_RE.test(p)).map((p) => { const b = git(['cat-file', 'blob', `HEAD:${p}`]); return b.status === 0 ? { path: p, sha256: sha(b.stdout) } : null; }).filter(Boolean);
++  if (migs.length) { const passes = readRehearsalPasses(); if (passes.error) return fail([`${id}: the range adds or changes ${migs.map((m) => m.path).join(', ')} and ${passes.error}: the rehearsal cannot be proven (fail closed)`]); const me = migrationRehearsalErrors({ migrations: migs, passes: passes.list }); if (me.length) return fail(me.map((x) => `${id}: ${x}`)); }
+   const out = cv.diffOf(cv.expected);
+   if (out === null) return fail([`${id}: git diff ${L.slice(0, 9)} HEAD failed for the covered paths: the review diff cannot be printed (fail closed)`]);
+   process.stdout.write(out);
+@@ -1356,5 +1359,78 @@ export function refreshMoves(files, gName, gText, line, gitRun) {
+   }
+   return moved;
+ }
++/** task-538 T6 (PLAN-538-v2 section 3): the last "Plan: <id> sha256:<12 hex>" line of a grounder plan file, as a match ([1] id, [2] hash), or undefined. PURE. */
++export function lastPlanLine(text) {
++  return [...String(text ?? '').matchAll(/^\s*Plan:\s*(\S+)\s+sha256:([0-9a-f]{12})\s*$/gm)].pop();
++}
++/**
++ * task-538 T6 (RR-1060 "Editing the lane guard to refuse notes on reviewed cards"; PLAN-538-v2 section 3): the plan predicate the LOCAL lane guard (rule N1) imports. A card is bound
++ * when its file on disk in root is LATER or WAITS and the latest GROUNDER-PLAN file (latestRecord, the gate's successor rule) of docs/reports/reviews/<id>/ at root HEAD ends with
++ * "Plan: <id> sha256:<planHash of the card on disk>". Bound means only that; the gate's other checks are not run. It never throws: a git or read failure gives bound false with error.
++ * @param {{root: string, taskId: string}} i  taskId as 538, task-538 or TASK-538
++ * @returns {{bound: boolean, file?: string, line?: string, status?: string, error?: string}}
++ */
++export function planBoundAt({ root, taskId }) {
++  try {
++    const num = /^(?:task-)?0*(\d+)$/i.exec(String(taskId ?? '').trim())?.[1];
++    if (!num) return { bound: false, error: `not a task id: ${taskId}` };
++    const id = `task-${num}`;
++    const t = readItems(root).find((x) => x.id === id);
++    if (!t) return { bound: false };
++    const status = String(t.fm.status ?? '').toUpperCase();
++    if (status !== 'LATER' && status !== 'WAITS') return { bound: false, status };
++    const text = fs.readFileSync(t.file, 'utf8');
++    const g = (...a) => spawnSync('git', ['-c', 'core.quotepath=false', ...a], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, env: gitFreeEnv() });
++    const ev = `docs/reports/reviews/${id}`;
++    const ls = g('ls-tree', '--name-only', 'HEAD', `${ev}/`);
++    if (ls.status !== 0) return { bound: false, status, error: `git ls-tree HEAD ${ev}/ failed in ${root}: ${String(ls.stderr || ls.error || '').trim().split('\n')[0]}` };
++    const names = ls.stdout.split('\n').filter(Boolean).map((x) => path.posix.basename(x));
++    const file = latestRecord(names, 'GROUNDER-PLAN');
++    if (!file || !names.includes(file)) return { bound: false, status }; // latestRecord names the base file even when the folder holds none
++    const shown = g('show', `HEAD:${ev}/${file}`);
++    if (shown.status !== 0) return { bound: false, status, file, error: `git show HEAD:${ev}/${file} failed in ${root}` };
++    const line = `Plan: ${id} sha256:${planHash(text)}`;
++    const pl = lastPlanLine(shown.stdout);
++    return { bound: !!pl && `Plan: ${pl[1]} sha256:${pl[2]}` === line, file, line, status };
++  } catch (e) {
++    return { bound: false, error: String((e && e.message) || e).split('\n')[0] };
++  }
++}
++/** task-538 T3: a migration path of the repo (migrations/<file>.sql). */
++const MIGRATION_RE = /^migrations\/[^/]+\.sql$/;
++/** task-538 T3: the test-stack rehearsal target, the repo's own rule (scripts/analysis/lot-map-data-check.mjs:11: host 127.0.0.1 or localhost, port 55322). */
++const REHEARSAL_TARGET = /^(127\.0\.0\.1|localhost):55322(\/|$)/;
++/**
++ * task-538 T3 (PLAN-538-v2 section 4): the rehearsal rule. PURE. Each migration { path, sha256 } needs one pass whose target line is the test stack and that names its file with that
++ * sha256, in the singular form (migration=<f> sha256=<h>, as MB42-342) or the plural form (migrations=<f> sha256=<h> (...); <f> sha256=<h> ...; as MB119-GO2). A free-text pass with no
++ * migration line never counts (as MB118-RECAP). Returns one line per migration with no such pass.
++ * @param {{migrations: {path: string, sha256: string}[], passes: {name: string, text: string}[]}} i
++ * @returns {string[]}
++ */
++export function migrationRehearsalErrors({ migrations, passes }) {
++  const entries = [];
++  for (const p of passes ?? []) {
++    const text = String(p.text ?? '');
++    const target = /^target=(\S+)\s*$/m.exec(text)?.[1] ?? '';
++    if (!REHEARSAL_TARGET.test(target)) continue;
++    for (const line of text.split('\n')) {
++      const one = /^migration=(\S+) sha256=([0-9a-f]{64})\b/.exec(line);
++      if (one) entries.push({ file: one[1], sha256: one[2] });
++      const many = /^migrations=(.*)$/.exec(line);
++      if (many) for (const part of many[1].split(';')) { const m = /^\s*(\S+) sha256=([0-9a-f]{64})\b/.exec(part); if (m) entries.push({ file: m[1], sha256: m[2] }); }
++    }
++  }
++  return (migrations ?? []).filter((m) => !entries.some((e) => e.file === path.posix.basename(m.path) && e.sha256 === m.sha256))
++    .map((m) => `the range adds or changes ${m.path} (sha256 ${m.sha256.slice(0, 12)}) and no test-stack REHEARSAL.pass under ~/Buildo-scratch/dbjobs names it with that sha256: run the database rehearsal of this migration on the test stack first, then make the review diff (RR-1060: a database rehearsal comes before the output review)`);
++}
++/** task-538 T3: every ~/Buildo-scratch/dbjobs/<job>/REHEARSAL.pass, read at call time; { error } when the folder cannot be read (the caller fails closed). DISK. */
++function readRehearsalPasses() {
++  const dir = path.join(process.env.HOME || '', 'Buildo-scratch/dbjobs');
++  let jobs;
++  try { jobs = fs.readdirSync(dir); } catch (e) { return { error: `~/Buildo-scratch/dbjobs cannot be read (${String((e && e.code) || (e && e.message) || e)})` }; }
++  const list = [];
++  for (const j of jobs) { try { list.push({ name: j, text: fs.readFileSync(path.join(dir, j, 'REHEARSAL.pass'), 'utf8') }); } catch { /* a job with no pass file */ } }
++  return { list };
++}
+ const argAfter =(k) => { const i = process.argv.indexOf(k, 4); return i > 0 ? process.argv[i + 1] : undefined; };
+ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = process.argv[2] === '--outcomes' ? outcomesCli(process.argv[3], { task: argAfter('--task'), lane: argAfter('--lane') }) : process.argv[2] === '--review-diff' ? reviewDiffCli(process.argv[3]) : check(process.argv[2]);
+diff --git a/src/tests/backlog/backlog-lane.logic.test.ts b/src/tests/backlog/backlog-lane.logic.test.ts
+index 65fbd8fb68d1cdc5bf4ee8185a3dca6aa8a4239a..05d256b60620e3504bd4cd90a14a1e08d24bbb89 100644
+--- a/src/tests/backlog/backlog-lane.logic.test.ts
++++ b/src/tests/backlog/backlog-lane.logic.test.ts
+@@ -42,6 +42,17 @@ function copyBoard(src: string, dest: string, cp: CopyFn = cpBoard): void {
+   }
+ }
+ type Fx = { board: string; base: string; wt: string; main: string; pt: string; task: string; args: string[] };
++// task-538 T4: the fake brief.mjs prints the brief on stdout when there is no --out (as brief.mjs does), logs each call to calls.log beside it
++// ("stdout <spec>" or "out <spec>"), and refuses a spec holding the planted word with a REFUSED line on stdout and exit 1 (brief.mjs:12-24, :47)
++const REFUSE_WORD = 'PLANTEDGUARDWORD';
++const FAKE_BRIEF = [
++  "import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';",
++  "const a = process.argv; const sf = a[a.indexOf('--spec') + 1]; const s = fs.readFileSync(sf, 'utf8'); const o = a.indexOf('--out');",
++  "fs.appendFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'calls.log'), `${o > 0 ? 'out' : 'stdout'} ${sf}\\n`);",
++  `if (s.includes('${REFUSE_WORD}')) { console.log('REFUSED: generated brief carries a forbidden whole name (1); fix the spec text'); process.exit(1); }`,
++  "if (o > 0) fs.writeFileSync(a[o + 1], `FAKE BRIEF\\n${s}`); else console.log(`FAKE BRIEF\\n${s}`);",
++  '',
++].join('\n');
+ // speed fix after the station FAIL (task-498, RR-0751): the board of each option set is built ONCE (git init, backlog init, the card, the plan evidence) and copied per case
+ // (fs.cpSync); every case still gets its own board, base, worktree path and panel-tools folder, so no case sees another one's writes
+ const FIXTURE_BOARDS = new Map<string, { dir: string; task: string }>();
+@@ -61,7 +72,7 @@ function fixtureBoard(opts: Parameters<typeof fixture>[0] = {}): { board: string
+     fs.copyFileSync(path.join(__dirname, '../../../mcbylaws/protected-paths.json'), path.join(board, 'mcbylaws/protected-paths.json'));
+     fs.mkdirSync(path.join(board, 'mobile'), { recursive: true });
+     fs.writeFileSync(path.join(board, 'mobile/.keep'), '');
+-    const task = mk(board, 'Launch me', ['-d', `Launch description text.${opts.files === null ? '' : `\n\nFiles: ${opts.files ?? 'scripts/analysis/thing.mjs'}`}`, ...(type ? ['--type', type] : []), '--ac', AC, '--ref', 'docs/a.md', '--doc', 'docs/b.md', ...(opts.noMilestone ? [] : ['-m', 'm-0']), ...(opts.status ? ['-s', opts.status] : [])]);
++    const task = mk(board, opts.title ?? 'Launch me', ['-d', `Launch description text.${opts.files === null ? '' : `\n\nFiles: ${opts.files ?? 'scripts/analysis/thing.mjs'}`}`, ...(type ? ['--type', type] : []), '--ac', AC, '--ref', 'docs/a.md', '--doc', 'docs/b.md', ...(opts.noMilestone ? [] : ['-m', 'm-0']), ...(opts.status ? ['-s', opts.status] : [])]);
+     git(board, 'add', '-A'); git(board, 'commit', '-q', '-m', 'fixture');
+     if (['build', 'fix'].includes(type) && !opts.noMilestone && !opts.noEvidence) plantEvidence(board, task);
+     t = { dir: board, task };
+@@ -71,14 +82,14 @@ function fixtureBoard(opts: Parameters<typeof fixture>[0] = {}): { board: string
+   copyBoard(t.dir, board);
+   return { board, task: t.task };
+ }
+-function fixture(opts: { status?: string; hook?: boolean; files?: string | null; type?: string; letter?: string; noMilestone?: boolean; noEvidence?: boolean } = {}): Fx {
++function fixture(opts: { status?: string; hook?: boolean; files?: string | null; type?: string; letter?: string; noMilestone?: boolean; noEvidence?: boolean; title?: string } = {}): Fx {
+   const base = tmp('lane');
+   const { board, task } = fixtureBoard(opts);
+   if (opts.hook) { const h = path.join(board, '.git/hooks/pre-commit'); fs.writeFileSync(h, '#!/bin/sh\nexit 1\n'); fs.chmodSync(h, 0o755); }
+   const main = path.join(base, 'main');
+   fs.mkdirSync(path.join(main, 'node_modules'), { recursive: true }); fs.mkdirSync(path.join(main, 'mobile/node_modules'), { recursive: true });
+   const pt = path.join(base, 'panel-tools'); fs.mkdirSync(pt);
+-  fs.writeFileSync(path.join(pt, 'brief.mjs'), "import fs from 'node:fs'; const a = process.argv; const s = fs.readFileSync(a[a.indexOf('--spec') + 1], 'utf8'); fs.writeFileSync(a[a.indexOf('--out') + 1], `FAKE BRIEF\\n${s}`);\n");
++  fs.writeFileSync(path.join(pt, 'brief.mjs'), FAKE_BRIEF);
+   const wt = path.join(base, 'wt-t1');
+   const args = ['--task', task, '--lane', 'BL-T1', '--board', board, '--worktree', wt, '--lane-dir', path.join(base, 'lane-dir'), '--main', main, '--panel-tools', pt, '--backlog-bin', backlogBin(), '--date', '2026-11-19'];
+   return { board, base, wt, main, pt, task, args };
+@@ -1113,9 +1124,9 @@ describe('task-453: output_off in the brief, and the recovery lines after a fail
+     }
+     expect(extraOf({ type: 'record', files: 'docs/specs/00-architecture/08_agents.md' })).toContain('out-compliance-plan-protocol'); // task-493 F4: a non-code card names docs only
+   });
+-  it('D16 / T9: a brief.mjs that exits 1 after the take: exit 1, FAILED at, the undo command and the worktree and branch removal lines; the task stays RUNNING', () => {
++  it('D16 / T9 (BL-T4e, task-538): a brief.mjs that passes the check before the take and exits 1 at --out after it: exit 1, FAILED at, the undo command and the worktree and branch removal lines; the task stays RUNNING', () => {
+     const f = fixture();
+-    fs.writeFileSync(path.join(f.pt, 'brief.mjs'), 'process.exit(1);\n');
++    fs.writeFileSync(path.join(f.pt, 'brief.mjs'), "process.exit(process.argv.includes('--out') ? 1 : 0);\n");
+     const r = lane(f, ['--no-launchd']);
+     expect(r.status, r.stdout + r.stderr).toBe(1);
+     expect(r.stderr).toMatch(/FAILED at brief\.mjs/);
+@@ -1688,7 +1699,8 @@ describe('task-498 C5: planGateAt, the launch bytes and next card ready', () =>
+     git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'label');
+     const r = run('node', [path.join(ROOT, 'scripts/analysis/backlog-next.mjs'), '--root', f.board, '--lanes'], { env: ID });
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+-    expect(r.stdout.trim()).toMatch(new RegExp(`^LANE-X: no running card; next ${f.task}: plan reviewed \\(Plan sha256:[0-9a-f]{12}\\)$`));
++    expect(r.stdout.trim().split('\n')[0]).toMatch(new RegExp(`^LANE-X: no running card; next ${f.task}: plan reviewed \\(Plan sha256:[0-9a-f]{12}\\)$`)); // task-538 T5: the label line stays first; the added lines follow
++    expect(r.stdout).toMatch(new RegExp(`^waiting ${f.task} \\(\\S+\\): plan reviewed \\(Plan sha256:[0-9a-f]{12}\\)$`, 'm'));
+     expect(lane(f, ['--dry-run']).status).toBe(0); // the launch gate agrees
+   });
+   it('LG1: the launch dry run prints the exact "plan gate ok" line; a refusal is stderr lines "backlog-lane: refused: plan gate: ..." and exit 3', async () => {
+@@ -2235,3 +2247,55 @@ describe('task-528 E3: the launch prints the push check and the waiting cards be
+     }
+   });
+ });
++
++// task-538 T4 (RR-1054, RR-1059; plan PLAN-538-v2 section 2): the launch dry run and the launch run brief.mjs on the launch's own spec BEFORE the take.
++// A refusal that does not depend on the real ticket takes nothing and makes no worktree; one that does comes after the take with the undo text (D16 / T9 above).
++describe('task-538 T4: the brief step runs before the take', () => {
++  const callsOf = (f: Fx) => { const p = path.join(f.pt, 'calls.log'); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').trim().split('\n').filter(Boolean) : []; };
++  const BEFORE = /^backlog-lane: refused: before the take: brief\.mjs refused this launch's brief: REFUSED: generated brief carries a forbidden whole name \(1\); fix the spec text\. Remedy: fix the card text or the --spec it names .*nothing was taken$/;
++  const nothingTaken = (f: Fx) => {
++    expect(statusOf(f)).toBe('LATER');
++    expect(fs.existsSync(f.wt)).toBe(false);
++    expect(git(f.board, 'show-ref', '--verify', '--quiet', 'refs/heads/wf2/t1').status).not.toBe(0);
++    expect(fs.existsSync(path.join(f.base, 'lane-dir'))).toBe(false);
++  };
++  it('BL-T4a: a card whose title holds the refused word: the dry run exits 3 with the one line, and no take line is printed', () => {
++    const f = fixture({ title: `Launch me ${REFUSE_WORD}` });
++    const r = lane(f, ['--dry-run']);
++    refused(r, BEFORE);
++    expect(r.stdout).not.toMatch(/task edit task-\d+ -s RUNNING/);
++    expect(callsOf(f)).toEqual(['stdout /dev/stdin']);
++    nothingTaken(f);
++  });
++  it('BL-T4b: a live launch of that card exits 3; the card is still LATER, with no worktree, branch or lane folder', () => {
++    const f = fixture({ title: `Launch me ${REFUSE_WORD}` });
++    refused(lane(f, ['--no-launchd']), BEFORE);
++    nothingTaken(f);
++  });
++  it('BL-T4c: a clean card: the brief is called twice (stdin with no out before the take, then --out); AGENT-MODEL second to last, BRIEF-FILE last', () => {
++    const f = fixture();
++    const r = lane(f, ['--no-launchd']);
++    expect(r.status, r.stdout + r.stderr).toBe(0);
++    expect(callsOf(f)).toEqual(['stdout /dev/stdin', `out ${path.join(f.base, 'lane-dir/task.json')}`]);
++    const lines = r.stdout.trim().split('\n');
++    expect(lines[lines.length - 2]).toMatch(/^AGENT-MODEL: opus \(RR-0385/);
++    expect(lines[lines.length - 1]).toMatch(/^BRIEF-FILE: \S+ sha256=[0-9a-f]{64}$/);
++    expect(statusOf(f)).toBe('RUNNING');
++  });
++  it('BL-T4d: a --spec whose goal holds the word is refused before the take (dry run and live)', () => {
++    const f = fixture();
++    const spec = path.join(f.base, 'mine.json');
++    fs.writeFileSync(spec, JSON.stringify({ lane: 'BL-T1', goal: `g ${REFUSE_WORD}`, outputs: ['o'], writeScope: [f.base], groups: ['F'] }));
++    refused(lane(f, ['--dry-run', '--spec', spec]), BEFORE);
++    refused(lane(f, ['--no-launchd', '--spec', spec]), BEFORE);
++    nothingTaken(f);
++  });
++  it('BL-T4f: a --spec file that does not parse is refused before the take, exit 3, nothing taken', () => {
++    const f = fixture();
++    const spec = path.join(f.base, 'bad.json');
++    fs.writeFileSync(spec, '{ not json');
++    refused(lane(f, ['--no-launchd', '--spec', spec]), /^backlog-lane: refused: before the take: --spec .*bad\.json does not parse: .*nothing was taken$/);
++    expect(callsOf(f)).toEqual([]);
++    nothingTaken(f);
++  });
++});
+diff --git a/src/tests/backlog/backlog-next.logic.test.ts b/src/tests/backlog/backlog-next.logic.test.ts
+index 4e19bf7f82bb167c030e02e41a45f30b739934d4..1ce2d3c6b58b65bba7748626fe36d0cb91b06770 100644
+--- a/src/tests/backlog/backlog-next.logic.test.ts
++++ b/src/tests/backlog/backlog-next.logic.test.ts
+@@ -4,7 +4,7 @@
+ import { describe, expect, it } from 'vitest';
+ import * as fs from 'node:fs';
+ import * as path from 'node:path';
+-import { backlog, makeProject, mk, run, script, tmp } from './helpers';
++import { backlog, makeProject, mk, ROOT, run, script, tmp } from './helpers';
+ 
+ function fixture() {
+   const d = makeProject();
+@@ -108,20 +108,22 @@ describe('task-498 C5: backlog-next --lanes (next card ready)', () => {
+     }
+     return { d, running, next };
+   };
+-  const lanes = (d: string) => script('scripts/analysis/backlog-next.mjs', ['--root', d, '--today', '2026-11-20', '--lanes']);
++  // task-538 T5: HOME is a temp folder, so no case reads the real lock files; the label lines stay first, so NX1, NX3 and NX5 compare the first line
++  const lanes = (d: string, home: string = tmp('next-home')) => run('node', [path.join(ROOT, 'scripts/analysis/backlog-next.mjs'), '--root', d, '--today', '2026-11-20', '--lanes'], { env: { HOME: home } });
++  const firstLine = (r: { stdout: string }) => r.stdout.trim().split('\n')[0];
+   it('NX1: a running lane in output review with a next card that has no plan evidence prints the NO line', () => {
+     const { d, running, next } = board();
+     const r = lanes(d);
+     expect(r.status, r.stderr).toBe(0);
+-    expect(r.stdout.trim()).toBe(`LANE-A: ${running} output review; next ${next}: NO reviewed plan; start its plan review now (RR-0754)`);
++    expect(firstLine(r)).toBe(`LANE-A: ${running} output review; next ${next}: NO reviewed plan; start its plan review now (RR-0754)`);
+   });
+   it('NX3: a RUNNING card with no worktree is not a running card', () => {
+     const { d, next } = board({ worktree: false });
+-    expect(lanes(d).stdout.trim()).toBe(`LANE-A: no running card; next ${next}: NO reviewed plan; start its plan review now (RR-0754)`);
++    expect(firstLine(lanes(d))).toBe(`LANE-A: no running card; next ${next}: NO reviewed plan; start its plan review now (RR-0754)`);
+   });
+   it('NX5: a label with a running card and no LATER or WAITS card prints "no next card of this label"', () => {
+     const { d, running } = board({ next: false });
+-    expect(lanes(d).stdout.trim()).toBe(`LANE-A: ${running} output review; no next card of this label`);
++    expect(firstLine(lanes(d))).toBe(`LANE-A: ${running} output review; no next card of this label`);
+   });
+   it('NX4: the default output is the same with live lanes present and without them (the lane lines never reach it)', () => {
+     const a = board(); const b = board({ worktree: false });
+@@ -132,3 +134,64 @@ describe('task-498 C5: backlog-next --lanes (next card ready)', () => {
+     expect(ra.stdout).toMatch(/^READY: \d+\n/);
+   });
+ });
++
++// task-538 T5, tool half only (RR-1054, RR-1059; plan PLAN-538-v2 section 5): after the label lines, --lanes prints each waiting plan's gate state, the running lanes, the RUNNING
++// cards with no live lane, the push line and the SUITE.lock and test-stack dblock holders. It refuses nothing; the exit code and the default output are unchanged (NX4).
++describe('task-538 T5: backlog-next --lanes prints the waiting plans, live lanes, the push line and the lock holders', () => {
++  const ID = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
++  const g = (cwd: string, ...a: string[]) => run('git', ['-c', 'commit.gpgsign=false', ...a], { cwd, env: ID });
++  const board = (o: { worktree?: boolean; grounder?: boolean } = {}) => {
++    const d = makeProject();
++    const base = tmp('next-t5');
++    const running = mk(d, 'Running card', ['-s', 'RUNNING', '-a', '@lane-r1', '-l', 'LANE-A', '--type', 'build']);
++    const wt = path.join(base, 'wt-r1');
++    backlog(d, ['task', 'edit', running, '--append-notes', `2026-12-04 taken on the board at lane launch (lane r1, worktree ${wt}, branch wf2/r1), RR-0240`]);
++    const next = mk(d, 'Next card', ['-s', 'LATER', '-l', 'LANE-A', '--type', 'build']);
++    if (o.grounder) { const ev = path.join(d, 'docs/reports/reviews', next); fs.mkdirSync(ev, { recursive: true }); fs.writeFileSync(path.join(ev, 'GROUNDER-PLAN.md'), 'Grounder: G\nLane: r9\nPlan: x sha256:000000000000\n'); }
++    g(d, 'add', '-A'); g(d, 'commit', '-q', '-m', 'cards');
++    if (o.worktree !== false) {
++      g(d, 'worktree', 'add', '-q', '-b', 'wf2/r1', wt, 'HEAD');
++      const ld = path.join(wt, 'docs/reports/lanes/2026-12-04/r1'); fs.mkdirSync(ld, { recursive: true });
++      fs.writeFileSync(path.join(ld, 'TASK'), `${running}\n`); fs.writeFileSync(path.join(ld, 'out-code-review.txt'), 'x\n');
++      g(wt, 'add', '-A'); g(wt, 'commit', '-q', '-m', 'lane work');
++    }
++    return { d, running, next, wt };
++  };
++  const lanes = (d: string, home: string = tmp('next-home')) => run('node', [path.join(ROOT, 'scripts/analysis/backlog-next.mjs'), '--root', d, '--today', '2026-11-20', '--lanes'], { env: { HOME: home } });
++  const lines = (r: { stdout: string }) => r.stdout.trim().split('\n');
++  it('NX6: a RUNNING card with no worktree prints the no-live-lane line; a live lane prints its running line', () => {
++    const a = board({ worktree: false });
++    const ra = lanes(a.d);
++    expect(ra.status, ra.stderr).toBe(0);
++    expect(lines(ra)).toContain(`running ${a.running}: RUNNING with no live lane (no worktree on its branch, or its tip is already in the board)`);
++    const b = board();
++    const rb = lanes(b.d);
++    expect(lines(rb)).toContain(`running ${b.running} r1 output review (${fs.realpathSync(b.wt)})`); // git worktree list prints the real path (/private/var on macOS)
++    expect(rb.stdout).not.toContain('RUNNING with no live lane');
++  });
++  it('NX7: the push line: a lane whose work is records only is clear', () => {
++    const r = lanes(board().d);
++    expect(lines(r)).toContain('push: clear');
++  });
++  it('NX8: SUITE.lock and the test-stack dblock: free, a lock file, a lock directory and a held dblock each print their holder', () => {
++    const b = board();
++    const free = tmp('next-home');
++    expect(lines(lanes(b.d, free))).toEqual(expect.arrayContaining(['SUITE.lock: free', 'test-stack dblock: free']));
++    const h1 = tmp('next-home'); fs.mkdirSync(path.join(h1, 'Buildo-scratch'), { recursive: true });
++    fs.writeFileSync(path.join(h1, 'Buildo-scratch/SUITE.lock'), 'owner push-station suite abc123 /wt 2026-12-10T10:00:00Z\n');
++    expect(lines(lanes(b.d, h1))).toContain('SUITE.lock: held: owner push-station suite abc123 /wt 2026-12-10T10:00:00Z');
++    const h2 = tmp('next-home'); fs.mkdirSync(path.join(h2, 'Buildo-scratch/SUITE.lock'), { recursive: true });
++    fs.writeFileSync(path.join(h2, 'Buildo-scratch/SUITE.lock/owner-MB1'), 'job MB1 night 7\nmore\n');
++    fs.mkdirSync(path.join(h2, 'Buildo-scratch/dblock-teststack/HELD'), { recursive: true });
++    fs.writeFileSync(path.join(h2, 'Buildo-scratch/dblock-teststack/HELD/owner'), 'MB1 c2\n');
++    const r2 = lines(lanes(b.d, h2));
++    expect(r2).toContain('SUITE.lock: held: owner-MB1: job MB1 night 7');
++    expect(r2).toContain('test-stack dblock: held: owner: MB1 c2');
++  });
++  it('NX9: a waiting card with a GROUNDER-PLAN prints its gate line', () => {
++    const b = board({ grounder: true });
++    const r = lanes(b.d);
++    expect(r.status, r.stderr).toBe(0);
++    expect(r.stdout).toMatch(new RegExp(`^waiting ${b.next} \\(r9\\): NO reviewed plan: \\S.*$`, 'm'));
++  });
++});
+
