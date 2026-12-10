@@ -1,0 +1,29 @@
+{
+  "task": "MF-130",
+  "item": "task-485, McReport card 2: the main pictures from the picture tuner drawn on the report page (web and phone) as candidate 5 draws them, the customer picture read with short-lived signed links, and the admin place to load main pictures, 3D concepts and blueprints keyed by picture place.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-10",
+  "head": "prereg 1 (round 272) and this record in the records commit; the tests and code land in C1 to C4",
+  "cards": [
+    "Operator, verbatim (RR-0979): \"task 485 ensure we are using the new main images\"",
+    "Operator, verbatim (RR-0989): \"Definetly, drop them from task 485 - it needs to match the most recent mock.\"",
+    "Operator, verbatim (RR-0991): \"we need the option and house type (roof type) in some options\"",
+    "Operator, verbatim (RR-1069): \"the picture alwasy follows the best fit.  A best fit of zero is not possible.\""
+  ],
+  "plan": "The task-485 Implementation Plan (PLAN-485-v8), reviewed by the repo review tool on the task-485 context files (the plan lens set over the rule lists and the integration, reality-check and regression seats, two rounds); every finding ruled by a separate plan grounder in docs/reports/reviews/task-485/GROUNDER-PLAN.md and TRIAGE-PLAN.md, fold check passed. Tests first: plan section 4.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-10/mcreport485/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, rounds 1 and 2 (grounded)",
+    "integration, reality-check and regression seats (plan, rounds 1 and 2)",
+    "separate plan grounder (GROUNDER-PLAN.md, TRIAGE-PLAN.md)",
+    "DeepSeek output lens (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "task-525 draws the concept carousel and See blueprint; task-126 builds the batch import; task-132, task-135, task-138 and task-186 bind the storeys and roof words of Options 3 to 8; the operator loads the picture files in the admin library"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-10/mcreport485/",
+  "notes": []
+}
