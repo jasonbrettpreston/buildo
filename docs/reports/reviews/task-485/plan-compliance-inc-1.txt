@@ -1,37 +1,31 @@
-◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T02:26:40.916Z file_sha256=f608e1df3915e081a55ae3b25ae57f10a96661aa8d8526507479fa2664fd645a prompt_sha256=8aa4566171d289cf4f0fc5f2fb7c827c430a79cca24f8f267cf6a8d8f8a11470
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T19:26:30.817Z file_sha256=b3b0bc7b4661d0c01f82911f86330cf86696343509aaed2ea71720a8a0bf1bae prompt_sha256=8a9fee4bdeb911d3446b71e906916b4fdf949e3c664f28ff2b8c6e28ca5737ef
 🔍 Lens review of docs/reports/reviews/task-485/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — acceptance #6 "the page table, response fixtures and page goldens are otherwise unchanged" — trap 9 "the five props goldens are rewritten in C4 by the lane's scratch run of reportProps(view), the task-518 form" and "the five props goldens, which gain the summary tile" — the plan rewrites the five props goldens under src/tests/fixtures/report-page/props, so the unchanged-goldens clause is not met, and trap 5's own "no response fixture, page golden or landing fill moves" contradicts trap 9 — fix: state the five props goldens stay byte-identical because pictures sit outside the tree, and delete the "gain the summary tile" rewrite from trap 9 and C4.
+BUG severity=HIGH — card Description, storey count agreement — "The storey count beside the picture and the picture always agree, because both read the same stored value (RR-0632, RR-0986)." — plan §3 "The page's stated storey count is not changed." — the nearest-set clamp makes an out-of-range lot show a picture at a different count than the count the page states, and the plan knowingly leaves the conflict open as Q-I ("Q-I (the stored count beside a nearest-set picture, against RR-0632) is put to the operator") — close Q-I before lock, either by drawing no picture outside the saved range or by an operator amendment written into this card.
+BUG severity=HIGH — card acceptance #9 — "The executable McFront proof canaries a to f pass (mcfront-proof.infra.test.ts; fe.15)." — NONE — the plan never names mcfront-proof.infra.test.ts, canaries a to f, or fe.15 in C0 to C4, in §4, or in §5 gates — add the canary run (a to f) to the C4 gate and name it in §4 and §5.
+BUG severity=HIGH — card acceptance #8 and Description — "Option 3's still differs from Option 8's and holds no rear block." / "Each option shows the main picture made for this lot" — plan §8 "UNVERIFIED whether HAS_REAR hides them in the report frames. If not, the tool refuses every o3 row by design, and the fix is the tuner lane's." — if HAS_REAR does not hide b1 and b2, Option 3 gets no picture at all and the fix sits outside this card — verify HAS_REAR (index.html:1308) before lock, or bring the Option 3 drawing fix into this card.
+BUG severity=HIGH — operator ruling RR-0060 — "I think we hold on the laneway suite" — plan §2 "o6/detached_house_laneway_suite/suite_2 and …/suite_1 (house type and forms proposed): rows 6 and 6b." against the plan's own §1 "There is no laneway id; Option 6 is held (RR-0060, MB-107)" — the plan coins a house-type id and stored keys for an option under an operator hold — drop o6 from picture_keys, the media-contract enum and the list until the hold is lifted.
+BUG severity=MED — doc-4 F-DAYLIGHT — "F-DAYLIGHT Daylight B tokens: named report-* keys on web (globals.css) and mobile (tailwind.config.js) + contrast test: ON ORIGIN" — plan §6 "stage gradient (new report-* globals.css tokens for B5:87's stops)" and §4 "Kept green with no edit: render-smoke.logic, ... and web-daylight.logic" — new report-* keys land on the web only, with no mobile tailwind twin and no contrast-test edit — add the twin keys to mobile/tailwind.config.js and extend the Daylight contrast test, or reuse the existing keys.
+DEFER severity=MED — card Description, admin list — "The list shows each picture's place, its kind and its set in words, for example "Corner lot · 3 storeys · Phone", and the picture id." — plan §2 list.ts "It shows the set in words from admin content, and asset_id." — the list's kind is never shown — name the kind (main, 3D concept, blueprint) in the list words and in the F08 list content descriptor.
+DEFER severity=MED — dated note 2026-12-08 (RR-0979, RR-0963) — "The plan refresh checks every main image against those saved results, row by row ... No plan is called ready without that check." — plan UNVERIFIED "whether the corner rows are final ("Not saved yet" header)" — the mandated row-by-row check is left open for the corner rows — resolve the corner-row check before lock or record exactly which rows are absent.
 
-BUG severity=HIGH — scope item 3 "The result is injected as PageView.images, outside the tree" with scope item 4 "a 76 × 54 thumbnail tile on each summary row" — section 6 "Each summary row gets a 76 px column holding a 76 × 54 tile with 10 px corners, decorative" and trap 9 "the five props goldens, which gain the summary tile" — the summary row is a tree part and the plan names no read of PageView.images by option key in the summary renderer, so the tile can only reach the row by entering the tree, which the same clause forbids — fix: name the summary renderer's per-option lookup into page.images outside the tree and keep the tile out of the props.
+MET — card Scope item 6 — plan §6 "A0's why updated" — the page frame's note says the web column widens from 768 px.
+MET — RR-0922 — plan §3 "expo-image's Image joins COMPONENTS and mapping.mobile.REPORT. No mobile module imports Image from react-native." — expo-image added to the closed component list.
+MET — RR-0923 — plan §3 "It signs in one batch, with the TTL and timeout read through readMediaLimits." — short-lived server-signed links.
+MET — dated note 2026-12-09 (RR-1017, RR-1018) — plan §3 "It uses the class of BUILD_STAGE_LAYOUT.cellThumb (reportPage.ts:356, task-510)" — the glance tile uses the same class.
+MET — card Description "Option 3 and Option 8 can never show the same picture." — plan §8 "a test proves o3 never receives an o8 row".
+MET — card Scope item 3 "The tuner stays where it is; it is not copied into the repo." — plan §2a "Where the model lives: it stays in the tuner page".
+MET — dated note 2026-12-07 (task-502 hand-offs) — plan §2 "The F08 descriptors and contents gain the new fields" with route.ts, list.ts, census and admin tests.
+MET — card Description "Deleting a concept deletes its blueprints too" — plan §2 "A concept's blueprints are locked FOR UPDATE and deleted first, with one media_delete audit row each."
 
-BUG severity=HIGH — acceptance #6 "Today's uploads still insert and read 'main'" — C1 "a main picture without storeys gives 400" with section 2 "roles: main: requires [scenario_key, position, corner, storeys, frame]" — a payload shaped like today's upload (option, kind, alt, no storeys, corner or frame) is now refused 400, so today's uploads no longer insert — fix: keep corner, storeys and frame optional with a server default, and add an arm proving a today-shaped payload still inserts and reads role main.
-
-DEFER severity=LOW — acceptance #2 "a sixth place and a link to a non-concept are refused with a message" — section 2 "A trigger refusal returns 409 NOT_A_CONCEPT; a taken place returns 409 POSITION_TAKEN" and "the F08 descriptors and content gain the new fields and the confirm sentence" — the plan names status codes and the delete confirm sentence but no operator-facing message text for either refusal — fix: name both refusal strings in admin_media_upload.content.json and assert them in the infra test.
-
-DEFER severity=LOW — not in scope "The inner 'Other roof form' picture. Those ROOF owed entries belong to task-132 and task-186/187." — section 7 "the inner 'Other roof form' pictures, when their ROOF blocks build" listed under "Task-525, the gallery card" — the plan re-assigns those owed entries to task-525 against the card, and no step re-tags any ROOF entry to task-132 or task-186/187 — fix: keep ROOF with task-132 and task-186/187 and drop that line from the task-525 list.
-
-DEFER severity=LOW — scope item 1 "the media contract with its kinds and roles" — section 2 "The scenario_key enum becomes the option scenario keys of report-page.json, o1 to o4 ... This moves MF-37's T2 join lock from row-presentation.json to the report-page option keys" — the plan narrows the existing scenario_key enum and re-bases the MF-37 join lock, a contract change pasted clauses name only as "kinds and roles" — fix: keep the existing enum keys and put the narrowing and join-lock move under a named clause or pasted ruling.
-
-MET — scope item 5 — C4 and section 2 — A4 removed, B4 moved to frames, GAL and BP re-tagged task-525, VIEW-S retagged with the exact NO TASK sentence, gap table regenerated by report-schema.mjs --write.
-
-MET — acceptance #7 — C4 — the four gap-table edits and the exact VIEW-S string "NO TASK: side-elevation drawing part kind unruled (task-497 card :62; Spec 126:75)".
-
-MET — acceptance #5 — section 3 "Failures" — an ImageSelectError, a database error and a signing error are each logged with logError and yield an empty box, never a failed page.
-
-MET — acceptance #3 — C3 — "a lot whose fitted storeys are 3 never gets the 2-storey picture", "a corner lot gets the corner set", and the no-match empty box, with the MF-38 empty-state test kept green.
-
-MET — scope item 2 — section 2 — frame rule key filters before the main list is matched, "A set that names no frame serves every frame", and frontage edges checked only when a set names frontage_band.
-
-MET — scope item 3 — section 3 — one batch of signed URLs from src/lib/supabase/report-media-signer.ts, storage-only, path-whitelisted, result injected as PageView.images.
-
-REJECT — scope item 5 — that removing A4 from the owed list orphans a brief id and breaks P1 — the plan shows A4 stays placed by the summary section parts ("role": "item.label", "brief": "A4"), so the id remains placed.
+REJECT — card acceptance #6, props goldens enumeration — that the title-row badge and the 56 px glance tile exceed the "change only in" list — the Description names "the option number badge in the title row" and the pasted 2026-12-09 note names the cellThumb 56 px class, so the plan follows the later pasted text.
+REJECT — card acceptance #6, page table (GAL, BP, VIEW-S parenthetical) — that the plan omits those page-table edits — Scope item 6 (pasted) says "GAL, BP and VIEW-S already carry their tags (task-535); this card does not change them", and §1 shows they already read task-525 and NO TASK.
 
 VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 29   Unmet: 4
-Rules met: #1, #3, #5, #7, RR-0477
+Clauses checked: 16   Unmet: 6
+Rules met: none
 
 ---
-⏱  88498ms (88.5s)
-📊 Tokens — total: 39222, input: 19956, output: 19266, reasoning: 18030
+⏱  84335ms (84.3s)
+📊 Tokens — total: 58126, input: 35223, output: 22903, reasoning: 21475

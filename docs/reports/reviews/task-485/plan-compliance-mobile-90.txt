@@ -1,29 +1,29 @@
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-08T02:26:40.914Z file_sha256=1a2fc53c82f0ee7c0bfdf0210c6d0a09a5e7a54b3c248eff635618e3ebfb23a7 prompt_sha256=9aaa7cddcac1ff7dcaaa00eb574f24566f268dd33ae88f0392dd72842aa14d59
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T19:26:30.820Z file_sha256=6a10cf277a524fd8f3e83cbe4c6db4a10ca45db1d820ad8870c13bc6113c6d52 prompt_sha256=03c2a55765be6189e3b28cd607239e3e8e91b6054e59a5ec094faf1e5fb14e36
 🔍 Lens review of docs/reports/reviews/task-485/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — Card acceptance #6 "Today's uploads still insert and read "main"; the page table, response fixtures and page goldens are otherwise unchanged." — PLAN-485-v3 trap 7 "the five props goldens, which gain the summary tile" and §4 C4 "the five props goldens, from the scratch run" — the plan rewrites the five page props goldens, which acceptance #6 keeps unchanged, and trap 5 of the same plan says "no response fixture, page golden or landing fill moves", so the plan contradicts the card and itself — drop the props golden rewrite from C4 and leave the five fixtures byte-identical, since images are injected outside the tree.
+BUG severity=HIGH — RR-0632 / RR-0986 item 2 — "The storey count beside the picture and the picture always agree, because both read the same stored value (RR-0632, RR-0986)" — Acceptance #3 "a best fit below the lowest saved set takes the lowest ... (today: 1 storey takes the 2-storey set, 5 or more the 4-storey set; RR-1047 item 2)" and plan §Questions "Q-I (the stored count beside a nearest-set picture, against RR-0632) is put to the operator" — the nearest-set substitution draws a set of a different storey count while "The page's stated storey count is not changed," so a 1- or 5+-storey lot states one count and shows another set, the card's "always agree" unmet and left open — get the operator's Q-I ruling (show the set's count, or accept the mismatch) before plan-lock.
 
-BUG severity=HIGH — Spec 126 §4 item 4 (pasted in the card under Not in scope) "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" — PLAN-485-v3 §0 reading (d) "SurfaceRenderer COMPONENTS and bindings.json mapping.mobile.REPORT gain `Image` (reading (d)). ... No new-kind ruling under Spec 126 §4 item 4 ... is claimed." — the plan adds a new mobile component kind and binding on the strength of a queue line (MF-38 O-1 b), not an operator ruling, so the new kind is unruled and must not be built — obtain the operator ruling naming `Image`, or an existing §11b.5 binding, before C3, or draw the picture inside the existing picture component with no new kind.
+DEFER severity=LOW — Spec 90 §2 — "Tablet (iPad/Android): UI must be responsive. Use NativeWind breakpoints (e.g., `md:flex-row`)" — plan §3 / reportPage.ts:356 "h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky" — the new glance tile is a fixed 56 px in the Expo app with no tablet breakpoint, so the iPad/tablet surface is not made responsive for it — add an md: variant or a dated note placing tablet layout on task-532.
 
-DEFER severity=MED — Spec 90 §12 "Image Caching: You MUST use `expo-image` for aggressive disk caching (SDWebImage/Glide)." and Spec 90 §5 "NO standard `<Image>`: Never use the base React Native `<Image>` for external URLs." — PLAN-485-v3 §3 "the phone app's Image" and "SurfaceRenderer COMPONENTS and bindings.json mapping.mobile.REPORT gain `Image`" — the plan never names expo-image and never rules out the base RN Image, so the MUST is unmet on paper — state in C3 that the component wraps expo-image and add a test that the module does not import Image from react-native.
+REJECT — Acceptance #6 "the 72×52 tile on every summary item and sheet row" — the plan draws the glance/summary tile at 56 px full width instead of 72×52 — RR-1017 operator "yes they shouldbe the same" rules the glance tile equal to `BUILD_STAGE_LAYOUT.cellThumb` (`h-[56px] w-full`), so the 56 px summary tile is the ruled look, not a departure.
 
-DEFER severity=MED — Card acceptance #6 "Today's uploads still insert and read "main"" — PLAN-485-v3 §2 "request_schema gains role (main | concept), corner, storeys (an integer, at least 1), frame, lot_size_band and concept_asset_id. It stays in the MF-42 subset with additionalProperties false" — no default is stated for an upload that sends no `role`, so a role-less insert is refused and the first half of acceptance #6 fails — default role to 'main' when it is absent on a report_image upload and add the role-less insert to the C1 tests.
+MET — Spec 90 §5 "NO standard `<Image>`" — plan §3 "No mobile module imports Image from react-native" — the phone draws report pictures with expo-image, not base RN Image.
 
-DEFER severity=LOW — Spec 90 §2 "Tablet (iPad/Android): UI must be responsive. Use NativeWind breakpoints (e.g., `md:flex-row`) to convert stacked mobile cards into side-by-side or grid layouts." — PLAN-485-v3 §6 "Report at tablet (768 px and wider): the same centred column of at most 430 px (A0). The box stays 204 px with the phone frame, and the summary is unchanged." — the new box and summary tile get no breakpoint behaviour at tablet, so the responsive clause is left silent rather than addressed — state the md: behaviour of the new tile and box in section 6 and draw it in C4.
+MET — Spec 90 §12 "You MUST use `expo-image` for aggressive disk caching" — plan §3 "expo-image's Image joins COMPONENTS and mapping.mobile.REPORT" — expo-image is the phone picture component.
 
-MET — Card acceptance #2 — PLAN-485-v3 §2 route.ts and [asset_id]/route.ts — blueprint position is bounded 1 to 5 with place 6 refused, a non-concept link returns 409 NOT_A_CONCEPT, and a concept delete removes its blueprints first.
-MET — Card acceptance #3 — PLAN-485-v3 §3 pictureFactsOf and the C3 tests — storeys come from the fitted value, no other storey count is substituted, and corner lots get the corner set.
-MET — Card acceptance #5 — PLAN-485-v3 §3 "An ImageSelectError on one key is logged with logError ... A database or signing error is logged and gives {}." — pictures never fail the page.
-MET — Spec 90 §3 "This mobile application is a "Dumb Glass" client." — PLAN-485-v3 §3 — selection, facts and URL signing run server-side and the phone only renders the picture.
-MET — Spec 90 §13 "Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI" — PLAN-485-v3 §3 "lookup types.ts: ReportPageViewSchema gains an optional strict `images` record" — the injected images are declared in the response schema.
-MET — Card scope 5 and acceptance #7 — PLAN-485-v3 §4 C4 — A4 removed, B4 moved into frames, GAL and BP tagged task-525, VIEW-S carries the exact NO TASK string.
-MET — Card Description RR-0920 (d) "ensure it runs right after and is labeled with the right lane and priority" — PLAN-485-v3 §0 and §5 — task-525 depends on task-485, carries LANE-REPORT and priority high.
+MET — Spec 90 §3 "Fetching pre-calculated JSON from the backend" — plan §3 "readOptionPictures(db, facts, signer)" — picture selection runs server-side; the phone renders fetched JSON.
+
+MET — Spec 90 §7 "Adding a new field, store, or bridge requires ... a Spec 99 amendment" — plan §3 "A dated Spec 99 note names images[].src as a short-lived link" — the new images field carries a Spec 99 amendment.
+
+MET — Spec 90 §2 theme, dated note 2026-11-30 "the MaxBLD phone app is Daylight only" — plan §3 uses existing report tokens (bg-report-stage/amber-soft) with no dark: variant — Daylight-only theme satisfied, no dark: required.
+
+MET — Spec 90 §13 "Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema" — plan §3 "schemas.ts ReportPageViewSchema (:407): an optional plain images record" — the lookup response with images is parsed through the phone Zod schema before render.
 
 VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 18   Unmet: 5
+Clauses checked: 14   Unmet: 1
 Rules met: none
 
 ---
-⏱  86752ms (86.8s)
-📊 Tokens — total: 38344, input: 20269, output: 18075, reasoning: 16896
+⏱  167786ms (167.8s)
+📊 Tokens — total: 60136, input: 35536, output: 24600, reasoning: 23804

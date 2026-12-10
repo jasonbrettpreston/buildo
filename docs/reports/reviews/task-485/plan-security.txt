@@ -1,24 +1,28 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-08T02:26:40.937Z file_sha256=3394e64a1460f001c0363f6590d5d407b2ef62b874a99dad1f516bec26ffd7de prompt_sha256=4102c337ed1cd1d6dca1cea5e7fd3835cda61a99fd38528a4cc11bad51cad904
-🔍 Lens review of docs/reports/reviews/task-485/context-r2.md (model: deepseek-reasoner)
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-10T19:26:30.837Z file_sha256=dbf87b3918126013719dfdbbf9bd1fd1836c0dde53c414937ae57614b45724e7 prompt_sha256=6305bdffac42300686c9cf5825a1fb7e24bf265748f37a472541dcf0c4c3d97e
+🔍 Lens review of docs/reports/reviews/task-485/context-r4.md (model: deepseek-reasoner)
 
-Touches: admin, auth (a new storage signing seam for customer report images; admin upload/delete/list routes).
+Touches: admin (media upload, delete, list), auth (the admin gate on those routes), entitlements (the picture read versus the report meter). No money path and no PII in this change.
 
-DEFER severity=MED — src/lib/supabase/report-media-signer.ts "It is its own narrowly scoped server factory. It reads the existing secret key variable and passes the client to the existing createMediaStorage seam." — any later client-side import of this module (ReportPage.tsx is a component that could gain an import) pulls the service-role key into the browser bundle, giving full DB and bucket admin to whoever loads it — add `import 'server-only'` as the first line of the module so a client import fails the build, and import it only from the lookup route chain.
+DEFER severity=MED — "The picture read runs before the meter (lookup route.ts:132, openReport)." — an authenticated user at their report limit can re-hit the lookup for any lot, and each refused request still runs the media query and a storage signing batch inside the 15,000 ms deadline, so the picture path's work is not gated by the meter and can be used for cost amplification — move readOptionPictures after the meter's refusal, or return before signing when the meter refuses.
 
-DEFER severity=MED — src/lib/supabase/report-media-signer.ts "It refuses any path outside `report_image/` and `blueprint/`." — a stored path of `report_image/../ad_creative/x.png` passes a naive prefix test and the storage sign call resolves the traversal, minting a URL for an object outside the two allowed folders — normalise the path, reject any segment equal to `..` or an empty segment and any leading `/` before the prefix check.
+DEFER severity=LOW — "Storage objects are removed after commit. object_removed is false if any removal fails, and each failure is logged at stage media_delete_remove." — an admin who deletes a picture to withdraw it, for example a wrong-lot render, can leave the object in the private bucket with the row already gone, so no retry path exists and any signed URL already fetched still works until TTL — remove the object before the row, or keep a pending-delete tombstone row so the removal retries.
 
-DEFER severity=MED — src/lib/report-projection/pictures.ts "A database or signing error is logged and gives {}." — if the logged error object carries the signed string, a 600 s bearer credential for the private bucket lands in log storage read by a wider group than the bucket's admin policies — log the asset path and error code only, never the signed URL or token.
+DEFER severity=LOW — "It accepts only the exact path shape report_image/<uuid>.png, .jpg or .webp that pathFor writes." — the guard is on path shape only, not on role or kind, so the sole thing keeping concept and blueprint files out of customer responses is pictures.ts choosing role main; one future selector change mints customer links to admin-only material and no signer test objects — pass role or kind to the signer, or assert in the signer test that a non-main row's path is refused.
 
-DEFER severity=LOW — src/tests/fixtures/report-page/props "the five props goldens, from the scratch run" — a scratch run against dev would commit a real signed URL, a live bearer credential, into the repo fixtures — pin a placeholder URL string and assert URL shape, never the token.
+DEFER severity=LOW — "kinds.blueprint = {requires [concept_asset_id, position], alt_required true}." — kind-specific fields are only required for their kind, never forbidden for the others, so a kind report_image post can carry concept_asset_id and position, after which the list joins the concept's alt and the concept delete's blueprint lookup can act on a main-role row — reject concept_asset_id and position unless kind is blueprint.
 
-REJECT — src/app/api/admin/media/route.ts "The server builds the rule in rule_keys order and never takes client JSON for it." — looks like a forgery surface where a caller sets corner/storeys/frame to make its picture win selection — the rule is server-built and a raw `rule` is refused by the additionalProperties false schema, so there is nothing to forge.
+DEFER severity=LOW — "The duplicate check is rule IS NOT DISTINCT FROM $3 AND role = $4, for report_image only." — a replay of a concept upload inserts a second concept row under the same selector, since no rule duplicate check and no unique index is stated for role concept, so which concept the chooser serves depends on position order and a superseded photo cannot be reliably retired — extend the duplicate check to role concept or add a unique index on (scenario_key, rule, role).
 
-REJECT — src/app/api/admin/media/[asset_id]/route.ts "a concept's blueprints are locked with FOR UPDATE and deleted first, one audit row each, then the concept." — looks like a race where a blueprint inserted after the child delete survives its concept — the FOR UPDATE row lock conflicts with the KEY SHARE lock a concurrent blueprint insert takes on the parent, so the insert waits and then fails its foreign key.
+REJECT — "media_assets.scenario_key is free text with no database check (migrations/300_media_assets_surface_media.sql:27)." — looks like an uploader can plant a key that steers which option's picture is served, or inject through the key — the customer read passes only the server's own closed-list keys as ANY($) parameters, the only writer is an authenticated admin, and a rogue key is stored but never selected by any option.
 
-VERDICT: PASS on exploitability
-Surfaces touched: admin, auth
+REJECT — "stays in the MF-42 subset with additionalProperties false, so a raw rule is refused" — looks like client-supplied rule JSON reaches the duplicate check and the INSERT in route.ts — buildRule constructs the rule server-side in rule_keys order and the check binds it as $3/$4, so no client value reaches the SQL text.
+
+REJECT — "Both clients compare the current time with expires_at and draw the empty box for an expired image." — looks like a client-trusted expiry that a user can defeat to keep a dead link alive — the signed URL itself expires at the storage layer, so ignoring the local clock only yields a failed load and exposes no other user's data.
+
+VERDICT: PASS, no blocking exploitability found; one MED ordering issue (picture read before the meter) and four LOW admin-side defers.
+Surfaces touched: admin, auth, entitlements
 
 ---
-⏱  34201ms (34.2s)
-📊 Tokens — total: 40036, input: 33807, output: 6229, reasoning: 5645
+⏱  52639ms (52.6s)
+📊 Tokens — total: 64450, input: 53030, output: 11420, reasoning: 10555
