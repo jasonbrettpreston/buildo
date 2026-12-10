@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools539'
 created_date: '2026-12-10T20:12:00Z'
-updated_date: '2026-12-10T22:44:00Z'
+updated_date: '2026-12-10T22:56:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -348,4 +348,6 @@ regression#3 MED folded stage only the new t
 2026-12-10 review round 1 fix (lane mctools539), test only, on the grounder Sonnet-Out-G539 folds 1 and 2: src/tests/migration-344-precommit-budget.infra.test.ts gains two RED plants, the DOWN marker line removed (expects 'no -- DOWN section', out-code-review-p2#1) and the DOWN value 33.2 replaced by 99 (expects 'the DOWN does not restore 33.2', out-code-review-p2#2), and the two checks in migrationProblems after the existing DOWN comment check, so no line the grounder cites moves. Red first: a commit attempt with only the test and this card staged, before the checks, is refused by the related run on the two new plants (red-fix.out in the lane folder). Migration 344, the seed and every non-test file are unchanged, so the job pin 58715c9e3 and the rehearsal stand.
 
 2026-12-10 review round 1 fix, layout (lane mctools539), test only: f431bd568 put the two new checks on two lines, which moved the plant line 59 that GROUNDER.md cites for out-code-review-p2#3 to line 61 (check-lane-close.mjs --outcomes: the quote is not on src/tests/migration-344-precommit-budget.infra.test.ts:59). The two checks now share one line and the blank line before describe is dropped, so every cited line (20, 31, 35, 37, 38, 59) is back at its number; the checks, the plants and the messages are unchanged. --outcomes with the file staged: checked 6 ids, no refusal. The station runs again on this commit.
+
+2026-12-10 station (lane mctools539): STATION PASS on bdaa6be18, the last work commit after the round 1 fix (run bdaa6be18-20261210-174444; typecheck, mobile-typecheck, mobile-tests and the suite rc=0); it also passed on f431bd568 (run f431bd568-20261210-173122). The pass file is copied into the lane folder as STATION.pass and TRIAGE.md gains the outcome lines out-code-review-p2#1 and p2#2 fixed:f431bd568. The fix touched test files only, so no round 2 runs (task-470 form). check-lane-close.mjs --outcomes: checked 6 ids, no refusal.
 <!-- SECTION:NOTES:END -->
