@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport485'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-10T21:39:00Z'
+updated_date: '2026-12-10T21:53:00Z'
 labels:
   - McFrontend
   - R03
@@ -975,4 +975,6 @@ Dated note 2026-12-09 (orchestrator; RR-1017, operator, verbatim: "yes they shou
 2026-12-10 lane mcreport485 session 3, C3 part A red redone (departure ruling 8, grounder Sonnet-Depart-G485, its stub method accepted with conditions): the four test files run by the related run against signature-only stubs of pictures.ts and report-media-signer.ts (never staged; real files copied back and byte-checked equal to HEAD): 24 assertion failures over three files; parcels-lookup-page.logic stays green on the stubs and is recorded as a survive-the-fix lock. The session 2 typecheck-only refusal is superseded and invalid (docs/reports/red-evidence/MF-130/c3a-red.txt).
 
 2026-12-10 lane mcreport485 session 3, C4 phone part green: expo-image's Image joins the REPORT list (bindings.json, the renderer's COMPONENTS with cssInterop, the stage's table, listed only); the option picture box 204 / radius 18 / stage, the contained Image spoken by its alt, the caption chip only with a picture (a derived ref to the server's words), no ground strip; a failed load drops that option's picture (picture_failed, host state); the 28 px number badge when a number part exists (the label part its spoken name); a 56 px tile (BUILD_STAGE_LAYOUT.cellThumb) on every glance item and a 72 x 52 tile on every options sheet row; the phone schema's lenient images record; the route hook drops an expired picture (dropExpiredImages). The five props goldens rewritten by the REPORT_PROPS_WRITE mode. Red: docs/reports/red-evidence/MF-130/c3-phone-red.txt.
+
+2026-12-10 lane mcreport485 session 3: STATION FAIL on 2e0dc9798 (2 tests: fix-tune.logic D15 and search-reports-left.logic A.6 (e) read the entitlement contract's call-site cite useParcelLookup.ts:354, which the expiry wiring moved to :357). Fix: the wiring is one expression in the return (liveDataOf, defined at the end of the file), so useParcelEntitlement stays at :354 and no descriptor cite moves.
 <!-- SECTION:NOTES:END -->

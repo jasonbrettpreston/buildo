@@ -250,11 +250,8 @@ export function useReportScreen(parcelId: string | undefined, semi?: string, rem
   const markStageFailed = useCallback(() => setStageFailed(true), []);
   // The wall reads the report read's refusal, or the fast read's only when it is a 403 (a stored lot at the limit); any other fast error is ignored.
   const fastRefusal = checking.error instanceof ApiError && checking.error.status === 403 ? checking.error : null;
-  // task-485 (MF-130): the host gets the page without expired pictures (this hook holds the clock; re-read on each tick, refetch or settle)
-  const livePage = dropExpiredImages(report.data?.page, Date.now());
-  const data = report.data === undefined || livePage === report.data.page ? report.data : { ...report.data, page: livePage };
   return {
-    data, isError: errorThisTry, isFetching: report.isFetching, error: report.error ?? fastRefusal,
+    data: liveDataOf(report.data, Date.now()), isError: errorThisTry, isFetching: report.isFetching, error: report.error ?? fastRefusal,
     checked, elapsedMs: now - mark, lineElapsedMs: reduceMotion || linesFull ? Number.MAX_SAFE_INTEGER : now - mark,
     gaveUp, answeredThisVisit, opened, linesFull, open, retry,
     plays, story, storyDone, stageFailed, markStageFailed, stage: plays && !linesFull && !stageFailed, startAt: mark, reduceMotion,
@@ -372,4 +369,11 @@ export function dropExpiredImages<P extends object>(page: P | null | undefined, 
   if (!page || !images) return page;
   const live = Object.entries(images).filter(([, i]) => i.expires_at === undefined || Date.parse(i.expires_at) > nowMs);
   return live.length === Object.keys(images).length ? page : { ...page, images: Object.fromEntries(live) };
+}
+
+/** task-485 (MF-130): the lookup result with its page's expired pictures dropped (dropExpiredImages); the same object when none expired. Defined last so
+ *  the line cites of the descriptors into this file (useParcelEntitlement) do not move. */
+function liveDataOf(d: ConsumerParcelLookupResult | undefined, nowMs: number): ConsumerParcelLookupResult | undefined {
+  const page = dropExpiredImages(d?.page, nowMs);
+  return d === undefined || page === d.page ? d : { ...d, page };
 }
