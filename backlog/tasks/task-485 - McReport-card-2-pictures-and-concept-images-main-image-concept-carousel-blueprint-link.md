@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-10T19:11:00Z'
+updated_date: '2026-12-10T19:24:00Z'
 labels:
   - McFrontend
   - R03
@@ -15,12 +15,6 @@ labels:
 milestone: m-3
 dependencies:
   - TASK-502
-  - TASK-518
-  - TASK-519
-  - TASK-521
-  - TASK-522
-  - TASK-188
-  - TASK-97
 references:
   - >-
     decision:RR-0646 RR-0652 RR-0653 RR-0654 RR-0655 RR-0656 RR-0657
@@ -140,47 +134,14 @@ Files: backlog/tasks/task-485 - McReport-card-2-pictures-and-concept-images-main
 <!-- SECTION:PLAN:BEGIN -->
 PLAN-485-v8. Planner, read-only, 2026-12-09.
 - Placement re-read at board head 764634666 (2026-12-10): task-97 (c1a279537), task-531 (78a29bc63), task-510 (27736e4e5) and task-191 (d95d21e46) have folded; task-187 is DROPPED (63c5f29cf). Every file:line cite below was re-read there; the ones that moved are re-pointed.
-- Read at board head 605683177 ("Merge wf2/mcphone532 (eeafc49a6) into wf2/board: fold task-532 ..."). Between ec208dbf5 and 605683177 the git diff is empty for:
-  - src/lib, src/app/api, src/components/report;
-  - scripts/surfaces/_schema/media-contract.json, report-images.json, bindings.json and the F08/F02 descriptors;
-  - every media, admin, selector and lookup test cited below.
-- Changed since then, and re-cited here: report-page.json and report-page.logic.test.ts and report-schema.logic.test.ts (task-535); the phone files (task-532); Spec 135, 136 and 126 (task-536).
-- Since v6's head these cards have folded: 502, 523, 522, 188, 519, 527, 79, 521, 526, 528, 534, 536, 535 and 532. At 44665d038 also 529, 97 and 531; at 764634666 also 510 and 191.
-- Running lanes at 605683177 were task-97 (mcengine97) and task-531 (mcphone531); at 44665d038 they were task-191 (mcengine191) and task-510 (mcphone510). All four have folded. At 764634666 no RUNNING card with a Files line (task-100, task-366, task-496) shares a path with this card's Files line.
 - The mock is candidate 5, ~/Buildo-scratch/lanes-20261208/report-draft-v4-c3/B-draft-v4-candidate-5.html ("B5"). No newer report mock exists (find, 2026-12-09).
 - Nothing was run, no database was read and no file was written. The Files line is in the Description and is not repeated here (trap 10).
-- v8 is v7.3 (scratch, 07:42) with the board moves of 2026-12-09 and RR-0995, RR-1001, RR-1004, RR-1005 to RR-1007, RR-1011 to RR-1013 and RR-1018. Its changes are listed under "v7.3 to v8".
+- The read history of v6 to v8 (heads ec208dbf5, 605683177, 44665d038) is in this card's git history and is not repeated here.
 
 Goal, in the operator's words. "task 485 ensure we are using the new main images" (RR-0979). Every main picture is the picture tuner's own render of a row he saved (RR-0985). The page around the pictures "needs to match the most recent mock" (RR-0989). There is one place in the admin to load "the main image ..., 3D concepts ... and then the blueprints" (RR-0874). A main picture is filed by "option and house type (roof type)" (RR-0991).
 
 ### What changed from v6
-Dropped:
-- The six departures from draft v3, and ruling (f) (RR-0989). F16, F7, F7b and E15 are superseded for these six only.
-- Q1 and Q2 PENDING, both ruled: RR-0922 (3), RR-0923 (a).
-- The v6 phone shade View; the dark box; the dependency on task-520 (RR-0980, RR-0990 reading).
-- The option-number-only key (RR-0991).
-- The reading "an uncomputed corner is interior". The roof-pairing wait (increment5-fitted-family.logic.test.ts:292).
-
-Added:
-- The tuner render tool.
-- The picture key: option / house type / form (RR-0991, RR-0994, RR-0995).
-- Storeys from the option's From the side line: the storeys of the option's best-fit max build (RR-1044, RR-1045).
-- Phone and desktop frames on the web.
-- The six as B5 draws them.
-- The 768/1100 px frame, the eight number parts, the content key picture.caption, the three-part size and MF-130.
-
-v7.3 to v8:
-- task-532 is folded. On the phone this card draws:
-  - the number badge in task-532's title row;
-  - the 56 px glance tile in its page form;
-  - the 72×52 tile in its sheet form (RR-1004; RR-1018; task-532 card :55, :330-331, :377).
-- task-535 has already tagged GAL and BP task-525 and VIEW-S "NO TASK (owed: ... RR-1005 ...)". This card closes only A4 and B4. The GAL, BP and VIEW-S lines are struck from §4 and acceptance #6.
-- New pins: TG3 PINNED_OWNERS (9 → 8 at 764634666; task-191 left the owners) and TG3b (unchanged, 24/12). TG4 and E-GAP move to their new lines and values (§4).
-- commit 0 rules[] drops FE-46 (OWED; route-p532-fe46.txt) and adds FE-42, FE-61 and FE-63 (RULED). The round is the next free one after round-268.
-- RR-0995 is now a record (:5275). RR-1001 item 7: he supplies the other roof-form pictures. That answers Q-a in part.
-- Tuner cites re-pointed (index.html 208,526 bytes).
-- The pictures standard (Spec 135 FE-42, 2026-12-09 note) names this card's locks (§0).
-- Q-3, Q-B and the old Q-C are closed or replaced (Questions).
+The change lists of v6 to v7.3 and of v7.3 to v8 are in this card's git history (a1fd39cfc and earlier). Every change they list is in the text below.
 
 ### Known traps
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
@@ -318,13 +279,6 @@ Lookup:
 - 95 whitelisted names; the census twin reads "pick-by-name of 95 field(s)" (read by string). Parity is checked at consumer-parcel-lookup.infra.test.ts:153.
 - The server schema is strict (lookup types.ts:184). The phone schema is a plain z.object (schemas.ts:407), which strips an unknown key.
 - The picture read runs before the meter (lookup route.ts:132, openReport).
-
-The cites hold:
-- select.ts:83-104, :115;
-- media-contract.json:44-50 (enum = row-presentation keys, test :131 against ROW_PRESENTATION :32);
-- 95 whitelisted names (F02 descriptor), parity at consumer-parcel-lookup.infra.test.ts:153;
-- lookup types.ts:184 (strict); schemas.ts:407 (plain);
-- the picture read before the meter (lookup route.ts:132).
 
 Storeys parts and scenario keys:
 - Only o1.side.storeys (report-page.json:1133, storeys_fit_pitched) and o2.side.storeys (:1936, storeys_fit) exist.
@@ -769,13 +723,7 @@ Files shared with task-532: task-532 has folded. This card edits its title row, 
 11. On Options 3, 4 and 8 both roof forms can be loaded, and the main box reads the form that leads on the lot (roof_form_headline). While that word is not bound, the box shows the MF-38 empty state (RR-0994 (1), RR-0995).
 
 ### Questions
-- Q-1: answered by RR-0991 (§2).
-- Q-a: answered in part by RR-1001 item 7 (he supplies the other roof forms). The tool files by the drawn roof, so either way is data only.
-- Q-b: answered by RR-0994 (2).
-- Q-2: carried, not open (RR-0989; B5:714, :1094, :798).
-- Q-3: answered by reading of RR-0990 (:5249).
-- Q-A: the size, the orchestrator's (RR-0968).
-- Q-B: closed. The phone runner ran red on the task-532 lane.
+- Q-1, Q-a, Q-b, Q-2, Q-3, Q-A and Q-B are answered: RR-0991; RR-1001 item 7; RR-0994 (2); RR-0989 with B5:714, :1094, :798; the reading of RR-0990 (:5249); RR-0968; the task-532 lane's phone red run.
 - Q-C and the side views: the five open items of the v8 hand-back are answered by rule (grounder Sonnet-Rule-P485Q): the side pictures and B5's other wide-screen web rules go to task-525 by dated note (RR-1018); the key spellings are an orchestrator decision under Spec 126:78; no split card (RR-0544, RR-1018, RR-0968); which Option 3 roof form he still owes is data only.
 - Q-F: answered by RR-1047 item 3, "the most recent": the 2026-12-09 interior 4-storey desktop r1-r5 rows are used; the 2026-12-07 file is kept as the earlier version.
 - Nearest set and half storeys: the best-fit counts are whole numbers by their expressions (storeys_fit is a ceil; storeys_fit_pitched adds whole counts), so a non-whole fact is not a case here and, inside the range, matches no set and gets the default; Option 7's count is for task-138's plan.
