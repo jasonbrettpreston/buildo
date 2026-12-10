@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine191'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-10T17:32:00Z'
+updated_date: '2026-12-10T18:01:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -616,4 +616,6 @@ Dated note 2026-12-09 (orchestrator; RR-1025, operator, verbatim: "1. done 2, a 
 2026-12-10 output review round 1 (grounder owed): after STATION PASS on the work commit ae587ec1e (~/Buildo-scratch/push-station/pass/ae587ec1ea11f5d667e416be5c5ff38643bf367e.pass), the whole-range diff (check-lane-close.mjs --review-diff task-191: 427,327 characters, 47 files) went through lens-input at --max 160000 (RR-1064, operator, for examples.json, 121,333 characters of diff) as four parts; the code-review lens ran once per part (deepseek-reasoner, --max-chars 160000 --ruling RR-1064, --context docs/reports/reviews/task-191/context-r3.md, five sections; the Implementation Notes section carries every deviation note, including the three-file ENGINE_WALL and the commit-message fix). 20 findings (MED 7, LOW 10, NIT 3) in docs/reports/lanes/2026-12-09/mcengine191/FINDINGS.md, untriaged; nothing fixed or folded before the separate grounder rules.
 
 2026-12-10 correction to the note above: the 20 findings are MED 6, LOW 11, NIT 3 (counted from FINDINGS.md).
+
+2026-12-10 output round 1 fix (test only, out-code-review-p3#1, grounder Sonnet-Out-G191): R1b in src/tests/parcel-cost-scenario.logic.test.ts now prices reno_back_gfa_m2 60 and reno_addition_gfa_m2 90 on their own rows (Back 60 m2 = $258,360.00, Back and up 90 m2 = $387,540.00), so the two lines can tell the rows apart; edited in place (title, the addition value and the Back and up assertion), no line added or removed, the cited BACK assertion line unchanged. No seed, compute or capture-input byte changes; the test-only skip applies (no round 2), with a STATION.pass on this commit.
 <!-- SECTION:NOTES:END -->
