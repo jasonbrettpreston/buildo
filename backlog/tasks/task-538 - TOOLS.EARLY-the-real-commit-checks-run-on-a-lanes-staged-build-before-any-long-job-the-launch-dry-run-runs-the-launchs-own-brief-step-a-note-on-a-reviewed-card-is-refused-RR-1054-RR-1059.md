@@ -4,10 +4,11 @@ title: >-
   TOOLS.EARLY - the real commit checks run on a lane's staged build before any
   long job; the launch dry run runs the launch's own brief step; a note on a
   reviewed card is refused (RR-1054, RR-1059)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mctools538'
 created_date: '2026-12-10T02:08:00Z'
-updated_date: '2026-12-10T19:55:00Z'
+updated_date: '2026-12-10T19:57:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -19,6 +20,14 @@ references:
   - docs/reports/reviews/task-538/seat-integration-1.md
   - docs/reports/reviews/task-538/seat-reality-check-1.md
   - docs/reports/reviews/task-538/seat-regression-1.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: fix
 ordinal: 209210
@@ -663,4 +672,6 @@ regression#7 MED folded Flags are read as ar
 2026-12-09 (RR-1060, operator, verbatim: "if the grounder agreed - these seem like good ideas ... Add these - add the right lane label and priority high"): the three items that were open with the operator are approved: the new mode in the push station script; the lane guard edit that refuses notes on reviewed cards; the new rule that a database rehearsal comes before the output review. Priority high. Runs after task-485 (same ruling). Only what the grounder ruled HOLDS is in scope; the disk check inside the capture job stays out until a grounder rules it.
 
 2026-12-10 added after grounding, not yet grounded (output grounder Sonnet-Out-G191 on task-191, ~/Buildo-scratch/lanes-20261209/mcengine191/GROUNDER-out-r1.md and OUT-G191-merge-route.txt): finding out-code-review-p1#1 of task-191's output review is carried here. The stdout_lines entry of docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json (commit ae587ec1e, written by the orchestrator) gives a wrong cause for the measured move of the migration count from 315 to 324. The measured chain is: the committed POST stack held 315 with migration 340 applied by that job (dbjobs/MB42-RECAP/teststack/cap.out:8); that job's undo returned it to 314 (MB42-RECAP/teststack/UNDO.txt:2-3); lane mcphone531 then applied ten, 340 among them (lanes-20261209/mcphone531/O1-apply.out:3-4, :28), giving 324; the net move from 315 is nine, not ten. The numbers 315 and 324 in the record are right. Owed on this card: the sentence in explained-diffs.json is corrected at the next touch of that file, and a check that an explained-diffs count sentence agrees with the measured chain joins this card's capture-job checks if a grounder rules it in scope.
+
+2026-12-10 taken on the board at lane launch (lane mctools538, worktree /Users/brettpreston_macmini/Buildo-wt-mctools538, branch wf2/mctools538), RR-0240
 <!-- SECTION:NOTES:END -->
