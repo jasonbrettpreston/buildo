@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T21:30:41.707Z file_sha256=38f90b3e6a75818df2e2d87091677f4fbe6cb3dc6060366c7b6c02a36d1b976d prompt_sha256=51332c2efd10fc3c7e1e9ea8dfaba995a2427d1c677a69750f4ad53209f0e079
+🔍 Lens review of docs/reports/reviews/task-525/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #7 "The page table holds no task-525 tag, and GAL and BP are placed as parts. TG3, the TG3b plant, TG4 and the E-GAP sentence are re-pinned" — plan §4 C2(e) "On o5, BP is placed as a part as well, because B5:1330-1331 draws it." — a twelfth part lands on o5 while the card closes "All 11 task-525 tags" and plan §7 (4) pins "o5 1" and "minus 11, GUESS 59 to 48", so the TG4 pin and the E-GAP count are wrong and a BP part no tag names is added — fix: drop the o5 BP placement, or carry the o5 BP tag, set the counts to 12 and 47 and cite the operator ruling that moves it.
+
+DEFER severity=MED — AC #1 "then each concept in position order" — plan §4 C2(d) "at most three concepts (positions 1 to 3 of RR-1065's names) and at most five blueprints. An invalid entry is dropped whole." — no pasted clause caps concepts at three (RR-0874's "Maximum five" is blueprints), and a stored fourth concept invalidates the whole option entry so the option shows no gallery at all — fix: drop the three-concept cap, or cap the list without dropping the entry.
+
+DEFER severity=MED — AC #3 "A picture that fails to load is removed on the web and the phone." — plan §7 (9) "every Image carries cacheKey equal to its asset_id" — no step or named test removes a failed concept picture on the phone; §4 C4(b) names no load-failure leaf and §4 C4(c) removes only a failed blueprint — fix: name the phone removal in §4 C4(b) and add the failed-load case to reportPage.behaviour or surfaceRenderer.smoke.
+
+DEFER severity=MED — AC #9 "Every named test went red, then green, and the station suite passed." — plan §8 "C1 to C5 run mobile-typecheck and mobile-tests by hand (.husky/pre-push-checks.sh)." — the station suite is never named and no stage runs it, so AC #9's last clause is unmet — fix: add the station suite run and its PASS line to the C6 gate.
+
+DEFER severity=MED — Implementation note 2026-12-09 "this card's plan re-tags VIEW-S and re-pins TG3b" — plan §11 "The VIEW-S rows stay NO TASK until then, and TG3b is unchanged." — the re-tag and the TG3b re-pin are absent, and the Q2(a) "no" branch "the side pictures stay here, the GUESS is 420,000-600,000, and a migration GO is owed" does not add them — fix: write the VIEW-S re-tag and TG3b re-pin into the Q2(a) no branch, or make the cut a launch condition.
+
+DEFER severity=LOW — AC #4 "Nothing shows while MAXBLD_WEB_LIVE is false." — plan §5 "On the customer path nothing shows while MAXBLD_WEB_LIVE is false (task-485's gate in report-record.ts)." — the clause is asserted only, with no step or named test proving the new gal and bp parts stay behind the gate — fix: cite the existing gate test or name one in §7.
+
+DEFER severity=LOW — RR-1068 "ensure the most recent addition of the mock report is followed (do not I repeat do not use an ealier addition)" — plan §4 C4(a) "D3: the See blueprint and See concepts chips sit at the right at every width." — D1 to D4 depart from B5 with no operator ruling, and D3 changes what the customer sees at touch widths — fix: put D1 to D4 to the operator in section 14, or follow B5.
+
+DEFER severity=LOW — plan-protocol note "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder" — plan §13 "Seat reports and GROUNDER-PLAN.md." — the lens set and the close check are not named, so the owed review may run seats the launch and close checks do not enforce — fix: name rule-lists.mjs lensSet and check-lane-close.mjs in §13.
+
+MET — AC #5 — plan §4 C4(b) "Every Image gets cacheKey = asset_id with a memory-disk cache policy, for main, concept, inset and blueprint pictures." — the phone caches every report picture by asset id.
+MET — AC #4 — plan §4 C2(a) "Every path (main, concept, blueprint) is signed in one batch under the existing single deadline." with C2(b) blueprint accepted and ad_creative refused.
+MET — AC #1 — plan §2 and §4 C4(a)(b) "the 68 px inset", the counter, the Next and Previous arrows at 375 px, 768 px, 1100 px and on the phone.
+MET — AC #7 — plan §7 (4) "TG3 PINNED_OWNERS loses task-525", the TG3b plant re-pointed to a task-132 entry, TG4 and the E-GAP sentence re-pinned.
+MET — RR-0874 "Maximum five" — plan §4 C2(d) "at most five blueprints".
+MET — RR-1075 item 4 "4. yes" and RR-1066 "add 525 to behind 520" — plan §0 STOP gate holds the order 485, then 520, then this card, then task-132.
+MET — RR-1065 and RR-1067 — plan §1 "Concepts and blueprints loaded one at a time through task-485's admin library show" and C2(a) mainKeyOf keys, read by stored fields and never by file name.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 5
+Rules met: none
+
+---
+⏱  82558ms (82.6s)
+📊 Tokens — total: 42964, input: 21237, output: 21727, reasoning: 20352

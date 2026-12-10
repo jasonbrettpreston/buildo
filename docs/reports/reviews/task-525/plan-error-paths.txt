@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-10T21:30:41.733Z file_sha256=17d9c5c9d1069daf68f5e201a220da84378221d111c918499c1eda444b26547b prompt_sha256=e2fc54c45221bf29d11db8e918d52aa947aaf43714cdf1e73cde54ba175944d3
+🔍 Lens review of docs/reports/reviews/task-525/context-r2.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan C4(a) "Expired concept or blueprint links are dropped by the same expires_at compare task-485 adds." — gal_<o>, the count text, data-first and data-last are baked on the server at signing time, then the client drops expired slides and is forbidden to recount ("The client does no counting"), so a cached lookup whose links have expired renders gallery controls the criterion forbids ("an unsigned link or an expired link shows no gallery controls") with a stale "1 / 4", both arrows enabled and Next scrolling past the end — hide the whole gallery and its controls when the expiry drop leaves the concept list short, and re-derive or re-emit count and end flags server-side.
+
+BUG severity=MED — plan C2(a) "the five edges, read with the media limits in one logic_variables statement by key name. A missing or non-rising edge set throws ImageSelectError, which is logged, and that option gets no concepts." — only a missing or non-rising value is guarded; a failed or timed-out edges statement (DB error, zero rows returned by key) has no named outcome, and because selectConcepts runs inside the read that also serves the main pictures, an unguarded throw takes the main picture box with it — wrap the edges statement in the same catch, log stage=edges with the option key, and give every option no concepts.
+
+BUG severity=MED — plan C4(b) "closeDetail resets panel. The slide is kept." with "where absent means slide 1" — after a retry or a cache re-read whose response holds fewer concepts (a bad entry dropped whole by the lenient parse, or an expired link dropped), the kept slide id has no matching brief and nothing clamps it to the new list, so the box shows no picture while the counter still names the old N; clamp the kept slide against the response's slide briefs and fall back to slide 1.
+
+BUG severity=MED — plan C2(a) "Every path (main, concept, blueprint) is signed in one batch under the existing single deadline." — up to 3 concepts and 5 blueprints per option across six options now ride the main pictures' one fixed deadline, so an expiry that used to hide nothing now leaves the main pictures unsigned too, and no per-kind fallback is stated — state and test the outcome on deadline expiry (concepts and blueprints dropped, main pictures keep task-485's guarantee) and log the timed-out stage.
+
+BUG severity=MED — plan C4(a) "It is the slide-in-view signal: it toggles \"on\", copies the slide's count text into the counter, sets disabled on the arrows from data-first and data-last, hides the inset on slide 1 and hides \"See concepts\" off it." against "An IntersectionObserver with threshold 1 reports the snapped slide in the target browsers (tested only by stub)" — the observer is the only state signal, so where it is absent or never satisfies threshold the track scrolls but the counter stays "1 / N", both arrows stay enabled and the inset never appears — construct it behind a feature check and update the same state from the delegated click using the target slide's data attributes.
+
+BUG severity=MED — plan C2(a) "One read, ordered by scenario_key, role and position (media_assets_report_order)." — no tiebreaker and no dedup key on asset_id, so a concept row loaded twice through the admin library gives two slides of one picture with an inflated N, and two rows sharing a position can swap order between two reads of the same lot — order by asset_id last and drop repeated asset ids before signing, or name the unique key that prevents it.
+
+DEFER severity=MED — plan C2(c) "page.concepts is set beside page.images, from the same call; the fast read still skips it." against "On the customer path nothing shows while MAXBLD_WEB_LIVE is false (task-485's gate in report-record.ts)" — report-record.ts is not on this card's Files line, so nothing in this change names the line that withholds page.concepts when the flag is false, and a flag checked after lookup-flow returns could fail open on an unlaunched feature — name the gate check for concepts or keep them inside task-485's existing one, with a test.
+
+DEFER severity=LOW — plan C2(d) "An invalid entry is dropped whole." — a dropped concept, fourth concept or sixth blueprint leaves no log line, so an operator who loaded a picture cannot tell it was refused rather than never stored — log the dropped count and asset id per option under the existing stage/counts/ids rule.
+
+VERDICT: FAIL on error-path safety
+Paths walked: concept SQL read, edges statement, selectConcepts, blueprint read, single sign batch and deadline, signer shape refusal, validConcepts parse, gal_<o> flag, client expiry drop, picture load failure removal, IntersectionObserver state, prev/next/dock clicks, phone select_slide, blueprint sheet open, lookup retry and re-read, phone cache key, fast read skip, landing STRIP_ROLES, MAXBLD_WEB_LIVE gate   Unguarded: 6
+
+---
+⏱  72276ms (72.3s)
+📊 Tokens — total: 49241, input: 39921, output: 9320, reasoning: 8215

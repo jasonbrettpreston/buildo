@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-10T21:30:41.690Z file_sha256=bf24de755877b7d30f66a7f522b37f9de2d2a0b72229b0557c7f39437575bf45 prompt_sha256=f4b2345bdf3c6cf537ac6d3f803514cf252e516bef7f30bcfb3a658a70e160a9
+🔍 Lens review of docs/reports/reviews/task-525/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 5.3 "For new API routes and database mutations, the failing test MUST be an `.infra.test.ts` that exercises the **unhappy path**" — plan §7 "consumer-parcel-lookup.infra and fix-tune are re-pinned by the launch-read count plus 2 (GUESS)" — the modified `/api/parcels/lookup` route (new concepts key, new ImageSelectError throw) has no red `.infra.test.ts`; C1 red is logic-only (report-gallery, report-pictures, report-page) and the infra file is touched only as a green re-pin — add a C1 red `.infra.test.ts` case asserting the route's unhappy paths (edge set missing, unsigned/expired concept link) before any C2 code.
+
+BUG severity=HIGH — 2.1 "you MUST include tests for **error paths and silent failures** ... explicitly assert that the top layer recovers gracefully or returns a safe HTTP 500 without leaking the raw `.message`" — plan §7(2) "edges missing give no concepts and a log" — the failure path of the concept read is asserted only at the logic layer; no infra assertion shows the route still serves and leaks nothing when the edge set throws or signing fails — add 500/empty-gallery infra cases that assert no `err.message` reaches the response.
+
+BUG severity=HIGH — 11 Cross-Layer Contracts Check "Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files (§12.10)" — plan §4 C2(d) "at most three concepts (positions 1 to 3 of RR-1065's names) and at most five blueprints" vs plan §1 "at most five blueprints per concept (the media_assets_blueprint_order index)" — the 3 and 5 caps are re-typed as literals in `core.ts` against migration 341's index, and neither `docs/specs/_contracts.json` nor `src/tests/contracts.infra.test.ts` is on the Files line — add both caps as contract keys plus a `contracts.infra.test.ts` row in C2.
+
+DEFER severity=MED — 5.1 "Never write untyped inline mocks ... You MUST always import typed factories from `src/tests/factories.ts`" — plan §6 "The lane adds one new fixture state, gallery, holding the concepts key: o1 with three concepts and blueprints on two, o2 with one" — the new concept/blueprint shapes enter tests and fixtures but `src/tests/factories.ts` is absent from the Files line and no factory update is planned — add typed concept/blueprint factories to `src/tests/factories.ts` and plan their use in report-gallery.logic and report-page.ui.
+
+DEFER severity=MED — 6.1 "All server-side error logging MUST use `logError()` from `src/lib/logger.ts` — never bare `console.error()` in API routes or lib modules" — plan §4 C2(a) "A missing or non-rising edge set throws ImageSelectError, which is logged" — the plan never names logError for this new lib error path, leaving the tag/context, and the sink, unstated — name `logError(tag, err, context)` for the ImageSelectError and sign-failure paths in pictures.ts in C2.
+
+DEFER severity=MED — 12.11 rule 1 "silent-catch-fallback — bans `try/catch { return [] / null / emptyResult() }`", scope "`src/features/leads/` and (rule-by-rule) `src/lib/`" — plan §4 C2(a) "A missing or non-rising edge set throws ImageSelectError, which is logged, and that option gets no concepts" — that is the banned catch-return-empty shape inside `src/lib/report-projection/pictures.ts`, and rule 1's enablement on that path is never confirmed — confirm rule 1's scope there and either let the error reach the route's empty-gallery path or add the justified `ast-grep-disable-next-line` and say so in C2.
+
+DEFER severity=LOW — 10.3 "New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route" — plan §4 C2(h) "lookup types.ts gains an optional strict concepts record" against the Files line "src/app/api/parcels/lookup/types.ts" — the new concepts interface is placed under `src/app/api/` rather than the `src/lib/[feature]/types.ts` the clause names — declare the interface in the lib types module and import it in the route's types file.
+
+DEFER severity=MED — 11 "If Database Impact = YES: [ ] UP + DOWN migration in `migrations/NNN_[feature].sql` (§3.2) [ ] `src/tests/factories.ts` updated with new fields (§5.1) [ ] `npm run typecheck` planned after `db:generate` (§8.2)" — plan §14 Q2 "A no to (a): the side pictures stay here, the GUESS is 420,000-600,000, and a migration GO is owed" — the branch the plan asks the operator to choose turns Database Impact to YES but carries no migration file, no factories update and no typecheck-after-db:generate step — spell out that branch's §3.2/§5.1/§8.2 deliverables in §4 if Q2(a) is answered no.
+
+MET — 4.2 — plan §4 C2(a) "The main read's SQL becomes role = ANY($2)" — the parameterized form is named and the ordering is static, no dynamic string concatenation.
+MET — 1.1 — plan §3 "Engineering Standards 1.1 (44 px targets)" and §2 "Previous and Next are 44 px round buttons" — touch target minimum carried into both renderers.
+MET — 5.2 parity battery — plan §6 "report-presentation.json and report-v2.decl.json: seed-report-v2.mjs --write" with "--check" in each commit — generated artifacts land with their generator and drift check.
+MET — 11 Pre-Review Self-Checklist — plan §8 "Before each green step the lane writes a 5 to 10 item self-skeptical checklist (Engineering Standards :288)".
+MET — 4.3 — plan §4 C2(h) "the F02 field_whitelist and its census twin gain concepts and blueprints" — projected fields only, no `SELECT *`, no client secret exposure.
+MET — 1.1 — plan §7(7) "at 768 px, the arrows at md:top-1/2" — base classes are mobile, `md:` used only to enhance.
+REJECT — 10.2 — modifying `scripts/` and `src/lib/` from a report card — the card is declared "Domain: Cross-Domain (CLAUDE.md Domain Rules)" with a server read in scope, so the frontend-work freeze does not bind it.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 30   Unmet: 8
+
+---
+⏱  43820ms (43.8s)
+📊 Tokens — total: 41766, input: 30808, output: 10958, reasoning: 9369

@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T21:30:41.718Z file_sha256=f9f568f40c2aa566c669233d389de0bf2c11667ad1e650b77c436f0ca93e8e00 prompt_sha256=44a579e823a32e70b3138a3f2431781befff9eabc0fcb5db852ae83062e7e0a7
+🔍 Lens review of docs/reports/reviews/task-525/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 90 §2 "Tablet (iPad/Android): UI must be responsive. Use NativeWind breakpoints (e.g., md:flex-row) to convert stacked mobile cards into side-by-side or grid layouts." — Implementation Plan C4(b) "Previous and Next are 44 px round Buttons at top 62% (B5:466)." — the phone gallery and C5 phone frames apply the sub-768 px values at every width, so the iPad/Android tablet target is not responsive as §2 requires — add md: breakpoints for the arrows (md:top-1/2 per B5:466), inset and frames, and a tablet test.
+BUG severity=HIGH — Spec 90 §9 "Touch targets for all interactive elements MUST be a minimum of 44px by 44px." — Implementation Plan C4(b) "See concepts is on slide 1. See blueprint opens the blueprint sheet" — no size is given for the See concepts or See blueprint chips on web or phone, while the arrows and inset are sized, so two interactive elements are unproven against the 44 px minimum — state and build at least 44x44 targets for both chips on both surfaces and add a test.
+BUG severity=HIGH — RR-1012 item 2 "we should use a existing component for the carousel" — Implementation Plan C4(a) "The track is a div with role region, aria-roledescription carousel and tabindex 0, using the scroll-snap and peek classes" — the web carousel is a bespoke div plus hand-written scrollIntoView and observer logic, with no existing component named, so the ruling is unmet on the web — use an existing carousel component or obtain an operator ruling for the bespoke track.
+BUG severity=HIGH — Acceptance #3 "An option with no concept stored or chosen, a failed or timed-out read, an unsigned link or an expired link shows no gallery controls, and the page still serves." — Implementation Plan C2(a) "a concept whose link is not signed is left out; a blueprint not signed is left out, and a concept left with none has no See blueprint." — dropping only the offending slide leaves the gallery controls visible when an option has an unsigned or expired link, which #3 says must show none — set gal_<o> false and emit no GAL or BP parts when any concept or blueprint link is unsigned or expired.
+DEFER severity=MED — Spec 90 §10 "Offline Resilience Test: Maestro flows MUST include a step that executes toggleAirplaneMode to verify the MMKV offline cache and empty states render without crashing." — Implementation Plan section 7 "Tests, written first (each file's own runner; the phone tests by the phone runner from mobile/)" — the plan names only Jest and RNTL tests and no Maestro flow, so the new cached gallery and its no-concepts state have no offline Maestro verification — add the report flow's toggleAirplaneMode step and gallery empty state, or record why no report Maestro flow exists.
+DEFER severity=MED — RR-1070 "1 yes - only teh most recent approved." — Implementation Plan C4(a) "Deviations from B5, each with its source: D1: no mouse-drag" — the plan drops B5's mouse-drag, inset fly-in, touch chip placement and phone swipe without an operator ruling, while the card names B5 as the design source — raise D1 to D4 in section 14 or implement them.
+DEFER severity=MED — Spec 90 §7 "Adding a new field, store, or bridge requires either matching an existing pattern in Spec 99 §3-§5 or a Spec 99 amendment." — Implementation Plan C4(b) "ReportUi gains slide: Record<option, slide brief>, where absent means slide 1." — the new slide state and the new blueprint panel name are added without showing a Spec 99 §3-§5 match or a Spec 99 amendment, because the C4(e) Spec 99 note covers signed links only — add the slide state and blueprint panel to the Spec 99 note or amendment, or show the matching pattern.
+MET — RR-1011 item 2 — Implementation Plan C4(a) — the Previous and Next buttons, the counter and the 68 px inset hidden on slide 1 are built.
+MET — RR-0874 — Implementation Plan C2(d) — validConcepts caps blueprints at five.
+MET — RR-0923 (b) — Implementation Plan C4(b) — every Image gets cacheKey = asset_id.
+MET — Acceptance #4 — Implementation Plan C2(b) — the signer accepts the blueprint path shape and a plant refuses ad_creative.
+MET — Acceptance #7 — Implementation Plan C2(e) — All 11 task-525 tags leave the page table.
+MET — RR-1066 — Implementation Plan section 0 — the lane order is 485, then 520, then 525, then 132.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 4
+Rules met: none
+
+---
+⏱  128596ms (128.6s)
+📊 Tokens — total: 57466, input: 23534, output: 33932, reasoning: 32847

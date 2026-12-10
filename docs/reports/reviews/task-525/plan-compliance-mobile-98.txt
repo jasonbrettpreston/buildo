@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T21:30:41.702Z file_sha256=a186c1469d047b4b017b750f9d198f03d4dc2817bcfbf9a47689a3766e34121c prompt_sha256=436bede5ae62d07954a33f312bdb99ad6007412c2ab9ac6bf9d8aa9bef8b50c6
+🔍 Lens review of docs/reports/reviews/task-525/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #7 / card Scope "All 11 task-525 tags in the page table close." — plan §4 C2(e) "On o5, BP is placed as a part as well, because B5:1330-1331 draws it." — the plan closes 11 tags (GAL o1-o5,o8 = 6 plus BP o1-o4,o8 = 5) but places a 12th part on o5, so TG4 minus 11, the E-GAP sentence minus 11 and "TG3b itself is unchanged (24 and 12)" cannot all hold: if o5's BP row is a task-525 tag the tag count is 12, if it is a NO TASK gap TG3b's 24 must move, if it is another card's row this card closes a gap it does not own — fix: name the row o5's BP occupies at launch and reconcile the pins in one commit, or leave o5 BP to the card that owns B5:1330-1331.
+
+BUG severity=HIGH — AC #1 "off slide 1, the 68 px inset that returns to slide 1" — plan §4 C4(b) "The inset Button (68 px, radius 14) is shown off slide 1." — no action, handler or test returns the phone from a concept slide to slide 1 through the inset; the web dock is wired ("scrollIntoView of the sibling or first slide") and §7 (9) only checks "the inset is shown off slide 1" — fix: name the inset's select_slide(option, slide 1) case in C4(b) and add the behaviour case to reportPage.behaviour.test.tsx.
+
+BUG severity=MED — AC #3 "A picture that fails to load is removed on the web and the phone." — plan §4 C4(b) "Every Image gets cacheKey = asset_id with a memory-disk cache policy, for main, concept, inset and blueprint pictures." — failure removal is named only for the web leaf (PictureImg) and for blueprints in C4(c); no step or test removes a failed main or concept picture on the phone — fix: wire the phone Image's load-failure removal in C4(b) and pin it in reportPage.behaviour.test.tsx.
+
+BUG severity=MED — Description "Concepts are read by the stored fields task-485 writes (picture key option / house type / form, corner, storeys, lot_size_band, position), never by file name" — plan §4 C2(d) "at most three concepts (positions 1 to 3 of RR-1065's names)" — the cap is imported from the file-name nomenclature the card rules out of the read path, and AC #1 "then each concept in position order" sets no cap, so a stored fourth concept is silently dropped by validConcepts and pinned as dropped by test (1) — fix: cap concepts by the stored position set migration 341 defines (the five-blueprint precedent), or drop the cap and let N be the stored count.
+
+BUG severity=MED — Design source "draft v4 candidate 5 of 2026-12-08" and RR-1068 "ensure the most recent addition of the mock report is followed" — plan §4 C4(a) "D3: the See blueprint and See concepts chips sit at the right at every width. B5 puts them right only for fine pointers" and "D2: no inset fly-in transform" — two departures from candidate 5 are taken without an operator ruling pasted anywhere, and D1 to D4 appear only in section 11 as "not built" — fix: put D2 and D3 to the operator beside Q1 to Q4 with the B5 overlap evidence, or draw B5's placement as drawn.
+
+BUG severity=MED — AC #9 "Every named test went red, then green, and the station suite passed." and Spec 98 §5 "npm run typecheck (TypeScript compiler)" / "npm run test (Jest unit tests)" — plan §8 "C1 to C5 run mobile-typecheck and mobile-tests by hand (.husky/pre-push-checks.sh)." — the only gates named are the related step and the two phone steps; no step runs npm run typecheck or npm run test for the web suite, so AC #9's station suite is never shown green — fix: add a C6 gate that runs npm run typecheck and npm run test (the station suite) and records the output under docs/reports/red-evidence/MF-<n>/.
+
+DEFER severity=LOW — Spec 98 §4 "UI component snapshot testing is deliberately excluded (Maestro handles UI validation)." — plan §7 (11) "the props goldens carry slide: {} (C4) and the frame classes (C5)" — pinning rendered frame class strings in a golden re-introduces UI-shape pinning the section excludes — rationale: reportScreens.golden.test.ts already exists from task-485 and the §4 note treats render smoke and behaviour tests as non-snapshots, so the blast radius is bounded and this can be settled at the fold.
+
+MET — Spec 98 §4 "**Location:** `mobile/__tests__/`" — plan §7 — the four phone tests (reportPage.behaviour.test.tsx, reportScreens.golden.test.ts, surfaceRenderer.smoke.test.tsx, useParcelLookup.test.ts) sit under mobile/__tests__/ per the Files line.
+MET — Spec 98 §4 dated note 2026-11-24 (task-463) "there is no phone lint step" — plan §8 — no lint step and no lint script is added; the gates name typecheck and tests only.
+MET — Spec 98 §4 dated note 2026-11-10 (M-246) "a render smoke ... and a screen-behaviour test are not snapshots" — plan §7 (9) — the new phone coverage is a smoke and a behaviour test, not a snapshot.
+MET — RR-0874 "May have more than one blueprint with a #D concept photo or none. Maximum five" — plan §4 C2(d) "at most five blueprints" — the cap is enforced in validConcepts and pinned by test (1).
+MET — RR-0923 (b) item 1 stable cache key — plan §4 C4(b) "cacheKey = asset_id with a memory-disk cache policy" — every report picture on the phone is keyed by asset id, pinned by test (9).
+MET — RR-0920 (d) "ensure it runs right after and is labeled with the right lane and priority" — plan §0 order gate with LANE-REPORT, lane mcreport525, priority high.
+
+REJECT — AC #2 "opens that concept's blueprints in position order (in the form the operator answers)" — the plan asks Q1 instead of pinning the blueprint form — the AC itself defers the form to the operator's answer, so asking is the compliant route.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 6
+Rules met: none
+
+---
+⏱  67986ms (68.0s)
+📊 Tokens — total: 39865, input: 22348, output: 17517, reasoning: 15964
