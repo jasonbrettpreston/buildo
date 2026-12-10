@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine191'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-10T18:01:00Z'
+updated_date: '2026-12-10T18:14:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -618,4 +618,6 @@ Dated note 2026-12-09 (orchestrator; RR-1025, operator, verbatim: "1. done 2, a 
 2026-12-10 correction to the note above: the 20 findings are MED 6, LOW 11, NIT 3 (counted from FINDINGS.md).
 
 2026-12-10 output round 1 fix (test only, out-code-review-p3#1, grounder Sonnet-Out-G191): R1b in src/tests/parcel-cost-scenario.logic.test.ts now prices reno_back_gfa_m2 60 and reno_addition_gfa_m2 90 on their own rows (Back 60 m2 = $258,360.00, Back and up 90 m2 = $387,540.00), so the two lines can tell the rows apart; edited in place (title, the addition value and the Back and up assertion), no line added or removed, the cited BACK assertion line unchanged. No seed, compute or capture-input byte changes; the test-only skip applies (no round 2), with a STATION.pass on this commit.
+
+2026-12-10 lane mcengine191: STATION PASS on the round 1 fix commit cd0d0377f (run cd0d0377f-20261210-130212; ~/Buildo-scratch/push-station/pass/cd0d0377f0db6240b76bad29a22ec02277ee04de.pass), copied into the lane folder as STATION.pass; TRIAGE.md gains out-code-review-p3#1 fixed:cd0d0377f; check-lane-close.mjs --outcomes: checked 15 ids, no refusal. Test-only fix with STATION.pass: no round 2 (task-470 form).
 <!-- SECTION:NOTES:END -->

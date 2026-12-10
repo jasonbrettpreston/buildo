@@ -16,3 +16,4 @@ Outcome lines for the CONFIRMED ids of GROUNDER.md (Sonnet-Out-G191). The last l
 - out-code-review-p4#4 pile:"NIT; the broken comment fragment in increment6c-owner-inputs is wording only; mending it moves the cited lines"
 - out-code-review-p4#5 pile:"NIT; the hand-rolled refusal override in the harness is older than this diff; replacing it with refusedResult is a later test tidy"
 - out-code-review-p4#6 pile:"NIT; the five ids typed again in the test tables are a named, dated divergence by ruling; one shared module is a later test tidy"
+- out-code-review-p3#1 fixed:cd0d0377f src/tests/parcel-cost-scenario.logic.test.ts
