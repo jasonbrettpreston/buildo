@@ -7,12 +7,18 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-10T02:08:00Z'
-updated_date: '2026-12-10T19:17:00Z'
+updated_date: '2026-12-10T19:55:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
 dependencies:
   - TASK-528
+references:
+  - docs/reports/reviews/task-538/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-538/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-538/seat-integration-1.md
+  - docs/reports/reviews/task-538/seat-reality-check-1.md
+  - docs/reports/reviews/task-538/seat-regression-1.md
 priority: high
 type: fix
 ordinal: 209210
@@ -38,10 +44,10 @@ Files: .husky/pre-commit, .husky/pre-commit-checks.sh, scripts/analysis/step-val
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 (T1) A capture job of the task-533 form refuses at c1, before any database write, unless a station precommit PASS exists for its pinned staged diff and head. The pass comes from the repo's one pre-commit list run on the staged build. It tolerates only the capture-fed rows. A real commit never reaches that tolerance.
-- [ ] #2 (T4) The launch dry run and the launch run brief.mjs on the launch's own spec before the take. A refusal takes nothing and makes no worktree.
-- [ ] #3 (T6) A note (by the backlog CLI or by a hand edit) on a LATER or WAITS card whose latest grounder plan file ends with the card's current Plan hash is refused by lane-guard. The guard uses the repo's own predicate.
-- [ ] #4 (T3) check-lane-close.mjs --review-diff refuses a range that adds or changes a migration when no test-stack REHEARSAL.pass names that file's sha256.
+- [ ] #1 (T1) A capture job of the task-533 form refuses at c1, before any database write, unless a station precommit PASS exists for its pinned staged diff and head and no FAIL file exists for that diff. The pass comes from the repo's one pre-commit list run on the staged build. It tolerates only the stale #44 witness rows. A real commit never reaches that tolerance.
+- [ ] #2 (T4) The launch dry run and the launch run brief.mjs on the launch's own spec before the take. A refusal that does not depend on the real ticket takes nothing and makes no worktree. One that does depend on it comes after the take, with the undo text.
+- [ ] #3 (T6) On a LATER or WAITS card whose latest grounder plan file ends with the card's current Plan hash, lane-guard refuses a backlog task edit that carries any flag outside the allowlist, and a hand edit that changes that hash. The guard uses the repo's planHash and Plan-line match.
+- [ ] #4 (T3) check-lane-close.mjs --review-diff refuses a range whose covered paths add or change a migration when no test-stack REHEARSAL.pass names that file's sha256.
 - [ ] #5 (T5) backlog-next --lanes also prints each waiting plan's gate state, the RUNNING cards with no live lane, the push line, and the SUITE.lock and test-stack dblock holders.
 <!-- AC:END -->
 
@@ -62,466 +68,593 @@ Files: .husky/pre-commit, .husky/pre-commit-checks.sh, scripts/analysis/step-val
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-# PLAN-538-v1: TOOLS.EARLY. The real commit checks run on a lane's staged build before any long job. The launch dry run runs the launch's own brief step. A note on a reviewed card is refused (RR-1054, RR-1059, RR-1060). Board HEAD 764634666cafe013457c2f683ac03af722c4bb74. Every cite below was read at this head.
+# PLAN-538-v2: TOOLS.EARLY. The real commit checks run on a lane's staged build before any long job. The launch dry run runs the launch's own brief step. A note on a reviewed card is refused (RR-1054, RR-1059, RR-1060). Board HEAD d19574847b96a3344137f0dc8223ce8ae9ed2411. v1 was written at 764634666; the tracked code and spec paths it cites are identical at d19574847 (grounder pass 1).
 
-Type fix (set first by the orchestrator). Lane mctools538, label LANE-RECORDS, milestone m-3, priority high. Lane folder: docs/reports/lanes/<date>/mctools538/.
+v2 folds the 30 CONFIRMED findings of plan review round 1 and the separate-section points of grounder Sonnet-Plan-G538 (passes 1 and 2). Type fix. Lane mctools538, label LANE-RECORDS, milestone m-3, priority high. Lane folder: docs/reports/lanes/<date>/mctools538/.
 
-Rulings:
+Rulings and facts:
 - RR-1054: "Create a tooling plan that addresses these issues and the issues with the capture ... Bring back a grounded plan".
 - RR-1059: "yes I am open to a new tooling card".
-- RR-1060: "if the grounder agreed ... I only accept ideas that have been approved". This approves three items: the station mode, the lane-guard edit, and the rule that a database rehearsal comes before the output review.
-- RR-0968: "expanding the size first".
-- RR-1062, RR-1063 and RR-1065: the push was made, and the McLane protocol applies.
+- RR-1060: "if the grounder agreed ... I only accept ideas that have been approved". It holds three items: the station mode, the lane-guard edit that refuses notes on reviewed cards, and the rule that a database rehearsal comes before the output review.
+- The push was made. The source is ~/Buildo-scratch/push-station/push.log, last line "2026-12-10T18:57:11Z push 764634666 -> wf1/mb-rulings rc=0". RR-1062 said to wait for the push. RR-1065 gives the order of cards: task-485, then task-538.
+- RR-0968 is a precedent here, not this card's ruling. It was asked of task-528 (MORNING-DECISIONS.md:5114). See section 9.
 
-Scope is the grounder's section 12 (~/Buildo-scratch/lanes-20261209/tooling-plan/GROUNDER-TOOLING-PLAN.md:201-212), with the changes in its sections 3, 5, 7 and 8, built in this order: T1 reshaped, T4, T6, T3 (migration form only), T5 (tool half only).
+Scope is the tooling grounder's section 12 (~/Buildo-scratch/lanes-20261209/tooling-plan/GROUNDER-TOOLING-PLAN.md:201-212), with the changes in its sections 3, 5, 7 and 8. Build order: T1 reshaped, T4, T6, T3 (migration form only), T5 (tool half only).
 
 Struck (grounder :212): T2, T7, the gate --ci refusal, the Spec 08 note, the T5 hook half. Nothing else enters the plan.
 
-Card order: after the push (RR-1065) and after task-485's launch (RR-1060).
+## A. Card fields (set by the orchestrator for v1; v2 changes)
 
-## A. Card fields the orchestrator sets before plan-prep (proposed)
-
-Files line (Description, once):
-
-Files: .husky/pre-commit, .husky/pre-commit-checks.sh, scripts/analysis/step-validate.mjs, scripts/analysis/precommit-budget.mjs, docs/reports/generated/precommit-budget.json, scripts/analysis/backlog-lane.mjs, scripts/hooks/check-lane-close.mjs, scripts/analysis/backlog-next.mjs, docs/specs/00-architecture/137_mcqueue.md, src/tests/hooks-composition.infra.test.ts, src/tests/hook-partial-staging.infra.test.ts, src/tests/spec133-bylaw-handbook.logic.test.ts, src/tests/backlog/rule-lists-table.logic.test.ts, src/tests/capture-guard.logic.test.ts, src/tests/backlog/backlog-lane.logic.test.ts, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/backlog-next.logic.test.ts
-
-The rule lists it resolves (read at HEAD): agents-s5-1to3, agents-s7-s11, eng-all, plan-protocol, plus the m-3 increment and milestone lists. Spec 137 is attached to no row, so the rule-lists page does not move.
-
-Acceptance criteria (proposed):
-1. (T1) A capture job of the task-533 form refuses at c1, before any database write, unless a station precommit PASS exists for its pinned staged diff and head. The pass comes from the repo's one pre-commit list run on the staged build. It tolerates only the capture-fed rows. A real commit never reaches that tolerance.
-2. (T4) The launch dry run and the launch run brief.mjs on the launch's own spec before the take. A refusal takes nothing and makes no worktree.
-3. (T6) A note (by the backlog CLI or by a hand edit) on a LATER or WAITS card whose latest grounder plan file ends with the card's current Plan hash is refused by lane-guard. The guard uses the repo's own predicate.
-4. (T3) check-lane-close.mjs --review-diff refuses a range that adds or changes a migration when no test-stack REHEARSAL.pass names that file's sha256.
-5. (T5) backlog-next --lanes also prints each waiting plan's gate state, the RUNNING cards with no live lane, the push line, and the SUITE.lock and test-stack dblock holders.
+- The Files line in the Description is unchanged by v2. Every path a fold needs is already on it.
+  - NX2 and the D16/T9 case are in backlog-lane.logic.test.ts.
+  - sql-witness-gate.logic.test.ts is not edited (section 8).
+- The acceptance criteria change as given with this plan: AC1, AC2, AC3 and AC4 are reworded by folds.
+- DoD #8 keeps the template cite 124a appendix:988, which is stale: the quote is at :992. The same template sentence is on many cards, and the card tool can only remove and re-add a DoD item, so the fix is a template fix for another card, not this one. This plan cites :992.
 
 ## 0. Line-stable rule (keeps live cites true)
 
-Only one waiting plan cites a file this card edits: task-524 (LATER).
-- Its verdict cites: backlog-lane.mjs:191 and :192, and 137_mcqueue.md:209, :212, :215 and :218.
-- Its prose cites (not read by the gate): backlog-lane.mjs:39 and :133.
-- task-132 cites only 137:209. task-485 cites pre-push-checks.sh:12, which this card does not edit.
-- No waiting plan cites check-lane-close.mjs, backlog-next.mjs, step-validate.mjs, precommit-budget.mjs or any test file on the Files line. I checked GROUNDER-PLAN*.md of every LATER or WAITS card that has a review folder.
+task-524 (LATER) is the only waiting card whose plan cites a file this card edits.
 
-Live lanes at HEAD (liveLanes): task-100 (mcdb100) and task-496 (mcdb496). Their Files lines name none of this card's paths.
+Its verdict cites:
+- backlog-lane.mjs:191 and :192;
+- 137_mcqueue.md:209, :212, :215 and :218;
+- .husky/pre-commit:56.
+
+Its prose cites backlog-lane.mjs:39 and :133. The gate does not read prose cites.
+
+Other waiting cards:
+- task-132 cites only 137:209.
+- task-485 cites pre-push-checks.sh:12, which this card does not edit.
+- No waiting plan cites check-lane-close.mjs, backlog-next.mjs, step-validate.mjs, precommit-budget.mjs or a test file on the Files line.
+
+Live lanes at HEAD are task-100 (mcdb100) and task-496 (mcdb496). Their Files lines name none of this card's paths.
 
 Therefore:
-- Spec 137: in-place appends on :215 only. No line moves. The quotes of task-524 at :215 and :218 stay on their lines.
-- check-lane-close.mjs: one in-place edit at :856 (section 3). The new functions go after refreshMoves (:1339-1358), before the main line, so only :1359-1360 move. The T3 check adds lines between :1327 and :1328. Nothing cites :1328-1360.
-- backlog-lane.mjs: the take-to-G1 block (:117-151) moves below the spec block, so the spec lines :153-217 keep their text and shift up as unchanged context. task-524's verdicts at :191 and :192 then map through the diff. plan-prep refresh (task-528, Spec 137 §7.7) re-points them after the fold, with no grounder owed. Its prose cite :133 is not gate-read.
+- **Spec 137:** in-place same-line appends at :209, :212 and :215 only (section 6). No line moves. task-524's quotes at :209, :212, :215 and :218 stay on their lines.
+- **.husky/pre-commit:56:** task-524 also cites this line (integration#2 of its GROUNDER-PLAN.md:103). Commit 1 moves that line to .husky/pre-commit-checks.sh, and plan-prep refresh cannot follow it: proveMove (rule-lists.mjs:1060) re-points a quote only inside the same file.
+  - After commit 1 folds, the orchestrator has task-524 re-ruled by a separate grounder, saved as its next GROUNDER-PLAN-<n>.md (Spec 137 7.7). The lane does not owe this.
+  - task-524 stays unlaunched until then.
+  - Keeping the line in the hook is not possible: the list moves byte for byte.
+- **check-lane-close.mjs:** one in-place edit at :856 (section 3). New functions go after refreshMoves (:1339-1358), before the main line, so only :1359-1360 move. The T3 check adds lines between :1327 and :1328. Nothing cites :1328-1360.
+- **backlog-lane.mjs:** the take-to-G1 block (:117-151) moves below the spec block. The spec lines :153-217 then keep their text and shift up as unchanged context. task-524's verdicts at :191 and :192 map through the diff, and plan-prep refresh (task-528, Spec 137 §7.7) re-points them after the fold with no grounder owed.
 
 ## 1. T1 reshaped (commit 1): one pre-commit list, the pre-capture step check, the station mode, the job refusal
 
 ### 1.1 What is true today (read at HEAD)
 
-- The hook's checks are .husky/pre-commit:16-86, one && chain:
+- **The hook.** Its checks are .husky/pre-commit:16-86, one && chain:
   - :19 gate.mjs --staged;
   - :49 step-validate --staged --fast;
   - :50 lint-staged;
   - :54-55 typecheck and lint;
   - :56-86 the J2 steps suite (when scripts/lib/step or compute is staged) and the related run.
-- The pre-push list form already exists: .husky/pre-push-checks.sh:1-14, sourced by .husky/pre-push:42-45 and by the station (station.sh:43-45; task-424).
-- commit-msg is .husky/commit-msg:2-10. It reads only "$1" and the index.
-- step-validate reads its flags at :356-371.
-  - The #44 hard stop is at :6427, the attribution hard stop at :6429, and the registry hard stops at :6488-6489. The exit comes at :6532.
-  - The repo already names the golden-derived registry rows: CAPTURE_DERIVED_REGISTRY_IDS.G8 = [30, 31, 38, 39, 40] (:3252). These are the same as GATE_INVARIANT_IDS C, D and G (:4398-4400) and capture-guard.js:67 CAPTURE_DERIVED_GATES ['C','D','G'].
-- precommit-budget.mjs:
+- **The pre-push list form** already exists: .husky/pre-push-checks.sh:1-14. It is sourced by .husky/pre-push:42-45 and by the station (station.sh:43-45; task-424).
+- **commit-msg** is .husky/commit-msg:2-10. It reads only "$1" and the index.
+- **step-validate:**
+  - It reads its flags at :356-371.
+  - The #44 hard stop is at :6427, the attribution hard stop at :6429 and the registry hard stops at :6488-6489. The exit is at :6532.
+  - Whether a row blocks under --staged is decided by row.blocking (:521).
+  - A pending stage that excludes G8 already skips the golden-derived registry rows (:3252, :3266).
+- **precommit-budget.mjs:**
   - :32 HOOK_REL_PATH is '.husky/pre-commit'.
-  - :53-64 hookStages parses that file.
+  - :40 STAGED_STEP_VALIDATE is the exact step-check text.
+  - :53-64 hookStages parses the hook.
   - :72-92 budgetDecision is RED when hook_sha256 differs from the live hook.
   - :131-160 measure() needs an empty index.
-  - The evidence was measured 2026-11-20: registry_s 33.19 against the pinned 33.2 (124a appendix:515).
-- The station has only suite, push and status (station.sh:2-5). The suite takes the lock at :37-38, refuses a dirty worktree (:20, :30) and writes pass/<HEAD>.pass.
+  - The evidence was measured on 2026-11-20: registry_s 33.19 against the pinned 33.2 (124a appendix:515).
+- **The station** has only suite, push and status (station.sh:2-5, usage :12, default case :70). The suite takes the lock at :37-38, refuses a dirty worktree (:20, :30) and writes pass/<HEAD>.pass.
 
-### 1.2 Items the grounder left UNVERIFIED, resolved by reading
+### 1.2 Items the tooling grounder left UNVERIFIED
 
-- **Pre-capture step check exits non-zero on the stale witness:** verified.
-  - ~/Buildo-scratch/dbjobs/MB121-RECAP/dry/fast.out:156-165 shows `#44 WITNESS ... FAIL:STALE:...:standalone`, `HARD STOP: #44 WITNESS failed`, then RC=1. The scorecard says hard-stop=false (:46), so #44 is the only hard stop.
-  - run3/dry/fast.out gives the same result (MB121-RECAP/REPORT.md, section RUN 3, "The fast step check ... RC=1 ... The only failing line is the expected #44").
-- **Which rows are capture-fed:** the repo's own set. CAPTURE_DERIVED_REGISTRY_IDS.G8 (step-validate.mjs:3252) = #30, #31 and #38-#40. Add the #44 rows of kind FAIL:STALE (gates/witness.mjs:13, :1032: source_fingerprint differs from the current fingerprint).
-  - #41 (G7, red-first proof) is not capture-fed and stays hard.
-  - The #44 attribution (:6429) and every other #44 FAIL kind stay hard.
-- **Does a commit-msg check depend on capture facts?** Partly.
-  - commit-msg reads the message and the staged index (.husky/commit-msg:2-10).
-  - gate.mjs --commit-msg judges the message against the staged entries, the register at HEAD and at the index, and the staged panel records (gate.mjs:266-283, :292-310).
-  - It reads no golden or witness content. But it reads the staged path list and the panel record, which a lane may stage only after the capture (task-191 wrote panels/MB-121.json after the capture, NEXT.md:25).
-  - So a pre-capture --msg run proves the message against the pre-capture index only. The real commit stays the proof for the final index.
-- **lint-staged with and without matching files:** read in node_modules/lint-staged 16.4.0.
-  - The config (package.json) runs `biome check --no-errors-on-unmatched` on three src globs, with no write.
-  - With no task matching, runAll.js returns at NO_TASKS before any backup.
-  - With matches, gitWorkflow.js:272-274 makes a backup entry on the shared stash list (create, then store). :428 drops it by its own hash.
-  - This is the same as in every real commit. The station adds no new kind of stash use.
-- **The four DB job hooks-check templates:** all four use `gate.mjs --ci --base` after a private index: MB118-RECAP, MB119-RECAP, MB42-RECAP and MB121-RECAP (with run2 and run3 copies). I listed them with grep.
-  - The gate --ci refusal is struck (grounder :100, :212), so these templates are not edited.
-  - T1 does not rely on them. The pre-capture proof becomes the station run in the lane's real worktree.
-- **Who runs the list outside a commit, including the steps suite and the related run:**
-  - The lane runs `bash ~/Buildo-scratch/push-station/station.sh precommit <lane worktree> [--msg <file>]`. This is the same route by which lanes already run `station.sh suite` (Spec 137 practice 4, 137_mcqueue.md:154). The station runs the tests under the suite lock.
-  - No session types the runner name or a full-suite command. lane-guard B1 and B6 see only the station command line (lane-guard.mjs:85-86, :107).
-  - The orchestrator runs it only on the operator's word or when a lane is gone.
+**Pre-capture step check exits non-zero on the stale witness.** UNVERIFIED for the --staged --fast form. The evidence, MB121-RECAP dry/fast.out:156-165, is a --step run in a dry tree. Under --staged the hard stop depends on row.blocking (step-validate.mjs:521).
+- This is first build step B1. The lane stages the build, runs step-validate --staged --fast once, and saves the output in its lane folder before --pre-capture is written.
+- The PCAP tests use that real output shape.
+
+**Which rows are capture-fed.**
+- Both recorded fast runs show the #44 witness rows of kind FAIL:STALE as the only failure (gates/witness.mjs:13, :1032).
+- The tolerance therefore covers only those rows (section 1.3 (c)).
+- #41, the #44 attribution (:6429) and every other #44 kind stay hard.
+
+**Does a commit-msg check depend on capture facts?** Partly.
+- commit-msg reads the message and the staged index (.husky/commit-msg:2-10).
+- gate.mjs --commit-msg judges the message against:
+  - the staged entries;
+  - the register at HEAD and at the index;
+  - the staged panel records (gate.mjs:266-283, :292-310).
+- It reads no golden or witness content. But it does read the staged path list and the panel record, and a lane may stage those only after the capture: task-191 wrote panels/MB-121.json after it (NEXT.md:25).
+- So a pre-capture --msg run proves the message against the pre-capture index only. The real commit stays the proof for the final index.
+
+**lint-staged with and without matching files.** Read in node_modules/lint-staged 16.4.0.
+- The config (package.json) runs biome check --no-errors-on-unmatched on three src globs. It writes nothing.
+- With no task matching, runAll.js returns at NO_TASKS before any backup.
+- With matches, gitWorkflow.js:272-274 makes a backup entry on the shared stash list (create, then store), and :428 drops it by its own hash.
+- This is the same as in every real commit.
+
+**The four DB job hooks-check templates** (MB118-RECAP, MB119-RECAP, MB42-RECAP, MB121-RECAP with its run2 and run3 copies) all use gate.mjs --ci --base after a private index.
+- The gate --ci refusal is struck (tooling grounder :100, :212), so they are not edited.
+- T1 does not rely on them.
+
+**Who runs the list outside a commit**, including the steps suite and the related run:
+- The lane runs bash ~/Buildo-scratch/push-station/station.sh precommit <lane worktree> [--msg <file>].
+- This is the same route by which lanes run station.sh suite under Spec 137 practice (4) (137_mcqueue.md:154), which names the lane as the runner.
+- The station runs the tests under the suite lock.
+- No session types the runner name or a full-suite command. lane-guard B1 and B6 see only the station command line (lane-guard.mjs:85-86, :107).
 
 ### 1.3 What changes in the repo
 
-(a) New file .husky/pre-commit-checks.sh holds lines :16-86 of today's hook, byte for byte, with one change: the step check line reads `node scripts/analysis/step-validate.mjs --staged --fast $SV_EXTRA &&`. Its header says:
-- the caller sets SV_EXTRA and sources it;
-- .husky/pre-commit sets it empty;
-- the push station's precommit mode sets --pre-capture.
-The list never sets SV_EXTRA and never names --pre-capture.
+**(a) The new list.** New file .husky/pre-commit-checks.sh holds lines :16-86 of today's hook, byte for byte, with one change: the step check line reads `node scripts/analysis/step-validate.mjs --staged --fast $SV_EXTRA &&`.
+- The new file is mode 100644, as .husky/pre-push-checks.sh; it is sourced, never run.
+- Its header comments say:
+  - the caller sets SV_EXTRA and sources the list;
+  - .husky/pre-commit sets it empty;
+  - the push station's precommit mode sets --pre-capture.
+- Its executable lines never set SV_EXTRA and never name --pre-capture.
 
-(b) .husky/pre-commit keeps its header comments. Its executable lines become exactly `SV_EXTRA=` and `. ./.husky/pre-commit-checks.sh`.
-- The hook sets the value itself, so an SV_EXTRA in a commit's environment is overwritten. No lock, no env switch and no flag can reach the tolerance from a commit (grounder :89).
+**(b) The hook.** .husky/pre-commit keeps its header comments. Its executable lines become exactly `SV_EXTRA=` and `. ./.husky/pre-commit-checks.sh`.
+- The hook sets the value itself, so an SV_EXTRA in a commit's environment is overwritten.
+- No lock, env switch or flag can reach the tolerance from a commit (tooling grounder :89).
 
-(c) step-validate.mjs:
-- parseArgs (:356-371) accepts `--pre-capture`, only with `--staged`. Otherwise it refuses: `usage: --pre-capture needs --staged (the push station's pre-capture form; a commit never passes it)`, exit 2.
-- One new pure export, preCaptureTolerance({ witness44, registryFail }), is the one rule:
-  - a #44 result is tolerated when its attribution list is empty and every non-PASS row is FAIL:STALE:<slug>:<invocation>;
-  - a registry failure is tolerated when its id is in CAPTURE_DERIVED_REGISTRY_IDS.G8.
-- With the flag:
-  - :6427 does not set anyHardStop for a tolerated #44. It prints `[step-validate] PRE-CAPTURE: #44 WITNESS stale for <slug>, tolerated (the capture fixes it; the real commit still refuses it)`.
-  - :6488 leaves tolerated rows out of registryHardStopFails and prints one such line per row.
-  - Without the flag nothing changes.
+**(c) step-validate.mjs.**
+- parseArgs (:356-371) accepts --pre-capture only together with --staged. Otherwise it refuses with exit 2: `usage: --pre-capture needs --staged (the push station's pre-capture form; a commit never passes it)`.
+- One new pure export, preCaptureTolerance({ witness44 }). A #44 result is tolerated when its attribution list is empty and every non-PASS row is FAIL:STALE:<slug>:<invocation>.
+- With the flag, :6427 does not set anyHardStop for a tolerated #44. It prints `[step-validate] PRE-CAPTURE: #44 WITNESS stale for <slug>, tolerated (the capture fixes it; the real commit still refuses it)`.
+- The :6427 edit keeps the text witness44.hardStop on that line (a source pin reads it; section 8).
+- The registry half is dropped: there is no change at :6488. If the B1 run shows a failing registry row, plan v3 names that row and adds a tolerance that is filtered by failure kind, not by id, saying why.
+- Without the flag nothing changes.
 
-(d) precommit-budget.mjs:
-- reads the stages from the list file;
-- hashes both files (hook text, a NUL, then list text) as hook_sha256;
-- matches the step check stage by prefix, so `$SV_EXTRA` does not break the registry_s swap (:39-41, :145);
-- updates selfTest (:162) and the evidence $comment to name both files.
-R-EC (124a:840) says "each file-only stage of .husky/pre-commit" and "the live hook". This plan reads the hook as the hook together with the list it sources, as task-424 read pre-push. No Spec 124a text changes (cap, section 6).
+**(d) precommit-budget.mjs.**
+- It reads the stages from the list file.
+- It hashes both files (hook text, a NUL, then list text) as hook_sha256.
+- hookStages keeps $SV_EXTRA in the stage text. STAGED_STEP_VALIDATE (:40) is then matched by prefix at precommit-budget.mjs:144, so the registry_s swap still finds the stage.
+- A one-byte change to the list file turns the budget RED (PB1).
+- selfTest (:162) and the evidence $comment are updated to name both files.
+- R-EC (124a:840) says "each file-only stage of .husky/pre-commit" and "the live hook". This plan reads that as the hook together with the list it sources, as task-424 read pre-push. No Spec 124a text changes.
 
-(e) docs/reports/generated/precommit-budget.json is re-measured by `node scripts/analysis/precommit-budget.mjs --measure`:
-- run by the lane with an empty index, after (a)-(d) are on disk and before staging;
-- the new evidence goes in commit 1, so #52 stays green in that commit.
+**(e) The budget evidence.** docs/reports/generated/precommit-budget.json is re-measured by `node scripts/analysis/precommit-budget.mjs --measure`.
+- The lane runs it with an empty index, after (a)-(d) are on disk and before staging.
+- The new evidence goes in commit 1, so #52 stays green in that commit.
+- If this re-measure gives registry_s above 33.2 or docs_only_s above 25.3, commit 1 cannot land. The lane stops and the numbers go to the operator, as 1.7 says.
 
 ### 1.4 The station mode (LOCAL; delivered as in section 7)
 
-`station.sh precommit <worktree> [--msg <message file>]`:
-1. Refusals, before the lock, each exit 3:
+The mode is `station.sh precommit <worktree> [--msg <message file>]`. The usage text (station.sh:12) and the default case (:70) gain the new word. The mode needs no step(), GATE_MODE or SUITE_ARGS.
+
+1. Refusals before the lock, each with exit 3:
    - `STATION REFUSED: usage: station.sh precommit <worktree> [--msg <message file>]`
    - `STATION REFUSED: precommit: --msg <f> is not a readable file`
-   - `STATION REFUSED: missing <wt>/node_modules link (memory worktree-link-both-node-modules)` (and the same for mobile/node_modules)
+   - `STATION REFUSED: missing <wt>/node_modules link (memory worktree-link-both-node-modules)`, and the same for mobile/node_modules
    - `STATION REFUSED: precommit: <wt> has no .husky/pre-commit-checks.sh (task-538): merge the board tip into the worktree first`
    - `STATION REFUSED: precommit: nothing is staged in <wt> (the pass binds to the staged diff): stage the build first`
-2. The id is the sha256 of `git diff --cached --binary --no-color --no-ext-diff`. This is the same bytes the job pins as PATCH_SHA. The run3 pin measured plain and --binary as equal (expect.zsh:18-19).
-3. It also records HEAD and the sha256 of the unstaged diff.
-4. It takes the suite lock exactly as the suite mode does (station.sh:37-38): one run at a time. A DB job's lock is a directory, so the take fails and the station says it is held.
-5. It runs `( SV_EXTRA=--pre-capture; . ./.husky/pre-commit-checks.sh )` with its output in runs/pc-<id12>-<time>/precommit.log. With --msg, and only after a passing list, it runs `sh ./.husky/commit-msg <file>`.
-6. Afterwards HEAD, the staged id and the unstaged hash must be unchanged. Otherwise the run fails: "the index, the worktree or HEAD changed during the run".
-7. On a pass it writes pass/<id>.precommit with these lines: task: push-station precommit, RESULT: PASS, patch_sha256: <id>, head: <sha>, branch, worktree, msg_sha256: <sha or none>, run, at. It prints `STATION PRECOMMIT PASS <id12> -> <file>`.
-8. On a fail it writes fail/<id>.precommit with the same lines plus the log tails. It prints `STATION PRECOMMIT FAIL <id12> -> <file>` and exits 1.
-   - The remedy, the first line of the fail file: "fix what the log names, re-stage, run station.sh precommit again; a changed index is a new id".
-9. `station.sh status` also prints the pass or fail of the current staged id.
+2. The id is the sha256 of `git diff --cached --binary --no-color --no-ext-diff`. These are the same bytes the job pins as PATCH_SHA: the run3 pin measured the plain and --binary forms as equal (expect.zsh:18-19). The mode also records HEAD and the sha256 of the unstaged diff.
+3. It takes the suite lock exactly as the suite mode does (station.sh:37-38), so only one run happens at a time. A held lock is refused with exit 3, as in the suite mode. A DB job's lock is a directory, so the take fails and the station says it is held.
+4. Under the lock and before any check runs it removes pass/<id>.precommit and fail/<id>.precommit. A pass then writes only pass/<id>.precommit. A fail writes only fail/<id>.precommit, with the same lines plus the log tails. A killed run leaves neither.
+5. It runs `( SV_EXTRA=--pre-capture; . ./.husky/pre-commit-checks.sh )`, logging to runs/pc-<id12>-<time>/precommit.log. With --msg, and only after a passing list, it runs `sh ./.husky/commit-msg <file>`.
+6. Afterwards HEAD, the staged id and the unstaged hash must be unchanged. Otherwise the run fails with "the index, the worktree or HEAD changed during the run".
+7. The pass file holds the lines `task: push-station precommit`, `RESULT: PASS`, `patch_sha256: <id>`, `head: <sha>`, `branch`, `worktree`, `msg_sha256: <sha or none>`, `run` and `at`. The station prints `STATION PRECOMMIT PASS <id12> -> <file>`.
+8. On a fail it prints `STATION PRECOMMIT FAIL <id12> -> <file>` and exits 1. The first line of the fail file is the remedy: "fix what the log names, re-stage, run station.sh precommit again; a changed index is a new id".
+9. `station.sh status` also prints the one precommit file that exists for the current staged id.
 
 ### 1.5 The job refusal (LOCAL, the task-533 job form)
 
-One check goes in the job's own c1.zsh, right after the dblock line (the MB121 port: c1.zsh:14). This is before the capture tree, the lock and any database read or write.
-- PCF is ~/Buildo-scratch/push-station/pass/$PATCH_SHA.precommit. It must hold the lines `RESULT: PASS`, `patch_sha256: $PATCH_SHA` and `head: $PIN`. Otherwise:
-  - refuse "no station precommit PASS for the pinned staged build (patch <12>, head <9>): bash ~/Buildo-scratch/push-station/station.sh precommit <lane worktree>, fix what it reports, re-pin the patch if the index changed, then start again (nothing was written)".
-- The job form's pin command becomes `git diff --cached --binary --no-color --no-ext-diff`. This is the same bytes as today's pins when no binary file is staged.
+Basis: the tooling grounder's section 12 item 1 ("the refusal at job start or c1, before any DB write") and RR-1059. This is a Reading of "the grounder agreed", not RR-1060, which does not name it (grounder pass 1 (a)).
+
+The check goes in the job's own c1.zsh, right after the dblock line (MB121 port: c1.zsh:14). That is before the capture tree, the lock and any database read or write.
+- PCF is ~/Buildo-scratch/push-station/pass/$PATCH_SHA.precommit. It must hold the lines `RESULT: PASS`, `patch_sha256: $PATCH_SHA` and `head: $PIN`.
+- c1 also refuses when fail/$PATCH_SHA.precommit exists.
+- The refusal: `refuse "no station precommit PASS for the pinned staged build (patch <12>, head <9>): run bash ~/Buildo-scratch/push-station/station.sh precommit <lane worktree> (if its lock is held, wait and run station.sh precommit again), fix what it reports, re-pin the patch if the index changed, then start again (nothing was written)"`.
+- The job form's pin command becomes `git diff --cached --binary --no-color --no-ext-diff`.
 - The orchestrator's preflight list gains one line: the precommit pass for PATCH_SHA exists.
-- The check is not in captureGuardDecision. That function is pure by its header (capture-guard.js:24-25), and a refusal inside c2 would trigger the job's restore (grounder :94-97).
-- ~/Buildo-scratch/dbjobs/_common is not edited. Current jobs use only its tsenv.zsh (MB121 run3 expect.zsh:90). Their c1 is their own port.
+
+The check is not in captureGuardDecision. That function is pure by its header (capture-guard.js:24-25), and a refusal inside c2 would trigger the job's restore. ~/Buildo-scratch/dbjobs/_common is not edited: current jobs use only its tsenv.zsh (MB121 run3 expect.zsh:90).
 
 ### 1.6 Tests, written first and proven red by a refused commit attempt
 
-Precedent: task-191 red.out. Only the tests are staged, and the related run refuses. The output is saved as red-1.out in the lane folder.
+The red proof follows task-191 red.out: only the tests are staged, the related run refuses, and the output is saved as red-1.out in the lane folder.
 
-- hooks-composition.infra.test.ts, new describe "task-538, one pre-commit list":
-  - PC1: .husky/pre-commit's executable lines are exactly ['SV_EXTRA=', '. ./.husky/pre-commit-checks.sh']. Red today.
-  - PC2: the list holds `step-validate.mjs --staged --fast $SV_EXTRA` once, no SV_EXTRA assignment and no "--pre-capture". Red: the file is missing.
-  - PC3 (planted): a list with the step check removed, or a hook that sets SV_EXTRA=--pre-capture, is caught.
-  - PB1: checkPrecommitBudget's stages equal hookStages(list text), and its hash covers both files. A one-byte change to either file turns it RED. Red today.
-  - The existing pre-commit cases (:70-140, :207-367, :513-518) read a new PRE_COMMIT_CHECKS constant (the list text). The R-KM case (:513) loops over the list too.
-- hook-partial-staging.infra.test.ts:89-92 reads the list's first code line.
-- spec133-bylaw-handbook.logic.test.ts:259-264 reads the list.
-- rule-lists-table.logic.test.ts:249-256 reads the list. Each turns red when the hook text moves, so each is re-pointed in commit 1.
-- capture-guard.logic.test.ts, new describe "task-538, pre-capture form" (it imports step-validate.mjs; the main guard is at :6548):
-  - PCAP1: an all-FAIL:STALE #44 with no attribution is tolerated. Red: the export is missing.
-  - PCAP2: FAIL:MISSING, or any attributed row, is not tolerated.
-  - PCAP3: registry ids 30, 31, 38, 39 and 40 are tolerated; 41 and 52 are not.
-  - PCAP4: the CLI refuses --pre-capture without --staged, with exit 2 and the usage text.
+**hooks-composition.infra.test.ts, new describe "task-538, one pre-commit list":**
+- PC1: .husky/pre-commit's executable lines are exactly ['SV_EXTRA=', '. ./.husky/pre-commit-checks.sh']. Red today.
+- PC2: PC2 reads the list through stripComments (hooks-composition.infra.test.ts:36), so the header comments may name both words. It asserts the list's code holds the step-validate.mjs --staged --fast $SV_EXTRA line once, no SV_EXTRA assignment and no --pre-capture. Red today: the file is missing.
+- PC3 (planted): a list with the step check removed, or a hook that sets SV_EXTRA=--pre-capture, is caught.
+- PB1: checkPrecommitBudget's stages equal hookStages(list text), and a one-byte change to either file turns it RED. Red today.
 
-### 1.7 First build step (B0, before any code)
+**Re-pointed to a new PRE_COMMIT_CHECKS constant (the list text)** in commit 1. Each turns red when the hook text moves:
+- the existing pre-commit cases (:70-140, :207-367);
+- the R-KM loop (:513), which loops over the list too;
+- the budget describe (:397-425): its :408-409 stage list and :415-423 budgetDecision cases take the list text, and its :411 element pin takes the $SV_EXTRA stage text;
+- hook-partial-staging.infra.test.ts:89-92 (the list's first code line);
+- spec133-bylaw-handbook.logic.test.ts:259-264;
+- rule-lists-table.logic.test.ts:249-256.
 
+**capture-guard.logic.test.ts, new describe "task-538, pre-capture form":** today the file requires only capture-guard.js (:16), so the new describe adds the step-validate.mjs import. The main guard is at :6548. The cases use the B1 output shape:
+- PCAP1: an all-FAIL:STALE #44 with no attribution is tolerated. Red: the export is missing.
+- PCAP2: FAIL:MISSING, or any attributed row, is not tolerated.
+- PCAP4: the CLI refuses --pre-capture without --staged, with exit 2 and the usage text.
+
+### 1.7 First build steps (before any code)
+
+**B0.**
 - The lane copies the evidence file aside into its lane folder.
-- It runs `node scripts/analysis/precommit-budget.mjs --measure` on the unchanged worktree with an empty index, then copies the evidence back.
-- If registry_s is above 33.2 or docs_only_s is above 25.3, commit 1 cannot land: #52 would be RED.
+- It runs `node scripts/analysis/precommit-budget.mjs --measure` on the unchanged worktree with an empty index.
+- It then copies the evidence back.
+- If registry_s is above 33.2 or docs_only_s is above 25.3, commit 1 cannot land, because #52 would be RED.
   - The lane stops and the measured numbers go to the operator.
-  - The numbers are not raised by the lane. A re-pin is seed plus migration (124a:515, migration 334), which is a database step and is not on this card (RR-0477).
+  - The lane does not raise them. A re-pin is seed plus migration (124a:515, migration 334): a database step that is not on this card (RR-0477).
+
+**B1.** As section 1.2 says: the lane stages the build, runs step-validate --staged --fast once, and saves the output before --pre-capture is written.
 
 ### 1.8 Cost
 
-- About 5 minutes per station run. Measured: a failing run with the 196 s steps suite took 4m42s (commit-D2.out 18:15:38 to commit-D3.out 18:20:20).
-- A passing run adds the related run, for example 114 s in commit-D5.out (UNVERIFIED as a total).
-- It waits while a capture holds the lock, which is correct: it runs before a capture.
+- The seat read these spans: D3 4m11s, D4 4m06s, D5 about 6 minutes. The lane re-reads them from commit-D3.out to commit-D5.out before quoting them.
+- It refuses (exit 3) while a capture or another run holds the lock, which is correct. The lane waits and runs it again.
 
 ## 2. T4 (commit 2): the launch dry run and the launch run the brief step before the take
 
-- Today the dry run returns before brief.mjs: step() :103-111 returns at :106 in dry mode. The brief runs after the take (:120, :238).
-- Change, in backlog-lane.mjs:
-  - The take-to-G1 block (:117-151) moves below the spec block. The spec and merged-spec objects (:153-235) are built first, with no write. The ticket is the placeholder the dry run uses today (the ticket line near :216). The file writes at :221 and :234 move after G1.
-  - After the plan gate (:91-97) and before the take, it runs `node <panel-tools>/brief.mjs --spec /dev/stdin`, with the spec on stdin and no --out. brief.mjs prints and writes nothing without --out (brief.mjs:49).
-  - After G1, spec.extra[0] becomes the real ticket. The rest is as today.
-- Refusal, exit 3, in both the dry run and the launch: `backlog-lane: refused: before the take: brief.mjs refused this launch's brief: <its REFUSED line or first error line>. Remedy: fix the card text or the --spec it names (a guarded name: launch with --spec whose goal is the card title and a pointer to backlog task view, the task-507 form); nothing was taken`.
-- context-pack side effects, read: brief.mjs:23 runs ~/Buildo-scratch/panel-tools/context-pack.mjs. Outside --self-test, that script only reads plan-gen files and prints (context-pack.mjs:10-28). guard.mjs and lt-lib.mjs have no top-level writes. The pre-take run writes nothing.
-- First build step: prove that brief.mjs reads `--spec /dev/stdin` from a spawnSync pipe (test BL-T4c). If it does not, the fallback is one temp file under os.tmpdir(), removed in finally, and the header line :15 is amended.
-- Tests (backlog-lane.logic.test.ts). The fake brief.mjs at :80-81 learns no-out printing and a refusal word.
-  - BL-T4a: a card whose title holds the refusal word. The dry run exits 0 today (red). After the change: exit 3 with the one line above, and no take line printed.
-  - BL-T4b: a live launch of that card. Exit 3. The card is still LATER on the board, with no worktree, no branch and no lane folder.
-  - BL-T4c: a clean card. The fake brief is called twice (stdin with no out, then --out). BRIEF-FILE stays last and AGENT-MODEL second to last.
-  - BL-T4d: a --spec whose goal holds the word is refused before the take.
-  - The existing :174-245 cases stay green.
+Today the dry run returns before brief.mjs: step() (:103-111) returns at :106 in a dry run, spawns nothing and takes no stdin. The brief runs after the take (:120, :238).
+
+Change in backlog-lane.mjs:
+- The take-to-G1 block (:117-151) moves below the spec block.
+- The spec and merged-spec objects (:153-235) are built first, with no write. The ticket is the placeholder the dry run uses today (:198).
+- The file writes at :221 and :234 move to after G1.
+- After the plan gate (:91-97) and before the take, it runs brief.mjs.
+  - brief.mjs prints the whole brief to stdout and writes nothing without --out (brief.mjs:49).
+  - Its REFUSED lines also go to stdout (brief.mjs:12-24).
+  - So the pre-take call is a new spawnSync with the spec as input and a large maxBuffer, not step(). It discards the body and reads the REFUSED line from stdout.
+- After G1, spec.extra[0] becomes the real ticket. The rest is as today.
+
+The refusal is exit 3, in both the dry run and the launch: `backlog-lane: refused: before the take: brief.mjs refused this launch's brief: <its REFUSED line or first error line>. Remedy: fix the card text or the --spec it names (a guarded name: launch with --spec whose goal is the card title and a pointer to backlog task view, the task-507 form); nothing was taken`.
+- Any non-zero exit of the pre-take brief call is a refusal (exit 3, nothing taken), even with no REFUSED word.
+- A --spec that does not parse is also refused before the take, with exit 3. That read (:225) sits inside the try of :137-243 today and would otherwise end outside it.
+- The header line :15 and the comment at :89 ("the LAST refusal before the take") are amended to name this refusal.
+
+Limit: the pre-take run covers refusals that do not depend on the real ticket. A refusal that does depend on it comes from the second call, after the take, and keeps the undo text of backlog-lane.mjs:103.
+
+context-pack side effects, read: brief.mjs:23 runs ~/Buildo-scratch/panel-tools/context-pack.mjs. Outside --self-test that script only reads plan-gen files and prints (context-pack.mjs:10-28). guard.mjs and lt-lib.mjs have no top-level writes.
+
+First build step: prove that brief.mjs reads --spec /dev/stdin from a spawnSync pipe (BL-T4c). If it cannot, the fallback is one temp file under os.tmpdir(), removed in finally, and the header line :15 says so.
+
+Tests (backlog-lane.logic.test.ts). The fake brief.mjs at :80-81 learns to print when there is no out, and learns a refusal word.
+- BL-T4a: a card whose title holds the refusal word. The dry run exits 0 today (red). After the change it exits 3 with the one line above, and no take line is printed.
+- BL-T4b: a live launch of that card exits 3. The card is still LATER, with no worktree, branch or lane folder.
+- BL-T4c: a clean card. The fake brief is called twice (stdin with no out, then --out). BRIEF-FILE stays last and AGENT-MODEL second to last.
+- BL-T4d: a --spec whose goal holds the word is refused before the take.
+- BL-T4e: the D16/T9 case (:1115-1122) pins a stub that exits 1. With T4 that stub dies before the take, so the case is re-pointed to a stub that passes the no-out call and fails the --out call. The after-take undo path stays pinned.
+- BL-T4f: a --spec file that does not parse is refused before the take, with exit 3, and nothing is taken.
 
 ## 3. T6 (commit 3, repo half): the repo's plan predicate; the guard rule is LOCAL
 
-- Repo:
-  - In place at check-lane-close.mjs:856, the last-Plan-line regex becomes a one-line helper, lastPlanLine(text), on the same line.
-  - New export planBoundAt({ root, taskId }), appended after :1358. It returns { bound, file, line, status, error }.
-    - It reads the card file on disk in root, with status LATER or WAITS.
-    - It reads latestRecord(GROUNDER-PLAN) at root HEAD (the task-528 name rule).
-    - It is bound when that file's last Plan line equals `Plan: <id> sha256:<planHash(card on disk)>` (planHash :769-772).
-    - It never throws. A git or read failure gives { bound: false, error }.
-  - This uses the plan gate's own rule, so there is no second copy (grounder :147).
-- LOCAL guard rule N1 in ~/.claude/hooks/lane-guard.mjs:
-  - For Bash: inside the git segment loop (:114-132), which already tracks cd, a segment matching `backlog task edit <id> ... --notes|--append-notes` is checked.
-  - For Write and Edit: before :45, a path matching `<root>/backlog/tasks/task-<n>( -...)?.md` is checked.
-  - The guard imports planBoundAt from ~/Buildo-wt-board/scripts/hooks/check-lane-close.mjs. The precedent is station.sh:60 importing the board's tool. It calls it with root = the git top of the command's directory, or of the file.
-  - Refusal: `BLOCKED by lane-guard N1: task-<n> is LATER or WAITS and its plan is grounded (<file> ends with Plan: task-<n> sha256:<12>, the hash of the card as it is now; check-lane-close.mjs planBoundAt). A note or a hand edit changes that hash and voids the plan review. Remedy: send the note as text to the card's planner for the next plan version, or to the lane after launch (Spec 137 7.3; RR-1060).`
-  - When the predicate cannot be read it fails closed: `BLOCKED by lane-guard N1: the plan predicate cannot be read (<error>); notes on task-<n> wait until ~/Buildo-wt-board/scripts/hooks/check-lane-close.mjs loads.`
-  - Allowed: --plan and --append-plan (the next plan version and the round block), status, label, assignee and references, every RUNNING or later card, and an unbound card. The take's own note is written from a child process (backlog-lane.mjs:120), which the hook never sees.
-  - Edit-tool edits of card files are covered by the Write and Edit branch (grounder :148).
-- Tests (repo), in check-lane-close.logic.test.ts:
-  - PB-1: a fixture board, LATER card, GROUNDER-PLAN.md last line equal to the hash gives bound. Red: the export is missing.
-  - PB-2: a note appended on disk gives not bound.
-  - PB-3: RUNNING gives not bound.
-  - PB-4: a GROUNDER-PLAN-2.md successor is the file read.
-  - PB-5: no folder, or root not a repository, gives { bound: false } with error set for the second.
-- Tests (LOCAL): a copy test-hook.mjs.new of ~/Buildo-scratch/lanes-20261117/enforce/test-hook.mjs, with a fixture repo. It runs the guard file named by its first argument.
-  - N1a B: --append-notes on a bound card.
-  - N1b A: the same on an unbound card.
-  - N1c A: -s on a bound card.
-  - N1d A: --append-plan on a bound card.
-  - N1e B: Edit of a bound card file.
-  - N1f A: Edit of an unbound card.
-  - All of today's cases stay as they are.
+### Repo
+
+- In place at check-lane-close.mjs:856, the last-Plan-line regex becomes a one-line helper, lastPlanLine(text), on the same line.
+- New export planBoundAt({ root, taskId }), appended after :1358. It returns { bound, file, line, status, error }.
+  - It reads the card file on disk in root, with status LATER or WAITS.
+  - It reads latestRecord(GROUNDER-PLAN) at root HEAD.
+  - The card is bound when that file's last Plan line equals `Plan: <id> sha256:<planHash(card on disk)>` (planHash :769-772).
+  - It never throws. A git or read failure gives { bound: false, error }.
+- It reuses planHash and the Plan-line match. Bound means only that the last Plan line equals the hash, not that the gate's other checks pass.
+
+### LOCAL guard rule N1 in ~/.claude/hooks/lane-guard.mjs
+
+RR-1060 holds the guard edit, in his words "Editing the lane guard to refuse notes on reviewed cards".
+
+**Bash.**
+- Every segment holding backlog task edit <id> (id as 538, task-538 or TASK-538) is checked.
+- Flags are read as argv tokens before the first quote, so a --plan body that names --append-notes does not match.
+- On a bound card the segment is refused unless every flag in it is on the allowlist: status, assignee, label, priority, references, --plan and --append-plan.
+  - The CLI help read at HEAD spells these -s, --status, -a, --assignee, -l, --label, --add-label, --remove-label, --priority, --ref, --add-ref, --remove-ref, --plan and --append-plan.
+  - The lane writes the exact spellings from the CLI help it reads.
+- A command is judged whole: one flag outside this list anywhere in the argv refuses the whole command, even beside an allowed flag.
+- The card is looked up on the board checkout and in the command directory.
+- The N1 match goes after the cd tracking at lane-guard.mjs:116 and before the line that skips a segment holding no git (:117). It is not inside the git branch.
+
+**Write and Edit.**
+- Before :45, a path matching <root>/backlog/tasks/task-<n>( -...)?.md is checked.
+- The guard compares planHash of the old text and of the resulting text. It refuses only when they differ, so a front-matter-only edit passes.
+
+**The predicate.** The guard imports planBoundAt from ~/Buildo-wt-board/scripts/hooks/check-lane-close.mjs. The precedent is station.sh:60, which imports the board's tool. The module's main guard (:1360) makes the import safe.
+
+**Refusal:** `BLOCKED by lane-guard N1: task-<n> is LATER or WAITS and its plan is grounded (<file> ends with Plan: task-<n> sha256:<12>, the hash of the card as it is now; check-lane-close.mjs planBoundAt). A note or a hand edit changes that hash and voids the plan review. Remedy: send the note as text to the card's planner for the next plan version, or to the lane after launch (Spec 137 7.3; RR-1060).`
+
+**Fail closed:** `BLOCKED by lane-guard N1: the plan predicate cannot be read (<error>); notes on task-<n> wait until ~/Buildo-wt-board/scripts/hooks/check-lane-close.mjs loads.`
+
+**Not refused:**
+- every RUNNING or later card;
+- an unbound card;
+- the take's own note, which is written from a child process (backlog-lane.mjs:120) that the hook never sees.
+
+**Limit, stated:** a wrapper script, a Makefile target, pushd or a subshell cd is outside the guard.
+
+### Tests
+
+Repo, in check-lane-close.logic.test.ts:
+- PB-1: fixture board, LATER card, GROUNDER-PLAN.md last line equal to the hash: bound. Red: the export is missing.
+- PB-2: a note appended on disk: not bound.
+- PB-3: RUNNING: not bound.
+- PB-4: a GROUNDER-PLAN-2.md successor is the file read.
+- PB-5: no folder, or root not a repository: { bound: false }, with error set for the second.
+
+LOCAL: a copy, test-hook.mjs.new, of ~/Buildo-scratch/lanes-20261117/enforce/test-hook.mjs. The copy reads the guard path from argv (its :64 hard-codes it) and uses a fixture repo.
+- N1a B: --append-notes on a bound card.
+- N1b A: the same on an unbound card.
+- N1c A: -s on a bound card.
+- N1d A: --append-plan on a bound card.
+- N1e B: an Edit of a bound card file that changes its body.
+- N1f A: an Edit of an unbound card.
+- N1g B: -s with --append-notes on a bound card.
+- N1h A: -s with --append-plan on a bound card.
+- N1i A: --plan whose quoted body names --append-notes, on a bound card.
+- N1j A: a front-matter-only Edit of a bound card file.
+- Today's cases stay as they are.
 
 ## 4. T3, migration form only (commit 4)
 
-- In reviewDiffCli, between check-lane-close.mjs:1327 and :1328:
-  - The covered range's added or changed migrations are read with `git diff --name-status --diff-filter=AM L HEAD -- migrations/`. Each gets the sha256 of its HEAD blob.
-  - The tool reads ~/Buildo-scratch/dbjobs/*/REHEARSAL.pass (the existing form: MB42-342/REHEARSAL.pass has `migration=342_parcel_owner_inputs.sql sha256=<64>` and `target=127.0.0.1:55322/postgres`).
-  - Each migration needs one pass file that has both a matching migration line and a target port of 55320-55329.
-  - The pure rule migrationRehearsalErrors({ migrations, passes }) is appended after :1358.
-- Refusal (exit 1, the fail() form :63): `check-lane-close: task-<n>: the range adds or changes migrations/<f> (sha256 <12>) and no test-stack REHEARSAL.pass under ~/Buildo-scratch/dbjobs names it with that sha256: run the database rehearsal of this migration on the test stack first, then make the review diff (RR-1060: a database rehearsal comes before the output review)`.
-- If ~/Buildo-scratch/dbjobs cannot be read while a migration is in range, it refuses: "the rehearsal cannot be proven (fail closed)". With no migration in range nothing is read and nothing changes.
-- The flow where HEAD moves after a station pass (the grounder's UNVERIFIED item) does not arise: this form binds to the migration file's sha256, not to HEAD. A records commit or a test-only fix leaves the pass valid. A fix that changes the migration owes a new rehearsal, which is correct. The station-PASS base part is not built (grounder :209, "migration form only").
-- Limit, stated: a lane that makes its review diff some other way is not seen. The brief orders this one command (137_mcqueue.md:140; backlog-lane brief).
-- Tests (check-lane-close.logic.test.ts, with HOME set to a temp folder):
-  - RD-M1: a range adding migrations/999_x.sql with no pass. The diff prints today (red). After: refused with the line above.
-  - RD-M2: a test-stack pass with the right sha prints the diff.
-  - RD-M3: a pass with another sha is refused.
-  - RD-M4: a pass with target 54322 is refused.
-  - RD-M5: no migration in range leaves the diff unchanged, even with dbjobs missing.
-  - RD-M6: dbjobs unreadable with a migration in range is refused, fail closed.
+In reviewDiffCli, between check-lane-close.mjs:1327 and :1328:
+- The migrations checked are the migrations among cv.expected: the paths the Files line covers, with exempt ones left out. Each gets the sha256 of its HEAD blob.
+- A migration that arrives by a board merge (Spec 137 7.4) and is outside the Files line is not checked.
+- The tool reads ~/Buildo-scratch/dbjobs/*/REHEARSAL.pass in two forms:
+  - the singular form, as in MB42-342: `migration=<f> sha256=<h>`;
+  - the plural form, as in MB119-GO2: `migrations=<f> sha256=<h> (present); <f> sha256=<h> ...`.
+- A free-text pass with no migration line never counts, as in MB118-RECAP.
+- Each migration needs one pass file that has a matching migration entry and a target on the single port 55322. The source is the repo's own rehearsal check, scripts/analysis/lot-map-data-check.mjs:11: "Only the rehearsal stack (host 127.0.0.1 or localhost, port 55322) is accepted".
+- The pure rule migrationRehearsalErrors({ migrations, passes }) is appended after :1358.
+
+The refusal is exit 1, in the fail() form (:63): `check-lane-close: task-<n>: the range adds or changes migrations/<f> (sha256 <12>) and no test-stack REHEARSAL.pass under ~/Buildo-scratch/dbjobs names it with that sha256: run the database rehearsal of this migration on the test stack first, then make the review diff (RR-1060: a database rehearsal comes before the output review)`.
+- If ~/Buildo-scratch/dbjobs cannot be read while a migration is in range, it refuses: "the rehearsal cannot be proven (fail closed)".
+- With no migration in range nothing is read and nothing changes.
+
+Why HEAD moving does not matter: this form binds to the migration file's sha256, not to HEAD. A records commit or a test-only fix leaves the pass valid. A fix that changes the migration owes a new rehearsal. The station-PASS base part is not built.
+
+Limit, stated: a lane that makes its review diff some other way is not seen. The brief orders this one command.
+
+Tests (check-lane-close.logic.test.ts, HOME set to a temp folder):
+- RD-M1: a covered range adding migrations/999_x.sql with no pass. The diff prints today (red). After the change it is refused with the line above.
+- RD-M2: a singular-form pass on port 55322 with the right sha prints the diff.
+- RD-M3: a pass with another sha is refused.
+- RD-M4: a pass with target 54322 is refused.
+- RD-M5: no migration in range: the diff is unchanged, even with dbjobs missing.
+- RD-M6: dbjobs unreadable with a migration in range: refused, fail closed.
+- RD-M7: a board-merged migration outside the Files line gives no refusal.
+- RD-M8: a plural-form pass naming the file with the right sha prints the diff. A free-text pass does not count.
 
 ## 5. T5, tool half only (commit 5)
 
-- laneLines in backlog-next.mjs (:57-79) keeps its per-label lines first and unchanged. It then prints:
-  - `waiting <id> (<lane>): plan reviewed (Plan sha256:<12>)` or `waiting <id> (<lane>): NO reviewed plan: <first gate error>`, for each card waitingCards (backlog-fold.mjs:809-820) returns. A read error prints `waiting <id>: unread: <error>`.
-  - `running <id> <lane> <stage> (<worktree>)` from liveLanes (:44-74), and `running <lane>: unread: <error>` for its errors.
-  - `running <id>: RUNNING with no live lane (no worktree on its branch, or its tip is already in the board)`.
-  - `push: <pushState>` (backlog-fold.mjs:822).
-  - `SUITE.lock: free` or `SUITE.lock: held: <its text, or the owner file names and first lines>` (a file from the station, a directory from a DB job).
-  - `test-stack dblock: free` or `test-stack dblock: held: <owner>` (~/Buildo-scratch/dblock-teststack/HELD/owner, expect.zsh:93, :132).
-- It refuses nothing and the exit code is unchanged. The default output is unchanged (NX4).
-- Tests (backlog-next.logic.test.ts, HOME set to a temp folder):
-  - NX1, NX3 and NX5 compare the first line only. Today they compare the whole output and would turn red.
-  - NX6: a RUNNING card with no worktree prints the no-live-lane line. Red today.
-  - NX7: the push line.
-  - NX8: a lock file, a lock directory and a held dblock each print their holder.
-  - NX9: a waiting card with a GROUNDER-PLAN prints its gate line.
+laneLines in backlog-next.mjs (:57-79) keeps its per-label lines first and unchanged. It then prints:
+- For each card waitingCards (backlog-fold.mjs:809-820) returns: `waiting <id> (<lane>): plan reviewed (Plan sha256:<12>)` or `waiting <id> (<lane>): NO reviewed plan: <first gate error>`. A read error prints `waiting <id>: unread: <error>`.
+- `running <id> <lane> <stage> (<worktree>)` from liveLanes (:44-74), and `running <lane>: unread: <error>` for its errors.
+- `running <id>: RUNNING with no live lane (no worktree on its branch, or its tip is already in the board)`.
+- `push: <pushState>` (backlog-fold.mjs:822).
+- `SUITE.lock: free`, or `SUITE.lock: held: <its text, or the owner file names and first lines>`. The station's lock is a file and a DB job's is a directory.
+- `test-stack dblock: free`, or `test-stack dblock: held: <owner>`, read from the owner file under ~/Buildo-scratch/dblock-teststack/HELD (expect.zsh:93, :132).
 
-## 6. Spec 137 text: one line only (grounder :149, :198)
+It refuses nothing. The exit code and the default output are unchanged (NX4). The header comment at backlog-next.mjs:11 is amended to name the added lines. Nothing in the repo parses this output.
 
-- Appended at the end of 137_mcqueue.md:215 (§7.3), same line: "Dated 2026-12-xx (task-538; RR-1060, verbatim "Editing the lane guard to refuse notes on reviewed cards"): a note (backlog task edit --notes or --append-notes) or a hand edit of the card file, on a LATER or WAITS card whose latest grounder plan file ends with the card's current Plan hash (planBoundAt in scripts/hooks/check-lane-close.mjs) (N1)."
-- Cap: Spec 137 is not among the six tooling-kind lists (rule-lists.logic.test.ts:1010-1011: "nine until task-453: ... queue-137 ... are off"; resolve at HEAD gives agents-s5-1to3, agents-s7-s11, eng-all, plan-protocol and the increment and milestone lists). The line therefore does not grow the packed-size test there.
-  - At HEAD, :986 is a GIT_* test, not a cap. The only "Dated note" check in that file is a placement check (:1250).
-  - Spec 08 is not edited.
-- Not written, by the cap:
-  - the T3 rule in §7.2;
-  - the T4 launch refusal in §7.1;
-  - the "(no merge skip; line 56)" pointer at :218, already loose at HEAD (pre-commit:56 is the related-files line).
-  - Spec 137:206 governs: "Where a tool and this text differ, the tool's refusal is what happens and the difference is carded". This card carries the difference, with RR-1060 verbatim already in its notes (DoD #5).
+Tests, with HOME set to a temp folder so no case reads the real lock files:
+- In backlog-next.logic.test.ts, NX1, NX3 and NX5 compare the first line only. Today they compare the whole output.
+- NX2 in backlog-lane.logic.test.ts:1691 is re-pinned to the first line.
+- NX6: a RUNNING card with no worktree prints the no-live-lane line. Red today.
+- NX7: the push line.
+- NX8: a lock file, a lock directory and a held dblock each print their holder.
+- NX9: a waiting card with a GROUNDER-PLAN prints its gate line.
+
+## 6. Spec 137 text: three same-line appends, in the full dated-note form
+
+Each append goes at the end of its line, so no line moves. The form is the one the existing notes use: "Dated note <date> (M-246, prior text kept; task-538, lane mctools538; operator, verbatim, ...)". <date> is the commit date.
+
+- **End of :209 (§7.1):** "Dated note <date> (M-246, prior text kept; task-538, lane mctools538; operator, verbatim, RR-1059 "yes I am open to a new tooling card", on the grounded tooling plan of RR-1054): before the take the launch also refuses a launch whose brief.mjs refuses the launch's own spec; a refusal that depends on the real ticket still comes after the take."
+- **End of :212 (§7.2):** "Dated note <date> (M-246, prior text kept; task-538, lane mctools538; operator, verbatim, RR-1060 "The new rule that a database rehearsal comes before the output review"): --review-diff refuses a range whose covered paths add or change a migration that no test-stack REHEARSAL.pass under ~/Buildo-scratch/dbjobs names with its sha256."
+- **End of :215 (§7.3):** "Dated note <date> (M-246, prior text kept; task-538, lane mctools538; operator, verbatim, RR-1060 "Editing the lane guard to refuse notes on reviewed cards"): on a LATER or WAITS card whose latest grounder plan file ends with the card's current Plan hash (planBoundAt in scripts/hooks/check-lane-close.mjs), a backlog task edit that carries a flag outside the allowlist, or a hand edit that changes the hash (N1)."
+
+Size checks:
+- Spec 137 is on no rule list (rule-lists.json:176). The task-423 size test says queue-137 is off (rule-lists.logic.test.ts:1010-1011), so the appends grow no capped list.
+- Spec 08 and Spec 124a are not edited.
+- The tests that read Spec 137 lines (backlog-lane.logic.test.ts:408-444) pin the :154 notes only.
+
+The "(no merge skip; line 56)" pointer at :218 is not changed. It was already loose at HEAD.
 
 ## 7. LOCAL changes and how they are delivered
 
-The LOCAL files are station.sh, lane-guard.mjs, the job form (task-533 and each job's own c1.zsh) and test-hook.mjs.
+The LOCAL files are station.sh, lane-guard.mjs, test-hook.mjs and the job form (task-533 and each job's own c1.zsh).
+- The lane writes only its worktree and its lane folder. It edits no LOCAL file.
+- The route follows task-424 (the orchestrator edits and first copies the file as the rollback), task-498 (after the fold), RR-0762 D4(b) and RR-0522.
+- The lane writes the full proposed files into its lane folder, with their sha256 in REPORT.md: station.sh.new, lane-guard.mjs.new, test-hook.mjs.new and job-form-c1-538.txt.
+- The output grounder reads them under its Validation plan duty.
 
-- The lane writes only its worktree and its lane folder. It does not edit any LOCAL file. This is the task-424 route (task-424 card section 4: "The lane does not edit or commit it. The orchestrator makes the edit ... and first copies the file ... the rollback") and the task-498 route (card :135, :500: "The orchestrator makes it after this card folds").
-- The lane writes the full proposed files into its lane folder, with their sha256 in REPORT.md: station.sh.new, lane-guard.mjs.new, test-hook.mjs.new and job-form-c1-538.txt (the c1 line and the preflight line). The output grounder reads them under its Validation "plan" duty.
-- After the fold, the orchestrator does the following, in this order:
-  - L1: copies station.sh to station.sh.pre-538, puts station.sh.new in place, and checks it:
-    - `bash -n` gives 0;
-    - in the precommit case, grep finds 0 check commands and 1 `pre-commit-checks.sh`;
-    - `station.sh precommit <clean worktree>` refuses with "nothing is staged";
-    - `station.sh status` still prints the suite lines.
-  - L2: copies lane-guard.mjs to lane-guard.mjs.pre-538 and puts the new file in place. It runs `node test-hook.mjs.new <live guard>`: all cases pass, and the N1 cases fail against lane-guard.mjs.pre-538 (red, then green).
-    - This must come after the fold, because the import needs planBoundAt on the board. Before the fold, N1 fails closed and blocks every note.
-  - L3: writes a dated note on task-533 (RUNNING, @orchestrator, not plan-bound) with the c1 line, the pin command and the preflight line. The next job's builder lane ports them and proves them with a dry test: refuse with no pass, a FAIL file, or a wrong head; pass with the right PASS.
-  - L4: the first PASS-path proof of the station mode is the first capture lane after the install. Its c1 cannot start without a pass, so a broken mode shows as a refused start (minutes), not a lost capture.
-    - Optional earlier proof: a throwaway worktree of the board tip with one staged test-only edit, run once. The operator removes it later (RR-1058 route).
-- Rollback: copy back the .pre-538 files, then revert commits 1-5.
+After the fold, the orchestrator does this in order:
+
+**L1.** Only while the SUITE.lock line of backlog-next --lanes reads free, the orchestrator keeps a copy of station.sh as station.sh.pre-538. It writes the new text complete into a temporary name beside station.sh and renames it into place, so a live run never reads a half-written script. Then it checks:
+- bash -n gives 0;
+- in the precommit case, grep finds 0 check commands and 1 pre-commit-checks.sh;
+- the usage text (:12) and the default case (:70) name precommit;
+- station.sh precommit on a clean worktree refuses with "nothing is staged";
+- station.sh status still prints the suite lines;
+- a failing re-run of a passed id leaves no pass file (checked at the first real use, L4).
+
+**L2.** The orchestrator keeps lane-guard.mjs as lane-guard.mjs.pre-538 and puts the new file in place.
+- It runs node test-hook.mjs.new with the live guard path: all cases pass.
+- Run with the .pre-538 path, the N1 cases fail: red, then green.
+- L2 must come after the fold, because the import needs planBoundAt on the board.
+
+**L3.** The orchestrator writes a dated note on task-533 (RUNNING, @orchestrator, not plan-bound). The note gives the c1 lines, the pin command and the preflight line, and the basis of section 1.5. The next job's builder lane ports them and proves them with a dry test:
+- no pass: refused;
+- a fail file: refused;
+- a wrong head: refused;
+- the right PASS: passes.
+
+**L4.** The first PASS-path proof of the station mode is the first capture lane after the station is in place. Its c1 cannot start without a pass, so a broken mode shows as a refused start, not a lost capture.
+
+Rollback: copy back the .pre-538 files, then revert commits 1-5.
 
 ## 8. What this card must not change, and the proof
 
 Not changed:
 - .husky/pre-push, .husky/pre-push-checks.sh and .husky/commit-msg;
 - gate.mjs (no --ci refusal);
-- capture-guard.js (the guard stays pure);
+- capture-guard.js;
 - the capture harness;
-- Spec 08 (MCINC-7 :533 keeps its pair: note struck);
+- Spec 08 (MCINC-7 :533 keeps its pair);
+- Spec 124a;
 - rule-lists.json and backlog-fold.mjs;
 - the four hooks-check templates;
 - ~/Buildo-scratch/dbjobs/_common;
-- protocol-check.mjs (T5 hook half struck);
-- explained-diffs.json. The card's 2026-12-10 note owes its sentence fix "at the next touch of that file", and this card does not touch it.
-- phase3-code-link.logic.test.ts:126 scans .husky/pre-commit only. After the move it no longer sees the list. It stays green and its reach narrows. It is not edited (it sits in a step test folder; one-line widening left to a later touch).
+- protocol-check.mjs;
+- explained-diffs.json;
+- phase3-code-link.logic.test.ts:126. It scans .husky/pre-commit only. After the move it no longer sees the list; it stays green and its reach narrows.
 
 Stay green unchanged:
+- sql-witness-gate.logic.test.ts:870, a source-text pin on witness44.hardStop in step-validate.mjs;
 - hooks-composition task-424 T1-T5 (:551-621);
 - backlog-lane.logic.test.ts L2, L3, SO1 and the plan-gate cases (:575-720);
-- check-lane-close.logic.test.ts whole;
+- check-lane-close.logic.test.ts, whole;
 - backlog-next NX4;
-- capture-guard vocabulary and decision cases (:65-180);
+- the capture-guard vocabulary and decision cases (:65-180);
 - install-hooks.infra.test.ts.
 
 ## 9. Commits, size, lens set
 
-Every commit carries Task: task-538 and Operator-Ruling: RR-1054, RR-1059, RR-1060. No register-shaped id goes in a message (trap 3: "R-EC", "R-CQ" and "M-246" are matched by the id pattern, cite-parse.mjs). .husky/* is a protected path (rule-lists.json protected_paths), so commit 1 lands before the close.
-1. fix(137_mcqueue): one pre-commit check list sourced by the hook and the push station; step-validate --pre-capture tolerates only the capture-fed rows; budget keyed to both hook files and re-measured (task-538 commit 1, T1).
-2. fix(137_mcqueue): the launch dry run and the launch run the brief step before the take (task-538 commit 2, T4).
+Every commit carries Task: task-538 and Operator-Ruling: RR-1054, RR-1059, RR-1060. No register-shaped id goes in a message.
+
+.husky/* and scripts/hooks/check-lane-close.mjs are protected paths (rule-lists.json:32), so commits 1, 3 and 4 land before the close (137:212).
+
+1. fix(137_mcqueue): one pre-commit check list sourced by the hook and the push station; step-validate --pre-capture tolerates only the stale witness rows; budget keyed to both hook files and re-measured (task-538 commit 1, T1).
+2. fix(137_mcqueue): the launch dry run and the launch run the brief step before the take; Spec 137 7.1 note (task-538 commit 2, T4).
 3. fix(137_mcqueue): planBoundAt, the plan-hash predicate for the lane guard; Spec 137 7.3 note (task-538 commit 3, T6).
-4. fix(137_mcqueue): the review diff refuses a migration with no test-stack rehearsal of its sha256 (task-538 commit 4, T3).
+4. fix(137_mcqueue): the review diff refuses a covered migration with no test-stack rehearsal of its sha256; Spec 137 7.2 note (task-538 commit 4, T3).
 5. fix(137_mcqueue): backlog-next --lanes prints waiting plans, running cards with no live lane, the push line and the lock holders (task-538 commit 5, T5).
 
-Size, estimated and UNVERIFIED: about 95,000 review characters (range 80,000 to 130,000), made of:
-- T1 about 45,000 (the moved hook lines count twice);
-- T4 about 16,000;
-- T6 about 10,000;
-- T3 about 12,000;
-- T5 about 11,000.
-This is under the 120,000 lens bound per input. Spec 137 §7.1 (:209) gives about 80,000 per part, two parts at most, so two parts are planned. Past 160,000, a third part is taken under RR-0968, the card's one size ruling (RR-0947 precedent). A split is a last resort.
+Size: about 95,000 review characters (range 80,000 to 130,000), UNVERIFIED. It is measured with check-lane-close.mjs --review-diff after the last work commit.
+- Two parts need no ruling (Spec 137:209).
+- Past 160,000, a third part is not taken on RR-0968, which was asked of task-528. A third part is either:
+  - an orchestrator decision on RR-0968's general words, logged as for tasks 531 and 528 (MORNING-DECISIONS.md:5211, :5243) and told to the operator as a notice (a size decision is made once per card); or
+  - a question to the operator.
+- Past three parts it goes back to him as a cut.
+- A split into a second card is the last resort.
 
-One card, one lane, five parts. This matches the larger-cards rule and RR-0968: the parts share the hook list, the station and the close check, and none has a database step (RR-0477).
-
-The LOCAL files are outside the review diff, as for task-424.
+One card, one lane, five parts. This is consistent with RR-0477: no item has a database step, since T3 only reads the rehearsal files. The LOCAL files are outside the review diff, as for task-424.
 
 Lens set (rule-lists.mjs:278-287, type fix): plan error-paths; out code-review.
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 Known traps:
-1: applies, sections 1.6 and 5: the hooks-composition fork-cap count (:99) and the R-KM loop move to the list once, in commit 1; the NX whole-output pins move once, in commit 5; no later commit moves them again
+1: applies, sections 1.6 and 5: the hooks-composition fork-cap count, the R-KM loop and the budget describe move to the list once in commit 1; the NX1, NX2, NX3 and NX5 whole-output pins move once in commit 5; no later commit moves them again
 2: applies, section 1.3 (e): precommit-budget.json is on the Files line with its generator precommit-budget.mjs --measure; the rule-lists page does not move (no row attaches Spec 137); the system map does not list .husky
 3: applies, section 9: no M-n, LC-n, R-XX, INV-n or BOOT-1 token in any message; the budget rule and the host rule are named in words
-4: applies, section 0: every cite re-read at 764634666; task-524's verdict cites at backlog-lane.mjs:191 and :192 map through the move and plan-prep refresh re-points them; no running lane changes a listed file
+4: applies, section 0: every cite re-read at d19574847; task-524's backlog-lane cites map through the move; its .husky/pre-commit:56 cite moves files and is re-ruled by a separate grounder after commit 1 folds; no running lane changes a listed file
 5: not applicable, no page-table key is added or removed and no response fixture, page golden or landing sample is touched
 6: not applicable, the one new file .husky/pre-commit-checks.sh is under no chk3 component glob (policy-config.json chk3_component_globs)
-7: applies, section 1.6: hook-partial-staging :89-92, spec133 :259-264, rule-lists-table :249-256 and hooks-composition re-pointed; section 5: NX1, NX3 and NX5 re-pinned; phase3-code-link stays green (section 8)
-8: applies, sections 1.4, 3, 4 and 5: the station reads the index and HEAD at start and end; planBoundAt reads the card on disk and the grounder file at HEAD; T3 reads HEAD blobs and pass files at call time; T5 reads lock paths at call time
+7: applies, sections 1.6, 2 and 5: hook-partial-staging, spec133, rule-lists-table, the hooks-composition budget describe, the D16/T9 stub case and NX2 are re-pointed; sql-witness-gate:870 and phase3-code-link stay green (section 8)
+8: applies, sections 1.4, 3, 4 and 5: the station reads the index and HEAD at start and end; planBoundAt reads the card on disk and the grounder file at HEAD; T3 reads covered HEAD blobs and pass files at call time; T5 reads lock paths at call time
 9: not applicable, no golden member and no capture writer is touched; the job refusal runs before any capture
 10: applies, section A: the Files line is written once in the Description; this plan refers to it
-11: applies, section 1.4: each precommit pass or fail file is keyed by the staged id; a re-run on the same id writes it again, and a new index is a new id; no loop record is written
+11: applies, section 1.4: each id holds one answer, the old pass and fail files removed under the lock before the run; a new index is a new id; no loop record is written
 12: not applicable, the change has no user interface: hooks, tools, a hook guard and a status view only
 13: not applicable, no placeholder copy is shown to a user; refusal and status lines only, each naming its source
-14: applies, section 8: the card's carried items (the explained-diffs sentence, the disk check, the count check) are named as not built here
+14: applies, sections 8 and 12: the card's carried items (the explained-diffs sentence, the disk check, the count check) are named as not built here
 
 ## 10. Risks
 
-- The budget re-measure (B0) may exceed 33.2 s. Then commit 1 stops and the numbers go to the operator.
-- A pre-capture related run or steps suite test that compares the engine with the committed capture would fail every pre-capture run, and the pass could not be had (UNVERIFIED: none is known). The FAIL names the test, the route is a grounder, and the tolerance is not widened by this card.
-- A syntax error in the shared list blocks every commit, the fix included. PC1-PC3 and the hook's own run guard it. Revert commit 1 to restore.
-- The N1 guard imports the board copy of the close check. A broken board blocks notes only, with a named line.
-- T4 adds a few seconds to each launch (UNVERIFIED). A broken brief.mjs now stops a launch before the take instead of after it.
+- **B0 or the 1.3 (e) re-measure** may give registry_s above 33.2 or docs_only_s above 25.3. Then commit 1 stops and the numbers go to the operator.
+- **A capture-dependent test.** A pre-capture related-run or steps-suite test that compares the engine with the committed capture would fail every pre-capture run (UNVERIFIED: none is known). The FAIL names the test, the route is a grounder, and the tolerance is not widened.
+- **A broken list.** A syntax error in the shared list blocks every commit, including the fix. PC1-PC3 guard against it; reverting commit 1 restores the hook.
+- **The board copy.** The N1 guard imports the board copy of the close check. A broken board blocks notes only, with a named line.
+- **T4 cost.** T4 adds a few seconds to each launch (UNVERIFIED).
 
 ## 11. What each measure would have caught in the 2026-12-09/10 evidence, before the capture
 
-- **Attempt 4** (commit-D4.out: refused by the steps suite, increment6-owner-input.logic.test.ts:313, on E5, COV-1, H-A0097-1 and H-A0097-2; NEXT.md:52-54):
-  - T1 yes. The run-3 index (patch 2084ec47) stages scripts/lib/compute, so the station's list runs the whole steps suite. The failing test compares the engine with the key, not with the capture, so it fails the same way before run 3. c1 would refuse run 3 until the fix.
-  - This saves the after-capture refusal round, not run 3 itself: run 3 was owed for other reasons.
-  - T4, T6, T3 and T5: no.
-- **Attempt 5's message** (three register ids; GROUNDER-D191-attempt4.txt:6, :72-74):
-  - T1 only if the lane passes its draft with --msg and the ids were already in the draft. c1 does not require --msg, so this is not forced. When the ids entered msg-build.txt is UNVERIFIED (file time 11:42 on 12-10, after the fix).
-  - The others: no.
-- **Run 3's rehearsal that collected 0 tests** (run3/teststack/hooks-check.out:137: private index, the capture tree as work tree; the hooks-path guard src/tests/hooks-path-guard.global.ts:20-31 could not find the real config):
-  - T1 removes this cause for the pre-capture proof, because the station runs in the lane's real worktree.
-  - The after-capture hooks-check.zsh of the job form is not changed (gate --ci refusal struck), so that fault stays there. It reported a failed run, not a vacuous pass.
-  - The others: no.
-- **Outside those three:**
-  - T4 stops the half-made launch (E1: tasks 507, 97, 191).
-  - T6 stops a note voiding a grounded plan (A5, A6, E2).
-  - T3 stops a migration reviewed before its rehearsal (A1, task-97).
-  - T5 gives status lines from one tool read.
-  - None of these runs before a capture.
+**The three refusals the card's Why cites:**
+- D: the gate literal scan, 13 FAIL:L:string lines (commit-D.out). T1: yes, on the first station run.
+- D2: the loop arm's stale_green refusal on renovation.js (commit-D2.out). T1: yes, if the round record is written before the capture.
+- D3: the related run, 9 failures (commit-D3.out). T1: yes.
 
-## 12. NOT IN SCOPE UNTIL A GROUNDER RULES IT
+**Attempt 4.** commit-D4.out was refused by the steps suite at increment6-owner-input.logic.test.ts:313 on E5, COV-1, H-A0097-1 and H-A0097-2.
+- T1: yes. The run-3 index stages scripts/lib/compute, so the list runs the whole steps suite, and the test compares the engine with the key, not with the capture.
+- c1 would refuse run 3 until the fix. This saves the after-capture refusal round, not run 3 itself.
 
-These are facts only. Nothing here is built.
+**Attempt 5's message**, which carried three register ids (GROUNDER-D191-attempt4.txt:6, :72-74).
+- T1: only if the lane passes its draft with --msg. c1 does not require --msg.
+- The seat's reading is that msg-build.txt held the ids around 11:41, before the fix.
 
-**(a) The disk check inside the capture job:**
-- What happened: run 2 stopped at 20:25:43 local when the Mac disk filled. OrbStack logged "No space left on device" (vmgr.1.log :559) and the VM stopped. c2 then had rc=1, and the restore could not connect (REPORT.md, RUN 2 HOLD (1)).
-- Measured: 2.6 GiB of job files and 1.1 GiB of table bloat. About 9.3 GiB is WAL, VM image growth or other host use and cannot be split.
-- Before run 3, the floors were checked only before and after the capture, never during it.
-- Built in run 3 (job-local blocks, not the repo):
-  - DISK_NEED 18 GiB;
-  - DISK_STOP 6 GiB, checked every 60 s in c2's poll loop, which stops the capture and restores by itself;
-  - DISK_VAC 6 GiB before each VACUUM FULL;
-  - a pre-capture VACUUM FULL;
-  - `print -r --` on the way-out lines.
-- The seat's read: IDEMPOTENCY-LENS-RUN3.md, B2 and the verdict at :120, "SAFE TO START as built". It can false-fire on any dip below 6 GiB. It can fail to fire if more than 6 GiB is lost in 60 s or outside the poll loop. LOW B-3: a guard stop leaves the disk short. No CRITICAL or HIGH finding.
-- Run 3 passed: teststack/PASS.txt "PASS MB121-RECAP3 2026-12-10 11:24:54".
-- What a grounder must rule:
-  - Is it a job-form item (task-533 form, ported into every job), or is it per job?
-  - Are 18 and 6 GiB the form's numbers, or measured per job?
-  - Does it need a repo change? None is visible; it is LOCAL only.
-  - RR-1058 (free disk by removing worktrees) is related.
+**Run 3's rehearsal that collected 0 tests** (run3/teststack/hooks-check.out:137).
+- T1 removes this cause for the pre-capture proof, because the station runs in the lane's real worktree (hooks-path-guard.global.ts:20-31).
+- The after-capture hooks-check.zsh is not changed.
 
-**(b) A check that an explained-diffs count sentence agrees with the measured chain (the card's 2026-12-10 note):**
-- The wrong sentence: the stdout_lines[] entry in docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json (commit ae587ec1e). It says ten migrations moved 315 to 324. The measured chain is 315, then 314 after the MB42 undo, then 324 after task-531 applied ten: a net nine.
-- The gate reads only the key and the length of why: gates/captures.mjs:356-367, explainedDecision, "entry's why is N chars (< MIN_WHY_LEN)". No tool compares the prose with any number.
-- The numbers exist in job records: PREFLIGHT q6 "324|343_...", expect.zsh MIGS_TOTAL=324 checked by c1, MB42-RECAP cap.out:8 and UNDO.txt:2-3, mcphone531 O1-apply.out.
-- What a grounder must rule:
-  - Can such a check be anything but parsing prose? RR-0678: "We have tried parsing and it didn't work", which rejected parsing review inputs.
-  - Would a structured field (counts with source cites) be a new field (124a appendix:988, "no change adds a tool, field or rule its card or ruling did not name")?
-  - Would it belong to the capture job (LOCAL) or to gate G (repo)?
-- The sentence fix itself stays owed at the next touch of that file.
+T4, T6, T3 and T5 catch none of these. Their targets are:
+- T4: the half-made launch (E1);
+- T6: the voided plan (A5, A6, E2);
+- T3: a migration reviewed before its rehearsal (A1);
+- T5: status from one tool read.
+
+## 12. Not built on this card (grounder rulings)
+
+**(a) The disk check inside the capture job: not built, not in this card.**
+- It is job-local, with no repo file.
+- RR-1060's Reading says it joins only after a grounder rules it.
+- Its numbers (18 GiB need, 6 GiB stop) are one job's choices from run 3: derived, per job.
+- It stays in the orchestrator's own job-form maintenance. No card and no operator word is needed unless he asks for it standing.
+- Facts kept for later:
+  - run 2 stopped when the disk filled (REPORT.md, RUN 2 HOLD (1));
+  - run 3 was built with the guard, ruled SAFE TO START (IDEMPOTENCY-LENS-RUN3.md:120), and passed (teststack/PASS.txt, 2026-12-10 11:24:54).
+
+**(b) The explained-diffs count-sentence check: not built, not in this card.**
+- The gate reads only the key and the length of why (gates/captures.mjs:356-367), so a check on the sentence is a parse of prose.
+- RR-0678 ("We have tried parsing and it didn't work") concerned cutting review inputs. It is cited here as a caution, not as a ruling on this check.
+- A structured counts field would be a new field (124a appendix:992). It would need a Files path, and it is a card to be asked for (137:209, RR-0694).
+- The sentence fix stays owed to the next card that touches docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json.
 
 ## 13. Claims I could not verify
 
-- That re-measuring the unchanged hook today stays at or under 33.2 s (B0 measures it).
+- That the re-measures stay within 25.3 s and 33.2 s (B0 and 1.3 (e)).
+- That pre-capture step-validate --staged --fast exits non-zero on the stale witness in a real staged run (B1).
 - That no related or steps test fails before a capture only because the capture is not yet taken.
-- That brief.mjs reads --spec /dev/stdin from a pipe on this Mac (first build step of T4, with a fallback).
-- The run time of a passing station precommit run, and lock waits.
+- That brief.mjs reads --spec /dev/stdin from a pipe on this Mac.
+- That the Edit hook input lets the guard compute the resulting text of an Edit call. This is the lane's build question for the guard.
+- The seat's timing figures for commit-D3 to commit-D5. The lane re-reads them.
+- That NX2 sets no HOME. The lane checks it.
 - The size estimate in section 9.
-- The exact Spec-diff line check-spec-diff.mjs asks of commits that name 137_mcqueue without changing it. The lane reads its header before commit 1, as the task-528 commits did.
-- Whether attempt 5's three ids were in the draft before the capture.
-- That the 124a R-EC wording ("the live hook") is read as the hook together with its sourced list without a note. No text there is changed (cap).
-- The grounder's cite :986 for the note cap. At HEAD that line is a GIT_* test, and the size cap on the tooling lists is :1010-1011.
+- The pre-approved-decisions rule of 2026-11-08 that the task-531 and task-528 size entries cite.
+- That the R-EC wording ("the live hook") is read as the hook with its sourced list without a note.
 
 ## 14. Operator questions
 
-None now. The rulings answer every item:
-- RR-1060 gives the station mode, the guard edit and the rehearsal rule.
-- RR-0968 gives the size.
-- Spec 137:206 covers the spec text left to the card.
+None blocks the card.
 
-One conditional item goes to him only if it happens. If B0 measures the pre-commit budget above 33.2 s, the measured numbers are brought back and are not raised by the lane (the RR-1064 reading). My recommendation then is a separate small card for the re-pin, because a re-pin is a seed plus a migration (RR-0477).
+Conditional, only if it happens: if B0 or the 1.3 (e) re-measure gives registry_s above 33.2 or docs_only_s above 25.3, the measured numbers are brought back to him. The lane does not raise them. My recommendation then is a separate small card for the re-pin (seed plus migration, RR-0477).
+
+Optional:
+- Do you want to rule a third review part yourself if the measured range passes 160,000? Recommend no: the orchestrator decides and notifies, as for tasks 531 and 528.
+- Do you want a card for a structured counts field in explained-diffs.json? Recommend no: the wrong sentence is a one-off fix at the next touch.
 
 ## Definition of done (plan-level, beside the card's ten DoD lines)
 
 - Each of commits 1-5 has a red attempt saved (red-<n>.out) before its code, then the green commit through the real hooks, none bypassed.
-- precommit-budget.json is re-measured and #52 is green in commit 1.
-- The station suite passes on the last work commit before the review inputs (practice 4).
-- The output review runs over the whole range in two parts, three under RR-0968 if needed. A separate grounder validates the LOCAL proposals in the lane folder.
-- After the fold, L1-L3 are done and recorded by the orchestrator, with the rollback copies in place.
-- The card's carried items (explained-diffs sentence, disk check, count check) are named as not built.
+- The B1 output is saved in the lane folder before --pre-capture is written.
+- precommit-budget.json is re-measured, and #52 is green in commit 1.
+- The station suite passes on the last work commit before the review inputs are made (practice 4).
+- The output review runs over the whole range in two parts, or more under section 9.
+- A separate grounder validates the LOCAL proposals in the lane folder.
+- After the fold, L1-L3 are done and recorded with the rollback copies in place, and task-524's re-ruling is owed by the orchestrator.
+- The card's carried items are named as not built.
 - The close reply ends with one STATUS line.
+
+Plan review round 1: 30 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-538/GROUNDER-PLAN.md; triage docs/reports/reviews/task-538/TRIAGE-PLAN.md
+plan-error-paths#1 HIGH folded A killed run leaves
+plan-error-paths#3 MED folded A command is judged
+plan-error-paths#4 MED folded Every segment holdin
+integration#1 HIGH folded plan-prep refresh ca
+integration#2 MED folded NX2 in backlog-lane.
+integration#3 MED folded matched by prefix at
+reality-check#1 HIGH folded If this re-measure g
+reality-check#2 MED folded This is first build
+reality-check#3 MED folded The registry half is
+reality-check#4 MED folded the pre-take call is
+reality-check#5 MED folded A free-text pass wit
+reality-check#7 MED folded It refuses (exit 3)
+reality-check#8 MED folded Two parts need no ru
+regression#1 HIGH folded the migrations among
+regression#2 HIGH folded Any non-zero exit of
+regression#3 MED folded the pre-take run cov
+regression#4 MED folded A --spec that does n
+regression#5 MED folded hookStages keeps $SV
+regression#6 MED folded filtered by failure
+regression#7 MED folded Flags are read as ar
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
