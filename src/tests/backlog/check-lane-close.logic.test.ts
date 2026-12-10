@@ -2387,6 +2387,16 @@ describe('task-538 T3: a database rehearsal comes before the output review (migr
     const free = `REHEARSAL PASS MBX 2026-12-05\ntarget=127.0.0.1:55322/postgres\nhooks: 999_x.sql sha256=${MIG_SHA} rehearsed\n`;
     expect(diffWith(homeWith({ 'MBX-RECAP': free }), withMig).stderr).toMatch(REFUSAL);
   });
+  it('RD-M9 (round 1 out-code-review-p1#1): a covered migration still at HEAD whose blob cannot be read is refused by name, exit 1, no diff printed (fail closed, not dropped)', () => {
+    let dir = '';
+    scenario({ ...withMig, reviewDiff: true, afterStage: (x) => { dir = x; } });
+    const oid = run('git', ['rev-parse', 'HEAD:migrations/999_x.sql'], { cwd: dir }).stdout.trim();
+    fs.rmSync(path.join(dir, '.git/objects', oid.slice(0, 2), oid.slice(2))); // the tree still lists the file; only its blob read fails
+    const r = run('node', [path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'), '--review-diff', 'task-7'], { cwd: dir, env: { HOME: homeWith({ 'MBX-999': single(MIG_SHA) }) } });
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toMatch(/^check-lane-close: task-7: the range adds or changes migrations\/999_x\.sql, which HEAD still lists, but its HEAD blob cannot be read \(git cat-file exit \d+\): its sha256 is unknown, so the rehearsal cannot be proven \(fail closed\)/m);
+    expect(r.stdout).toBe('');
+  });
   it('migrationRehearsalErrors (pure): a matching entry on localhost:55322 passes; no entry, a wrong port or a wrong sha256 each gives one line', async () => {
     const m = (await import('../../../scripts/hooks/check-lane-close.mjs')) as unknown as { migrationRehearsalErrors?: (i: { migrations: { path: string; sha256: string }[]; passes: { name: string; text: string }[] }) => string[] };
     expect(typeof m.migrationRehearsalErrors).toBe('function');

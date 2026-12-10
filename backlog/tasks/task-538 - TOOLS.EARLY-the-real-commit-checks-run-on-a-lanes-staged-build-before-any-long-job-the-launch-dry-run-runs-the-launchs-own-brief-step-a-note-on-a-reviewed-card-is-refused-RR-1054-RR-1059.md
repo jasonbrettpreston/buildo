@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools538'
 created_date: '2026-12-10T02:08:00Z'
-updated_date: '2026-12-10T23:47:00Z'
+updated_date: '2026-12-10T23:52:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -698,4 +698,6 @@ regression#7 MED folded Flags are read as ar
 2026-12-10 lane mctools538 commit 1: the first green attempt was refused by the related run on PC3 only (lane folder green-1-refused.out: 1 failed, 247 passed), a test defect: the planted case replaced the first $SV_EXTRA of the list, which is in its header comment, so the step check line was unchanged; the case now replaces '--fast $SV_EXTRA' on the step check line itself. No code change; the budget evidence is unchanged (the test file is not in the hook hash).
 
 2026-12-10 output review round 1 (lane mctools538): after STATION PASS on e27d30cf1 (the last work commit; ~/Buildo-scratch/push-station/pass/e27d30cf1c5c0bf6c609629031da19f5e71cad7e.pass), the whole-range diff (check-lane-close.mjs --review-diff task-538: 144,801 characters, 17 paths) went through lens-input in two parts cut at file boundaries; the review tool ran once per part with lens-code-review.md, --context docs/reports/reviews/task-538/context-r4.md (written by backlog-brief for this round) and the five sections. 12 findings (HIGH 1, LOW 6, NIT 5) in docs/reports/lanes/2026-12-10/mctools538/FINDINGS.md; part 1 VERDICT FAIL, part 2 VERDICT PASS (one REJECT line in each part, not counted by the findings list). None triaged or folded: grounder owed (RR-0359).
+
+Round 1 fix (GROUNDER.md Sonnet-Out-G538, out-code-review-p1#1 MEDIUM): --review-diff fails closed with a named message when a covered migration that HEAD still lists cannot be read; a migration the range deleted (gone at HEAD) is skipped, nothing to rehearse. Test RD-M9 in check-lane-close.logic.test.ts (red then green).
 <!-- SECTION:NOTES:END -->
