@@ -30,6 +30,9 @@ const MAP: Record<string, [string, string]> = {
   'amber-ink': [MOCK['amber-ink'], 'mock:amber-ink (new name)'], 'amber-soft': [MOCK['amber-soft'], 'mock:amber-soft (new name)'], stage: [MOCK.stage, 'mock:stage (new name)'],
   // task-474 (dated 2026-11-29, MF-100; RR-0545, RR-0546; orchestrator decision D3): the landing's three colours the report mock lacks, at the approved Lot Intelligence
   // artifact's own values (~/Buildo-scratch/mcfrontend/landing-v11/src.html:64 --band, :67 --wm and --amber-hi); each has its phone twin.
+  // task-485 (dated 2026-12-10; MF-130, plan section 6 item 1; RR-0989): the three stops of the picture stage gradient of the approved mock (candidate 5 B5:88
+  // radial-gradient #fbf9f4 0%, #f2ede4 48%, #e6dfd2 100%), each with its phone twin.
+  'stage-hi': ['#fbf9f4', 'b5:.pic stop 0% (new name)'], 'stage-mid': ['#f2ede4', 'b5:.pic stop 48% (new name)'], 'stage-lo': ['#e6dfd2', 'b5:.pic stop 100% (new name)'],
   band: [LANDING.band, 'landing:band (new name; the band behind the figures and the footer, src.html:265, :331)'], wordmark: [LANDING.wm, 'landing:wm (new name; BLD of the wordmark, large text only, src.html:91-92)'], 'amber-hi': [LANDING['amber-hi'], 'landing:amber-hi (new name; the main button hover, src.html:100)'],
 };
 

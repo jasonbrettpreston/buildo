@@ -141,6 +141,15 @@
   --spacing-touch: 44px;
 }
 
+/* task-485 (MF-130, 2026-12-10; RR-0989): the three stops of the picture stage gradient of the approved mock (candidate 5, B5:88), read only through
+   var() in the picture box class (no utility of their own); twins in mobile/tailwind.config.js. They sit in :root, outside @theme, so the generated
+   Mantine theme (scripts/surfaces/emit-web-theme.mjs, src/lib/surfaces/web/theme.generated.json, not on this card's Files line) does not move. */
+:root {
+  --color-report-stage-hi: #fbf9f4; /* stage gradient stop 0% */
+  --color-report-stage-mid: #f2ede4; /* stage gradient stop 48% */
+  --color-report-stage-lo: #e6dfd2; /* stage gradient stop 100% */
+}
+
 /* MF-62 (Spec 126 11a.7 dated note 2026-11-11, FE-35; operator "Mf-62 - yes", D-2 a): the report loading state "What we checked".
    Each line fades in at the server delay --d (opacity only: the line stays in the accessibility tree); a link is revealed by visibility (not
    focusable while unseen). Base styles are visible; the hidden start comes only from fill-mode backwards, so reduce motion (WCAG 2.2 SC 2.2.2,

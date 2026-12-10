@@ -68,7 +68,7 @@
   "fingerprint": {
     "files": {
       "scripts/surfaces/_schema/media-contract.json": "92bca353fa37f91d",
-      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json": "a7ac00bc41e350a3",
+      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json": "13477b5b4b41ba9b",
       "scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.descriptor.json": "0812e140d5522bad"
     }
   }

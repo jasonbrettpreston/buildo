@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport485'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-10T22:02:00Z'
+updated_date: '2026-12-10T22:15:00Z'
 labels:
   - McFrontend
   - R03
@@ -985,4 +985,8 @@ Dated note 2026-12-09 (orchestrator; RR-1017, operator, verbatim: "yes they shou
 2026-12-10 lane mcreport485 session 4, departure rulings 1 and 2 red: media-contract.logic gains the picture place help built from picture_keys (every key with its words, list order, with a plant) and the delete confirm wording for both kinds; staged alone against the HEAD content and refused by the related run (docs/reports/red-evidence/MF-130/c4-r12-red.txt).
 
 2026-12-10 lane mcreport485 session 4, departure rulings 1 and 2 green: the picture place help lists all 18 picture place keys with their words, written from picture_keys (admin_media_upload.content.json); the delete confirm help reads 'This deletes the picture and its file. Deleting a concept also deletes its linked blueprints. It cannot be undone.' (admin_media_delete.content.json). The by-kind 'When deleted' list column stays. The admin goldens hold content keys, so none moves.
+
+2026-12-10 lane mcreport485 session 4, web drawing red (plan section 6; departure ruling 6 web half): report-page.ui gains the six on the web (box 204/r18 on the stage stops, 320/r16 from 768 px, the phone frame below 768 px and the desktop frame from 768 px with a desktop-only and a phone-only case and a plant, the caption chip, expiry, a failed load, the title row with the 28 px badge, the 3-column glance with 56/104 px tiles, the 72 x 52 box tiles, the 375 px case), the MF-38 figure test re-pointed to the option-id key, the root pins (688 px from 768 px; 1120 px with a minmax(0,1fr) column from 1100 px); report-colours gains the three stage stops; staged alone against the HEAD code and refused by the related run (docs/reports/red-evidence/MF-130/c4-web-red.txt).
+
+2026-12-10 lane mcreport485 session 4, web drawing green (plan section 6; departure ruling 6 web half): ReportPage draws the title row above the picture (28 px badge from a number part, label visually hidden, heart at the right), the B5 picture box (204/r18 on the stage gradient, 320/r16 from 768 px) with the phone-framed picture below 768 px and the desktop-framed one from 768 px (a desktop-only option shows nothing below 768 px), the caption chip bottom right, the expiry compare, a 3-column glance with 56/104 px tiles and 72 x 52 box tiles; the root widens to 688 px from 768 px and 1120 px (minmax(0,1fr) beside 320 px) from 1100 px; images keyed by option id. ReportPageToggles gains PictureImg (a failed load removes the figure and caption); ReportView's Picture loses its fill form. The three stage stops are new tokens in a :root block of globals.css (outside @theme, so the generated Mantine theme, off the Files line, does not move) with phone twins. REPORT_RENDERER_PIN re-measured. The admin goldens' content fingerprints, missed in the rulings 1-2 commit, are rewritten here.
 <!-- SECTION:NOTES:END -->

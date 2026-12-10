@@ -59,9 +59,14 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
   // task-521 (dated 2026-12-08; MF-126, plan section 3 "re-measured, with a dated comment"; the card adds hand-built elements): the This lot box (the aside, its
   // list and This lot section, the rows, the All lot details link and its chevron svg), the one SummaryItem markup and the inner report column; re-measured in
   // the C1 pre-commit related run: C-2b 103 -> 112, C-8 214 -> 234; prior pin { C-2b 103, C-8 214 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 112, 'C-8': 234 },
+  // task-485 (dated 2026-12-10; MF-130, plan section 4 "REPORT_RENDERER_PIN re-measured per file, with a dated comment"; RR-0989, the card adds hand-built
+  // elements): ReportPage.tsx draws the title row above the picture (its row, the badge, the title column), the B5 picture box and the glance and box tiles
+  // (a tile and a text column per item), and drops the shade and the over-picture title block; ReportPageToggles.tsx gains PictureImg (a figure, its img
+  // and figcaption). Re-measured in the web drawing pre-commit related run: ReportPage C-2b 112 -> 111, C-8 234 -> 239; ReportPageToggles C-2b 0 -> 1,
+  // C-8 1 -> 4; ReportView unchanged; prior pins { ReportPage C-2b 112, C-8 234 }, { ReportPageToggles C-2b 0, C-8 1 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 111, 'C-8': 239 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
-  'src/components/report/ReportPageToggles.tsx': { 'C-2b': 0, 'C-8': 1 },
+  'src/components/report/ReportPageToggles.tsx': { 'C-2b': 1, 'C-8': 4 },
 };
 const roots: string[] = [];
 afterAll(() => { for (const r of roots) fs.rmSync(r, { recursive: true, force: true }); });

@@ -287,7 +287,7 @@
   "fingerprint": {
     "files": {
       "scripts/surfaces/_schema/media-contract.json": "92bca353fa37f91d",
-      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json": "8cd975b2453a33af",
+      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json": "ac01c189c155850e",
       "scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.descriptor.json": "3feb2b33c37b5e3f"
     }
   }
