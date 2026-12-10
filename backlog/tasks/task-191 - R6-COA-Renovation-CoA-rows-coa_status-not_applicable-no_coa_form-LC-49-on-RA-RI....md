@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcengine191'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T19:51:00Z'
+updated_date: '2026-12-09T19:54:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -594,4 +594,6 @@ Dated note 2026-12-09 (orchestrator; RR-1025, operator, verbatim: "1. done 2, a 
 2026-12-09 taken on the board at lane launch (lane mcengine191, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine191, branch wf2/mcengine191), RR-0240
 
 2026-12-09 taken on the board at lane launch (lane mcengine191, worktree /Users/brettpreston_macmini/Buildo-wt-mcengine191, branch wf2/mcengine191), RR-0240
+
+2026-12-09 lane mcengine191, records commit (MF-134): prereg-MF-134-1.json (round 270) and docs/reports/panels/MF-134.json, CoA totals copied by script from prereg-MF-131-2.json (round 268). Order note: the MF records commit lands before the MB-121 prereg commit, because the loop gate joins the build commit to the prereg its parent adds (scripts/analysis/mcbylaws-loop/loop-gate-context.mjs findPreregFor, head-prereg; precedent task-97 b23849dd4 then 6dd806cd0); the plan's commit 0 and 0b swap places, nothing else changes. McProof key v7 verified at launch: sha256 8c39fad41accb311b6475abc2ab6f6b51bb308012ff7b98e75c40df50f876421.
 <!-- SECTION:NOTES:END -->
