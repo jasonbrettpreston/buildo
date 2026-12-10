@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools539'
 created_date: '2026-12-10T20:12:00Z'
-updated_date: '2026-12-10T21:06:00Z'
+updated_date: '2026-12-10T21:14:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -338,4 +338,6 @@ regression#3 MED folded stage only the new t
 2026-12-10 build: red 1 attempt, the new test src/tests/migration-344-precommit-budget.infra.test.ts staged alone with the task file (seed, migration and 124a untouched in the worktree).
 
 2026-12-10 build: red 1 refused (red-1.out: 7 failed, 1 passed, ENOENT on migration 344); commit 1 adds the seed re-pin, migration 344, the 124a note on line 517 and the regenerated registry doc and inventory.
+
+2026-12-10 build: commit 1 a6c1b482a landed through the real hooks (green-1.out: 8/8 related tests). Red 2 (red-2.out): step-validate --step=assert_schema --fast prints count=326 against the committed 325. Commit 2 regenerates the 29 step reports one at a time (--step --fast --write, no database); each moved exactly rows 1, 52 and 53 (numstat 3/3 each, 87/87 in all).
 <!-- SECTION:NOTES:END -->
