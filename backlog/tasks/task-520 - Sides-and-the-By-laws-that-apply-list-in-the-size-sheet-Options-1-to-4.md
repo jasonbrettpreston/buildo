@@ -4,7 +4,7 @@ title: Sides and the By-laws that apply list in the size sheet (Options 1 to 4)
 status: LATER
 assignee: []
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-10T20:55:00Z'
+updated_date: '2026-12-10T21:04:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -14,6 +14,12 @@ dependencies:
   - TASK-522
   - TASK-345
   - TASK-485
+references:
+  - docs/reports/reviews/task-520/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-520/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-520/seat-integration-1.md
+  - docs/reports/reviews/task-520/seat-reality-check-1.md
+  - docs/reports/reviews/task-520/seat-regression-1.md
 priority: high
 type: build
 ordinal: 1009
@@ -125,7 +131,7 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 Domain: Cross-Domain (CLAUDE.md Domain Rules). The scripts/surfaces/_schema files and scripts/analysis/report-schema.mjs this card edits are the front end's own generator inputs (fe.02), as in PLAN-519-v3; Engineering Standards 10.2 binds a frontend workflow, so no operator question.
 
 Sources of this plan
-- Round 1 reviewed PLAN-520-v1, the card's plan field at board head 764634666 (docs/reports/reviews/task-520/context-r1.md:73 holds the same text). Grounder Sonnet-Plan-G520 ruled 98 findings: 66 CONFIRMED (52 MED, 14 LOW), 31 REJECTED, 1 CONFLICT. This plan folds every CONFIRMED finding and the CONFLICT as RR-1068 answered it. No CRITICAL or HIGH was confirmed, so plan-prep post follows with no new round (Spec 08:365, RR-0385).
+- Round 1 reviewed PLAN-520-v1, the card's plan field at board head 764634666 (docs/reports/reviews/task-520/context-r1.md:73 holds the same text). Grounder Sonnet-Plan-G520 ruled 98 findings: 66 CONFIRMED (52 MED, 14 LOW), 31 REJECTED, 1 CONFLICT. This plan folds every CONFIRMED finding and the CONFLICT as RR-1068 answered it. No CRITICAL or HIGH was confirmed in the first lens round; the pass 2 seats confirmed one HIGH (regression#1), so a second lens round follows (Spec 08:365, RR-0385).
 - The mock is c5 (RR-1070). v1 cited draft v3; each cite is re-pointed to c5 by line: v3 :1811 is c5:1821 (Option 1 list) and v3 :1846 is c5:1856 (Option 2 list). v3 :1881 and :1916 are c5:1891 and :1926, the Option 3 and 4 lists, now task-132's. The four list lines are the same bytes in both editions; only the line number moved.
 - Pass 2: the three seats read v2, and the grounder ruled their 26 findings (24 CONFIRMED with 1 HIGH, 2 REJECTED) and changed five pass 1 lines (R-GATE, R-C2, R-RND and the two layout folds). v3 folds them all. The layout is now c5's at every width. The operator answered the four plan questions in RR-1075 and RR-1076 (section 14).
 - In the 24 paths this card shares with the running task-485, every cite is by content (a function, constant, role or test name), never by line, and the lane re-reads each after the task-485 fold (trap 4). Lines are cited only in files task-485 does not change.
@@ -241,7 +247,7 @@ One entry per test with file, case, fixture, red assertion on the old shape, gre
   - C2: the TG3 owners pin (PINNED_OWNERS) loses task-520; the TG4 PINNED map loses one entry on o1 and one on o2.
 (4) report-schema.logic.test.ts: the E-GAP count sentence and row count (C1 and C2); the face Sides rows assertion of the schema-page test changes in C1 from two rows reading task-520 to none.
 (5) report-page.ui.test.tsx (web) and reportPage.behaviour.test.tsx (phone, C2): the tap and the layout assertions of section 3 (the chip row and the row structure, the same at every width), including the 375 px assertion in report-page.ui.test.tsx; on the phone, REPORT_UI_CLOSED gains chip, selectChip sets and clears a category, closeDetail resets chip, and select_chip reaches the host; each red on the old shape.
-(6) report-favourite.logic.test.ts (C2): it counts aria-pressed="true" in the whole page and pins 1; the All chips add one per sheet, so it re-pins to the heart buttons only This re-pin is not a red-first test: the old whole-page count turns red only when the chips land and the heart-scoped count is green before and after; line 55 and the o2 pressed, o1 not pressed pair stay; the red-first test of the chips is the tap test of AC6.
+(6) report-favourite.logic.test.ts (C2): it counts aria-pressed="true" in the whole page and pins 1; the All chips add one per sheet, so it re-pins to the heart buttons only. This re-pin is not a red-first test: the old whole-page count turns red only when the chips land and the heart-scoped count is green before and after; line 55 and the o2 pressed, o1 not pressed pair stay; the red-first test of the chips is the tap test of AC6.
 (7) admin-report-preview-live.logic.test.ts (C2): the exact bound-rule list gains BYLAWS_RULE.
 (8) format.logic.test.ts and the new property test (C2): bylawValueText for each unit and word; the slope text gives back the stored ratio to two decimals for every whole rise and run up to 12.
 (9) web-landing.logic.test.ts (C1 and C2): Sides is filled on every option that carries the face; the list is on o1 and o2 only; no dash or empty text.
@@ -314,6 +320,76 @@ Spec 137:209 allows about 80,000 a part and two parts, so this card needs its on
 2. Overlay words c5 does not draw: answered by RR-1076. A lot in the ravine protection area reads In the area, a heritage designated lot reads Designated, and a lot with no zoning exception number has no exception row (the count follows).
 3. Order: answered by RR-1075 item 4: task-485, task-520, task-525, then task-132. task-132 depends on this card (section 1).
 4. Units: answered by RR-1075 item 1. The list shows both units for lengths, for now (for example 0.9 m reads 3.0 ft (0.90 m) each). He noted that the mock gives the user the choice of unit; that switch is not built here (section 11).
+
+Plan review round 1: 91 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-520/GROUNDER-PLAN.md; triage docs/reports/reviews/task-520/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 MED folded by the (status, valu
+plan-compliance-agents-s5-1to3#2 MED folded so this step is the
+plan-compliance-agents-s5-1to3#3 MED folded The lane walks the t
+plan-compliance-agents-s5-1to3#4 MED folded cites re-pointed at
+plan-compliance-agents-s5-1to3#6 MED folded The renderers draw t
+plan-compliance-agents-s5-1to3#7 MED folded each re-pinned in th
+plan-compliance-agents-s7-s11#1 MED folded the exact union is p
+plan-compliance-agents-s7-s11#3 MED folded One entry per test w
+plan-compliance-agents-s7-s11#4 MED folded Every lock is proven
+plan-compliance-agents-s7-s11#5 MED folded an owner file before
+plan-compliance-inc-1#3 MED folded Sides on a lot with
+plan-compliance-inc-1#4 MED folded The counts the walk
+plan-compliance-inc-1#5 MED folded the push of 2026-12-
+plan-compliance-inc-1#6 MED folded a new server text in
+plan-compliance-mobile-90#1 MED folded by existing part mem
+plan-compliance-mobile-90#2 MED folded they neither count n
+plan-compliance-mobile-98#2 MED folded task-518, task-522 a
+plan-compliance-mobile-98#6 MED folded It writes every targ
+plan-compliance-mobile-98#7 MED folded the dash is asserted
+plan-compliance-mobile-99-p1#1 MED folded found 29 rows on eac
+plan-compliance-mobile-99-p1#3 MED folded nothing is stored, n
+plan-compliance-mobile-99-p1#4 MED folded the lane does not in
+plan-compliance-mobile-99-p1#5 MED folded the TG3 owners pin m
+plan-compliance-mobile-99-p1#7 MED folded There is one class-s
+plan-compliance-mobile-99-p2#1 MED folded Spec 137 7.1 lists t
+plan-compliance-mobile-99-p2#2 MED folded so the target set ha
+plan-compliance-mobile-99-p2#4 MED folded The selection is dev
+plan-compliance-mobile-99-p2#5 MED folded the chips sit in one
+plan-compliance-mobile-99-p2#6 MED folded Each commit runs rep
+plan-compliance-ms-1#2 MED folded The Description's wo
+plan-compliance-ms-1#3 MED folded the pre-commit repor
+plan-compliance-ms-1#5 MED folded The clause key is re
+plan-compliance-ms-1#6 MED folded The five chip labels
+plan-compliance-ms-1#8 MED folded The protected-file s
+plan-compliance-plan-protocol#1 MED folded unit (scripts/seeds/
+plan-compliance-plan-protocol#2 MED folded C2 removes the o1 an
+plan-compliance-plan-protocol#3 MED folded folds 0362782ac, 9cb
+plan-compliance-plan-protocol#5 MED folded the bound value part
+plan-compliance-step-132#1 MED folded TG3 reads every tag
+plan-compliance-step-132#2 MED folded STOP unless all of t
+plan-compliance-step-132#3 MED folded The flagged rule len
+plan-compliance-surface-136#3 MED folded ONE register row FE-
+plan-compliance-surface-136#4 MED folded The heading is a con
+plan-compliance-surface-136#5 MED folded fe.39 Not yet availa
+plan-engineering-eng-all#2 MED folded including the 375 px
+plan-error-paths#1 MED folded each path has its ow
+plan-error-paths#3 MED folded a target in both vie
+plan-error-paths#4 MED folded every count is the l
+plan-error-paths#5 MED folded A lot with no result
+plan-error-paths#6 MED folded each value from its
+plan-ux#2 MED folded a tap selects one ch
+plan-ux#3 MED folded each row has its cla
+plan-ux#5 MED folded the list words are a
+integration#1 MED folded a fingerprint re-sta
+integration#2 MED folded an opts flag bylaws:
+integration#3 MED folded are found by grep at
+integration#4 MED folded A row whose clause i
+integration#6 MED folded front matter is outs
+reality-check#1 MED folded The code ships safe
+reality-check#2 MED folded neighboursOrUnavaila
+reality-check#3 MED folded A NULL heritage or r
+reality-check#4 MED folded the chips are one st
+regression#1 HIGH folded REPORT_UI gains sele
+regression#2 MED folded The key bylaws joins
+regression#3 MED folded the nine face keys b
+regression#4 MED folded tracked.ts and parce
+regression#5 MED folded the mismatch is acce
+regression#8 MED folded there is no 768 px m
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
