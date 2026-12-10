@@ -24,12 +24,21 @@ const PRE_PUSH_PATH = path.join(REPO_ROOT, '.husky/pre-push');
 const COMMIT_MSG_PATH = path.join(REPO_ROOT, '.husky/commit-msg');
 // task-424 (RR-0370 option C): the ONE list of the non-interactive pre-push checks, sourced by .husky/pre-push and the push station.
 const PRE_PUSH_CHECKS_PATH = path.join(REPO_ROOT, '.husky/pre-push-checks.sh');
+// task-538 (RR-1054, RR-1059, RR-1060): the ONE list of the pre-commit checks, sourced by .husky/pre-commit and by the push
+// station's precommit mode. Every pre-commit content pin below reads the list text; a check that moves back into the hook turns them red.
+const PRE_COMMIT_CHECKS_PATH = path.join(REPO_ROOT, '.husky/pre-commit-checks.sh');
 
 const PRE_COMMIT = fs.readFileSync(PRE_COMMIT_PATH, 'utf8');
 const PRE_PUSH = fs.readFileSync(PRE_PUSH_PATH, 'utf8');
 const COMMIT_MSG = fs.readFileSync(COMMIT_MSG_PATH, 'utf8');
 // A missing list fails the named cases instead of crashing the file (task-424 plan section 5).
 const PRE_PUSH_CHECKS = fs.existsSync(PRE_PUSH_CHECKS_PATH) ? fs.readFileSync(PRE_PUSH_CHECKS_PATH, 'utf8') : '';
+const PRE_COMMIT_CHECKS = fs.existsSync(PRE_COMMIT_CHECKS_PATH) ? fs.readFileSync(PRE_COMMIT_CHECKS_PATH, 'utf8') : '';
+// task-538: the budget API as this card shapes it (the list text beside the hook text; the stages it read), typed here once.
+const budgetApi = budget as unknown as {
+  budgetDecision: (i: { evidence: unknown; hookText: string; listText: string; budgets: Record<string, number | Error> }) => { pass: boolean; problems: string[] };
+  checkPrecommitBudget: (root: string) => { pass: boolean; problems: string[]; detail: string; stages: string[] };
+};
 
 /** Strips `#`-comment lines (and shebang) so a prose mention inside a comment
  * never trips a predicate meant to catch a real, executable invocation. */
@@ -70,17 +79,17 @@ const STAGE_1_TO_8_COMMANDS = [
 describe('hooks-composition (R-AG) — pre-commit', () => {
   it('contains all 8 stage-1-8 commands, unchanged', () => {
     for (const cmd of STAGE_1_TO_8_COMMANDS) {
-      expect(PRE_COMMIT, `pre-commit missing stage command: ${cmd}`).toContain(cmd);
+      expect(PRE_COMMIT_CHECKS, `pre-commit missing stage command: ${cmd}`).toContain(cmd);
     }
   });
 
   it('also runs typecheck and lint', () => {
-    expect(PRE_COMMIT).toMatch(/\bnpm run typecheck\b/);
-    expect(PRE_COMMIT).toMatch(/\bnpm run lint\b/);
+    expect(PRE_COMMIT_CHECKS).toMatch(/\bnpm run typecheck\b/);
+    expect(PRE_COMMIT_CHECKS).toMatch(/\bnpm run lint\b/);
   });
 
   it('GREEN — does NOT invoke the full suite (moved to pre-push)', () => {
-    expect(invokesFullSuite(PRE_COMMIT)).toBe(false);
+    expect(invokesFullSuite(PRE_COMMIT_CHECKS)).toBe(false);
   });
 
   it('GREEN — both hooks cap vitest with VITEST_MAX_FORKS (the variable vitest reads) and never the no-op VITEST_MAX_WORKERS; pre-commit passes only src/ + scripts/ source files, NUL-separated via `tr | xargs -0` (portable: BSD xargs has no -d)', () => {
@@ -95,29 +104,29 @@ describe('hooks-composition (R-AG) — pre-commit', () => {
     // 2026-10-11 R-BV: pre-push back to TWO forks (measured on the Windows PC).
     // 2026-10-15 R-CQ (Amends R-BV, Mac mini 24 GB / 12 cores): pre-push EIGHT, pre-commit FOUR
     // (both `related` and the J2 steps run), never above TEN (cores − 2) — measured, see .husky/pre-push.
-    const preCommitCaps = [...stripComments(PRE_COMMIT).matchAll(/\bVITEST_MIN_FORKS=(\d+) VITEST_MAX_FORKS=(\d+)\b/g)];
+    const preCommitCaps = [...stripComments(PRE_COMMIT_CHECKS).matchAll(/\bVITEST_MIN_FORKS=(\d+) VITEST_MAX_FORKS=(\d+)\b/g)];
     expect(preCommitCaps.length).toBe(2);
     for (const [, min, max] of preCommitCaps) {
       expect([min, max]).toEqual(['4', '4']);
     }
     // task-424: the pre-push suite line lives in the one check list .husky/pre-push-checks.sh (pin moved, same strength).
     expect(stripComments(PRE_PUSH_CHECKS)).toMatch(/\bVITEST_MIN_FORKS=8 VITEST_MAX_FORKS=8 npm run test\b/);
-    for (const hook of [PRE_COMMIT, PRE_PUSH, PRE_PUSH_CHECKS]) {
+    for (const hook of [PRE_COMMIT, PRE_COMMIT_CHECKS, PRE_PUSH, PRE_PUSH_CHECKS]) {
       expect(stripComments(hook)).not.toMatch(/\bVITEST_MAX_FORKS=(1[1-9]|[2-9]\d|\d{3,})\b/); // R-CQ: never above 10
     }
-    for (const hook of [PRE_COMMIT, PRE_PUSH, PRE_PUSH_CHECKS]) {
+    for (const hook of [PRE_COMMIT, PRE_COMMIT_CHECKS, PRE_PUSH, PRE_PUSH_CHECKS]) {
       expect(stripComments(hook)).not.toMatch(/VITEST_MAX_WORKERS/);
     }
-    expect(stripComments(PRE_COMMIT)).toMatch(/grep -E '\^\(src\|scripts\)\/\.\*\\\.\(ts\|tsx\|js\|mjs\)\$'/);
+    expect(stripComments(PRE_COMMIT_CHECKS)).toMatch(/grep -E '\^\(src\|scripts\)\/\.\*\\\.\(ts\|tsx\|js\|mjs\)\$'/);
     // WF3 B1 (2026-10-15, Mac mini): BSD/macOS xargs rejects -d (`xargs: invalid option -- d`), so the
     // related run is NUL-separated — `tr '\n' '\0' | xargs -0` keeps paths with spaces intact on GNU and BSD.
-    expect(stripComments(PRE_COMMIT)).toMatch(/tr '\\n' '\\0' \| VITEST_MIN_FORKS=\d+ VITEST_MAX_FORKS=\d+ xargs -0 npx vitest related --run/);
-    expect(stripComments(PRE_COMMIT)).not.toMatch(/xargs -d/);
-    expect(stripComments(PRE_COMMIT)).not.toMatch(/vitest related \$[A-Z_]+/); // no unquoted word-split expansion
+    expect(stripComments(PRE_COMMIT_CHECKS)).toMatch(/tr '\\n' '\\0' \| VITEST_MIN_FORKS=\d+ VITEST_MAX_FORKS=\d+ xargs -0 npx vitest related --run/);
+    expect(stripComments(PRE_COMMIT_CHECKS)).not.toMatch(/xargs -d/);
+    expect(stripComments(PRE_COMMIT_CHECKS)).not.toMatch(/vitest related \$[A-Z_]+/); // no unquoted word-split expansion
   });
 
   it('GREEN — invokes `vitest related`, scoped to staged files', () => {
-    expect(invokesVitestRelated(PRE_COMMIT)).toBe(true);
+    expect(invokesVitestRelated(PRE_COMMIT_CHECKS)).toBe(true);
   });
 
   it('GREEN — a comment merely mentioning the full suite in prose does not trip invokesFullSuite (comment-blind, mirrors template-freeze\'s comment-blind phase-order extractor)', () => {
@@ -126,17 +135,17 @@ describe('hooks-composition (R-AG) — pre-commit', () => {
   });
 
   it('RED — a tampered pre-commit that reintroduces `npm run test` is caught by invokesFullSuite', () => {
-    const tampered = `${PRE_COMMIT.trimEnd()} && npm run test\n`;
+    const tampered = `${PRE_COMMIT_CHECKS.trimEnd()} && npm run test\n`;
     expect(invokesFullSuite(tampered)).toBe(true);
   });
 
   it('RED — a tampered pre-commit that reintroduces a bare `vitest run` is caught by invokesFullSuite', () => {
-    const tampered = PRE_COMMIT.replace(/VITEST_MAX_FORKS=\d+ xargs -0 npx vitest related --run/, 'npx vitest run');
+    const tampered = PRE_COMMIT_CHECKS.replace(/VITEST_MAX_FORKS=\d+ xargs -0 npx vitest related --run/, 'npx vitest run');
     expect(invokesFullSuite(tampered)).toBe(true);
   });
 
   it('RED — a tampered pre-commit with `vitest related` stripped out entirely is caught by invokesVitestRelated', () => {
-    const tampered = PRE_COMMIT.replace(/VITEST_MAX_FORKS=\d+ xargs -0 npx vitest related --run/, 'true');
+    const tampered = PRE_COMMIT_CHECKS.replace(/VITEST_MAX_FORKS=\d+ xargs -0 npx vitest related --run/, 'true');
     expect(invokesVitestRelated(tampered)).toBe(false);
   });
 });
@@ -212,15 +221,15 @@ describe('hooks-composition (R-AG gate J) — pre-commit generated-doc + system-
   // are the pre-existing generated-doc drift checks gate J now sits beside.
   // -------------------------------------------------------------------------
   it('GREEN — runs schema-to-vocab --check, the system-map test, and generated-docs.mjs', () => {
-    const code = stripComments(PRE_COMMIT);
+    const code = stripComments(PRE_COMMIT_CHECKS);
     expect(code).toMatch(/schema-to-vocab\.mjs --check docs\/reports\/generated\/122-vocabulary\.md/);
     expect(code).toMatch(/system-map\.infra\.test\.ts/);
     expect(code).toMatch(/gates\/generated-docs\.mjs/);
   });
 
   it('GREEN — the system-map test invocation is SCOPED (--run after the path), never a bare `vitest run` (would trip invokesFullSuite)', () => {
-    expect(invokesFullSuite(PRE_COMMIT)).toBe(false);
-    expect(stripComments(PRE_COMMIT)).toMatch(/vitest src\/tests\/system-map\.infra\.test\.ts --run/);
+    expect(invokesFullSuite(PRE_COMMIT_CHECKS)).toBe(false);
+    expect(stripComments(PRE_COMMIT_CHECKS)).toMatch(/vitest src\/tests\/system-map\.infra\.test\.ts --run/);
   });
 
   // -------------------------------------------------------------------------
@@ -231,13 +240,13 @@ describe('hooks-composition (R-AG gate J) — pre-commit generated-doc + system-
   // text-reading lock a library change breaks).
   // -------------------------------------------------------------------------
   it('GREEN — a staged scripts/lib/step|compute path triggers the full src/tests/steps/ suite', () => {
-    const code = stripComments(PRE_COMMIT);
+    const code = stripComments(PRE_COMMIT_CHECKS);
     expect(code).toMatch(/STAGED_LIB=.*scripts\/lib\/\(step\|compute\)\//);
     expect(code).toMatch(/vitest src\/tests\/steps\/ --run/);
   });
 
   it('RED — a tampered pre-commit with the J2 lib-suite invocation stripped is caught', () => {
-    const tampered = PRE_COMMIT.replace(/VITEST_MIN_FORKS=4 VITEST_MAX_FORKS=4 npx vitest src\/tests\/steps\/ --run \|\| exit 1/, 'true');
+    const tampered = PRE_COMMIT_CHECKS.replace(/VITEST_MIN_FORKS=4 VITEST_MAX_FORKS=4 npx vitest src\/tests\/steps\/ --run \|\| exit 1/, 'true');
     expect(stripComments(tampered)).not.toMatch(/vitest src\/tests\/steps\/ --run/);
   });
 
@@ -245,7 +254,7 @@ describe('hooks-composition (R-AG gate J) — pre-commit generated-doc + system-
   // line — `fastInvariants()` is never reached by a spec-, census- or snapshot-only commit
   // (step-validate --staged returns early), so it cannot live there.
   it('GREEN — runs the generated Target Files drift check right after the template-freeze check (Amendment 1)', () => {
-    const code = stripComments(PRE_COMMIT);
+    const code = stripComments(PRE_COMMIT_CHECKS);
     const at = code.indexOf('node scripts/analysis/generate-target-files.mjs --check');
     expect(at).toBeGreaterThan(-1);
     expect(at).toBeGreaterThan(code.indexOf('generate-template-freeze.mjs --check'));
@@ -253,7 +262,7 @@ describe('hooks-composition (R-AG gate J) — pre-commit generated-doc + system-
   });
 
   it('RED — a tampered pre-commit with the Target Files drift check stripped is caught', () => {
-    const tampered = PRE_COMMIT.replace(/node scripts\/analysis\/generate-target-files\.mjs --check && \\\n\s*/, '');
+    const tampered = PRE_COMMIT_CHECKS.replace(/node scripts\/analysis\/generate-target-files\.mjs --check && \\\n\s*/, '');
     expect(stripComments(tampered)).not.toContain('generate-target-files.mjs --check');
   });
 
@@ -263,7 +272,7 @@ describe('hooks-composition (R-AG gate J) — pre-commit generated-doc + system-
   // same reason as the Target Files check (step-validate --staged returns early on
   // a commit that stages no step file, so a src/-only commit would never reach it).
   it('GREEN — runs the src/ SQL ledger drift + closed-set check right after the Target Files check (P1-C-src)', () => {
-    const code = stripComments(PRE_COMMIT);
+    const code = stripComments(PRE_COMMIT_CHECKS);
     const at = code.indexOf('node scripts/analysis/src-sql-ledger.mjs --check');
     expect(at).toBeGreaterThan(-1);
     expect(at).toBeGreaterThan(code.indexOf('generate-target-files.mjs --check'));
@@ -271,7 +280,7 @@ describe('hooks-composition (R-AG gate J) — pre-commit generated-doc + system-
   });
 
   it('RED — a tampered pre-commit with the src/ SQL ledger check stripped is caught', () => {
-    const tampered = PRE_COMMIT.replace(/node scripts\/analysis\/src-sql-ledger\.mjs --check && \\\n\s*/, '');
+    const tampered = PRE_COMMIT_CHECKS.replace(/node scripts\/analysis\/src-sql-ledger\.mjs --check && \\\n\s*/, '');
     expect(stripComments(tampered)).not.toContain('src-sql-ledger.mjs --check');
   });
 
@@ -279,7 +288,7 @@ describe('hooks-composition (R-AG gate J) — pre-commit generated-doc + system-
   // step are derived from the descriptor's execution.invocation; the drift check is its own pre-commit
   // line after the Target Files and src/ SQL ledger checks.
   it('GREEN — runs the generated chain_args drift check after the Target Files and src/ SQL ledger checks (R-AZ)', () => {
-    const code = stripComments(PRE_COMMIT);
+    const code = stripComments(PRE_COMMIT_CHECKS);
     const at = code.indexOf('node scripts/analysis/generate-chain-args.mjs --check');
     expect(at).toBeGreaterThan(-1);
     expect(at).toBeGreaterThan(code.indexOf('node scripts/analysis/generate-target-files.mjs --check'));
@@ -288,8 +297,8 @@ describe('hooks-composition (R-AG gate J) — pre-commit generated-doc + system-
   });
 
   it('RED — a tampered pre-commit with the chain_args drift check stripped is caught', () => {
-    const tampered = PRE_COMMIT.replace(/node scripts\/analysis\/generate-chain-args\.mjs --check && \\\n\s*/, '');
-    expect(tampered).not.toBe(PRE_COMMIT);
+    const tampered = PRE_COMMIT_CHECKS.replace(/node scripts\/analysis\/generate-chain-args\.mjs --check && \\\n\s*/, '');
+    expect(tampered).not.toBe(PRE_COMMIT_CHECKS);
     expect(stripComments(tampered)).not.toContain('generate-chain-args.mjs --check');
   });
 
@@ -297,7 +306,7 @@ describe('hooks-composition (R-AG gate J) — pre-commit generated-doc + system-
   // because authoring batches are data-only commits that `vitest related` never selects and step-validate
   // --staged returns early on. Positional lock: after the chain_args check, before step-validate.
   it('GREEN — runs the McBylaw generator --check after the chain_args check and before step-validate (M-32)', () => {
-    const code = stripComments(PRE_COMMIT);
+    const code = stripComments(PRE_COMMIT_CHECKS);
     const at = code.indexOf('node scripts/generate-bylaw-provisions.mjs --check');
     expect(at).toBeGreaterThan(-1);
     expect(at).toBeGreaterThan(code.indexOf('node scripts/analysis/generate-chain-args.mjs --check'));
@@ -306,8 +315,8 @@ describe('hooks-composition (R-AG gate J) — pre-commit generated-doc + system-
   });
 
   it('RED — a tampered pre-commit with the McBylaw --check stripped is caught', () => {
-    const tampered = PRE_COMMIT.replace(/node scripts\/generate-bylaw-provisions\.mjs --check && \\\n\s*/, '');
-    expect(tampered).not.toBe(PRE_COMMIT);
+    const tampered = PRE_COMMIT_CHECKS.replace(/node scripts\/generate-bylaw-provisions\.mjs --check && \\\n\s*/, '');
+    expect(tampered).not.toBe(PRE_COMMIT_CHECKS);
     expect(stripComments(tampered)).not.toContain('generate-bylaw-provisions.mjs --check');
   });
 
@@ -351,7 +360,7 @@ describe('hooks-composition (R-AG gate J) — pre-commit generated-doc + system-
     // spec-133 (R-IY): generate-bylaw-handbook --check, 18.
     // task-406 (V2.LIST): rule-lists page --check, 19.
     expect(CHAIN_ERA_GENERATOR_CHECKS).toHaveLength(19);
-    const code = stripComments(PRE_COMMIT);
+    const code = stripComments(PRE_COMMIT_CHECKS);
     const bylaw = code.indexOf('node scripts/generate-bylaw-provisions.mjs --check');
     const sv = code.indexOf('step-validate.mjs --staged --fast');
     for (const cmd of CHAIN_ERA_GENERATOR_CHECKS) {
@@ -363,15 +372,15 @@ describe('hooks-composition (R-AG gate J) — pre-commit generated-doc + system-
   });
 
   it('RED — a tampered pre-commit with one chain-era --check stripped is caught (R-DJ)', () => {
-    const tampered = PRE_COMMIT.replace(/node scripts\/analysis\/report-fields\.mjs --check && \\\n\s*/, '');
-    expect(tampered).not.toBe(PRE_COMMIT);
+    const tampered = PRE_COMMIT_CHECKS.replace(/node scripts\/analysis\/report-fields\.mjs --check && \\\n\s*/, '');
+    expect(tampered).not.toBe(PRE_COMMIT_CHECKS);
     const code = stripComments(tampered);
     expect(CHAIN_ERA_GENERATOR_CHECKS.filter((c) => !code.includes(c))).toEqual(['node scripts/analysis/report-fields.mjs --check']);
   });
 
   it('RED — a tampered pre-commit with the last_measured --check stripped is caught (R-GQ)', () => {
-    const tampered = PRE_COMMIT.replace(/node scripts\/analysis\/generate-last-measured\.mjs --check && \\\n\s*/, '');
-    expect(tampered).not.toBe(PRE_COMMIT);
+    const tampered = PRE_COMMIT_CHECKS.replace(/node scripts\/analysis\/generate-last-measured\.mjs --check && \\\n\s*/, '');
+    expect(tampered).not.toBe(PRE_COMMIT_CHECKS);
     const code = stripComments(tampered);
     expect(CHAIN_ERA_GENERATOR_CHECKS.filter((c) => !code.includes(c))).toEqual(['node scripts/analysis/generate-last-measured.mjs --check']);
   });
@@ -382,11 +391,11 @@ describe('hooks-composition (R-AG gate J) — pre-commit generated-doc + system-
   }
 
   it('GREEN — pre-commit is file-only: no DB URL, dotenv preload, psql, curl, test:db or cloud:pre (R-DJ)', () => {
-    expect(preCommitTouchesDbOrNetwork(PRE_COMMIT)).toBe(false);
+    expect(preCommitTouchesDbOrNetwork(PRE_COMMIT_CHECKS)).toBe(false);
   });
 
   it('RED — a tampered pre-commit that preloads the DB env is caught (R-DJ)', () => {
-    const tampered = PRE_COMMIT.replace('node scripts/generate-ingest-batch.js --check', 'node -r dotenv/config scripts/generate-ingest-batch.js --check');
+    const tampered = PRE_COMMIT_CHECKS.replace('node scripts/generate-ingest-batch.js --check', 'node -r dotenv/config scripts/generate-ingest-batch.js --check');
     expect(preCommitTouchesDbOrNetwork(tampered)).toBe(true);
   });
 });
@@ -394,9 +403,10 @@ describe('hooks-composition (R-AG gate J) — pre-commit generated-doc + system-
 // Spec 124 R-EC (McDonald's Airtight V3, operator y 2026-10-18): the R-DJ (2) budget is registered and
 // observed. Two pinned tooling variables; committed per-stage evidence keyed to the hook's sha256; checked
 // file-only by fast invariant #52. Timing never runs at commit, so machine load cannot flake it.
+// task-538: the stages are read from the one list .husky/pre-commit-checks.sh and the evidence is keyed to both files.
 describe('pre-commit budget (R-EC) — registered, observed, keyed to the hook text', () => {
   const evidence = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, budget.EVIDENCE_REL_PATH), 'utf8'));
-  const budgets = { docs_only_s: 25.3, registry_s: 33.2 }; // registry_s re-pinned 27.5 to 33.2 on 2026-11-20 (task-406; migration 334)
+  const budgets = { docs_only_s: 25.3, registry_s: 37.5 }; // registry_s re-pinned 27.5 to 33.2 on 2026-11-20 (task-406; migration 334), then 33.2 to 37.5 on 2026-12-10 (RR-1074; task-539; migration 344)
 
   it('GREEN — live: the committed evidence matches the live hook and is inside both pinned budgets', () => {
     const r = budget.checkPrecommitBudget(REPO_ROOT);
@@ -405,22 +415,22 @@ describe('pre-commit budget (R-EC) — registered, observed, keyed to the hook t
   });
 
   it('the evidence times every file-only hook stage, one command at a time, and none of the staged-dependent tail', () => {
-    const stages = budget.hookStages(PRE_COMMIT);
+    const stages = budget.hookStages(PRE_COMMIT_CHECKS);
     expect(evidence.stages.map((x: { command: string }) => x.command)).toEqual(stages);
     expect(stages.some((c: string) => /lint-staged|vitest related/.test(c))).toBe(false);
-    expect(stages).toContain('node scripts/analysis/step-validate.mjs --staged --fast');
+    expect(stages).toContain('node scripts/analysis/step-validate.mjs --staged --fast $SV_EXTRA'); // task-538: the list line carries the caller's SV_EXTRA
   });
 
   it('RED — a hook edited after the measurement (hook_sha256 mismatch) owes a re-measure', () => {
-    const tampered = PRE_COMMIT.replace('npm run lint', 'npm run lint -- --max-warnings 0');
-    expect(budget.budgetDecision({ evidence, hookText: tampered, budgets }).pass).toBe(false);
-    expect(budget.budgetDecision({ evidence, hookText: PRE_COMMIT, budgets }).pass).toBe(true);
+    const tampered = PRE_COMMIT_CHECKS.replace('npm run lint', 'npm run lint -- --max-warnings 0');
+    expect(budgetApi.budgetDecision({ evidence, hookText: PRE_COMMIT, listText: tampered, budgets }).pass).toBe(false);
+    expect(budgetApi.budgetDecision({ evidence, hookText: PRE_COMMIT, listText: PRE_COMMIT_CHECKS, budgets }).pass).toBe(true);
   });
 
   it('RED — missing evidence, an over-budget total, or an unpinned variable', () => {
-    expect(budget.budgetDecision({ evidence: null, hookText: PRE_COMMIT, budgets }).pass).toBe(false);
-    expect(budget.budgetDecision({ evidence: { ...evidence, docs_only_s: 26 }, hookText: PRE_COMMIT, budgets }).pass).toBe(false);
-    expect(budget.budgetDecision({ evidence, hookText: PRE_COMMIT, budgets: { ...budgets, registry_s: new Error('unpinned') } }).pass).toBe(false);
+    expect(budgetApi.budgetDecision({ evidence: null, hookText: PRE_COMMIT, listText: PRE_COMMIT_CHECKS, budgets }).pass).toBe(false);
+    expect(budgetApi.budgetDecision({ evidence: { ...evidence, docs_only_s: 26 }, hookText: PRE_COMMIT, listText: PRE_COMMIT_CHECKS, budgets }).pass).toBe(false);
+    expect(budgetApi.budgetDecision({ evidence, hookText: PRE_COMMIT, listText: PRE_COMMIT_CHECKS, budgets: { ...budgets, registry_s: new Error('unpinned') } }).pass).toBe(false);
   });
 
   it('the budget tool itself stays file-only at --check (no DB URL, dotenv preload, psql or curl)', () => {
@@ -475,15 +485,15 @@ describe('hooks-composition (MB-67) — the McBylaws gate lines', () => {
   const count = (text: string, needle: string) => stripComments(text).split(needle).length - 1;
 
   it('GREEN — pre-commit runs gate --staged exactly once, after check-partial-staging.sh and before step-validate', () => {
-    const code = stripComments(PRE_COMMIT);
-    expect(count(PRE_COMMIT, `${GATE} --staged`)).toBe(1);
+    const code = stripComments(PRE_COMMIT_CHECKS);
+    expect(count(PRE_COMMIT_CHECKS, `${GATE} --staged`)).toBe(1);
     expect(code.indexOf('check-partial-staging.sh')).toBeGreaterThanOrEqual(0);
     expect(code.indexOf(`${GATE} --staged`)).toBeGreaterThan(code.indexOf('check-partial-staging.sh'));
     expect(code.indexOf(`${GATE} --staged`)).toBeLessThan(code.indexOf('step-validate.mjs --staged --fast'));
   });
 
   it('RED — a tampered pre-commit with the gate line stripped is caught', () => {
-    const tampered = PRE_COMMIT.replace(/node scripts\/analysis\/mcbylaws\/gate\.mjs --staged && \\\n/, '');
+    const tampered = PRE_COMMIT_CHECKS.replace(/node scripts\/analysis\/mcbylaws\/gate\.mjs --staged && \\\n/, '');
     expect(count(tampered, `${GATE} --staged`)).toBe(0);
   });
 
@@ -512,7 +522,7 @@ describe('hooks-composition (MB-67) — the McBylaws gate lines', () => {
 
   it('no hook sets an environment switch, flag or skip word for the gate (R-KM: no exception path)', () => {
     // task-424: the one list is checked too, and so are the hook's GATE_MODE and SUITE_ARGS assignment lines.
-    for (const hook of [PRE_COMMIT, PRE_PUSH, PRE_PUSH_CHECKS, COMMIT_MSG]) {
+    for (const hook of [PRE_COMMIT, PRE_COMMIT_CHECKS, PRE_PUSH, PRE_PUSH_CHECKS, COMMIT_MSG]) {
       const gateLines = stripComments(hook).split('\n').filter((l) => l.includes(GATE) || /\b(GATE_MODE|SUITE_ARGS)=/.test(l));
       for (const l of gateLines) expect(l).not.toMatch(/SKIP|BYPASS|MCBYLAWS_|HUSKY=|--no-|\|\| true/);
     }
@@ -617,5 +627,68 @@ describe('task-424 — one list of pre-push checks', () => {
     const s5 = fs.readFileSync(path.join(REPO_ROOT, 'docs/specs/03-mobile/98_mobile_testing_protocol.md'), 'utf8').split('## 5. ')[1]!.split('## 6. ')[0]!;
     expect(s5).not.toContain('npm run lint');
     expect(s5.split('> Dated note 2026-11-24 (task-463, RR-0462').length - 1).toBe(1);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// task-538 T1 (RR-1054, RR-1059, RR-1060; plan PLAN-538-v2 section 1): the pre-commit checks live in ONE list,
+// .husky/pre-commit-checks.sh, which .husky/pre-commit sources after setting SV_EXTRA empty and the push station's
+// precommit mode sources with SV_EXTRA=--pre-capture. The hook sets the value itself, so nothing in a commit's
+// environment can reach the pre-capture tolerance.
+// ---------------------------------------------------------------------------
+describe('task-538, one pre-commit list', () => {
+  const HOOK_EXEC = ['SV_EXTRA=', '. ./.husky/pre-commit-checks.sh'];
+  const SV_LINE = 'node scripts/analysis/step-validate.mjs --staged --fast $SV_EXTRA &&';
+  /** PURE: the non-blank executable lines of a shell text (comments and shebang stripped, each trimmed). */
+  const execLines = (text: string) => stripComments(text).split('\n').map((l) => l.trim()).filter((l) => l !== '');
+  /** PURE: the hook form holds (its executable lines are exactly the empty SV_EXTRA and the source line). */
+  const hookFormOk = (hook: string) => JSON.stringify(execLines(hook)) === JSON.stringify(HOOK_EXEC);
+  /** PURE: the list form holds (the step check carries $SV_EXTRA once; no assignment of SV_EXTRA; no --pre-capture). */
+  const listFormOk = (list: string) => {
+    const code = stripComments(list);
+    return code.split(SV_LINE).length - 1 === 1 && !/\bSV_EXTRA=/.test(code) && !code.includes('--pre-capture');
+  };
+
+  it('PC1: .husky/pre-commit runs no check itself: its executable lines are exactly SV_EXTRA= and the source line', () => {
+    expect(execLines(PRE_COMMIT)).toEqual(HOOK_EXEC);
+    expect(hookFormOk(PRE_COMMIT)).toBe(true);
+  });
+
+  it('PC2: the list holds the step check with $SV_EXTRA once, never assigns SV_EXTRA and never names --pre-capture; it is sourced, mode 100644', () => {
+    expect(PRE_COMMIT_CHECKS).not.toBe('');
+    expect(listFormOk(PRE_COMMIT_CHECKS)).toBe(true);
+    const r = spawnSync('git', ['ls-files', '-s', '--', '.husky/pre-commit-checks.sh'], { cwd: REPO_ROOT, encoding: 'utf8' });
+    expect(r.stdout.split(/\s+/)[0]).toBe('100644');
+  });
+
+  it('PC3 (planted): a list with the step check removed, a list that sets the flag, and a hook that sets SV_EXTRA=--pre-capture are caught', () => {
+    const noStep = PRE_COMMIT_CHECKS.split('\n').filter((l) => !l.includes('step-validate.mjs')).join('\n');
+    expect(listFormOk(noStep)).toBe(false);
+    expect(listFormOk(PRE_COMMIT_CHECKS.replace('--fast $SV_EXTRA', '--fast --pre-capture'))).toBe(false); // the step check line itself (a header comment names $SV_EXTRA first)
+    expect(listFormOk(`SV_EXTRA=--pre-capture\n${PRE_COMMIT_CHECKS}`)).toBe(false);
+    expect(hookFormOk(PRE_COMMIT.replace(/^SV_EXTRA=$/m, 'SV_EXTRA=--pre-capture'))).toBe(false);
+    expect(hookFormOk(`${PRE_COMMIT.trimEnd()}\nnpm run lint\n`)).toBe(false);
+  });
+
+  it('PB1: the budget stages are the list stages, and a one-byte change to either file turns the budget RED', () => {
+    const live = budgetApi.checkPrecommitBudget(REPO_ROOT);
+    expect(live.stages).toEqual(budget.hookStages(PRE_COMMIT_CHECKS));
+    expect(live.stages).toContain('node scripts/analysis/step-validate.mjs --staged --fast $SV_EXTRA');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'task538-pb1-'));
+    try {
+      fs.mkdirSync(path.join(dir, '.husky'), { recursive: true });
+      fs.mkdirSync(path.dirname(path.join(dir, budget.EVIDENCE_REL_PATH)), { recursive: true });
+      fs.copyFileSync(path.join(REPO_ROOT, budget.EVIDENCE_REL_PATH), path.join(dir, budget.EVIDENCE_REL_PATH));
+      const put = (hook: string, list: string) => {
+        fs.writeFileSync(path.join(dir, '.husky/pre-commit'), hook);
+        fs.writeFileSync(path.join(dir, '.husky/pre-commit-checks.sh'), list);
+        return budgetApi.checkPrecommitBudget(dir).pass;
+      };
+      expect(put(PRE_COMMIT, PRE_COMMIT_CHECKS)).toBe(live.pass);
+      expect(put(`${PRE_COMMIT} `, PRE_COMMIT_CHECKS)).toBe(false);
+      expect(put(PRE_COMMIT, `${PRE_COMMIT_CHECKS} `)).toBe(false);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

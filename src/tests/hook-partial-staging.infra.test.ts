@@ -17,7 +17,9 @@ import { spawnSync } from 'node:child_process';
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const SCRIPT = path.join(REPO_ROOT, 'scripts/hooks/check-partial-staging.sh');
-const PRE_COMMIT = fs.readFileSync(path.join(REPO_ROOT, '.husky/pre-commit'), 'utf8');
+// task-538: the pre-commit checks live in the one list .husky/pre-commit-checks.sh, which .husky/pre-commit sources.
+const PRE_COMMIT_LIST_PATH = path.join(REPO_ROOT, '.husky/pre-commit-checks.sh');
+const PRE_COMMIT_CHECKS = fs.existsSync(PRE_COMMIT_LIST_PATH) ? fs.readFileSync(PRE_COMMIT_LIST_PATH, 'utf8') : '';
 
 const ENV_ALLOW = ['PATH', 'Path', 'SystemRoot', 'SYSTEMROOT', 'ComSpec', 'TEMP', 'TMP', 'HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA'];
 function childEnv(home: string): NodeJS.ProcessEnv {
@@ -86,8 +88,8 @@ describe('pre-commit tests the index — partial staging is blocked', () => {
     expect(r.stdout).toContain('  b file.txt');
   });
 
-  it('the pre-commit hook runs this check FIRST, before any check that reads the working tree', () => {
-    const code = PRE_COMMIT.split('\n').filter((l) => !l.trim().startsWith('#') && l.trim() !== '');
+  it('the pre-commit check list runs this check FIRST, before any check that reads the working tree', () => {
+    const code = PRE_COMMIT_CHECKS.split('\n').filter((l) => !l.trim().startsWith('#') && l.trim() !== '');
     expect(code[0]).toMatch(/^bash scripts\/hooks\/check-partial-staging\.sh && \\$/);
   });
 });
