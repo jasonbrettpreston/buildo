@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-08T02:13:00Z'
-updated_date: '2026-12-10T21:26:00Z'
+updated_date: '2026-12-10T22:14:00Z'
 labels:
   - McFrontend
   - R03
@@ -27,47 +27,51 @@ type: build
 
 Opened on the operator ruling RR-0920 part (d) of 2026-12-08 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4752), verbatim: "yes picture card concept carousel and see blueprint can move to a new card - ensure it runs right after and is labeled with the right lane and priority". Split from task-485.
 
-Order: the report lane runs task-485, then task-520, then this card, then task-132. RR-1075 item 4 (:5751): "4. yes". RR-1066 (:5700): "add 525 to behind 520". Lane label LANE-REPORT; planned lane mcreport525; priority high.
+Order: the report lane runs task-485, then task-520, then this card, then task-132. RR-1075 item 4 (:5751): "4. yes". RR-1066 (:5700): "add 525 to behind 520". RR-1077 (:5765): five cards close before the push. Lane label LANE-REPORT; planned lane mcreport525; priority high.
 
 Design source: draft v4 candidate 5 of 2026-12-08, ~/Buildo-scratch/lanes-20261208/report-draft-v4-c3/B-draft-v4-candidate-5.html. RR-1070 (:5724): "1 yes - only teh most recent approved." RR-1068 (:5712): no earlier edition is used. This replaces the draft v3 reference in the note of 2026-12-08.
 
 What a person sees:
-- A gallery behind each option's main picture: the concept photos chosen for the lot, a 1 / N counter, Previous and Next arrows, "See concepts", and a small inset of the main picture that returns to it. RR-1011 item 2 (:5370): "It has an arrow to move to the concept images but there is an arrow to move back. The main image becomes a small box in the top left corner as the user looks at the concept photos. Some concept images may have a link to blueprints." RR-1012 item 2: "we should use a existing component for the carousel".
-- "See blueprint" on a concept that has blueprints. It opens that concept's blueprints. RR-0621: "Teh see blueprint will open a blueprints page for that #D concept". RR-0874: "May have more than one blueprint with a #D concept photo or none. Maximum five".
-- On the phone, candidate 5's frames for the lot-size box, About this lot box and Add lot size sheet; on the web, candidate 5's 768 px and 1100 px rules for the cover card, type sizes and tile look. RR-1018 (:5411): "When you say not in this card you ned to find an existing card and add - but yes to all".
+- A gallery behind each option's main picture: the concept photos chosen for the lot, a 1 / N counter, Previous and Next arrows, "See concepts", and a small inset of the main picture at the top left that returns to it. RR-1011 item 2 (:5370): "It has an arrow to move to the concept images but there is an arrow to move back. The main image becomes a small box in the top left corner as the user looks at the concept photos. Some concept images may have a link to blueprints." RR-1012 item 2: "we should use a existing component for the carousel".
+- "See blueprint" on a concept that has blueprints. It opens the See details panel with its own address, holding that concept's blueprints in order (RR-1079 item 2, verbatim "2, yees"; the panel is 430 px wide at every width). RR-0621: "Teh see blueprint will open a blueprints page for that #D concept". RR-0874: "May have more than one blueprint with a #D concept photo or none. Maximum five".
+- The From the side picture of each option with its labels (RR-1018; the card's notes of 2026-12-09).
+- On the phone, candidate 5's frames for the lot-size box, About this lot box and Add lot size sheet; on the web, candidate 5's 768 px and 1100 px rules for the cover card, type sizes and tile look, and candidate 5's shadows. RR-1018 (:5411): "When you say not in this card you ned to find an existing card and add - but yes to all".
 
 Scope:
 - The concept and blueprint read and signing, beside task-485's main pictures, chosen by selectConcepts (task-502).
 - The concepts response key, the gallery and See blueprint parts, page texts and flags, and one register row.
-- The web and phone gallery, and the blueprint sheet.
-- The stable picture cache key on the phone (RR-0923 (b)). Served sizes are settled by the operator's answer (RR-1067 item 3).
+- The web and phone gallery, and the blueprint sheet (the existing See details sheet, RR-1079 item 2).
+- The phone copy of every report picture by its asset id (RR-0923 (b); RR-1080 item 1: one WebP of about 2000 px per picture until the cloud move, the phone keeping a copy on the device).
 - The frames, the wide-screen rules and the shadows.
-- All 11 task-525 tags in the page table close.
+- The saved From the side pictures (C7).
+- All 11 GAL and BP task-525 tags in the page table close, and the five VIEW-S rows are re-tagged to this card and closed in C7.
 
 Not in scope:
-- The saved From the side pictures (pending the operator's answer on the cut).
+- The saved From the side pictures (VIEW-S: 58 placed label rows plus the 2 estimated rows approved at RR-1050) are built on this card as its last and separable commit C7, by RR-1018 ('yes to all') and task-485's 2026-12-09 hand-over; no new card is opened (RR-0693, RR-0968, RR-1062). Only the real side picture files are out of scope: none exist yet; the operator exports and loads them.
 - The inner Other roof form galleries (task-132; o8 task-186).
-- Option 6 and the Option 7 tracks (held; task-138).
-- The batch import (task-126).
+- Option 6 and the Option 7 tracks (on hold; task-138).
+- The batch import (task-126) and the conversion of the existing concept and blueprint photos to WebP (owed by the orchestrator; plan section 13).
 - A store holding only a reference (RR-1071 item 2).
 - Pictures in the pdf and the admin preview.
+- See blueprint on o5 (the table owes none there).
 
 Concepts are read by the stored fields task-485 writes (picture key option / house type / form, corner, storeys, lot_size_band, position), never by file name; task-126's import turns names into those fields (RR-1065, RR-1067).
 
-Files: backlog/tasks/task-525 - McReport-gallery-card-the-concept-carousel-and-See-blueprint-on-the-report-page-split-from-task-485.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-135-1.json, docs/reports/panels/MF-135.json, docs/reports/red-evidence/MF-135/, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/03-mobile/99_mobile_state_architecture.md, scripts/surfaces/_schema/report-images.json, src/lib/report-projection/pictures.ts, src/lib/supabase/report-media-signer.ts, src/lib/parcels/lookup-flow.ts, src/lib/surfaces/report/core.ts, src/app/api/parcels/lookup/types.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/_schema/census/contracts.json, docs/reports/generated/127-surface-registry.md, scripts/steps/_schema/src-sql-ledger.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/report-page-capture.ts, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, docs/reference/maxbld-report-v2.sample.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/specs/00-architecture/00_system_map.md, src/components/report/ReportPage.tsx, src/components/report/ReportPageToggles.tsx, src/app/globals.css, mobile/tailwind.config.js, mobile/src/lib/schemas.ts, mobile/src/hooks/useParcelLookup.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/constants/reportPage.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, src/tests/surfaces/report-gallery.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/supabase-report-media-signer.security.test.ts, src/tests/parcels-lookup-page.logic.test.ts, src/tests/consumer-parcel-lookup.infra.test.ts, src/tests/fix-tune.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/report-schema.logic.test.ts, src/tests/surfaces/report-colours.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/surfaceRenderer.smoke.test.tsx, mobile/__tests__/useParcelLookup.test.ts
+Files: backlog/tasks/task-525 - McReport-gallery-card-the-concept-carousel-and-See-blueprint-on-the-report-page-split-from-task-485.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-135-1.json, docs/reports/panels/MF-135.json, docs/reports/red-evidence/MF-135/, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/03-mobile/99_mobile_state_architecture.md, scripts/surfaces/_schema/report-images.json, scripts/surfaces/_schema/media-contract.json, scripts/surfaces/_schema/report-side-labels.json, scripts/surfaces/_schema/bindings.json, src/lib/report-projection/pictures.ts, src/lib/supabase/report-media-signer.ts, src/lib/parcels/lookup-flow.ts, src/lib/surfaces/report/core.ts, src/lib/media/list.ts, src/app/api/parcels/lookup/types.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/_schema/census/contracts.json, docs/reports/generated/127-surface-registry.md, scripts/steps/_schema/src-sql-ledger.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/report-page-capture.ts, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, docs/reference/maxbld-report-v2.sample.json, docs/reference/maxbld-report-field-inventory.md, docs/reference/maxbld-report-field-inventory.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/specs/00-architecture/00_system_map.md, src/components/report/ReportPage.tsx, src/components/report/ReportPageToggles.tsx, src/app/globals.css, mobile/tailwind.config.js, mobile/src/lib/schemas.ts, mobile/src/hooks/useParcelLookup.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/constants/reportPage.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, src/tests/surfaces/report-gallery.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/supabase-report-media-signer.security.test.ts, src/tests/media-contract.logic.test.ts, src/tests/parcels-lookup-page.logic.test.ts, src/tests/consumer-parcel-lookup.infra.test.ts, src/tests/fix-tune.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/report-schema.logic.test.ts, src/tests/surfaces/report-colours.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/parity.golden.test.ts, src/tests/surfaces/report-render.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/surfaceRenderer.smoke.test.tsx, mobile/__tests__/useParcelLookup.test.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On an option whose picture place holds stored concepts chosen for the lot (corner lot, the best-fit storeys at the nearest declared set, lot-size band), the picture box shows slide 1 (the main picture or its empty box), then each concept in position order. It also shows the counter "1 / N", the Previous and Next arrows (disabled at each end), "See concepts" on slide 1 and, off slide 1, the 68 px inset that returns to slide 1. This holds on the web at 375 px, 768 px and 1100 px, and in the phone app.
-- [ ] #2 See blueprint shows on a concept slide that has at least one stored blueprint and opens that concept's blueprints in position order (in the form the operator answers). It is left off on a concept with none, on slide 1 and on every nearby-project card.
-- [ ] #3 An option with no concept stored or chosen, a failed or timed-out read, an unsigned link or an expired link shows no gallery controls, and the page still serves. A picture that fails to load is removed on the web and the phone.
-- [ ] #4 Concept and blueprint links are signed in the main pictures' one batch under the same deadline. The signer accepts the blueprint path shape and refuses any other. Nothing shows while MAXBLD_WEB_LIVE is false.
-- [ ] #5 The phone caches every report picture by its asset id.
-- [ ] #6 Every gallery and blueprint word is a page text from candidate 5, filled on the server. The client does no counting (the FE-05 scan stays green).
-- [ ] #7 The page table holds no task-525 tag, and GAL and BP are placed as parts. TG3, the TG3b plant, TG4 and the E-GAP sentence are re-pinned, and report-schema --check passes.
-- [ ] #8 Candidate 5's frames for the lot-size box, the About this lot box and the Add lot size sheet are drawn on the phone. Its 768 px and 1100 px web rules (cover card, type sizes, tile look) are drawn on the web. Shadows follow the operator's answer.
-- [ ] #9 Every named test went red, then green, and the station suite passed.
+- [ ] #1 On an option whose picture place holds stored concepts chosen for the lot (corner lot, the best-fit storeys at the nearest declared set, lot-size band), the picture box shows slide 1 (the main picture or its empty box), then each concept in position order, as many as are stored for the chosen set. It also shows the counter "1 / N", the Previous and Next arrows (disabled at each end), "See concepts" on slide 1 and, off slide 1, the 68 px inset at the top left that returns to slide 1. This holds on the web at 375 px, 768 px and 1100 px, and in the phone app.
+- [ ] #2 See blueprint shows on a concept slide that has at least one stored blueprint and opens the See details panel at its own address (#o1/blueprints-2 form), 430 px wide at every width, holding that concept's blueprints in position order; Back or Escape returns focus to it. It is left off on a concept with none, on slide 1, on o5, on every CoA box and on every nearby-project card.
+- [ ] #3 An option with no concept stored or chosen, a failed or timed-out read, an unsigned link or an expired link shows no gallery controls, and the page still serves; the main pictures are unaffected by a concept failure. A picture that fails to load is removed on the web and the phone, and a sheet whose last blueprint fails closes.
+- [ ] #4 Concept and blueprint links are signed in the main pictures' one batch under the same deadline. The signer accepts the blueprint path shape blueprint/<uuid>.png, .jpg or .webp and refuses any other. Nothing shows while MAXBLD_WEB_LIVE is false, proved by a case.
+- [ ] #5 The phone keeps a copy of every report picture by its asset id (the cache key inside the image source, a memory-disk cache). On the web, concept slides from slide 2 on and blueprints load lazily.
+- [ ] #6 Every gallery word is a page text from candidate 5, filled on the server; the blueprint sheet reuses the See details texts and any word it adds is listed as having no mock source. The client does no counting (the FE-05 scan stays green).
+- [ ] #7 At the close the page table holds no task-525 tag, and GAL, BP and VIEW-S are placed as parts. TG3, TG3b, TG4 and the E-GAP sentence are re-pinned from the regenerated table, and report-schema --check passes.
+- [ ] #8 Candidate 5's frames for the lot-size box, the About this lot box and the Add lot size sheet are drawn on the phone. Its 768 px and 1100 px web rules (cover card, type sizes, tile look) are drawn on the web. Shadows follow candidate 5 line by line with only the three named shadow keys.
+- [ ] #9 Each option's From the side picture is chosen at the best-fit storeys (the nearest set) under its own closed side key, with its label rows (58 placed and 2 estimated) from the repo label file; with no side picture stored, no part shows. Built and tested on fixture pictures; the labels follow Q5 (pending default until he rules).
+- [ ] #10 Every named test went red, then green, and the station chain passed on the finished tip.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -87,38 +91,47 @@ Files: backlog/tasks/task-525 - McReport-gallery-card-the-concept-carousel-and-S
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-525-v1. Planner, read-only, 2026-12-10. Every cite was read at board head 12232c7bf; task-485's lane was read at wf2/mcreport485 tip f7d97c348 (git log and git show only).
+PLAN-525-v2. Planner, read-only, 2026-12-10. This is PLAN-525-v1 with the round 1 plan review folded (grounder Sonnet-Plan-G525: 131 findings; the 108 CONFIRMED are folded, the 23 REJECTED are not), restructured in the grounder's order, with the operator's rulings RR-1079 item 2 and RR-1080 item 1. Every cite was read at board head 62515e9dc (three board-edit commits after 12232c7bf, touching the queue file and two cards only). task-485's lane was read at wf2/mcreport485 tip 9654d94ba (git -C log and git show only; the lane tree moved from 0d2eb3b4a while it was read).
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 Domain: Cross-Domain (CLAUDE.md Domain Rules). The work covers the server read (src/lib), the lookup route types, the web page and the phone page.
 Nothing was run, no database was read and no file was written. The Files line is in the Description; this plan refers to it and does not repeat it (trap 10).
 
 0. Order and launch gate
-STOP unless all of these hold at launch:
-- task-485 is folded into the board. It is RUNNING in lane mcreport485 with C0 to C2 and C4 part A built (a92783f26, 165754ba6, 81c1b848f, e3aadd231, 29b5ba5cb, f7d97c348); its C3/C4 parts B to D (phone and web drawing, page table, tool, notes) are still to come (~/Buildo-scratch/lanes-20261210/mcreport485/NEXT.md).
-- task-520 is folded into the board. The operator ruled the lane order "485, then 520, then 525, then 132": RR-1075 item 4, MORNING-DECISIONS.md:5751 ("4. yes"), and RR-1066 :5700 ("add 525 to behind 520").
+The lane launches only when all of these hold:
+- task-485 is folded into the board. At tip 9654d94ba it is RUNNING in lane mcreport485 with C0 to C2, C4 part A (the customer picture read, its signer, the lookup wiring) and the C4 phone part (the expo-image pictures, the expiry drop, departure ruling 6) committed; its web picture part is not committed there.
+- task-520 is folded into the board. The lane order is 485, then 520, then 525, then 132: RR-1075 item 4, MORNING-DECISIONS.md:5751 ("4. yes"), and RR-1066 :5700 ("add 525 to behind 520").
 - No lane whose Files line shares a path with this card is RUNNING, or BUILT and not folded (Spec 137:218).
-- The operator has answered Q2 (the cut and the size) in section 14.
+- task-132 and task-317 (both LATER) share Files paths with this card. task-317: reportPage.ts, ReportBinding.tsx, ReportPageHost.tsx, report-page-capture.ts, the props goldens, reportPage.behaviour and reportScreens.golden. task-132: report-page.json, page-text.json, report-presentation.json, report-v2.decl.json, the four docs/reference report files, project.ts and the field inventory. task-505 shares src-sql-ledger.json. RR-1077 (MORNING-DECISIONS.md:5768) rules that five cards close before the push and no other task is begun or planned until then, so neither task-132 nor task-317 starts before this card closes (the five named as 485, 520, 525, 538 and 539 are the orchestrator's reading, not a ruling); if one starts first anyway, it re-reads these paths by content after this card folds. task-538 and task-539 are RUNNING; task-539 shares the field inventory and the migration number space.
+- Q1 is answered (RR-1079 item 2, verbatim '2, yees': See blueprint opens the See details panel with its own address; the panel is 430 px wide at every width and he has not asked for it wider).
+- Q4 is answered (RR-1080 item 1, verbatim '1. yes - you will have to tranform teh existing pictures is tha tokey'): until the cloud move each report picture is exported once as a WebP of about 2000 px on the long side, and the phone keeps a copy on the device; the two-files idea is dropped. C0 records both rulings verbatim in a dated note.
+- Q2 and Q3 are not questions (section 14 as folded): the side pictures stay here (RR-1018), the size is a notice (section 9), and the shadows follow candidate 5 (RR-1070, RR-1068).
+- Q5 (the label overlay of the side pictures) is the one open question. It is asked before C7, not at launch. If no answer has come when C6 starts, C6 and C7 build the recommended default of section 14 and say pending Q5 in the C7 notes and the close; what a no changes is in section 14.
 The launch tools check none of these (Spec 137:209 lists their refusals, and a dependency is not one of them), so this step is the only gate.
 At launch, ids are claimed with mkdir ~/Buildo-scratch/ids/<id> and an owner file:
-- the queue row: next free MF id, GUESS MF-135 (MF-134 is the highest dir today);
+- the queue row: next free MF id, GUESS MF-135;
 - the register row: next free FE id after task-520's FE-68, GUESS FE-69;
 - the prereg round: next free after round-272.
+Launch step L1, before C1: re-derive every pin from the regenerated table after task-485 and task-520 fold: the TG3 owners, the TG4 per-section map (not the total), the E-GAP sentence, PAGE_RESPONSE_KEYS, the REPORT_UI_CLOSED key order after chip, the nav-by-route action names, the F02 whitelist count and names and the props goldens. The v1 GUESS figures (TG4 59 to 48, the whitelist plus 2) are replaced by the derived values, and every red pin is written from them. At board head TG4 pins 63 entries with o5 at 6; both earlier cards move it before this card launches.
+Launch step L2: the FE-53 reading of section 3.
 Every cite in a file task-485 or task-520 changes is by content (function, row or test title), never by line. Both cards fold before this one launches, and the lane re-reads each such cite after the second fold (trap 4).
 
 1. What this card needs from the cards before it
 From task-502 (BUILT, pushed, close bbe714fff):
-- migration 341: role main/concept/blueprint, concept_asset_id, at most five blueprints per concept (the media_assets_blueprint_order index), and the role in media_assets_report_order;
-- selectConcepts in src/lib/surfaces/report-images/select.ts: corner, then storeys, then lot-size band; it returns the chosen set in position order;
+- migration 341: role main/concept/blueprint, concept_asset_id, blueprints at positions 1 to 5 per concept (the position CHECK and the media_assets_blueprint_order index), and the role in media_assets_report_order; nothing caps concept positions;
+- selectConcepts in src/lib/surfaces/report-images/select.ts: corner, then storeys, then lot-size band; it returns the chosen set in position order and takes no frame;
 - the five lot-size edge rows report_image_lot_size_edge1..5_m2 (logic_variables, inserted by 341).
-From task-485 (by content, its Files line):
+From task-485, read by content at lane tip 9654d94ba:
 - the closed picture place list picture_keys and storey_sets in report-images.json;
-- in pictures.ts: mainKeyOf, clampStoreys, pictureFactsOf (corner, the storeys of <o>.side.storeys, lot_size_m2), the read-and-sign flow under one deadline (media_storage_timeout_ms), and REPORT_SIGNER;
-- signReportPaths in report-media-signer.ts;
-- ViewImage with expires_at and desktop (core.ts), and page.images set in lookup-flow.ts after mobilePageView;
-- the lenient images parse in mobile/src/lib/schemas.ts and the expired-image drop in useReportScreen (mobile/src/hooks/useParcelLookup.ts);
-- on the web, PictureImg (the load-failure leaf in ReportPageToggles.tsx); on the phone, the expo-image Image in COMPONENTS;
+- in pictures.ts: mainKeyOf, clampStoreys, STOREY_SETS, pictureFactsOf (corner, the storeys of <o>.side.storeys, lot_size_m2), REPORT_SIGNER, and readOptionPictures, which signs one batch under one deadline (media_storage_timeout_ms);
+- PICTURES_SQL reads role = 'main' only (ORDER BY scenario_key, position), setsOf hard-codes role main, one catch covers the whole read, and the stages report_pictures_select, report_pictures_sign, report_pictures_read and report_pictures_deadline are logged through logError and logWarn;
+- signReportPaths in report-media-signer.ts accepts only report_image/<uuid>.png, .jpg or .webp, and task-485's signer test lists a blueprint path among the refused paths;
+- lookup-flow.ts runs mobilePageView(pageResponse), which calls buildPage, and only then reads and signs the main pictures and sets page.images; lot.response is the stored, unsigned, cached response;
+- ViewImage with expires_at and desktop (core.ts); a desktop-only option is an entry with the desktop picture alone (departure ruling 6);
+- on the phone: the expo-image Image node (source {derived: images.<o>.src}, contentFit contain, no cacheKey), the closed picture_failed action by which the host drops a picture that fails to load, the lenient images parse in mobile/src/lib/schemas.ts and the expiry drop in useReportScreen (useParcelLookup.ts, a compare of two instants);
+- on the web: PictureImg, the load-failure leaf in ReportPageToggles.tsx, is in task-485's plan and not committed at the tip;
 - the picture box: 204 px radius 18 on the phone and at 375 px on the web, 320 px radius 16 from 768 px, the three stage tokens;
-- the admin library that loads concepts (rule corner, storeys, lot_size_band, position) and blueprints (concept_asset_id, position 1 to 5).
+- the admin library that loads concepts (corner, storeys, lot_size_band, position) and blueprints (concept_asset_id, position 1 to 5);
+- the picture tool scripts/surfaces/report-pictures.ts, which renders the main pictures from the tuner and writes nothing to the repo, the database or storage.
 From task-520: nothing functional. It shares files and moves pins this card moves again:
 - PAGE_RESPONSE_KEYS gains bylaws;
 - REPORT_UI_CLOSED gains chip, and ReportActions gains select_chip;
@@ -126,11 +139,12 @@ From task-520: nothing functional. It shares files and moves pins this card move
 - the TG3 owners, the TG4 PINNED map and the E-GAP sentence;
 - the props goldens and the report capture goldens.
 Shared Files-line paths:
-- With task-485: report-page.json, page-text.json, report-presentation.json, report-v2.decl.json, report-images.json, pictures.ts, report-media-signer.ts, lookup-flow.ts, core.ts, src/app/api/parcels/lookup/types.ts, the F02 lookup descriptor, census/contracts.json, 127-surface-registry.md, src-sql-ledger.json, 00_system_map.md, maxbld-report-v2-schema.md, web_landing.sample.json, Spec 99, Spec 126, ReportPage.tsx, ReportPageToggles.tsx, globals.css, mobile/tailwind.config.js, schemas.ts, useParcelLookup.ts, ReportBinding.tsx, ReportPageHost.tsx, SurfaceRenderer.tsx, reportPage.ts, src/tests/fixtures/report-page/.
+- With task-485: report-page.json, page-text.json, report-presentation.json, report-v2.decl.json, report-images.json, pictures.ts, report-media-signer.ts, lookup-flow.ts, core.ts, src/app/api/parcels/lookup/types.ts, the F02 lookup descriptor, census/contracts.json, 127-surface-registry.md, src-sql-ledger.json, 00_system_map.md, maxbld-report-v2-schema.md, web_landing.sample.json, bindings.json, Spec 99, Spec 126, ReportPage.tsx, ReportPageToggles.tsx, globals.css, mobile/tailwind.config.js, schemas.ts, useParcelLookup.ts, ReportBinding.tsx, ReportPageHost.tsx, SurfaceRenderer.tsx, reportPage.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, surface-validate.logic.
 - Tests shared with task-485: report-pictures.logic, supabase-report-media-signer.security, parcels-lookup-page.logic, consumer-parcel-lookup.infra, fix-tune.logic, report-page.logic, report-page.ui, report-schema.logic, report-colours.logic, surface-conformance.logic, reportPage.behaviour, reportScreens.golden, surfaceRenderer.smoke, useParcelLookup.test.
 - With task-520: Spec 135, Spec 136, surface-rule-map.json, report-page.json, page-text.json, report-v2.decl.json, report-presentation.json, report-page-capture.ts, core.ts, ReportPage.tsx, ReportPageToggles.tsx, ReportBinding.tsx, ReportPageHost.tsx, SurfaceRenderer.tsx, reportPage.ts, src-sql-ledger.json, the four docs/reference report files, web_landing.sample.json, 00_system_map.md, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/.
 - Tests shared with task-520: report-page.logic, report-page.ui, report-schema.logic, surface-conformance, web-landing.logic, nav-by-route.logic, reportPage.behaviour, reportScreens.golden.
-task-126 (the batch import, LATER, not built): nothing here depends on it. Concepts and blueprints loaded one at a time through task-485's admin library show; the carousel shows what is stored (card Description; RR-0874 "professional photos"). The file-name nomenclature (RR-1065, MORNING-DECISIONS.md:5694) is read only by task-126's import, which writes the stored fields this card reads (RR-1067 items 1 and 2, :5706-5707).
+- With task-317 and task-132: the paths named in section 0.
+task-126 (the batch import, LATER, not built): nothing here depends on it. Concepts and blueprints loaded one at a time through task-485's admin library show; the carousel shows what is stored (RR-0874 "professional photos"). RR-1067 item 1 ruled the batch import built; task-485's card places it on task-126 ("the batch import that turns saved concept file names into rows ... task-126"), so it is on neither task-485 nor this card. The file-name nomenclature (RR-1065, MORNING-DECISIONS.md:5694) is read only by task-126's import, which writes the stored fields this card reads (RR-1067 items 1 and 2, :5706-5707).
 
 2. Design source and what it draws
 The approved mock is candidate 5, ~/Buildo-scratch/lanes-20261208/report-draft-v4-c3/B-draft-v4-candidate-5.html ("B5"):
@@ -139,12 +153,13 @@ The approved mock is candidate 5, ~/Buildo-scratch/lanes-20261208/report-draft-v
 This replaces the card's 2026-12-08 reference to draft v3. The parts are below.
 
 GAL, the gallery (B5:301-337, :464-466, :1092-1101, script :2170-2185):
-- Slide 1 is the main picture with its caption and "See concepts" (B5:1094). Concept slides follow in position order, each a figure with the caption chip "Design concept, example" (B5:1095).
+- Slide 1 is the main picture with its caption (the .illus caption, bottom right, B5:334) and "See concepts" (B5:1094). Concept slides follow in position order, each a figure with the caption chip "Design concept, example" (the figcaption, B5:314; words :1095).
 - The track scrolls sideways with snap. Each slide is calc(100% - 40px) wide with an 8 px gap, so the next slide peeks (B5:305-310). Scroll-driven stacked clip-path animation where supported, none under reduced motion (B5:315-320, :337).
-- Previous and Next are 44 px round buttons. They are drawn at every width (F16, B5:464-465): top 50% from 768 px, top 62% below 768 px (B5:466). Each is disabled at its end (B5:330, :2175).
-- Counter "<i> / <N>", top right at 40 px + 12 px, aria-live polite (B5:334, :1101).
+- Previous and Next are 44 px round buttons drawn at every width (B5:464-465): top 50% from 768 px, top 62% below 768 px (B5:466). Each is disabled at its end (B5:330, :2175).
+- The counter "<i> / <N>" sits top right at 40 px + 12 px, aria-live polite (B5:335, :1101).
 - Off slide 1, the 68 px inset (radius 14, at 12/12) is shown; tapping it returns to slide 1 (B5:321-326, :1099, :2178-2182). "See concepts" is shown on slide 1 only (B5:2175). Arrow keys and Home/End move the track (B5:2183).
 - Only the slide in view shows its caption (B5:338-339).
+- See concepts and See blueprint are drawn where B5 draws them: right for fine pointers (B5:336), bottom left at 12/8 at touch widths (B5:331).
 - The operator's ruling (RR-1011 item 2, :5370, verbatim): "Look at the mock report and try it. It has an arrow to move to the concept images but there is an arrow to move back. The main image becomes a small box in the top left corner as the user looks at the concept photos. Some concept images may have a link to blueprints. That's its".
 - RR-1012 item 2 (:5377), verbatim: "we should use a existing component for the carousel - this is not difficult".
 
@@ -152,55 +167,68 @@ BP, See blueprint (B5:656, :1095-1097, note :1136):
 - A chip "See blueprint" on a concept slide that has blueprints; none on slide 1; none where the slide has data-blueprint off.
 - RR-0621 (:3187), verbatim: "Teh see blueprint will open a blueprints page for that #D concept".
 - RR-0632 (:3235), verbatim: "the see blueprints are only for the concept drawings in the main image. Remove all of these for the COA".
-- B5 does not draw the blueprints page: "the page is not drawn, so the button does nothing here" (B5:1136). Its form is Q1.
 - RR-0874 (:4613), verbatim: "May have more than one blueprint with a #D concept photo or none. Maximum five".
+- B5 does not draw the blueprints page: "the page is not drawn, so the button does nothing here" (B5:1136). RR-0621 says a page; the form is the operator's answer RR-1079 item 2, the existing See details sheet with its own address.
+
+Departures from B5, each with the rule that bars B5's way:
+- D1, no mouse-drag: B5:2186-2190 uses pointer arithmetic and number literals; FE-05 bars both (report-no-maths.logic bans arithmetic and any number literal but 0 and 1). The arrows serve the mouse at every width (B5:464).
+- D2, no inset fly-in transform: B5:2178 measures rects, which the same scan bars; the inset fades in by CSS only.
+- D3 withdrawn: See concepts and See blueprint are drawn where B5 draws them (right for fine pointers, B5:336; bottom left at 12/8 at touch widths, B5:331). At touch widths B5 puts the concept caption (figcaption, B5:314) and See blueprint on one spot and the slide 1 caption (.illus, B5:334) bottom right, so moving the chips right everywhere would collide with that caption; the lane builds as drawn, looks at 375 px in a browser, records what it sees in the close, and the orchestrator tells the operator by notice. No change from B5 is made without his word (RR-1068, RR-1070).
+- D4, no swipe on the phone: RR-1011 item 2 rules arrows, and a paged ScrollView would need offset arithmetic in a scanned binding module (the same scan).
+
+Shadows, candidate 5 line by line (RR-1070, RR-1068; no longer a question): .rc-cover :366, .lotsize :194, the About this lot rows :213 (--sh-2), the Add lot size sheet :225 (--sh-3), .gnav :327 and .dock :323 (--sh-2), the .hint chips :332 (--sh-1). Only the three named keys (card, small, deep) are used; B5's one literal (.bpr-mark :346) is not copied; the phone carries the single-layer twin (mobile/tailwind.config.js:63).
 
 Where the galleries sit:
 - B5 draws them on o1 :1093, o2 :1164, o3 :1214, o4 :1275, o5 :1328, o6 :1367, o8 :1529, on the o7 scenario tracks :1428-:1517, and in the inner Other roof form blocks :1239, :1300, :1550.
-- This card builds the main-box gallery on the sections the page table tags task-525: GAL on o1 to o5 and o8, BP on o1 to o4 and o8 (11 owed entries). Section 11 lists the rest.
+- This card builds the main-box gallery on the sections the page table tags task-525: GAL on o1 to o5 and o8, BP on o1 to o4 and o8 (11 owed entries). o5 gets the GAL part only: the table owes no BP on o5 (TG4 o5 6 to 5), the card closes 11 tags, and B5's o5 See blueprint (B5:1330-1331) is left to the card that owns o5.
+- The From the side pictures of o1 to o5 (VIEW-S) are built in C6 and C7. Section 11 lists the rest.
 
 3. Rules
 - FE-05 and Spec 128 Rule 16: no maths in a report surface. src/tests/surfaces/report-no-maths.logic.test.ts scans src/components/report and the binding modules, ReportBinding.tsx included.
 - FE-41 / H pass: absent data leaves the part out.
 - FE-42 note (4) and (6)(b): (6)(b) is answered by RR-1011 item 2, and this card records that in a dated note.
 - FE-43: a sheet with its own address. FE-45 / fe.45: device state. fe.46 / Spec 126:75: existing components only.
+- FE-53: the page's row in Spec 126 section 11b.3 (126:963) and the amendments of section 11b.7 (126:1032) are read at launch, before any report page change.
 - fe.54: a visible state for every failure. fe.61: Daylight report-* tokens only. fe.63: the heart stays in the title row.
-- FE-67: the response-key-plus-part precedent. Spec 126 item 4 (:75). Spec 99 (no new store). Engineering Standards 1.1 (44 px targets). Spec 137 7.1.
+- FE-67: the response-key-plus-part precedent. Spec 126 item 4 (:75). Spec 99 (no new store). Engineering Standards 1.1 and Spec 90:87 (44 px targets). Spec 137 7.1.
 
 4. Changes
 
-C0: the prereg prereg-MF-<n>-1.json and the panel record docs/reports/panels/MF-<n>.json, committed alone with the card, each written once by its tool. rules[] holds FE-05, FE-41, FE-42, FE-43, FE-45, FE-54 and the new FE row, all RULED at commit.
+C0: the prereg prereg-MF-<n>-1.json and the panel record docs/reports/panels/MF-<n>.json, committed alone with the card, each written once by its tool. rules[] holds FE-05, FE-41, FE-42, FE-43, FE-45, FE-54 and the new FE row, all RULED at commit. The card gains one dated note quoting RR-1079 item 2 and RR-1080 item 1 verbatim.
 
 C2, the server (C1 is its red step).
-(a) pictures.ts, the concept and blueprint read:
-- The main read's SQL becomes role = ANY($2), with main and concept, over the same keys. One read, ordered by scenario_key, role and position (media_assets_report_order).
+(a) pictures.ts, one read with a concept stage of its own:
+- PICTURES_SQL selects role as well and reads role = ANY($2) (main and concept) over the same keys; setsOf takes the row's role (no longer the hard-coded main); one key's rows are split by role before selectImage (main) and selectConcepts (concept). One read, ordered by scenario_key, role and position (media_assets_report_order).
 - Each option's concept key is its main key (mainKeyOf; RR-0991 keys, Spec 135 FE-42 note (4) "Concepts use the same keys").
-- selectConcepts runs on that key's concept sets with:
-  - the corner fact as read;
-  - the storeys fact through clampStoreys. This is the same nearest-set step as the main picture (RR-1071 item 1, :5731, verbatim "1 yes"; applying it to concepts is a reading, not a ruling, as the card's 2026-12-09 note reads it for the side pictures);
-  - lot_size_m2;
-  - the five edges, read with the media limits in one logic_variables statement by key name. A missing or non-rising edge set throws ImageSelectError, which is logged, and that option gets no concepts.
+- selectConcepts runs on that key's concept sets with the corner fact as read; the storeys fact through clampStoreys, the main picture's nearest-set step (RR-1071 item 1, :5731, verbatim "1 yes"; applying it to concepts is a reading, not a ruling); lot_size_m2; and the five edges, read with the media limits in one logic_variables statement by key name.
+- selectConcepts takes no frame and concept_selectors has none, so no frame filter or desktop twin applies to concepts; a concept has one src.
 - One second statement reads the blueprints: kind = 'blueprint' AND concept_asset_id = ANY(the chosen concept ids), ordered by concept_asset_id and position.
-- Every path (main, concept, blueprint) is signed in one batch under the existing single deadline.
+- The concept and blueprint read is its own stage inside the one deadline and one sign batch: a failure of the edges statement, the concept read or the blueprint read (zero rows by key name included) logs stage report_concepts_read with the option key and gives no concepts, and the main pictures keep task-485's guarantee. A missing or non-rising edge set, on which select.ts throws ImageSelectError by design, ends the same way.
+- Concepts do not depend on a main picture: an option whose main box is empty still gets its concepts (the early return for no chosen main must not skip them).
+- If the single deadline itself expires, no link is signed: the page serves with no pictures and no concepts, task-485's stage report_pictures_deadline is logged, and the fe.54 empty states show.
+- Every path (main, concept, blueprint) is signed in one batch under the existing single deadline. The response can grow by about 100 signed links (up to 3 concepts and 5 blueprints per option, six options; GUESS), and the batch is timed under that deadline.
+- A new readOptionPictureSet returns {images, concepts, sides} (sides from C7); readOptionPictures stays as a thin wrapper that returns .images, so task-485's tests are unchanged.
 - The output is concepts: Record<option, ConceptView[]>, where ConceptView = {asset_id, alt, src, expires_at, blueprints: {asset_id, alt, src, expires_at}[]}.
-- What is left out: a concept whose link is not signed is left out; a blueprint not signed is left out, and a concept left with none has no See blueprint.
-- Logs carry stage, counts and ids only. Pictures never fail the page (fe.54).
+- A concept whose link is not signed is left out; a blueprint not signed is left out, and a concept left with none has no See blueprint.
+- Logs carry stage, counts and ids only; a concept or blueprint left out (unsigned or invalid) is counted in the same log line with its option key and asset ids. Pictures never fail the page (fe.54).
+- MAX_BLUEPRINTS (5, the position range of migration 341) is one constant in core.ts that pictures.ts imports.
 - Both statements are registered in src-sql-ledger.json.
-(b) report-media-signer.ts: the accepted shape widens from report_image/<uuid>.<ext> to report_image or blueprint, the two kinds pathFor writes for report pictures (contract path_template). Any other shape is still skipped. A plant proves that ad_creative/<uuid>.png is refused.
-(c) lookup-flow.ts: page.concepts is set beside page.images, from the same call; the fast read still skips it.
+(b) report-media-signer.ts: the accepted shape widens from report_image to report_image or blueprint, the two kinds pathFor writes for report pictures. Blueprint objects are written at {kind}/{asset_id}.{ext} by pathFor (media-contract.json path_template; the extension from the three allowed types png, jpg and webp), so a blueprint path is blueprint/<uuid>.png, .jpg or .webp; no stored row was read. Any other shape is still skipped.
+(c) lookup-flow.ts and pictures.ts. At the lane tip lookup-flow builds the page with mobilePageView(pageResponse) and only then reads and signs the main pictures and sets page.images; the stored response is unsigned and cached. So the picture set is read before the page is built. After readOrComputeLot, in the branch that is not the lot waiting for its semi answer, not findOnly and not the fast read, and that holds pictureFacts, lookup-flow calls readOptionPictureSet once under the one deadline. When concepts is not empty the page is built from a request-scoped copy mobilePageView({...pageResponse, concepts}); lot.response, the stored record and the pending record are never mutated. After the build page.images = images (task-485's line, unchanged) and page.concepts = concepts (the signed list the renderers draw from). The fast read, the waiting lot and findOnly skip the read and send no concepts key; with no concepts the page is task-485's byte for byte.
 (d) core.ts:
-- PageView gains concepts.
-- validConcepts follows the validProjects form: closed keys, every leaf a non-empty string, at most three concepts (positions 1 to 3 of RR-1065's names) and at most five blueprints. An invalid entry is dropped whole.
-- concepts joins PAGE_RESPONSE_KEYS.
-- buildPage sets the page flag gal_<o> true only when the validated list holds a concept (the nbr_cards_<o> form, FE-67).
+- PageView gains concepts?: Record<string, ConceptView[]>, and concepts joins PAGE_RESPONSE_KEYS.
+- validConcepts follows the validProjects form: closed keys, every leaf a non-empty string, at most five blueprints (migration 341, position 1 to 5, the MAX_BLUEPRINTS constant); the concept count is the stored count of the chosen set, since no stored cap exists (RR-1065's p1 to p3 is a file-name pattern only task-126 reads). An invalid concept is dropped and the option's other concepts stay (the validProjects form drops one card at a time); an option left with none has no gallery.
+- buildPage derives gal_<o> itself from the validated entry: it sets the flag true in its own copy of the response flags before the section loop, so the stored response and the producer (project.ts) send no gal flag, and customer-report-read, report-projects-part and the landing flags are untouched. The table's closed flags list gains gal_o1 to gal_o5 and gal_o8. FE-67 is the response-key-plus-part precedent, not the producer flag form of nbr_cards_<o>.
+- Before relying on that, the lane greps the tests for a lock that needs every table flag to be producer-sent. None was found at 62515e9dc: customer-report-read.logic and report-most-space.logic pin the producer's own flags, and the P2b case of report-page.logic refuses only a flag that is not in the table. If one is found, project.ts and its tests join the Files line instead.
 - buildPage expands the slides and builds every count with no arithmetic: the slide list starts with slide 1, and each concept is pushed; the index is the length push returns, and N is the list length (the brief B15.n form). Each slide's counter and spoken name are content templates filled on the server.
 - Per slide it builds brief GAL.n parts (caption, count, name) and, where blueprints exist, BP.n parts (the button and the sheet's items).
-- assertPage refuses a gallery part outside an option section.
+- assertPage refuses a gal or bp role anywhere but the picture-box parts of an option section, so no gallery or See blueprint can reach a CoA box or a nearby-project card.
 (e) The page table:
 - On o1 to o5 and o8, the GAL owed entries become content parts with brief GAL (roles gal.region, gal.concepts, gal.prev, gal.next, gal.dock, gal.caption, gal.count, gal.slide.first, gal.slide), gated by gal_<o>.
-- On o1 to o4 and o8, the BP entries become parts bp.button and the sheet roles of Q1. On o5, BP is placed as a part as well, because B5:1330-1331 draws it.
+- On o1 to o4 and o8, the BP entries become parts bp.button and the sheet roles. o5 has no BP part (section 2).
 - The roles join kinds.option, and the flags join flags.
-- All 11 task-525 tags leave (Spec 126 gap rule: a card that closes a gap removes its tag in the same commit).
+- The 11 GAL and BP tags leave (Spec 126 gap rule: a card that closes a gap removes its tag in the same commit).
+- The five VIEW-S owed rows (o1 to o5) are re-tagged from NO TASK to task-525 in this commit (the card's 2026-12-09 note; RR-1018); C7 closes them as parts.
 (f) Page texts (page-text.json, then seed-report-v2 --write to report-presentation.json), each from B5:
 - gal.region: "Pictures, {label}. Use the arrow keys to move." (:1093);
 - gal.concepts: "See concepts" (:1094);
@@ -210,228 +238,264 @@ C2, the server (C1 is its red step).
 - gal.count: "{i} / {n}" (:1101);
 - gal.slide.first: "1 of {n}: massing model"; gal.slide: "{i} of {n}: design concept, example" (:1094-1095);
 - bp.button: "See blueprint" (:1095);
-- the Q1 sheet words.
+- the sheet words: B5 draws no blueprints page (B5:1136), so none has a candidate 5 source. The sheet is the existing See details sheet (RR-1079 item 2) and reuses its existing page texts; any word it adds is a new page text listed in the dated note as having no mock source. AC6 reads 'from candidate 5' for the gallery words only.
 (g) The register:
 - a new FE row (claimed id) for the concepts response key, the gallery and BP parts, the flags and the device state, with its lock src/tests/surfaces/report-gallery.logic.test.ts and red evidence under docs/reports/red-evidence/MF-<n>/;
 - a FE-42 dated note: (6)(b) is answered by RR-1011 item 2 and RR-1012 item 2, and (6)(d) is answered for concepts by FE-41 (no slide; no empty box);
 - generate-surface-handbook.mjs --write rewrites Spec 136 and surface-rule-map.json.
 (h) The response contract:
 - lookup types.ts gains an optional strict concepts record;
-- the F02 field_whitelist and its census twin gain concepts and blueprints (the other names already exist after task-485); consumer-parcel-lookup.infra and fix-tune are re-pinned by the launch-read count plus 2 (GUESS);
+- the F02 field_whitelist and its census twin gain concepts and blueprints (the other names already exist after task-485); consumer-parcel-lookup.infra and fix-tune re-pin the whitelist count and names from the value derived at L1, read by content after both folds;
 - generate-surface-registry rewrites 127-surface-registry.md.
-(i) report-page-capture.ts: the landing clone of o4 to o8 drops the gal and bp roles (the STRIP_ROLES form), and the landing fill sends no concepts, so the gallery is not drawn there.
+(i) report-page-capture.ts: the landing clone of o4 to o8 drops the gal and bp roles (the STRIP_ROLES form), and the landing fill sends no concepts, so the gallery is not drawn there; web_landing.sample.json keeps its full flags list.
 
 C4, the renderers (C3 is its red step).
-(a) Web, in ReportPage.tsx and ReportPageToggles.tsx, with no new component file (fe.46). With gal_<o> on, the picture box becomes B5's .pic.gal:
-- The track is a div with role region, aria-roledescription carousel and tabindex 0, using the scroll-snap and peek classes of section 2.
+(a) Web, in ReportPage.tsx and ReportPageToggles.tsx, with no new component file (fe.46). With gal_<o> on and the entry present, the picture box becomes B5's .pic.gal:
+- The track reuses the report page's existing sideways snap strip (ReportPage.tsx, the data-strip div of the neighbour cards: region, tabindex 0, flex, overflow-x-auto, snap-x snap-mandatory), with B5's slide width and peek classes and aria-roledescription carousel added. No carousel library is installed (package.json holds Mantine core, dates and hooks only) and none is added (Spec 126:75; FE-46). RR-1012 item 2 is met by this reuse.
 - Slide 1 holds the main picture or task-485's empty box. Each concept is a figure (PictureImg, contain) with its caption chip.
-- The Previous and Next buttons, the counter (aria-live polite), the inset button (68 px, the main picture's tile, hidden on slide 1), "See concepts" and per-slide "See blueprint" are drawn with data-toggle values gal-prev, gal-next, gal-dock, gal-concepts and bp.
-- The server writes data-first and data-last and each slide's count text. The client copies them and does no counting.
-- The one delegated onClick of ReportPageToggles handles the new data-toggle values by scrollIntoView of the sibling or first slide (inline start, block nearest), as the dock does in B5.
-- The existing onKeyDown handles ArrowLeft/Right and Home/End on a focused track.
-- The ref callback that already attaches hashchange also attaches one IntersectionObserver per track, with threshold 1 (literals 0 and 1 only, FE-05 scan). It is the slide-in-view signal: it toggles "on", copies the slide's count text into the counter, sets disabled on the arrows from data-first and data-last, hides the inset on slide 1 and hides "See concepts" off it.
+- The Previous and Next buttons, the counter (aria-live polite), the inset button (68 px, the main picture's tile, hidden on slide 1) and "See concepts" are drawn with data-toggle values gal-prev, gal-next, gal-dock and gal-concepts.
+- See concepts and See blueprint keep B5's pill with a hit area of at least 44 px (B5:332 draws a 44 px high chip with the pill inset 7 px). The counter and the caption chip over a photo are not tap targets; their text passes 4.5:1 against the stage gradient colours, the form task-485 pins for its caption chip.
+- See blueprint is an anchor drawn through the PanelLink form (ReportPage.tsx PanelLink: a link with data-detail open and an href equal to the route), not a data-toggle button, because syncRoute returns focus only to a[data-detail=open][href=route] on Back and Escape. The route follows the existing style #<optionId>/blueprints-<n> (for example #o1/blueprints-2).
+- The server writes the slide 1 state in the markup (Previous disabled, inset hidden, See concepts shown, count text 1 / n) and each slide's data-first, data-last and count text. The client copies them and does no counting.
+- One function applies a slide's state (counter text, arrows from data-first and data-last, inset, See concepts). The IntersectionObserver (threshold 1; literals 0 and 1 only, FE-05 scan), built behind a feature check in the ref callback that already attaches hashchange and disconnected in that callback's cleanup, calls it; so does the delegated click after scrollIntoView, reading the target slide's data attributes, so the controls follow taps where the observer is absent or silent (jsdom has none).
+- The one delegated onClick of ReportPageToggles handles the new data-toggle values by scrollIntoView of the sibling or first slide with behavior auto (never smooth, so reduced motion holds) and inline start, block nearest; B5 itself moves the track with scrollTo and offsetLeft arithmetic (B5:2170-2185), which FE-05 bans, so it is not the model.
+- The existing onKeyDown handles ArrowLeft/Right and Home/End only when the event target is inside a gallery track (no preventDefault elsewhere, so the lot-size sheet inputs keep their arrows), and the Escape dialog path stays.
 - The handler key 'onClick+onKeyDown' that nav-by-route pins does not change.
-- CSS in globals.css: the stacked keyframes behind @supports (animation-timeline: view()), with none under prefers-reduced-motion. No new colour; shadows by Q3.
-- Expired concept or blueprint links are dropped by the same expires_at compare task-485 adds.
-- Deviations from B5, each with its source:
-  - D1: no mouse-drag. B5:2186-2190 needs pointer arithmetic, which the FE-05 scan bans. The arrows serve the mouse (F16, B5:464).
-  - D2: no inset fly-in transform. B5:2178 measures rects; the inset fades in by CSS only.
-  - D3: the See blueprint and See concepts chips sit at the right at every width. B5 puts them right only for fine pointers (B5:336), and at touch widths B5's chip and caption both sit bottom-left at 12/8 and overlap (B5:313, :331).
-(b) Phone, in ReportBinding.tsx, reportPage.ts, ReportPageHost.tsx and SurfaceRenderer.tsx, using the existing View, Button, Text, Icon and task-485's Image (RR-1012 item 2):
-- ReportUi gains slide: Record<option, slide brief>, where absent means slide 1. REPORT_UI_CLOSED gains slide: {}. ReportActions gains select_slide(option, slide) with its case, and REPORT_UI gains selectSlide.
-- The box shows the current slide.
-- Previous and Next are 44 px round Buttons at top 62% (B5:466). Each carries the neighbour slide's brief, taken from the server order in one pass with a "last seen" variable and no index arithmetic. Each is disabled at its end.
-- The counter Text sits top right. The inset Button (68 px, radius 14) is shown off slide 1. "See concepts" is on slide 1. "See blueprint" opens the blueprint sheet: PanelName gains 'blueprint', and the existing toggle_panel and detail-sheet host are used.
-- closeDetail resets panel. The slide is kept.
-- Every Image gets cacheKey = asset_id with a memory-disk cache policy, for main, concept, inset and blueprint pictures. This is the stable picture cache key of RR-0923 (b) item 1 (:4791; grounder Sonnet-Rule-P485: "carried on task-525 by default").
-- D4: no swipe on the phone. The operator's ruled behaviour is arrows (RR-1011 item 2). A paged ScrollView would need offset arithmetic in a scanned binding module.
-(c) The blueprint view (form per Q1). The default:
-- the existing See details sheet with its own address, #<option>/blueprints-<n> on the web (dialog data-route, FE-43) and the detail sheet on the phone;
-- the concept's blueprints in position order, full width, contain, each with its alt words under it;
+- Every concept slide picture from slide 2 on and every blueprint picture carries loading lazy and decoding async; slide 1 and the main picture do not; no srcset is added (one file per picture).
+- CSS in globals.css: the stacked keyframes behind @supports (animation-timeline: view()); the stacked animation and the inset fade sit inside the existing prefers-reduced-motion block (globals.css:191), where both end. No new colour; shadows as in section 2.
+- A concept slide whose picture fails to load loses its picture and its caption chip (PictureImg), and a slide left with no picture is removed with its See blueprint. The server's count texts are not recomputed (FE-05), so a removed middle slide leaves a gap in the i / n read; section 12 records that limit.
+- On the web the links are signed at request; a link that lapses in an open tab is handled by the load-failure removal; the expires_at drop is the phone's (C4(d)).
+(b) Phone, in ReportBinding.tsx, reportPage.ts, ReportPageHost.tsx and SurfaceRenderer.tsx, using the existing View, Button, Text, Icon and task-485's Image (RR-1012 item 2). The phone box shows one slide at a time through these existing parts, and no phone carousel exists to reuse.
+- ReportUi gains slide: Record<option, slide id>, where absent means slide 1. REPORT_UI_CLOSED gains slide: {}. ReportActions gains select_slide(option, slide id) with its case, and REPORT_UI gains selectSlide.
+- ReportUi.slide stores the slide id only, never a brief, so a stale brief or a stale link cannot be kept; a kept slide id that is not among the option's current slide ids after a re-read reads as slide 1.
+- selectSlide returns the same ui object when the slide is unchanged (Spec 99 6.3 form).
+- All four phone controls carry a select_slide brief taken in the same one pass, with a "last seen" variable and no index arithmetic: Previous and Next the neighbour slide's, See concepts the second slide's, the inset the first slide's. Each arrow is disabled at its end.
+- Previous and Next are 44 px round Buttons at top 62% (B5:466). The inset Button (68 px, radius 14) sits at the top left at 12/12 on the phone as on the web (RR-1011 item 2: a small box in the top left corner); the counter sits top right.
+- The counter Text carries accessibilityLiveRegion polite and the slide's spoken name text as its accessibilityLabel.
+- On the phone each chip is a Button of at least 44 by 44 px (hitSlop where the pill is smaller).
+- PanelName stays 'size' | 'cost'; the blueprint sheet is derived from the kept slide id (ui.slide) and a ui.blueprint flag, which closeDetail clears with panel and how (closeDetail keeps the slide, as ReportPageHost.tsx already does, and hardware back goes through closeDetail). See blueprint opens the sheet through the existing detail-sheet host.
+- Only the shown slide and the open sheet draw an Image, so concept and blueprint pictures load on demand.
+- The cache key is a field of the source object, source={{ uri, cacheKey }} with cacheKey = asset_id, and a memory-disk cachePolicy prop on the Image, not an Image prop on its own, for main, concept, inset and blueprint pictures. This is the stable picture cache key of RR-0923 (b) item 1 (:4791) and the phone copy of RR-1080 item 1; the cache key helps only after the first download.
+- A concept slide whose picture fails to load reuses task-485's picture_failed removal: it loses its picture and its caption chip, and a slide left with no picture is removed with its See blueprint.
+- D4: no swipe on the phone (section 2).
+(c) The blueprint view (RR-1079 item 2, the answered form):
+- the existing See details sheet with its own address: on the web one Detail dialog per concept that has blueprints (up to as many dialogs as concepts), each in the existing Detail frame, which is 430 px wide at every width, opened by the anchor of (a); on the phone the existing detail sheet host;
+- the concept's blueprints in position order, contain, each with its alt words under it; the blueprints are as wide as the panel (the operator was told, RR-1079 item 2) and the plan no longer says full width;
 - B5's sheet frame (B5:422-432);
-- a blueprint that fails to load is removed.
-(d) mobile/src/lib/schemas.ts parses concepts leniently: a bad entry is dropped and the lookup is kept. useReportScreen drops expired concepts and blueprints.
+- a blueprint that fails to load is removed; when the last blueprint picture of a sheet fails, the sheet closes (web: the hash is cleared; phone: closeDetail) and that concept's chip comes off.
+(d) mobile/src/lib/schemas.ts parses concepts leniently: a bad entry is dropped and the lookup is kept. The page found is persisted under ['parcel-lookup', id] (mobile/src/lib/persistFilter.ts), so its links can be read after expires_at. useReportScreen drops an option's whole concepts entry when any of its concept links has expired and clears that option's gal_<o> flag in the page it hands the binding, so the server's counts, data-first and data-last never describe slides that are gone; where only a blueprint link has expired it drops that concept's See blueprint. The binding and the web draw the gallery only when the flag is true and the entry is present.
 (e) Dated notes of at most 600 characters:
-- Spec 126 11a.7: the concept gallery, which answers the MF-38 "no carousel" line for concepts (RR-1011 item 2);
-- Spec 99: concept and blueprint links persist in the lookup cache and expire within media_signed_url_ttl_seconds.
+- Spec 126 11a.7: the concept gallery, which answers the MF-38 "no carousel" line for concepts (RR-1011 item 2); the web track reuses the neighbour-card snap strip and the phone shows one slide at a time with the existing parts, both recorded here;
+- Spec 99: concept and blueprint links persist in the lookup cache and expire within media_signed_url_ttl_seconds. Report pictures are kept by expo-image's own disk cache under the key asset_id; no store, MMKV blob or bridge is added; they are the operator library's pictures, not the customer's data, so no sign-out reset is owed.
+(f) The picture files (RR-1080 item 1). This card writes no export or conversion code. The media contract already accepts webp (png, jpeg and webp; media_upload_max_bytes 2,000,000 by default), so a WebP of a few hundred KB loads through task-485's admin library unchanged. The phone copy is the cache key of (b); the web loading rule is the lazy rule of (a). On-request sizes, AVIF, a delivery network and any stored width wait for the cloud move (section 11). The conversion of the existing concept and blueprint photos is owed by the orchestrator (section 13).
 
 C5, the frames and the wide-screen rules (red then green; the operator's 2026-12-09 notes, RR-1018 :5411, verbatim "When you say not in this card you ned to find an existing card and add - but yes to all").
 (a) Phone frames, as class changes in reportPage.ts:
 - the lot-size box: radius 24, padding 20, shadow-report-card (B5:194);
-- About this lot rows: radius 20, padding 4/16 (B5:213), shadow per Q3;
-- the Add lot size sheet: radius 24 24 0 0, padding 12/16/20 (B5:225), shadow per Q3.
+- About this lot rows: radius 20, padding 4/16, the card shadow (B5:213);
+- the Add lot size sheet: radius 24 24 0 0, padding 12/16/20, the deep shadow (B5:225).
 (b) Web from 768 px (md:), the B5 lines task-485 does not build (B5:247-269, :388):
-- intro h1 40/46; address 18/26; column gap 40 (s7);
+- intro h1 40/46; address 18/26;
 - option padding 12 and option body padding 32/20/20; title 26/32;
 - key tiles gap 0/12 and padding 20/16/16, pill left 16, value 34/40;
 - the neighbour card basis 260 px; the lot-size box padding 32;
 - the cover card padding 32/32/24 and --lh 46 (B5:378, :388).
+The 768 px md: rules go on child elements, not on the root or column class strings, which report-page.ui.test.tsx pins (TODAY_ROOT and 'grid min-w-0 gap-6'); if a root or column class must change, both pins are re-pinned with a dated comment and an old-red check. The 40 px column gap (B5 s7) is set against the existing gap-x-16 at 1100 px, and the lane settles the two from B5:247-279 before the C5 red.
 From 1100 px (min-[68.75rem]:): the side box rules task-485 does not build (B5:271-279: side-h, side-lot rows 14/20, side-link 44 px).
-(c) Shadows per Q3: the cover (B5:366) and the rest, with the existing three named keys (globals.css shadow-report-card, -small, -deep and their phone twins).
+(c) Shadows follow candidate 5 (section 2). report-colours.logic.test.ts re-pins the web count (3 today) and the phone count (2 today) to the new numbers with dated comments and an old-red value, keeps the fix-5 comment that records the operator's Daylight-era approval, and records that this card follows the later mock as task-521 did. A new tailwind colour would re-stamp the input sha of mobile/theme.rnr.generated.js (scripts/surfaces/emit-mobile-theme.mjs --write) and src/lib/surfaces/web/theme.generated.json; none is planned, and if either moves it joins the Files line and section 6.
 
-C6: records and the close. The queue row is written by the orchestrator on the board (Spec 137:209).
+C6 (red) and C7 (green): the From the side pictures, the last and separable build step.
+(a) Scope: the saved From the side pictures (58 placed label rows and the 2 estimated rows of RR-1050) are built here by RR-1018 and task-485's hand-over. If C6 and C7 are ever cut, the five VIEW-S rows go back to NO TASK and TG3b back to 24 in the cutting commit.
+(b) Design, the default (no migration; Database Impact NO): a side picture is a media_assets row of kind report_image, role main, under its own closed scenario key. Each side key is a picture_keys entry with a new field view: side (for example o1/detached_house/pitched/side); mainKeyOf and the admin list filter on view, so a side key is never a main key; the media-contract scenario_key enum gains the side keys (the existing test joins enum and list both ways); the existing storeys selector (storey_sets 2, 3, 4) picks the picture by the fitted building's storeys (RR-1049, RR-1047 item 2, the nearest set); the one SQL of C2 (a) reads the side keys beside the main keys under the same deadline and one batch; the picture reaches the page as a third map, page.sides, beside images and concepts, through the existing closed image node kind (FE-29). The same request-scoped copy of C2 (c) carries the side entry, so buildPage derives side_<o> as it derives gal_<o>.
+(c) Label rows live in a closed repo data file, scripts/surfaces/_schema/report-side-labels.json, one row per (side picture, storeys): the Storeys label place, the Height label place with its line (from and to) and the Main wall height label place with its side and line, all in percent of the picture box, each row marked placed or estimated (the two estimated rows are r3 and r4 at 2 storeys, RR-1050). The lane writes it by hand from the saved tuner files (the 2-3-4-storeys update1 text, sha256 0268278f..., and the r3 r4 estimate, sha256 31d2289d...). Labels go on side views only (RR-1013). The server sends each label as text from the lot's own data with its place as a string, and the client does no maths; a label whose value is absent is left out (FE-41). How the labels draw is Q5: the default is built marked pending Q5 (section 14).
+(d) Image files: none exist as upload files (the tuner holds the engine and the label text; its check sheets are for checking). C7 builds the keys, the selection, the label file, the parts and the empty state (no picture, no part, FE-41), tested on fixture pictures; the close tells the operator that the real side pictures arrive when he exports them and loads them through the admin library.
+(e) Page table: the C2 re-tag leaves TG3b at 19 NO TASK gaps, PINNED_NO_TASK_GAPS without the five VIEW-S names, and TG3 with task-525 as an owner; the TG3b plant (report-page.logic.test.ts, "a 25th NO TASK gap") still finds a task-525 row in C2, so it is NOT re-pointed there. C7 closes the five rows as parts (TG4 minus 5, the E-GAP sentence moves by 5 more); with no task-525 row left, C7 re-points the plant to a task-132 entry and TG3 loses task-525. AC7's 'no task-525 tag' therefore holds only at the close, and TG3 reads every owner as an open card, so the card cannot turn BUILT before C7.
+(f) Fallback only if the lane shows the main selector cannot carry the side keys: a new role value is then a migration, its number claimed by mkdir ~/Buildo-scratch/ids/mig-<n> with an owner file (341 to 344 are claimed, 344 by task-539; take the next free, 345 or later), UP and DOWN, rehearsed on the local test stack with the real commit hooks (Spec 137 rule 9, MCINC-7), run on dev only on the operator's typed GO as its own DB job under ~/Buildo-scratch/dbjobs/<ID>-<n>, one DB job at a time, in its own separable commit, with the step scorecard refresh (step-validate --step=<slug> --fast --write, the task-487 precedent). It would add select.ts ImageRole, the admin library (MediaRole in src/lib/media/contract.ts, the zod enum in src/app/api/admin/media/types.ts, list.ts, the two admin media routes), media-contract.json, the admin media fixtures and tests, src/lib/db/generated/schema.ts after db:generate, 114_rls_policy_catalog.md and the migration-341 infra test to the Files line. Database Impact is YES only then, and the plan names the tension with RR-0477 (database steps on their own card): RR-1018 placed the pictures here, and the migration is its own commit and job.
+(g) Size: section 9.
+
+C8: records and the close. On the finished tip the lane runs the chain of .husky/pre-push-checks.sh (typecheck, mobile-typecheck, mobile-tests, the full web suite) and records the PASS lines in docs/reports/red-evidence/MF-<n>/c8-station.txt. The queue row is written by the orchestrator on the board (Spec 137:209).
 
 5. Data sources and when they hold a value (trap 8)
-- Concept rows: media_assets, kind report_image, role concept. A row exists only after the operator loads one through task-485's admin library, or after task-126's import. Before that every option shows no gallery.
+- Concept rows: media_assets, kind report_image, role concept. A row exists only after the operator loads one through task-485's admin library, or after task-126's import.
 - Blueprint rows: kind blueprint by concept_asset_id.
-- Facts:
-  - corner: parcels.is_corner_lot (null until the centreline enrichment; it then matches no corner set);
-  - storeys: the stored record field of <o>.side.storeys (o1 and o2 today; o3 to o8 are null until their cards add the line);
-  - lot size: parcels.lot_size_sqm;
-  - edges: logic_variables from migration 341, read at request.
-- The keys of o3, o4 and o8 need the headline roof word (null until task-132 and task-186), so those boxes have no gallery until then. o5 needs the suite storeys (task-135).
-- The flags gal_<o> are written by buildPage from the validated concepts key at request.
-- On the customer path nothing shows while MAXBLD_WEB_LIVE is false (task-485's gate in report-record.ts).
+- Migration 341 is applied on dev (job MF124-341, 2026-12-07; its check found 0 concept and 0 blueprint rows). Today no concept or blueprint row is loaded on any lot, o3, o4 and o8 have no roof key (task-132, task-186), o5 needs the suite storeys (task-135) and only o1 and o2 have storeys, so the gallery shows on no lot until rows are loaded and then on o1 and o2 only. The lane runs against the gallery fixture state only, and the close tells the operator so.
+- Facts: corner from parcels.is_corner_lot (null until the centreline enrichment; it then matches no corner set); storeys from the stored record field of <o>.side.storeys (o1 and o2 today); lot size from parcels.lot_size_sqm; edges from logic_variables (migration 341), read at request.
+- The flags gal_<o> (and side_<o> in C7) are written by buildPage from the validated keys at request; the producer sends none.
+- Side pictures: rows of role main under the side keys, loaded by the operator; none exist today. Label places: the repo file of C7, read at build time.
+- On the customer path nothing shows while MAXBLD_WEB_LIVE is false (task-485's gate in report-record.ts); the concepts key is set only inside the branch that holds pictureFacts, which exists only when the gate lets a page through (C2(c)).
 
 6. Generated outputs and their writers (trap 2)
 - report-presentation.json and report-v2.decl.json: seed-report-v2.mjs --write.
-- The four docs/reference report files: report-schema.mjs --write, which carries the E-GAP table.
+- The four docs/reference report files: report-schema.mjs --write, then --check, which carries the E-GAP table.
+- docs/reference/maxbld-report-field-inventory.md and .json: scripts/analysis/report-fields.mjs --write, then --check, because the page texts, the screen labels and the side labels this card adds move the generated inventory.
 - src/tests/fixtures/report-page/ and web_landing.sample.json: report-page-capture.ts, then --check. The props member is written by the REPORT_PROPS_WRITE mode.
-- src/tests/fixtures/surfaces/report/: report-capture.ts --write, then --check. New page texts move the content sha, which re-stamps its goldens (task-485 NEXT.md item 3).
+- src/tests/fixtures/surfaces/report/: report-capture.ts --write, then --check. The new page texts move the content sha, which re-stamps its 72 goldens.
 - Spec 136 and surface-rule-map.json: generate-surface-handbook.mjs --write.
 - 127-surface-registry.md: generate-surface-registry.mjs, then --check.
 - src-sql-ledger.json: src-sql-ledger.mjs --write. 00_system_map.md: npm run system-map.
-- census/contracts.json: by hand, as task-485 did.
-- Response fixtures (trap 9): the response_fixture member is authored and carried over unchanged by the captures, so its writer is the lane, by hand. The lane adds one new fixture state, gallery, holding the concepts key: o1 with three concepts and blueprints on two, o2 with one. The captures then write its four targets.
+- census/contracts.json: by hand, as task-485 did. bindings.json: by hand where a binding export is added (task-485's form).
+- report-side-labels.json: by hand by the lane from the saved tuner files named in C7 (no generator).
+- Response fixtures (trap 9): the response_fixture member is authored and carried over unchanged by the captures, so its writer is the lane, by hand. The lane adds one new fixture state, gallery, holding the concepts key: o1 with three concepts and blueprints on two, o2 with one; C7 adds a side entry for o1. The captures then write its four targets.
+- Theme outputs: none move unless a tailwind colour is added (C5 (c)).
 
 7. Tests, written first (each file's own runner; the phone tests by the phone runner from mobile/)
-(1) report-gallery.logic.test.ts, the new lock (C1). It is red on the old shape:
+(1) report-gallery.logic.test.ts, the new lock (C1). It is red on the old shape, and the old-shape plants (unknown key accepted, gal flag with no concept) stay as assertions:
 - concepts is refused as an unknown key;
-- validConcepts drops a bad entry whole (missing src, a fourth concept, a sixth blueprint);
-- gal_<o> is false with no valid concept;
+- validConcepts drops a bad entry (missing src, a sixth blueprint; a fourth concept is kept);
+- gal_<o> is false with no valid concept, and the flag is false when the entry is absent;
+- buildPage with a concepts key builds the GAL parts and the flag, and builds none without it;
 - GAL.n and BP.n briefs are built in position order, with counts from push lengths;
-- a gallery part outside an option is refused.
+- a gallery part outside an option is refused, and a bp part under a project strip card is refused.
 (2) report-pictures.logic.test.ts (C1):
 - the concept read uses the option's key only, and o3 never receives o8 rows;
 - a best fit of 1 takes the 2-storey concept set and 5 or more takes the 4-storey set;
 - an unknown corner matches no corner set;
-- edges missing give no concepts and a log;
-- blueprints are in position order;
-- an unsigned concept or blueprint is left out;
-- one sign batch, under the deadline.
-(3) supabase-report-media-signer.security.test.ts (C1): a blueprint/<uuid>.jpg is signed and an ad_creative path is refused.
-(4) report-page.logic.test.ts (C1):
+- edges missing give no concepts and a log; a throwing edges statement gives no concepts and keeps the main pictures;
+- an option with no main row still gets its concepts;
+- an expired deadline gives no pictures, no concepts, a served page and one log line;
+- a planted concept row never becomes the main picture and never throws a duplicate; a concept row reaches selectConcepts;
+- blueprints are in position order; an unsigned concept or blueprint is left out and counted in the log line;
+- one sign batch, under the deadline;
+- PICTURES_SQL is re-pinned to the new text (the role = 'main' and ORDER BY scenario_key, position lines);
+- readOptionPictures still returns the main pictures alone.
+(3) supabase-report-media-signer.security.test.ts (C1): the blueprint path moves out of the refused list; a blueprint/<uuid>.jpg is signed; ad_creative, report_image/<uuid>.gif, ../ and not-a-uuid names stay refused and green; an svg or html name is refused.
+(4) report-page.logic.test.ts (C1, with the C2 re-tag), old-red assertions first (the 24 and 12 pins are the old values that must fail first):
 - the face, P1 and kinds cases accept the gal and bp roles;
-- TG3 PINNED_OWNERS loses task-525;
-- TG4 PINNED loses o1 2, o2 2, o3 2, o4 2, o5 1, o8 2 (the total from the launch value minus 11, GUESS 59 to 48);
-- the TG3b case "a 25th NO TASK gap, or a retire row swapped for a gap, breaks the pins" plants on the first task-525 owed entry, which no longer exists, so its plant is re-pointed to a task-132 entry (trap 7). TG3b itself is unchanged (24 and 12).
-(5) report-schema.logic.test.ts (C1): the E-GAP sentence moves by 11 gaps and 11 with a task.
-(6) parcels-lookup-page.logic, consumer-parcel-lookup.infra and fix-tune.logic (C1): the strict concepts record and the whitelist count and names.
+- TG3 PINNED_OWNERS keeps task-525 (the VIEW-S rows) until C7;
+- TG4 PINNED loses o1 2, o2 2, o3 2, o4 2, o5 1, o8 2, from the map derived at L1;
+- TG3b moves from 24 to 19 NO TASK gaps, PINNED_NO_TASK_GAPS loses the five VIEW-S names, the 12 retire rows stay, and its plant is not re-pointed in C2.
+(5) report-schema.logic.test.ts (C1): the E-GAP sentence is written from the derived value (11 gaps closed; five gaps move to a named task).
+(6) parcels-lookup-page.logic, consumer-parcel-lookup.infra and fix-tune.logic (C1):
+- the strict concepts record and the whitelist count and names;
+- lookup-flow passes concepts to buildPage and leaves lot.response unchanged; the waiting lot and the fast read give no concepts key;
+- with MAXBLD_WEB_LIVE false, report-record.ts returns no page and no pictureFacts, so lookup-flow sets neither images nor concepts (case in parcels-lookup-page.logic); report-record.ts is read, not edited, and stays off the Files line.
 (7) report-page.ui.test.tsx (C3), class and DOM cases (jsdom draws no layout):
-- at 375 px, the track classes (snap, peek calc(100%-40px), gap 8), the arrows at top 62%, the counter text "1 / 4", the inset hidden;
-- at 768 px, the arrows at md:top-1/2;
-- at 1100 px, the Rail unchanged;
-- a click on gal-next calls scrollIntoView on slide 2 (stubbed);
+- at 375 px, the track classes (the strip's snap classes, peek calc(100%-40px), gap 8), the arrows at top 62%, the counter text "1 / 4", the inset hidden, and the 44 px hit-area class on both chips;
+- at 768 px, the arrows at md:top-1/2; at 1100 px, the Rail unchanged;
+- a click on gal-next calls scrollIntoView on slide 2 (stubbed) with behavior auto;
 - the observer stub marks slide 2 on, so the counter reads "2 / 4", the inset shows and See concepts hides;
-- See blueprint opens #option-1/blueprints-2;
-- no gallery without concepts.
+- with no IntersectionObserver, a click on gal-next shows slide 2's counter and enables Previous; this fallback is checked at 375 and 768 px, for the fractional slide widths;
+- See blueprint opens #o1/blueprints-2 and Back or Escape returns focus to it;
+- no gallery without concepts; no See blueprint inside any data-card (the nearby-project cards);
+- a page rendered with no concepts key equals task-485's page markup exactly (the same props and the same DOM);
+- slides from 2 on and blueprints carry loading lazy and decoding async, slide 1 does not;
+- arrow keys outside a track are not intercepted; Escape still closes the dialog; the existing ui tests mount with no IntersectionObserver;
+- a css check that the stacked animation and the inset fade sit inside the existing reduced-motion block;
+- a contrast plant on the counter and caption chip that fails on a low-contrast colour;
+- a failed concept picture removes its slide, and a failed last blueprint closes its sheet.
 (8) nav-by-route.logic.test.ts (C3): the pinned report action names gain select_slide; the ReportPageToggles row keeps one handler key.
 (9) reportPage.behaviour.test.tsx and surfaceRenderer.smoke.test.tsx (C3):
 - select_slide moves the slide; Previous is disabled on slide 1; the inset is shown off slide 1;
-- See blueprint opens the 'blueprint' panel; closeDetail keeps the slide;
-- every Image carries cacheKey equal to its asset_id.
-(10) useParcelLookup.test.ts (C3): expired concepts and blueprints are dropped.
+- each of the four controls calls select_slide with its brief; an unknown slide id draws slide 1;
+- See blueprint opens the blueprint sheet; closeDetail and hardware back clear it and keep the slide;
+- every Image carries a cacheKey equal to its asset_id inside its source;
+- each chip is at least 44 by 44; the counter carries its live region and spoken name;
+- a failed concept picture removes its slide; a failed last blueprint closes the sheet;
+- flag true with no entry draws no gallery.
+(10) useParcelLookup.test.ts (C3): an expired concept link removes the entry and flag and the page still serves; an expired blueprint link drops only its See blueprint.
 (11) reportScreens.golden.test.ts (C4 and C5): the props goldens carry slide: {} (C4) and the frame classes (C5). Part-index pins move only in the gallery state.
-(12) report-colours.logic.test.ts (C5): the case "the card shadow is one named key equal to the mock --sh-2 ..." moves its counts per Q3.
-(13) web-landing.logic.test.ts (C2): no gallery part on the landing.
+(12) report-colours.logic.test.ts (C5): the case "the card shadow is one named key equal to the mock --sh-2 ..." re-pins its web and phone counts to candidate 5's numbers (C5 (c)).
+(13) web-landing.logic.test.ts (C2): no gallery part on the landing; a planted case that is red today: a landing clone that keeps a gal part, and a landing response with a gal flag true, both refused.
+(14) surface-conformance.logic.test.ts (C4, C5): REPORT_RENDERER_PIN counts of ReportPage.tsx and ReportPageToggles.tsx (C-2b, C-8) are re-measured after the renderer commits; the pin is red on the new markup until re-pinned (the mismatch is the red) and green after, with a dated comment naming MF-<n>.
+(15) parity.golden.test.ts (manifest.states 18 to 19), report-render.logic.test.ts (72 files to 76) and surface-validate.logic.test.ts (18 states, 148 goldens, with the matching line in surface-conformance.logic.test.ts:1103) (C2): each re-pinned in the commit that adds the gallery state and red first on the old value.
+(16) The side pictures (C6): report-pictures.logic (a side key is never a main key; the side picture is chosen at the best-fit storeys, nearest set; it is read under the same deadline and batch; no side row gives no side entry); media-contract.logic (the enum and picture_keys joined both ways with the side keys); report-page.logic (the VIEW-S parts placed, TG4 minus 5, the plant re-pointed); the label file has 60 rows, the two r3 and r4 rows at 2 storeys marked estimated; report-page.ui and reportPage.behaviour (a side picture with its labels at the sent places; no picture, no part).
 Every lock is proven in both directions before red is claimed.
 Guards kept green, not on the Files line:
 - report-no-maths.logic (it scans the toggles and the bindings);
 - register-locks-resolve.infra; handbook-rule-map.logic; report-honest-k2b.logic;
-- report-favourite.logic: no new aria-pressed is added;
-- customer-report-compute.logic.
+- report-favourite.logic: no new aria-pressed is added, and it pins the reportProps signature with REPORT_UI_CLOSED;
+- report-failure.logic and mobile/__tests__/buildAnimation.behaviour.test.tsx, which read reportPage.ts and ReportUi;
+- customer-report-compute.logic; customer-report-read.logic (the producer's flags are unchanged);
+- report-fields.infra and parcel-lookup-gate.infra: by grep at 62515e9dc neither pins a response key; the inventory they check is rewritten by its writer (section 6).
 Any of these found red at launch by grep joins the Files line (trap 7).
 
 8. Commit order and re-pins (trap 1)
+- L1 and L2 at launch (section 0).
 - C0: the records, alone with the card.
-- C1 red: the C1 tests staged alone; the pre-commit related run refuses the commit, and the failing lines go to red-evidence/MF-<n>/c1-red.txt.
+- C1 red, by the method task-485's grounder accepted (~/Buildo-scratch/lanes-20261210/mcreport485-GROUNDER-DEPARTURES-3.txt), six conditions: (1) stage only the test files and the card, check git diff --cached --stat before the attempt, never stage the stubs; (2) the stubs keep the real exports and types with bodies that return an empty value or throw 'not built' and must not pass a test vacuously, and the refusal lines must be assertion failures (expected ... to equal ..., 'not built'), not TS or import errors; (3) any typecheck fix the tests need is in the staged files, so the typecheck passes on the attempt; (4) the evidence file (c1-red.txt) states in order: HEAD and that the real code is committed, the real files copied to a named lane-folder path, overwritten with stubs, the attempt refused (time and the hook's exit), the real files copied back with cp, and git diff and a byte check showing them identical to HEAD; it names the stub bodies and labels any earlier typecheck-only refusal as the invalid red; (5) no git add -A; confirm git status shows no change to the source files before staging the evidence; (6) every later web red uses the same form and its evidence file says stubs were used; a test that stays green on the stubs is recorded as a survive-the-fix lock, never as red.
 - C2 green: section 4 C2 and its writers. Re-pins:
-  - the E-GAP sentence (minus 11);
-  - TG4 (minus 11 by section) and TG3 owners (task-525 leaves);
-  - the TG3b plant;
-  - the whitelist count and names;
-  - PAGE_RESPONSE_KEYS;
-  - the report capture goldens (content sha).
-- C3 red: the web tests staged alone and refused (c3-red.txt); the phone tests made red by the phone runner (c3-phone-red.txt).
-- C4 green: the renderers, the notes and the props goldens (first move). Re-pins: REPORT_UI_CLOSED and the nav-by-route action names.
-- C5 red, then green: the frames, the wide-screen rules and the shadows. Re-pins: the props goldens (second move) and the report-colours shadow counts.
-- C6: records and the close.
+  - the E-GAP sentence and TG4 by section (the 11 GAL and BP entries), from the L1 values;
+  - TG3b (24 to 19; five VIEW-S names out); TG3 owners unchanged;
+  - the whitelist count and names; PAGE_RESPONSE_KEYS;
+  - the signer's refused list and the PICTURES_SQL pin;
+  - the gallery fixture state's count pins (section 7 (15));
+  - the new page texts re-stamp the 72 report goldens (report-capture.ts --write then --check).
+- C3 red: the web tests by the C1 method (c3-red.txt); the phone reds run from mobile/ by the phone runner and the evidence says so (c3-phone-red.txt).
+- C4 green: the renderers, the notes and the props goldens (first move). Re-pins: REPORT_UI_CLOSED gains slide in the phone props goldens, the nav-by-route action names and REPORT_RENDERER_PIN. Part-index pins do not move because gated parts are left out of the index when gal_<o> is false.
+- C5 red, then green: the frames, the wide-screen rules and the shadows. Re-pins: the props goldens (second move), the report-colours shadow counts and REPORT_RENDERER_PIN where it moves again.
+- C6 red (C1 method; c6-red.txt), then C7 green: the side pictures. Re-pins: TG4 minus 5, the E-GAP sentence by 5 more, TG3 owners without task-525, the TG3b plant re-pointed, the media-contract join, the field inventory, and the gallery state's four targets.
+- C8: records and the close, with the station run.
 Gates:
-- C2 and C4 run the related step for pictures.ts, core.ts and the signer.
-- C1 to C5 run mobile-typecheck and mobile-tests by hand (.husky/pre-push-checks.sh).
+- C2, C4 and C7 run the related step for pictures.ts, core.ts and the signer; C2 and C7 also run report-schema.mjs --check.
+- C1 to C7 run mobile-typecheck and mobile-tests by hand (.husky/pre-push-checks.sh); C8 runs the whole chain.
 - Before each green step the lane writes a 5 to 10 item self-skeptical checklist (Engineering Standards :288).
 - Commit messages name MF-<n> and the FE id in their own patterns, and every ruling in words.
 
-9. Size, GUESS per commit
+9. Size, GUESS per commit (a notice, not a question)
 | Commit | Characters (GUESS) |
 |---|---|
 | C2 server, page table, register, writers, gallery fixture state | 100,000-140,000 |
 | C4 web and phone carousel, blueprint sheet, props | 90,000-130,000 |
 | C5 frames, 768/1100 rules, shadows | 40,000-70,000 |
-| Total | 230,000-340,000 |
-Sources: task-485's own estimate of 233,000 (its plan section 5) and task-519's measured 320,044 (the nearest analog for a response key plus a part).
-Spec 137:209 allows about 80,000 a part, two parts; RR-0968 (:5114) lets the size expand first. Q2 asks the one size ruling. With the side pictures kept here the GUESS is 420,000-600,000, plus a database migration: hence the cut in Q2.
+| C6 and C7 side pictures | 190,000-260,000 |
+| Total | 420,000-600,000 |
+The size is decided by the orchestrator at the measured size under RR-0968 and told to the operator as a notice (precedent task-531, task-528); review parts of about 80,000 characters, nothing exempt (Spec 137:209). All figures in this section are GUESS; the 190,000-260,000 for the side pictures and the sums 420,000-600,000 have no source in the plan and are measured at the close, not ruled on. The first three rows rest on task-485's own estimate of 233,000 (its plan section 5) and task-519's measured 320,044.
 
 10. Known traps
-1: applies, section 8: E-GAP, TG4, TG3 owners and the TG3b plant move in C2; the props goldens move in both C4 and C5, and each move is re-pinned in its own commit; the report-colours counts move in C5; the whitelist count moves in C2.
-2: applies, section 6: every generated output is on the Files line with its writer, each run with --write then --check in its commit.
+1: applies, section 8: E-GAP, TG4 and TG3b move in C2 and again in C7 (TG4, E-GAP, TG3 owners, the TG3b plant), each move re-pinned in its own commit; the props goldens move in C4 and C5; REPORT_RENDERER_PIN in C4 and C5; the report-colours counts in C5; the whitelist count in C2.
+2: applies, section 6: every generated output is on the Files line with its writer, each run with --write then --check in its commit, the field inventory included.
 3: applies, section 8: messages name MF-<n> and the FE id by their own patterns and the rulings in words; no M-n, LC-n, R-XX, INV-n or BOOT-1 token.
-4: applies, header and section 0: cites read at 12232c7bf; cites in the files of task-485 and task-520 are by content and re-read after both folds.
-5: applies, sections 4 C2 (e) and 6: the new flags, roles and the concepts response key; every page golden, props golden and the landing fill are re-captured, and the gallery state adds a response fixture by hand.
-6: not applicable, no file is added under a chk3 component glob: the renderers are edited in place and the new lock is a test file.
-7: applies, section 7: the TG3b plant that names task-525 and every count pin found by grep are on the Files line or re-pinned; guards are named.
-8: applies, section 5: concept and blueprint rows hold a value only after a load; facts and edges are read at request; gal_<o> comes from the validated key.
-9: applies, section 6: response_fixture members are written by the lane by hand; the captures and the props mode write the rest.
+4: applies, header and section 0: cites read at 62515e9dc and the lane tip 9654d94ba; cites in the files of task-485 and task-520 are by content and re-read after both folds; L1 re-derives the pins.
+5: applies, sections 4 C2 (e), C7 and 6: the new flags, roles, the concepts and sides keys; every page golden, props golden and the landing fill are re-captured, and the gallery state adds a response fixture by hand.
+6: not applicable, no file is added under a chk3 component glob (docs/reports/policy/policy-config.json): the renderers are edited in place, the new lock is a test file and report-side-labels.json sits under scripts/surfaces/_schema.
+7: applies, section 7: the TG3b plant (kept in C2, re-pointed in C7), the fixture-state counts, REPORT_RENDERER_PIN and every count pin found by grep are on the Files line or re-pinned; guards are named.
+8: applies, section 5: concept, blueprint and side rows hold a value only after a load (none today); facts and edges are read at request; gal_<o> and side_<o> come from the validated keys.
+9: applies, section 6: response_fixture members and report-side-labels.json are written by the lane by hand; the captures and the props mode write the rest.
 10: applies, the Description: the Files line is written once and this plan only refers to it.
-11: applies, C0 and C6: the prereg, panel, red evidence and grounder files are each written once by their tool; a second write takes the next number.
-12: applies, section 4 C4 (a) and (b), section 7 (7): 375 px, tablet 768 px and 1100 px stated for the web; the phone at every width; the blueprint sheet at every width.
-13: applies, section 4 C2 (f): every gallery word is B5's with its line; no-gallery is no part (FE-41); a failed picture is removed (fe.54); the blueprint sheet words wait on Q1.
-14: applies, sections 1 and 11: task-485 plan section 7 hands this card the carousel, See blueprint, selectConcepts, the cache key and right-sized files, the three box frames and the cover shadow, the side rows and B5's wide-screen rules. Each is built here or listed in section 11. task-502's hand-offs (PLAN-502-v3 section 9) belong to task-485.
+11: applies, C0 and C8: the prereg, panel, red evidence, station record and grounder files are each written once by their tool; a second write takes the next number.
+12: applies, section 4 C4 (a) and (b), C5 and section 7 (7): 375 px, tablet 768 px and 1100 px stated for the web; the phone at every width; the blueprint sheet 430 px at every width.
+13: applies, section 4 C2 (f): every gallery word is B5's with its line; the sheet words reuse See details texts, new ones listed as having no mock source; no gallery is no part (FE-41); a failed picture is removed (fe.54).
+14: applies, sections 1, 4 and 11: task-485 hands this card the carousel, See blueprint, selectConcepts, the cache key and the served sizes, the three box frames and the cover shadow, the side rows, the side pictures and B5's wide-screen rules; each is built here or listed in section 11. task-502's hand-offs (PLAN-502-v3 section 9) belong to task-485.
 
 11. Not built here
-- The saved From the side pictures (VIEW-S, 58 placed plus 2 estimated rows, RR-1038 to RR-1050). They need a new picture role (the role check is main/concept/blueprint, migration 341), a render tool for the side rows and the label overlay. Their home is Q2. The VIEW-S rows stay NO TASK until then, and TG3b is unchanged.
 - The gallery in the inner Other roof form blocks, where the inset is removed on compact pictures (RR-0633 :3239): the ROOF entries of task-132 (o3, o4) and the NO TASK entry naming task-186 (o8).
-- Option 6 (held; NO TASK, RR-1001 item 2) and the Option 7 scenario tracks (task-138).
-- The batch import and its name parsing (task-126; RR-1067 items 1 and 2).
+- See blueprint on o5 (no owed entry; the card that owns o5).
+- Option 6 (on hold; NO TASK, RR-1001 item 2) and the Option 7 scenario tracks (task-138).
+- The batch import and its name parsing (task-126; RR-1067 items 1 and 2), and the conversion of the existing photos (section 13).
 - A store holding only a reference (RR-1071 item 2 :5731, "2 no").
-- A delivery network and two-file right-sizing (RR-0923 (c) "item 3 waits for the cloud move"; Q4).
+- A delivery network, on-request sizes, AVIF and stored widths (RR-0923 (c) "item 3 waits for the cloud move"); two files per picture are dropped (RR-1080 item 1).
 - Pictures in the pdf and the admin preview (MF-44).
-- The D1 to D4 deviations: mouse drag, the inset fly-in, B5's touch chip placement, phone swipe.
+- D1, D2 and D4 (mouse drag, the inset fly-in, phone swipe), each barred by FE-05 or RR-1011 item 2.
+- The real side picture image files (the operator exports and loads them).
 - The unit switch (RR-1075 item 1). Style as a selector (RR-0877).
 
 12. UNVERIFIED
 - The ids MF-135, FE-69 and the next round are free at launch.
-- Migration 341 is applied on dev (RR-0920 (c) gave the go; job MF124-341).
-- Any concept or blueprint row is loaded anywhere.
-- The final shape of task-485's pictures.ts, ViewImage, PictureImg, picture box classes and props goldens after its fold (C3/C4 parts B to D are not built).
+- Any concept or blueprint row loaded since 2026-12-07 (Migration 341 on dev is verified, section 5).
+- The final shape of task-485's web part (PictureImg and the web picture box) and its props goldens after its fold; at 9654d94ba they are not committed.
 - task-520's final pin values.
-- An IntersectionObserver with threshold 1 reports the snapped slide in the target browsers (tested only by stub).
-- expo-image's cacheKey on the pinned version.
-- Blueprint objects sit in surface-media under blueprint/<uuid>.<ext>.
-- The overlap of chip and caption read from B5's CSS (no browser was run).
+- An IntersectionObserver with threshold 1 reports the snapped slide in the target browsers; it can miss a slide at fractional widths (calc(100% - 40px)); the fallback of C4 (a) covers it.
+- expo-image 58's cacheKey and cachePolicy on the installed typings.
+- B5 draws chip and caption at left 12 bottom 8 at touch widths (read from B5's CSS, no browser run); built as drawn.
+- The i / n read after a removed middle slide: the server's count text stays (FE-05 bars a client recount; P4 single source), a limit recorded here.
+- That the main selector carries the side keys with no change beyond mainKeyOf and the admin list (C7 (f) is the fallback).
+- Which stated values feed each side label on o3 to o5.
+- The lock search of C2 (d): settled by grep at 62515e9dc (none found); the lane greps again.
+- The WebP converter for the owed conversion: cwebp is not installed on this machine and sips is; that sips writes WebP was not checked.
 - All sizes.
 
 13. Owed before plan-prep post
-- Seat reports and GROUNDER-PLAN.md.
+- Seat reports and GROUNDER-PLAN.md for round 2.
 - TRIAGE-PLAN.md.
-- The operator's answers to Q1 to Q4, recorded verbatim.
+- The operator's answer to Q5 (before C7), recorded verbatim; RR-1079 item 2 for Q1 and RR-1080 item 1 for Q4, recorded in the C0 note.
 - FOLD-CHECK.md, then the Plan line.
+- Owed by the orchestrator, not by this card: the conversion of the existing concept and blueprint photos to one WebP of about 2000 px on the long side (RR-1080 item 1, "you will have to tranform teh existing pictures"). The batch import he approved at RR-1067 item 1 is on task-126 (LATER), and task-485's picture tool renders the main pictures only, so the conversion has no home on this card or on task-485; no tool is invented here. RR-1080 item 2's condition stands: it must not affect the schedule, the merges, the folds or the closes.
+- The size notice to the operator (section 9), and at the close: the gallery shows on no lot until rows are loaded; the side pictures arrive when he exports and loads them; what the lane saw at 375 px for chip and caption.
 
 14. Operator questions
-Q1 (no ruling or mock: RR-0621 reading :3188, "The blueprints page itself is not designed or scoped yet"; B5:1136): May See blueprint open the existing See details sheet, with its own address, holding that concept's blueprints in order, full width, each with its description under it?
-- Recommended: yes.
-- A no: See blueprint is left off everywhere until the page is designed, and the BP entries stay owed on this card.
-Q2 (Spec 137:209; RR-0968; RR-1018 asks for an existing card, and no open card draws views):
-(a) May the saved From the side pictures move to a new card behind this one? They need a database change for a new picture kind.
-(b) May this card's output review run in as many parts of about 80,000 characters as the build needs (GUESS 230,000-340,000), nothing exempt?
-- Recommended: yes to both.
-- A no to (a): the side pictures stay here, the GUESS is 420,000-600,000, and a migration GO is owed.
-Q3 (the colour test's fix-5 case limits shadows to the option cards and the lot-size box; B5:213, :225, :323, :327, :332, :366): May the cover card, the About this lot box, the Add lot size sheet, the gallery arrows and inset, and the See concepts and See blueprint chips carry B5's shadows, using the three existing named shadows?
-- Recommended: yes.
-- A no: they draw without shadows and the pins stay.
-Q4 (RR-1067 item 3 :5707 "the served sizes are settled on task-525"; RR-0923 (b) grounder line :4794): May each picture be served as the one file loaded, at most 3,000,000 bytes as exported now, with the phone keeping each file by its picture id so it downloads once? Two files per picture, a small tile and a large box, would wait for the cloud move on their own database card.
-- Recommended: yes.
-- A no: a database card for the second file is opened, and this card builds nothing more for sizes.
+Q5 (due before C7, not at launch; Spec 126:75 makes a new part kind an operator ruling and no ruling covers it; RR-1013 only places labels on side views): The saved side pictures carry label places: Storeys, Height (with a leader line) and Main wall height (with a leader line), each at a percentage across and down the picture. May the labels draw as text and lines laid over the picture by the places the server sends (the client does no maths), as one new picture-label part? The alternative is to draw them through the existing drawing part (FE-42, an inline SVG in a fixed frame the server builds).
+- Recommended: the existing drawing part if the lane shows it can carry text, else yes to the new part. Until he rules, C7 builds that default marked pending Q5.
+- A no: the side pictures draw with no labels until he rules; the label parts leave C7, and the label file stays as data.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
