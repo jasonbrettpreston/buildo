@@ -12,6 +12,9 @@
 // COMPLY.2 (task-366): the task's `Files:` line is resolved through scripts/analysis/rule-lists.json (data decides, --rule-lists overrides the table path): the brief names every governing rule list (READ whole before planning) and the compliance lens runs once per list. A task with no Files line (a record-only task gets the every-task, increment and milestone lists only, since task-448) or a Files path no row matches is refused before any write, the path named.
 // Refusals (exit 3, one line): task not LATER or WAITS, a card that names code files whose type is not build or fix (task-493 F4), worktree exists or its parent is missing, branch exists, board dirty outside backlog/,
 // backlog binary or an input missing; all before any write except two checks after the take (the 4 minute wait ran out, or the task is not RUNNING for the lane after the commit), which also exit 3 and name the undo command. Usage errors exit 2. A failure after the take exits 1 and prints the command that undoes the take.
+// task-538 T4 (RR-1054, RR-1059): after the plan gate and before the take, the launch (a dry run too) runs brief.mjs on the launch's own spec read from stdin (--spec /dev/stdin, no --out:
+// brief.mjs prints and writes nothing); a refusal there (its REFUSED line, or any non-zero exit) and a --spec that does not parse exit 3 with nothing taken. That spec carries the ticket
+// placeholder; a refusal that depends on the real ticket comes from the second brief.mjs run, after the take and the G1 ticket, and keeps the undo text.
 // --dry-run prints every command (cd <dir> && <command>) and the task.json, writes nothing.
 // Test flags (documented, not config): --no-launchd runs scripts/board/board-commit.zsh inline instead of launchctl; --wait-ms <n> shortens the wait;
 // --lane-dir, --main (default: the board checkout, whose node_modules are linked), --panel-tools, --backlog-bin, --date override the defaults. Rules: PLAN-PROTOCOL.md:3 simple, no scope creep.
@@ -86,7 +89,7 @@ if (st.status !== 0) refuse(`git status failed on ${board}: ${st.stderr.trim().s
 const dirty = dirtyOutside(st.stdout, { own: `docs/reports/reviews/${taskId}` }); // the node_modules links of a worktree are untracked (the .gitignore pattern has a trailing slash and a link is not a directory); task-493 F3: another card's untracked review files are not dirt
 if (dirty.length) refuse(`board checkout ${board} is dirty outside backlog/: ${dirty.slice(0, 5).join(', ')}${dirty.length > 5 ? ', ...' : ''}`);
 
-// ---- task-375 D5: THE LAUNCH GATE, the LAST refusal before the take. A build or fix task is launched only when its folded plan was checked: the plan evidence in docs/reports/reviews/<id>/ at the board HEAD
+// ---- task-375 D5: THE LAUNCH GATE, the last refusal before the take but one (task-538 T4: the brief check below comes after it). A build or fix task is launched only when its folded plan was checked: the plan evidence in docs/reports/reviews/<id>/ at the board HEAD
 // (context, plan compliance outputs per list, GROUNDER-PLAN.md of a separate grounder, the required seat reports, outcomes, the round block and references on the task, the Plan hash line). No flag or
 // environment variable turns it off. If the gate has a defect and blocks every launch, the rollback is a git revert of the commit that added this block; --dry-run diagnoses without a take.
 const gateType = String(t.fm.type ?? '').toLowerCase();
@@ -114,43 +117,8 @@ const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 
 const note = `${date} taken on the board at lane launch (lane ${lane}, worktree ${wt}, branch ${branch}), RR-0240`;
 const head0 = dry ? '' : git('rev-parse', 'HEAD').stdout.trim();
 
-// 1-2. take, kickstart, wait
-// task-375 B1: the compliance references of the resolved lists the task does not carry yet go in the same edit (his :1541: a compliance document is labelled)
-const addRefs = complianceRefs(resolved.lists, asList(t.fm.references)).add.flatMap((e) => ['--add-ref', e]);
-step('take', board, [bin, 'task', 'edit', taskId, '-s', 'RUNNING', '-a', `@lane-${lane}`, '--append-notes', note, ...addRefs]);
-taken = !dry;
-if (a['no-launchd'] === true) step('board commit job', board, ['zsh', '-f', jobScript], { env: { BOARD_ROOT: board } });
-else step('kickstart', board, ['launchctl', 'kickstart', '-k', `gui/${process.getuid()}/com.maxbld.board-commit`]);
-if (!dry) {
-  const t0 = Date.now();
-  for (;;) {
-    const clean = git('status', '--porcelain', '--', 'backlog').stdout.trim() === '';
-    if (clean && git('rev-parse', 'HEAD').stdout.trim() !== head0) break;
-    if (Date.now() - t0 >= waitMs) refuse(`board commit did not land within ${waitMs} ms (backlog/ of ${board} still dirty or HEAD unchanged); ${taskId} is taken but not committed, undo with: ${undo}`);
-    sleep(500);
-  }
-  const now = readItems(board).find((x) => x.id === taskId);
-  if (!now || String(now.fm.status).toUpperCase() !== 'RUNNING' || !asList(now.fm.assignee).includes(`@lane-${lane}`)) refuse(`after the board commit ${taskId} is not RUNNING for @lane-${lane}; undo with: ${undo}`);
-}
-
-// 3. worktree, links, plan copy; a throw from here on still names the undo command
-try {
-const head = dry ? '<board HEAD after the take commit>' : git('rev-parse', 'HEAD').stdout.trim();
-step('worktree add', board, ['git', 'worktree', 'add', '-b', branch, wt, head]);
-step('link node_modules', board, ['ln', '-s', path.join(main, 'node_modules'), path.join(wt, 'node_modules')]);
-step('link mobile/node_modules', board, ['ln', '-s', path.join(main, 'mobile/node_modules'), path.join(wt, 'mobile/node_modules')]);
-const plan = path.join(board, '.cursor/active_task.md');
-if (dry || fs.existsSync(plan)) {
-  step('make .cursor', board, ['mkdir', '-p', path.join(wt, '.cursor')]);
-  step('copy plan', board, ['cp', plan, path.join(wt, '.cursor/active_task.md')]);
-}
-
-// 4. G1 ticket
+// 4-5. the spec (task-538 T4: built before the take, with no write; the G1 ticket path is known before it is written)
 const g1 = path.join(laneDir, `G1-${taskId}.md`);
-step('make lane dir', board, ['mkdir', '-p', laneDir]);
-const g1r = step('G1 ticket', wt, ['node', briefScript, '--task', taskId, '--lane', lane, '--stage', stage, '--root', wt, '--date', date], { out: g1 });
-
-// 5. task.json and the brief
 const acBlock = /<!-- AC:BEGIN -->([\s\S]*?)<!-- AC:END -->/.exec(t.body)?.[1] ?? '';
 const pathy = acBlock.split(/[\s`"'(),;]+/).map((w) => w.replace(/[.:]+$/, '')).filter((w) => /\//.test(w) && /\.\w+$/.test(w) && !/^[a-z]+:\/\//i.test(w) && !/[<>*]/.test(w));
 const abs = (p) => (p.startsWith('~/') ? home(p) : path.isAbsolute(p) ? p : path.join(wt, p));
@@ -195,7 +163,7 @@ const lensLine = (task, ctx, lists) => {
   return `Review lens set (Spec 08 section 7 rule 4, 08_agents.md:334 "NEVER run one generic pass"; lens table in .claude/review-templates/README.md; task type ${task.fm.type ?? 'unknown'}${code ? '' : ', record-only: compliance only'}). Output review lenses (the diff; the pasted spec clauses, rulings and design text in the context file ${ctx}, which holds the task's Description, Acceptance criteria, Implementation Plan and Notes and the decisions naming it, one --section per entry; without --context a lens sees "(no pasted context provided)"): ${out.map(f).join(', ')}, each \`${cmd} <diff file> --template .claude/review-templates/<lens file> ${ctxArgs}\`. ${per}${layout} Run the lenses in parallel, one call each, outputs out-<lens>.txt in the lane report dir; then a separate grounder rules every finding in GROUNDER.md (below).${grounder}${validate}`;
 };
 const ctxRel = `docs/reports/reviews/${taskId}/context-r${contextRound(path.join(board, 'docs/reports/reviews', taskId))}.md`; // the round the brief writes at launch: the same count (review-template.js contextRound) over the same tree
-const ticket = (!dry && /^Ticket:.*$/m.exec(g1r.stdout)?.[0]) || `Ticket: ${taskId} (<label from the G1 ticket>) · lane ${lane} · stage ${stage}`;
+const ticket = `Ticket: ${taskId} (<label from the G1 ticket>) · lane ${lane} · stage ${stage}`; // task-538 T4: the placeholder the dry run uses; the real ticket replaces extra[0] after G1
 const ruleBlock = [
   `THE RULE LISTS THAT GOVERN THIS TASK (Rule lists that govern this task; resolved from the Files line through scripts/analysis/rule-lists.json: data decides; ${resolved.lists.length} lists; READ each whole before planning, never hand-pick a clause):`,
   ...resolved.lists.map((l) => `- ${l.id}: ${l.file} (${l.whole ? 'whole file' : `sections: ${l.sections.join('; ')}`}) [${l.generated_by}${l.status ? `; status: ${l.status}` : ''}] why: ${l.why.join(' | ')}`),
@@ -215,25 +183,71 @@ const spec = {
   writeScope: [laneDir, wt],
   extra: [ticket, MODEL_LINE, ...PRACTICE_LINES, MERGE_LINE, ...(['build', 'fix'].includes(String(t.fm.type ?? '').toLowerCase()) ? [PRACTICE_4] : []), lensLine(t, ctxRel, resolved.lists)], // the lens line stays last: the --spec merge below reads it there
 };
-let specPath = specGiven ?? path.join(laneDir, 'task.json');
-if (!specGiven) {
-  if (dry) console.log(`TASK-JSON ${specPath}: ${JSON.stringify(spec)}`);
-  else fs.writeFileSync(specPath, JSON.stringify(spec, null, 2) + '\n');
-} else {
-  // task-366 fix: a --spec the orchestrator supplies used to REPLACE the generated spec, so its rule-list block and per-list lens line never reached the brief (six launches, 2026-11-20).
-  // The given spec is kept as it is; a merged copy (rule block first in inputs, lens line last in extra, each only when not already there) is what brief.mjs reads. The given file is not rewritten.
-  const given = JSON.parse(fs.readFileSync(specGiven, 'utf8'));
+// task-538 T4 (RR-1054, RR-1059; PLAN-538-v2 section 2): the spec brief.mjs reads is built with no write; a --spec is merged here (task-366 fix: the given file is kept, the merged copy is what brief.mjs reads)
+let briefSpec = spec;
+if (specGiven) {
+  let given;
+  try { given = JSON.parse(fs.readFileSync(specGiven, 'utf8')); } catch (e) { refuse(`before the take: --spec ${specGiven} does not parse: ${String(e && e.message).split('\n')[0]}; nothing was taken`); }
   const inputs = Array.isArray(given.inputs) ? given.inputs : [];
   const extra = Array.isArray(given.extra) ? given.extra : [];
-  const merged = {
+  briefSpec = {
     ...given,
     inputs: inputs.some((x) => /Rule lists that govern this task/.test(String(x))) ? inputs : [spec.inputs[0], ...inputs],
     extra: [...(extra.some((x) => /Compliance lens, (ONCE PER RULE LIST|ONE JOINED RUN PER STAGE)/.test(String(x))) ? extra : [...extra, spec.extra[spec.extra.length - 1]]), ...(extra.includes(MODEL_LINE) ? [] : [MODEL_LINE])], // task-436: the model line once
   };
-  specPath = path.join(laneDir, 'task.merged.json');
-  if (dry) console.log(`TASK-JSON ${specPath}: ${JSON.stringify(merged)}`);
-  else fs.writeFileSync(specPath, JSON.stringify(merged) + '\n');
 }
+// task-538 T4: brief.mjs on that spec, before the take, from stdin with no --out (it prints the brief and writes nothing, brief.mjs:49; its REFUSED lines go to stdout, :12-24). The body is
+// discarded; any non-zero exit is a refusal (exit 3, nothing taken), even with no REFUSED word.
+{
+  const pre = spawnSync('node', [path.join(pt, 'brief.mjs'), '--spec', '/dev/stdin'], { cwd: pt, input: JSON.stringify(briefSpec), encoding: 'utf8', maxBuffer: 1 << 26, env: gitFreeEnv() });
+  if (pre.error || pre.status !== 0) {
+    const firstLine = (x) => String(x ?? '').split('\n').map((l) => l.trim()).find(Boolean);
+    const why = /^REFUSED:.*$/m.exec(pre.stdout ?? '')?.[0] ?? firstLine(pre.stderr) ?? firstLine(pre.stdout) ?? (pre.error ? String(pre.error.message) : `exit ${pre.status}`);
+    refuse(`before the take: brief.mjs refused this launch's brief: ${why}. Remedy: fix the card text or the --spec it names (a guarded name: launch with --spec whose goal is the card title and a pointer to backlog task view, the task-507 form); nothing was taken`);
+  }
+}
+
+// 1-2. take, kickstart, wait
+// task-375 B1: the compliance references of the resolved lists the task does not carry yet go in the same edit (his :1541: a compliance document is labelled)
+const addRefs = complianceRefs(resolved.lists, asList(t.fm.references)).add.flatMap((e) => ['--add-ref', e]);
+step('take', board, [bin, 'task', 'edit', taskId, '-s', 'RUNNING', '-a', `@lane-${lane}`, '--append-notes', note, ...addRefs]);
+taken = !dry;
+if (a['no-launchd'] === true) step('board commit job', board, ['zsh', '-f', jobScript], { env: { BOARD_ROOT: board } });
+else step('kickstart', board, ['launchctl', 'kickstart', '-k', `gui/${process.getuid()}/com.maxbld.board-commit`]);
+if (!dry) {
+  const t0 = Date.now();
+  for (;;) {
+    const clean = git('status', '--porcelain', '--', 'backlog').stdout.trim() === '';
+    if (clean && git('rev-parse', 'HEAD').stdout.trim() !== head0) break;
+    if (Date.now() - t0 >= waitMs) refuse(`board commit did not land within ${waitMs} ms (backlog/ of ${board} still dirty or HEAD unchanged); ${taskId} is taken but not committed, undo with: ${undo}`);
+    sleep(500);
+  }
+  const now = readItems(board).find((x) => x.id === taskId);
+  if (!now || String(now.fm.status).toUpperCase() !== 'RUNNING' || !asList(now.fm.assignee).includes(`@lane-${lane}`)) refuse(`after the board commit ${taskId} is not RUNNING for @lane-${lane}; undo with: ${undo}`);
+}
+
+// 3. worktree, links, plan copy; a throw from here on still names the undo command
+try {
+const head = dry ? '<board HEAD after the take commit>' : git('rev-parse', 'HEAD').stdout.trim();
+step('worktree add', board, ['git', 'worktree', 'add', '-b', branch, wt, head]);
+step('link node_modules', board, ['ln', '-s', path.join(main, 'node_modules'), path.join(wt, 'node_modules')]);
+step('link mobile/node_modules', board, ['ln', '-s', path.join(main, 'mobile/node_modules'), path.join(wt, 'mobile/node_modules')]);
+const plan = path.join(board, '.cursor/active_task.md');
+if (dry || fs.existsSync(plan)) {
+  step('make .cursor', board, ['mkdir', '-p', path.join(wt, '.cursor')]);
+  step('copy plan', board, ['cp', plan, path.join(wt, '.cursor/active_task.md')]);
+}
+
+// 4. G1 ticket
+step('make lane dir', board, ['mkdir', '-p', laneDir]);
+const g1r = step('G1 ticket', wt, ['node', briefScript, '--task', taskId, '--lane', lane, '--stage', stage, '--root', wt, '--date', date], { out: g1 });
+
+// 5. task.json and the brief, with the real ticket (task-538 T4: the writes come after G1)
+if (!dry) { const real = /^Ticket:.*$/m.exec(g1r.stdout)?.[0]; if (real) spec.extra[0] = real; }
+const specPath = specGiven ? path.join(laneDir, 'task.merged.json') : path.join(laneDir, 'task.json');
+if (dry) console.log(`TASK-JSON ${specPath}: ${JSON.stringify(specGiven ? briefSpec : spec)}`);
+else fs.writeFileSync(specPath, specGiven ? JSON.stringify(briefSpec) + '\n' : JSON.stringify(spec, null, 2) + '\n');
+
 const briefOut = path.join(laneDir, 'BRIEF.md');
 step('brief.mjs', laneDir, ['node', path.join(pt, 'brief.mjs'), '--spec', specPath, '--out', briefOut]);
 const AGENT_MODEL = 'AGENT-MODEL: opus (RR-0385: set model "opus" on the Agent call that takes the BRIEF-FILE line below)'; // task-436: on the line before BRIEF-FILE, which stays last (lane-guard reads it)

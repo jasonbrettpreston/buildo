@@ -42,6 +42,17 @@ function copyBoard(src: string, dest: string, cp: CopyFn = cpBoard): void {
   }
 }
 type Fx = { board: string; base: string; wt: string; main: string; pt: string; task: string; args: string[] };
+// task-538 T4: the fake brief.mjs prints the brief on stdout when there is no --out (as brief.mjs does), logs each call to calls.log beside it
+// ("stdout <spec>" or "out <spec>"), and refuses a spec holding the planted word with a REFUSED line on stdout and exit 1 (brief.mjs:12-24, :47)
+const REFUSE_WORD = 'PLANTEDGUARDWORD';
+const FAKE_BRIEF = [
+  "import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';",
+  "const a = process.argv; const sf = a[a.indexOf('--spec') + 1]; const s = fs.readFileSync(sf, 'utf8'); const o = a.indexOf('--out');",
+  "fs.appendFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'calls.log'), `${o > 0 ? 'out' : 'stdout'} ${sf}\\n`);",
+  `if (s.includes('${REFUSE_WORD}')) { console.log('REFUSED: generated brief carries a forbidden whole name (1); fix the spec text'); process.exit(1); }`,
+  "if (o > 0) fs.writeFileSync(a[o + 1], `FAKE BRIEF\\n${s}`); else console.log(`FAKE BRIEF\\n${s}`);",
+  '',
+].join('\n');
 // speed fix after the station FAIL (task-498, RR-0751): the board of each option set is built ONCE (git init, backlog init, the card, the plan evidence) and copied per case
 // (fs.cpSync); every case still gets its own board, base, worktree path and panel-tools folder, so no case sees another one's writes
 const FIXTURE_BOARDS = new Map<string, { dir: string; task: string }>();
@@ -61,7 +72,7 @@ function fixtureBoard(opts: Parameters<typeof fixture>[0] = {}): { board: string
     fs.copyFileSync(path.join(__dirname, '../../../mcbylaws/protected-paths.json'), path.join(board, 'mcbylaws/protected-paths.json'));
     fs.mkdirSync(path.join(board, 'mobile'), { recursive: true });
     fs.writeFileSync(path.join(board, 'mobile/.keep'), '');
-    const task = mk(board, 'Launch me', ['-d', `Launch description text.${opts.files === null ? '' : `\n\nFiles: ${opts.files ?? 'scripts/analysis/thing.mjs'}`}`, ...(type ? ['--type', type] : []), '--ac', AC, '--ref', 'docs/a.md', '--doc', 'docs/b.md', ...(opts.noMilestone ? [] : ['-m', 'm-0']), ...(opts.status ? ['-s', opts.status] : [])]);
+    const task = mk(board, opts.title ?? 'Launch me', ['-d', `Launch description text.${opts.files === null ? '' : `\n\nFiles: ${opts.files ?? 'scripts/analysis/thing.mjs'}`}`, ...(type ? ['--type', type] : []), '--ac', AC, '--ref', 'docs/a.md', '--doc', 'docs/b.md', ...(opts.noMilestone ? [] : ['-m', 'm-0']), ...(opts.status ? ['-s', opts.status] : [])]);
     git(board, 'add', '-A'); git(board, 'commit', '-q', '-m', 'fixture');
     if (['build', 'fix'].includes(type) && !opts.noMilestone && !opts.noEvidence) plantEvidence(board, task);
     t = { dir: board, task };
@@ -71,14 +82,14 @@ function fixtureBoard(opts: Parameters<typeof fixture>[0] = {}): { board: string
   copyBoard(t.dir, board);
   return { board, task: t.task };
 }
-function fixture(opts: { status?: string; hook?: boolean; files?: string | null; type?: string; letter?: string; noMilestone?: boolean; noEvidence?: boolean } = {}): Fx {
+function fixture(opts: { status?: string; hook?: boolean; files?: string | null; type?: string; letter?: string; noMilestone?: boolean; noEvidence?: boolean; title?: string } = {}): Fx {
   const base = tmp('lane');
   const { board, task } = fixtureBoard(opts);
   if (opts.hook) { const h = path.join(board, '.git/hooks/pre-commit'); fs.writeFileSync(h, '#!/bin/sh\nexit 1\n'); fs.chmodSync(h, 0o755); }
   const main = path.join(base, 'main');
   fs.mkdirSync(path.join(main, 'node_modules'), { recursive: true }); fs.mkdirSync(path.join(main, 'mobile/node_modules'), { recursive: true });
   const pt = path.join(base, 'panel-tools'); fs.mkdirSync(pt);
-  fs.writeFileSync(path.join(pt, 'brief.mjs'), "import fs from 'node:fs'; const a = process.argv; const s = fs.readFileSync(a[a.indexOf('--spec') + 1], 'utf8'); fs.writeFileSync(a[a.indexOf('--out') + 1], `FAKE BRIEF\\n${s}`);\n");
+  fs.writeFileSync(path.join(pt, 'brief.mjs'), FAKE_BRIEF);
   const wt = path.join(base, 'wt-t1');
   const args = ['--task', task, '--lane', 'BL-T1', '--board', board, '--worktree', wt, '--lane-dir', path.join(base, 'lane-dir'), '--main', main, '--panel-tools', pt, '--backlog-bin', backlogBin(), '--date', '2026-11-19'];
   return { board, base, wt, main, pt, task, args };
@@ -1113,9 +1124,9 @@ describe('task-453: output_off in the brief, and the recovery lines after a fail
     }
     expect(extraOf({ type: 'record', files: 'docs/specs/00-architecture/08_agents.md' })).toContain('out-compliance-plan-protocol'); // task-493 F4: a non-code card names docs only
   });
-  it('D16 / T9: a brief.mjs that exits 1 after the take: exit 1, FAILED at, the undo command and the worktree and branch removal lines; the task stays RUNNING', () => {
+  it('D16 / T9 (BL-T4e, task-538): a brief.mjs that passes the check before the take and exits 1 at --out after it: exit 1, FAILED at, the undo command and the worktree and branch removal lines; the task stays RUNNING', () => {
     const f = fixture();
-    fs.writeFileSync(path.join(f.pt, 'brief.mjs'), 'process.exit(1);\n');
+    fs.writeFileSync(path.join(f.pt, 'brief.mjs'), "process.exit(process.argv.includes('--out') ? 1 : 0);\n");
     const r = lane(f, ['--no-launchd']);
     expect(r.status, r.stdout + r.stderr).toBe(1);
     expect(r.stderr).toMatch(/FAILED at brief\.mjs/);
@@ -2233,5 +2244,57 @@ describe('task-528 E3: the launch prints the push check and the waiting cards be
       expect(r.stdout).not.toMatch(/^waiting cards:/m);
       expect(r.stdout).toMatch(/^plan gate ok: /m);
     }
+  });
+});
+
+// task-538 T4 (RR-1054, RR-1059; plan PLAN-538-v2 section 2): the launch dry run and the launch run brief.mjs on the launch's own spec BEFORE the take.
+// A refusal that does not depend on the real ticket takes nothing and makes no worktree; one that does comes after the take with the undo text (D16 / T9 above).
+describe('task-538 T4: the brief step runs before the take', () => {
+  const callsOf = (f: Fx) => { const p = path.join(f.pt, 'calls.log'); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').trim().split('\n').filter(Boolean) : []; };
+  const BEFORE = /^backlog-lane: refused: before the take: brief\.mjs refused this launch's brief: REFUSED: generated brief carries a forbidden whole name \(1\); fix the spec text\. Remedy: fix the card text or the --spec it names .*nothing was taken$/;
+  const nothingTaken = (f: Fx) => {
+    expect(statusOf(f)).toBe('LATER');
+    expect(fs.existsSync(f.wt)).toBe(false);
+    expect(git(f.board, 'show-ref', '--verify', '--quiet', 'refs/heads/wf2/t1').status).not.toBe(0);
+    expect(fs.existsSync(path.join(f.base, 'lane-dir'))).toBe(false);
+  };
+  it('BL-T4a: a card whose title holds the refused word: the dry run exits 3 with the one line, and no take line is printed', () => {
+    const f = fixture({ title: `Launch me ${REFUSE_WORD}` });
+    const r = lane(f, ['--dry-run']);
+    refused(r, BEFORE);
+    expect(r.stdout).not.toMatch(/task edit task-\d+ -s RUNNING/);
+    expect(callsOf(f)).toEqual(['stdout /dev/stdin']);
+    nothingTaken(f);
+  });
+  it('BL-T4b: a live launch of that card exits 3; the card is still LATER, with no worktree, branch or lane folder', () => {
+    const f = fixture({ title: `Launch me ${REFUSE_WORD}` });
+    refused(lane(f, ['--no-launchd']), BEFORE);
+    nothingTaken(f);
+  });
+  it('BL-T4c: a clean card: the brief is called twice (stdin with no out before the take, then --out); AGENT-MODEL second to last, BRIEF-FILE last', () => {
+    const f = fixture();
+    const r = lane(f, ['--no-launchd']);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(callsOf(f)).toEqual(['stdout /dev/stdin', `out ${path.join(f.base, 'lane-dir/task.json')}`]);
+    const lines = r.stdout.trim().split('\n');
+    expect(lines[lines.length - 2]).toMatch(/^AGENT-MODEL: opus \(RR-0385/);
+    expect(lines[lines.length - 1]).toMatch(/^BRIEF-FILE: \S+ sha256=[0-9a-f]{64}$/);
+    expect(statusOf(f)).toBe('RUNNING');
+  });
+  it('BL-T4d: a --spec whose goal holds the word is refused before the take (dry run and live)', () => {
+    const f = fixture();
+    const spec = path.join(f.base, 'mine.json');
+    fs.writeFileSync(spec, JSON.stringify({ lane: 'BL-T1', goal: `g ${REFUSE_WORD}`, outputs: ['o'], writeScope: [f.base], groups: ['F'] }));
+    refused(lane(f, ['--dry-run', '--spec', spec]), BEFORE);
+    refused(lane(f, ['--no-launchd', '--spec', spec]), BEFORE);
+    nothingTaken(f);
+  });
+  it('BL-T4f: a --spec file that does not parse is refused before the take, exit 3, nothing taken', () => {
+    const f = fixture();
+    const spec = path.join(f.base, 'bad.json');
+    fs.writeFileSync(spec, '{ not json');
+    refused(lane(f, ['--no-launchd', '--spec', spec]), /^backlog-lane: refused: before the take: --spec .*bad\.json does not parse: .*nothing was taken$/);
+    expect(callsOf(f)).toEqual([]);
+    nothingTaken(f);
   });
 });

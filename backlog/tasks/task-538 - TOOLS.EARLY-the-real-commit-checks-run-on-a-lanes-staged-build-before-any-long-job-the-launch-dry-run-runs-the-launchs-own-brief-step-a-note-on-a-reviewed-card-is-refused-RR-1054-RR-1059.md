@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools538'
 created_date: '2026-12-10T02:08:00Z'
-updated_date: '2026-12-10T19:57:00Z'
+updated_date: '2026-12-10T20:15:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -674,4 +674,6 @@ regression#7 MED folded Flags are read as ar
 2026-12-10 added after grounding, not yet grounded (output grounder Sonnet-Out-G191 on task-191, ~/Buildo-scratch/lanes-20261209/mcengine191/GROUNDER-out-r1.md and OUT-G191-merge-route.txt): finding out-code-review-p1#1 of task-191's output review is carried here. The stdout_lines entry of docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json (commit ae587ec1e, written by the orchestrator) gives a wrong cause for the measured move of the migration count from 315 to 324. The measured chain is: the committed POST stack held 315 with migration 340 applied by that job (dbjobs/MB42-RECAP/teststack/cap.out:8); that job's undo returned it to 314 (MB42-RECAP/teststack/UNDO.txt:2-3); lane mcphone531 then applied ten, 340 among them (lanes-20261209/mcphone531/O1-apply.out:3-4, :28), giving 324; the net move from 315 is nine, not ten. The numbers 315 and 324 in the record are right. Owed on this card: the sentence in explained-diffs.json is corrected at the next touch of that file, and a check that an explained-diffs count sentence agrees with the measured chain joins this card's capture-job checks if a grounder rules it in scope.
 
 2026-12-10 taken on the board at lane launch (lane mctools538, worktree /Users/brettpreston_macmini/Buildo-wt-mctools538, branch wf2/mctools538), RR-0240
+
+2026-12-10 lane mctools538 commit 2 (T4), built before commit 1 (commits 2 to 5 built first while the budget word was awaited: RR-1073, task-539; the plan grounder's order ruling ~/Buildo-scratch/lanes-20261210/plan538/GROUNDER-ORDER-RULING-handback.txt): backlog-lane.mjs builds the spec with no write, runs brief.mjs on it from stdin before the take (exit 3, nothing taken, on any refusal), refuses a --spec that does not parse before the take, and writes task.json and runs brief.mjs --out after G1 with the real ticket. Tests BL-T4a to BL-T4f (BL-T4e is the re-pointed D16 / T9 case); red evidence red-2.out in the lane folder.
 <!-- SECTION:NOTES:END -->
