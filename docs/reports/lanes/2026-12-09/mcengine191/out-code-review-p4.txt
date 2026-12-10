@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+Size bound: 160000 (RR-1064)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-10T17:27:13.392Z file_sha256=3a6dddcf68b9fea8763863cb30bb4e37acc2fc4b04e8453168e96c9f10bcc481 prompt_sha256=ecd575a9e54b40f3cbea0ea7fa1867fe8b3362ebda816d757a857482cbcc822d
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcengine191/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12778 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 26011 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 38147 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 49236 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 60814 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 73480 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 87575 chars, answer 0 chars, 105s
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment6c-best-fit.logic.test.ts "const rowIdOf = (f: string): string => (RA_ROWS.find(([k]) => k === f) as [string, string])[1];" — the cast hides that `find` returns undefined, so a field name missing from RA_ROWS (or a typo in T3_FIELDS / the T4 case table) dies with "Cannot read properties of undefined (reading '1')" instead of naming the field — resolve the find into a variable and throw `no catalogue row for ${f}` when it is undefined — one line, no behaviour change.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment6-owner-input.logic.test.ts:129 "expect([key, out[key].status, out[key].reason, out[key].value ?? null]).toEqual([key, 'not_evaluated', reason, null]);" — the new helper dereferences `out[key]` with no existence check while its neighbour at :135 keeps the guard "expect(allRows(out).every(Boolean)).toBe(true);", so a missing or null RA/RE row surfaces as a TypeError rather than an assertion naming the row — keep the `every(Boolean)` guard at the top of expectGatedRefused.
+
+DEFER severity=LOW — src/tests/steps/compute_maxbld_scenarios/increment6c-best-fit.logic.test.ts "const fit = (ex.input.fit ?? {}) as Json;" — a missing fit block is silently turned into `{}`, which lands in the `cell(fit.main_wall_max_m)` unregulated branch, while increment6-owner-input.logic.test.ts:172 pins fit as a required input key ("['envelope', 'fit', 'half_lot', ...]"), so one of the two treats a missing key as fatal and the other as empty — make the best-fit harness fail loudly on a missing fit (or drop the strict key pin) so a fixture regression cannot read as an unregulated cell.
+
+DEFER severity=NIT — src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts:120 "// This file compares no engine back_main_wall with the key (the engine is read here for refusal flags and units only), so it holds the cell table only." — the block starts two lines earlier with the truncated fragment "The catalogue rows read", the sibling comment from increment6c-best-fit pasted without its continuation, so the rationale reads as a broken sentence — delete the fragment or finish the sentence.
+
+DEFER severity=NIT — src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts:248 "if (p.refusal) res = res.map((r) => ({ ...r, status: p.refusal.status, reason: p.refusal.reason, value: null, flags: p.refusal.flags ?? [] }));" — the refusal is hand-rolled next to the newly added `RV.notApplicableResult` line, whereas increment6c-best-fit composes the library calls "return res.map((r) => RV.refusedResult(RV.notApplicableResult(r), p.refusal));", so the two harnesses can drift if refusedResult ever grows a field (switches, trace) — call `RV.refusedResult(...)` here too instead of spreading.
+
+DEFER severity=NIT — src/tests/steps/compute_maxbld_scenarios/increment6c-best-fit.logic.test.ts "const ROOF_FORM_LOTS = new Set(['H-A0097-1', 'H-A0097-2', 'COV-1', 'E5', 'N6-23']);" and "const ENGINE_WALL: Record<string, string> = { 'H-A0097-1': 'missing_input:env_wall_storeys', ... };", the identical five ids are maintained as two independent constants in this file and copied again into increment6-renovation-examples and increment6-owner-input, so one new lot means four edits — derive ROOF_FORM_LOTS from `Object.keys(ENGINE_WALL)` at minimum, or export the table once from the shared harness.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  113047ms (113.0s)
+📊 Tokens — total: 65903, input: 37601, output: 28302, reasoning: 27377

@@ -328,12 +328,26 @@ export type ReportV2Scenarios = {
     rear_yard_fit_pitched_m: number | null;
     /** reno_addition_gfa_m2 — catalogue:reno_addition_gfa_m2 (m²) */
     reno_addition_gfa_m2: number | null;
+    /** reno_back_depth_fit_m — catalogue:reno_back_depth_fit_m (m) */
+    reno_back_depth_fit_m: number | null;
+    /** reno_back_distance_max_m — catalogue:reno_back_distance_max_m (m) */
+    reno_back_distance_max_m: number | null;
+    /** reno_back_footprint_fit_m2 — catalogue:reno_back_footprint_fit_m2 (m²) */
+    reno_back_footprint_fit_m2: number | null;
     /** reno_back_footprint_m2 — catalogue:reno_back_footprint_m2 (m²) */
     reno_back_footprint_m2: number | null;
     /** reno_back_gfa_m2 — catalogue:reno_back_gfa_m2 (m²) */
     reno_back_gfa_m2: number | null;
+    /** reno_back_height_m — catalogue:reno_back_height_m (m) */
+    reno_back_height_m: number | null;
+    /** reno_back_main_wall_m — catalogue:reno_back_main_wall_m (m) */
+    reno_back_main_wall_m: number | null;
+    /** reno_back_rear_yard_m — catalogue:reno_back_rear_yard_m (m) */
+    reno_back_rear_yard_m: number | null;
     /** reno_back_storeys — catalogue:reno_back_storeys */
     reno_back_storeys: number | null;
+    /** reno_back_width_m — catalogue:reno_back_width_m (m) */
+    reno_back_width_m: number | null;
     /** reno_basement_finish_m2 — catalogue:reno_basement_finish_m2 (m²) */
     reno_basement_finish_m2: number | null;
     /** reno_basement_level_count — catalogue:reno_basement_level_count */
@@ -344,6 +358,8 @@ export type ReportV2Scenarios = {
     reno_basement_underpinned_m2: number | null;
     /** reno_envelope_room_m2 — catalogue:reno_envelope_room_m2 (m²) */
     reno_envelope_room_m2: number | null;
+    /** reno_ex_depth_m — catalogue:reno_ex_depth_m (m) */
+    reno_ex_depth_m: number | null;
     /** reno_existing_gfa_m2 — catalogue:reno_existing_gfa_m2 (m²) */
     reno_existing_gfa_m2: number | null;
     /** reno_expand_gain_m2 — catalogue:reno_expand_gain_m2 (m²) */
@@ -364,6 +380,8 @@ export type ReportV2Scenarios = {
     reno_units_per_floor: number | null;
     /** reno_units_raw — catalogue:reno_units_raw */
     reno_units_raw: number | null;
+    /** reno_up_fit_gfa_m2 — catalogue:reno_up_fit_gfa_m2 (m²) */
+    reno_up_fit_gfa_m2: number | null;
     /** reno_up_gfa_m2 — catalogue:reno_up_gfa_m2 (m²) */
     reno_up_gfa_m2: number | null;
     /** reno_up_plate_m2 — catalogue:reno_up_plate_m2 (m²) */

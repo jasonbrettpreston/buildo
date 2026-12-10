@@ -1,0 +1,29 @@
+{
+  "task": "MB-121",
+  "item": "task-191 (Option 7 best fit): nine renovation_addition catalogue rows (the existing depth, the maximum distance back, the fitted Back depth, width, footprint, rear yard, height and main wall, and the up part after Back), one revision of reno_back_gfa_m2 (increment 6b, its own switch) carrying the cap by the floor-space limits (RR-1022 Q4) and the plate-minimum floor (RR-1025 A), four envelope facts from the detached_house rows, the envelope refusal limited to Back, Back and up and Expand (Q5), the reason words existing_depth_beyond_lot, no_back_room, back_below_min_depth and fit_inputs_missing and the flag existing_depth_from_footprint_assumed. Back is priced at its capped size. The McProof key moves on 25 cases (key v7). No migration, no dev step; the test-stack witness re-capture (MB121-RECAP) is carried in the build commit.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-09",
+  "head": "prereg 1 (round 271) on commit cb366e274; the build commit lands on the prereg commit after the refused red attempt",
+  "cards": [
+    "Operator, verbatim (RR-1001 item 4): \"back - the max distance back needs to be calculated and a best fit made - same for back and up. Basement and basement underpinning required no bylaw work - whatever the existing house is.\"",
+    "Operator, verbatim (RR-1022): \"TASK 191 - approved - follow the standardized approach\"",
+    "Operator, verbatim (RR-1025): \"1. done 2, a 3, TASK 510 - there is no view report in the final approved mock (or if there is let me see it?)\""
+  ],
+  "plan": "The task-191 Implementation Plan (PLAN-191-v3e), reviewed by the repo review tool on the task-191 context files (the plan lens set over the rule lists and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-191/GROUNDER-PLAN.md to GROUNDER-PLAN-5.md, TRIAGE-PLAN.md and FOLD-CHECK-3.md (PASS). Build rulings by the separate grounder Sonnet-Rule-D191: route A for rows h and i, the four missed validateCatalogue pins, the stale logic-variable-effect file. Tests first: plan section 7.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-09/mcengine191/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN-5.md, FOLD-CHECK-3.md)",
+    "separate build grounder Sonnet-Rule-D191 (three rulings)",
+    "DeepSeek output lens (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "task-138 binds Option 7 and writes the page text of every reason word and the flag; task-276 carries the renovation CoA row; the test-stack undo of MB121-RECAP runs after the build commit lands (task-533 step 8)"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-09/mcengine191/",
+  "notes": []
+}

@@ -203,7 +203,7 @@ describe('S5: tags, types, switches and the catalogue checks', () => {
       expect([id, r?.switch, (sw.rows as Json[]).find((x) => x.id === `formula:${id}`)?.state]).toEqual([id, `formula:${id}`, 'on']);
     }
     const C = req(path.join(ROOT, 'scripts/lib/compute/maxbld/catalogue.js')) as Json;
-    expect(C.validateCatalogue(seeds(), ['1', '2', '3', '4', '5', '6'])).toEqual([]);
+    expect(C.validateCatalogue(seeds(), ['1', '2', '3', '4', '5', '6', '6b'])).toEqual([]); // MB-121 (task-191, named re-pin, the 6b revision of reno_back_gfa_m2, ruling Sonnet-Rule-D191): was ['1', '2', '3', '4', '5', '6']
   });
   // Measured at commit D (deviation from plan section 4, recorded in the card notes): the in-memory golden run materializes the share cell
   // from the repo's Layer 2 input (migration 329's target), so the golden suite rows compute; on a database the cell exists only after the night.

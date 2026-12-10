@@ -201,7 +201,8 @@ function buildParcelRows(parcelInput, seeds, meta) {
   for (const bt of toList(seeds && seeds.buildingTypes && seeds.buildingTypes.rows)) {
     if (only !== null && bt.id !== only) continue;
     if (!renovation.renovationApplies(p, bt.id)) continue; // ST-4 (MB-27 increment 6): no owner entry, no renovation row
-    const results = runAllRows({ ...inputs, buildingType: bt.id }).map((r) => renovation.refusedResult(r, p.refusal));
+    // task-191 (Sonnet-Rule-D191, route A): a renovation row refused with a declared not_applicable word reads not_applicable (renovation.js notApplicableResult)
+    const results = runAllRows({ ...inputs, buildingType: bt.id }).map((r) => renovation.refusedResult(renovation.notApplicableResult(r), p.refusal));
     for (const result of results) out.push(dbRow(p.parcel_id, bt.id, bt.increment, result, s));
   }
   return out;
@@ -473,10 +474,17 @@ function renovationOf(source, bt, perType, L) {
   const settings = {};
   for (const [id, v] of Object.entries(cat.settingVals(L.seeds.catalogue, L.seeds.logicVariables))) settings[id] = v.value;
   const g = source.geometry || {};
+  // task-191 (RR-1022 Q2): the best-fit inputs, read from the same run's envelope rows named by renovation.fit_rows (a row that is not computed gives no number)
+  const fit = {};
+  for (const [k, field] of Object.entries(R.fit_rows)) {
+    const r = env.get(field);
+    fit[k] = r && r.status === CLOSED_STATUSES[0] ? r.value : null;
+  }
   const input = {
     owner: source.owner_input,
     envelope,
-    lot: { frontage_m: g.frontage_m, zone_class: buildLotVector(source.parcel, L.layer1Env.lotEnv).lot.zone },
+    fit,
+    lot: { frontage_m: g.frontage_m, depth_m: g.depth_m, zone_class: buildLotVector(source.parcel, L.layer1Env.lotEnv).lot.zone },
     units_max: u && u.status === CLOSED_STATUSES[0] ? u.value : null,
     half_lot: false,
   };

@@ -312,7 +312,7 @@ describe('P7: tags, types, readings, switches, the exact ten ids and the parent 
     expect(sw.find((x) => x.id === 'reading:pitched_fit_kept_slope')?.confidence).toBe('medium');
     expect(sw.find((x) => x.id === 'reading:pitched_fit_attic_recount')?.confidence).toBe('medium-low');
     const C = req(path.join(ROOT, 'scripts/lib/compute/maxbld/catalogue.js')) as Json;
-    expect(C.validateCatalogue(seeds(), ['1', '2', '3', '4', '5', '6'])).toEqual([]);
+    expect(C.validateCatalogue(seeds(), ['1', '2', '3', '4', '5', '6', '6b'])).toEqual([]); // MB-121 (task-191): the 6b revision of reno_back_gfa_m2; was ['1', '2', '3', '4', '5', '6']
   });
   it('one parent hash over catalogue rows 0 to 139, switchboard rows 0 to 182 and the existing audit entries (the Option 5 why text on its own)', () => {
     const c = cat();
@@ -326,4 +326,6 @@ describe('P7: tags, types, readings, switches, the exact ten ids and the parent 
 // the parent hash, taken on the parent of the build commit (catalogue rows 0 to 139, switchboard rows 0 to 182, the eight audit entries with the Option 5 why text blanked)
 // named re-pin (MB-118, task-508): re-taken at commit D (7cdc9f5e9), where the gfa_max_m2 row gains its second revision and the floor switch row formula:unit_count:increment_3 is inserted inside switchboard rows 0 to 182 (was 094b2d0918a1622f2136aa38f1eecae5d5aace28c9adbd928d8295496609bbbc)
 // named re-pin (task-97, route ruling Sonnet-Rule-R97G): re-taken at commit C, where the planned edit of the catalogue row reno_fsi_room_m2 (row 113 of the rows array, inside catalogue rows 0 to 139) moves the hash; no other row, switch or audit entry moves (was 6fc25d7a4f5bebd1293c8a68113d010caeb18f231b072ad603b479f4f452a00a)
-const PARENT_SHA = 'fcfc46416ca16f85858569e6b774dabcd1147ccfdf698b2b5f1f33b05294d3dd';
+// MB-121 (task-191, named re-pin of the P7 parent hash): catalogue row 110 reno_back_gfa_m2 gains its 6b revision and switchboard row 156
+// formula:reno_back_gfa_m2 its ruling text, both inside the hashed range; was 'fcfc46416ca16f85858569e6b774dabcd1147ccfdf698b2b5f1f33b05294d3dd'
+const PARENT_SHA = 'a7f9abab7ca8c090e8a79ea7d419b5557a9fc1a97301e9d559c883a89c0745da';

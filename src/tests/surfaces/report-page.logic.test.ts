@@ -193,12 +193,13 @@ const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
   }
   return out;
 };
-const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-191', 'task-262', 'task-276', 'task-277', 'task-485', 'task-520', 'task-525'];
+// task-191 (MB-121, TG3, named re-pin): the R+24 tag is retagged to task-138 (report-page.json), so task-191 leaves the owners; was 10 with task-191
+const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-262', 'task-276', 'task-277', 'task-485', 'task-520', 'task-525'];
 
 describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
   const dir = path.join(ROOT, 'backlog/tasks');
   const card = (id: string): Card => readCard(dir, id);
-  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 10', () => {
+  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 9', () => {
     const t = table();
     expect(openCardProblems(t, card)).toEqual([]);
     const owners = [...new Set(tagRows(t).flatMap((r) => ownerIds(r.task)))].sort();

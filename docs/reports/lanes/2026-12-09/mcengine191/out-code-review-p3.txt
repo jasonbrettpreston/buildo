@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+Size bound: 160000 (RR-1064)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-10T17:27:13.346Z file_sha256=20084e2c5bd942b6842491c386135e4e2edcc9cf780468ee6d31c3483782368c prompt_sha256=255e352e75953b28197d0ed334d17aacc0fcbd0274fd7917546adce60beeb859
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcengine191/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 11571 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 22677 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 33270 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 45014 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 56752 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 68730 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 81628 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 93730 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 104657 chars, answer 1637 chars, 135s
+DEFER severity=MED — src/tests/parcel-cost-scenario.logic.test.ts:300 "const out = run([row(bt, 'reno_back_gfa_m2', { value: 60 }), row(bt, 'reno_addition_gfa_m2', { value: 60 })]);" — with back and addition both 60 nothing can bind, so the two assertions "total: 258360, area: 60" are identical and a regression that capped BACK at the addition row (or priced BACK off BACK_UP) would still pass, which is exactly what the old 90/60 pair caught. — Use a pair where the rows differ (back 60, addition 90) and assert BACK 258360/60 and BACK_UP 387540/90.
+
+DEFER severity=MED — src/tests/fixtures/layer3/increment-6/examples.json "reason": "no_back_room" — in this all-null-fit case (back_footprint 50.076, back_storeys 1) back_gfa is "not_evaluated"/"missing_input:env_wall_width_m" yet back_height and back_main_wall read not_applicable/no_back_room and up_fit_gfa is 93.25, while the fixture's own $comment says "where the wall width is missing or 0 ... Back, Back and up, up part, height, main wall and total after read not_evaluated" and the sibling all-null-fit case carries not_evaluated/missing_input:env_wall_width_m on all of them. — Regenerate the case (or fix the $comment) so one word set is stated for a missing width; a Back that is undecided cannot also be "no Back room".
+
+DEFER severity=LOW — src/tests/fixtures/layer3/increment-6/examples.json "expect_text": "RA computed; ex_depth, distance, depth fit, footprint fit, rear yard not_evaluated fit_inputs_missing; width 0; height and main wall as N6-13" — the N6-41 expect block gives back_height and back_main_wall as not_evaluated/fit_inputs_missing, not "as N6-13" (N6-13's back_height is 10.56 and main wall 7.748). — Rewrite the expect_text to state that height and main wall read not_evaluated/fit_inputs_missing at width 0.
+
+DEFER severity=LOW — src/tests/property/reno-best-fit.property.test.ts:28 "const SETTINGS: Json = { ...Object.fromEntries(NAMES.map((n) => [n, LV[n].default])), suite_share_of_interior: 0.45, extension_window: { rd: [12, 18], rsrm: [12, 12] } };" — the file's own line 13 states "Settings come from the logic-variable seed (arm L), never typed here", yet three settings are typed here, so they can drift from the seed unnoticed. — Add the three names to NAMES and read them from LV, or delete the claim from the header.
+
+DEFER severity=LOW — src/tests/property/reno-best-fit.property.test.ts:72 "const rooms = Math.min(isNum(RA.fsi_room) ? RA.fsi_room : Infinity, RA.envelope_room);" — a non-numeric fsi_room silently drops the FSI leg of the cap and widens rooms to the envelope room, so the central "back <= min(raw, fsi, envelope)" assertion can pass for the wrong reason; envelope_room is not checked at all. — Assert isNum on both, or fail on a non-numeric fsi_room/envelope_room instead of substituting Infinity.
+
+NIT severity=NIT — src/tests/property/reno-best-fit.property.test.ts:23 "const LV = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/seeds/logic_variables.json'), 'utf8')) as Json;" — a missing or renamed setting surfaces as "Cannot read properties of undefined (reading 'default')" at import with no key named, and the same for LV[PLATE_MIN].default. — Read each key through a helper that throws with the setting name.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none at CRIT/HIGH; the parcels test pair 60/60 removes the distinction it was written to guard
+- the all-null-fit fixture case contradicts its own $comment on back_height/back_main_wall/up_fit_gfa
+- the N6-41 expect_text no longer matches its expect block
+
+---
+⏱  137129ms (137.1s)
+📊 Tokens — total: 85438, input: 53072, output: 32366, reasoning: 31356

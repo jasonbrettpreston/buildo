@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Size bound: 160000 (RR-1064)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-10T17:27:13.249Z file_sha256=b948eb10d31f9c049d8e28153dfab889b269a0386a293bc757d5fd314334e308 prompt_sha256=1c0b065336f37196962e72184b0f1b6f185cb6fb8afe762ff0f9e63b405c33e3
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcengine191/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 11041 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 22331 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 33733 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 45243 chars, answer 0 chars, 60s
+DEFER severity=MED — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json:1 "migrations=315 in the committed POST, migrations=324 in this capture" / "lane mcphone531 (task-531) applied ten migrations there on 2026-12-09 (lanes-20261209/mcphone531/O1-apply.out: Done: 10 applied)" — 315 plus ten applied is 325, not the measured 324, so the stated cause does not close the measured move — fix: state the count actually on the stack between the two captures (or the pre-state the preflight measured) so 315 to 324 is accounted for.
+
+DEFER severity=LOW — docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json:1 "No other output line differs." — the same stdout string carries "PIPELINE_SUMMARY:{\"records_total\":1921,\"records_new\":0,\"records_updated\":851003" whose values this record itself lists as moved, so the claim holds only if the compare masks that line — fix: state that the PIPELINE_SUMMARY line is masked by the compare (or explain it under this key).
+
+DEFER severity=MED — docs/reports/storage-gates/MB-27L2-G-STOR.json:29 "\"table_version\": \"5aeb0e68f3ba0abdd29dd711d3d6abb9196a74c5ed27f73cf30019d0aa38f5aa\"" beside "\"measured\": \"2026-11-16\"" — the version pin moves to a hash minted on 2026-12-09 while rows_out_of_line, toast_payload_bytes and the date stay put, so the gate now asserts a measurement taken under the old table_version; the generator cannot be seen — fix: regenerate the gate on the new table_version (or record that the counts were not re-measured).
+
+DEFER severity=LOW — scripts/analysis/bylaw-validation/coa-expected/expected-172.json:17 "\"table_version\": \"5aeb0e68f3ba0abdd29dd711d3d6abb9196a74c5ed27f73cf30019d0aa38f5aa\"" (same edit in expected-4d.json:17) — the inputs pin is restamped with no visible evidence the scorer was re-run, so the expected counts are stamped against a table_version they were not produced on — fix: record the re-run (or the fact that the changed seed file is not read by the bylaw evaluator) next to the pin.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  64769ms (64.8s)
+📊 Tokens — total: 62387, input: 48858, output: 13529, reasoning: 12943

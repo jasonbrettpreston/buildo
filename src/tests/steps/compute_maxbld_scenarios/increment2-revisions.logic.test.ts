@@ -50,7 +50,8 @@ describe('MB-27 increment 2: revisions and the switchboard (M-476, M-458)', () =
     const revised = SEEDS.catalogue.rows.filter((r: Json) => Array.isArray(r.revisions)).map((r: Json) => r.id);
     // MB-27 inc3 RM fix (named move): wall_storeys, storeys_above_wall and setback_plate_m2 each carry one increment-3 revision behind the RM reading; the two increment-2 revisions are unchanged
     // MB-27 increment 4 (E7, Spec 69a M-344 dated note 2026-11-11): units_max carries one increment-4 revision behind formula:units_max:increment_4; the others are unchanged
-    expect(revised).toEqual(['buildable_width_m', 'gfa_max_m2', 'units_max', 'wall_storeys', 'storeys_above_wall', 'setback_plate_m2']);
+    // MB-121 (task-191, named re-pin, ruling Sonnet-Rule-D191): reno_back_gfa_m2 carries one increment-6b revision behind formula:reno_back_gfa_m2:increment_6b (the cap and the floor); was the six ids without it
+    expect(revised).toEqual(['buildable_width_m', 'gfa_max_m2', 'units_max', 'wall_storeys', 'storeys_above_wall', 'setback_plate_m2', 'reno_back_gfa_m2']);
     const RM_READING = 'reading:rm_houseplex_no_main_wall_limit';
     for (const id of revised.filter((x: string) => ['wall_storeys', 'storeys_above_wall', 'setback_plate_m2'].includes(x))) {
       const row = SEEDS.catalogue.rows.find((r: Json) => r.id === id);
