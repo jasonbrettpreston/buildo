@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T18:58:18.479Z file_sha256=f4700b1c1b4caea0210d785cb4330e7e215d032e666ee051ce756445a02a353b prompt_sha256=1cb74b622c9345bb5b20a3cd7892342b507e2ae10a9537a5a7051c4edfc6b5a0
+🔍 Lens review of docs/reports/reviews/task-520/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Scope 3 "the target set per option is the set v3 draws (B-current.html :1811, :1846, :1881, :1916), hand-walked and labelled" — plan "C2, part 2: the list. - The contract file, the content keys, and core.ts" — the plan names the contract file but no step hand-walks v3's four option sections, so which targets each option shows has no source — add to C2: walk B-current.html :1811, :1846, :1881, :1916, list the target set per option in bylaw-results-contract.json, record each cited line.
+
+BUG severity=MED — Scope 5 "Tags task-520 are removed as each gap closes, and each commit runs report-schema --write" — plan "C3: records and the close." — no step removes the task-520 tags from the by-law files; only the --write half is carried (known traps block 1) — add to C3: grep each touched file for task-520 and remove the tag in the commit that closes that gap.
+
+BUG severity=MED — Dependencies "After the push and task-345." — plan "0. Order: after task-518 and task-132 fold. STOP if either has not." — the task-345 gate is missing from the order step — extend section 0 to "after task-518 and task-132 fold, after the push, after task-345; STOP if any is missing".
+
+BUG severity=MED — RR-0871 "A lable the lane and priority aw aell as everything else" — pasted task block "labels: LANE-REPORT, McFrontend" — the lane is labelled but no priority label appears and no plan step adds one — add a step setting the priority label for LANE-REPORT as RR-0871 rules.
+
+BUG severity=MED — Acceptance #3 "A lot with no results shows no list and Sides shows the dash." against Description "in place of \"Not yet available\"" — plan "the new lock: kind, RS-1 both directions, the join by class, null gives no value;" — the no-value text for Sides is never named in a change step and the two pasted clauses disagree (dash or "Not yet available") — name the exact fallback text in C1 and pin it in the new lock test.
+
+DEFER severity=MED — Scope 3 "an empty or absent list gives no part (fe.41)" — plan section 3 "empty gives no part;" — the suppression appears only as a test name, no change step says where it is implemented — add to C2 "project.ts omits the bylaws part when the list is empty or absent".
+
+DEFER severity=LOW — Scope 4 "len1_each stays flagged and unbound, and the FE-05 pin stays at 15" — plan "the sources pin goes from ten to eleven" — no step states the FE-05 pin is left at 15 or that len1_each is untouched, so a stray pin edit would go unnoticed — add a C3 check that reads the FE-05 pin and asserts 15.
+
+DEFER severity=LOW — Scope 3 "a bylaws: true part that expands into rows with brief B9.22.n" — plan "core.ts (bylaws response key, validator, expansion, assertPage refusal outside an option section)" — the assertPage refusal outside an option section is behaviour no pasted clause or ruling names — keep it only with a cited source line, otherwise drop it from C2.
+
+MET — Scope 1 "report-schema.mjs learns to resolve a view's columns, because RS-1 today reads only table columns (:95)" — plan "report-schema.mjs resolves the members against the view's columns in its migration, and reads the contract (the readNeighboursContract form, :86)" — view-column resolution is a named change.
+MET — Scope 1 "Register row: the next free id after FE-66 and FE-67 (FE-68 expected; re-read at launch)" — plan "Re-read \"Next free id\" (Spec 135:17) and the o3 and o4 sections at launch." — the launch re-read is named.
+MET — Scope 1 "A ledger row and the panel MF-125" — plan "binding-sources.json kind bylaw_results with a register row, ledger row and trailer" and known traps 11 "prereg first and panel last, each written once" — ledger row and panel are both named.
+MET — RR-0871 "ensure it runs after the parent task" — plan "0. Order: after task-518 and task-132 fold. STOP if either has not." — the parent gate is explicit.
+MET — Scope 3 "in the coa-neighbours-contract form, with content keys bylaw.target.<target>" — plan "The contract file, the content keys" with "reads the contract (the readNeighboursContract form, :86)" — form and content keys are both named.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 7
+Rules met: none
+
+---
+⏱  26349ms (26.3s)
+📊 Tokens — total: 16226, input: 9035, output: 7191, reasoning: 6074

@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-10T18:58:18.502Z file_sha256=95efa03e97fd837e94126855a0caf7c40d910088d358de509151f6dc711c2edb prompt_sha256=38c51e09f94e54704914dbb3eb023aa529d2256f04f6556c7955efe1bf819f68
+🔍 Lens review of docs/reports/reviews/task-520/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan acceptance #3: "A lot with no results shows no list and Sides shows the dash." vs design: "in place of \"Not yet available\"" — a person on an unevaluated lot sees a bare dash in Sides while the sheet's other empty rows read "Not yet available", with nothing telling them why — pin the empty Sides copy to the page's existing pending text and correct acceptance #3 and trap 13 to match.
+
+BUG severity=HIGH — plan C2: "The renderers draw the list and chips on the web, and the list and chips on the phone with existing pieces (no new component file; fe.46)" vs design: "Chip state is device state (FE-45)" — the plan draws the chips but names no behaviour for a tapped chip and no test for it, so the person who taps "Setbacks" or "Overlays and exceptions" cannot see the list narrow or the chip read as selected — name which chip reads selected by default, what tapping does, and add it to the named tests.
+
+BUG severity=HIGH — plan C2: "no new component file; fe.46" and its test list "the count of the \"(N)\" heading and each chip" vs design: "375 px: the chips wrap onto rows of 44 px targets, and each by-law row stacks label, clause and value" — trap 12 acknowledges the line but no change line or named test covers the wrap, the 44 px targets or the stacking, so a phone reader can get label, clause and value crushed into one row with chips under 44 px — add the 375 px and tablet and wide layouts to the named tests, or show the existing piece already gives the wrap, 44 px targets and stacking.
+
+DEFER severity=MED — plan scope 3: "an empty or absent list gives no part (fe.41)" vs design: "In each Option 1 to 4 size sheet, \"By-laws that apply (N)\" appears" — on a lot with no stored results the person sees the heading and the whole section vanish with no reason, though the design puts the heading in every Option 1 to 4 sheet — draw the heading with pending rows, or record the fe.41 override against this design line.
+
+DEFER severity=MED — plan trap 13: "the no-value words are the page's existing pending texts and v3's \"No limit\" and \"Does not apply\"" vs design: "(\"a number in its unit, \"No limit\", \"Does not apply\", \"Not yet evaluated\")" — "Not yet evaluated" is dropped from the plan's value words, so a gated lot's rows may show an unnamed pending string instead of the approved one — pin "Not yet evaluated" among the list's value words.
+
+DEFER severity=LOW — plan scope 3: "labels and categories for the targets are data in one contract file, scripts/surfaces/_schema/bylaw-results-contract.json ... with content keys bylaw.target.<target>" vs design: "chips for All and the five categories: Size and height, Setbacks, Coverage and density, Units, Overlays and exceptions" — neither the change lines nor the tests pin the five approved chip words or their order, so the person may read different category names — list the five labels and their order in the plan and test them.
+
+REJECT — plan C2: "The overlay rows reuse the lot fields" — looks like a shortcut read for zoning exception, ravine and heritage — matches design "the overlay rows (zoning exception, ravine, heritage) come from the lot rows"; harmless.
+
+VERDICT: FAIL on the person's experience
+States checked: answered values on Options 1 to 4, empty lot with no stored results, gated lot pending rows, chip selected and filtered, 375 px web, tablet and wide, phone, return visit with chip state (FE-45), loading and read failure (design silent)   Dead ends found: 1
+
+---
+⏱  34044ms (34.0s)
+📊 Tokens — total: 33906, input: 25484, output: 8422, reasoning: 7572

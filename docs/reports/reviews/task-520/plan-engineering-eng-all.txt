@@ -1,0 +1,38 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-10T18:58:18.460Z file_sha256=0d8739a6a4a8b7ae394463b825258f5632239e039e334ddd71f00e5f84b8b8ad prompt_sha256=b353a8b1bf1a206b8ae8881716a14c01cffac3ef5da859c5f939c5a6fa734c8f
+🔍 Lens review of docs/reports/reviews/task-520/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=MED — 10.2 Frontend/Backend Boundary "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — C1 "report-schema.mjs resolves the members against the view's columns in its migration, and reads the contract" — this is a McFrontend card yet the plan edits scripts/analysis/report-schema.mjs, scripts/surfaces/_schema/*.json and seed-report-v2.mjs, and records no boundary waiver anywhere — fix: record the operator ruling or lane reclassification that permits these generator edits before "PLAN LOCKED", or move the scripts/ edits to a backend card.
+
+BUG severity=MED — 11 Plan Compliance Checklist, If UI Component Created/Modified "375px viewport test in test plan" — "3. Tests, written first:" lists "the count of the "(N)" heading and each chip", "Sides on the o1 to o4 faces", "the mobile behaviour test", and names no 375px viewport test although ReportPage.tsx and ReportBinding.tsx are changed — fix: name a 375px viewport assertion in src/tests/surfaces/report-page.ui.test.tsx.
+
+BUG severity=MED — 12.12 Property-Based Tests "distance/unit conversions ... MUST have at least one `fast-check` property test" — "4. Values in words are made by the server (FE-05)." — the new server value-in-words and unit text has no *.property.test.ts anywhere on the Files line or in the test plan — fix: add src/tests/property/<formatter>.property.test.ts pinning the unit/word invariant for the new formatter.
+
+BUG severity=MED — 10.3 API Route Discipline "Avoid returning database column names directly. Map to a stable API field name (e.g., `est_const_cost` → `estimatedCost`)." — "one row per by-law: a label, the clause (evidence_ref), and a value in words" — the response row is specified to carry the DB column name evidence_ref and C2 states no mapping step — fix: map evidence_ref to a stable field (for example clauseRef) in project.ts and pin the name in the validator test.
+
+DEFER severity=LOW — 4.3 Frontend Security "Never `SELECT *` — always project specific columns." — "read-stored.ts: one static BYLAW_RESULTS_SQL by parcels.id and the option's class, unioned with the option view" — no column list is stated for the new query or its union branch — fix: state the projected columns explicitly in C1.
+
+DEFER severity=LOW — 1.1 "All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of 44px x 44px." — C2 "The renderers draw the list and chips on the web, and the list and chips on the phone with existing pieces" — the 44 px chip target appears only in the card Description, never in the change or test steps — fix: add min-h-[44px] (or equivalent) to the chip spec in C2 and assert it in the ui test.
+
+MET — 5.3 "You MUST write and run a failing test (Red Light) BEFORE writing any feature or fix code" — "3. Tests, written first" plus acceptance "#4 Every named test went red, then green" — red-first is planned per part.
+
+MET — 5.2 "*.ui.test.tsx ... Any new/changed component" — Files line "src/tests/surfaces/report-page.ui.test.tsx" and "mobile/__tests__/reportPage.behaviour.test.tsx" — changed components have their UI and mobile tests named.
+
+MET — 2.3 "Before accessing nested object properties, explicitly check for null or undefined." — "project.ts: an explicit kind branch and guards in both directions" plus test "null gives no value" — the null/undefined guard direction is planned.
+
+MET — 4.2 "Raw SQL statements must utilize Drizzle parameterized queries" — "one static BYLAW_RESULTS_SQL by parcels.id and the option's class" — a static statement keyed on bound ids, no concatenation stated.
+
+MET — 5.5 "generated doc ↔ its generator (the drift guard — regenerate to a buffer, diff the committed file)" — "each commit runs report-schema --write" with "src/tests/report-schema.logic.test.ts" on the Files line — generator run and its pinning test are both planned.
+
+MET — 10.1 "Frontend components never write to pipeline tables." — "They hold values after the by-law results step for the lot" — the change reads the two views at page request only.
+
+MET — 8.1 "Next.js App Router `route.ts` files may ONLY export HTTP handler functions" — "report-schema.mjs learns to resolve a view's columns" and "src/lib/report-projection/read-stored.ts" — all new logic lands in lib/generator modules, no helper exported from a route file.
+
+REJECT — 4.4 "All API routes must return a consistent envelope: `{ data, error, meta }`" — accused of adding an ad-hoc response key — the bylaws key is added inside the existing validated drawing/projects response ("a validator in the validDrawing and validProjects form (core.ts :428-437)"), not a new route shape.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 22   Unmet: 6
+
+---
+⏱  47534ms (47.5s)
+📊 Tokens — total: 31038, input: 18606, output: 12432, reasoning: 11236

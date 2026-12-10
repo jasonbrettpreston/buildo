@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T18:58:18.448Z file_sha256=95645fdc05206298620f399f32ce0560aec508e256dcf5afafa20fe60675ec1e prompt_sha256=faba7945a14b5561eb5e8455b3b2c5a2e4a0a45e796d7f4cd4678d92c71f79bd
+🔍 Lens review of docs/reports/reviews/task-520/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 11.1 "a SQL shape is parse-tested against a real DB before any reviewer approves it" — plan C1 "read-stored.ts: one static BYLAW_RESULTS_SQL by parcels.id and the option's class, unioned with the option view for the roof-split targets." — the new union SQL shape is put up for approval with no parse test against a real DB and step 3 names no such test, so the SQL is approved on paper — add a parse test of the exact union statement against the live DB with host and current_database() printed, recorded in the plan before the panel.
+
+BUG severity=HIGH — 11.1 "a data claim carries its query run (host + `current_database()` printed" — plan 4 "They hold values after the by-law results step for the lot." — the view's contents and the gated-lot words ("Not yet evaluated" per row) are asserted with no query run, host or current_database() anywhere in the plan, and step 3 names no test for the gated-lot case — run a row census on bylaw_resolution_results and bylaw_resolution_option_results plus one lot_gate lot, print host and current_database(), and pin the gated-lot output as a named test.
+
+BUG severity=HIGH — 11.4 "written INTO the plan and reviewed at PLAN altitude" — plan 3 "a validator plant: a bad row is dropped whole;" — every test is a name only; no case, fixture, red expectation, green expectation or invocation mode is written for the eight named tests, so the plan panel cannot review them at plan altitude — write each named test as case, fixture file, red assertion, green assertion and the command that runs it.
+
+BUG severity=MED — 11.3 "Every lock is proven in BOTH directions (fails on the old shape, passes on the new) before red is claimed" — plan 3 "the new lock: kind, RS-1 both directions, the join by class, null gives no value;" — only RS-1 states both directions; the kind, join-by-class, validator-plant, empty-no-part and Sides locks carry no old-shape failing case, so their red is not a lock — state for each lock the old-shape case that must fail and the new-shape case that must pass.
+
+BUG severity=MED — 11.8 MCINC-8 "Every MF, FE, MB, migration, prereg round, D and M number is claimed in `~/Buildo-scratch/ids` before it is used anywhere" — plan 1 "Register row: the next free id after FE-66 and FE-67 (FE-68 expected; re-read at launch)." — FE-68 and prereg round MF-125-1 (prereg-MF-125-1.json) are used with no ids-ledger claim and no ids/check.mjs step before push — add the mkdir claim for FE-68 and MF-125-1 to C0 and the ledger check to the push step.
+
+BUG severity=MED — task-460 note "the output review of a build or fix task is the code-review lens on the diff, the commit hook's checks and one separate read-only grounder that also validates the diff against the plan and each acceptance line" — plan C3 "C3: records and the close." — C3 names neither the code-review lens run nor the separate grounder that validates the diff against the plan and each acceptance line, so the close shape this task must follow is unplanned — name the code-review lens run and the separate read-only grounder, with the record each leaves, in C3.
+
+BUG severity=MED — 11.2 "for a plan launch, the plan grounder itself writes FOLD-CHECK.md, once, after the last fold of the plan" — plan Files line "docs/reports/red-evidence/MF-125/" (no docs/reports/reviews/task-520/) and C0 "C0: the prereg." — the plan has no plan-grounder step (GROUNDER-PLAN.md Seat lines, FOLD-CHECK.md) and the Files line carries no docs/reports/reviews/task-520/ path where §7.10 note holds "the review records of rule 10 (a) stay in `docs/reports/reviews/<task>/`" — add the plan grounder step writing GROUNDER-PLAN.md and FOLD-CHECK.md and put docs/reports/reviews/task-520/ on the Files line.
+
+DEFER severity=LOW — Scope "a response key bylaws {<o>: [row]} with a validator in the validDrawing and validProjects form (core.ts :428-437)" — plan C2 "assertPage refusal outside an option section" — an assertPage refusal is behaviour no pasted clause or ruling in the card names — drop it or take a ruling that names it before C2.
+
+MET — RR-0871 "ensure it runs after the parent task." — plan 0 "after task-518 and task-132 fold. STOP if either has not." — ordering carried into step 0.
+MET — Scope 3 "an empty or absent list gives no part (fe.41)" — plan 3 "empty gives no part;" — the no-part case is a named test.
+MET — plan 1 "fe.42 (a server structure is checked and dropped whole)" — plan 3 "a validator plant: a bad row is dropped whole;" — the drop-whole rule is tested.
+MET — Description "375 px: the chips wrap onto rows of 44 px targets" — plan trap 12 "applies, the Description layout lines for 375 px, tablet and phone." — the three layouts are carried.
+MET — Not in scope "the size-sheet Sides rows (not a gap, RR-0868)" — plan trap 14 "the size-sheet Sides kept as not a gap (RR-0868)" — the exclusion is restated.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 8
+Rules met: 11.5, 11.6, MCINC-4
+
+---
+⏱  54660ms (54.7s)
+📊 Tokens — total: 35063, input: 20170, output: 14893, reasoning: 13570

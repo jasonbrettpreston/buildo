@@ -1,0 +1,281 @@
+LIST mobile-98 sha256:2529d40ace46539e7c1112bce84d960b139456d19c757294ea50ad9e8da22811 material sha256:c15fadc2bfed689ab058c99fd3d9e29ec618ca297ce7bdce29d2f362c5280928 part 1 of 1
+RULE LIST mobile-98 (docs/specs/03-mobile/98_mobile_testing_protocol.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Spec 98 — Mobile Testing Protocol & Local Environment
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 2** of `.cursor/active_task.md`.
+
+**Status:** ACTIVE
+**Cross-references:** Spec 90 (Engineering Protocol), Spec 93 (Auth), Spec 94 (Onboarding), Spec 96 (Subscription)
+
+## 1. Goal & Scope
+**Goal:** Establish a bulletproof, reproducible testing environment for the Buildo mobile app, focusing on End-to-End (E2E) testing via Maestro, unit testing via Jest, and safe data-seeding practices.
+**Scope:** This spec defines the Windows/Android local development startup routine, the organization of Maestro E2E test flows, database cloning for realistic test data, and the unit testing boundaries for Zustand stores and routing guards.
+
+## 2. Local Environment Setup (Windows / Android)
+This is the canonical startup routine for developing and testing the Buildo native app locally on a Windows machine.
+
+### 2.1 Prerequisites
+- **Android Studio:** Installed with a configured Virtual Device (Emulator). Target: Pixel 8 (API 34+).
+- **Maestro CLI:** Installed via WSL or Windows command line.
+- **Postgres CLI Tools:** `pg_dump` and `pg_restore` installed and added to the Windows System PATH.
+- **Expo CLI:** `npm install -g eas-cli`
+
+### 2.2 Boot Sequence
+**Step 1: Boot the Physical Environment (Emulator)**
+Always start the emulator via Android Studio before running any Expo commands to ensure background ADB daemons initialize correctly.
+1. Open Android Studio.
+2. Open Device Manager.
+3. Click Play on the Pixel 8 emulator. Wait for the home screen.
+
+**Step 2: Boot the App (Metro Bundler)**
+Open a PowerShell terminal at the project root:
+```powershell
+cd mobile
+npx expo run:android
+```
+*Note: `run:android` compiles the native C++/Java shell (Firebase, Reanimated) and boots the Metro bundler. Leave this terminal open. To recover from a red-screen crash, press `r` in this terminal to reload the JS bundle.*
+
+**Step 3: Seed Local Database (Production Clone)**
+To test real-world scrolling, ranking, and UI rendering, tests must run against production-volume data. Do NOT point the local app at the live production database. Open a second PowerShell terminal:
+```powershell
+# 1. Download a snapshot of production
+pg_dump "postgresql://<PROD_USER>:<PASSWORD>@<HOST>:5432/<DB_NAME>" -F c -f buildo_prod.dump
+
+# 2. Restore to local Postgres instance
+pg_restore --clean --if-exists --no-owner --host=localhost --port=5432 --username=postgres --dbname=buildo buildo_prod.dump
+```
+
+## 3. End-to-End (E2E) Testing Strategy
+**Tool:** Maestro
+**Location:** `mobile/maestro/`
+
+Maestro is used to validate critical user journeys from the perspective of a black-box user. Tests interact with the rendered UI accessibility layer, not internal state.
+
+### 3.1 State Management in Tests
+Every Maestro YAML file must explicitly define its state expectations using `clearState`:
+- **`clearState: true` (Clean Slate):** Used for Auth and Onboarding flows. Wipes MMKV cache and Firebase Auth session before the test runs, simulating a fresh App Store install.
+- **`clearState: false` (Persistent State):** Used for Feed, Settings, and Flight Board flows. Assumes the user has already completed onboarding. Requires manual setup (or a setup script) to populate the local MMKV state before running.
+
+### 3.2 Required Test Suites (Launch Blockers)
+The following YAML flows must pass cleanly before any production release:
+- **`auth.yaml`**: `clearState: true`. Validates sign-in (email/password), sign-out reset behavior, and account linking UI.
+- **`onboarding-leads.yaml`**: `clearState: true`. Validates trade selection lock, address geocoding bounds validation, and routing to the Lead Feed.
+- **`onboarding-tracking.yaml`**: `clearState: true`. Validates bypassing address input, supplier selection, and routing to the Flight Board.
+- **`scroll-feed.yaml`**: `clearState: false`. Validates infinite scrolling, empty states (NO LEADS IN RANGE), and tap-to-save interactions.
+- **`subscription-paywall.yaml`**: Validates the 14-day expiry lock, the lead-count display on the paywall, and the "Maybe later" inline-blur feed state.
+
+### 3.3 Maestro Execution Commands
+Run from the mobile directory in PowerShell:
+```powershell
+# Run a specific flow
+maestro test maestro/auth.yaml
+
+# Open Maestro Studio to inspect UI elements and auto-generate YAML commands
+maestro studio
+```
+
+## 4. Unit & Integration Testing Strategy
+**Tool:** Jest + jest-expo
+**Location:** `mobile/__tests__/`
+
+Unit tests focus strictly on business logic, state machines, and Expo Router guards. UI component snapshot testing is deliberately excluded (Maestro handles UI validation).
+
+> Dated note 2026-11-10 (M-246, prior text kept; MF-35 · McFrontend queue · lane MF-35 build; H9, P35-D6 as recommended; operator, verbatim: "approved except for 9 - the report should still show with the google street view photo if its not available - just the photo space should not show"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: Wave 1 decision batch"; plan `~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md`): a render smoke (throws / renders non-empty / finds its test ids, labels and host props) and a screen-behaviour test are not snapshots. React Native Testing Library is the tool Spec 90 names for logic hooks (90:88); MF-35 extends its use to the mobile binding and the parcel search screen, and adds it as a dev dependency (`@testing-library/react-native` 13.3.3 with `react-test-renderer` 19.1.0). No Maestro flow covers parcel-tool today.
+
+### 4.1 Required Test Boundaries
+
+This section is **non-exhaustive**. The normative test mandate set lives in **Spec 99 §8 (Test Mandates)** — every implementation MUST satisfy:
+- **§8.1** — idempotency tests for every bridge (B1 server→TanStack, B2 TanStack→Zustand, B3 mutation rollback, B4 auth invalidation, B5 sign-out reset, B6 mid-session 401 refresh).
+- **§8.2** — router branch coverage (AuthGate's 9 routing arms per §5.3).
+- **§8.3** — gate-stability tests (no `isFetching` in render gates per §6.5).
+- **§8.5** — store-enumeration grep test (`mobile/__tests__/storeReset.coverage.test.ts`) — every `create<*Store>(` in `mobile/src/store/*.ts` has a `.getState().reset()` call in `clearLocalSessionState`.
+
+The boundaries below are illustrative examples within those mandates.
+
+**AuthGate & Routing (`subscriptionGate.test.ts`)** — Spec 99 §8.2 + §8.3
+- Validates that unauthenticated users are forced to `/(auth)`.
+- Validates that incomplete profiles are forced to `/(onboarding)`.
+- Validates that `subscription_status = 'expired'` forces `<PaywallScreen>`.
+- Validates that `account_deleted_at = NOT NULL` forces sign-out.
+
+**Zustand Stores (`store.test.ts`)** — Spec 99 §8.1 (idempotency) + §8.5 (store-enumeration)
+- `authStore`: `signOut()` must trigger the §B5 fan-out (`filterStore.reset()`, `userProfileStore.reset()`, `paywallStore.reset()`, `notificationStore.reset()`, `onboardingStore.reset()`, `flightBoardSeenStore.reset()` + `queryClient.clear()` + `mmkvPersister.removeClient()`).
+- `paywallStore`: Must default to `visible: false, dismissed: false` on cold boot. Method renamed `clear()` → `reset()` on 2026-05-03 per Spec 99 §3.4 + §9.19.
+
+> Dated note 2026-11-10 (M-246, prior text kept; MF-35 · McFrontend queue · lane MF-35 build; operator, verbatim: "D15 b, D16 a, D17 a D18 a, D-2 a , D-9 a, D-1 a"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-10: MF-35 v3 and MF-51 decisions"; plan `~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md`): the §B5 fan-out above also calls `recentSearchesStore.reset()` (MF-35; Spec 99 §3.4c). `mobile/__tests__/recentSearchesStore.test.ts` pins the store's own reset, and `storeReset.coverage.test.ts` finds it with no count change.
+
+**Data Transformations (`utils.test.ts`)**
+- `snapCoord.ts`: Verify 500m snapping logic and Toronto bounding box re-validation.
+- `formatCurrency.ts`: Verify CAD formatting for permit valuations.
+
+**Parcel Cost Tool (Spec 100)** — Spec 90 §13 (Zod boundary) + Spec 100 §6
+- `useParcelLookup.test.ts`: `fetchParcelLookup` Zod-parses the whitelist envelope (`raw.data`); miss (`match:null, parcel:null`) is a valid parse; drift → `ParcelLookupSchemaError`; the CROSS-CONTRACT LOCK (a server-emitted `parcelId` from the SEARCH response pipes into the LOOKUP path, same schema); `shouldRetryParcelLookup` skips 400/403/429/drift.
+- `parcelCostFormat.test.ts`: envelope-fallback label ("maximum envelope" when `opt_aor` null), absent ≠ `fits:false`, `getCostLine`/`costLineState`, currency/FSI/area formatters, and `SponsorSlot` renders `null` while flag-off.
+
+## 5. Continuous Integration (CI)
+**Tool:** GitHub Actions + EAS (Expo Application Services)
+
+**Pull Request Checks:** On every PR targeting `main`, GitHub Actions runs:
+- `npm run typecheck` (TypeScript compiler)
+- `npm run test` (Jest unit tests)
+
+**Pre-Build Checks:** EAS Build runs the above sequence natively before attempting an iOS/Android build. If tests fail, the build is aborted to save queue time and credits.
+
+**E2E Automation (Phase 2):** Maestro tests will be integrated into GitHub Actions via Maestro Cloud to run automatically against staging builds.
+
+> Dated note 2026-11-24 (task-462, RR-0462, step 4 of the approved quick plan): the phone typecheck and phone tests also run before every push, as steps `mobile-typecheck` and `mobile-tests` of `.husky/pre-push-checks.sh` (before the web suite, no coverage written); Mobile CI still runs after the push.
+
+> Dated note 2026-11-24 (task-463, RR-0462, step 5 of the approved quick plan): there is no phone lint step. The phone app has no lint tool installed, so the lint item is removed from this list and the unused `lint` script from `mobile/package.json`.
+
+> Dated note 2026-11-29 (M-246, prior text kept; MF-101 · McFrontend queue · lane BL-MCAPP467, task-467; RR-0544, operator, verbatim: "Card 4 1a 2 yes 3 a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809`; put as "1 a: SDK 58. 2 yes: add @react-native/jest-preset. 3 a: iPhone proof only.", :2813)): the Node floor. Expo SDK 58 tooling requires Node "22.13 or newer on the 22 line, 24.3 or newer on the 24 line, or Node.js 26 and later"; odd-numbered majors such as 23 and 25 are not supported. Mobile CI runs Node 22 in every job. The fresh-build proof: a phone build counts as built with no local patch only when it is made in a fresh worktree that never held mobile/ios: right after `npx expo prebuild --platform ios --clean`, SceneDelegate.swift exists, Info.plist holds UIApplicationSceneManifest and no file under mobile/ios carries a LOCAL TEST PATCH mark; the sha256 list of the files under mobile/ios (Pods and build left out) taken before and after pod install and the simulator build shows no difference. mobile/ios is ignored by git, so these commands, not git status, are the proof.
+
+## 6. Historical Context & Past Issues
+To prevent future developers from falling into the same local development traps, we document the major environment issues that forced the transition to this protocol.
+
+### 6.1 The "Pointing" Issues (Path Configuration)
+There were persistent issues related to Windows environment variables failing to point correctly to the ADB (Android Debug Bridge) and Android SDK paths. The system would lose track of where the necessary Android build tools were located. This caused frustrating moments where the emulator was running perfectly in Android Studio, but Expo or Maestro couldn't connect to it because they couldn't find the `adb` executable. *Fix: Ensure ANDROID_HOME and platform-tools are permanently added to the Windows System PATH.*
+
+### 6.2 The Great Migration: Expo Go vs. Development Builds
+**The Errors:** The project hit massive dependency mismatches between React Native, Expo Go, and the Reanimated library, resulting in fatal TurboModule and worklet compatibility errors.
+**The Solution:** Expo Go is a sandboxed testing app and cannot run custom native code. Because the Buildo app requires heavy native modules (like Firebase Auth, Apple Sign-In, and Sentry), the transition to a standalone "Development Build" was mandatory. That is why the boot sequence now explicitly uses `npx expo run:android` to physically compile a custom version of the app directly onto the emulator, rather than relying on Expo Go.
+
+### 6.3 Navigation and Missing Plugins
+After moving to the native development build, two significant configuration bugs emerged:
+- **Expo Router Timing Crash:** There were navigation-related crashes where the Expo Router tried to aggressively redirect users (e.g., sending an unauthenticated user to the onboarding flow) before the root app layout had finished mounting.
+- **Plugin Resolution Failures:** There were native build failures related to missing or improperly configured Expo plugins in `app.json`, specifically `@sentry/react-native/app-plugin`, which aborted the native compile step.
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Card B (MF-125), asked by the operator on 2026-12-07 (RR-0871 option A; RR-0693 met by his ask). It is the card task-132:179 waits for (B9.22).
+
+type: build
+
+What a person sees:
+- On the From above face of Options 1 to 4, Sides shows the side yard the by-law requires, in both units (for example "3.0 ft (0.9 m)"), in place of "Not yet available". The value is the option's class, principal structure, target side_setback_m from bylaw_resolution_results.
+- In each Option 1 to 4 size sheet, "By-laws that apply (N)" appears:
+  - chips for All and the five categories: Size and height, Setbacks, Coverage and density, Units, Overlays and exceptions, each with its count;
+  - one row per by-law: a label, the clause (evidence_ref), and a value in words (a number in its unit, "No limit", "Does not apply", "Not yet evaluated"), as v3 :1811 draws it;
+  - the overlay rows (zoning exception, ravine, heritage) come from the lot rows.
+- Layout:
+  - 375 px: the chips wrap onto rows of 44 px targets, and each by-law row stacks label, clause and value.
+  - Tablet and wide: label, clause and value in one row.
+  - The phone draws the same list. Chip state is device state (FE-45).
+
+Scope:
+1. One new source kind, bylaw_results, over the view bylaw_resolution_results (schema.ts:3690; one row per lot, class and target). Its member is "<structure>.<target>" for the option's class, plus the option view bylaw_resolution_option_results (:3705) for the roof-split targets.
+   - Register row: the next free id after FE-66 and FE-67 (FE-68 expected; re-read at launch).
+   - A ledger row and the panel MF-125.
+   - report-schema.mjs learns to resolve a view's columns, because RS-1 today reads only table columns (:95).
+2. Sides on the four faces (B9.16 above.row.value o1 to o4), rule len_ft_m_paren.
+3. The list:
+   - a response key bylaws {<o>: [row]} with a validator in the validDrawing and validProjects form (core.ts :428-437);
+   - a bylaws: true part that expands into rows with brief B9.22.n;
+   - an empty or absent list gives no part (fe.41);
+   - labels and categories for the targets are data in one contract file, scripts/surfaces/_schema/bylaw-results-contract.json, in the coa-neighbours-contract form, with content keys bylaw.target.<target>;
+   - the target set per option is the set v3 draws (B-current.html :1811, :1846, :1881, :1916), hand-walked and labelled.
+4. Values in words are made by the server (FE-05). The face Sides uses len_ft_m_paren. The list's "0.9 m each" form is a new server text, so len1_each stays flagged and unbound, and the FE-05 pin stays at 15.
+5. Tags task-520 are removed as each gap closes, and each commit runs report-schema --write.
+
+Not in scope:
+- the size-sheet Sides rows (not a gap, RR-0868);
+- the size-sheet Confidence row (NO TASK);
+- Options 5 to 8;
+- everything task-518, task-519 and task-521 hold.
+
+Dependencies:
+- task-518 (parent, runs first; RR-0871 "ensure it runs after the parent task").
+- task-132 folded: Options 3 and 4 stand on task-132's rebuilt o3 and o4 sheets.
+- After the push and task-345.
+
+How the Options 3 and 4 parts stand on task-132:
+- task-132 rebuilds the o3 and o4 sections. Its :134 leaves Sides "as on Option 2" (pending), and its :179 leaves B9.22 unowned.
+- This card launches after task-132 folds, re-reads those sections, and adds the o3 and o4 face Sides bindings and the o3 and o4 list parts to task-132's final sheets.
+- task-132's re-plan tags its o3 and o4 face Sides parts and B9.22 owed entries task-520 and does not build them.
+- If the operator orders this card before task-132, task-132 re-grounds against these parts instead. No phases (RR-0691).
+
+Element ids delivered: B9.16 above.row.value (o1 to o4), B9.22 (o1 to o4).
+
+Files: backlog/tasks/task-520 - Sides-and-the-By-laws-that-apply-list-in-the-size-sheet-Options-1-to-4.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json, docs/reports/panels/MF-125.json, scripts/surfaces/_schema/binding-sources.json, docs/reports/policy/policy-ledger.json, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, scripts/surfaces/_schema/surface-rule-map.json, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/reports/red-evidence/MF-125/, scripts/surfaces/_schema/bylaw-results-contract.json, scripts/analysis/report-schema.mjs, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, src/lib/report-projection/read-stored.ts, src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, src/lib/surfaces/report/core.ts, src/components/report/ReportPage.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts, scripts/steps/_schema/src-sql-ledger.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.sample.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/rule-lists-by-kind.md, src/tests/surfaces/report-bylaw-results-source.logic.test.ts, src/tests/surfaces/report-binding.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/admin-report-preview-live.logic.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/report-schema.logic.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, mobile/__tests__/fixtures/surfaces/
+
+Rulings (verbatim, MORNING-DECISIONS.md):
+- RR-0871 (:4607): "A lable the lane and priority aw aell as everything else and ensure it runs after the parent task." Ruled: option A.
+- RR-0867 item 3 (:4599): scope = what v3 draws plus later rulings.
+- RR-0794 (:4170).
+- open-questions.md:1088: "all the bylaws that apply should in here?".
+- The protected-file sign-off: RR-0871 (MD:2026-12-07:4607), quote "A lable the lane and priority aw aell as everything else", in the RR-0664 form.
+
+
+## Acceptance criteria
+- #1 Options 1 to 4 faces show Sides in both units from the stored by-law results.
+- #2 Each Option 1 to 4 sheet shows "By-laws that apply (N)", chips with counts, and one row per by-law with its clause.
+- #3 A lot with no results shows no list and Sides shows the dash.
+- #4 Every named test went red, then green, and the station suite passed.
+
+
+## Implementation Plan
+PLAN-520-v1.
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+0. Order: after task-518 and task-132 fold. STOP if either has not. Re-read "Next free id" (Spec 135:17) and the o3 and o4 sections at launch.
+
+1. Rules: Spec 126 §5.0 (:373) and :782; FE-05; FE-45; fe.41; fe.42 (a server structure is checked and dropped whole); FE-64 and FE-65 (new-kind precedents); task-519's projects response key (the list precedent); Spec 137 §7.1.
+
+2. Changes
+C0: the prereg.
+C1, part 1: the source and Sides.
+- binding-sources.json kind bylaw_results with a register row, ledger row and trailer.
+- report-schema.mjs resolves the members against the view's columns in its migration, and reads the contract (the readNeighboursContract form, :86).
+- read-stored.ts: one static BYLAW_RESULTS_SQL by parcels.id and the option's class, unioned with the option view for the roof-split targets.
+- project.ts: an explicit kind branch and guards in both directions.
+- The o1 to o4 face Sides parts are bound.
+C2, part 2: the list.
+- The contract file, the content keys, and core.ts (bylaws response key, validator, expansion, assertPage refusal outside an option section).
+- The renderers draw the list and chips on the web, and the list and chips on the phone with existing pieces (no new component file; fe.46).
+- The overlay rows reuse the lot fields.
+C3: records and the close.
+
+3. Tests, written first:
+- the new lock: kind, RS-1 both directions, the join by class, null gives no value;
+- report-binding: the sources pin goes from ten to eleven;
+- a validator plant: a bad row is dropped whole;
+- empty gives no part;
+- the count of the "(N)" heading and each chip;
+- Sides on the o1 to o4 faces;
+- the E-GAP and TG4 re-derivation at launch;
+- the mobile behaviour test.
+
+4. Data sources: bylaw_resolution_results and bylaw_resolution_option_results, read at page request. They hold values after the by-law results step for the lot. A gated lot (lot_gate) shows "Not yet evaluated" per row.
+
+5. Size, GUESS -U3:
+| Part | Characters |
+|---|---|
+| C1 (the FE-64 analog plus a view resolver) | 100,000-125,000 |
+| C2 (the task-506 and task-519 analog, smaller) | 80,000-115,000 |
+| Total | 180,000-240,000 |
+Over 160,000, so a size ruling at plan-prep.
+
+Known traps block:
+1: applies, section 3: the sources pin, E-GAP and TG4 move in C1 and C2, each re-pinned in its commit.
+2: applies, the Files line: the same generators as task-518, plus src-sql-ledger for the new statement.
+3: applies, section 2: register rows named in words and the FE pattern; trailers task-520, MF-125, Operator-Ruling.
+4: applies, section 0: cites re-read at 0f7da1866; the task-132 and task-518 files are re-read at launch, after both fold.
+5: applies, C1 and C2: new keys and the bylaws response key update the fixtures, goldens and landing fills through the captures.
+6: not applicable, no new file under a chk3 component glob; the contract is schema data and the renderers are edited in place.
+7: applies, section 3: binding, conformance, customer-read, preview, page and mobile tests found by grep are on the Files line.
+8: applies, section 4: the values exist only after the by-law results step, and a gated lot shows the pending words.
+9: applies, section 2: carried-over fixtures are rewritten only by the two capture writers.
+10: applies, the Description: the Files line is written once.
+11: applies, section 2: prereg first and panel last, each written once.
+12: applies, the Description layout lines for 375 px, tablet and phone.
+13: applies, the Description: the no-value words are the page's existing pending texts and v3's "No limit" and "Does not apply".
+14: applies, Dependencies: task-132:134 and :179 carried, and the size-sheet Sides kept as not a gap (RR-0868).
+
+Acceptance:
+- Options 1 to 4 faces show Sides in both units from the stored by-law results.
+- Each Option 1 to 4 sheet shows "By-laws that apply (N)", chips with counts, and one row per by-law with its clause.
+- A lot with no results shows no list and Sides shows the dash.
+- Every named test went red, then green, and the station suite passed.
+
+Questions: none, except one size ruling if plan-prep measures over 160,000.
+

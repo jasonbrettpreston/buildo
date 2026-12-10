@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T18:58:18.452Z file_sha256=9d07816781d0a67efa6ce576a40088bde3813ca1fddacf491030b5303fdc79c0 prompt_sha256=f7fef0bd0583a4ed4a0deaec2c603e45ba26e08dfc39464f151f7d2cf482a0e6
+🔍 Lens review of docs/reports/reviews/task-520/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0871 "A lable the lane and priority aw aell as everything else and ensure it runs after the parent task." — card header "status: LATER · milestone: m-3 · assignee: none · labels: LANE-REPORT, McFrontend" — the lane is labelled (LANE-REPORT) but no priority appears on the card and no plan step sets one, so half the ruling is unmet — add a plan step that sets the card priority label and re-checks the LANE label in the card file on the Files line.
+
+BUG severity=HIGH — Dependencies "After the push and task-345." — plan "0. Order: after task-518 and task-132 fold. STOP if either has not." — the order gate names only task-518 and task-132, so the task-345 and push precondition is unmet — add task-345 (and the push) to the step 0 STOP gate.
+
+DEFER severity=MED — scope 4 "len1_each stays flagged and unbound, and the FE-05 pin stays at 15" — plan "1. Rules: Spec 126 §5.0 (:373) and :782; FE-05; FE-45; fe.41; fe.42" — FE-05 is only named in a rule list, no C1 or C2 step or test keeps len1_each unbound or asserts the pin at 15 while the Files line edits surface-rule-map.json — add a step and a test pinning FE-05 at 15 with len1_each unbound.
+
+DEFER severity=MED — scope 3 "a bylaws: true part that expands into rows with brief B9.22.n" — plan "core.ts (bylaws response key, validator, expansion, assertPage refusal outside an option section)" — expansion is named but no step or test produces the per-row brief ids B9.22.n — add the B9.22.n brief ids to C2 and a test asserting them.
+
+DEFER severity=MED — scope 2 "Sides on the four faces (B9.16 above.row.value o1 to o4), rule len_ft_m_paren" — plan "The o1 to o4 face Sides parts are bound." — the binding rule len_ft_m_paren is named nowhere in C1 or in the "Sides on the o1 to o4 faces" test, so the two-unit form the clause fixes is unbound — name len_ft_m_paren in C1 and assert "3.0 ft (0.9 m)" form in the Sides test.
+
+DEFER severity=MED — scope 3 "the target set per option is the set v3 draws (B-current.html :1811, :1846, :1881, :1916), hand-walked and labelled" — plan "Re-read 'Next free id' (Spec 135:17) and the o3 and o4 sections at launch." — the launch re-read covers ids and o3/o4 sheets, but no step hand-walks the four v3 draws to fix the target set — add the hand-walk of :1811, :1846, :1881, :1916 to C2 with the resulting target list per option.
+
+DEFER severity=MED — Acceptance criteria #3 "A lot with no results shows no list and Sides shows the dash." — plan "13: applies, the Description: the no-value words are the page's existing pending texts" — the trap fixes the no-value word as the existing pending text, not the dash the criterion names, and no test asserts the dash on a no-result lot — settle which word ships and pin it in the Sides no-result assertion.
+
+DEFER severity=MED — Spec 98 §4 "UI component snapshot testing is deliberately excluded (Maestro handles UI validation)." — Files line "mobile/__tests__/reportScreens.golden.test.ts, src/tests/fixtures/report-page/, mobile/__tests__/fixtures/surfaces/" — the plan rewrites a mobile screens golden test and fixtures but step 3 names only "the mobile behaviour test", so what the golden pins is unstated and may be a component snapshot — name the golden test in C3, state it pins data not rendered components, or drop it from the Files line.
+
+MET — RR-0871 "ensure it runs after the parent task" — plan "0. Order: after task-518 and task-132 fold. STOP if either has not." — the change is gated behind the parent task.
+MET — scope 1 "Register row: the next free id after FE-66 and FE-67 (FE-68 expected; re-read at launch)" — plan "Re-read 'Next free id' (Spec 135:17) ... at launch" — the id is re-read at launch, not frozen in the plan.
+MET — scope 3 "an empty or absent list gives no part (fe.41)" — test list "empty gives no part" — the empty case is pinned.
+MET — RR-0794 "the approved report design is draft v3" — plan "the set v3 draws (B-current.html :1811, :1846, :1881, :1916)" — v3 is the design of record for the rows.
+MET — scope 1 "report-schema.mjs learns to resolve a view's columns" — plan "report-schema.mjs resolves the members against the view's columns in its migration" — the table-only RS-1 read is extended to views.
+MET — Not in scope "the size-sheet Sides rows (not a gap, RR-0868)" — plan "the size-sheet Sides kept as not a gap (RR-0868)" — no size-sheet Sides work is planned.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 8
+Rules met: none
+
+---
+⏱  49579ms (49.6s)
+📊 Tokens — total: 23395, input: 10146, output: 13249, reasoning: 11976

@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T18:58:18.472Z file_sha256=01a00ae4aa61969c4d1bd5b1ece2d5865a0140d454bf29fb75d6bc44a62158e8 prompt_sha256=bbd2d8a8f8c42d4f7452b38aabb7f1366f854791e813bcf041ea6f7f73300b90
+🔍 Lens review of docs/reports/reviews/task-520/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-520 Description "a value in words (a number in its unit, "No limit", "Does not apply", "Not yet evaluated")" — PLAN-520-v1 §3 "null gives no value" — the only stated handling of a null value contradicts PLAN-520-v1 §4 "A gated lot (lot_gate) shows "Not yet evaluated" per row." and the card's mandated "Not yet evaluated" state, and no named test covers "No limit", "Does not apply" or "Not yet evaluated" — make a null value validate and render "Not yet evaluated" through the server text (FE-05) and add one test per special word state.
+
+DEFER severity=MED — task-520 Dependencies "After the push and task-345." — PLAN-520-v1 step 0 "after task-518 and task-132 fold. STOP if either has not." — the launch gate checks only the two parents, so a lane can start before task-345 folds or before the push, against the card's dependency — add task-345 and the push to step 0's stop gate.
+
+DEFER severity=MED — task-520 Scope 3 "the target set per option is the set v3 draws (B-current.html :1811, :1846, :1881, :1916), hand-walked and labelled" — PLAN-520-v1 §2 C2 "The contract file, the content keys, and core.ts (bylaws response key, validator, expansion, assertPage refusal outside an option section)" — no step walks the four v3 ranges and no test pins each option's row set, so the count test "the count of the "(N)" heading and each chip" passes any set the contract happens to hold — add the v3 hand-walk as a C2 step and a test comparing each option's row set to the v3 set at those four lines.
+
+DEFER severity=MED — 08_agents.md §5.1 "Run **Ground-truth (§5.2) FIRST**; a stale spec makes compliance-checking a check against fiction" — PLAN-520-v1 step 0 "Re-read "Next free id" (Spec 135:17) and the o3 and o4 sections at launch." — the launch re-read is limited to the register id and the o3/o4 sheets, while the code anchors the plan builds on (core.ts :428-437, report-schema.mjs :95, schema.ts:3690) were re-read only at plan time, "cites re-read at 0f7da1866", and task-518, which folds first, edits the same generators ("the same generators as task-518") — extend step 0 to re-ground those anchors against the post-task-518 tree and the live view before C1.
+
+DEFER severity=MED — 08_agents.md 2026-11-20 task-410 note "The lane that wrote the work leaves the task RUNNING with "grounder owed"." — PLAN-520-v1 §2 "C3: records and the close." — C3 names no separate grounder, no GROUNDER.md "with one <finding id> CONFIRMED|REJECTED <file:line> [reason] line per BUG or DEFER finding", and no RUNNING-with-"grounder owed" end state, and Acceptance #4 stops at the tests — add the lane report directory, the GROUNDER.md and the RUNNING end state to C3.
+
+DEFER severity=LOW — task-520 Description "375 px: the chips wrap onto rows of 44 px targets, and each by-law row stacks label, clause and value." — PLAN-520-v1 §2 C2 "The renderers draw the list and chips on the web, and the list and chips on the phone with existing pieces" — no step or named test states the 44 px chip target or the stacked versus one-row breakpoints, the only mention is trap 12 "applies", an assertion and not a step — add the 44 px target and the breakpoints to C2 and a UI assertion to report-page.ui.test.tsx.
+
+DEFER severity=LOW — task-520 Scope 5 "Tags task-520 are removed as each gap closes" — NONE — the plan's steps C0 to C3 never remove the task-520 tags from the o3 and o4 sections it binds, although step 0 re-reads those sections and task-132's re-plan left them tagged task-520 — add the tag removal to C1 and C2 as each o3 and o4 part binds.
+
+MET — task-520 Scope 1 "Register row: the next free id after FE-66 and FE-67 (FE-68 expected; re-read at launch)" — PLAN-520-v1 step 0 — the next free id is re-read at launch before the register row is written.
+MET — task-520 Scope 3 "an empty or absent list gives no part (fe.41)" — PLAN-520-v1 §3 "empty gives no part" — a named test covers the empty and absent list.
+MET — task-520 Scope 4 "len1_each stays flagged and unbound, and the FE-05 pin stays at 15" — PLAN-520-v1 §4 — the plan keeps len1_each unbound and the pin at 15.
+MET — RR-0871 "ensure it runs after the parent task" — PLAN-520-v1 step 0 "after task-518 and task-132 fold. STOP if either has not." — the parent ordering is carried as a hard stop.
+MET — 08_agents.md §5.3 "Rejected findings are written to the plan with reasons so they don't return every round" — task-520 Implementation Notes "the grounder ruled the planner's other two questions answered (the protected-file sign-off by RR-0866 and RR-0867 item 1; the counts by draft v3, RR-0794 and RR-0867 item 3)" — the grounder's rulings are recorded with the ruling cited.
+MET — task-520 Scope 2 "Sides on the four faces (B9.16 above.row.value o1 to o4), rule len_ft_m_paren" — PLAN-520-v1 §2 C1 "The o1 to o4 face Sides parts are bound." — the four faces are named and §3 has a Sides test.
+
+REJECT — task-520 Scope 1 "Its member is "<structure>.<target>" for the option's class" — C1's "one static BYLAW_RESULTS_SQL by parcels.id and the option's class" is accused of dropping the principal structure — the card states the view is "one row per lot, class and target", so the structure is fixed by the lot and class and the plan's key matches the view's dimensions.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 7
+Rules met: none
+
+---
+⏱  150684ms (150.7s)
+📊 Tokens — total: 51378, input: 11129, output: 40249, reasoning: 38750
