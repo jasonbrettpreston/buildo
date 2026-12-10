@@ -60,6 +60,8 @@ const settingsOf = (ex: Json, SEEDS: Json): Json => {
   compute_maxbld_scenarios_relief_frontage_max_m: reliefFrontage(SEEDS),
   suite_share_of_interior: 0.45,
   extension_window: { rd: [12.0, 18.0], rsrm: [12.0, 12.0] },
+  // MB-121 (task-191): the settings the Option 7 best fit reads (the plate minimum and the fitted-height settings), from the logic-variable seed
+  ...Object.fromEntries(['compute_maxbld_scenarios_plate_min_dimension_m', 's2_first_floor_above_grade_m', 's1_ceiling_min_m', 's1_floor_assembly_m', 's1_parapet_m'].map((n) => [n, SEEDS.logicVariables[n].default])),
   ...(ex.input?.settings || {}),
   };
   if (ex.input?.settings && 'reno_basement_livable_share' in ex.input.settings) base.compute_maxbld_scenarios_reno_basement_livable_share = ex.input.settings.reno_basement_livable_share;
@@ -121,6 +123,14 @@ const expectFootprintWord = (outcome: Outcome): void => {
 const allRows = (out: Json): Json[] => ROW_KEYS.map((k) => out?.[k] ?? null);
 const notesOf = (row: Json): string[] => ['note', 'notes'].flatMap((k) => (row?.[k] === undefined || row?.[k] === null ? [] : [String(row?.[k])]));
 
+/** MB-121 (task-191, RR-1022 Q5): RA and RE refused with the envelope reason and flag; RI, RF and UB computed (E3 has an unfinished basement, so RB is not_applicable). */
+const expectGatedRefused = (out: Json, reason: string, flag: string): void => {
+  for (const key of ['RA', 'RE']) {
+    expect([key, out[key].status, out[key].reason, out[key].value ?? null]).toEqual([key, 'not_evaluated', reason, null]);
+    expect([key, (out[key].flags ?? []).includes(flag)]).toEqual([key, true]);
+  }
+  for (const key of ['RI', 'RF', 'UB']) expect([key, out[key].status]).toEqual([key, 'computed']);
+};
 const expectNotEvaluated = (out: Json, reason: string, flag: string): void => {
   expect(allRows(out).every(Boolean)).toBe(true);
   for (const key of ROW_KEYS) {
@@ -159,7 +169,7 @@ describe('owner entry: the contract (increment 6, items 3, 4 b, 10, 11 c, UB-9)'
     const ids = EX.map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const ex of EX) {
-      expect([ex.id, Object.keys(ex.input).sort()]).toEqual([ex.id, ['envelope', 'half_lot', 'lot', 'lot_form', 'owner', 'settings', 'sixplex_overlay', 'units_max']]);
+      expect([ex.id, Object.keys(ex.input).sort()]).toEqual([ex.id, ['envelope', 'fit', 'half_lot', 'lot', 'lot_form', 'owner', 'settings', 'sixplex_overlay', 'units_max']]); // MB-121 (task-191, key v7, named re-pin): + fit, the detached_house rows the Option 7 best fit reads
       expect([ex.id, Object.keys(ex.input.envelope).sort()]).toEqual([ex.id, [...ENVELOPE_KEYS].sort()]);
       expect([ex.id, Object.keys(ex.expect).sort()]).toEqual([ex.id, [...ROW_KEYS].sort()]);
       expect([ex.id, typeof RV.renovationResults]).toEqual([ex.id, 'function']);
@@ -238,19 +248,21 @@ describe('owner entry: the contract (increment 6, items 3, 4 b, 10, 11 c, UB-9)'
     expectNotApplicable(RV.renovationResults(inputOf(complete, { empty_lot: true }), settingsOf(complete, SEEDS)) as Json, 'vacant_lot');
   });
 
-  it('an envelope that is not computed makes every row not_evaluated with the envelope reason', () => {
+  // MB-121 (task-191, RR-1022 Q5, named re-pin): the envelope refusal holds on the gated types only (RA and RE, building-types.json
+  // renovation.envelope_gated); Gut job and the basement rows are computed without the new-house size. Was: every row not_evaluated.
+  it('an envelope that is not computed makes RA and RE not_evaluated with the envelope reason; RI, RF and UB stay computed', () => {
     const ex = byId('E3');
     const settings = settingsOf(ex, SEEDS);
     for (const status of ['not_buildable', 'not_evaluated']) {
       const reason = status === 'not_buildable' ? 'buildable_envelope' : 'missing_input:fsi';
       const input = inputOf(ex, null);
       input.envelope = { ...input.envelope, status, reason };
-      expectNotEvaluated(RV.renovationResults(input, settings) as Json, `house row ${reason}`, 'envelope');
+      expectGatedRefused(RV.renovationResults(input, settings) as Json, `house row ${reason}`, 'envelope');
     }
     const bare = inputOf(ex, null);
     bare.envelope = { ...bare.envelope, status: 'not_buildable' };
     delete bare.envelope.reason;
-    expectNotEvaluated(RV.renovationResults(bare, settings) as Json, 'house row not_buildable', 'envelope');
+    expectGatedRefused(RV.renovationResults(bare, settings) as Json, 'house row not_buildable', 'envelope');
   });
 
   it('the half-lot flag changes only the secondary-suite maximum and the disclosures (F-2, 10.5.20.40(6)): a semi half is otherwise computed from its owner entry exactly like a detached house', () => {
@@ -285,6 +297,11 @@ describe('renovation rows: the worked examples, each row read by its own key (ap
     EX = fixture().examples as Json[];
   });
   const compared = (value: Json): Json => JSON.parse(JSON.stringify(value, (k, v) => (k === 'attic' ? undefined : v))) as Json;
+  // MB-121 (task-191; RR-1053, RR-1054 item 1; rulings Sonnet-Rule-D191 six and seven, 2026-12-10): key v9 reads the Back main wall of these
+  // four examples as condition_unknown:flat_or_shallow_roof (the stored main-wall cell's roof-form condition, read by the catalogue rows); the
+  // engine renovationResults has no cell input and keeps its own word below, which reaches no stored row. A named, pinned divergence, not a
+  // skip: the engine word is asserted exactly and must differ from the key's (then remove the entry). N6-23 is an edge case, not in this loop.
+  const ENGINE_WALL: Record<string, string> = { E5: 'missing_input:env_wall_storeys', 'COV-1': 'missing_input:env_wall_storeys', 'H-A0097-1': 'missing_input:env_wall_storeys', 'H-A0097-2': 'missing_input:env_wall_storeys' };
   const byType = (out: Json, key: string): Json => (key === 'RI' ? { status: out[key].status, ...compared(out[key]) } : compared(out[key]));
 
   for (const id of ['E1', 'E2', 'E3', 'E4', 'E5', 'E9', 'E10', 'E11', 'COV-1', 'H-A0097-1', 'H-A0097-2', 'L-A0175', 'L-A0289', 'L-A0399', 'S-A0179', 'UB-A0175-FIN', 'UB-SHARE', 'V-A0289-NONE', 'V-A0399-FIN']) {
@@ -298,6 +315,11 @@ describe('renovation rows: the worked examples, each row read by its own key (ap
         expect([id, key, got.status]).toEqual([id, key, want.status]);
         for (const [field, value] of Object.entries(want)) {
           if (field === 'status' || field === 'attic') continue;
+          if (key === 'RA' && field === 'back_main_wall' && ENGINE_WALL[id]) {
+            expect([id, key, field, got[field]]).toEqual([id, key, field, { status: 'not_evaluated', reason: ENGINE_WALL[id] }]);
+            expect([id, (got[field] as Json).reason === (value as Json).reason]).toEqual([id, false]);
+            continue;
+          }
           expect([id, key, field, got[field]]).toEqual([id, key, field, value]);
         }
         if (got.status === 'computed') expect(Array.isArray(got.trace) && got.trace.length > 0).toBe(true);

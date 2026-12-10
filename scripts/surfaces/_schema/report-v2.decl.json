@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "072062c8364ddb69"
+    "inputs_sha256_16": "2725807277e2a4cf"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -1900,6 +1900,96 @@
           "type": "text",
           "status": "planned",
           "source": "catalogue:suite_coa_status",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].reno_ex_depth_m",
+          "name": "reno_ex_depth_m",
+          "label": "reno_ex_depth_m",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:reno_ex_depth_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].reno_back_distance_max_m",
+          "name": "reno_back_distance_max_m",
+          "label": "reno_back_distance_max_m",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:reno_back_distance_max_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].reno_back_depth_fit_m",
+          "name": "reno_back_depth_fit_m",
+          "label": "reno_back_depth_fit_m",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:reno_back_depth_fit_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].reno_back_width_m",
+          "name": "reno_back_width_m",
+          "label": "reno_back_width_m",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:reno_back_width_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].reno_back_footprint_fit_m2",
+          "name": "reno_back_footprint_fit_m2",
+          "label": "reno_back_footprint_fit_m2",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:reno_back_footprint_fit_m2",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].reno_back_rear_yard_m",
+          "name": "reno_back_rear_yard_m",
+          "label": "reno_back_rear_yard_m",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:reno_back_rear_yard_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].reno_back_height_m",
+          "name": "reno_back_height_m",
+          "label": "reno_back_height_m",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:reno_back_height_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].reno_back_main_wall_m",
+          "name": "reno_back_main_wall_m",
+          "label": "reno_back_main_wall_m",
+          "type": "number",
+          "unit": "m",
+          "status": "planned",
+          "source": "catalogue:reno_back_main_wall_m",
+          "render": "rendered"
+        },
+        {
+          "path": "scenarios.cards[].reno_up_fit_gfa_m2",
+          "name": "reno_up_fit_gfa_m2",
+          "label": "reno_up_fit_gfa_m2",
+          "type": "number",
+          "unit": "m²",
+          "status": "planned",
+          "source": "catalogue:reno_up_fit_gfa_m2",
           "render": "rendered"
         },
         {

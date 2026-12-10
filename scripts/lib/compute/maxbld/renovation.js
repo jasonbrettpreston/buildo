@@ -47,6 +47,73 @@ function refused(reason, flag, disclosures) {
   return { ...allRows(() => NE(reason, { value: null, flags: [flag] })), disclosures };
 }
 
+/**
+ * task-191 (MB-121; RR-1001 item 4, RR-1022 Q2 to Q4, RR-1025, rulings O-16 to O-24): the Option 7 best fit on a computed RA, the arithmetic
+ * of the catalogue rows reno_ex_depth_m to reno_up_fit_gfa_m2 and the 6b revision of reno_back_gfa_m2. The fit inputs are the detached_house
+ * rows of renovation.fit_rows; a missing one reads missing_input:<its fact>, a divisor at or below 0 reads fit_inputs_missing. Back is capped
+ * by both rooms; a capped Back above 0 whose fitted depth is under the plate minimum setting is no Back (A). binds keeps the uncapped sum.
+ * Pure; the words come from renovation.words, the numbers from the settings (arm L).
+ */
+function bestFit(RA, { fp, exG, fsiRoom, gRoom, fit, lotDepth, settings }) {
+  const S = settings || {};
+  const f = fit || {};
+  const N = R.facts;
+  const miss = (k) => (isNum(f[k]) ? null : NE(W.reason.missing_input_prefix + N[k]));
+  const first = (...ks) => ks.map(miss).find((m) => m !== null) || null;
+  // the fit input names, read from renovation.fit_rows (arm L: no word in this file)
+  const K = Object.fromEntries(Object.keys(R.fit_rows).map((k) => [k, k]));
+  const nb = RA.back_storeys;
+  const wall = f.wall_width_m;
+  const div = isNum(wall) && !(wall > 0 && nb > 0) ? NE(W.reason.fit_inputs_missing) : null;
+  const fitNE = first(K.wall_width_m) || div;
+  const exD = fitNE ? null : fp / wall;
+  const capped = r4(Math.min(RA.back_gfa, fsiRoom, gRoom));
+  let back = capped;
+  let below = false;
+  let floorNE = null;
+  if (capped !== 0) {
+    if (fitNE) floorNE = fitNE;
+    else if (capped / nb / wall < S.compute_maxbld_scenarios_plate_min_dimension_m) {
+      below = true;
+      back = 0;
+    }
+  }
+  const dfit = fitNE ? null : back / nb / wall;
+  if (floorNE) {
+    RA.back_gfa = { ...floorNE };
+    RA.addition_gfa = { ...floorNE };
+    RA.total_after = { ...floorNE };
+  } else {
+    RA.back_gfa = back;
+    const add = Math.min(RA.up_gfa + back, fsiRoom, gRoom);
+    RA.addition_gfa = r4(add);
+    RA.total_after = r4(exG + add);
+  }
+  const lotNE = isNum(lotDepth) ? null : NE(W.reason.missing_input_prefix + W.field.lot_depth);
+  const rear = lotNE || first(K.front_setback_m) || fitNE ? null : lotDepth - f.front_setback_m - exD - dfit;
+  const beyond = isNum(rear) && r9(rear) < 0;
+  const beyondNE = () => NE(W.reason.existing_depth_beyond_lot, { flags: [W.flag.existing_depth_assumed] });
+  RA.ex_depth = fitNE || (beyond ? beyondNE() : r4(exD));
+  RA.back_distance_max = first(K.depth_m, K.wall_width_m) || div || r4(Math.max(0, f.depth_m - exD));
+  RA.back_depth_fit = fitNE || r4(dfit);
+  RA.back_width = first(K.wall_width_m) || r4(wall);
+  RA.back_footprint_fit = fitNE || r4(dfit * wall);
+  RA.back_rear_yard = lotNE || first(K.front_setback_m, K.wall_width_m) || div || (beyond ? beyondNE() : r4(rear));
+  const noBack = !floorNE && back === 0;
+  const noBackWord = NA(below ? W.reason.back_below_min_depth : W.reason.no_back_room);
+  const step = S.s1_ceiling_min_m + S.s1_floor_assembly_m;
+  const h = r9(S.s2_first_floor_above_grade_m + nb * step + S.s1_floor_assembly_m + S.s1_parapet_m);
+  const heightNE = isNum(f.height_max_m) ? null : NE(W.reason.missing_input_prefix + W.field.height_cell);
+  RA.back_height = floorNE ? { ...floorNE } : noBack ? noBackWord : heightNE || (h > f.height_max_m ? NE(W.reason.fitted_height_above_max) : r4(h));
+  const mw = isNum(f.wall_storeys) ? r9(S.s2_first_floor_above_grade_m + Math.min(nb, f.wall_storeys) * step + S.s1_floor_assembly_m) : null;
+  RA.back_main_wall = floorNE ? { ...floorNE } : noBack ? { ...noBackWord } : first(K.wall_storeys) || (isNum(f.main_wall_max_m) && mw > f.main_wall_max_m ? NE(W.reason.fitted_main_wall_above_max) : r4(mw));
+  RA.up_fit_gfa = floorNE ? { ...floorNE } : r4(Math.max(0, RA.addition_gfa - back));
+  const flags = {};
+  const assumed = { ex_depth: RA.ex_depth, back_distance_max: RA.back_distance_max, back_depth_fit: RA.back_depth_fit, back_footprint_fit: RA.back_footprint_fit, back_rear_yard: RA.back_rear_yard };
+  for (const [k, v] of Object.entries(assumed)) if (isNum(v)) flags[k] = [W.flag.existing_depth_assumed];
+  RA.row_flags = flags;
+}
+
 function renovationResults(input, settings) {
   const inp = input || {};
   const S = settings || {};
@@ -69,7 +136,10 @@ function renovationResults(input, settings) {
   const stepOk = isNum(st) && st > 0 && Math.abs(st * 2 - Math.round(st * 2)) < P.epsilon;
   if (!stepOk) return refused(W.reason.invalid_owner_input_prefix + W.field.storeys, W.flag.needs_user_input, D);
   if (!Object.values(W.basement).includes(bs)) return refused(W.reason.invalid_owner_input_prefix + W.field.basement, W.flag.needs_user_input, D);
-  if (env.status !== W.status.computed) return refused(W.reason.house_row_prefix + (env.reason || env.status), W.flag.envelope, D);
+  // task-191 (RR-1022 Q5): the house-row refusal holds on the envelope-gated types only (renovation.envelope_gated: RA and RE); Gut job and
+  // the basement rows read no envelope number and are computed without it
+  const envOk = env.status === W.status.computed;
+  const envRefusal = envOk ? null : NE(W.reason.house_row_prefix + (env.reason || env.status), { value: null, flags: [W.flag.envelope] });
 
   const F = env.F_m2;
   const G = env.G_m2;
@@ -84,6 +154,9 @@ function renovationResults(input, settings) {
   const suiteGfaShare = S.compute_maxbld_scenarios_suite_interior_gfa_share;
   const exG = r9(fp * st);
 
+  let RA = envRefusal;
+  let RE = envRefusal && { ...envRefusal };
+  if (envOk) {
   const relief = reliefOf(owner, lot, S);
   const plate = relief ? fp : Math.min(fp, F);
   const reliefApplied = relief && fp > F;
@@ -109,7 +182,7 @@ function renovationResults(input, settings) {
   const extWin = isNum(reqF) && ((zc === W.zone.rd && inBand(win.rd, false)) || ((zc === W.zone.rs || zc === W.zone.rm) && inBand(win.rsrm, false)));
   if (extWin) D.push(W.disclosure.one_storey_extension);
 
-  const RA = {
+  RA = {
     status: W.status.computed,
     back_footprint: backFootprint,
     back_storeys: backStoreys,
@@ -126,7 +199,9 @@ function renovationResults(input, settings) {
     one_storey_extension: extWin ? W.text.extension_disclosed : W.text.extension_not_disclosed,
     trace: [{ footprint: fp, storeys: st, F, G, S: Smax, cap: fsiOpen ? null : cap, frontage: isNum(fr) ? fr : null }],
   };
-  const RE = { status: W.status.computed, envelope_gfa: G, existing_gfa: exG, gain: r4(gRoom), lawfully_existing_caveat: excess, trace: [{ G, existing: exG }] };
+  bestFit(RA, { fp, exG, fsiRoom, gRoom, fit: inp.fit, lotDepth: lot.depth_m, settings: S });
+  RE = { status: W.status.computed, envelope_gfa: G, existing_gfa: exG, gain: r4(gRoom), lawfully_existing_caveat: excess, trace: [{ G, existing: exG }] };
+  }
 
   const umaxRaw = isNum(inp.units_max) ? inp.units_max : null;
   const umax = umaxRaw === null ? null : half ? Math.min(umaxRaw, P.half_units_cap) : umaxRaw;
@@ -191,6 +266,10 @@ function renovationInputs(input, settings) {
     [N.S_storeys]: env.S_storeys,
     [N.units_max]: isNum(inp.units_max) ? inp.units_max : { not_evaluated: W.reason.units_max_not_stored },
   };
+  // task-191 (RR-1022 Q2): the four fit facts from the detached_house rows of renovation.fit_rows; a value that is not a number is the
+  // not_evaluated form the evaluator reads, with the evaluator's own missing_input word
+  const fit = inp.fit || {};
+  for (const k of Object.keys(R.fit_rows)) facts[N[k]] = isNum(fit[k]) ? fit[k] : { not_evaluated: W.reason.missing_input_prefix + N[k] };
   const per = {};
   R.ids.forEach((id, i) => {
     const row = out[R.rows[i]] || {};
@@ -208,6 +287,18 @@ function refusedResult(result, refusal) {
   if (!refusal) return result;
   if ((result.switches || []).some((s) => s && s.state === W.switch_state.off)) return result;
   return { ...result, status: refusal.status, reason: refusal.reason, value: null, flags: refusal.flags || [], trace: [] };
+}
+
+/**
+ * task-191 (MB-121; ruling Sonnet-Rule-D191, route A; Spec 132 core.7): a catalogue row refused with a word that building-types.json
+ * renovation.words.not_applicable_reasons declares (rows h and i: no_back_room, back_below_min_depth) is not_applicable with that word:
+ * the evaluator's refuse() gives not_evaluated (evaluate-l3.mjs), and a Back that does not exist is not a missing answer. The status is
+ * restated from that declared list only, the word kept; every other row, and a row read with a switch off, is returned as it is.
+ */
+function notApplicableResult(result) {
+  if (!result || result.status !== W.status.not_evaluated || !W.not_applicable_reasons.includes(result.reason)) return result;
+  if ((result.switches || []).some((s) => s && s.state === W.switch_state.off)) return result;
+  return { ...result, status: W.status.not_applicable };
 }
 
 /**
@@ -235,4 +326,4 @@ function withCellReads(cells, reads, decodeOf) {
   return out;
 }
 
-module.exports = { cellReadsOf, withCellReads, refusedResult, renovationResults, renovationInputs, renovationApplies, envelopeTypeFor, missingFields, reliefOf };
+module.exports = { cellReadsOf, withCellReads, notApplicableResult, refusedResult, renovationResults, renovationInputs, renovationApplies, envelopeTypeFor, missingFields, reliefOf };

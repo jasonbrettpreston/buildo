@@ -191,11 +191,11 @@ describe('validateCatalogue', () => {
   it('returns no error and refuses the new audit count over a dead row', () => {
     const C = req(path.join(ROOT, 'scripts/lib/compute/maxbld/catalogue.js')) as Json;
     const s = seeds();
-    expect(C.validateCatalogue(s, ['1', '2', '3', '4', '5', '6'])).toEqual([]);
+    expect(C.validateCatalogue(s, ['1', '2', '3', '4', '5', '6', '6b'])).toEqual([]); // MB-121 (task-191, named re-pin, the 6b revision of reno_back_gfa_m2, ruling Sonnet-Rule-D191): was ['1', '2', '3', '4', '5', '6']
     const audit = (s.catalogue.audit_counts as Json[]).find((a) => a.key === 'fitted_main_wall_above_max') as Json | undefined;
     expect(audit?.row).toBe('main_wall_height_fit_m');
     audit!.row = 'no_such_row';
-    const errs = C.validateCatalogue(s, ['1', '2', '3', '4', '5', '6']) as string[];
+    const errs = C.validateCatalogue(s, ['1', '2', '3', '4', '5', '6', '6b']) as string[]; // MB-121 (task-191, named re-pin, the 6b revision of reno_back_gfa_m2, ruling Sonnet-Rule-D191): was ['1', '2', '3', '4', '5', '6']
     expect(errs.some((e) => e.includes('not a catalogue row'))).toBe(true);
   });
 });

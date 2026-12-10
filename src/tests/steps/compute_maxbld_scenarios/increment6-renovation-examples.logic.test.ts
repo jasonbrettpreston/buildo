@@ -27,8 +27,9 @@ const BUILT_TYPE: Record<string, string> = {
   RF: 'renovation_basement_finish',
   UB: 'renovation_basement_underpinned',
 };
+// MB-121 (task-191, named re-pin): RA gains the nine best-fit fields; back_gfa, addition_gfa and total_after move with key v7 (A, RR-1025)
 const NUMBERS: Record<string, string[]> = {
-  RA: ['addition_gfa', 'total_after', 'up_gfa', 'back_gfa'],
+  RA: ['addition_gfa', 'total_after', 'up_gfa', 'back_gfa', 'ex_depth', 'back_distance_max', 'back_depth_fit', 'back_width', 'back_footprint_fit', 'back_rear_yard', 'back_height', 'back_main_wall', 'up_fit_gfa'],
   RE: ['gain'],
   RI: ['units', 'units_gain', 'suite_max_interior'],
   RB: ['basement_livable_gain', 'units'],
@@ -50,6 +51,8 @@ const baseSettings = (): Json => ({
   compute_maxbld_scenarios_relief_frontage_max_m: (readJson('scripts/seeds/logic_variables.json').compute_maxbld_scenarios_relief_frontage_max_m as Json).default,
   suite_share_of_interior: 0.45,
   extension_window: { rd: [12.0, 18.0], rsrm: [12.0, 12.0] },
+  // MB-121 (task-191): the settings the Option 7 best fit reads (the plate minimum and the fitted-height settings), from the logic-variable seed
+  ...Object.fromEntries(['compute_maxbld_scenarios_plate_min_dimension_m', 's2_first_floor_above_grade_m', 's1_ceiling_min_m', 's1_floor_assembly_m', 's1_parapet_m'].map((n) => [n, (readJson('scripts/seeds/logic_variables.json')[n] as Json).default])),
 });
 
 function settingsFor(example: Json): Json {
@@ -66,6 +69,13 @@ beforeAll(() => {
 const run = (example: Json, settings?: Json): Json => R.renovationResults(example.input, settings ?? settingsFor(example)) as Json;
 const byId = (id: string): Json => EXAMPLES.find((e) => e.id === id) as Json;
 
+// MB-121 (task-191; RR-1053, RR-1054 item 1; rulings Sonnet-Rule-D191 five and six, 2026-12-09): on these five lots the stored main-wall cell is not
+// evaluated with the roof-form condition, and key v9 reads condition_unknown:flat_or_shallow_roof for the Back main wall. The catalogue rows read
+// the cell and give that word; the engine (renovationResults) has no cell input and gives its own word below. That engine word reaches no stored
+// row (renovation.js renovationInputs reads only each type's status, reason and flags), so it is a named, pinned divergence, not a skip:
+// the engine column asserts exactly this word, and a test fails if it ever equals the key's word (then remove the entry).
+const ENGINE_WALL: Record<string, string> = { 'H-A0097-1': 'missing_input:env_wall_storeys', 'H-A0097-2': 'missing_input:env_wall_storeys', 'COV-1': 'missing_input:env_wall_storeys', E5: 'missing_input:env_wall_storeys', 'N6-23': 'missing_input:env_wall_storeys' };
+
 // Operator "All approved" 2026-11-16 (REAPPROVAL-WALK items 4-5): the semi bar on the suite maximum applies only when the half ends with MORE than one unit
 // (10.5.20.40(6) "converted to contain up to four dwelling units"); E10, E11 (one unit) keep 11.475.
 const compareExample = (example: Json, out: Json): void => {
@@ -76,6 +86,10 @@ const compareExample = (example: Json, out: Json): void => {
     expect([example.id, key, got?.reason ?? null]).toEqual([example.id, key, want.reason ?? null]);
     for (const field of NUMBERS[key] ?? []) {
       if (want[field] === null || want[field] === undefined) continue;
+      if (key === 'RA' && field === 'back_main_wall' && ENGINE_WALL[example.id]) {
+        expect([example.id, key, field, got?.[field]]).toEqual([example.id, key, field, { status: 'not_evaluated', reason: ENGINE_WALL[example.id] }]);
+        continue;
+      }
       if (typeof want[field] !== 'number') {
         expect([example.id, key, field, got?.[field]]).toEqual([example.id, key, field, want[field]]);
         continue;
@@ -108,10 +122,10 @@ describe('MB-27 increment 6: the six renovation rows on the 26 worked examples (
   });
 });
 
-describe('MB-27 increment 6: the 47 edge cases N6-* (SWEEP-DS, ANSWER-KEY R6), keyed on the landed rows', () => {
+describe('MB-27 increment 6: the 49 edge cases N6-* (47, plus N6-40-height and N6-41-zero-width, MB-121 task-191) (SWEEP-DS, ANSWER-KEY R6), keyed on the landed rows', () => {
   const EDGES = FIX.edge_cases_n6 as Json[];
-  it('the fixture holds the 47 edge cases and pins the lot_form_effective snapshot', () => {
-    expect(EDGES.length).toBe(47);
+  it('the fixture holds the 49 edge cases and pins the lot_form_effective snapshot', () => {
+    expect(EDGES.length).toBe(49); // MB-121 (task-191, McProof key v7, named re-pin): +N6-40-height, +N6-41-zero-width; was 47
     expect(Object.keys(FIX.lot_form_snapshot as Json)).toEqual(expect.arrayContaining(['gate', 'view', 'settings', 'layer2_table_version']));
   });
   it.each(EDGES.map((e) => [e.id, e] as [string, Json]))('%s', (_id, edge) => {
@@ -182,7 +196,10 @@ describe('MB-27 increment 6: E1, E2, E3, E5 named', () => {
     const { RA } = run(byId('E3'));
     expect(RA.back_storeys).toBe(2);
     expect(RA.back_storeys).toBe(Math.ceil(1.5));
-    expect(RA.back_gfa).toBeCloseTo(9.36 * 2, 4);
+    // MB-121 (task-191, RR-1025 A, named re-pin, plan section 4): the raw Back is still 9.36 x 2 = 18.72, but its fitted depth (2.2941 m) is under
+    // the plate minimum, so Back reads 0 (No Back fits); was expect(RA.back_gfa).toBeCloseTo(9.36 * 2, 4)
+    expect(RA.back_footprint * RA.back_storeys).toBeCloseTo(9.36 * 2, 4);
+    expect(RA.back_gfa).toBe(0);
   });
 
   it('E5: the one-storey extension inside the RD window is disclosed and carries no number', () => {
@@ -254,6 +271,18 @@ describe('MB-27 increment 6: the law arrives in settings, never as a literal in 
       expect([id, row?.increment]).toEqual([id, '6']);
       const sw = (switches.rows as Json[]).find((x) => x.id === `building_type:${id}`) as Json;
       expect([id, sw?.kind]).toEqual([id, 'building_type']);
+    }
+  });
+});
+
+describe('MB-121 (task-191): the pinned engine divergence on the Back main wall (RR-1053, RR-1054 item 1)', () => {
+  it('on each of the five lots the engine word is the pinned word and differs from the key word', () => {
+    const all = [...EXAMPLES, ...(FIX.edge_cases_n6 as Json[])];
+    for (const id of Object.keys(ENGINE_WALL)) {
+      const ex = all.find((e) => e.id === id) as Json;
+      const got = run(ex).RA.back_main_wall as Json;
+      expect([id, got.reason]).toEqual([id, ENGINE_WALL[id]]);
+      expect([id, got.reason === ex.expect.RA.back_main_wall.reason]).toEqual([id, false]);
     }
   });
 });

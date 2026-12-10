@@ -238,7 +238,7 @@ describe('the catalogue checks accept the new key and rows', () => {
   it('validateCatalogue = [] with the two facts (by_type) and the eight rows, each behind an on formula switch at increment 6', () => {
     const s = seeds();
     const C = req(path.join(ROOT, 'scripts/lib/compute/maxbld/catalogue.js')) as Json;
-    expect(C.validateCatalogue(s, ['1', '2', '3', '4', '5', '6'])).toEqual([]);
+    expect(C.validateCatalogue(s, ['1', '2', '3', '4', '5', '6', '6b'])).toEqual([]); // MB-121 (task-191, named re-pin, the 6b revision of reno_back_gfa_m2, ruling Sonnet-Rule-D191): was ['1', '2', '3', '4', '5', '6']
     for (const id of ALL_ROWS) {
       const r = (s.catalogue.rows as Json[]).find((x) => x.id === id) as Json;
       expect([id, r.increment, r.form, r.envelope, r.building_type, r.switch, (s.switchboard.rows as Json[]).find((x) => x.id === `formula:${id}`)?.state]).toEqual([id, '6', 'expr', false, PR.includes(id) ? P : G, `formula:${id}`, 'on']);

@@ -252,7 +252,7 @@
     ]
   },
   "renovation": {
-    "$comment": "MB-27 increment 6 (renovations; operator 2026-11-12/13/14 items 1-12, UB-1..10; UB-7 semi seam). `envelope_by_half_lot`: the envelope type a renovation row reads, chosen by the effective half-lot flag; both halves read the detached house today (disclosed); the one reader is `reader` (scripts/lib/compute/maxbld/<reader>). `ids`: the six renovation building types (the ST-4 skip). `words` and `params`: the closed output vocabulary and the rounding of scripts/lib/compute/maxbld/renovation.js, kept here so that file holds no literal (Spec 133 arm L); the words are the McProof key words (examples fixture). `converted_semi_suite_units_floor`: the secondary-suite maximum is not_applicable on a semi half only when the converted house ends with MORE units than this (10.5.20.40(6); pending operator ruling on E10/E11, REAPPROVAL-WALK items 4-5). Never a by-law number: those arrive as Layer 2 cells and logic_variables settings. task-97 (MB-42, INC-6c): `envelope_rows` names the fields of the envelope type's stored rows the one-lot run reads for F, G and S; `units_row` names the row the units cap is read from, the detached houseplex units_max (the key's exporter row, ANSWER-KEY:57, oracle ruling O97C); `facts` names the catalogue fact each renovationInputs value fills. `cell_reads` (oracle ruling O97D): the Layer 2 cells a renovation type reads from another class, target -> {class, structure}, applied by one generic reader (renovation.js withCellReads); the 45 pct cell of 150.10.40.40(1) is stored on the suite class, and the renovation interior row reads it from there (BUILD-PLAN:64, ANSWER-KEY:170, DECISIONS-v2:417).",
+    "$comment": "MB-27 increment 6 (renovations; operator 2026-11-12/13/14 items 1-12, UB-1..10; UB-7 semi seam). `envelope_by_half_lot`: the envelope type a renovation row reads, chosen by the effective half-lot flag; both halves read the detached house today (disclosed); the one reader is `reader` (scripts/lib/compute/maxbld/<reader>). `ids`: the six renovation building types (the ST-4 skip). `words` and `params`: the closed output vocabulary and the rounding of scripts/lib/compute/maxbld/renovation.js, kept here so that file holds no literal (Spec 133 arm L); the words are the McProof key words (examples fixture). `converted_semi_suite_units_floor`: the secondary-suite maximum is not_applicable on a semi half only when the converted house ends with MORE units than this (10.5.20.40(6); pending operator ruling on E10/E11, REAPPROVAL-WALK items 4-5). Never a by-law number: those arrive as Layer 2 cells and logic_variables settings. task-97 (MB-42, INC-6c): `envelope_rows` names the fields of the envelope type's stored rows the one-lot run reads for F, G and S; `units_row` names the row the units cap is read from, the detached houseplex units_max (the key's exporter row, ANSWER-KEY:57, oracle ruling O97C); `facts` names the catalogue fact each renovationInputs value fills. task-191 (MB-121; RR-1001 item 4, RR-1022 Q2 to Q5, RR-1025): `fit_rows` names the detached_house rows the Option 7 best fit reads (their facts in `facts`); `envelope_gated` lists the renovation types the house-row refusal applies to (Q5: Gut job and the basement types are computed without the new-house size); `words.not_applicable_reasons` lists the refuse words the step restates as not_applicable, keeping the word (rows h and i, ruling Sonnet-Rule-D191 route A; renovation.js notApplicableResult). `cell_reads` (oracle ruling O97D): the Layer 2 cells a renovation type reads from another class, target -> {class, structure}, applied by one generic reader (renovation.js withCellReads); the 45 pct cell of 150.10.40.40(1) is stored on the suite class, and the renovation interior row reads it from there (BUILD-PLAN:64, ANSWER-KEY:170, DECISIONS-v2:417).",
     "envelope_by_half_lot": {
       "false": "detached_house",
       "true": "detached_house",
@@ -267,6 +267,16 @@
       "type": "detached_houseplex",
       "field": "units_max"
     },
+    "fit_rows": {
+      "depth_m": "buildable_depth_m",
+      "wall_width_m": "front_rear_wall_width_m",
+      "front_setback_m": "front_setback_used_m",
+      "wall_storeys": "wall_storeys"
+    },
+    "envelope_gated": [
+      "renovation_addition",
+      "renovation_expand"
+    ],
     "cell_reads": {
       "suite_interior_share_pct": {
         "class": "house_with_secondary_suite",
@@ -283,7 +293,11 @@
       "F_m2": "env_footprint_m2",
       "G_m2": "env_gfa_m2",
       "S_storeys": "env_storeys",
-      "units_max": "env_units_max"
+      "units_max": "env_units_max",
+      "depth_m": "env_buildable_depth_m",
+      "wall_width_m": "env_wall_width_m",
+      "front_setback_m": "env_front_setback_m",
+      "wall_storeys": "env_wall_storeys"
     },
     "ids": [
       "renovation_addition",
@@ -339,14 +353,18 @@
       },
     "flag": {
         "needs_user_input": "needs_user_input",
-        "envelope": "envelope"
+        "envelope": "envelope",
+        "existing_depth_assumed": "existing_depth_from_footprint_assumed"
       },
       "field": {
         "existing_footprint": "existing_footprint",
         "existing_storeys": "existing_storeys",
         "existing_basement": "existing_basement",
         "storeys": "storeys",
-        "basement": "basement"
+        "basement": "basement",
+        "lot_depth": "lot_depth_m",
+        "height_cell": "l2(height_m)",
+        "main_wall_cell": "l2(main_wall_height_m)"
       },
       "reason": {
         "needs_user_input_prefix": "needs_user_input:",
@@ -360,8 +378,19 @@
         "converted_semi_suite": "no_secondary_suite_in_converted_semi (10.5.20.40(6))",
         "units_max_not_stored": "units_max not stored",
         "attic": "needs the existing box (carded)",
-        "law_value_missing": "law_value_not_in_settings"
+        "law_value_missing": "law_value_not_in_settings",
+        "missing_input_prefix": "missing_input:",
+        "existing_depth_beyond_lot": "existing_depth_beyond_lot",
+        "no_back_room": "no_back_room",
+        "back_below_min_depth": "back_below_min_depth",
+        "fit_inputs_missing": "fit_inputs_missing",
+        "fitted_height_above_max": "fitted_height_above_max",
+        "fitted_main_wall_above_max": "fitted_main_wall_above_max"
       },
+      "not_applicable_reasons": [
+        "no_back_room",
+        "back_below_min_depth"
+      ],
       "text": {
         "no_fsi_cap": "no FSI cap",
         "extension_disclosed": "disclosed (window met; no number)",

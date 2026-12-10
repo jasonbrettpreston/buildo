@@ -297,10 +297,12 @@ describe('task-79 Part R: Option 7, the six renovation lines (RR-0944; joined ta
     expect(Object.keys(out.lines).some((k) => k.endsWith('/reno_total_after_m2'))).toBe(false);
     expect(Object.values(out.lines).some((l) => (l as Json).area === 200)).toBe(false);
   });
-  it('R1b a cap binds (reno_back_gfa_m2 90, reno_addition_gfa_m2 60): Back prices its uncapped 90 m2 = $387,540.00 (the Spec 88 note basis)', () => {
+  // task-191 (MB-121, RR-1022 Q4, named re-pin): Back is capped by the floor-space limits in the catalogue row itself, so the row Back prices is
+  // the capped size; was "R1b a cap binds (reno_back_gfa_m2 90, reno_addition_gfa_m2 60): Back prices its uncapped 90 m2 = $387,540.00 (the Spec 88 note basis)"
+  it('R1b a cap binds (reno_back_gfa_m2 60 capped, reno_addition_gfa_m2 60): Back prices its capped 60 m2 = $258,360.00 (RR-1022 Q4)', () => {
     const bt = 'renovation_addition';
-    const out = run([row(bt, 'reno_back_gfa_m2', { value: 90 }), row(bt, 'reno_addition_gfa_m2', { value: 60 })]);
-    expect(out.lines[BACK]).toMatchObject({ total: 387540, area: 90 });
+    const out = run([row(bt, 'reno_back_gfa_m2', { value: 60 }), row(bt, 'reno_addition_gfa_m2', { value: 60 })]);
+    expect(out.lines[BACK]).toMatchObject({ total: 258360, area: 60 });
     expect(out.lines[BACK_UP]).toMatchObject({ total: 258360, area: 60 });
   });
   it('R2 Expand envelope: renovation_expand reno_expand_gain_m2 80 m2 on ADD = $344,480.00', () => {

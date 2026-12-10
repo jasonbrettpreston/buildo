@@ -39,6 +39,12 @@ const MAP: Record<string, Record<string, [string, string]>> = {
     back_footprint: ['renovation_addition', 'reno_back_footprint_m2'], back_storeys: ['renovation_addition', 'reno_back_storeys'],
     up_plate: ['renovation_addition', 'reno_up_plate_m2'], fsi_room: ['renovation_addition', 'reno_fsi_room_m2'],
     envelope_room: ['renovation_addition', 'reno_envelope_room_m2'],
+    // MB-121 (task-191, named re-pin): the nine best-fit rows of Option 7
+    ex_depth: ['renovation_addition', 'reno_ex_depth_m'], back_distance_max: ['renovation_addition', 'reno_back_distance_max_m'],
+    back_depth_fit: ['renovation_addition', 'reno_back_depth_fit_m'], back_width: ['renovation_addition', 'reno_back_width_m'],
+    back_footprint_fit: ['renovation_addition', 'reno_back_footprint_fit_m2'], back_rear_yard: ['renovation_addition', 'reno_back_rear_yard_m'],
+    back_height: ['renovation_addition', 'reno_back_height_m'], back_main_wall: ['renovation_addition', 'reno_back_main_wall_m'],
+    up_fit_gfa: ['renovation_addition', 'reno_up_fit_gfa_m2'],
   },
   RE: { gain: ['renovation_expand', 'reno_expand_gain_m2'], existing_gfa: ['renovation_expand', 'reno_existing_gfa_m2'] },
   RI: {
@@ -105,7 +111,15 @@ const settingsFor = (ex: Json): Json => ({
   [SHARE]: ((ex.input?.settings ?? {}) as Json).reno_basement_livable_share ?? LV[SHARE].default,
   compute_maxbld_scenarios_suite_interior_gfa_share: LV.compute_maxbld_scenarios_suite_interior_gfa_share.default,
   [RELIEF]: LV[RELIEF].default,
+  // MB-121 (task-191): the settings the Option 7 best fit reads, from the logic-variable seed
+  ...Object.fromEntries(['compute_maxbld_scenarios_plate_min_dimension_m', 's2_first_floor_above_grade_m', 's1_ceiling_min_m', 's1_floor_assembly_m', 's1_parapet_m'].map((n) => [n, LV[n].default])),
 });
+
+// MB-121 (task-191; RR-1053, RR-1054 item 1; rulings Sonnet-Rule-D191 five and six, 2026-12-09): on these five lots the stored main-wall cell is not
+// evaluated with the roof-form condition, and key v9 reads condition_unknown:flat_or_shallow_roof for the Back main wall. The catalogue rows read
+// This file compares no engine back_main_wall with the key (the engine is read here for refusal flags and units only), so it holds the cell table only.
+const ROOF_FORM_UNKNOWN = { s: 'not_evaluated', kind: null, value: null, clause: 'harness', reason: 'condition_unknown:flat_or_shallow_roof' };
+const ROOF_FORM_LOTS = new Set(['H-A0097-1', 'H-A0097-2', 'COV-1', 'E5', 'N6-23']);
 
 /** The key's own 4 dp rounding (renovation.js r4, building-types.json renovation.params.scale_4dp). */
 const r4 = (x: number): number => Math.round(x * BT.renovation.params.scale_4dp) / BT.renovation.params.scale_4dp;
@@ -207,7 +221,7 @@ describe('T1 (a): the approved key through the step, owner_input planted on each
     }
   }, SLOW);
 
-  it('the 47 synthetic edge cases run through runAllRows with renovationInputs facts (an fsi cell of 1 and a lot area equal to the cap, or an unlimited fsi cell when the cap is null)', () => {
+  it('the 49 synthetic edge cases (MB-121, task-191: 47 plus N6-40-height and N6-41-zero-width) run through runAllRows with renovationInputs facts (an fsi cell of 1 and a lot area equal to the cap, or an unlimited fsi cell when the cap is null)', () => {
     const seeds = {
       catalogue: CAT, switchboard: readJson('scripts/seeds/bylaw/switchboard.json'), buildingTypes: BT, logicVariables: LV,
       vocab: readJson('scripts/seeds/bylaw/vocab.json'), layer2Classes: readJson('scripts/seeds/bylaw/layer2-scope.json').classes,
@@ -220,13 +234,17 @@ describe('T1 (a): the approved key through the step, owner_input planted on each
       const l2 = {
         fsi: typeof cap === 'number' ? { s: 'applies', kind: 'number', value: 1, clause: 'harness', reason: null } : { s: 'applies', kind: 'unlimited', value: null, clause: 'harness', reason: null },
         suite_interior_share_pct: { s: 'applies', kind: 'number', value: 45, clause: 'harness', reason: null },
+        // MB-121 (task-191): the height and main-wall cells the best-fit rows h and i read, from the key's stated fit limits
+        main_wall_height_m: ROOF_FORM_LOTS.has(ex.id) ? ROOF_FORM_UNKNOWN : typeof ex.input.fit?.main_wall_max_m === 'number' ? { s: 'applies', kind: 'number', value: ex.input.fit.main_wall_max_m, clause: 'harness', reason: null } : { s: 'applies', kind: 'unregulated', value: null, clause: 'harness', reason: null },
+        ...(typeof ex.input.fit?.height_max_m === 'number' ? { height_m: { s: 'applies', kind: 'number', value: ex.input.fit.height_max_m, clause: 'harness', reason: null } } : {}),
       };
       const per = RV.renovationInputs(ex.input, settingsFor(ex)) as Json;
       const lvs = { ...LV, [SHARE]: { ...LV[SHARE], value: settingsFor(ex)[SHARE] } };
       const byType = new Map<string, Json[]>();
       for (const bt of RENOVATION_TYPES) {
         const p = per[bt] as Json;
-        let res = ROWS.runAllRows({ seeds: { ...seeds, logicVariables: lvs }, buildingType: bt, l2, geometry: { lot_area_m2: typeof cap === 'number' ? cap : 1000, lot_frontage_m: ex.input.lot.frontage_m }, facts: p.facts ?? {}, flags: {}, perm: {} }) as Json[];
+        let res = ROWS.runAllRows({ seeds: { ...seeds, logicVariables: lvs }, buildingType: bt, l2, geometry: { lot_area_m2: typeof cap === 'number' ? cap : 1000, lot_frontage_m: ex.input.lot.frontage_m, ...(typeof ex.input.lot.depth_m === 'number' ? { lot_depth_m: ex.input.lot.depth_m } : {}) }, facts: p.facts ?? {}, flags: {}, perm: {} }) as Json[];
+        res = res.map((r) => RV.notApplicableResult(r)); // MB-121 (task-191, Sonnet-Rule-D191 route A): the declared not_applicable words
         if (p.refusal) res = res.map((r) => ({ ...r, status: p.refusal.status, reason: p.refusal.reason, value: null, flags: p.refusal.flags ?? [] }));
         byType.set(bt, res);
       }
@@ -333,12 +351,15 @@ describe('T1 (b): each input changes the result, one case per input, on A0175 (t
     expect(entered.status).toBe('computed');
     expect(entered.value).toBeGreaterThan(city.value as number);
   }, SLOW);
-  it('a lot with a null City area and an entry: every renovation row carries the house-row refusal of gfa_max_m2, value null', () => {
+  // MB-121 (task-191, RR-1022 Q5, named re-pin): the house-row refusal holds on the envelope-gated types only (renovation.envelope_gated);
+  // Gut job and the basement types are computed without the new-house size. Was: every renovation row carries the refusal.
+  it('a lot with a null City area and an entry: every envelope-gated renovation row carries the house-row refusal of gfa_max_m2, value null', () => {
     const rows = on(base, { parcel: { lot_size_sqm: null } });
     const gfa = v(rows, 'detached_house', 'gfa_max_m2');
     expect(gfa.status).not.toBe('computed');
-    const reno = rows.filter((r) => RENOVATION_TYPES.includes(r.building_type));
+    const reno = rows.filter((r) => (BT.renovation.envelope_gated as string[]).includes(r.building_type));
     expect(reno.length).toBeGreaterThan(0);
+    expect(rows.some((r) => r.building_type === 'renovation_interior' && r.status === 'computed')).toBe(true);
     for (const r of reno) expect([r.building_type, r.field_id, r.status, r.reason, r.value]).toEqual([r.building_type, r.field_id, 'not_evaluated', `${BT.renovation.words.reason.house_row_prefix}${gfa.reason ?? gfa.status}`, null]);
   }, SLOW);
 });

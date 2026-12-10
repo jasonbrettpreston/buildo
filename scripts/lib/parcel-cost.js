@@ -413,7 +413,7 @@ const SCENARIO_COST_LINES = Object.freeze([
   // Part R, Option 7 (RR-0940, RR-0942, RR-0944): back, back and up, expand envelope, gut job, basement
   // renovation, basement underpinning; no new-basement line. Renovation rows exist only with an owner
   // record (task-97), so until then every R line states no_area_row.
-  { id: 'scenario:renovation_addition/reno_back_gfa_m2', buildingType: 'renovation_addition', fieldId: 'reno_back_gfa_m2' }, // before the FSI-room and envelope-room caps
+  { id: 'scenario:renovation_addition/reno_back_gfa_m2', buildingType: 'renovation_addition', fieldId: 'reno_back_gfa_m2' }, // capped by the FSI-room and envelope-room limits and 0 under the plate minimum (RR-1022 Q4, RR-1025; task-191); was: before the caps
   { id: 'scenario:renovation_addition/reno_addition_gfa_m2', buildingType: 'renovation_addition', fieldId: 'reno_addition_gfa_m2' },
   { id: 'scenario:renovation_expand/reno_expand_gain_m2', buildingType: 'renovation_expand', fieldId: 'reno_expand_gain_m2' },
   { id: 'scenario:renovation_interior/reno_existing_gfa_m2', buildingType: 'renovation_interior', fieldId: 'reno_existing_gfa_m2' },

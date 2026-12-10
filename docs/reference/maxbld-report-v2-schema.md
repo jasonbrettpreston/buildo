@@ -8,13 +8,13 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 ## Totals
 
-250 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+259 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
 
 | Source | Fields |
 |---|---|
 | `ad_slot` | 4 |
 | `bylaw_resolution_lots` | 2 |
-| `catalogue` | 162 |
+| `catalogue` | 171 |
 | `coa_neighbours` | 2 |
 | `content` | 35 |
 | `neighbourhoods` | 1 |
@@ -175,7 +175,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o7 | Renovation scenarios | Renovation scenarios: the Shown line, the house view and the five scenario blocks with Size (up to), Cost and the two sheets | task-138 |
 | o7 | Basement underpinning | Basement underpinning: the underpinning scenario block v3 draws; the task-138 title leaves it until designed | task-138 |
 | o7 | Scenario pictures | Scenario pictures: the three pictures of each renovation scenario | task-138 |
-| o7 | Add house details | Add house details: the bubble and button for the owner input of the existing house (increment 6c) | task-138, task-191 |
+| o7 | Add house details | Add house details: the bubble and button for the owner input of the existing house (increment 6c) | task-138 |
 | o8 | Max Build Size | Increment 8 (the sixplex) is not built; the engine card is task-186 and no Option 8 page card exists | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
 | o8 | Max Build Size | Increment 8 (the sixplex) is not built; the engine card is task-186 and no Option 8 page card exists | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
 | o8 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (held: RR-0940, Option 8 cost waits) |
@@ -420,6 +420,15 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | suite_coa_gfa_sqm | `scenarios.cards[].suite_coa_gfa_sqm` | number | m² | planned | rendered | `catalogue:suite_coa_gfa_sqm` |  |
 | suite_coa_increment_sqm | `scenarios.cards[].suite_coa_increment_sqm` | number | m² | planned | rendered | `catalogue:suite_coa_increment_sqm` |  |
 | suite_coa_status | `scenarios.cards[].suite_coa_status` | text |  | planned | rendered | `catalogue:suite_coa_status` |  |
+| reno_ex_depth_m | `scenarios.cards[].reno_ex_depth_m` | number | m | planned | rendered | `catalogue:reno_ex_depth_m` |  |
+| reno_back_distance_max_m | `scenarios.cards[].reno_back_distance_max_m` | number | m | planned | rendered | `catalogue:reno_back_distance_max_m` |  |
+| reno_back_depth_fit_m | `scenarios.cards[].reno_back_depth_fit_m` | number | m | planned | rendered | `catalogue:reno_back_depth_fit_m` |  |
+| reno_back_width_m | `scenarios.cards[].reno_back_width_m` | number | m | planned | rendered | `catalogue:reno_back_width_m` |  |
+| reno_back_footprint_fit_m2 | `scenarios.cards[].reno_back_footprint_fit_m2` | number | m² | planned | rendered | `catalogue:reno_back_footprint_fit_m2` |  |
+| reno_back_rear_yard_m | `scenarios.cards[].reno_back_rear_yard_m` | number | m | planned | rendered | `catalogue:reno_back_rear_yard_m` |  |
+| reno_back_height_m | `scenarios.cards[].reno_back_height_m` | number | m | planned | rendered | `catalogue:reno_back_height_m` |  |
+| reno_back_main_wall_m | `scenarios.cards[].reno_back_main_wall_m` | number | m | planned | rendered | `catalogue:reno_back_main_wall_m` |  |
+| reno_up_fit_gfa_m2 | `scenarios.cards[].reno_up_fit_gfa_m2` | number | m² | planned | rendered | `catalogue:reno_up_fit_gfa_m2` |  |
 | Status reason (plain words) | `scenarios.cards[].status_text` | text |  | proposed | rendered | `content:status_text` | PRESENTATION: closed reason → sentence (vocab), for not_* states in admin / headline fallback |
 | Per-field trust tier | `scenarios.cards[].field_trust` | jsonb |  | proposed | payload_only | `content:field_trust` | per-field trust (O-17); not generated yet: the catalogue rows carry no trust tier |
 | Trust label (plain words) | `scenarios.cards[].trust_label` | text |  | proposed | rendered | `content:trust_label` | PRESENTATION: high → "By-law derived", disclosed → "By-law derived, see notes", low → "Estimate", CoA → "Precedent estimate" |

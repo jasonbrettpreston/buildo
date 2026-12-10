@@ -164,14 +164,22 @@
               "rear_yard_fit_m",
               "rear_yard_fit_pitched_m",
               "reno_addition_gfa_m2",
+              "reno_back_depth_fit_m",
+              "reno_back_distance_max_m",
+              "reno_back_footprint_fit_m2",
               "reno_back_footprint_m2",
               "reno_back_gfa_m2",
+              "reno_back_height_m",
+              "reno_back_main_wall_m",
+              "reno_back_rear_yard_m",
               "reno_back_storeys",
+              "reno_back_width_m",
               "reno_basement_finish_m2",
               "reno_basement_level_count",
               "reno_basement_new_m2",
               "reno_basement_underpinned_m2",
               "reno_envelope_room_m2",
+              "reno_ex_depth_m",
               "reno_existing_gfa_m2",
               "reno_expand_gain_m2",
               "reno_floors_above_count",
@@ -182,6 +190,7 @@
               "reno_units_gain",
               "reno_units_per_floor",
               "reno_units_raw",
+              "reno_up_fit_gfa_m2",
               "reno_up_gfa_m2",
               "reno_up_plate_m2",
               "roof_allowance_pitched_m",
@@ -1549,6 +1558,39 @@
                   "null"
                 ]
               },
+              "reno_back_depth_fit_m": {
+                "description": "reno_back_depth_fit_m",
+                "x-source": "catalogue:reno_back_depth_fit_m",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "reno_back_distance_max_m": {
+                "description": "reno_back_distance_max_m",
+                "x-source": "catalogue:reno_back_distance_max_m",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "reno_back_footprint_fit_m2": {
+                "description": "reno_back_footprint_fit_m2",
+                "x-source": "catalogue:reno_back_footprint_fit_m2",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m²",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
               "reno_back_footprint_m2": {
                 "description": "reno_back_footprint_m2",
                 "x-source": "catalogue:reno_back_footprint_m2",
@@ -1571,11 +1613,55 @@
                   "null"
                 ]
               },
+              "reno_back_height_m": {
+                "description": "reno_back_height_m",
+                "x-source": "catalogue:reno_back_height_m",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "reno_back_main_wall_m": {
+                "description": "reno_back_main_wall_m",
+                "x-source": "catalogue:reno_back_main_wall_m",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "reno_back_rear_yard_m": {
+                "description": "reno_back_rear_yard_m",
+                "x-source": "catalogue:reno_back_rear_yard_m",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
               "reno_back_storeys": {
                 "description": "reno_back_storeys",
                 "x-source": "catalogue:reno_back_storeys",
                 "x-status": "planned",
                 "x-render": "rendered",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "reno_back_width_m": {
+                "description": "reno_back_width_m",
+                "x-source": "catalogue:reno_back_width_m",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m",
                 "type": [
                   "number",
                   "null"
@@ -1630,6 +1716,17 @@
                 "x-status": "planned",
                 "x-render": "rendered",
                 "x-unit": "m²",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "reno_ex_depth_m": {
+                "description": "reno_ex_depth_m",
+                "x-source": "catalogue:reno_ex_depth_m",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m",
                 "type": [
                   "number",
                   "null"
@@ -1735,6 +1832,17 @@
                 "x-source": "catalogue:reno_units_raw",
                 "x-status": "planned",
                 "x-render": "rendered",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "reno_up_fit_gfa_m2": {
+                "description": "reno_up_fit_gfa_m2",
+                "x-source": "catalogue:reno_up_fit_gfa_m2",
+                "x-status": "planned",
+                "x-render": "rendered",
+                "x-unit": "m²",
                 "type": [
                   "number",
                   "null"

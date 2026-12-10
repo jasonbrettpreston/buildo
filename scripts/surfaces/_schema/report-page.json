@@ -399,7 +399,7 @@
     {
       "brief": "R+24",
       "section": "o7",
-      "task": "task-138, task-191",
+      "task": "task-138",
       "why": "Add house details: the bubble and button for the owner input of the existing house (increment 6c)"
     },
     {
