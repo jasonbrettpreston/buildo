@@ -1,0 +1,40 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+Size bound: 160000 (RR-1064)
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-10T17:27:13.301Z file_sha256=402e9c0460099543b71a286aa242dbd8dc34ce1a18258744ddc754e89234a27e prompt_sha256=26c5b81247f86ad9757bae27c0db9895f08bcb1a6916a0cafa956ffa897e7594
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcengine191/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 7342 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 14588 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 21465 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 29479 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 36663 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 43425 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 50580 chars, answer 0 chars, 105s
+[deepseek-review] deepseek-reasoner working… reasoning 57278 chars, answer 0 chars, 120s
+[deepseek-review] deepseek-reasoner working… reasoning 63985 chars, answer 0 chars, 135s
+[deepseek-review] deepseek-reasoner working… reasoning 70728 chars, answer 0 chars, 150s
+[deepseek-review] deepseek-reasoner working… reasoning 77705 chars, answer 0 chars, 165s
+[deepseek-review] deepseek-reasoner working… reasoning 84587 chars, answer 0 chars, 180s
+[deepseek-review] deepseek-reasoner working… reasoning 91220 chars, answer 0 chars, 195s
+[deepseek-review] deepseek-reasoner working… reasoning 97612 chars, answer 0 chars, 210s
+[deepseek-review] deepseek-reasoner working… reasoning 104319 chars, answer 0 chars, 225s
+[deepseek-review] deepseek-reasoner working… reasoning 111033 chars, answer 0 chars, 240s
+[deepseek-review] deepseek-reasoner working… reasoning 117785 chars, answer 0 chars, 255s
+[deepseek-review] deepseek-reasoner working… reasoning 122789 chars, answer 2012 chars, 270s
+DEFER severity=MED — scripts/lib/compute/maxbld/renovation.js "const heightNE = isNum(f.height_max_m) ? null : NE(W.reason.missing_input_prefix + W.field.height_cell);" — bestFit reads f.height_max_m and f.main_wall_max_m, but its only producer builds fit from R.fit_rows (depth_m, wall_width_m, front_setback_m, wall_storeys) at "for (const [k, field] of Object.entries(R.fit_rows))", so these are always undefined on the real step: back_height is always missing_input:l2(height_m) and the fitted_height/main_wall_above_max refusals can never fire in the engine — feed height_max_m and main_wall_max_m from env (or the L2 cells) in renovationOf, or drop the dead branches.
+
+DEFER severity=MED — scripts/seeds/bylaw/building-types.json "\"envelope_gated\": [" — the list renovation_addition, renovation_expand is declared "as data" but no code in the diff reads it; renovation.js gates exactly RA and RE by construction ("let RA = envRefusal; let RE = envRefusal && { ...envRefusal };"), so a future edit to envelope_gated silently does nothing — read R.envelope_gated when deciding which types take the refusal, or remove the field.
+
+DEFER severity=LOW — scripts/seeds/bylaw/building-types.json "\"main_wall_cell\": \"l2(main_wall_height_m)\"" — new word is never referenced: renovation.js uses W.field.height_cell and W.field.lot_depth only, and bestFit tests f.main_wall_max_m; this config entry is dead — remove it or consume it for the main-wall missing/cap word.
+
+DEFER severity=LOW — scripts/lib/compute/maxbld/renovation.js "if ((result.switches || []).some((s) => s && s.state === W.switch_state.off)) return result;" — cannot see W.switch_state in the words block added by this diff (only not_applicable_reasons, flag, field, reason, text); if the unchanged seed does not define it this throws whenever a not_evaluated row carries switches — confirm switch_state.off exists or compare to the literal "off".
+
+DEFER severity=LOW — scripts/lib/compute/maxbld/renovation.js "RA.back_depth_fit = fitNE || r4(dfit);" — when fitNE is set, back_depth_fit and back_footprint_fit ("RA.back_footprint_fit = fitNE || r4(dfit * wall);") are assigned the same NE object reference while the other fit fields are defensively copied (...floorNE), so a downstream mutation of one would leak into the other — spread-copy the NE consistently as the surrounding fields do.
+
+REJECT — scripts/lib/compute/maxbld/renovation.js "const div = isNum(wall) && !(wall > 0 && nb > 0) ? NE(W.reason.fit_inputs_missing) : null;" — "fp / wall", "capped / nb / wall" and "back / nb / wall" look like they can divide by zero — correct: div/fitNE short-circuits to the fit_inputs_missing word whenever wall is not a positive number or back_storeys is not positive, so every division only runs with wall>0 and nb>0.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  271850ms (271.9s)
+📊 Tokens — total: 70775, input: 36575, output: 34200, reasoning: 33449

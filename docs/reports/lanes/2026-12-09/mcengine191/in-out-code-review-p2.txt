@@ -1,0 +1,947 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:e00b06b1507bd8f5c5ddd598d14fa0e7f2ebf494a0a99aa979a03ad70b5c5fcc part 1 of 1 chunk 2 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/analysis/bylaw-validation/coa-expected/prereg-MB-121-1.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-134-1.json","scripts/lib/compute/compute-maxbld-scenarios.js","scripts/lib/compute/maxbld/renovation.js","scripts/lib/parcel-cost.js","scripts/seeds/bylaw/building-types.json","scripts/seeds/bylaw/layer3-catalogue.json","scripts/seeds/bylaw/switchboard.json","scripts/surfaces/_schema/report-page.json","scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/features/admin-controls/generated/logic-variable-effect.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-121-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-121-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..079fa82e3470c4b4e7cb3cea6e9323a834d02786
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MB-121-1.json
+@@ -0,0 +1,182 @@
++{
++ "$comment": "Pre-registration, task MB-121 (task-191, Option 7 best fit; lane mcengine191), prereg 1, round 271 (claimed in ~/Buildo-scratch/ids/round-271 by the orchestrator 2026-12-09), committed alone with the task file (.cursor/MCBYLAWS-QUEUE.md:109) directly below the build commit, because the loop gate joins the build commit round to the prereg its parent adds (loop-gate-context.mjs findPreregFor, head-prereg). increment \"1\", the revert-round increment of R-LZ as prereg-MB-42-1.json carries it. Pre-registered by-law moves: none. No Layer 2 night: the batch run never reads an owner entry, so no stored batch row and no CoA total moves; every total below is copied by script from prereg-MF-131-2.json (round 268, the newest prereg on this tip), not typed. The catalogue gains nine renovation_addition rows (ids 162 to 170), one revision of reno_back_gfa_m2 (increment 6b, switch formula:reno_back_gfa_m2:increment_6b, carrying the floor-space cap and the 3 m plate floor), four envelope facts read from the detached house rows, the reason words existing_depth_beyond_lot, no_back_room, back_below_min_depth and fit_inputs_missing and the flag existing_depth_from_footprint_assumed; the envelope refusal is limited to renovation_addition and renovation_expand. Its byte change moves table_version, re-bound in the inputs files. rules[] holds RULED register rows only (arm C): M-169 (a condition no data can decide is taken as not holding, disclosed), M-192 and M-196 (renovation relief and readings), M-206 and M-211 (renovation rows only; the up and Back room; M-211(2) as amended by RR-1022 Q4), M-378 (one switchboard), M-385 (undecided never means zero), M-386 (flags propagate), M-415 (the runRow seam), M-476 (a switched-off revision reverts to its base formula, trace lists the switch), M-480 (declared refusal words and flags).",
++ "schema": "coa-round-prereg-v1",
++ "round": 271,
++ "task": "MB-121",
++ "increment": "1",
++ "rules": [
++  "M-169",
++  "M-192",
++  "M-196",
++  "M-206",
++  "M-211",
++  "M-378",
++  "M-385",
++  "M-386",
++  "M-415",
++  "M-476",
++  "M-480"
++ ],
++ "rulings": [
++  "RR-1001 item 4 (MD:5309, \"back - the max distance back needs to be calculated and a best fit made - same for back and up. Basement and basement underpinning required no bylaw work - whatever the existing house is.\")",
++  "RR-1022 (MD:5432, \"TASK 191 - approved - follow the standardized approach\"): Q1 to Q5 approved as put (the reading line at MD:5440 is the orchestrator's); Q4 caps Back alone by the floor-space limits and prices Back at its capped size; Q5 computes Gut job and both basement sizes without the new-house size",
++  "RR-1025 (\"1. done 2, a 3, TASK 510 - there is no view report in the final approved mock (or if there is let me see it?)\"; item 2 is this card): answer A, a Back shallower than the plate minimum compute_maxbld_scenarios_plate_min_dimension_m (3 m) reads No Back fits and Back and up then counts only the up part",
++  "RR-0762 D2: Option 7 reads Not yet available until task-138 binds it; the renovation CoA row is task-276",
++  "RR-1018 and RR-0477: the test-stack witness re-capture is a second job on task-533, run after this card's build"
++ ],
++ "plan_ref": "backlog task-191 Implementation Plan (PLAN-191-v3e; plan review round 1: 60 folded; grounders GROUNDER-PLAN.md to GROUNDER-PLAN-5.md and FOLD-CHECK-3.md, verdict PASS at plan sha256:89c3b765cdfe); docs/reports/reviews/task-191/; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "oracle": {
++  "file": "src/tests/fixtures/layer3/increment-6/examples.json, replaced by McProof key v7 (the A key; ~/Buildo-scratch/mcbylaws/task191/mcproof/out-v7/examples.candidate.json, sha256 8c39fad41accb311b6475abc2ab6f6b51bb308012ff7b98e75c40df50f876421); 75 cases (73 approved plus N6-40-height and N6-41-zero-width; edges 47 to 49); the second seat re-derived the A values and AGREES (FOLD-CHECK-3.md)",
++  "key_sha256": "8c39fad41accb311b6475abc2ab6f6b51bb308012ff7b98e75c40df50f876421",
++  "moves_against_approved_key": {
++   "cases_moved": 25,
++   "back_gfa": {
++    "L-A0175": [
++     52.18,
++     0
++    ],
++    "UB-A0175-FIN": [
++     52.18,
++     0
++    ],
++    "L-A0289": [
++     31.26,
++     0
++    ],
++    "V-A0289-NONE": [
++     31.26,
++     0
++    ],
++    "UB-SHARE": [
++     31.26,
++     0
++    ],
++    "E3": [
++     18.72,
++     0
++    ],
++    "N6-31": [
++     222.04,
++     0
++    ],
++    "N6-13": [
++     113.6,
++     72.396
++    ],
++    "N6-20": [
++     222.04,
++     0
++    ],
++    "N6-30": [
++     136.53,
++     47.978
++    ],
++    "N6-34": [
++     91.02,
++     67.978
++    ],
++    "N6-34-base": [
++     91.02,
++     67.978
++    ]
++   },
++   "n6_31": "addition_gfa 27.978 to 0, total_after 147.978 to 120",
++   "legacy_not_evaluated": "N6-01-pool, N6-02-pool, N6-06-pool, N6-25-pool, N6-34-pool, F2-band-strict-lt5: back_gfa, addition_gfa, total_after (and the new up_fit, height, main wall) read not_evaluated missing_input:env_wall_width_m (O-24); N6-25-pool's Q4 capped 219 is superseded",
++   "q5_cases": "N6-02-analog, N6-02-analog-b, N6-05-landed, N6-06-landed, N6-14, N6-14-analog, N6-32-amb: RA and RE keep the house-row refusal; RI, RF and UB are computed; RB reads not_applicable basement_exists; units read the stored houseplex units row (N6-05-landed 1, N6-06-landed 1, N6-14 4; N6-02-analog stays not_evaluated units_max not stored)",
++   "binds": "unchanged on all 73 approved cases (it reads the uncapped sum); N6-20 and N6-31 stay fsi_room",
++   "identities": "I1 48 cases, I2 48 cases, I3 52 cases, 0 fail"
++  },
++  "o4_cases": "back_main_wall not_evaluated missing_input:env_wall_storeys where the stored wall_storeys row is not evaluated: H-A0097-1, H-A0097-2, COV-1, E5, N6-23 (N6-19 and N6-27 read not_applicable no_back_room, their Back is 0)"
++ },
++ "f10_measure": "F10 (static, at launch tip 44665d038): rows.js stops a row on the permission code only in its status-form branch (scripts/lib/compute/maxbld/rows.js, row.form === status); none of the 21 renovation rows of layer3-catalogue.json is status-form (all expr), so no permission stop reaches renovation_interior, renovation_basement_finish or renovation_basement_underpinned on N6-05-landed (P151285) or N6-06-landed; their envelope reads not_buildable and the refusal reaches only the types renovationInputs refuses. The suite cell there is the declared cross-class read renovation.cell_reads.suite_interior_share_pct (house_with_secondary_suite, principal), so suite_max_interior is computed from the cell, not from the house row. The step tests through computeLot with owner_input planted prove both lots (T3, T4).",
++ "expected_tests": [
++  "src/tests/steps/compute_maxbld_scenarios/increment6c-best-fit.logic.test.ts (new, red first: T1 to T7)",
++  "src/tests/property/reno-best-fit.property.test.ts (new, red first: the fast-check properties of plan section 7)",
++  "named re-pins: increment6-renovation-examples (NUMBERS.RA, EDGES 47 to 49), increment6-owner-input (RA and RE refused, the rest computed), increment6c-owner-inputs (MAP), layer3-catalogue (rows 162 to 171, PINNED_SHA), switchboard (208 to 218, slice(200)), increment5-fitted-pitched (PARENT_SHA), parcel-cost-scenario R1b (Back prices its capped 60 m2)"
++ ],
++ "expected_repin": [
++  "docs/reference/bylaw-layer2-input.json table_version; maxbld-amendment-index.json layer2_table_version",
++  "expected-172.json and expected-4d.json inputs.table_version only (totals equal); MB-27L2-G-STOR.json top-level table_version",
++  "Spec 133 regenerated by generate-bylaw-handbook only if its rows move (--check)",
++  "the test re-pins listed in expected_tests"
++ ],
++ "expected_other_moves": [
++  "parcel-cost.js prices reno_back_gfa_m2 at its capped (and floored) size: the comment, test R1b and the Spec 88 note state the capped basis (RR-1022 Q4); Spec 78 gains one dated note",
++  "the test-stack witness capture (four files, task-533) moves with the step output; no dev step, no migration"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-134-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-134-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c368c0a822ce4ef4750a87f5856317c3f077e2a1
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-134-1.json
+@@ -0,0 +1,101 @@
++{
++ "$comment": "Pre-registration, task MF-134 (task-191, Option 7 best fit; lane mcengine191), prereg 1, round 270 (claimed in ~/Buildo-scratch/ids/round-270 by the orchestrator 2026-12-09), committed in the MF-134 records commit before any surface path of task-191 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-134-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No page part is bound or changed: the surface paths of the build commit move only as their writers rewrite them (report-v2.decl.json, catalogue-fields.json, the reference schema files and the report field inventory gain the nine renovation_addition detail rows only as their generators write them; the report golden fingerprints and web_landing.sample.json re-read the declaration sha, one line each) and the gaps-table tag R+24 in scripts/surfaces/_schema/report-page.json is retagged to task-138 (TG3), one tag value. Every CoA total is copied by script from prereg-MF-131-2.json (round 268, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05, FE-06, FE-18, FE-24, FE-30 (the generated declaration moving with catalogue rows, as prereg-MF-129-1.json). No FE id is taken.",
++ "schema": "coa-round-prereg-v1",
++ "round": 270,
++ "task": "MF-134",
++ "rules": [
++  "FE-05",
++  "FE-06",
++  "FE-18",
++  "FE-24",
++  "FE-30"
++ ],
++ "rulings": [
++  "RR-1001 item 4 (MD:5309, \"back - the max distance back needs to be calculated and a best fit made - same for back and up. Basement and basement underpinning required no bylaw work - whatever the existing house is.\")",
++  "RR-1022 (MD:5432, \"TASK 191 - approved - follow the standardized approach\"): Q1 to Q5 approved as put (the reading line at MD:5440 is the orchestrator's); Q4 caps Back alone by the floor-space limits and prices Back at its capped size; Q5 computes Gut job and both basement sizes without the new-house size",
++  "RR-1025 (\"1. done 2, a 3, TASK 510 - there is no view report in the final approved mock (or if there is let me see it?)\"; item 2 is this card): answer A, a Back shallower than the plate minimum compute_maxbld_scenarios_plate_min_dimension_m (3 m) reads No Back fits and Back and up then counts only the up part",
++  "RR-0762 D2: Option 7 reads Not yet available until task-138 binds it; the renovation CoA row is task-276",
++  "RR-1018 and RR-0477: the test-stack witness re-capture is a second job on task-533, run after this card's build"
++ ],
++ "plan_ref": "backlog task-191 Implementation Plan (PLAN-191-v3e; plan review round 1: 60 folded; grounders GROUNDER-PLAN.md to GROUNDER-PLAN-5.md and FOLD-CHECK-3.md, verdict PASS at plan sha256:89c3b765cdfe); docs/reports/reviews/task-191/; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "commit D (carries McFrontend-Task: MF-134): seed-report-v2 --write then --check clean; report-schema and report-fields --write then --check clean (the nine new rows of renovation_addition appear only as the generators write them); the report golden fingerprints and web_landing.sample.json re-captured by report-capture.ts and report-page-capture.ts, moving by the declaration lines only, --check clean (FE-24, FE-30)",
++  "src/tests/surfaces/report-page.logic.test.ts: the R+24 owner re-pinned to task-138 (PINNED_OWNERS and its title)"
++ ],
++ "expected_other_moves": [
++  "no page part binds a new field; no value on any golden lot moves on any report target; the Option 7 rows reach the page only when task-138 binds them (RR-0762 D2)"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
+diff --git a/scripts/lib/compute/compute-maxbld-scenarios.js b/scripts/lib/compute/compute-maxbld-scenarios.js
+index b96fb636fc1a3026cf505f1dfe9875564a054d4b..0bbc4a2c951fce8a536030b4537e6fd8f0500541 100644
+--- a/scripts/lib/compute/compute-maxbld-scenarios.js
++++ b/scripts/lib/compute/compute-maxbld-scenarios.js
+@@ -201,7 +201,8 @@ function buildParcelRows(parcelInput, seeds, meta) {
+   for (const bt of toList(seeds && seeds.buildingTypes && seeds.buildingTypes.rows)) {
+     if (only !== null && bt.id !== only) continue;
+     if (!renovation.renovationApplies(p, bt.id)) continue; // ST-4 (MB-27 increment 6): no owner entry, no renovation row
+-    const results = runAllRows({ ...inputs, buildingType: bt.id }).map((r) => renovation.refusedResult(r, p.refusal));
++    // task-191 (Sonnet-Rule-D191, route A): a renovation row refused with a declared not_applicable word reads not_applicable (renovation.js notApplicableResult)
++    const results = runAllRows({ ...inputs, buildingType: bt.id }).map((r) => renovation.refusedResult(renovation.notApplicableResult(r), p.refusal));
+     for (const result of results) out.push(dbRow(p.parcel_id, bt.id, bt.increment, result, s));
+   }
+   return out;
+@@ -473,10 +474,17 @@ function renovationOf(source, bt, perType, L) {
+   const settings = {};
+   for (const [id, v] of Object.entries(cat.settingVals(L.seeds.catalogue, L.seeds.logicVariables))) settings[id] = v.value;
+   const g = source.geometry || {};
++  // task-191 (RR-1022 Q2): the best-fit inputs, read from the same run's envelope rows named by renovation.fit_rows (a row that is not computed gives no number)
++  const fit = {};
++  for (const [k, field] of Object.entries(R.fit_rows)) {
++    const r = env.get(field);
++    fit[k] = r && r.status === CLOSED_STATUSES[0] ? r.value : null;
++  }
+   const input = {
+     owner: source.owner_input,
+     envelope,
+-    lot: { frontage_m: g.frontage_m, zone_class: buildLotVector(source.parcel, L.layer1Env.lotEnv).lot.zone },
++    fit,
++    lot: { frontage_m: g.frontage_m, depth_m: g.depth_m, zone_class: buildLotVector(source.parcel, L.layer1Env.lotEnv).lot.zone },
+     units_max: u && u.status === CLOSED_STATUSES[0] ? u.value : null,
+     half_lot: false,
+   };
+diff --git a/scripts/lib/compute/maxbld/renovation.js b/scripts/lib/compute/maxbld/renovation.js
+index 9b9ef7ff2c807dd876a041ea14cc9796a4b10733..63124db832ed0cc605d8fe3588f0a41d96415ff5 100644
+--- a/scripts/lib/compute/maxbld/renovation.js
++++ b/scripts/lib/compute/maxbld/renovation.js
+@@ -47,6 +47,73 @@ function refused(reason, flag, disclosures) {
+   return { ...allRows(() => NE(reason, { value: null, flags: [flag] })), disclosures };
+ }
+ 
++/**
++ * task-191 (MB-121; RR-1001 item 4, RR-1022 Q2 to Q4, RR-1025, rulings O-16 to O-24): the Option 7 best fit on a computed RA, the arithmetic
++ * of the catalogue rows reno_ex_depth_m to reno_up_fit_gfa_m2 and the 6b revision of reno_back_gfa_m2. The fit inputs are the detached_house
++ * rows of renovation.fit_rows; a missing one reads missing_input:<its fact>, a divisor at or below 0 reads fit_inputs_missing. Back is capped
++ * by both rooms; a capped Back above 0 whose fitted depth is under the plate minimum setting is no Back (A). binds keeps the uncapped sum.
++ * Pure; the words come from renovation.words, the numbers from the settings (arm L).
++ */
++function bestFit(RA, { fp, exG, fsiRoom, gRoom, fit, lotDepth, settings }) {
++  const S = settings || {};
++  const f = fit || {};
++  const N = R.facts;
++  const miss = (k) => (isNum(f[k]) ? null : NE(W.reason.missing_input_prefix + N[k]));
++  const first = (...ks) => ks.map(miss).find((m) => m !== null) || null;
++  // the fit input names, read from renovation.fit_rows (arm L: no word in this file)
++  const K = Object.fromEntries(Object.keys(R.fit_rows).map((k) => [k, k]));
++  const nb = RA.back_storeys;
++  const wall = f.wall_width_m;
++  const div = isNum(wall) && !(wall > 0 && nb > 0) ? NE(W.reason.fit_inputs_missing) : null;
++  const fitNE = first(K.wall_width_m) || div;
++  const exD = fitNE ? null : fp / wall;
++  const capped = r4(Math.min(RA.back_gfa, fsiRoom, gRoom));
++  let back = capped;
++  let below = false;
++  let floorNE = null;
++  if (capped !== 0) {
++    if (fitNE) floorNE = fitNE;
++    else if (capped / nb / wall < S.compute_maxbld_scenarios_plate_min_dimension_m) {
++      below = true;
++      back = 0;
++    }
++  }
++  const dfit = fitNE ? null : back / nb / wall;
++  if (floorNE) {
++    RA.back_gfa = { ...floorNE };
++    RA.addition_gfa = { ...floorNE };
++    RA.total_after = { ...floorNE };
++  } else {
++    RA.back_gfa = back;
++    const add = Math.min(RA.up_gfa + back, fsiRoom, gRoom);
++    RA.addition_gfa = r4(add);
++    RA.total_after = r4(exG + add);
++  }
++  const lotNE = isNum(lotDepth) ? null : NE(W.reason.missing_input_prefix + W.field.lot_depth);
++  const rear = lotNE || first(K.front_setback_m) || fitNE ? null : lotDepth - f.front_setback_m - exD - dfit;
++  const beyond = isNum(rear) && r9(rear) < 0;
++  const beyondNE = () => NE(W.reason.existing_depth_beyond_lot, { flags: [W.flag.existing_depth_assumed] });
++  RA.ex_depth = fitNE || (beyond ? beyondNE() : r4(exD));
++  RA.back_distance_max = first(K.depth_m, K.wall_width_m) || div || r4(Math.max(0, f.depth_m - exD));
++  RA.back_depth_fit = fitNE || r4(dfit);
++  RA.back_width = first(K.wall_width_m) || r4(wall);
++  RA.back_footprint_fit = fitNE || r4(dfit * wall);
++  RA.back_rear_yard = lotNE || first(K.front_setback_m, K.wall_width_m) || div || (beyond ? beyondNE() : r4(rear));
++  const noBack = !floorNE && back === 0;
++  const noBackWord = NA(below ? W.reason.back_below_min_depth : W.reason.no_back_room);
++  const step = S.s1_ceiling_min_m + S.s1_floor_assembly_m;
++  const h = r9(S.s2_first_floor_above_grade_m + nb * step + S.s1_floor_assembly_m + S.s1_parapet_m);
++  const heightNE = isNum(f.height_max_m) ? null : NE(W.reason.missing_input_prefix + W.field.height_cell);
++  RA.back_height = floorNE ? { ...floorNE } : noBack ? noBackWord : heightNE || (h > f.height_max_m ? NE(W.reason.fitted_height_above_max) : r4(h));
++  const mw = isNum(f.wall_storeys) ? r9(S.s2_first_floor_above_grade_m + Math.min(nb, f.wall_storeys) * step + S.s1_floor_assembly_m) : null;
++  RA.back_main_wall = floorNE ? { ...floorNE } : noBack ? { ...noBackWord } : first(K.wall_storeys) || (isNum(f.main_wall_max_m) && mw > f.main_wall_max_m ? NE(W.reason.fitted_main_wall_above_max) : r4(mw));
++  RA.up_fit_gfa = floorNE ? { ...floorNE } : r4(Math.max(0, RA.addition_gfa - back));
++  const flags = {};
++  const assumed = { ex_depth: RA.ex_depth, back_distance_max: RA.back_distance_max, back_depth_fit: RA.back_depth_fit, back_footprint_fit: RA.back_footprint_fit, back_rear_yard: RA.back_rear_yard };
++  for (const [k, v] of Object.entries(assumed)) if (isNum(v)) flags[k] = [W.flag.existing_depth_assumed];
++  RA.row_flags = flags;
++}
++
+ function renovationResults(input, settings) {
+   const inp = input || {};
+   const S = settings || {};
+@@ -69,7 +136,10 @@ function renovationResults(input, settings) {
+   const stepOk = isNum(st) && st > 0 && Math.abs(st * 2 - Math.round(st * 2)) < P.epsilon;
+   if (!stepOk) return refused(W.reason.invalid_owner_input_prefix + W.field.storeys, W.flag.needs_user_input, D);
+   if (!Object.values(W.basement).includes(bs)) return refused(W.reason.invalid_owner_input_prefix + W.field.basement, W.flag.needs_user_input, D);
+-  if (env.status !== W.status.computed) return refused(W.reason.house_row_prefix + (env.reason || env.status), W.flag.envelope, D);
++  // task-191 (RR-1022 Q5): the house-row refusal holds on the envelope-gated types only (renovation.envelope_gated: RA and RE); Gut job and
++  // the basement rows read no envelope number and are computed without it
++  const envOk = env.status === W.status.computed;
++  const envRefusal = envOk ? null : NE(W.reason.house_row_prefix + (env.reason || env.status), { value: null, flags: [W.flag.envelope] });
+ 
+   const F = env.F_m2;
+   const G = env.G_m2;
+@@ -84,6 +154,9 @@ function renovationResults(input, settings) {
+   const suiteGfaShare = S.compute_maxbld_scenarios_suite_interior_gfa_share;
+   const exG = r9(fp * st);
+ 
++  let RA = envRefusal;
++  let RE = envRefusal && { ...envRefusal };
++  if (envOk) {
+   const relief = reliefOf(owner, lot, S);
+   const plate = relief ? fp : Math.min(fp, F);
+   const reliefApplied = relief && fp > F;
+@@ -109,7 +182,7 @@ function renovationResults(input, settings) {
+   const extWin = isNum(reqF) && ((zc === W.zone.rd && inBand(win.rd, false)) || ((zc === W.zone.rs || zc === W.zone.rm) && inBand(win.rsrm, false)));
+   if (extWin) D.push(W.disclosure.one_storey_extension);
+ 
+-  const RA = {
++  RA = {
+     status: W.status.computed,
+     back_footprint: backFootprint,
+     back_storeys: backStoreys,
+@@ -126,7 +199,9 @@ function renovationResults(input, settings) {
+     one_storey_extension: extWin ? W.text.extension_disclosed : W.text.extension_not_disclosed,
+     trace: [{ footprint: fp, storeys: st, F, G, S: Smax, cap: fsiOpen ? null : cap, frontage: isNum(fr) ? fr : null }],
+   };
+-  const RE = { status: W.status.computed, envelope_gfa: G, existing_gfa: exG, gain: r4(gRoom), lawfully_existing_caveat: excess, trace: [{ G, existing: exG }] };
++  bestFit(RA, { fp, exG, fsiRoom, gRoom, fit: inp.fit, lotDepth: lot.depth_m, settings: S });
++  RE = { status: W.status.computed, envelope_gfa: G, existing_gfa: exG, gain: r4(gRoom), lawfully_existing_caveat: excess, trace: [{ G, existing: exG }] };
++  }
+ 
+   const umaxRaw = isNum(inp.units_max) ? inp.units_max : null;
+   const umax = umaxRaw === null ? null : half ? Math.min(umaxRaw, P.half_units_cap) : umaxRaw;
+@@ -191,6 +266,10 @@ function renovationInputs(input, settings) {
+     [N.S_storeys]: env.S_storeys,
+     [N.units_max]: isNum(inp.units_max) ? inp.units_max : { not_evaluated: W.reason.units_max_not_stored },
+   };
++  // task-191 (RR-1022 Q2): the four fit facts from the detached_house rows of renovation.fit_rows; a value that is not a number is the
++  // not_evaluated form the evaluator reads, with the evaluator's own missing_input word
++  const fit = inp.fit || {};
++  for (const k of Object.keys(R.fit_rows)) facts[N[k]] = isNum(fit[k]) ? fit[k] : { not_evaluated: W.reason.missing_input_prefix + N[k] };
+   const per = {};
+   R.ids.forEach((id, i) => {
+     const row = out[R.rows[i]] || {};
+@@ -210,6 +289,18 @@ function refusedResult(result, refusal) {
+   return { ...result, status: refusal.status, reason: refusal.reason, value: null, flags: refusal.flags || [], trace: [] };
+ }
+ 
++/**
++ * task-191 (MB-121; ruling Sonnet-Rule-D191, route A; Spec 132 core.7): a catalogue row refused with a word that building-types.json
++ * renovation.words.not_applicable_reasons declares (rows h and i: no_back_room, back_below_min_depth) is not_applicable with that word:
++ * the evaluator's refuse() gives not_evaluated (evaluate-l3.mjs), and a Back that does not exist is not a missing answer. The status is
++ * restated from that declared list only, the word kept; every other row, and a row read with a switch off, is returned as it is.
++ */
++function notApplicableResult(result) {
++  if (!result || result.status !== W.status.not_evaluated || !W.not_applicable_reasons.includes(result.reason)) return result;
++  if ((result.switches || []).some((s) => s && s.state === W.switch_state.off)) return result;
++  return { ...result, status: W.status.not_applicable };
++}
++
+ /**
+  * task-97 (oracle ruling O97D): the cross-class cell reads a type declares, [target, {class, structure}] pairs from the renovation block
+  * of building-types.json (renovation.cell_reads); a type outside renovation.ids declares none. Pure; the block is passed in.
+@@ -235,4 +326,4 @@ function withCellReads(cells, reads, decodeOf) {
+   return out;
+ }
+ 
+-module.exports = { cellReadsOf, withCellReads, refusedResult, renovationResults, renovationInputs, renovationApplies, envelopeTypeFor, missingFields, reliefOf };
++module.exports = { cellReadsOf, withCellReads, notApplicableResult, refusedResult, renovationResults, renovationInputs, renovationApplies, envelopeTypeFor, missingFields, reliefOf };
+diff --git a/scripts/lib/parcel-cost.js b/scripts/lib/parcel-cost.js
+index f39dbfcff6fe540679ca8001d387d2cbccc1f88d..eeee31f48330b135d1745a2ce07fc0dcad25173c 100644
+--- a/scripts/lib/parcel-cost.js
++++ b/scripts/lib/parcel-cost.js
+@@ -413,7 +413,7 @@ const SCENARIO_COST_LINES = Object.freeze([
+   // Part R, Option 7 (RR-0940, RR-0942, RR-0944): back, back and up, expand envelope, gut job, basement
+   // renovation, basement underpinning; no new-basement line. Renovation rows exist only with an owner
+   // record (task-97), so until then every R line states no_area_row.
+-  { id: 'scenario:renovation_addition/reno_back_gfa_m2', buildingType: 'renovation_addition', fieldId: 'reno_back_gfa_m2' }, // before the FSI-room and envelope-room caps
++  { id: 'scenario:renovation_addition/reno_back_gfa_m2', buildingType: 'renovation_addition', fieldId: 'reno_back_gfa_m2' }, // capped by the FSI-room and envelope-room limits and 0 under the plate minimum (RR-1022 Q4, RR-1025; task-191); was: before the caps
+   { id: 'scenario:renovation_addition/reno_addition_gfa_m2', buildingType: 'renovation_addition', fieldId: 'reno_addition_gfa_m2' },
+   { id: 'scenario:renovation_expand/reno_expand_gain_m2', buildingType: 'renovation_expand', fieldId: 'reno_expand_gain_m2' },
+   { id: 'scenario:renovation_interior/reno_existing_gfa_m2', buildingType: 'renovation_interior', fieldId: 'reno_existing_gfa_m2' },
+diff --git a/scripts/seeds/bylaw/building-types.json b/scripts/seeds/bylaw/building-types.json
+index e08addfa125064e807721e50c8692df95b91c102..f97f0e566cc9ec495a1e2a68e81b934892f8b917 100644
+--- a/scripts/seeds/bylaw/building-types.json
++++ b/scripts/seeds/bylaw/building-types.json
+@@ -252,7 +252,7 @@
+     ]
+   },
+   "renovation": {
+-    "$comment": "MB-27 increment 6 (renovations; operator 2026-11-12/13/14 items 1-12, UB-1..10; UB-7 semi seam). `envelope_by_half_lot`: the envelope type a renovation row reads, chosen by the effective half-lot flag; both halves read the detached house today (disclosed); the one reader is `reader` (scripts/lib/compute/maxbld/<reader>). `ids`: the six renovation building types (the ST-4 skip). `words` and `params`: the closed output vocabulary and the rounding of scripts/lib/compute/maxbld/renovation.js, kept here so that file holds no literal (Spec 133 arm L); the words are the McProof key words (examples fixture). `converted_semi_suite_units_floor`: the secondary-suite maximum is not_applicable on a semi half only when the converted house ends with MORE units than this (10.5.20.40(6); pending operator ruling on E10/E11, REAPPROVAL-WALK items 4-5). Never a by-law number: those arrive as Layer 2 cells and logic_variables settings. task-97 (MB-42, INC-6c): `envelope_rows` names the fields of the envelope type's stored rows the one-lot run reads for F, G and S; `units_row` names the row the units cap is read from, the detached houseplex units_max (the key's exporter row, ANSWER-KEY:57, oracle ruling O97C); `facts` names the catalogue fact each renovationInputs value fills. `cell_reads` (oracle ruling O97D): the Layer 2 cells a renovation type reads from another class, target -> {class, structure}, applied by one generic reader (renovation.js withCellReads); the 45 pct cell of 150.10.40.40(1) is stored on the suite class, and the renovation interior row reads it from there (BUILD-PLAN:64, ANSWER-KEY:170, DECISIONS-v2:417).",
++    "$comment": "MB-27 increment 6 (renovations; operator 2026-11-12/13/14 items 1-12, UB-1..10; UB-7 semi seam). `envelope_by_half_lot`: the envelope type a renovation row reads, chosen by the effective half-lot flag; both halves read the detached house today (disclosed); the one reader is `reader` (scripts/lib/compute/maxbld/<reader>). `ids`: the six renovation building types (the ST-4 skip). `words` and `params`: the closed output vocabulary and the rounding of scripts/lib/compute/maxbld/renovation.js, kept here so that file holds no literal (Spec 133 arm L); the words are the McProof key words (examples fixture). `converted_semi_suite_units_floor`: the secondary-suite maximum is not_applicable on a semi half only when the converted house ends with MORE units than this (10.5.20.40(6); pending operator ruling on E10/E11, REAPPROVAL-WALK items 4-5). Never a by-law number: those arrive as Layer 2 cells and logic_variables settings. task-97 (MB-42, INC-6c): `envelope_rows` names the fields of the envelope type's stored rows the one-lot run reads for F, G and S; `units_row` names the row the units cap is read from, the detached houseplex units_max (the key's exporter row, ANSWER-KEY:57, oracle ruling O97C); `facts` names the catalogue fact each renovationInputs value fills. task-191 (MB-121; RR-1001 item 4, RR-1022 Q2 to Q5, RR-1025): `fit_rows` names the detached_house rows the Option 7 best fit reads (their facts in `facts`); `envelope_gated` lists the renovation types the house-row refusal applies to (Q5: Gut job and the basement types are computed without the new-house size); `words.not_applicable_reasons` lists the refuse words the step restates as not_applicable, keeping the word (rows h and i, ruling Sonnet-Rule-D191 route A; renovation.js notApplicableResult). `cell_reads` (oracle ruling O97D): the Layer 2 cells a renovation type reads from another class, target -> {class, structure}, applied by one generic reader (renovation.js withCellReads); the 45 pct cell of 150.10.40.40(1) is stored on the suite class, and the renovation interior row reads it from there (BUILD-PLAN:64, ANSWER-KEY:170, DECISIONS-v2:417).",
+     "envelope_by_half_lot": {
+       "false": "detached_house",
+       "true": "detached_house",
+@@ -267,6 +267,16 @@
+       "type": "detached_houseplex",
+       "field": "units_max"
+     },
++    "fit_rows": {
++      "depth_m": "buildable_depth_m",
++      "wall_width_m": "front_rear_wall_width_m",
++      "front_setback_m": "front_setback_used_m",
++      "wall_storeys": "wall_storeys"
++    },
++    "envelope_gated": [
++      "renovation_addition",
++      "renovation_expand"
++    ],
+     "cell_reads": {
+       "suite_interior_share_pct": {
+         "class": "house_with_secondary_suite",
+@@ -283,7 +293,11 @@
+       "F_m2": "env_footprint_m2",
+       "G_m2": "env_gfa_m2",
+       "S_storeys": "env_storeys",
+-      "units_max": "env_units_max"
++      "units_max": "env_units_max",
++      "depth_m": "env_buildable_depth_m",
++      "wall_width_m": "env_wall_width_m",
++      "front_setback_m": "env_front_setback_m",
++      "wall_storeys": "env_wall_storeys"
+     },
+     "ids": [
+       "renovation_addition",
+@@ -339,14 +353,18 @@
+       },
+     "flag": {
+         "needs_user_input": "needs_user_input",
+-        "envelope": "envelope"
++        "envelope": "envelope",
++        "existing_depth_assumed": "existing_depth_from_footprint_assumed"
+       },
+       "field": {
+         "existing_footprint": "existing_footprint",
+         "existing_storeys": "existing_storeys",
+         "existing_basement": "existing_basement",
+         "storeys": "storeys",
+-        "basement": "basement"
++        "basement": "basement",
++        "lot_depth": "lot_depth_m",
++        "height_cell": "l2(height_m)",
++        "main_wall_cell": "l2(main_wall_height_m)"
+       },
+       "reason": {
+         "needs_user_input_prefix": "needs_user_input:",
+@@ -360,8 +378,19 @@
+         "converted_semi_suite": "no_secondary_suite_in_converted_semi (10.5.20.40(6))",
+         "units_max_not_stored": "units_max not stored",
+         "attic": "needs the existing box (carded)",
+-        "law_value_missing": "law_value_not_in_settings"
++        "law_value_missing": "law_value_not_in_settings",
++        "missing_input_prefix": "missing_input:",
++        "existing_depth_beyond_lot": "existing_depth_beyond_lot",
++        "no_back_room": "no_back_room",
++        "back_below_min_depth": "back_below_min_depth",
++        "fit_inputs_missing": "fit_inputs_missing",
++        "fitted_height_above_max": "fitted_height_above_max",
++        "fitted_main_wall_above_max": "fitted_main_wall_above_max"
+       },
++      "not_applicable_reasons": [
++        "no_back_room",
++        "back_below_min_depth"
++      ],
+       "text": {
+         "no_fsi_cap": "no FSI cap",
+         "extension_disclosed": "disclosed (window met; no number)",
+diff --git a/scripts/seeds/bylaw/layer3-catalogue.json b/scripts/seeds/bylaw/layer3-catalogue.json
+index 4aaea13d5063c9b08969892e26c960ec8095e75c..454a8cae11788d506c1158800d383bddc427535d 100644
+--- a/scripts/seeds/bylaw/layer3-catalogue.json
++++ b/scripts/seeds/bylaw/layer3-catalogue.json
+@@ -133,9 +133,9 @@
+       "ge": "≥"
+     }
+   },
+-  "refuse_reasons": ["no_cited_rafter_span", "pitched_form_not_offered", "no_permitted_gfa_base", "units_differ_from_phase2", "fitted_storeys_above_max", "fitted_height_above_max", "below_livable_minimum","exception_unit_cap", "no_room_for_suite_3m_minimum", "no_room_for_suite_livable_minimum", "fitted_main_wall_above_max", "fitted_attic_test_changes", "fitted_ridge_runs_other_way"],
++  "refuse_reasons": ["no_cited_rafter_span", "pitched_form_not_offered", "no_permitted_gfa_base", "units_differ_from_phase2", "fitted_storeys_above_max", "fitted_height_above_max", "below_livable_minimum","exception_unit_cap", "no_room_for_suite_3m_minimum", "no_room_for_suite_livable_minimum", "fitted_main_wall_above_max", "fitted_attic_test_changes", "fitted_ridge_runs_other_way", "existing_depth_beyond_lot", "no_back_room", "back_below_min_depth", "fit_inputs_missing"],
+   "drop_reasons": ["pitched_form_not_offered"],
+-  "flag_words": ["setback_storey_not_built", "attic_outside_gfa", "fitted_shape_chosen", "suite_arm_low", "suite_arm_tall", "suite_path_a", "suite_path_b", "suite_binds_region", "suite_binds_ancillary", "suite_binds_gfa_cap", "suite_binds_lot_coverage", "suite_binds_lt_main", "suite_lower_option", "main_coverage_path_a"],
++  "flag_words": ["setback_storey_not_built", "attic_outside_gfa", "fitted_shape_chosen", "suite_arm_low", "suite_arm_tall", "suite_path_a", "suite_path_b", "suite_binds_region", "suite_binds_ancillary", "suite_binds_gfa_cap", "suite_binds_lot_coverage", "suite_binds_lt_main", "suite_lower_option", "main_coverage_path_a", "existing_depth_from_footprint_assumed"],
+   "audit_counts": [
+     {"key":"fitted_storeys_above_max","row":"storeys_fit","reason":"fitted_storeys_above_max","kind":"asserted","rules":["C4","FD-1 (a)"],"why":"asserted bound: the fitted storeys never exceed storeys_max (they cannot by construction, G <= the flat stack); a row that would is refused and counted, never shown"},
+     {"key":"fitted_height_above_max","row":"height_fit_m","reason":"fitted_height_above_max","kind":"asserted","rules":["C15","M-425"],"why":"asserted bound: the height for N storeys never exceeds height_max_m (M-425 invariant); refused and counted, never clipped"},
+@@ -145,6 +145,8 @@
+     {"key":"addon_fitted_height_above_max","row":"addon_height_fit_m","reason":"fitted_height_above_max","kind":"asserted","rules":["C15","M-425","M-403"],"why":"asserted bound, the Option 5 copy of fitted_height_above_max: the height for N storeys at the split's choice never exceeds height_max_m (none on 66 of 66 golden cases); refused and counted, never clipped"},
+     {"key":"addon_fitted_main_wall_above_max","row":"addon_main_wall_height_fit_m","reason":"fitted_main_wall_above_max","kind":"asserted","rules":["C15","M-425","M-459","M-403"],"why":"asserted bound, the Option 5 copy of fitted_main_wall_above_max: never above l2(main_wall_height_m) (none on 66 of 66 golden cases); refused and counted, never clipped"},
+     {"key":"addon_fitted_storeys_above_three","row":"addon_storeys_fit","above":3,"kind":"warn","rules":["C6","W-4 (a) form","M-403"],"why":"WARN with count: Option 5 fitted houses above 3 storeys (the reality seat condition C6)"},
++    {"key":"reno_back_fitted_height_above_max","row":"reno_back_height_m","reason":"fitted_height_above_max","kind":"asserted","rules":["C15","M-425","MB-121"],"why":"asserted bound, the Option 7 Back copy of fitted_height_above_max: the Back height for its storeys never exceeds l2(height_m) on stored rows (only the stated fixture N6-40-height reaches it); refused and counted, never clipped (task-191)"},
++    {"key":"reno_back_fitted_main_wall_above_max","row":"reno_back_main_wall_m","reason":"fitted_main_wall_above_max","kind":"asserted","rules":["C15","M-425","M-459","MB-121"],"why":"asserted bound, the Option 7 Back copy of fitted_main_wall_above_max: never above l2(main_wall_height_m) on stored rows (only the stated fixture N6-40-height reaches it); refused and counted, never clipped (task-191)"},
+     {"key":"pitched_fitted_ridge_runs_other_way","row":"wall_storeys_fit_pitched","reason":"fitted_ridge_runs_other_way","kind":"expected","rules":["RR-0741","M-470","M-520"],"why":"expected, RR-0741 (a now, c later): on lots whose ridge runs the other way the pitched fitted figures read not available and are counted; 2 of 75 golden cases (A0553 as detached_houseplex and as house_with_secondary_suite); ends at the later second-roof-direction card (RR-0741 c)"},
+     {"key":"pitched_fitted_storeys_above_max","row":"wall_storeys_fit_pitched","reason":"fitted_storeys_above_max","kind":"asserted","rules":["C4","FD-1 (a)","RR-0708"],"why":"asserted bound: the pitched wall storeys never exceed min(wall_storeys, storeys_max) (G is at most the full pitched stack); refused and counted, never shown (0 of 75 golden cases)"},
+     {"key":"pitched_fitted_attic_test_changes","row":"floor_above_walls_fit_m2","reason":"fitted_attic_test_changes","kind":"asserted","rules":["C15","M-464","RR-0708"],"why":"asserted bound (RR-0708 ruling 2): an attic that counts at the full footprint still counts at the fitted footprint under the same 10.5.40.40(1) rows; a case where the scaled attic falls under the qualifying area is refused and counted, never shown (0 of 75 golden cases)"},
+@@ -190,6 +192,10 @@
+     {"id":"env_gfa_m2","unit":"m2","source":"detached_house row gfa_max_m2 (M-415 seam)","flags":[]},
+     {"id":"env_storeys","unit":"storeys","source":"detached_house row storeys_max (M-415 seam)","flags":[]},
+     {"id":"env_units_max","unit":"units","source":"detached_houseplex row units_max (M-415 seam; capped at 4 on a semi half, building-types.json half_units_cap)","flags":[]},
++    {"id":"env_buildable_depth_m","unit":"m","source":"detached_house row buildable_depth_m (M-415 seam) (task-191, MB-121; RR-1022 Q2; building-types.json renovation.fit_rows)","flags":[]},
++    {"id":"env_wall_width_m","unit":"m","source":"detached_house row front_rear_wall_width_m (M-415 seam); the existing house is taken as wide as this wall (existing_depth_from_footprint_assumed) (task-191, MB-121; RR-1022 Q2; building-types.json renovation.fit_rows)","flags":[]},
++    {"id":"env_front_setback_m","unit":"m","source":"detached_house row front_setback_used_m (M-415 seam); the existing front wall is taken at this setback (task-191, MB-121; RR-1022 Q2; building-types.json renovation.fit_rows)","flags":[]},
++    {"id":"env_wall_storeys","unit":"storeys","source":"detached_house row wall_storeys (M-415 seam) (task-191, MB-121; RR-1022 Q2; building-types.json renovation.fit_rows)","flags":[]},
+     {"id":"coa_factor_u","unit":"ratio","source":"catalogue per-type map (task-188): the CoA factor u of the type's form (M-65; Spec 78:1199); by_type holds {not_evaluated: coa_factor_unfitted:<form>} until task-276 (CO.6) fits u (LC-60, Spec 131:90); read by rows.js beside the M-344 precedent","flags":[],"by_type":{"detached_house":{"not_evaluated":"coa_factor_unfitted:single"},"detached_houseplex":{"not_evaluated":"coa_factor_unfitted:multiplex"},"house_with_secondary_suite":{"not_evaluated":"coa_factor_unfitted:single_suite"},"detached_house_garden_suite":{"not_evaluated":"coa_factor_unfitted:suite"},"detached_houseplex_garden_suite":{"not_evaluated":"coa_factor_unfitted:suite"},"house_with_secondary_suite_garden_suite":{"not_evaluated":"coa_factor_unfitted:suite"}}},
+     {"id":"coa_unfitted_m2","unit":"m2","source":"catalogue per-type map (task-188): the unfitted CoA floor area of the rear suite (Q-4, Spec 131:78; Spec 78:1203-1205); by_type as coa_factor_u; read only by the two suite size rows until task-276 (CO.6)","flags":[],"by_type":{"detached_house":{"not_evaluated":"coa_factor_unfitted:single"},"detached_houseplex":{"not_evaluated":"coa_factor_unfitted:multiplex"},"house_with_secondary_suite":{"not_evaluated":"coa_factor_unfitted:single_suite"},"detached_house_garden_suite":{"not_evaluated":"coa_factor_unfitted:suite"},"detached_houseplex_garden_suite":{"not_evaluated":"coa_factor_unfitted:suite"},"house_with_secondary_suite_garden_suite":{"not_evaluated":"coa_factor_unfitted:suite"}}}
+   ],
+@@ -227,7 +233,7 @@
+     {"id":"compute_maxbld_scenarios_suite_interior_gfa_share","unit":"ratio","citation":"item 7 (MB-27 increment 6, operator \".85\"), migration 330; operator value, confidence medium","rules":["M-451"]},
+     {"id":"compute_maxbld_scenarios_reno_basement_livable_share","unit":"ratio","citation":"UB-3, Q-UB-5 (MB-27 increment 6), migration 330; operator value, confidence medium","rules":["M-451"]}
+   ],
+-  "fitted_family": {"$comment":"MB-115 (task-494; RR-0708 item 4, RR-0716; Spec 78:1226 FD): the fitted family as data. Each copy equals its base row after its declared substitutions ONLY (whole tokens: row ids and lv(name)), with the base unit, form, envelope, clauses, input_flags and reading, rules = base rules plus rules_add, and its own formula switch; locked by src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts. read_at names where a copy is read: split.outputs.at_choice reads it ONCE at the split's chosen candidate (building-types.json split.outputs.at_choice). The copies are ALSO stored at the type's own full depth, as the addon_* rows are (the full-depth values; no page part may bind a copy or a total, lock R1). totals: the house-plus-suite rows read by split.outputs.at_choice through each path's total_row. pitched: card B (MB-116, task-495; RR-0708 rulings 1 to 3) declares the pitched members of the family on the three principal types; Option 5's pitched copy goes to its own later card (RR-0740 item 2).","base":{"design_option":{"roof_form":"flat_or_shallow_roof"},"building_type":["detached_house","detached_houseplex","house_with_secondary_suite"]},"rows":["storeys_fit","footprint_fit_m2","depth_fit_m","height_fit_m","rear_yard_fit_m","wall_storeys_fit","main_wall_height_fit_m"],"outside":["upper_storey_depth_fit_m","units_fit"],"copies":[{"id":"garden_suite_main","read_at":"split.outputs.at_choice","design_option":{"roof_form":"flat_or_shallow_roof"},"building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"ids":{"storeys_fit":"addon_storeys_fit","footprint_fit_m2":"addon_footprint_fit_m2","depth_fit_m":"addon_depth_fit_m","height_fit_m":"addon_height_fit_m","rear_yard_fit_m":"addon_rear_yard_fit_m","wall_storeys_fit":"addon_wall_storeys_fit","main_wall_height_fit_m":"addon_main_wall_height_fit_m"},"inputs":{"gfa_flat_m2":"addon_main_gfa_m2"},"rules_add":["M-403","M-415"]}],"totals":["addon_total_gfa_a_m2","addon_total_gfa_b_m2"],"pitched":{"$comment":"MB-116 (task-495; RR-0708 rulings 1 to 3; RR-0741 (a)): one pitched member per family row; copied members equal base after inputs and members; own members are closed forms under ruling 1 and carry the ridge guard (fitted_ridge_runs_other_way); locked by increment5-fitted-pitched P2 to P7 and the family test F4. The roof pairing for Options 3 and 4 is data in fitted_family.headline_pairing (task-130; RR-0746, RR-0799)","design_option":{"roof_form":"pitched"},"building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"inputs":{"gfa_flat_m2":"gfa_pitched_m2","setback_plate_m2":"attic_plate_m2","lv(s1_parapet_m)":"roof_allowance_pitched_m"},"members":{"storeys_fit":"storeys_fit_pitched","footprint_fit_m2":"footprint_fit_pitched_m2","depth_fit_m":"depth_fit_pitched_m","height_fit_m":"height_fit_pitched_m","rear_yard_fit_m":"rear_yard_fit_pitched_m","wall_storeys_fit":"wall_storeys_fit_pitched","main_wall_height_fit_m":"main_wall_height_fit_pitched_m"},"copied":["depth_fit_m","rear_yard_fit_m"],"own":{"storeys_fit":"the wall storeys plus the level above the main walls when it counts (RR-0708 ruling 2); the flat text counts setback storeys","footprint_fit_m2":"the pitched floor area over the wall storeys plus the upper plate share at the kept slope (RR-0708 ruling 1); a token copy counts the attic twice (221.511 against 153.252 on A0175)","height_fit_m":"the flat text with wall_storeys_fit_pitched for storeys_fit and the roof allowance for the parapet: the peak at the kept slope","wall_storeys_fit":"the fewest whole wall storeys for the pitched floor area with the upper plate; the flat text reads storeys_fit","main_wall_height_fit_m":"the main wall limit lowered by the storeys not built (RR-0708 ruling 1: the slope is kept and the peak lowered)"},"extra":["floor_above_walls_fit_m2"],"inputs_rows":["attic_plate_m2","roof_allowance_pitched_m"]},"headline_pairing": {"$comment": "RR-0746, RR-0799 ladder step 3 (task-132): which fitted set and which roof form go with the roof the gfa_max_m2 headline names on Options 3 and 4. Keyed by the bare best_of candidate id (evaluate-l3.mjs:188 writes headline:<id>). fitted names a fitted_family block (base = the flat set, pitched = the pitched set), or null with the refuse reason (RR-0741 (a)). Read by task-132 roofFlags and by the R5 check of increment5-fitted-family.logic.test.ts.", "row": "gfa_max_m2", "building_type": ["detached_houseplex", "house_with_secondary_suite"], "candidates": {"gfa_flat_m2": {"roof_form": "flat_or_shallow_roof", "fitted": "base"}, "gfa_pitched_a_m2": {"roof_form": "pitched", "fitted": "pitched"}, "gfa_pitched_b_m2": {"roof_form": "pitched", "fitted": null, "reason": "fitted_ridge_runs_other_way"}}}},
++  "fitted_family": {"$comment":"MB-115 (task-494; RR-0708 item 4, RR-0716; Spec 78:1226 FD): the fitted family as data. Each copy equals its base row after its declared substitutions ONLY (whole tokens: row ids and lv(name)), with the base unit, form, envelope, clauses, input_flags and reading, rules = base rules plus rules_add, and its own formula switch; locked by src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts. read_at names where a copy is read: split.outputs.at_choice reads it ONCE at the split's chosen candidate (building-types.json split.outputs.at_choice). The copies are ALSO stored at the type's own full depth, as the addon_* rows are (the full-depth values; no page part may bind a copy or a total, lock R1). totals: the house-plus-suite rows read by split.outputs.at_choice through each path's total_row. pitched: card B (MB-116, task-495; RR-0708 rulings 1 to 3) declares the pitched members of the family on the three principal types; Option 5's pitched copy goes to its own later card (RR-0740 item 2).","base":{"design_option":{"roof_form":"flat_or_shallow_roof"},"building_type":["detached_house","detached_houseplex","house_with_secondary_suite"]},"rows":["storeys_fit","footprint_fit_m2","depth_fit_m","height_fit_m","rear_yard_fit_m","wall_storeys_fit","main_wall_height_fit_m"],"outside":["upper_storey_depth_fit_m","units_fit","reno_back_depth_fit_m","reno_back_footprint_fit_m2","reno_up_fit_gfa_m2"],"copies":[{"id":"garden_suite_main","read_at":"split.outputs.at_choice","design_option":{"roof_form":"flat_or_shallow_roof"},"building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"ids":{"storeys_fit":"addon_storeys_fit","footprint_fit_m2":"addon_footprint_fit_m2","depth_fit_m":"addon_depth_fit_m","height_fit_m":"addon_height_fit_m","rear_yard_fit_m":"addon_rear_yard_fit_m","wall_storeys_fit":"addon_wall_storeys_fit","main_wall_height_fit_m":"addon_main_wall_height_fit_m"},"inputs":{"gfa_flat_m2":"addon_main_gfa_m2"},"rules_add":["M-403","M-415"]}],"totals":["addon_total_gfa_a_m2","addon_total_gfa_b_m2"],"pitched":{"$comment":"MB-116 (task-495; RR-0708 rulings 1 to 3; RR-0741 (a)): one pitched member per family row; copied members equal base after inputs and members; own members are closed forms under ruling 1 and carry the ridge guard (fitted_ridge_runs_other_way); locked by increment5-fitted-pitched P2 to P7 and the family test F4. The roof pairing for Options 3 and 4 is data in fitted_family.headline_pairing (task-130; RR-0746, RR-0799)","design_option":{"roof_form":"pitched"},"building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"inputs":{"gfa_flat_m2":"gfa_pitched_m2","setback_plate_m2":"attic_plate_m2","lv(s1_parapet_m)":"roof_allowance_pitched_m"},"members":{"storeys_fit":"storeys_fit_pitched","footprint_fit_m2":"footprint_fit_pitched_m2","depth_fit_m":"depth_fit_pitched_m","height_fit_m":"height_fit_pitched_m","rear_yard_fit_m":"rear_yard_fit_pitched_m","wall_storeys_fit":"wall_storeys_fit_pitched","main_wall_height_fit_m":"main_wall_height_fit_pitched_m"},"copied":["depth_fit_m","rear_yard_fit_m"],"own":{"storeys_fit":"the wall storeys plus the level above the main walls when it counts (RR-0708 ruling 2); the flat text counts setback storeys","footprint_fit_m2":"the pitched floor area over the wall storeys plus the upper plate share at the kept slope (RR-0708 ruling 1); a token copy counts the attic twice (221.511 against 153.252 on A0175)","height_fit_m":"the flat text with wall_storeys_fit_pitched for storeys_fit and the roof allowance for the parapet: the peak at the kept slope","wall_storeys_fit":"the fewest whole wall storeys for the pitched floor area with the upper plate; the flat text reads storeys_fit","main_wall_height_fit_m":"the main wall limit lowered by the storeys not built (RR-0708 ruling 1: the slope is kept and the peak lowered)"},"extra":["floor_above_walls_fit_m2"],"inputs_rows":["attic_plate_m2","roof_allowance_pitched_m"]},"headline_pairing": {"$comment": "RR-0746, RR-0799 ladder step 3 (task-132): which fitted set and which roof form go with the roof the gfa_max_m2 headline names on Options 3 and 4. Keyed by the bare best_of candidate id (evaluate-l3.mjs:188 writes headline:<id>). fitted names a fitted_family block (base = the flat set, pitched = the pitched set), or null with the refuse reason (RR-0741 (a)). Read by task-132 roofFlags and by the R5 check of increment5-fitted-family.logic.test.ts.", "row": "gfa_max_m2", "building_type": ["detached_houseplex", "house_with_secondary_suite"], "candidates": {"gfa_flat_m2": {"roof_form": "flat_or_shallow_roof", "fitted": "base"}, "gfa_pitched_a_m2": {"roof_form": "pitched", "fitted": "pitched"}, "gfa_pitched_b_m2": {"roof_form": "pitched", "fitted": null, "reason": "fitted_ridge_runs_other_way"}}}},
+   "rows": [
+     {"id":"permitted","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"1","form":"status","unit":null,"reads":"permission word of the class from the stored lot row, and the lot gate","status_map":{"0":"permitted","1":"not_permitted:{clause}","2":"not_evaluated:{reason}","gate":"not_permitted:lot_gate:{gate}"},"clauses":["10.20.20.40(1)"],"rules":["M-64","M-394","M-417"],"example_ids":["PERM-1","PERM-2","PERM-3","PERM-4"],"switch":"formula:permitted"},
+     {"id":"front_setback_used_m","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"1","form":"expr","unit":"m","envelope":false,"expression":"if(user_n ≥ 1 units; user_mean_m; if(nbr_q_n ≥ 1 units and nbr_q_n ≤ 2 units and nbr_q_n = nbr_all_n and nbr_q_bad_n = 0 units; nbr_q_est_mean_m + lv(fya_porch_allowance_m); if(nbr_q_n ≥ 1 units and nbr_q_n ≤ 2 units and nbr_q_n = nbr_all_n; if(ring_n ≥ lv(fya_placeholder_ring_min_n); if(own_n ≥ 1 units; (own_front_m + ring_est_mean_m) ÷ 2 ratio + lv(fya_porch_allowance_m); ring_est_mean_m + lv(fya_porch_allowance_m)); if(street_n ≥ lv(fya_placeholder_street_min_n); if(own_n ≥ 1 units; (own_front_m + street_median_m) ÷ 2 ratio + lv(fya_porch_allowance_m); street_median_m + lv(fya_porch_allowance_m)); if(own_n ≥ 1 units; own_front_m + lv(fya_porch_allowance_m); if(zone_n ≥ lv(fya_placeholder_zone_min_n); zone_median_m + lv(fya_porch_allowance_m); l2(front_setback_fallback_m))))); l2(front_setback_fallback_m))))","input_flags":{"l2(front_setback_fallback_m)":["front_yard_needs_survey"]},"clauses":["10.5.40.70(1)","x.40.70(1)"],"rules":["M-245","M-256","M-387","M-412","FS-SB1","FS-SB2","M-414","L31-03","FS-SB2a"],"example_ids":["FY-1","FY-2","FY-3","FY-4","FY-5","FY-6","FY-7","FY-8","FY-9","FY-10","FY-11","FY-12","FY-13","FY-14","FY-15"],"switch":"formula:front_setback_used_m"},
+@@ -339,7 +345,7 @@
+     {"id":"reno_existing_gfa_m2","building_type":["renovation_addition","renovation_expand","renovation_interior","renovation_basement_new","renovation_basement_finish","renovation_basement_underpinned"],"increment":"6","form":"expr","unit":"m2","envelope":false,"expression":"ex_footprint_m2 × (ex_storeys ÷ 1 storeys)","clauses":["800.50(80)"],"rules":["M-206","M-211(2)","LC-16","item 1","L3-2"],"example_ids":["E1","E2","E3","L-A0175"],"switch":"formula:reno_existing_gfa_m2"},
+     {"id":"reno_back_footprint_m2","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m2","envelope":false,"expression":"max(0 m2; env_footprint_m2 − ex_footprint_m2)","clauses":["10.5.40.30(1)"],"rules":["M-206","M-211(2)","LC-16","item 1","L3-2"],"example_ids":["E1","E2","E3","L-A0175"],"switch":"formula:reno_back_footprint_m2"},
+     {"id":"reno_back_storeys","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"storeys","envelope":false,"expression":"max(min(env_storeys; ceil(ex_storeys ÷ 1 storeys)); ((1 units − ex_zone_r) ÷ 1 units) × env_storeys)","clauses":["10.10.40.10(1)"],"rules":["M-206","M-211(2)","LC-16","item 1","L3-2"],"example_ids":["E1","E2","E3","L-A0175"],"switch":"formula:reno_back_storeys"},
+-    {"id":"reno_back_gfa_m2","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m2","envelope":false,"expression":"reno_back_footprint_m2 × (reno_back_storeys ÷ 1 storeys)","clauses":["10.5.40.30(1)"],"rules":["M-206","M-211(2)","LC-16","item 1","L3-2"],"example_ids":["E1","E2","E3","L-A0175"],"switch":"formula:reno_back_gfa_m2"},
++    {"id":"reno_back_gfa_m2","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m2","envelope":false,"expression":"reno_back_footprint_m2 × (reno_back_storeys ÷ 1 storeys)","clauses":["10.5.40.30(1)"],"rules":["M-206","M-211(2)","LC-16","item 1","L3-2"],"example_ids":["E1","E2","E3","L-A0175"],"switch":"formula:reno_back_gfa_m2","revisions":[{"increment":"6b","switch":"formula:reno_back_gfa_m2:increment_6b","expression":"if(min(reno_back_footprint_m2 × (reno_back_storeys ÷ 1 storeys); reno_fsi_room_m2; reno_envelope_room_m2) = 0 m2; 0 m2; if(env_wall_width_m > 0 m and reno_back_storeys > 0 storeys; if(min(reno_back_footprint_m2 × (reno_back_storeys ÷ 1 storeys); reno_fsi_room_m2; reno_envelope_room_m2) ÷ (reno_back_storeys ÷ 1 storeys) ÷ env_wall_width_m < lv(compute_maxbld_scenarios_plate_min_dimension_m); 0 m2; min(reno_back_footprint_m2 × (reno_back_storeys ÷ 1 storeys); reno_fsi_room_m2; reno_envelope_room_m2)); refuse(fit_inputs_missing)))","clauses":["10.5.40.30(1)","10.5.40.10(1)"],"rules":["M-206","M-211(2)","M-476","M-385","RR-1022 Q4","RR-1025"],"example_ids":["N6-13","N6-20","L-A0175","N6-25-pool","N6-41-zero-width"]}]},
+     {"id":"reno_up_plate_m2","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m2","envelope":false,"expression":"max(min(ex_footprint_m2; env_footprint_m2); (reno_relief ÷ 1 units) × ex_footprint_m2)","clauses":["10.5.40.71(3)","10.5.40.71(1)"],"rules":["M-206","M-211(2)","LC-16","item 1","L3-2"],"example_ids":["E1","E2","E3","L-A0175"],"switch":"formula:reno_up_plate_m2"},
+     {"id":"reno_up_gfa_m2","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m2","envelope":false,"expression":"reno_up_plate_m2 × (max(0 storeys; env_storeys − ex_storeys) ÷ 1 storeys)","clauses":["10.5.40.71(3)"],"rules":["M-206","M-211(2)","LC-16","item 1","L3-2"],"example_ids":["E1","E2","E3","L-A0175"],"switch":"formula:reno_up_gfa_m2"},
+     {"id":"reno_fsi_room_m2","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m2","envelope":false,"expression":"max(0 m2; l2(fsi) × lot_area_m2 − reno_existing_gfa_m2)","clauses":["10.5.40.10(1)"],"rules":["M-206","M-211(2)","LC-16","item 1","L3-2"],"example_ids":["E1","E2","E3","L-A0175"],"switch":"formula:reno_fsi_room_m2"},
+@@ -390,6 +396,15 @@
+     {"id":"coa_status","building_type":["detached_house","detached_houseplex","house_with_secondary_suite"],"increment":"6","form":"expr","envelope":false,"switch":"formula:coa_status","unit":"ratio","expression":"coa_factor_u","clauses":["10.20.40.40(1)"],"rules":["M-65","LC-60","INV-23"],"example_ids":["COA-K1-STATUS","COA-K2"]},
+     {"id":"suite_coa_gfa_sqm","building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"increment":"6","form":"expr","envelope":false,"switch":"formula:suite_coa_gfa_sqm","unit":"m2","expression":"coa_unfitted_m2","clauses":["10.20.40.40(1)"],"rules":["M-65","LC-60","INV-23"],"example_ids":["COA-K1-SUITE","COA-K2-GARDEN"]},
+     {"id":"suite_coa_increment_sqm","building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"increment":"6","form":"expr","envelope":false,"switch":"formula:suite_coa_increment_sqm","unit":"m2","expression":"coa_unfitted_m2","clauses":["10.20.40.40(1)"],"rules":["M-65","LC-60","INV-23"],"example_ids":["COA-K1-SUITE","COA-K2-GARDEN"]},
+-    {"id":"suite_coa_status","building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"increment":"6","form":"expr","envelope":false,"switch":"formula:suite_coa_status","unit":"ratio","expression":"coa_factor_u","clauses":["10.20.40.40(1)"],"rules":["M-65","LC-60","INV-23"],"example_ids":["COA-K1-SUITE","COA-K2-GARDEN"]}
++    {"id":"suite_coa_status","building_type":["detached_house_garden_suite","detached_houseplex_garden_suite","house_with_secondary_suite_garden_suite"],"increment":"6","form":"expr","envelope":false,"switch":"formula:suite_coa_status","unit":"ratio","expression":"coa_factor_u","clauses":["10.20.40.40(1)"],"rules":["M-65","LC-60","INV-23"],"example_ids":["COA-K1-SUITE","COA-K2-GARDEN"]},
++    {"id":"reno_ex_depth_m","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m","envelope":false,"expression":"if(env_wall_width_m > 0 m; flag(existing_depth_from_footprint_assumed; if(ex_footprint_m2 ÷ env_wall_width_m > lot_depth_m − env_front_setback_m; refuse(existing_depth_beyond_lot); ex_footprint_m2 ÷ env_wall_width_m)); refuse(fit_inputs_missing))","clauses":["10.5.40.30(1)","800.50(820)"],"rules":["M-206","M-211(2)","M-169","M-385","M-386","RR-1001 item 4","RR-1022","L3-2"],"example_ids":["L-A0175","E2","N6-22","N6-41-zero-width"],"switch":"formula:reno_ex_depth_m"},
++    {"id":"reno_back_distance_max_m","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m","envelope":false,"expression":"max(0 m; env_buildable_depth_m − if(env_wall_width_m > 0 m; flag(existing_depth_from_footprint_assumed; ex_footprint_m2 ÷ env_wall_width_m); refuse(fit_inputs_missing)))","clauses":["10.5.40.30(1)","800.50(820)"],"rules":["M-206","M-211(2)","M-169","M-385","M-386","RR-1001 item 4","RR-1022","L3-2"],"example_ids":["L-A0175","N6-22","N6-25-pool","N6-41-zero-width"],"switch":"formula:reno_back_distance_max_m"},
++    {"id":"reno_back_depth_fit_m","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m","envelope":false,"expression":"if(env_wall_width_m > 0 m and reno_back_storeys > 0 storeys; flag(existing_depth_from_footprint_assumed; reno_back_gfa_m2 ÷ (reno_back_storeys ÷ 1 storeys) ÷ env_wall_width_m); refuse(fit_inputs_missing))","clauses":["10.5.40.30(1)","800.50(820)"],"rules":["M-206","M-211(2)","M-169","M-385","M-386","RR-1001 item 4","RR-1022","L3-2"],"example_ids":["N6-13","H-A0097-1","L-A0175","N6-41-zero-width"],"switch":"formula:reno_back_depth_fit_m"},
++    {"id":"reno_back_width_m","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m","envelope":false,"expression":"env_wall_width_m","clauses":["10.5.40.30(1)","800.50(820)"],"rules":["M-206","M-211(2)","M-169","M-385","M-386","RR-1001 item 4","RR-1022","L3-2"],"example_ids":["N6-13","N6-04-pool","N6-41-zero-width"],"switch":"formula:reno_back_width_m"},
++    {"id":"reno_back_footprint_fit_m2","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m2","envelope":false,"expression":"if(env_wall_width_m > 0 m; flag(existing_depth_from_footprint_assumed; reno_back_depth_fit_m × env_wall_width_m); refuse(fit_inputs_missing))","clauses":["10.5.40.30(1)","800.50(820)"],"rules":["M-206","M-211(2)","M-169","M-385","M-386","RR-1001 item 4","RR-1022","L3-2"],"example_ids":["N6-13","H-A0097-1","L-A0175"],"switch":"formula:reno_back_footprint_fit_m2"},
++    {"id":"reno_back_rear_yard_m","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m","envelope":false,"expression":"if(lot_depth_m − env_front_setback_m − if(env_wall_width_m > 0 m; ex_footprint_m2 ÷ env_wall_width_m; refuse(fit_inputs_missing)) − reno_back_depth_fit_m < 0 m; flag(existing_depth_from_footprint_assumed; refuse(existing_depth_beyond_lot)); flag(existing_depth_from_footprint_assumed; lot_depth_m − env_front_setback_m − if(env_wall_width_m > 0 m; ex_footprint_m2 ÷ env_wall_width_m; refuse(fit_inputs_missing)) − reno_back_depth_fit_m))","clauses":["800.50(440)","800.50(820)","10.20.40.70(1)","10.20.40.70(2)"],"rules":["M-206","M-211(2)","M-169","M-385","M-386","RR-1001 item 4","RR-1022","L3-2"],"example_ids":["N6-13","N6-19","N6-22","N6-04-pool"],"switch":"formula:reno_back_rear_yard_m"},
++    {"id":"reno_back_height_m","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m","envelope":false,"expression":"if(reno_back_gfa_m2 = 0 m2; if(min(reno_back_footprint_m2 × (reno_back_storeys ÷ 1 storeys); reno_fsi_room_m2; reno_envelope_room_m2) > 0 m2; refuse(back_below_min_depth); refuse(no_back_room)); if(regulated(height_m) and lv(s2_first_floor_above_grade_m) + reno_back_storeys × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m) + lv(s1_parapet_m) > l2(height_m); refuse(fitted_height_above_max); lv(s2_first_floor_above_grade_m) + reno_back_storeys × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m) + lv(s1_parapet_m)))","clauses":["800.50(820)","10.20.40.10(1)","10.20.40.10(5)"],"rules":["M-206","M-211(2)","M-169","M-385","M-386","RR-1001 item 4","RR-1022","L3-2"],"example_ids":["N6-13","N6-20","L-A0175","N6-40-height"],"input_flags":{"lv(s1_ceiling_min_m)":["storeys_from_minimum_ceiling"],"lv(s1_floor_assembly_m)":["storeys_from_minimum_ceiling"],"lv(s1_parapet_m)":["storeys_from_minimum_ceiling"]},"switch":"formula:reno_back_height_m"},
++    {"id":"reno_back_main_wall_m","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m","envelope":false,"expression":"if(reno_back_gfa_m2 = 0 m2; if(min(reno_back_footprint_m2 × (reno_back_storeys ÷ 1 storeys); reno_fsi_room_m2; reno_envelope_room_m2) > 0 m2; refuse(back_below_min_depth); refuse(no_back_room)); if(regulated(main_wall_height_m) and lv(s2_first_floor_above_grade_m) + min(reno_back_storeys; env_wall_storeys) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m) > l2(main_wall_height_m); refuse(fitted_main_wall_above_max); lv(s2_first_floor_above_grade_m) + min(reno_back_storeys; env_wall_storeys) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m)))","clauses":["800.50(455)","10.20.40.10(2)","10.20.40.10(5)"],"rules":["M-206","M-211(2)","M-169","M-385","M-386","RR-1001 item 4","RR-1022","L3-2"],"example_ids":["N6-13","N6-20","L-A0175","N6-40-height","E5"],"input_flags":{"lv(s1_ceiling_min_m)":["storeys_from_minimum_ceiling"],"lv(s1_floor_assembly_m)":["storeys_from_minimum_ceiling"]},"switch":"formula:reno_back_main_wall_m"},
++    {"id":"reno_up_fit_gfa_m2","building_type":["renovation_addition"],"increment":"6","form":"expr","unit":"m2","envelope":false,"expression":"max(0 m2; reno_addition_gfa_m2 − reno_back_gfa_m2)","clauses":["10.5.40.71(3)"],"rules":["M-206","M-211(2)","M-169","M-385","M-386","RR-1001 item 4","RR-1022","L3-2"],"example_ids":["N6-13","L-A0289","N6-31","N6-41-zero-width"],"switch":"formula:reno_up_fit_gfa_m2"}
+   ]
+ }
+diff --git a/scripts/seeds/bylaw/switchboard.json b/scripts/seeds/bylaw/switchboard.json
+index 4fe80bf286d20a2c094cecd6dbc9827f13aaafc8..d01b6291d92ece54a8dc92fba8cfea2dc8861ee6 100644
+--- a/scripts/seeds/bylaw/switchboard.json
++++ b/scripts/seeds/bylaw/switchboard.json
+@@ -158,7 +158,7 @@
+     {"id":"formula:reno_existing_gfa_m2","kind":"formula","state":"on","ruling":"M-206; M-211(2); item 1","reason":"increment 6 row reno_existing_gfa_m2"},
+     {"id":"formula:reno_back_footprint_m2","kind":"formula","state":"on","ruling":"M-206; M-211(2); item 1","reason":"increment 6 row reno_back_footprint_m2"},
+     {"id":"formula:reno_back_storeys","kind":"formula","state":"on","ruling":"M-206; M-211(2); item 1","reason":"increment 6 row reno_back_storeys"},
+-    {"id":"formula:reno_back_gfa_m2","kind":"formula","state":"on","ruling":"M-206; M-211(2); item 1","reason":"increment 6 row reno_back_gfa_m2"},
++    {"id":"formula:reno_back_gfa_m2","kind":"formula","state":"on","ruling":"M-206; M-211(2) as amended by RR-1022 Q4; item 1","reason":"increment 6 row reno_back_gfa_m2"},
+     {"id":"formula:reno_up_plate_m2","kind":"formula","state":"on","ruling":"M-206; M-211(2); item 1","reason":"increment 6 row reno_up_plate_m2"},
+     {"id":"formula:reno_up_gfa_m2","kind":"formula","state":"on","ruling":"M-206; M-211(2); item 1","reason":"increment 6 row reno_up_gfa_m2"},
+     {"id":"formula:reno_fsi_room_m2","kind":"formula","state":"on","ruling":"M-206; M-211(2); item 1","reason":"increment 6 row reno_fsi_room_m2"},
+@@ -209,6 +209,16 @@
+     {"id":"formula:coa_status","kind":"formula","state":"on","ruling":"M-378; M-65; LC-60; RR-0696; RR-0697","reason":"increment 6 row coa_status, the CoA answer of the option on the three principal types; not_evaluated:coa_factor_unfitted:<form> until task-276 fits u (task-188)"},
+     {"id":"formula:suite_coa_gfa_sqm","kind":"formula","state":"on","ruling":"M-378; M-65; LC-60; RR-0696; RR-0697","reason":"increment 6 row suite_coa_gfa_sqm, the rear suite CoA floor area (Q-4), the fact only until CO.6 on the three garden-suite types; not_evaluated:coa_factor_unfitted:<form> until task-276 fits u (task-188)"},
+     {"id":"formula:suite_coa_increment_sqm","kind":"formula","state":"on","ruling":"M-378; M-65; LC-60; RR-0696; RR-0697","reason":"increment 6 row suite_coa_increment_sqm, the rear suite CoA floor area over the suite as-of-right, the fact only until CO.6 on the three garden-suite types; not_evaluated:coa_factor_unfitted:<form> until task-276 fits u (task-188)"},
+-    {"id":"formula:suite_coa_status","kind":"formula","state":"on","ruling":"M-378; M-65; LC-60; RR-0696; RR-0697","reason":"increment 6 row suite_coa_status, the rear suite CoA answer (Q-4) on the three garden-suite types; not_evaluated:coa_factor_unfitted:<form> until task-276 fits u (task-188)"}
++    {"id":"formula:suite_coa_status","kind":"formula","state":"on","ruling":"M-378; M-65; LC-60; RR-0696; RR-0697","reason":"increment 6 row suite_coa_status, the rear suite CoA answer (Q-4) on the three garden-suite types; not_evaluated:coa_factor_unfitted:<form> until task-276 fits u (task-188)"},
++    {"id":"formula:reno_ex_depth_m","kind":"formula","state":"on","ruling":"M-206; M-211(2); M-169; M-385; RR-1001 item 4; RR-1022","reason":"increment 6 row reno_ex_depth_m, row a, the existing house depth (the entered footprint over the detached wall width, RR-1022 Q2) (MB-121, task-191)"},
++    {"id":"formula:reno_back_distance_max_m","kind":"formula","state":"on","ruling":"M-206; M-211(2); M-169; M-385; RR-1001 item 4; RR-1022","reason":"increment 6 row reno_back_distance_max_m, row b, the maximum distance back (MB-121, task-191)"},
++    {"id":"formula:reno_back_depth_fit_m","kind":"formula","state":"on","ruling":"M-206; M-211(2); M-169; M-385; RR-1001 item 4; RR-1022","reason":"increment 6 row reno_back_depth_fit_m, row d, the fitted Back depth (MB-121, task-191)"},
++    {"id":"formula:reno_back_width_m","kind":"formula","state":"on","ruling":"M-206; M-211(2); M-169; M-385; RR-1001 item 4; RR-1022","reason":"increment 6 row reno_back_width_m, row e, the fitted Back width (MB-121, task-191)"},
++    {"id":"formula:reno_back_footprint_fit_m2","kind":"formula","state":"on","ruling":"M-206; M-211(2); M-169; M-385; RR-1001 item 4; RR-1022","reason":"increment 6 row reno_back_footprint_fit_m2, row f, the fitted Back footprint (MB-121, task-191)"},
++    {"id":"formula:reno_back_rear_yard_m","kind":"formula","state":"on","ruling":"M-206; M-211(2); M-169; M-385; RR-1001 item 4; RR-1022","reason":"increment 6 row reno_back_rear_yard_m, row g, the rear yard behind the fitted Back (MB-121, task-191)"},
++    {"id":"formula:reno_back_height_m","kind":"formula","state":"on","ruling":"M-206; M-211(2); M-169; M-385; RR-1001 item 4; RR-1022","reason":"increment 6 row reno_back_height_m, row h, the fitted Back height (MB-121, task-191)"},
++    {"id":"formula:reno_back_main_wall_m","kind":"formula","state":"on","ruling":"M-206; M-211(2); M-169; M-385; RR-1001 item 4; RR-1022","reason":"increment 6 row reno_back_main_wall_m, row i, the fitted Back main wall height (MB-121, task-191)"},
++    {"id":"formula:reno_up_fit_gfa_m2","kind":"formula","state":"on","ruling":"M-206; M-211(2); M-169; M-385; RR-1001 item 4; RR-1022","reason":"increment 6 row reno_up_fit_gfa_m2, row j, the up part after Back (RR-1022 Q3) (MB-121, task-191)"},
++    {"id":"formula:reno_back_gfa_m2:increment_6b","kind":"formula","state":"on","ruling":"M-476; M-211(2) as amended by RR-1022 Q4; RR-1025","reason":"increment 6b formula of row reno_back_gfa_m2: 6b is the ordering slot after 6; carries the cap (RR-1022 Q4) and the 3 m floor (RR-1025): Back is min(raw Back, FSI room, envelope room), and 0 where its fitted depth is under the plate minimum; off reverts to the increment 6 formula (M-476) (MB-121, task-191)"}
+   ]
+ }
+diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
+index b6f251e76e7dd1293541b543b6ba3af56a387ba6..d5724b74954fda014b9eea9c07042dca845898a6 100644
+--- a/scripts/surfaces/_schema/report-page.json
++++ b/scripts/surfaces/_schema/report-page.json
+@@ -399,7 +399,7 @@
+     {
+       "brief": "R+24",
+       "section": "o7",
+-      "task": "task-138, task-191",
++      "task": "task-138",
+       "why": "Add house details: the bubble and button for the owner input of the existing house (increment 6c)"
+     },
+     {
+diff --git a/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json b/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
+index 744295ad8e837bbc3bee1a061b0f1340b4d2b09f..000b23d24e39583f3d4a5ecdc970bb828e3e1300 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
++++ b/scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
+@@ -1585,6 +1585,96 @@
+       "status": "planned",
+       "source": "catalogue:suite_coa_status",
+       "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].reno_ex_depth_m",
++      "name": "reno_ex_depth_m",
++      "label": "reno_ex_depth_m",
++      "type": "number",
++      "unit": "m",
++      "status": "planned",
++      "source": "catalogue:reno_ex_depth_m",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].reno_back_distance_max_m",
++      "name": "reno_back_distance_max_m",
++      "label": "reno_back_distance_max_m",
++      "type": "number",
++      "unit": "m",
++      "status": "planned",
++      "source": "catalogue:reno_back_distance_max_m",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].reno_back_depth_fit_m",
++      "name": "reno_back_depth_fit_m",
++      "label": "reno_back_depth_fit_m",
++      "type": "number",
++      "unit": "m",
++      "status": "planned",
++      "source": "catalogue:reno_back_depth_fit_m",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].reno_back_width_m",
++      "name": "reno_back_width_m",
++      "label": "reno_back_width_m",
++      "type": "number",
++      "unit": "m",
++      "status": "planned",
++      "source": "catalogue:reno_back_width_m",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].reno_back_footprint_fit_m2",
++      "name": "reno_back_footprint_fit_m2",
++      "label": "reno_back_footprint_fit_m2",
++      "type": "number",
++      "unit": "m²",
++      "status": "planned",
++      "source": "catalogue:reno_back_footprint_fit_m2",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].reno_back_rear_yard_m",
++      "name": "reno_back_rear_yard_m",
++      "label": "reno_back_rear_yard_m",
++      "type": "number",
++      "unit": "m",
++      "status": "planned",
++      "source": "catalogue:reno_back_rear_yard_m",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].reno_back_height_m",
++      "name": "reno_back_height_m",
++      "label": "reno_back_height_m",
++      "type": "number",
++      "unit": "m",
++      "status": "planned",
++      "source": "catalogue:reno_back_height_m",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].reno_back_main_wall_m",
++      "name": "reno_back_main_wall_m",
++      "label": "reno_back_main_wall_m",
++      "type": "number",
++      "unit": "m",
++      "status": "planned",
++      "source": "catalogue:reno_back_main_wall_m",
++      "render": "rendered"
++    },
++    {
++      "path": "scenarios.cards[].reno_up_fit_gfa_m2",
++      "name": "reno_up_fit_gfa_m2",
++      "label": "reno_up_fit_gfa_m2",
++      "type": "number",
++      "unit": "m²",
++      "status": "planned",
++      "source": "catalogue:reno_up_fit_gfa_m2",
++      "render": "rendered"
+     }
+   ]
+ }
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index 81d2c8f73aa44886435a5c7a89eddd12253c71d7..812aca60537afe729e905e08f83358ef72af6680 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "072062c8364ddb69"
++    "inputs_sha256_16": "2725807277e2a4cf"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+@@ -1902,6 +1902,96 @@
+           "source": "catalogue:suite_coa_status",
+           "render": "rendered"
+         },
++        {
++          "path": "scenarios.cards[].reno_ex_depth_m",
++          "name": "reno_ex_depth_m",
++          "label": "reno_ex_depth_m",
++          "type": "number",
++          "unit": "m",
++          "status": "planned",
++          "source": "catalogue:reno_ex_depth_m",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].reno_back_distance_max_m",
++          "name": "reno_back_distance_max_m",
++          "label": "reno_back_distance_max_m",
++          "type": "number",
++          "unit": "m",
++          "status": "planned",
++          "source": "catalogue:reno_back_distance_max_m",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].reno_back_depth_fit_m",
++          "name": "reno_back_depth_fit_m",
++          "label": "reno_back_depth_fit_m",
++          "type": "number",
++          "unit": "m",
++          "status": "planned",
++          "source": "catalogue:reno_back_depth_fit_m",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].reno_back_width_m",
++          "name": "reno_back_width_m",
++          "label": "reno_back_width_m",
++          "type": "number",
++          "unit": "m",
++          "status": "planned",
++          "source": "catalogue:reno_back_width_m",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].reno_back_footprint_fit_m2",
++          "name": "reno_back_footprint_fit_m2",
++          "label": "reno_back_footprint_fit_m2",
++          "type": "number",
++          "unit": "m²",
++          "status": "planned",
++          "source": "catalogue:reno_back_footprint_fit_m2",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].reno_back_rear_yard_m",
++          "name": "reno_back_rear_yard_m",
++          "label": "reno_back_rear_yard_m",
++          "type": "number",
++          "unit": "m",
++          "status": "planned",
++          "source": "catalogue:reno_back_rear_yard_m",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].reno_back_height_m",
++          "name": "reno_back_height_m",
++          "label": "reno_back_height_m",
++          "type": "number",
++          "unit": "m",
++          "status": "planned",
++          "source": "catalogue:reno_back_height_m",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].reno_back_main_wall_m",
++          "name": "reno_back_main_wall_m",
++          "label": "reno_back_main_wall_m",
++          "type": "number",
++          "unit": "m",
++          "status": "planned",
++          "source": "catalogue:reno_back_main_wall_m",
++          "render": "rendered"
++        },
++        {
++          "path": "scenarios.cards[].reno_up_fit_gfa_m2",
++          "name": "reno_up_fit_gfa_m2",
++          "label": "reno_up_fit_gfa_m2",
++          "type": "number",
++          "unit": "m²",
++          "status": "planned",
++          "source": "catalogue:reno_up_fit_gfa_m2",
++          "render": "rendered"
++        },
+         {
+           "path": "scenarios.cards[].status_text",
+           "name": "status_text",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index ba2e2ddb15f60a79195d8d558b9142d1ab24737e..9bc612a807017c4cfedc7dffb291acea0044b757 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -7548,8 +7548,8 @@
+       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
+       "scripts/surfaces/_schema/report-presentation.json": "6d7d35b183b10fb7",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "57a43c8cd8f5719c",
+-      "scripts/surfaces/_schema/report-page.json": "aa8f1fa5b6e28dd7",
++      "scripts/surfaces/_schema/report-v2.decl.json": "4189fd0a6a2393ba",
++      "scripts/surfaces/_schema/report-page.json": "62ed469e63586b98",
+       "scripts/surfaces/_schema/report-page.schema.json": "c26b307892789d77"
+     }
+   }
+diff --git a/src/features/admin-controls/generated/logic-variable-effect.json b/src/features/admin-controls/generated/logic-variable-effect.json
+index a58b3ccac761f1d78812830b40a5e7f0cef911bb..72bb92700d8ad0e6ad88f65a2ad9a86dc5556dda 100644
+--- a/src/features/admin-controls/generated/logic-variable-effect.json
++++ b/src/features/admin-controls/generated/logic-variable-effect.json
+@@ -1503,13 +1503,6 @@
+       "legacy_name": null,
+       "reason": "compute_maxbld_scenarios still runs its legacy script, which uses a built-in value; this value is used from the step's cutover (stage compute_ported)."
+     },
+-    "compute_maxbld_scenarios_plate_min_dimension_m": {
+-      "badge": "takes_effect_at_cutover",
+-      "label": "Takes effect at cutover",
+-      "step": "compute_maxbld_scenarios",
+-      "legacy_name": null,
+-      "reason": "compute_maxbld_scenarios still runs its legacy script, which uses a built-in value; this value is used from the step's cutover (stage compute_ported)."
+-    },
+     "compute_maxbld_scenarios_rafter_span_1_m": {
+       "badge": "takes_effect_at_cutover",
+       "label": "Takes effect at cutover",
+
