@@ -6,13 +6,17 @@
 // bucket, path template, MIME map, kinds, limit key names and the request schemas). The POST validator is
 // built from `request_schema` with z.fromJSONSchema, then `kinds[kind].requires` is applied, then the
 // route calls `decodeDataUrl` (strict data URL + magic bytes: what a JSON Schema `format` would claim).
+// task-485 (MF-130; RR-0874 three kinds of picture, RR-0991 the picture place): the kind blueprint, and the roles whose rule keys the server
+// builds the rule from (src/lib/media/rule.ts). The validator refuses, naming the field: a rule field on a kind or role that has none, a
+// partial set of a role's required rule keys, a scenario_key on a blueprint and a concept_asset_id on anything but a blueprint.
 
 import { z } from 'zod';
 import type { Queryable } from '@/lib/entitlements';
 import contractJson from '../../../scripts/surfaces/_schema/media-contract.json';
 import seedJson from '../../../scripts/seeds/logic_variables.json';
 
-export type MediaKind = 'report_image' | 'ad_creative';
+export type MediaKind = 'report_image' | 'ad_creative' | 'blueprint';
+export type MediaRole = 'main' | 'concept';
 export type MediaMime = 'image/png' | 'image/jpeg' | 'image/webp';
 
 type JsonSchemaNode = Record<string, unknown>;
@@ -22,6 +26,7 @@ export interface MediaContract {
   path_template: string;
   ext_by_mime: Record<string, string>;
   kinds: Record<string, { requires: string[]; alt_required: boolean }>;
+  roles: Record<MediaRole, { rule_keys: string[]; optional_keys?: string[] }>;
   limits: Record<keyof MediaLimits, string>;
   request_schema: JsonSchemaNode;
   delete_schema: JsonSchemaNode;
@@ -53,10 +58,41 @@ export function schemaKeywordViolations(node: JsonSchemaNode, at = '#'): string[
 
 export interface MediaUploadBody {
   kind: MediaKind;
+  role?: MediaRole;
   scenario_key?: string;
+  corner?: boolean;
+  storeys?: number;
+  frame?: string;
+  lot_size_band?: string;
+  concept_asset_id?: string;
   position?: number;
   alt: string;
   file: string;
+}
+
+/** Every rule field any role names (the request fields buildRule reads). */
+export const RULE_FIELDS: readonly string[] = [...new Set(Object.values(CONTRACT.roles).flatMap((r) => r.rule_keys))];
+
+/** task-485: the per-kind and per-role field rules, as issues naming the field (empty = the body is well formed). */
+export function roleIssues(body: Record<string, unknown>): Array<{ path: string; message: string }> {
+  const out: Array<{ path: string; message: string }> = [];
+  const kind = String(body.kind);
+  const named = (f: string) => body[f] !== undefined;
+  if (kind !== 'blueprint' && named('concept_asset_id')) out.push({ path: 'concept_asset_id', message: 'concept_asset_id is only for a blueprint' });
+  if (kind === 'blueprint' && named('scenario_key')) out.push({ path: 'scenario_key', message: 'a blueprint has no scenario_key: it belongs to its concept' });
+  if (kind !== 'report_image') {
+    if (named('role')) out.push({ path: 'role', message: `role is only for a report image, not ${kind}` });
+    for (const f of RULE_FIELDS) if (named(f)) out.push({ path: f, message: `${f} is only for a report image, not ${kind}` });
+    return out;
+  }
+  const role = (body.role ?? 'main') as MediaRole;
+  const spec = CONTRACT.roles[role];
+  for (const f of RULE_FIELDS) if (named(f) && !spec.rule_keys.includes(f)) out.push({ path: f, message: `${f} is not a rule key of a ${role} picture` });
+  const required = spec.rule_keys.filter((k) => !(spec.optional_keys ?? []).includes(k));
+  if (required.some(named)) {
+    for (const f of required) if (!named(f)) out.push({ path: f, message: `${f} is required when a ${role} picture names its set (${required.join(', ')})` });
+  }
+  return out;
 }
 
 /** The POST body validator: contract schema, then the per-kind `requires`. */
@@ -70,6 +106,7 @@ export const requestValidator = z
         ctx.addIssue({ code: 'custom', path: [field], message: `${field} is required for ${kind}` });
       }
     }
+    for (const issue of roleIssues(body)) ctx.addIssue({ code: 'custom', path: [issue.path], message: issue.message });
   }) as unknown as z.ZodType<MediaUploadBody>;
 
 /** The DELETE body validator ({asset_id from the path, confirm from the body}). */

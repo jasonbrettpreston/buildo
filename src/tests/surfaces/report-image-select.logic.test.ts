@@ -136,11 +136,13 @@ describe('MF-38 selector: RED inputs throw (FE-24 spirit: never a guess)', () =>
     throwsWith(() => pick([set({ frontage_band: null }, img('x'))]), 'band');
   });
   it('a string or non-finite frontage, a non-integer storeys and overlapping edges throw', () => {
-    throwsWith(() => pick([set(null, img('d'))], { ...FACTS, frontage_m: '12' }), 'frontage_m');
-    throwsWith(() => pick([set(null, img('d'))], { ...FACTS, frontage_m: Infinity }), 'frontage_m');
-    throwsWith(() => pick([set(null, img('d'))], { ...FACTS, frontage_m: NaN }), 'frontage_m');
-    throwsWith(() => pick([set(null, img('d'))], FACTS, { narrow_max: 15, wide_min: 9 }), 'edges');
-    throwsWith(() => pick([set(null, img('d'))], FACTS, { narrow_max: '9', wide_min: 15 }), 'edges');
+    // task-485 (lazy edges, F6): the frontage and its edges are read only when a main set names frontage_band, so these name one.
+    const fb = set({ frontage_band: 'standard' }, img('f'));
+    throwsWith(() => pick([fb, set(null, img('d'))], { ...FACTS, frontage_m: '12' }), 'frontage_m');
+    throwsWith(() => pick([fb, set(null, img('d'))], { ...FACTS, frontage_m: Infinity }), 'frontage_m');
+    throwsWith(() => pick([fb, set(null, img('d'))], { ...FACTS, frontage_m: NaN }), 'frontage_m');
+    throwsWith(() => pick([fb, set(null, img('d'))], FACTS, { narrow_max: 15, wide_min: 9 }), 'edges');
+    throwsWith(() => pick([fb, set(null, img('d'))], FACTS, { narrow_max: '9', wide_min: 15 }), 'edges');
   });
 });
 
@@ -224,5 +226,40 @@ describe('MF-124 roles: main and concept are kept apart (RR-0873, RR-0874)', () 
     throwsWith(() => concepts(BAND_SETS, undefined, null), 'lot-size edges');
     throwsWith(() => concepts(BAND_SETS, { ...FACTS, lot_size_m2: '200' }), 'lot_size_m2');
     throwsWith(() => concepts(BAND_SETS, { ...FACTS, lot_size_m2: NaN }), 'lot_size_m2');
+  });
+});
+
+// task-485 (MF-130; RR-0986 (3), RR-0915 "just phone and desktop"): the frame is a filter, not a selector. A main set naming another frame
+// is dropped; a set naming no frame serves every frame; frame is removed from the rule before the identical-rule and duplicate checks.
+const pickF = (sets: ImageSet[], frame: string | undefined, facts: Json = FACTS): string | null =>
+  (selectImage as unknown as (...args: unknown[]) => { asset_id: string } | null)(sets, facts, undefined, CFG, frame)?.asset_id ?? null;
+describe('task-485 frames: phone and desktop are chosen separately', () => {
+  it('report-images.json names the two frames', () => {
+    expect(CFG.frames).toEqual({ ids: ['phone', 'desktop'] });
+  });
+  it('a set naming phone serves phone only; a set naming desktop serves desktop only (both ways)', () => {
+    const sets = [set({ storeys: 3, frame: 'phone' }, img('p')), set({ storeys: 3, frame: 'desktop' }, img('d'))];
+    expect(pickF(sets, 'phone')).toBe('p');
+    expect(pickF(sets, 'desktop')).toBe('d');
+    expect(pickF([sets[0]!], 'desktop')).toBeNull(); // never the other frame's picture (MF-38 empty state)
+    expect(pickF([sets[1]!], 'phone')).toBeNull();
+  });
+  it('a set naming no frame serves both frames', () => {
+    const sets = [set({ storeys: 3 }, img('any'))];
+    expect(pickF(sets, 'phone')).toBe('any');
+    expect(pickF(sets, 'desktop')).toBe('any');
+  });
+  it('frame is stripped before the identical-rule check: the same set for two frames is not a duplicate', () => {
+    const sets = [set({ corner: true, storeys: 3, frame: 'phone' }, img('p')), set({ corner: true, storeys: 3, frame: 'desktop' }, img('d'))];
+    expect(pickF(sets, 'phone')).toBe('p');
+    expect(pickF(sets, 'desktop')).toBe('d');
+    throwsWith(() => pickF([...sets, set({ corner: true, storeys: 3, frame: 'phone' }, img('p2'))], 'phone'), 'identical');
+  });
+  it('an unknown frame throws, in the call and in a rule', () => {
+    throwsWith(() => pickF([set(null, img('d'))], 'tablet'), 'frame');
+    throwsWith(() => pickF([set({ frame: 'tablet' }, img('d'))], 'phone'), 'frame');
+  });
+  it('lazy edges: with no frontage_band set the frontage edges are not read', () => {
+    expect(pickF([set({ storeys: 3, frame: 'phone' }, img('p'))], 'phone')).toBe('p');
   });
 });

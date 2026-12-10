@@ -1,0 +1,41 @@
+task-485 (MF-130) C1 red, 2026-12-10T20:13Z: the C1 tests staged alone with the task file at parent a92783f26; the pre-commit related run refused the commit (exit 1). Failing lines, copied from the hook output:
+   × media contract — closed sets and privacy > the committed contract has no findings 4ms
+   × media contract — closed sets and privacy > report_image requires scenario_key and position; ad_creative requires nothing; blueprint requires its concept and place 0ms
+   × media contract — closed sets and privacy > task-485 roles: main is chosen by corner, storeys and frame; a concept by corner, storeys and an optional lot-size band 0ms
+   × media contract — closed sets and privacy > RED plants: public bucket, svg MIME, a uid path segment, a third kind, alt optional 2ms
+   × media contract — request_schema and delete_schema > request properties and required are exactly the contract 0ms
+   × media contract — request_schema and delete_schema > scenario_key enum equals the picture keys of report-images.json, both ways 0ms
+   × media contract — request_schema and delete_schema > the picture place list joins both ways: option ids, house types and forms (RR-0991) 0ms
+   × media contract — request_schema and delete_schema > task-485 rule sets: none named parses; a partial set is refused naming the missing keys; a band-less concept parses 1ms
+   × media contract — request_schema and delete_schema > task-485 blueprints and ads: their own fields only, named when refused; an alt with braces is refused 0ms
+   × media contract — request_schema and delete_schema > the validator applies the kind requires and the schema bounds 0ms
+   × task-485 frames: phone and desktop are chosen separately > report-images.json names the two frames 3ms
+   × task-485 frames: phone and desktop are chosen separately > a set naming phone serves phone only; a set naming desktop serves desktop only (both ways) 0ms
+   × task-485 frames: phone and desktop are chosen separately > a set naming no frame serves both frames 0ms
+   × task-485 frames: phone and desktop are chosen separately > frame is stripped before the identical-rule check: the same set for two frames is not a duplicate 0ms
+   × task-485 frames: phone and desktop are chosen separately > an unknown frame throws, in the call and in a rule 1ms
+   × task-485 frames: phone and desktop are chosen separately > lazy edges: with no frontage_band set the frontage edges are not read 0ms
+   × POST /api/admin/media — order and compensation > 23505 (lost the position race): 409 POSITION_TAKEN, no logError, no upload 4ms
+   × POST /api/admin/media — order and compensation > duplicate precheck: 409 before any write or telemetry 1ms
+   × DELETE /api/admin/media/[asset_id] > audit committed before the object removal 1ms
+   × task-485 POST: roles, rules and blueprints > the INSERT names role, rule and concept_asset_id; a today-shaped post inserts main with rule NULL 0ms
+   × task-485 POST: roles, rules and blueprints > each role inserts with the rule buildRule makes, in rule_keys order (never client JSON) 0ms
+   × task-485 POST: roles, rules and blueprints > a concept with corner and storeys and no band inserts with a rule holding no band key 0ms
+   × task-485 POST: roles, rules and blueprints > a partial set gives 400 naming the missing keys; a main picture naming a set without storeys gives 400 1ms
+   × task-485 POST: roles, rules and blueprints > the duplicate check reads rule IS NOT DISTINCT FROM and role, for report_image only 0ms
+   × task-485 POST: roles, rules and blueprints > the duplicate found: 409 POSITION_TAKEN; another frame at the same place is not a duplicate 0ms
+   × task-485 POST: roles, rules and blueprints > a blueprint on a concept inserts kind and role blueprint, its link and place, no scenario_key and no rule 0ms
+   × task-485 POST: roles, rules and blueprints > place 6 gives 400 "Place must be 1 to 5" 0ms
+   × task-485 POST: roles, rules and blueprints > NOT_A_CONCEPT: 409 with its sentence, for a main picture, a missing row and a 23514 race 0ms
+   × task-485 POST: roles, rules and blueprints > a taken blueprint place gives 409 POSITION_TAKEN "That place is already taken for this concept" 0ms
+   × task-485 POST: roles, rules and blueprints > a forced non-23xxx INSERT failure gives 500 with a human message and no raw err.message 0ms
+   × task-485 POST: roles, rules and blueprints > the audit row carries role, rule and concept_asset_id 0ms
+   × task-485 DELETE: a concept takes its blueprints with it > the blueprints are locked and deleted first, one media_delete audit row each, then the concept; all in one transaction 0ms
+   × task-485 DELETE: a concept takes its blueprints with it > a failed removal: 200, object_removed false, one logError media_delete_remove per failure 0ms
+   × task-485 GET: the list in words, sorted by the picture place list (RR-0991) > the SQL orders by the picture place list before the LIMIT, then corner, storeys and frame 0ms
+   × task-485 GET: the list in words, sorted by the picture place list (RR-0991) > each row shows its place, kind and set in words and its asset id; a rule-less row reads Default; an unknown key shows raw 0ms
+   × task-485 GET: the list in words, sorted by the picture place list (RR-0991) > each row says what a delete removes: a concept takes its blueprints 1ms
+   × migration 341: the picture role, the blueprint link and the lot-size edges (RR-0874, RR-0632, IMG-1 b) > the upload route INSERT names role, rule and concept_asset_id after the nine columns of 300 (task-485) 2ms
+ Test Files  4 failed | 1 passed | 1 skipped (6)
+      Tests  37 failed | 108 passed | 8 skipped (153)
+src/tests/db/media-assets.db.test.ts is skipped without the test stack (dbAvailable false in the related run); its red and green on the test stack are owed to the orchestrator (no database call from this lane).

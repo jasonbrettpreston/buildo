@@ -11,6 +11,11 @@
 // Each function keeps only its own role's sets, then validates and deduplicates within that role. selectImage reads the main list
 // (corner > storeys > frontage band); selectConcepts reads the concept list (corner > storeys > lot-size band) and returns every picture of the
 // chosen set in position order (the pictures of one set may differ in style: styling is not a selector, RR-0877).
+// task-485 (MF-130; RR-0986 (3), RR-0915 "just phone and desktop"): selectImage takes an optional frame (report-images.json frames). It first
+// drops main sets that name another frame (a set naming no frame serves every frame; with no frame asked, only frame-less sets stay), then
+// removes frame from the remaining rules before the role, selector, identical-rule and duplicate-position checks, so one place may hold a
+// phone set and a desktop set with the same corner and storeys. An unknown frame throws. The frontage and its edges are read only when a main
+// set names frontage_band (lazy edges, as the lot edges of selectConcepts).
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the data file is committed JSON of a declared shape; the lock reads it */
 type Json = Record<string, any>;
@@ -112,17 +117,33 @@ const checkFacts = (facts: ImageFacts): void => {
 };
 
 /** MF-38: the one main image of an option (O-1 b): the lowest position of the chosen main set, or null (the MF-38 empty state). */
-export const selectImage = (sets: ImageSet[], facts: ImageFacts, edges: FrontageEdges, cfg: Json): ImageRef | null => {
+export const selectImage = (sets: ImageSet[], facts: ImageFacts, edges: FrontageEdges | undefined, cfg: Json, frame?: string): ImageRef | null => {
   const order: string[] = (cfg.selectors as Json[]).map((s) => String(s.id));
   const deferred: string[] = cfg.deferred ?? [];
   const bandIds: string[] = cfg.bands.frontage.ids;
-  // narrow_max == wide_min is allowed (plan: narrow_max <= wide_min); the standard band is then empty, by design.
-  if (!isNum(edges?.narrow_max) || !isNum(edges?.wide_min) || edges.wide_min < edges.narrow_max) throw new ImageSelectError('frontage edges: two numbers with narrow_max <= wide_min are required');
-  if (facts.frontage_m !== null && !isNum(facts.frontage_m)) throw new ImageSelectError(`frontage_m: ${String(facts.frontage_m)} is not a finite number or null`);
+  const frames: string[] = cfg.frames?.ids ?? [];
+  if (frame !== undefined && !frames.includes(frame)) throw new ImageSelectError(`frame ${String(frame)}: not a declared frame (${frames.join(', ')})`);
   checkFacts(facts);
 
-  const main = ofRole(sets, 'main');
-  const value: Record<string, unknown> = { storeys: facts.storeys, corner: facts.corner, frontage_band: bandOf(facts.frontage_m, edges, bandIds) };
+  // The frame filter: drop the main sets naming another frame, then strip frame from the rest (a copy; the caller's sets are not changed).
+  const main = ofRole(sets, 'main').flatMap((s): ImageSet[] => {
+    if (s.rule === null || !('frame' in s.rule)) return [s];
+    const named = s.rule.frame;
+    if (typeof named !== 'string' || !frames.includes(named)) throw new ImageSelectError(`rule frame ${String(named)}: not a declared frame`);
+    if (named !== frame) return [];
+    const { frame: _drop, ...rest } = s.rule; // eslint-disable-line @typescript-eslint/no-unused-vars -- frame is a filter, not a selector
+    return [{ ...s, rule: Object.keys(rest).length === 0 ? null : rest }];
+  });
+  // Lazy edges: the frontage and the edges are read only when a main set names frontage_band.
+  const needsFrontage = main.some((s) => s.rule !== null && 'frontage_band' in s.rule);
+  let band: string | null = null;
+  if (needsFrontage) {
+    // narrow_max == wide_min is allowed (plan: narrow_max <= wide_min); the standard band is then empty, by design.
+    if (!isNum(edges?.narrow_max) || !isNum(edges?.wide_min) || edges.wide_min < edges.narrow_max) throw new ImageSelectError('frontage edges: two numbers with narrow_max <= wide_min are required');
+    if (facts.frontage_m !== null && !isNum(facts.frontage_m)) throw new ImageSelectError(`frontage_m: ${String(facts.frontage_m)} is not a finite number or null`);
+    band = bandOf(facts.frontage_m, edges, bandIds);
+  }
+  const value: Record<string, unknown> = { storeys: facts.storeys, corner: facts.corner, frontage_band: band };
   const chosen = chooseSet(main, value, order, deferred, (k, v) => {
     commonCheck(k, v);
     if (k === 'frontage_band' && !bandIds.includes(String(v))) throw new ImageSelectError(`frontage_band ${String(v)}: not a declared band`);

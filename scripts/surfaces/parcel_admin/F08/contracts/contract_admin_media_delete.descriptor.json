@@ -3,7 +3,7 @@
   "status": "new",
   "docs": {
     "purpose": "Deletes one media row after the admin types its alt text, writes the audit row, then removes the object from the bucket.",
-    "data_story": "It locks the row, checks confirm against alt, deletes it with its audit row and commits; the object removal runs after COMMIT and its failure is reported as object_removed false and logged.",
+    "data_story": "It locks the row, checks confirm against alt, deletes it with its audit row and commits; the object removal runs after COMMIT and its failure is reported as object_removed false and logged. task-485 (RR-0874): deleting a 3D concept first deletes its blueprints in the same transaction, one audit row each, and removes every object after the commit; object_removed is false if any removal fails.",
     "under_126": "A MUTATION CONTRACT; the audit row is committed before the object is removed, so a failed removal never loses the audit."
   },
   "evidence": {
@@ -81,7 +81,9 @@
           "position",
           "rule",
           "uploaded_by",
-          "created_at"
+          "created_at",
+          "role",
+          "concept_asset_id"
         ],
         "producing_steps": "none",
         "chain_position": "n/a",

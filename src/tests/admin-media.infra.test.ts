@@ -10,6 +10,9 @@
 // 23505 → 409 without logError; 413 precheck; strict decode; no audit or telemetry on refusals.
 // Delete: audit committed before the object removal; removal failure → 200 object_removed:false.
 // List: a failed batch sign → every row unsigned and ONE logError stage media_sign. No database.
+// task-485 (MF-130; RR-0874 three kinds of picture, RR-0991 picture place): roles and rules built on the server (buildRule), the
+// blueprint load and its refusals, the duplicate check by rule and role, the concept delete that removes its blueprints first, and the
+// list in words, sorted by the picture place list.
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { NextRequest } from 'next/server';
@@ -72,7 +75,7 @@ const UID = '11111111-2222-4333-8444-555555555555';
 const ASSET = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
 const PNG_URL = `data:image/png;name=hero.png;base64,${PNG.toString('base64')}`;
-const SCENARIO = 'detached_house/pitched';
+const SCENARIO = 'o1/detached_house/pitched';
 const LIMITS = { media_upload_max_bytes: '2000000', media_signed_url_ttl_seconds: '600', media_list_page_max: '200', media_list_cache_seconds: '60', media_storage_timeout_ms: '15000' };
 const ROW = {
   asset_id: ASSET, kind: 'ad_creative', path: `ad_creative/${ASSET}.png`, mime: 'image/png', bytes: 12, alt: 'Hero',
@@ -341,5 +344,240 @@ describe('GET /api/admin/media', () => {
   it('partial flag when the cap is reached', async () => {
     limits.media_list_page_max = '1';
     expect((await (await GET(req('GET', undefined))).json()).meta).toMatchObject({ cap: 1, partial: true });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------------
+// task-485 (MF-130)
+// ---------------------------------------------------------------------------------------------------------------------------------------
+const CONCEPT = '6f2504e0-4f89-41d3-9a0c-0305e82c3301';
+const BP1 = '7f2504e0-4f89-41d3-9a0c-0305e82c3301';
+const BP2 = '8f2504e0-4f89-41d3-9a0c-0305e82c3301';
+const insertCall = () => h.clientQuery.mock.calls.find(([sql]) => String(sql).trim().startsWith('INSERT'));
+const mainBody = { kind: 'report_image', alt: 'Option 1', file: PNG_URL, scenario_key: SCENARIO, position: 0 };
+const bpBody = { kind: 'blueprint', alt: 'Ground floor plan', file: PNG_URL, concept_asset_id: CONCEPT, position: 1 };
+const conceptRole = (role: string | null) => {
+  h.poolQuery.mockImplementation(async (sql: string) => {
+    if (sql.includes('logic_variables')) return { rows: Object.entries(limits).map(([variable_key, variable_value]) => ({ variable_key, variable_value })) };
+    if (sql.includes('SELECT role FROM media_assets')) return { rows: role === null ? [] : [{ role }] };
+    return { rows: dupRows };
+  });
+};
+
+describe('task-485 POST: roles, rules and blueprints', () => {
+  it('the INSERT names role, rule and concept_asset_id; a today-shaped post inserts main with rule NULL', async () => {
+    const res = await upload(mainBody);
+    expect(res.status).toBe(200);
+    const [sql, args] = insertCall()!;
+    expect(String(sql)).toContain('INSERT INTO media_assets (asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, role, rule, concept_asset_id)');
+    expect((args as unknown[]).slice(9)).toEqual(['main', null, null]);
+  });
+
+  it('each role inserts with the rule buildRule makes, in rule_keys order (never client JSON)', async () => {
+    await upload({ ...mainBody, frame: 'desktop', storeys: 3, corner: true });
+    expect((insertCall()![1] as unknown[]).slice(9, 11)).toEqual(['main', JSON.stringify({ corner: true, storeys: 3, frame: 'desktop' })]);
+    h.clientQuery.mockClear();
+    await upload({ ...mainBody, role: 'concept', storeys: 2, corner: false, lot_size_band: '1000_2000' });
+    expect((insertCall()![1] as unknown[]).slice(9, 11)).toEqual(['concept', JSON.stringify({ corner: false, storeys: 2, lot_size_band: '1000_2000' })]);
+  });
+
+  it('a concept with corner and storeys and no band inserts with a rule holding no band key', async () => {
+    await upload({ ...mainBody, role: 'concept', storeys: 4, corner: true });
+    expect((insertCall()![1] as unknown[])[10]).toBe(JSON.stringify({ corner: true, storeys: 4 }));
+  });
+
+  it('a partial set gives 400 naming the missing keys; a main picture naming a set without storeys gives 400', async () => {
+    const res = await upload({ ...mainBody, corner: true, frame: 'phone' });
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(await res.json())).toContain('storeys');
+    expect(h.log).not.toContain('BEGIN');
+  });
+
+  it('rule fields on ad_creative or blueprint, or a scenario_key on a blueprint, give 400 naming the field', async () => {
+    for (const [body, field] of [
+      [{ ...adBody, storeys: 3 }, 'storeys'],
+      [{ ...bpBody, frame: 'phone' }, 'frame'],
+      [{ ...bpBody, scenario_key: SCENARIO }, 'scenario_key'],
+    ] as const) {
+      const res = await upload(body);
+      expect(res.status, field).toBe(400);
+      expect(JSON.stringify(await res.json()), field).toContain(field);
+    }
+  });
+
+  it('the duplicate check reads rule IS NOT DISTINCT FROM and role, for report_image only', async () => {
+    await upload({ ...mainBody, frame: 'phone', storeys: 2, corner: false });
+    const dup = h.poolQuery.mock.calls.find(([sql]) => String(sql).includes('IS NOT DISTINCT FROM'));
+    expect(String(dup![0])).toContain('role = $4');
+    expect(dup![1]).toEqual([SCENARIO, 0, JSON.stringify({ corner: false, storeys: 2, frame: 'phone' }), 'main']);
+    h.poolQuery.mockClear();
+    conceptRole('concept');
+    await upload(bpBody);
+    expect(h.poolQuery.mock.calls.some(([sql]) => String(sql).includes('IS NOT DISTINCT FROM'))).toBe(false);
+  });
+
+  it('the duplicate found: 409 POSITION_TAKEN; another frame at the same place is not a duplicate', async () => {
+    dupRows = [{ '?column?': 1 }];
+    expect((await upload({ ...mainBody, frame: 'phone', storeys: 2, corner: false })).status).toBe(409);
+    dupRows = [];
+    expect((await upload({ ...mainBody, frame: 'desktop', storeys: 2, corner: false })).status).toBe(200);
+  });
+
+  it('a blueprint on a concept inserts kind and role blueprint, its link and place, no scenario_key and no rule', async () => {
+    conceptRole('concept');
+    const res = await upload(bpBody);
+    expect(res.status).toBe(200);
+    const args = insertCall()![1] as unknown[];
+    expect(args[1]).toBe('blueprint');
+    expect([args[6], args[7], args[9], args[10], args[11]]).toEqual([null, 1, 'blueprint', null, CONCEPT]);
+  });
+
+  it('place 6 gives 400 "Place must be 1 to 5"', async () => {
+    conceptRole('concept');
+    const res = await upload({ ...bpBody, position: 6 });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.message).toBe('Place must be 1 to 5');
+  });
+
+  it('NOT_A_CONCEPT: 409 with its sentence, for a main picture, a missing row and a 23514 race', async () => {
+    for (const role of ['main', null]) {
+      conceptRole(role);
+      const res = await upload(bpBody);
+      expect(res.status).toBe(409);
+      expect((await res.json()).error).toEqual({ code: 'NOT_A_CONCEPT', message: 'That picture is not a 3D concept, so a blueprint cannot be linked to it' });
+    }
+    conceptRole('concept');
+    h.clientQuery.mockImplementationOnce(async () => { throw Object.assign(new Error('341: a blueprint links only to a concept picture'), { code: '23514' }); });
+    const res = await upload(bpBody);
+    expect(res.status).toBe(409);
+    expect((await res.json()).error.code).toBe('NOT_A_CONCEPT');
+  });
+
+  it('a taken blueprint place gives 409 POSITION_TAKEN "That place is already taken for this concept"', async () => {
+    conceptRole('concept');
+    h.clientQuery.mockImplementationOnce(async () => { throw Object.assign(new Error('duplicate key'), { code: '23505' }); });
+    const res = await upload(bpBody);
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toEqual({ code: 'POSITION_TAKEN', message: 'That place is already taken for this concept' });
+  });
+
+  it('a forced non-23xxx INSERT failure gives 500 with a human message and no raw err.message', async () => {
+    h.clientQuery.mockImplementationOnce(async () => { throw new Error('connection reset by peer: secret detail'); });
+    const res = await upload(mainBody);
+    expect(res.status).toBe(500);
+    const text = JSON.stringify(await res.json());
+    expect(text).not.toContain('secret detail');
+    expect(text).toContain('An unexpected error occurred');
+  });
+
+  it('the audit row carries role, rule and concept_asset_id', async () => {
+    await upload({ ...mainBody, frame: 'phone', storeys: 3, corner: true });
+    const [params] = vi.mocked(writeAdminAudit).mock.calls[0]!;
+    expect(params.newValue).toMatchObject({ role: 'main', rule: { corner: true, storeys: 3, frame: 'phone' }, concept_asset_id: null });
+  });
+});
+
+describe('task-485 DELETE: a concept takes its blueprints with it', () => {
+  const conceptRow = { ...ROW, asset_id: CONCEPT, kind: 'report_image', role: 'concept', path: `report_image/${CONCEPT}.png`, alt: 'Concept', scenario_key: SCENARIO, position: 0, rule: null, concept_asset_id: null };
+  const bpRow = (id: string, position: number) => ({ ...ROW, asset_id: id, kind: 'blueprint', role: 'blueprint', path: `blueprint/${id}.png`, alt: `Plan ${position}`, scenario_key: null, position, rule: null, concept_asset_id: CONCEPT });
+  const delConcept = () => DELETE(req('DELETE', { confirm: 'Concept' }), { params: Promise.resolve({ asset_id: CONCEPT }) });
+  beforeEach(() => {
+    h.clientQuery.mockImplementation(async (sql: string) => {
+      const verb = sql.trim().split(/\s+/)[0]!;
+      if (sql.includes('FOR UPDATE') && sql.includes('concept_asset_id = $1')) { h.log.push('SELECT_BLUEPRINTS_FOR_UPDATE'); return { rows: [bpRow(BP1, 1), bpRow(BP2, 2)] }; }
+      if (sql.includes('FOR UPDATE')) { h.log.push('SELECT_FOR_UPDATE'); return { rows: [conceptRow] }; }
+      h.log.push(verb);
+      return { rows: [], rowCount: 1 };
+    });
+  });
+
+  it('the blueprints are locked and deleted first, one media_delete audit row each, then the concept; all in one transaction', async () => {
+    const res = await delConcept();
+    expect(res.status).toBe(200);
+    expect(h.log).toEqual([
+      'breadcrumb', 'track:admin_action_performed', 'BEGIN', 'SELECT_FOR_UPDATE', 'SELECT_BLUEPRINTS_FOR_UPDATE',
+      'DELETE', 'audit:media_delete', 'DELETE', 'audit:media_delete', 'DELETE', 'audit:media_delete', 'COMMIT',
+      'remove', 'remove', 'remove', 'track:admin_action_performed', 'logInfo',
+    ]);
+    const targets = vi.mocked(writeAdminAudit).mock.calls.map(([p]) => p.targetUid);
+    expect(targets).toEqual([BP1, BP2, CONCEPT]);
+  });
+
+  it('a failed removal: 200, object_removed false, one logError media_delete_remove per failure', async () => {
+    h.remove.mockImplementation(async (p: string) => { if (p.includes(BP2)) throw new MediaStorageError('remove', 500); h.log.push('remove'); });
+    const res = await delConcept();
+    expect(res.status).toBe(200);
+    expect((await res.json()).meta).toEqual({ object_removed: false });
+    expect(stages()).toEqual(['media_delete_remove']);
+  });
+
+  it('a forced cascade-delete failure gives 500 with a human message, no raw err.message, nothing removed', async () => {
+    let n = 0;
+    h.clientQuery.mockImplementation(async (sql: string) => {
+      if (sql.includes('FOR UPDATE') && sql.includes('concept_asset_id = $1')) return { rows: [bpRow(BP1, 1)] };
+      if (sql.includes('FOR UPDATE')) return { rows: [conceptRow] };
+      if (sql.trim().startsWith('DELETE') && ++n === 1) throw new Error('deadlock detected: secret detail');
+      return { rows: [], rowCount: 1 };
+    });
+    const res = await delConcept();
+    expect(res.status).toBe(500);
+    const text = JSON.stringify(await res.json());
+    expect(text).not.toContain('secret detail');
+    expect(text).toContain('An unexpected error occurred');
+    expect(h.remove).not.toHaveBeenCalled();
+  });
+});
+
+describe('task-485 GET: the list in words, sorted by the picture place list (RR-0991)', () => {
+  it('the SQL orders by the picture place list before the LIMIT, then corner, storeys and frame', async () => {
+    await GET(req('GET', undefined));
+    const call = h.poolQuery.mock.calls.find(([sql]) => String(sql).includes('ORDER BY'))!;
+    const sql = String(call[0]);
+    expect(sql).toMatch(/ORDER BY array_position\(\$2::text\[\], m\.scenario_key\)/);
+    expect(sql.indexOf('ORDER BY')).toBeLessThan(sql.indexOf('LIMIT'));
+    expect(sql.replace(/\s+/g, ' ')).toMatch(/rule->>'corner'.*rule->>'storeys'.*rule->>'frame'/);
+    const order = call[1]![1] as string[];
+    expect(order[0]).toBe('o1/detached_house/pitched');
+    expect(order.indexOf('o3/detached_houseplex/pitched')).toBeLessThan(order.indexOf('o8/detached_houseplex/pitched'));
+  });
+
+  it('each row shows its place, kind and set in words and its asset id; a rule-less row reads Default; an unknown key shows raw', async () => {
+    listRows = [
+      { ...ROW, kind: 'report_image', role: 'main', scenario_key: 'o3/detached_houseplex/flat_or_shallow_roof', position: 0, rule: { corner: true, storeys: 3, frame: 'phone' }, concept_asset_id: null, path: `report_image/${ASSET}.png` },
+      { ...ROW, asset_id: CONCEPT, kind: 'report_image', role: 'concept', scenario_key: 'o1/detached_house/pitched', position: 0, rule: null, concept_asset_id: null },
+      { ...ROW, asset_id: BP1, kind: 'blueprint', role: 'blueprint', scenario_key: null, position: 2, rule: null, concept_asset_id: CONCEPT, concept_alt: 'Concept' },
+      { ...ROW, asset_id: BP2, kind: 'report_image', role: 'main', scenario_key: 'old/key', position: 0, rule: { corner: false, storeys: 2 }, concept_asset_id: null },
+    ];
+    const body = await (await GET(req('GET', undefined))).json();
+    expect(body.data.map((r: Record<string, unknown>) => [r.place_display, r.role_display, r.set_display, r.asset_id])).toEqual([
+      ['Option 3 · Houseplex · Flat roof', 'Main picture', 'Corner lot · 3 storeys · Phone', ASSET],
+      ['Option 1 · Detached house · Pitched roof', '3D concept', 'Default', CONCEPT],
+      ['Blueprint of Concept', 'Blueprint', 'Place 2', BP1],
+      ['old/key', 'Main picture', 'Interior lot · 2 storeys', BP2],
+    ]);
+  });
+
+  it('each row says what a delete removes: a concept takes its blueprints', async () => {
+    listRows = [
+      { ...ROW, asset_id: CONCEPT, kind: 'report_image', role: 'concept', scenario_key: SCENARIO, position: 0, rule: null, concept_asset_id: null },
+      { ...ROW, kind: 'report_image', role: 'main', scenario_key: SCENARIO, position: 0, rule: null, concept_asset_id: null },
+    ];
+    const body = await (await GET(req('GET', undefined))).json();
+    expect(body.data.map((r: Record<string, unknown>) => r.delete_display)).toEqual([
+      'This deletes the concept and its linked blueprints. It cannot be undone.',
+      'This deletes this picture. It cannot be undone.',
+    ]);
+  });
+});
+
+describe('task-485: the auth line stays first in both admin handlers', () => {
+  it('verifyAdminAuth(request) is the first statement of POST, GET and DELETE', async () => {
+    const fs = await import('node:fs');
+    for (const file of ['src/app/api/admin/media/route.ts', 'src/app/api/admin/media/[asset_id]/route.ts']) {
+      const src = fs.readFileSync(file, 'utf8');
+      const handlers = [...src.matchAll(/withApiEnvelope\(async function (\w+)\([^)]*\) \{\n((?:\s*\/\/.*\n)*)\s*(.*)\n/g)];
+      expect(handlers.length, file).toBeGreaterThan(0);
+      for (const m of handlers) expect(m[3], `${file} ${m[1]}`).toBe('const adminCtx = await verifyAdminAuth(request);');
+    }
   });
 });

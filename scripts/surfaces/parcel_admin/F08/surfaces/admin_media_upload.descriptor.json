@@ -2,7 +2,7 @@
   "kind": "SURFACE",
   "status": "generated",
   "docs": {
-    "purpose": "The form on which an admin uploads one image: its kind (report image or ad creative), for a report image the scenario key and position, the alt text, and the file (PNG, JPEG or WebP, up to the configured size).",
+    "purpose": "The form on which an admin loads one of the three kinds of picture (RR-0874): a main picture or a 3D concept at its picture place (the option, with its house type and roof form where the option has more than one, RR-0991), with corner or interior lot, storeys, and for a main picture phone or desktop framing (a concept may name a lot-size band instead); or a blueprint linked to its concept at place 1 to 5. A picture naming no set is its place's default. Then the alt text and the file (PNG, JPEG or WebP, up to the configured size). An ad creative needs only the alt text and the file.",
     "data_story": "It writes one media_assets row and one object in the private surface-media bucket, with one admin_audit_log row, through the upload contract.",
     "under_126": "**GENERATED.** Rendered by the web FORM binding (RJSF with the Mantine theme) from render.form and the request schema in media-contract.json; the file uses RJSF's built-in file input (no dropzone, batch item 3)."
   },
@@ -65,8 +65,14 @@
     ],
     "query_key": [],
     "field_whitelist": [
-      "kind",
       "scenario_key",
+      "kind",
+      "role",
+      "corner",
+      "storeys",
+      "frame",
+      "lot_size_band",
+      "concept_asset_id",
       "position",
       "alt",
       "file"
@@ -137,15 +143,51 @@
       "schema_ref": "scripts/surfaces/_schema/media-contract.json#/request_schema",
       "fields": [
         {
+          "field": "scenario_key",
+          "widget": "select",
+          "label": "admin_media_upload.field.scenario_key",
+          "help": "admin_media_upload.help.scenario_key"
+        },
+        {
           "field": "kind",
           "widget": "select",
           "label": "admin_media_upload.field.kind"
         },
         {
-          "field": "scenario_key",
+          "field": "role",
+          "widget": "select",
+          "label": "admin_media_upload.field.role",
+          "help": "admin_media_upload.help.role"
+        },
+        {
+          "field": "corner",
+          "widget": "checkbox",
+          "label": "admin_media_upload.field.corner",
+          "help": "admin_media_upload.help.corner"
+        },
+        {
+          "field": "storeys",
+          "widget": "number",
+          "label": "admin_media_upload.field.storeys",
+          "help": "admin_media_upload.help.storeys"
+        },
+        {
+          "field": "frame",
+          "widget": "select",
+          "label": "admin_media_upload.field.frame",
+          "help": "admin_media_upload.help.frame"
+        },
+        {
+          "field": "lot_size_band",
+          "widget": "select",
+          "label": "admin_media_upload.field.lot_size_band",
+          "help": "admin_media_upload.help.lot_size_band"
+        },
+        {
+          "field": "concept_asset_id",
           "widget": "text",
-          "label": "admin_media_upload.field.scenario_key",
-          "help": "admin_media_upload.help.scenario_key"
+          "label": "admin_media_upload.field.concept_asset_id",
+          "help": "admin_media_upload.help.concept_asset_id"
         },
         {
           "field": "position",

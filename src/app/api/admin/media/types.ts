@@ -7,12 +7,18 @@
 import { z } from 'zod';
 import type { MediaListMeta, MediaListRow } from '@/lib/media/list';
 
-const KindSchema = z.enum(['report_image', 'ad_creative']);
+const KindSchema = z.enum(['report_image', 'ad_creative', 'blueprint']);
 const MimeSchema = z.enum(['image/png', 'image/jpeg', 'image/webp']);
 
 export const MediaListRowSchema = z.object({
   asset_id: z.string().uuid(),
   kind: KindSchema,
+  role: z.enum(['main', 'concept', 'blueprint']),
+  concept_asset_id: z.string().uuid().nullable(),
+  place_display: z.string(),
+  role_display: z.string(),
+  set_display: z.string(),
+  delete_display: z.string(),
   scenario_key: z.string().nullable(),
   position: z.number().int().nonnegative().nullable(),
   alt: z.string().min(1),
@@ -55,6 +61,7 @@ export type MediaErrorCode =
   | 'INVALID_FILE'
   | 'FILE_TOO_LARGE'
   | 'POSITION_TAKEN'
+  | 'NOT_A_CONCEPT'
   | 'NOT_FOUND'
   | 'CONFIRM_MISMATCH'
   | 'STORAGE_SESSION_REQUIRED'

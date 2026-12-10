@@ -65,7 +65,7 @@ const row = (over: Record<string, unknown> = {}): [string, unknown[]] => {
 describe.skipIf(!dbAvailable())('migrations 300/301/341: media_assets, surface-media, Admin Media variables, picture roles (live DB)', () => {
   let pool: Pool;
   beforeAll(() => { pool = getTestPool() as Pool; });
-  afterAll(() => { expect(arms).toBe(7); });
+  afterAll(() => { expect(arms).toBe(8); });
 
   it('(a) columns, types, nullability and the CHECKs both ways', async () => {
     arms += 1;
@@ -193,15 +193,37 @@ describe.skipIf(!dbAvailable())('migrations 300/301/341: media_assets, surface-m
     });
   });
 
-  it("(g) the upload route's INSERT column list inserts a picture that reads main with no link", async () => {
+  // task-485 (MF-130): arm (g) re-pinned to the route's new INSERT column list (role, rule and concept_asset_id named).
+  const routeCols = (): string => /INSERT INTO media_assets \(([^)]*)\)/.exec(fs.readFileSync(path.join(process.cwd(), 'src/app/api/admin/media/route.ts'), 'utf8'))?.[1] ?? '';
+  it("(g) the upload route's INSERT column list inserts a main picture with its rule and no link", async () => {
     arms += 1;
-    const route = fs.readFileSync(path.join(process.cwd(), 'src/app/api/admin/media/route.ts'), 'utf8');
-    const cols = /INSERT INTO media_assets \(([^)]*)\)/.exec(route)?.[1] ?? '';
-    expect(cols).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by');
+    const cols = routeCols();
+    expect(cols).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, role, rule, concept_asset_id');
     await inTxn(pool, async (c) => {
       const id = crypto.randomUUID();
-      await c.query(`INSERT INTO media_assets (${cols}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`, [id, 'report_image', `report_image/${id}.png`, 'image/png', 10, 'a', 's', 4, ADMIN]);
-      expect((await c.query('SELECT role, concept_asset_id FROM media_assets WHERE asset_id = $1', [id])).rows).toEqual([{ role: 'main', concept_asset_id: null }]);
+      const rule = { corner: true, storeys: 3, frame: 'phone' };
+      await c.query(`INSERT INTO media_assets (${cols}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`, [id, 'report_image', `report_image/${id}.png`, 'image/png', 10, 'a', 'o1/detached_house/pitched', 0, ADMIN, 'main', JSON.stringify(rule), null]);
+      expect((await c.query('SELECT role, rule, concept_asset_id FROM media_assets WHERE asset_id = $1', [id])).rows).toEqual([{ role: 'main', rule, concept_asset_id: null }]);
+      // The route's duplicate check (rule IS NOT DISTINCT FROM, role) finds the row; another frame does not.
+      const dup = async (r: unknown) => (await c.query("SELECT 1 FROM media_assets WHERE kind = 'report_image' AND scenario_key = $1 AND rule IS NOT DISTINCT FROM $3::jsonb AND role = $4 AND position = $2", ['o1/detached_house/pitched', 0, r === null ? null : JSON.stringify(r), 'main'])).rows.length;
+      expect(await dup(rule)).toBe(1);
+      expect(await dup({ ...rule, frame: 'desktop' })).toBe(0);
+    });
+  });
+
+  it("(h) the route's blueprint INSERT links to a concept; a 23505 at a taken place and a 23514 on a non-concept", async () => {
+    arms += 1;
+    const cols = routeCols();
+    await inTxn(pool, async (c) => {
+      const concept = crypto.randomUUID();
+      const main = crypto.randomUUID();
+      const ins = (id: string, kind: string, role: string, key: string | null, pos: number, rule: unknown, link: string | null) =>
+        code(c, `INSERT INTO media_assets (${cols}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`, [id, kind, `${kind}/${id}.png`, 'image/png', 10, 'a', key, pos, ADMIN, role, rule === null ? null : JSON.stringify(rule), link]);
+      expect(await ins(concept, 'report_image', 'concept', 'o1/detached_house/pitched', 0, { corner: false, storeys: 2 }, null)).toBeNull();
+      expect(await ins(main, 'report_image', 'main', 'o1/detached_house/pitched', 0, null, null)).toBeNull();
+      expect(await ins(crypto.randomUUID(), 'blueprint', 'blueprint', null, 1, null, concept)).toBeNull();
+      expect(await ins(crypto.randomUUID(), 'blueprint', 'blueprint', null, 1, null, concept)).toBe('23505');
+      expect(await ins(crypto.randomUUID(), 'blueprint', 'blueprint', null, 2, null, main)).toBe('23514');
     });
   });
 });

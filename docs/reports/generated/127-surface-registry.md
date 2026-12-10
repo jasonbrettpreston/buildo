@@ -3790,9 +3790,9 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Programme.** `S-074` · scope `parcel_admin` · feature `F08` · build order 2083 · batch `B2` · review `unreviewed` — The admin media library (MF-37): the report images and ad creatives the parcel product renders, uploaded and deleted by an admin.
 
-**What it is.** The admin media library: every report image and ad creative an admin has uploaded, with a small preview, its kind, scenario key, position, alt text, type, size and upload time, and a button that removes one.
+**What it is.** The admin media library: every main picture, 3D concept, blueprint and ad creative an admin has loaded, with a small preview, its picture place, its kind of picture and its set in words (for example Corner lot · 3 storeys · Phone), position, alt text, type, size, upload time, picture id and what a delete removes, and a button that removes one. Rows come in the picture place order (option, then house type, then form; RR-0991).
 
-**What it reads and writes.** It reads media_assets through the admin list contract, which returns at most media_list_page_max rows with a short-lived signed preview URL each; a row whose URL could not be signed shows without a preview.
+**What it reads and writes.** It reads media_assets through the admin list contract, which returns at most media_list_page_max rows with a short-lived signed preview URL each and the display words built on the server; a row whose URL could not be signed shows without a preview. Three kinds of picture (RR-0874): main pictures, 3D concepts and blueprints.
 
 **Under Spec 126.** **GENERATED.** Rendered by the web LIST binding (mantine-datatable) from this descriptor and its content file; no hand-built component.
 
@@ -3860,9 +3860,9 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Programme.** `S-076` · scope `parcel_admin` · feature `F08` · build order 2083 · batch `B2` · review `unreviewed` — The admin media library (MF-37): the report images and ad creatives the parcel product renders, uploaded and deleted by an admin.
 
-**What it is.** The confirmation an admin fills to remove one image: they type the image's alt text to confirm, and the row, its object and an audit row are written.
+**What it is.** The confirmation an admin fills to remove one picture: they type its alt text to confirm, and the row, its object and an audit row are written. Deleting a 3D concept also deletes its linked blueprints; the list row says so before the delete (admin_media_delete.help.concept).
 
-**What it reads and writes.** It deletes one media_assets row (audited) and then removes the object from the private bucket; if the object removal fails, the row is still gone and the response says object_removed false.
+**What it reads and writes.** It deletes one media_assets row (audited), and for a 3D concept first its blueprints (each audited), and then removes the objects from the private bucket; if any removal fails, the rows are still gone and the response says object_removed false.
 
 **Under Spec 126.** **GENERATED.** Rendered by the web FORM binding inside the list's Mantine Modal; the confirm value is injected at run time and re-checked by the server.
 
@@ -3930,7 +3930,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Programme.** `S-075` · scope `parcel_admin` · feature `F08` · build order 2083 · batch `B2` · review `unreviewed` — The admin media library (MF-37): the report images and ad creatives the parcel product renders, uploaded and deleted by an admin.
 
-**What it is.** The form on which an admin uploads one image: its kind (report image or ad creative), for a report image the scenario key and position, the alt text, and the file (PNG, JPEG or WebP, up to the configured size).
+**What it is.** The form on which an admin loads one of the three kinds of picture (RR-0874): a main picture or a 3D concept at its picture place (the option, with its house type and roof form where the option has more than one, RR-0991), with corner or interior lot, storeys, and for a main picture phone or desktop framing (a concept may name a lot-size band instead); or a blueprint linked to its concept at place 1 to 5. A picture naming no set is its place's default. Then the alt text and the file (PNG, JPEG or WebP, up to the configured size). An ad creative needs only the alt text and the file.
 
 **What it reads and writes.** It writes one media_assets row and one object in the private surface-media bucket, with one admin_audit_log row, through the upload contract.
 
@@ -4080,7 +4080,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **What it is.** Deletes one media row after the admin types its alt text, writes the audit row, then removes the object from the bucket.
 
-**What it reads and writes.** It locks the row, checks confirm against alt, deletes it with its audit row and commits; the object removal runs after COMMIT and its failure is reported as object_removed false and logged.
+**What it reads and writes.** It locks the row, checks confirm against alt, deletes it with its audit row and commits; the object removal runs after COMMIT and its failure is reported as object_removed false and logged. task-485 (RR-0874): deleting a 3D concept first deletes its blueprints in the same transaction, one audit row each, and removes every object after the commit; object_removed is false if any removal fails.
 
 **Under Spec 126.** A MUTATION CONTRACT; the audit row is committed before the object is removed, so a failed removal never loses the audit.
 
@@ -4096,7 +4096,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 | | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
 |---|---|---|---|---|---|---|
-| reads | `media_assets` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+| reads | `media_assets` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
 
 **Evidence.**
 
@@ -4150,7 +4150,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **What it is.** Returns the admin media rows with server display strings, sort keys and one short-lived signed preview URL per row.
 
-**What it reads and writes.** It reads media_assets (capped at media_list_page_max) and signs every object path in one call; a row it could not sign has signed_url null and the response counts them in meta.unsigned.
+**What it reads and writes.** It reads media_assets (capped at media_list_page_max) and signs every object path in one call; a row it could not sign has signed_url null and the response counts them in meta.unsigned. task-485 (RR-0991): each row also carries its place, its kind of picture (Main picture, 3D concept or Blueprint) and its set in words, and what a delete removes; rows are sorted in the SQL by the picture place list, then corner, storeys and frame.
 
 **Under Spec 126.** A QUERY CONTRACT; the LIST surface binds its columns to this projection (FE-32 `contract` binding kind).
 
@@ -4166,7 +4166,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 | | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
 |---|---|---|---|---|---|---|
-| reads | `media_assets` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+| reads | `media_assets` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
 
 **Evidence.**
 
@@ -4218,9 +4218,9 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Programme.** `C-064` · scope `parcel_admin` · feature `F08` · build order 2083 · batch `B2` · review `unreviewed` — The admin media library (MF-37): the report images and ad creatives the parcel product renders, uploaded and deleted by an admin.
 
-**What it is.** Accepts one image as a data URL with its kind, scenario key, position and alt text; writes the row, the audit row and the bucket object, or nothing.
+**What it is.** Accepts one image as a data URL with its kind, scenario key, position and alt text; writes the row, the audit row and the bucket object, or nothing. task-485 (RR-0874, RR-0991): it also loads a 3D concept (role concept) and a blueprint (kind blueprint, linked to its concept at place 1 to 5); the picture place is the closed list in report-images.json and the rule is built on the server from corner, storeys, frame and the lot-size band.
 
-**What it reads and writes.** It validates the body against media-contract.json, checks the size against media_upload_max_bytes and the magic bytes against the type, inserts media_assets and admin_audit_log in one transaction and uploads the object before COMMIT; a storage failure rolls the transaction back.
+**What it reads and writes.** It validates the body against media-contract.json, checks the size against media_upload_max_bytes and the magic bytes against the type, inserts media_assets and admin_audit_log in one transaction and uploads the object before COMMIT; a storage failure rolls the transaction back. A blueprint is refused unless its concept is a row of role concept (409) and its place is 1 to 5 (400); a taken place is 409.
 
 **Under Spec 126.** A MUTATION CONTRACT with one audit row per success; idempotency by a server-assigned asset_id and the media_assets_report_order unique index.
 
@@ -4236,7 +4236,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 | | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
 |---|---|---|---|---|---|---|
-| reads | `media_assets` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+| reads | `media_assets` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `asset_id` · `kind` · `path` · `mime` · `bytes` · `alt` · `scenario_key` · `position` · `rule` · `uploaded_by` · `created_at` · `role` · `concept_asset_id` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
 
 **Evidence.**
 

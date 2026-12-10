@@ -220,3 +220,20 @@ describe('requireAdminPage — parity matrix with verifyAdminAuth', () => {
     await expect(requireAdminPage()).resolves.toEqual({ uid: UID });
   });
 });
+
+// task-485 (MF-130): the rule is built on the server from named fields; a raw rule from the client is refused, and a blueprint's concept id
+// must be a uuid. 401 and 403 above are unchanged.
+describe('task-485 admin media: no raw rule, typed concept id', () => {
+  it('a raw rule in the body is refused (400, nothing written)', async () => {
+    verify.mockResolvedValueOnce(SESSION);
+    const res = await POST(req('POST', { kind: 'report_image', alt: 'A', file: PNG_URL, scenario_key: 'o1/detached_house/pitched', position: 0, rule: { storeys: 3 } }));
+    expect(res.status).toBe(400);
+    expect(h.clientQuery).not.toHaveBeenCalled();
+  });
+  it('a non-uuid concept id gives 400', async () => {
+    verify.mockResolvedValueOnce(SESSION);
+    const res = await POST(req('POST', { kind: 'blueprint', alt: 'Plan', file: PNG_URL, concept_asset_id: "x' OR 1=1 --", position: 1 }));
+    expect(res.status).toBe(400);
+    expect(h.clientQuery).not.toHaveBeenCalled();
+  });
+});

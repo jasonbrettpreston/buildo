@@ -983,11 +983,13 @@
       "alt",
       "asset_id",
       "bytes",
+      "concept_asset_id",
       "created_at",
       "kind",
       "mime",
       "path",
       "position",
+      "role",
       "rule",
       "scenario_key",
       "uploaded_by"

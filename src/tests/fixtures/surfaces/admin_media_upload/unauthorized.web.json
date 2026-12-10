@@ -34,6 +34,9 @@
         "minimum": {
           "content": "admin_media_upload.errors.minimum"
         },
+        "maximum": {
+          "content": "admin_media_upload.errors.maximum"
+        },
         "additional_properties": {
           "content": "admin_media_upload.errors.additional_properties"
         }
@@ -50,6 +53,129 @@
             "content": "admin_media_upload.state.unauthorized"
           }
         ]
+      },
+      {
+        "component": "Select",
+        "props": {
+          "name": "scenario_key",
+          "size": "lg",
+          "label": {
+            "content": "admin_media_upload.field.scenario_key"
+          },
+          "description": {
+            "content": "admin_media_upload.help.scenario_key"
+          },
+          "data": [
+            {
+              "value": "o1/detached_house/pitched",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o1/detached_house/pitched"
+              }
+            },
+            {
+              "value": "o2/detached_house/flat_or_shallow_roof",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o2/detached_house/flat_or_shallow_roof"
+              }
+            },
+            {
+              "value": "o3/detached_houseplex/pitched",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o3/detached_houseplex/pitched"
+              }
+            },
+            {
+              "value": "o3/detached_houseplex/flat_or_shallow_roof",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o3/detached_houseplex/flat_or_shallow_roof"
+              }
+            },
+            {
+              "value": "o4/house_with_secondary_suite/pitched",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o4/house_with_secondary_suite/pitched"
+              }
+            },
+            {
+              "value": "o4/house_with_secondary_suite/flat_or_shallow_roof",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o4/house_with_secondary_suite/flat_or_shallow_roof"
+              }
+            },
+            {
+              "value": "o5/detached_house_garden_suite/suite_2",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o5/detached_house_garden_suite/suite_2"
+              }
+            },
+            {
+              "value": "o5/detached_house_garden_suite/suite_1",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o5/detached_house_garden_suite/suite_1"
+              }
+            },
+            {
+              "value": "o6/detached_house_laneway_suite/suite_2",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o6/detached_house_laneway_suite/suite_2"
+              }
+            },
+            {
+              "value": "o6/detached_house_laneway_suite/suite_1",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o6/detached_house_laneway_suite/suite_1"
+              }
+            },
+            {
+              "value": "o7/renovation_addition/back",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o7/renovation_addition/back"
+              }
+            },
+            {
+              "value": "o7/renovation_addition/back_and_up",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o7/renovation_addition/back_and_up"
+              }
+            },
+            {
+              "value": "o7/renovation_expand",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o7/renovation_expand"
+              }
+            },
+            {
+              "value": "o7/renovation_interior",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o7/renovation_interior"
+              }
+            },
+            {
+              "value": "o7/renovation_basement_underpinned",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o7/renovation_basement_underpinned"
+              }
+            },
+            {
+              "value": "o7/renovation_basement_finish",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o7/renovation_basement_finish"
+              }
+            },
+            {
+              "value": "o8/detached_houseplex/pitched",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o8/detached_houseplex/pitched"
+              }
+            },
+            {
+              "value": "o8/detached_houseplex/flat_or_shallow_roof",
+              "label": {
+                "content": "admin_media_upload.field.scenario_key.option.o8/detached_houseplex/flat_or_shallow_roof"
+              }
+            }
+          ]
+        }
       },
       {
         "component": "Select",
@@ -71,6 +197,143 @@
               "label": {
                 "content": "admin_media_upload.field.kind.option.ad_creative"
               }
+            },
+            {
+              "value": "blueprint",
+              "label": {
+                "content": "admin_media_upload.field.kind.option.blueprint"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "component": "Select",
+        "props": {
+          "name": "role",
+          "size": "lg",
+          "label": {
+            "content": "admin_media_upload.field.role"
+          },
+          "description": {
+            "content": "admin_media_upload.help.role"
+          },
+          "data": [
+            {
+              "value": "main",
+              "label": {
+                "content": "admin_media_upload.field.role.option.main"
+              }
+            },
+            {
+              "value": "concept",
+              "label": {
+                "content": "admin_media_upload.field.role.option.concept"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "component": "Checkbox",
+        "props": {
+          "name": "corner",
+          "size": "lg",
+          "label": {
+            "content": "admin_media_upload.field.corner"
+          },
+          "description": {
+            "content": "admin_media_upload.help.corner"
+          }
+        }
+      },
+      {
+        "component": "NumberInput",
+        "props": {
+          "name": "storeys",
+          "size": "lg",
+          "label": {
+            "content": "admin_media_upload.field.storeys"
+          },
+          "description": {
+            "content": "admin_media_upload.help.storeys"
+          }
+        }
+      },
+      {
+        "component": "Select",
+        "props": {
+          "name": "frame",
+          "size": "lg",
+          "label": {
+            "content": "admin_media_upload.field.frame"
+          },
+          "description": {
+            "content": "admin_media_upload.help.frame"
+          },
+          "data": [
+            {
+              "value": "phone",
+              "label": {
+                "content": "admin_media_upload.field.frame.option.phone"
+              }
+            },
+            {
+              "value": "desktop",
+              "label": {
+                "content": "admin_media_upload.field.frame.option.desktop"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "component": "Select",
+        "props": {
+          "name": "lot_size_band",
+          "size": "lg",
+          "label": {
+            "content": "admin_media_upload.field.lot_size_band"
+          },
+          "description": {
+            "content": "admin_media_upload.help.lot_size_band"
+          },
+          "data": [
+            {
+              "value": "under_1000",
+              "label": {
+                "content": "admin_media_upload.field.lot_size_band.option.under_1000"
+              }
+            },
+            {
+              "value": "1000_2000",
+              "label": {
+                "content": "admin_media_upload.field.lot_size_band.option.1000_2000"
+              }
+            },
+            {
+              "value": "2000_3000",
+              "label": {
+                "content": "admin_media_upload.field.lot_size_band.option.2000_3000"
+              }
+            },
+            {
+              "value": "3000_4000",
+              "label": {
+                "content": "admin_media_upload.field.lot_size_band.option.3000_4000"
+              }
+            },
+            {
+              "value": "4000_5000",
+              "label": {
+                "content": "admin_media_upload.field.lot_size_band.option.4000_5000"
+              }
+            },
+            {
+              "value": "5000_plus",
+              "label": {
+                "content": "admin_media_upload.field.lot_size_band.option.5000_plus"
+              }
             }
           ]
         }
@@ -78,13 +341,13 @@
       {
         "component": "TextInput",
         "props": {
-          "name": "scenario_key",
+          "name": "concept_asset_id",
           "size": "lg",
           "label": {
-            "content": "admin_media_upload.field.scenario_key"
+            "content": "admin_media_upload.field.concept_asset_id"
           },
           "description": {
-            "content": "admin_media_upload.help.scenario_key"
+            "content": "admin_media_upload.help.concept_asset_id"
           }
         }
       },
@@ -144,9 +407,9 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/_schema/media-contract.json": "51f925ff0bb8a427",
-      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json": "919c28c7b7b78cc4",
-      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.descriptor.json": "f2e56edc2fc518be"
+      "scripts/surfaces/_schema/media-contract.json": "92bca353fa37f91d",
+      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json": "99854c35c681bba8",
+      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.descriptor.json": "fcbc1b11a827d676"
     }
   }
 }

@@ -117,25 +117,29 @@
     },
     "src/app/api/admin/media/[asset_id]/route.ts": {
       "class": "static",
-      "statements": 2,
+      "statements": 4,
       "interpolated": 0,
       "unparsed": [],
-      "skipped": 0,
+      "skipped": 1,
       "resolve_errors": 0,
       "fingerprints": [
-        "17248cbf8fdece32",
-        "b83a0c015163ee5c"
+        "306db3ccc1d5ee79",
+        "b83a0c015163ee5c",
+        "b8e3f777483fa807"
       ],
       "reads": {
         "media_assets": [
           "alt",
           "asset_id",
           "bytes",
+          "concept_asset_id",
           "created_at",
           "kind",
           "mime",
           "path",
           "position",
+          "role",
+          "rule",
           "scenario_key",
           "uploaded_by"
         ]
@@ -146,19 +150,22 @@
     },
     "src/app/api/admin/media/route.ts": {
       "class": "static",
-      "statements": 2,
+      "statements": 3,
       "interpolated": 0,
       "unparsed": [],
       "skipped": 0,
       "resolve_errors": 0,
       "fingerprints": [
-        "94084d0c9142f7f9",
-        "b73ce6f91a8b0fda"
+        "05239beb38e38f54",
+        "4af8c934bc448fb9",
+        "fbd0d60aebfdce37"
       ],
       "reads": {
         "media_assets": [
+          "asset_id",
           "kind",
           "position",
+          "role",
           "rule",
           "scenario_key"
         ]
@@ -168,10 +175,13 @@
           "alt",
           "asset_id",
           "bytes",
+          "concept_asset_id",
           "kind",
           "mime",
           "path",
           "position",
+          "role",
+          "rule",
           "scenario_key",
           "uploaded_by"
         ]
@@ -2521,17 +2531,20 @@
       "skipped": 0,
       "resolve_errors": 0,
       "fingerprints": [
-        "77eeca9429b7f759"
+        "e74d630674424273"
       ],
       "reads": {
         "media_assets": [
           "alt",
           "asset_id",
           "bytes",
+          "concept_asset_id",
           "created_at",
           "kind",
           "mime",
           "position",
+          "role",
+          "rule",
           "scenario_key"
         ]
       },

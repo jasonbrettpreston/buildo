@@ -88,10 +88,10 @@ describe('migration 341: the picture role, the blueprint link and the lot-size e
       expect(SEED[k]?.description, k).toContain('migration 341');
     }
   });
-  it('today\'s upload route INSERT names neither role nor concept_asset_id, so it inserts a main picture (F9)', () => {
+  // task-485 (MF-130) moves this pin once: the upload route now names role, rule and concept_asset_id (a role-less post inserts main, rule NULL).
+  it('the upload route INSERT names role, rule and concept_asset_id after the nine columns of 300 (task-485)', () => {
     const ins = /INSERT INTO media_assets \(([^)]*)\)/.exec(read(ROUTE));
-    expect(ins?.[1]).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by');
-    expect(ins?.[1]).not.toMatch(/\brole\b|concept_asset_id/);
+    expect(ins?.[1]).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, role, rule, concept_asset_id');
   });
   it('RED plants: each constraint removed or weakened is caught', () => {
     const t = exists(MIGRATION) ? read(MIGRATION) : '';

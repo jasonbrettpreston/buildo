@@ -32006,7 +32006,7 @@
     "status": "new",
     "docs": {
       "purpose": "Returns the admin media rows with server display strings, sort keys and one short-lived signed preview URL per row.",
-      "data_story": "It reads media_assets (capped at media_list_page_max) and signs every object path in one call; a row it could not sign has signed_url null and the response counts them in meta.unsigned.",
+      "data_story": "It reads media_assets (capped at media_list_page_max) and signs every object path in one call; a row it could not sign has signed_url null and the response counts them in meta.unsigned. task-485 (RR-0991): each row also carries its place, its kind of picture (Main picture, 3D concept or Blueprint) and its set in words, and what a delete removes; rows are sorted in the SQL by the picture place list, then corner, storeys and frame.",
       "under_126": "A QUERY CONTRACT; the LIST surface binds its columns to this projection (FE-32 `contract` binding kind)."
     },
     "evidence": {
@@ -32077,7 +32077,13 @@
         "bytes_display",
         "created_at",
         "created_display",
-        "signed_url"
+        "signed_url",
+        "role",
+        "concept_asset_id",
+        "place_display",
+        "role_display",
+        "set_display",
+        "delete_display"
       ],
       "tables": [
         {
@@ -32093,7 +32099,9 @@
             "position",
             "rule",
             "uploaded_by",
-            "created_at"
+            "created_at",
+            "role",
+            "concept_asset_id"
           ],
           "producing_steps": "none",
           "chain_position": "n/a",
@@ -32354,8 +32362,8 @@
     "kind": "CONTRACT",
     "status": "new",
     "docs": {
-      "purpose": "Accepts one image as a data URL with its kind, scenario key, position and alt text; writes the row, the audit row and the bucket object, or nothing.",
-      "data_story": "It validates the body against media-contract.json, checks the size against media_upload_max_bytes and the magic bytes against the type, inserts media_assets and admin_audit_log in one transaction and uploads the object before COMMIT; a storage failure rolls the transaction back.",
+      "purpose": "Accepts one image as a data URL with its kind, scenario key, position and alt text; writes the row, the audit row and the bucket object, or nothing. task-485 (RR-0874, RR-0991): it also loads a 3D concept (role concept) and a blueprint (kind blueprint, linked to its concept at place 1 to 5); the picture place is the closed list in report-images.json and the rule is built on the server from corner, storeys, frame and the lot-size band.",
+      "data_story": "It validates the body against media-contract.json, checks the size against media_upload_max_bytes and the magic bytes against the type, inserts media_assets and admin_audit_log in one transaction and uploads the object before COMMIT; a storage failure rolls the transaction back. A blueprint is refused unless its concept is a row of role concept (409) and its place is 1 to 5 (400); a taken place is 409.",
       "under_126": "A MUTATION CONTRACT with one audit row per success; idempotency by a server-assigned asset_id and the media_assets_report_order unique index."
     },
     "evidence": {
@@ -32423,7 +32431,10 @@
         "bytes",
         "alt",
         "scenario_key",
-        "position"
+        "position",
+        "role",
+        "rule",
+        "concept_asset_id"
       ],
       "tables": [
         {
@@ -32439,7 +32450,9 @@
             "position",
             "rule",
             "uploaded_by",
-            "created_at"
+            "created_at",
+            "role",
+            "concept_asset_id"
           ],
           "producing_steps": "none",
           "chain_position": "n/a",
@@ -32702,7 +32715,7 @@
     "status": "new",
     "docs": {
       "purpose": "Deletes one media row after the admin types its alt text, writes the audit row, then removes the object from the bucket.",
-      "data_story": "It locks the row, checks confirm against alt, deletes it with its audit row and commits; the object removal runs after COMMIT and its failure is reported as object_removed false and logged.",
+      "data_story": "It locks the row, checks confirm against alt, deletes it with its audit row and commits; the object removal runs after COMMIT and its failure is reported as object_removed false and logged. task-485 (RR-0874): deleting a 3D concept first deletes its blueprints in the same transaction, one audit row each, and removes every object after the commit; object_removed is false if any removal fails.",
       "under_126": "A MUTATION CONTRACT; the audit row is committed before the object is removed, so a failed removal never loses the audit."
     },
     "evidence": {
@@ -32780,7 +32793,9 @@
             "position",
             "rule",
             "uploaded_by",
-            "created_at"
+            "created_at",
+            "role",
+            "concept_asset_id"
           ],
           "producing_steps": "none",
           "chain_position": "n/a",

@@ -32,18 +32,25 @@
               }
             },
             {
-              "accessor": "kind",
+              "accessor": "place_display",
               "title": {
-                "content": "admin_media.col.kind"
+                "content": "admin_media.col.place"
+              },
+              "sortable": false
+            },
+            {
+              "accessor": "role_display",
+              "title": {
+                "content": "admin_media.col.role"
               },
               "sortable": true
             },
             {
-              "accessor": "scenario_key",
+              "accessor": "set_display",
               "title": {
-                "content": "admin_media.col.scenario_key"
+                "content": "admin_media.col.set"
               },
-              "sortable": true
+              "sortable": false
             },
             {
               "accessor": "position",
@@ -79,6 +86,20 @@
                 "content": "admin_media.col.created"
               },
               "sortable": true
+            },
+            {
+              "accessor": "asset_id",
+              "title": {
+                "content": "admin_media.col.asset_id"
+              },
+              "sortable": false
+            },
+            {
+              "accessor": "delete_display",
+              "title": {
+                "content": "admin_media.col.delete_note"
+              },
+              "sortable": false
             },
             {
               "accessor": "actions",
@@ -139,8 +160,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media.content.json": "9e20ea7cf8605103",
-      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media.descriptor.json": "e01ee89b0b4f2aca"
+      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media.content.json": "e492516c9ccdc1cd",
+      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media.descriptor.json": "a3273ff8e9dd900a"
     }
   }
 }

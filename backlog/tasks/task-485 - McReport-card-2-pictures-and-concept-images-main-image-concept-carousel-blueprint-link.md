@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport485'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-10T20:05:00Z'
+updated_date: '2026-12-10T20:18:00Z'
 labels:
   - McFrontend
   - R03
@@ -951,4 +951,8 @@ Dated note 2026-12-09 (orchestrator; RR-1017, operator, verbatim: "yes they shou
 2026-12-10 taken on the board at lane launch (lane mcreport485, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport485, branch wf2/mcreport485), RR-0240
 
 2026-12-10 lane mcreport485, records commit (C0, MF-130): prereg-MF-130-1.json (round 272, claimed in ~/Buildo-scratch/ids/round-272 at launch) and docs/reports/panels/MF-130.json, CoA totals copied by script from prereg-MB-121-1.json (round 271, the newest prereg on this tip). rules[] FE-15, FE-18, FE-31, FE-34, FE-41, FE-42, FE-54, FE-61, FE-63, all RULED; FE-46 not named (OWED). Launch reads: task-132 is RUNNING, not folded, so o3 and o4 read no roof word here; the count of media rows under an old key needs a database read, which this lane does not make (owed to the orchestrator, read only).
+
+2026-12-10 lane mcreport485, C1 red: the C1 tests (media-contract.logic, admin-media.infra, admin-media.security, report-image-select.logic, migration-341-media-assets-picture-role.infra, db/media-assets.db) staged alone with this file; the pre-commit related run refuses them (docs/reports/red-evidence/MF-130/c1-red.txt). media-assets.db runs only on the test stack (owed to the orchestrator; this lane makes no database call).
+
+2026-12-10 lane mcreport485, C2 green: the picture place list (report-images.json picture_keys, frames, storey_sets), the blueprint kind and roles in media-contract.json, buildRule (src/lib/media/rule.ts), the upload, delete and list changes, the frame filter and lazy edges in select.ts, the F08 census, descriptors, contents and admin goldens, the src-sql ledger, the witness catalog, the 127 outputs. Gap: the confirm form's help cannot vary by row within the Files line (FormBinding has no per-row help and MediaPageClient.tsx is not on the line), so the sentence by kind is shown in each list row (When deleted); the confirm form keeps its general sentence.
 <!-- SECTION:NOTES:END -->
