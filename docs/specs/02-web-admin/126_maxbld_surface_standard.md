@@ -632,6 +632,8 @@ The drift lock is bidirectional, per §5.0: the table equals the committed files
 
 > Dated note 2026-11-09 (M-246, prior text kept; spec review R-7, stale cites only, no rule change): at `0d90d92a7` Spec 114 §6 is 114:333-372. The 114 cites in this section map :310-344 → :333-372, :312 → :335, :320 → :343, :325-336 → :347-358, :482-487 → :505-510. R-31 is recorded on 114 §6 by its own dated note.
 
+> Dated note 2026-12-10 (M-246, prior text kept; task-485, MF-130; RR-0923 (a), RR-0985, RR-0991; Spec 135 FE-42 note 2026-12-09): the report main pictures are rows of surface-media (kind report_image, role main) under a picture place key (option / house type / form, report-images.json picture_keys), read by src/lib/report-projection/pictures.ts and served as short-lived links signed by src/lib/supabase/report-media-signer.ts. FE-42 locks: report-pictures.logic.test.ts (choice and read), media-contract.logic.test.ts (the key list), report-pictures-render.logic.test.ts (tuner origin).
+
 **Measured caveat:** `@aws-sdk/client-s3` is already a dependency of this repo, so S3 is an alternative substrate. Supabase Storage is recommended because the auth model (`auth.uid()` in a bucket policy) is the same one every other table uses, which keeps one role vocabulary rather than two. This is `ASK-07`.
 
 ### 6.6 Indexes — justified by a declared read, never by intuition

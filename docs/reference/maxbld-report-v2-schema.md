@@ -41,12 +41,10 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
 
-118 gaps, 94 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 146 rows.
+116 gaps, 92 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 144 rows.
 
 | Section | Element | Waiting on | Task |
 |---|---|---|---|
-| summary | Tile pictures | Tile pictures: the small picture on each option tile of the summary; no tile picture is stored or served yet (hand-walked against draft v3) | task-485 |
-| options | picture and its caption | picture and its caption: the reused MF-38 figure (src/components/report/ReportView.tsx Picture) inside the option picture box, caption in report-soft (operator 2026-11-11 "y to all as built", MF-38 ruling; WCAG 2.1 SC 1.4.3). The image item is the declared field card_image (content:illustrations; caption from content.illustrations.caption_default "Illustrative — not this lot", which replaces the v21 "Illustration" chip and closes brief v4 open item 5) with a URL from the server read that signs image URLs (MF-44 / MF-22), owed; until then the ruled empty state: no figure and no caption (MF-38: empty is nothing) | task-485 |
 | o1 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-520 |
 | o1 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o1 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |

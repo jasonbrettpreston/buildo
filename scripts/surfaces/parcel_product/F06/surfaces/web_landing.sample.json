@@ -1020,6 +1020,13 @@
             "text": "Option 1"
           },
           {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o1.number",
+            "text": "1"
+          },
+          {
             "role": "title",
             "brief": "B2",
             "kind": "content",
@@ -1996,6 +2003,13 @@
             "brief": "B1",
             "kind": "content",
             "text": "Option 2"
+          },
+          {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o2.number",
+            "text": "2"
           },
           {
             "role": "title",
@@ -3069,6 +3083,13 @@
             "text": "Option 3"
           },
           {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o3.number",
+            "text": "3"
+          },
+          {
             "role": "title",
             "brief": "B2",
             "kind": "content",
@@ -3857,6 +3878,13 @@
             "brief": "B1",
             "kind": "content",
             "text": "Option 4"
+          },
+          {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o1.number",
+            "text": "1"
           },
           {
             "role": "title",
@@ -4836,6 +4864,13 @@
             "text": "Option 5"
           },
           {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o1.number",
+            "text": "1"
+          },
+          {
             "role": "title",
             "brief": "B2",
             "kind": "content",
@@ -5493,6 +5528,13 @@
             "brief": "B1",
             "kind": "content",
             "text": "Option 6"
+          },
+          {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o1.number",
+            "text": "1"
           },
           {
             "role": "title",
@@ -6154,6 +6196,13 @@
             "text": "Option 7"
           },
           {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o1.number",
+            "text": "1"
+          },
+          {
             "role": "title",
             "brief": "B2",
             "kind": "content",
@@ -6811,6 +6860,13 @@
             "brief": "B1",
             "kind": "content",
             "text": "Option 8"
+          },
+          {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o3.number",
+            "text": "3"
           },
           {
             "role": "title",
@@ -7546,10 +7602,10 @@
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
-      "scripts/surfaces/_schema/report-presentation.json": "6d7d35b183b10fb7",
+      "scripts/surfaces/_schema/report-presentation.json": "f6b65e07305dd807",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "4189fd0a6a2393ba",
-      "scripts/surfaces/_schema/report-page.json": "62ed469e63586b98",
+      "scripts/surfaces/_schema/report-v2.decl.json": "98498af6fa5f8c10",
+      "scripts/surfaces/_schema/report-page.json": "10dcc697f53fc3c6",
       "scripts/surfaces/_schema/report-page.schema.json": "c26b307892789d77"
     }
   }

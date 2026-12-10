@@ -241,7 +241,9 @@ describe('MF-48 mobile REPORT props goldens', () => {
     value.props.className = `${String(value.props.className)} ${REPORT_PENDING}`;
     // task-497 (dated 2026-12-03; MF-113): the 22 face parts sit after the lot view and before the tiles, so each o1 tile part index moves up by 22; prior pins
     // o1.5.size.value, o1.13.cost.value (the same parts).
-    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.27.size.value in the pending style', 'o1-cost-value: pending part o1.35.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
+    // task-485 page table (dated 2026-12-10; MF-130): the number part sits after the label, so each o1 part index from the title on moves up by 1; prior pins
+    // o1.27.size.value, o1.35.cost.value (the same parts).
+    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.28.size.value in the pending style', 'o1-cost-value: pending part o1.36.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
   });
   it('T3: no literal display text in any tree; every ref kind is declared; every part ref resolves through SurfaceRenderer', () => {
     for (const n of Object.keys(goldens)) {
@@ -267,10 +269,12 @@ describe('MF-48 mobile REPORT props goldens', () => {
     const c = ctxOf(v);
     // task-497 (dated 2026-12-03; MF-113): + 22 face parts before the tiles, so the o1 size parts are 27 and 28; prior pins o1.5, o1.6, and in the bad list
     // o1.6.size.value, o1.5.cost.value, o1.06.size.value (each the same wrong index, wrong role or padded index, moved by 22).
-    expect(resolveValue({ part: 'o1.27.size.value' }, c)).toBe('2,670'); // MF-57 D-J: the unit is its own part
-    expect(resolveValue({ part: 'o1.28.size.unit' }, c)).toBe('sq ft');
+    // task-485 page table (dated 2026-12-10; MF-130): + the number part after the label, so the o1 size parts are 28 and 29; prior pins o1.27, o1.28.
+    expect(resolveValue({ part: 'o1.28.size.value' }, c)).toBe('2,670'); // MF-57 D-J: the unit is its own part
+    expect(resolveValue({ part: 'o1.29.size.unit' }, c)).toBe('sq ft');
     expect(resolveValue({ part: 'ad_o2.ad.disclosure' }, c)).toBe('Sponsored');
-    for (const bad of ['o1.28.size.value', 'o1.27.cost.value', 'ad_o2.ad.label', 'zz.0.title', 'o1.027.size.value', 'o1.x.size.value']) {
+    // task-485 page table: the bad list moves by 1 as well (prior o1.28.size.value, o1.27.cost.value, o1.027.size.value)
+    for (const bad of ['o1.29.size.value', 'o1.28.cost.value', 'ad_o2.ad.label', 'zz.0.title', 'o1.028.size.value', 'o1.x.size.value']) {
       expect(() => resolveValue({ part: bad }, c)).toThrow(`unresolved ref {"part":"${bad}"}`);
     }
     expect(() => resolveValue({ part: 'title.0.title' }, { ...c, data: { contract: {}, derived: {} } })).toThrow('unresolved ref');
@@ -598,9 +602,12 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
         const row = kids[0]!;
         expect([id, row.props.key, cls(row)]).toEqual([id, `${id}-title-row`, expect.arrayContaining(['flex-row', 'items-start', 'gap-[12px]', 'px-[12px]', 'pt-[12px]', 'pb-[16px]'])]);
         expect([id, kids.findIndex((k) => k.props.key === `${id}-picture`) > 0]).toEqual([id, true]);
-        const [text, ...rest] = kidNodes(row);
-        expect([id, kidNodes(text).map((n) => partRoles(v, n)[0])]).toEqual([id, ['label', 'title']]);
-        expect([id, kidNodes(text)[1]?.props.role, cls(kidNodes(text)[1])]).toEqual([id, 'header', expect.arrayContaining(['text-[22px]', 'leading-[28px]', 'font-bold'])]);
+        // task-485 page table (dated 2026-12-10; MF-130; RR-1018 item 3): every option now carries its number part, so the row leads with the 28 px badge
+        // (the label part its spoken name) and the text column holds the title only; prior: the text column held the label and the title.
+        const [badge, text, ...rest] = kidNodes(row);
+        expect([id, badge?.props.key, partRoles(v, kidNodes(badge!)[0]!)[0]]).toEqual([id, `${id}-badge`, 'number']);
+        expect([id, kidNodes(text).map((n) => partRoles(v, n)[0])]).toEqual([id, ['title']]);
+        expect([id, kidNodes(text)[0]?.props.role, cls(kidNodes(text)[0])]).toEqual([id, 'header', expect.arrayContaining(['text-[22px]', 'leading-[28px]', 'font-bold'])]);
         expect([id, rest.map((n) => n.props.testID)]).toEqual([id, h ? [`report-${id}-heart`] : []]);
         expect([id, nodes(opt).some((n) => n.props.key === `${id}-heart-row` || n.props.key === `${id}-head`)]).toEqual([id, false]);
       }

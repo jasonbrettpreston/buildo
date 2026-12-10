@@ -125,7 +125,7 @@ const token = (name: string): string => {
 };
 const ratio = (a: string, b: string): number => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p) as [number, number]; return (x + 0.05) / (y + 0.05); };
 // task-485: the B5 caption, the page text the server puts on every option picture (pictures.ts PictureOpts.caption).
-const PICTURE_CAPTION = 'Not from a survey. Illustrative.';
+const PICTURE_CAPTION = String((reportCtx.content.page as Record<string, string>)['picture.caption']);
 const IMAGE: ViewImage = { field: 'card_image', label: 'Illustration', asset_id: 'synthetic-asset-1', alt: 'Synthetic illustration of a pitched-roof house', caption: String(reportCtx.content.illustrations.caption_default), src: 'data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22/%3E' };
 
 describe('MF-83 (FE-43) See details as a sheet with its own address', () => {
@@ -709,6 +709,9 @@ describe('task-485 the main pictures on the web (MF-130)', () => {
     div.innerHTML = '<figure data-frame="phone" class="absolute inset-0"></figure>';
     expect(shown(figsOf(div))).toEqual({ narrow: ['phone'], wide: ['phone'] });
   });
+  it('the page text picture.caption is the B5 words "Not from a survey. Illustrative."', () => {
+    expect(PICTURE_CAPTION).toBe('Not from a survey. Illustrative.');
+  });
   it('the caption chip "Not from a survey. Illustrative." sits bottom right in each shown frame, only with a picture, and meets 4.5:1 on every stage stop', () => {
     const { container } = render(<ReportPage view={withImages({ o1: BOTH })} footer={FOOTER} />);
     const caps = [...box(container).querySelectorAll('figcaption')];
@@ -746,7 +749,9 @@ describe('task-485 the main pictures on the web (MF-130)', () => {
     expect(cls(row)).toEqual(expect.arrayContaining(['flex', 'items-start', 'gap-3']));
   });
   it('with no number part the label stays visible and no badge is drawn', () => {
-    const { container } = render(<ReportPage view={withImages({})} footer={FOOTER} />);
+    const v = withImages({});
+    const cut = { ...v, sections: v.sections.map((s) => ({ ...s, parts: s.parts.filter((p) => p.role !== 'number') })) } as PageView;
+    const { container } = render(<ReportPage view={cut} footer={FOOTER} />);
     const row = container.querySelector('article#o1 [data-title-row]') as HTMLElement;
     expect(row).not.toBeNull();
     expect(row.querySelector('[data-part="number"]')).toBeNull();

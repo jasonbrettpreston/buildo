@@ -814,8 +814,10 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
     expect(sheet.filter((n) => n.component === 'Image').map((n) => n.props.key)).toEqual(['options-o1-thumb-image']);
   });
   it('with a number part the title row leads with the 28 px badge, spoken by the label part; the label is not drawn as text', () => {
+    // task-485 page table (dated 2026-12-10): the page goldens now carry a number part on every option; o2's is taken away to keep the no-number case.
     const v = view('page_v21');
-    const planted = { ...v, sections: v.sections.map((s) => (s.id === 'o1' ? { ...s, parts: [...s.parts, { role: 'number', brief: 'B0.N', kind: 'content' as const, text: '1' }] } : s)) };
+    const bare = v.sections.map((s) => ({ ...s, parts: s.parts.filter((p) => p.role !== 'number') }));
+    const planted = { ...v, sections: bare.map((s) => (s.id === 'o1' ? { ...s, parts: [...s.parts, { role: 'number', brief: 'B0.N', kind: 'content' as const, text: '1' }] } : s)) };
     render(<ReportPageHost view={planted} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
     const badge = screen.getByTestId('report-o1-badge');
     expect(within(badge).getByText('1', { includeHiddenElements: true })).toBeTruthy(); // the number is hidden from assistive tech; the badge speaks the label

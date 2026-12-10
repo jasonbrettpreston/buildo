@@ -1,0 +1,33 @@
+task-485 (MF-130) page table (departure ruling 5; the badge number texts by the grounder's ACCEPT, mcreport485-GROUNDER-DEPARTURES-5.txt), red proof.
+Lane mcreport485, session 4. Method: the plan's red form (only the tests and the card staged; the pre-commit related run refuses the commit). No stub: the
+page table, the page texts, the presentation file and lookup-flow.ts were the committed HEAD text, unchanged in the working tree, because the tests were
+written first. HEAD at the attempt: 2bb73e205907d257cbcf38895fd508fc6413a7f4; attempt started 2026-12-10T22:31:36Z; staged: the card,
+src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/admin-report-preview-live.logic.test.ts.
+Hook exit 1: "Tests 9 failed | 330 passed (339)". Failing assertions (from the hook's related run):
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > B2: no number reaches the page through a content text, except the listed entries (fe.05) > (a) every digit text is explained by an entry, every entry matches exactly its count, and every key of `page` is scanned
+AssertionError: expected [ …(8) ] to deeply equal []
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > B2: no number reaches the page through a content text, except the listed entries (fe.05) > (b) a page-text copy with "5 m" added to row.unit_size_basis fails, naming that key; a stale entry fails too
+AssertionError: expected [ …(9) ] to deeply equal [ Array(1) ]
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > TG3 task-535: a tag names only open cards before its first bracket > every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 8
+AssertionError: expected [ 'task-132', 'task-135', …(7) ] to deeply equal [ 'task-132', 'task-135', …(6) ]
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > TG4 task-345: the 61 owed entries by section > the owed list holds 61 entries, pinned by section
+AssertionError: expected { Object (options, o3, ...) } to deeply equal { o1: 7, o2: 7, o3: 14, o4: 14, …(5) }
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 picture > MF-38: no option carries a caption part; B4 is a built frame whose why keeps MF-44, MF-22 and caption_default and names picture.caption
+AssertionError: B4 not owed: expected { brief: 'B4', …(3) } to be undefined
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 picture > task-485: A4 is a built frame (no owed entry), and A0 says the column widens from 768 px
+AssertionError: A4 not owed: expected { brief: 'A4', …(3) } to be undefined
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 picture > task-485: every option carries one number part right after its label, its text the option number, from the content key option.<id>.number
+AssertionError: expected [ 'label', 'title', …(70) ] to include 'number'
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > the 2026-11-11 rulings on the v21 page > MF-38: an option image renders one framed figure inside that option picture box (keyed by option id), caption chip from the image item
+AssertionError: expected 'undefined' to be 'Not from a survey. Illustrative.' // Object.is equality
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-485 the main pictures on the web (MF-130) > the page text picture.caption is the B5 words "Not from a survey. Illustrative."
+AssertionError: expected 'undefined' to be 'Not from a survey. Illustrative.' // Object.is equality
+Then the code landed green in the next commit: page-text.json (picture.caption and option.o1.number .. option.o8.number), report-page.json (kinds.option +
+number, a number part after each label, A4 and B4 from owed to frames, A0's why), lookup-flow.ts (the caption from picture.caption), and the generated
+outputs: seed-report-v2.mjs --write (report-presentation.json, report-v2.decl.json), report-schema.mjs --write (docs/reference/maxbld-report-v2-schema.md:
+116 gaps, 92 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 144 rows), report-page-capture.ts then --check (45 page goldens, 38
+changed, and the landing sample), report-capture.ts --write then --check (72 goldens, 0 stale), and the five props goldens by REPORT_PROPS_WRITE=1.
+Phone (outside the related run; the phone runner from mobile/): the props goldens moved the o1 part indices by 1 (T2 and T3 of reportScreens.golden,
+re-pinned with dated comments) and the task-532 title-row test now reads the badge first; reportPage.behaviour's badge test strips the number parts first
+and stays green before and after (a survive-the-fix lock). Phone run after the code: reportScreens.golden, reportPage.behaviour, surfaceRenderer.smoke,
+useParcelLookup, reportScreen.mount: 209 passed; buildAnimation, reportChecked, reportScreen.gateStability, buildFrame, buildScene: 120 passed.

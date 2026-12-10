@@ -37,7 +37,7 @@ import { reportCtx } from '@/lib/surfaces/report/data';
 import { CheckedViewSchema, ConsumerParcelLookupResponseSchema, type CheckedView, type ConsumerParcelLookupResponse } from '@/app/api/parcels/lookup/types';
 
 const MOBILE_TARGET = 'mobile';
-/** task-485: a page text of the report (report-presentation.json page): the caption (lotview.caption, the signed-off words B5:93 draws, 'Not from a survey. Illustrative.') and the option labels the pictures carry. */
+/** task-485: a page text of the report (report-presentation.json page): the caption (picture.caption, departure ruling 5, the words B5:93 draws, 'Not from a survey. Illustrative.') and the option labels the pictures carry. */
 const pageText = (key: string): string => String((reportCtx.content as { page: Record<string, unknown> }).page[key] ?? '');
 /** task-501 A1: the compute phases as readOrComputeLot answers them (the type through the record writer, so report-compute.ts keeps its one importer and
  *  the import lines stay as pinned: customer-report-compute C6, parcels-lookup-page T-B3). */
@@ -169,7 +169,7 @@ export async function runLookupFlow(input: {
       // task-485 (MF-130; RR-0923 (a), fe.54): the options' main pictures, injected beside the tree by option id, only when a page exists; the fast read
       // skips them. readOptionPictures never throws: a failure is logged and gives no pictures (the MF-38 empty state).
       if (page !== null && fast === undefined && pictureFacts !== undefined) {
-        const images = await readOptionPictures(pool, pictureFacts, REPORT_SIGNER, { caption: pageText('lotview.caption'), labelOf: (o) => pageText(`option.${o}.label`), now: Date.now });
+        const images = await readOptionPictures(pool, pictureFacts, REPORT_SIGNER, { caption: pageText('picture.caption'), labelOf: (o) => pageText(`option.${o}.label`), now: Date.now });
         if (Object.keys(images).length > 0) page.images = images;
       }
       // task-267: the fast read sends the checked view only for a lot that is not held and has no stored page (the lines play while the report read computes).
