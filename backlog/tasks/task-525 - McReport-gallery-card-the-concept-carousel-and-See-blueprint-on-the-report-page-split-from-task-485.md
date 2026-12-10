@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-08T02:13:00Z'
-updated_date: '2026-12-10T22:14:00Z'
+updated_date: '2026-12-10T22:18:00Z'
 labels:
   - McFrontend
   - R03
@@ -15,6 +15,12 @@ milestone: m-3
 dependencies:
   - TASK-485
   - TASK-520
+references:
+  - docs/reports/reviews/task-525/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-525/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-525/seat-reality-check-1.md
+  - docs/reports/reviews/task-525/seat-integration-1.md
+  - docs/reports/reviews/task-525/seat-regression-1.md
 priority: high
 type: build
 ordinal: 1015
@@ -496,6 +502,91 @@ The size is decided by the orchestrator at the measured size under RR-0968 and t
 Q5 (due before C7, not at launch; Spec 126:75 makes a new part kind an operator ruling and no ruling covers it; RR-1013 only places labels on side views): The saved side pictures carry label places: Storeys, Height (with a leader line) and Main wall height (with a leader line), each at a percentage across and down the picture. May the labels draw as text and lines laid over the picture by the places the server sends (the client does no maths), as one new picture-label part? The alternative is to draw them through the existing drawing part (FE-42, an inline SVG in a fixed frame the server builds).
 - Recommended: the existing drawing part if the lane shows it can carry text, else yes to the new part. Until he rules, C7 builds that default marked pending Q5.
 - A no: the side pictures draw with no labels until he rules; the label parts leave C7, and the label file stays as data.
+
+Plan review round 1: 108 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-525/GROUNDER-PLAN.md; triage docs/reports/reviews/task-525/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 HIGH folded drops an option's wh
+plan-compliance-inc-1#3 MED folded REPORT_RENDERER_PIN
+plan-compliance-inc-1#4 MED folded D3 withdrawn: See co
+plan-compliance-inc-1#5 MED folded o5 gets the GAL part
+plan-compliance-mobile-90#2 MED folded keep B5's pill with
+plan-compliance-mobile-90#3 MED folded No carousel library
+plan-compliance-mobile-90#6 MED folded the lane builds as d
+plan-compliance-mobile-98#1 MED folded the card closes 11 t
+plan-compliance-mobile-98#2 MED folded the inset the first
+plan-compliance-mobile-98#3 MED folded reuses task-485's pi
+plan-compliance-mobile-98#4 MED folded the concept count is
+plan-compliance-mobile-98#5 MED folded No change from B5 is
+plan-compliance-mobile-98#6 MED folded runs the chain of .h
+plan-compliance-mobile-99-p1#1 MED folded the data-strip div o
+plan-compliance-mobile-99-p1#2 HIGH folded so the server's coun
+plan-compliance-mobile-99-p1#4 MED folded so no gallery or See
+plan-compliance-mobile-99-p1#5 MED folded no See blueprint ins
+plan-compliance-mobile-99-p1#6 MED folded Q5 (the label overla
+plan-compliance-mobile-99-p2#1 MED folded RR-1012 item 2 is me
+plan-compliance-mobile-99-p2#3 MED folded an expired deadline
+plan-compliance-mobile-99-p2#4 MED folded report-record.ts ret
+plan-compliance-mobile-99-p2#5 MED folded a failed concept pic
+plan-compliance-mobile-99-p2#6 MED folded a bp part under a pr
+plan-compliance-ms-1#1 MED folded The track reuses the
+plan-compliance-ms-1#2 MED folded (case in parcels-loo
+plan-compliance-ms-1#3 MED folded assertPage refuses a
+plan-compliance-ms-1#5 MED folded o5 has no BP part (s
+plan-compliance-ms-1#6 MED folded one DB job at a time
+plan-compliance-plan-protocol#1 MED folded TG4 PINNED loses o1
+plan-compliance-plan-protocol#2 MED folded An invalid concept i
+plan-compliance-plan-protocol#3 MED folded a slide left with no
+plan-compliance-plan-protocol#4 MED folded records the PASS lin
+plan-compliance-plan-protocol#5 MED folded The five VIEW-S owed
+plan-compliance-plan-protocol#7 MED folded so moving the chips
+plan-compliance-step-132#1 MED folded C6 and C7 build the
+plan-compliance-step-132#2 MED folded C8 runs the whole ch
+plan-compliance-step-132#3 MED folded none is added (Spec
+plan-compliance-step-132#4 MED folded RR-1065's p1 to p3 i
+plan-compliance-step-132#5 MED folded A concept slide whos
+plan-compliance-step-132#6 MED folded the orchestrator tel
+plan-compliance-step-132#7 MED folded C7 closes them as pa
+plan-compliance-surface-136#1 MED folded with B5's slide widt
+plan-compliance-surface-136#2 MED folded Q1 is answered (RR-1
+plan-compliance-surface-136#4 MED folded the 11 GAL and BP en
+plan-compliance-surface-136#5 MED folded At touch widths B5 p
+plan-engineering-eng-all#8 MED folded Design, the default
+plan-error-paths#1 HIGH folded The page found is pe
+plan-error-paths#2 MED folded logs stage report_co
+plan-error-paths#4 MED folded task-485's stage rep
+plan-error-paths#5 MED folded so the controls foll
+plan-ux#1 MED folded See concepts the sec
+plan-ux#2 MED folded One function applies
+plan-ux#7 MED folded On the phone each ch
+reality-check#1 HIGH folded setsOf takes the row
+reality-check#2 MED folded a side picture is a
+reality-check#3 MED folded See blueprint is an
+reality-check#4 MED folded the blueprints are a
+reality-check#5 MED folded PanelName stays 'siz
+reality-check#6 MED folded the slide 1 caption
+reality-check#7 MED folded B5 itself moves the
+reality-check#8 MED folded so the gallery shows
+integration#1 MED folded parity.golden.test.t
+integration#2 HIGH folded TG3b moves from 24 t
+integration#4 MED folded the media-contract s
+integration#6 MED folded because the page tex
+integration#7 MED folded keeps the fix-5 comm
+integration#8 MED folded report-failure.logic
+integration#9 MED folded so neither task-132
+regression#1 CRITICAL folded So the picture set i
+regression#2 MED folded buildPage derives ga
+regression#3 HIGH folded so the card cannot t
+regression#4 HIGH folded Concepts do not depe
+regression#5 HIGH folded the blueprint path m
+regression#6 MED folded a sixth blueprint; a
+regression#7 HIGH folded a test that stays gr
+regression#8 HIGH folded The 768 px md: rules
+regression#9 MED folded only when the event
+regression#10 MED folded The route follows th
+regression#11 MED folded a page rendered with
+regression#12 MED folded carries loading lazy
+regression#13 MED folded re-pins the web coun
+regression#14 MED folded a landing clone that
+regression#18 MED folded every red pin is wri
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
