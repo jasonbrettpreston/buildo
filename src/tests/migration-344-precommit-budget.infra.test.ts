@@ -36,6 +36,8 @@ export const migrationProblems = (s: string): string[] => {
   if (m[2] !== sql(s0.description)) out.push(`${KEY}: the description is not byte-identical to the seed`);
   const down = (s.split(/^--\s*DOWN/m)[1] ?? '').split('\n').slice(1);
   if (down.some((l) => l.trim() !== '' && !l.trim().startsWith('--'))) out.push('a DOWN line is not a comment');
+  if (!/^--\s*DOWN/m.test(s)) out.push('no -- DOWN section'); // review round 1 out-code-review-p2#1
+  if (!/variable_value = 33\.2\b/.test(down.join('\n'))) out.push('the DOWN does not restore 33.2'); // review round 1 out-code-review-p2#2
   return out;
 };
 
@@ -67,5 +69,12 @@ describe('migration 344: the registry-input pre-commit budget re-pinned to 37.5 
   });
   it('RED: an uncommented DOWN line', () => {
     expect(migrationProblems(`${read(MIGRATION)}\nUPDATE logic_variables SET variable_value = 33.2 WHERE variable_key = '${KEY}';\n`)).toContain('a DOWN line is not a comment');
+  });
+  // review round 1 (task-539, grounder Sonnet-Out-G539): out-code-review-p2#1, the DOWN marker must exist; out-code-review-p2#2, the DOWN must restore 33.2
+  it('RED: no DOWN marker line', () => {
+    expect(migrationProblems(read(MIGRATION).replace(/^-- DOWN.*$/m, ''))).toContain('no -- DOWN section');
+  });
+  it('RED: a DOWN that does not restore 33.2', () => {
+    expect(migrationProblems(read(MIGRATION).replace('SET variable_value = 33.2,', 'SET variable_value = 99,'))).toContain('the DOWN does not restore 33.2');
   });
 });
