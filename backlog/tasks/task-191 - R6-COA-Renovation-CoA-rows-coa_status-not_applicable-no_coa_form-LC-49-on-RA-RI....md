@@ -9,7 +9,7 @@ status: BUILT
 assignee:
   - '@lane-mcengine191'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-10T18:15:00Z'
+updated_date: '2026-12-10T21:47:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -623,6 +623,8 @@ Dated note 2026-12-09 (orchestrator; RR-1025, operator, verbatim: "1. done 2, a 
 2026-12-10 output round 1 fix (test only, out-code-review-p3#1, grounder Sonnet-Out-G191): R1b in src/tests/parcel-cost-scenario.logic.test.ts now prices reno_back_gfa_m2 60 and reno_addition_gfa_m2 90 on their own rows (Back 60 m2 = $258,360.00, Back and up 90 m2 = $387,540.00), so the two lines can tell the rows apart; edited in place (title, the addition value and the Back and up assertion), no line added or removed, the cited BACK assertion line unchanged. No seed, compute or capture-input byte changes; the test-only skip applies (no round 2), with a STATION.pass on this commit.
 
 2026-12-10 lane mcengine191: STATION PASS on the round 1 fix commit cd0d0377f (run cd0d0377f-20261210-130212; ~/Buildo-scratch/push-station/pass/cd0d0377f0db6240b76bad29a22ec02277ee04de.pass), copied into the lane folder as STATION.pass; TRIAGE.md gains out-code-review-p3#1 fixed:cd0d0377f; check-lane-close.mjs --outcomes: checked 15 ids, no refusal. Test-only fix with STATION.pass: no round 2 (task-470 form).
+
+Dated note 2026-12-10 (orchestrator; RR-1079 item 1, operator, verbatim: "1 yes"; grounder Sonnet-Station-G539, ~/Buildo-scratch/lanes-20261210/mctools539/GROUNDER-STATION-handback.txt): this card's property test src/tests/property/reno-best-fit.property.test.ts failed once in the station run on the task-539 lane tip 58715c9e3 (fast-check seed -1410454861; line 75 compares two values each rounded to four decimals with a limit of exactly one rounding step). The grounder reproduced it and ruled it a test defect with no engine defect. The one test line is changed on task-539 (lane mctools539), test only, no code change (RR-1056 not touched).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
