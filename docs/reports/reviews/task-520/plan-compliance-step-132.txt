@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T18:58:18.452Z file_sha256=e7b79d486f33784c61ee8d8b4e809b32895917693e168baef2c4db066211d887 prompt_sha256=8d9ffaa5ec9c757e409ac475bdfa21ec9aca45e40c04189c89bef530a3b2a047
+🔍 Lens review of docs/reports/reviews/task-520/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card scope 5 "Tags task-520 are removed as each gap closes, and each commit runs report-schema --write." — NONE — the plan carries 14 trap rows and a C0 to C3 sequence, yet no step removes the task-520 gap tags as each closes and no step runs `report-schema --write` per commit; trap 1 covers only the pins ("the sources pin, E-GAP and TG4 move in C1 and C2, each re-pinned in its commit") and trap 2 covers only the Files line ("the same generators as task-518, plus src-sql-ledger for the new statement") — clause unmet — add a per-commit line to C1, C2 and C3 that runs `node scripts/analysis/report-schema.mjs --write` and deletes the task-520 tag on each gap as it closes.
+
+BUG severity=MED — card Dependencies "task-518 (parent, runs first; ...)" and "After the push and task-345." — "0. Order: after task-518 and task-132 fold. STOP if either has not." — the ordering gate names two of the three named prerequisites and drops task-345 and the push, so the gate does not stop on a prerequisite the card names — extend step 0 to "after task-518, task-132 fold and task-345, post-push. STOP if any has not."
+
+BUG severity=MED — card scope 4 "The list's \"0.9 m each\" form is a new server text, so len1_each stays flagged and unbound, and the FE-05 pin stays at 15." — "13: applies, the Description: the no-value words are the page's existing pending texts and v3's \"No limit\" and \"Does not apply\"." — the plan accounts only for the no-value words; nothing in C1 to C3 or the trap block declares the new numeric server text, the len1_each flag, or holds the FE-05 pin at 15, so acceptance #2's "value in words" for a numeric target has no declared producer — add a C2 line naming the new server text for the "<n> m each" form, keep len1_each unbound and flagged, and state the FE-05 pin stays at 15.
+
+BUG severity=MED — card scope 3 "an empty or absent list gives no part (fe.41);" — "- empty gives no part;" (Tests, written first) — the no-part-on-empty behaviour appears in the plan only as a test name and nowhere in the C2 change lines for core.ts, so the clause is satisfied only by a test name — state in C2 that the `bylaws` expansion returns no part when the list is empty or absent.
+
+BUG severity=LOW — card scope 3 "a response key bylaws {<o>: [row]} with a validator in the validDrawing and validProjects form (core.ts :428-437)" — "core.ts (bylaws response key, validator, expansion, assertPage refusal outside an option section)" — the plan adds an assertPage refusal outside an option section, a refusal behaviour no pasted clause or ruling names — either cite the pasted clause that requires the refusal or drop it from C2 and let the response key be unread outside an option section.
+
+REJECT — core.1 "A step is three files: a descriptor (data only), a compute module and a thin shell" — the change is accused of failing the step contract — the change builds no step: it edits report surface sources, projections, renderers and schema files, so the Spec 132 step clauses do not bind it.
+
+MET — RR-0871 "ensure it runs after the parent task" — PLAN-520-v1 step 0 — "after task-518 and task-132 fold. STOP if either has not." gates launch on the parent.
+MET — RR-0867 item 3 "scope = what v3 draws plus later rulings" — PLAN-520-v1 C2 scope 3 — "the target set per option is the set v3 draws (B-current.html :1811, :1846, :1881, :1916), hand-walked and labelled."
+MET — RR-0794 "obviously the current one" — PLAN-520-v1 Description/Changes — "as v3 :1811 draws it" and "the set v3 draws", so draft v3 is the drawing authority.
+MET — card scope 1 "the next free id after FE-66 and FE-67 (FE-68 expected; re-read at launch)" — PLAN-520-v1 step 0 — "Re-read \"Next free id\" (Spec 135:17)".
+MET — card scope 1 "report-schema.mjs learns to resolve a view's columns, because RS-1 today reads only table columns (:95)" — PLAN-520-v1 C1 — "report-schema.mjs resolves the members against the view's columns in its migration".
+MET — card scope 1 "plus the option view bylaw_resolution_option_results (:3705) for the roof-split targets" — PLAN-520-v1 C1 — "unioned with the option view for the roof-split targets."
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 5
+Rules met: none
+
+---
+⏱  37265ms (37.3s)
+📊 Tokens — total: 30831, input: 21141, output: 9690, reasoning: 8540

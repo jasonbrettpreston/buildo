@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T18:58:18.458Z file_sha256=fcaf0f4fb5e953873c1dbbb118477bd148333cf1370e5f62b8b559655afbd65d prompt_sha256=dfa77d84efbe86762f12246f3b4a5656e3be0b733870bd20611811484cd7990e
+🔍 Lens review of docs/reports/reviews/task-520/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card scope 3, "the target set per option is the set v3 draws (B-current.html :1811, :1846, :1881, :1916), hand-walked and labelled", plus RR-0867 item 3 "scope = what v3 draws plus later rulings" — plan "1. Rules: Spec 126 §5.0 (:373) and :782; FE-05; FE-45; fe.41; fe.42 (a server structure is checked and dropped whole); FE-64 and FE-65 (new-kind precedents); task-519's projects response key (the list precedent); Spec 137 §7.1." — no step and no test derives the per-option target set from draft v3 (RR-0794) or hand-walks :1811/:1846/:1881/:1916, and the contract file's content source is unstated, so the (N) counts have nothing to be pinned against — add to C2 "hand-walk the four v3 anchors per option, write the target set with labels into bylaw-results-contract.json, and pin each option's (N) and chip counts in report-page.logic.test.ts".
+
+DEFER severity=MED — card scope 2, "Sides on the four faces (B9.16 above.row.value o1 to o4), rule len_ft_m_paren", and acceptance #1 "show Sides in both units" — plan "The o1 to o4 face Sides parts are bound." — no step names the rule len_ft_m_paren in surface-rule-map.json and no named test asserts the "3.0 ft (0.9 m)" form — add "bind rule len_ft_m_paren on the o1 to o4 face Sides parts in surface-rule-map.json" to C1 and assert the len_ft_m_paren string in the Sides test.
+
+DEFER severity=MED — Spec 99 amendment 2026-09-15, "each is declared per surface rather than assumed", with §1 "Adding a new Zustand store, a new MMKV blob, a new hydration bridge ... requires either matching an existing pattern in §3-§5 or amending this spec", and card "The phone draws the same list. Chip state is device state (FE-45)." — plan "the renderers draw the list and chips on the web, and the list and chips on the phone with existing pieces (no new component file; fe.46)" — the chip selection's owner, lifetime and persistence are never declared, so the §1 gatekeeping question (store, MMKV, or component state) cannot be judged — add a C2 step naming the owner (component state in ReportPage.tsx and ReportBinding.tsx, per visit, unpersisted) and, if a store or MMKV persistence appears, its §3 row and §B5 reset call.
+
+DEFER severity=MED — card Dependencies, "After the push and task-345.", and the notes line "launches after task-345 folds (RR-0863), task-518 first" — plan "0. Order: after task-518 and task-132 fold. STOP if either has not." — the launch gate omits task-345 and the push, so the card may be launched against an unfolded dependency — extend step 0 to "after task-518, task-132 and task-345 fold and after the push; STOP if any has not".
+
+DEFER severity=LOW — card scope 5, "Tags task-520 are removed as each gap closes, and each commit runs report-schema --write." — plan "C3: records and the close." and "the sources pin, E-GAP and TG4 move in C1 and C2, each re-pinned in its commit" — no step names the tag removal as each gap closes nor the per-commit report-schema --write run — name both in the C1 and C2 commit steps.
+
+DEFER severity=LOW — card scope 3, "one row per by-law: a label, the clause (evidence_ref), and a value in words" and acceptance #2 "one row per by-law with its clause" — plan "the count of the "(N)" heading and each chip" — no named test asserts the row's evidence_ref or the number, "No limit", "Does not apply" and "Not yet evaluated" forms — add a row assertion covering evidence_ref plus each value form.
+
+DEFER severity=LOW — card layout, "375 px: the chips wrap onto rows of 44 px targets, and each by-law row stacks label, clause and value. Tablet and wide: label, clause and value in one row." — plan "12: applies, the Description layout lines for 375 px, tablet and phone." — the 44 px chip targets and the stacked versus single-row layouts are acknowledged only in a trap note, with no C step or named test — add the 375 px and wide assertions to src/tests/surfaces/report-page.ui.test.tsx and the mobile behaviour test.
+
+DEFER severity=LOW — card scope 4, "len1_each stays flagged and unbound, and the FE-05 pin stays at 15." — plan "report-binding: the sources pin goes from ten to eleven" — the FE-05 pin of 15 and len1_each staying unbound are stated invariants no named test asserts while the change adds a new server text and a new rule binding — add an assertion in report-binding.logic.test.ts that the FE-05 pin is 15 and len1_each is still unbound.
+
+MET — card scope 1, "report-schema.mjs learns to resolve a view's columns, because RS-1 today reads only table columns (:95)" — plan "report-schema.mjs resolves the members against the view's columns in its migration" — the view path is planned with an RS-1 both-directions test.
+MET — card scope 1, "plus the option view bylaw_resolution_option_results (:3705) for the roof-split targets" — plan "unioned with the option view for the roof-split targets".
+MET — card scope 3, "an empty or absent list gives no part (fe.41)" — plan "empty gives no part".
+MET — card scope 3, "the overlay rows (zoning exception, ravine, heritage) come from the lot rows" — plan "The overlay rows reuse the lot fields."
+MET — card scope 3, "in the coa-neighbours-contract form" — plan "reads the contract (the readNeighboursContract form, :86)".
+MET — Spec 99 §4 B1, "every response MUST be parsed through a Zod schema before TanStack stores it" — plan "a validator in the validDrawing and validProjects form (core.ts :428-437)" — the new response key is validated and a bad row is dropped whole.
+MET — card not in scope, "the size-sheet Sides rows (not a gap, RR-0868)" — plan "the size-sheet Sides kept as not a gap (RR-0868)".
+MET — acceptance #4, "Every named test went red, then green" — plan "3. Tests, written first:" with Files "docs/reports/red-evidence/MF-125/".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 8
+Rules met: none
+
+---
+⏱  69306ms (69.3s)
+📊 Tokens — total: 51183, input: 32427, output: 18756, reasoning: 17157

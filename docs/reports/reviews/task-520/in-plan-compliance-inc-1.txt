@@ -1,0 +1,259 @@
+LIST inc-1 sha256:d84eb7eabec3f6d97e52b1dabfe6cdb9620e0fe0becd25830aba54a30a3c0e34 material sha256:c15fadc2bfed689ab058c99fd3d9e29ec618ca297ce7bdce29d2f362c5280928 part 1 of 1
+RULE LIST inc-1 (backlog/docs/increments/doc-4 - Increment-1-requirements.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+---
+id: doc-4
+title: Increment 1 requirements
+type: specification
+created_date: '2026-11-19T04:56:00Z'
+updated_date: '2026-11-19T04:56:00Z'
+---
+# Increment 1 requirements
+
+Source: elements-by-inc.json, built.json (as of origin 154e7b13f), matrix-verified.json, current.json of the snapshot docs/reports/plan-import/raw/2026-11-19.
+
+## Built state
+The report page parts are built once and shared by every scenario: the REPORT core, the web v21 page (ReportPage, Daylight keys), the mobile binding and host, the summary, the See-details sheets, the lot-view drawing component, the picture and image selection, the ad slot, What we checked, Add lot size, the admin preview and the Daylight tokens. The two detached cards o1 and o2 bind the size, storeys, footprint and homes fields; every cost, CoA, neighbour, setback, coverage, FSI, height and wall-height part renders ruled pending text because no field is declared or served. The customer producer returns null for every lot until MB-44, so everything renders on goldens and the admin preview only. Not built: the gallery, the side view, summary photos, the units switch, the heart, share, the extra lot rows.
+counts: {"BUILT":29,"BUILT-NO-DATA":38,"NOT BUILT":11}
+
+- F-REPORT-CORE REPORT core: buildTree/assertTree/viewOf, buildPage/assertPage/pageViewOf, declaration and layout table: ON ORIGIN (origin/wf1/mb-rulings)
+- F-REPORT-WEB ReportPage (web v21 report page, Daylight keys) + ReportPageToggles client island: ON ORIGIN (origin/wf1/mb-rulings)
+- F-REPORT-MOBILE Mobile REPORT binding + host: reportProps, ReportPageHost (bottom sheet), lot route mount: ON ORIGIN (origin/wf1/mb-rulings); the customer producer answers null for every lot (miss text) until MB-44
+- F-REPORT-TREE ReportView (admin and pdf tree renderer: field list, Picture figure, ad Slot, What we checked): ON ORIGIN (origin/wf1/mb-rulings)
+- F-SUMMARY Options-at-a-glance summary (FE-41): heading + one linked item per option (label, title, Max build, value, unit): ON ORIGIN (origin/wf1/mb-rulings)
+- F-LOTVIEW Lot view panel "From above" (drawing part, server-built 0..1000 frame) + eligibility rule + one-lot reader: PARTLY: drawing component, rule and reader are ON ORIGIN; the reader is not wired into any response and the table parcel_lot_view is the pipeline task MB-109 (absent)
+- F-DETAILS-SHEET See details as a sheet with its own address (FE-43): Detail dialog, PanelLink, Back; layout key details_view: ON ORIGIN (origin/wf1/mb-rulings)
+- F-IMAGES Report image selection and the option picture (one image per option; no gallery): PARTLY: selection logic and figure are ON ORIGIN; "Not wired yet" (the server read of media sets is deferred, default images only); no image asset is drawn
+- F-ADSLOT Ad slot (R-17 disclosure, R-34 outside the card): root slots[], ad section, per-scenario slot key: PARTLY: slot and flat-roof section built; no live offers served; no houseplex slot
+- F-CHECKED What we checked (loading state): checked tree, paced lines, Skip, ready line: PARTLY: web and admin renderer built; the mobile binding maps lifecycle loading to its approved text only (no checked lines in ReportBinding)
+- F-LOTSIZE Add lot size: box C1, after-entry line C2, sheet H0 (width + depth, ft/m), POST /api/parcels/lot-size, FORM descriptors: ON ORIGIN, entry switch OFF (queue Status BUILT: the 324 DB job and the push are the next steps)
+- F-PREVIEW Admin report preview (/admin/report-preview) + internal preview producer (stored rows -> v21 page payload): ON ORIGIN (origin/wf1/mb-rulings) (admin only)
+- F-DAYLIGHT Daylight B tokens: named report-* keys on web (globals.css) and mobile (tailwind.config.js) + contrast test: ON ORIGIN (origin/wf1/mb-rulings)
+- F-LOOKUP Lookup route page hand-off: /api/parcels/lookup returns parcel payload + `page` view + meter; web report route: PARTLY: route, whitelist and meter ON ORIGIN; page = null for every customer lot; web report route answers not found while MAXBLD_WEB_LIVE is false
+
+## Scenario
+Detached house (Option 1 pitched roof, Option 2 flat roof)
+
+## Elements
+| id | element | where | status | deliverers | built |
+|---|---|---|---|---|---|
+| SUM | Summary item at the top, one per option: smaller photo + option name + Max build estimate | main | NOT-BUILT | MF-83 GAP.1 | BUILT-NO-DATA |
+| PIC | Main picture (fixed image chosen by scenario and lot type) | main | NOT-BUILT (GAP.2 READY) | MF-38 GAP.1 GAP.2 | BUILT-NO-DATA |
+| GAL | Concept photo gallery behind the main picture | main | NOT-BUILT (GAP.2 READY) | MF-83 MF-38 GAP.1 GAP.2 | NOT BUILT |
+| VIEW-A | From above (drawn from the real lot) | main | NOT-BUILT, STORED-NOT-SERVED, CONTENT-STATIC | L.12 MB-109 X:MB109-rehearse MB-88 MF-83 | BUILT-NO-DATA |
+| VIEW-S | From the side (fixed image per scenario, labels from data) | main | NOT-BUILT (GAP.2 READY) | MB-88 MF-83 GAP.1 GAP.2 | NOT BUILT |
+| B0 | Option card frame (one per visible option, fixed order) | main | text |  | BUILT |
+| B1 | Option label on the picture | main | NOT-BUILT | GAP.4 | BUILT-NO-DATA |
+| B2 | Option title on the picture | main | NOT-BOUND | MB-94 GAP.4 | BUILT-NO-DATA |
+| B3 | "Most space" tag (every option; a tie goes to the lowest option number) | main | NOT-BUILT | 1.3 GAP.11 | BUILT-NO-DATA |
+| B4 | Picture and its caption | main | not traced | MF-38 GAP.1 | BUILT-NO-DATA |
+| B5 | BY-LAW SPECIFICATIONS label | main | text |  | BUILT |
+| B6 | Max build size tile | main | STORED-NOT-SERVED, NOT-BUILT | 1.3 MB-44 MB-38 L.5b GAP.4 | BUILT |
+| B7 | Cost to build tile | main | NOT-BUILT | 1.3 MB-44 MB-86 MB-94 MB-38 | BUILT-NO-DATA |
+| B9 | Max build size details panel (opens from B6 "See details") | details | NOT-BUILT, STORED-NOT-SERVED, NOT-BOUND | 1.3 MB-44 6c.8a GAP.4 | BUILT |
+| B9.1 | Max build size | details | STORED-NOT-SERVED | 1.3 MB-44 | BUILT |
+| B9.2 | Storeys | details | STORED-NOT-SERVED | 1.3 MB-44 | BUILT |
+| B9.3 | Height | details | NOT-BOUND | 1.3 MB-44 | BUILT-NO-DATA |
+| B9.11 | Footprint (detached) | details | STORED-NOT-SERVED | 1.3 MB-44 | BUILT |
+| B9.12 | Lot coverage (detached) | details | NOT-BOUND | 1.3 MB-44 MB-88 | BUILT-NO-DATA |
+| B9.13 | Floor space index (detached) | details | NOT-BOUND | 1.3 MB-44 MB-88 | BUILT-NO-DATA |
+| B9.14 | Front setback (detached) | details | NOT-BOUND | 1.3 MB-44 | BUILT-NO-DATA |
+| B9.15 | Rear setback (detached) | details | NOT-BOUND | 1.3 MB-44 MB-88 | BUILT-NO-DATA |
+| B9.16 | Side setbacks (detached) | details | NOT-BOUND | 1.3 MB-44 MB-88 | BUILT-NO-DATA |
+| B9.17 | Building depth (detached) | details | NOT-BOUND | 1.3 MB-44 | BUILT-NO-DATA |
+| B9.18 | Main wall height (detached) | details | NOT-BOUND | 1.3 MB-44 MB-88 | BUILT-NO-DATA |
+| B9.19 | Homes (detached) | details | STORED-NOT-SERVED | 1.3 MB-44 | BUILT |
+| B10 | Cost to build details panel (opens from B7 "See details") | details | NOT-BUILT | 1.3 MB-44 MB-86 GAP.4 | BUILT-NO-DATA |
+| B10.1 | Cost to build | details | NOT-BUILT | 1.3 MB-44 MB-86 MB-94 | BUILT-NO-DATA |
+| B10.2 | Cost per sq ft | details | NOT-BUILT | 1.3 MB-44 MB-86 MB-94 | BUILT-NO-DATA |
+| B10.3 | Area priced | details | NOT-BUILT | 1.3 MB-44 MB-86 MB-94 | BUILT-NO-DATA |
+| B10.4 | Area based on | details | NOT-BUILT | 1.3 MB-44 MB-86 MB-94 | BUILT-NO-DATA |
+| B10.5 | Confidence | details | NOT-BUILT | 1.3 MB-44 MB-86 MB-94 | BUILT-NO-DATA |
+| B10.6 | Not included | details | text |  | BUILT-NO-DATA |
+| B11 | BY-LAW VARIANCES label | main | text |  | BUILT |
+| B12 | "Can you build bigger?" question | main | NOT-BUILT | 1.3 MB-44 MB-38 CO.S123 CO.2 CO.3 CO.6 MB-94 | BUILT-NO-DATA |
+| B13 | How? panel | details | text |  | BUILT-NO-DATA |
+| B14 | "Did the neighbours build bigger?" question | main | NOT-BUILT | 1.3 7.2a MF-71 GAP.7 | BUILT-NO-DATA |
+| B15 | MOST RECENT row and the project mini cards | main | NOT-BOUND | 1.3 GAP.7 | BUILT-NO-DATA |
+| B16 | Option 2 neighbours pointer | main | text |  | BUILT-NO-DATA |
+| R+18 | From above fallback line when the lot cannot be drawn (irregular shape, unclear edges, setbacks not evaluated) | main | ruled after the brief | MF-83 | BUILT |
+| A0 | Page frame (page, every scenario) | main | text |  | BUILT |
+| A1 | Page title (page, every scenario) | main | text |  | BUILT |
+| A2 | Address (page, every scenario) | main | NOT-BOUND | 1.3 | BUILT-NO-DATA |
+| C1 | Lot-size box (after the first visible option) (page, every scenario) | main | not traced | MF-19 | BUILT |
+| C2 | After-entry line (replaces C1 once a lot size is entered) (page, every scenario) | main | USER-INPUT | 6c.7 6c.6 | BUILT |
+| D1 | Ad after the flat-roof card (page, every scenario) | main | not traced | MF-61 MF-20 | BUILT-NO-DATA |
+| D2 | Ad after the houseplex card (page, every scenario) | main | not traced | MF-61 | NOT BUILT |
+| E1 | Coming soon (page, every scenario) | main | text |  | BUILT-NO-DATA |
+| F1 | About this lot (heading) (page, every scenario) | main | text |  | BUILT |
+| F2 | Lot size (page, every scenario) | main | AVAILABLE | 1.3 1.1 | BUILT |
+| F3 | Frontage × depth (page, every scenario) | main | NOT-BOUND | GAP.5 | BUILT-NO-DATA |
+| F4 | Zone (page, every scenario) | main | NOT-BOUND | GAP.5 | BUILT-NO-DATA |
+| F5 | Heritage (page, every scenario) | main | STORED-NOT-SERVED | GAP.5 | BUILT |
+| F6 | Ravine protection area (page, every scenario) | main | STORED-NOT-SERVED | GAP.5 | BUILT |
+| F7 | Corner lot (page, every scenario) | main | STORED-NOT-SERVED | GAP.5 | BUILT |
+| F8 | Backs onto a laneway (page, every scenario) | main | NOT-BOUND | GAP.5 | BUILT-NO-DATA |
+| G1 | Not-legal-advice line (page, every scenario) | main | text |  | BUILT |
+| G2 | Footer: sources and data date (page, every scenario) | main | NOT-BUILT | GAP.4 | BUILT-NO-DATA |
+| G3 | Footer: by-laws change line (page, every scenario) | main | text |  | BUILT |
+| G4 | Footer: copyright (page, every scenario) | main | text |  | BUILT-NO-DATA |
+| H0 | Add lot size sheet (page, every scenario) | main | AVAILABLE, NOT-BUILT | 1.3 6c.7 6c.6 1.1 | BUILT |
+| R+3 | Units switch (sq ft / m2 and ft / m), default imperial (page, every scenario) | main | ruled after the brief | MF-83 | NOT BUILT |
+| R+4 | See details opens as its own sheet with its own address; Back closes (page, every scenario) | details | ruled after the brief | MF-83 | BUILT |
+| R+5 | Processing screen before the report (thinking page) (page, every scenario) | main | ruled after the brief | MF-62 1.3 | BUILT |
+| R+6 | Page states: loading, error, not found, rate limited, miss (page, every scenario) | main | ruled after the brief | MF-12 MF-14 MF-74 | BUILT |
+| R+7 | Status word for a number with no row: "Not yet evaluated" (page, every scenario) | main | ruled after the brief | CO.3 | BUILT |
+| R+8 | Lot rows under About this lot: through lot, irregular, sixplex area, holding zone, exception, zoning ambiguous (page, every scenario) | main | ruled after the brief | GAP.5 | NOT BUILT |
+| R+9 | Lot rows: abuts a major street; neighbourhood details (page, every scenario) | main | ruled after the brief | GAP.5 | NOT BUILT |
+| R+11 | Heart on the option picture (favourite option) (page, every scenario) | main | ruled after the brief | MF-55 LS.4 | NOT BUILT |
+| R+12 | Share link button (page, every scenario) | main | ruled after the brief | MF-56 | NOT BUILT |
+| R+13 | FSI cap line in See details (options with headline below the by-law shape) (page, every scenario) | details | ruled after the brief | MB-88 MF-83 | NOT BUILT |
+| R+14 | See details opens with the settings note (page, every scenario) | details | ruled after the brief | MF-85 | BUILT |
+| R+15 | Heritage, ravine, corner and confidence parts and the not-evaluated reason in See details (page, every scenario) | details | ruled after the brief | MF-85 | BUILT |
+| R+16 | Gallery model slide carries no dimension labels (page, every scenario) | main | ruled after the brief |  | NOT BUILT |
+| R+17 | App chrome: bottom tab bar (Lookup, Tracked Lots, Account) and Save / Track this lot (page, every scenario) | main | ruled after the brief | LS.3 LS.4 MF-49 | BUILT-NO-DATA |
+| B9.20 | Storeys below the main walls | details | NOT-BUILT | 1.3 MB-44 |  |
+| B9.21 | Buildable width | details | NOT-BUILT | 1.3 MB-44 |  |
+| B9.22 | By-laws that apply (29): chips and clause rows | details | NOT-BUILT | 1.3 MB-44 |  |
+| B9.23 | Calculated date and by-law data version line (and Back to the report) | details | NOT-BUILT | GAP.4 |  |
+| RR.1 | Right rail (desktop, 1100 px and wider): summary list of the options | main | NOT-BUILT | MF-83 GAP.1 |  |
+| RR.2 | Right rail: "This lot" box | main | NOT-BUILT | MF-83 GAP.5 |  |
+| OS.1 | Options sheet (phone, route #options) | main | NOT-BUILT | MF-83 |  |
+| TB.1 | Phone top bar | main | NOT-BUILT | MF-83 |  |
+| TB.2 | Web top bar | main | NOT-BUILT | MF-83 LS.3 LS.4 |  |
+| G5 | Footer links | main | text |  |  |
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Card B (MF-125), asked by the operator on 2026-12-07 (RR-0871 option A; RR-0693 met by his ask). It is the card task-132:179 waits for (B9.22).
+
+type: build
+
+What a person sees:
+- On the From above face of Options 1 to 4, Sides shows the side yard the by-law requires, in both units (for example "3.0 ft (0.9 m)"), in place of "Not yet available". The value is the option's class, principal structure, target side_setback_m from bylaw_resolution_results.
+- In each Option 1 to 4 size sheet, "By-laws that apply (N)" appears:
+  - chips for All and the five categories: Size and height, Setbacks, Coverage and density, Units, Overlays and exceptions, each with its count;
+  - one row per by-law: a label, the clause (evidence_ref), and a value in words (a number in its unit, "No limit", "Does not apply", "Not yet evaluated"), as v3 :1811 draws it;
+  - the overlay rows (zoning exception, ravine, heritage) come from the lot rows.
+- Layout:
+  - 375 px: the chips wrap onto rows of 44 px targets, and each by-law row stacks label, clause and value.
+  - Tablet and wide: label, clause and value in one row.
+  - The phone draws the same list. Chip state is device state (FE-45).
+
+Scope:
+1. One new source kind, bylaw_results, over the view bylaw_resolution_results (schema.ts:3690; one row per lot, class and target). Its member is "<structure>.<target>" for the option's class, plus the option view bylaw_resolution_option_results (:3705) for the roof-split targets.
+   - Register row: the next free id after FE-66 and FE-67 (FE-68 expected; re-read at launch).
+   - A ledger row and the panel MF-125.
+   - report-schema.mjs learns to resolve a view's columns, because RS-1 today reads only table columns (:95).
+2. Sides on the four faces (B9.16 above.row.value o1 to o4), rule len_ft_m_paren.
+3. The list:
+   - a response key bylaws {<o>: [row]} with a validator in the validDrawing and validProjects form (core.ts :428-437);
+   - a bylaws: true part that expands into rows with brief B9.22.n;
+   - an empty or absent list gives no part (fe.41);
+   - labels and categories for the targets are data in one contract file, scripts/surfaces/_schema/bylaw-results-contract.json, in the coa-neighbours-contract form, with content keys bylaw.target.<target>;
+   - the target set per option is the set v3 draws (B-current.html :1811, :1846, :1881, :1916), hand-walked and labelled.
+4. Values in words are made by the server (FE-05). The face Sides uses len_ft_m_paren. The list's "0.9 m each" form is a new server text, so len1_each stays flagged and unbound, and the FE-05 pin stays at 15.
+5. Tags task-520 are removed as each gap closes, and each commit runs report-schema --write.
+
+Not in scope:
+- the size-sheet Sides rows (not a gap, RR-0868);
+- the size-sheet Confidence row (NO TASK);
+- Options 5 to 8;
+- everything task-518, task-519 and task-521 hold.
+
+Dependencies:
+- task-518 (parent, runs first; RR-0871 "ensure it runs after the parent task").
+- task-132 folded: Options 3 and 4 stand on task-132's rebuilt o3 and o4 sheets.
+- After the push and task-345.
+
+How the Options 3 and 4 parts stand on task-132:
+- task-132 rebuilds the o3 and o4 sections. Its :134 leaves Sides "as on Option 2" (pending), and its :179 leaves B9.22 unowned.
+- This card launches after task-132 folds, re-reads those sections, and adds the o3 and o4 face Sides bindings and the o3 and o4 list parts to task-132's final sheets.
+- task-132's re-plan tags its o3 and o4 face Sides parts and B9.22 owed entries task-520 and does not build them.
+- If the operator orders this card before task-132, task-132 re-grounds against these parts instead. No phases (RR-0691).
+
+Element ids delivered: B9.16 above.row.value (o1 to o4), B9.22 (o1 to o4).
+
+Files: backlog/tasks/task-520 - Sides-and-the-By-laws-that-apply-list-in-the-size-sheet-Options-1-to-4.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json, docs/reports/panels/MF-125.json, scripts/surfaces/_schema/binding-sources.json, docs/reports/policy/policy-ledger.json, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, scripts/surfaces/_schema/surface-rule-map.json, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/reports/red-evidence/MF-125/, scripts/surfaces/_schema/bylaw-results-contract.json, scripts/analysis/report-schema.mjs, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, src/lib/report-projection/read-stored.ts, src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, src/lib/surfaces/report/core.ts, src/components/report/ReportPage.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts, scripts/steps/_schema/src-sql-ledger.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.sample.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/rule-lists-by-kind.md, src/tests/surfaces/report-bylaw-results-source.logic.test.ts, src/tests/surfaces/report-binding.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/admin-report-preview-live.logic.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/report-schema.logic.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, mobile/__tests__/fixtures/surfaces/
+
+Rulings (verbatim, MORNING-DECISIONS.md):
+- RR-0871 (:4607): "A lable the lane and priority aw aell as everything else and ensure it runs after the parent task." Ruled: option A.
+- RR-0867 item 3 (:4599): scope = what v3 draws plus later rulings.
+- RR-0794 (:4170).
+- open-questions.md:1088: "all the bylaws that apply should in here?".
+- The protected-file sign-off: RR-0871 (MD:2026-12-07:4607), quote "A lable the lane and priority aw aell as everything else", in the RR-0664 form.
+
+
+## Acceptance criteria
+- #1 Options 1 to 4 faces show Sides in both units from the stored by-law results.
+- #2 Each Option 1 to 4 sheet shows "By-laws that apply (N)", chips with counts, and one row per by-law with its clause.
+- #3 A lot with no results shows no list and Sides shows the dash.
+- #4 Every named test went red, then green, and the station suite passed.
+
+
+## Implementation Plan
+PLAN-520-v1.
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+0. Order: after task-518 and task-132 fold. STOP if either has not. Re-read "Next free id" (Spec 135:17) and the o3 and o4 sections at launch.
+
+1. Rules: Spec 126 §5.0 (:373) and :782; FE-05; FE-45; fe.41; fe.42 (a server structure is checked and dropped whole); FE-64 and FE-65 (new-kind precedents); task-519's projects response key (the list precedent); Spec 137 §7.1.
+
+2. Changes
+C0: the prereg.
+C1, part 1: the source and Sides.
+- binding-sources.json kind bylaw_results with a register row, ledger row and trailer.
+- report-schema.mjs resolves the members against the view's columns in its migration, and reads the contract (the readNeighboursContract form, :86).
+- read-stored.ts: one static BYLAW_RESULTS_SQL by parcels.id and the option's class, unioned with the option view for the roof-split targets.
+- project.ts: an explicit kind branch and guards in both directions.
+- The o1 to o4 face Sides parts are bound.
+C2, part 2: the list.
+- The contract file, the content keys, and core.ts (bylaws response key, validator, expansion, assertPage refusal outside an option section).
+- The renderers draw the list and chips on the web, and the list and chips on the phone with existing pieces (no new component file; fe.46).
+- The overlay rows reuse the lot fields.
+C3: records and the close.
+
+3. Tests, written first:
+- the new lock: kind, RS-1 both directions, the join by class, null gives no value;
+- report-binding: the sources pin goes from ten to eleven;
+- a validator plant: a bad row is dropped whole;
+- empty gives no part;
+- the count of the "(N)" heading and each chip;
+- Sides on the o1 to o4 faces;
+- the E-GAP and TG4 re-derivation at launch;
+- the mobile behaviour test.
+
+4. Data sources: bylaw_resolution_results and bylaw_resolution_option_results, read at page request. They hold values after the by-law results step for the lot. A gated lot (lot_gate) shows "Not yet evaluated" per row.
+
+5. Size, GUESS -U3:
+| Part | Characters |
+|---|---|
+| C1 (the FE-64 analog plus a view resolver) | 100,000-125,000 |
+| C2 (the task-506 and task-519 analog, smaller) | 80,000-115,000 |
+| Total | 180,000-240,000 |
+Over 160,000, so a size ruling at plan-prep.
+
+Known traps block:
+1: applies, section 3: the sources pin, E-GAP and TG4 move in C1 and C2, each re-pinned in its commit.
+2: applies, the Files line: the same generators as task-518, plus src-sql-ledger for the new statement.
+3: applies, section 2: register rows named in words and the FE pattern; trailers task-520, MF-125, Operator-Ruling.
+4: applies, section 0: cites re-read at 0f7da1866; the task-132 and task-518 files are re-read at launch, after both fold.
+5: applies, C1 and C2: new keys and the bylaws response key update the fixtures, goldens and landing fills through the captures.
+6: not applicable, no new file under a chk3 component glob; the contract is schema data and the renderers are edited in place.
+7: applies, section 3: binding, conformance, customer-read, preview, page and mobile tests found by grep are on the Files line.
+8: applies, section 4: the values exist only after the by-law results step, and a gated lot shows the pending words.
+9: applies, section 2: carried-over fixtures are rewritten only by the two capture writers.
+10: applies, the Description: the Files line is written once.
+11: applies, section 2: prereg first and panel last, each written once.
+12: applies, the Description layout lines for 375 px, tablet and phone.
+13: applies, the Description: the no-value words are the page's existing pending texts and v3's "No limit" and "Does not apply".
+14: applies, Dependencies: task-132:134 and :179 carried, and the size-sheet Sides kept as not a gap (RR-0868).
+
+Acceptance:
+- Options 1 to 4 faces show Sides in both units from the stored by-law results.
+- Each Option 1 to 4 sheet shows "By-laws that apply (N)", chips with counts, and one row per by-law with its clause.
+- A lot with no results shows no list and Sides shows the dash.
+- Every named test went red, then green, and the station suite passed.
+
+Questions: none, except one size ruling if plan-prep measures over 160,000.
+

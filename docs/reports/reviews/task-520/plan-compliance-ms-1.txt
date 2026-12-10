@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T18:58:18.478Z file_sha256=26c4e23d2ea1907ae2ff9f60d84a95df9a96e4731f2f220e8a2b5c3a2a6e4bcd prompt_sha256=d9b5487994e45c90cd387660ffe907fe72f5eb9e07d23613df72faa424c97a6d
+🔍 Lens review of docs/reports/reviews/task-520/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-520 Scope 4 "so len1_each stays flagged and unbound, and the FE-05 pin stays at 15." — PLAN-520-v1 C2 "the bylaws: true part that expands into rows with brief B9.22.n" (no len1_each, no pin) — the plan never carries the clause forbidding binding the "each" form or names the FE-05 pin at 15, so a builder binds len1_each and breaks the pinned count — add a C2 step and a lock test that assert len1_each stays unbound and the FE-05 pin is 15.
+
+BUG severity=HIGH — task-520 Acceptance #3 "A lot with no results shows no list and Sides shows the dash." — PLAN-520-v1 trap 13 "the no-value words are the page's existing pending texts" — C1 names no Sides no-value at all, and the pasted Description says the value replaces "Not yet available" while AC #3 says dash, so the plan implements neither named outcome for the empty-face case — state the exact Sides no-value word in C1 with its test and reconcile AC #3 against the Description line.
+
+DEFER severity=MED — task-520 Scope 5 "Tags task-520 are removed as each gap closes, and each commit runs report-schema --write." — PLAN-520-v1 C3 "records and the close." — no step removes a task-520 tag and no step runs report-schema --write per commit, trap 1 says only "each re-pinned in its commit" — name the tag removal per closed gap and report-schema --write in C1 and C2 commits.
+
+DEFER severity=MED — task-520 Scope 3 "An empty or absent list gives no part (fe.41)" — PLAN-520-v1 section 3 "empty gives no part;" (test list only) — the no-part rule appears only as a test name while the C2 expansion step names no empty case, so the behaviour is met by a test name, which does not satisfy the clause — add the omission branch to the C2 expansion step before the test.
+
+DEFER severity=MED — task-520 Scope 3 "one row per by-law: a label, the clause (evidence_ref), and a value in words" — PLAN-520-v1 C1 "one static BYLAW_RESULTS_SQL by parcels.id and the option's class" — neither the SQL step, the validator shape nor the test list names evidence_ref, so a row without its clause passes every named test — name evidence_ref in the validator shape and in the new lock test.
+
+DEFER severity=MED — task-520 Scope 3 "the target set per option is the set v3 draws (B-current.html :1811, :1846, :1881, :1916), hand-walked and labelled." — PLAN-520-v1 C2 "The contract file, the content keys." — no step hand-walks the four v3 anchors, so the contract's target set has no stated origin in the plan — add a C2 step that hand-walks :1811, :1846, :1881 and :1916 into the contract, each with its label.
+
+DEFER severity=MED — RR-0871 "A lable the lane and priority aw aell as everything else" — task header "labels: LANE-REPORT, McFrontend" with "status: LATER" and no priority set — no plan step applies or verifies the priority the operator asked for, and the task file is on the Files line with nothing said about it — add the label and priority step to C0 or C3 with the value to be written.
+
+DEFER severity=LOW — "The protected-file sign-off: RR-0871 (MD:2026-12-07:4607) ... in the RR-0664 form." — Implementation Notes "the protected-file sign-off by RR-0866 and RR-0867 item 1" — the plan records no sign-off line in the RR-0664 form and the note names a different ruling for it — record the sign-off verbatim in the panel or ledger row in C1.
+
+MET — RR-0871 "ensure it runs after the parent task" — PLAN-520-v1 section 0 "Order: after task-518 and task-132 fold. STOP if either has not." — the parent sequence and the task-132 stand are both stated.
+MET — "One plan only" "we need one plan - we can only execute one plan" — PLAN-520-v1 "PLAN-520-v1." — one plan in parts C0 to C3, no phases.
+MET — task-520 Scope 3 "a response key bylaws {<o>: [row]} with a validator" — PLAN-520-v1 C2 "core.ts (bylaws response key, validator, expansion, assertPage refusal outside an option section)" — the key, validator and expansion are named changes, not test names.
+MET — task-520 Scope 3 "the overlay rows (zoning exception, ravine, heritage) come from the lot rows." — PLAN-520-v1 C2 "The overlay rows reuse the lot fields." — the overlay source is the lot rows.
+MET — task-520 Scope 1 "report-schema.mjs learns to resolve a view's columns" — PLAN-520-v1 "report-schema.mjs resolves the members against the view's columns in its migration" — the RS-1 view-column gap is a named change.
+
+REJECT — "What the customer sees: Option 1 pitched roof and Option 2 flat roof" — accused of adding Sides and the list on Options 3 and 4 — the pasted card names Options 1 to 4 in the Description, element ids, scope 2 and Acceptance, so those faces are named by the pasted context.
+REJECT — "Increment 1 adds the detached house core numbers only" — accused of adding a by-laws list beyond core numbers — the pasted card places the list in the same detached house size sheet and RR-0867 item 3 sets scope to what v3 draws, which the card cites at :1811.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 8
+Rules met: none
+
+---
+⏱  55391ms (55.4s)
+📊 Tokens — total: 22059, input: 7269, output: 14790, reasoning: 13433

@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T21:30:41.692Z file_sha256=c0172ab19e5705b4df9edb5ea3aee7159a691a379cb8977f376fe2d7ff71c3b9 prompt_sha256=e4eb811206f04ddeed2bc868f2d1937fa4065844d6a27095b9312495d4f3b7ee
+🔍 Lens review of docs/reports/reviews/task-525/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-1012 item 2 "we should use a existing component for the carousel" — PLAN-525-v1 §4 C4(a) "no new component file (fe.46)" and "The track is a div with role region, aria-roledescription carousel and tabindex 0" — the web carousel is a bespoke div track with IntersectionObserver and scrollIntoView, and no existing carousel component is named anywhere in C4 — name the existing component the carousel reuses (or record the ruling that none exists and the track is the reuse), before C4.
+BUG severity=HIGH — acceptance #4 "Nothing shows while MAXBLD_WEB_LIVE is false" — PLAN-525-v1 §5 "On the customer path nothing shows while MAXBLD_WEB_LIVE is false (task-485's gate in report-record.ts)" — the gate is asserted by inheritance only; C2(d) adds the concepts key and the gal_<o> flags and section 7 lists no case with MAXBLD_WEB_LIVE false, so the new key and flags are never proven gated — add a C2 test that with MAXBLD_WEB_LIVE false no concepts/blueprints are returned and no gal_<o> is set.
+BUG severity=HIGH — acceptance #2 "It is left off on a concept with none, on slide 1 and on every nearby-project card" — PLAN-525-v1 §4 C2(i) "the landing clone of o4 to o8 drops the gal and bp roles" plus §7 (13) "no gallery part on the landing" — the landing clone is not the nearby-project cards; no step and no test covers neighbour cards, so the third clause of #2 is unmet — add the bp exclusion on the neighbour cards and a case asserting See blueprint is absent there.
+DEFER severity=MED — acceptance #6 "Every gallery and blueprint word is a page text from candidate 5, filled on the server" — PLAN-525-v1 §4 C2(f) "the Q1 sheet words" and §2 "B5 does not draw the blueprints page" (B5:1136) — the blueprint sheet's words have no candidate-5 source, so #6 cannot hold if Q1 is answered as recommended — bring the sheet words under a ruling that names their source, or answer Q1 no so BP stays off.
+DEFER severity=MED — Implementation Notes 2026-12-09 "report-page.logic TG3b pins 24 NO TASK rows" and acceptance #7 "the TG3b plant, TG4 and the E-GAP sentence are re-pinned" — PLAN-525-v1 §4 C2(e) "On o5, BP is placed as a part as well, because B5:1330-1331 draws it" against §7 (4) "TG3b itself is unchanged (24 and 12)" — a BP row on o5 is not one of the 11 owed entries listed in §2, so a new page-table row with no task enters the same count the 24 NO TASK pin holds, and the two statements are not reconciled — pin the o5 BP row explicitly or move the TG3b count with it.
+DEFER severity=MED — RR-1018 "When you say not in this card you ned to find an existing card and add - but yes to all" — PLAN-525-v1 §11 "The saved From the side pictures ... Their home is Q2" — the ruling requires a named card that takes the side pictures; the plan leaves their home as the question itself and names no card — name the receiving card in §11 and list it on the Files line, leaving Q2 only for the size.
+MET — acceptance #5 — PLAN-525-v1 §4 C4(b) "Every Image gets cacheKey = asset_id with a memory-disk cache policy, for main, concept, inset and blueprint pictures" — every report picture is cached by asset id on the phone.
+MET — acceptance #1 — PLAN-525-v1 §4 C4(a) "The Previous and Next buttons, the counter (aria-live polite), the inset button (68 px ... hidden on slide 1)" with §7 (7) at 375, 768 and 1100 px — slide 1, position order, counter, disabled ends, See concepts and the 68 px inset are all drawn and tested.
+MET — RR-0874 "May have more than one blueprint with a #D concept photo or none. Maximum five" — PLAN-525-v1 §4 C2(d) "at most five blueprints" — the five-blueprint maximum and the none case are both enforced.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 6
+Rules met: none
+
+---
+⏱  39041ms (39.0s)
+📊 Tokens — total: 29117, input: 19471, output: 9646, reasoning: 8614

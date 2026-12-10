@@ -1,0 +1,260 @@
+LIST mobile-90 sha256:ab30eabb63bf1ece4fd7a4747ef2453639b737767a752084cf02755366c87c92 material sha256:c15fadc2bfed689ab058c99fd3d9e29ec618ca297ce7bdce29d2f362c5280928 part 1 of 1
+RULE LIST mobile-90 (docs/specs/03-mobile/90_mobile_engineering_protocol.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Spec 90 — Mobile Engineering Protocol & Architecture (The Pivot)
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 2** of `.cursor/active_task.md`.
+
+> **Prevention loop (frontend/mobile home):** the frontend-tagged rows of the prevention registry (`docs/specs/00_engineering_standards.md` §14) live here. New CRITICAL/HIGH review findings (Spec 08 roster — incl. the User-Advocate/UX lens) that yield a *mobile* rule become protocol requirements in this spec and, where deterministic, a gate.
+
+## 1. Goal & User Story
+**Goal:** Build a truly native Expo application for tradespeople, relying on the Next.js backend for all heavy lifting. This establishes the foundation for offline reliability, native push notifications, and elite list performance. *Note: Push infrastructure is a cross-domain dependency requiring coordination with the Next.js backend for token registration and payload triggering.*
+**User Story:** As a tradesperson standing in a concrete basement with poor cell service, I need my Lead Feed to open instantly without crashing, allow me to scroll through thousands of local permits flawlessly, and ping my lock-screen the second a high-value job changes phases.
+
+## 2. Platform & Device Matrix
+This single Expo codebase targets three environments (Minimum OS requirements: iOS 16+ / Android 10+):
+1. **Mobile (iOS/Android):** Primary target. UI must accommodate notches, dynamic islands, and safe areas.
+2. **Tablet (iPad/Android):** UI must be responsive. Use NativeWind breakpoints (e.g., `md:flex-row`) to convert stacked mobile cards into side-by-side or grid layouts.
+3. **Web (Expo Web):** Compiles to a PWA. *Fallback constraint:* `@shopify/flash-list` does not support Web. You must implement a standard `<FlatList>` or TanStack Virtual fallback for the web target.
+
+> Dated note 2026-11-09 (M-246, prior text kept; spec review R-8, `~/Buildo-scratch/mcfrontend/PROGRAMME/SPEC-REVIEW-mobile-web.md`): descriptor-governed web surfaces render as Next.js RSC (Spec 126 §5.3; Spec 128 R-22); the MaxBLD web pages use the web library of Spec 126 §11b.4. The Expo Web build target is unruled.
+
+**Theme Constraint:** The app must natively support System Dark Mode. NativeWind `dark:` variants are required for all UI components.
+
+> Dated note 2026-11-09 (MF-42 · McFrontend queue · lane G; M-246, prior text kept; operator, verbatim: "P42 decisions approved" and "approved smaller version"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-42 decisions"): measured at `ffb6b0610`, no `.tsx` file under `mobile/src` or `mobile/app` uses a `dark:` class, and the brand-primary surfaces are dark-mode-only (Spec 117 §3.4). How the React Native Reusables components carry their dark values is MF-35's to rule (coordinator direction, pending operator confirmation). Measured fact only; no rule changes.
+
+> Dated note 2026-11-30 (M-246, prior text kept; MF-103 · McFrontend queue · lane BL-MCAPP479, task-479; RR-0546, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824`, operator, verbatim: "Every web or app page is in Dayligtht - no confusion"): the MaxBLD phone app is Daylight only. `mobile/app.json` sets `userInterfaceStyle` to `light` and the status bar is dark on the light ground; the library theme carries the same Daylight values under `:root` and `.dark:root` (Spec 117 section 7 note of the same date). The `dark:` twins in class strings stay, inert, as in `mobile/src/constants/lotMap.ts`; "must natively support System Dark Mode" above does not hold for MaxBLD pages.
+
+## 3. The Prime Directive: "Dumb Glass" Architecture
+You are an expert React Native / Expo developer. You are operating strictly in the **Mobile Domain**. 
+This mobile application is a "Dumb Glass" client. It **MUST NOT** perform complex data mutation, geographic PostGIS math, or algorithmic sorting. All heavy computational lifting is handled entirely by the Next.js API Backend. 
+
+The mobile app's sole responsibility is:
+1. Capturing device state (GPS coordinates, push tokens).
+2. Fetching pre-calculated JSON from the backend.
+3. Rendering the UI at 60fps.
+
+*Clarification:* This prohibits server-authoritative computed state. Ephemeral **optimistic UI state** (e.g., toggling a "Save" icon instantly before the server confirms) is highly encouraged and expected.
+
+## 4. The Tech Stack Constraints
+You must strictly adhere to the following stack:
+* **Framework:** Expo SDK (React Native) utilizing Expo Router.
+* **Core Native UI:** `react-native-reanimated` v3 and `react-native-gesture-handler` (required for 60fps animations and swipe gestures).
+* **Styling:** NativeWind v4 (Tailwind CSS for React Native).
+> ⚠️ **AMENDMENT 2026-09-15 (WF1 "Spec 126/127/128 surface standard") — two measured prose-vs-code drifts in this section. Additive; the original lines are retained below, unedited.**
+>
+> 1. **Auth is Supabase, not Firebase.** Measured: `mobile/package.json` declares `@supabase/supabase-js 2.110.7` and **no `@react-native-firebase/*` dependency at all**. The "Firebase Auth via `@react-native-firebase/auth`" line below predates the Supabase migration (Spec 113) and was never updated. Token persistence via Keychain/Keystore is still accurate in substance — it is the provider that is wrong.
+> 2. **There is no monorepo and no `packages/shared-types`.** Measured: no workspace of that name exists in either tree. Zod schemas are **transcribed per tree** today, which is precisely the defect Spec 126 §5.2 closes by *generating* the mobile mirror from the CONTRACT descriptor — the parcel cost contract is currently declared at **four** sites and locked at **one**, and the two Zod declarations disagree in strictness (`src/app/api/parcels/lookup/types.ts` uses `.strict()` six times; `mobile/src/lib/schemas.ts` uses `.passthrough()`/`z.record` five times — the client is looser than the server it mirrors).
+>
+> **§3's "Dumb Glass" prime directive is unaffected and is reinforced** — Spec 126 §5.3 makes it enforceable rather than merely stated, and preserves its optimistic-UI carve-out verbatim.
+
+* **Auth:** Firebase Auth via `@react-native-firebase/auth` (native module). Native Keychain (iOS) / Keystore (Android) handles token persistence; Play Integrity (Android) and APN silent-push (iOS) handle phone-auth bot prevention — no JS-rendered reCAPTCHA. Native dev build required (Spec 98); Expo Go is not supported.
+* **Server State:** `@tanstack/react-query` (v5).
+* **Client State:** `zustand` v5.
+* **Local Persistence:** `react-native-mmkv` (Synchronous C++ storage).
+* **Hardware:** `expo-location`, `expo-notifications`, `expo-haptics`.
+* **Infrastructure:** EAS (Expo Application Services) for CI/CD builds (`eas build`) and Over-The-Air updates (`eas update`).
+
+> Dated note 2026-11-29 (M-246, prior text kept; MF-101 · McFrontend queue · lane BL-MCAPP467, task-467; RR-0544, operator, verbatim: "Card 4 1a 2 yes 3 a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809`; put as "1 a: SDK 58. 2 yes: add @react-native/jest-preset. 3 a: iPhone proof only.", :2813)): the phone app moves to Expo SDK 58 (expo 58.1.0), React Native 0.88, react-native-reanimated 4.7.1 with react-native-worklets 0.13.0, and react-native-gesture-handler 3. The "v3" on the Core Native UI line above is left as it is; the app has run reanimated 4 since the Phase 0 commit 96e3d8cf5 (2026-04-22), and this note records the version. The minimum OS is iOS 16.4 (the SDK 56 changelog: "Minimum iOS / tvOS bumped to 16.4"); this note amends the "iOS 16+" of section 2. SDK 58 generates the UIKit scene life cycle that Xcode 27 requires (SceneDelegate.swift and a UIApplicationSceneManifest entry), so the app builds from the project with no edit under mobile/ios. The only hand state left for a local build is the ignored credentials (GoogleService-Info.plist and the phone's public env values), copied from the main tree's mobile folder. iPhone proof only (RR-0544 "3 a"); the Android build is not proven by this note.
+
+## 5. Strict Anti-Patterns (NEVER DO THESE)
+If you attempt to use any of the following web paradigms in this project, you have failed:
+* **NO HTML/DOM:** Never use `<div>`, `<span>`, `<a>`, `<p>`, or `<button>`. 
+* **NO Web Libraries:** Never import `shadcn/ui`, `@tremor/react`, `framer-motion`, or `lucide-react`. 
+* **NO DOM APIs:** Never use `window`, `document`, `localStorage`, `navigator.geolocation`.
+* **NO `useEffect` for Fetching:** Never fetch API data inside a `useEffect`. Always use TanStack Query.
+* **NO Inline `renderItem`:** Never pass an inline arrow function to a FlashList/FlatList `renderItem`. Always use `useCallback` or extract the function.
+* **NO standard `<Image>`:** Never use the base React Native `<Image>` for external URLs.
+
+## 6. The Component Philosophy: React Native Reusables
+We do not npm-install generic UI components. We use **React Native Reusables** (via `npx rn-reusables add [component]`). The code lives inside our repository, giving us full ownership of Tailwind styling and native dependency adjustments without version conflicts.
+
+> Dated note 2026-11-09 (MF-42 · McFrontend queue · lane G; M-246, prior text kept; operator, verbatim: "P42 decisions approved" and "approved smaller version"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-42 decisions"): the command named above is not the CLI's package name: the CLI is `@react-native-reusables/cli` (version 0.7.1, registry `nativewind`; measured by the MF-42 plan lane), recorded in `scripts/surfaces/_schema/vendor-rnr.manifest.json`, with `mobile/components.json` aliases into the protected vendor dir `mobile/src/vendor/rnr/` (Spec 126 §11b.4). MF-35 runs it.
+
+> Dated note 2026-11-09 (McFrontend Phase 2; M-246, prior text kept; operator, verbatim: "D-0-D-4 approved D-3 we should used our existing components and approach as detailed in the mobile build specs"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: programme card v2.1 Part A, D-9"): React Native Reusables is confirmed as the mobile library for MaxBLD pages (D-3). The CLI output is generated and never edited; it is vendored unmodified under a protected manifest (the vendor folder and its rule: Spec 126 §11b.4). It is installed by MF-35.
+
+## 7. State & Data Flow Protocol
+* **The API Contract:** The Next.js `src/app/api/*` routes are the absolute source of truth.
+* **Validation (Monorepo):** Zod schemas are shared via a `packages/shared-types` monorepo workspace to guarantee the mobile app and Next.js backend are never out of sync.
+* **Offline Mutation Queue:** Mutations (like saving a lead) made while offline MUST be queued using TanStack Query's offline mutation cache, backed by MMKV, ensuring they flush to the server upon reconnection.
+* **State Architecture & Ownership:** All Zustand stores, MMKV blobs, TanStack Query keys, and cross-layer bridges MUST conform to **Spec 99 — Mobile State Architecture & Ownership Protocol** (`docs/specs/03-mobile/99_mobile_state_architecture.md`). Adding a new field, store, or bridge requires either matching an existing pattern in Spec 99 §3-§5 or a Spec 99 amendment. Three render-loop incidents in 2026-05-02 traced to dual-source-of-truth violations precipitated this requirement.
+
+> Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0662, operator, verbatim: "1. reco approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3384); RR-0661, operator, verbatim: "A1 yes" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): a dated exception to the Offline Mutation Queue rule above and to the Optimistic Updates rule of section 14, for the report's favourite heart only (FE-63). The heart follows the Track this lot pattern: the press waits for the server's answer with a busy state, the Tracked Lots cache is updated on 200, a failure shows one content line and the prior state; no offline queue, no instant flip and rollback. Every other mutation keeps the two rules.
+
+## 8. Hardware & Geolocation Protocol
+1. **Foreground Only:** Request ONLY foreground location (`requestForegroundPermissionsAsync()`). Background location invokes heavy App Store privacy scrutiny and is unnecessary for this feature.
+2. **App Store Compliance:** Ensure `NSLocationWhenInUseUsageDescription` is explicitly defined in `app.json` under `expo.ios.infoPlist`.
+3. **Debounce Map Pan:** Do not fire a TanStack Query refetch on every millimeter of map movement; wait for a 500ms pause.
+
+## 9. UI & Styling Rules
+* Touch targets for all interactive elements MUST be a minimum of `44px` by `44px`.
+* Use the established design system tokens from **Spec 74** (e.g., `bg-bg-feed`, `text-amber-hardhat`). 
+* **Font Loading:** Use `expo-font` to load custom fonts, keeping the Splash Screen visible until fonts are ready to prevent FOIT (Flash of Unstyled Text).
+* Accommodate device Safe Areas using `react-native-safe-area-context`.
+
+## 10. Testing Mandate
+* **E2E / UI Testing (Maestro):** Specs are written in YAML and run directly against the iOS Simulator/Android Emulator. *Operational Note: Maestro Cloud will be used for CI to avoid the 10x cost premium of macOS GitHub Action runners.*
+* **Unit Testing (Jest):** Jest + React Native Testing Library for logic hooks. Minimum 80% coverage threshold.
+* **Offline Resilience Test:** Maestro flows MUST include a step that executes `toggleAirplaneMode` to verify the MMKV offline cache and empty states render without crashing.
+
+## 11. Best-in-Class: Observability
+* **Native Crash Reporting:** `@sentry/react-native`. *Critical:* Sentry source maps MUST be uploaded automatically during EAS Build using the `@sentry/react-native/app-plugin` in `app.json`.
+* **Product Telemetry:** `posthog-react-native`. Track funnel events (`lead_viewed`, `job_claimed`). **Strip all PII**.
+
+## 12. Best-in-Class: Scaling & Performance
+* **FlashList Mastery:** Use `@shopify/flash-list` for native GPU memory recycling.
+  * **v1 (legacy):** required an explicit `estimatedItemSize` prop for the recycler to pre-size cells.
+  * **v2 (current — `^2.3.1` per `mobile/package.json`, since Spring 2026):** `estimatedItemSize` is **removed from the public API**. The new render engine auto-measures item heights at first render and reuses the measurements; passing the prop is now a TypeScript error (`Property 'estimatedItemSize' does not exist on type 'FlashListProps'`). Per-item-type recycling is still preserved via `getItemType` (e.g., `flight-board.tsx` tags 'header' vs 'card'). If a future version reintroduces the prop or exposes a `_estimatedItemSize` measurement override, this section becomes the canonical site to update.
+  * **Use the typed `AnimatedFlashList` wrapper** (`mobile/app/(app)/index.tsx` + `flight-board.tsx`) so generic narrowing survives `Animated.createAnimatedComponent` (resolved 2026-04-30 by H4 commit `21520d9`).
+* **Image Caching:** You MUST use `expo-image` for aggressive disk caching (SDWebImage/Glide).
+* **Cache Management:** Configure TanStack Query with strict timeouts. Recommended: `gcTime: 86400000` (24h) and `staleTime: 300000` (5m) for the main feed. The MMKV persister requires `@tanstack/query-async-storage-persister`.
+* **Bundle Optimization:** `react-native-maps` adds ~15MB. Use Expo's `metro.config.js` to exclude Apple Maps bundles from Android builds.
+
+> Dated note 2026-12-04 (M-246, prior text kept; MF-114 · task-499 commit N · lane mcapp499; RR-0771, operator, verbatim: "A yes B yes C 30"): the loading story (BuildAnimation, a JavaScript-driven SvgXml stage) has a frame-rate pass mark: 30 frames a second with no stall over 100 ms, measured on a Release build on a phone, on a never-opened detached lot (task-499 plan section 8, step M). The measured figure is owed: step M is the operator's and had not been run when this note was written; it is recorded in docs/reports/lanes/2026-12-04/mcapp499/fps.out when it is.
+
+## 13. Best-in-Class: Bug Prevention
+* **EAS Update (Over-The-Air Patches):** The ultimate bug prevention. JavaScript bundle fixes will bypass App Store review via Expo Application Services (EAS), allowing us to fix logical bugs in production in minutes.
+* **The Zod Boundary:** Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI to prevent fatal native app crashes from API drift.
+* **TypeScript Strictness:** `"strict": true` and `"noImplicitAny": true`. 
+
+## 14. Best-in-Class: User Experience (The "Native" Feel)
+* **Pull-to-Refresh:** Standard mobile expectation. Use `RefreshControl` combined with `queryClient.invalidateQueries()`.
+* **Empty States:** A new user in a low-permit area must see a "No leads in your area" state with an "Expand radius" CTA button.
+* **Optimistic Updates:** When a user taps "Save Lead", use `onMutate` to flip the UI instantly. Rollback on failure.
+* **Instant Rehydration:** Use `react-native-mmkv` to cache the feed. On cold boot, the app must paint page 1 from cache instantly, then fetch fresh data in the background silently.
+* **Tactile Feedback:** Use `expo-haptics` on major interactions.
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Card B (MF-125), asked by the operator on 2026-12-07 (RR-0871 option A; RR-0693 met by his ask). It is the card task-132:179 waits for (B9.22).
+
+type: build
+
+What a person sees:
+- On the From above face of Options 1 to 4, Sides shows the side yard the by-law requires, in both units (for example "3.0 ft (0.9 m)"), in place of "Not yet available". The value is the option's class, principal structure, target side_setback_m from bylaw_resolution_results.
+- In each Option 1 to 4 size sheet, "By-laws that apply (N)" appears:
+  - chips for All and the five categories: Size and height, Setbacks, Coverage and density, Units, Overlays and exceptions, each with its count;
+  - one row per by-law: a label, the clause (evidence_ref), and a value in words (a number in its unit, "No limit", "Does not apply", "Not yet evaluated"), as v3 :1811 draws it;
+  - the overlay rows (zoning exception, ravine, heritage) come from the lot rows.
+- Layout:
+  - 375 px: the chips wrap onto rows of 44 px targets, and each by-law row stacks label, clause and value.
+  - Tablet and wide: label, clause and value in one row.
+  - The phone draws the same list. Chip state is device state (FE-45).
+
+Scope:
+1. One new source kind, bylaw_results, over the view bylaw_resolution_results (schema.ts:3690; one row per lot, class and target). Its member is "<structure>.<target>" for the option's class, plus the option view bylaw_resolution_option_results (:3705) for the roof-split targets.
+   - Register row: the next free id after FE-66 and FE-67 (FE-68 expected; re-read at launch).
+   - A ledger row and the panel MF-125.
+   - report-schema.mjs learns to resolve a view's columns, because RS-1 today reads only table columns (:95).
+2. Sides on the four faces (B9.16 above.row.value o1 to o4), rule len_ft_m_paren.
+3. The list:
+   - a response key bylaws {<o>: [row]} with a validator in the validDrawing and validProjects form (core.ts :428-437);
+   - a bylaws: true part that expands into rows with brief B9.22.n;
+   - an empty or absent list gives no part (fe.41);
+   - labels and categories for the targets are data in one contract file, scripts/surfaces/_schema/bylaw-results-contract.json, in the coa-neighbours-contract form, with content keys bylaw.target.<target>;
+   - the target set per option is the set v3 draws (B-current.html :1811, :1846, :1881, :1916), hand-walked and labelled.
+4. Values in words are made by the server (FE-05). The face Sides uses len_ft_m_paren. The list's "0.9 m each" form is a new server text, so len1_each stays flagged and unbound, and the FE-05 pin stays at 15.
+5. Tags task-520 are removed as each gap closes, and each commit runs report-schema --write.
+
+Not in scope:
+- the size-sheet Sides rows (not a gap, RR-0868);
+- the size-sheet Confidence row (NO TASK);
+- Options 5 to 8;
+- everything task-518, task-519 and task-521 hold.
+
+Dependencies:
+- task-518 (parent, runs first; RR-0871 "ensure it runs after the parent task").
+- task-132 folded: Options 3 and 4 stand on task-132's rebuilt o3 and o4 sheets.
+- After the push and task-345.
+
+How the Options 3 and 4 parts stand on task-132:
+- task-132 rebuilds the o3 and o4 sections. Its :134 leaves Sides "as on Option 2" (pending), and its :179 leaves B9.22 unowned.
+- This card launches after task-132 folds, re-reads those sections, and adds the o3 and o4 face Sides bindings and the o3 and o4 list parts to task-132's final sheets.
+- task-132's re-plan tags its o3 and o4 face Sides parts and B9.22 owed entries task-520 and does not build them.
+- If the operator orders this card before task-132, task-132 re-grounds against these parts instead. No phases (RR-0691).
+
+Element ids delivered: B9.16 above.row.value (o1 to o4), B9.22 (o1 to o4).
+
+Files: backlog/tasks/task-520 - Sides-and-the-By-laws-that-apply-list-in-the-size-sheet-Options-1-to-4.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json, docs/reports/panels/MF-125.json, scripts/surfaces/_schema/binding-sources.json, docs/reports/policy/policy-ledger.json, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, scripts/surfaces/_schema/surface-rule-map.json, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/reports/red-evidence/MF-125/, scripts/surfaces/_schema/bylaw-results-contract.json, scripts/analysis/report-schema.mjs, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, src/lib/report-projection/read-stored.ts, src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, src/lib/surfaces/report/core.ts, src/components/report/ReportPage.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts, scripts/steps/_schema/src-sql-ledger.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.sample.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/rule-lists-by-kind.md, src/tests/surfaces/report-bylaw-results-source.logic.test.ts, src/tests/surfaces/report-binding.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/admin-report-preview-live.logic.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/report-schema.logic.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, mobile/__tests__/fixtures/surfaces/
+
+Rulings (verbatim, MORNING-DECISIONS.md):
+- RR-0871 (:4607): "A lable the lane and priority aw aell as everything else and ensure it runs after the parent task." Ruled: option A.
+- RR-0867 item 3 (:4599): scope = what v3 draws plus later rulings.
+- RR-0794 (:4170).
+- open-questions.md:1088: "all the bylaws that apply should in here?".
+- The protected-file sign-off: RR-0871 (MD:2026-12-07:4607), quote "A lable the lane and priority aw aell as everything else", in the RR-0664 form.
+
+
+## Acceptance criteria
+- #1 Options 1 to 4 faces show Sides in both units from the stored by-law results.
+- #2 Each Option 1 to 4 sheet shows "By-laws that apply (N)", chips with counts, and one row per by-law with its clause.
+- #3 A lot with no results shows no list and Sides shows the dash.
+- #4 Every named test went red, then green, and the station suite passed.
+
+
+## Implementation Plan
+PLAN-520-v1.
+Known traps: Spec 137 §7.6 sha256:dd765dcdab10
+
+0. Order: after task-518 and task-132 fold. STOP if either has not. Re-read "Next free id" (Spec 135:17) and the o3 and o4 sections at launch.
+
+1. Rules: Spec 126 §5.0 (:373) and :782; FE-05; FE-45; fe.41; fe.42 (a server structure is checked and dropped whole); FE-64 and FE-65 (new-kind precedents); task-519's projects response key (the list precedent); Spec 137 §7.1.
+
+2. Changes
+C0: the prereg.
+C1, part 1: the source and Sides.
+- binding-sources.json kind bylaw_results with a register row, ledger row and trailer.
+- report-schema.mjs resolves the members against the view's columns in its migration, and reads the contract (the readNeighboursContract form, :86).
+- read-stored.ts: one static BYLAW_RESULTS_SQL by parcels.id and the option's class, unioned with the option view for the roof-split targets.
+- project.ts: an explicit kind branch and guards in both directions.
+- The o1 to o4 face Sides parts are bound.
+C2, part 2: the list.
+- The contract file, the content keys, and core.ts (bylaws response key, validator, expansion, assertPage refusal outside an option section).
+- The renderers draw the list and chips on the web, and the list and chips on the phone with existing pieces (no new component file; fe.46).
+- The overlay rows reuse the lot fields.
+C3: records and the close.
+
+3. Tests, written first:
+- the new lock: kind, RS-1 both directions, the join by class, null gives no value;
+- report-binding: the sources pin goes from ten to eleven;
+- a validator plant: a bad row is dropped whole;
+- empty gives no part;
+- the count of the "(N)" heading and each chip;
+- Sides on the o1 to o4 faces;
+- the E-GAP and TG4 re-derivation at launch;
+- the mobile behaviour test.
+
+4. Data sources: bylaw_resolution_results and bylaw_resolution_option_results, read at page request. They hold values after the by-law results step for the lot. A gated lot (lot_gate) shows "Not yet evaluated" per row.
+
+5. Size, GUESS -U3:
+| Part | Characters |
+|---|---|
+| C1 (the FE-64 analog plus a view resolver) | 100,000-125,000 |
+| C2 (the task-506 and task-519 analog, smaller) | 80,000-115,000 |
+| Total | 180,000-240,000 |
+Over 160,000, so a size ruling at plan-prep.
+
+Known traps block:
+1: applies, section 3: the sources pin, E-GAP and TG4 move in C1 and C2, each re-pinned in its commit.
+2: applies, the Files line: the same generators as task-518, plus src-sql-ledger for the new statement.
+3: applies, section 2: register rows named in words and the FE pattern; trailers task-520, MF-125, Operator-Ruling.
+4: applies, section 0: cites re-read at 0f7da1866; the task-132 and task-518 files are re-read at launch, after both fold.
+5: applies, C1 and C2: new keys and the bylaws response key update the fixtures, goldens and landing fills through the captures.
+6: not applicable, no new file under a chk3 component glob; the contract is schema data and the renderers are edited in place.
+7: applies, section 3: binding, conformance, customer-read, preview, page and mobile tests found by grep are on the Files line.
+8: applies, section 4: the values exist only after the by-law results step, and a gated lot shows the pending words.
+9: applies, section 2: carried-over fixtures are rewritten only by the two capture writers.
+10: applies, the Description: the Files line is written once.
+11: applies, section 2: prereg first and panel last, each written once.
+12: applies, the Description layout lines for 375 px, tablet and phone.
+13: applies, the Description: the no-value words are the page's existing pending texts and v3's "No limit" and "Does not apply".
+14: applies, Dependencies: task-132:134 and :179 carried, and the size-sheet Sides kept as not a gap (RR-0868).
+
+Acceptance:
+- Options 1 to 4 faces show Sides in both units from the stored by-law results.
+- Each Option 1 to 4 sheet shows "By-laws that apply (N)", chips with counts, and one row per by-law with its clause.
+- A lot with no results shows no list and Sides shows the dash.
+- Every named test went red, then green, and the station suite passed.
+
+Questions: none, except one size ruling if plan-prep measures over 160,000.
+

@@ -1,0 +1,43 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T21:30:41.683Z file_sha256=40d02cf1593931d4260b6ad2df95676d25dfd144b2d12225c3d61b1f85a7878b prompt_sha256=a3506a3630c6cefdb9110ab434169c01f3bc2593941462092c7f1ad7ac1238c6
+🔍 Lens review of docs/reports/reviews/task-525/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #8 and AC #2 "Shadows follow the operator's answer" / "opens that concept's blueprints in position order (in the form the operator answers)" — PLAN-525-v1 §0 "The operator has answered Q2 (the cut and the size) in section 14." — the STOP gate checks only Q2, yet C2(f) writes "the Q1 sheet words" and C5 draws "Shadows per Q3", and the Scope line "Served sizes are settled by the operator's answer (RR-1067 item 3)" needs Q4, so three of the four answers the plan itself lists in §13 ("The operator's answers to Q1 to Q4, recorded verbatim") are not gated — add Q1, Q3 and Q4 answers to the §0 STOP list.
+
+BUG severity=HIGH — AC #9 "Every named test went red, then green, and the station suite passed." — PLAN-525-v1 §8 "C1 to C5 run mobile-typecheck and mobile-tests by hand (.husky/pre-push-checks.sh)." — no commit, gate or record runs the station suite, so AC #9 cannot be shown met — add a C6 gate that runs the station suite and records its pass before the close.
+
+BUG severity=HIGH — Description RR-1012 item 2 "we should use a existing component for the carousel" — PLAN-525-v1 §4 C4(a) "Web, in ReportPage.tsx and ReportPageToggles.tsx, with no new component file (fe.46)." — the track, arrows, counter and observer are hand-built inside two files and no existing carousel component is named — name the existing component used, or record the operator's dated answer accepting the in-place track.
+
+DEFER severity=MED — AC #1 "then each concept in position order" — PLAN-525-v1 §4 C2(d) "at most three concepts (positions 1 to 3 of RR-1065's names)" — a stored fourth concept chosen for the lot is dropped whole, and the only pasted three-position text is task-126's file-name pattern, not a read-side cap on stored fields — derive the cap from a stored field or logic variable, or ask the operator, and never drop a concept silently.
+
+DEFER severity=MED — AC #3 "A picture that fails to load is removed on the web and the phone." — PLAN-525-v1 §4 C4(c) "a blueprint that fails to load is removed." — removal on load failure is stated only for the blueprint sheet, while §1 names the phone side only as "on the phone, the expo-image Image in COMPONENTS" — add the load-failure removal for concept and slide-1 pictures on the phone, with a test.
+
+DEFER severity=MED — RR-1068 "ensure the most recent addition of the mock report is followed (do not I repeat do not use an ealier addition)" — PLAN-525-v1 §4 C4(a) "D3: the See blueprint and See concepts chips sit at the right at every width." — a mock behaviour is changed at touch widths on the planner's own reasoning (the overlap read from CSS, §12 "The overlap of chip and caption read from B5's CSS (no browser was run)"), with no operator answer and no register entry — ask the operator, or record the deviation as a dated note carrying the answer.
+
+DEFER severity=MED — dated note 2026-12-09 (RR-1018) "so this card's plan re-tags VIEW-S and re-pins TG3b" — PLAN-525-v1 §11 "The VIEW-S rows stay NO TASK until then, and TG3b is unchanged." — the Q2(a)=no branch ("A no to (a): the side pictures stay here, the GUESS is 420,000-600,000, and a migration GO is owed") carries no VIEW-S re-tag, no TG3b re-pin and no side-row build — add the re-tag, the TG3b re-pin and the 60 side rows to that branch.
+
+DEFER severity=MED — AC #4 "Nothing shows while MAXBLD_WEB_LIVE is false." — PLAN-525-v1 §5 "On the customer path nothing shows while MAXBLD_WEB_LIVE is false (task-485's gate in report-record.ts)." — report-record.ts is not on this card's Files line and no new test covers the concepts key under the flag — add report-record.ts to the Files line and a report-gallery.logic case that no concepts are served while the flag is false.
+
+MET — AC #5 "The phone caches every report picture by its asset id." — PLAN-525-v1 §4 C4(b) "Every Image gets cacheKey = asset_id with a memory-disk cache policy, for main, concept, inset and blueprint pictures."
+
+MET — AC #4 "Concept and blueprint links are signed in the main pictures' one batch under the same deadline." — PLAN-525-v1 §4 C2(a) "Every path (main, concept, blueprint) is signed in one batch under the existing single deadline."
+
+MET — AC #7 "The page table holds no task-525 tag, and GAL and BP are placed as parts." — PLAN-525-v1 §4 C2(e) "All 11 task-525 tags leave" and the GAL/BP role placement that follows it.
+
+MET — AC #6 "The client does no counting (the FE-05 scan stays green)." — PLAN-525-v1 §4 C4(a) "The client copies them and does no counting."
+
+MET — RR-0874 "May have more than one blueprint with a #D concept photo or none. Maximum five." — PLAN-525-v1 §4 C2(d) "at most five blueprints."
+
+MET — dated note 2026-12-09 (RR-0991) "3D concepts use the same keys (Spec 135 FE-42 note (4)); this card reads concepts by that key." — PLAN-525-v1 §4 C2(a) "Each option's concept key is its main key (mainKeyOf; RR-0991 keys, Spec 135 FE-42 note (4) 'Concepts use the same keys')."
+
+MET — AC #1 "the counter "1 / N", the Previous and Next arrows (disabled at each end)" — PLAN-525-v1 §4 C2(d) "N is the list length" and C4(a) "sets disabled on the arrows from data-first and data-last."
+
+REJECT — core.1 through x-tooling.4 (step standard, all parts) — accused of not satisfying the step-standard clauses pasted as the RULE LIST — the material is a report-surface card with no step descriptor, capture or logic variable, and none of those clauses has a subject here.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 27   Unmet: 8
+Rules met: none
+
+---
+⏱  69965ms (70.0s)
+📊 Tokens — total: 51295, input: 33343, output: 17952, reasoning: 16440

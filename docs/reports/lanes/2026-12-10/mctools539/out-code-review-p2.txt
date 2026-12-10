@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-10T22:11:11.792Z file_sha256=1838f49e22225bc6b01c723f29b65cf5e8704f26384d722dce567ba0d73b5472 prompt_sha256=7b52aac7d315b4d2c97e3324f3c977feaa85d220a08fc14263d842256bbe10aa
+🔍 Lens review of docs/reports/lanes/2026-12-10/mctools539/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 12198 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 24379 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 38119 chars, answer 888 chars, 45s
+```
+BUG severity=HIGH — src/tests/migration-344-precommit-budget.infra.test.ts:37 "const down = (s.split(/^--\s*DOWN/m)[1] ?? '').split('\n').slice(1);" — when the file has no "-- DOWN" marker at all, [1] is undefined, the fallback gives '', '' .split('\n') is [''], slice(1) is [], and down.some(...) is false, so the "comment-only DOWN" check passes on a migration with no DOWN section — the stated lock (header line 8 "a comment-only DOWN", acceptance #2 "with a comment-only DOWN") is not enforced — fix: test the marker first, `if (!/^--\s*DOWN/m.test(s)) out.push('no -- DOWN section');`, before parsing the remainder.
+DEFER severity=MED — src/tests/migration-344-precommit-budget.infra.test.ts:38 "if (down.some((l) => l.trim() !== '' && !l.trim().startsWith('--'))) out.push('a DOWN line is not a comment');" — only comment-ness is asserted, the DOWN target 33.2 is never checked, so a comment-only DOWN naming any value, or a DOWN with no number in it, goes green — fix: also assert the DOWN text names 33.2, e.g. `if (!/33\.2/.test(downText)) out.push('the DOWN does not name 33.2');`.
+DEFER severity=LOW — src/tests/migration-344-precommit-budget.infra.test.ts:59 "const t = read(MIGRATION).replace(/^-- DOWN/m," — the plant regex demands exactly "-- DOWN" while the parser at line 18 and 37 tolerates "--\s*DOWN", so two spellings of one marker live in the same file; if the migration is ever written "--DOWN" the plants silently no-op (they fail loudly, but for a reason unrelated to what they claim to test) — fix: hoist one constant, e.g. `const DOWN_MARKER = /^--\s*DOWN/m`, and use it in both places.
+DEFER severity=LOW — src/tests/migration-344-precommit-budget.infra.test.ts:35 "if (Number(m[1]) !== s0.default || Number(m[1]) !== 37.5) out.push(`${KEY}: the value is not the seed default 37.5`);" — two independent conditions share one message, so if the seed and the migration agree on a value other than 37.5 the test reports "not the seed default 37.5" while the seed default is exactly what the migration matches, a misleading failure — fix: split into "differs from the seed default" and "is not 37.5".
+DEFER severity=LOW — src/tests/migration-344-precommit-budget.infra.test.ts:20 "const SEED = JSON.parse(read('scripts/seeds/logic_variables.json')) as Record<string, SeedRow>;" — an unchecked cast plus a module-scope read: a missing file or a shape change (nested wrapper, renamed field) throws at import, failing collection with no test name and no message tying it to the seed — fix: read and parse inside a first `it`, or parse as `unknown` and assert the shape before indexing.
+DEFER severity=NIT — src/tests/migration-344-precommit-budget.infra.test.ts:31 "WHERE variable_key = '([a-z_0-9]+)';/.exec(up);" — the third capture group is never read; the key is already checked from `keys` at lines 29-30, so the group is dead — fix: make it non-capturing, "(?:[a-z_0-9]+)".
+```
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- A migration with no "-- DOWN" section passes the DOWN check, because the missing section parses to an empty line list.
+- The DOWN is never checked to name 33.2, only that its lines are comments.
+- The key/value checks fold two conditions into one message, so a seed/migration agreement on a different number is reported as "not the seed default".
+
+---
+⏱  47495ms (47.5s)
+📊 Tokens — total: 17381, input: 5866, output: 11515, reasoning: 10595

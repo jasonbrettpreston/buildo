@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T18:58:18.482Z file_sha256=7c31f84e99abf7a172cc4fc77324d81718859b120d7cf91eb2b7671056b505f5 prompt_sha256=e779c0acdf0ada8fb6bb1a5e7cda8d1b8e23daba08a7c5685df5bc3a9dd451ae
+🔍 Lens review of docs/reports/reviews/task-520/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0871 "A lable the lane and priority aw aell as everything else and ensure it runs after the parent task." — task header "status: LATER · milestone: m-3 · assignee: none · labels: LANE-REPORT, McFrontend" — the ruling names the lane and the priority, the card carries the lane label but no priority field and PLAN-520-v1 has no step recording it — add the priority to the card header and a re-read of lane and priority in plan section 0.
+
+BUG severity=HIGH — B9.22 "the overlay rows (zoning exception, ravine, heritage) come from the lot rows" — plan C2 "The overlay rows reuse the lot fields." — the exception row is doc-4 R+8 "not built" and heritage and ravine are "STORED-NOT-SERVED" (F5, F6), so no step delivers the three overlay rows — add a step that names the exception row's source or records it as an owed gap, and a step that serves F5 and F6 into the page payload.
+
+BUG severity=HIGH — R+7 "Status word for a number with no row: \"Not yet evaluated\"" — acceptance criteria "#3 A lot with no results shows no list and Sides shows the dash." — the material states two different no-row words, the plan section 4 says "A gated lot (lot_gate) shows \"Not yet evaluated\" per row" and never states which word the face shows — fix the face's no-row word to R+7's "Not yet evaluated" or amend #3 against R+7 in one written line.
+
+BUG severity=HIGH — RR-0867 item 3 "scope = what v3 draws plus later rulings." — plan step 1 "Rules: Spec 126 §5.0 (:373) and :782; FE-05; FE-45; fe.41; fe.42 ..." — the plan never names draft v3 (RR-0794), B-current.html :1811, :1846, :1881, :1916, or a test pinning the target set, so the scope ruling is carried only by the card text — add a C1 step that hand-walks those four v3 lines into bylaw-results-contract.json and a test that pins each option's target count.
+
+DEFER severity=MED — Dependencies "After the push and task-345." — plan "0. Order: after task-518 and task-132 fold. STOP if either has not." — the push and task-345 are dropped from the order and the STOP gate — add both to section 0's precondition and STOP condition.
+
+DEFER severity=MED — scope 4 "The list's \"0.9 m each\" form is a new server text, so len1_each stays flagged and unbound, and the FE-05 pin stays at 15." — NONE — no step creates the new server text, keeps len1_each unbound or asserts the pin at 15; FE-05 appears only in step 1's rule list — add the server-text step and a test that the FE-05 pin is 15 and len1_each is unbound.
+
+DEFER severity=MED — doc-4 "every cost, CoA, neighbour, setback, coverage, FSI, height and wall-height part renders ruled pending text because no field is declared or served" and "counts: {\"BUILT\":29,\"BUILT-NO-DATA\":38,\"NOT BUILT\":11}" — Files line "docs/reports/generated/rule-lists-by-kind.md" — the change declares and serves setback and moves B9.16 and B9.22, so doc-4's Built state and counts go false and doc-4 is not on the Files line — add backlog/docs/increments/doc-4 - Increment-1-requirements.md to the Files line with the Built state and counts edit.
+
+DEFER severity=MED — B9.16 "| B9.16 | Side setbacks (detached) | details | NOT-BOUND | 1.3 MB-44 MB-88 | BUILT-NO-DATA |" — plan C1 "The o1 to o4 face Sides parts are bound." — B9.16 is a details row and the size-sheet row stays NOT-BOUND on the card's word "not a gap, RR-0868", which is not pasted, so nothing pasted authorises delivering only above.row.value — name the commit that closes the B9.16 details row or record it as an owed gap in the plan.
+
+MET — RR-0871 — plan "0. Order: after task-518 and task-132 fold. STOP if either has not." — the run-after-the-parent half of the ruling is carried.
+MET — F-REPORT-CORE — plan C2 "assertPage refusal outside an option section" — the declaration and assert page discipline is kept when the new key is added.
+MET — F-REPORT-WEB — plan C2 "The renderers draw the list and chips on the web" — the v21 ReportPage is edited in place rather than replaced.
+MET — F-REPORT-MOBILE — plan C2 "the list and chips on the phone with existing pieces (no new component file; fe.46)" — the mobile binding draws the same list.
+MET — F-PREVIEW — Files line "src/tests/admin-report-preview-live.logic.test.ts" with trap 7 "preview" — the preview producer path is carried into the tests.
+MET — B9.22 scope 1 source — plan C1 "binding-sources.json kind bylaw_results with a register row, ledger row and trailer." — one new source kind over bylaw_resolution_results as the clause requires.
+MET — B9.22 scope 3 empty list — plan section 3 "empty gives no part" — the empty-or-absent rule is tested.
+MET — task open-questions.md:1088 "all the bylaws that apply should in here?" — plan C2 "The contract file, the content keys, and core.ts (bylaws response key, validator, expansion ...)" — the all-by-laws list lands inside the size sheet as asked.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 8
+Rules met: F-REPORT-CORE, F-REPORT-WEB, F-REPORT-MOBILE, F-PREVIEW
+
+---
+⏱  55491ms (55.5s)
+📊 Tokens — total: 25924, input: 11019, output: 14905, reasoning: 13507

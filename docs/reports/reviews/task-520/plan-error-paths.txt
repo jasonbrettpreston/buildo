@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-10T18:58:18.499Z file_sha256=95efa03e97fd837e94126855a0caf7c40d910088d358de509151f6dc711c2edb prompt_sha256=9f370a3f2476a716817dc06905bfbf6ab135c7bf702a512973af25b732fe7aeb
+🔍 Lens review of docs/reports/reviews/task-520/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-520-v1 §2 C1 "read-stored.ts: one static BYLAW_RESULTS_SQL by parcels.id and the option's class, unioned with the option view for the roof-split targets." — the statement runs at page request (§4 "read at page request") and the plan never says what a thrown query or a statement timeout does: either the whole customer report 500s or Sides and the list silently disappear with nothing logged — catch the read at the projection, log it, return zero rows so the list gives no part and Sides falls to its pending word, and add a red test with a throwing read.
+
+BUG severity=HIGH — PLAN-520-v1 §4 "A gated lot (lot_gate) shows "Not yet evaluated" per row." — a gated lot has no result rows, so this contradicts Description scope 3 "an empty or absent list gives no part (fe.41)": the list either vanishes or draws rows the view cannot supply, and no named test says which — state that the row set comes from the contract target set per option and the view supplies only the value, so a gated lot draws one row per target reading "Not yet evaluated", and name that test.
+
+DEFER severity=MED — PLAN-520-v1 §2 C1 "unioned with the option view for the roof-split targets" — no dedup key is named for a target carried by both the class view and the option view, so the union can return it twice and "By-laws that apply (N)" and the chip counts both double — dedupe on (lot, class, target) and assert N equals the distinct row count before drawing.
+
+DEFER severity=MED — PLAN-520-v1 §3 "a validator plant: a bad row is dropped whole" — row-level drop sits against the cited rule "fe.42 (a server structure is checked and dropped whole)", and nothing says whether the "(N)" heading and each chip count are computed before or after the drop, so one bad row can leave All and the five chips summing past the rows drawn — fix the granularity in the plan, derive every count from the surviving rows, and test the count after a plant.
+
+DEFER severity=MED — Acceptance #3 "A lot with no results shows no list and Sides shows the dash." — the empty path is named three ways: "Not yet available" (Description), the dash (#3), and "Not yet evaluated" (§4), while the only covering test is "null gives no value" — pin one token per state (no row, gated lot, row present with a null target) and add the red test for the state this card introduces.
+
+DEFER severity=MED — Description "the overlay rows (zoning exception, ravine, heritage) come from the lot rows." — these lot-row overlays join a list whose counts come from the bylaw target contract, and no rule says which chip category a lot-row overlay lands in or what stops a ravine that is also a bylaw target being counted twice in All — name the overlay key and category and assert All equals the sum of the five chips.
+
+DEFER severity=LOW — PLAN-520-v1 §1 "Register row: the next free id after FE-66 and FE-67 (FE-68 expected; re-read at launch)." — re-reading at launch is the only guard against a sibling lane taking FE-68 first, and no mechanical duplicate check is named, so a double take passes by hand — say that report-schema --check fails on a duplicate register id so the repeated write is caught before merge.
+
+VERDICT: FAIL on error-path safety
+Paths walked: live bylaw read at page request (fail/timeout), gated lot and no-result lot (empty), bad-row validator drop, roof-split union (repeat row), lot-row overlay join, no-value token set, register id double take   Unguarded: 3
+
+---
+⏱  34403ms (34.4s)
+📊 Tokens — total: 33999, input: 25485, output: 8514, reasoning: 7682

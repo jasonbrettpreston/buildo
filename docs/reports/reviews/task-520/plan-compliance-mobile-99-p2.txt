@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T18:58:18.460Z file_sha256=93c680f31d852c9b5bf9377bc44ce966d703bd5e4eda06688c20f9ffc45ba3d9 prompt_sha256=64e14b35df775bbf4b02d0d58c071f1aac986e4bea40d6aba375b1f661a2737b
+🔍 Lens review of docs/reports/reviews/task-520/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Dependencies "After the push and task-345." — PLAN-520-v1 step 0 "Order: after task-518 and task-132 fold. STOP if either has not." — the launch gate omits two of the three named dependencies, the push and task-345 fold (also in the Implementation Notes, "launches after task-345 folds (RR-0863)") — add task-345 fold and the push to the step 0 STOP condition
+DEFER severity=MED — Scope 3 "the target set per option is the set v3 draws (B-current.html :1811, :1846, :1881, :1916), hand-walked and labelled" (also RR-0867 item 3 "scope = what v3 draws plus later rulings") — PLAN-520-v1 C2 "The contract file, the content keys" — no step performs the per-option hand-walk of the four v3 lines, so the contract's target set has no named source — add a C2 sub-step that walks :1811, :1846, :1881, :1916 per option and records each target with its label in the contract
+DEFER severity=MED — Scope 4 "len1_each stays flagged and unbound, and the FE-05 pin stays at 15" — PLAN-520-v1 section 3 "report-binding: the sources pin goes from ten to eleven" — the plan pins one count but no step or test carries the FE-05 pin at 15 or the len1_each unbound state, so a rebind or pin bump passes unnoticed — add an FE-05-count assertion at 15 and a len1_each-unbound assertion to the named tests
+DEFER severity=MED — "Chip state is device state (FE-45)." — PLAN-520-v1 section 1 "FE-05; FE-45; fe.41" — FE-45 appears only in the rules list, no plan step or test names chip selection or its filtering on web and phone, which by the walk rule is a mention, not a build — add a chip-select step plus a behaviour test on both surfaces
+DEFER severity=LOW — "375 px: the chips wrap onto rows of 44 px targets, and each by-law row stacks label, clause and value." — PLAN-520-v1 trap 12 "applies, the Description layout lines for 375 px, tablet and phone" — a trap acknowledgement is the only trace, no step or test states the 44 px target or the stacked row — name the 44 px chip row and stacked row in C2 with a ui test
+DEFER severity=LOW — Scope 5 "Tags task-520 are removed as each gap closes, and each commit runs report-schema --write." — PLAN-520-v1 C3 "records and the close" — no step runs the generator per commit, only the pins are said to move per commit — add "report-schema --write in each of the C1 and C2 commits" to C3
+DEFER severity=NIT — Scope 3 "a response key bylaws {<o>: [row]} with a validator in the validDrawing and validProjects form (core.ts :428-437)" — PLAN-520-v1 C2 "assertPage refusal outside an option section" — the plan adds a page refusal no pasted clause or ruling names — cite the clause authorizing the refusal or drop it
+MET — §10 Out-of-Scope Files — plan Files line — no mobile/src/store/*.ts, app _layout, (onboarding), useUserProfile.ts or stateDebug.ts on it
+MET — §10 Authorized amendment process — PLAN-520-v1 section 2 — no change to §3 Field Ownership, §4 Bridge Patterns or §5 Routing Authority
+MET — Scope 1 "Register row: the next free id after FE-66 and FE-67 (FE-68 expected; re-read at launch)." — C1 "a register row, ledger row and trailer" and step 0 "Re-read \"Next free id\""
+MET — Scope 3 "an empty or absent list gives no part (fe.41)" — section 3 "empty gives no part"
+MET — Not in scope "the size-sheet Sides rows (not a gap, RR-0868)" — trap 14 "the size-sheet Sides kept as not a gap (RR-0868)"
+MET — RR-0871 "ensure it runs after the parent task" — step 0 "after task-518 and task-132 fold"
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 7
+Rules met: none
+
+---
+⏱  26838ms (26.8s)
+📊 Tokens — total: 14612, input: 7157, output: 7455, reasoning: 6448
