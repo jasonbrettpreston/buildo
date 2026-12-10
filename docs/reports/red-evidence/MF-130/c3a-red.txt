@@ -1,0 +1,11 @@
+task-485 C3 part A red (lane mcreport485, 2026-12-10): the four test files staged alone with the card; the pre-commit refused the commit at its typecheck step (the modules the tests name do not exist yet; LotOutcome has no picture_facts). Failing lines from the hook output:
+src/tests/parcels-lookup-page.logic.test.ts(230,93): error TS2353: Object literal may only specify known properties, and 'picture_facts' does not exist in type 'LotOutcome'.
+src/tests/parcels-lookup-page.logic.test.ts(242,93): error TS2353: Object literal may only specify known properties, and 'picture_facts' does not exist in type 'LotOutcome'.
+src/tests/parcels-lookup-page.logic.test.ts(246,93): error TS2353: Object literal may only specify known properties, and 'picture_facts' does not exist in type 'LotOutcome'.
+src/tests/parcels-lookup-page.logic.test.ts(248,135): error TS2353: Object literal may only specify known properties, and 'picture_facts' does not exist in type 'LotOutcome'.
+src/tests/parcels-lookup-page.logic.test.ts(48,38): error TS2307: Cannot find module '@/lib/report-projection/pictures' or its corresponding type declarations.
+src/tests/parcels-lookup-page.logic.test.ts(59,55): error TS2307: Cannot find module '@/lib/report-projection/pictures' or its corresponding type declarations.
+src/tests/report-pictures.logic.test.ts(10,136): error TS2307: Cannot find module '@/lib/report-projection/pictures' or its corresponding type declarations.
+src/tests/report-pictures.logic.test.ts(89,42): error TS7006: Parameter 'k' implicitly has an 'any' type.
+src/tests/report-pictures.property.test.ts(6,43): error TS2307: Cannot find module '@/lib/report-projection/pictures' or its corresponding type declarations.
+src/tests/supabase-report-media-signer.security.test.ts(47,30): error TS2307: Cannot find module '@/lib/supabase/report-media-signer' or its corresponding type declarations.

@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport485'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-10T20:52:00Z'
+updated_date: '2026-12-10T21:10:00Z'
 labels:
   - McFrontend
   - R03
@@ -961,4 +961,10 @@ Dated note 2026-12-09 (orchestrator; RR-1017, operator, verbatim: "yes they shou
 2026-12-10 lane mcreport485, C2 fix 2 after STATION FAIL on 81c1b848f (3 tests): the list's Kind column shows the kind of picture (role_display under admin_media.col.kind, render-smoke reads col.kind); surface-conformance's string pin 683 -> 710. BLOCKED for the station: src/tests/surfaces/surface-validate.logic.test.ts:112 pins 'S-sbind ok (26 surfaces, 683 strings)' and is not on the Files line (check-task-files refuses it); the card's Files line needs that path, or the station stays red on this one pin.
 
 2026-12-10 lane mcreport485 session 2, Files line: src/tests/surfaces/surface-validate.logic.test.ts is added to the single Files line (nothing else in the body changes), by the orchestrator decision of 2026-12-10 (MORNING-DECISIONS.md, 'Orchestrator decision 2026-12-10 (not a ruling): task-485 Files line, one more count pin'; not a ruling). The hook refused the re-pin with: 'check-task-files: src/tests/surfaces/surface-validate.logic.test.ts is outside the Files: line of task-485 (Files: ...). Declare it on the task or move it to its own task.' (scripts/hooks/check-task-files.mjs:72). Its S-sbind pin moves 683 -> 710 strings, the count surface-conformance.logic.test.ts:307 already holds since e3aadd231.
+
+2026-12-10 lane mcreport485 session 2: STATION PASS on 29b5ba5cb (the surface-validate re-pin). C3 part A red: report-pictures.logic, report-pictures.property, supabase-report-media-signer.security and the picture block of parcels-lookup-page.logic, staged alone with this file; the related run refuses the commit (evidence docs/reports/red-evidence/MF-130/c3a-red.txt, landed with the green).
+
+2026-12-10 lane mcreport485 session 2, C4 part A green: src/lib/report-projection/pictures.ts (picture facts, nearest set, picture place, one read, phone and desktop separately, one signing batch, one deadline, logged failures), src/lib/supabase/report-media-signer.ts (server-signed report_image links only, RR-0923 (a)); project.ts returns picture_facts beside the response; read-stored, report-compute and report-record carry it; lookup-flow injects page.images by option id (not on the fast read); core.ts ViewImage + expires_at and desktop; the lookup's strict images record; F02 field_whitelist 95 -> 102 and its census twin; fix-tune pins; page text picture.caption and the regenerated presentation; src-sql ledger. Differs from the plan: an option gets an images entry only when its phone-framed picture is chosen and signed; a desktop-only option shows no picture at 768 px and wider (ViewImage's phone fields are required).
+
+2026-12-10 lane mcreport485 session 2, C4 part A correction before the commit: the caption the pictures carry is the existing page text lotview.caption ('Not from a survey. Illustrative.', the words B5:93 draws), not a new picture.caption key: the new key moves the report content sha and with it 72 report-capture goldens under src/tests/fixtures/surfaces/report/, which are off the Files line. Listed for the grounder as a difference from the plan.
 <!-- SECTION:NOTES:END -->

@@ -93,7 +93,8 @@ function toStoredRow(r: Json): StoredRow {
 export interface ComputePhases { read_ms: number; config_ms: number; lookups_ms: number; batch_sql_ms: number; core_ms: number; child_ms: number | null; project_ms: number }
 
 /** One lot computed: the page response (null when the miss rule refuses it), the lot's integer id, its Layer 2 stamp, the core's rows, the inputs read before the compute and (task-501) its phases. */
-export interface ComputedLot { response: Json | null; parcel_pk: number; stamp: LotStamp; rows: StoredRow[]; inputs: RecordInputs; phases?: ComputePhases }
+// task-485 (MF-130): + picture_facts, the facts each option's main picture is chosen by (projectStoredPage, typed through it so this file keeps its import list), never stored or sent.
+export interface ComputedLot { response: Json | null; parcel_pk: number; stamp: LotStamp; rows: StoredRow[]; inputs: RecordInputs; phases?: ComputePhases; picture_facts?: ReturnType<typeof projectStoredPage>['picture_facts'] }
 
 /** The whole ms from one clock read to the next (never below 0: a wall clock may step back). */
 const spanMs = (from: number, to: number): number => Math.max(0, Math.round(to - from));
@@ -162,5 +163,5 @@ export async function computeLot(parcelRef: string): Promise<ComputedLot | null>
     read_ms: spanMs(tRead, tConfig), config_ms: spanMs(tConfig, tLookups), lookups_ms: spanMs(tLookups, tBatch), batch_sql_ms: spanMs(tBatch, tCore),
     core_ms: spanMs(tCore, tProject), child_ms: null, project_ms: spanMs(tProject, tEnd),
   };
-  return { response, parcel_pk: lot.id, stamp, rows, inputs, phases };
+  return { response, parcel_pk: lot.id, stamp, rows, inputs, phases, picture_facts: stored.picture_facts };
 }

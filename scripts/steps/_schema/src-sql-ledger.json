@@ -3165,6 +3165,30 @@
         ]
       }
     },
+    "src/lib/report-projection/pictures.ts": {
+      "class": "static",
+      "statements": 1,
+      "interpolated": 0,
+      "unparsed": [],
+      "skipped": 0,
+      "resolve_errors": 0,
+      "fingerprints": [
+        "42aa5aab94523f2a"
+      ],
+      "reads": {
+        "media_assets": [
+          "alt",
+          "asset_id",
+          "kind",
+          "path",
+          "position",
+          "role",
+          "rule",
+          "scenario_key"
+        ]
+      },
+      "writes": {}
+    },
     "src/lib/report-projection/read-stored.ts": {
       "class": "static",
       "statements": 14,

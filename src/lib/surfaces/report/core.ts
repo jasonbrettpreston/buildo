@@ -30,7 +30,9 @@ export interface CheckedTree { summary: string; groups: Array<{ key: string; lin
 // MF-62: `paced` (lines fade in at their delay, the skip appears after its delay) on layout rows with details: collapsed; `href` the skip target, or null.
 export interface ViewChecked extends CheckedTree { paced: boolean; href: string | null }
 export interface ReportTree { lifecycle?: string; nodes: Array<ReportNode | ReportImageNode>; slots?: ReportSlot[]; checked?: CheckedTree }
-export interface ViewImage { field: string; label: string; asset_id: string; alt: string; caption: string; src: string }
+// task-485 (MF-130; RR-0923 (a), RR-0986 (3)): + expires_at, when the signed link stops working, and desktop, the desktop-framed picture of the same option
+// (the phone-framed one is the image itself). Both optional: the preview card and the print row send neither.
+export interface ViewImage { field: string; label: string; asset_id: string; alt: string; caption: string; src: string; expires_at?: string; desktop?: { asset_id: string; alt: string; src: string; expires_at: string } }
 export interface ViewSlot { field: string; slot: string; scenario?: string; label: string; text: string; disclosure: string; placement: 'beside_card' | 'after_card' }
 export interface ViewNode { field: string; label: string; text: string; status: string; badge: string | null; confidence: string; provenance: string; disclosures: string[]; showMeta: boolean; unavailable: boolean }
 // image_state: shown (the picked option's image with a URL), none (no image for this pick), no_url (an image exists but no URL was issued).
@@ -414,8 +416,9 @@ export const viewOf = (tree: Json, pick: Json, ctx: ReportCtx): Json => {
 export interface PagePart { role: string; brief: string; kind: 'value' | 'content' | 'pending' | 'ref' | 'drawing'; field?: string; key?: string; rule?: string; content?: string; pending?: string; option?: string; ref?: string; drawing?: LotDrawing; text: string }
 export interface PageSection { kind: string; id: string; brief?: string; scenario?: string; ad?: ReportSlot; parts: PagePart[] }
 export interface PageTree { page: string; sections: PageSection[] }
-// MF-38 follow-up (operator 2026-11-11, "y to all as built"): `images` maps a scenario key to that option's one image (the MF-38 view image, its URL
-// injected, never in the tree). The server read that signs image URLs is owed (MF-44 / MF-22), so pageViewOf sets none yet: the ruled empty state.
+// MF-38 follow-up (operator 2026-11-11, "y to all as built"): `images` maps an option to that option's one image (the MF-38 view image, its URL
+// injected, never in the tree). pageViewOf sets none. task-485 (MF-130): the key is the option section id (o1 to o8); the customer lookup injects them
+// after the view (src/lib/parcels/lookup-flow.ts, readOptionPictures), each with its short-lived link, expires_at and the desktop framing.
 export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage> }
 
 const AD_KIND_SECTION = 'ad';

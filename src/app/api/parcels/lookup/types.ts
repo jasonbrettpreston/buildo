@@ -181,11 +181,18 @@ const PageAdSchema = z
 const PageSectionSchema = z
   .object({ kind: z.string(), id: z.string(), brief: z.string().optional(), scenario: z.string().optional(), ad: PageAdSchema.optional(), parts: z.array(PagePartSchema) })
   .strict();
+// task-485 (MF-130; RR-0923 (a), RR-0986 (3)): one option's main picture, keyed by option id under images: the phone framing, its short-lived link and
+// expires_at, and the desktop framing riding on it. Strict at every level.
+const PageImageDesktopSchema = z.object({ asset_id: z.string(), alt: z.string(), src: z.string(), expires_at: z.string() }).strict();
+const PageImageSchema = z
+  .object({ field: z.string(), label: z.string(), asset_id: z.string(), alt: z.string(), caption: z.string(), src: z.string(), expires_at: z.string().optional(), desktop: PageImageDesktopSchema.optional() })
+  .strict();
 export const ReportPageViewSchema = z
   .object({
     target: z.literal('mobile'),
     layout: z.object({ columns: z.number(), details: z.string(), details_view: z.string(), meta: z.string(), page_break: z.string() }).strict(),
     sections: z.array(PageSectionSchema),
+    images: z.record(z.string(), PageImageSchema).optional(),
   })
   .strict();
 export type ReportPageView = z.infer<typeof ReportPageViewSchema>;

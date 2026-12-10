@@ -27,6 +27,7 @@ import { computeLot, type ComputedLot, type ComputePhases } from '@/lib/parcels/
 import { pageForVerdict, readCustomerRecord } from '@/lib/parcels/report-page';
 import { RECORD_FIELDS, RECORD_SHAPE_SHA, RECORD_TYPES } from '@/lib/report-projection/project';
 import type { Queryable, RecordEntry } from '@/lib/report-projection/read-stored';
+import type { PictureFacts } from '@/lib/report-projection/pictures';
 import { canonicalSha, CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
 import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
 import seed from '../../../scripts/seeds/logic_variables.json';
@@ -85,7 +86,8 @@ export type RecordTrigger = 'track' | 'owner_input';
  * and (task-501 A1, PLAN-501-v3; RR-0696 item 12, RR-0749) the compute's phases: non-null exactly when source is computed, null for NOTHING, a stored
  * page and a compute that ends in a miss (no compute ran to a page).
  */
-export interface LotOutcome { response: Json | null; source: 'stored' | 'computed' | 'none'; computeMs: number | null; pending: PendingRecord | null; phases: ComputePhases | null }
+// task-485 (MF-130): + picture_facts (optional), the facts the lookup chooses each option's main picture by; never stored.
+export interface LotOutcome { response: Json | null; source: 'stored' | 'computed' | 'none'; computeMs: number | null; pending: PendingRecord | null; phases: ComputePhases | null; picture_facts?: Record<string, PictureFacts> }
 const NOTHING: LotOutcome = Object.freeze({ response: null, source: 'none', computeMs: null, pending: null, phases: null }) as LotOutcome;
 
 /**
@@ -147,14 +149,14 @@ export async function readOrComputeLot(parcelRef: string, opts: { compute: boole
   const stored = await readCustomerRecord(parcelRef);
   if (stored === null) return NOTHING;
   const served = pageForVerdict(stored);
-  if (served !== null) return { response: served, source: 'stored', computeMs: null, pending: null, phases: null };
+  if (served !== null) return { response: served, source: 'stored', computeMs: null, pending: null, phases: null, ...(stored.picture_facts ? { picture_facts: stored.picture_facts } : {}) };
   const { verdict, not_stored_reason } = stored.lineage.freshness;
   if (!opts.compute || (verdict === 'not_stored' && not_stored_reason === 'no_layer2_stamp')) return NOTHING;
   const c0 = Date.now();
   const computed = await computeLot(parcelRef);
   const computeMs = Date.now() - c0; // the time of a compute that ends in a miss is logged too
   if (computed === null || computed.response === null) return { ...NOTHING, computeMs };
-  return { response: computed.response, source: 'computed', computeMs, pending: buildPendingRecord(computed), phases: computed.phases ?? null };
+  return { response: computed.response, source: 'computed', computeMs, pending: buildPendingRecord(computed), phases: computed.phases ?? null, ...(computed.picture_facts ? { picture_facts: computed.picture_facts } : {}) };
 }
 
 /** The record transaction's time limit in ms: the existing setting, fail closed (missing, not an integer, outside the seed bounds). */
