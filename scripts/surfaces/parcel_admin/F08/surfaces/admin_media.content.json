@@ -1,7 +1,7 @@
 {
   "admin_media.col.preview": "Preview",
   "admin_media.col.place": "Picture place",
-  "admin_media.col.role": "Kind of picture",
+  "admin_media.col.kind": "Kind of picture",
   "admin_media.col.set": "Set",
   "admin_media.col.asset_id": "Picture id",
   "admin_media.col.delete_note": "When deleted",

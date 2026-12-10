@@ -5892,7 +5892,7 @@
           },
           {
             "field": "role_display",
-            "label": "admin_media.col.role",
+            "label": "admin_media.col.kind",
             "display": "text",
             "sort_field": "role"
           },
