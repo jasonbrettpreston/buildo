@@ -853,7 +853,7 @@ function planGateInner(i) {
     errors.push(...oc.errors.map((x) => x.replace(/Final Summary/g, 'Implementation Plan field')));
     findings = ge.verdicts.size;
     // the Plan line, last
-    const pl = [...g.matchAll(/^\s*Plan:\s*(\S+)\s+sha256:([0-9a-f]{12})\s*$/gm)].pop();
+    const pl = lastPlanLine(g); // task-538 T6: the one reader of the last Plan line, shared with planBoundAt
     if (!pl) errors.push(`GROUNDER-PLAN.md: no last "Plan: <task id> sha256:<12 hex>" line; expected: ${line}`);
     else if (`Plan: ${pl[1]} sha256:${pl[2]}` !== line) errors.push(`GROUNDER-PLAN.md: the Plan line "Plan: ${pl[1]} sha256:${pl[2]}" is not the hash of the task as it is now (the title or body was edited after the grounder ruled, so the plan must be grounded again); expected: ${line}`);
     // references on the task: the repo paths of the grounder file, the triage file (when there is one) and every seat report
@@ -1355,6 +1355,43 @@ export function refreshMoves(files, gName, gText, line, gitRun) {
     if (!p.kept && p.to === m.to) moved.set(m.id, { file: m.file, from: m.from, to: m.to });
   }
   return moved;
+}
+/** task-538 T6 (PLAN-538-v2 section 3): the last "Plan: <id> sha256:<12 hex>" line of a grounder plan file, as a match ([1] id, [2] hash), or undefined. PURE. */
+export function lastPlanLine(text) {
+  return [...String(text ?? '').matchAll(/^\s*Plan:\s*(\S+)\s+sha256:([0-9a-f]{12})\s*$/gm)].pop();
+}
+/**
+ * task-538 T6 (RR-1060 "Editing the lane guard to refuse notes on reviewed cards"; PLAN-538-v2 section 3): the plan predicate the LOCAL lane guard (rule N1) imports. A card is bound
+ * when its file on disk in root is LATER or WAITS and the latest GROUNDER-PLAN file (latestRecord, the gate's successor rule) of docs/reports/reviews/<id>/ at root HEAD ends with
+ * "Plan: <id> sha256:<planHash of the card on disk>". Bound means only that; the gate's other checks are not run. It never throws: a git or read failure gives bound false with error.
+ * @param {{root: string, taskId: string}} i  taskId as 538, task-538 or TASK-538
+ * @returns {{bound: boolean, file?: string, line?: string, status?: string, error?: string}}
+ */
+export function planBoundAt({ root, taskId }) {
+  try {
+    const num = /^(?:task-)?0*(\d+)$/i.exec(String(taskId ?? '').trim())?.[1];
+    if (!num) return { bound: false, error: `not a task id: ${taskId}` };
+    const id = `task-${num}`;
+    const t = readItems(root).find((x) => x.id === id);
+    if (!t) return { bound: false };
+    const status = String(t.fm.status ?? '').toUpperCase();
+    if (status !== 'LATER' && status !== 'WAITS') return { bound: false, status };
+    const text = fs.readFileSync(t.file, 'utf8');
+    const g = (...a) => spawnSync('git', ['-c', 'core.quotepath=false', ...a], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, env: gitFreeEnv() });
+    const ev = `docs/reports/reviews/${id}`;
+    const ls = g('ls-tree', '--name-only', 'HEAD', `${ev}/`);
+    if (ls.status !== 0) return { bound: false, status, error: `git ls-tree HEAD ${ev}/ failed in ${root}: ${String(ls.stderr || ls.error || '').trim().split('\n')[0]}` };
+    const names = ls.stdout.split('\n').filter(Boolean).map((x) => path.posix.basename(x));
+    const file = latestRecord(names, 'GROUNDER-PLAN');
+    if (!file || !names.includes(file)) return { bound: false, status }; // latestRecord names the base file even when the folder holds none
+    const shown = g('show', `HEAD:${ev}/${file}`);
+    if (shown.status !== 0) return { bound: false, status, file, error: `git show HEAD:${ev}/${file} failed in ${root}` };
+    const line = `Plan: ${id} sha256:${planHash(text)}`;
+    const pl = lastPlanLine(shown.stdout);
+    return { bound: !!pl && `Plan: ${pl[1]} sha256:${pl[2]}` === line, file, line, status };
+  } catch (e) {
+    return { bound: false, error: String((e && e.message) || e).split('\n')[0] };
+  }
 }
 const argAfter =(k) => { const i = process.argv.indexOf(k, 4); return i > 0 ? process.argv[i + 1] : undefined; };
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = process.argv[2] === '--outcomes' ? outcomesCli(process.argv[3], { task: argAfter('--task'), lane: argAfter('--lane') }) : process.argv[2] === '--review-diff' ? reviewDiffCli(process.argv[3]) : check(process.argv[2]);

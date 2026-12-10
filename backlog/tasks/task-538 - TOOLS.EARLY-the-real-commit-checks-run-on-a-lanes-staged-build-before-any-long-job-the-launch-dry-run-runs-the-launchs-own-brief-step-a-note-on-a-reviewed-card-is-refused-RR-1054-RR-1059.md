@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools538'
 created_date: '2026-12-10T02:08:00Z'
-updated_date: '2026-12-10T20:15:00Z'
+updated_date: '2026-12-10T20:35:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -676,4 +676,8 @@ regression#7 MED folded Flags are read as ar
 2026-12-10 taken on the board at lane launch (lane mctools538, worktree /Users/brettpreston_macmini/Buildo-wt-mctools538, branch wf2/mctools538), RR-0240
 
 2026-12-10 lane mctools538 commit 2 (T4), built before commit 1 (commits 2 to 5 built first while the budget word was awaited: RR-1073, task-539; the plan grounder's order ruling ~/Buildo-scratch/lanes-20261210/plan538/GROUNDER-ORDER-RULING-handback.txt): backlog-lane.mjs builds the spec with no write, runs brief.mjs on it from stdin before the take (exit 3, nothing taken, on any refusal), refuses a --spec that does not parse before the take, and writes task.json and runs brief.mjs --out after G1 with the real ticket. Tests BL-T4a to BL-T4f (BL-T4e is the re-pointed D16 / T9 case); red evidence red-2.out in the lane folder.
+
+2026-12-10 lane mctools538 commit 2 (T4) landed at c920a0096 through the real hooks (red: red-2.out, 5 of the new cases failed, BL-T4e passed both ways as the after-take guard; green: 169 passed in the related run). Commit 3 (T6, repo half): check-lane-close.mjs:856 reads the last Plan line through lastPlanLine(text); planBoundAt({ root, taskId }) returns whether a LATER or WAITS card's latest GROUNDER-PLAN file at root HEAD ends with the Plan hash of the card on disk; Spec 137 7.3 note. Tests PB-1 to PB-5; red evidence red-3.out. The lane-guard rule N1 is LOCAL and is drafted in the lane folder (lane-guard.mjs.new, test-hook.mjs.new), not installed.
+
+2026-12-10 lane mctools538 commit 3: the first green attempt was stopped by the lane before it landed, because the drafted guard proof (lane folder chk/n1-green.out) showed planBoundAt reporting an error for a committed board with no grounder folder (latestRecord names the base file when the folder holds none). planBoundAt now returns bound false with no error then; test PB-6 added (red evidence red-3b.out). The drafted guard passes all 58 cases of test-hook.mjs.new against this predicate and fails the three N1 refusal cases with the base guard.
 <!-- SECTION:NOTES:END -->

@@ -2242,3 +2242,86 @@ describe('task-528 A: the cite move rule (repointCites) and the gate re-proof (r
     expect(count(132)).toMatchObject({ total: 96, moved: 19, gone: 2, hunk: 1, other: 0 });
   });
 });
+
+
+// task-538 T6 (RR-1060 "Editing the lane guard to refuse notes on reviewed cards"; plan PLAN-538-v2 section 3): planBoundAt, the repo's plan predicate the LOCAL lane guard imports.
+// Bound means only that the latest GROUNDER-PLAN file at root HEAD ends with "Plan: <id> sha256:<planHash of the card on disk>" and the card is LATER or WAITS; it never throws.
+describe('task-538 T6: planBoundAt, the plan-hash predicate for the lane guard', () => {
+  type Bound = { bound: boolean; file?: string; line?: string; status?: string; error?: string };
+  const load = async () => (await import('../../../scripts/hooks/check-lane-close.mjs')) as unknown as { planBoundAt?: (i: { root: string; taskId: string }) => Bound; planHash: (t: string) => string };
+  const gitIn = (cwd: string, ...a: string[]) => run('git', ['-c', 'commit.gpgsign=false', '-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd });
+  const board = (o: { status?: string } = {}) => {
+    const d = makeProject();
+    const id = mk(d, 'Bound card', ['-d', 'Plan text of the card.', ...(o.status ? ['-s', o.status] : [])]);
+    const file = fs.readdirSync(path.join(d, 'backlog/tasks')).find((f) => f.startsWith(`${id} `))!;
+    return { d, id, file: path.join(d, 'backlog/tasks', file) };
+  };
+  const ground = (d: string, id: string, name: string, hash: string) => {
+    const dir = path.join(d, 'docs/reports/reviews', id);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, name), `Grounder: G\nLane: L\nsome verdicts\nPlan: ${id} sha256:${hash}\n`);
+    gitIn(d, 'add', '-A'); gitIn(d, 'commit', '-q', '-m', 'ground');
+  };
+  it('PB-1: a LATER card whose GROUNDER-PLAN.md ends with the hash of the card on disk is bound', async () => {
+    const m = await load();
+    expect(typeof m.planBoundAt).toBe('function');
+    const b = board();
+    ground(b.d, b.id, 'GROUNDER-PLAN.md', m.planHash(fs.readFileSync(b.file, 'utf8')));
+    const r = m.planBoundAt!({ root: b.d, taskId: b.id });
+    expect(r.bound, JSON.stringify(r)).toBe(true);
+    expect(r.file).toBe('GROUNDER-PLAN.md');
+    expect(r.status).toBe('LATER');
+    expect(r.line).toBe(`Plan: ${b.id} sha256:${m.planHash(fs.readFileSync(b.file, 'utf8'))}`);
+  });
+  it('PB-2: a note appended on disk changes the hash: not bound', async () => {
+    const m = await load();
+    expect(typeof m.planBoundAt).toBe('function');
+    const b = board();
+    ground(b.d, b.id, 'GROUNDER-PLAN.md', m.planHash(fs.readFileSync(b.file, 'utf8')));
+    backlog(b.d, ['task', 'edit', b.id, '--append-notes', 'a note after the plan was grounded']);
+    const r = m.planBoundAt!({ root: b.d, taskId: b.id });
+    expect(r.bound).toBe(false);
+    expect(r.error).toBeUndefined();
+  });
+  it('PB-3: a RUNNING card is not bound, even with a matching hash', async () => {
+    const m = await load();
+    expect(typeof m.planBoundAt).toBe('function');
+    const b = board({ status: 'RUNNING' });
+    ground(b.d, b.id, 'GROUNDER-PLAN.md', m.planHash(fs.readFileSync(b.file, 'utf8')));
+    const r = m.planBoundAt!({ root: b.d, taskId: b.id });
+    expect(r.bound).toBe(false);
+    expect(r.status).toBe('RUNNING');
+  });
+  it('PB-4: the highest numbered successor GROUNDER-PLAN-2.md is the file read', async () => {
+    const m = await load();
+    expect(typeof m.planBoundAt).toBe('function');
+    const b = board();
+    const h = m.planHash(fs.readFileSync(b.file, 'utf8'));
+    ground(b.d, b.id, 'GROUNDER-PLAN.md', h);
+    ground(b.d, b.id, 'GROUNDER-PLAN-2.md', '000000000000');
+    expect(m.planBoundAt!({ root: b.d, taskId: b.id })).toMatchObject({ bound: false, file: 'GROUNDER-PLAN-2.md' });
+    ground(b.d, b.id, 'GROUNDER-PLAN-2.md', h);
+    expect(m.planBoundAt!({ root: b.d, taskId: b.id })).toMatchObject({ bound: true, file: 'GROUNDER-PLAN-2.md' });
+  });
+  it('PB-5: no grounder folder gives bound false; a root that is not a repository gives bound false with the error set; it never throws', async () => {
+    const m = await load();
+    expect(typeof m.planBoundAt).toBe('function');
+    const b = board();
+    expect(m.planBoundAt!({ root: b.d, taskId: b.id })).toMatchObject({ bound: false });
+    const bare = tmp('pb5');
+    fs.mkdirSync(path.join(bare, 'backlog/tasks'), { recursive: true });
+    fs.copyFileSync(b.file, path.join(bare, 'backlog/tasks', path.basename(b.file)));
+    const r = m.planBoundAt!({ root: bare, taskId: b.id });
+    expect(r.bound).toBe(false);
+    expect(typeof r.error).toBe('string');
+    expect(() => m.planBoundAt!({ root: path.join(bare, 'missing'), taskId: 'task-1' })).not.toThrow();
+  });
+  it('PB-6: a committed board with no grounder folder for the card: bound false and no error (the lane guard then lets the note through)', async () => {
+    const m = await load();
+    expect(typeof m.planBoundAt).toBe('function');
+    const b = board();
+    gitIn(b.d, 'add', '-A'); gitIn(b.d, 'commit', '-q', '-m', 'cards');
+    const r = m.planBoundAt!({ root: b.d, taskId: b.id });
+    expect(r).toEqual({ bound: false, status: 'LATER' });
+  });
+});
