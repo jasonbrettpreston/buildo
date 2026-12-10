@@ -1,8 +1,6 @@
 {
   "admin_media_delete.field.confirm": "Type the alt text to confirm",
   "admin_media_delete.help.confirm": "This deletes the image and its file. It cannot be undone.",
-  "admin_media_delete.help.concept": "This deletes the concept and its linked blueprints. It cannot be undone.",
-  "admin_media_delete.help.picture": "This deletes this picture. It cannot be undone.",
   "admin_media_delete.submit": "Delete image",
   "admin_media_delete.errors.required": "Type the alt text to confirm.",
   "admin_media_delete.errors.type": "This value has the wrong type.",

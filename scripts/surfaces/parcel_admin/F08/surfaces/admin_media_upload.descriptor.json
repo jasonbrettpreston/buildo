@@ -65,8 +65,8 @@
     ],
     "query_key": [],
     "field_whitelist": [
-      "scenario_key",
       "kind",
+      "scenario_key",
       "role",
       "corner",
       "storeys",
@@ -143,15 +143,15 @@
       "schema_ref": "scripts/surfaces/_schema/media-contract.json#/request_schema",
       "fields": [
         {
-          "field": "scenario_key",
-          "widget": "select",
-          "label": "admin_media_upload.field.scenario_key",
-          "help": "admin_media_upload.help.scenario_key"
-        },
-        {
           "field": "kind",
           "widget": "select",
           "label": "admin_media_upload.field.kind"
+        },
+        {
+          "field": "scenario_key",
+          "widget": "text",
+          "label": "admin_media_upload.field.scenario_key",
+          "help": "admin_media_upload.help.scenario_key"
         },
         {
           "field": "role",

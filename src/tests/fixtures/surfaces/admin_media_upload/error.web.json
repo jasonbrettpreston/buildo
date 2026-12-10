@@ -57,129 +57,6 @@
       {
         "component": "Select",
         "props": {
-          "name": "scenario_key",
-          "size": "lg",
-          "label": {
-            "content": "admin_media_upload.field.scenario_key"
-          },
-          "description": {
-            "content": "admin_media_upload.help.scenario_key"
-          },
-          "data": [
-            {
-              "value": "o1/detached_house/pitched",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o1/detached_house/pitched"
-              }
-            },
-            {
-              "value": "o2/detached_house/flat_or_shallow_roof",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o2/detached_house/flat_or_shallow_roof"
-              }
-            },
-            {
-              "value": "o3/detached_houseplex/pitched",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o3/detached_houseplex/pitched"
-              }
-            },
-            {
-              "value": "o3/detached_houseplex/flat_or_shallow_roof",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o3/detached_houseplex/flat_or_shallow_roof"
-              }
-            },
-            {
-              "value": "o4/house_with_secondary_suite/pitched",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o4/house_with_secondary_suite/pitched"
-              }
-            },
-            {
-              "value": "o4/house_with_secondary_suite/flat_or_shallow_roof",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o4/house_with_secondary_suite/flat_or_shallow_roof"
-              }
-            },
-            {
-              "value": "o5/detached_house_garden_suite/suite_2",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o5/detached_house_garden_suite/suite_2"
-              }
-            },
-            {
-              "value": "o5/detached_house_garden_suite/suite_1",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o5/detached_house_garden_suite/suite_1"
-              }
-            },
-            {
-              "value": "o6/detached_house_laneway_suite/suite_2",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o6/detached_house_laneway_suite/suite_2"
-              }
-            },
-            {
-              "value": "o6/detached_house_laneway_suite/suite_1",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o6/detached_house_laneway_suite/suite_1"
-              }
-            },
-            {
-              "value": "o7/renovation_addition/back",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o7/renovation_addition/back"
-              }
-            },
-            {
-              "value": "o7/renovation_addition/back_and_up",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o7/renovation_addition/back_and_up"
-              }
-            },
-            {
-              "value": "o7/renovation_expand",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o7/renovation_expand"
-              }
-            },
-            {
-              "value": "o7/renovation_interior",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o7/renovation_interior"
-              }
-            },
-            {
-              "value": "o7/renovation_basement_underpinned",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o7/renovation_basement_underpinned"
-              }
-            },
-            {
-              "value": "o7/renovation_basement_finish",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o7/renovation_basement_finish"
-              }
-            },
-            {
-              "value": "o8/detached_houseplex/pitched",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o8/detached_houseplex/pitched"
-              }
-            },
-            {
-              "value": "o8/detached_houseplex/flat_or_shallow_roof",
-              "label": {
-                "content": "admin_media_upload.field.scenario_key.option.o8/detached_houseplex/flat_or_shallow_roof"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "component": "Select",
-        "props": {
           "name": "kind",
           "size": "lg",
           "label": {
@@ -205,6 +82,19 @@
               }
             }
           ]
+        }
+      },
+      {
+        "component": "TextInput",
+        "props": {
+          "name": "scenario_key",
+          "size": "lg",
+          "label": {
+            "content": "admin_media_upload.field.scenario_key"
+          },
+          "description": {
+            "content": "admin_media_upload.help.scenario_key"
+          }
         }
       },
       {
@@ -408,8 +298,8 @@
   "fingerprint": {
     "files": {
       "scripts/surfaces/_schema/media-contract.json": "92bca353fa37f91d",
-      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json": "99854c35c681bba8",
-      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.descriptor.json": "fcbc1b11a827d676"
+      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json": "8cd975b2453a33af",
+      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.descriptor.json": "3feb2b33c37b5e3f"
     }
   }
 }

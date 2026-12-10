@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport485'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-10T20:18:00Z'
+updated_date: '2026-12-10T20:35:00Z'
 labels:
   - McFrontend
   - R03
@@ -955,4 +955,6 @@ Dated note 2026-12-09 (orchestrator; RR-1017, operator, verbatim: "yes they shou
 2026-12-10 lane mcreport485, C1 red: the C1 tests (media-contract.logic, admin-media.infra, admin-media.security, report-image-select.logic, migration-341-media-assets-picture-role.infra, db/media-assets.db) staged alone with this file; the pre-commit related run refuses them (docs/reports/red-evidence/MF-130/c1-red.txt). media-assets.db runs only on the test stack (owed to the orchestrator; this lane makes no database call).
 
 2026-12-10 lane mcreport485, C2 green: the picture place list (report-images.json picture_keys, frames, storey_sets), the blueprint kind and roles in media-contract.json, buildRule (src/lib/media/rule.ts), the upload, delete and list changes, the frame filter and lazy edges in select.ts, the F08 census, descriptors, contents and admin goldens, the src-sql ledger, the witness catalog, the 127 outputs. Gap: the confirm form's help cannot vary by row within the Files line (FormBinding has no per-row help and MediaPageClient.tsx is not on the line), so the sentence by kind is shown in each list row (When deleted); the confirm form keeps its general sentence.
+
+2026-12-10 lane mcreport485, C2 fix after STATION FAIL on 165754ba6 (5 tests: SV-SBIND orphan content keys, SV-DESC option values must be [a-z0-9_]+, render-smoke expects kind as the first field, and the McFront proof control and surface-validate that read the same arms): the server display words move from the admin content files to report-images.json admin_words; the picture place field stays a text field (a select cannot carry the oN/house/form values), kind stays first; the list shows each place in words.
 <!-- SECTION:NOTES:END -->

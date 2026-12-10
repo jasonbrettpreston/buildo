@@ -8,7 +8,7 @@
 // a client island; display strings are built here, on the server. Same function serves the page and GET.
 // task-485 (MF-130; RR-0991 "we need the option and house type (roof type) in some options"; RR-0874): each row also reads role, rule,
 // concept_asset_id and its concept's alt, and shows its place, its kind (Main picture, 3D concept or Blueprint) and its set in words, from
-// the picture place list (report-images.json picture_keys) and the admin content; a rule-less row reads Default and an unknown key shows as
+// the picture place list (report-images.json picture_keys and admin_words); a rule-less row reads Default and an unknown key shows as
 // its raw text (never a throw). Sorted in the SQL, before the LIMIT, by the picture place list order, then corner, storeys and frame.
 
 import { pool } from '@/lib/db/client';
@@ -17,15 +17,14 @@ import { logError } from '@/lib/logger';
 import { pathFor, readMediaLimits, type MediaKind, type MediaLimits, type MediaMime } from '@/lib/media/contract';
 import { sessionMediaStorage, type MediaStorage } from '@/lib/media/storage';
 import imagesJson from '../../../scripts/surfaces/_schema/report-images.json';
-import listContent from '../../../scripts/surfaces/parcel_admin/F08/surfaces/admin_media.content.json';
-import deleteContent from '../../../scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json';
 
 type PictureKey = { key: string; words: string };
 /** The closed picture place list, in its own order (option, then house type, then form; RR-0991). */
 export const PICTURE_KEYS: readonly PictureKey[] = (imagesJson as unknown as { picture_keys: PictureKey[] }).picture_keys;
 const WORDS: Record<string, string> = Object.fromEntries(PICTURE_KEYS.map((p) => [p.key, p.words]));
-const C = listContent as Record<string, string>;
-const D = deleteContent as Record<string, string>;
+// The server display words (report-images.json admin_words), keyed without the admin_media. prefix.
+const W = (imagesJson as unknown as { admin_words: Record<string, string> }).admin_words;
+const C: Record<string, string> = Object.fromEntries(Object.entries(W).map(([k, v]) => [`admin_media.${k}`, v]));
 
 const TAG = '[lib/media/list]';
 
@@ -163,7 +162,7 @@ function build(dbRows: DbRow[], urls: Array<string | null>, cap: number, logPart
       place_display: placeWords(r),
       role_display: roleWords(r.kind, role),
       set_display: setWords(r.kind, r.rule ?? null, r.position),
-      delete_display: role === 'concept' ? (D['admin_media_delete.help.concept'] as string) : (D['admin_media_delete.help.picture'] as string),
+      delete_display: role === 'concept' ? (W['delete.concept'] as string) : (W['delete.picture'] as string),
       scenario_key: r.scenario_key,
       position: r.position === null ? null : Number(r.position),
       alt: r.alt,
