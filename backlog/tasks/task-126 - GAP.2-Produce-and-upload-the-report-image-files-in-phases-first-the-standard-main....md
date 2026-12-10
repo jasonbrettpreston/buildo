@@ -7,17 +7,18 @@ status: LATER
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-10T19:11:00Z'
+updated_date: '2026-12-10T20:01:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
   - plan:GAP.2
   - evidence:planned
   - unverified
-  - dead
+  - LANE-REPORT
 milestone: m-3
 dependencies:
   - TASK-125
+  - TASK-485
 references:
   - docs/reports/plan-import/raw/2026-11-19/sequence.json#1/GAP.2
   - >-
@@ -26,7 +27,7 @@ references:
   - ~/Buildo-scratch/lanes-20261117/inc-plan/gaps/MBQ.md#L89 sha256=231be0ea41ef
 documentation:
   - backlog/docs/increments/doc-4 - Increment-1-requirements.md
-priority: low
+priority: high
 type: build
 project: McIncrement
 ordinal: 4010
@@ -83,4 +84,6 @@ Dated note 2026-12-10 (orchestrator; RR-1066, operator, verbatim: "Phot storage 
 - a file over the upload limit.
 A dry run lists what it would load. It loads the under-3 MB copies the operator exports (RR-1067 item 3); a copy above 2,000,000 bytes needs media_upload_max_bytes set to its bound, 3,000,000. Files named before the option part was added are renamed before loading. The store stays as it is (files copied in): whether a row holds only a reference to an outside location is not ruled (RR-1067 item 4 unanswered), so no reference column is built here.
 The card for the batch import is the task-485 planner's placement (hand-back of 2026-12-10, ~/Buildo-scratch/lanes-20261209/plan485/PASS3-485-v11-handback.txt); the task-485 plan grounder confirms it.
+
+Dated note 2026-12-10 (orchestrator; task-485 plan grounder, round 2, integration#7 and fold check point e; RR-1067 item 1): this card runs after task-485, because the batch import reads task-485 closed lists and its manifest; TASK-485 added to the dependencies, priority set high, label LANE-REPORT in place of dead. The card needs a Files line and a reviewed plan before any lane. Whether the TASK-125 dependency stays is not decided.
 <!-- SECTION:NOTES:END -->
