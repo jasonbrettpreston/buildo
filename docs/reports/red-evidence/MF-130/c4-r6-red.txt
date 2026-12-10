@@ -1,0 +1,17 @@
+task-485 (MF-130) departure ruling 6 (desktop-only option), red proof. Lane mcreport485, session 4.
+Method: the plan's red form (a commit attempt with only the tests and the card staged; the pre-commit related run refuses it). No stub was needed: the
+web code under test (pictures.ts, lookup types.ts, core.ts) was the committed HEAD code, unchanged in the working tree, because the tests were written first.
+HEAD at the attempt: 0d2eb3b4a4b8252bddec56cc75d6b166259d641f; attempt started 2026-12-10T21:56:15Z; staged (git diff --cached --stat): the card,
+src/tests/parcels-lookup-page.logic.test.ts, src/tests/report-pictures.logic.test.ts. Hook exit 1: "Tests 3 failed | 51 passed (54)".
+Failing assertions (from the hook's related run):
+ FAIL  src/tests/parcels-lookup-page.logic.test.ts > task-485 the main pictures ride the page > the strict server schema: a desktop-only entry passes, a phone-only entry passes, an entry with neither frame or half a phone frame is refused
+AssertionError: expected false to be true // Object.is equality
+ FAIL  src/tests/report-pictures.logic.test.ts > readOptionPictures: the choice > a desktop-only option: the entry carries the desktop picture and no phone fields; the desktop picture is never served as the phone one
+AssertionError: expected undefined to deeply equal { Object (field, label, ...) }
+ FAIL  src/tests/report-pictures.logic.test.ts > readOptionPictures: the choice > a desktop-only option whose desktop link could not be signed is left out; a phone picture whose link failed keeps a signed desktop one
+AssertionError: expected undefined to be 'https://store.test/q' // Object.is equality
+Then the code (core.ts ViewImage phone fields optional; pictures.ts readAndSign each frame on its own; lookup types.ts phone fields all-or-none with at
+least one frame) and the same tests landed green in the next commit.
+Phone: mobile/__tests__/reportPage.behaviour.test.tsx 'the phone schema drops a desktop-only entry' passes before and after the code (the phone schema
+already required the phone fields): recorded as a survive-the-fix lock, not as red (ruling 8 condition 6), run by the phone runner from mobile/.
+The web drawing half (desktop-only shown from 768 px, nothing below) lands with the web drawing commit and its own red.

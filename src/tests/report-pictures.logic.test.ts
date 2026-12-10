@@ -167,9 +167,23 @@ describe('readOptionPictures: the choice', () => {
     expect(out.o1?.asset_id).toBe(p.asset_id);
     expect(out.o1?.desktop).toBeUndefined();
   });
-  it('a desktop picture is never served as the phone one', async () => {
+  // departure ruling 6 (2026-12-10, grounder Sonnet-Depart-G485; AC #4): a desktop-only option is an entry with the desktop member and no phone fields, so
+  // the web shows it from 768 px and nothing below; the desktop picture is never offered as the phone one.
+  it('a desktop-only option: the entry carries the desktop picture and no phone fields; the desktop picture is never served as the phone one', async () => {
     const d = asset(O1, { corner: false, storeys: 3, frame: 'desktop' });
-    expect((await readOptionPictures(fakeDb([d]), { o1: F() }, signer(), OPTS)).o1).toBeUndefined();
+    const out = await readOptionPictures(fakeDb([d]), { o1: F() }, signer(), OPTS);
+    expect(out.o1).toEqual({ field: 'o1', label: 'Option 1', caption: OPTS.caption, expires_at: '2026-12-10T12:10:00.000Z', desktop: { asset_id: d.asset_id, alt: d.alt, src: `https://store.test/sign/${d.path}?t=1`, expires_at: '2026-12-10T12:10:00.000Z' } });
+    expect(out.o1?.src).toBeUndefined();
+    expect(out.o1?.asset_id).toBeUndefined();
+  });
+  it('a desktop-only option whose desktop link could not be signed is left out; a phone picture whose link failed keeps a signed desktop one', async () => {
+    const d = asset(O1, { corner: false, storeys: 3, frame: 'desktop' });
+    expect(await readOptionPictures(fakeDb([d]), { o1: F() }, (async (paths: string[]) => paths.map(() => null)) as Signer, OPTS)).toEqual({});
+    const p = asset(O2, { corner: false, storeys: 3, frame: 'phone' });
+    const q = asset(O2, { corner: false, storeys: 3, frame: 'desktop' });
+    const out = await readOptionPictures(fakeDb([p, q]), { o2: F() }, (async (paths: string[]) => paths.map((x) => (x === q.path ? 'https://store.test/q' : null))) as Signer, OPTS);
+    expect(out.o2?.src).toBeUndefined();
+    expect(out.o2?.desktop?.src).toBe('https://store.test/q');
   });
   it('o3 never receives an o8 row; a null roof reads no key; pitched reads only the pitched key', async () => {
     const o8 = asset('o8/detached_houseplex/flat_or_shallow_roof', { corner: false, storeys: 3, frame: 'phone' });

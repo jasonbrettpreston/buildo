@@ -829,4 +829,10 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
     expect(parsed.images).toEqual({ o1: IMG });
     expect(parsed.sections.length).toBe(v.sections.length);
   });
+  // departure ruling 6 (2026-12-10): a desktop-only entry (the desktop member and no phone fields) is for wide web screens; the phone drops it.
+  // Green before and after the ruling 6 code: a survive-the-fix lock.
+  it('the phone schema drops a desktop-only entry: the phone never shows the desktop-framed picture', () => {
+    const desk = { field: 'o3', label: 'Option 3', caption: IMG.caption, expires_at: IMG.expires_at, desktop: { asset_id: IMG.asset_id, alt: IMG.alt, src: 'https://store.test/o3-desk.png', expires_at: IMG.expires_at } };
+    expect(ReportPageViewSchema.parse({ ...view('page_v21'), images: { o1: IMG, o3: desk } }).images).toEqual({ o1: IMG });
+  });
 });

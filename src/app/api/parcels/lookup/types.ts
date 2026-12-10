@@ -182,11 +182,17 @@ const PageSectionSchema = z
   .object({ kind: z.string(), id: z.string(), brief: z.string().optional(), scenario: z.string().optional(), ad: PageAdSchema.optional(), parts: z.array(PagePartSchema) })
   .strict();
 // task-485 (MF-130; RR-0923 (a), RR-0986 (3)): one option's main picture, keyed by option id under images: the phone framing, its short-lived link and
-// expires_at, and the desktop framing riding on it. Strict at every level.
+// expires_at, and the desktop framing riding on it. Strict at every level. Departure ruling 6 (2026-12-10): a desktop-only entry carries no phone
+// fields; the phone fields come all three or none, and at least one frame is present.
 const PageImageDesktopSchema = z.object({ asset_id: z.string(), alt: z.string(), src: z.string(), expires_at: z.string() }).strict();
 const PageImageSchema = z
-  .object({ field: z.string(), label: z.string(), asset_id: z.string(), alt: z.string(), caption: z.string(), src: z.string(), expires_at: z.string().optional(), desktop: PageImageDesktopSchema.optional() })
-  .strict();
+  .object({ field: z.string(), label: z.string(), asset_id: z.string().optional(), alt: z.string().optional(), caption: z.string(), src: z.string().optional(), expires_at: z.string().optional(), desktop: PageImageDesktopSchema.optional() })
+  .strict()
+  .superRefine((v, ctx) => {
+    const phone = [v.asset_id, v.alt, v.src].filter((x) => x !== undefined).length;
+    if (phone !== 0 && phone !== 3) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a phone picture needs asset_id, alt and src together' });
+    if (phone === 0 && v.desktop === undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a picture entry needs at least one frame' });
+  });
 export const ReportPageViewSchema = z
   .object({
     target: z.literal('mobile'),

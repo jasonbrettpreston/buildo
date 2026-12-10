@@ -106,7 +106,7 @@ async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, s
     try {
       const phone = selectImage(sets, asked, undefined, cfg, 'phone');
       const desktop = selectImage(sets, asked, undefined, cfg, 'desktop');
-      if (phone) chosen.push({ option, phone, desktop });
+      if (phone || desktop) chosen.push({ option, phone, desktop });
     } catch (err) {
       if (!(err instanceof ImageSelectError)) throw err;
       logError(TAG, new Error(`report_pictures_select ${option}: ${err.message}`), { stage: 'report_pictures_select', option, sets: sets.length });
@@ -120,12 +120,15 @@ async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, s
   const out: Record<string, ViewImage> = {};
   let unsigned = 0;
   for (const c of chosen) {
+    // each frame on its own (departure ruling 6): a frame with no picture or no link is left out, and the option is left out only when both are
     const phoneSrc = c.phone ? linkOf.get(pathOf.get(c.phone.asset_id) as string) ?? null : null;
-    if (!c.phone || phoneSrc === null) { unsigned += 1; continue; }
-    const image: ViewImage = { field: c.option, label: opts.labelOf(c.option), asset_id: c.phone.asset_id, alt: c.phone.alt, caption: opts.caption, src: phoneSrc, expires_at };
     const deskSrc = c.desktop ? linkOf.get(pathOf.get(c.desktop.asset_id) as string) ?? null : null;
+    if (c.phone && phoneSrc === null) unsigned += 1;
+    if (c.desktop && deskSrc === null) unsigned += 1;
+    if (phoneSrc === null && deskSrc === null) continue;
+    const image: ViewImage = { field: c.option, label: opts.labelOf(c.option), caption: opts.caption, expires_at };
+    if (c.phone && phoneSrc !== null) Object.assign(image, { asset_id: c.phone.asset_id, alt: c.phone.alt, src: phoneSrc });
     if (c.desktop && deskSrc !== null) image.desktop = { asset_id: c.desktop.asset_id, alt: c.desktop.alt, src: deskSrc, expires_at };
-    else if (c.desktop) unsigned += 1;
     out[c.option] = image;
   }
   if (unsigned > 0) logWarn(TAG, 'pictures left out: not signed', { stage: 'report_pictures_sign', unsigned, signed: paths.length - unsigned });
@@ -133,8 +136,9 @@ async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, s
 }
 
 /**
- * The main pictures of a lot's options: Record<option id, ViewImage>, the desktop framing riding on the phone one. An option names no key, or no picture
- * fits, or its link could not be signed: it is left out (the MF-38 empty state). Never throws.
+ * The main pictures of a lot's options: Record<option id, ViewImage>, the desktop framing riding on the phone one, or alone when only a desktop picture
+ * fits (departure ruling 6). An option names no key, or no picture fits either frame, or no link could be signed: it is left out (the MF-38 empty
+ * state). Never throws.
  */
 export async function readOptionPictures(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts): Promise<Record<string, ViewImage>> {
   const keyOf: Record<string, string> = {};

@@ -32,7 +32,9 @@ export interface ViewChecked extends CheckedTree { paced: boolean; href: string 
 export interface ReportTree { lifecycle?: string; nodes: Array<ReportNode | ReportImageNode>; slots?: ReportSlot[]; checked?: CheckedTree }
 // task-485 (MF-130; RR-0923 (a), RR-0986 (3)): + expires_at, when the signed link stops working, and desktop, the desktop-framed picture of the same option
 // (the phone-framed one is the image itself). Both optional: the preview card and the print row send neither.
-export interface ViewImage { field: string; label: string; asset_id: string; alt: string; caption: string; src: string; expires_at?: string; desktop?: { asset_id: string; alt: string; src: string; expires_at: string } }
+// Departure ruling 6 (2026-12-10, AC #4): asset_id, alt and src (the phone frame) are optional too, so a desktop-only option is an entry with the desktop
+// member alone; at least one frame is present (the lookup schema refuses an entry with neither). The preview card and the print row always send src.
+export interface ViewImage { field: string; label: string; asset_id?: string; alt?: string; caption: string; src?: string; expires_at?: string; desktop?: { asset_id: string; alt: string; src: string; expires_at: string } }
 export interface ViewSlot { field: string; slot: string; scenario?: string; label: string; text: string; disclosure: string; placement: 'beside_card' | 'after_card' }
 export interface ViewNode { field: string; label: string; text: string; status: string; badge: string | null; confidence: string; provenance: string; disclosures: string[]; showMeta: boolean; unavailable: boolean }
 // image_state: shown (the picked option's image with a URL), none (no image for this pick), no_url (an image exists but no URL was issued).

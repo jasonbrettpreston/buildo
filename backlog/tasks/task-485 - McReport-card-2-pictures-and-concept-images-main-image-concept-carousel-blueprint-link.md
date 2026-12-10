@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport485'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-10T21:53:00Z'
+updated_date: '2026-12-10T21:58:00Z'
 labels:
   - McFrontend
   - R03
@@ -977,4 +977,8 @@ Dated note 2026-12-09 (orchestrator; RR-1017, operator, verbatim: "yes they shou
 2026-12-10 lane mcreport485 session 3, C4 phone part green: expo-image's Image joins the REPORT list (bindings.json, the renderer's COMPONENTS with cssInterop, the stage's table, listed only); the option picture box 204 / radius 18 / stage, the contained Image spoken by its alt, the caption chip only with a picture (a derived ref to the server's words), no ground strip; a failed load drops that option's picture (picture_failed, host state); the 28 px number badge when a number part exists (the label part its spoken name); a 56 px tile (BUILD_STAGE_LAYOUT.cellThumb) on every glance item and a 72 x 52 tile on every options sheet row; the phone schema's lenient images record; the route hook drops an expired picture (dropExpiredImages). The five props goldens rewritten by the REPORT_PROPS_WRITE mode. Red: docs/reports/red-evidence/MF-130/c3-phone-red.txt.
 
 2026-12-10 lane mcreport485 session 3: STATION FAIL on 2e0dc9798 (2 tests: fix-tune.logic D15 and search-reports-left.logic A.6 (e) read the entitlement contract's call-site cite useParcelLookup.ts:354, which the expiry wiring moved to :357). Fix: the wiring is one expression in the return (liveDataOf, defined at the end of the file), so useParcelEntitlement stays at :354 and no descriptor cite moves.
+
+2026-12-10 lane mcreport485 session 4, departure ruling 6 (desktop-only) red: report-pictures.logic and parcels-lookup-page.logic gain the desktop-only cases (an entry with the desktop member and no phone fields; the strict schema accepts it and refuses an entry with neither frame); staged alone against the HEAD code and refused by the related run (docs/reports/red-evidence/MF-130/c4-r6-red.txt).
+
+2026-12-10 lane mcreport485 session 4, departure ruling 6 green (server half): ViewImage's phone fields optional (core.ts); readAndSign keeps each frame on its own, so a desktop-only option is an entry with the desktop member alone and an option is left out only when neither frame is signed (pictures.ts); the strict lookup schema takes the phone fields all three or none, with at least one frame (lookup types.ts). The phone schema drops a desktop-only entry (survive-the-fix lock in reportPage.behaviour). The web half (desktop from 768 px, nothing below) lands with the web drawing.
 <!-- SECTION:NOTES:END -->
