@@ -17,6 +17,8 @@
 // Track pattern: one press at a time, busy, the cache written on 200, haptics; no offline queue).
 // task-499 W (MF-114; PLAN-499-v4 section 4 W): the loading story. The hook gets this phone's remembered semi answer (the story's form rule); the route
 // passes the story's signals into reportScreenState (always: storyDone and stageFailed, absent read as no story) and the stage to the host.
+// task-510 (MF-133; PLAN-510-v3b section B, RULING 3): the story carries the stored match address (r.address), the loading cover's address until the page
+// is in; the bar keeps the address as typed (addrParam).
 import React, { useCallback, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { ReportPageHost } from '@/components/surfaces/ReportPageHost';
@@ -76,7 +78,7 @@ export default function ParcelReportScreen() {
       view={view} lifecycle={waiting ? 'loading' : lifecycle} content={REPORT_SLICE.content} onRetry={r.retry} onBack={onBack} wall={view === null ? wall : null}
       screen={waiting ? 'holding' : screen} checked={ask ? null : r.checked} lineElapsedMs={r.lineElapsedMs} address={addrParam ?? r.address} onOpen={r.open}
       track={{ state: tracked ? 'tracked' : saveFailed ? 'failed' : 'track', onTrack }} heart={heart}
-      story={r.plays && !ask && parcelId ? { key: `${parcelId}:${r.startAt}`, startAt: r.startAt, reduceMotion: r.reduceMotion || !r.story, stage: r.stage, stageFailed: r.stageFailed, page: data?.page ?? null, onFailed: r.markStageFailed } : null}
+      story={r.plays && !ask && parcelId ? { key: `${parcelId}:${r.startAt}`, startAt: r.startAt, reduceMotion: r.reduceMotion || !r.story, stage: r.stage, stageFailed: r.stageFailed, page: data?.page ?? null, address: r.address, onFailed: r.markStageFailed } : null}
     />
   );
 }

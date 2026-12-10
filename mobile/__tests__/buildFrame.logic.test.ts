@@ -11,14 +11,19 @@
 // figure: roll to the sample, then Achieved, R2; the form fixed at the landing). F3 the swap at the first new block (L1); F16 the hold; F17-F22 the
 // fixed check list (RR-0770, RR-0750 (3), RR-0756 (1) (2)); F20 the alert forms and pulses; F23 glow, flip and growth; F24 the list window; F25 the
 // ready line's parts.
+// task-510 C1 (MF-133; PLAN-510-v3b section D; RR-1017, RR-1018): F29 option 8's picture as the flip's target and the cover pictures' scale equal their
+// derivation from the page cover's classes (typed here: column 430 and 16 a side, cover 14 a side and 16 below, the glance item 31.5 % and 147 high,
+// the picture 56 high, the fit's 20); F30 the room, the grown stage (never below its base) and the Reduce Motion stage. Re-pinned for the planned code:
+// F10 (flipOf's 0.5 leaves; prior pin [0.5, 0.7, 0.5, 0.35, 0.7]), F23 (flipOf takes the target in points, stageGrowOf returns stageH; prior
+// {share 1, listH 0, listOpacity 0, stageExtra 186}) and F28 (the picture's points per unit in the page glance item, at fit 1 with no cover measured).
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
 import { camAt, ISO_VB, landAt, marks, optionAt, sampleOf, sceneAt, titleAt, turnStart } from '@/lib/buildScene';
 import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import {
-  alertOf, blockGlowOf, cityXmlOf, coverCellsOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, markXmlOf, readyParts, stageGrowOf, STILL_FRAME,
-  storyOver, thumbXmls, wordmarkParts, type AlertView, type ListWords, type StoryRow,
+  alertOf, blockGlowOf, cityXmlOf, coverCellsOf, coverPlaceOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, markXmlOf, readyParts, roomOf, stageGrowOf,
+  STILL_FRAME, stillFrameOf, stillStageHOf, storyOver, thumbXmls, wordmarkParts, type AlertView, type ListWords, type StoryRow,
 } from '@/lib/buildFrame';
 
 const { STORY_MS, T_FOLD, HOLD_AT, HOLD_MS } = marks();
@@ -132,9 +137,10 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     // equal to a table value by chance, not timing: the easing midpoint 0.5 (eInOut, buildScene.ts) and the flip's stage centre share 0.5 (both equal
     // BUILD_STAGE.bylaw.tickFrom); the plinth's 0.35 m (the model's g, landed; BUILD_STAGE.alert.low, task-499); the caption's 0.7 and 0.3 shares are
     // not table values. Pinned by count, so one more fails. task-499 lines re-pin: BUILD_STAGE.lines.edge is 0.7, so the caption's two 0.7 shares now
-    // equal a table value by chance (prior pin [0.5, 0.5, 0.35]).
-    expect(typedIn(src)).toEqual([0.5, 0.7, 0.5, 0.35, 0.7]);
-    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.7, 0.5, 0.35, 0.7, 3450, 0.97]);
+    // equal a table value by chance (prior pin [0.5, 0.5, 0.35]). task-510 re-pin: flipOf's stage-centre 0.5 leaves (the target comes in points; prior
+    // pin [0.5, 0.7, 0.5, 0.35, 0.7]).
+    expect(typedIn(src)).toEqual([0.5, 0.7, 0.35, 0.7]);
+    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.7, 0.35, 0.7, 3450, 0.97]);
   });
 
   it('F11 each engine string reaches SvgXml in one svg root, with the disc, plinth, lot and shadow layers; the cover mark is the house icon', () => {
@@ -255,11 +261,15 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
 
   it('F23 the block outline, the fold\'s flip and the stage growing over the list window', () => {
     expect([blockGlowOf(0), blockGlowOf(1500), blockGlowOf(3000)]).toEqual([0, 1, 0]);
-    expect(flipOf(T_FOLD, 358, 440, 0.5)).toEqual({ x: 0, y: 0, scale: 1 });
-    const end = flipOf(T_FOLD + BUILD_TIMING.fold.flip + BUILD_TIMING.fold.flipDur, 358, 440, 0.5);
-    expect(end.scale).toBe(BUILD_STAGE.cover.live.scale);
-    expect(stageGrowOf(HOLD_AT - 1).listH).toBe(BUILD_STAGE.listWin.height);
-    expect(stageGrowOf(HOLD_AT + BUILD_STAGE.stageGrow.dur)).toEqual({ share: 1, listH: 0, listOpacity: 0, stageExtra: BUILD_STAGE.listWin.height });
+    // task-510 re-pin: the target in points (option 8's picture) and its scale; the stage grows from its base to the room (prior: shares of the stage,
+    // cover.live.scale, and stageExtra 186)
+    const target = { x: 300, y: 380, scale: 0.25 };
+    expect(flipOf(T_FOLD, 358, 440, 0.5, target)).toEqual({ x: 0, y: 0, scale: 1 });
+    const end = flipOf(T_FOLD + BUILD_TIMING.fold.flip + BUILD_TIMING.fold.flipDur, 358, 440, 0.5, target);
+    expect(end).toEqual({ x: 300 - 179, y: 380 - 220, scale: 0.25 });
+    expect(stageGrowOf(HOLD_AT - 1, 461, 474).listH).toBe(BUILD_STAGE.listWin.height);
+    expect(stageGrowOf(HOLD_AT - 1, 461, 474).stageH).toBe(461);
+    expect(stageGrowOf(HOLD_AT + BUILD_STAGE.stageGrow.dur, 461, 474)).toEqual({ share: 1, listH: 0, listOpacity: 0, stageH: 474 });
     expect(frameOf(HOLD_AT + HOLD_MS - 1, CARD).grow.listH).toBe(BUILD_STAGE.listWin.height); // the window stays through the hold
     expect(frameOf(HOLD_AT + HOLD_MS + BUILD_STAGE.stageGrow.dur, CARD).grow.listH).toBe(0);
   });
@@ -330,13 +340,73 @@ describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28
   it('F28 the cover pictures: edges, lot outline and trunks at the mock\'s screen width for the cell\'s drawn width', () => {
     for (const size of sizes) {
       const f = frameOf(marks().STORY_MS - 100, CARD, size);
-      const C = BUILD_STAGE.cover.thumb;
-      const ppu = ((size.w - C.pad) * C.share - C.inset) / ISO_VB[2];
+      // task-510 re-pin: the picture sits in the page glance item (31.5 % of the cover's inner width at the page column) in a 56 pt box, drawn whole;
+      // no cover measured, so fit 1 (prior: (size.w - 28) x 0.485 - 14 over ISO_VB's width, the 2-across cell)
+      const C = BUILD_STAGE.cover;
+      const itemW = (Math.min(size.w, C.column.max) - C.column.pad - C.thumb.pad) * C.thumb.share;
+      const ppu = Math.min(itemW / ISO_VB[2], C.thumb.h / ISO_VB[3]);
       near(f.cover.thumbScale, ppu);
       const xml = thumbXmls(f.cover.thumbScale)[0] ?? '';
       near(width(xml, EDGE) * ppu, LN.edge);
       near(width(xml, /fill="#f59e0b"[^>]*stroke-width="([\d.]+)"/) * ppu, LN.lotIso);
       near(width(xml, TRUNK) * ppu, LN.trunk);
     }
+  });
+});
+
+// task-510 C1 (MF-133; PLAN-510-v3b sections C, D and F; RR-1017 "yes they shouldbe the same"; Small Pages v8 what-we-checked-demo.html:809-813,
+// :874-877 and Mock 10 loading-animation-mock-v10.html:8682-8683, :8769-8772, references never copied): the cover is the page's cover tree at the page
+// column width, fitted whole by one scale and centred; the stage grows to the measured room, never below its base box.
+describe('task-510 the loading cover is the page cover (F29, F30)', () => {
+  // the derivation, typed from the page classes here (the code reads them from BUILD_STAGE): column max 430, 16 a side; cover px 14, pb 16; glance
+  // item 31.5 % of the inner width and 147 high with its 56 pt picture on top; fit (H - 20) / cover, capped at 1
+  const derive = (W: number, H: number, ch: number) => {
+    const cw = Math.min(W, 430) - 32, itemW = (cw - 28) * 0.315, fit = Math.min(1, (H - 20) / ch);
+    const ppu = Math.min(itemW / ISO_VB[2], 56 / ISO_VB[3]);
+    return {
+      w: cw, fit, y: (H - ch) / 2, thumbScale: ppu * fit,
+      target: { x: W / 2 + (cw - 14 - itemW / 2 - cw / 2) * fit, y: H / 2 + (ch - 16 - 147 + 28 - ch / 2) * fit, scale: (ppu * ISO_VB[2] * fit) / W },
+    };
+  };
+  it('F29 the flip target and the picture scale equal their derivation at 375, 360 and 768 points wide', () => {
+    for (const [W, H, ch] of [[375, 474, 683], [360, 460, 649], [768, 944, 683]] as const) {
+      const got = coverPlaceOf(W, H, ch), want = derive(W, H, ch);
+      expect([W, got.w]).toEqual([W, want.w]);
+      expect(got.fit).toBeCloseTo(want.fit, 3);
+      expect(got.y).toBeCloseTo(want.y, 1);
+      expect(got.thumbScale).toBeCloseTo(want.thumbScale, 3);
+      expect(got.target.x).toBeCloseTo(want.target.x, 1);
+      expect(got.target.y).toBeCloseTo(want.target.y, 1);
+      expect(got.target.scale).toBeCloseTo(want.target.scale, 3);
+      // the target is inside the stage and the cover is whole
+      expect(got.target.x > 0 && got.target.x < W && got.target.y > 0 && got.target.y < H).toBe(true);
+      expect(ch * got.fit).toBeLessThanOrEqual(H - 20 + 0.01);
+    }
+    expect(coverPlaceOf(768, 944, 683).fit).toBe(1);
+    // the live model ends on the target: the frame's flip after the fold, at the measured base box, room and cover
+    const size = { w: 375, h: 375 * 440 / 358 };
+    const f = frameOf(STORY_MS, CARD, size, 474, 683);
+    const p = coverPlaceOf(375, 474, 683);
+    expect(f.cover.target).toEqual(p.target);
+    expect(f.cover.thumbScale).toBe(p.thumbScale);
+    expect(f.model.flip.scale).toBe(p.target.scale);
+    expect(f.cover.card.scale).toBe(p.fit);
+    expect(f.cover.card.y).toBe(p.y);
+  });
+  it('F30 the room, the grown stage (never below the base) and the Reduce Motion stage', () => {
+    expect(roomOf(695, 103)).toBe(695 - 103 - 118);
+    expect(roomOf(560, 76)).toBe(366);
+    expect([roomOf(null, 103), roomOf(695, null)]).toEqual([null, null]);
+    expect(BUILD_STAGE.endH).toBe(118);
+    const done = HOLD_AT + BUILD_STAGE.stageGrow.dur;
+    expect(stageGrowOf(done, 461, 474).stageH).toBe(474);
+    expect(stageGrowOf(done, 461, 366).stageH).toBe(461);
+    expect(stageGrowOf(done, 461, null).stageH).toBe(461);
+    expect(stillStageHOf(683)).toBe(707);
+    const still = stillFrameOf(375, 683);
+    expect([still.grow.stageH, still.cover.fit, still.cover.card.scale]).toEqual([707, 1, 1]);
+    expect(still.cover.cells).toHaveLength(NOPT);
+    // before the cover is measured the still stage keeps its base box (share 0: the stage draws its aspect box)
+    expect(stillFrameOf(375, null).grow.share).toBe(0);
   });
 });

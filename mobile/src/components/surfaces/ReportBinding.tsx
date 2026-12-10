@@ -795,7 +795,8 @@ export function backProps(title = false, track: TrackState | null = null, option
 const STORY_OPTION_KEYS = ['detached_pitched', 'detached_flat', 'houseplex_4', 'secondary_suite', 'garden_suite', 'laneway_suite', 'renovation', 'houseplex_6'] as const;
 const STORY_LIST_KEYS = ['lots', 'regulations', 'buildings', 'builds', 'mapAreas', 'ravine', 'heritage', 'decisions', 'lotArea', 'limits'] as const;
 const STORY_CHECK_KEYS = ['height', 'setbacks', 'lot_coverage', 'building_depth', 'best_build_fit', 'concepts', 'blueprints'] as const;
-const STORY_TEXT_KEYS = { title: 'build.report_name', tm: 'build.tm', wordmark: 'build.wordmark', max: 'build.max', achieved: 'build.achieved', unit: 'build.unit', loading: 'build.loading', notEvaluated: 'build.not_evaluated' } as const;
+// task-510 (MF-133; PLAN-510-v3b sections B and G): + coverMax, the loading cover's "Max build:" line (build.cover_max, equal to the page's summary.max, BC5).
+const STORY_TEXT_KEYS = { title: 'build.report_name', tm: 'build.tm', wordmark: 'build.wordmark', max: 'build.max', coverMax: 'build.cover_max', achieved: 'build.achieved', unit: 'build.unit', loading: 'build.loading', notEvaluated: 'build.not_evaluated' } as const;
 const STORY_WORD_KEYS = { count: 'build.count', optionDone: 'build.option_done', checkOn: 'build.check_on', checkDone: 'build.check_done' } as const;
 export const STORY_CONTENT_KEYS: string[] = [
   ...Object.values(STORY_TEXT_KEYS), 'build.a11y', ...Object.values(STORY_WORD_KEYS), ...STORY_CHECK_KEYS.map((c) => `build.check.${c}`),
@@ -830,6 +831,15 @@ export function storyRowsOf(page: PageView | null | undefined): StoryRow[] | nul
     const pending = v === undefined || isPending(v);
     return { value: pending ? null : v.text, unit: u === undefined || isPending(u) ? null : u.text, pending };
   });
+}
+
+/** task-510 (MF-133; PLAN-510-v3b section C, RULING 3): the loading cover's address once the page is in: the page's own address parts (number, space,
+ *  street, city; report-page.json A2 to A2.3) in table order, joined with nothing of its own, as the page's address line joins them (picker line). A
+ *  pending part is not shown; no page, no address section or nothing shown: null (the host then passes the stored match address). */
+export function storyAddressOf(page: PageView | null | undefined): string | null {
+  const s = page?.sections.find((x) => x.kind === 'address');
+  const text = (s?.parts ?? []).filter((p) => p.role === 'address' && !isPending(p)).map((p) => p.text).join('');
+  return text === '' ? null : text;
 }
 
 /** The lifecycle content keys the host needs (report-presentation.json states.lifecycle): the screen passes their texts in. */

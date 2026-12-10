@@ -1,0 +1,39 @@
+task-510 C1 red (MF-133): the two phone tests run on the HEAD code (53100562c) before any code, from mobile/: npx jest __tests__/buildAnimation.behaviour.test.tsx __tests__/buildFrame.logic.test.ts --ci (exit 1)
+Test Suites: 2 failed, 2 total
+Tests:       14 failed, 42 passed, 56 total
+Failing tests:
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F10 buildFrame.ts types no number of the timing table (the S9 form)
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F23 the block outline, the fold's flip and the stage growing over the list window
+  ● task-499 lines: the stage paths keep the mock's screen width (F26-F28) › F28 the cover pictures: edges, lot outline and trunks at the mock's screen width for the cell's drawn width
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA16 the fifteen cover keys are the page classes by identity (a 2-across cell, a written copy or the old small mark goes red)
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA16b the waiting word takes the page's pending glance value class (the page view with a pending option value)
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA17 the cover reads wordmark, title row (mark then title with the TM), address, then the eight options; no heading node
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA18 "Max build:" on its own line in every option; Loading… and Not yet evaluated in the pending class
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA19 the scene box keeps its base aspect at the top while the stage grows; the bottom-left mark is in it; the base box stays the frame size
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA20 Reduce Motion: the stage is the laid-out cover plus 24 with all eight options and their values, the still list under it, both in the still scroll
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA21 the stage grows to the measured slot room (never below its base) and the cover is fitted whole at four phones
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA21b the room is the slot's, never the window's: with no slot measured the stage keeps its base box
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA22 the cover's address is the page's once it is in, the stored match address before it, never the route parameter; empty: no node
+  ● task-510 the loading cover is the page cover (F29, F30) › F29 the flip target and the picture scale equal their derivation at 375, 360 and 768 points wide
+  ● task-510 the loading cover is the page cover (F29, F30) › F30 the room, the grown stage (never below the base) and the Reduce Motion stage
+
+First failure lines of each case (the reason it is red):
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 0
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 3
+    TypeError: Cannot read properties of undefined (reading 'max')
+    TypeError: (0 , _buildFrame.coverPlaceOf) is not a function
+    TypeError: (0 , _buildFrame.roomOf) is not a function
+    expect(received).toEqual(expected) // deep equality
+    - Expected  -  1
+    expect(received).toBe(expected) // Object.is equality
+    Expected: "text-[14px] leading-[18px] font-bold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    Unable to find an element with text: Max build:
+    Unable to find an element with testID: build-scene
+    Unable to find an element with testID: build-stage
+    Unable to find an element with testID: build-scene
+    Unable to find an element with testID: build-scene
+    Unable to find an element with testID: build-cover-address

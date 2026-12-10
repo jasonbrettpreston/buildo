@@ -1,0 +1,106 @@
+{
+ "$comment": "Pre-registration, task MF-133 (task-510, the loading screen's last frame is the report page's cover, drawn as the page draws it: the page cover tree by reference to the page classes, drawn whole and fitted to the stage by one scale, the stage grown to the measured room above the ready line and View report; lane mcphone510), prereg 1, round 269 (claimed in ~/Buildo-scratch/ids/round-269 for task-510 by mkdir), committed alone with the card own task file (commit 0, MCBYLAWS-QUEUE.md:109) before any frontend path of task-510 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-133-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No by-law, engine, catalogue, SQL or page-table path is touched (phone files and one content key only), so every CoA total below is copied by script from prereg-MF-131-2.json (round 268, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05 (no maths in the binding: every number the stage draws comes from buildFrame.ts), FE-06 (honest display: Loading… and Not yet evaluated keep their sources), FE-07 (same everywhere: the loading cover is the page cover tree), FE-18 (every word from content, every value from its source: build.cover_max is a content key), FE-31 (reuse: existing components, bindings and patterns only). FE-46 is omitted (its row is OWED; task-532 commit 0b). No FE id is taken. The surface moves the plan expects are in expected_other_moves.",
+ "schema": "coa-round-prereg-v1",
+ "round": 269,
+ "task": "MF-133",
+ "increment": "1",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-07",
+  "FE-18",
+  "FE-31"
+ ],
+ "rulings": [
+  "RR-1017 (MD:5401, \"yes they shouldbe the same\"): the loading screen's last frame is the page cover as the small page mocks draw it",
+  "RR-1018 (MD:5409): the cover work joins this existing card",
+  "RR-1019 (MD:5414): acceptance rests on tests; a phone look is optional",
+  "RR-0771 B (MD:4031): Reduce Motion shows the still cover and the still list",
+  "RR-0533 (MD:2751) and RR-0757 (MD:3938): Small Pages v8 and Mock 10 are the design; the fold timing, the story, the check list and the bottom-left mark are unchanged",
+  "RR-0948 (MD:4984): the renovation loader is parked on this card"
+ ],
+ "plan_ref": "backlog task-510 Implementation Plan (PLAN-510-v3b, plan review round 1 folds); docs/reports/reviews/task-510/GROUNDER-PLAN.md, TRIAGE-PLAN.md and the three seat reports; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "C1 (red): the phone buildAnimation.behaviour and buildFrame.logic, red by a saved phone jest run on the HEAD code (docs/reports/red-evidence/MF-133/c1-phone-red.txt); the root build-animation-content.logic and buildFrame.property, red by a saved root run (c1-root-red.txt)",
+  "C2 (green): the same four tests; reportChecked.behaviour, reportPage.behaviour, reportScreen.mount.behaviour, reportScreens.golden, buildScene.logic, surface-conformance.logic, report-colours.logic and report-no-maths.logic stay green unchanged"
+ ],
+ "expected_other_moves": [
+  "mobile_parcel_detail.content.json gains build.cover_max \"Max build:\"; the phone slice mobile/src/generated/surfaces/mobile_parcel_detail.json follows by emit-mobile-surfaces.mjs --write",
+  "no props golden, page golden, seed-report-v2 output, report-presentation.json or landing sample moves"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line moves; floors-172.json unchanged",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; every golden-25 row value; every by-law number on the page"
+}

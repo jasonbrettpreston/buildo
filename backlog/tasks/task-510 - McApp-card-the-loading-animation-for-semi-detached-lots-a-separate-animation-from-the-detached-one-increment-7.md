@@ -3,11 +3,11 @@ id: TASK-510
 title: >-
   McApp card: the loading screen's last frame is the report page's cover, drawn
   as the page draws it (RR-1017, RR-1018; Small Pages v8, RR-0533)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcphone510'
 created_date: '2026-12-04T18:24:00Z'
-updated_date: '2026-12-09T19:38:00Z'
+updated_date: '2026-12-09T20:21:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -31,6 +31,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-09/mcphone510/REPORT.md
+  - docs/reports/lanes/2026-12-09/mcphone510/GROUNDER.md
+  - docs/reports/lanes/2026-12-09/mcphone510/TRIAGE.md
 priority: medium
 type: build
 ordinal: 3005
@@ -59,14 +62,14 @@ Files: backlog/tasks/task-510 - McApp-card-the-loading-animation-for-semi-detach
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
@@ -480,4 +483,24 @@ Dated note 2026-12-09 (orchestrator; grounder Sonnet-Rule-P510 ruling 2 and fold
 Dated note 2026-12-09 (orchestrator; RR-1018, RR-0694; grounder Sonnet-Rule-P510 on PLAN-510-v3b section H; prior text kept, M-246): a gap in the landed screen, found by reading the code and not built by this plan. At the end of the loading story the stage is 461 pt plus the grown block of 186 pt (BuildAnimation.tsx:153, :225; buildFrame.ts:258-260), so the end area (the ready line and View report) starts below the room above the parcel-tool shelf (_layout.tsx:54-65; shelf 82 pt row, 1 pt border, bottom padding max(24, inset)). By arithmetic, View report is under the shelf or off the screen on today's build, on 375x812, 390x844 and 375x667 phones, and on the tablet base stage. UNVERIFIED on a device. This plan fixes 812 and 844 by sizing the stage to the measured slot. It leaves 667-class phones and the tablet base stage open because the mocks' Math.max(424, ...) floor keeps the stage at its base box. Two compliant ways to close it, both from existing parts, neither ruled: (A) let the stage shrink below its base to the measured room (the cover fits at about 0.5 on 667); (B) keep the base stage and scroll the end frame as the Reduce Motion path does. Recommended A. Pending the operator's answer; a no changes nothing built here.
 
 2026-12-09 taken on the board at lane launch (lane mcphone510, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone510, branch wf2/mcphone510), RR-0240
+
+2026-12-09 lane mcphone510 commit 0: prereg-MF-133-1.json (round 269, claimed in ~/Buildo-scratch/ids/round-269 for task-510 by mkdir; CoA totals copied by script from prereg-MF-131-2.json, round 268, the newest prereg on this tip; rules FE-05, FE-06, FE-07, FE-18, FE-31, each RULED in Spec 135 at launch; FE-46 omitted, its row OWED) and docs/reports/panels/MF-133.json, committed alone with the card before any frontend path moves; the launch context file docs/reports/reviews/task-510/context-r2.md is committed with it.
+
+2026-12-09 lane mcphone510 C1 (tests first): the phone tests buildAnimation.behaviour (BA16-BA22, BA21b) and buildFrame.logic (F29, F30; F10, F23, F28 re-pinned to the planned code) run red on the HEAD code 53100562c (14 failed, 42 passed; docs/reports/red-evidence/MF-133/c1-phone-red.txt). The root tests build-animation-content.logic (BC2, BC5 gain build.cover_max) and buildFrame.property (the cover placement property) are proven red by a commit attempt with only them and the card staged, which the pre-commit related run refuses (docs/reports/red-evidence/MF-133/c1-root-red.txt). Deviation from plan section E (C1 holds the four test files): the root two cannot land red, because the pre-commit related run refuses a red root test (rule 18 form), so they land with the code in C2, green; the phone two land red here (the phone tests run at the push, not at the commit).
+
+2026-12-09 lane mcphone510 C2 (the code, the root two tests and the generated slice): BuildAnimation.tsx, reportPage.ts (the BUILD_STAGE_LAYOUT block only), buildAnimation.ts, buildFrame.ts, ReportBinding.tsx, ReportPageHost.tsx, [parcelId].tsx and the content json (build.cover_max), the slice by emit-mobile-surfaces --write then --check (surfaces ok). Checks before the commit: phone typecheck exit 0; the seven phone suites buildAnimation.behaviour, buildFrame.logic, reportChecked.behaviour, reportPage.behaviour, reportScreen.mount.behaviour, reportScreens.golden and buildScene.logic green (241 passed); report-page-capture --check: page goldens current; generate-surface-registry --check: clean (task-531 is folded). Self-check (plan section D, C2): 1 PASS a pending option reads Not yet evaluated in the page pending class (BA16b, BA18); 2 PASS Loading... while the page is out (BA9, BA18); 3 PASS the Reduce Motion still cover is whole with eight options (BA20); 4 PASS an empty address draws no node, the page address once in (BA22); 5 PASS by the page's two-line limit (REPORT_GLANCE.titleLines, BA17), the 360 pt look UNVERIFIED on a device; 6 PASS fit 1 at 768 (BA21, F29); 7 PASS at 812 and 844 the end area fits under the stage in the slot (BA21); 8 PASS at 667 the stage stays at its base floor (BA21, plan section F); 9 PASS COMPONENTS and bindings.json unchanged, no operator or number literal in BuildAnimation.tsx (report-no-maths runs at the station); 10 PASS no props or page golden moves; 11 phone typecheck and the named phone suites green, the full phone suite runs at the station. Deviations, recorded: (a) BuildAnimation.tsx takes REPORT_GLANCE (the page's two-line title limit) on its existing reportPage import line, so the cover's names wrap as the page's do; no new module is imported; (b) BUILD_STAGE gains cover.column, cover.fitPad, cover.stillPad and the derived picture place (cover.live right, bottom, item; cover.thumb share 0.315 and h 56) beside endH, the numbers the plan's derivation reads, typed from the classes in BUILD_STAGE (buildFrame types none, F10); (c) the fit is rounded down to four places (a rounded-up fit passed the stage by 0.02 pt, F29); (d) BA19 reads the scene's top anchor from its class (the test renderer does not resolve classes to styles).
+
+2026-12-09 station (lane mcphone510): STATION PASS on 55151775f (C2, the last work commit; mcbylaws-gate, step-validate-staged, step-validate-all, spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0); STATION.pass in the lane folder docs/reports/lanes/2026-12-09/mcphone510/ holds that pass file. The output review round 1 is made at HEAD next (the code-review lens on the whole range).
+
+2026-12-09 output review round 1 (lane mcphone510): after STATION PASS on 55151775f, the whole-range diff (check-lane-close.mjs --review-diff task-510: 107,058 characters, 17 paths) went through lens-input in two parts cut at file boundaries; the review tool ran once per part with lens-code-review.md, --context docs/reports/reviews/task-510/context-r3.md and the five sections. 7 findings (MED 2, LOW 4, NIT 1) in docs/reports/lanes/2026-12-09/mcphone510/FINDINGS.md; part 2 has VERDICT PASS and no DEFER finding (three plain NIT lines, not counted by the findings list). None triaged or folded: grounder owed (RR-0359).
+
+2026-12-09 dated note (lane mcphone510, the close): the separate grounder Sonnet-Rule-O510 ruled output review round 1 at 16e4b74fe: 7 ids, 6 CONFIRMED (5 LOW, 1 NIT), 1 REJECTED (p1#2), 0 CONFLICT; GROUNDER.md placed unedited by the save tool (fd9e7a471). Outcomes in TRIAGE.md: 6 pile; check-lane-close.mjs --outcomes: checked 6 ids. One round; no round 2 (no MED stands, no code or test change after the review). STATION PASS on 55151775f, after which only records changed. As the grounder ruled, the View report reach gap of plan section H (667 pt phones and the tablet base stage: View report under the shelf at the end of the loading screen) is the orchestrator's item to place on an existing card (RR-1018, RR-0694), with its A or B question for the operator; it is not this lane's. Definition of Done 6 (the queue row) is the orchestrator's on the board; 9 and 10 are left open as in the task-532 close.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed on wf2/mcphone510: 53100562c commit 0, prereg-MF-133-1 (round 269) and the MF-133 panel with the card; 2fc878378 C1 red (the two phone tests on the HEAD code: 14 failed, 42 passed; docs/reports/red-evidence/MF-133/c1-phone-red.txt; the root two red by a refused commit, c1-root-red.txt); 55151775f C2, the loading cover drawn as the page cover tree (BuildAnimation.tsx, reportPage.ts BUILD_STAGE_LAYOUT, buildAnimation.ts, buildFrame.ts, ReportBinding.tsx, ReportPageHost.tsx, [parcelId].tsx, build.cover_max and the phone slice), hook related run green (2 files, 14 passed); a2b7892c8 STATION.pass (STATION PASS on 55151775f: mcbylaws-gate, step-validate, spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0); 16e4b74fe output review round 1 inputs and outputs; fd9e7a471 GROUNDER.md and TRIAGE.md. Report: docs/reports/lanes/2026-12-09/mcphone510/REPORT.md.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 6 pile; grounder docs/reports/lanes/2026-12-09/mcphone510/GROUNDER.md; triage docs/reports/lanes/2026-12-09/mcphone510/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

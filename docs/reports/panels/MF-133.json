@@ -1,0 +1,27 @@
+{
+  "task": "MF-133",
+  "item": "task-510, the loading screen's last frame is the report page's cover, drawn as the page draws it: the page cover tree by reference to the page classes, whole and fitted to the stage by one scale, the stage grown to the measured room above the ready line and View report; Reduce Motion draws the cover plus 24 pt (RR-1017, RR-1018, RR-0771 B).",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-09",
+  "head": "prereg-MF-133-1 (round 269) in commit 0 (records only); red tests in C1; code and generated outputs in C2",
+  "cards": [
+    "Operator, verbatim (RR-1017, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5401): \"yes. I f you look at the small page mocks they are the same - maybe we are looking at different macks - yes they shouldbe the same\"."
+  ],
+  "plan": "The task-510 Implementation Plan (PLAN-510-v3b, the fold of plan review round 1), reviewed by the repo review tool on docs/reports/reviews/task-510/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-510/GROUNDER-PLAN.md.",
+  "output": "OUTPUT review owed at the lane output stage, after the full station suite (RR-0751): the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-09/mcphone510/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "View report under the shelf on 667 pt phones and the tablet base stage: a gap for an existing card, placed by the orchestrator (plan section H; pending the operator)",
+    "the page heading and the page word Not yet estimated: task-132; the page glance pictures: task-485; the cover shadow: task-525",
+    "the renovation loading animation: parked on this card until the operator has looked at renovation mock v5"
+  ],
+  "notes": []
+}

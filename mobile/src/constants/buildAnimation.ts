@@ -254,11 +254,22 @@ export const BUILD_STAGE = {
   listWin: { rows: 6, rowH: 28, height: 186, clip: 168, sub: 26, inShift: 6, iconFrom: 0.4, goneLead: 120, underFade: 8 },
   /* task-499 F (DEMO:807-813): the stage grows over the list window as the fold starts */
   stageGrow: { dur: 600 },
+  /* task-510 (MF-133; PLAN-510-v3b section B; Mock 10 loading-animation-mock-v10.html:8672 END_H = 120, typed there from its end area): the end area
+     under the stage in points, typed from its classes (reportPage.ts checkEnd pt-[10px] pb-[12px] and the hairline, checkReady 22, gap 6, open 48,
+     checkDates 14 and its gap): roomOf takes it off the measured slot. The bar above the stage is measured, never typed. */
+  endH: 118,
   cover: { cardShift: 30, cardScaleFrom: 0.96, headShift: 8, dealShift: 20, dealScaleFrom: 0.85, captionShift: 4, captionFrom: 0.2, wordmark: 0.88, wordmarkOut: 300,
-    /* task-499 F23 (the mock's fold, template.html:880-891): the live model shrinks into option 8's cell, at share x, y of the stage, to scale; its
-       picture shows from showFrom of the flip; its caption comes in over caption ms after the flip */
-    live: { x: 0.75, y: 0.8, scale: 0.4, showFrom: 0.88, caption: 160 },
-    /* task-499 lines: a cover picture's drawn width in points is (stage width - pad) x share - inset, read from the cover classes (reportPage.ts
-       BUILD_STAGE_LAYOUT cover px-[14px] both sides, cell w-[48.5%], cell p-[6px] and a 1 pt border both sides), for its line widths */
-    thumb: { pad: 28, share: 0.485, inset: 14 } },
+    /* task-499 F23 (the mock's fold, template.html:880-891): the live model shrinks into option 8's picture; its picture shows from showFrom of the
+       flip; its caption comes in over caption ms after the flip. task-510 (PLAN-510-v3b section C; prior value x 0.75, y 0.8, scale 0.4, shares of
+       the stage): the picture's place is derived from the page cover's classes (coverPlaceOf): option 8 is the right item of the last row, right
+       points from the cover's right edge (cover px-[14px]), its row's top item points above the cover's bottom padding bottom (cover pb-[16px]); item
+       is the glance item's height (picture 56, label 16, title min-h 32, max 17, value 18 and four 2 pt gaps) */
+    live: { showFrom: 0.88, caption: 160, right: 14, bottom: 16, item: 147 },
+    /* task-499 lines: the cover picture's points per unit, for its line widths. task-510 (prior value pad 28, share 0.485, inset 14, the 2-across
+       cell): the page glance item is share of the cover's inner width (cover px-[14px] both sides: pad; REPORT_PAGE_LAYOUT.glanceItem w-[31.5%]) and
+       its picture is h points high (BUILD_STAGE_LAYOUT.cellThumb h-[56px]); the picture is drawn whole in that box */
+    thumb: { pad: 28, share: 0.315, h: 56 },
+    /* task-510: the page column the cover is laid out at (REPORT_PAGE_LAYOUT.column max-w-[430px] and px-[16px] both sides); the fit keeps fitPad
+       points of the stage free (Small Pages :874, (H - 20) / cover); Reduce Motion's stage is the cover plus stillPad (Small Pages :813, Mock 10 :8682) */
+    column: { max: 430, pad: 32 }, fitPad: 20, stillPad: 24 },
 } as const;
