@@ -1,0 +1,182 @@
+{
+ "$comment": "Pre-registration, task MB-121 (task-191, Option 7 best fit; lane mcengine191), prereg 1, round 271 (claimed in ~/Buildo-scratch/ids/round-271 by the orchestrator 2026-12-09), committed alone with the task file (.cursor/MCBYLAWS-QUEUE.md:109) directly below the build commit, because the loop gate joins the build commit round to the prereg its parent adds (loop-gate-context.mjs findPreregFor, head-prereg). increment \"1\", the revert-round increment of R-LZ as prereg-MB-42-1.json carries it. Pre-registered by-law moves: none. No Layer 2 night: the batch run never reads an owner entry, so no stored batch row and no CoA total moves; every total below is copied by script from prereg-MF-131-2.json (round 268, the newest prereg on this tip), not typed. The catalogue gains nine renovation_addition rows (ids 162 to 170), one revision of reno_back_gfa_m2 (increment 6b, switch formula:reno_back_gfa_m2:increment_6b, carrying the floor-space cap and the 3 m plate floor), four envelope facts read from the detached house rows, the reason words existing_depth_beyond_lot, no_back_room, back_below_min_depth and fit_inputs_missing and the flag existing_depth_from_footprint_assumed; the envelope refusal is limited to renovation_addition and renovation_expand. Its byte change moves table_version, re-bound in the inputs files. rules[] holds RULED register rows only (arm C): M-169 (a condition no data can decide is taken as not holding, disclosed), M-192 and M-196 (renovation relief and readings), M-206 and M-211 (renovation rows only; the up and Back room; M-211(2) as amended by RR-1022 Q4), M-378 (one switchboard), M-385 (undecided never means zero), M-386 (flags propagate), M-415 (the runRow seam), M-476 (a switched-off revision reverts to its base formula, trace lists the switch), M-480 (declared refusal words and flags).",
+ "schema": "coa-round-prereg-v1",
+ "round": 271,
+ "task": "MB-121",
+ "increment": "1",
+ "rules": [
+  "M-169",
+  "M-192",
+  "M-196",
+  "M-206",
+  "M-211",
+  "M-378",
+  "M-385",
+  "M-386",
+  "M-415",
+  "M-476",
+  "M-480"
+ ],
+ "rulings": [
+  "RR-1001 item 4 (MD:5309, \"back - the max distance back needs to be calculated and a best fit made - same for back and up. Basement and basement underpinning required no bylaw work - whatever the existing house is.\")",
+  "RR-1022 (MD:5432, \"TASK 191 - approved - follow the standardized approach\"): Q1 to Q5 approved as put (the reading line at MD:5440 is the orchestrator's); Q4 caps Back alone by the floor-space limits and prices Back at its capped size; Q5 computes Gut job and both basement sizes without the new-house size",
+  "RR-1025 (\"1. done 2, a 3, TASK 510 - there is no view report in the final approved mock (or if there is let me see it?)\"; item 2 is this card): answer A, a Back shallower than the plate minimum compute_maxbld_scenarios_plate_min_dimension_m (3 m) reads No Back fits and Back and up then counts only the up part",
+  "RR-0762 D2: Option 7 reads Not yet available until task-138 binds it; the renovation CoA row is task-276",
+  "RR-1018 and RR-0477: the test-stack witness re-capture is a second job on task-533, run after this card's build"
+ ],
+ "plan_ref": "backlog task-191 Implementation Plan (PLAN-191-v3e; plan review round 1: 60 folded; grounders GROUNDER-PLAN.md to GROUNDER-PLAN-5.md and FOLD-CHECK-3.md, verdict PASS at plan sha256:89c3b765cdfe); docs/reports/reviews/task-191/; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "oracle": {
+  "file": "src/tests/fixtures/layer3/increment-6/examples.json, replaced by McProof key v7 (the A key; ~/Buildo-scratch/mcbylaws/task191/mcproof/out-v7/examples.candidate.json, sha256 8c39fad41accb311b6475abc2ab6f6b51bb308012ff7b98e75c40df50f876421); 75 cases (73 approved plus N6-40-height and N6-41-zero-width; edges 47 to 49); the second seat re-derived the A values and AGREES (FOLD-CHECK-3.md)",
+  "key_sha256": "8c39fad41accb311b6475abc2ab6f6b51bb308012ff7b98e75c40df50f876421",
+  "moves_against_approved_key": {
+   "cases_moved": 25,
+   "back_gfa": {
+    "L-A0175": [
+     52.18,
+     0
+    ],
+    "UB-A0175-FIN": [
+     52.18,
+     0
+    ],
+    "L-A0289": [
+     31.26,
+     0
+    ],
+    "V-A0289-NONE": [
+     31.26,
+     0
+    ],
+    "UB-SHARE": [
+     31.26,
+     0
+    ],
+    "E3": [
+     18.72,
+     0
+    ],
+    "N6-31": [
+     222.04,
+     0
+    ],
+    "N6-13": [
+     113.6,
+     72.396
+    ],
+    "N6-20": [
+     222.04,
+     0
+    ],
+    "N6-30": [
+     136.53,
+     47.978
+    ],
+    "N6-34": [
+     91.02,
+     67.978
+    ],
+    "N6-34-base": [
+     91.02,
+     67.978
+    ]
+   },
+   "n6_31": "addition_gfa 27.978 to 0, total_after 147.978 to 120",
+   "legacy_not_evaluated": "N6-01-pool, N6-02-pool, N6-06-pool, N6-25-pool, N6-34-pool, F2-band-strict-lt5: back_gfa, addition_gfa, total_after (and the new up_fit, height, main wall) read not_evaluated missing_input:env_wall_width_m (O-24); N6-25-pool's Q4 capped 219 is superseded",
+   "q5_cases": "N6-02-analog, N6-02-analog-b, N6-05-landed, N6-06-landed, N6-14, N6-14-analog, N6-32-amb: RA and RE keep the house-row refusal; RI, RF and UB are computed; RB reads not_applicable basement_exists; units read the stored houseplex units row (N6-05-landed 1, N6-06-landed 1, N6-14 4; N6-02-analog stays not_evaluated units_max not stored)",
+   "binds": "unchanged on all 73 approved cases (it reads the uncapped sum); N6-20 and N6-31 stay fsi_room",
+   "identities": "I1 48 cases, I2 48 cases, I3 52 cases, 0 fail"
+  },
+  "o4_cases": "back_main_wall not_evaluated missing_input:env_wall_storeys where the stored wall_storeys row is not evaluated: H-A0097-1, H-A0097-2, COV-1, E5, N6-23 (N6-19 and N6-27 read not_applicable no_back_room, their Back is 0)"
+ },
+ "f10_measure": "F10 (static, at launch tip 44665d038): rows.js stops a row on the permission code only in its status-form branch (scripts/lib/compute/maxbld/rows.js, row.form === status); none of the 21 renovation rows of layer3-catalogue.json is status-form (all expr), so no permission stop reaches renovation_interior, renovation_basement_finish or renovation_basement_underpinned on N6-05-landed (P151285) or N6-06-landed; their envelope reads not_buildable and the refusal reaches only the types renovationInputs refuses. The suite cell there is the declared cross-class read renovation.cell_reads.suite_interior_share_pct (house_with_secondary_suite, principal), so suite_max_interior is computed from the cell, not from the house row. The step tests through computeLot with owner_input planted prove both lots (T3, T4).",
+ "expected_tests": [
+  "src/tests/steps/compute_maxbld_scenarios/increment6c-best-fit.logic.test.ts (new, red first: T1 to T7)",
+  "src/tests/property/reno-best-fit.property.test.ts (new, red first: the fast-check properties of plan section 7)",
+  "named re-pins: increment6-renovation-examples (NUMBERS.RA, EDGES 47 to 49), increment6-owner-input (RA and RE refused, the rest computed), increment6c-owner-inputs (MAP), layer3-catalogue (rows 162 to 171, PINNED_SHA), switchboard (208 to 218, slice(200)), increment5-fitted-pitched (PARENT_SHA), parcel-cost-scenario R1b (Back prices its capped 60 m2)"
+ ],
+ "expected_repin": [
+  "docs/reference/bylaw-layer2-input.json table_version; maxbld-amendment-index.json layer2_table_version",
+  "expected-172.json and expected-4d.json inputs.table_version only (totals equal); MB-27L2-G-STOR.json top-level table_version",
+  "Spec 133 regenerated by generate-bylaw-handbook only if its rows move (--check)",
+  "the test re-pins listed in expected_tests"
+ ],
+ "expected_other_moves": [
+  "parcel-cost.js prices reno_back_gfa_m2 at its capped (and floored) size: the comment, test R1b and the Spec 88 note state the capped basis (RR-1022 Q4); Spec 78 gains one dated note",
+  "the test-stack witness capture (four files, task-533) moves with the step output; no dev step, no migration"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
+}
