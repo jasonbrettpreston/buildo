@@ -308,3 +308,29 @@ describe('decodeDataUrl — strict', () => {
     });
   }
 });
+
+// task-485 (MF-130) departure rulings 1 and 2 (2026-12-10, grounder Sonnet-Depart-G485; AC #10 "offers each picture place from the closed list, in words";
+// card: the confirm step says a concept delete removes its blueprints). The picture place is a text field (MF-37 form), so its help lists every place
+// key with its words, built from picture_keys in list order; the delete confirm help covers both kinds. The admin goldens carry content keys, not words.
+const UPLOAD_TEXT = readJson('scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json') as Record<string, string>;
+const DELETE_TEXT = readJson('scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json') as Record<string, string>;
+/** The picture place help as built from the list: one lead sentence, then every place "key (words)", in list order. */
+const placeHelpOf = (keys: PictureKey[]): string => `For a main picture or a 3D concept, type one picture place key. The places: ${keys.map((k) => `${k.key} (${k.words})`).join('; ')}.`;
+const placeHelpProblems = (help: string, keys: PictureKey[]): string[] =>
+  keys.filter((k) => !help.includes(`${k.key} (${k.words})`)).map((k) => `picture place ${k.key} is not in the help`).concat(help === placeHelpOf(keys) ? [] : ['the help is not the one built from picture_keys']);
+describe('task-485 the admin help words (departure rulings 1 and 2)', () => {
+  it('the picture place help lists every picture place key with its words, built from picture_keys in list order', () => {
+    expect(PICTURE_KEYS.length).toBe(18);
+    expect(placeHelpProblems(UPLOAD_TEXT['admin_media_upload.help.scenario_key'] as string, PICTURE_KEYS)).toEqual([]);
+  });
+  it('RED (planted): a picture_keys entry missing from the help, or a list entry the help does not carry, is caught', () => {
+    const help = UPLOAD_TEXT['admin_media_upload.help.scenario_key'] as string;
+    const dropped = help.replace(`; ${PICTURE_KEYS[3]!.key} (${PICTURE_KEYS[3]!.words})`, '');
+    expect(placeHelpProblems(dropped, PICTURE_KEYS)).toContain(`picture place ${PICTURE_KEYS[3]!.key} is not in the help`);
+    const more = [...PICTURE_KEYS, { key: 'o9/planted/form', option: 'o9', house_type: 'planted', form: 'form', words: 'Option 9 · Planted' }];
+    expect(placeHelpProblems(help, more)).toContain('picture place o9/planted/form is not in the help');
+  });
+  it('the delete confirm help says a concept delete also deletes its linked blueprints, for both kinds', () => {
+    expect(DELETE_TEXT['admin_media_delete.help.confirm']).toBe('This deletes the picture and its file. Deleting a concept also deletes its linked blueprints. It cannot be undone.');
+  });
+});

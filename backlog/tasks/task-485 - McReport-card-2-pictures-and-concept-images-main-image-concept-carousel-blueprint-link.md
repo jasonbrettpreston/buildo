@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport485'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-10T21:58:00Z'
+updated_date: '2026-12-10T22:02:00Z'
 labels:
   - McFrontend
   - R03
@@ -981,4 +981,8 @@ Dated note 2026-12-09 (orchestrator; RR-1017, operator, verbatim: "yes they shou
 2026-12-10 lane mcreport485 session 4, departure ruling 6 (desktop-only) red: report-pictures.logic and parcels-lookup-page.logic gain the desktop-only cases (an entry with the desktop member and no phone fields; the strict schema accepts it and refuses an entry with neither frame); staged alone against the HEAD code and refused by the related run (docs/reports/red-evidence/MF-130/c4-r6-red.txt).
 
 2026-12-10 lane mcreport485 session 4, departure ruling 6 green (server half): ViewImage's phone fields optional (core.ts); readAndSign keeps each frame on its own, so a desktop-only option is an entry with the desktop member alone and an option is left out only when neither frame is signed (pictures.ts); the strict lookup schema takes the phone fields all three or none, with at least one frame (lookup types.ts). The phone schema drops a desktop-only entry (survive-the-fix lock in reportPage.behaviour). The web half (desktop from 768 px, nothing below) lands with the web drawing.
+
+2026-12-10 lane mcreport485 session 4, departure rulings 1 and 2 red: media-contract.logic gains the picture place help built from picture_keys (every key with its words, list order, with a plant) and the delete confirm wording for both kinds; staged alone against the HEAD content and refused by the related run (docs/reports/red-evidence/MF-130/c4-r12-red.txt).
+
+2026-12-10 lane mcreport485 session 4, departure rulings 1 and 2 green: the picture place help lists all 18 picture place keys with their words, written from picture_keys (admin_media_upload.content.json); the delete confirm help reads 'This deletes the picture and its file. Deleting a concept also deletes its linked blueprints. It cannot be undone.' (admin_media_delete.content.json). The by-kind 'When deleted' list column stays. The admin goldens hold content keys, so none moves.
 <!-- SECTION:NOTES:END -->
