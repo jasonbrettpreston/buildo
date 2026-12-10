@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools539'
 created_date: '2026-12-10T20:12:00Z'
-updated_date: '2026-12-10T21:48:00Z'
+updated_date: '2026-12-10T22:12:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -342,4 +342,6 @@ regression#3 MED folded stage only the new t
 2026-12-10 build: commit 1 a6c1b482a landed through the real hooks (green-1.out: 8/8 related tests). Red 2 (red-2.out): step-validate --step=assert_schema --fast prints count=326 against the committed 325. Commit 2 regenerates the 29 step reports one at a time (--step --fast --write, no database); each moved exactly rows 1, 52 and 53 (numstat 3/3 each, 87/87 in all).
 
 2026-12-10 lane mctools539 session 2, Files line: src/tests/property/reno-best-fit.property.test.ts is added to the single Files line (nothing else in the body changes), by RR-1079 item 1 (operator, verbatim: '1 yes'; ruled: the test line is changed on task-539, test only) and the orchestrator decision logged under it (MORNING-DECISIONS.md, RR-1079, 'Orchestrator decision under item 1 (not a ruling)': the lane adds the path through the backlog CLI with a dated note, the task-480/485 form). The station on 58715c9e3 failed that test at line 75 (fail file ~/Buildo-scratch/push-station/fail/58715c9e309aea2ef95ee73c9afc534b154d80d8.fail); grounder Sonnet-Station-G539 ruled it a test defect: both sides are rounded to four decimals independently and the limit is exactly one step (1e-4), no engine defect. The hook's refusal form for an edit off the line is: 'check-task-files: src/tests/property/reno-best-fit.property.test.ts is outside the Files: line of task-539 (Files: ...). Declare it on the task or move it to its own task.' (scripts/hooks/check-task-files.mjs:72). Only the line-75 limit moves, 1e-4 -> 2e-4; no code change (RR-1056).
+
+2026-12-10 output review round 1 (lane mctools539): after STATION PASS on 0896dd976 (the last work commit), the whole-range diff (check-lane-close.mjs --review-diff task-539: 108,801 characters, 37 paths) went through lens-input in two parts cut at file boundaries; the review tool ran once per part with lens-code-review.md, --context docs/reports/reviews/task-539/context-r3.md (written by backlog-brief for this round) and the five sections. 10 findings (HIGH 1, MED 3, LOW 4, NIT 2) in docs/reports/lanes/2026-12-10/mctools539/FINDINGS.md; part 1 VERDICT PASS (two REJECT lines, not counted by the findings list), part 2 VERDICT FAIL. None triaged or folded: grounder owed (RR-0359). The database job TOOLS539-344 rehearsal file ~/Buildo-scratch/dbjobs/TOOLS539-344/REHEARSAL.pass reads rehearsed_at=2026-12-10T22:10:04Z, hooks_rc=0, restore=PASS fingerprint_equal_c1=yes, apply_334=0, origin_tip=58715c9e3; the dev run is the operator's, on his typed GO.
 <!-- SECTION:NOTES:END -->
