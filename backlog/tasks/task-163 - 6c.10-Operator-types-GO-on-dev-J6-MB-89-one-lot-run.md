@@ -1,11 +1,11 @@
 ---
 id: TASK-163
 title: '6c.10 Operator types GO on dev: J6 MB-89 one-lot run'
-status: WAITS
+status: DONE
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T19:40:00Z'
+updated_date: '2026-12-11T15:24:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -57,9 +57,9 @@ plan source tags: GO:J6 J6:go
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The go is asked only after the rehearsal gates pass — "OPERATOR-GO is asked only after both pass." (docs/specs/00-architecture/08_agents.md:495)
-- [ ] #2 One DB job at a time, an operator go, a dump first, disk 10 GiB or more — "with an operator go, a dump first, disk ≥ 10 GiB" (.cursor/MCBYLAWS-QUEUE.md:256)
-- [ ] #3 The DB lane runs one job at a time — "The DB lane runs one job at a time, beside the other lanes." (docs/specs/00-architecture/137_mcqueue.md:106)
+- [x] #1 The go is asked only after the rehearsal gates pass — "OPERATOR-GO is asked only after both pass." (docs/specs/00-architecture/08_agents.md:495)
+- [x] #2 One DB job at a time, an operator go, a dump first, disk 10 GiB or more — "with an operator go, a dump first, disk ≥ 10 GiB" (.cursor/MCBYLAWS-QUEUE.md:256)
+- [x] #3 The DB lane runs one job at a time — "The DB lane runs one job at a time, beside the other lanes." (docs/specs/00-architecture/137_mcqueue.md:106)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -84,4 +84,6 @@ Dated note 2026-12-09 (orchestrator, a plan finding recorded here, not a ruling;
 Dated note 2026-12-09 (orchestrator; grounder route ruling Sonnet-Rule-R97G4, ~/Buildo-scratch/lanes-20261209/mcengine97/route-r97g4.txt part 3): the dependency edge to task-162 is removed. It made a loop (task-97 writes BUILT only after this card records migration 342 on dev; this card waited on 162, 162 on 161, 161 on 160, 160 on task-97). The edge came from a planNote reading of Spec 137 rule 9; rule 9 says one database job at a time, each rehearsed first, each under the operator's go; no ruling orders J6 after J1. The dependency on task-100 stays.
 
 Dated note 2026-12-09 (orchestrator; M-246, prior text kept; RR-1031, operator, verbatim: "migration complete"; RR-1024): migration 342 (parcel_owner_inputs, MB42-342) ran on dev in the operator's own terminal at 2026-12-09 14:39, blocks c1 to c4, after rehearsal 3 passed at pin dfea5638149cbc996566c1c876f547a8cbdc05ab (~/Buildo-scratch/dbjobs/MB42-342/REHEARSAL.pass: t3 passed=6 skipped=0, schema_block=equal, relations_block=equal) and after task-97 folded (c1a279537). Evidence: ~/Buildo-scratch/dbjobs/MB42-342/dev/job.log (sha256 4ecfb56eb5fe5f06...): "c3 PASS: the post state matches", rls_on true, policies 0, client_grants 0, rows 0, mig_checksum_is_pin 6e09fe5d..., "job MB42-342-dev closed; releasing the dblock". The session did not touch the dev database. The card's status and boxes are not changed by this note.
+
+Dated note 2026-12-11 (orchestrator, records only): DONE; the status and boxes are brought up to the dev run of 2026-12-09 that the note above records (RR-1031, operator, verbatim: 'migration complete'). Evidence, re-read today from ~/Buildo-scratch/dbjobs/MB42-342/dev/job.log (sha256 4ecfb56eb5fe5f06...): item 1, the rehearsal passed before the GO (REHEARSAL.pass rehearsed_at 2026-12-09T18:39:33Z; the dev c1 at 19:39Z); item 2, 'dblock taken (mb42-342-dev, MB42-342-dev, go: OPERATOR-GO MB42-342)', 'copies: ledger 318;grants 1778;' taken in c1 before the write and 'disk: at least 10 GiB free (dev)' (reading, mine: the job form's c1 copies are what this job takes first; the migration adds an empty table); item 3, the job held the suite lock and the database lock from c1 to c4 ('SUITE.lock taken', 'SUITE.lock released', 'job MB42-342-dev closed'). The card stayed WAITS with open boxes until today, and on 2026-12-11 the orchestrator wrongly told the operator that dev lacked 342 (corrected in the rulings log at 11:05).
 <!-- SECTION:NOTES:END -->

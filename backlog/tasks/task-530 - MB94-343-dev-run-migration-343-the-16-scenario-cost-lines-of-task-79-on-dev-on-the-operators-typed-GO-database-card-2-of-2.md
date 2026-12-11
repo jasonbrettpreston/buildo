@@ -3,11 +3,11 @@ id: TASK-530
 title: >-
   MB94-343 dev run: migration 343 (the 16 scenario cost lines of task-79) on dev
   on the operator's typed GO (database card 2 of 2)
-status: LATER
+status: DONE
 assignee:
   - '@orchestrator'
 created_date: '2026-12-08T19:16:00Z'
-updated_date: '2026-12-09T16:39:00Z'
+updated_date: '2026-12-11T15:24:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -37,4 +37,6 @@ Not in scope: production; the cost-capture cards (RR-0943); the laneway lines (M
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-09 (orchestrator; plan PLAN-530-v1 at ~/Buildo-scratch/lanes-20261209/plan530/PLAN-530-v1-handback.txt, grounded by Sonnet-Rule-DB529 at ~/Buildo-scratch/lanes-20261209/plan530/GROUNDER-PLAN-530-handback.txt: compliant, 1 MED and 5 LOW, no review round owed for a db-go card). Finding 1 (MED), recorded here: this card's GO-line condition says the C3 code of task-79 is on dev before migration 343 is applied. The job tree ~/Buildo-wt-dbj-343 is at the pin c9fbc07ea, which holds that code; the dev tree ~/Buildo and origin/wf1/mb-rulings do not hold commit 82022792e. HOLD: no dev cost run from any tree lacking 82022792e until it is pushed (such a run halts at the unknown line ids, without writing). The dev GO may run before the push (orchestrator decision under the six criteria; nothing on dev reads the new lines until task-277). Findings 2 to 6 (LOW): that 298 and 317 are on dev is unverified and c1 refuses safely if not; locks are re-read at GO time; the job RUN.md was synced from the lane copy today; the after-c4 hand undo is not rehearsed in executable form; the orchestrator, not a lane, writes the records after the run. The typed GO is the operator's own (RR-0709).
+
+Dated note 2026-12-11 (orchestrator, records only): DONE. The operator ran job MB94-343 on dev in his own terminal on his own typed GO (RR-1093, operator, verbatim: 'Step 1 and 2 completed'; RR-1092: 'Let's complete TASK-163, 530 and 496 now.'), after making the job tree ~/Buildo-wt-dbj-343 at the pin c9fbc07ea. Evidence, read from ~/Buildo-scratch/dbjobs/MB94-343/dev/job.log (sha256 a4c5583530591d95...; the session did not touch the dev database): 2026-12-11 10:23:36 'c1 PASS: preconditions, locks, copies'; 10:23:37 'c2 PASS: 343_mb86_scenario_cost_lines_inc5_inc6.sql applied', mig_recorded = 1; 'mig_checksum_is_pin = 255b4281...' equal to the pin; 'parcel_cost_lines rows 34 = c1 18 + 16; other parcel_cost_lines rows, schema_migrations rows and archetype_cost_rates unchanged'; 'c3 PASS: the post state matches'; 'job MB94-343-dev closed'; both locks released. The rehearsal passed on the test stack before the GO (REHEARSAL.pass, rehearsed_at 2026-12-09T16:16:05Z; rehearsal card task-529 closed).
 <!-- SECTION:NOTES:END -->
