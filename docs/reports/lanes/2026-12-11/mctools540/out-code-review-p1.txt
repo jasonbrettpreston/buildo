@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T20:28:57.447Z file_sha256=062ebae5520a2ba9f8e8307ded1a7053f320707f49eaa3cc7b97919b3ae59cba prompt_sha256=bd8e392bb99dca4f87d2d4e51474254088d0b3aeb85a66e4558078f4e6363324
+🔍 Lens review of docs/reports/lanes/2026-12-11/mctools540/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/analysis/backlog-brief.mjs "`${nextRecord(fs.readdirSync(dir), 'FIX-CHECK')} (after a round-1 fix of non-test code`" — with no FIX-CHECK in the lane folder `nextRecord` returns the successor of an assumed first file, because of its fallback `return `${stem}-${(ns.length ? ns[ns.length - 1] : 1) + 1}.md`;` (ns empty, 1+1 = 2), so the first fix confirmation is told `FIX-CHECK-2.md`, contradicting the lane brief's "saved by save-report --name FIX-CHECK.md" and Spec 137 "save-report also saves FIX-CHECK.md" — fix: emit `FIX-CHECK.md` when `recordNumbers` finds none, the next number only when the base exists.
+
+DEFER severity=MED — scripts/analysis/backlog-brief.mjs "`const hd = gx('rev-parse', 'HEAD');`" together with scripts/analysis/backlog-lane.mjs "`node scripts/analysis/backlog-brief.mjs --reviewer --task ${task.id} --lane ${lane}`" — the printed command passes no `--root`/`--board`, yet `reviewerBrief` does "`process.chdir(root);`" and reads `docs/reports/lanes` under `root`, so `Reviewed:` is the default root's HEAD (the board's, not the lane's reviewed commit) and `rel` can fall back to the literal "`docs/reports/lanes/<date>/${lane}`" when the lane folder is not on that root (cannot see the default of `root`) — fix: pass `--root <lane worktree>` in the printed command or resolve the lane head and lane dir from the lane worktree explicitly.
+
+DEFER severity=LOW — scripts/analysis/backlog-brief.mjs "`process.chdir(root); // the close check's git reads run in the working directory, as save-report does (rule-lists.mjs saveReport)`" — reviewerBrief has no existence guard, whereas the neighbour it cites does ("`if (!fs.existsSync(root)) return no([`save-report: the root ${root} does not exist`]);`"), so a bad `--root` throws an uncaught ENOENT stack instead of the `refuse(...)` exit 3 used for every other failure in the function — fix: check `fs.existsSync(root)` and return `refuse(...)`.
+
+DEFER severity=LOW — scripts/analysis/rule-lists.mjs "`errors = clc.singleErrors({ g: text, label: name, laneName, assignees, id: taskId, readRepo, formAtL: 'single' }).errors;`" versus "`errors = clc.fixCheckFormErrors({ text, label: name, laneName, assignees, id: taskId, readRepo }).errors;`" — the same report text is handed to the two close-check helpers under different keys, so unless the callees really are named `g` and `text`, one check validates undefined text (check-lane-close.mjs is not in this chunk, cannot see) — fix: name both after the callee's parameter.
+
+REJECT — .husky/pre-commit-checks.sh "`fi && \`" after "`if [ -n \"$PIN_TESTS\" ]; then`" — it looks like an empty branch would break the `&&` chain and skip the STAGED_LIB gate — a POSIX `if` with no branch taken and no else exits 0, so the chain continues.
+
+REJECT — scripts/analysis/mcbylaws-loop/loop-gate-context.mjs "`.filter((p) => (commit ? !(mergeHead && preregCommittedAlone(git, root, 'HEAD', mergeHead, nameStatus, classify, p) && sameAsMergeHead(p))`" — it looks like `sameAsMergeHead` would call "`git.blobIdsAt(root, mergeHead, [p])`" with a null rev when there is no merge head — `&&` short-circuits on the falsy `mergeHead` first, so the path stays bound, as the comment says.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking; the FIX-CHECK name and the reviewer brief's root are MED defects to fix before merge.
+
+---
+⏱  268439ms (268.4s)
+📊 Tokens — total: 64698, input: 27319, output: 37379, reasoning: 36402

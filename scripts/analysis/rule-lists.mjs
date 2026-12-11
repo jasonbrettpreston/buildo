@@ -989,7 +989,7 @@ export function nextRecord(names, stem) {
   const ns = recordNumbers(names, stem);
   return `${stem}-${(ns.length ? ns[ns.length - 1] : 1) + 1}.md`;
 }
-const STEM_OF = /^(GROUNDER-PLAN|FOLD-CHECK|GROUNDER)(?:-([2-9]|[1-9]\d+))?\.md$/;
+const STEM_OF = /^(GROUNDER-PLAN|FOLD-CHECK|FIX-CHECK|GROUNDER)(?:-([2-9]|[1-9]\d+))?\.md$/; // task-540 B: + FIX-CHECK (the fix confirmation, lane folder)
 /** save-report's successor check of `text` against the file it supersedes (`prev`): the verdict ids whose word changed while the lens file (Ruled sha) or seat (Seat sha) is the same, and the ids whose cite moved. A seat finding id (int#1) is mapped to its seat by `seatNameOf` (the seat report that holds the id). */
 function successorDiff(prev, text, parseVerdicts, seatNameOf) {
   const ruledOf = (t) => new Map([...t.matchAll(/^\s*Ruled:\s*(\S+)\s+sha256:([0-9a-f]{12})\s+findings:\d+\s*$/gm)].map((m) => [m[1].replace(/\.txt$/, ''), m[2]]));
@@ -1330,23 +1330,24 @@ async function saveReport(a) {
   const str = (k, d) => (a[k] && a[k] !== true ? String(a[k]) : d);
   const out = (m) => process.stdout.write(`${m}\n`);
   const no = (lines) => { for (const l of lines) process.stderr.write(`${l}\n`); process.stderr.write('save-report: refused; nothing written\n'); return 3; };
-  const usage = 'usage: save-report --task task-N --name <seat-<seat>-<n>.md | GROUNDER-PLAN[-<n>].md | FOLD-CHECK[-<n>].md | GROUNDER[-<n>].md> [--lane-dir docs/reports/lanes/<date>/<lane>] [--root <checkout>] [--from <file>] (the text on stdin by default)';
+  const usage = 'usage: save-report --task task-N --name <seat-<seat>-<n>.md | GROUNDER-PLAN[-<n>].md | FOLD-CHECK[-<n>].md | GROUNDER[-<n>].md | FIX-CHECK[-<n>].md> [--lane-dir docs/reports/lanes/<date>/<lane>] [--root <checkout>] [--from <file>] [--dry-run: every check, nothing written] (the text on stdin by default)';
   const taskId = str('task', '').toLowerCase();
   const name = str('name', '');
   const seatM = /^seat-([a-z0-9]+(?:-[a-z0-9]+)*?)-(\d+)\.md$/.exec(name);
-  const NAMES = { 'GROUNDER-PLAN.md': 'gplan', 'FOLD-CHECK.md': 'fold', 'GROUNDER.md': 'glane' };
+  const NAMES = { 'GROUNDER-PLAN.md': 'gplan', 'FOLD-CHECK.md': 'fold', 'GROUNDER.md': 'glane', 'FIX-CHECK.md': 'fixcheck' };
+  const inLane = kindName => kindName === 'glane' || kindName === 'fixcheck'; // task-540 B: FIX-CHECK.md is saved in the lane folder, as GROUNDER.md
   const recM = STEM_OF.exec(name); // task-528 B: a numbered successor (GROUNDER-2.md, GROUNDER-PLAN-2.md, FOLD-CHECK-2.md) is of its base's kind
   const kind = seatM ? 'seat' : recM ? NAMES[`${recM[1]}.md`] : undefined; // round 1 fix p2#3: an own property only (toString is no name)
   const laneDir = str('lane-dir', '');
-  if (!/^task-\d+$/.test(taskId) || !kind || (kind === 'glane') !== Boolean(laneDir) || (laneDir && (path.isAbsolute(laneDir) || !/^docs\/reports\/lanes\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9][A-Za-z0-9._-]*\/?$/.test(laneDir)))) { process.stderr.write(`save-report: ${usage}\n`); return 2; }
+  if (!/^task-\d+$/.test(taskId) || !kind || inLane(kind) !== Boolean(laneDir) || (laneDir && (path.isAbsolute(laneDir) || !/^docs\/reports\/lanes\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9][A-Za-z0-9._-]*\/?$/.test(laneDir)))) { process.stderr.write(`save-report: ${usage}\n`); return 2; }
   // round 1 fix p2#1: a lane GROUNDER.md is saved in the lane worktree, so --root is required for it (the board default serves the plan names only)
-  if (kind === 'glane' && !str('root', '')) { process.stderr.write(`save-report: GROUNDER.md needs --root <lane worktree> (the board default is for the plan names); ${usage}\n`); return 2; }
+  if (inLane(kind) && !str('root', '')) { process.stderr.write(`save-report: ${kind === 'glane' ? 'GROUNDER.md' : 'FIX-CHECK.md'} needs --root <lane worktree> (the board default is for the plan names); ${usage}\n`); return 2; }
   const root = path.resolve(home(str('root', '~/Buildo-wt-board')));
   if (!fs.existsSync(root)) return no([`save-report: the root ${root} does not exist`]);
   let text;
   try { text = a.from && a.from !== true ? fs.readFileSync(path.resolve(String(a.from)), 'utf8') : fs.readFileSync(0, 'utf8'); } catch (e) { return no([`save-report: the text cannot be read: ${e.message}`]); }
   if (text.trim() === '') return no(['save-report: the text is empty (nothing to save)']);
-  const relDir = kind === 'glane' ? laneDir.replace(/\/+$/, '') : `docs/reports/reviews/${taskId}`;
+  const relDir = inLane(kind) ? laneDir.replace(/\/+$/, '') : `docs/reports/reviews/${taskId}`;
   const dir = path.join(root, relDir);
   const target = path.join(dir, name);
   const listed = () => (fs.existsSync(dir) ? fs.readdirSync(dir) : []);
@@ -1379,9 +1380,29 @@ async function saveReport(a) {
   const plan = `Plan: ${taskId} sha256:${clc.planHash(cardText)}`;
   let errors = [];
   let say = [];
-  if (kind === 'seat') {
+  // task-540 G: the review form at the lane's launch commit L (absent: lens); a lane build or fix GROUNDER.md under the single form is checked by singleErrors (form and quotes; the range at the close)
+  const singleLane = kind === 'glane' && ['build', 'fix'].includes(String(card.fm.type ?? '').toLowerCase()) && (() => {
+    const boardRef = clc.BOARD_REFS.find((r) => g('rev-parse', '--verify', '--quiet', `${r}^{commit}`).status === 0);
+    const bf = boardRef ? g('ls-tree', '--name-only', boardRef, 'backlog/tasks/').stdout.split('\n').find((n) => clc.isOwnTaskFile(taskId.replace(/^task-/, ''), n)) : null;
+    const L = bf ? clc.launchCommitOf({ ref: boardRef, laneAssign: `@lane-${path.posix.basename(relDir)}`, file: bf }) : null;
+    if (!L) return false;
+    const P = 'scripts/hooks/check-lane-close.mjs';
+    const ls = g('ls-tree', L, '--', P);
+    return clc.reviewFormAt(ls, ls.status === 0 && ls.stdout.trim() ? g('show', `${L}:${P}`) : null) === 'single';
+  })();
+  if (singleLane) {
+    const laneName = path.posix.basename(relDir);
+    errors = clc.singleErrors({ g: text, label: name, laneName, assignees, id: taskId, readRepo, formAtL: 'single' }).errors;
+    const ve = clc.validationErrors(text); if (ve) errors.push(ve);
+    say = [`${name} checked in the single form for lane ${laneName}`];
+  } else if (kind === 'seat') {
     errors = clc.seatReportErrors(text, { name: seatM[1], path: `${relDir}/${name}` });
     say = [`Seat: ${seatM[1]} ${relDir}/${name} sha256:${sha256(Buffer.from(text)).slice(0, 12)}`];
+  } else if (kind === 'fixcheck') {
+    // task-540 B: the close check's own form check of the fix confirmation (headers, a grounder that is not the lane, each Fixed quote on its line); the range facts are checked at the close
+    const laneName = path.posix.basename(relDir);
+    errors = clc.fixCheckFormErrors({ text, label: name, laneName, assignees, id: taskId, readRepo }).errors;
+    say = [`${name} checked for lane ${laneName}`];
   } else if (kind === 'fold') {
     const lane = laneHeader(readDisk(`${relDir}/${latestRecord(listed(), 'GROUNDER-PLAN')}`) ?? ''); // task-528 B: the latest grounder plan file
     if (!lane) return no([`save-report: ${name} is saved after ${relDir}/GROUNDER-PLAN.md, whose Lane header names the lane the fold check may not be (none found)`]);
@@ -1421,6 +1442,8 @@ async function saveReport(a) {
     if (d.moved.length) say.push(`cite moved since ${prev}: ${d.moved.join('; ')}`);
   }
   if (errors.length) return no(errors);
+  // task-540 E (RR-1084 item 1): --dry-run ran every check above and writes nothing
+  if (a['dry-run'] === true) { out(`save-report: would save ${relDir}/${name}`); for (const l of say) out(l); return 0; }
   // write once: <name>.tmp, then a hard link onto the name (it fails when the name exists), then the temporary file removed; a partial file never sits under the final name
   fs.mkdirSync(dir, { recursive: true });
   const tmpFile = `${target}.${process.pid}.tmp`; // task-528 B: the temp name carries the pid, so two runs never share it

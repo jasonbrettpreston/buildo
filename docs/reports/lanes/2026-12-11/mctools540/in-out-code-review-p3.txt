@@ -1,0 +1,200 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:565d4769cfad8aef871d8f5ba9d9e37e0f83b0b823adaa60305acfbc59678834 part 1 of 1 chunk 3 of 3
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 3 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/mcbylaws-loop-gate-context.logic.test.ts","src/tests/report-page-expiry-floor.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/mcbylaws-loop-gate-context.logic.test.ts b/src/tests/mcbylaws-loop-gate-context.logic.test.ts
+index f556acc5e0799818b32db305e21311189dba4f2a..c8f987ce6aca6cd9411c0bae6d081ed13e3fadc9 100644
+--- a/src/tests/mcbylaws-loop-gate-context.logic.test.ts
++++ b/src/tests/mcbylaws-loop-gate-context.logic.test.ts
+@@ -1463,6 +1463,102 @@ describe('MB-79 (p): a lane merge in progress joins its record by the push-and-C
+   });
+ });
+ 
++// ---- task-540 J (RR-1095, operator "1."): the commit-time loop gate applies the push-time rule for a prereg committed alone to a lane's ----
++// commit of a ONE-head merge, when the prereg's index blob equals its MERGE_HEAD blob and both are present; the send-time gate still runs.
++describe('task-540 J: a prereg committed alone, brought by a one-head merge, binds no record at the commit', () => {
++  const M30 = pre('MB-30', 1);
++  const M78 = pre('MB-78', 1);
++  const naming = (violations: string[], rel: string): string[] => violations.filter((x) => x.endsWith(`:${rel}`));
++  /** The board side (branch `name`): M30 committed alone, M78 committed alone, then the round with a record that lists neither prereg. */
++  const seedBoard = (dir: string, name = 'board', besideCode = false): string => {
++    seedJoinBase(dir);
++    const home = gitQ(dir, ['rev-parse', '--abbrev-ref', 'HEAD']);
++    gitQ(dir, ['checkout', '-q', '-b', name]);
++    if (besideCode) {
++      writeFile(dir, M30, inc1('MB-30'));
++      writeFile(dir, 'scripts/seeds/bylaw/layer3-catalogue-side.json', { rows: [3] });
++      commitAll(dir, 'board: prereg beside code');
++    } else commitAlone(dir, M30, inc1('MB-30'));
++    commitAlone(dir, M78, inc1('MB-78'));
++    landRound(dir, 'round\n\nMcBylaws-Task: MB-78');
++    gitQ(dir, ['checkout', '-q', home]);
++    commitUnrelated(dir, 'lane');
++    return home;
++  };
++  const mergeIn = (dir: string, ...heads: string[]): void => { gitQ(dir, ['merge', '--no-ff', '--no-commit', '-q', ...heads]); };
++
++  it('J1: a one-head merge brings the prereg committed alone and a new record that does not list it: no input_not_bound', async () => {
++    const dir = makeRepo();
++    seedBoard(dir);
++    mergeIn(dir, 'board');
++    const ctx = await ctxOf(dir, 'commit');
++    expect(ctx.changedBound).not.toContain(M30);
++    expect(naming((await evaluateGateOf())(ctx).violations, M30)).toEqual([]);
++  });
++
++  it('J2: the resolution changes the prereg\'s index blob: it stays bound', async () => {
++    const dir = makeRepo();
++    seedBoard(dir);
++    mergeIn(dir, 'board');
++    writeFile(dir, M30, inc1('MB-30', { expected_totals: { MATCH: 5 } }));
++    gitQ(dir, ['add', '--', M30]);
++    const ctx = await ctxOf(dir, 'commit');
++    expect(ctx.changedBound).toContain(M30);
++    expect(naming((await evaluateGateOf())(ctx).violations, M30)).toEqual([`input_not_bound:${M30}`]);
++  });
++
++  it('J3: no MERGE_HEAD, the prereg staged beside a new record: it stays bound (today\'s rule)', async () => {
++    const dir = makeRepo();
++    seedJoinBase(dir);
++    commitAlone(dir, M78, inc1('MB-78'));
++    writeFile(dir, M30, inc1('MB-30'));
++    gitQ(dir, ['add', '--', M30]);
++    writeFile(dir, CATALOGUE_NEXT, { rows: [1] });
++    gitQ(dir, ['add', '--', CATALOGUE_NEXT]);
++    stageInc1Record(dir, 1);
++    const ctx = await ctxOf(dir, 'commit');
++    expect(ctx.changedBound).toContain(M30);
++    expect(naming((await evaluateGateOf())(ctx).violations, M30)).toEqual([`input_not_bound:${M30}`]);
++  });
++
++  it('J4: the prereg was added beside code on the board side: it stays bound', async () => {
++    const dir = makeRepo();
++    seedBoard(dir, 'board', true);
++    mergeIn(dir, 'board');
++    const ctx = await ctxOf(dir, 'commit');
++    expect(ctx.changedBound).toContain(M30);
++  });
++
++  it('J5: two merge heads (an octopus): it stays bound', async () => {
++    const dir = makeRepo();
++    const home = seedBoard(dir);
++    gitQ(dir, ['checkout', '-q', '-b', 'other', home]);
++    commitUnrelated(dir, 'other');
++    gitQ(dir, ['checkout', '-q', home]);
++    mergeIn(dir, 'board', 'other');
++    const ctx = await ctxOf(dir, 'commit');
++    expect(ctx.changedBound).toContain(M30);
++  });
++
++  it('J6: a missing blob on one side (the index read fails, as for a path deleted in the resolution): it stays bound', async () => {
++    const dir = makeRepo();
++    seedBoard(dir);
++    mergeIn(dir, 'board');
++    const real = await loadGit();
++    const git = { ...real, blobIdsAt: (root: string, rev: string, paths: string[]) => (rev === ':index' ? {} : real.blobIdsAt(root, rev, paths)) };
++    const ctx = await ctxOf(dir, 'commit', '', { git });
++    expect(ctx.changedBound).toContain(M30);
++  });
++
++  it('J7: the rule does not test that the merge head is the board: a one-head merge of another branch is exempted the same way', async () => {
++    const dir = makeRepo();
++    seedBoard(dir, 'feature-x');
++    mergeIn(dir, 'feature-x');
++    const ctx = await ctxOf(dir, 'commit');
++    expect(ctx.changedBound).not.toContain(M30);
++  });
++});
++
+ // F1 (MB-79 (h); ba05d889): a hooks-path leak is pinned on the file that caused it.
+ afterAll(() => expect(hooksPathVerdict(readRealHooksPath(ROOT), process.env.CI === 'true')).toBeNull());
+ 
+diff --git a/src/tests/report-page-expiry-floor.logic.test.ts b/src/tests/report-page-expiry-floor.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..8552938e4401be2702e09b80ca85c9b512f2a9c4
+--- /dev/null
++++ b/src/tests/report-page-expiry-floor.logic.test.ts
+@@ -0,0 +1,81 @@
++// SPEC LINK: docs/specs/00-architecture/08_agents.md section 7 (the tooling card task-540, item H; RR-1084, RR-1085); the floor example (year 2090) is the grounder's ruling D of the push failure of 2026-12-11
++//
++// Every expires_at in the report-page golden files (src/tests/fixtures/report-page/, props included) sorts at or after the far-future
++// floor, so a fixture picture never expires by the real clock (the page hides a picture whose link expired). null is accepted; a number,
++// free text or any other value is refused. Each refusal names the file and the value.
++// The floor covers fixtures under src/tests/fixtures/report-page/ only. A test that needs the expired state passes its own clock or an
++// in-test value. Changing the floor is the one constant FLOOR below, edited by the lane that owns the report page.
++// The commit's pin route (scripts/hooks/pin-tests.mjs) runs this file when a file under src/tests/fixtures/report-page/ is staged.
++import { describe, expect, it } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const ROOT = path.resolve(__dirname, '../..');
++const DIR = 'src/tests/fixtures/report-page';
++const FLOOR = '2090-01-01T00:00:00.000Z';
++const DATE_T = /^\d{4}-\d{2}-\d{2}T/;
++
++type Doc = { file: string; json: unknown };
++
++/** PURE: every expires_at value at any depth of a parsed JSON value. */
++function expiries(v: unknown, out: unknown[] = []): unknown[] {
++  if (Array.isArray(v)) {
++    for (const x of v) expiries(x, out);
++    return out;
++  }
++  if (v && typeof v === 'object') {
++    for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
++      if (k === 'expires_at') out.push(x);
++      else expiries(x, out);
++    }
++  }
++  return out;
++}
++
++/** PURE: the refusals for a set of parsed files: an expires_at earlier than the floor, or one that is neither null nor a date-and-T string. */
++function expiryProblems(docs: Doc[], floor = FLOOR): string[] {
++  const problems: string[] = [];
++  for (const d of docs) {
++    for (const x of expiries(d.json)) {
++      if (x === null) continue;
++      if (typeof x !== 'string' || !DATE_T.test(x)) problems.push(`${d.file}: expires_at ${JSON.stringify(x)} is not null nor a date-and-time string`);
++      else if (x < floor) problems.push(`${d.file}: expires_at ${x} is earlier than the floor ${floor}`);
++    }
++  }
++  return problems;
++}
++
++/** Every *.json under the report-page fixtures, props included, parsed. */
++function readDocs(): Doc[] {
++  const docs: Doc[] = [];
++  const walk = (rel: string): void => {
++    for (const e of fs.readdirSync(path.join(ROOT, rel), { withFileTypes: true })) {
++      const r = `${rel}/${e.name}`;
++      if (e.isDirectory()) walk(r);
++      else if (e.name.endsWith('.json')) docs.push({ file: r, json: JSON.parse(fs.readFileSync(path.join(ROOT, r), 'utf8')) as unknown });
++    }
++  };
++  walk(DIR);
++  return docs.sort((a, b) => a.file.localeCompare(b.file));
++}
++
++describe('task-540 H: the report-page fixture expiry floor', () => {
++  it('EF1: green on the repo data (every expires_at at or after the floor); red on a plant of 2026-12-11T12:00:00.000Z in one gallery fixture', () => {
++    const docs = readDocs();
++    expect(docs.some((d) => d.file.endsWith('/props/page_gallery.mobile.json'))).toBe(true);
++    expect(docs.reduce((n, d) => n + expiries(d.json).length, 0)).toBeGreaterThan(0);
++    expect(expiryProblems(docs)).toEqual([]);
++    const planted = docs.map((d) => (d.file.endsWith('/gallery.web.json')
++      ? { ...d, json: JSON.parse(JSON.stringify(d.json).replace(/"expires_at":"[^"]*"/, '"expires_at":"2026-12-11T12:00:00.000Z"')) as unknown }
++      : d));
++    expect(expiryProblems(planted)).toEqual([`${DIR}/gallery.web.json: expires_at 2026-12-11T12:00:00.000Z is earlier than the floor ${FLOOR}`]);
++  });
++
++  it('EF2: a numeric or free-text expires_at is refused; null is accepted', () => {
++    const one = (v: unknown): Doc[] => [{ file: 'x.json', json: { pictures: [{ url: 'u', expires_at: v }] } }];
++    expect(expiryProblems(one(4102444800000))).toEqual(['x.json: expires_at 4102444800000 is not null nor a date-and-time string']);
++    expect(expiryProblems(one('soon'))).toEqual(['x.json: expires_at "soon" is not null nor a date-and-time string']);
++    expect(expiryProblems(one(null))).toEqual([]);
++    expect(expiryProblems(one('2099-01-01T00:00:00.000Z'))).toEqual([]);
++  });
++});
+

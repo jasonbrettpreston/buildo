@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T20:28:57.447Z file_sha256=c026023e3f328a805d12692de07e28e457a51d5ba1efdbde4a5a37e0d46791e0 prompt_sha256=8b8d45149c18513251377941a1fb750ae710b51258a14f0b0a36a657a845d000
+🔍 Lens review of docs/reports/lanes/2026-12-11/mctools540/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/hooks/check-lane-close.mjs "lensKinds: new Map(), facts: gitFacts(L), mode: 'close' });" — the --outcomes single branch passes an empty lensKinds, so no review#N verdict has a kind or severity, while singleClose passes "new Map(se.findings.map((f) => [f.id, { kind: 'BUG', sev: null, line: f.line }]))" and the lens path passes the parsed lens kinds; the two checks of the same file can rule differently, or throw if an outcome rule dereferences the entry — build the same map from se.findings in this branch.
+
+DEFER severity=MED — scripts/hooks/pin-tests.mjs "} catch {\n    input = '';\n  }" — a failed stdin read is swallowed with no stderr line and becomes an empty staged list, so no pin test runs and the commit proceeds (fail open), although the same file refuses (exit 2) when the table cannot be read — refuse with a logged line on a read failure, as the table path does.
+
+DEFER severity=LOW — scripts/hooks/check-lane-close.mjs "assignees: [], id: num ? `task-${num}` : 'the task', readRepo, formAtL: 'single' });" — the single branch of --outcomes passes no assignees and returns before the card is read ("the assignees come from the HEAD copy of the task file named by TASK"), so the grounder-is-not-an-assignee test that singleClose and the lens path run cannot fire here — read the card's assignees before this branch and pass them.
+
+DEFER severity=LOW — scripts/hooks/check-lane-close.mjs "const toks = [...String(line).matchAll(/(?:^|[\s\"'(\[`])((?:[A-Za-z0-9_.@-]+\/)+[A-Za-z0-9_.@-]*)/g)].map((m) => m[1]);" — any word containing a slash in the finding's prose (for example "and/or") is counted as a cited path, so a LOW or NIT that cites only docs/reports but mentions such a word loses the default pile and is refused; fail-closed but a false refusal — restrict the tokens to the cite field or require a file extension or ":line" suffix.
+
+DEFER severity=NIT — scripts/hooks/check-lane-close.mjs "const fixCheck = i.rounds && typeof i.rounds.newest === 'function' ? (R, fix) => fixCheckErrors({" — under the single form the lens loop becomes "single ? [] : set.out", so this closure and gPre (and the lensSet set) are computed and never called, and the fix confirmation is built a second time in singleClose — compute them inside the loop or after the single decision.
+
+DEFER severity=NIT — scripts/hooks/check-lane-close.mjs "return { skip: why === null, R, fix, testOnly, why, confirmed: true };" — the added confirmed field is read by no caller (closeErrors uses only skip, R, fix, testOnly, why) and the JSDoc above still says "Returns {skip, R, fix, testOnly, why}" — drop the field or document and use it.
+
+DEFER severity=NIT — src/tests/backlog/check-lane-close.logic.test.ts "(o.noDrop ? [] : ['## Dropped'" — the noDrop option of the singleG helper is set by no test, so the "has no \"## Dropped\" section" refusal in singleErrors has no red or green proof — add a case with noDrop: true expecting that refusal, or remove the option.
+
+REJECT — scripts/hooks/check-lane-close.mjs "(?=^#{1,2}\s|(?![\s\S]))" — the second lookahead looks like a broken end anchor inside the Dropped section regex — (?![\s\S]) asserts end of input (no character remains), so with the m flag the section runs to the next heading or EOF as intended.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none (no CRIT or HIGH; the MED items above are deferrable)
+
+---
+⏱  426643ms (426.6s)
+📊 Tokens — total: 95130, input: 36234, output: 58896, reasoning: 57955

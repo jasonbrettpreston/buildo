@@ -5,11 +5,11 @@ title: >-
   away), drifting pins in the commit quick run, no second output round,
   mechanical files, LOW and NIT piled, grounder dry run, fold at close (RR-1084,
   RR-1086)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctools540'
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T16:15:00Z'
+updated_date: '2026-12-11T20:43:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-11/mctools540/REPORT.md
+  - docs/reports/lanes/2026-12-11/mctools540/TRIAGE.md
+  - docs/reports/lanes/2026-12-11/mctools540/GROUNDER.md
 priority: high
 type: fix
 project: McIncrement
@@ -96,31 +99,31 @@ Questions for the planner:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 (A) Staging a file a named drifting pin reads (a renderer file under the C-12 pin) makes the commit hook run that pin test; a test with a drifted pin refuses the commit. Proven red then green.
-- [ ] #2 (B) A round-1 fix that touches non-test code, followed by a grounder confirmation and a passing STATION.pass, closes with no round 2. The close check refuses nothing for the missing round.
-- [ ] #3 (J) A lane's commit of a board merge with one merge head, staging a new loop record beside a pre-registration file committed alone that no record lists, passes the commit gate's loop arm when the file's index blob equals its merge-head blob and both are present. An ordinary commit, two merge heads, a changed or deleted blob, or a prereg added beside code keeps today's rule. Proven by tests J1 to J7, red first (RR-1095).
-- [ ] #4 (D) A LOW or NIT finding that cites only paths under docs/reports/ needs no grounder verdict, and is piled with the default pile line in TRIAGE.md that --outcomes prints. A LOW or NIT citing any other path (tests, specs, hooks or code), and any MED or higher finding, still needs a verdict.
-- [ ] #5 (E) `save-report --dry-run` prints "would save" or the refusals of the real save, writes no file, and a test proves the refusals match the real run.
-- [ ] #6 (moved) C (mechanical files join the Files line), F (a fold at close) and the red-evidence exempt row of D are on the third tooling card registered before this plan hash, and nothing of them is built on task-540 (Spec 137 7.1 size rule; RR-0968 words, size decision logged once).
-- [ ] #7 (G) One exported setting, REVIEW_FORM in scripts/hooks/check-lane-close.mjs, takes the values single and lens and is read at the lane's launch commit (absent means lens). With single, a build or fix close accepts the single-reviewer GROUNDER.md (Form, Reviewed, Diff-sha256, Findings, Dropped section) bound to the whole range by in-out-single.txt, runs the quote check, and demands no lens output. With lens, or for any other task type, it demands today's files. One test per position. The default is single.
-- [ ] #8 (G, flip-back proof) Changing that one value in that one file, and nothing else, makes the close demand the lens form. Tests show each value closing its own form and refusing the other. A lane keeps the form of its launch; the flip is one value in one file by a carded board commit and takes effect for lanes launched after it.
-- [ ] #9 (H) A test fails when any `expires_at` in the report-page golden files is earlier than the floor. It is red when one fixture is set to 2026-12-11T12:00:00.000Z and green on the repo's data.
-- [ ] #10 (I) The several-lane id-check form appears in 08_agents.md MCINC-8 once. 137_mcqueue.md:46 names it by pointer, not a copy. A text search finds one copy of the rule sentence.
-- [ ] #11 Nothing is added that the card does not name (DoD form of task-538).
+- [x] #1 (A) Staging a file a named drifting pin reads (a renderer file under the C-12 pin) makes the commit hook run that pin test; a test with a drifted pin refuses the commit. Proven red then green.
+- [x] #2 (B) A round-1 fix that touches non-test code, followed by a grounder confirmation and a passing STATION.pass, closes with no round 2. The close check refuses nothing for the missing round.
+- [x] #3 (J) A lane's commit of a board merge with one merge head, staging a new loop record beside a pre-registration file committed alone that no record lists, passes the commit gate's loop arm when the file's index blob equals its merge-head blob and both are present. An ordinary commit, two merge heads, a changed or deleted blob, or a prereg added beside code keeps today's rule. Proven by tests J1 to J7, red first (RR-1095).
+- [x] #4 (D) A LOW or NIT finding that cites only paths under docs/reports/ needs no grounder verdict, and is piled with the default pile line in TRIAGE.md that --outcomes prints. A LOW or NIT citing any other path (tests, specs, hooks or code), and any MED or higher finding, still needs a verdict.
+- [x] #5 (E) `save-report --dry-run` prints "would save" or the refusals of the real save, writes no file, and a test proves the refusals match the real run.
+- [x] #6 (moved) C (mechanical files join the Files line), F (a fold at close) and the red-evidence exempt row of D are on the third tooling card registered before this plan hash, and nothing of them is built on task-540 (Spec 137 7.1 size rule; RR-0968 words, size decision logged once).
+- [x] #7 (G) One exported setting, REVIEW_FORM in scripts/hooks/check-lane-close.mjs, takes the values single and lens and is read at the lane's launch commit (absent means lens). With single, a build or fix close accepts the single-reviewer GROUNDER.md (Form, Reviewed, Diff-sha256, Findings, Dropped section) bound to the whole range by in-out-single.txt, runs the quote check, and demands no lens output. With lens, or for any other task type, it demands today's files. One test per position. The default is single.
+- [x] #8 (G, flip-back proof) Changing that one value in that one file, and nothing else, makes the close demand the lens form. Tests show each value closing its own form and refusing the other. A lane keeps the form of its launch; the flip is one value in one file by a carded board commit and takes effect for lanes launched after it.
+- [x] #9 (H) A test fails when any `expires_at` in the report-page golden files is earlier than the floor. It is red when one fixture is set to 2026-12-11T12:00:00.000Z and green on the repo's data.
+- [x] #10 (I) The several-lane id-check form appears in 08_agents.md MCINC-8 once. 137_mcqueue.md:46 names it by pointer, not a copy. A text search finds one copy of the rule sentence.
+- [x] #11 Nothing is added that the card does not name (DoD form of task-538).
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -634,4 +637,30 @@ seat-regression#8 MED folded is read once more at
 Dated note 2026-12-11 (orchestrator, records only; size decision for this card, logged once): the plan review's grounder Sonnet-PlanG-540 ruled (docs/reports/reviews/task-540/GROUNDER-PLAN.md, plan-ux#1) that items C, F and the red-evidence exempt row of D move to a third tooling card under Spec 137 7.1 ("a larger piece is its own card") and the words of RR-0968 ("we do have the option of expanding the size first and then expand to another card - if expansion to a reasonable level fails then add the card as a lat resort"; a precedent asked of task-528, not a ruling for this card); the third card is task-542, registered before this card's plan hash is taken; the operator was told as a notice. Acceptance items 3, 4, 6, 7 and 8 are rewritten to PLAN-540-v2 (the planner's text) and the commit-check fix of RR-1095 (operator, verbatim: "1.") is item 3. The Files line is the planner's corrected line.
 
 2026-12-11 taken on the board at lane launch (lane mctools540, worktree /Users/brettpreston_macmini/Buildo-wt-mctools540, branch wf2/mctools540), RR-0240
+
+2026-12-11 (lane mctools540) B0: the four preregs each have exactly one add commit in mcdb496 HEAD..3801978dc (MF-125-1 ced3eeaa9, MF-130-1 a92783f26, MF-133-1 53100562c, MF-135-1 734141ffc); the lane fixture board holds no scripts/hooks/check-lane-close.mjs. Commit 1 (J): tests J1 to J7 in src/tests/mcbylaws-loop-gate-context.logic.test.ts written first; red by a refused commit attempt (red-J.out).
+
+2026-12-11 (lane mctools540) Commit 1 (J) green: changedBound in scripts/analysis/mcbylaws-loop/loop-gate-context.mjs applies the prereg-committed-alone rule at the commit of a one-head merge (base HEAD, tip the merge head) when the index blob equals the merge-head blob and both are present; red-J.out failed J1 and J7 only.
+
+2026-12-11 (lane mctools540) Commit 2 (A and H): tests PT1 to PT4 (src/tests/hooks-composition.infra.test.ts, describe task-540 A; fork-cap count re-pinned 2 to 3) and EF1, EF2 (src/tests/report-page-expiry-floor.logic.test.ts) written first; red by a refused commit attempt (red-A1.out).
+
+2026-12-11 (lane mctools540) Commit 2 (A and H) green: scripts/hooks/pin-tests.mjs (PIN_TESTS, pinTestsFor) and the pin route in .husky/pre-commit-checks.sh after STAGED_LIB=; budget re-measured (precommit-budget --measure, warm, empty index, commit-2-only worktree, the photo-analysis daemon paused, RR-1113): warm-up 25.38/36.43 at load 1.37 set aside, counted run 1 docs-only 24.23 s, registry 35.02 s (start load 1.68), within 25.3 and 37.5 (nothing raised); worst-case pin route (a scripts/surfaces/_schema path staged): 3 tests, 12.81 s runner time.
+
+2026-12-11 (lane mctools540) Commits 3 and 4 joined as one commit (ruled by Sonnet-Grounder-540-Split, way 1: G's code shares functions and files with B, D and E and could not be split without editing code no test had run). Red first: the three backlog tests (check-lane-close, backlog-lane, backlog-brief) and this card staged alone, with the code set aside (aside-c3code.tar; the hook tests the working tree): red-3.out holds B1-B3, B2c-e, D1-D2, E1, E1b, E3, T7 and the T3/T2 re-pins (B, D, E) and G1-G6 and FB (G).
+
+2026-12-11 (lane mctools540) red-3.out (refused, rc=1): 20 failed at their assertions, no import or syntax error: B1, B2, B2c, B2d, B2e, B3, D1, E1, E1b, E3, T7 and the T3/T2 re-pins (B, D, E) and G1, G2, G3, G4, G5, G6, FB (G). Passing before the code and kept as locks of today's behaviour: D2 (a LOW citing other paths still needs a verdict) and G2 record type (with REVIEW_FORM single at the launch commit a record task stays lens). G paths with no test (Sonnet-Grounder-540-Split section (c); no code added for them, RR-1056): the --outcomes single branch (form read at L), the save-report single-form branch in rule-lists.mjs, the E2 re-read of a moved quote at the Reviewed commit, backlog-lane boardForm() when the board file cannot be read, and the git reads check() passes to the close (reviewForm, newest, pathsOf, deleted) beyond the scenario cases.
+
+2026-12-11 (lane mctools540) The first green attempt (green-3.out) failed two of this card's own new tests: G5 (backlog-brief --reviewer ran the close check's git reads in the process directory; fixed with process.chdir(root), as save-report does) and B2d (the test's extra commit used commit -a and so committed the card's closing status; fixed to commit src/a.ts only). B2d's red in red-3.out was therefore not at its designed refusal; red-3-B2d.out is a second real red attempt with the corrected test and the code set aside.
+
+2026-12-11 (lane mctools540) Joined commit 3+4 landed as 08573419f (green-3b.out: 652 passed, GATE OK). Commit 5: the Spec 08 dated note after section 7 (G, B, D), the MCINC-8 append (I; the several-lane id check form, once) and the Spec 137 7.2 note (save-report FIX-CHECK and --dry-run, --reviewer, the single form); rule-lists-by-kind.md unchanged (page --check current).
+
+2026-12-11 (lane mctools540) STATION PASS on 7219b7f16 (push-station pass file 7219b7f16a0f917021fe80ef05e368e609b91fc6.pass). Review range (--review-diff task-540) 166,378 characters (under 180,000). Output review in the lens form (the form at the launch commit f20990daa, which holds no REVIEW_FORM): code-review split by lens-input into 3 parts, run once each with context-r4.md; 16 findings (4 MED, 7 LOW, 5 NIT), listed in FINDINGS.md. Grounder owed: the lane does not rule on its own findings.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-540 (TOOLS.PROCESS), lane mctools540. Commit 1 f0fd6a606 (J): the loop gate exempts a pre-registration committed alone at the commit of a one-head merge (RR-1095). Commit 2 0f3816cf8 (A, H): the pin route runs drifting pin tests at the commit; the report-page expiry floor; budget re-measured within the unchanged limits (24.23 s, 35.02 s). Commits 3 and 4 joined 08573419f (B, D, E, G; ruled by Sonnet-Grounder-540-Split): a confirmed fix stands without round 2 (FIX-CHECK.md), LOW and NIT citing only docs/reports are piled by default, save-report --dry-run, and the review switch REVIEW_FORM (single by default, lens one value away, read at the launch commit). Commit 5 7219b7f16: the Spec 08 and Spec 137 dated notes and the several-lane id check in MCINC-8. STATION PASS on 7219b7f16; review range 166,378 characters; output review in the lens form (this lane's launch holds no REVIEW_FORM). Status BUILT, not DONE: DoD #7 (DONE evidence) and #9 (principles; the card names none) stay open.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 9 pile; grounder docs/reports/lanes/2026-12-11/mctools540/GROUNDER.md; triage docs/reports/lanes/2026-12-11/mctools540/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

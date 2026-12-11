@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T20:28:57.447Z file_sha256=3b29f0873a391ecfebcd360c1fe288bec4329f81ffe4bc817ea56ea3a08920ef prompt_sha256=d0872798014f38f71d820c53b526073fc40db1de5a25bf34690badd5d6dd898d
+🔍 Lens review of docs/reports/lanes/2026-12-11/mctools540/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — src/tests/mcbylaws-loop-gate-context.logic.test.ts:1547 "const git = { ...real, blobIdsAt: (root: string, rev: string, paths: string[]) => (rev === ':index' ? {} : real.blobIdsAt(root, rev, paths)) };" — the J6 title and comment say "the index read fails" but the stub returns an empty map and never throws, so the failing-read branch is not exercised — either stub a throw as a second case or rename the test to "the index holds no blob".
+
+DEFER severity=LOW — src/tests/report-page-expiry-floor.logic.test.ts:69 "json: JSON.parse(JSON.stringify(d.json).replace(/"expires_at":"[^"]*"/, '\"expires_at\":\"2026-12-11T12:00:00.000Z\"')) as unknown" — the replace is non-global and only matches a quoted value, so if gallery.web.json's first expires_at is null, or the file is absent (nothing asserts its presence, only props/page_gallery.mobile.json at :65), the plant is a no-op and EF1 reds for the reason "nothing was planted" — assert the serialized doc changed before calling expiryProblems.
+
+DEFER severity=LOW — src/tests/report-page-expiry-floor.logic.test.ts:55 "docs.push({ file: r, json: JSON.parse(fs.readFileSync(path.join(ROOT, r), 'utf8')) as unknown });" — a malformed fixture throws a bare SyntaxError carrying no file name, so the header promise "Each refusal names the file and the value" does not hold for a parse failure — wrap the parse and rethrow with `r` in the message.
+
+DEFER severity=NIT — src/tests/report-page-expiry-floor.logic.test.ts:36 "function expiryProblems(docs: Doc[], floor = FLOOR): string[] {" — neither EF1 nor EF2 ever passes the floor argument, so the parameter is dead flexibility — drop it and read FLOOR directly.
+
+DEFER severity=NIT — src/tests/report-page-expiry-floor.logic.test.ts:41 "if (typeof x !== 'string' || !DATE_T.test(x))" — DATE_T is unanchored at the tail, so "2090-01-01Trash" passes the shape check and the lexicographic floor compare at :42 — anchor the pattern, e.g. /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.
+
+REJECT — src/tests/report-page-expiry-floor.logic.test.ts:42 "else if (x < floor)" — string comparison instead of a parsed Date looks wrong — it is correct for fixed-width ISO-8601 UTC strings, and the shape check one line above rejects any string that could sort differently.
+
+REJECT — src/tests/report-page-expiry-floor.logic.test.ts:55 "as unknown" — looks like an unchecked cast hiding a type hole — it is the narrowest widening of JSON.parse's `any` into the Doc field typed `unknown` at :18, no assertion of shape is being smuggled in.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking; deferred: the J6 stub never makes the index read fail, the EF1 plant can no-op silently, and the fixture parse error carries no file name.
+
+---
+⏱  79751ms (79.8s)
+📊 Tokens — total: 21853, input: 10762, output: 11091, reasoning: 10340

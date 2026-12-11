@@ -38,6 +38,7 @@ if (!t) die(`backlog-brief: ${taskId} not found: no such task file under ${path.
 // task-493 round 2 p1#3: the board's 7.6 and HEAD when --board is given, else the root's
 const headRoot = boardDir ?? root;
 if (a.grounder !== undefined) process.exit(await grounderBrief());
+if (a.reviewer !== undefined) process.exit(await reviewerBrief()); // task-540 G
 if (a.planner !== undefined) {
   const ty = String(t.fm.type ?? '').toLowerCase();
   if (!ty) die(`backlog-brief: ${taskId} has no type: set it first with backlog task edit ${taskId} --type build (or fix); a card with no type gets no plan review and no launch gate`);
@@ -198,7 +199,7 @@ const laneArg = `@lane-${lane}`;
 const out = [
   `Ticket: ${taskId} (${label}) · lane ${lane} · stage ${stage}`,
   `Rule: ${rules.length ? rules.map((r) => `\n  - ${r}`).join('') : 'none quoted in the task (the task is a card for the missing rule, MBQ:107)'}`,
-  `Scope: ${taskId} only: ${title}${t.fm.milestone ? ` (milestone ${t.fm.milestone})` : ''}. Wider scope is a new task, not a longer brief (TKT-1, 08_agents.md:504).`,
+  `Scope: ${taskId} only: ${title}${t.fm.milestone ? ` (milestone ${t.fm.milestone})` : ''}. Wider scope is a new task, not a longer brief (TKT-1, Spec 08 section 11.9).`, // task-540: by id, no line number (the Spec 08 note of task-540 moves the lines below section 7)
   `Done-condition: every acceptance criterion below is checked with evidence, and the definition of done of the config holds:`,
   ...(ac.length ? ac.map((c) => `  #${c.n} ${c.text}`) : [`  (none found in ${t.file})`]), // T8 (task-453): an empty AC block is said, not left blank
   `max_fix_rounds: 2`,
@@ -223,6 +224,56 @@ const out = [
   '',
 ].join('\n');
 process.stdout.write(out);
+
+/**
+ * task-540 G (RR-1086): the prompt of the single reviewer of a build or fix task whose launch commit names REVIEW_FORM single, printed from the close check's exports; writes no file.
+ * Exit 3 under the lens form, for another task type, or when the launch commit cannot be found.
+ */
+async function reviewerBrief() {
+  process.chdir(root); // the close check's git reads run in the working directory, as save-report does (rule-lists.mjs saveReport)
+  const clc = await import('../hooks/check-lane-close.mjs');
+  const refuse = (m) => { process.stderr.write(`backlog-brief: --reviewer: ${m}\n`); return 3; };
+  const type = String(t.fm.type ?? '').toLowerCase();
+  if (!['build', 'fix'].includes(type)) return refuse(`${taskId} is a ${type || 'typeless'} task: the single reviewer is for a build or fix task only (any other type keeps the lens form)`);
+  const gx = (...x) => spawnSync('git', ['-c', 'core.quotepath=false', ...x], { cwd: root, encoding: 'utf8', env: gitFreeEnv(), maxBuffer: 1 << 26 });
+  const boardRef = clc.BOARD_REFS.find((r) => gx('rev-parse', '--verify', '--quiet', `${r}^{commit}`).status === 0);
+  const bf = boardRef ? gx('ls-tree', '--name-only', boardRef, 'backlog/tasks/').stdout.split('\n').find((n) => clc.isOwnTaskFile(taskId.replace(/^task-/, ''), n)) : null;
+  const L = bf ? clc.launchCommitOf({ ref: boardRef, laneAssign: `@lane-${lane}`, file: bf }) : null;
+  if (!L) return refuse(`no launch commit of ${taskId} for @lane-${lane} on the board (the review form is read at the launch commit)`);
+  const P = 'scripts/hooks/check-lane-close.mjs';
+  const ls = gx('ls-tree', L, '--', P);
+  const form = clc.reviewFormAt(ls, ls.status === 0 && ls.stdout.trim() ? gx('show', `${L}:${P}`) : null);
+  if (form !== 'single') return refuse(`the review form at the launch commit ${L.slice(0, 9)} is ${form ?? 'unreadable'}: no single reviewer (the lens form uses --grounder out)`);
+  const lanes = path.join(root, 'docs/reports/lanes');
+  const dates = fs.existsSync(lanes) ? fs.readdirSync(lanes).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().reverse() : [];
+  const found = dates.map((x) => path.join(lanes, x, lane)).find((x) => { try { return fs.readFileSync(path.join(x, 'TASK'), 'utf8').trim().toLowerCase() === taskId; } catch { return false; } });
+  const rel = found ? path.relative(root, found).split(path.sep).join('/') : `docs/reports/lanes/<date>/${lane}`;
+  const ctxDir = path.join(root, 'docs/reports/reviews', taskId);
+  const ctxs = fs.existsSync(ctxDir) ? fs.readdirSync(ctxDir).map((n) => /^context-r(\d+)\.md$/.exec(n)).filter(Boolean).sort((x, y) => Number(x[1]) - Number(y[1])) : [];
+  const ctx = ctxs.length ? `docs/reports/reviews/${taskId}/${ctxs[ctxs.length - 1][0]}` : `docs/reports/reviews/${taskId}/context-rN.md (none yet: run backlog-brief.mjs for the round)`;
+  const hd = gx('rev-parse', 'HEAD');
+  const acs = String(t.body).split('\n').filter((x) => /^- \[[ x]\] #\d+/.test(x));
+  const save = `node scripts/analysis/rule-lists.mjs save-report --task ${taskId} --name GROUNDER.md --lane-dir ${rel} --root <lane worktree>`;
+  const lines = [
+    `REVIEWER BRIEF (single form, task-540, RR-1086): ${taskId} (${String(t.fm.title)}), lane ${lane}. You are the one separate reviewer and the output grounder of record. Read-only: run no test, suite or job and write no file; hand your text back.`,
+    `The diff (the whole task range, what the close demands): node scripts/hooks/check-lane-close.mjs --review-diff ${taskId}; the lane saved it as ${rel}/in-out-single.txt before you started. Reviewed: ${hd.status === 0 ? hd.stdout.trim() : 'unknown'}`,
+    `The context: ${ctx}. The acceptance criteria:`,
+    ...acs,
+    'Blindness: do not read docs/reports/lanes, docs/reports/reviews, the scratch folder, card notes or commits after Reviewed; the one exception is the lane\'s red-n.out files, evidence for the red-green label (never a review output).',
+    'Report only what you verified against the code: each finding with the line that shows it; drop what you could not verify, each with its reason.',
+    `Headers (first lines, in order): ${clc.SINGLE_HEADERS.join(' | ')}`,
+    `Verdict line form (ids review#1..review#n; the severity is the first word of the reason): ${clc.VERDICT_FORM}`,
+    clc.GROUNDER_RULES_TEXT,
+    `Dropped: ${clc.DROPPED_FORM}`,
+    `End the file with a section headed "## Validation": one line "- <label>: <what it read (file:line), or none>" per label: ${clc.VALIDATION_LABELS.join(', ')}`,
+    `Outcome forms (TRIAGE.md, written by the lane): ${clc.FORM_WORDS.close.map((w) => clc.OUTCOME_FORMS[w]).join(' | ')}`,
+    `Check your file first (writes nothing): ${save} --dry-run < <your file>`,
+    `Then the lane saves it: ${save} < <your file>`,
+    `After a fix of non-test code: FIX-CHECK.md, signed by any agent that is not the lane (the reviewer included): ${clc.FIX_CHECK_FORM}`,
+  ];
+  await new Promise((r) => process.stdout.write(`${lines.join('\n')}\n`, r));
+  return 0;
+}
 
 /**
  * task-498 C1 (RR-0751, "yes to both": the grounder brief carries the current form from the close check; orchestrator item 41 part i): the prompt form of a separate grounder, printed from the
@@ -267,7 +318,9 @@ async function grounderBrief() {
     `Verdict line form: ${clc.VERDICT_FORM}`,
     clc.GROUNDER_RULES_TEXT,
   ];
-  if (mode === 'out') lines.push(`End the file with a section headed "## Validation": one line "- <label>: <what it read (file:line), or none>" per label: ${clc.VALIDATION_LABELS.join(', ')}`);
+  if (mode === 'out') lines.push(`End the file with a section headed "## Validation": one line "- <label>: <what it read (file:line), or none>" per label: ${clc.VALIDATION_LABELS.join(', ')}`,
+    // task-540 B: the fix confirmation that lets a round-1 output stand after a fix of non-test code (no second round)
+    `${nextRecord(fs.readdirSync(dir), 'FIX-CHECK')} (after a round-1 fix of non-test code; any agent that is not the lane): ${clc.FIX_CHECK_FORM}`);
   else {
     lines.push('Seat lines (one per seat report in this folder; regression when the Files line names a path tracked at the board head):',
       ...[...clc.PLAN_SEATS.always, ...clc.PLAN_SEATS.conditional].map((n) => `Seat: ${n} ${rel}/seat-${n}-<n>.md sha256:<12 hex>`),
@@ -277,6 +330,9 @@ async function grounderBrief() {
       `Plan: ${taskId} sha256:${clc.planHash(fs.readFileSync(card.file, 'utf8'))}`);
   }
   lines.push(`Outcome forms (${mode === 'plan' ? 'TRIAGE-PLAN.md' : 'TRIAGE.md'}, one line "<id> <form>" per CONFIRMED or CONFLICT id): ${words.map((w) => clc.OUTCOME_FORMS[w]).join(' | ')}`);
+  // task-540 E (RR-1084 item 1): the dry run first (every check of the save, nothing written), then the save
+  const saveCmd = `node scripts/analysis/rule-lists.mjs save-report --task ${taskId} --name ${file}${mode === 'out' ? ` --lane-dir ${rel} --root <lane worktree>` : ' --root <board checkout>'}`;
+  lines.push(`Check your file first (writes nothing): ${saveCmd} --dry-run < <your file>`, `Then save it: ${saveCmd} < <your file>`);
   await new Promise((r) => process.stdout.write(`${lines.join('\n')}\n`, r)); // round 1 fix p1#2: the caller exits after the flush
   return 0;
 }
