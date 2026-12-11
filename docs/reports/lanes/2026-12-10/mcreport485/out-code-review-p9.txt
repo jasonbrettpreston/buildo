@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T00:29:27.429Z file_sha256=4f2b7d211cdc877c840a0dfb68666eb6025e9c2c550a12877f962b086b550768 prompt_sha256=b847a0de1ac6cd8a9a03bdb072828272993c10d45f46009d8ef50b1bffd68f11
+🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport485/docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p9.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/surfaces/report-pictures-render.logic.test.ts:239 "const statics = [...src.matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1]);" — the (h) lock only sees single-line, single-quoted static imports, so a static `from "playwright"` or a multi-line `import { chromium } from 'playwright'` on two lines slips past it and the lock passes, while the sibling lock added in this same change accepts both quote styles ("const EXPO_IMAGE_IMPORT = /from\s+['\"]expo-image['\"]/;" in surface-conformance.logic.test.ts) — fix: match on /^\s*import\b[^;\n]*\bfrom\s+['\"]([^'\"\n]+)['\"]/gm and assert no browser specifier appears instead of pinning an exact array of four.
+
+DEFER severity=LOW — src/tests/surfaces/report-pictures-render.logic.test.ts:242 "expect(src.indexOf(\"await import(spec('playwright'))\")).toBeGreaterThan(src.indexOf('async function main('));" — if the entry point is renamed or absent, indexOf returns -1 and the assertion passes vacuously, so the "inside main" claim is not actually proven — fix: assert expect(src).toContain('async function main(') (or the real entry marker) before comparing the two indices.
+
+DEFER severity=LOW — src/tests/surfaces/report-pictures-render.logic.test.ts:178 "const [r3, r5] = s.rows.map((r) => rowToUpload(r, s.head, ROOFS, KEYS, WORDS)) as [Mapped, Mapped];" — the unchecked `as` tuple asserts a length the parse never proved, so if TAB ever yields one row r5 is undefined and "r5.ok" throws a TypeError with no assertion message — fix: expect(s.rows).toHaveLength(2) and then destructure with r3!/r5!.
+
+REJECT — src/tests/surfaces/report-pictures-render.logic.test.ts:214 "toThrow('row 1: 10 cells, not 11')" on the pasted row "1\tName\t1.00°\tfixed\t1\t1\t1\t2\t${NB}\tInterior" — "10" looks like an off-by-one against the 11-column header — the quoted row does split into exactly 10 tab cells (Option, Name, Angle, Tilt, Zoom, Move across, Move up/down, Storeys, Neighbours, Lot), the Frame cell is the missing one, so the expected message is correct.
+
+REJECT — src/tests/surfaces/report-pictures-render.logic.test.ts:146 "TUNER_EXCERPT.replace(\"also: ['b1', 'b2'], roof: ['roofF']\", \"also: ['b1', 'b2'], roof: ['roofP']\")" — looks like it could also rewrite the set 8 line — set 8's text is "also: ['b1', 'b2', 'b3'], roof: ['roofF']", which does not contain the search string, and String.replace takes the first match (set 3), so only row 3 is planted.
+
+REJECT — src/tests/surfaces/surface-validate.logic.test.ts:112 "'S-sbind ok (26 surfaces, 710 strings)'" against surface-conformance.logic.test.ts:310 "'S-sbind ok (26 surfaces, 710 strings)'" — the same count pinned twice looks like a drift risk — both arms read the same sbind count and both move 683 to 710 in this commit, so they agree.
+
+REJECT — src/tests/surfaces/report-pictures-render.logic.test.ts:70 "id === 'r5' ? 'house 2, plus 1 added storey' : '3'" inside fullSet with head "Set 2: Interior lot · 3 storeys" against line 122 "x.upload.storeys === 3" — storing 2 house storeys then expecting an upload storeys of 3 looks contradictory — the row is "house 2, plus 1 added storey" and the set is 3 storeys, so both the summed row count and the set count give 3, and the same pair is exercised deliberately in (e) ("['o7/renovation_addition/back_and_up', 2]" under a 2-storey head).
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): n/a, no CRIT or HIGH finding.
+
+---
+⏱  195239ms (195.2s)
+📊 Tokens — total: 56401, input: 27136, output: 29265, reasoning: 28227

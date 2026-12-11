@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T00:29:27.086Z file_sha256=2b7fa2ffb9be70b064367887d1a07b4d23882bdf9cc9ed6c803a5b36265cb03c prompt_sha256=d40c7c45d4869be6eb66cca728c86b6cb96a771040807302bdcaa7218b2b942e
+🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport485/docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+BUG severity=MED — mobile/src/components/surfaces/ReportPageHost.tsx "const [broken, setBroken] = React.useState<ReadonlySet<string>>(() => new Set());" — the failed-picture set is never cleared when `view` changes, so after a retry or a silent refetch that re-signs the link, that option's Image, caption and tiles stay hidden for the life of the screen, which contradicts the hook's own promise that the box is empty only "until the silent refetch re-signs them" — reset the set in a React.useEffect keyed on `view` (or on the retry action) so a fresh view gets a fresh set.
+
+BUG severity=MED — mobile/src/lib/schemas.ts "images: ReportImagesSchema.optional(), // task-485 (MF-130)" — the leniency is per entry only: `z.record(...)` rejects a non-object `images` (null, array, string), so `ReportPageViewSchema.parse` throws and the whole report page is lost, against the same hunk's claim that a bad picture entry keeps the lookup — parse the member as `z.unknown()` and normalise (or add `.catch(undefined)`) so a malformed images member costs only the pictures.
+
+DEFER severity=LOW — mobile/src/lib/schemas.ts "return p.success ? [[k, p.data] as const] : [];" — a dropped picture entry is silent, so a row the phone refuses produces no signal anywhere — log the dropped key with the zod issue once per page parse.
+
+DEFER severity=LOW — mobile/src/components/surfaces/SurfaceRenderer.tsx "return () => act.picture_failed(String(a.option));" — `String()` turns a missing option into the literal id "undefined" and pushes a phantom id into `broken` instead of failing like the default branch, so a node built without `option` degrades silently — read `a.option` as unknown and throw when it is not a non-empty string.
+
+DEFER severity=LOW — mobile/src/hooks/useParcelLookup.ts "const live = Object.entries(images).filter(([, i]) => i.expires_at === undefined || Date.parse(i.expires_at) > nowMs);" — `Date.parse` returns NaN for any expiry the server writes in another format, `NaN > nowMs` is false, so every picture is dropped and the page draws empty boxes with no log — log the unparseable value (or treat NaN as live) so a date format change is visible.
+
+DEFER severity=LOW — mobile/__tests__/surfaceRenderer.smoke.test.tsx "const rn = /import\s*\{[^}]*\bImage\b[^}]*\}\s*from\s*'react-native'/;" — the guard only sees a single quoted named import, so a default import, a double quoted import or a `require` passes while the rule is broken — broaden the pattern (quote agnostic, default and namespace forms) so the test actually locks the rule.
+
+DEFER severity=NIT — mobile/__tests__/reportPage.behaviour.test.tsx "const sheet = tree(t.options as PropsNode);" — the cast hides that `reportProps` may return `options: null`, so a fixture change fails as a TypeError inside `tree` rather than a readable assertion — assert `t.options` is non-null first, then pass it.
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx "node('View', { key: `${at}-${o}`, testID: `report-${at}-${o}`, className: L.sheetRow }, [" — this replaces the only reader of `L.summaryItem` in this file, so if no other module reads `REPORT_PAGE_LAYOUT.summaryItem` the key is now dead (cannot see the tree) — remove the key or cite its remaining reader.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- `broken` in ReportPageHost is never cleared on a view change, so a failed picture never returns even after a fresh view or refetch
+- The `images` record member throws on a non-object value and fails the whole report page instead of only the pictures
+- Silent picture drops (bad schema entry, unparseable `expires_at`) leave no log, so a bad server entry or date format change is invisible
+
+---
+⏱  105244ms (105.2s)
+📊 Tokens — total: 58381, input: 34534, output: 23847, reasoning: 22899

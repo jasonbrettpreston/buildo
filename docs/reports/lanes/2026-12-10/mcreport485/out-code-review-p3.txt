@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T00:29:27.137Z file_sha256=658c6d755cc278c04476eef25b1f768ff890613026c4903122a4144dcd560891 prompt_sha256=7a3cddad5f9576efc918edd11640dd920e30b79a435ac3657e9a3c4e03e1f3d3
+🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport485/docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — scripts/surfaces/_schema/census/admin-new.json:5806 "scenario_key", — this diff removes the list's scenario_key column and its sort_field (the old "field": "scenario_key" / "sort_field": "scenario_key" pair is deleted), but the list projection still returns scenario_key, so it is a dead response field unless a client behaviour reads it (cannot see admin_media.content.json) — drop scenario_key from the list contract and surface whitelists, or keep a column that displays it.
+DEFER severity=LOW — scripts/surfaces/_schema/census/admin-new.json:6527 "the list row says so before the delete (admin_media_delete.help.concept)" — the docs name a per-kind content key, while the card record says the shipped confirm help is one combined sentence ("This deletes the picture and its file. Deleting a concept also deletes its linked blueprints. It cannot be undone."), so help.concept is either a missing key or dead content — name the key admin_media_delete.content.json actually ships, or drop the parenthetical.
+REJECT — scripts/surfaces/_schema/census/contracts.json:22698 "explicit pick-by-name of 102 field(s)" — a bumped magic count looks stale — it is correct: seven names are added (images, asset_id, alt, caption, src, expires_at, desktop) to the 95 the prior text names, 95 + 7 = 102, and the data_story is updated to the same 102.
+REJECT — scripts/surfaces/_schema/census/admin-new.json "sort_field": "role" — sorting role_display by role looks like a sort on a field the list does not project — role is added to the surface and contract field_whitelists and to the media_assets reads columns in this same diff, so the sort key exists.
+REJECT — scripts/surfaces/_schema/bindings.json "$comment" "the shared renderer and the stage (BuildAnimation.tsx, listed only, orchestrator decision 2026-12-10, basis RR-0570) import it" — the stage importing Image while drawing nothing looks like an unused import — it is required: the stage's COMPONENTS table must equal mapping.mobile.REPORT (C-8m), so the table entry needs the import even though the stage never renders Image.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none
+
+---
+⏱  115470ms (115.5s)
+📊 Tokens — total: 47637, input: 32366, output: 15271, reasoning: 14740

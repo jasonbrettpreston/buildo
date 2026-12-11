@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T00:29:27.231Z file_sha256=df6d1af3e5dcf83424c73b7e8ac476fa751c7ca5295bd62d4920b3d8a3ad145b prompt_sha256=864d4886a2574e134e13018ba189fe1542529aee3f45e809881fb2651abc1f32
+🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport485/docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json "            "content": "option.o1.number"," — under the Option 4 block (and again in Options 5, 6 and 7, each with "text": "1"), and Option 8 carries "content": "option.o3.number", "text": "3", so five of the eight number parts bind the wrong page-text key and render the wrong badge digit, unlike Options 1 to 3 which are self-consistent — give each block its own key and digit: Option 4 option.o4.number/"4" through Option 8 option.o8.number/"8".
+
+DEFER severity=MED — scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_list.descriptor.json "          "concept_asset_id"" — the tables[].columns list gains role and concept_asset_id only, while data_story says each row carries "its set in words", which is built from the stored rule (corner, storeys, frame, band); if list.ts reads media_assets.rule to build set_display/delete_display the declared reads are short one column (cannot see src/lib/media/list.ts) — check list.ts and add "rule" to the columns list, or state that the words come from columns already declared.
+
+DEFER severity=MED — scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.descriptor.json "the list row says so before the delete (admin_media_delete.help.concept)" — no admin_media_delete.help.concept key is added to admin_media_delete.content.json (only help.confirm changes; the by-kind sentence lives in admin_media.col.delete_note per the lane note), so the descriptor cites a content key that does not exist — drop the parenthetical or point it at admin_media.col.delete_note.
+
+DEFER severity=LOW — scripts/surfaces/report-pictures.ts "  if (/^report phone 342:204$/i.test(c) || /^Report \\(phone\\)?$/.test(c)) return 'phone';" — the parenthesised and "Animation stage" alternatives carry no i flag while the table form and the neighbouring parseLot do, so a lower-case or upper-case cell throws and stops the whole run — add the i flag to both parenthesised patterns (and the stage one) as parseLot does.
+
+DEFER severity=LOW — src/app/api/admin/media/[asset_id]/route.ts "    return internalError(cause, { route: 'DELETE /api/admin/media/[asset_id]', asset_id: assetId });" — the catch hands the cause to internalError and never calls logError itself, so whether a failed delete is logged at all depends on that helper (cannot see src/features/leads/api/error-mapping.ts); the header comment promises the failure is not silent — grounder to confirm internalError logs (or add a logError with the stage) before merge.
+
+DEFER severity=LOW — scripts/surfaces/report-pictures.ts "  const w = (id: string): string => { const v = words[id]; if (v === undefined) throw new Error(`admin_words has no ${id}`); return v; };" — rowToUpload is typed to return the Mapped union but throws here, so a missing admin word aborts the run through main's catch instead of joining the per-row refusal list it prints; the other row-level failures return ok:false — either return no(`admin_words has no ${id}`) or document that a missing word is a hard stop.
+
+DEFER severity=NIT — scripts/surfaces/report-pictures.ts "      return { setKey: set.key, frame: state.frame, clean: JSON.parse(JSON.stringify(clean)), stills, o3Pieces: o3, rearIds: HAS_REAR[3].rear };" — frame is not a member of the declared type Got and no reader uses it (the code takes its frame from frames[0]), so the value is computed and dropped — delete the member, or declare it in Got and assert got.frame equals the set's frame.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- web_landing.sample.json: the number parts of Options 4 to 8 bind option.o1.number/option.o3.number with texts 1 and 3, so five badge digits are wrong
+- contract_admin_media_list.descriptor.json: the declared columns gain role and concept_asset_id but not rule, though the new set words are built from the rule (cannot see list.ts)
+- admin_media_delete.descriptor.json cites admin_media_delete.help.concept, a content key that does not exist in the content file
+
+---
+⏱  145742ms (145.7s)
+📊 Tokens — total: 53941, input: 34565, output: 19376, reasoning: 18353

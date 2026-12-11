@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T00:29:27.183Z file_sha256=c665cf7f26b71c50817c2a32a4a4f3e979453a3c85d13f8a8e9149c8d094d357 prompt_sha256=e8f76023b915185db2ca6643768ac7cec89cdd9c95d54f23aca1148b933db81f
+🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport485/docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+BUG severity=MED — scripts/surfaces/_schema/media-contract.json "position": { "type": "integer", "minimum": 0 } — the new blueprint kind makes position (its place, stated "1 to 5" in the $comment) a required field, but the schema allows 0 and sets no maximum and the $comment itself says the request_schema has "no conditionals", so 0 or 6+ passes unless the route rejects it — add the 1..5 bound where kinds[kind].requires is applied (or a bound check in the media route).
+
+DEFER severity=MED — scripts/surfaces/_schema/media-contract.json "rule_keys": [ "corner", "storeys", "lot_size_band" ], "optional_keys": [ "lot_size_band" ] — lot_size_band is listed both as a rule key and as an optional key; if buildRule (src/lib/media/rule.ts, not in this chunk) requires every rule_key, the concept's band silently becomes mandatory — confirm buildRule subtracts optional_keys, or keep the band only in optional_keys.
+
+DEFER severity=LOW — scripts/surfaces/_schema/report-images.json "frames": { "ids": ["phone", "desktop"] } — the new closed frame list is an object while the sibling closed lists (storey_sets, deferred) are bare arrays; a reader that treats report-images.frames as an array would iterate the key "ids" (select.ts not in this chunk, cannot see) — make frames a bare array or confirm every reader uses frames.ids.
+
+NIT severity=NIT — scripts/surfaces/_schema/report-presentation.json "picture.caption": "Not from a survey. Illustrative." — this duplicates lotview.caption verbatim with no lock between them, yet the page-text $comment says lotview.caption "keeps the same words", so the two can silently drift — add a test pinning equality, or reuse one key.
+
+REJECT — scripts/surfaces/_schema/media-contract.json "o7/renovation_expand", "o7/renovation_interior", "o7/renovation_basement_underpinned", "o7/renovation_basement_finish" — these look like malformed two-segment keys beside the three-segment o1..o8 keys, but they are correct: picture_keys gives them "form": null so the form segment is omitted, and all 18 strings match picture_keys both ways.
+
+REJECT — scripts/surfaces/_schema/media-contract.json "o1/detached_house/pitched" ... "o8/detached_houseplex/flat_or_shallow_roof" — the rewritten scenario_key enum looks like it could drift from report-images picture_keys, but both hold the same 18 keys in the same order (o3/o4/o8 paired, o5 5 then 5b, o6 6 then 6b, o7 six keys), so the T2 join lock holds.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- Blueprint place (position) is not bounded to 1..5 by the schema or the described requires step.
+- Concept role lists lot_size_band as both a required rule key and an optional key, risking a mandatory band.
+- The new frames closed list is an object where its siblings are arrays, a shape break for any array reader.
+
+---
+⏱  137091ms (137.1s)
+📊 Tokens — total: 65730, input: 34009, output: 31721, reasoning: 30986

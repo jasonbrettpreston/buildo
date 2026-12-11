@@ -1,0 +1,870 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:b561f50be94a784606598b5f5ef0a27e41076ca9cc3cf3e239d5c26f832c1201 part 1 of 1 chunk 2 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/__tests__/reportPage.behaviour.test.tsx","mobile/__tests__/reportScreens.golden.test.ts","mobile/__tests__/surfaceRenderer.smoke.test.tsx","mobile/__tests__/useParcelLookup.test.ts","mobile/src/components/surfaces/BuildAnimation.tsx","mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/components/surfaces/ReportPageHost.tsx","mobile/src/components/surfaces/SurfaceRenderer.tsx","mobile/src/constants/reportPage.ts","mobile/src/hooks/useParcelLookup.ts","mobile/src/lib/schemas.ts","mobile/tailwind.config.js","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-130-1.json","scripts/steps/_schema/src-sql-ledger.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/__tests__/reportPage.behaviour.test.tsx b/mobile/__tests__/reportPage.behaviour.test.tsx
+index 3589e931ae4505d0901ac3fc2916a51236cbb7df..a1f69c5118010f1eb9eb268a8869c0f4fffe3711 100644
+--- a/mobile/__tests__/reportPage.behaviour.test.tsx
++++ b/mobile/__tests__/reportPage.behaviour.test.tsx
+@@ -194,7 +194,7 @@ describe('MF-48 lifecycle states and the action table', () => {
+   it('each REPORT action calls its callback with exactly its arguments; an unknown panel and an unknown action throw', () => {
+     jest.spyOn(console, 'error').mockImplementation(() => undefined);
+     // task-521 (MF-126, dated 2026-12-08): + open_options and close_options (buttons g and h).
+-    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), open_options: jest.fn(), close_options: jest.fn(), retry: jest.fn(), back: jest.fn() };
++    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), open_options: jest.fn(), close_options: jest.fn(), retry: jest.fn(), back: jest.fn(), picture_failed: jest.fn() }; // task-485: + picture_failed (the Image's failed load)
+     const data = { contract: {}, derived: {} };
+     const btn = (onPress: Json, id: string): SurfaceTree => ({ component: 'Button', props: { key: id, testID: id, onPress }, children: [] });
+     const tree: SurfaceTree = { component: 'View', props: {}, children: [
+@@ -774,3 +774,67 @@ describe('task-532 the phone report shell (MF-131)', () => {
+     expect(within(cover).getByTestId('report-summary')).toBeTruthy();
+   });
+ });
++
++// task-485 (MF-130; RR-0922 (3), RR-0989, RR-1004, RR-1018; plan section 3 "Phone drawing" and section 4 "Phone"): the option's main picture with the Expo
++// image component, its caption chip only with a picture, a failed load removing both and its tiles, the 28 px number badge, and a tile on every glance item
++// (56 px, the loading cover's cellThumb) and every options sheet row (72 x 52). The red was run by the phone runner from mobile/ before the code.
++describe('task-485 the main pictures on the phone (MF-130)', () => {
++  const IMG = { asset_id: '00000000-0000-4000-8000-000000000001', alt: 'Option 1, a pitched-roof house on this lot', caption: 'Not from a survey. Illustrative.', src: 'https://store.test/o1.png', expires_at: '2099-01-01T00:00:00.000Z' };
++  const withImg = (v: PageView = view('page_v21')): PageView => ({ ...v, images: { o1: IMG } });
++  const tree = (n: PropsNode): PropsNode[] => [n, ...n.children.flatMap((c) => (typeof c === 'object' && c !== null && 'component' in c ? tree(c as PropsNode) : []))];
++  const ids = (v: PageView): string[] => v.sections.filter((s) => s.kind === 'option').map((s) => s.id);
++  it('the picture box is 204 high, radius 18, on the stage, with no ground strip, on every option', () => {
++    const all = tree(reportProps(view('page_v21')).page);
++    for (const o of ids(view('page_v21'))) expect([o, all.find((n) => n.props.key === `${o}-picture`)?.props.className]).toEqual([o, 'relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage']);
++    expect(all.some((n) => String(n.props.key).endsWith('-ground'))).toBe(false);
++  });
++  it('an option with a picture draws the contained Image spoken by its alt and the caption chip; an option without draws neither', () => {
++    render(<ReportPageHost view={withImg()} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
++    const img = screen.getByTestId('report-o1-image');
++    expect([img.props.accessibilityLabel, img.props.contentFit]).toEqual([IMG.alt, 'contain']);
++    expect(within(screen.getByTestId('report-o1-picture')).getByText(IMG.caption)).toBeTruthy();
++    expect([screen.queryByTestId('report-o2-image'), screen.queryByTestId('report-o2-caption')]).toEqual([null, null]);
++  });
++  it('a failed load removes the Image, its caption chip and its glance tile picture; the others stay', () => {
++    render(<ReportPageHost view={{ ...withImg(), images: { o1: IMG, o2: { ...IMG, asset_id: '00000000-0000-4000-8000-000000000002', alt: 'Option 2' } } }} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
++    act(() => { fireEvent(screen.getByTestId('report-o1-image'), 'error', { nativeEvent: { error: 'load failed' } }); });
++    expect([screen.queryByTestId('report-o1-image'), screen.queryByTestId('report-o1-caption'), screen.queryByTestId('report-summary-o1-thumb-image')]).toEqual([null, null, null]);
++    expect(screen.getByTestId('report-o2-image')).toBeTruthy();
++    expect(screen.getByTestId('report-summary-o1-thumb')).toBeTruthy(); // the empty tile stays
++  });
++  it('every glance item has a 56 px tile (the loading cover class) and every options sheet row a 72 x 52 tile; only a pictured option holds an Image', () => {
++    const t = reportProps(withImg());
++    const page = tree(t.page);
++    const sheet = tree(t.options as PropsNode);
++    for (const o of ids(view('page_v21'))) {
++      expect([o, page.find((n) => n.props.key === `summary-${o}-thumb`)?.props.className]).toEqual([o, 'h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky']);
++      expect([o, sheet.find((n) => n.props.key === `options-${o}-thumb`)?.props.className]).toEqual([o, 'h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage']);
++    }
++    expect(page.filter((n) => n.component === 'Image').map((n) => n.props.key)).toEqual(['summary-o1-thumb-image', 'o1-image']);
++    expect(sheet.filter((n) => n.component === 'Image').map((n) => n.props.key)).toEqual(['options-o1-thumb-image']);
++  });
++  it('with a number part the title row leads with the 28 px badge, spoken by the label part; the label is not drawn as text', () => {
++    // task-485 page table (dated 2026-12-10): the page goldens now carry a number part on every option; o2's is taken away to keep the no-number case.
++    const v = view('page_v21');
++    const bare = v.sections.map((s) => ({ ...s, parts: s.parts.filter((p) => p.role !== 'number') }));
++    const planted = { ...v, sections: bare.map((s) => (s.id === 'o1' ? { ...s, parts: [...s.parts, { role: 'number', brief: 'B0.N', kind: 'content' as const, text: '1' }] } : s)) };
++    render(<ReportPageHost view={planted} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
++    const badge = screen.getByTestId('report-o1-badge');
++    expect(within(badge).getByText('1', { includeHiddenElements: true })).toBeTruthy(); // the number is hidden from assistive tech; the badge speaks the label
++    expect(badge.props.accessibilityLabel).toBe('Option 1');
++    expect(within(screen.getByTestId('report-o1-title-row')).queryByText('Option 1')).toBeNull();
++    expect(within(screen.getByTestId('report-o2-title-row')).getByText('Option 2')).toBeTruthy(); // no number part: the label stays
++  });
++  it('the phone schema keeps images and drops a bad entry, keeping the page', () => {
++    const v = view('page_v21');
++    const parsed = ReportPageViewSchema.parse({ ...v, images: { o1: IMG, o2: { alt: 'no link' } } });
++    expect(parsed.images).toEqual({ o1: IMG });
++    expect(parsed.sections.length).toBe(v.sections.length);
++  });
++  // departure ruling 6 (2026-12-10): a desktop-only entry (the desktop member and no phone fields) is for wide web screens; the phone drops it.
++  // Green before and after the ruling 6 code: a survive-the-fix lock.
++  it('the phone schema drops a desktop-only entry: the phone never shows the desktop-framed picture', () => {
++    const desk = { field: 'o3', label: 'Option 3', caption: IMG.caption, expires_at: IMG.expires_at, desktop: { asset_id: IMG.asset_id, alt: IMG.alt, src: 'https://store.test/o3-desk.png', expires_at: IMG.expires_at } };
++    expect(ReportPageViewSchema.parse({ ...view('page_v21'), images: { o1: IMG, o3: desk } }).images).toEqual({ o1: IMG });
++  });
++});
+diff --git a/mobile/__tests__/reportScreens.golden.test.ts b/mobile/__tests__/reportScreens.golden.test.ts
+index 4e5e00a086ca70869608497eb3e39d6c9a38cf99..5610c2877758e65e00065801d7263ee308d0cca1 100644
+--- a/mobile/__tests__/reportScreens.golden.test.ts
++++ b/mobile/__tests__/reportScreens.golden.test.ts
+@@ -119,7 +119,8 @@ const ctxOf = (v: PageView) => ({ content: {}, data: { contract: {}, derived: {}
+ describe('MF-48 mobile REPORT props goldens', () => {
+   it('13 committed goldens: 5 page states, the 3 lifecycle states and the 5 loading screen states', () => {
+     expect(Object.keys(goldens)).toEqual([...LIFE_STATES, ...PAGE_STATES, ...CHECKED_STATES].sort());
+-    expect(REPORT_COLOURS).toHaveLength(40); // task-474 D-95 (dated 2026-11-29): + report-band, report-wordmark, report-amber-hi, report-small, report-deep; prior 35
++    // task-485 (dated 2026-12-10; MF-130, RR-0989): + report-stage-hi, report-stage-mid, report-stage-lo (the picture stage gradient stops, B5:88); prior 40.
++    expect(REPORT_COLOURS).toHaveLength(43); // task-474 D-95 (dated 2026-11-29): + report-band, report-wordmark, report-amber-hi, report-small, report-deep; prior 35
+   });
+   it('T1: reportProps(view) and lifecycleProps(state) equal the committed props exactly', () => {
+     for (const n of PAGE_STATES) {
+@@ -240,7 +241,9 @@ describe('MF-48 mobile REPORT props goldens', () => {
+     value.props.className = `${String(value.props.className)} ${REPORT_PENDING}`;
+     // task-497 (dated 2026-12-03; MF-113): the 22 face parts sit after the lot view and before the tiles, so each o1 tile part index moves up by 22; prior pins
+     // o1.5.size.value, o1.13.cost.value (the same parts).
+-    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.27.size.value in the pending style', 'o1-cost-value: pending part o1.35.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
++    // task-485 page table (dated 2026-12-10; MF-130): the number part sits after the label, so each o1 part index from the title on moves up by 1; prior pins
++    // o1.27.size.value, o1.35.cost.value (the same parts).
++    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.28.size.value in the pending style', 'o1-cost-value: pending part o1.36.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
+   });
+   it('T3: no literal display text in any tree; every ref kind is declared; every part ref resolves through SurfaceRenderer', () => {
+     for (const n of Object.keys(goldens)) {
+@@ -266,10 +269,12 @@ describe('MF-48 mobile REPORT props goldens', () => {
+     const c = ctxOf(v);
+     // task-497 (dated 2026-12-03; MF-113): + 22 face parts before the tiles, so the o1 size parts are 27 and 28; prior pins o1.5, o1.6, and in the bad list
+     // o1.6.size.value, o1.5.cost.value, o1.06.size.value (each the same wrong index, wrong role or padded index, moved by 22).
+-    expect(resolveValue({ part: 'o1.27.size.value' }, c)).toBe('2,670'); // MF-57 D-J: the unit is its own part
+-    expect(resolveValue({ part: 'o1.28.size.unit' }, c)).toBe('sq ft');
++    // task-485 page table (dated 2026-12-10; MF-130): + the number part after the label, so the o1 size parts are 28 and 29; prior pins o1.27, o1.28.
++    expect(resolveValue({ part: 'o1.28.size.value' }, c)).toBe('2,670'); // MF-57 D-J: the unit is its own part
++    expect(resolveValue({ part: 'o1.29.size.unit' }, c)).toBe('sq ft');
+     expect(resolveValue({ part: 'ad_o2.ad.disclosure' }, c)).toBe('Sponsored');
+-    for (const bad of ['o1.28.size.value', 'o1.27.cost.value', 'ad_o2.ad.label', 'zz.0.title', 'o1.027.size.value', 'o1.x.size.value']) {
++    // task-485 page table: the bad list moves by 1 as well (prior o1.28.size.value, o1.27.cost.value, o1.027.size.value)
++    for (const bad of ['o1.29.size.value', 'o1.28.cost.value', 'ad_o2.ad.label', 'zz.0.title', 'o1.028.size.value', 'o1.x.size.value']) {
+       expect(() => resolveValue({ part: bad }, c)).toThrow(`unresolved ref {"part":"${bad}"}`);
+     }
+     expect(() => resolveValue({ part: 'title.0.title' }, { ...c, data: { contract: {}, derived: {} } })).toThrow('unresolved ref');
+@@ -279,7 +284,8 @@ describe('MF-48 mobile REPORT props goldens', () => {
+     // task-492 C2 (dated 2026-12-03; fold F7; RR-0708 reading): + SvgXml, the loading animation's engine strings (prior pin ended at 'SvgLine').
+     // task-521 (MF-126, dated 2026-12-08; RR-0922 item 2, the phone icon table gains the down chevron; draft v3 B-current.html:1079): + Icon, the bar chevron
+     // beside the address (the closed Icon component SEARCH and LIST already map); prior pin ended at 'SvgXml'.
+-    expect(bindings.mapping.mobile.REPORT).toEqual(['ScrollView', 'View', 'Text', 'Button', 'Input', 'ActivityIndicator', 'SafeAreaView', 'Svg', 'SvgPolygon', 'SvgLine', 'SvgXml', 'Icon']);
++    // task-485 (MF-130, dated 2026-12-10; RR-0922 (3), the Expo image component): + Image, the option picture and its tiles; prior pin ended at 'Icon'.
++    expect(bindings.mapping.mobile.REPORT).toEqual(['ScrollView', 'View', 'Text', 'Button', 'Input', 'ActivityIndicator', 'SafeAreaView', 'Svg', 'SvgPolygon', 'SvgLine', 'SvgXml', 'Icon', 'Image']);
+     expect(['back', reportLayoutProblems(backProps()), textProblems(backProps(), 'back')]).toEqual(['back', [], []]);
+     expect(['back+title', reportLayoutProblems(backProps(true)), textProblems(backProps(true), 'back')]).toEqual(['back+title', [], []]); // task-267: the bar names the lot
+     // task-269 (PLAN-269-v6 M6): the bar's Track this lot in its three states keeps the REPORT layout rules (a 44 px Button, sized and coloured Text, refs only).
+@@ -558,7 +564,9 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
+     for (const it of items) {
+       expect([it.props.key, cls(it)]).toEqual([it.props.key, expect.arrayContaining(['w-[31.5%]'])]);
+       expect(cls(it).some((c) => c === 'border' || c.startsWith('bg-'))).toBe(false);
+-      const [label, title, max, block] = kidNodes(it);
++      // task-485 (MF-130, dated 2026-12-10; RR-1004, RR-1018; B5 :375): the 56 px tile (BUILD_STAGE_LAYOUT.cellThumb) leads each item; prior: label first.
++      const [tile, label, title, max, block] = kidNodes(it);
++      expect([it.props.key, cls(tile)]).toEqual([it.props.key, ['h-[56px]', 'w-full', 'overflow-hidden', 'rounded-[10px]', 'bg-report-sky']]);
+       expect([partRoles(v, label), cls(label)]).toEqual([['item.label'], expect.arrayContaining(['text-[13px]', 'leading-[16px]', 'font-semibold', 'text-report-amber-ink'])]);
+       expect([partRoles(v, title), title?.props.numberOfLines, cls(title)]).toEqual([['item.title'], 2, expect.arrayContaining(['min-h-[32px]', 'text-[12px]', 'leading-[16px]', 'font-semibold'])]);
+       expect([partRoles(v, max), cls(max)]).toEqual([['item.max'], expect.arrayContaining(['text-[13px]', 'leading-[17px]', 'text-report-soft'])]);
+@@ -594,9 +602,12 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
+         const row = kids[0]!;
+         expect([id, row.props.key, cls(row)]).toEqual([id, `${id}-title-row`, expect.arrayContaining(['flex-row', 'items-start', 'gap-[12px]', 'px-[12px]', 'pt-[12px]', 'pb-[16px]'])]);
+         expect([id, kids.findIndex((k) => k.props.key === `${id}-picture`) > 0]).toEqual([id, true]);
+-        const [text, ...rest] = kidNodes(row);
+-        expect([id, kidNodes(text).map((n) => partRoles(v, n)[0])]).toEqual([id, ['label', 'title']]);
+-        expect([id, kidNodes(text)[1]?.props.role, cls(kidNodes(text)[1])]).toEqual([id, 'header', expect.arrayContaining(['text-[22px]', 'leading-[28px]', 'font-bold'])]);
++        // task-485 page table (dated 2026-12-10; MF-130; RR-1018 item 3): every option now carries its number part, so the row leads with the 28 px badge
++        // (the label part its spoken name) and the text column holds the title only; prior: the text column held the label and the title.
++        const [badge, text, ...rest] = kidNodes(row);
++        expect([id, badge?.props.key, partRoles(v, kidNodes(badge!)[0]!)[0]]).toEqual([id, `${id}-badge`, 'number']);
++        expect([id, kidNodes(text).map((n) => partRoles(v, n)[0])]).toEqual([id, ['title']]);
++        expect([id, kidNodes(text)[0]?.props.role, cls(kidNodes(text)[0])]).toEqual([id, 'header', expect.arrayContaining(['text-[22px]', 'leading-[28px]', 'font-bold'])]);
+         expect([id, rest.map((n) => n.props.testID)]).toEqual([id, h ? [`report-${id}-heart`] : []]);
+         expect([id, nodes(opt).some((n) => n.props.key === `${id}-heart-row` || n.props.key === `${id}-head`)]).toEqual([id, false]);
+       }
+diff --git a/mobile/__tests__/surfaceRenderer.smoke.test.tsx b/mobile/__tests__/surfaceRenderer.smoke.test.tsx
+index af9f61372328a2b4bf43eb22aa5689886601d13d..0e37bc8796a232949acf12d849bdd97c62050716 100644
+--- a/mobile/__tests__/surfaceRenderer.smoke.test.tsx
++++ b/mobile/__tests__/surfaceRenderer.smoke.test.tsx
+@@ -8,6 +8,8 @@
+ // Notices are found by testID: the RNR Alert is a plain View with role="alert" that RNTL does not find by role (spike log §6).
+ require('react-native-css-interop/test');
+ import * as React from 'react';
++import fs from 'node:fs';
++import path from 'node:path';
+ import { StyleSheet } from 'react-native';
+ import { fireEvent, render, screen, within } from '@testing-library/react-native';
+ import { resolveValue, SurfaceRenderer, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
+@@ -205,6 +207,15 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
+     render(<SurfaceRenderer tree={{ component: 'SvgXml', props: { key: 'x', testID: 'sr1-xml', xml: '<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>', width: '100%', height: '100%' }, children: [] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={actions()} />);
+     expect(screen.getByTestId('sr1-xml')).toBeTruthy();
+   });
++  it('task-485 (MF-130; RR-0922 (3)): an Image node renders through COMPONENTS from a derived link, and no mobile module imports Image from react-native', () => {
++    const data = { ...searchData(S.static as SearchSituation), derived: { images: { o1: { src: 'https://store.test/o1.png', alt: 'Option 1' } } } };
++    render(<SurfaceRenderer tree={{ component: 'Image', props: { key: 'i', testID: 'sr-img', source: { derived: 'images.o1.src' }, accessibilityLabel: { derived: 'images.o1.alt' }, contentFit: 'contain' }, children: [] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={actions()} />);
++    expect(screen.getByTestId('sr-img').props.accessibilityLabel).toBe('Option 1');
++    const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []));
++    const rn = /import\s*\{[^}]*\bImage\b[^}]*\}\s*from\s*'react-native'/;
++    const roots = ['src', 'app'].map((r) => path.resolve(__dirname, '..', r));
++    expect(roots.flatMap(walk).filter((p) => rn.test(fs.readFileSync(p, 'utf8'))).map((p) => path.relative(path.resolve(__dirname, '..'), p))).toEqual([]);
++  });
+   it('RED: an unmapped component, an unknown icon, an unknown content key, an unknown action all throw', () => {
+     jest.spyOn(console, 'error').mockImplementation(() => undefined);
+     const data = searchData(S.static as SearchSituation);
+diff --git a/mobile/__tests__/useParcelLookup.test.ts b/mobile/__tests__/useParcelLookup.test.ts
+index 4dd7909f670fc71a16a073a72ec41a8d44a3c50b..b24bc7cbd04f0f2418ebe49aad8c552ab686f373 100644
+--- a/mobile/__tests__/useParcelLookup.test.ts
++++ b/mobile/__tests__/useParcelLookup.test.ts
+@@ -38,6 +38,7 @@ import {
+   ParcelLookupSchemaError,
+   storyDoneOf,
+   storyLatchOf,
++  dropExpiredImages,
+ } from '@/hooks/useParcelLookup';
+ import { marks } from '@/lib/buildScene';
+ 
+@@ -380,3 +381,16 @@ describe('task-499 W the story gate', () => {
+     expect(storyDoneOf({ ...q, stageFailed: true })).toBe(true);
+   });
+ });
++
++// task-485 (MF-130; plan section 3 "Expiry"): the route hook hands the host a page without expired pictures; the host holds no clock.
++describe('task-485 dropExpiredImages (the route hook drops an expired picture)', () => {
++  const img = (expires_at?: string) => ({ asset_id: 'a', alt: 'x', caption: 'c', src: 'https://s.test/a.png', ...(expires_at === undefined ? {} : { expires_at }) });
++  it('drops an image whose link has expired, keeps a live one and one with no expiry; a page with no images is returned as is', () => {
++    const now = Date.parse('2026-12-10T12:00:00.000Z');
++    const page = { target: 't', layout: { details: 'collapsed' }, sections: [], images: { o1: img('2026-12-10T11:59:59.000Z'), o2: img('2026-12-10T12:10:00.000Z'), o3: img() } };
++    expect(Object.keys(dropExpiredImages(page, now)?.images ?? {})).toEqual(['o2', 'o3']);
++    const bare = { target: 't', layout: { details: 'collapsed' }, sections: [] };
++    expect(dropExpiredImages(bare, now)).toBe(bare);
++    expect(dropExpiredImages(null, now)).toBeNull();
++  });
++});
+diff --git a/mobile/src/components/surfaces/BuildAnimation.tsx b/mobile/src/components/surfaces/BuildAnimation.tsx
+index af8cfaddc4bb0fcb82990bc4d2a612b59216dd46..770d37bb30a98b6781b3ff25aea8b631333172b6 100644
+--- a/mobile/src/components/surfaces/BuildAnimation.tsx
++++ b/mobile/src/components/surfaces/BuildAnimation.tsx
+@@ -26,6 +26,8 @@ import * as React from 'react';
+ import { ActivityIndicator, AppState, ScrollView, View, type LayoutChangeEvent } from 'react-native';
+ import { SafeAreaView } from 'react-native-safe-area-context';
+ import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
++// task-485 (MF-130; RR-0922 (3); orchestrator decision 2026-12-10 "task-485 Files line, BuildAnimation.tsx", basis RR-0570): + expo-image's Image, listed only.
++import { Image } from 'expo-image';
+ import { Button } from '@/vendor/rnr/components/ui/button';
+ import { Icon } from '@/vendor/rnr/components/ui/icon';
+ import { Input } from '@/vendor/rnr/components/ui/input';
+@@ -37,9 +39,10 @@ import {
+ } from '@/lib/buildFrame';
+ import { sceneAt } from '@/lib/buildScene';
+ 
+-// The twelve REPORT parts (mapping.mobile.REPORT). The stage draws View, Text, SvgXml and ActivityIndicator; ScrollView, Button, Input, SafeAreaView,
+-// Svg, SvgPolygon, SvgLine and Icon are listed because the table's keys must equal the mapping (C-8m), not because the stage draws them.
+-export const COMPONENTS = { ScrollView, View, Text, Button, Input, ActivityIndicator, SafeAreaView, Svg, SvgPolygon, SvgLine, SvgXml, Icon };
++// The thirteen REPORT parts (mapping.mobile.REPORT). The stage draws View, Text, SvgXml and ActivityIndicator; ScrollView, Button, Input, SafeAreaView,
++// Svg, SvgPolygon, SvgLine, Icon and Image are listed because the table's keys must equal the mapping (C-8m), not because the stage draws them.
++// task-485 (dated 2026-12-10): + Image (the option pictures, RR-0922 (3)); prior text: "The twelve REPORT parts", the list ending at Icon.
++export const COMPONENTS = { ScrollView, View, Text, Button, Input, ActivityIndicator, SafeAreaView, Svg, SvgPolygon, SvgLine, SvgXml, Icon, Image };
+ const V = COMPONENTS['View'];
+ const T = COMPONENTS['Text'];
+ const X = COMPONENTS['SvgXml'];
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index 21babe710b08d38983fb105cadc59e0f4b2954be..d716f8da00531ccd5111659e8833e2ba4ee88b8d 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -29,7 +29,7 @@
+ // the title); the glance three across on the page (summaryItems' page form; the options sheet keeps the row form); the option title row (label, title,
+ // heart) above the picture; the icon-only Back; the footer links (the closed open_page action) before change, sources and copyright; and, with
+ // details_view sheet, the See details bar as its own tree (detailBar: Back to close_detail, the option title part, the panel heading part).
+-import { REPORT_BACK as BACK, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
++import { BUILD_STAGE_LAYOUT, REPORT_BACK as BACK, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+ import slice from '@/generated/surfaces/mobile_parcel_detail.json';
+ // task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
+ import type { ListWords, StoryRow } from '@/lib/buildFrame';
+@@ -42,7 +42,10 @@ export type PagePart = { role: string; brief: string; kind: 'value' | 'content'
+ export type LotDrawing = { state: string; outline: number[][]; edges: { class: string; line: number[][] }[]; envelope?: number[][]; footprint?: number[][] };
+ export type PageAd = { field: string; slot: string; value: string; disclosure: string };
+ export type PageSection = { kind: string; id: string; scenario?: string; ad?: PageAd; parts: PagePart[] };
+-export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[] };
++/** task-485 (MF-130; RR-0923 (a)): one option's main picture as the server signed it (core ViewImage): the phone frame's link, its words and expiry. The
++ *  binding reads only whether an option has one; every shown value is a {"derived": "images.<option id>.<field>"} ref the host feeds (data.derived.images). */
++export type PageImage = { asset_id: string; alt: string; caption: string; src: string; expires_at?: string };
++export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage> };
+ export type PanelName = 'size' | 'cost';
+ /** Screen-local UI state (Spec 99: ephemeral, never persisted; every visit starts closed). Keyed by option section id. */
+ export type ReportUi = { panel: Record<string, PanelName | null>; how: Record<string, boolean> };
+@@ -305,7 +308,14 @@ const backButton = (key: string, testID: string, action: string, label: string):
+     node('Icon', { key: `${key}-icon`, icon: 'ChevronLeft', size: BACK.size, color: BACK.color, 'aria-hidden': true }),
+   ]);
+ 
+-function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null): { node: PropsNode; detail: PropsNode | null; detailBar: PropsNode | null } {
++/** task-485 (MF-130): the option's picture, a contained expo-image Image of the phone-framed still (RR-0922 (3)), spoken by its alt; a failed load calls the
++ *  closed picture_failed action with the option id, and the host drops that picture (the Image, its caption and its tiles go). */
++const pictureNode = (o: string, key: string, testID: string, cls: string): PropsNode => node('Image', {
++  key, testID, className: cls, source: { derived: `images.${o}.src` }, contentFit: 'contain', accessibilityLabel: { derived: `images.${o}.alt` },
++  onError: { action: 'picture_failed', option: o },
++});
++
++function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null, pictured: boolean): { node: PropsNode; detail: PropsNode | null; detailBar: PropsNode | null } {
+   const P = picker(s);
+   const id = s.id;
+   const openPanel = ui.panel[id] ?? null;
+@@ -396,19 +406,30 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+ 
+   // task-532 (MF-131; B5 :86, :94-98, :499-500; fe.63): the title row first (the label until task-485's number badge, the title as the header, the heart at
+   // its right), the heart's lines under it, then the picture (its tag and caption; the label and title no longer drawn on it), then the body.
++  // task-485 (MF-130; RR-1018 item 3, B5 :96): with a number part the title row leads with the 28 px badge holding it, and the label part is the badge's
++  // spoken name (shown on the web as a visually hidden word; the phone has no hidden text, so it is the accessibilityLabel). Without one the label stays.
++  // The picture box (RR-0989): the option's Image and its caption chip only when the server sent a picture (the caption is the image's own words, the
++  // page text the server attached); with none, the box is the ruled empty state (MF-38: no figure, no caption). No ground strip.
++  const ni = P.one('number');
++  const li = P.one('label');
++  if (ni !== undefined) { P.used.add(ni); if (li !== undefined) P.used.add(li); }
++  const badge = ni === undefined ? [] : [node('View', { key: `${id}-badge`, testID: `report-${id}-badge`, className: L.badge28, accessible: true, ...(li === undefined ? {} : { accessibilityLabel: P.ref(li) }) }, [
++    node('Text', { key: `${id}-number`, className: L.badgeNumber, 'aria-hidden': true }, [P.ref(ni)]),
++  ])];
+   const out = node('View', { key: id, testID: `report-${id}`, className: L.option }, [
+     node('View', { key: `${id}-title-row`, testID: `report-${id}-title-row`, className: L.optionHead }, [
++      ...badge,
+       node('View', { key: `${id}-title-text`, className: L.optionHeadText }, [
+-        ...P.text('label', `${id}-label`, L.optionLabel),
++        ...(ni === undefined ? P.text('label', `${id}-label`, L.optionLabel) : []),
+         ...P.text('title', `${id}-title`, L.optionTitle, { role: 'header' }),
+       ]),
+       ...heartButton(s, P, heart),
+     ]),
+     ...heartNotes(id, heart),
+-    node('View', { key: `${id}-picture`, className: L.picture }, [
+-      node('View', { key: `${id}-ground`, className: L.ground }),
++    node('View', { key: `${id}-picture`, testID: `report-${id}-picture`, className: L.picture }, [
++      ...(pictured ? [pictureNode(id, `${id}-image`, `report-${id}-image`, L.pictureImage)] : []),
+       ...P.text('tag', `${id}-tag`, L.tag),
+-      ...P.text('picture.caption', `${id}-caption`, L.caption),
++      ...(pictured ? [node('Text', { key: `${id}-caption`, testID: `report-${id}-caption`, className: L.caption }, [{ derived: `images.${id}.caption` }])] : []),
+     ]),
+     node('View', { key: `${id}-body`, className: L.optionBody }, [
+       ...lotView(s, P),
+@@ -439,12 +460,12 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+ /** A See details tree and its bar (task-532: the bar is the host's fixed header of the full-height page). */
+ type Detail = { detail: PropsNode; bar: PropsNode | null };
+ 
+-function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null): PropsNode {
++function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null, pictured: Set<string>): PropsNode {
+   const P = picker(s);
+   let out: PropsNode;
+   switch (s.kind) {
+     case 'option': {
+-      const o = option(s, ui, expanded, sheetMode, heart);
++      const o = option(s, ui, expanded, sheetMode, heart, pictured.has(s.id));
+       if (o.detail) details.push({ detail: o.detail, bar: o.detailBar });
+       return o.node;
+     }
+@@ -476,7 +497,7 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
+       // task-532 (MF-131; B5 :371-383): the page form, three across in one wrapping list (the sheet keeps the row form, optionsBody).
+       out = node('View', { key: s.id, testID: `report-${s.id}`, className: L.summary }, [
+         ...P.text('heading', `${s.id}-heading`, L.summaryHeading, { role: 'header' }),
+-        node('View', { key: `${s.id}-list`, className: L.glanceList }, summaryItems(s, P, ids, cell, 'page')),
++        node('View', { key: `${s.id}-list`, className: L.glanceList }, summaryItems(s, P, ids, cell, 'page', pictured)),
+       ]);
+       // task-521 (MF-126): the list heading and Close are placed by the options sheet tree (optionsBody), not on the page.
+       P.mark('list.heading');
+@@ -536,21 +557,31 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
+  *  page form (B5 :371-383) is a tile of the three-across glance: label, title on two lines over a reserved 32, max, then value and unit in one bold block;
+  *  the sheet form keeps the row (label, title, then max, value and unit on one line). */
+ type Cell = (o: string, role: string, cls: string, extra?: Record<string, unknown>) => PropsNode[];
+-function summaryItems(s: PageSection, P: ReturnType<typeof picker>, ids: string[], cell: Cell, form: 'page' | 'sheet', at = s.id): PropsNode[] {
++// task-485 (MF-130; RR-1004, RR-1018; the card's RR-1017 note; B5 :294-295, :375): every option item carries a tile: on the page a full-width 56 px tile
++// above the label (BUILD_STAGE_LAYOUT.cellThumb, the loading cover's own class, by reference), in the options sheet a 72 x 52 tile at the row's left. A
++// tile holds the option's picture when the server sent one; with none it is the tile's empty background, with no words.
++const thumb = (o: string, at: string, cls: string, pictured: Set<string>): PropsNode =>
++  node('View', { key: `${at}-${o}-thumb`, testID: `report-${at}-${o}-thumb`, className: cls }, pictured.has(o) ? [pictureNode(o, `${at}-${o}-thumb-image`, `report-${at}-${o}-thumb-image`, L.thumbImage)] : []);
++function summaryItems(s: PageSection, P: ReturnType<typeof picker>, ids: string[], cell: Cell, form: 'page' | 'sheet', pictured: Set<string>, at = s.id): PropsNode[] {
+   if (form === 'page') return ids.map((o) => node('View', { key: `${at}-${o}`, testID: `report-${at}-${o}`, className: L.glanceItem }, [
++    thumb(o, at, BUILD_STAGE_LAYOUT.cellThumb, pictured),
+     ...cell(o, 'item.label', L.glanceLabel), ...cell(o, 'item.title', L.glanceTitle, { numberOfLines: GLANCE.titleLines }), ...cell(o, 'item.max', L.glanceMax),
+     node('View', { key: `${at}-${o}-size`, className: L.glanceValueRow }, [...cell(o, 'item.value', L.glanceValue), ...cell(o, 'item.unit', L.glanceValue)]),
+   ]));
+-  return ids.map((o) => node('View', { key: `${at}-${o}`, testID: `report-${at}-${o}`, className: L.summaryItem }, [
+-    ...cell(o, 'item.label', L.summaryLabel), ...cell(o, 'item.title', L.summaryTitle),
+-    node('View', { key: `${at}-${o}-size`, className: L.summarySize }, [...cell(o, 'item.max', L.summaryMax), ...cell(o, 'item.value', L.summaryValue), ...cell(o, 'item.unit', L.summaryMax)]),
++  // the sheet row (prior class kept as text: summaryItem, the texts directly in the item): the tile, then the texts beside it
++  return ids.map((o) => node('View', { key: `${at}-${o}`, testID: `report-${at}-${o}`, className: L.sheetRow }, [
++    thumb(o, at, L.sheetThumb, pictured),
++    node('View', { key: `${at}-${o}-text`, className: L.sheetText }, [
++      ...cell(o, 'item.label', L.summaryLabel), ...cell(o, 'item.title', L.summaryTitle),
++      node('View', { key: `${at}-${o}-size`, className: L.summarySize }, [...cell(o, 'item.max', L.summaryMax), ...cell(o, 'item.value', L.summaryValue), ...cell(o, 'item.unit', L.summaryMax)]),
++    ]),
+   ]));
+ }
+ 
+ /** task-521 (MF-126; RR-0867 item 3, RR-0794: draft v3 B-current.html:2079-2085): the phone options sheet body, from the summary's own parts: the list heading
+  *  ("8 Possibilities"), the drawn option items in the summary's item form (text rows, no jump: Question 2, ruled) and Close. None when the summary holds no
+  *  list heading. Its other parts (the heading and the box parts) are placed by the page tree or are web only. */
+-function optionsBody(s: PageSection): PropsNode | null {
++function optionsBody(s: PageSection, pictured: Set<string>): PropsNode | null {
+   const P = picker(s);
+   if (!P.has('list.heading')) return null;
+   const ids = [...new Set(s.parts.flatMap((p) => (p.option === undefined ? [] : [p.option])))];
+@@ -561,7 +592,7 @@ function optionsBody(s: PageSection): PropsNode | null {
+   };
+   return node('View', { key: 'options', testID: 'report-options-body', className: L.sheet }, [
+     ...P.text('list.heading', 'options-heading', L.sheetTitle, { role: 'header' }),
+-    node('View', { key: 'options-list', className: L.summary }, summaryItems(s, P, ids, cell, 'sheet', 'options')),
++    node('View', { key: 'options-list', className: L.summary }, summaryItems(s, P, ids, cell, 'sheet', pictured, 'options')),
+     node('Button', { key: 'options-close', testID: 'report-options-close', className: L.cancel, accessibilityRole: 'button', onPress: { action: 'close_options' } },
+       P.text('close', 'options-close-label', L.cancelText)),
+   ]);
+@@ -621,6 +652,8 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
+   const expanded = view.layout.details === EXPANDED;
+   const sheetMode = view.layout.details_view === 'sheet' && !expanded;
+   const details: Detail[] = [];
++  // task-485 (MF-130): the options the server sent a picture for (the host has already dropped an expired or failed one)
++  const pictured = new Set(Object.keys(view.images ?? {}));
+   const sheets = view.sections.filter((s) => s.kind === 'sheet');
+   if (sheets.length > 1) throw new Error('ReportBinding: more than one sheet section');
+   // task-484 round 1 fix (grounder G7-2, dated 2026-12-01; plan fold 10 and Question 10 "one content line"): a failed Tracked Lots read draws the
+@@ -629,7 +662,7 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
+   const heartOf = (s: PageSection): HeartState | null => (heart !== null && heart.unloaded && s.id !== firstOption ? null : heart);
+   // task-532 (MF-131; B5 :366-383, :1088): the title, address and summary sections are drawn inside one cover card at the head of the column, under the
+   // wordmark (the screen content build.wordmark, BLD in the wordmark amber through accentTail); the other sections follow in table order.
+-  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s)) }));
++  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s), pictured) }));
+   const inCover = drawn.filter((d) => COVER_KINDS.includes(d.kind)).map((d) => d.n);
+   const cover = inCover.length === 0 ? [] : [node('View', { key: 'cover', testID: 'report-cover', className: L.cover }, [
+     node('Text', { key: 'cover-wordmark', className: L.coverWordmark, accentTail: L.coverWordmarkTail, 'aria-hidden': true }, [{ content: 'build.wordmark' }]),
+@@ -640,7 +673,7 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
+   ]);
+   // task-521 (MF-126): the options sheet body, from the summary (none with no summary: no drawn option).
+   const summary = view.sections.find((s) => s.kind === 'summary');
+-  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0]?.detail ?? null, detailBar: details[0]?.bar ?? null, options: summary ? optionsBody(summary) : null };
++  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0]?.detail ?? null, detailBar: details[0]?.bar ?? null, options: summary ? optionsBody(summary, pictured) : null };
+ }
+ 
+ /** A lifecycle state (no page view): the approved text, never a blank or the dash; loading adds a spinner. No new copy (D-6).
+diff --git a/mobile/src/components/surfaces/ReportPageHost.tsx b/mobile/src/components/surfaces/ReportPageHost.tsx
+index 857c7ddcfdf35687f00cd6f31fc77e73f658a665..b99c5d2652f6bf8a8048a4da1a32600b88566278 100644
+--- a/mobile/src/components/surfaces/ReportPageHost.tsx
++++ b/mobile/src/components/surfaces/ReportPageHost.tsx
+@@ -86,6 +86,11 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+   const [sheetOpen, setSheetOpen] = React.useState(false);
+   // task-521 (MF-126): the options sheet's open flag: screen state, set by the bar's address, cleared by any close and whenever the view is null; never persisted.
+   const [optionsOpen, setOptionsOpen] = React.useState(false);
++  // task-485 (MF-130; fe.54, plan section 3 "onError removes the Image and its caption chip"): the options whose picture failed to load on this screen
++  // (screen state, never persisted). The host hands the binding and the renderer the view without them, so the Image, its caption and its tiles go.
++  const [broken, setBroken] = React.useState<ReadonlySet<string>>(() => new Set());
++  const shown = React.useMemo(() => (view === null || view.images === undefined || broken.size === 0 ? view
++    : { ...view, images: Object.fromEntries(Object.entries(view.images).filter(([o]) => !broken.has(o))) }), [view, broken]);
+   const Box = COMPONENTS['View'];
+   const Renderer = COMPONENTS['SurfaceRenderer'];
+   const Sheet = COMPONENTS['BottomSheet'];
+@@ -113,6 +118,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+     save_lot: () => track?.onTrack(), // task-269: Track this lot
+     heart: (option) => heart?.onHeart(option), // MF-106: the favourite heart
+     open_page: (page) => { void openMaxbldPage(page); }, // task-532: the footer links (the Account screen's form, account.tsx)
++    picture_failed: (option) => setBroken((s) => (s.has(option) ? s : new Set([...s, option]))), // task-485: a failed picture is dropped
+   };
+   const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h));
+   // task-521 (MF-126): Android Back closes the options sheet first, then the lot-size sheet, then the detail; closed, Back is not intercepted.
+@@ -126,7 +132,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+     <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" opacity={1} style={[p.style, { backgroundColor: H.scrim }]} />
+   ), [Backdrop]);
+   const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content) } };
+-  const trees = view === null ? null : reportProps(view, ui, heart?.state ?? null);
++  const trees = shown === null ? null : reportProps(shown, ui, heart?.state ?? null);
+   const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options)) as SurfaceTree} content={content} data={screenData} actions={actions} />;
+   if (view === null || trees === null) {
+     const failed = story?.stageFailed === true;
+@@ -149,7 +155,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+       </Box>
+     );
+   }
+-  const data = { ...NO_DATA, derived: { mark: markXmlOf() }, page: view };
++  const data = { ...NO_DATA, derived: { mark: markXmlOf(), images: shown?.images ?? {} }, page: shown ?? undefined };
+   return (
+     <Box className={L.host} testID="report-host">
+       {top}
+diff --git a/mobile/src/components/surfaces/SurfaceRenderer.tsx b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+index d6e177632de77a56c343516b058c78451a7577ac..e775d70dd8097f769df7188c5a6f1ac533f00fe9 100644
+--- a/mobile/src/components/surfaces/SurfaceRenderer.tsx
++++ b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+@@ -21,6 +21,10 @@ import MapView, { Marker, Polygon } from 'react-native-maps';
+ // task-492 C2 (MF-111; RR-0708, the orchestrator's reading of "yes to all."): + SvgXml, react-native-svg's own xml part, on the REPORT list for the
+ // loading animation's engine strings (BuildAnimation.tsx draws them); the table stays the union of mapping.mobile SEARCH, REPORT and LIST.
+ import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
++// task-485 (MF-130; RR-0922 (3), "3y": the phone draws pictures with the Expo image component): + Image, expo-image's own part, on the REPORT list for the
++// option's main picture and its tiles; cssInterop gives it the className the other parts take (the vendored Icon's form, icon.tsx). Prior table ended at SvgXml.
++import { Image } from 'expo-image';
++import { cssInterop } from 'nativewind';
+ import { AlertTriangle, ArrowRight, Ban, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Heart, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
+ import { Alert, AlertDescription } from '@/vendor/rnr/components/ui/alert';
+ import { Button } from '@/vendor/rnr/components/ui/button';
+@@ -28,7 +32,8 @@ import { Icon } from '@/vendor/rnr/components/ui/icon';
+ import { Input } from '@/vendor/rnr/components/ui/input';
+ import { Text } from '@/vendor/rnr/components/ui/text';
+ 
+-export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button, Alert, AlertDescription, Icon, ActivityIndicator, MapView, Polygon, Marker, Svg, SvgPolygon, SvgLine, SvgXml };
++cssInterop(Image, { className: 'style' });
++export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button, Alert, AlertDescription, Icon, ActivityIndicator, MapView, Polygon, Marker, Svg, SvgPolygon, SvgLine, SvgXml, Image };
+ /** The closed icon table (plan v3 §2.2). task-269 (PLAN-269-v6 M3; RR-0535 "Q0 A Q1 A Q2 A", MORNING-DECISIONS.md:2761): + ChevronRight (the Tracked Lots row) and Trash2 (Remove). */
+ /** task-480 commit 6 (dated 2026-12-01; RR-0575, MORNING-DECISIONS.md:2969, clock icon yes): + Clock (the recent search rows of the search page). */
+ /** MF-106 (task-484 commit 5, fold 10; RR-0641, RR-0652, RR-0661 A1): + Heart (the favourite heart on the report's option frame). */
+@@ -80,6 +85,8 @@ export type ReportActions = {
+   /** MF-48 Stage B: the error state's Retry (refetch) and the screen's Back (the same action names and cases as SEARCH and LIST). */
+   retry: () => void;
+   back: () => void;
++  /** task-485 (MF-130; fe.54): a picture of this option failed to load; the host drops it (the Image, its caption and its tiles). */
++  picture_failed: (option: string) => void;
+ };
+ export type SurfaceTree = { component: string; props: Json; children: unknown[] };
+ /** MF-48: the page view a `part` ref is looked up in (MF-57 pageViewOf; only what the lookup reads). */
+@@ -190,6 +197,8 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
+       return () => act.open_options();
+     case 'close_options':
+       return () => act.close_options();
++    case 'picture_failed':
++      return () => act.picture_failed(String(a.option));
+     default: {
+       const unhandled: never = name;
+       throw new Error(`SurfaceRenderer: no case for action "${String(unhandled)}"`);
+@@ -198,7 +207,8 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
+ };
+ 
+ // task-465: onSubmitEditing (the Enter key of the search field) carries the submit action; any other prop name is not an action prop.
+-const ACTION_PROPS = new Set(['onPress', 'onChangeText', 'onSubmitEditing']);
++// task-485 (MF-130): + onError, the Image's failed load, which carries the picture_failed action.
++const ACTION_PROPS = new Set(['onPress', 'onChangeText', 'onSubmitEditing', 'onError']);
+ // task-512 (RR-0785 item 1): accentTail is data (the class of a two-tone tail), read below and never passed to the component.
+ const DATA_PROPS = new Set(['key', 'navigate', 'accentTail']);
+ 
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index 6abc34621da5ce794e3a983422d1661e20378b93..a96c82afebcdc1ebb46b5074de628846ac5e3be3 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -161,8 +161,20 @@ export const REPORT_PAGE_LAYOUT = {
+   heartBusy: 'min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-report-line bg-transparent h-auto shadow-none opacity-100',
+   heartFailed: 'px-[12px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',
+   heartNote: 'px-[12px] pb-[8px] text-[13px] leading-[20px] font-normal text-report-quiet',
+-  picture: 'relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky',
+-  ground: 'absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line',
++  // task-485 (MF-130; RR-0989, B5 :87-91 and :96; plan section 6 items 1 and 2): the picture box as B5 draws it at phone width, 204 high, radius 18, on the
++  // stage, the tuner's still inset 6/4/18 and contained; no ground strip. Prior keys kept as text: picture 'relative h-[240px] overflow-hidden rounded-[14px]
++  // bg-report-sky'; ground 'absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line'. The number badge (28 round, amber-soft, amber-ink) leads
++  // the title row; the label part is its spoken name.
++  picture: 'relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage',
++  pictureImage: 'absolute bottom-[18px] left-[4px] right-[4px] top-[6px]',
++  badge28: 'h-[28px] w-[28px] items-center justify-center rounded-full bg-report-amber-soft',
++  badgeNumber: 'text-[14px] leading-[18px] font-bold text-report-amber-ink',
++  // the glance tile's picture fills the tile (BUILD_STAGE_LAYOUT.cellThumb, by reference in the binding); the options sheet row's 72 x 52 tile at its left
++  // (B5 :294-295), the row's texts beside it.
++  thumbImage: 'h-full w-full',
++  sheetRow: 'flex-row items-center gap-[12px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]',
++  sheetThumb: 'h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage',
++  sheetText: 'flex-1 gap-[2px]',
+   optionLabel: 'text-[14px] leading-[18px] font-bold uppercase tracking-widest text-report-option-label',
+   optionTitle: 'text-[22px] leading-[28px] font-bold tracking-tight text-report-ink',
+   tag: 'absolute bottom-[12px] left-[16px] overflow-hidden rounded-full bg-report-sky px-[8px] py-[2px] text-[12px] leading-[18px] font-semibold text-report-ink border border-report-line',
+diff --git a/mobile/src/hooks/useParcelLookup.ts b/mobile/src/hooks/useParcelLookup.ts
+index deae7a888992d0e1048d011a3960ddbad70b72de..305f0a7c68869027c500e8e5e0b8b0a26d7d3c6d 100644
+--- a/mobile/src/hooks/useParcelLookup.ts
++++ b/mobile/src/hooks/useParcelLookup.ts
+@@ -251,7 +251,7 @@ export function useReportScreen(parcelId: string | undefined, semi?: string, rem
+   // The wall reads the report read's refusal, or the fast read's only when it is a 403 (a stored lot at the limit); any other fast error is ignored.
+   const fastRefusal = checking.error instanceof ApiError && checking.error.status === 403 ? checking.error : null;
+   return {
+-    data: report.data, isError: errorThisTry, isFetching: report.isFetching, error: report.error ?? fastRefusal,
++    data: liveDataOf(report.data, Date.now()), isError: errorThisTry, isFetching: report.isFetching, error: report.error ?? fastRefusal,
+     checked, elapsedMs: now - mark, lineElapsedMs: reduceMotion || linesFull ? Number.MAX_SAFE_INTEGER : now - mark,
+     gaveUp, answeredThisVisit, opened, linesFull, open, retry,
+     plays, story, storyDone, stageFailed, markStageFailed, stage: plays && !linesFull && !stageFailed, startAt: mark, reduceMotion,
+@@ -361,3 +361,19 @@ export function useParcelEntitlement() {
+     retry: shouldRetryParcelLookup,
+   });
+ }
++
++/** task-485 (MF-130; plan section 3 "Expiry"): the page without the pictures whose signed link has expired at nowMs (the host then draws the empty box until
++ *  the silent refetch re-signs them). A page with no images, or none expired, is returned as is (the same object). No maths: a compare of two instants. */
++export function dropExpiredImages<P extends object>(page: P | null | undefined, nowMs: number): P | null | undefined {
++  const images = (page as { images?: Record<string, { expires_at?: string }> } | null | undefined)?.images;
++  if (!page || !images) return page;
++  const live = Object.entries(images).filter(([, i]) => i.expires_at === undefined || Date.parse(i.expires_at) > nowMs);
++  return live.length === Object.keys(images).length ? page : { ...page, images: Object.fromEntries(live) };
++}
++
++/** task-485 (MF-130): the lookup result with its page's expired pictures dropped (dropExpiredImages); the same object when none expired. Defined last so
++ *  the line cites of the descriptors into this file (useParcelEntitlement) do not move. */
++function liveDataOf(d: ConsumerParcelLookupResult | undefined, nowMs: number): ConsumerParcelLookupResult | undefined {
++  const page = dropExpiredImages(d?.page, nowMs);
++  return d === undefined || page === d.page ? d : { ...d, page };
++}
+diff --git a/mobile/src/lib/schemas.ts b/mobile/src/lib/schemas.ts
+index 68b5a1378372cf8cf38891507592e5378f94dde4..2dccdc7ecc76b14ae3981558ac122f597b8d281b 100644
+--- a/mobile/src/lib/schemas.ts
++++ b/mobile/src/lib/schemas.ts
+@@ -404,6 +404,15 @@ export type LotOutline = z.infer<typeof LotOutlineSchema>;
+ // MF-83 (FE-41, FE-42): + kinds ref and drawing, and the optional option / ref / drawing members (the summary item's option id and role; the server-built lot view). Plain, as above.
+ const ReportDrawingSchema = z.object({ state: z.string(), outline: z.array(z.array(z.number())), edges: z.array(z.object({ class: z.string(), line: z.array(z.array(z.number())) })), envelope: z.array(z.array(z.number())).optional(), footprint: z.array(z.array(z.number())).optional() });
+ const ReportPagePartSchema = z.object({ role: z.string(), brief: z.string(), kind: z.enum(['value', 'content', 'pending', 'ref', 'drawing']), text: z.string(), option: z.string().optional(), ref: z.string().optional(), drawing: ReportDrawingSchema.optional() });
++// task-485 (MF-130; plan section 3 "Response"; departure ruling 6): one option's main picture, the phone frame only (the phone always shows the phone-framed
++// picture, RR-0986 (3)). The images record parses LENIENTLY: an entry that is not a phone picture (a bad entry, or a desktop-only entry the server sends
++// for wide web screens) is dropped and the lookup is kept; the desktop member is read by the web only and is stripped here.
++const ReportImageSchema = z.object({ asset_id: z.string(), alt: z.string(), caption: z.string(), src: z.string(), expires_at: z.string().optional() });
++export type ReportImage = z.infer<typeof ReportImageSchema>;
++const ReportImagesSchema = z.record(z.string(), z.unknown()).transform((r) => Object.fromEntries(Object.entries(r).flatMap(([k, v]) => {
++  const p = ReportImageSchema.safeParse(v);
++  return p.success ? [[k, p.data] as const] : [];
++})) as Record<string, ReportImage>);
+ export const ReportPageViewSchema = z.object({
+   target: z.string(),
+   layout: z.object({ details: z.string(), details_view: z.string().optional() }), // MF-83 (FE-43)
+@@ -416,6 +425,7 @@ export const ReportPageViewSchema = z.object({
+       parts: z.array(ReportPagePartSchema),
+     }),
+   ),
++  images: ReportImagesSchema.optional(), // task-485 (MF-130)
+ });
+ 
+ // SEMI-B (Spec 78 O-4 + the doubt rule; operator "semi all y" / "semi ask a", 2026-11-13): mirrors src/app/api/parcels/lookup/types.ts
+diff --git a/mobile/tailwind.config.js b/mobile/tailwind.config.js
+index cd6c20752b5b647d95d78111e523ba3a9819a612..0115f5fcad622554727d668b7f75d11336279d55 100644
+--- a/mobile/tailwind.config.js
++++ b/mobile/tailwind.config.js
+@@ -53,6 +53,10 @@ module.exports = {
+         'report-amber-ink': '#9a4a07', // amber as text on light (MF-83)
+         'report-amber-soft': '#fdf1d8', // pressed or selected fill (MF-83)
+         'report-stage': '#efe9df', // picture stage (MF-83)
++        // task-485 (MF-130; RR-0989): twins of the three picture stage gradient stops of src/app/globals.css (the phone box draws the solid stage).
++        'report-stage-hi': '#fbf9f4', // stage gradient stop 0%
++        'report-stage-mid': '#f2ede4', // stage gradient stop 48%
++        'report-stage-lo': '#e6dfd2', // stage gradient stop 100%
+         'report-field': '#8a8172', // control edges at 3:1 (mock --field; operator fix 4)
+         'report-no-ring': '#b3261e59', // refused pill border .35
+         // task-474 (MF-100; orchestrator decision D3, 2026-11-29): twins of the landing colours of src/app/globals.css (no phone page uses them).
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-130-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-130-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..64590e0c7f64374e48bbc21e75c08398bb711648
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-130-1.json
+@@ -0,0 +1,112 @@
++{
++ "$comment": "Pre-registration, task MF-130 (task-485, McReport card 2: the main pictures and the place to load all three kinds of picture; lane mcreport485), prereg 1, round 272 (claimed in ~/Buildo-scratch/ids/round-272 by the lane at launch, 2026-12-10), committed in the MF-130 records commit before any surface path of task-485 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-130-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card adds the picture place list, the chooser frame, the customer picture read, the picture drawing on web and phone and the page-table changes of PLAN-485-v8 (A4 and B4 closed, eight number parts, the A0 frame why). Every CoA total is copied by script from prereg-MB-121-1.json (round 271, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-15, FE-18, FE-31, FE-34, FE-41, FE-42, FE-54, FE-61, FE-63. FE-46 is OWED and is not named. No FE id is taken.",
++ "schema": "coa-round-prereg-v1",
++ "round": 272,
++ "task": "MF-130",
++ "rules": [
++  "FE-15",
++  "FE-18",
++  "FE-31",
++  "FE-34",
++  "FE-41",
++  "FE-42",
++  "FE-54",
++  "FE-61",
++  "FE-63"
++ ],
++ "rulings": [
++  "RR-0979 (MD:5185, \"task 485 ensure we are using the new main images ...\"): every main picture is the picture tuner render of a saved row",
++  "RR-0985 (MD:5219, \"Mock change looks good accepted add - ensure this model is used for all the tuner card setting saved for the main images in the report\")",
++  "RR-0989 (MD:5240, \"Definetly, drop them from task 485 - it needs to match the most recent mock.\") and RR-1070 (MD:5724, \"1 yes - only teh most recent approved. ...\"): the page around the pictures is drawn as candidate 5 draws it",
++  "RR-0874 (MD:4613): the three kinds of picture, main image, 3D concepts and blueprints (maximum five), are loaded in one place",
++  "RR-0991 (MD:5253, \"we need the option and house type (roof type) in some options ...\"): a main picture is filed by option and house type (roof type)",
++  "RR-1044 (MD:5567), RR-1045 (MD:5573), RR-1049 (MD:5598, \"yes best fitted maximum\"), RR-1069 (MD:5718, \"the picture alwasy follows the best fit.  A best fit of zero is not possible.\"): the storeys that choose a picture are the best-fit storeys the option states",
++  "RR-1047 item 2 (MD:5586, \"2. Yes nearest set\") and RR-1071 item 1 (MD:5730, \"1 yes 2 no\"): a best fit of 1, or 5 or more, takes the nearest declared set; the mismatch is accepted",
++  "RR-0986 (MD:5225, \"1 3 stories 2, needs to match 3. yes\"): phones show the phone-frame picture",
++  "RR-0922 (3) (MD:4784): expo-image draws the phone pictures; RR-0923 (a) (MD:4790): server-signed short-lived links",
++  "RR-0924 (MD:4797) and RR-0983 (MD:5208): the Option 3 picture never matches Option 8",
++  "RR-1018 (MD:5411, \"yes to all\"): the badge and the glance tiles are drawn by this card"
++ ],
++ "plan_ref": "backlog task-485 Implementation Plan (PLAN-485-v8; plan review rounds 1 and 2, the plan grounder docs/reports/reviews/task-485/GROUNDER-PLAN.md and TRIAGE-PLAN.md, fold check passed); docs/reports/reviews/task-485/; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "C1 red then C2 green: src/tests/media-contract.logic.test.ts, src/tests/admin-media.infra.test.ts, src/tests/admin-media.security.test.ts, src/tests/surfaces/report-image-select.logic.test.ts, src/tests/migration-341-media-assets-picture-role.infra.test.ts (the picture place list, the blueprint kind, the frame filter)",
++  "C3 red then C4 green: src/tests/report-pictures.logic.test.ts, src/tests/report-pictures.property.test.ts, src/tests/supabase-report-media-signer.security.test.ts, src/tests/parcels-lookup-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-pictures-render.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts and the phone tests (the customer picture read, the drawing, the page table)",
++  "C4: src/tests/surfaces/mcfront-proof.infra.test.ts canaries a to d (FE-15); e and f stay with FE-25 and FE-26"
++ ],
++ "expected_other_moves": [
++  "no engine value moves on any golden lot; the page table closes A4 and B4 and adds eight content number parts with no key, so the response fixtures stay byte-identical in their response members; the page goldens move in rendered_tree and fingerprint only as report-page-capture.ts rewrites them; the five props goldens move only as acceptance 6 of the card says"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
+diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
+index dd4397b51fa5ceaead348ca0c6459b0123347c7b..a2d485e238ff9b11b01a309e7393b44fb05dc38e 100644
+--- a/scripts/steps/_schema/src-sql-ledger.json
++++ b/scripts/steps/_schema/src-sql-ledger.json
+@@ -117,25 +117,29 @@
+     },
+     "src/app/api/admin/media/[asset_id]/route.ts": {
+       "class": "static",
+-      "statements": 2,
++      "statements": 4,
+       "interpolated": 0,
+       "unparsed": [],
+-      "skipped": 0,
++      "skipped": 1,
+       "resolve_errors": 0,
+       "fingerprints": [
+-        "17248cbf8fdece32",
+-        "b83a0c015163ee5c"
++        "306db3ccc1d5ee79",
++        "b83a0c015163ee5c",
++        "b8e3f777483fa807"
+       ],
+       "reads": {
+         "media_assets": [
+           "alt",
+           "asset_id",
+           "bytes",
++          "concept_asset_id",
+           "created_at",
+           "kind",
+           "mime",
+           "path",
+           "position",
++          "role",
++          "rule",
+           "scenario_key",
+           "uploaded_by"
+         ]
+@@ -146,19 +150,22 @@
+     },
+     "src/app/api/admin/media/route.ts": {
+       "class": "static",
+-      "statements": 2,
++      "statements": 3,
+       "interpolated": 0,
+       "unparsed": [],
+       "skipped": 0,
+       "resolve_errors": 0,
+       "fingerprints": [
+-        "94084d0c9142f7f9",
+-        "b73ce6f91a8b0fda"
++        "05239beb38e38f54",
++        "4af8c934bc448fb9",
++        "fbd0d60aebfdce37"
+       ],
+       "reads": {
+         "media_assets": [
++          "asset_id",
+           "kind",
+           "position",
++          "role",
+           "rule",
+           "scenario_key"
+         ]
+@@ -168,10 +175,13 @@
+           "alt",
+           "asset_id",
+           "bytes",
++          "concept_asset_id",
+           "kind",
+           "mime",
+           "path",
+           "position",
++          "role",
++          "rule",
+           "scenario_key",
+           "uploaded_by"
+         ]
+@@ -2521,17 +2531,20 @@
+       "skipped": 0,
+       "resolve_errors": 0,
+       "fingerprints": [
+-        "77eeca9429b7f759"
++        "e74d630674424273"
+       ],
+       "reads": {
+         "media_assets": [
+           "alt",
+           "asset_id",
+           "bytes",
++          "concept_asset_id",
+           "created_at",
+           "kind",
+           "mime",
+           "position",
++          "role",
++          "rule",
+           "scenario_key"
+         ]
+       },
+@@ -3152,6 +3165,30 @@
+         ]
+       }
+     },
++    "src/lib/report-projection/pictures.ts": {
++      "class": "static",
++      "statements": 1,
++      "interpolated": 0,
++      "unparsed": [],
++      "skipped": 0,
++      "resolve_errors": 0,
++      "fingerprints": [
++        "42aa5aab94523f2a"
++      ],
++      "reads": {
++        "media_assets": [
++          "alt",
++          "asset_id",
++          "kind",
++          "path",
++          "position",
++          "role",
++          "rule",
++          "scenario_key"
++        ]
++      },
++      "writes": {}
++    },
+     "src/lib/report-projection/read-stored.ts": {
+       "class": "static",
+       "statements": 14,
+

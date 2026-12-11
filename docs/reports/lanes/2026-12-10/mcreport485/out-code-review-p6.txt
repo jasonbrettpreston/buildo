@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T00:29:27.281Z file_sha256=a2e3c0eb3524830ce9eba62f8b707884c47b4d3ec0feae68c72288a16553041b prompt_sha256=856499f4d6bd704cffa88e48b1f679c5610c2862ef586fbda7cb1afb0bcaf10d
+🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport485/docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p6.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/lib/media/contract.ts "const spec = CONTRACT.roles[role];" — for kind report_image the role is a client-supplied string cast to MediaRole, so any value outside main/concept (e.g. the literal 'blueprint') leaves spec undefined and spec.rule_keys throws a TypeError inside requestValidator, answering 500 instead of a field issue — fix: look up with a hasOwn guard and push an issue for an unknown role before reading rule_keys
+
+DEFER severity=MED — src/app/api/admin/media/route.ts "if (isCheckViolation(cause)) {" — every 23514 is reported as NOT_A_CONCEPT with the 3D-concept message and counted as outcome('error', 'not_a_concept') whatever the kind, so a check failure on an ad_creative or report_image row is mislabelled and drops its real cause from the logs — fix: gate the NOT_A_CONCEPT mapping on body.kind === 'blueprint' and log and return a distinct code otherwise
+
+DEFER severity=MED — src/app/api/admin/media/route.ts "AND scenario_key = $1 AND position = $2 AND rule IS NOT DISTINCT FROM $3::jsonb" — position = $2 is never true when position is null (SQL NULL comparison), so the friendly duplicate precheck silently misses a position-less report_image while the rule it sits beside uses IS NOT DISTINCT FROM for exactly this reason — fix: use position IS NOT DISTINCT FROM $2::int, or require a position for report_image
+
+DEFER severity=MED — src/components/report/ReportPage.tsx "<T p={num} hidden" — the number part carries a DOM-style hidden prop while the same component receives id two lines later, so if T forwards attributes the 28 px badge renders display:none and the title row loses the badge acceptance #6 requires; cannot see T's props in this chunk — fix: drop hidden or confirm T treats it as aria-hidden rather than the HTML attribute
+
+DEFER severity=LOW — src/lib/media/list.ts "if (rule.frontage_band !== undefined) parts.push(String(rule.frontage_band));" — frontage_band is not on MediaUploadBody (contract.ts adds corner, storeys, frame, lot_size_band, concept_asset_id only), so buildRule can never write it through the typed body and this branch is dead or the interface is missing the field; it also prints a raw value with no admin words unlike lot_size_band — fix: drop the branch or add the field and its words
+
+DEFER severity=LOW — src/lib/media/list.ts "((m.rule->>'storeys')::int) NULLS FIRST" — a stored rule whose storeys is not an integer text makes the cast raise 22P02 and the whole listMedia query fail with no local catch, contradicting this file's own rule that an unknown rule value shows as raw text and never throws — fix: cast defensively (e.g. nullif plus a CASE) or sort in JS
+
+DEFER severity=LOW — src/lib/parcels/lookup-flow.ts "const pageText = (key: string): string => String((reportCtx.content as { page: Record<string, unknown> }).page[key] ?? '');" — unchecked cast: if the presentation content has no page member, .page[key] throws inside the lookup flow, outside readOptionPictures' never-throw guarantee, and the report page fails with it — fix: read through optional access with a '' fallback
+
+DEFER severity=NIT — src/lib/report-projection/pictures.ts "const limits = await readMediaLimits(db as never);" — as never defeats the type check of the dependency, so a method mismatch would become a caught runtime error that silently empties every option's picture and only shows up as a log line — fix: type the local Queryable against the interface readMediaLimits expects instead of casting to never
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- contract.ts role lookup can throw a TypeError (500) inside the request validator for a report_image naming an unknown role
+- route.ts maps every 23514 to NOT_A_CONCEPT regardless of kind, mislabelling the error and the outcome metric
+- route.ts duplicate precheck uses position = $2, which never matches a null position, so position-less duplicates bypass the friendly 409
+
+---
+⏱  315440ms (315.4s)
+📊 Tokens — total: 75949, input: 34129, output: 41820, reasoning: 40887

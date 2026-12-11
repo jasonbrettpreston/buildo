@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T00:29:27.381Z file_sha256=1aa20eb70ff1ea2d368ee62269dd97f4636e1e94c6048395abd3b112e250238d prompt_sha256=983f8a8175373bf569892ba070764c2a8137a355137eaf17f241d01a9c69cf15
+🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport485/docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p8.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/surfaces/report-image-select.logic.test.ts:260 "expect(pickF([set({ storeys: 3, frame: 'phone' }, img('p'))], 'phone')).toBe('p');" — the test named for lazy edges passes valid FACTS (frontage 10, default edges), so it is green whether or not the selector reads frontage and its edges, and locks nothing — pass {...FACTS, frontage_m: '12'} and {narrow_max: '9', wide_min: 15} with a set naming no frontage_band and expect the picture, no throw.
+
+DEFER severity=MED — src/tests/report-pictures.logic.test.ts:46 "return { rows: rows.filter((r) => keys.includes(r.scenario_key)) } as never;" — the fake db's query is typed never (also lines 42 and 44), so the compiler never checks that the fake returns what the real query returns and a changed result shape still type-checks — type fakeDb against the real db query signature (Pick of the DB type on 'query') and return the real row shape.
+
+DEFER severity=LOW — src/tests/report-pictures.logic.test.ts:21 "as unknown as { picture_facts: Record<string, PictureFacts> }).picture_facts" — the double cast discards projectStoredPage's declared answer, so if picture_facts stops being projected every fact test dies on a TypeError at .o1 rather than at a typed access — use the function's real return type and assert picture_facts is defined before reading it.
+
+DEFER severity=LOW — src/tests/report-pictures.logic.test.ts:75 "rows.find((r) => r.field_id === 'storeys_fit_pitched')!.status = 'not_evaluated';" — the non-null assertion turns a renamed field id into a TypeError inside the test instead of a failed assertion — store the find result and assert it is defined before mutating it.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx:671 "return { ...v, sections, images } as PageView;" — the cast hides whether the planted number part ({ role: 'number', brief: 'B0.N', kind: 'content' }) is a legal page part, so a schema mismatch on the number part cannot surface in these UI tests — type the part against the view's part type instead of casting the whole view.
+
+DEFER severity=LOW — src/tests/report-pictures.property.test.ts:31 "else expect(Object.keys(rule as object)).toEqual(main.filter((k) => keys.includes(k)));" — the as object cast makes a null rule throw inside Object.keys instead of failing the property's own null check, hiding the real counter-example — assert rule is not null first, then read its keys.
+
+DEFER severity=LOW — src/tests/supabase-report-media-signer.security.test.ts:50 "it('fails closed with no project URL or no secret key: nothing is signed', async () => {" — only the empty-URL arm runs (line 51 '' with SUPABASE_SECRET_KEY 'k' at line 52), so the missing-secret-key half of the claim is never exercised — add the second arm with the URL set and SUPABASE_SECRET_KEY empty.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  223920ms (223.9s)
+📊 Tokens — total: 70470, input: 35571, output: 34899, reasoning: 34173

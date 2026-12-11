@@ -1,0 +1,817 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:18b40d8297911bd7de5eb1443b2a6fe3d25f1bb633e86457e2eb800b5a3ae999 part 1 of 1 chunk 7 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 7 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/lib/report-projection/project.ts","src/lib/report-projection/read-stored.ts","src/lib/supabase/report-media-signer.ts","src/lib/surfaces/report-images/select.ts","src/lib/surfaces/report/core.ts","src/lib/surfaces/web/theme.generated.json","src/tests/admin-media.infra.test.ts","src/tests/admin-media.security.test.ts","src/tests/admin-report-preview-live.logic.test.ts","src/tests/db/media-assets.db.test.ts","src/tests/fix-tune.logic.test.ts","src/tests/media-contract.logic.test.ts","src/tests/migration-341-media-assets-picture-role.infra.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/lib/report-projection/project.ts b/src/lib/report-projection/project.ts
+index 081656e5d05355c10a876fbc707ead88a1223a3a..505d2104f2c55651d24e7f2d8bc7f09f4245cc47 100644
+--- a/src/lib/report-projection/project.ts
++++ b/src/lib/report-projection/project.ts
+@@ -35,6 +35,7 @@ import seed from '../../../scripts/seeds/logic_variables.json';
+ import { pinnedSetting, pinnedWindow } from './pinned-settings';
+ import type { SeedShas } from './seed-shas';
+ import { canonicalSha } from './settings-sha';
++import { pictureFactsOf, type PictureFacts } from './pictures';
+ 
+ /** One stored parcel_maxbld_scenarios row (migration 287 draft columns; NUMERIC arrives from pg as a string). */
+ export interface StoredRow {
+@@ -445,7 +446,7 @@ function freshnessOf(stamp: LotStamp | null, rows: StoredRow[] | null, current:
+ }
+ 
+ /** One lot: stored rows -> the v21 page response and the admin lineage. Pure: no I/O, no clock. */
+-export function projectStoredPage(input: ProjectInput): { response: PageResponse; lineage: Lineage } {
++export function projectStoredPage(input: ProjectInput): { response: PageResponse; lineage: Lineage; picture_facts: Record<string, PictureFacts> } {
+   const { lot, stamp, rows, current, record } = input;
+   const stored = rows ?? [];
+   const gated = Boolean(stamp?.lot_gate);
+@@ -612,5 +613,14 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+   };
+   const response: PageResponse = { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated, flags };
+   if (Object.keys(nbr.projects).length) response.projects = nbr.projects;
+-  return { response, lineage };
++  // task-485 (MF-130; RR-1044, RR-1045, RR-1049, RR-0632): the facts each option's main picture is chosen by. The storeys are the raw stored value of the
++  // field the option's own <option>.side.storeys part binds, through the page's own gates (the option shown, the row computed), so the picture and the
++  // count the page states read the same stored value. Beside the response, never in it (no response key moves).
++  const storeysOf = (key: string): unknown => {
++    const b = BINDINGS.find((x) => x.key === key && x.source.kind === 'catalogue');
++    if (!b || b.source.kind !== 'catalogue' || b.building_type === null || !shownPermitted.has(b.section)) return null;
++    const r = rowOf(b.building_type, b.source.field_id);
++    return r && r.status === COMPUTED ? r.value : null;
++  };
++  return { response, lineage, picture_facts: pictureFactsOf(lot, storeysOf, ALL_OPTION_IDS) };
+ }
+diff --git a/src/lib/report-projection/read-stored.ts b/src/lib/report-projection/read-stored.ts
+index 70bd4f06244a2b6a4e3ce950bf7dc54ef1b1d9a2..8197f4f627d3b75264fc5d6373ae419236f0202b 100644
+--- a/src/lib/report-projection/read-stored.ts
++++ b/src/lib/report-projection/read-stored.ts
+@@ -25,6 +25,7 @@ import logicSeed from '../../../scripts/seeds/logic_variables.json';
+ import { NEIGHBOUR_REACH_KEYS, NEIGHBOUR_SETTING_KEYS, neighbourSettings, selectNeighbours, type NeighbourCondition, type NeighbourFamily, type NeighbourResult, type NeighbourRow, type NeighbourSettingRow } from './neighbours';
+ import { VERSION_RULE } from './format';
+ import { CURRENT_SEED_SHAS, type SeedShas } from './seed-shas';
++import type { PictureFacts } from './pictures';
+ import { pageBindings, projectStoredPage, RECORD_SHAPE_SHA, type CoaNeighboursRead, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
+ import { CURRENT_BUILDING_TYPES_SHA } from './settings-sha';
+ 
+@@ -261,6 +262,8 @@ export function recordStoredRows(rows: RecordRow[]): StoredRow[] {
+ export interface StoredPage {
+   response: PageResponse;
+   lineage: Lineage;
++  /** task-485 (MF-130): the facts each option's main picture is chosen by (projectStoredPage), never sent. */
++  picture_facts?: Record<string, PictureFacts>;
+ }
+ 
+ /**
+diff --git a/src/lib/supabase/report-media-signer.ts b/src/lib/supabase/report-media-signer.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..35b0782de8cf39859c8c72e3e024c4e83dbb93c1
+--- /dev/null
++++ b/src/lib/supabase/report-media-signer.ts
+@@ -0,0 +1,31 @@
++// SPEC LINK: docs/specs/00-architecture/113_supabase_infrastructure.md §3 (key contract: the secret key is read only in a src/lib/supabase/ server
++//            factory, never through a NEXT_PUBLIC_ variable); docs/specs/00-architecture/114_rls_policy_catalog.md §6 (dated note 2026-12-10: the private
++//            surface-media bucket's customer links); docs/specs/02-web-admin/126_maxbld_surface_standard.md §6.5 (dated note 2026-12-10).
++//
++// task-485 (MF-130; RR-0923 (a), operator "yes" to server-signed links): the customer report's picture signer. The customer has no admin session, so
++// the server signs the report picture paths with the secret key, through the MediaStorage seam's signMany (storage.ts), and sends only the short-lived
++// links. It signs only the exact path shape pathFor writes for a report picture (report_image/<uuid>.png|.jpg|.webp); any other path is skipped (null)
++// and logged by count. It reads no table (.storage.from only), does not use the admin factory (admin.ts is for the Admin API only), and fails closed when
++// the project URL or the secret key is unset. Its one importer is src/lib/report-projection/pictures.ts. A later cloud store, or a store that holds only
++// a reference, replaces this signer and the seam, not the rows or the chooser (RR-1065; RR-1071 item 2: not now).
++import { createClient } from '@supabase/supabase-js';
++import { logWarn } from '@/lib/logger';
++import { createMediaStorage } from '@/lib/media/storage';
++
++const TAG = '[report-media-signer]';
++const REPORT_PATH = /^report_image\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(png|jpg|webp)$/;
++
++/** One signed link per path in order, null for a path of any other shape or one the store could not sign. Throws when the store is not configured or
++ *  the signing fails (the caller, pictures.ts, logs it and shows no pictures). */
++export async function signReportPaths(paths: string[], ttlSeconds: number, timeoutMs: number): Promise<Array<string | null>> {
++  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
++  const key = process.env.SUPABASE_SECRET_KEY;
++  if (!url || !key) throw new Error('report-media-signer: the storage project is not configured');
++  const ok = paths.filter((p) => REPORT_PATH.test(p));
++  if (ok.length < paths.length) logWarn(TAG, 'paths of another shape skipped', { stage: 'report_pictures_sign_shape', skipped: paths.length - ok.length, signed: ok.length });
++  if (ok.length === 0) return paths.map(() => null);
++  const client = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
++  const links = await createMediaStorage(client, timeoutMs).signMany(ok, ttlSeconds);
++  const byPath = new Map(ok.map((p, i) => [p, links[i] ?? null]));
++  return paths.map((p) => byPath.get(p) ?? null);
++}
+diff --git a/src/lib/surfaces/report-images/select.ts b/src/lib/surfaces/report-images/select.ts
+index 5db115b58b98b200616e644b7eff22450f0989db..729e0cf0ab5247902e5cb6f150dae09cf7e54e6f 100644
+--- a/src/lib/surfaces/report-images/select.ts
++++ b/src/lib/surfaces/report-images/select.ts
+@@ -11,6 +11,11 @@
+ // Each function keeps only its own role's sets, then validates and deduplicates within that role. selectImage reads the main list
+ // (corner > storeys > frontage band); selectConcepts reads the concept list (corner > storeys > lot-size band) and returns every picture of the
+ // chosen set in position order (the pictures of one set may differ in style: styling is not a selector, RR-0877).
++// task-485 (MF-130; RR-0986 (3), RR-0915 "just phone and desktop"): selectImage takes an optional frame (report-images.json frames). It first
++// drops main sets that name another frame (a set naming no frame serves every frame; with no frame asked, only frame-less sets stay), then
++// removes frame from the remaining rules before the role, selector, identical-rule and duplicate-position checks, so one place may hold a
++// phone set and a desktop set with the same corner and storeys. An unknown frame throws. The frontage and its edges are read only when a main
++// set names frontage_band (lazy edges, as the lot edges of selectConcepts).
+ 
+ /* eslint-disable @typescript-eslint/no-explicit-any -- the data file is committed JSON of a declared shape; the lock reads it */
+ type Json = Record<string, any>;
+@@ -112,17 +117,33 @@ const checkFacts = (facts: ImageFacts): void => {
+ };
+ 
+ /** MF-38: the one main image of an option (O-1 b): the lowest position of the chosen main set, or null (the MF-38 empty state). */
+-export const selectImage = (sets: ImageSet[], facts: ImageFacts, edges: FrontageEdges, cfg: Json): ImageRef | null => {
++export const selectImage = (sets: ImageSet[], facts: ImageFacts, edges: FrontageEdges | undefined, cfg: Json, frame?: string): ImageRef | null => {
+   const order: string[] = (cfg.selectors as Json[]).map((s) => String(s.id));
+   const deferred: string[] = cfg.deferred ?? [];
+   const bandIds: string[] = cfg.bands.frontage.ids;
+-  // narrow_max == wide_min is allowed (plan: narrow_max <= wide_min); the standard band is then empty, by design.
+-  if (!isNum(edges?.narrow_max) || !isNum(edges?.wide_min) || edges.wide_min < edges.narrow_max) throw new ImageSelectError('frontage edges: two numbers with narrow_max <= wide_min are required');
+-  if (facts.frontage_m !== null && !isNum(facts.frontage_m)) throw new ImageSelectError(`frontage_m: ${String(facts.frontage_m)} is not a finite number or null`);
++  const frames: string[] = cfg.frames?.ids ?? [];
++  if (frame !== undefined && !frames.includes(frame)) throw new ImageSelectError(`frame ${String(frame)}: not a declared frame (${frames.join(', ')})`);
+   checkFacts(facts);
+ 
+-  const main = ofRole(sets, 'main');
+-  const value: Record<string, unknown> = { storeys: facts.storeys, corner: facts.corner, frontage_band: bandOf(facts.frontage_m, edges, bandIds) };
++  // The frame filter: drop the main sets naming another frame, then strip frame from the rest (a copy; the caller's sets are not changed).
++  const main = ofRole(sets, 'main').flatMap((s): ImageSet[] => {
++    if (s.rule === null || !('frame' in s.rule)) return [s];
++    const named = s.rule.frame;
++    if (typeof named !== 'string' || !frames.includes(named)) throw new ImageSelectError(`rule frame ${String(named)}: not a declared frame`);
++    if (named !== frame) return [];
++    const { frame: _drop, ...rest } = s.rule; // eslint-disable-line @typescript-eslint/no-unused-vars -- frame is a filter, not a selector
++    return [{ ...s, rule: Object.keys(rest).length === 0 ? null : rest }];
++  });
++  // Lazy edges: the frontage and the edges are read only when a main set names frontage_band.
++  const needsFrontage = main.some((s) => s.rule !== null && 'frontage_band' in s.rule);
++  let band: string | null = null;
++  if (needsFrontage) {
++    // narrow_max == wide_min is allowed (plan: narrow_max <= wide_min); the standard band is then empty, by design.
++    if (!isNum(edges?.narrow_max) || !isNum(edges?.wide_min) || edges.wide_min < edges.narrow_max) throw new ImageSelectError('frontage edges: two numbers with narrow_max <= wide_min are required');
++    if (facts.frontage_m !== null && !isNum(facts.frontage_m)) throw new ImageSelectError(`frontage_m: ${String(facts.frontage_m)} is not a finite number or null`);
++    band = bandOf(facts.frontage_m, edges, bandIds);
++  }
++  const value: Record<string, unknown> = { storeys: facts.storeys, corner: facts.corner, frontage_band: band };
+   const chosen = chooseSet(main, value, order, deferred, (k, v) => {
+     commonCheck(k, v);
+     if (k === 'frontage_band' && !bandIds.includes(String(v))) throw new ImageSelectError(`frontage_band ${String(v)}: not a declared band`);
+diff --git a/src/lib/surfaces/report/core.ts b/src/lib/surfaces/report/core.ts
+index 65fd84aeb57b8c0cee7d90386f3407fcaf448d0f..4ebb9b67ea057179abbfe43b399eb7e751061a60 100644
+--- a/src/lib/surfaces/report/core.ts
++++ b/src/lib/surfaces/report/core.ts
+@@ -30,7 +30,11 @@ export interface CheckedTree { summary: string; groups: Array<{ key: string; lin
+ // MF-62: `paced` (lines fade in at their delay, the skip appears after its delay) on layout rows with details: collapsed; `href` the skip target, or null.
+ export interface ViewChecked extends CheckedTree { paced: boolean; href: string | null }
+ export interface ReportTree { lifecycle?: string; nodes: Array<ReportNode | ReportImageNode>; slots?: ReportSlot[]; checked?: CheckedTree }
+-export interface ViewImage { field: string; label: string; asset_id: string; alt: string; caption: string; src: string }
++// task-485 (MF-130; RR-0923 (a), RR-0986 (3)): + expires_at, when the signed link stops working, and desktop, the desktop-framed picture of the same option
++// (the phone-framed one is the image itself). Both optional: the preview card and the print row send neither.
++// Departure ruling 6 (2026-12-10, AC #4): asset_id, alt and src (the phone frame) are optional too, so a desktop-only option is an entry with the desktop
++// member alone; at least one frame is present (the lookup schema refuses an entry with neither). The preview card and the print row always send src.
++export interface ViewImage { field: string; label: string; asset_id?: string; alt?: string; caption: string; src?: string; expires_at?: string; desktop?: { asset_id: string; alt: string; src: string; expires_at: string } }
+ export interface ViewSlot { field: string; slot: string; scenario?: string; label: string; text: string; disclosure: string; placement: 'beside_card' | 'after_card' }
+ export interface ViewNode { field: string; label: string; text: string; status: string; badge: string | null; confidence: string; provenance: string; disclosures: string[]; showMeta: boolean; unavailable: boolean }
+ // image_state: shown (the picked option's image with a URL), none (no image for this pick), no_url (an image exists but no URL was issued).
+@@ -414,8 +418,9 @@ export const viewOf = (tree: Json, pick: Json, ctx: ReportCtx): Json => {
+ export interface PagePart { role: string; brief: string; kind: 'value' | 'content' | 'pending' | 'ref' | 'drawing'; field?: string; key?: string; rule?: string; content?: string; pending?: string; option?: string; ref?: string; drawing?: LotDrawing; text: string }
+ export interface PageSection { kind: string; id: string; brief?: string; scenario?: string; ad?: ReportSlot; parts: PagePart[] }
+ export interface PageTree { page: string; sections: PageSection[] }
+-// MF-38 follow-up (operator 2026-11-11, "y to all as built"): `images` maps a scenario key to that option's one image (the MF-38 view image, its URL
+-// injected, never in the tree). The server read that signs image URLs is owed (MF-44 / MF-22), so pageViewOf sets none yet: the ruled empty state.
++// MF-38 follow-up (operator 2026-11-11, "y to all as built"): `images` maps an option to that option's one image (the MF-38 view image, its URL
++// injected, never in the tree). pageViewOf sets none. task-485 (MF-130): the key is the option section id (o1 to o8); the customer lookup injects them
++// after the view (src/lib/parcels/lookup-flow.ts, readOptionPictures), each with its short-lived link, expires_at and the desktop framing.
+ export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage> }
+ 
+ const AD_KIND_SECTION = 'ad';
+diff --git a/src/lib/surfaces/web/theme.generated.json b/src/lib/surfaces/web/theme.generated.json
+index f903229d69fd7696fd87ac8a48c621911489bfe8..eeff9fe1586bc29f9c2e9e7faa03c820cc0f02f2 100644
+--- a/src/lib/surfaces/web/theme.generated.json
++++ b/src/lib/surfaces/web/theme.generated.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-web-theme.mjs — do not edit (input_sha 9a7a55268e106146)",
++  "$comment": "GENERATED by scripts/surfaces/emit-web-theme.mjs — do not edit (input_sha 4776920a75eebe9c)",
+   "primaryColor": "amber",
+   "primaryShade": 5,
+   "colors": {
+diff --git a/src/tests/admin-media.infra.test.ts b/src/tests/admin-media.infra.test.ts
+index ca5cde17c5ed733a6fe27dc7249eabbeb1c338ef..b3824640b533501c7275ba350a7391cb5d9e2bce 100644
+--- a/src/tests/admin-media.infra.test.ts
++++ b/src/tests/admin-media.infra.test.ts
+@@ -10,6 +10,9 @@
+ // 23505 → 409 without logError; 413 precheck; strict decode; no audit or telemetry on refusals.
+ // Delete: audit committed before the object removal; removal failure → 200 object_removed:false.
+ // List: a failed batch sign → every row unsigned and ONE logError stage media_sign. No database.
++// task-485 (MF-130; RR-0874 three kinds of picture, RR-0991 picture place): roles and rules built on the server (buildRule), the
++// blueprint load and its refusals, the duplicate check by rule and role, the concept delete that removes its blueprints first, and the
++// list in words, sorted by the picture place list.
+ 
+ import { describe, it, expect, vi, beforeEach } from 'vitest';
+ import type { NextRequest } from 'next/server';
+@@ -72,7 +75,7 @@ const UID = '11111111-2222-4333-8444-555555555555';
+ const ASSET = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
+ const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+ const PNG_URL = `data:image/png;name=hero.png;base64,${PNG.toString('base64')}`;
+-const SCENARIO = 'detached_house/pitched';
++const SCENARIO = 'o1/detached_house/pitched';
+ const LIMITS = { media_upload_max_bytes: '2000000', media_signed_url_ttl_seconds: '600', media_list_page_max: '200', media_list_cache_seconds: '60', media_storage_timeout_ms: '15000' };
+ const ROW = {
+   asset_id: ASSET, kind: 'ad_creative', path: `ad_creative/${ASSET}.png`, mime: 'image/png', bytes: 12, alt: 'Hero',
+@@ -343,3 +346,238 @@ describe('GET /api/admin/media', () => {
+     expect((await (await GET(req('GET', undefined))).json()).meta).toMatchObject({ cap: 1, partial: true });
+   });
+ });
++
++// ---------------------------------------------------------------------------------------------------------------------------------------
++// task-485 (MF-130)
++// ---------------------------------------------------------------------------------------------------------------------------------------
++const CONCEPT = '6f2504e0-4f89-41d3-9a0c-0305e82c3301';
++const BP1 = '7f2504e0-4f89-41d3-9a0c-0305e82c3301';
++const BP2 = '8f2504e0-4f89-41d3-9a0c-0305e82c3301';
++const insertCall = () => h.clientQuery.mock.calls.find(([sql]) => String(sql).trim().startsWith('INSERT'));
++const mainBody = { kind: 'report_image', alt: 'Option 1', file: PNG_URL, scenario_key: SCENARIO, position: 0 };
++const bpBody = { kind: 'blueprint', alt: 'Ground floor plan', file: PNG_URL, concept_asset_id: CONCEPT, position: 1 };
++const conceptRole = (role: string | null) => {
++  h.poolQuery.mockImplementation(async (sql: string) => {
++    if (sql.includes('logic_variables')) return { rows: Object.entries(limits).map(([variable_key, variable_value]) => ({ variable_key, variable_value })) };
++    if (sql.includes('SELECT role FROM media_assets')) return { rows: role === null ? [] : [{ role }] };
++    return { rows: dupRows };
++  });
++};
++
++describe('task-485 POST: roles, rules and blueprints', () => {
++  it('the INSERT names role, rule and concept_asset_id; a today-shaped post inserts main with rule NULL', async () => {
++    const res = await upload(mainBody);
++    expect(res.status).toBe(200);
++    const [sql, args] = insertCall()!;
++    expect(String(sql)).toContain('INSERT INTO media_assets (asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, role, rule, concept_asset_id)');
++    expect((args as unknown[]).slice(9)).toEqual(['main', null, null]);
++  });
++
++  it('each role inserts with the rule buildRule makes, in rule_keys order (never client JSON)', async () => {
++    await upload({ ...mainBody, frame: 'desktop', storeys: 3, corner: true });
++    expect((insertCall()![1] as unknown[]).slice(9, 11)).toEqual(['main', JSON.stringify({ corner: true, storeys: 3, frame: 'desktop' })]);
++    h.clientQuery.mockClear();
++    await upload({ ...mainBody, role: 'concept', storeys: 2, corner: false, lot_size_band: '1000_2000' });
++    expect((insertCall()![1] as unknown[]).slice(9, 11)).toEqual(['concept', JSON.stringify({ corner: false, storeys: 2, lot_size_band: '1000_2000' })]);
++  });
++
++  it('a concept with corner and storeys and no band inserts with a rule holding no band key', async () => {
++    await upload({ ...mainBody, role: 'concept', storeys: 4, corner: true });
++    expect((insertCall()![1] as unknown[])[10]).toBe(JSON.stringify({ corner: true, storeys: 4 }));
++  });
++
++  it('a partial set gives 400 naming the missing keys; a main picture naming a set without storeys gives 400', async () => {
++    const res = await upload({ ...mainBody, corner: true, frame: 'phone' });
++    expect(res.status).toBe(400);
++    expect(JSON.stringify(await res.json())).toContain('storeys');
++    expect(h.log).not.toContain('BEGIN');
++  });
++
++  it('rule fields on ad_creative or blueprint, or a scenario_key on a blueprint, give 400 naming the field', async () => {
++    for (const [body, field] of [
++      [{ ...adBody, storeys: 3 }, 'storeys'],
++      [{ ...bpBody, frame: 'phone' }, 'frame'],
++      [{ ...bpBody, scenario_key: SCENARIO }, 'scenario_key'],
++    ] as const) {
++      const res = await upload(body);
++      expect(res.status, field).toBe(400);
++      expect(JSON.stringify(await res.json()), field).toContain(field);
++    }
++  });
++
++  it('the duplicate check reads rule IS NOT DISTINCT FROM and role, for report_image only', async () => {
++    await upload({ ...mainBody, frame: 'phone', storeys: 2, corner: false });
++    const dup = h.poolQuery.mock.calls.find(([sql]) => String(sql).includes('IS NOT DISTINCT FROM'));
++    expect(String(dup![0])).toContain('role = $4');
++    expect(dup![1]).toEqual([SCENARIO, 0, JSON.stringify({ corner: false, storeys: 2, frame: 'phone' }), 'main']);
++    h.poolQuery.mockClear();
++    conceptRole('concept');
++    await upload(bpBody);
++    expect(h.poolQuery.mock.calls.some(([sql]) => String(sql).includes('IS NOT DISTINCT FROM'))).toBe(false);
++  });
++
++  it('the duplicate found: 409 POSITION_TAKEN; another frame at the same place is not a duplicate', async () => {
++    dupRows = [{ '?column?': 1 }];
++    expect((await upload({ ...mainBody, frame: 'phone', storeys: 2, corner: false })).status).toBe(409);
++    dupRows = [];
++    expect((await upload({ ...mainBody, frame: 'desktop', storeys: 2, corner: false })).status).toBe(200);
++  });
++
++  it('a blueprint on a concept inserts kind and role blueprint, its link and place, no scenario_key and no rule', async () => {
++    conceptRole('concept');
++    const res = await upload(bpBody);
++    expect(res.status).toBe(200);
++    const args = insertCall()![1] as unknown[];
++    expect(args[1]).toBe('blueprint');
++    expect([args[6], args[7], args[9], args[10], args[11]]).toEqual([null, 1, 'blueprint', null, CONCEPT]);
++  });
++
++  it('place 6 gives 400 "Place must be 1 to 5"', async () => {
++    conceptRole('concept');
++    const res = await upload({ ...bpBody, position: 6 });
++    expect(res.status).toBe(400);
++    expect((await res.json()).error.message).toBe('Place must be 1 to 5');
++  });
++
++  it('NOT_A_CONCEPT: 409 with its sentence, for a main picture, a missing row and a 23514 race', async () => {
++    for (const role of ['main', null]) {
++      conceptRole(role);
++      const res = await upload(bpBody);
++      expect(res.status).toBe(409);
++      expect((await res.json()).error).toEqual({ code: 'NOT_A_CONCEPT', message: 'That picture is not a 3D concept, so a blueprint cannot be linked to it' });
++    }
++    conceptRole('concept');
++    h.clientQuery.mockImplementationOnce(async () => { throw Object.assign(new Error('341: a blueprint links only to a concept picture'), { code: '23514' }); });
++    const res = await upload(bpBody);
++    expect(res.status).toBe(409);
++    expect((await res.json()).error.code).toBe('NOT_A_CONCEPT');
++  });
++
++  it('a taken blueprint place gives 409 POSITION_TAKEN "That place is already taken for this concept"', async () => {
++    conceptRole('concept');
++    h.clientQuery.mockImplementationOnce(async () => { throw Object.assign(new Error('duplicate key'), { code: '23505' }); });
++    const res = await upload(bpBody);
++    expect(res.status).toBe(409);
++    expect((await res.json()).error).toEqual({ code: 'POSITION_TAKEN', message: 'That place is already taken for this concept' });
++  });
++
++  it('a forced non-23xxx INSERT failure gives 500 with a human message and no raw err.message', async () => {
++    h.clientQuery.mockImplementationOnce(async () => { throw new Error('connection reset by peer: secret detail'); });
++    const res = await upload(mainBody);
++    expect(res.status).toBe(500);
++    const text = JSON.stringify(await res.json());
++    expect(text).not.toContain('secret detail');
++    expect(text).toContain('An unexpected error occurred');
++  });
++
++  it('the audit row carries role, rule and concept_asset_id', async () => {
++    await upload({ ...mainBody, frame: 'phone', storeys: 3, corner: true });
++    const [params] = vi.mocked(writeAdminAudit).mock.calls[0]!;
++    expect(params.newValue).toMatchObject({ role: 'main', rule: { corner: true, storeys: 3, frame: 'phone' }, concept_asset_id: null });
++  });
++});
++
++describe('task-485 DELETE: a concept takes its blueprints with it', () => {
++  const conceptRow = { ...ROW, asset_id: CONCEPT, kind: 'report_image', role: 'concept', path: `report_image/${CONCEPT}.png`, alt: 'Concept', scenario_key: SCENARIO, position: 0, rule: null, concept_asset_id: null };
++  const bpRow = (id: string, position: number) => ({ ...ROW, asset_id: id, kind: 'blueprint', role: 'blueprint', path: `blueprint/${id}.png`, alt: `Plan ${position}`, scenario_key: null, position, rule: null, concept_asset_id: CONCEPT });
++  const delConcept = () => DELETE(req('DELETE', { confirm: 'Concept' }), { params: Promise.resolve({ asset_id: CONCEPT }) });
++  beforeEach(() => {
++    h.clientQuery.mockImplementation(async (sql: string) => {
++      const verb = sql.trim().split(/\s+/)[0]!;
++      if (sql.includes('FOR UPDATE') && sql.includes('concept_asset_id = $1')) { h.log.push('SELECT_BLUEPRINTS_FOR_UPDATE'); return { rows: [bpRow(BP1, 1), bpRow(BP2, 2)] }; }
++      if (sql.includes('FOR UPDATE')) { h.log.push('SELECT_FOR_UPDATE'); return { rows: [conceptRow] }; }
++      h.log.push(verb);
++      return { rows: [], rowCount: 1 };
++    });
++  });
++
++  it('the blueprints are locked and deleted first, one media_delete audit row each, then the concept; all in one transaction', async () => {
++    const res = await delConcept();
++    expect(res.status).toBe(200);
++    expect(h.log).toEqual([
++      'breadcrumb', 'track:admin_action_performed', 'BEGIN', 'SELECT_FOR_UPDATE', 'SELECT_BLUEPRINTS_FOR_UPDATE',
++      'DELETE', 'audit:media_delete', 'DELETE', 'audit:media_delete', 'DELETE', 'audit:media_delete', 'COMMIT',
++      'remove', 'remove', 'remove', 'track:admin_action_performed', 'logInfo',
++    ]);
++    const targets = vi.mocked(writeAdminAudit).mock.calls.map(([p]) => p.targetUid);
++    expect(targets).toEqual([BP1, BP2, CONCEPT]);
++  });
++
++  it('a failed removal: 200, object_removed false, one logError media_delete_remove per failure', async () => {
++    h.remove.mockImplementation(async (p: string) => { if (p.includes(BP2)) throw new MediaStorageError('remove', 500); h.log.push('remove'); });
++    const res = await delConcept();
++    expect(res.status).toBe(200);
++    expect((await res.json()).meta).toEqual({ object_removed: false });
++    expect(stages()).toEqual(['media_delete_remove']);
++  });
++
++  it('a forced cascade-delete failure gives 500 with a human message, no raw err.message, nothing removed', async () => {
++    let n = 0;
++    h.clientQuery.mockImplementation(async (sql: string) => {
++      if (sql.includes('FOR UPDATE') && sql.includes('concept_asset_id = $1')) return { rows: [bpRow(BP1, 1)] };
++      if (sql.includes('FOR UPDATE')) return { rows: [conceptRow] };
++      if (sql.trim().startsWith('DELETE') && ++n === 1) throw new Error('deadlock detected: secret detail');
++      return { rows: [], rowCount: 1 };
++    });
++    const res = await delConcept();
++    expect(res.status).toBe(500);
++    const text = JSON.stringify(await res.json());
++    expect(text).not.toContain('secret detail');
++    expect(text).toContain('An unexpected error occurred');
++    expect(h.remove).not.toHaveBeenCalled();
++  });
++});
++
++describe('task-485 GET: the list in words, sorted by the picture place list (RR-0991)', () => {
++  it('the SQL orders by the picture place list before the LIMIT, then corner, storeys and frame', async () => {
++    await GET(req('GET', undefined));
++    const call = h.poolQuery.mock.calls.find(([sql]) => String(sql).includes('ORDER BY'))!;
++    const sql = String(call[0]);
++    expect(sql).toMatch(/ORDER BY array_position\(\$2::text\[\], m\.scenario_key\)/);
++    expect(sql.indexOf('ORDER BY')).toBeLessThan(sql.indexOf('LIMIT'));
++    expect(sql.replace(/\s+/g, ' ')).toMatch(/rule->>'corner'.*rule->>'storeys'.*rule->>'frame'/);
++    const order = call[1]![1] as string[];
++    expect(order[0]).toBe('o1/detached_house/pitched');
++    expect(order.indexOf('o3/detached_houseplex/pitched')).toBeLessThan(order.indexOf('o8/detached_houseplex/pitched'));
++  });
++
++  it('each row shows its place, kind and set in words and its asset id; a rule-less row reads Default; an unknown key shows raw', async () => {
++    listRows = [
++      { ...ROW, kind: 'report_image', role: 'main', scenario_key: 'o3/detached_houseplex/flat_or_shallow_roof', position: 0, rule: { corner: true, storeys: 3, frame: 'phone' }, concept_asset_id: null, path: `report_image/${ASSET}.png` },
++      { ...ROW, asset_id: CONCEPT, kind: 'report_image', role: 'concept', scenario_key: 'o1/detached_house/pitched', position: 0, rule: null, concept_asset_id: null },
++      { ...ROW, asset_id: BP1, kind: 'blueprint', role: 'blueprint', scenario_key: null, position: 2, rule: null, concept_asset_id: CONCEPT, concept_alt: 'Concept' },
++      { ...ROW, asset_id: BP2, kind: 'report_image', role: 'main', scenario_key: 'old/key', position: 0, rule: { corner: false, storeys: 2 }, concept_asset_id: null },
++    ];
++    const body = await (await GET(req('GET', undefined))).json();
++    expect(body.data.map((r: Record<string, unknown>) => [r.place_display, r.role_display, r.set_display, r.asset_id])).toEqual([
++      ['Option 3 · Houseplex · Flat roof', 'Main picture', 'Corner lot · 3 storeys · Phone', ASSET],
++      ['Option 1 · Detached house · Pitched roof', '3D concept', 'Default', CONCEPT],
++      ['Blueprint of Concept', 'Blueprint', 'Place 2', BP1],
++      ['old/key', 'Main picture', 'Interior lot · 2 storeys', BP2],
++    ]);
++  });
++
++  it('each row says what a delete removes: a concept takes its blueprints', async () => {
++    listRows = [
++      { ...ROW, asset_id: CONCEPT, kind: 'report_image', role: 'concept', scenario_key: SCENARIO, position: 0, rule: null, concept_asset_id: null },
++      { ...ROW, kind: 'report_image', role: 'main', scenario_key: SCENARIO, position: 0, rule: null, concept_asset_id: null },
++    ];
++    const body = await (await GET(req('GET', undefined))).json();
++    expect(body.data.map((r: Record<string, unknown>) => r.delete_display)).toEqual([
++      'This deletes the concept and its linked blueprints. It cannot be undone.',
++      'This deletes this picture. It cannot be undone.',
++    ]);
++  });
++});
++
++describe('task-485: the auth line stays first in both admin handlers', () => {
++  it('verifyAdminAuth(request) is the first statement of POST, GET and DELETE', async () => {
++    const fs = await import('node:fs');
++    for (const file of ['src/app/api/admin/media/route.ts', 'src/app/api/admin/media/[asset_id]/route.ts']) {
++      const src = fs.readFileSync(file, 'utf8');
++      const handlers = [...src.matchAll(/withApiEnvelope\(async function (\w+)\([^)]*\) \{\n((?:\s*\/\/.*\n)*)\s*(.*)\n/g)];
++      expect(handlers.length, file).toBeGreaterThan(0);
++      for (const m of handlers) expect(m[3], `${file} ${m[1]}`).toBe('const adminCtx = await verifyAdminAuth(request);');
++    }
++  });
++});
+diff --git a/src/tests/admin-media.security.test.ts b/src/tests/admin-media.security.test.ts
+index 36c182b8001377e4bd38400851c24fb678334408..6ae4d6409e0f1607d0500114e933e937fdfd99db 100644
+--- a/src/tests/admin-media.security.test.ts
++++ b/src/tests/admin-media.security.test.ts
+@@ -220,3 +220,20 @@ describe('requireAdminPage — parity matrix with verifyAdminAuth', () => {
+     await expect(requireAdminPage()).resolves.toEqual({ uid: UID });
+   });
+ });
++
++// task-485 (MF-130): the rule is built on the server from named fields; a raw rule from the client is refused, and a blueprint's concept id
++// must be a uuid. 401 and 403 above are unchanged.
++describe('task-485 admin media: no raw rule, typed concept id', () => {
++  it('a raw rule in the body is refused (400, nothing written)', async () => {
++    verify.mockResolvedValueOnce(SESSION);
++    const res = await POST(req('POST', { kind: 'report_image', alt: 'A', file: PNG_URL, scenario_key: 'o1/detached_house/pitched', position: 0, rule: { storeys: 3 } }));
++    expect(res.status).toBe(400);
++    expect(h.clientQuery).not.toHaveBeenCalled();
++  });
++  it('a non-uuid concept id gives 400', async () => {
++    verify.mockResolvedValueOnce(SESSION);
++    const res = await POST(req('POST', { kind: 'blueprint', alt: 'Plan', file: PNG_URL, concept_asset_id: "x' OR 1=1 --", position: 1 }));
++    expect(res.status).toBe(400);
++    expect(h.clientQuery).not.toHaveBeenCalled();
++  });
++});
+diff --git a/src/tests/admin-report-preview-live.logic.test.ts b/src/tests/admin-report-preview-live.logic.test.ts
+index 58e484b1af6d5e020d379dfaaadb07e3738b7da3..37ee139a2210f003bc5e25014a1981f4a7dc1bd4 100644
+--- a/src/tests/admin-report-preview-live.logic.test.ts
++++ b/src/tests/admin-report-preview-live.logic.test.ts
+@@ -223,6 +223,9 @@ describe('B1: every number in an option section is a McBylaws row the engine wri
+ // ruled the Option 8 title, so the list gains one entry of a new kind ruled_name (option.o8.title, 1 run); no exception entry; otherwise it only shrinks.
+ // Dated note 2026-12-01 (task-484, MF-106; RR-0661 Q4 "Fixed"; round 1 fix G10-1): the list also gained the eight fixed position labels "Option N"
+ // (option.o1.label .. option.o8.label, 1 run each), a kind position; no exception entry.
++// Dated note 2026-12-10 (task-485, MF-130; RR-1018 item 3, RR-1004; departure ruling, grounder Sonnet-Depart-G485, and the orchestrator decision adding this
++// file to the card's Files line, basis RR-0570): the list gains eight entries of kind position, the option number badge texts "1" to "8"
++// (option.o1.number .. option.o8.number, 1 run each); still no exception entry.
+ interface DigitText { key: string; count: number; kind: 'legal' | 'input_hint' | 'position' | 'ruled_name' | 'exception'; why: string }
+ const DIGIT_TEXTS: DigitText[] = [
+   { key: 'legal.line', count: 1, kind: 'legal', why: 'legal copy is a content field (fe.18, 136:85)' },
+@@ -236,6 +239,14 @@ const DIGIT_TEXTS: DigitText[] = [
+   { key: 'option.o6.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 6" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+   { key: 'option.o7.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 7" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+   { key: 'option.o8.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 8" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
++  { key: 'option.o1.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 1 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
++  { key: 'option.o2.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 2 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
++  { key: 'option.o3.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 3 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
++  { key: 'option.o4.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 4 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
++  { key: 'option.o5.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 5 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
++  { key: 'option.o6.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 6 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
++  { key: 'option.o7.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 7 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
++  { key: 'option.o8.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 8 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
+   { key: 'option.o8.title', count: 1, kind: 'ruled_name', why: 'task-484: the operator-ruled name "Houseplex (6 Units)" (RR-0674; kind ruled_name by RR-0676); a fixed title, not a value of the lot' },
+ ];
+ /** Every problem of a `page` text block against the list: an unexplained digit text, or an entry whose count does not match (stale = 0). */
+@@ -265,10 +276,13 @@ describe('B2: no number reaches the page through a content text, except the list
+     expect(digitAudit(planted, DIGIT_TEXTS).problems).toEqual(['unexplained: row.unit_size_basis (1 digit run)']);
+     const stale: DigitText = { key: 'row.unit_size_basis', count: 1, kind: 'legal', why: 'planted stale entry' };
+     expect(digitAudit(PAGE_TEXT, [...DIGIT_TEXTS, stale]).problems).toEqual(['stale: row.unit_size_basis (listed 1, found 0)']);
++    // task-485 (dated 2026-12-10): a badge number with its entry removed fails by name
++    expect(digitAudit(PAGE_TEXT, DIGIT_TEXTS.filter((e) => e.key !== 'option.o1.number')).problems).toEqual(['unexplained: option.o1.number (1 digit run)']);
+   });
+   // task-484 (MF-106), dated 2026-12-01: + the eight fixed position labels "Option N" (kind position, RR-0661 Q4 "Fixed"); still no exception.
+-  it('(c) the list holds exactly the three entries, the eight position labels and the one ruled name, none of kind exception, each with a why (the list only shrinks)', () => {
+-    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), 'option.o8.title']);
++  // task-485 (MF-130), dated 2026-12-10: + the eight option number badge texts (kind position); still no exception.
++  it('(c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the one ruled name, none of kind exception, each with a why (the list only shrinks)', () => {
++    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.number`), 'option.o8.title']);
+     expect(DIGIT_TEXTS.filter((e) => e.kind === 'exception')).toEqual([]);
+     for (const e of DIGIT_TEXTS) expect(e.why.length, e.key).toBeGreaterThan(20);
+   });
+diff --git a/src/tests/db/media-assets.db.test.ts b/src/tests/db/media-assets.db.test.ts
+index c5ef83810fd83cca792d1c4451e45490cd0b6121..fbe9f31ddb4c96dce9f587b43774b82b7cad78a4 100644
+--- a/src/tests/db/media-assets.db.test.ts
++++ b/src/tests/db/media-assets.db.test.ts
+@@ -65,7 +65,7 @@ const row = (over: Record<string, unknown> = {}): [string, unknown[]] => {
+ describe.skipIf(!dbAvailable())('migrations 300/301/341: media_assets, surface-media, Admin Media variables, picture roles (live DB)', () => {
+   let pool: Pool;
+   beforeAll(() => { pool = getTestPool() as Pool; });
+-  afterAll(() => { expect(arms).toBe(7); });
++  afterAll(() => { expect(arms).toBe(8); });
+ 
+   it('(a) columns, types, nullability and the CHECKs both ways', async () => {
+     arms += 1;
+@@ -193,15 +193,37 @@ describe.skipIf(!dbAvailable())('migrations 300/301/341: media_assets, surface-m
+     });
+   });
+ 
+-  it("(g) the upload route's INSERT column list inserts a picture that reads main with no link", async () => {
++  // task-485 (MF-130): arm (g) re-pinned to the route's new INSERT column list (role, rule and concept_asset_id named).
++  const routeCols = (): string => /INSERT INTO media_assets \(([^)]*)\)/.exec(fs.readFileSync(path.join(process.cwd(), 'src/app/api/admin/media/route.ts'), 'utf8'))?.[1] ?? '';
++  it("(g) the upload route's INSERT column list inserts a main picture with its rule and no link", async () => {
+     arms += 1;
+-    const route = fs.readFileSync(path.join(process.cwd(), 'src/app/api/admin/media/route.ts'), 'utf8');
+-    const cols = /INSERT INTO media_assets \(([^)]*)\)/.exec(route)?.[1] ?? '';
+-    expect(cols).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by');
++    const cols = routeCols();
++    expect(cols).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, role, rule, concept_asset_id');
+     await inTxn(pool, async (c) => {
+       const id = crypto.randomUUID();
+-      await c.query(`INSERT INTO media_assets (${cols}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`, [id, 'report_image', `report_image/${id}.png`, 'image/png', 10, 'a', 's', 4, ADMIN]);
+-      expect((await c.query('SELECT role, concept_asset_id FROM media_assets WHERE asset_id = $1', [id])).rows).toEqual([{ role: 'main', concept_asset_id: null }]);
++      const rule = { corner: true, storeys: 3, frame: 'phone' };
++      await c.query(`INSERT INTO media_assets (${cols}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`, [id, 'report_image', `report_image/${id}.png`, 'image/png', 10, 'a', 'o1/detached_house/pitched', 0, ADMIN, 'main', JSON.stringify(rule), null]);
++      expect((await c.query('SELECT role, rule, concept_asset_id FROM media_assets WHERE asset_id = $1', [id])).rows).toEqual([{ role: 'main', rule, concept_asset_id: null }]);
++      // The route's duplicate check (rule IS NOT DISTINCT FROM, role) finds the row; another frame does not.
++      const dup = async (r: unknown) => (await c.query("SELECT 1 FROM media_assets WHERE kind = 'report_image' AND scenario_key = $1 AND rule IS NOT DISTINCT FROM $3::jsonb AND role = $4 AND position = $2", ['o1/detached_house/pitched', 0, r === null ? null : JSON.stringify(r), 'main'])).rows.length;
++      expect(await dup(rule)).toBe(1);
++      expect(await dup({ ...rule, frame: 'desktop' })).toBe(0);
++    });
++  });
++
++  it("(h) the route's blueprint INSERT links to a concept; a 23505 at a taken place and a 23514 on a non-concept", async () => {
++    arms += 1;
++    const cols = routeCols();
++    await inTxn(pool, async (c) => {
++      const concept = crypto.randomUUID();
++      const main = crypto.randomUUID();
++      const ins = (id: string, kind: string, role: string, key: string | null, pos: number, rule: unknown, link: string | null) =>
++        code(c, `INSERT INTO media_assets (${cols}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`, [id, kind, `${kind}/${id}.png`, 'image/png', 10, 'a', key, pos, ADMIN, role, rule === null ? null : JSON.stringify(rule), link]);
++      expect(await ins(concept, 'report_image', 'concept', 'o1/detached_house/pitched', 0, { corner: false, storeys: 2 }, null)).toBeNull();
++      expect(await ins(main, 'report_image', 'main', 'o1/detached_house/pitched', 0, null, null)).toBeNull();
++      expect(await ins(crypto.randomUUID(), 'blueprint', 'blueprint', null, 1, null, concept)).toBeNull();
++      expect(await ins(crypto.randomUUID(), 'blueprint', 'blueprint', null, 1, null, concept)).toBe('23505');
++      expect(await ins(crypto.randomUUID(), 'blueprint', 'blueprint', null, 2, null, main)).toBe('23514');
+     });
+   });
+ });
+diff --git a/src/tests/fix-tune.logic.test.ts b/src/tests/fix-tune.logic.test.ts
+index f2787e825a75c8677f6a73e990387848cfad2b5e..fc1216b08f0191d6eeba606065d212a29ed290fe 100644
+--- a/src/tests/fix-tune.logic.test.ts
++++ b/src/tests/fix-tune.logic.test.ts
+@@ -78,10 +78,11 @@ describe('D15 the two descriptor entries are corrected', () => {
+     const whitelist: string[] = json(LOOKUP_CONTRACT).inputs.field_whitelist;
+     expect(whitelist).not.toContain('semi');
+     // task-267 (dated 2026-11-25, PLAN-267-v2 step 11.2): + whatWeChecked and the 14 keys inside it, appended after unsure; 80 before, the last three were detected, basis, unsure.
+-    expect(whitelist.length).toBe(95); // 81 entries before FIX.TUNE, the one removed is semi (the last)
++    // task-485 (dated 2026-12-10, MF-130; RR-0923 (a)): + images and the six names inside an image entry, appended after href; 95 before, the last three were min_ms, paced, href.
++    expect(whitelist.length).toBe(102); // 81 entries before FIX.TUNE, the one removed is semi (the last)
+     expect(whitelist.slice(0, 4)).toEqual(['match', 'candidates', 'warnings', 'parcel']);
+     expect(whitelist.slice(77, 81)).toEqual(['detected', 'basis', 'unsure', 'whatWeChecked']);
+-    expect(whitelist.slice(-3)).toEqual(['min_ms', 'paced', 'href']);
++    expect(whitelist.slice(-3)).toEqual(['src', 'expires_at', 'desktop']);
+     expect(whitelist).not.toContain('fast'); // the fast flag is a request parameter, like semi
+   });
+   it('the entitlement contract names the line of useParcelEntitlement in the hook as its call site (found by reading the hook, not a typed number)', () => {
+diff --git a/src/tests/media-contract.logic.test.ts b/src/tests/media-contract.logic.test.ts
+index f28d354d73c334021571cf2dd05c086309465a2c..5176c4f462f6f748a6d29fa19eb31fe484ee893c 100644
+--- a/src/tests/media-contract.logic.test.ts
++++ b/src/tests/media-contract.logic.test.ts
+@@ -8,6 +8,10 @@
+ // only the keyword subset and compile under z.fromJSONSchema; scenario_key enum = row-presentation keys
+ // (both ways); kind enum = kinds; the five limit keys exist in the seed; the seed max fits the request
+ // limit; the strict data-URL decode. Each RED plant is an in-memory copy, never a file edit.
++// task-485 (MF-130; RR-0874 three kinds of picture, RR-0991 the picture place "option and house type (roof type)"): the blueprint kind,
++// the main and concept roles and their rule keys (joined to report-images.json selectors plus frame), the frame and lot-size band enums
++// joined to report-images.json, the scenario_key enum joined to the picture place list (picture_keys) both ways, the all-or-none rule set,
++// and an alt with braces refused.
+ 
+ import { describe, it, expect } from 'vitest';
+ import fs from 'node:fs';
+@@ -29,7 +33,12 @@ import {
+ 
+ const ROOT = path.resolve(__dirname, '../..');
+ const readJson = (rel: string) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf-8')) as Record<string, unknown>;
+-const ROW_PRESENTATION = readJson('scripts/surfaces/_schema/report-v2-seed/row-presentation.json');
++const IMAGES = readJson('scripts/surfaces/_schema/report-images.json') as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
++const REPORT_PAGE = readJson('scripts/surfaces/_schema/report-page.json') as { sections: Array<{ id: string; kind: string }> };
++const BUILDING_TYPES = readJson('scripts/seeds/bylaw/building-types.json') as { rows: Array<{ id: string }> };
++type PictureKey = { key: string; option: string; house_type: string; form: string | null; words: string };
++const PICTURE_KEYS = (IMAGES.picture_keys ?? []) as PictureKey[];
++const SCENARIO = 'o1/detached_house/pitched';
+ const SEED = readJson('scripts/seeds/logic_variables.json') as Record<string, { default: number; max?: number }>;
+ const REQUEST_LIMIT_BYTES = 4_500_000;
+ const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+@@ -46,7 +55,19 @@ const ASSET = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
+ function contractFindings(c: typeof CONTRACT): string[] {
+   const f: string[] = [];
+   const kinds = Object.keys(c.kinds).sort();
+-  if (JSON.stringify(kinds) !== JSON.stringify(['ad_creative', 'report_image'])) f.push(`kinds ${kinds}`);
++  if (JSON.stringify(kinds) !== JSON.stringify(['ad_creative', 'blueprint', 'report_image'])) f.push(`kinds ${kinds}`);
++  // task-485: each role's rule keys are selector ids of its list (main: selectors; concept: concept_selectors) or frame.
++  const roles = (c as unknown as { roles?: Record<string, { rule_keys: string[]; optional_keys?: string[] }> }).roles ?? {};
++  if (JSON.stringify(Object.keys(roles).sort()) !== JSON.stringify(['concept', 'main'])) f.push(`roles ${Object.keys(roles)}`);
++  const ids = (list: Array<{ id: string }>) => list.map((s) => s.id);
++  const allowed: Record<string, string[]> = { main: [...ids(IMAGES.selectors), 'frame'], concept: ids(IMAGES.concept_selectors) };
++  for (const [role, r] of Object.entries(roles)) {
++    for (const k of r.rule_keys ?? []) if (!(allowed[role] ?? []).includes(k)) f.push(`rule key ${role}.${k} not a selector`);
++    for (const k of r.optional_keys ?? []) if (!(r.rule_keys ?? []).includes(k)) f.push(`optional key ${role}.${k} not a rule key`);
++  }
++  const p = props(c.request_schema);
++  if (JSON.stringify(p.frame?.enum) !== JSON.stringify(IMAGES.frames?.ids)) f.push('frame enum != report-images frames');
++  if (JSON.stringify(p.lot_size_band?.enum) !== JSON.stringify(IMAGES.bands.lot_size.ids)) f.push('lot_size_band enum != report-images bands');
+   const mimes = Object.keys(c.ext_by_mime).sort();
+   if (JSON.stringify(mimes) !== JSON.stringify(['image/jpeg', 'image/png', 'image/webp'])) f.push(`mimes ${mimes}`);
+   if (mimes.some((m) => m.includes('svg'))) f.push('svg');
+@@ -79,9 +100,18 @@ describe('media contract — closed sets and privacy', () => {
+     expect(() => pathFor('report_image', ASSET, 'image/svg+xml')).toThrow();
+   });
+ 
+-  it('report_image requires scenario_key and position; ad_creative requires nothing', () => {
++  it('report_image requires scenario_key and position; ad_creative requires nothing; blueprint requires its concept and place', () => {
+     expect(CONTRACT.kinds.report_image!.requires).toEqual(['scenario_key', 'position']);
+     expect(CONTRACT.kinds.ad_creative!.requires).toEqual([]);
++    expect(CONTRACT.kinds.blueprint).toEqual({ requires: ['concept_asset_id', 'position'], alt_required: true });
++  });
++
++  it('task-485 roles: main is chosen by corner, storeys and frame; a concept by corner, storeys and an optional lot-size band', () => {
++    const roles = (CONTRACT as unknown as { roles: Record<string, unknown> }).roles;
++    expect(roles).toEqual({
++      main: { rule_keys: ['corner', 'storeys', 'frame'] },
++      concept: { rule_keys: ['corner', 'storeys', 'lot_size_band'], optional_keys: ['lot_size_band'] },
++    });
+   });
+ 
+   it('RED plants: public bucket, svg MIME, a uid path segment, a third kind, alt optional', () => {
+@@ -91,6 +121,9 @@ describe('media contract — closed sets and privacy', () => {
+       ['path_template', (c) => { c.path_template = '{uid}/{kind}/{asset_id}.{ext}'; }],
+       ['kinds', (c) => { c.kinds.banner = { requires: [], alt_required: true }; }],
+       ['alt not required', (c) => { c.kinds.ad_creative!.alt_required = false; }],
++      ['not a selector', (c) => { (c as unknown as { roles: Record<string, { rule_keys: string[] }> }).roles.main!.rule_keys.push('style'); }],
++      ['frame enum', (c) => { props(c.request_schema).frame!.enum = ['phone']; }],
++      ['lot_size_band enum', (c) => { props(c.request_schema).lot_size_band!.enum = ['small']; }],
+     ];
+     for (const [needle, plant] of plants) {
+       const c = clone(CONTRACT);
+@@ -123,23 +156,78 @@ describe('media contract — request_schema and delete_schema', () => {
+   });
+ 
+   it('request properties and required are exactly the contract', () => {
+-    expect(Object.keys(props(CONTRACT.request_schema)).sort()).toEqual(['alt', 'file', 'kind', 'position', 'scenario_key']);
++    expect(Object.keys(props(CONTRACT.request_schema)).sort()).toEqual(
++      ['alt', 'concept_asset_id', 'corner', 'file', 'frame', 'kind', 'lot_size_band', 'position', 'role', 'scenario_key', 'storeys'],
++    );
+     expect(CONTRACT.request_schema.required).toEqual(['kind', 'alt', 'file']);
+     expect(CONTRACT.delete_schema.required).toEqual(['asset_id', 'confirm']);
+   });
+ 
+-  it('scenario_key enum equals the row-presentation keys, both ways (kept verbatim, "/" included)', () => {
++  it('scenario_key enum equals the picture keys of report-images.json, both ways', () => {
+     const enumKeys = (props(CONTRACT.request_schema).scenario_key!.enum as string[]).slice().sort();
+-    const seedKeys = Object.keys(ROW_PRESENTATION).sort();
+-    expect(enumKeys.filter((k) => !seedKeys.includes(k))).toEqual([]);
+-    expect(seedKeys.filter((k) => !enumKeys.includes(k))).toEqual([]);
++    const pictureKeys = PICTURE_KEYS.map((p) => p.key).sort();
++    expect(pictureKeys.length).toBeGreaterThan(0);
++    expect(enumKeys.filter((k) => !pictureKeys.includes(k))).toEqual([]);
++    expect(pictureKeys.filter((k) => !enumKeys.includes(k))).toEqual([]);
++  });
++
++  it('the picture place list joins both ways: option ids, house types and forms (RR-0991)', () => {
++    const optionIds = REPORT_PAGE.sections.filter((s) => s.kind === 'option').map((s) => s.id);
++    const types = BUILDING_TYPES.rows.map((r) => r.id);
++    // o6's house type has no building-types id yet (Option 6 held, RR-0060, MB-107; owner task-135): only this one key passes without it.
++    const PENDING_TYPE = new Set(['o6/detached_house_laneway_suite/suite_2', 'o6/detached_house_laneway_suite/suite_1']);
++    const FORMS = ['pitched', 'flat_or_shallow_roof', 'suite_2', 'suite_1', 'back', 'back_and_up'];
++    for (const p of PICTURE_KEYS) {
++      expect(optionIds, p.key).toContain(p.option);
++      if (!PENDING_TYPE.has(p.key)) expect(types, p.key).toContain(p.house_type);
++      if (p.form !== null) expect(FORMS, p.key).toContain(p.form);
++      expect(p.key, p.key).toBe([p.option, p.house_type, p.form].filter((x) => x !== null).join('/'));
++      expect(p.words.startsWith(`Option ${p.option.slice(1)} · `), p.key).toBe(true);
++    }
++    expect([...new Set(PICTURE_KEYS.map((p) => p.option))].sort()).toEqual(optionIds.slice().sort());
++    expect(PICTURE_KEYS.filter((p) => p.house_type === 'detached_house_laneway_suite').map((p) => p.key).sort()).toEqual([...PENDING_TYPE].sort());
++    // Options 3 and 8 share detached_houseplex; the option id leads every key, so they never share one (RR-0924, RR-0983).
++    expect(new Set(PICTURE_KEYS.map((p) => p.key)).size).toBe(PICTURE_KEYS.length);
++  });
++
++  it('task-485 rule sets: none named parses; a partial set is refused naming the missing keys; a band-less concept parses', () => {
++    const file = url('image/png', PNG);
++    const main = { kind: 'report_image', alt: 'a', file, scenario_key: SCENARIO, position: 0 };
++    expect(requestValidator.safeParse(main).success).toBe(true);
++    expect(requestValidator.safeParse({ ...main, role: 'main', corner: true, storeys: 3, frame: 'phone' }).success).toBe(true);
++    const partial = requestValidator.safeParse({ ...main, corner: true, frame: 'desktop' });
++    expect(partial.success).toBe(false);
++    expect(JSON.stringify(partial.error?.issues)).toContain('storeys');
++    expect(requestValidator.safeParse({ ...main, role: 'concept', corner: false, storeys: 2 }).success).toBe(true);
++    expect(requestValidator.safeParse({ ...main, role: 'concept', corner: false, storeys: 2, lot_size_band: '1000_2000' }).success).toBe(true);
++    expect(requestValidator.safeParse({ ...main, role: 'concept', corner: false, storeys: 2, frame: 'phone' }).success).toBe(false);
++    expect(requestValidator.safeParse({ ...main, lot_size_band: '1000_2000', corner: true, storeys: 2, frame: 'phone' }).success).toBe(false);
++  });
++
++  it('task-485 blueprints and ads: their own fields only, named when refused; an alt with braces is refused', () => {
++    const file = url('image/png', PNG);
++    const bp = { kind: 'blueprint', alt: 'Plan', file, concept_asset_id: ASSET, position: 1 };
++    expect(requestValidator.safeParse(bp).success).toBe(true);
++    expect(requestValidator.safeParse({ ...bp, concept_asset_id: 'not-a-uuid' }).success).toBe(false);
++    for (const [field, extra] of [['scenario_key', { scenario_key: SCENARIO }], ['storeys', { storeys: 3 }], ['role', { role: 'concept' }]] as const) {
++      const r = requestValidator.safeParse({ ...bp, ...extra });
++      expect(r.success, field).toBe(false);
++      expect(JSON.stringify(r.error?.issues), field).toContain(field);
++    }
++    for (const [field, extra] of [['corner', { corner: true }], ['frame', { frame: 'phone' }], ['concept_asset_id', { concept_asset_id: ASSET }]] as const) {
++      const r = requestValidator.safeParse({ kind: 'ad_creative', alt: 'a', file, ...extra });
++      expect(r.success, field).toBe(false);
++      expect(JSON.stringify(r.error?.issues), field).toContain(field);
++    }
++    expect(requestValidator.safeParse({ kind: 'ad_creative', alt: 'Hero {name}', file }).success).toBe(false);
++    expect(requestValidator.safeParse({ ...bp, position: undefined }).success).toBe(false);
+   });
+ 
+   it('the validator applies the kind requires and the schema bounds', () => {
+     const file = url('image/png', PNG);
+     expect(requestValidator.safeParse({ kind: 'ad_creative', alt: 'a', file }).success).toBe(true);
+     expect(requestValidator.safeParse({ kind: 'report_image', alt: 'a', file }).success).toBe(false);
+-    const sk = Object.keys(ROW_PRESENTATION)[0];
++    const sk = SCENARIO;
+     expect(requestValidator.safeParse({ kind: 'report_image', alt: 'a', file, scenario_key: sk, position: 0 }).success).toBe(true);
+     for (const bad of [
+       { kind: 'ad_creative', alt: '', file },
+@@ -220,3 +308,29 @@ describe('decodeDataUrl — strict', () => {
+     });
+   }
+ });
++
++// task-485 (MF-130) departure rulings 1 and 2 (2026-12-10, grounder Sonnet-Depart-G485; AC #10 "offers each picture place from the closed list, in words";
++// card: the confirm step says a concept delete removes its blueprints). The picture place is a text field (MF-37 form), so its help lists every place
++// key with its words, built from picture_keys in list order; the delete confirm help covers both kinds. The admin goldens carry content keys, not words.
++const UPLOAD_TEXT = readJson('scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json') as Record<string, string>;
++const DELETE_TEXT = readJson('scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json') as Record<string, string>;
++/** The picture place help as built from the list: one lead sentence, then every place "key (words)", in list order. */
++const placeHelpOf = (keys: PictureKey[]): string => `For a main picture or a 3D concept, type one picture place key. The places: ${keys.map((k) => `${k.key} (${k.words})`).join('; ')}.`;
++const placeHelpProblems = (help: string, keys: PictureKey[]): string[] =>
++  keys.filter((k) => !help.includes(`${k.key} (${k.words})`)).map((k) => `picture place ${k.key} is not in the help`).concat(help === placeHelpOf(keys) ? [] : ['the help is not the one built from picture_keys']);
++describe('task-485 the admin help words (departure rulings 1 and 2)', () => {
++  it('the picture place help lists every picture place key with its words, built from picture_keys in list order', () => {
++    expect(PICTURE_KEYS.length).toBe(18);
++    expect(placeHelpProblems(UPLOAD_TEXT['admin_media_upload.help.scenario_key'] as string, PICTURE_KEYS)).toEqual([]);
++  });
++  it('RED (planted): a picture_keys entry missing from the help, or a list entry the help does not carry, is caught', () => {
++    const help = UPLOAD_TEXT['admin_media_upload.help.scenario_key'] as string;
++    const dropped = help.replace(`; ${PICTURE_KEYS[3]!.key} (${PICTURE_KEYS[3]!.words})`, '');
++    expect(placeHelpProblems(dropped, PICTURE_KEYS)).toContain(`picture place ${PICTURE_KEYS[3]!.key} is not in the help`);
++    const more = [...PICTURE_KEYS, { key: 'o9/planted/form', option: 'o9', house_type: 'planted', form: 'form', words: 'Option 9 · Planted' }];
++    expect(placeHelpProblems(help, more)).toContain('picture place o9/planted/form is not in the help');
++  });
++  it('the delete confirm help says a concept delete also deletes its linked blueprints, for both kinds', () => {
++    expect(DELETE_TEXT['admin_media_delete.help.confirm']).toBe('This deletes the picture and its file. Deleting a concept also deletes its linked blueprints. It cannot be undone.');
++  });
++});
+diff --git a/src/tests/migration-341-media-assets-picture-role.infra.test.ts b/src/tests/migration-341-media-assets-picture-role.infra.test.ts
+index 32692c7c9494d3f0f952f8b8ca453abc994e0648..6116fea58f12a759ef206e2345066a10bf858b9b 100644
+--- a/src/tests/migration-341-media-assets-picture-role.infra.test.ts
++++ b/src/tests/migration-341-media-assets-picture-role.infra.test.ts
+@@ -88,10 +88,10 @@ describe('migration 341: the picture role, the blueprint link and the lot-size e
+       expect(SEED[k]?.description, k).toContain('migration 341');
+     }
+   });
+-  it('today\'s upload route INSERT names neither role nor concept_asset_id, so it inserts a main picture (F9)', () => {
++  // task-485 (MF-130) moves this pin once: the upload route now names role, rule and concept_asset_id (a role-less post inserts main, rule NULL).
++  it('the upload route INSERT names role, rule and concept_asset_id after the nine columns of 300 (task-485)', () => {
+     const ins = /INSERT INTO media_assets \(([^)]*)\)/.exec(read(ROUTE));
+-    expect(ins?.[1]).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by');
+-    expect(ins?.[1]).not.toMatch(/\brole\b|concept_asset_id/);
++    expect(ins?.[1]).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, role, rule, concept_asset_id');
+   });
+   it('RED plants: each constraint removed or weakened is caught', () => {
+     const t = exists(MIGRATION) ? read(MIGRATION) : '';
+
