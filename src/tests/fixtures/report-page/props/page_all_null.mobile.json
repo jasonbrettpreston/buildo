@@ -4816,7 +4816,7 @@
                               "component": "Text",
                               "props": {
                                 "key": "o1-above-row-v-13",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
@@ -5721,7 +5721,7 @@
                               "component": "Text",
                               "props": {
                                 "key": "o2-above-row-v-13",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {

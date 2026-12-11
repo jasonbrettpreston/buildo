@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport520'
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-11T02:49:00Z'
+updated_date: '2026-12-11T02:55:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -420,4 +420,6 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-520-v1 posted. Ca
 DATED NOTE 2026-12-11 (lane mcreport520, session 2; the task-480/485/487 form; basis RR-0570 and Spec 137 7.6 trap 7; orchestrator log MORNING-DECISIONS.md "task-520 Files line widened", not a ruling): five paths join the Files line, by the separate grounder Sonnet-Files-G520 (lane folder GROUNDER-FILES-G520-handback.txt). The hook text that names the route: "Declare it on the task or move it to its own task" (scripts/hooks/check-task-files.mjs:73). (1) src/tests/parcels-tracked.infra.test.ts and src/tests/report-record.infra.test.ts, a test-fixture change only (grounder ask 1: "Ask 1 granted. The fix is right and is a test-fixture change, not a code change"): the track POST and the record writer reach the customer read (ensureLotRecord -> readOrComputeLot -> readCustomerRecord, bylaws: true), so each fake pool answers the by-law statement with no rows; the expectation of 1 logError is kept. Plan line 272's sentence "the Tracked path never reads by-laws" is true of the list path (GET, readStoredRecord with no opts) and not of the POST path through ensureLotRecord. (2) src/lib/parcels/report-compute.ts, src/tests/customer-report-compute.logic.test.ts and src/tests/report-compute-phases.logic.test.ts (grounder ask 2: "Ask 2 is inside the card: build it now. AC 1 and AC 4 require Sides and the list on the page the customer actually sees, and the computed path is one of the pages shown."): a reader the plan missed, a deviation for the output review: computeLot passes bylaws (bylawResultsOrNone(() => readBylawResults(lot), lot.parcel_id)) into projectStoredPage, so the computed first-open page carries Sides (C1) and the list (C2), equal to the stored read; red first in customer-report-compute.logic.test.ts C2b (Sides half in C1, the list half in C2). No plan text changes.
 
 2026-12-11 session 2: C1 green with the computed path. Departure (7): every fake pool's by-law line matches the by-law read on its own text (NULL::text AS option) rather than the grounder's /FROM bylaw_resolution_results/, because the compute batch statement (WITH page AS) reads the same view and the view-name matcher answered it with no rows (computeLot then gave null in five unrelated tests; first red attempt discarded, c1b-computed-red.txt).
+
+2026-12-11 session 2: station on fa0de2c81 FAIL (mobile-tests: reportScreens.golden T1, the five page props goldens drew the o1 and o2 face Sides in the pending style). The props member rewritten by the lane's scratch run of reportProps(view) (the REPORT_PROPS_WRITE form of reportScreens.golden.test.ts:27-35, the task-485 form; tools/props-write.ts in the lane folder): 9 lines, the Sides value class only.
 <!-- SECTION:NOTES:END -->
