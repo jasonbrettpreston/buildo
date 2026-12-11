@@ -3,11 +3,11 @@ id: TASK-539
 title: >-
   TOOLS.BUDGET - the commit hook time limit is re-pinned to a measured number
   (RR-1073)
-status: BUILT
+status: DONE
 assignee:
   - '@lane-mctools539'
 created_date: '2026-12-10T20:12:00Z'
-updated_date: '2026-12-11T00:23:00Z'
+updated_date: '2026-12-11T00:24:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -355,6 +355,8 @@ regression#3 MED folded stage only the new t
 2026-12-10 station (lane mctools539): STATION PASS on bdaa6be18, the last work commit after the round 1 fix (run bdaa6be18-20261210-174444; typecheck, mobile-typecheck, mobile-tests and the suite rc=0); it also passed on f431bd568 (run f431bd568-20261210-173122). The pass file is copied into the lane folder as STATION.pass and TRIAGE.md gains the outcome lines out-code-review-p2#1 and p2#2 fixed:f431bd568. The fix touched test files only, so no round 2 runs (task-470 form). check-lane-close.mjs --outcomes: checked 6 ids, no refusal.
 
 Dated note 2026-12-10 (orchestrator, records step after the dev run; form ruled by grounder Sonnet-Rec-G539, a reading, not an operator ruling; operator RR-1081 item 2, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5800, verbatim "1 and 2 done"). AC#7 and DoD#7, the evidence: the operator ran DB job TOOLS539-344 on dev himself on his own typed GO at 19:11 on 2026-12-10 (~/Buildo-scratch/dbjobs/TOOLS539-344/dev/job.log): c2 PASS "--only=334,344 applied (APPLY_334=1)"; "registry_value = 37.5 (want 37.5)"; mig_recorded_344 = 1 and mig_recorded_334 = 1; both ledger checksums equal to the pinned blobs (334 61cde1e6cc03879c8e77f9869ab82b3d54512bfae180578e8b690a3b8296abe6; 344 2a3d1e93c2d5abaa36b4a4d3536677a8cd5bc2279066d9b1b81ab873f25d28fe); "seedcheck: 1/1 keys equal the seed"; "docs-only row equal to c1's"; "c3 PASS: the post state matches"; job closed 19:11:56. The work: commits a6c1b482a (seed, migration 344 and its test), 58715c9e3 (the 29 step reports; the job pin), 0896dd976 (the one test line, RR-1079 item 1), f431bd568 and bdaa6be18 (review round 1, test only); station PASS on bdaa6be18 (docs/reports/lanes/2026-12-10/mctools539/STATION.pass); lane close 9532c693d; fold f4f4cf48c; test src/tests/migration-344-precommit-budget.infra.test.ts; test-stack rehearsal ~/Buildo-scratch/dbjobs/TOOLS539-344/REHEARSAL.pass. Queue rows INC1B-MIG334 and TOOLS539-MIG344 set DONE at bd0c63bc9. DoD#9, the principles (.cursor/MCBYLAWS-QUEUE.md:104 "Each task names the ones it serves"; the orchestrator's reading, as task-97's note of 2026-12-09 did): task-539 serves ACCURATE (the limit is a measured number: the median of seven warm measures, 34.07 s x 1.10, rounded up to 0.1 s, RR-1074) and OBSERVABLE (the limit is a registry key the commit check reads, with its measures named in the key's description and the dev row equal to the seed). Plan section 3 step 3: the five-point message went to lane mctools538 on the fold (2026-12-10, 18:23); the lane recorded it as a dated note on its own card (task-538) and merged the named fold commit f4f4cf48c at b4fe377aa.
+
+Dated note 2026-12-10 (orchestrator, records only): DONE. The card's plan, section 3 item 4: "Task-539 is DONE after the dev run." The dev run passed at 19:11:56 on 2026-12-10 on the operator's own typed GO (RR-1081 item 2); the evidence is in the note above (boxes ticked at 2026-12-10 before this status move).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
