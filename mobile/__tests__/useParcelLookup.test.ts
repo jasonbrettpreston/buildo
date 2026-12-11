@@ -439,3 +439,16 @@ describe('task-525 C7 the From the side pictures at the boundary and on expiry',
     expect(Object.keys(((r as { data: { page: { sides?: Record<string, unknown> } } }).data.page.sides) ?? {})).toEqual(['o1']);
   });
 });
+
+// task-525 (MF-135 C7, the label commit, dated 2026-12-11): the page key keeps a side picture's label places (strings); an entry whose labels are not strings is dropped.
+describe('task-525 C7 the side labels at the boundary', () => {
+  it('labels survive the parse; a bad label entry drops that side picture only', () => {
+    const pic = (id: string) => ({ asset_id: id, alt: id, caption: 'c', src: `https://s.test/${id}.webp`, expires_at: '2026-12-11T12:10:00.000Z' });
+    const labels = { storeys: { across: '18.2%', down: '29.4%', anchor: 'left middle' }, height: { across: '84.5%', down: '40.7%', anchor: 'centre', from_across: '27.2%', from_down: '47.5%', to_across: '71.5%', to_down: '40.7%' } };
+    const view = { target: 'mobile', layout: { details: 'collapsed' }, sections: [], sides: { o1: { ...pic('a'), labels }, o2: { ...pic('b'), labels: { storeys: { across: 18 } } } } };
+    const r = ConsumerParcelLookupResultSchema.parse({ ...ConsumerParcelLookupResultSchema.parse(hitResponse), page: view });
+    const sides = (r as unknown as { page: { sides: Record<string, { labels?: unknown }> } }).page.sides;
+    expect(Object.keys(sides)).toEqual(['o1']);
+    expect(sides.o1?.labels).toEqual(labels);
+  });
+});

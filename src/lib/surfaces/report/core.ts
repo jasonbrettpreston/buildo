@@ -423,11 +423,16 @@ export interface PageTree { page: string; sections: PageSection[] }
 // MF-38 follow-up (operator 2026-11-11, "y to all as built"): `images` maps an option to that option's one image (the MF-38 view image, its URL
 // injected, never in the tree). pageViewOf sets none. task-485 (MF-130): the key is the option section id (o1 to o8); the customer lookup injects them
 // after the view (src/lib/parcels/lookup-flow.ts, readOptionPictures), each with its short-lived link, expires_at and the desktop framing.
-export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]>; sides?: Record<string, ViewImage> }
+export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]>; sides?: Record<string, SideView> }
 // task-525 (MF-135; RR-1011 item 2, RR-0874 "Maximum five", migration 341 blueprint position 1 to 5): one concept picture of an option's gallery as the
 // server signed it, with its blueprints in position order. pictures.ts builds them (readOptionPictureSet); the lookup sends them as the concepts key.
 export interface BlueprintView { asset_id: string; alt: string; src: string; expires_at: string }
 export interface ConceptView { asset_id: string; alt: string; src: string; expires_at: string; blueprints: BlueprintView[] }
+// task-525 (MF-135 C7, the label commit; RR-1081 item 3; grounder Sonnet-PhoneLabel-G525): a From the side picture with the saved places of its shown labels,
+// every leaf a string the server read from report-side-labels.json (FE-05: the clients place and anchor by these strings, never compute one).
+export interface SideLabel { across: string; down: string; anchor: string; from_across?: string; from_down?: string; to_across?: string; to_down?: string }
+export type SideLabels = Partial<Record<'storeys' | 'height' | 'wall', SideLabel>>;
+export type SideView = ViewImage & { labels?: SideLabels };
 /** The most blueprints one concept holds: migration 341's position CHECK (1 to 5), RR-0874 "Maximum five"; data in report-images.json (FE-05: no number here). */
 export const MAX_BLUEPRINTS: number = (reportImagesConfig as { max_blueprints: number }).max_blueprints;
 
@@ -557,10 +562,19 @@ export const validConcepts = (o: unknown): ConceptView[] | null => {
 // task-525 (MF-135; plan C7 (b)): one option's From the side picture as the server signed it (pictures.ts, the main picture's ViewImage form): closed keys,
 // every leaf a non-empty string, the phone frame whole or absent and the desktop frame whole or absent, at least one of them. An invalid entry is DROPPED WHOLE
 // (no picture, no part: fe.41).
-const SIDE_KEYS = ['field', 'label', 'caption', 'expires_at', 'asset_id', 'alt', 'src', 'desktop'];
+// task-525 C7 label commit: + labels, closed: storeys, height and wall, each a closed set of string leaves with an anchor from the closed list (an invalid
+// labels member drops the whole entry).
+const SIDE_KEYS = ['field', 'label', 'caption', 'expires_at', 'asset_id', 'alt', 'src', 'desktop', 'labels'];
 const PHONE_KEYS = ['asset_id', 'alt', 'src'];
-export const validSide = (x: unknown): x is ViewImage => {
+export const SIDE_LABEL_NAMES: readonly string[] = ['storeys', 'height', 'wall'];
+export const SIDE_ANCHORS: readonly string[] = ['left middle', 'centre', 'right middle'];
+const LABEL_KEYS = ['across', 'down', 'anchor', 'from_across', 'from_down', 'to_across', 'to_down'];
+const LINE_KEYS = ['from_across', 'from_down', 'to_across', 'to_down'];
+const validLabels = (l: unknown): boolean => closed(l, [...SIDE_LABEL_NAMES]) && Object.values(l).every((x) => closed(x, LABEL_KEYS) && leaf(x.across) && leaf(x.down) && SIDE_ANCHORS.includes(x.anchor)
+  && (LINE_KEYS.every((k) => x[k] === undefined) || LINE_KEYS.every((k) => leaf(x[k]))));
+export const validSide = (x: unknown): x is SideView => {
   if (!closed(x, SIDE_KEYS) || !['field', 'label', 'caption', 'expires_at'].every((k) => leaf(x[k]))) return false;
+  if (x.labels !== undefined && !validLabels(x.labels)) return false;
   const phone = PHONE_KEYS.filter((k) => x[k] !== undefined);
   if (phone.length && (phone.length !== PHONE_KEYS.length || !PHONE_KEYS.every((k) => leaf(x[k])))) return false;
   if (x.desktop !== undefined && !validPicture(x.desktop, PICTURE_KEYS)) return false;
@@ -642,7 +656,7 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
   }
   // task-525 (MF-135; plan C7 (b)): valid From the side pictures by option section id, in the concepts form; side_<o> is buildPage's own flag.
   const rawSides: unknown = response?.sides;
-  const sides = new Map<string, ViewImage>();
+  const sides = new Map<string, SideView>();
   if (rawSides !== undefined && (rawSides === null || typeof rawSides !== 'object' || Array.isArray(rawSides))) out.push('RR-PAGE response: sides is not an object');
   else for (const [k, o] of Object.entries((rawSides ?? {}) as Json)) {
     if (!(T.sections as Json[]).some((x) => x.id === k && x.kind === 'option')) out.push(`RR-PAGE sides ${k}: not an option section id`);
@@ -702,10 +716,20 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
     }
     const shown = on(s.when, String(s.id));
     const partsShown: boolean[] = [];
+    // task-525 (MF-135 C7, the label commit; RR-1081 item 3; Q5; FE-41): a From the side label is two table parts with the same label name, its value (field,
+    // rule, key, the fitted value) and its word (content); both are kept only when the side picture carries that label (the saved row shows it) AND the value
+    // is sent: a label switched off (Main wall height on a flat roof) or with no value is left out, never a dash.
+    const labelOn = (p: Json): boolean => {
+      if (p.label === undefined) return true;
+      const vp = (s.parts as Json[]).find((q) => q.label === p.label && q.field !== undefined);
+      const v = vp ? values[vp.key] : undefined;
+      return sides.get(String(s.id))?.labels?.[p.label as 'storeys' | 'height' | 'wall'] !== undefined && typeof v === 'string' && v !== '';
+    };
     const parts = (s.parts as Json[]).map((p): Json | Json[] => {
       const at = `${String(s.id)}.${String(p.role)}`;
       const need = p.needs === undefined || (Array.isArray(p.needs) && drawings.has(String(s.id)) && p.needs.includes(drawings.get(String(s.id))!.state));
-      partsShown.push(on(p.when, at) && need);
+      partsShown.push(on(p.when, at) && need && labelOn(p));
+      if (p.label !== undefined && (s.kind !== 'option' || !SIDE_LABEL_NAMES.includes(p.label))) out.push(`RR-PAGE ${at}: a label part is only in an option section and names storeys, height or wall`);
       if (p.drawing === true && s.kind !== 'option') out.push(`RR-PAGE ${at}: a drawing part is only in an option section`);
       if (Array.isArray(vocab) && !vocab.includes(p.role)) out.push(`RR-PAGE ${at}: role not in the ${String(s.kind)} vocabulary`);
       const base = { role: p.role, brief: p.brief };

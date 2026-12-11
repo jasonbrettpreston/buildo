@@ -1062,3 +1062,37 @@ describe('task-525 C7 the From the side picture on the phone (MF-135)', () => {
     expect(screen.getByTestId('report-o2-side-image')).toBeTruthy();
   });
 });
+
+// task-525 (MF-135 C7, the label commit, dated 2026-12-11; RR-1081 item 3, card Q5; grounder Sonnet-PhoneLabel-G525, option (a)): the From the side labels on
+// the phone. Each label is a View whose style object the host builds whole from the server's strings (absolute, left and top), anchored by its closed class,
+// holding one accessible pill (Storeys: the bold number then the word); the leader lines are SvgLine with the server's percent strings inside a View hidden from
+// assistive tech. Option 2 draws no Main wall height (saved off).
+describe('task-525 C7 the From the side labels on the phone (MF-135)', () => {
+  const g = rj('src/tests/fixtures/report-page/props/page_gallery.mobile.json');
+  const SIDES = (g.response_fixture as Json).sides as Record<string, Json>;
+  const VALUES = (g.response_fixture as Json).values as Record<string, string>;
+  const host = () => render(<ReportPageHost view={{ ...(g.view as PageView), sides: SIDES } as PageView} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+  const lab = (o: string, k: string): Json => ((SIDES[o] as Json).labels as Json)[k] as Json;
+  it('o1 draws three labels, each placed by the style object built from the sent strings, with its anchor class and one accessible pill', () => {
+    host();
+    for (const k of ['storeys', 'height', 'wall']) {
+      const v = screen.getByTestId(`report-o1-side-label-${k}`);
+      expect([v.props.style].flat()).toContainEqual({ position: 'absolute', left: lab('o1', k).across, top: lab('o1', k).down });
+    }
+    expect(String(screen.getByTestId('report-o1-side-label-storeys').props.className)).toContain('items-start');
+    expect(String(screen.getByTestId('report-o1-side-label-height').props.className)).toContain('items-center');
+    expect(within(screen.getByTestId('report-o1-side-label-storeys')).getByText(String(VALUES['o1.side.storeys']))).toBeTruthy();
+    expect(within(screen.getByTestId('report-o1-side-label-storeys')).getByText('storeys')).toBeTruthy();
+    expect(within(screen.getByTestId('report-o1-side-label-wall')).getByText('Main wall height')).toBeTruthy();
+    expect(screen.queryByTestId('report-o2-side-label-wall')).toBeNull();
+    expect(screen.getByTestId('report-o2-side-label-height')).toBeTruthy();
+  });
+  it('the leader lines carry the sent percent strings; o2 has one (Height); the line layer is hidden from assistive tech', () => {
+    host();
+    expect(screen.queryByTestId('report-o1-side-line-height')).toBeNull(); // hidden from assistive tech
+    const l = screen.getByTestId('report-o1-side-line-height', { includeHiddenElements: true });
+    expect([l.props.x1, l.props.y1, l.props.x2, l.props.y2]).toEqual([lab('o1', 'height').from_across, lab('o1', 'height').from_down, lab('o1', 'height').to_across, lab('o1', 'height').to_down]);
+    expect(screen.getByTestId('report-o1-side-line-wall', { includeHiddenElements: true })).toBeTruthy();
+    expect([screen.queryByTestId('report-o2-side-line-height', { includeHiddenElements: true }) !== null, screen.queryByTestId('report-o2-side-line-wall', { includeHiddenElements: true })]).toEqual([true, null]);
+  });
+});

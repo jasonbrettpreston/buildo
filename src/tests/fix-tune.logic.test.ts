@@ -81,10 +81,11 @@ describe('D15 the two descriptor entries are corrected', () => {
     // task-485 (dated 2026-12-10, MF-130; RR-0923 (a)): + images and the six names inside an image entry, appended after href; 95 before, the last three were min_ms, paced, href.
     // task-525 (dated 2026-12-11, MF-135; plan C2 (h)): + concepts and blueprints, appended after desktop; 102 before, the last three were src, expires_at, desktop.
     // task-525 (dated 2026-12-11, MF-135 C7; plan C7 (b)): + sides, appended after blueprints; 104 before, the last three were desktop, concepts, blueprints.
-    expect(whitelist.length).toBe(105); // 81 entries before FIX.TUNE, the one removed is semi (the last)
+    // task-525 (dated 2026-12-11, MF-135 C7, the label commit): + labels and the nine label place names, appended after sides; 105 before, the last three were concepts, blueprints, sides.
+    expect(whitelist.length).toBe(115); // 81 entries before FIX.TUNE, the one removed is semi (the last)
     expect(whitelist.slice(0, 4)).toEqual(['match', 'candidates', 'warnings', 'parcel']);
     expect(whitelist.slice(77, 81)).toEqual(['detected', 'basis', 'unsure', 'whatWeChecked']);
-    expect(whitelist.slice(-3)).toEqual(['concepts', 'blueprints', 'sides']);
+    expect(whitelist.slice(-3)).toEqual(['from_down', 'to_across', 'to_down']);
     expect(whitelist).not.toContain('fast'); // the fast flag is a request parameter, like semi
   });
   it('the entitlement contract names the line of useParcelEntitlement in the hook as its call site (found by reading the hook, not a typed number)', () => {

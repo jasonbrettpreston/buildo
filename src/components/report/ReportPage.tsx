@@ -13,7 +13,7 @@
 // web mount waits MB-44). It sits in a row above the picture (top right of the frame, not on the image); its name is the phone's page texts (heart.mark, heart.marked) with the option's label part. The page itself carries no user key.
 import Link from 'next/link';
 import { Fragment, type ReactElement } from 'react';
-import type { ConceptView, PagePart, PageSection, PageView, ViewImage } from '../../lib/surfaces/report/core';
+import type { ConceptView, PagePart, PageSection, PageView, SideLabels, SideView, ViewImage } from '../../lib/surfaces/report/core';
 import { BlueprintImg, GallerySlide, PictureImg, ReportPageToggles } from './ReportPageToggles';
 import { footerNode, pickFooterText, type FooterLayout, type FooterNode, type FooterSection, type FooterText } from '../surfaces/web/footerNode';
 
@@ -271,7 +271,41 @@ const LotView = ({ s }: { s: PageSection }): ReactElement | null => {
 // task-525 (MF-135; plan C7 (b) and (d); RR-1018; B5:1106 the picture box aspect-ratio 400/206): the From the side face also draws the option's saved side
 // picture, in its two framings as the main picture (Frames' leaf PictureImg: a failed load removes it, fe.54), only when the server built the view.picture
 // part AND sent the option's side picture (no picture, no part: fe.41). No caption chip (B5:1106 draws none); the face's own label names it.
-const Face = ({ s, view, side, now }: { s: PageSection; view: 'above' | 'side'; side?: ViewImage | undefined; now?: number }): ReactElement | null => {
+// task-525 (MF-135 C7, the label commit; RR-1081 item 3, card Q5; grounder Sonnet-PhoneLabel-G525 (web parity); B5:1106 and the .lbl9 rules :507-509, :529-531):
+// the From the side labels over the side picture, at the server's places: each a positioned span (inline left and top, the server's percent strings, as B5:1106
+// places them) anchored by a closed class table (the tuner's anchors), holding the label's word part and its value part (Storeys: the bold number, then the word;
+// Height and Main wall height: the word, then the bold value); the leader lines in one svg with the server's percent coordinates, hidden from assistive tech.
+// A label is drawn only when its value part, its word part and its place are all there (buildPage keeps the parts only for a shown label with a value).
+const LABEL_NAMES = ['storeys', 'height', 'wall'] as const;
+const ANCHOR: Record<string, string> = { 'left middle': '-translate-y-1/2', centre: '-translate-x-1/2 -translate-y-1/2', 'right middle': '-translate-x-full -translate-y-1/2' };
+const LABEL_PILL = 'inline-flex items-center gap-[5px] whitespace-nowrap rounded-full bg-report-card px-[9px] py-[2px] text-[13px]/[18px] font-medium text-report-muted shadow-report-small ring-1 ring-report-line';
+const LABEL_KEY = 'inline-flex items-center gap-[5px] whitespace-nowrap rounded-full bg-report-card px-3 py-1 text-[15px]/[20px] font-semibold text-report-ink shadow-report-small ring-1 ring-report-line';
+const SideLabelLayer = ({ s, labels }: { s: PageSection; labels: SideLabels }): ReactElement => (
+  <>
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] size-full overflow-visible">
+      {LABEL_NAMES.map((k) => {
+        const l = labels[k];
+        return l?.from_across !== undefined && one(s, `view.label.${k}`) ? <line key={k} data-side-line={k} x1={l.from_across} y1={l.from_down} x2={l.to_across} y2={l.to_down} className="stroke-report-muted" strokeWidth="1" vectorEffect="non-scaling-stroke" /> : null;
+      })}
+    </svg>
+    {LABEL_NAMES.map((k) => {
+      const l = labels[k];
+      const v = one(s, `view.label.${k}`);
+      const w = one(s, `view.word.${k}`);
+      if (!l || !v || !w) return null;
+      return (
+        <span key={k} data-side-label={k} className={`pointer-events-none absolute z-[2] ${ANCHOR[l.anchor] ?? ''}`} style={{ left: l.across, top: l.down }}>
+          {k === 'storeys' ? (
+            <span className={LABEL_KEY}><T p={v} className="text-[17px] font-bold tabular-nums text-report-amber-ink" /><T p={w} /></span>
+          ) : (
+            <span className={LABEL_PILL}><T p={w} /><T p={v} className="font-bold tabular-nums text-report-ink" /></span>
+          )}
+        </span>
+      );
+    })}
+  </>
+);
+const Face = ({ s, view, side, now }: { s: PageSection; view: 'above' | 'side'; side?: SideView | undefined; now?: number }): ReactElement | null => {
   const label = one(s, `${view}.label`);
   const pic = view === 'side' && side !== undefined && now !== undefined && one(s, 'view.picture') !== undefined ? framesOf(side, now) : [];
   if (!label && pic.length === 0) return null;
@@ -281,6 +315,7 @@ const Face = ({ s, view, side, now }: { s: PageSection; view: 'above' | 'side'; 
       {pic.length ? (
         <div data-side-picture className={`relative aspect-[400/206] overflow-hidden rounded-[10px] ${STAGE}`}>
           {pic.map((f) => <PictureImg key={f.frame} frame={f.frame} field={side?.field ?? ''} src={f.src} alt={f.alt} figure={`absolute inset-0 m-0 ${SHOWN[f.frame]}`} img={TILE_IMG} captionClass={CAPTION_CHIP} />)}
+          {side?.labels ? <SideLabelLayer s={s} labels={side.labels} /> : null}
         </div>
       ) : null}
       <Rows s={s} label={`${view}.row.label`} value={`${view}.row.value`} />
@@ -438,7 +473,7 @@ const Blueprints = ({ s, cs, title }: { s: PageSection; cs: ConceptView[]; title
     ))}
   </>
 );
-const Option = ({ s, open, image, now, sheet, heart, concepts, side }: { s: PageSection; open: boolean; image: ViewImage | undefined; now: number; sheet: boolean; heart?: ReportHeart | undefined; concepts?: ConceptView[] | undefined; side?: ViewImage | undefined }): ReactElement => {
+const Option = ({ s, open, image, now, sheet, heart, concepts, side }: { s: PageSection; open: boolean; image: ViewImage | undefined; now: number; sheet: boolean; heart?: ReportHeart | undefined; concepts?: ConceptView[] | undefined; side?: SideView | undefined }): ReactElement => {
   const id = (x: string): string => `${s.id}-${x}`;
   const how = one(s, 'bigger.how');
   const num = one(s, 'number');

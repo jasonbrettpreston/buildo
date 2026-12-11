@@ -178,7 +178,8 @@ describe('FE-69 the phone binding and host keep the slide id and the cache key',
 // task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b), (d) and (e); section 7 (16); grounder Sonnet-C7-G525 rulings A and B): the From the side picture part.
 // The sides response key (validSide, the main picture's form), side_<o> buildPage's own flag, the view.picture part on o1 to o5 under brief VIEW-S, built only
 // with a valid signed side picture (no picture, no part: fe.41), and only in an option section under VIEW-S.
-const sideParts = (tree: Json, id: string): Json[] => (section(tree, id).parts as Json[]).filter((p) => /^view\./.test(String(p.role)));
+// task-525 C7 label commit (dated 2026-12-11): the picture part only (the label parts are view.label and view.word); prior filter: every view.* role.
+const sideParts = (tree: Json, id: string): Json[] => (section(tree, id).parts as Json[]).filter((p) => p.role === 'view.picture');
 describe('task-525 C7 the From the side picture part', () => {
   it('the table places view.picture under VIEW-S on o1 to o5, shown when side_<o>, and declares side_o1 to side_o5 only', () => {
     const placed = (table().sections as Json[]).flatMap((x) => (x.parts as Json[]).filter((p) => p.role === 'view.picture').map((p) => [x.id, p.brief, p.when, p.side]));
@@ -215,5 +216,46 @@ describe('task-525 C7 the From the side picture part', () => {
     const t2 = clone(table());
     (t2.sections as Json[]).find((x) => x.kind === 'summary')!.parts.push({ role: 'heading', brief: 'A1', content: 'lotview.side.label', side: true });
     expect(problemsOf(() => assertPage(tree, { ...reportCtx, page: t2 } as never)).some((p) => p.includes('a side part is only in an option section'))).toBe(true);
+  });
+});
+
+// task-525 (MF-135 C7, the label commit, dated 2026-12-11; plan C7 (c); RR-1081 item 3, card Q5; FE-41, FE-18; grounder Sonnet-Labels-G525): the From the side
+// labels as page parts. Each label is its value part (the fitted field the side row binds, its own key) and its word part; both are built only when the side
+// picture carries that label and the value is sent. Options 1 and 2 only; Option 2 draws no Main wall height (saved off).
+const labelParts = (tree: Json, id: string): string[] => (section(tree, id).parts as Json[]).filter((p) => /^view\.(label|word)\./.test(String(p.role))).map((p) => `${p.role}=${p.text}`);
+describe('task-525 C7 the From the side label parts', () => {
+  it('the table places the label parts on o1 and o2 only, each bound to the field its side row binds, under VIEW-S, shown when side_<o>', () => {
+    const placed = (table().sections as Json[]).flatMap((x) => (x.parts as Json[]).filter((p) => /^view\.(label|word)\./.test(String(p.role))).map((p) => `${x.id} ${p.role} ${p.field ?? p.content} ${p.brief} ${p.when}`));
+    expect(placed).toEqual([
+      'o1 view.label.storeys storeys_fit_pitched VIEW-S side_o1', 'o1 view.word.storeys view.storeys VIEW-S side_o1', 'o1 view.label.height height_fit_pitched_m VIEW-S side_o1',
+      'o1 view.word.height row.height VIEW-S side_o1', 'o1 view.label.wall main_wall_height_fit_pitched_m VIEW-S side_o1', 'o1 view.word.wall side.walls VIEW-S side_o1',
+      'o2 view.label.storeys storeys_fit VIEW-S side_o2', 'o2 view.word.storeys view.storeys VIEW-S side_o2', 'o2 view.label.height height_fit_m VIEW-S side_o2',
+      'o2 view.word.height row.height VIEW-S side_o2', 'o2 view.label.wall main_wall_height_fit_m VIEW-S side_o2', 'o2 view.word.wall side.walls VIEW-S side_o2',
+    ]);
+    expect((reportCtx.content as Json).page['view.storeys']).toBe('storeys');
+  });
+  it('the gallery fixture builds the three labels of o1 and Storeys and Height of o2 (no Main wall height: saved off), the value from the lot data', () => {
+    const tree = buildPage(gallery(), reportCtx);
+    const v = gallery().values;
+    expect(labelParts(tree, 'o1')).toEqual([`view.label.storeys=${v['o1.side.storeys']}`, 'view.word.storeys=storeys', `view.label.height=${v['o1.side.height']}`, 'view.word.height=Height', `view.label.wall=${v['o1.side.walls']}`, 'view.word.wall=Main wall height']);
+    expect(labelParts(tree, 'o2')).toEqual([`view.label.storeys=${v['o2.side.storeys']}`, 'view.word.storeys=storeys', `view.label.height=${v['o2.side.height']}`, 'view.word.height=Height']);
+    expect(() => assertPage(tree, reportCtx)).not.toThrow();
+  });
+  it('a label with no value, or one the side picture does not carry, is left out whole (never a dash); with no side picture no label part is built', () => {
+    const noValue = clone(gallery()); noValue.values['o1.view.height'] = null;
+    expect(labelParts(buildPage(noValue, reportCtx), 'o1').filter((x) => /^view\.(label|word)\.height=/.test(x))).toEqual([]);
+    const off = clone(gallery()); delete off.sides.o1.labels.storeys;
+    expect(labelParts(buildPage(off, reportCtx), 'o1').filter((x) => /^view\.(label|word)\.storeys=/.test(x))).toEqual([]);
+    const none = clone(gallery()); delete none.sides;
+    expect([labelParts(buildPage(none, reportCtx), 'o1'), labelParts(buildPage(none, reportCtx), 'o2')]).toEqual([[], []]);
+  });
+  it('a labels member with an unknown name or anchor drops the side picture whole; a label part outside an option section is refused', () => {
+    const bad = clone(gallery()); bad.sides.o1.labels.storeys.anchor = 'top left';
+    expect(sideParts(buildPage(bad, reportCtx), 'o1')).toEqual([]);
+    const extra = clone(gallery()); extra.sides.o1.labels.roof = { across: '1%', down: '1%', anchor: 'centre' };
+    expect(sideParts(buildPage(extra, reportCtx), 'o1')).toEqual([]);
+    const t2 = clone(table());
+    (t2.sections as Json[]).find((x) => x.kind === 'summary')!.parts.push({ role: 'heading', brief: 'A1', content: 'view.storeys', label: 'storeys' });
+    expect(problemsOf(() => buildPage(gallery(), { ...reportCtx, page: t2 } as never)).some((p) => p.includes('a label part is only in an option section'))).toBe(true);
   });
 });

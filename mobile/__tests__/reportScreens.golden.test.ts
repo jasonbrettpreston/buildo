@@ -206,7 +206,8 @@ describe('MF-48 mobile REPORT props goldens', () => {
     for (const n of PAGE_STATES) {
       // task-525 (MF-135 C4, dated 2026-12-11): the gallery view is drawn with the concepts it was built from (the lookup hands them to the host), and every
       // gallery slide of every option is shown with its blueprint sheet open; prior form: viewOf(n) alone and the UI states below without the slides.
-      const v = n === 'page_gallery' ? { ...viewOf(n), concepts: (goldens[n]!.response_fixture as Json).concepts as PageView['concepts'] } : viewOf(n);
+      // task-525 C7 label commit (dated 2026-12-11): and with the side pictures it was built from, so the From the side labels are drawn; prior form: concepts only.
+      const v = n === 'page_gallery' ? { ...viewOf(n), concepts: (goldens[n]!.response_fixture as Json).concepts as PageView['concepts'], sides: (goldens[n]!.response_fixture as Json).sides as PageView['sides'] } : viewOf(n);
       const slides = v.sections.flatMap((s) => [...new Set(s.parts.filter((p) => p.role.startsWith('gal.')).map((p) => p.brief))].map((b): ReportUi => ({ ...REPORT_UI_CLOSED, slide: { [s.id]: b }, blueprint: { [s.id]: true } })));
       // MF-83: the sheet shows one panel at a time, so each option is opened on its own (size, How?, cost) as well as all at once
       const one = (id: string, panel: 'size' | 'cost' | null, how: boolean): ReportUi => ({ panel: { [id]: panel }, how: { [id]: how } });

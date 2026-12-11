@@ -94,7 +94,13 @@
       "o2.row.buildable_width": "26.9 ft (8.20 m)",
       "o2.size.ver": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1",
       "o1.panel.exception": "This lot is in zoning exception area x604; some of its rules may replace the base rules.",
-      "o2.panel.exception": "This lot is in zoning exception area x604; some of its rules may replace the base rules."
+      "o2.panel.exception": "This lot is in zoning exception area x604; some of its rules may replace the base rules.",
+      "o1.view.storeys": "2",
+      "o1.view.height": "19.6 ft (5.98 m)",
+      "o1.view.wall": "11.4 ft (3.48 m)",
+      "o2.view.storeys": "3",
+      "o2.view.height": "31.2 ft (9.50 m)",
+      "o2.view.wall": "24.3 ft (7.40 m)"
     },
     "flags": {
       "lot_size_entry_open": true,
@@ -780,6 +786,31 @@
           "alt": "Two-storey pitched-roof house, from the side",
           "src": "https://storage.example.invalid/object/sign/report-media/report_image/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f02.webp?token=fixture",
           "expires_at": "2026-12-11T12:00:00.000Z"
+        },
+        "labels": {
+          "storeys": {
+            "across": "18.2%",
+            "down": "29.4%",
+            "anchor": "left middle"
+          },
+          "height": {
+            "across": "84.5%",
+            "down": "40.7%",
+            "anchor": "centre",
+            "from_across": "27.2%",
+            "from_down": "47.5%",
+            "to_across": "71.5%",
+            "to_down": "40.7%"
+          },
+          "wall": {
+            "across": "54.5%",
+            "down": "72.5%",
+            "anchor": "left middle",
+            "from_across": "50.9%",
+            "from_down": "85.9%",
+            "to_across": "50.9%",
+            "to_down": "59.1%"
+          }
         }
       },
       "o2": {
@@ -789,7 +820,23 @@
         "expires_at": "2026-12-11T12:00:00.000Z",
         "asset_id": "5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f03",
         "alt": "Three-storey flat-roof house, from the side",
-        "src": "https://storage.example.invalid/object/sign/report-media/report_image/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f03.webp?token=fixture"
+        "src": "https://storage.example.invalid/object/sign/report-media/report_image/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f03.webp?token=fixture",
+        "labels": {
+          "storeys": {
+            "across": "20.3%",
+            "down": "28.1%",
+            "anchor": "left middle"
+          },
+          "height": {
+            "across": "84.5%",
+            "down": "38.8%",
+            "anchor": "centre",
+            "from_across": "48.0%",
+            "from_down": "45.6%",
+            "to_across": "71.5%",
+            "to_down": "38.8%"
+          }
+        }
       }
     }
   },
@@ -1507,6 +1554,54 @@
             "kind": "content",
             "content": "lotview.side.label",
             "text": "From the side"
+          },
+          {
+            "role": "view.label.storeys",
+            "brief": "VIEW-S",
+            "kind": "value",
+            "field": "storeys_fit_pitched",
+            "key": "o1.view.storeys",
+            "rule": "int",
+            "text": "2"
+          },
+          {
+            "role": "view.word.storeys",
+            "brief": "VIEW-S",
+            "kind": "content",
+            "content": "view.storeys",
+            "text": "storeys"
+          },
+          {
+            "role": "view.label.height",
+            "brief": "VIEW-S",
+            "kind": "value",
+            "field": "height_fit_pitched_m",
+            "key": "o1.view.height",
+            "rule": "len_ft_m_paren",
+            "text": "19.6 ft (5.98 m)"
+          },
+          {
+            "role": "view.word.height",
+            "brief": "VIEW-S",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "view.label.wall",
+            "brief": "VIEW-S",
+            "kind": "value",
+            "field": "main_wall_height_fit_pitched_m",
+            "key": "o1.view.wall",
+            "rule": "len_ft_m_paren",
+            "text": "11.4 ft (3.48 m)"
+          },
+          {
+            "role": "view.word.wall",
+            "brief": "VIEW-S",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
           },
           {
             "role": "side.row.label",
@@ -3551,6 +3646,38 @@
             "kind": "content",
             "content": "lotview.side.label",
             "text": "From the side"
+          },
+          {
+            "role": "view.label.storeys",
+            "brief": "VIEW-S",
+            "kind": "value",
+            "field": "storeys_fit",
+            "key": "o2.view.storeys",
+            "rule": "int",
+            "text": "3"
+          },
+          {
+            "role": "view.word.storeys",
+            "brief": "VIEW-S",
+            "kind": "content",
+            "content": "view.storeys",
+            "text": "storeys"
+          },
+          {
+            "role": "view.label.height",
+            "brief": "VIEW-S",
+            "kind": "value",
+            "field": "height_fit_m",
+            "key": "o2.view.height",
+            "rule": "len_ft_m_paren",
+            "text": "31.2 ft (9.50 m)"
+          },
+          {
+            "role": "view.word.height",
+            "brief": "VIEW-S",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
           },
           {
             "role": "side.row.label",
@@ -7505,14 +7632,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "d5aa70d52dab97cf",
+    "response_fixture": "822616c875f8f8a5",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
-      "scripts/surfaces/_schema/report-presentation.json": "148e539f25884c91",
+      "scripts/surfaces/_schema/report-presentation.json": "95712bc541d2e5a5",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "270eb131e3e40381",
-      "scripts/surfaces/_schema/report-page.json": "56ea4437b04a12f5",
+      "scripts/surfaces/_schema/report-v2.decl.json": "387f130b56e3a65a",
+      "scripts/surfaces/_schema/report-page.json": "f7ea07b70959777f",
       "scripts/surfaces/_schema/report-page.schema.json": "71c71bba08af8b13"
     }
   }

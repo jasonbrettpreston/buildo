@@ -154,7 +154,20 @@ export const REPORT_PAGE_LAYOUT = {
   lotView: 'mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]',
   lotViewLabel: 'text-[13px] leading-[18px] font-semibold text-report-muted',
   // task-525 (MF-135; plan C7; B5:1106 the side picture box aspect-ratio 400/206): the From the side picture, contained, full width of the face.
-  sidePicture: 'w-full aspect-[400/206] rounded-[10px]',
+  // task-525 C7 label commit (grounder Sonnet-PhoneLabel-G525; B5:1106, .lbl9 :507-509, .k9 :529-531): the picture moves into a relative box of its aspect,
+  // over which the leader-line layer and the labels sit; the anchors are zero-size Views (left middle, centre, right middle); the pills in existing tokens.
+  sideBox: 'relative w-full aspect-[400/206] overflow-hidden rounded-[10px]',
+  sidePicture: 'absolute inset-0 w-full h-full',
+  sideLayer: 'absolute inset-0',
+  sideAnchorLeft: 'w-0 h-0 items-start justify-center',
+  sideAnchorCentre: 'w-0 h-0 items-center justify-center',
+  sideAnchorRight: 'w-0 h-0 items-end justify-center',
+  sidePill: 'flex-row items-center gap-[5px] rounded-full border border-report-line bg-report-card px-[9px] py-[2px]',
+  sideWord: 'text-[13px] leading-[18px] font-medium text-report-muted',
+  sideValue: 'text-[13px] leading-[18px] font-bold text-report-ink',
+  sideKeyPill: 'flex-row items-center gap-[5px] rounded-full border border-report-line bg-report-card px-[12px] py-[4px]',
+  sideKeyNum: 'text-[17px] leading-[20px] font-bold text-report-amber-ink',
+  sideKeyWord: 'text-[15px] leading-[20px] font-semibold text-report-ink',
   lotViewNote: 'text-[13px] leading-[18px] font-normal text-report-muted',
   lotViewCaption: 'text-[12px] leading-[16px] font-normal text-report-soft',
   // option card

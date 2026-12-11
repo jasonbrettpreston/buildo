@@ -193,6 +193,17 @@ const PageImageSchema = z
     if (phone !== 0 && phone !== 3) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a phone picture needs asset_id, alt and src together' });
     if (phone === 0 && v.desktop === undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a picture entry needs at least one frame' });
   });
+// task-525 (MF-135 C7, the label commit; core.ts validSide): one option's From the side picture: the images form plus its saved label places, strict at every
+// level, strings only (storeys, height, wall; each its place, anchor and leader line).
+const PageSideLabelSchema = z.object({ across: z.string(), down: z.string(), anchor: z.string(), from_across: z.string().optional(), from_down: z.string().optional(), to_across: z.string().optional(), to_down: z.string().optional() }).strict();
+const PageSideSchema = z
+  .object({ field: z.string(), label: z.string(), asset_id: z.string().optional(), alt: z.string().optional(), caption: z.string(), src: z.string().optional(), expires_at: z.string().optional(), desktop: PageImageDesktopSchema.optional(), labels: z.object({ storeys: PageSideLabelSchema.optional(), height: PageSideLabelSchema.optional(), wall: PageSideLabelSchema.optional() }).strict().optional() })
+  .strict()
+  .superRefine((v, ctx) => {
+    const phone = [v.asset_id, v.alt, v.src].filter((x) => x !== undefined).length;
+    if (phone !== 0 && phone !== 3) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a phone picture needs asset_id, alt and src together' });
+    if (phone === 0 && v.desktop === undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a picture entry needs at least one frame' });
+  });
 // task-525 (MF-135; plan C2 (h)): one option's concept gallery, keyed by option id under concepts: each concept's short-lived link and expires_at and its
 // blueprints (at most five, migration 341) in position order. Strict at every level.
 const PagePictureSchema = z.object({ asset_id: z.string(), alt: z.string(), src: z.string(), expires_at: z.string() }).strict();
@@ -205,7 +216,7 @@ export const ReportPageViewSchema = z
     images: z.record(z.string(), PageImageSchema).optional(),
     concepts: z.record(z.string(), z.array(PageConceptSchema)).optional(),
     // task-525 (MF-135; plan C7 (b)): one option's From the side picture, keyed by option id under sides, in the images form (PageImageSchema).
-    sides: z.record(z.string(), PageImageSchema).optional(),
+    sides: z.record(z.string(), PageSideSchema).optional(),
   })
   .strict();
 export type ReportPageView = z.infer<typeof ReportPageViewSchema>;

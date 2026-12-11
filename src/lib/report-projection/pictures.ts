@@ -9,10 +9,11 @@
 // (media_storage_timeout_ms). Pictures never fail the page (fe.54): an ImageSelectError empties that option, any other failure gives {}; each is logged
 // by stage, counts and ids, never a URL.
 import cfg from '../../../scripts/surfaces/_schema/report-images.json';
+import labelsCfg from '../../../scripts/surfaces/_schema/report-side-labels.json';
 import { readMediaLimits } from '@/lib/media/contract';
 import { logError, logWarn } from '@/lib/logger';
 import { ImageSelectError, selectConcepts, selectImage, type ImageRef, type ImageRole, type ImageSet, type LotEdges } from '@/lib/surfaces/report-images/select';
-import { MAX_BLUEPRINTS, type BlueprintView, type ConceptView, type ViewImage } from '@/lib/surfaces/report/core';
+import { MAX_BLUEPRINTS, type BlueprintView, type ConceptView, type SideLabel, type SideLabels, type SideView, type ViewImage } from '@/lib/surfaces/report/core';
 
 const TAG = '[report-pictures]';
 
@@ -117,7 +118,28 @@ class PicturesDeadline extends Error { constructor() { super('report pictures de
 interface Chosen { option: string; phone: { asset_id: string; alt: string } | null; desktop: { asset_id: string; alt: string } | null }
 
 /** What one read gives: the main pictures, the concept galleries and (task-525 C7) the From the side pictures, by option section id. */
-export interface PictureSet { images: Record<string, ViewImage>; concepts: Record<string, ConceptView[]>; sides: Record<string, ViewImage> }
+export interface PictureSet { images: Record<string, ViewImage>; concepts: Record<string, ConceptView[]>; sides: Record<string, SideView> }
+// task-525 (MF-135 C7, the label commit; plan C7 (c); RR-1081 item 3; RR-1013): the saved label places of a side picture (report-side-labels.json), sent as strings.
+type PlaceRow = { shown: boolean; across: string; down: string; line?: { from: { across: string; down: string }; to: { across: string; down: string } }; side?: string };
+type LabelRow = { side: string; building: string; roof: string; storeys: number; labels: Partial<Record<'storeys' | 'height' | 'wall', PlaceRow>> };
+const LABELS = labelsCfg as unknown as { anchors: Record<string, string>; keys: Record<string, { side: string; building: string; roof: string }>; rows: LabelRow[] };
+/** The shown labels of the side picture under key at the chosen storeys set (the label row of that key's side, building and roof form): each label's place,
+ *  its anchor and its leader line as strings; a label the saved row switches off is not sent; a key with no named rows (Option 5 until task-135) sends none. */
+export function sideLabelsOf(key: string, storeys: number | null): SideLabels | null {
+  const k = LABELS.keys[key];
+  const row = k === undefined ? undefined : LABELS.rows.find((r) => r.side === k.side && r.building === k.building && r.roof === k.roof && r.storeys === storeys);
+  if (!row) return null;
+  const out: SideLabels = {};
+  for (const name of ['storeys', 'height', 'wall'] as const) {
+    const p = row.labels[name];
+    if (!p || !p.shown) continue;
+    const anchor = name === 'wall' ? LABELS.anchors[p.side === 'left' ? 'wall_left' : 'wall_right'] : LABELS.anchors[name];
+    const label: SideLabel = { across: p.across, down: p.down, anchor: String(anchor) };
+    if (p.line) Object.assign(label, { from_across: p.line.from.across, from_down: p.line.from.down, to_across: p.line.to.across, to_down: p.line.to.down });
+    out[name] = label;
+  }
+  return Object.keys(out).length ? out : null;
+}
 const NO_PICTURES = (): PictureSet => ({ images: {}, concepts: {}, sides: {} });
 interface ChosenConcepts { byOption: Map<string, ImageRef[]>; blueprints: BlueprintRow[] }
 const NO_CONCEPTS = (): ChosenConcepts => ({ byOption: new Map(), blueprints: [] });
@@ -200,9 +222,15 @@ async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, s
   const expires_at = new Date(opts.now() + ttl * 1000).toISOString();
   const main = framesOf(chosen, pathOf, linkOf, opts, expires_at);
   const sides = framesOf(chosenSides, pathOf, linkOf, opts, expires_at);
+  // task-525 C7 label commit: each side picture carries the shown labels of its key at the chosen storeys set (strings; the client does no maths).
+  const sideOut: Record<string, SideView> = {};
+  for (const [o, image] of Object.entries(sides.out)) {
+    const labels = sideLabelsOf(sideOf[o] as string, clampStoreys((facts[o] as PictureFacts).storeys));
+    sideOut[o] = labels ? { ...image, labels } : image;
+  }
   const unsigned = main.unsigned + sides.unsigned;
   if (unsigned > 0) logWarn(TAG, 'pictures left out: not signed', { stage: 'report_pictures_sign', unsigned, signed: mainPaths.length + sidePaths.length - unsigned });
-  return { images: main.out, concepts: conceptsOf(picked, bpOf, pathOf, linkOf, expires_at), sides: sides.out };
+  return { images: main.out, concepts: conceptsOf(picked, bpOf, pathOf, linkOf, expires_at), sides: sideOut };
 }
 
 /** Each chosen option's picture with its signed links: each frame on its own, the option left out only when neither frame signed. */

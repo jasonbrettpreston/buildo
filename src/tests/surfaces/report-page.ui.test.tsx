@@ -1113,3 +1113,32 @@ describe('task-525 C7 the From the side picture on the web (MF-135)', () => {
     expect(render(<ReportPage view={stripped} footer={FOOTER} />).container.querySelector('[data-side-picture]')).toBeNull();
   });
 });
+
+// task-525 (MF-135 C7, the label commit, dated 2026-12-11; RR-1081 item 3, card Q5; grounder Sonnet-PhoneLabel-G525, web parity; B5:1106): the From the side
+// labels on the web: a positioned span per label at the server's percent strings (inline left and top), its anchor class from the closed table, the Storeys
+// pill number first then the word, Height and Main wall height the word then the bold value; the leader lines in one aria-hidden svg at the server's strings.
+describe('task-525 C7 the From the side labels on the web (MF-135)', () => {
+  const golden = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.web.json'), 'utf8'));
+  const SIDES = golden.response_fixture.sides as Record<string, { labels: Record<string, Record<string, string>> }>;
+  const view = (): PageView => ({ ...(pageViewOf(golden.rendered_tree, { target: 'web' }, reportCtx) as PageView), sides: SIDES } as unknown as PageView);
+  it('o1 draws three labels at the sent places with their anchors and two leader lines; o2 draws Storeys and Height and one line', () => {
+    const { container } = render(<ReportPage view={view()} footer={FOOTER} />);
+    const labels = (o: string) => [...container.querySelectorAll(`#${o} [data-side-picture] [data-side-label]`)] as HTMLElement[];
+    expect(labels('o1').map((l) => [l.dataset.sideLabel, l.style.left, l.style.top])).toEqual(['storeys', 'height', 'wall'].map((k) => [k, SIDES.o1!.labels[k]!.across, SIDES.o1!.labels[k]!.down]));
+    expect(labels('o1').map((l) => l.className.includes('-translate-x-1/2'))).toEqual([false, true, false]);
+    expect(labels('o2').map((l) => l.dataset.sideLabel)).toEqual(['storeys', 'height']);
+    expect(labels('o1')[0]!.textContent).toBe(`${golden.response_fixture.values['o1.side.storeys']}storeys`);
+    expect(labels('o1')[1]!.textContent).toBe(`Height${golden.response_fixture.values['o1.side.height']}`);
+    const lines = (o: string) => [...container.querySelectorAll(`#${o} [data-side-picture] svg[aria-hidden="true"] line`)] as SVGLineElement[];
+    expect(lines('o1').map((l) => [l.getAttribute('x1'), l.getAttribute('y2')])).toEqual([[SIDES.o1!.labels.height!.from_across, SIDES.o1!.labels.height!.to_down], [SIDES.o1!.labels.wall!.from_across, SIDES.o1!.labels.wall!.to_down]]);
+    expect(lines('o2')).toHaveLength(1);
+  });
+  it('no labels without the side picture labels, and none without the label parts', () => {
+    const v = view();
+    const noLabels = { ...v, sides: { o1: { ...SIDES.o1, labels: undefined }, o2: { ...SIDES.o2, labels: undefined } } } as unknown as PageView;
+    expect(render(<ReportPage view={noLabels} footer={FOOTER} />).container.querySelector('[data-side-label]')).toBeNull();
+    cleanup();
+    const stripped = { ...v, sections: v.sections.map((x) => ({ ...x, parts: x.parts.filter((p) => !/^view\.(label|word)\./.test(p.role)) })) };
+    expect(render(<ReportPage view={stripped} footer={FOOTER} />).container.querySelector('[data-side-label]')).toBeNull();
+  });
+});

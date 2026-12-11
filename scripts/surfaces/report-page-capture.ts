@@ -191,7 +191,8 @@ export const MOBILE_PAGE_STATES: Record<string, (r: Json) => Json> = {
   // buildPage builds the view.picture parts; prior form: the concepts only.
   page_gallery: (r) => {
     const g = (readJson(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.mobile.json')) as Json).response_fixture as Json;
-    return { ...r, concepts: g.concepts, sides: g.sides };
+    // task-525 C7 label commit (dated 2026-12-11): and the values of the label keys the gallery response carries (o<n>.view.*), so the labels are built; prior form: concepts and sides.
+    return { ...r, values: { ...(r.values as Json), ...(g.values as Json) }, concepts: g.concepts, sides: g.sides };
   },
 };
 export const MOBILE_LIFECYCLE_STATES = ['loading', 'miss', 'error'];

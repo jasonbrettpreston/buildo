@@ -5,6 +5,8 @@
 // RR-0995), phone and desktop chosen separately (RR-0986 (3)), one batch of short-lived signed links (RR-0923 (a)), and failures that never fail the
 // page (fe.54): each is logged by stage, counts and ids, never a URL.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import { projectStoredPage, RECORD_FIELDS, RECORD_TYPES, type LotStamp, type StoredRow } from '@/lib/report-projection/project';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { BLUEPRINTS_SQL, CONCEPT_EDGES_SQL, clampStoreys, mainKeyOf, PICTURE_ROLES, PICTURES_SQL, pictureFactsOf, readOptionPictures, readOptionPictureSet, STOREY_SETS, type PictureFacts, type Signer } from '@/lib/report-projection/pictures';
@@ -503,5 +505,40 @@ describe('task-525 C7 readOptionPictureSet: the From the side pictures', () => {
     const out = await readOptionPictureSet(db, { o1: F(), o3: F({ roof: null }), o5: F() }, signer(), OPTS);
     expect(sidesOf(out)).toEqual({});
     expect(db.seen.filter((x) => x.sql === PICTURES_SQL).map((x) => (x.params?.[0] as string[]))).toEqual([[O1, S1]]);
+  });
+});
+
+// task-525 (MF-135 C7, the label commit, dated 2026-12-11; plan C7 (c) and section 7 (16); RR-1081 item 3, card Q5; RR-1013; RR-1050; grounder Sonnet-Labels-G525):
+// the label file and the labels the server sends beside a side picture: the saved row of the key's side, building and roof form at the chosen storeys set, each
+// shown label's place, anchor and leader line as strings; a label the saved row switches off is not sent (Main wall height on a flat roof); Option 5 sends none.
+const LABEL_FILE = path.join(process.cwd(), 'scripts/surfaces/_schema/report-side-labels.json');
+type LabelsOut = Record<string, Record<string, string>>;
+const labelsOf = (x: unknown, o: string): LabelsOut | undefined => (x as { sides?: Record<string, { labels?: LabelsOut }> }).sides?.[o]?.labels;
+describe('task-525 C7 the From the side labels', () => {
+  it('the label file holds 60 rows (57 placed, 1 start, 2 estimated: r3 and r4 at 2 storeys) from the two saved files, and names keys of Options 1 to 4 only', () => {
+    expect(fs.existsSync(LABEL_FILE)).toBe(true);
+    const f = JSON.parse(fs.readFileSync(LABEL_FILE, 'utf8'));
+    expect(f.rows).toHaveLength(60);
+    const marks = (m: string) => f.rows.filter((r: { mark: string }) => r.mark === m);
+    expect([marks('placed').length, marks('start').length, marks('estimated').length]).toEqual([57, 1, 2]);
+    expect(marks('estimated').map((r: { side: string; storeys: number }) => `${r.side}/${r.storeys}`)).toEqual(['r3/2', 'r4/2']);
+    expect(f.sources.map((s: { sha256: string }) => s.sha256.slice(0, 8))).toEqual(['0268278f', '31d2289d']);
+    expect(Object.keys(f.keys).map((k) => k.split('/')[0]).filter((o, i, a) => a.indexOf(o) === i)).toEqual(['o1', 'o2', 'o3', 'o4']);
+    expect(f.anchors).toEqual({ storeys: 'left middle', height: 'centre', wall_right: 'left middle', wall_left: 'right middle' });
+  });
+  it('o1 (pitched) at 2 storeys sends all three labels with the saved places, anchors and leader lines as strings', async () => {
+    const sd = main(S1, { corner: false, storeys: 2, frame: 'phone' });
+    const out = await readOptionPictureSet(conceptDb([sd]), { o1: F({ storeys: 2 }) }, signer(), OPTS);
+    expect(labelsOf(out, 'o1')).toEqual({
+      storeys: { across: '18.2%', down: '29.4%', anchor: 'left middle' },
+      height: { across: '84.5%', down: '40.7%', anchor: 'centre', from_across: '27.2%', from_down: '47.5%', to_across: '71.5%', to_down: '40.7%' },
+      wall: { across: '54.5%', down: '72.5%', anchor: 'left middle', from_across: '50.9%', from_down: '85.9%', to_across: '50.9%', to_down: '59.1%' },
+    });
+  });
+  it('o2 (flat) sends no Main wall height label (the saved flat-roof row switches it off); 5 storeys takes the 4-storey row', async () => {
+    const S2 = `${O2}/side`;
+    const sd = main(S2, { corner: false, storeys: 4, frame: 'phone' });
+    const out = await readOptionPictureSet(conceptDb([sd]), { o2: F({ storeys: 5 }) }, signer(), OPTS);
+    expect(Object.keys(labelsOf(out, 'o2') ?? {})).toEqual(['storeys', 'height']);
   });
 });

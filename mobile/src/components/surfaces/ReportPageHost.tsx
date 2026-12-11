@@ -42,7 +42,7 @@ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceT
 import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
 import { markXmlOf, readyParts } from '@/lib/buildFrame';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
-import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
 import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
@@ -77,6 +77,10 @@ const withSources = <T extends { src: string; asset_id: string }>(r: Record<stri
   Object.fromEntries(Object.entries(r).map(([k, p]) => [k, { ...p, source: sourceOf(p) }]));
 const conceptSources = (c: PageView['concepts']): Record<string, unknown> =>
   Object.fromEntries(Object.entries(c ?? {}).map(([o, cs]) => [o, cs.map((x) => ({ ...x, source: sourceOf(x), blueprints: x.blueprints.map((b) => ({ ...b, source: sourceOf(b) })) }))]));
+/** task-525 (MF-135 C7, the label commit; grounder Sonnet-PhoneLabel-G525 step 3): each side label with its style object built whole from the server's strings
+ *  (absolute, left and top as sent), the derived value the binding refers to (a nested ref inside an object is not resolved). Object building only, no maths. */
+const labelStyles = (l: PageSide['labels']): Record<string, unknown> | undefined =>
+  l === undefined ? undefined : Object.fromEntries(Object.entries(l).map(([k, x]) => [k, { ...x, style: { position: 'absolute', left: x?.across, top: x?.down } }]));
 /** task-525: the concepts with the slides and blueprints that failed on this screen marked failed (the binding leaves them out). A concept slide is found by
  *  its id as the binding finds it: the option's GAL.i briefs that carry a slide part, paired with the concepts in order (no renumbering). */
 const markFailed = (v: PageView, failed: ReadonlySet<string>): PageView['concepts'] =>
@@ -213,7 +217,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
       </Box>
     );
   }
-  const data = { ...NO_DATA, derived: { mark: markXmlOf(), images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts), sides: withSources(Object.fromEntries(Object.entries(shown?.sides ?? {}).flatMap(([o, p]) => (p.src !== undefined && p.asset_id !== undefined ? [[o, { ...p, src: p.src, asset_id: p.asset_id }]] : [])))) }, page: shown ?? undefined };
+  const data = { ...NO_DATA, derived: { mark: markXmlOf(), images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts), sides: withSources(Object.fromEntries(Object.entries(shown?.sides ?? {}).flatMap(([o, p]) => (p.src !== undefined && p.asset_id !== undefined ? [[o, { ...p, src: p.src, asset_id: p.asset_id, labels: labelStyles(p.labels) }]] : [])))) }, page: shown ?? undefined };
   return (
     <Box className={L.host} testID="report-host">
       {top}

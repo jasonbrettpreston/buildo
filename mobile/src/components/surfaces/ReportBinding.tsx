@@ -52,7 +52,9 @@ export type PageBlueprint = { asset_id: string; alt: string; src: string; expire
 export type PageConcept = { asset_id: string; alt: string; src: string; expires_at: string; blueprints: PageBlueprint[]; failed?: boolean };
 export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide> };
 /** task-525 (MF-135; plan C7 (b)): one option's From the side picture as the server signed it (the main picture's form; the phone draws its phone frame). */
-export type PageSide = { asset_id?: string; alt?: string; caption: string; src?: string; expires_at?: string };
+export type PageSide = { asset_id?: string; alt?: string; caption: string; src?: string; expires_at?: string; labels?: Partial<Record<'storeys' | 'height' | 'wall', PageSideLabel>> };
+/** task-525 (MF-135 C7, the label commit): one saved label place of a side picture, strings only (the server's report-side-labels.json read). */
+export type PageSideLabel = { across: string; down: string; anchor: string; from_across?: string; from_down?: string; to_across?: string; to_down?: string };
 export type PanelName = 'size' | 'cost';
 /** Screen-local UI state (Spec 99: ephemeral, never persisted; every visit starts closed). Keyed by option section id. */
 // task-520 (MF-125; FE-45 device state): + chip, the By-laws that apply chip chosen per option (a category id; absent means All). Never stored.
@@ -224,14 +226,43 @@ function lotView(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
 // Image as the main picture) when the server built the view.picture part AND the host hands the option's side picture; the part is placed either way (fe.41).
 // A failed load calls picture_failed with the option and the slide id VIEW-S (the host leaves the side picture out; the main picture stays).
 const SIDE_SLIDE = 'VIEW-S';
-function faces(s: PageSection, P: ReturnType<typeof picker>, sided = false): PropsNode[] {
+// task-525 (MF-135 C7, the label commit; RR-1081 item 3, card Q5; grounder Sonnet-PhoneLabel-G525, option (a)): the labels over the side picture, inside one relative
+// box of the picture's aspect: the leader lines as SvgLine with the server's percent coordinates in an Svg hidden from assistive tech, then each label in an
+// absolutely placed View whose style object the host builds whole from the server's strings (sides.<o>.labels.<name>.style), anchored by a closed class table,
+// holding one accessible pill (Storeys: the bold number, then the word; Height and Main wall height: the word, then the bold value). The label parts are placed
+// always (fe.41: buildPage keeps them only for a shown label with a value); a label draws only with its place and both parts.
+const SIDE_LABELS = ['storeys', 'height', 'wall'] as const;
+const SIDE_ANCHOR: Record<string, string> = { 'left middle': L.sideAnchorLeft, centre: L.sideAnchorCentre, 'right middle': L.sideAnchorRight };
+function sideLabels(s: PageSection, P: ReturnType<typeof picker>, side: PageSide | undefined): PropsNode[] {
+  const parts = SIDE_LABELS.map((k) => ({ k, v: P.one(`view.label.${k}`), w: P.one(`view.word.${k}`) }));
+  for (const k of SIDE_LABELS) { P.mark(`view.label.${k}`); P.mark(`view.word.${k}`); }
+  const drawn = parts.filter((x) => x.v !== undefined && x.w !== undefined && side?.labels?.[x.k] !== undefined);
+  if (!drawn.length) return [];
+  const lines = drawn.filter((x) => side?.labels?.[x.k]?.from_across !== undefined);
+  return [
+    node('View', { key: `${s.id}-side-lines`, className: L.sideLayer, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' }, [
+      node('Svg', { key: `${s.id}-side-svg`, width: '100%', height: '100%' }, lines.map((x) => node('SvgLine', {
+        key: `${s.id}-side-line-${x.k}`, testID: `report-${s.id}-side-line-${x.k}`, stroke: H.muted, strokeWidth: 1,
+        x1: { derived: `sides.${s.id}.labels.${x.k}.from_across` }, y1: { derived: `sides.${s.id}.labels.${x.k}.from_down` },
+        x2: { derived: `sides.${s.id}.labels.${x.k}.to_across` }, y2: { derived: `sides.${s.id}.labels.${x.k}.to_down` },
+      }))),
+    ]),
+    ...drawn.map((x) => node('View', { key: `${s.id}-side-label-${x.k}`, testID: `report-${s.id}-side-label-${x.k}`, className: SIDE_ANCHOR[String(side?.labels?.[x.k]?.anchor)] ?? L.sideAnchorCentre, style: { derived: `sides.${s.id}.labels.${x.k}.style` } }, [
+      node('View', { key: `${s.id}-side-pill-${x.k}`, className: x.k === 'storeys' ? L.sideKeyPill : L.sidePill, accessible: true }, x.k === 'storeys'
+        ? [node('Text', { key: `${s.id}-side-v-${x.k}`, className: L.sideKeyNum }, [P.ref(x.v as number)]), node('Text', { key: `${s.id}-side-w-${x.k}`, className: L.sideKeyWord }, [P.ref(x.w as number)])]
+        : [node('Text', { key: `${s.id}-side-w-${x.k}`, className: L.sideWord }, [P.ref(x.w as number)]), node('Text', { key: `${s.id}-side-v-${x.k}`, className: L.sideValue }, [P.ref(x.v as number)])]),
+    ])),
+  ];
+}
+function faces(s: PageSection, P: ReturnType<typeof picker>, side?: PageSide): PropsNode[] {
+  const sided = side?.src !== undefined;
   return (['above', 'side'] as const).filter((view) => P.has(`${view}.label`) || (view === 'side' && P.has('view.picture'))).map((view) =>
     node('View', { key: `${s.id}-${view}`, testID: `report-${s.id}-${view}`, className: L.lotView }, [
       ...P.text(`${view}.label`, `${s.id}-${view}-label`, L.lotViewLabel),
-      ...(view === 'side' && P.has('view.picture') ? (P.mark('view.picture'), sided ? [node('Image', {
+      ...(view === 'side' && P.has('view.picture') ? (P.mark('view.picture'), sided ? [node('View', { key: `${s.id}-side-box`, testID: `report-${s.id}-side-box`, className: L.sideBox }, [node('Image', {
         key: `${s.id}-side-image`, testID: `report-${s.id}-side-image`, className: L.sidePicture, source: { derived: `sides.${s.id}.source` }, cachePolicy: 'memory-disk', contentFit: 'contain',
         accessibilityLabel: { derived: `sides.${s.id}.alt` }, onError: { action: 'picture_failed', option: s.id, slide: SIDE_SLIDE },
-      })] : []) : []),
+      }), ...sideLabels(s, P, side)])] : (sideLabels(s, P, undefined), [])) : []),
       ...P.rows(`${view}.row.label`, `${view}.row.value`, `${s.id}-${view}-row`, L.row, L.rowLabel, L.rowValue),
     ]));
 }
@@ -464,7 +495,7 @@ function gallery(s: PageSection, P: ReturnType<typeof picker>, ui: ReportUi, cs:
   return { first, nodes, sheet, region };
 }
 
-function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null, pictured: boolean, cs?: PageConcept[], sided = false): { node: PropsNode; detail: PropsNode | null; detailBar: PropsNode | null } {
+function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null, pictured: boolean, cs?: PageConcept[], side?: PageSide): { node: PropsNode; detail: PropsNode | null; detailBar: PropsNode | null } {
   const P = picker(s);
   const id = s.id;
   const openPanel = ui.panel[id] ?? null;
@@ -589,7 +620,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ]),
     node('View', { key: `${id}-body`, className: L.optionBody }, [
       ...lotView(s, P),
-      ...faces(s, P, sided),
+      ...faces(s, P, side),
       ...P.text('spec_label', `${id}-spec`, L.specLabel),
       node('View', { key: `${id}-tiles`, className: L.tiles }, tiles),
       ...(sheetMode ? [] : panels),
@@ -616,12 +647,12 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
 /** A See details tree and its bar (task-532: the bar is the host's fixed header of the full-height page). */
 type Detail = { detail: PropsNode; bar: PropsNode | null };
 
-function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null, pictured: Set<string>, concepts?: PageView['concepts'], sided: Set<string> = new Set()): PropsNode {
+function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null, pictured: Set<string>, concepts?: PageView['concepts'], sides?: PageView['sides']): PropsNode {
   const P = picker(s);
   let out: PropsNode;
   switch (s.kind) {
     case 'option': {
-      const o = option(s, ui, expanded, sheetMode, heart, pictured.has(s.id), concepts?.[s.id], sided.has(s.id));
+      const o = option(s, ui, expanded, sheetMode, heart, pictured.has(s.id), concepts?.[s.id], sides?.[s.id]);
       if (o.detail) details.push({ detail: o.detail, bar: o.detailBar });
       return o.node;
     }
@@ -810,8 +841,7 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
   const details: Detail[] = [];
   // task-485 (MF-130): the options the server sent a picture for (the host has already dropped an expired or failed one)
   const pictured = new Set(Object.keys(view.images ?? {}));
-  // task-525 (MF-135; plan C7): the options whose From the side picture carries a phone frame (the phone draws only that frame).
-  const sided = new Set(Object.entries(view.sides ?? {}).filter(([, p]) => p.src !== undefined).map(([o]) => o));
+
   const sheets = view.sections.filter((s) => s.kind === 'sheet');
   if (sheets.length > 1) throw new Error('ReportBinding: more than one sheet section');
   // task-484 round 1 fix (grounder G7-2, dated 2026-12-01; plan fold 10 and Question 10 "one content line"): a failed Tracked Lots read draws the
@@ -820,7 +850,7 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
   const heartOf = (s: PageSection): HeartState | null => (heart !== null && heart.unloaded && s.id !== firstOption ? null : heart);
   // task-532 (MF-131; B5 :366-383, :1088): the title, address and summary sections are drawn inside one cover card at the head of the column, under the
   // wordmark (the screen content build.wordmark, BLD in the wordmark amber through accentTail); the other sections follow in table order.
-  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s), pictured, view.concepts, sided) }));
+  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s), pictured, view.concepts, view.sides) }));
   const inCover = drawn.filter((d) => COVER_KINDS.includes(d.kind)).map((d) => d.n);
   const cover = inCover.length === 0 ? [] : [node('View', { key: 'cover', testID: 'report-cover', className: L.cover }, [
     node('Text', { key: 'cover-wordmark', className: L.coverWordmark, accentTail: L.coverWordmarkTail, 'aria-hidden': true }, [{ content: 'build.wordmark' }]),
