@@ -840,3 +840,153 @@ describe('task-520 the By-laws that apply list (AC #6 and #7)', () => {
     expect(groups().every(([, h]) => !h)).toBe(true);
   });
 });
+
+// task-525 (MF-135; plan section 7 (7); RR-1011 item 2, RR-1012 item 2, RR-1079 item 2; B5:301-337, :464-466, :1092-1101 as a Reading): the concept gallery
+// on the web. jsdom draws no layout, so the widths are read from the classes (375 px: no prefix; 768 px: md:; 1100 px: the Rail), and scrollIntoView and
+// IntersectionObserver are stubbed per case. The view is the gallery page golden (built by buildPage) with the concepts its response carried.
+describe('task-525 the concept gallery on the web (MF-135)', () => {
+  const golden = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.web.json'), 'utf8'));
+  const CONCEPTS = golden.response_fixture.concepts as NonNullable<PageView['concepts']>;
+  const galView = (concepts: PageView['concepts'] | null = CONCEPTS): PageView => ({ ...(pageViewOf(golden.rendered_tree, { target: 'web' }, reportCtx) as PageView), ...(concepts ? { concepts } : {}) });
+  const mountGal = (concepts: PageView['concepts'] | null = CONCEPTS) => render(<ReportPage view={galView(concepts)} footer={FOOTER} />);
+  const gal = (c: HTMLElement, o = 'o1'): HTMLElement => c.querySelector(`[data-gallery="${o}"]`) as HTMLElement;
+  const btn = (c: HTMLElement, k: string, o = 'o1'): HTMLButtonElement => gal(c, o).querySelector(`button[data-toggle="${k}"]`) as HTMLButtonElement;
+  const cls = (e: Element | null | undefined): string[] => (e?.getAttribute('class') ?? '').split(' ');
+  const count = (c: HTMLElement, o = 'o1'): string => (gal(c, o).querySelector('[data-gal-count]') as HTMLElement).textContent ?? '';
+  const slide = (c: HTMLElement, b: string, o = 'o1'): HTMLElement => gal(c, o).querySelector(`[data-slide="${b}"]`) as HTMLElement;
+  const noIO = (): void => { delete (window as unknown as Record<string, unknown>).IntersectionObserver; };
+  afterEach(() => { noIO(); delete (HTMLElement.prototype as unknown as Record<string, unknown>).scrollIntoView; });
+
+  it('at 375 px: the track reuses the strip snap row with the B5 slide width and peek, the arrows at 62%, the counter 1 / 4, the inset hidden, 44 px chips', () => {
+    const { container } = mountGal();
+    const track = gal(container).querySelector('[data-gal-track]') as HTMLElement;
+    expect([track.getAttribute('role'), track.getAttribute('aria-roledescription'), track.getAttribute('tabindex')]).toEqual(['region', 'carousel', '0']);
+    for (const k of ['flex', 'flex-nowrap', 'overflow-x-auto', 'snap-x', 'snap-mandatory', 'gap-2']) expect(cls(track), k).toContain(k);
+    const slides = [...gal(container).querySelectorAll('[data-slide]')] as HTMLElement[];
+    expect(slides.map((x) => x.dataset.slide)).toEqual(['GAL.1', 'GAL.2', 'GAL.3', 'GAL.4']);
+    for (const x of slides) for (const k of ['w-[calc(100%-40px)]', 'flex-none', 'snap-start']) expect(cls(x), k).toContain(k);
+    for (const k of ['gal-prev', 'gal-next']) for (const c of ['top-[62%]', 'size-11', 'rounded-full']) expect(cls(btn(container, k)), `${k} ${c}`).toContain(c);
+    expect(count(container)).toBe('1 / 4');
+    expect(gal(container).querySelector('[data-gal-count]')?.getAttribute('aria-live')).toBe('polite');
+    expect([btn(container, 'gal-prev').disabled, btn(container, 'gal-next').disabled, btn(container, 'gal-dock').hidden, btn(container, 'gal-concepts').hidden]).toEqual([true, false, true, false]);
+    expect(cls(btn(container, 'gal-dock'))).toEqual(expect.arrayContaining(['size-[68px]', 'rounded-[14px]', 'left-3', 'top-3']));
+    for (const chip of [btn(container, 'gal-concepts'), gal(container).querySelector('a[data-part="bp.button"]') as HTMLElement]) expect(cls(chip)).toContain('min-h-11');
+    expect(btn(container, 'gal-prev').getAttribute('aria-label')).toBe('Previous picture, Option 1');
+  });
+  it('at 768 px the arrows sit at md:top-1/2; at 1100 px the Rail is unchanged', () => {
+    const { container } = mountGal();
+    for (const k of ['gal-prev', 'gal-next']) expect(cls(btn(container, k))).toContain('md:top-1/2');
+    const plain = render(<ReportPage view={view('web')} footer={FOOTER} />).container;
+    expect(container.querySelector('aside[data-rail]')?.outerHTML).toBe(plain.querySelector('aside[data-rail]')?.outerHTML);
+  });
+  it('a click on Next scrolls slide 2 into view with behavior auto and applies its state', () => {
+    const calls: Array<[string | undefined, unknown]> = [];
+    (HTMLElement.prototype as unknown as { scrollIntoView: (o: unknown) => void }).scrollIntoView = function (this: HTMLElement, o: unknown) { calls.push([this.dataset.slide, o]); };
+    const { container } = mountGal();
+    fireEvent.click(btn(container, 'gal-next'));
+    expect(calls).toEqual([['GAL.2', { behavior: 'auto', inline: 'start', block: 'nearest' }]]);
+    expect(count(container)).toBe('2 / 4');
+  });
+  it('the observer marks slide 2 on: the counter reads 2 / 4, the inset shows and See concepts hides', () => {
+    type Fire = (e: Array<{ isIntersecting: boolean; target: Element }>) => void;
+    const fires: Fire[] = [];
+    const seen: Array<unknown> = [];
+    (window as unknown as Record<string, unknown>).IntersectionObserver = class { constructor(cb: Fire, opts: unknown) { fires.push(cb); seen.push(opts); } observe(): void {} disconnect(): void {} };
+    const { container } = mountGal();
+    expect((seen[0] as { threshold: number }).threshold).toBe(1);
+    expect(fires.length).toBe(2); // one observer per gallery (o1 and o2), o1 first
+    act(() => { fires[0]?.([{ isIntersecting: true, target: slide(container, 'GAL.2') }]); });
+    expect(count(container)).toBe('2 / 4');
+    expect([btn(container, 'gal-prev').disabled, btn(container, 'gal-dock').hidden, btn(container, 'gal-concepts').hidden]).toEqual([false, false, true]);
+    expect(slide(container, 'GAL.2').hasAttribute('data-current')).toBe(true);
+    expect(slide(container, 'GAL.1').hasAttribute('data-current')).toBe(false);
+  });
+  it('with no IntersectionObserver (375 and 768 px alike: the class set is one), Next shows slide 2 and enables Previous; the inset returns to slide 1; Next is disabled on the last', () => {
+    noIO();
+    const { container } = mountGal();
+    fireEvent.click(btn(container, 'gal-next'));
+    expect([count(container), btn(container, 'gal-prev').disabled]).toEqual(['2 / 4', false]);
+    fireEvent.click(btn(container, 'gal-dock'));
+    expect([count(container), btn(container, 'gal-prev').disabled, btn(container, 'gal-dock').hidden]).toEqual(['1 / 4', true, true]);
+    fireEvent.click(btn(container, 'gal-concepts'));
+    expect(count(container)).toBe('2 / 4');
+    fireEvent.click(btn(container, 'gal-next'));
+    fireEvent.click(btn(container, 'gal-next'));
+    expect([count(container), btn(container, 'gal-next').disabled]).toEqual(['4 / 4', true]);
+  });
+  it('See blueprint is a link to #o1/blueprints-2 that opens that sheet; Back (Escape) returns focus to it', () => {
+    const { container } = mountGal();
+    const links = [...gal(container).querySelectorAll('a[data-part="bp.button"]')] as HTMLAnchorElement[];
+    expect(links.map((a) => [a.getAttribute('href'), a.getAttribute('data-detail'), a.closest('[data-slide]')?.getAttribute('data-slide')])).toEqual([['#o1/blueprints-2', 'open', 'GAL.2'], ['#o1/blueprints-4', 'open', 'GAL.4']]);
+    window.location.hash = '#o1/blueprints-2';
+    act(() => { window.dispatchEvent(new HashChangeEvent('hashchange')); });
+    const d = container.querySelector('dialog[data-route="#o1/blueprints-2"]') as HTMLDialogElement;
+    expect(d.open || d.hasAttribute('open')).toBe(true);
+    expect([...d.querySelectorAll('img[data-blueprint]')].map((i) => i.getAttribute('alt'))).toEqual(CONCEPTS.o1?.[0]?.blueprints.map((b) => b.alt));
+    expect(cls(d)).toContain('max-w-[430px]');
+    act(() => { d.dispatchEvent(new Event('close')); });
+    expect(document.activeElement).toBe(links[0]);
+    window.location.hash = '';
+  });
+  it('no gallery without concepts, and no See blueprint inside any nearby-project card', () => {
+    const { container } = mountGal(null);
+    expect(container.querySelector('[data-gallery]')).toBeNull();
+    const c2 = mountGal().container;
+    expect(c2.querySelectorAll('[data-card] a[data-part="bp.button"]').length).toBe(0);
+    expect(c2.querySelectorAll('[data-gallery]').length).toBe(2);
+  });
+  it('a page with no concepts key draws exactly the task-485 markup: the gallery parts alone draw nothing (survive-the-fix lock)', () => {
+    const v = galView(null);
+    expect('concepts' in v).toBe(false);
+    const stripped = { ...v, sections: v.sections.map((x) => ({ ...x, parts: x.parts.filter((p) => !/^(gal|bp)\./.test(p.role)) })) };
+    const html = render(<ReportPage view={v} footer={FOOTER} />).container.innerHTML;
+    cleanup();
+    expect(render(<ReportPage view={stripped} footer={FOOTER} />).container.innerHTML).toBe(html);
+    expect(html).not.toContain('data-gallery');
+  });
+  it('slides from 2 on and the blueprints load lazily and decode async; slide 1 does not', () => {
+    const { container } = mountGal();
+    for (const b of ['GAL.2', 'GAL.3', 'GAL.4']) expect([slide(container, b).querySelector('img')?.getAttribute('loading'), slide(container, b).querySelector('img')?.getAttribute('decoding')]).toEqual(['lazy', 'async']);
+    for (const i of container.querySelectorAll('img[data-blueprint]')) expect([i.getAttribute('loading'), i.getAttribute('decoding')]).toEqual(['lazy', 'async']);
+    expect(slide(container, 'GAL.1').querySelector('img[loading]')).toBeNull();
+  });
+  it('arrow keys outside a track are not intercepted; inside the track they move it; Escape still closes the dialog path', () => {
+    const { container } = mountGal();
+    const outside = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
+    (container.querySelector('[data-section="title"]') as HTMLElement).dispatchEvent(outside);
+    expect([outside.defaultPrevented, count(container)]).toEqual([false, '1 / 4']);
+    const track = gal(container).querySelector('[data-gal-track]') as HTMLElement;
+    fireEvent.keyDown(track, { key: 'End' });
+    expect(count(container)).toBe('4 / 4');
+    fireEvent.keyDown(track, { key: 'Home' });
+    expect(count(container)).toBe('1 / 4');
+    fireEvent.keyDown(track, { key: 'ArrowRight' });
+    expect(count(container)).toBe('2 / 4');
+  });
+  it('the stacked animation and the inset fade end inside the existing reduced-motion block', () => {
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');
+    const blocks = css.split('@media (prefers-reduced-motion: reduce) {').slice(1).map((b) => b.slice(0, b.indexOf('}\n}') + 1));
+    expect(blocks.some((b) => b.includes('.report-gal-slide, .report-gal-dock { animation: none; }'))).toBe(true);
+    expect(css).toContain('@supports (animation-timeline: view())');
+  });
+  it('the counter and caption chip text on the white chip meet 4.5:1, and a low-contrast plant fails', () => {
+    const { container } = mountGal();
+    const chip = cls(gal(container).querySelector('[data-gal-count]'));
+    expect(chip).toEqual(expect.arrayContaining(['bg-report-card', 'text-report-soft']));
+    expect(cls(slide(container, 'GAL.2').querySelector('figcaption'))).toEqual(expect.arrayContaining(['bg-report-card', 'text-report-soft']));
+    expect(ratio(token('report-soft'), token('report-card'))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(token('report-stage'), token('report-card'))).toBeLessThan(4.5); // the plant: the stage colour as text would fail
+  });
+  it('a failed concept picture removes its slide; a failed last blueprint closes its sheet and takes its See blueprint off', () => {
+    const { container } = mountGal();
+    act(() => { (slide(container, 'GAL.3').querySelector('img') as HTMLImageElement).dispatchEvent(new Event('error')); });
+    expect(slide(container, 'GAL.3')).toBeNull();
+    window.location.hash = '#o1/blueprints-4';
+    act(() => { window.dispatchEvent(new HashChangeEvent('hashchange')); });
+    const d = container.querySelector('dialog[data-route="#o1/blueprints-4"]') as HTMLDialogElement;
+    act(() => { (d.querySelector('img[data-blueprint]') as HTMLImageElement).dispatchEvent(new Event('error')); });
+    expect(d.open || d.hasAttribute('open')).toBe(false);
+    expect((gal(container).querySelector('a[href="#o1/blueprints-4"]') as HTMLElement).hidden).toBe(true);
+    window.location.hash = '';
+  });
+});

@@ -13,8 +13,8 @@
 // web mount waits MB-44). It sits in a row above the picture (top right of the frame, not on the image); its name is the phone's page texts (heart.mark, heart.marked) with the option's label part. The page itself carries no user key.
 import Link from 'next/link';
 import { Fragment, type ReactElement } from 'react';
-import type { PagePart, PageSection, PageView, ViewImage } from '../../lib/surfaces/report/core';
-import { PictureImg, ReportPageToggles } from './ReportPageToggles';
+import type { ConceptView, PagePart, PageSection, PageView, ViewImage } from '../../lib/surfaces/report/core';
+import { BlueprintImg, GallerySlide, PictureImg, ReportPageToggles } from './ReportPageToggles';
 import { footerNode, pickFooterText, type FooterLayout, type FooterNode, type FooterSection, type FooterText } from '../surfaces/web/footerNode';
 
 type Part = PagePart | undefined;
@@ -350,7 +350,79 @@ const Strip = ({ s, labelId }: { s: PageSection; labelId: string }): ReactElemen
   );
 };
 
-const Option = ({ s, open, image, now, sheet, heart }: { s: PageSection; open: boolean; image: ViewImage | undefined; now: number; sheet: boolean; heart?: ReportHeart | undefined }): ReactElement => {
+// task-525 (MF-135; RR-1011 item 2, RR-1012 item 2, RR-0621, RR-0874, RR-1079 item 2; RR-1070 draft v4 candidate 5 B5:301-337, :464-466, :1092-1101 as a
+// Reading of what it draws): the concept gallery behind the option's main picture. Drawn only when the server built the gallery parts (gal_<o> true) and
+// the page carries the option's signed concepts; otherwise the box is task-485's, unchanged. The track reuses the neighbour strip's sideways snap row (no
+// carousel library, Spec 126:75, fe.46); slide 1 is the main picture (or the empty stage) with See concepts, then one slide per concept in position order,
+// each with its caption chip and, where the server built a See blueprint part (BP.i for slide GAL.i), a link to that concept's blueprint sheet. The server's
+// parts carry every text, the spoken slide names and each slide's counter text; the page writes slide 1's state (Previous disabled, inset hidden, count
+// 1 / n) and each slide's data-first, data-last and data-count, and the island copies them (ReportPageToggles.tsx): no slide is counted here (FE-05).
+const STAGE = 'bg-report-stage bg-[radial-gradient(120%_95%_at_26%_8%,var(--color-report-stage-hi)_0%,var(--color-report-stage-mid)_48%,var(--color-report-stage-lo)_100%)]';
+const GAL_TRACK = 'absolute inset-0 flex flex-nowrap gap-2 overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain rounded-[18px] [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-report-amber-ink';
+const GAL_SLIDE = 'report-gal-slide group relative m-0 h-full w-[calc(100%-40px)] flex-none snap-start overflow-hidden rounded-[18px] last:snap-end';
+const GAL_NAV = 'absolute top-[62%] z-[3] -mt-[22px] grid size-11 place-items-center rounded-full border-0 bg-report-card text-report-ink shadow-report-card disabled:pointer-events-none disabled:opacity-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber-ink md:top-1/2';
+// See concepts and See blueprint: a 44 px high hit area with the pill drawn 7 px inside it (B5:332), bottom left at touch widths, right for a fine pointer (B5:331, :336).
+const GAL_HINT = 'absolute bottom-2 left-3 z-[3] inline-flex min-h-11 items-center gap-[2px] border-0 bg-transparent px-2 text-[13px]/[18px] font-semibold text-report-ink no-underline before:absolute before:inset-y-[7px] before:inset-x-0 before:-z-[1] before:rounded-full before:bg-report-card before:shadow-report-small pointer-fine:left-auto pointer-fine:right-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber-ink';
+const GAL_COUNT = 'absolute right-[52px] top-3 z-[3] m-0 rounded-full bg-report-card px-[9px] py-[3px] text-[12px]/[16px] font-semibold text-report-soft tabular-nums';
+const GAL_CAPTION = 'absolute bottom-2 left-3 z-[2] m-0 rounded-full bg-report-card px-[10px] py-[3px] text-[12px]/[16px] font-medium text-report-soft opacity-0 group-data-[current]:opacity-100 pointer-fine:left-auto pointer-fine:right-3';
+const PREV_PATH = 'M10 3L5 8l5 5';
+const NavIcon = ({ flip }: { flip?: boolean }): ReactElement => (
+  <svg aria-hidden="true" viewBox="0 0 16 16" className={`size-4 fill-none stroke-current${flip ? ' rotate-180' : ''}`} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={PREV_PATH} /></svg>
+);
+/** The slide briefs GAL.i in the order built (slide 1 first). */
+const slideBriefs = (s: PageSection): string[] => [...new Set(s.parts.filter((p) => p.brief.startsWith('GAL.')).map((p) => p.brief))];
+const ofSlide = (s: PageSection, b: string, role: string): Part => s.parts.find((p) => p.brief === b && p.role === role);
+/** The gallery is drawn only with the server's gallery parts AND the option's signed concepts (fe.41: no gallery is no part). */
+const galleryOf = (s: PageSection, cs: ConceptView[] | undefined): boolean => Boolean(cs?.length) && one(s, 'gal.region') !== undefined && one(s, 'gal.slide.first') !== undefined;
+/** The concept slides, each paired with its concept by order (both are in position order; the server built one slide per concept). */
+const conceptSlides = (s: PageSection, cs: ConceptView[]): Array<{ b: string; c: ConceptView; bp: Part }> =>
+  slideBriefs(s).filter((b) => ofSlide(s, b, 'gal.slide') !== undefined).flatMap((b, k) => {
+    const c = cs[k];
+    return c ? [{ b, c, bp: s.parts.find((p) => p.role === 'bp.button' && p.brief === b.replace('GAL.', 'BP.')) }] : [];
+  });
+const blueprintRoute = (s: PageSection, b: string): string => `#${s.id}/blueprints-${b.replace('GAL.', '')}`;
+const Gallery = ({ s, image, now, cs }: { s: PageSection; image: ViewImage | undefined; now: number; cs: ConceptView[] }): ReactElement => {
+  const track = `${s.id}-gal`;
+  const first = one(s, 'gal.slide.first') as PagePart;
+  const last = [...slideBriefs(s)].reverse()[0];
+  const flags = (b: string) => ({ 'data-slide': b, 'data-first': b === first.brief ? 'true' : undefined, 'data-last': b === last ? 'true' : undefined, 'data-count': ofSlide(s, b, 'gal.count')?.text });
+  return (
+    <div data-gallery={s.id} className="absolute inset-0">
+      <div id={track} role="region" aria-roledescription="carousel" aria-label={one(s, 'gal.region')?.text} tabIndex={0} data-gal-track className={GAL_TRACK}>
+        <div {...flags(first.brief)} data-current="true" role="group" aria-roledescription="slide" aria-label={first.text} className={`${GAL_SLIDE} ${STAGE}`}>
+          <Frames im={image} now={now} />
+          <button type="button" data-toggle="gal-concepts" aria-controls={track} className={GAL_HINT}>{one(s, 'gal.concepts')?.text}</button>
+        </div>
+        {conceptSlides(s, cs).map(({ b, c, bp }) => (
+          <GallerySlide key={b} attrs={flags(b)} label={ofSlide(s, b, 'gal.slide')?.text ?? ''} className={`${GAL_SLIDE} bg-report-stage`} src={c.src} alt={c.alt} caption={ofSlide(s, b, 'gal.caption')?.text} captionClass={GAL_CAPTION}>
+            {bp ? <a href={blueprintRoute(s, b)} data-detail="open" aria-haspopup="dialog" data-part={bp.role} className={GAL_HINT}>{bp.text}</a> : null}
+          </GallerySlide>
+        ))}
+      </div>
+      <button type="button" data-toggle="gal-dock" aria-controls={track} aria-label={one(s, 'gal.dock')?.text} hidden className={`report-gal-dock absolute left-3 top-3 z-[3] size-[68px] overflow-hidden rounded-[14px] border-0 p-0 shadow-report-card ${STAGE} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-report-amber-ink`}>
+        <Frames im={image} now={now} tile />
+      </button>
+      <button type="button" data-toggle="gal-prev" aria-controls={track} aria-label={one(s, 'gal.prev')?.text} disabled className={`${GAL_NAV} left-3`}><NavIcon /></button>
+      <button type="button" data-toggle="gal-next" aria-controls={track} aria-label={one(s, 'gal.next')?.text} className={`${GAL_NAV} right-3`}><NavIcon flip /></button>
+      <p data-gal-count aria-live="polite" className={GAL_COUNT}>{ofSlide(s, first.brief, 'gal.count')?.text}</p>
+    </div>
+  );
+};
+// task-525 (RR-1079 item 2 "2, yees": the See details sheet with its own address, 430 px at every width; RR-0874 up to five, in position order): one Detail
+// dialog per concept that has a See blueprint part, its route #<option>/blueprints-<i>, holding that concept's blueprints contained, each with its alt words
+// under it. A blueprint that fails to load is removed; when the last one fails the sheet closes and its See blueprint comes off (BlueprintImg).
+const Blueprints = ({ s, cs, title }: { s: PageSection; cs: ConceptView[]; title: string }): ReactElement => (
+  <>
+    {conceptSlides(s, cs).filter(({ bp, c }) => bp && c.blueprints.length).map(({ b, c }) => (
+      <Detail key={b} route={blueprintRoute(s, b)} optionId={s.id} title={title} back={one(s, 'size.panel.hide')}>
+        <div data-blueprints={b} className="grid gap-4">
+          {c.blueprints.map((p) => <BlueprintImg key={p.asset_id} src={p.src} alt={p.alt} route={blueprintRoute(s, b)} />)}
+        </div>
+      </Detail>
+    ))}
+  </>
+);
+const Option = ({ s, open, image, now, sheet, heart, concepts }: { s: PageSection; open: boolean; image: ViewImage | undefined; now: number; sheet: boolean; heart?: ReportHeart | undefined; concepts?: ConceptView[] | undefined }): ReactElement => {
   const id = (x: string): string => `${s.id}-${x}`;
   const how = one(s, 'bigger.how');
   const num = one(s, 'number');
@@ -369,8 +441,8 @@ const Option = ({ s, open, image, now, sheet, heart }: { s: PageSection; open: b
         </div>
         {/* task-485 (MF-130; RR-0989, B5:86-91, :261): the picture box, 204 px, radius 18, on the lit stage (its three stops), from 768 px 320 px, radius 16; the
             option's picture in its framing (Frames). With no picture for a width nothing is drawn in it there: no figure, no caption (MF-38, the ruled empty state). */}
-        <div data-picture className="relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage bg-[radial-gradient(120%_95%_at_26%_8%,var(--color-report-stage-hi)_0%,var(--color-report-stage-mid)_48%,var(--color-report-stage-lo)_100%)] md:h-[320px] md:rounded-[16px]">
-          <Frames im={image} now={now} />
+        <div data-picture className={`relative h-[204px] overflow-hidden rounded-[18px] ${STAGE} md:h-[320px] md:rounded-[16px]`}>
+          {galleryOf(s, concepts) ? <Gallery s={s} image={image} now={now} cs={concepts ?? []} /> : <Frames im={image} now={now} />}
           <T p={one(s, 'tag')} className="absolute bottom-3 left-4 z-[2] rounded-full bg-report-sky px-2 py-[2px] text-[12px]/[18px] font-semibold text-report-ink shadow-[0_0_0_1px_var(--color-report-line)]" />
         </div>
         <LotView s={s} />
@@ -387,6 +459,7 @@ const Option = ({ s, open, image, now, sheet, heart }: { s: PageSection; open: b
           <>
             {one(s, 'size.button') ? <Detail route={`#${s.id}/size`} optionId={s.id} title={id('t')} back={one(s, 'size.panel.hide')}><SizePanel s={s} id={id('size')} open /></Detail> : null}
             {one(s, 'cost.button') ? <Detail route={`#${s.id}/cost`} optionId={s.id} title={id('t')} back={one(s, 'cost.panel.hide')}><CostPanel s={s} id={id('cost')} open /></Detail> : null}
+            {galleryOf(s, concepts) ? <Blueprints s={s} cs={concepts ?? []} title={id('t')} /> : null}
           </>
         ) : (
           <>
@@ -539,7 +612,7 @@ const ReportFooter = ({ s, footer }: { s: PageSection; footer: FooterText }): Re
   return renderFooter(footerNode(section, REPORT_FOOTER_LAYOUT, 'report'), (k) => (Object.hasOwn(texts, k) ? (texts[k] as string) : (() => { throw new Error(`ReportPage footer: unknown text key "${k}"`); })()));
 };
 
-const Section = ({ s, open, images, now, sheet, footer, heart }: { s: PageSection; open: boolean; images: PageView['images']; now: number; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement | null => {
+const Section = ({ s, open, images, now, sheet, footer, heart, concepts }: { s: PageSection; open: boolean; images: PageView['images']; now: number; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined; concepts?: PageView['concepts'] }): ReactElement | null => {
   switch (s.kind) {
     case 'title':
       return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em]" /></header>;
@@ -559,7 +632,7 @@ const Section = ({ s, open, images, now, sheet, footer, heart }: { s: PageSectio
       );
     case 'option':
       // task-485 (MF-130): the images record is keyed by option id (the server resolves each option to its picture place before it signs).
-      return <Option s={s} open={open} image={images?.[s.id]} now={now} sheet={sheet} heart={heart} />;
+      return <Option s={s} open={open} image={images?.[s.id]} now={now} sheet={sheet} heart={heart} concepts={concepts?.[s.id]} />;
     case 'lot_size':
       return (
         <section data-section="lot_size" aria-labelledby="report-ls-t" className="grid gap-[10px] rounded-[14px] bg-report-card px-6 py-4 shadow-report-card">
@@ -680,7 +753,7 @@ export function ReportPage({ view, footer, heart }: { view: PageView; footer: Fo
     <ReportPageToggles>
       <div data-report-page data-target={view.target} data-details={view.layout.details} className={`mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink md:max-w-[688px]${wide}`}>
         <div data-report-column className="grid min-w-0 gap-6">
-          {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} now={now} sheet={sheet} footer={footer} heart={heart} />)}
+          {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} now={now} sheet={sheet} footer={footer} heart={heart} concepts={view.concepts} />)}
         </div>
         {rail ? <Rail s={rail} lotId={view.sections.find((s) => s.kind === 'lot_facts')?.id} images={view.images} now={now} /> : null}
       </div>

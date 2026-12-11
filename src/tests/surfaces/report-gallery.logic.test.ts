@@ -120,3 +120,25 @@ describe('FE-69 a gallery or See blueprint part only in an option picture box', 
     expect(problemsOf(() => assertPage(g.rendered_tree, reportCtx))).toEqual([]);
   });
 });
+
+// task-525 C4 (MF-135; plan section 4 C4 (a) and (c); grounder Sonnet-C2-G525 "one lock per register row"): the renderers draw the built parts and keep the
+// device state to the slide id. Read as source text (the web island and the page component); the DOM cases are report-page.ui.test.tsx (section 7 (7)).
+describe('FE-69 the web renderer draws the gallery from the built parts only', () => {
+  const src = (f: string): string => fs.readFileSync(path.join(process.cwd(), 'src/components/report', f), 'utf8');
+  it('the four gallery controls are delegated data-toggle values of the one island; See blueprint is a route link, never a toggle', () => {
+    const page = src('ReportPage.tsx');
+    for (const k of ['gal-prev', 'gal-next', 'gal-dock', 'gal-concepts']) {
+      expect(page, k).toContain(`data-toggle="${k}"`);
+      expect(src('ReportPageToggles.tsx'), k).toContain(`'${k}'`);
+    }
+    expect(page).toMatch(/href=\{blueprintRoute\(s, b\)\} data-detail="open"/);
+    expect(page).toContain('blueprints-${b.replace(\'GAL.\', \'\')}');
+  });
+  it('the island moves the track with scrollIntoView behavior auto and reads each slide state from the attributes the server wrote', () => {
+    const t = src('ReportPageToggles.tsx');
+    expect(t).toContain("behavior: 'auto'");
+    expect(t).not.toContain("behavior: 'smooth'");
+    for (const a of ['dataset.first', 'dataset.last', 'dataset.count']) expect(t, a).toContain(a);
+    expect(t).not.toMatch(/scrollTo\(|offsetLeft|getBoundingClientRect/);
+  });
+});
