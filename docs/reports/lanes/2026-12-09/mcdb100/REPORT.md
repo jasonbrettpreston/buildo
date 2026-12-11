@@ -1,6 +1,6 @@
 # REPORT · lane mcdb100 · task-100 (6c.9, J6) · step 1: the MB42-342 job files
 
-Status line (Spec 137 rule 3): mcdb100 lane · 6c.9 Rehearse J6: rehearsal PASS on the test stack 2026-12-09T18:39:33Z (pin dfea56381, digest 03f73ab4cfb5); output review and the separate grounder owed, then the close.
+Status line (Spec 137 rule 3): mcdb100 lane · 6c.9 Rehearse J6: rehearsal PASS on the test stack 2026-12-09T18:39:33Z (pin dfea56381, digest 03f73ab4cfb5); output review round 1 ruled by the separate grounder Sonnet-Out-G100 (GROUNDER.md); CONFIRMED findings folded in the records; acceptance #4 (the exact G-STOR figure) pending the operator; not closed.
 
 (Sections below up to "Fix after the c1 refusal" are the step 1 report of 2026-12-09, kept as written.)
 
@@ -21,7 +21,7 @@ Folder: ~/Buildo-scratch/lanes-20261209/mcdb100/MB42-342 (inside the lane write 
 - zsh -n on the five zsh files and run-dry.zsh: rc 0 each; bash -n on make-job-tree-342.sh: rc 0. No CR byte in any gen/ file.
 - The POST checks want equals the nine check() lines of task-97's hand-written block at 15af5a2b7 under the CHECK ((text)) mapping (node, static read): 9 checks, equal=true.
 - Migration 342 at 15af5a2b7: blob 2cfaeb837729, sha256 6e09fe5db34c, no CR; 011, 305, 316 and 342 present; T3 and T2 present (git show, git cat-file).
-- No station pass file exists yet for 15af5a2b7 (push-station/pass lists 282a58d58 only): the pin stays @PIN@.
+- Pin record (grounder Sonnet-Out-G100: out-compliance-inc-6c#2, out-compliance-ms-6c#4, out-compliance-plan-protocol#3, LOW). Replaces the stale sentence "No station pass file exists yet for 15af5a2b7 (push-station/pass lists 282a58d58 only): the pin stays @PIN@." The pin is dfea5638149cbc996566c1c876f547a8cbdc05ab: its station pass is ~/Buildo-scratch/push-station/pass/dfea5638149cbc996566c1c876f547a8cbdc05ab.pass (RESULT PASS, at 2026-12-09T18:38:31Z), and dfea56381 changes the parcelOwnerInputs blocks of src/lib/db/generated/schema.ts and relations.ts, a J6-covered path of card step 2, which is why the pin moved from 15af5a2b7 after the DIFFERENT compare (route-j342b-schemacmp.txt). No re-pin is needed.
 
 ## UNVERIFIED
 - Re-checked 2026-12-09 against the grounder's real ruling (GROUNDER-PLAN-100-handback.txt, Sonnet-Rule-DB529): F3 to F6, the pin rule, the op_labels_only conditions and the job-tree form; three files fixed (schemacmp.zsh, rehearse.zsh, RUN.md) and the dry tests extended.
@@ -41,8 +41,8 @@ Folder: ~/Buildo-scratch/lanes-20261209/mcdb100/MB42-342 (inside the lane write 
 - IDEMPOTENCY-LENS.md (separate seat Sonnet-Seat-IDEM342; sha256 7bdaa7491e2b…, in ~/Buildo-scratch/dbjobs/MB42-342/, cited by sha256 only: it carries the home path): 21 findings, 0 CRITICAL, 0 HIGH, 3 MED, 10 LOW, 8 NIT.
 - GROUNDER-LENS.md (separate grounder Sonnet-Rule-J342; sha256 21c7c69c4886…, copied byte-equal into this folder): "0 FIX NOW"; IDEM#6 MED lowered to NIT; IDEM#3 and IDEM#7 MED lowered to LOW and DEFERRED as RUN.md lines (both lines are in RUN.md: the r-restore lock line and the parcels and auth.users lock update); IDEM#9 DEFER (the orchestrator fills RUN.md); "REHEARSAL: MAY RUN".
 - IDEMPOTENCY-LENS-2.md (sha256 2753d716d51d…; after the c1 cast fix): "DELTA: CASTS ONLY", 0 CRITICAL, 0 HIGH, 2 LOW, 5 NIT.
-- IDEMPOTENCY-LENS-3.md (sha256 535d431ddacc…; after the re-pin to dfea56381, route ~/Buildo-scratch/lanes-20261209/plan100/route-j342b-schemacmp.txt): "DELTA: GENERATED BLOCKS AND PIN ONLY". Two findings of weight, and NO grounder ruling on this file was found (searched: "IDEM3#2" and "IDEMPOTENCY-LENS-3" in lanes-20261209, lanes-20261211, MORNING-DECISIONS.md and the job folder; hits only in the seat file, its handback, RUN.md:60 and the route, which says "Grounder: rule it if the plan asks for one"):
-  - IDEM3#2 HIGH: SUITE.lock was held at 13:27 local by a station suite for the new pin. It is a state of the machine, not a defect in a block. rehearse.zsh line 34 refuses while SUITE.lock exists; rehearsal 3 got past it to c1 at 13:38:44 local (rehearse3.out), so the lock was free when it ran. Open for the close grounder to rule.
+- IDEMPOTENCY-LENS-3.md (sha256 535d431ddacc…; after the re-pin to dfea56381, route ~/Buildo-scratch/lanes-20261209/plan100/route-j342b-schemacmp.txt): "DELTA: GENERATED BLOCKS AND PIN ONLY". Two findings of weight; IDEM3#2 is ruled by the separate grounder Sonnet-Out-G100 (GROUNDER.md, out-compliance-inc-6c#1, out-compliance-ms-6c#1, out-compliance-plan-protocol#2):
+  - IDEM3#2, seat severity HIGH, lowered to NIT by the grounder. The ruling, quoted from GROUNDER.md (out-compliance-plan-protocol#2): "Ruling on IDEM3#2: it is an environment hold, not a block defect. The SUITE.lock hold of 13:27 local ended before the rehearsal (station pass 18:38:31Z, c1 at 13:38:44 local), and rehearse.zsh:34 refuses while the lock exists. It needs no fix, and no re-pin follows, because the blocks and the pin are byte-equal to what LENS-3 read. Lowered from HIGH to NIT." Local is UTC minus 5.
   - IDEM3#1 MED UNVERIFIED: a fresh introspect could reorder the block. Rehearsal 3 settled it: schema_block=equal, relations_block=equal.
 
 ## Rehearsal on the test stack: PASS (the orchestrator, third attempt, 2026-12-09T18:39:33Z)
@@ -59,20 +59,20 @@ Folder: ~/Buildo-scratch/lanes-20261209/mcdb100/MB42-342 (inside the lane write 
 - RR-1089 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5910; operator, verbatim: "yes"): for the operator's phone walk the orchestrator applied 342 on the local test database with the job's own blocks c1, c2, c3, c4 and left it in place, no restore, 2026-12-11 09:21 local (~/Buildo-scratch/lanes-20261211/walk/apply-342.out, sha256 32e36e0d8f4d…: c1, c2, c3, c4 PASS, "APPLIED AND KEPT").
 - So the test stack now holds the table parcel_owner_inputs and the 342 ledger row. The files teststack/c1.console to c4.console, c1-snap.out, c3-snap.out, c2-mig.out and job.log in the job folder are now those of this kept apply (dated 2026-12-11), not of the rehearsal. The rehearsal's own records are REHEARSAL.pass, rehearse3.out and teststack/aborted-20261209t133933.
 - A re-rehearsal of 342 on the test stack needs the table dropped first (r-restore, whose guard refuses if the table holds a row), else c1 refuses (table_absent; the 342 ledger row).
-- OWED (orchestrator): RUN.md in the job folder should carry that line. The live RUN.md is ~/Buildo-scratch/dbjobs/MB42-342/RUN.md, outside this lane's write scope (the lane folder and its worktree); the lane's copy of RUN.md here is byte-equal to it and is not edited.
-- Seen in RUN.md:62, for the record only (not this card): the dev run of 342 (task-163, RR-1031) ran on 2026-12-09 14:39 local, after the rehearsal.
+- The live job-folder RUN.md (~/Buildo-scratch/dbjobs/MB42-342/RUN.md) carries that line in its section "State of the test stack since 2026-12-11 (orchestrator note; RR-1089)"; the lane copy of RUN.md here predates it by design (grounder Sonnet-Out-G100, out-compliance-plan-protocol#4).
+- Seen in RUN.md:62, for the record only (not this card): the dev run of 342 (task-163, RR-1031) ran on 2026-12-09 14:39:54 local (UTC minus 5; 19:39:54Z), after the rehearsal, which ran 13:38:44 to 13:39:33 local (UTC minus 5; REHEARSAL.pass 18:39:33Z) (grounder Sonnet-Out-G100, out-compliance-inc-6c#4).
 
 ## Card steps and acceptance (evidence)
 1. Job files written, files only: DONE (gen/ hashes above; commits 77815d4e6, ce62edfde, d87a6dfb2).
 2. Pin: DONE. 15af5a2b7 first, re-pinned to dfea56381 after the DIFFERENT compare; digest 03f73ab4cfb5 (build342-3.out).
-3. Separate seat before the rehearsal, grounder, no CRITICAL or HIGH in the blocks: DONE for IDEMPOTENCY-LENS.md (ruled by GROUNDER-LENS.md) and LENS-2. LENS-3's IDEM3#2 HIGH, an environment hold, has no grounder ruling found (above).
+3. Separate seat before the rehearsal, grounder, no CRITICAL or HIGH in the blocks: DONE for IDEMPOTENCY-LENS.md (ruled by GROUNDER-LENS.md) and LENS-2. LENS-3's IDEM3#2: ruled by the separate grounder Sonnet-Out-G100 an environment hold, not a block defect, no fix, no re-pin, lowered from HIGH to NIT (above).
 4. Rehearsal recorded: DONE (above).
 - Acceptance #1 (ran end to end on the test stack first): REHEARSAL.pass rehearsed_at 2026-12-09T18:39:33Z, every leg rc 0, before the dev run.
 - Acceptance #2 (real hooks on the captures, rc 0): hooks_rc=0; step-validate --staged rc 0; gate --ci rc 0; T3 6 of 6 with 0 skipped; DB tests rc 0.
 - Acceptance #3 (Idempotency lens ran on the job): IDEMPOTENCY-LENS.md, -2, -3; GROUNDER-LENS.md.
-- Acceptance #4 (exact G-STOR plus a measured test write): the reading of the plan grounding, F3 (~/Buildo-scratch/lanes-20261209/plan100/GROUNDER-PLAN-100-handback.txt:10), which the card says wins over the plan text, not an operator ruling: the exact G-STOR is not applicable to an empty new table; the rolled-back size leg is the ST-3 test-write form (McSTORAGE-RULINGS.md:84-85). Measured: delta 8192 heap, 24576 index, 32768 total bytes for five entries on one lot. RUN.md states both.
+- Acceptance #4 (exact G-STOR plus a measured test write): NOT ticked; the exact G-STOR figure is pending the operator (grounder Sonnet-Out-G100, CONFLICT MED: out-compliance-inc-6c#3, out-compliance-ms-6c#2, out-compliance-plan-protocol#1). The plan grounding F3 (~/Buildo-scratch/lanes-20261209/plan100/GROUNDER-PLAN-100-handback.txt:10) is a grounder finding, not an operator waiver, and RR-0743 covers task-142 only. Recorded meanwhile (measured, not G-STOR): the rolled-back write of five entries on one lot, delta heap 8192, indexes 24576, total 32768 bytes; the empty-table before-state heap 0, indexes 32768, total 40960 bytes. The question to the operator (asked by the orchestrator): is the measured rolled-back write enough for acceptance #4, with no exact G-STOR figure, as ruled for task-142? Grounder recommendation: yes. On a no, the orchestrator produces the exact figure on the final tree and the lane records it.
 
 ## Still owed
-- The output review of this card: one compliance lens per attached rule list (plan-protocol, inc-6c, ms-6c) over the lane's records; the separate grounder's GROUNDER.md if a lens finds anything; then the close.
-- The orchestrator: the RR-1089 re-rehearsal line in the job folder's RUN.md (above).
+- The operator: the acceptance #4 answer (the exact G-STOR figure, above); then the lane writes the ruling id in TRIAGE.md for the three CONFLICT ids and closes.
+- The board merge before the close, on the route the orchestrator names.
 - task-163 (dev) is not this card.
