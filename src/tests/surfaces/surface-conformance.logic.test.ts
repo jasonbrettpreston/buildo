@@ -82,7 +82,10 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
   // C-2b unchanged; prior pin { ReportPage C-2b 129, C-8 281 }.
   // task-525 C7 (dated 2026-12-11; MF-135, plan section 7 (14) and C7 (b)): the side face draws the From the side picture (its box div and the one PictureImg per
   // frame). Re-measured from the station run on 0a89ba5ef: ReportPage C-8 282 -> 284, C-2b unchanged; prior pin { ReportPage C-2b 129, C-8 282 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 129, 'C-8': 284 },
+  // task-525 C7 label commit (dated 2026-12-11; MF-135, plan section 7 (14); grounder Sonnet-PhoneLabel-G525 web parity): the side face draws the labels (an aria-hidden svg
+  // with a line per leader, a positioned span per label with its pill and the word and value parts). Re-measured from the station run on 96476e9fc: ReportPage C-2b
+  // 129 -> 131, C-8 284 -> 294; prior pin { ReportPage C-2b 129, C-8 284 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 131, 'C-8': 294 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 8, 'C-8': 10 },
 };
