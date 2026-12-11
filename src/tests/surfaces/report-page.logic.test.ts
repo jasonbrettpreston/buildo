@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ReportRenderError, assertPage, buildPage, buildTree, pageViewOf } from '../../lib/surfaces/report/core';
 import { reportCtx } from '../../lib/surfaces/report/data';
-import { capturePages, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
+import { capturePages, LANDING_SAMPLE, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
 import { TARGETS } from '../../../scripts/surfaces/report-checks.mjs';
 import { pageBindings, projectStoredPage, type StoredRow } from '../../lib/report-projection/project';
 import { CURRENT_SEED_SHAS } from '../../lib/report-projection/seed-shas';
@@ -730,6 +730,18 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
       const i = ps.findIndex((p) => p.role === 'number');
       expect([s.id, i, ps[i]?.content, ps.filter((p) => p.role === 'number').length]).toEqual([s.id, 1, `option.${s.id}.number`, 1]);
       expect([s.id, String((reportCtx.content.page as Json)[`option.${s.id}.number`])]).toEqual([s.id, s.id.slice(1)]);
+    }
+  });
+  // task-485 output review round 1, out-code-review-p5#1 (grounder Sonnet-Out-G485, MED, dated 2026-12-10): the landing sample's cloned Options 4 to 8 carried
+  // their source option's number part (option.o1.number or option.o3.number, text 1 or 3). The number is filled per cloned option in the sample's illustrative
+  // input, as label and title are; a filled part carries its text and no content key, a built one keeps option.<id>.number.
+  it('task-485: the landing sample draws eight options, each with one number part whose text is its own number, never a cloned option\'s', () => {
+    const sample = JSON.parse(fs.readFileSync(path.join(ROOT, LANDING_SAMPLE), 'utf8')) as Json;
+    const opts = (sample.rendered_tree.sections as Json[]).filter((s) => s.kind === 'option');
+    expect(opts.map((s) => s.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
+    for (const s of opts) {
+      const nums = (s.parts as Json[]).filter((p) => p.role === 'number');
+      expect([s.id, nums.length, nums[0]?.text, nums[0]?.content ?? `option.${s.id}.number`]).toEqual([s.id, 1, s.id.slice(1), `option.${s.id}.number`]);
     }
   });
 });

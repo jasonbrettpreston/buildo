@@ -153,6 +153,7 @@
         "scenario": "secondary_suite",
         "parts": {
           "label": "Option 4",
+          "number": "4",
           "title": "House with a Secondary Suite",
           "size.value": "2,950",
           "size.m2": "274 m²",
@@ -185,6 +186,7 @@
         "scenario": "garden_suite",
         "parts": {
           "label": "Option 5",
+          "number": "5",
           "title": "Garden Suite",
           "size.value": "1,280",
           "size.m2": "119 m²",
@@ -216,6 +218,7 @@
         "scenario": "laneway_suite",
         "parts": {
           "label": "Option 6",
+          "number": "6",
           "title": "Laneway Suite",
           "size.value": "1,180",
           "size.m2": "110 m²",
@@ -247,6 +250,7 @@
         "scenario": "rear_addition",
         "parts": {
           "label": "Option 7",
+          "number": "7",
           "title": "Renovation (Rear Addition)",
           "size.value": "640",
           "size.m2": "59 m²",
@@ -278,6 +282,7 @@
         "scenario": "houseplex_6_units",
         "parts": {
           "label": "Option 8",
+          "number": "8",
           "title": "Houseplex (6 Units)",
           "size.value": "5,420",
           "size.m2": "504 m²",
@@ -3883,8 +3888,7 @@
             "role": "number",
             "brief": "B1",
             "kind": "content",
-            "content": "option.o1.number",
-            "text": "1"
+            "text": "4"
           },
           {
             "role": "title",
@@ -4867,8 +4871,7 @@
             "role": "number",
             "brief": "B1",
             "kind": "content",
-            "content": "option.o1.number",
-            "text": "1"
+            "text": "5"
           },
           {
             "role": "title",
@@ -5533,8 +5536,7 @@
             "role": "number",
             "brief": "B1",
             "kind": "content",
-            "content": "option.o1.number",
-            "text": "1"
+            "text": "6"
           },
           {
             "role": "title",
@@ -6199,8 +6201,7 @@
             "role": "number",
             "brief": "B1",
             "kind": "content",
-            "content": "option.o1.number",
-            "text": "1"
+            "text": "7"
           },
           {
             "role": "title",
@@ -6865,8 +6866,7 @@
             "role": "number",
             "brief": "B1",
             "kind": "content",
-            "content": "option.o3.number",
-            "text": "3"
+            "text": "8"
           },
           {
             "role": "title",
