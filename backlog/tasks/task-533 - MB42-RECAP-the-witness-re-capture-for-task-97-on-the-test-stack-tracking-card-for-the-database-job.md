@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@orchestrator'
 created_date: '2026-12-09T02:30:00Z'
-updated_date: '2026-12-09T03:02:00Z'
+updated_date: '2026-12-11T02:09:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -71,4 +71,27 @@ Dated note 2026-12-08 (orchestrator). Step 3: the re-run-safety seat Sonnet-Seat
 Dated note 2026-12-08 (orchestrator). Step 3 done. Fix round 1 by the builder (~/Buildo-scratch/dbjobs/MB42-RECAP/REPORT.md section FIX ROUND 1, sha256 c2ea25fc6fc04e131bddae4c0957a9a8006d747617e51a62dc41e73a16727b24; blocks/BLOCKS.sha256 1459c80cb3f23a279ed8f4c140fae127b91ea81703d542419a5604c62f71208a): idem533#1 to #5, #7 and #10 fixed, the other LOWs left with reasons. Second seat Sonnet-Seat-IDEM533B read the fix diff, ~/Buildo-scratch/dbjobs/MB42-RECAP/IDEMPOTENCY-LENS-2.md (sha256 fe0fe2d3f5b3681354200483d50e8eed3a65d212eb8d983754a879eb8e33c136, saved from its hand-back, not edited): pins verify, every fix in the seat's direction, lock behaviour unchanged on every touched path, no CRITICAL, HIGH or MED, four new LOW (b1 to b4, none needing a change), "SAFE TO START as fixed". Open for the rehearsal: the capture's disk growth is unmeasured (b3).
 
 Dated note 2026-12-08 (orchestrator). Step 4 done: read-only preflight on the test stack at 22:0x EST, ~/Buildo-scratch/dbjobs/MB42-RECAP/PREFLIGHT.out (the file sets default_transaction_read_only; nothing written). It shows the LAST state the builder and the route ruling expected: q2 624325|1921|325, q5 dc2e0e0dc1a3|624325, q5b 419a9d75f0092b84fcd453f59487d516, q6 314|339, q8 1|0, q3c 0, q4 07bc0ba7b615|1c29ca3f|440093, q1b 1921, q9 2|4471, q14 no other session; 17 GiB free on the host. So p0 (SRC=post) is needed before the start, as ruled. Three label points in preflight.sql, none read by a block: q1 returns 1897|1897 where the label wants 1897|1921 (the query counts the one table twice; c1 reads POP from q1b, which is 1921); psql reports "preflight.sql:49: error: unterminated quoted string" on the q15 check-it echo line while q15 itself prints its JSON line; q12 lists resolve_bylaws|running|2 and link_parcel_abutments|failed|1 (the label wants at least one row; c1's own run-gate check decides). Step 5 (p0, then the start with KEYS_FROM=mb119) waits for the operator's start-time word.
+
+Dated note 2026-12-10 (orchestrator; task-538, PLAN-538-v2 section 1.5, step L3; RR-1059, RR-1060; RR-1080 item 2; the lock-form note: station.sh precommit writes the suite-form lock, so a precommit run on a lane worktree refuses saves for that worktree only): the push station now has the precommit mode (installed 2026-12-10, validated by a separate grounder, Sonnet-Local-G538). The next database job's c1 step requires its pass file, in the form below, delivered here as the plan says. The text that follows is the lane's file job-form-c1-538.txt, whole.
+
+# task-538 T1 job form (PLAN-538-v2 section 1.5; LOCAL; delivered by the orchestrator as a dated note on task-533, step L3; not installed by the lane)
+# Basis: the tooling grounder's section 12 item 1 ("the refusal at job start or c1, before any DB write") and RR-1059; a Reading of "the grounder agreed", not RR-1060.
+
+## 1. c1.zsh: right after the dblock line (MB121 port: c1.zsh:14), before the capture tree, the lock and any database read or write
+PCF=$HOME/Buildo-scratch/push-station/pass/$PATCH_SHA.precommit
+PFF=$HOME/Buildo-scratch/push-station/fail/$PATCH_SHA.precommit
+if [[ -e $PFF ]] || [[ ! -f $PCF ]] || ! grep -qx 'RESULT: PASS' $PCF || ! grep -qx "patch_sha256: $PATCH_SHA" $PCF || ! grep -qx "head: $PIN" $PCF; then
+  refuse "no station precommit PASS for the pinned staged build (patch ${PATCH_SHA[1,12]}, head ${PIN[1,9]}): run bash ~/Buildo-scratch/push-station/station.sh precommit <lane worktree> (if its lock is held, wait and run station.sh precommit again), fix what it reports, re-pin the patch if the index changed, then start again (nothing was written)"
+fi
+# (PIN is the job's pinned full HEAD sha; refuse is the job's own refusal function, as in the MB121 port.)
+
+## 2. The pin command of the job form (PATCH_SHA): the same bytes the station hashes
+git -C <lane worktree> diff --cached --binary --no-color --no-ext-diff | shasum -a 256 | cut -d' ' -f1
+
+## 3. The orchestrator's preflight list gains one line
+- the station precommit pass for PATCH_SHA exists: ~/Buildo-scratch/push-station/pass/$PATCH_SHA.precommit holds RESULT: PASS, patch_sha256: $PATCH_SHA and head: $PIN, and fail/$PATCH_SHA.precommit does not exist
+
+## 4. Not here (plan 1.5): captureGuardDecision is pure (capture-guard.js:24-25) and a refusal inside c2 would trigger the restore; ~/Buildo-scratch/dbjobs/_common is not edited.
+
+## 5. Dry test the next job's builder lane runs (L3): no pass -> refused; a fail file -> refused; a wrong head -> refused; the right PASS -> passes.
 <!-- SECTION:NOTES:END -->
