@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport520'
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-11T03:25:00Z'
+updated_date: '2026-12-11T03:43:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -432,4 +432,6 @@ DATED NOTE 2026-12-11 (lane mcreport520, session 2; the task-480/485/487 form; b
 2026-12-11 session 2: station on 51312e667 FAIL (mobile-tests: the new phone test compared whole chip nodes, whose styles follow the selection); the comparison now reads the count part refs only. Test-only fix.
 
 2026-12-11 session 2: station on a05379050 FAIL (surface-conformance C-12: the web renderer structural pin; ReportPage.tsx C-2b 111 to 113, C-8 239 to 256 from the list's hand-built elements); re-pinned with a dated comment (the task-485 and task-521 form). Test-only fix.
+
+2026-12-11 session 2: STATION PASS on 7aebec780 (~/Buildo-scratch/push-station/pass/7aebec780519bbf9ff94b10711fd4f2d47000687.pass), after two test-only station fixes (a05379050 phone chip test, 7aebec780 renderer structural pin). Is-it-current checks on the tip: emit-mobile-surfaces ok (8 surfaces, 55 goldens), surface-registry clean (182), rule-lists page current. Output review round 1: context-r3.md (backlog-brief.mjs); --review-diff task-520 at 7aebec780: 54 files, 337,059 characters, nothing exempt; lens-input cut it into 4 parts; the code-review lens once per part, bare command. docs/reports/lanes/2026-12-11/mcreport520/: in-out-code-review-p1..p4, out-code-review-p1..p4, TASK, FINDINGS.md: 23 findings, HIGH 2 (p3#1, p4#1), MED 7, LOW 14. Untriaged: grounder owed; no fix before it rules.
 <!-- SECTION:NOTES:END -->

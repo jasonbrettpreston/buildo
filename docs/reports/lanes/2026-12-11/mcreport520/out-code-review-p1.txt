@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T03:50:21.147Z file_sha256=6435e2017c90ce3da6d9009f7fadc6471f21149ed1207028892206abc8bfc878 prompt_sha256=e91bdef91729836761140f3d20645fe3a24af50c8d153e6ccd645c94511fc6fd
+🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport520/docs/reports/lanes/2026-12-11/mcreport520/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=NIT — mobile/__tests__/reportPage.behaviour.test.tsx:860 "const strip = ns.find((n) => n.props.testID === 'report-o1-bylaws-chips') as PropsNode;" — the cast marks a possibly-undefined find result as a node, so a missing strip blows up at "strip.component" (:861) with a TypeError instead of a failed assertion, and the typecheck accepts it — assert presence first (expect(strip).toBeDefined(), or throw when undefined) before reading strip.component.
+
+DEFER severity=NIT — mobile/__tests__/reportPage.behaviour.test.tsx:871 "expect([k?.component, (k?.children as PropsNode[]).length >= 1, String(v?.props.className)]).toEqual(['View', true, expect.stringContaining('text-right')]);" — the optional chain on k is defeated by the cast: "k?.children as PropsNode[]" erases undefined and ".length" throws when k is missing or has no children, so the "k?." never yields a clean assertion mismatch — use "(k?.children ?? []).length >= 1" and assert k and v are defined before the tuple.
+
+DEFER severity=NIT — mobile/__tests__/reportPage.behaviour.test.tsx:849 "const nodesOf = (ui: Json): PropsNode[] => { const p = reportProps(view('page_v21'), ui as never); return [...flat(p.page), ...flat(p.detail)]; };" — "as never" is assignable to every parameter type, so nothing between the ui literal (open, {...open, chip: ...}) and reportProps' parameter is checked, and a misspelled panel or chip key compiles — type the helper parameter as the report UI type (ReportUi) and drop the cast.
+
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx:881 "expect(text(one)).toBe(text(all));" — text() is built from the "part" references only (:875, "JSON.stringify(ns.flatMap((n) => n.children.filter((c) => 'part' in (c as object) && String((c as { part: string }).part).includes('.bylaws.chip_n.'))))"), which are the same static keys in both renders, so the assertion holds even if the chip selection changed a count; the count values sit in the parts/text data, not in the ref — compare the resolved count text (the parts entry for each bylaws.chip_n.* key) between the two renders.
+
+DEFER severity=NIT — mobile/__tests__/reportPage.behaviour.test.tsx:855 "expect(REPORT_UI.selectChip(u, 'o1', 'all').chip).toEqual({});" — toEqual ignores properties whose value is undefined, so a selectChip that writes { o1: undefined } passes and leaves the option key in the map — pin the map with toStrictEqual({}) (or Object.keys(...).length === 0).
+
+REJECT — docs/reference/maxbld-report-v2-schema.md:45 "112 gaps, 88 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 140 rows." — the gap and row counts drop by four while this hunk re-tags two rows rather than deleting four — correct: the four o1 and o2 Sides and By-laws that apply rows are deleted in the hunks above, and 88 + 24 + 12 + 16 = 140, so the rewrites balance.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  137185ms (137.2s)
+📊 Tokens — total: 55087, input: 34690, output: 20397, reasoning: 19615

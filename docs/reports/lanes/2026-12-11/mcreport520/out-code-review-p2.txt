@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T03:50:21.201Z file_sha256=598149a89f47114dd28b273dfafd86e9bbe0bca9a8dc9ab84f8fa9dbe1685060 prompt_sha256=ec4abd7ba4ad31c3f238b913366de76dde0f5a53abd869204756f3da726b9213
+🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport520/docs/reports/lanes/2026-12-11/mcreport520/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/steps/_schema/src-sql-ledger.json:3194 "\"statements\": 16," — the statement count rises from 14 to 16 but only one statement hash is added (\"79330f4da157ed0d\"), so if the hash list is one entry per distinct statement the second new statement (the two different views cannot normalize alike, interpolated is 0) is outside the SQL lock — re-run the ledger generator and confirm both new read-stored.ts statements are hashed, or correct the count.
+
+DEFER severity=MED — mobile/src/components/surfaces/ReportBinding.tsx:286 "\"const BYLAW_CATS = ['size', 'setbacks', 'coverage', 'units', 'overlays'];\"" — the chip categories are data in bylaw-results-contract.json categories (five ids) while the group/row loop here is a hard-coded five, so a category the server adds is drawn as a chip (the chip is gated by P.has) but its bylaws.group.<cat> and bylaws.row.<cat>.* parts are never marked used and the open sheet fails the totality check — derive the categories from the built parts (roles bylaws.group.*) instead of a literal list.
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx:309 "\"const of = (part: string): number | undefined => rowIdx.find((i) => String(s.parts[i]?.brief) === b && s.parts[i]?.role === \\`bylaws.row.${cat}.${part}\\`);\"" — find returns only the first index, so a second part with the same brief and role is never added to P.used and the totality check fails on such data — mark every match (filter + forEach) rather than find.
+
+DEFER severity=LOW — scripts/analysis/report-schema.mjs:152 "\"view_defs: viewDefs(root),\"" — loadInputs now reads and regex-parses every file under migrations unconditionally, even when bylaw_results is absent, with an unwrapped fs.readFileSync, so every loadInputs caller pays a full migrations scan and an unreadable file aborts loading — guard the call on bs.bylaw_results and wrap the read in ReportSchemaError like readPage does.
+
+DEFER severity=MED — scripts/analysis/report-schema.mjs:200 "\"const roofs = uniqSorted(((page?.sections) ?? []).filter((s) => s.kind === 'option' && typeof s.scenario === 'string' && s.scenario.includes('/')).map((s) => s.scenario.split('/')[1]));\"" — if inputs.page is not supplied (cannot see the loadInputs page key) or the page has no option scenario, roofs is empty, the loop \"for (const r of roofs)\" never runs, and every option-view target passes with no message, so the roof check is a vacuous gate — push a problem when an option-view target exists and roofs is empty.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  92666ms (92.7s)
+📊 Tokens — total: 64953, input: 33597, output: 31356, reasoning: 30692
