@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-10T20:01:00Z'
+updated_date: '2026-12-11T14:16:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -17,7 +17,6 @@ labels:
   - LANE-REPORT
 milestone: m-3
 dependencies:
-  - TASK-125
   - TASK-485
 references:
   - docs/reports/plan-import/raw/2026-11-19/sequence.json#1/GAP.2
@@ -86,4 +85,6 @@ A dry run lists what it would load. It loads the under-3 MB copies the operator 
 The card for the batch import is the task-485 planner's placement (hand-back of 2026-12-10, ~/Buildo-scratch/lanes-20261209/plan485/PASS3-485-v11-handback.txt); the task-485 plan grounder confirms it.
 
 Dated note 2026-12-10 (orchestrator; task-485 plan grounder, round 2, integration#7 and fold check point e; RR-1067 item 1): this card runs after task-485, because the batch import reads task-485 closed lists and its manifest; TASK-485 added to the dependencies, priority set high, label LANE-REPORT in place of dead. The card needs a Files line and a reviewed plan before any lane. Whether the TASK-125 dependency stays is not decided.
+
+Dated note 2026-12-11 (orchestrator): the dependency on task-125 is removed; task-125 is DROPPED under RR-1088 (its work was done by task-502 and task-485). This card depends on task-485 only (BUILT). RR-1088, operator, verbatim: "1 - google drive you access them yesterday 2. yes made - the tuner laready created them - use the same artifact for this.": the concept pictures are on Google Drive; the side pictures are made by the picture tuner, the same artifact as the main pictures.
 <!-- SECTION:NOTES:END -->

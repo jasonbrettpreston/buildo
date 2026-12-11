@@ -3,11 +3,11 @@ id: TASK-125
 title: >-
   GAP.1 Report image list, built once for all scenarios: amend the MF-38
   selector...
-status: LATER
+status: DROPPED
 assignee:
   - '@lane-E'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T14:38:00Z'
+updated_date: '2026-12-11T14:16:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -72,3 +72,9 @@ element ids delivered: SUM, PIC, GAL, VIEW-S, B4, RR.1
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-11 (orchestrator; prior text kept): DROPPED. Ruling RR-1088 (2026-12-11, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md), operator, verbatim: "Please close or label dead the tasks that are no longer relevent"; and RR-0998, operator, verbatim: "For those labelled dead - I beleive they are all dead and can be removed from teh board with limited review." This card's work was done elsewhere: the picture store and the rule that picks a picture by task-502, the frame and the main pictures by task-485, whose card records the join ("task-125 is joined: its selector half is task-502's work plus the frame here"). merged-into: task-502, task-485. Not checked: whether any card covers picking by the irregular-lot or through-lot flags; no designed element asks for it today.
+<!-- SECTION:NOTES:END -->
