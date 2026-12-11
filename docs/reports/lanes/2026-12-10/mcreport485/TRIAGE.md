@@ -27,3 +27,4 @@ Outcome lines for the CONFIRMED ids of GROUNDER.md (Sonnet-Out-G485). The last l
 - out-code-review-p9#1 pile:"LOW; the lock still fails on any added single-line import, the form all four imports take today"
 - out-code-review-p9#2 pile:"LOW; main exists today, so the compare is not vacuous now; a test-only guard wording"
 - out-code-review-p9#3 pile:"LOW; a missing row still fails the test, as a TypeError instead of a named message"
+- out-code-review-p5#1 fixed:574db3e8f scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json

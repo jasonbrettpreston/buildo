@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport485'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-11T00:44:00Z'
+updated_date: '2026-12-11T01:00:00Z'
 labels:
   - McFrontend
   - R03
@@ -1007,4 +1007,6 @@ Dated note 2026-12-09 (orchestrator; RR-1017, operator, verbatim: "yes they shou
 2026-12-10 output review round 1 (lane mcreport485, session 6), after STATION PASS on 2993d6f86 (~/Buildo-scratch/push-station/pass/2993d6f8606fbf6d98e2d4a7205208a7a56d92ab.pass): context docs/reports/reviews/task-485/context-r6.md by backlog-brief.mjs; the whole-range diff by check-lane-close.mjs --review-diff task-485 (90 files, 562,823 characters, nothing exempt) cut by lens-input at file boundaries into nine parts at the default bound (the orchestrator's logged size decision, MORNING-DECISIONS.md, task-485 output review size: whole range, bound not raised); the code-review lens ran once per part with the five sections. 46 findings (HIGH 2, MED 16, LOW 25, NIT 3) listed in docs/reports/lanes/2026-12-10/mcreport485/FINDINGS.md; none triaged or folded: grounder owed (RR-0359).
 
 Session 7 (2026-12-10): output review round 1 ruled by grounder Sonnet-Out-G485 (46 findings: 26 CONFIRMED, 20 REJECTED). The one MED, out-code-review-p5#1 (the landing sample's cloned Options 4 to 8 carried their source option's number part), is fixed by a number fill per cloned option in the sample's illustrative input, as label and title are filled; red then green in src/tests/surfaces/report-page.logic.test.ts. The 25 LOW and NIT ids are piled in the lane TRIAGE.md. Round 2 of the output review follows the station run.
+
+Session 7: STATION PASS on 574db3e8f, the round 1 fix commit (all stages and the suite rc=0); its pass file is in the lane folder as STATION.pass. Output review round 2 of the whole range follows.
 <!-- SECTION:NOTES:END -->
