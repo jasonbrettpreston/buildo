@@ -7,12 +7,18 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T21:39:00Z'
+updated_date: '2026-12-11T21:40:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
 dependencies:
   - TASK-540
+references:
+  - docs/reports/reviews/task-541/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-541/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-541/seat-integration-1.md
+  - docs/reports/reviews/task-541/seat-reality-check-1.md
+  - docs/reports/reviews/task-541/seat-regression-1.md
 priority: high
 type: fix
 project: McIncrement
@@ -666,6 +672,30 @@ No Spec 08 and no plan-protocol.md text: the card names neither, and 137 is the 
 12: not applicable, there is no UI change; every product and page file is untouched on this card under RR-1056
 13: applies, section 3.3: a quoted ruling or mock value must be found in its named source, so placeholder copy names its source by rule
 14: applies, section 9: P6, the RR-1084 front-end tests and the other carried items are in the not-built list
+
+Plan review round 1: 32 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-541/GROUNDER-PLAN.md; triage docs/reports/reviews/task-541/TRIAGE-PLAN.md
+plan-error-paths#1 MED folded a line that begins w
+plan-error-paths#2 HIGH folded an absent entry is n
+plan-error-paths#3 MED folded A marked line whose
+plan-error-paths#4 MED folded a fenced block of th
+integration#1 HIGH folded for example mig-345
+integration#2 MED folded a folder with no own
+integration#3 MED folded HOME is process.env.
+integration#4 MED folded no refresh child is
+integration#7 MED folded B0 runs readersOf on
+reality-check#1 HIGH folded AC#2: R3 at 6a7d848e
+reality-check#2 HIGH folded It proves list conte
+reality-check#3 HIGH folded Never a file-stem ma
+reality-check#4 HIGH folded there is no first-fi
+reality-check#7 MED folded a ruling that wraps
+reality-check#8 MED folded the check requires t
+reality-check#9 MED folded This block checks th
+regression#1 HIGH folded the first task id in
+regression#2 MED folded In refreshWaiting (b
+regression#3 MED folded no os.homedir fallba
+regression#4 MED folded The readers, quote,
+regression#5 MED folded Every git call of pl
+regression#6 MED folded A Ruling line for an
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
