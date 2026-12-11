@@ -7,7 +7,7 @@ status: BUILT
 assignee:
   - '@lane-mcreport525'
 created_date: '2026-12-08T02:13:00Z'
-updated_date: '2026-12-11T10:58:00Z'
+updated_date: '2026-12-11T13:18:00Z'
 labels:
   - McFrontend
   - R03
@@ -679,6 +679,8 @@ Dated note 2026-12-11 session 10 (lane mcreport525; station fix after the C7 lab
 2026-12-11 session 11: round 1 fixes of out-code-review-p10#5, out-code-review-p11#1 and out-code-review-p11#4 (LOW, CONFIRMED by the separate output grounder Sonnet-Out-G525), test files only: the stale cast sentence dropped from the C7 comment of report-pictures.logic.test.ts:471; the stale plant sentence of report-page.logic.test.ts:240 reworded (C7 re-points the plant to a task-132 owed entry, as :267 says); report-page.ui.test.tsx asserts the Rail is drawn before the 1100 px Rail compare (on line 904, so no line is added or removed and no other cited line moves). No non-test file changes, so no round 2 (task-470 form).
 
 2026-12-11 session 11: STATION PASS on the round 1 fix commit 52e2a6e6a (~/Buildo-scratch/push-station/pass/52e2a6e6a2b92cfee33594b3d707d56886d25ec8.pass; run 52e2a6e6a-20261211-054118: mcbylaws-gate, step-validate, spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0), copied into the lane folder as STATION.pass; TRIAGE.md gains the three fixed:52e2a6e6a outcome lines. The fix touched test files only, so no round 2 (task-470 form). check-lane-close.mjs --outcomes: checked 12 ids; two refusals, the quotes of out-code-review-p10#5 and out-code-review-p11#1 are no longer on their cited lines, which the fix itself changed; the grounder re-issues those two verdict lines citing the lines now at HEAD before the close.
+
+Dated note 2026-12-11 (task-525 · MF-135 · after the fold; RR-1087, operator, verbatim: "Do the direct fix with one grounder and then the push. This is an exception- do it."): the operator's board push of dd972f977 was refused at its suite: two web tests of the From the side picture failed because the four hand-written gallery page goldens carried a link expiry of 2026-12-11T12:00:00.000Z and the page hides a picture whose link has expired by the real clock (ReportPage.tsx:364-370). Test data only: the expiry is now 2099-01-01T00:00:00.000Z, the value the older picture tests use; the capture writer re-made the four fingerprints and the phone props golden. Made directly on the board by the orchestrator as a one-off exception, checked by one separate grounder (Sonnet-DirectFix-G) before the commit. A test that refuses a near-term expiry in report page test data is owed on the tooling card. Status stays BUILT.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

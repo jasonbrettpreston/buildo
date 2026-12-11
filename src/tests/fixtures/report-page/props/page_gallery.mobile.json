@@ -724,19 +724,19 @@
           "asset_id": "5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4d01",
           "alt": "Two-storey pitched-roof house, street view",
           "src": "https://storage.example.invalid/object/sign/report-media/report_image/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4d01.webp?token=fixture",
-          "expires_at": "2026-12-11T12:00:00.000Z",
+          "expires_at": "2099-01-01T00:00:00.000Z",
           "blueprints": [
             {
               "asset_id": "5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4e01",
               "alt": "Ground floor plan",
               "src": "https://storage.example.invalid/object/sign/report-media/blueprint/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4e01.webp?token=fixture",
-              "expires_at": "2026-12-11T12:00:00.000Z"
+              "expires_at": "2099-01-01T00:00:00.000Z"
             },
             {
               "asset_id": "5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4e02",
               "alt": "Second floor plan",
               "src": "https://storage.example.invalid/object/sign/report-media/blueprint/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4e02.webp?token=fixture",
-              "expires_at": "2026-12-11T12:00:00.000Z"
+              "expires_at": "2099-01-01T00:00:00.000Z"
             }
           ]
         },
@@ -744,20 +744,20 @@
           "asset_id": "5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4d02",
           "alt": "Two-storey pitched-roof house, rear view",
           "src": "https://storage.example.invalid/object/sign/report-media/report_image/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4d02.webp?token=fixture",
-          "expires_at": "2026-12-11T12:00:00.000Z",
+          "expires_at": "2099-01-01T00:00:00.000Z",
           "blueprints": []
         },
         {
           "asset_id": "5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4d03",
           "alt": "Two-storey pitched-roof house, corner view",
           "src": "https://storage.example.invalid/object/sign/report-media/report_image/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4d03.webp?token=fixture",
-          "expires_at": "2026-12-11T12:00:00.000Z",
+          "expires_at": "2099-01-01T00:00:00.000Z",
           "blueprints": [
             {
               "asset_id": "5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4e03",
               "alt": "Front elevation",
               "src": "https://storage.example.invalid/object/sign/report-media/blueprint/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4e03.webp?token=fixture",
-              "expires_at": "2026-12-11T12:00:00.000Z"
+              "expires_at": "2099-01-01T00:00:00.000Z"
             }
           ]
         }
@@ -767,7 +767,7 @@
           "asset_id": "5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4d04",
           "alt": "Three-storey flat-roof house, street view",
           "src": "https://storage.example.invalid/object/sign/report-media/report_image/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4d04.webp?token=fixture",
-          "expires_at": "2026-12-11T12:00:00.000Z",
+          "expires_at": "2099-01-01T00:00:00.000Z",
           "blueprints": []
         }
       ]
@@ -777,7 +777,7 @@
         "field": "o1",
         "label": "Option 1",
         "caption": "Not from a survey. Illustrative.",
-        "expires_at": "2026-12-11T12:00:00.000Z",
+        "expires_at": "2099-01-01T00:00:00.000Z",
         "asset_id": "5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f01",
         "alt": "Two-storey pitched-roof house, from the side",
         "src": "https://storage.example.invalid/object/sign/report-media/report_image/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f01.webp?token=fixture",
@@ -785,7 +785,7 @@
           "asset_id": "5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f02",
           "alt": "Two-storey pitched-roof house, from the side",
           "src": "https://storage.example.invalid/object/sign/report-media/report_image/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f02.webp?token=fixture",
-          "expires_at": "2026-12-11T12:00:00.000Z"
+          "expires_at": "2099-01-01T00:00:00.000Z"
         },
         "labels": {
           "storeys": {
@@ -817,7 +817,7 @@
         "field": "o2",
         "label": "Option 2",
         "caption": "Not from a survey. Illustrative.",
-        "expires_at": "2026-12-11T12:00:00.000Z",
+        "expires_at": "2099-01-01T00:00:00.000Z",
         "asset_id": "5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f03",
         "alt": "Three-storey flat-roof house, from the side",
         "src": "https://storage.example.invalid/object/sign/report-media/report_image/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f03.webp?token=fixture",
