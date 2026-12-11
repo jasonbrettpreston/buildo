@@ -1,0 +1,827 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:3953799e84b67960503670a36d1a166d6331c989887b0a448bee206556756e77 part 1 of 1 chunk 9 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 9 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/components/report/ReportPage.tsx","src/components/report/ReportPageToggles.tsx","src/components/surfaces/web/landing-sample.css","src/lib/parcels/lookup-flow.ts","src/lib/report-projection/pictures.ts","src/lib/supabase/report-media-signer.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/components/report/ReportPage.tsx b/src/components/report/ReportPage.tsx
+index 952a38b9eb9addf81e427682695abe32743eb387..413c5bbb79c511716303bcb850d8380f6d62c9af 100644
+--- a/src/components/report/ReportPage.tsx
++++ b/src/components/report/ReportPage.tsx
+@@ -13,8 +13,8 @@
+ // web mount waits MB-44). It sits in a row above the picture (top right of the frame, not on the image); its name is the phone's page texts (heart.mark, heart.marked) with the option's label part. The page itself carries no user key.
+ import Link from 'next/link';
+ import { Fragment, type ReactElement } from 'react';
+-import type { PagePart, PageSection, PageView, ViewImage } from '../../lib/surfaces/report/core';
+-import { PictureImg, ReportPageToggles } from './ReportPageToggles';
++import type { ConceptView, PagePart, PageSection, PageView, SideLabels, SideView, ViewImage } from '../../lib/surfaces/report/core';
++import { BlueprintImg, GallerySlide, PictureImg, ReportPageToggles } from './ReportPageToggles';
+ import { footerNode, pickFooterText, type FooterLayout, type FooterNode, type FooterSection, type FooterText } from '../surfaces/web/footerNode';
+ 
+ type Part = PagePart | undefined;
+@@ -95,7 +95,7 @@ const Notes = ({ ps }: { ps: PagePart[] }): ReactElement | null =>
+   );
+ 
+ const Badge = ({ p }: { p: Part }): ReactElement | null =>
+-  p ? <T p={p} className="absolute -top-[11px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-report-tile px-2 py-[2px] text-[11px]/[16px] font-semibold text-report-dim shadow-[0_0_0_1px_var(--color-report-line)]" /> : null;
++  p ? <T p={p} className="absolute -top-[11px] left-1/2 -translate-x-1/2 whitespace-nowrap md:left-4 md:translate-x-0 rounded-full bg-report-tile px-2 py-[2px] text-[11px]/[16px] font-semibold text-report-dim shadow-[0_0_0_1px_var(--color-report-line)]" /> : null;
+ 
+ const PanelButton = ({ panelId, see, hide, count, open }: { panelId: string; see: Part; hide: Part; count: Part; open: boolean }): ReactElement | null => {
+   if (open) return null;
+@@ -132,15 +132,17 @@ const Detail = ({ route, optionId, title, back, children }: { route: string; opt
+   </dialog>
+ );
+ 
++// task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 rulings 1 and 4; RR-1070, RR-1068, RR-1018; B5:102-103, :265): from 768 px the key
++// tile is left-aligned with its pill at left 16, padded 24/16/16, the unit tile 24 below the pair (row gap 0, column gap 12); below 768 px it is as built.
+ const Tile = ({ s, pre, panelId, open, wide = false, sheet = false }: { s: PageSection; pre: string; panelId?: string | undefined; open: boolean; wide?: boolean; sheet?: boolean }): ReactElement => (
+-  <div data-tile={pre} className={`relative grid content-start justify-items-center gap-[2px] rounded-xl border border-report-tile-border bg-report-tile px-3 pb-3 pt-[18px] text-center ${wide ? 'col-span-2 mt-3' : ''}`}>
++  <div data-tile={pre} className={`relative grid content-start justify-items-center gap-[2px] rounded-xl border border-report-tile-border bg-report-tile px-3 pb-3 pt-[18px] text-center md:justify-items-start md:px-4 md:pb-4 md:pt-6 md:text-left ${wide ? 'col-span-2 mt-3 md:mt-6' : ''}`}>
+     <Badge p={one(s, `${pre}.badge`)} />
+     <div className="grid min-h-[38px] text-[14px]/[20px] font-semibold text-report-ink">
+       <T p={one(s, `${pre}.label`)} />
+       <T p={one(s, `${pre}.sub`)} className="text-[12px]/[16px] font-normal text-report-quiet" />
+     </div>
+     {/* D-J (operator 2026-11-11): the number and its unit are two server-formatted parts; the unit takes the smaller v21 unit style (13/18, report-dim). */}
+-    <div className="mt-2 text-[26px]/[30px] font-bold tracking-[-0.01em] tabular-nums">
++    <div className="mt-2 text-[26px]/[30px] font-bold tracking-[-0.01em] tabular-nums md:text-[34px]/[40px]">
+       <T p={one(s, `${pre}.value`)} />
+       {one(s, `${pre}.unit`) ? <>{' '}<T p={one(s, `${pre}.unit`)} className="text-[13px]/[18px] font-semibold tracking-normal text-report-dim" /></> : null}
+     </div>
+@@ -266,12 +268,56 @@ const LotView = ({ s }: { s: PageSection }): ReactElement | null => {
+ 
+ // task-497 (MF-113; RR-0652 (f) the fitted house; RR-0703 item 4 reuse): a face of the option (From above, From the side) is its label and label/value rows in
+ // the existing row form inside the lot view's frame classes; a div, not a figure (the MF-38 empty-image lock). Mobile-first: no width of its own (F20).
+-const Face = ({ s, view }: { s: PageSection; view: 'above' | 'side' }): ReactElement | null => {
++// task-525 (MF-135; plan C7 (b) and (d); RR-1018; B5:1106 the picture box aspect-ratio 400/206): the From the side face also draws the option's saved side
++// picture, in its two framings as the main picture (Frames' leaf PictureImg: a failed load removes it, fe.54), only when the server built the view.picture
++// part AND sent the option's side picture (no picture, no part: fe.41). No caption chip (B5:1106 draws none); the face's own label names it.
++// task-525 (MF-135 C7, the label commit; RR-1081 item 3, card Q5; grounder Sonnet-PhoneLabel-G525 (web parity); B5:1106 and the .lbl9 rules :507-509, :529-531):
++// the From the side labels over the side picture, at the server's places: each a positioned span (inline left and top, the server's percent strings, as B5:1106
++// places them) anchored by a closed class table (the tuner's anchors), holding the label's word part and its value part (Storeys: the bold number, then the word;
++// Height and Main wall height: the word, then the bold value); the leader lines in one svg with the server's percent coordinates, hidden from assistive tech.
++// A label is drawn only when its value part, its word part and its place are all there (buildPage keeps the parts only for a shown label with a value).
++const LABEL_NAMES = ['storeys', 'height', 'wall'] as const;
++const ANCHOR: Record<string, string> = { 'left middle': '-translate-y-1/2', centre: '-translate-x-1/2 -translate-y-1/2', 'right middle': '-translate-x-full -translate-y-1/2' };
++const LABEL_PILL = 'inline-flex items-center gap-[5px] whitespace-nowrap rounded-full bg-report-card px-[9px] py-[2px] text-[13px]/[18px] font-medium text-report-muted shadow-report-small ring-1 ring-report-line';
++const LABEL_KEY = 'inline-flex items-center gap-[5px] whitespace-nowrap rounded-full bg-report-card px-3 py-1 text-[15px]/[20px] font-semibold text-report-ink shadow-report-small ring-1 ring-report-line';
++const SideLabelLayer = ({ s, labels }: { s: PageSection; labels: SideLabels }): ReactElement => (
++  <>
++    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] size-full overflow-visible">
++      {LABEL_NAMES.map((k) => {
++        const l = labels[k];
++        return l?.from_across !== undefined && one(s, `view.label.${k}`) ? <line key={k} data-side-line={k} x1={l.from_across} y1={l.from_down} x2={l.to_across} y2={l.to_down} className="stroke-report-muted" strokeWidth="1" vectorEffect="non-scaling-stroke" /> : null;
++      })}
++    </svg>
++    {LABEL_NAMES.map((k) => {
++      const l = labels[k];
++      const v = one(s, `view.label.${k}`);
++      const w = one(s, `view.word.${k}`);
++      if (!l || !v || !w) return null;
++      return (
++        <span key={k} data-side-label={k} className={`pointer-events-none absolute z-[2] ${ANCHOR[l.anchor] ?? ''}`} style={{ left: l.across, top: l.down }}>
++          {k === 'storeys' ? (
++            <span className={LABEL_KEY}><T p={v} className="text-[17px] font-bold tabular-nums text-report-amber-ink" /><T p={w} /></span>
++          ) : (
++            <span className={LABEL_PILL}><T p={w} /><T p={v} className="font-bold tabular-nums text-report-ink" /></span>
++          )}
++        </span>
++      );
++    })}
++  </>
++);
++const Face = ({ s, view, side, now }: { s: PageSection; view: 'above' | 'side'; side?: SideView | undefined; now?: number }): ReactElement | null => {
+   const label = one(s, `${view}.label`);
+-  if (!label) return null;
++  const pic = view === 'side' && side !== undefined && now !== undefined && one(s, 'view.picture') !== undefined ? framesOf(side, now) : [];
++  if (!label && pic.length === 0) return null;
+   return (
+     <div data-view={view} className="m-0 mx-[2px] grid gap-2 rounded-[14px] border border-report-tile-border bg-report-tile p-3">
+       <T p={label} as="div" className="text-[13px]/[18px] font-semibold text-report-muted" />
++      {pic.length ? (
++        <div data-side-picture className={`relative aspect-[400/206] overflow-hidden rounded-[10px] ${STAGE}`}>
++          {pic.map((f) => <PictureImg key={f.frame} frame={f.frame} field={side?.field ?? ''} src={f.src} alt={f.alt} figure={`absolute inset-0 m-0 ${SHOWN[f.frame]}`} img={TILE_IMG} captionClass={CAPTION_CHIP} />)}
++          {side?.labels ? <SideLabelLayer s={s} labels={side.labels} /> : null}
++        </div>
++      ) : null}
+       <Rows s={s} label={`${view}.row.label`} value={`${view}.row.value`} />
+     </div>
+   );
+@@ -287,7 +333,7 @@ const ProjectCard = ({ ps }: { ps: PagePart[] }): ReactElement => {
+   const of = (role: string): PagePart[] => ps.filter((p) => p.role === role);
+   const [froms, arrows, words, tos] = [of('nbr.card.row.from'), of('nbr.card.row.arrow'), of('nbr.card.row.arrow_sr'), of('nbr.card.row.to')];
+   return (
+-    <article data-card={ps[0]?.brief} className="grid w-[80%] max-w-[280px] shrink-0 snap-start content-start gap-1 rounded-xl border border-report-tile-border bg-report-card p-3 text-[13px]/[18px] text-report-ink">
++    <article data-card={ps[0]?.brief} className="grid w-[80%] max-w-[280px] shrink-0 snap-start md:basis-[260px] content-start gap-1 rounded-xl border border-report-tile-border bg-report-card p-3 text-[13px]/[18px] text-report-ink">
+       <T p={of('nbr.card.address')[0]} as="h4" className="m-0 text-[14px]/[20px] font-semibold" />
+       <div className="flex flex-wrap gap-x-1 text-report-muted">
+         <T p={of('nbr.card.decision')[0]} className="font-semibold" />
+@@ -350,7 +396,84 @@ const Strip = ({ s, labelId }: { s: PageSection; labelId: string }): ReactElemen
+   );
+ };
+ 
+-const Option = ({ s, open, image, now, sheet, heart }: { s: PageSection; open: boolean; image: ViewImage | undefined; now: number; sheet: boolean; heart?: ReportHeart | undefined }): ReactElement => {
++// task-525 (MF-135; RR-1011 item 2, RR-1012 item 2, RR-0621, RR-0874, RR-1079 item 2; RR-1070 draft v4 candidate 5 B5:301-337, :464-466, :1092-1101 as a
++// Reading of what it draws): the concept gallery behind the option's main picture. Drawn only when the server built the gallery parts (gal_<o> true) and
++// the page carries the option's signed concepts; otherwise the box is task-485's, unchanged. The track reuses the neighbour strip's sideways snap row (no
++// carousel library, Spec 126:75, fe.46); slide 1 is the main picture (or the empty stage) with See concepts, then one slide per concept in position order,
++// each with its caption chip and, where the server built a See blueprint part (BP.i for slide GAL.i), a link to that concept's blueprint sheet. The server's
++// parts carry every text, the spoken slide names and each slide's counter text; the page writes slide 1's state (Previous disabled, inset hidden, count
++// 1 / n) and each slide's data-first, data-last and data-count, and the island copies them (ReportPageToggles.tsx): no slide is counted here (FE-05).
++const STAGE = 'bg-report-stage bg-[radial-gradient(120%_95%_at_26%_8%,var(--color-report-stage-hi)_0%,var(--color-report-stage-mid)_48%,var(--color-report-stage-lo)_100%)]';
++const GAL_TRACK = 'absolute inset-0 flex flex-nowrap gap-2 overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain rounded-[18px] [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-report-amber-ink';
++const GAL_SLIDE = 'report-gal-slide group relative m-0 h-full w-[calc(100%-40px)] flex-none snap-start overflow-hidden rounded-[18px] last:snap-end';
++const GAL_NAV = 'absolute top-[62%] z-[3] -mt-[22px] grid size-11 place-items-center rounded-full border-0 bg-report-card text-report-ink shadow-report-card disabled:pointer-events-none disabled:opacity-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber-ink md:top-1/2';
++// task-525 C5 (MF-135, dated 2026-12-11; plan section 2): the gallery controls' shadows, B5 .gnav and .dock --sh-2 (:323, :327), .hint --sh-1 (:332).
++// See concepts and See blueprint: a 44 px high hit area with the pill drawn 7 px inside it (B5:332), bottom left at touch widths, right for a fine pointer (B5:331, :336).
++const GAL_HINT = 'absolute bottom-2 left-3 z-[3] inline-flex min-h-11 items-center gap-[2px] border-0 bg-transparent px-2 text-[13px]/[18px] font-semibold text-report-ink no-underline before:absolute before:inset-y-[7px] before:inset-x-0 before:-z-[1] before:rounded-full before:bg-report-card before:shadow-report-small pointer-fine:left-auto pointer-fine:right-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber-ink';
++const GAL_COUNT = 'absolute right-[52px] top-3 z-[3] m-0 rounded-full bg-report-card px-[9px] py-[3px] text-[12px]/[16px] font-semibold text-report-soft tabular-nums';
++const GAL_CAPTION = 'absolute bottom-2 left-3 z-[2] m-0 rounded-full bg-report-card px-[10px] py-[3px] text-[12px]/[16px] font-medium text-report-soft opacity-0 group-data-[current]:opacity-100 pointer-fine:left-auto pointer-fine:right-3';
++const PREV_PATH = 'M10 3L5 8l5 5';
++const NavIcon = ({ flip }: { flip?: boolean }): ReactElement => (
++  <svg aria-hidden="true" viewBox="0 0 16 16" className={`size-4 fill-none stroke-current${flip ? ' rotate-180' : ''}`} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={PREV_PATH} /></svg>
++);
++/** The slide briefs GAL.i in the order built (slide 1 first). */
++const slideBriefs = (s: PageSection): string[] => [...new Set(s.parts.filter((p) => p.brief.startsWith('GAL.')).map((p) => p.brief))];
++const ofSlide = (s: PageSection, b: string, role: string): Part => s.parts.find((p) => p.brief === b && p.role === role);
++/** The gallery is drawn only with the server's gallery parts AND the option's signed concepts (fe.41: no gallery is no part). */
++const galleryOf = (s: PageSection, cs: ConceptView[] | undefined): boolean => Boolean(cs?.length) && one(s, 'gal.region') !== undefined && one(s, 'gal.slide.first') !== undefined;
++/** The concept slides, each paired with its concept by order (both are in position order; the server built one slide per concept). */
++const conceptSlides = (s: PageSection, cs: ConceptView[]): Array<{ b: string; c: ConceptView; bp: Part }> =>
++  slideBriefs(s).filter((b) => ofSlide(s, b, 'gal.slide') !== undefined).flatMap((b, k) => {
++    const c = cs[k];
++    return c ? [{ b, c, bp: s.parts.find((p) => p.role === 'bp.button' && p.brief === b.replace('GAL.', 'BP.')) }] : [];
++  });
++const blueprintRoute = (s: PageSection, b: string): string => `#${s.id}/blueprints-${b.replace('GAL.', '')}`;
++// C4 ruling 5 (grounder Sonnet-C4-G525): the chips end with B5's chevron in the amber ink (B5 :1094-1095, .chev :44, .hint .chev :333), the rail's path.
++const GalChev = (): ReactElement => <svg aria-hidden="true" viewBox="0 0 16 16" className="size-[14px] flex-none fill-none stroke-current text-report-amber-ink" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={RAIL_CHEVRON_PATH} /></svg>;
++// C4 ruling 2: See blueprint is drawn only where its sheet exists (details as a sheet); an inline row (admin, pdf: plan section 11) draws the gallery without it.
++const Gallery = ({ s, image, now, cs, sheet }: { s: PageSection; image: ViewImage | undefined; now: number; cs: ConceptView[]; sheet: boolean }): ReactElement => {
++  const track = `${s.id}-gal`;
++  const first = one(s, 'gal.slide.first') as PagePart;
++  const last = [...slideBriefs(s)].reverse()[0];
++  const flags = (b: string) => ({ 'data-slide': b, 'data-first': b === first.brief ? 'true' : undefined, 'data-last': b === last ? 'true' : undefined, 'data-count': ofSlide(s, b, 'gal.count')?.text });
++  return (
++    <div data-gallery={s.id} className="absolute inset-0">
++      <div id={track} role="region" aria-roledescription="carousel" aria-label={one(s, 'gal.region')?.text} tabIndex={0} data-gal-track className={GAL_TRACK}>
++        <div {...flags(first.brief)} data-current="true" role="group" aria-roledescription="slide" aria-label={first.text} className={`${GAL_SLIDE} ${STAGE}`}>
++          <Frames im={image} now={now} />
++          <button type="button" data-toggle="gal-concepts" aria-controls={track} className={GAL_HINT}>{one(s, 'gal.concepts')?.text}<GalChev /></button>
++        </div>
++        {conceptSlides(s, cs).map(({ b, c, bp }) => (
++          <GallerySlide key={b} attrs={flags(b)} label={ofSlide(s, b, 'gal.slide')?.text ?? ''} className={`${GAL_SLIDE} bg-report-stage`} src={c.src} alt={c.alt} caption={ofSlide(s, b, 'gal.caption')?.text} captionClass={GAL_CAPTION}>
++            {bp && sheet ? <a href={blueprintRoute(s, b)} data-detail="open" aria-haspopup="dialog" data-part={bp.role} className={GAL_HINT}>{bp.text}<GalChev /></a> : null}
++          </GallerySlide>
++        ))}
++      </div>
++      <button type="button" data-toggle="gal-dock" aria-controls={track} aria-label={one(s, 'gal.dock')?.text} hidden className={`report-gal-dock absolute left-3 top-3 z-[3] size-[68px] overflow-hidden rounded-[14px] border-0 p-0 shadow-report-card ${STAGE} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-report-amber-ink`}>
++        <Frames im={image} now={now} tile />
++      </button>
++      <button type="button" data-toggle="gal-prev" aria-controls={track} aria-label={one(s, 'gal.prev')?.text} disabled className={`${GAL_NAV} left-3`}><NavIcon /></button>
++      <button type="button" data-toggle="gal-next" aria-controls={track} aria-label={one(s, 'gal.next')?.text} className={`${GAL_NAV} right-3`}><NavIcon flip /></button>
++      <p data-gal-count aria-live="polite" className={GAL_COUNT}>{ofSlide(s, first.brief, 'gal.count')?.text}</p>
++    </div>
++  );
++};
++// task-525 (RR-1079 item 2 "2, yees": the See details sheet with its own address, 430 px at every width; RR-0874 up to five, in position order): one Detail
++// dialog per concept that has a See blueprint part, its route #<option>/blueprints-<i>, holding that concept's blueprints contained, each with its alt words
++// under it. A blueprint that fails to load is removed; when the last one fails the sheet closes and its See blueprint comes off (BlueprintImg). C4 ruling 1
++// (grounder Sonnet-C4-G525, 2026-12-11): Back takes its words from the option's own bp.back part (the existing text btn.hide_details), on o4 and o8 too.
++const Blueprints = ({ s, cs, title }: { s: PageSection; cs: ConceptView[]; title: string }): ReactElement => (
++  <>
++    {conceptSlides(s, cs).filter(({ bp, c }) => bp && c.blueprints.length).map(({ b, c }) => (
++      <Detail key={b} route={blueprintRoute(s, b)} optionId={s.id} title={title} back={one(s, 'bp.back')}>
++        <div data-blueprints={b} className="grid gap-4">
++          {c.blueprints.map((p) => <BlueprintImg key={p.asset_id} src={p.src} alt={p.alt} route={blueprintRoute(s, b)} />)}
++        </div>
++      </Detail>
++    ))}
++  </>
++);
++const Option = ({ s, open, image, now, sheet, heart, concepts, side }: { s: PageSection; open: boolean; image: ViewImage | undefined; now: number; sheet: boolean; heart?: ReportHeart | undefined; concepts?: ConceptView[] | undefined; side?: SideView | undefined }): ReactElement => {
+   const id = (x: string): string => `${s.id}-${x}`;
+   const how = one(s, 'bigger.how');
+   const num = one(s, 'number');
+@@ -369,15 +492,15 @@ const Option = ({ s, open, image, now, sheet, heart }: { s: PageSection; open: b
+         </div>
+         {/* task-485 (MF-130; RR-0989, B5:86-91, :261): the picture box, 204 px, radius 18, on the lit stage (its three stops), from 768 px 320 px, radius 16; the
+             option's picture in its framing (Frames). With no picture for a width nothing is drawn in it there: no figure, no caption (MF-38, the ruled empty state). */}
+-        <div data-picture className="relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage bg-[radial-gradient(120%_95%_at_26%_8%,var(--color-report-stage-hi)_0%,var(--color-report-stage-mid)_48%,var(--color-report-stage-lo)_100%)] md:h-[320px] md:rounded-[16px]">
+-          <Frames im={image} now={now} />
++        <div data-picture className={`relative h-[204px] overflow-hidden rounded-[18px] ${STAGE} md:h-[320px] md:rounded-[16px]`}>
++          {galleryOf(s, concepts) ? <Gallery s={s} image={image} now={now} cs={concepts ?? []} sheet={sheet} /> : <Frames im={image} now={now} />}
+           <T p={one(s, 'tag')} className="absolute bottom-3 left-4 z-[2] rounded-full bg-report-sky px-2 py-[2px] text-[12px]/[18px] font-semibold text-report-ink shadow-[0_0_0_1px_var(--color-report-line)]" />
+         </div>
+         <LotView s={s} />
+         <Face s={s} view="above" />
+-        <Face s={s} view="side" />
++        <Face s={s} view="side" side={side} now={now} />
+         <T p={one(s, 'spec_label')} as="div" className="mx-[2px] mb-2 mt-[2px] text-[11px]/[14px] font-semibold uppercase tracking-[.08em] text-report-soft" />
+-        <div className="mx-[2px] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[10px] px-[2px]">
++        <div className="mx-[2px] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[10px] px-[2px] md:gap-x-3 md:gap-y-0">
+           {/* task-484 (MF-106): a tile opens a details panel only when its option carries one (its See details part); Options 4 to 8 draw the frame only. */}
+           <Tile s={s} pre="size" panelId={one(s, 'size.button') ? id('size') : undefined} open={open} sheet={sheet} />
+           <Tile s={s} pre="cost" panelId={one(s, 'cost.button') ? id('cost') : undefined} open={open} sheet={sheet} />
+@@ -387,6 +510,7 @@ const Option = ({ s, open, image, now, sheet, heart }: { s: PageSection; open: b
+           <>
+             {one(s, 'size.button') ? <Detail route={`#${s.id}/size`} optionId={s.id} title={id('t')} back={one(s, 'size.panel.hide')}><SizePanel s={s} id={id('size')} open /></Detail> : null}
+             {one(s, 'cost.button') ? <Detail route={`#${s.id}/cost`} optionId={s.id} title={id('t')} back={one(s, 'cost.panel.hide')}><CostPanel s={s} id={id('cost')} open /></Detail> : null}
++            {galleryOf(s, concepts) ? <Blueprints s={s} cs={concepts ?? []} title={id('t')} /> : null}
+           </>
+         ) : (
+           <>
+@@ -539,12 +663,16 @@ const ReportFooter = ({ s, footer }: { s: PageSection; footer: FooterText }): Re
+   return renderFooter(footerNode(section, REPORT_FOOTER_LAYOUT, 'report'), (k) => (Object.hasOwn(texts, k) ? (texts[k] as string) : (() => { throw new Error(`ReportPage footer: unknown text key "${k}"`); })()));
+ };
+ 
+-const Section = ({ s, open, images, now, sheet, footer, heart }: { s: PageSection; open: boolean; images: PageView['images']; now: number; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement | null => {
++const Section = ({ s, open, images, now, sheet, footer, heart, concepts, sides }: { s: PageSection; open: boolean; images: PageView['images']; now: number; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined; concepts?: PageView['concepts']; sides?: PageView['sides'] }): ReactElement | null => {
+   switch (s.kind) {
+     case 'title':
+-      return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em]" /></header>;
++      // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 6; B5:257): the title tracks -0.035em from 768 px.
++      // task-525 C5 part 3 (dated 2026-12-11; ruling 6's related finding, B5:369 .rc-cover .bpr-cover): inside the cover card the size is the cover's clamp on the
++      // card's own width, the line 34 and 46 from 768 px (prior: text-[28px]/[34px] md:text-[40px]/[46px]).
++      return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[length:clamp(28px,7.6cqi,48px)] leading-[34px] font-bold tracking-[-0.02em] md:leading-[46px] md:tracking-[-0.035em]" /></header>;
+     case 'address':
+-      return <div data-section="address" className="-mt-4"><div className="text-[18px]/[24px] font-semibold"><Line ps={all(s, 'address')} /></div></div>;
++      // task-525 C5 part 3 (dated 2026-12-11; grounder Sonnet-C5-G525 ruling 3): the cover card's gap spaces the address (prior: className="-mt-4").
++      return <div data-section="address"><div className="text-[18px]/[24px] font-semibold md:text-[18px]/[26px]"><Line ps={all(s, 'address')} /></div></div>;
+     case 'summary':
+       // MF-83 (FE-41): options at a glance. Every text is a built part (a reference to the option's own part); an item is a route link to its option (FE-36).
+       // task-521 (MF-126): the box parts (list.heading, lot.*, close) are drawn by the Rail, not here.
+@@ -559,10 +687,10 @@ const Section = ({ s, open, images, now, sheet, footer, heart }: { s: PageSectio
+       );
+     case 'option':
+       // task-485 (MF-130): the images record is keyed by option id (the server resolves each option to its picture place before it signs).
+-      return <Option s={s} open={open} image={images?.[s.id]} now={now} sheet={sheet} heart={heart} />;
++      return <Option s={s} open={open} image={images?.[s.id]} now={now} sheet={sheet} heart={heart} concepts={concepts?.[s.id]} side={sides?.[s.id]} />;
+     case 'lot_size':
+       return (
+-        <section data-section="lot_size" aria-labelledby="report-ls-t" className="grid gap-[10px] rounded-[14px] bg-report-card px-6 py-4 shadow-report-card">
++        <section data-section="lot_size" aria-labelledby="report-ls-t" className="grid gap-[10px] rounded-[14px] bg-report-card px-6 py-4 shadow-report-card md:p-8">
+           <T p={one(s, 'title')} as="h2" id="report-ls-t" className="m-0 text-[17px]/[24px] font-semibold" />
+           <T p={one(s, 'body')} as="p" className="m-0 text-[14px]/[20px] text-report-muted" />
+           <button type="button" data-toggle="sheet" aria-haspopup="dialog" aria-controls="report-sheet" className="min-h-12 rounded-xl border-0 bg-report-amber text-[16px]/[24px] font-bold text-report-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber">
+@@ -603,7 +731,7 @@ const Section = ({ s, open, images, now, sheet, footer, heart }: { s: PageSectio
+       return (
+         <section data-section="lot_facts" id={s.id} aria-labelledby="report-lot">
+           <H2 p={one(s, 'heading')} id="report-lot" />
+-          <div className="rounded-[14px] bg-report-card px-6 py-1">
++          <div className="rounded-[14px] bg-report-card px-6 py-1 shadow-report-card">
+             {ls.map((l) => (
+               <div key={l.brief} className="flex justify-between gap-3 border-t border-report-line py-3 first:border-t-0">
+                 <T p={l} className="text-report-muted" />
+@@ -622,7 +750,7 @@ const Section = ({ s, open, images, now, sheet, footer, heart }: { s: PageSectio
+       );
+     case 'sheet':
+       return (
+-        <dialog data-section="sheet" id="report-sheet" aria-labelledby="report-sheet-t" className="mx-auto mb-0 mt-auto max-h-[100dvh] overflow-y-auto w-full max-w-[430px] rounded-t-[20px] border border-b-0 border-report-outer-border bg-report-inner p-0 text-report-ink backdrop:bg-report-scrim">
++        <dialog data-section="sheet" id="report-sheet" aria-labelledby="report-sheet-t" className="mx-auto mb-0 mt-auto max-h-[100dvh] overflow-y-auto w-full max-w-[430px] rounded-t-[20px] border border-b-0 border-report-outer-border bg-report-inner p-0 text-report-ink shadow-report-deep backdrop:bg-report-scrim">
+           <form method="dialog" className="m-0 grid gap-3 px-4 pb-6 pt-3">
+             <div aria-hidden="true" className="h-1 w-10 justify-self-center rounded-sm bg-report-button-border" />
+             <T p={one(s, 'title')} as="h2" id="report-sheet-t" className="mb-0 mt-1 text-[18px]/[24px] font-bold" />
+@@ -664,6 +792,10 @@ const Section = ({ s, open, images, now, sheet, footer, heart }: { s: PageSectio
+   }
+ };
+ 
++// task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 3, Sonnet-Cover-G525 ruling A; B5:366, :388 .rc-cover): the title, address and summary
++// sections sit in one cover card, a plain wrapper with no data-section (the landing hides it in its reveal state, landing-sample.css).
++const COVER_KINDS: ReadonlySet<string> = new Set(['title', 'address', 'summary']);
++
+ export function ReportPage({ view, footer, heart }: { view: PageView; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement {
+   pickFooterText(footer); // a missing footer string throws, never a blank (FE-18)
+   const open = view.layout.details === 'expanded';
+@@ -676,11 +808,15 @@ export function ReportPage({ view, footer, heart }: { view: PageView; footer: Fo
+   // the 320 px box, 64 px apart (prior: 814 px, a 430 px column).
+   const wide = rail ? ' min-[68.75rem]:max-w-[1120px] min-[68.75rem]:grid-cols-[minmax(0,1fr)_320px] min-[68.75rem]:gap-x-16' : '';
+   const now = Date.now(); // task-485: the one clock read, for the expiry compare of the picture links
++  const cover = view.sections.filter((s) => COVER_KINDS.has(s.kind)); // task-525 C5 part 3: drawn together at the first cover section's place
++  const section = (s: PageSection): ReactElement => <Section key={s.id} s={s} open={open} images={view.images} now={now} sheet={sheet} footer={footer} heart={heart} concepts={view.concepts} sides={view.sides} />;
+   return (
+     <ReportPageToggles>
+       <div data-report-page data-target={view.target} data-details={view.layout.details} className={`mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink md:max-w-[688px]${wide}`}>
+-        <div data-report-column className="grid min-w-0 gap-6">
+-          {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} now={now} sheet={sheet} footer={footer} heart={heart} />)}
++        {/* task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 2; B5:259 .col gap var(--s7) 48 at 768 px; prior gap-6 at every width). */}
++        <div data-report-column className="grid min-w-0 gap-6 md:gap-12">
++          {view.sections.map((s) => (!COVER_KINDS.has(s.kind) ? section(s)
++            : s.id === cover[0]?.id ? <div key="report-cover" data-report-cover className="grid gap-2 rounded-[24px] bg-report-card px-[14px] pb-4 pt-6 shadow-report-card [container-type:inline-size] md:px-8 md:pb-6 md:pt-8">{cover.map(section)}</div> : null))}
+         </div>
+         {rail ? <Rail s={rail} lotId={view.sections.find((s) => s.kind === 'lot_facts')?.id} images={view.images} now={now} /> : null}
+       </div>
+diff --git a/src/components/report/ReportPageToggles.tsx b/src/components/report/ReportPageToggles.tsx
+index 14440abc0e1489110c6f224ab393d0d901d188c0..c23c47089f05de01809a4eb441f4cc46e06d2add 100644
+--- a/src/components/report/ReportPageToggles.tsx
++++ b/src/components/report/ReportPageToggles.tsx
+@@ -68,14 +68,65 @@ const syncRoute = (root: Element): void => {
+   }
+ };
+ 
++// task-525 (MF-135; RR-1011 item 2; B5:2170-2185 for what it does, not how: B5 scrolls by offset arithmetic, which FE-05 bans): the concept gallery. One
++// function applies a slide's state from the attributes the server wrote on it (data-first, data-last, data-count): the counter text, Previous and Next
++// disabled at their ends, the inset shown off slide 1, See concepts shown on slide 1; the slide in view is marked data-current (its caption shows). It counts
++// nothing. A control moves the track with scrollIntoView (behavior auto, so reduced motion holds) and applies the target slide at once, so the controls
++// follow taps where no IntersectionObserver runs; where one runs it applies the slide that comes fully into view (threshold 1).
++const slidesOf = (box: Element): HTMLElement[] => [...box.querySelectorAll<HTMLElement>('[data-slide]')];
++const applySlide = (box: Element, slide: HTMLElement): void => {
++  for (const x of slidesOf(box)) if (x === slide) x.setAttribute('data-current', 'true'); else x.removeAttribute('data-current');
++  const first = slide.dataset.first === 'true';
++  const count = box.querySelector('[data-gal-count]');
++  if (count && slide.dataset.count !== undefined) count.textContent = slide.dataset.count;
++  const btn = (k: string): HTMLButtonElement | null => box.querySelector<HTMLButtonElement>(`button[data-toggle="${k}"]`);
++  const [prev, next, dock, concepts] = [btn('gal-prev'), btn('gal-next'), btn('gal-dock'), btn('gal-concepts')];
++  if (prev) prev.disabled = first;
++  if (next) next.disabled = slide.dataset.last === 'true';
++  if (dock) dock.hidden = first;
++  if (concepts) concepts.hidden = !first;
++};
++const goTo = (box: Element, slide: Element | null | undefined): void => {
++  if (!(slide instanceof HTMLElement) || !slide.hasAttribute('data-slide')) return;
++  if (typeof slide.scrollIntoView === 'function') slide.scrollIntoView({ behavior: 'auto', inline: 'start', block: 'nearest' });
++  applySlide(box, slide);
++};
++const currentOf = (box: Element): HTMLElement | undefined => box.querySelector<HTMLElement>('[data-slide][data-current]') ?? slidesOf(box)[0];
++const GAL_MOVES: Record<string, (box: Element) => Element | null | undefined> = {
++  'gal-prev': (box) => currentOf(box)?.previousElementSibling,
++  'gal-next': (box) => currentOf(box)?.nextElementSibling,
++  'gal-dock': (box) => slidesOf(box)[0],
++  'gal-concepts': (box) => slidesOf(box)[0]?.nextElementSibling,
++};
++const GAL_KEYS: Record<string, (box: Element) => Element | null | undefined> = {
++  ArrowLeft: GAL_MOVES['gal-prev'] as (box: Element) => Element | null | undefined,
++  ArrowRight: GAL_MOVES['gal-next'] as (box: Element) => Element | null | undefined,
++  Home: (box) => slidesOf(box)[0],
++  End: (box) => slidesOf(box).reverse()[0],
++};
++const watchGalleries = (root: Element, win: Window): (() => void) | undefined => {
++  const IO = (win as Window & { IntersectionObserver?: typeof IntersectionObserver }).IntersectionObserver;
++  if (typeof IO !== 'function') return undefined;
++  const observers = [...root.querySelectorAll('[data-gallery]')].map((box) => {
++    const io = new IO((entries) => {
++      for (const e of entries) if (e.isIntersecting && e.target instanceof HTMLElement) applySlide(box, e.target);
++    }, { root: box.querySelector('[data-gal-track]'), threshold: 1 });
++    for (const x of slidesOf(box)) io.observe(x);
++    return io;
++  });
++  return () => { for (const io of observers) io.disconnect(); };
++};
++
+ // A ref callback with cleanup (React 19), not an effect: it attaches the hashchange listener when the page mounts and removes it on unmount; the first sync opens a deep-linked sheet.
++// task-525: the same callback starts the gallery observers behind a feature check and disconnects them in its cleanup.
+ const attachRoute = (root: HTMLDivElement | null): (() => void) | undefined => {
+   const win = root?.ownerDocument.defaultView;
+   if (!root || !win) return undefined;
+   const on = (): void => syncRoute(root);
+   win.addEventListener('hashchange', on);
+   on();
+-  return () => win.removeEventListener('hashchange', on);
++  const unwatch = watchGalleries(root, win);
++  return () => { win.removeEventListener('hashchange', on); unwatch?.(); };
+ };
+ 
+ export function ReportPageToggles({ children }: { children: ReactNode }): ReactElement {
+@@ -86,6 +137,8 @@ export function ReportPageToggles({ children }: { children: ReactNode }): ReactE
+     const btn = target.closest('button[data-toggle]') as HTMLButtonElement | null;
+     if (!btn) return;
+     const kind = btn.dataset.toggle;
++    const move = kind ? GAL_MOVES[kind] : undefined;
++    if (move) { const box = btn.closest('[data-gallery]'); if (box) goTo(box, move(box)); return; }
+     if (kind === 'sheet') { const d = byId(root, btn.getAttribute('aria-controls')); if (d instanceof HTMLDialogElement) openSheet(root, d); return; }
+     if (kind === 'sheet-close') { const d = btn.closest('dialog'); if (d) closeSheet(d); return; }
+     if (kind === 'how') { setPanel(root, btn, btn.getAttribute('aria-expanded') !== 'true'); return; }
+@@ -114,7 +167,12 @@ export function ReportPageToggles({ children }: { children: ReactNode }): ReactE
+     }
+   };
+   // A12: Escape closes the open sheet (the native modal does this too; this covers the no-showModal path) and focus returns to the opener.
++  // task-525: the arrow keys, Home and End move a gallery only when the key is pressed inside its track (no preventDefault elsewhere, so the sheet inputs keep theirs).
+   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
++    const track = (e.target as Element).closest('[data-gal-track]');
++    const box = track?.closest('[data-gallery]');
++    const key = Object.hasOwn(GAL_KEYS, e.key) ? GAL_KEYS[e.key] : undefined;
++    if (box && key) { e.preventDefault(); goTo(box, key(box)); return; }
+     if (e.key !== 'Escape') return;
+     const d = (e.target as Element).closest('dialog');
+     if (d && (d.open || d.hasAttribute('open'))) { e.preventDefault(); closeSheet(d); }
+@@ -137,3 +195,48 @@ export function PictureImg({ frame, field, src, alt, figure, img, caption, capti
+     </figure>
+   );
+ }
++
++// task-525 (MF-135; plan C4 (a); fe.54): one concept slide of a gallery. Its picture is contained, lazy and decoded off the main thread (slides from 2 on),
++// with its caption chip; a failed load removes the whole slide with its See blueprint (UI state only, the load outcome). The counter texts the server wrote
++// are not recomputed (FE-05), so a removed middle slide leaves a gap in the i / n read (plan section 12).
++export function GallerySlide({ attrs, label, className, src, alt, caption, captionClass, children }: { attrs: Record<string, string | undefined>; label: string; className: string; src: string; alt: string; caption?: string | undefined; captionClass: string; children?: ReactNode }): ReactElement | null {
++  const [failed, setFailed] = useState(false);
++  if (failed) return null;
++  return (
++    <figure {...attrs} role="group" aria-roledescription="slide" aria-label={label} className={className}>
++      {/* eslint-disable-next-line @next/next/no-img-element -- MF-38 plan D-5: a native img for the server-signed link */}
++      <img src={src} alt={alt} loading="lazy" decoding="async" className="block h-full w-full object-contain" onError={() => setFailed(true)} />
++      {caption !== undefined ? <figcaption className={captionClass}>{caption}</figcaption> : null}
++      {children}
++    </figure>
++  );
++}
++
++// task-525 (RR-1079 item 2; plan C4 (c)): one blueprint in its sheet, contained, as wide as the panel, its alt words under it. A failed load removes it;
++// when no blueprint of the sheet is left, the sheet closes (the address goes back to the option) and that concept's See blueprint comes off.
++export function BlueprintImg({ src, alt, route }: { src: string; alt: string; route: string }): ReactElement | null {
++  const [failed, setFailed] = useState(false);
++  if (failed) return null;
++  const onError = (e: { currentTarget: HTMLImageElement }): void => {
++    const img = e.currentTarget;
++    img.setAttribute('data-failed', 'true');
++    const dlg = img.closest('dialog');
++    if (dlg && !dlg.querySelector('img[data-blueprint]:not([data-failed])')) {
++      const doc = dlg.ownerDocument;
++      for (const a of doc.querySelectorAll<HTMLElement>(`a[data-detail="open"][href="${route}"]`)) a.hidden = true;
++      const win = doc.defaultView;
++      if (win && win.location.hash === route) win.history.replaceState(null, '', `#${route.slice(1).split('/')[0]}`);
++      if (typeof dlg.close === 'function') dlg.close();
++      else dlg.removeAttribute('open');
++    }
++    setFailed(true);
++  };
++  return (
++    <figure data-block="blueprint" className="m-0 grid gap-1">
++      {/* eslint-disable-next-line @next/next/no-img-element -- MF-38 plan D-5: a native img for the server-signed link */}
++      <img data-blueprint src={src} alt={alt} loading="lazy" decoding="async" className="block h-auto w-full object-contain" onError={onError} />
++      {/* C4 ruling 2 (grounder Sonnet-C4-G525): the words are the image's alt; the visible caption repeats them, so it is hidden from assistive tech. */}
++      <figcaption aria-hidden="true" className="text-[13px]/[18px] text-report-muted">{alt}</figcaption>
++    </figure>
++  );
++}
+diff --git a/src/components/surfaces/web/landing-sample.css b/src/components/surfaces/web/landing-sample.css
+index a7693174a6d87623d11c9f9b180bd15f8d681f18..57b11221cd0bfa315e3416e167b936e007b9c57c 100644
+--- a/src/components/surfaces/web/landing-sample.css
++++ b/src/components/surfaces/web/landing-sample.css
+@@ -102,6 +102,7 @@
+ .landing-frame.lsa-on:not(.lsa-rv) .landing-sample { display:none }
+ .landing-frame.lsa-rv .landing-sample { animation:none }
+ .landing-frame.lsa-rv .landing-sample [data-section="title"], .landing-frame.lsa-rv .landing-sample [data-section="address"], .landing-frame.lsa-rv .landing-sample [data-section="summary"] { display:none }
++.landing-frame.lsa-rv .landing-sample [data-report-cover] { display:none }
+ .landing-frame .lsa-hint { display:flex; justify-content:center; align-items:center; min-height:60px; padding:8px; background:var(--color-report-page); border-top:1px solid var(--color-report-line) }
+ .landing-frame .lsa-hint[hidden] { display:none }
+ .landing-frame .lsa-hint-a { display:inline-flex; align-items:center; gap:8px; min-height:44px; min-width:44px; padding:0 16px; border-radius:999px; background:var(--color-report-card); color:var(--color-report-ink); font:600 14px/18px "Inter",system-ui,-apple-system,"Segoe UI",sans-serif; text-decoration:none;
+diff --git a/src/lib/parcels/lookup-flow.ts b/src/lib/parcels/lookup-flow.ts
+index 82ee263f16da98c357e1cc0ad83285d945be95e4..1c83c92e03403de753bb8c4e602c43d1e353452b 100644
+--- a/src/lib/parcels/lookup-flow.ts
++++ b/src/lib/parcels/lookup-flow.ts
+@@ -32,7 +32,7 @@ import { readWhatWeChecked } from '@/lib/parcels/what-we-checked';
+ import type { Queryable } from '@/lib/parcels/report-check-pace';
+ import { buildTree, viewOf } from '@/lib/surfaces/report/core';
+ import { pool } from '@/lib/db/client';
+-import { readOptionPictures, REPORT_SIGNER, type PictureFacts } from '@/lib/report-projection/pictures';
++import { readOptionPictureSet, REPORT_SIGNER, type PictureFacts } from '@/lib/report-projection/pictures';
+ import { reportCtx } from '@/lib/surfaces/report/data';
+ import { CheckedViewSchema, ConsumerParcelLookupResponseSchema, type CheckedView, type ConsumerParcelLookupResponse } from '@/app/api/parcels/lookup/types';
+ 
+@@ -165,12 +165,22 @@ export async function runLookupFlow(input: {
+         pageResponse = lot.response;
+         pictureFacts = lot.picture_facts;
+       }
+-      const page = pageResponse === null ? null : mobilePageView(pageResponse);
+       // task-485 (MF-130; RR-0923 (a), fe.54): the options' main pictures, injected beside the tree by option id, only when a page exists; the fast read
+-      // skips them. readOptionPictures never throws: a failure is logged and gives no pictures (the MF-38 empty state).
+-      if (page !== null && fast === undefined && pictureFacts !== undefined) {
+-        const images = await readOptionPictures(pool, pictureFacts, REPORT_SIGNER, { caption: pageText('picture.caption'), labelOf: (o) => pageText(`option.${o}.label`), now: Date.now });
+-        if (Object.keys(images).length > 0) page.images = images;
++      // skips them. The read never throws: a failure is logged and gives no pictures (the MF-38 empty state).
++      // task-525 (MF-135; plan C2 (c)): the picture set (main pictures and concepts, one read, one sign batch, one deadline) is read BEFORE the page is built,
++      // so buildPage sees the concepts key; the page is built from a request-scoped copy, and lot.response, the stored record and the pending record are never
++      // mutated. With no concepts the page is task-485's, byte for byte.
++      const set = pageResponse !== null && fast === undefined && pictureFacts !== undefined
++        ? await readOptionPictureSet(pool, pictureFacts, REPORT_SIGNER, { caption: pageText('picture.caption'), labelOf: (o) => pageText(`option.${o}.label`), now: Date.now })
++        : null;
++      // task-525 (MF-135; plan C7 (b)): + sides, the From the side pictures, in the concepts form (in the copy only when not empty; on the page beside images).
++      const concepts = set !== null && Object.keys(set.concepts).length > 0 ? set.concepts : null;
++      const sides = set !== null && Object.keys(set.sides).length > 0 ? set.sides : null;
++      const page = pageResponse === null ? null : mobilePageView(concepts === null && sides === null ? pageResponse : { ...pageResponse, ...(concepts !== null ? { concepts } : {}), ...(sides !== null ? { sides } : {}) });
++      if (page !== null && set !== null) {
++        if (Object.keys(set.images).length > 0) page.images = set.images;
++        if (concepts !== null) page.concepts = concepts;
++        if (sides !== null) page.sides = sides;
+       }
+       // task-267: the fast read sends the checked view only for a lot that is not held and has no stored page (the lines play while the report read computes).
+       const fastChecked = fast !== undefined && page === null && !held ? await readFastChecked(fast.db, parcelRef) : null;
+diff --git a/src/lib/report-projection/pictures.ts b/src/lib/report-projection/pictures.ts
+index 0a6643a4d2c9b0d58f6abe3e63ccb028906f1fe8..ff5294b20e9b4fb3e2b09b3ae1bf3372fa282a9d 100644
+--- a/src/lib/report-projection/pictures.ts
++++ b/src/lib/report-projection/pictures.ts
+@@ -9,10 +9,11 @@
+ // (media_storage_timeout_ms). Pictures never fail the page (fe.54): an ImageSelectError empties that option, any other failure gives {}; each is logged
+ // by stage, counts and ids, never a URL.
+ import cfg from '../../../scripts/surfaces/_schema/report-images.json';
++import labelsCfg from '../../../scripts/surfaces/_schema/report-side-labels.json';
+ import { readMediaLimits } from '@/lib/media/contract';
+ import { logError, logWarn } from '@/lib/logger';
+-import { ImageSelectError, selectImage, type ImageSet } from '@/lib/surfaces/report-images/select';
+-import type { ViewImage } from '@/lib/surfaces/report/core';
++import { ImageSelectError, selectConcepts, selectImage, type ImageRef, type ImageRole, type ImageSet, type LotEdges } from '@/lib/surfaces/report-images/select';
++import { MAX_BLUEPRINTS, type BlueprintView, type ConceptView, type SideLabel, type SideLabels, type SideView, type ViewImage } from '@/lib/surfaces/report/core';
+ 
+ const TAG = '[report-pictures]';
+ 
+@@ -22,11 +23,14 @@ export interface PictureFacts { corner: boolean | null; storeys: number | null;
+ export type Signer = (paths: string[], ttlSeconds: number, timeoutMs: number) => Promise<Array<string | null>>;
+ export interface PictureOpts { caption: string; labelOf: (option: string) => string; now: () => number }
+ interface Queryable { query: (sql: string, params?: unknown[]) => Promise<{ rows: unknown[] }> }
+-interface PictureKey { key: string; option: string; form?: string; pick: string | null }
++interface PictureKey { key: string; option: string; form?: string | null; pick: string | null; view?: string; side_row?: string }
+ 
+ /** The declared storey sets (report-images.json storey_sets), lowest to highest. */
+ export const STOREY_SETS: readonly number[] = Object.freeze([...(cfg.storey_sets as number[])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
+-const KEYS = cfg.picture_keys as PictureKey[];
++// task-525 (MF-135; plan C7 (b)): a key with view side is a From the side picture place; it is never a main key (mainKeyOf reads only keys with no view).
++const KEYS = (cfg.picture_keys as PictureKey[]).filter((k) => k.view === undefined);
++const SIDE_VIEW = 'side';
++const SIDE_KEYS = (cfg.picture_keys as PictureKey[]).filter((k) => k.view === SIDE_VIEW);
+ 
+ /** The nearest declared set: below the lowest -> the lowest, above the highest -> the highest, otherwise unchanged; null stays null. */
+ export function clampStoreys(n: number | null): number | null {
+@@ -65,25 +69,44 @@ export function pictureFactsOf(lot: { columns: Record<string, unknown> }, valueO
+  * The picture place an option reads: a fixed key (o1, o2, o7's addition), the key of its roof form (o3, o4, o8; a null or unknown roof reads none),
+  * none for a suite place until task-135 binds the suite storeys, and never a renovation scenario (task-138). Only keys of the option itself.
+  */
+-export function mainKeyOf(option: string, facts: PictureFacts): string | null {
+-  const own = KEYS.filter((k) => k.option === option);
++const keyIn = (keys: PictureKey[], option: string, facts: PictureFacts): string | null => {
++  const own = keys.filter((k) => k.option === option);
+   const fixed = own.find((k) => k.pick === 'fixed');
+   if (fixed) return fixed.key;
+   if (own.some((k) => k.pick === 'roof')) return own.find((k) => k.pick === 'roof' && facts.roof !== null && k.form === facts.roof)?.key ?? null;
+   return null;
++};
++export function mainKeyOf(option: string, facts: PictureFacts): string | null {
++  return keyIn(KEYS, option, facts);
++}
++/** task-525 (MF-135; plan C7 (b)): the From the side picture place an option reads, by the same picks over the keys with view side only (o3 and o4 none
++ *  until task-132 binds the roof, o5 none until task-135 binds the suite storeys). */
++export function sideKeyOf(option: string, facts: PictureFacts): string | null {
++  return keyIn(SIDE_KEYS, option, facts);
+ }
+ 
+-/** The one read: the main rows of the report pictures under the keys the options name, in key and position order (media_assets_report_order). */
+-export const PICTURES_SQL = `SELECT asset_id, scenario_key, rule, position, alt, path FROM media_assets WHERE kind = 'report_image' AND role = 'main' AND scenario_key = ANY($1::text[]) ORDER BY scenario_key, position`;
++/** The one read: the main and concept rows of the report pictures under the keys the options name, in key, role and position order
++ *  (media_assets_report_order). task-525 (MF-135; plan C2 (a)): + role in the select and role = ANY($2) (PICTURE_ROLES); prior: role = 'main' only,
++ *  ORDER BY scenario_key, position. */
++export const PICTURES_SQL = `SELECT asset_id, scenario_key, role, rule, position, alt, path FROM media_assets WHERE kind = 'report_image' AND role = ANY($2::text[]) AND scenario_key = ANY($1::text[]) ORDER BY scenario_key, role, position`;
++/** The roles the one read takes: the main picture and the concept gallery (migration 341 roles; a blueprint is its own kind). */
++export const PICTURE_ROLES: readonly string[] = Object.freeze(['main', 'concept']);
++/** task-525: the five lot-size band edges by key name (report-images.json bands.lot_size.edges; logic_variables rows of migration 341). */
++export const CONCEPT_EDGES_SQL = `SELECT variable_key, variable_value FROM logic_variables WHERE variable_key = ANY($1::text[])`;
++/** task-525: the blueprints of the chosen concepts, in concept and position order (media_assets_blueprint_order; positions 1 to 5, migration 341). */
++export const BLUEPRINTS_SQL = `SELECT asset_id, concept_asset_id, position, alt, path FROM media_assets WHERE kind = 'blueprint' AND concept_asset_id = ANY($1::uuid[]) ORDER BY concept_asset_id, position`;
+ 
+-interface MediaRow { asset_id: string; scenario_key: string; rule: Record<string, unknown> | null; position: number; alt: string; path: string }
++interface MediaRow { asset_id: string; scenario_key: string; role?: string; rule: Record<string, unknown> | null; position: number; alt: string; path: string }
++interface BlueprintRow { asset_id: string; concept_asset_id: string; position: number; alt: string; path: string }
+ 
+-/** Rows of one key grouped into sets by rule (a null rule is the place's default). */
++/** Rows of one key grouped into sets by role and rule (a null rule is the place's default); each set carries its rows' role (task-525: a concept row
++ *  never joins a main set). A row with no role read is a main row. */
+ const setsOf = (rows: MediaRow[]): ImageSet[] => {
+   const by = new Map<string, ImageSet>();
+   for (const r of rows) {
+-    const id = r.rule === null ? 'null' : JSON.stringify(Object.keys(r.rule).sort().map((k) => [k, (r.rule as Record<string, unknown>)[k]]));
+-    const set = by.get(id) ?? { rule: r.rule, images: [], role: 'main' as const };
++    const role: ImageRole = r.role === 'concept' ? 'concept' : 'main';
++    const id = role + (r.rule === null ? 'null' : JSON.stringify(Object.keys(r.rule).sort().map((k) => [k, (r.rule as Record<string, unknown>)[k]])));
++    const set = by.get(id) ?? { rule: r.rule, images: [], role };
+     set.images.push({ asset_id: r.asset_id, alt: r.alt, position: Number(r.position) });
+     by.set(id, set);
+   }
+@@ -94,14 +117,75 @@ class PicturesDeadline extends Error { constructor() { super('report pictures de
+ 
+ interface Chosen { option: string; phone: { asset_id: string; alt: string } | null; desktop: { asset_id: string; alt: string } | null }
+ 
+-async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts, keyOf: Record<string, string>, ttl: number, timeoutMs: number): Promise<Record<string, ViewImage>> {
+-  const keys = [...new Set(Object.values(keyOf))];
+-  const rows = (await db.query(PICTURES_SQL, [keys])).rows as MediaRow[];
+-  const pathOf = new Map(rows.map((r) => [r.asset_id, r.path]));
++/** What one read gives: the main pictures, the concept galleries and (task-525 C7) the From the side pictures, by option section id. */
++export interface PictureSet { images: Record<string, ViewImage>; concepts: Record<string, ConceptView[]>; sides: Record<string, SideView> }
++// task-525 (MF-135 C7, the label commit; plan C7 (c); RR-1081 item 3; RR-1013): the saved label places of a side picture (report-side-labels.json), sent as strings.
++type PlaceRow = { shown: boolean; across: string; down: string; line?: { from: { across: string; down: string }; to: { across: string; down: string } }; side?: string };
++type LabelRow = { side: string; building: string; roof: string; storeys: number; labels: Partial<Record<'storeys' | 'height' | 'wall', PlaceRow>> };
++const LABELS = labelsCfg as unknown as { anchors: Record<string, string>; keys: Record<string, { side: string; building: string; roof: string }>; rows: LabelRow[] };
++/** The shown labels of the side picture under key at the chosen storeys set (the label row of that key's side, building and roof form): each label's place,
++ *  its anchor and its leader line as strings; a label the saved row switches off is not sent; a key with no named rows (Option 5 until task-135) sends none. */
++export function sideLabelsOf(key: string, storeys: number | null): SideLabels | null {
++  const k = LABELS.keys[key];
++  const row = k === undefined ? undefined : LABELS.rows.find((r) => r.side === k.side && r.building === k.building && r.roof === k.roof && r.storeys === storeys);
++  if (!row) return null;
++  const out: SideLabels = {};
++  for (const name of ['storeys', 'height', 'wall'] as const) {
++    const p = row.labels[name];
++    if (!p || !p.shown) continue;
++    const anchor = name === 'wall' ? LABELS.anchors[p.side === 'left' ? 'wall_left' : 'wall_right'] : LABELS.anchors[name];
++    const label: SideLabel = { across: p.across, down: p.down, anchor: String(anchor) };
++    if (p.line) Object.assign(label, { from_across: p.line.from.across, from_down: p.line.from.down, to_across: p.line.to.across, to_down: p.line.to.down });
++    out[name] = label;
++  }
++  return Object.keys(out).length ? out : null;
++}
++const NO_PICTURES = (): PictureSet => ({ images: {}, concepts: {}, sides: {} });
++interface ChosenConcepts { byOption: Map<string, ImageRef[]>; blueprints: BlueprintRow[] }
++const NO_CONCEPTS = (): ChosenConcepts => ({ byOption: new Map(), blueprints: [] });
++
++/**
++ * task-525 (MF-135; plan C2 (a)): the concept stage, inside the one deadline. Each option's concept key is its main key; the facts are the main
++ * picture's (corner as read, the nearest declared set, the lot size), the five edges read by key name. A failure of the edges statement or the blueprint
++ * read gives no concepts for any option; an ImageSelectError (a missing or non-rising edge set, twin sets) gives none for that option. Each is logged as
++ * report_concepts_read with the option keys; the main pictures are untouched.
++ */
++async function chooseConcepts(db: Queryable, rows: MediaRow[], facts: Record<string, PictureFacts>, keyOf: Record<string, string>): Promise<ChosenConcepts> {
++  const concepts = rows.filter((r) => r.role === 'concept');
++  if (concepts.length === 0) return NO_CONCEPTS();
++  try {
++    const edgeNames = cfg.bands.lot_size.edges as Record<string, string>;
++    const edgeRows = (await db.query(CONCEPT_EDGES_SQL, [Object.values(edgeNames)])).rows as Array<{ variable_key: string; variable_value: unknown }>;
++    const valueOf = new Map(edgeRows.map((r) => [r.variable_key, numOrNull(r.variable_value)]));
++    const edges = Object.fromEntries(Object.entries(edgeNames).map(([k, name]) => [k, valueOf.get(name) ?? undefined])) as unknown as LotEdges;
++    const byOption = new Map<string, ImageRef[]>();
++    for (const [option, key] of Object.entries(keyOf)) {
++      const f = facts[option] as PictureFacts;
++      const sets = setsOf(concepts.filter((r) => r.scenario_key === key));
++      if (sets.length === 0) continue;
++      try {
++        const chosen = selectConcepts(sets, { storeys: clampStoreys(f.storeys), corner: f.corner, frontage_m: f.frontage_m, lot_size_m2: f.lot_size_m2 }, edges, cfg);
++        if (chosen.length > 0) byOption.set(option, chosen);
++      } catch (err) {
++        if (!(err instanceof ImageSelectError)) throw err;
++        logError(TAG, new Error(`report_concepts_read ${option}: ${err.message}`), { stage: 'report_concepts_read', option, sets: sets.length });
++      }
++    }
++    const ids = [...byOption.values()].flat().map((c) => c.asset_id);
++    const blueprints = ids.length === 0 ? [] : ((await db.query(BLUEPRINTS_SQL, [ids])).rows as BlueprintRow[]);
++    return { byOption, blueprints };
++  } catch (err) {
++    logError(TAG, new Error(`report_concepts_read: ${err instanceof Error ? err.name : 'unknown'}`), { stage: 'report_concepts_read', options: Object.keys(keyOf) });
++    return NO_CONCEPTS();
++  }
++}
++
++/** The main (or, task-525 C7, the From the side) picture of each option named in keyOf, phone and desktop chosen separately by the one storeys selector. */
++const chooseFrames = (rows: MediaRow[], facts: Record<string, PictureFacts>, keyOf: Record<string, string>): Chosen[] => {
+   const chosen: Chosen[] = [];
+   for (const [option, key] of Object.entries(keyOf)) {
+     const f = facts[option] as PictureFacts;
+-    const sets = setsOf(rows.filter((r) => r.scenario_key === key));
++    const sets = setsOf(rows.filter((r) => r.scenario_key === key && r.role !== 'concept'));
+     const asked = { storeys: clampStoreys(f.storeys), corner: f.corner, frontage_m: f.frontage_m, lot_size_m2: f.lot_size_m2 };
+     try {
+       const phone = selectImage(sets, asked, undefined, cfg, 'phone');
+@@ -109,14 +193,48 @@ async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, s
+       if (phone || desktop) chosen.push({ option, phone, desktop });
+     } catch (err) {
+       if (!(err instanceof ImageSelectError)) throw err;
+-      logError(TAG, new Error(`report_pictures_select ${option}: ${err.message}`), { stage: 'report_pictures_select', option, sets: sets.length });
++      logError(TAG, new Error(`report_pictures_select ${option}: ${err.message}`), { stage: 'report_pictures_select', option, key, sets: sets.length });
+     }
+   }
+-  const paths = chosen.flatMap((c) => [c.phone, c.desktop]).filter((x): x is { asset_id: string; alt: string } => x !== null).map((x) => pathOf.get(x.asset_id) as string);
+-  if (paths.length === 0) return {};
++  return chosen;
++};
++const framePaths = (chosen: Chosen[], pathOf: Map<string, string>): string[] =>
++  chosen.flatMap((c) => [c.phone, c.desktop]).filter((x): x is { asset_id: string; alt: string } => x !== null).map((x) => pathOf.get(x.asset_id) as string);
++
++async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts, keyOf: Record<string, string>, sideOf: Record<string, string>, ttl: number, timeoutMs: number): Promise<PictureSet> {
++  // task-525 (MF-135; plan C7 (b)): the side keys are read in the same statement, after the main keys
++  const keys = [...new Set([...Object.values(keyOf), ...Object.values(sideOf)])];
++  const rows = (await db.query(PICTURES_SQL, [keys, PICTURE_ROLES])).rows as MediaRow[];
++  const pathOf = new Map(rows.map((r) => [r.asset_id, r.path]));
++  const chosen = chooseFrames(rows, facts, keyOf);
++  const chosenSides = chooseFrames(rows, facts, sideOf);
++  const mainPaths = framePaths(chosen, pathOf);
++  const sidePaths = framePaths(chosenSides, pathOf);
++  // concepts do not depend on a main picture: an option whose main box is empty still gets its concepts
++  const picked = await chooseConcepts(db, rows, facts, keyOf);
++  const bpOf = new Map<string, BlueprintRow[]>();
++  for (const b of picked.blueprints) bpOf.set(b.concept_asset_id, [...(bpOf.get(b.concept_asset_id) ?? []), b]);
++  const conceptPaths = [...picked.byOption.values()].flat().flatMap((c) => [pathOf.get(c.asset_id) as string, ...(bpOf.get(c.asset_id) ?? []).map((b) => b.path)]);
++  const paths = [...mainPaths, ...sidePaths, ...conceptPaths];
++  if (paths.length === 0) return NO_PICTURES();
+   const links = await signer(paths, ttl, timeoutMs);
+   const linkOf = new Map(paths.map((p, i) => [p, links[i] ?? null]));
+   const expires_at = new Date(opts.now() + ttl * 1000).toISOString();
++  const main = framesOf(chosen, pathOf, linkOf, opts, expires_at);
++  const sides = framesOf(chosenSides, pathOf, linkOf, opts, expires_at);
++  // task-525 C7 label commit: each side picture carries the shown labels of its key at the chosen storeys set (strings; the client does no maths).
++  const sideOut: Record<string, SideView> = {};
++  for (const [o, image] of Object.entries(sides.out)) {
++    const labels = sideLabelsOf(sideOf[o] as string, clampStoreys((facts[o] as PictureFacts).storeys));
++    sideOut[o] = labels ? { ...image, labels } : image;
++  }
++  const unsigned = main.unsigned + sides.unsigned;
++  if (unsigned > 0) logWarn(TAG, 'pictures left out: not signed', { stage: 'report_pictures_sign', unsigned, signed: mainPaths.length + sidePaths.length - unsigned });
++  return { images: main.out, concepts: conceptsOf(picked, bpOf, pathOf, linkOf, expires_at), sides: sideOut };
++}
++
++/** Each chosen option's picture with its signed links: each frame on its own, the option left out only when neither frame signed. */
++const framesOf = (chosen: Chosen[], pathOf: Map<string, string>, linkOf: Map<string, string | null>, opts: PictureOpts, expires_at: string): { out: Record<string, ViewImage>; unsigned: number } => {
+   const out: Record<string, ViewImage> = {};
+   let unsigned = 0;
+   for (const c of chosen) {
+@@ -131,9 +249,30 @@ async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, s
+     if (c.desktop && deskSrc !== null) image.desktop = { asset_id: c.desktop.asset_id, alt: c.desktop.alt, src: deskSrc, expires_at };
+     out[c.option] = image;
+   }
+-  if (unsigned > 0) logWarn(TAG, 'pictures left out: not signed', { stage: 'report_pictures_sign', unsigned, signed: paths.length - unsigned });
+-  return out;
+-}
++  return { out, unsigned };
++};
++const conceptsOf = (picked: ChosenConcepts, bpOf: Map<string, BlueprintRow[]>, pathOf: Map<string, string>, linkOf: Map<string, string | null>, expires_at: string): Record<string, ConceptView[]> => {
++  const concepts: Record<string, ConceptView[]> = {};
++  for (const [option, list] of picked.byOption) {
++    const leftConcepts: string[] = [];
++    const leftBlueprints: string[] = [];
++    const views: ConceptView[] = [];
++    for (const c of list) {
++      const src = linkOf.get(pathOf.get(c.asset_id) as string) ?? null;
++      if (src === null) { leftConcepts.push(c.asset_id); continue; }
++      const blueprints: BlueprintView[] = [];
++      for (const b of (bpOf.get(c.asset_id) ?? []).slice(0, MAX_BLUEPRINTS)) {
++        const bsrc = linkOf.get(b.path) ?? null;
++        if (bsrc === null) leftBlueprints.push(b.asset_id);
++        else blueprints.push({ asset_id: b.asset_id, alt: b.alt, src: bsrc, expires_at });
++      }
++      views.push({ asset_id: c.asset_id, alt: c.alt, src, expires_at, blueprints });
++    }
++    if (leftConcepts.length > 0 || leftBlueprints.length > 0) logWarn(TAG, 'concepts left out: not signed', { stage: 'report_concepts_sign', option, concepts: leftConcepts, blueprints: leftBlueprints });
++    if (views.length > 0) concepts[option] = views;
++  }
++  return concepts;
++};
+ 
+ /**
+  * The main pictures of a lot's options: Record<option id, ViewImage>, the desktop framing riding on the phone one, or alone when only a desktop picture
+@@ -141,22 +280,36 @@ async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, s
+  * state). Never throws.
+  */
+ export async function readOptionPictures(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts): Promise<Record<string, ViewImage>> {
++  return (await readOptionPictureSet(db, facts, signer, opts)).images;
++}
++
++/**
++ * task-525 (MF-135; plan C2 (a)): the main pictures and the concept galleries of a lot's options from the one read, signed in the one batch under the
++ * one deadline. The deadline gives no pictures and no concepts; any other failure of the main read gives none either. Never throws. task-525 C7 (plan C7 (b)):
++ * + sides, each option's From the side picture under its side key (sideKeyOf), read, chosen and signed with the main pictures.
++ */
++export async function readOptionPictureSet(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts): Promise<PictureSet> {
+   const keyOf: Record<string, string> = {};
+   for (const [option, f] of Object.entries(facts)) {
+     const key = mainKeyOf(option, f);
+     if (key !== null) keyOf[option] = key;
+   }
+-  if (Object.keys(keyOf).length === 0) return {};
++  const sideOf: Record<string, string> = {};
++  for (const [option, f] of Object.entries(facts)) {
++    const key = sideKeyOf(option, f);
++    if (key !== null) sideOf[option] = key;
++  }
++  if (Object.keys(keyOf).length === 0 && Object.keys(sideOf).length === 0) return NO_PICTURES();
+   let timer: ReturnType<typeof setTimeout> | undefined;
+   try {
+     const limits = await readMediaLimits(db as never);
+     const deadline = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new PicturesDeadline()), limits.storage_timeout_ms); });
+-    return await Promise.race([readAndSign(db, facts, signer, opts, keyOf, limits.signed_url_ttl_seconds, limits.storage_timeout_ms), deadline]);
++    return await Promise.race([readAndSign(db, facts, signer, opts, keyOf, sideOf, limits.signed_url_ttl_seconds, limits.storage_timeout_ms), deadline]);
+   } catch (err) {
+     const stage = err instanceof PicturesDeadline ? 'report_pictures_deadline' : 'report_pictures_read';
+     // the error is logged by its name only: a storage error message may carry a link
+     logError(TAG, new Error(`${stage}: ${err instanceof Error ? err.name : 'unknown'}`), { stage, options: Object.keys(keyOf).length });
+-    return {};
++    return NO_PICTURES();
+   } finally {
+     if (timer !== undefined) clearTimeout(timer);
+   }
+diff --git a/src/lib/supabase/report-media-signer.ts b/src/lib/supabase/report-media-signer.ts
+index 35b0782de8cf39859c8c72e3e024c4e83dbb93c1..506ef1dc95a2ce8ae998c35960c48b527a79cab5 100644
+--- a/src/lib/supabase/report-media-signer.ts
++++ b/src/lib/supabase/report-media-signer.ts
+@@ -4,7 +4,8 @@
+ //
+ // task-485 (MF-130; RR-0923 (a), operator "yes" to server-signed links): the customer report's picture signer. The customer has no admin session, so
+ // the server signs the report picture paths with the secret key, through the MediaStorage seam's signMany (storage.ts), and sends only the short-lived
+-// links. It signs only the exact path shape pathFor writes for a report picture (report_image/<uuid>.png|.jpg|.webp); any other path is skipped (null)
++// links. It signs only the exact path shapes pathFor writes for a report picture (report_image/<uuid>.png|.jpg|.webp, and since task-525 the concept
++// blueprints blueprint/<uuid>.png|.jpg|.webp); any other path is skipped (null)
+ // and logged by count. It reads no table (.storage.from only), does not use the admin factory (admin.ts is for the Admin API only), and fails closed when
+ // the project URL or the secret key is unset. Its one importer is src/lib/report-projection/pictures.ts. A later cloud store, or a store that holds only
+ // a reference, replaces this signer and the seam, not the rows or the chooser (RR-1065; RR-1071 item 2: not now).
+@@ -13,7 +14,9 @@ import { logWarn } from '@/lib/logger';
+ import { createMediaStorage } from '@/lib/media/storage';
+ 
+ const TAG = '[report-media-signer]';
+-const REPORT_PATH = /^report_image\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(png|jpg|webp)$/;
++// task-525 (MF-135; plan C2 (b)): + blueprint, the other kind pathFor writes for a report picture ({kind}/{asset_id}.{ext}, media-contract.json
++// path_template); prior shape: report_image only.
++const REPORT_PATH = /^(report_image|blueprint)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(png|jpg|webp)$/;
+ 
+ /** One signed link per path in order, null for a path of any other shape or one the store could not sign. Throws when the store is not configured or
+  *  the signing fails (the caller, pictures.ts, logs it and shows no pictures). */
+

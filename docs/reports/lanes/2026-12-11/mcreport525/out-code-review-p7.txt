@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T10:22:44.435Z file_sha256=9eeb6f857514b85f0cdb934f0cf585817170b31c4324b1ba734ee0af37db86fb prompt_sha256=cf7958cee7afc2e11220d2a990add3d9f9949c141efa347cd51b68e794538dd5
+🔍 Lens review of docs/reports/lanes/2026-12-11/mcreport525/in-out-code-review-p7.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — scripts/surfaces/_schema/report-page.schema.json:5 "prior pattern ^([A-H][0-9]+([.][0-9]+){0,2}|R[+][0-9]+|[A-Z]{2}[.][0-9]+|(GAL|BP)([.][0-9]+)?|VIEW-S)$." — the note prints the post-change pattern (it already carries the VIEW-S branch this same commit adds) under the words "prior pattern", so the pattern as it stood before this commit is recorded nowhere — print the pre-change pattern (ending "(GAL|BP)([.][0-9]+)?)$") and label the new one "pattern now".
+
+DEFER severity=LOW — scripts/surfaces/_schema/report-page.schema.json:27 "pattern": "^([A-H][0-9]+([.][0-9]+){0,2}|R[+][0-9]+|[A-Z]{2}[.][0-9]+|(GAL|BP)([.][0-9]+)?|VIEW-S)$" — the added branch admits GAL.0 and BP.0 although gallery slides and briefs are numbered from 1, and for BP the "([.][0-9]+)?" tail only re-admits strings (BP.2) the neighbouring "[A-Z]{2}[.][0-9]+" branch already accepted, so "no other id is admitted" holds for non-zero indices only — use "(GAL|BP)([.][1-9][0-9]*)?" and say in the note that BP.n was already admitted.
+
+DEFER severity=MED — scripts/surfaces/_schema/report-side-labels.json:2 "keys: the From the side picture keys whose rows are named here (side, building and roof form as the tuner saves them); Options 1 to 4 only ... and no Option 5 key is listed." — 42 of the 60 rows sit on sides that no entry under keys names (5, 5b, 6, 6b, 7, 8, r1 to r5); only Option 5's absence is explained, so by the file's own rule the side 6, 6b, 7, 8 and r1 to r5 rows cannot be reached from pictures.ts — either add a key for every side a live picture key covers, or extend the $comment to name the card that owns each remaining side.
+
+DEFER severity=NIT — scripts/surfaces/_schema/report-side-labels.json "down": "104.5%" — the only place in the file outside 0 to 100 percent (the wall leader start of the side 8, flat, 2 storey row), so a place expressed in percent of the picture box points below the box and draws off-frame if that row is ever shown — re-copy the row from the saved tuner file or clamp before a consumer draws it.
+
+VERDICT: PASS on code correctness
+
+Checked and correct, for the record: the placed/start/estimated count in the $comment (57 + 1 + 2) matches the 60 rows exactly, no (side, building, roof, storeys) tuple repeats, every keys entry's "roof" string matches its rows character for character, every wall row carries the "side" that its anchors entry (wall_right / wall_left) assumes, and the report-presentation.json additions carry no digit, so the fe.05 page-text audit is not tripped.
+
+---
+⏱  73645ms (73.6s)
+📊 Tokens — total: 58437, input: 38202, output: 20235, reasoning: 19475

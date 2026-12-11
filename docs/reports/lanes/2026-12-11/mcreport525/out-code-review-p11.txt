@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T10:22:44.712Z file_sha256=94bf76a28788d7c725ff50ff2bb33b794fdaf45ee84fda0c8d236c8853576dc6 prompt_sha256=71eebd77c26576c279b137d1f85f219c0bbe44d731b9aa2f7dfb67b031c2ded6
+🔍 Lens review of docs/reports/lanes/2026-12-11/mcreport525/in-out-code-review-p11.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts "The plant below still finds a task-525 row in C2 and is not re-pointed." — this added note contradicts the same diff's re-point: "no task-525 row is left, so the plant is re-pointed to a task-132 owed entry" and "(add.owed as Json[]).find((o) => o.task === 'task-132')!.task = 'NO TASK (owed: planted)';", so one of the two comments is stale at the tip — delete the sentence "The plant below still finds a task-525 row in C2 and is not re-pointed." or reword it to say the plant is re-pointed below.
+
+DEFER severity=LOW — src/tests/surfaces/web-landing.logic.test.ts "expect(gal(buildPage(flagged, reportCtx) as never)).toEqual([]);" — the `as never` cast (twice in this case, also "gal(planted as never)") disables checking of the argument the assertion depends on, so a change to the built page shape cannot be caught by the compiler here — pass the real page-tree type (or widen the small `gal` parameter type) instead of `as never`.
+
+DEFER severity=LOW — src/tests/surfaces/report-gallery.logic.test.ts "problemsOf(() => buildPage(gallery(), { ...reportCtx, page: t2 } as never))" — casting the whole context to `never` suppresses every type check on the ctx literal, including the swapped `page` member this case exists to exercise — type the planted ctx as the real ctx type so a wrong member fails to compile.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx "expect(container.querySelector('aside[data-rail]')?.outerHTML).toBe(plain.querySelector('aside[data-rail]')?.outerHTML);" — with optional chaining on both sides the comparison also passes when neither render has a rail, so the "at 1100 px the Rail is unchanged" claim can go vacuously green — query non-optionally and assert the rail exists before comparing.
+
+DEFER severity=NIT — src/tests/surfaces/report-page.ui.test.tsx "const view = (sides: Record<string, unknown> | null = SIDES): PageView =>" — a local `view` shadows the file's module-level `view(target)` helper used elsewhere ("view('web').sections.length") with a different signature, so a call written in the neighbouring form now type-errors or misleads — name it `sideView` (and the second one `labelView`).
+
+DEFER severity=NIT — src/tests/surfaces/report-page.ui.test.tsx "const CONCEPTS = golden.response_fixture.concepts as NonNullable<PageView['concepts']>;" — an `as` on a value that is `undefined` at runtime if the golden loses its concepts key, which turns a fixture drift into a TypeError deep inside a render instead of a named failure — assert the key exists once, then bind it.
+
+REJECT — src/tests/surfaces/report-colours.logic.test.ts "expect(w.split('shadow-report-card').length - 1).toBe(7);" — 7 looks one short of the five web additions named in the notes (cover, About this lot box, arrows, dock, inset) plus the three old uses — it is consistent: the About this lot box is the same element pinned by "expect(/rounded-\[14px\] bg-report-card px-6 py-1 shadow-report-card/.test(w)).toBe(true);", which report-page.ui.test.tsx reads as "[data-section=\"lot_facts\"] > div", so 3 plus 4 is 7.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  103118ms (103.1s)
+📊 Tokens — total: 69718, input: 40776, output: 28942, reasoning: 28109

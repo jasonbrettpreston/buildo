@@ -1,0 +1,810 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:418f565708b44599e55591791f5c1184ba2472a1b820cff2c99cfe2ab109db80 part 1 of 1 chunk 11 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 11 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/report-colours.logic.test.ts","src/tests/surfaces/report-gallery.logic.test.ts","src/tests/surfaces/report-page.logic.test.ts","src/tests/surfaces/report-page.ui.test.tsx","src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/web-landing.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/surfaces/report-colours.logic.test.ts b/src/tests/surfaces/report-colours.logic.test.ts
+index 30a353a16b9e8f3533020520587b3a0dd03862c3..62a4fbf5444cb6b023d9fff14ab57d3d691815ab 100644
+--- a/src/tests/surfaces/report-colours.logic.test.ts
++++ b/src/tests/surfaces/report-colours.logic.test.ts
+@@ -88,19 +88,33 @@ describe('MF-83 1b the Daylight B report colours (D-1 a, "the same result")', ()
+     expect(m).toContain('bg-report-amber-soft');
+   });
+   // Fix 5 (operator: one card-shadow style from the mock --sh-2 as a NAMED key, on the option cards and the lot-size box only).
+-  it('the card shadow is one named key equal to the mock --sh-2, used by the option card and the lot-size box only; no shadow literal beside them; mobile carries the nearest single shadow under the same name', () => {
++  it('the card shadow is one named key equal to the mock --sh-2, used where candidate 5 draws --sh-2 (task-525 C5; the option card and the lot-size box first); no shadow literal beside them; mobile carries the nearest single shadow under the same name', () => {
+     const css = read('src/app/globals.css');
+     expect(/--shadow-report-card:\s*([^;]+);/.exec(css)?.[1]).toBe('0 1px 2px rgba(70,50,20,.05), 0 10px 28px -6px rgba(70,50,20,.10), 0 28px 60px -24px rgba(70,50,20,.14)');
+     const w = read('src/components/report/ReportPage.tsx');
+     // task-521 (MF-126, dated 2026-12-08; v3 :272 the box carries --sh-2): + the This lot box (aside data-rail, from 1100 px), 2 -> 3; prior pin 2.
+-    expect(w.split('shadow-report-card').length - 1).toBe(3);
++    // task-525 C5 (MF-135, dated 2026-12-11; plan C5 (c), section 2): candidate 5's shadows, the later mock this card follows as task-521 did (RR-1068, RR-1070);
++    // the Fix 5 approval above stays the record of the Daylight-era key. + the About this lot box (B5 :213), the gallery arrows and the inset (B5 :323, :327),
++    // 3 -> 6; prior pin 3 (old-red value).
++    // task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 3, Sonnet-Cover-G525 ruling A): + the cover card (B5 :366), 6 -> 7; prior pin 6
++    // (old-red value).
++    expect(w.split('shadow-report-card').length - 1).toBe(7);
++    expect(/data-report-cover [^\n]*shadow-report-card/.test(w)).toBe(true);
++    expect(/rounded-\[14px\] bg-report-card px-6 py-1 shadow-report-card/.test(w)).toBe(true);
++    expect(/const GAL_NAV = '[^'\n]*shadow-report-card/.test(w)).toBe(true);
++    expect(/report-gal-dock [^\n]*shadow-report-card/.test(w)).toBe(true);
++    expect(/const GAL_HINT = '[^'\n]*before:shadow-report-small/.test(w)).toBe(true); // B5 .hint --sh-1 (:332)
++    expect(/id="report-sheet"[^\n]*shadow-report-deep/.test(w)).toBe(true); // the Add lot size sheet --sh-3 (B5 :225)
+     expect(/data-rail[^\n]*shadow-report-card/.test(w)).toBe(true);
+     expect(/data-section="option"[^\n]*shadow-report-card/.test(w)).toBe(true);
+     expect(/data-section="lot_size"[^\n]*shadow-report-card/.test(w)).toBe(true);
+     const tw = read('mobile/tailwind.config.js');
+     expect(/'report-card':\s*'0 10px 28px -6px rgba\(70,50,20,0?\.10?\)'/.test(tw)).toBe(true); // the --sh-2 middle layer, the nearest single shadow React Native can carry
+     const m = read('mobile/src/constants/reportPage.ts');
+-    expect(m.split('shadow-report-card').length - 1).toBe(2);
++    // task-525 C5 (MF-135, dated 2026-12-11): + the cover (B5 :366), the About this lot box (B5 :213), the gallery arrows and the inset, 2 -> 6; prior pin 2.
++    expect(m.split('shadow-report-card').length - 1).toBe(6);
++    for (const k of ['cover', 'facts', 'galNav', 'galDock']) expect(new RegExp(`\\n  ${k}: '[^'\\n]*shadow-report-card`).test(m), k).toBe(true);
++    expect(/\n  galHint: '[^'\n]*shadow-report-small/.test(m)).toBe(true);
+   });
+ });
+ 
+diff --git a/src/tests/surfaces/report-gallery.logic.test.ts b/src/tests/surfaces/report-gallery.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d09867cbc1c4457a377c24f47a944895ac9aa1e
+--- /dev/null
++++ b/src/tests/surfaces/report-gallery.logic.test.ts
+@@ -0,0 +1,261 @@
++// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-69 (the concept gallery and See blueprint: the concepts response key, the GAL and
++//            BP parts, the gal_<o> flags); FE-67 (the part form), FE-41 (no part, no empty box), FE-05 (no maths: counts are push lengths), fe.54;
++//            docs/specs/02-web-admin/126_maxbld_surface_standard.md 5.0, 11a.1 and 11a.7; scripts/surfaces/_schema/report-page.json (task-525 dated note).
++// task-525 (MF-135; plan section 7 (1)): the lock of FE-69. Every plant is a mutated copy of the committed gallery fixture or table (both directions).
++import { describe, expect, it } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++import { MAX_BLUEPRINTS, ReportRenderError, assertPage, buildPage, validConcepts } from '../../lib/surfaces/report/core';
++import { reportCtx } from '../../lib/surfaces/report/data';
++import { PAGE_GOLDEN_DIR, PAGE_STATES } from '../../../scripts/surfaces/report-page-capture';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
++const GOLD = path.join(process.cwd(), PAGE_GOLDEN_DIR);
++const golden = (s: string): Json => JSON.parse(fs.readFileSync(path.join(GOLD, `${s}.web.json`), 'utf8'));
++const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
++const problemsOf = (fn: () => unknown): string[] => {
++  try { fn(); } catch (e) { if (e instanceof ReportRenderError) return e.problems; throw e; }
++  return [];
++};
++const gallery = (): Json => golden('gallery').response_fixture;
++const section = (tree: Json, id: string): Json => (tree.sections as Json[]).find((s) => s.id === id) ?? { parts: [] };
++const galParts = (tree: Json, id: string): Json[] => (section(tree, id).parts as Json[]).filter((p) => /^(gal|bp)\./.test(String(p.role)));
++const table = (): Json => reportCtx.page as Json;
++
++describe('FE-69 the concepts response key', () => {
++  it('concepts is a page response key: the gallery response builds with no defect; an unknown key is still refused', () => {
++    expect(problemsOf(() => buildPage(gallery(), reportCtx))).toEqual([]);
++    // task-525 C7 (dated 2026-12-11): sides is now a response key (the From the side pictures), so the planted unknown key is another name; prior plant: sides.
++    const r = { ...gallery(), side_labels: {} };
++    expect(problemsOf(() => buildPage(r, reportCtx)).some((p) => p.includes('side_labels'))).toBe(true);
++  });
++  it('a concepts key that is not an option section id, or concepts that is not an object, is a defect', () => {
++    expect(problemsOf(() => buildPage({ ...gallery(), concepts: { lot: gallery().concepts.o1 } }, reportCtx))).toContain('RR-PAGE concepts lot: not an option section id');
++    expect(problemsOf(() => buildPage({ ...gallery(), concepts: [] }, reportCtx))).toContain('RR-PAGE response: concepts is not an object');
++  });
++  it('validConcepts drops a concept with no src or with a sixth blueprint and keeps the rest; a fourth concept is kept; none left is null', () => {
++    const [a, b, c] = gallery().concepts.o1 as [Json, Json, Json];
++    const noSrc = clone(a); delete noSrc.src;
++    const six = clone(a); six.blueprints = Array.from({ length: MAX_BLUEPRINTS + 1 }, () => clone(a.blueprints[0]));
++    const fourth = clone(b); fourth.asset_id = '5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4d09';
++    expect(MAX_BLUEPRINTS).toBe(5);
++    expect(validConcepts([noSrc, b, six, c, fourth])).toEqual([b, c, fourth]);
++    expect(validConcepts([noSrc, six])).toBeNull();
++    expect(validConcepts({})).toBeNull();
++  });
++});
++
++describe('FE-69 the gal_<o> flag is buildPage\'s own', () => {
++  it('the table declares gal_o1 to gal_o5 and gal_o8, and no gal flag for o6 or o7', () => {
++    expect((table().flags as string[]).filter((f) => f.startsWith('gal_'))).toEqual(['gal_o1', 'gal_o2', 'gal_o3', 'gal_o4', 'gal_o5', 'gal_o8']);
++  });
++  it('with no concepts key, a sent gal flag true reads false and no gallery part is built', () => {
++    const r = clone(gallery()); delete r.concepts;
++    r.flags = { ...r.flags, gal_o1: true };
++    expect(galParts(buildPage(r, reportCtx), 'o1')).toEqual([]);
++  });
++  it('an entry whose every concept is invalid gives no gallery on that option, and the other option keeps its own', () => {
++    const r = clone(gallery());
++    for (const c of r.concepts.o1 as Json[]) delete c.alt;
++    const t = buildPage(r, reportCtx);
++    expect(galParts(t, 'o1')).toEqual([]);
++    expect(galParts(t, 'o2').length).toBeGreaterThan(0);
++  });
++});
++
++describe('FE-69 the gallery and See blueprint parts', () => {
++  it('o1 (three concepts, blueprints on the first and third) builds the fixed parts, four slides and BP.2 and BP.4, in order', () => {
++    const ps = galParts(buildPage(gallery(), reportCtx), 'o1').map((p) => [p.role, p.brief, p.text]);
++    expect(ps).toEqual([
++      ['gal.region', 'GAL', 'Pictures, Option 1. Use the arrow keys to move.'], ['gal.concepts', 'GAL', 'See concepts'],
++      ['gal.prev', 'GAL', 'Previous picture, Option 1'], ['gal.next', 'GAL', 'Next picture, Option 1'], ['gal.dock', 'GAL', 'Back to the massing model, Option 1'],
++      ['gal.slide.first', 'GAL.1', '1 of 4: massing model'], ['gal.count', 'GAL.1', '1 / 4'],
++      ['gal.slide', 'GAL.2', '2 of 4: design concept, example'], ['gal.caption', 'GAL.2', 'Design concept, example'], ['gal.count', 'GAL.2', '2 / 4'],
++      ['gal.slide', 'GAL.3', '3 of 4: design concept, example'], ['gal.caption', 'GAL.3', 'Design concept, example'], ['gal.count', 'GAL.3', '3 / 4'],
++      ['gal.slide', 'GAL.4', '4 of 4: design concept, example'], ['gal.caption', 'GAL.4', 'Design concept, example'], ['gal.count', 'GAL.4', '4 / 4'],
++      ['bp.button', 'BP.2', 'See blueprint'], ['bp.button', 'BP.4', 'See blueprint'],
++      ['bp.back', 'BP', 'Hide details'], // C4 ruling 1 (grounder Sonnet-C4-G525, 2026-12-11): the blueprint sheet's Back words
++    ]);
++  });
++  it('o2 (one concept) counts 2; o3 (no entry) builds none; without the concepts key no option builds a gallery part', () => {
++    const t = buildPage(gallery(), reportCtx);
++    expect(galParts(t, 'o2').filter((p) => p.role === 'gal.count').map((p) => p.text)).toEqual(['1 / 2', '2 / 2']);
++    expect(galParts(t, 'o3')).toEqual([]);
++    const r = clone(gallery()); delete r.concepts;
++    const none = buildPage(r, reportCtx);
++    expect((none.sections as Json[]).flatMap((s) => galParts(none, String(s.id)))).toEqual([]);
++  });
++  it('See blueprint is built only where the table holds the blueprints part: o5 never, o1 to o4 and o8 do', () => {
++    const named = (table().sections as Json[]).filter((s) => (s.parts as Json[]).some((p) => p.blueprints === true && p.brief === 'BP' && p.content === 'bp.button')).map((s) => s.id);
++    expect(named).toEqual(['o1', 'o2', 'o3', 'o4', 'o8']);
++    const t = clone(table());
++    const o1 = (t.sections as Json[]).find((s) => s.id === 'o1') as Json;
++    o1.parts = (o1.parts as Json[]).filter((p) => p.blueprints !== true);
++    expect(galParts(buildPage(gallery(), { ...reportCtx, page: t }), 'o1').filter((p) => p.role === 'bp.button')).toEqual([]);
++  });
++  // C4 ruling 1 (grounder Sonnet-C4-G525, 2026-12-11): the blueprint sheet's Back words are their own part on every option that draws See blueprint
++  // (o4 and o8 carry no See details text), bound to the existing page text btn.hide_details; o5 has none.
++  it('the blueprint sheet Back words bp.back (Hide details) are built on o1 to o4 and o8 when the option has concepts, and on no other option', () => {
++    const named = (table().sections as Json[]).filter((s) => (s.parts as Json[]).some((p) => p.role === 'bp.back' && p.brief === 'BP' && p.content === 'btn.hide_details')).map((s) => s.id);
++    expect(named).toEqual(['o1', 'o2', 'o3', 'o4', 'o8']);
++    const r = clone(gallery());
++    r.concepts = { o4: r.concepts.o1, o5: r.concepts.o1, o8: r.concepts.o1 };
++    const t = buildPage(r, reportCtx);
++    for (const o of ['o4', 'o8']) expect(galParts(t, o).filter((p) => p.role === 'bp.back').map((p) => p.text), o).toEqual(['Hide details']);
++    expect(galParts(t, 'o5').filter((p) => p.role.startsWith('bp.'))).toEqual([]);
++    expect(galParts(buildPage({ ...gallery(), concepts: { o2: gallery().concepts.o2 } }, reportCtx), 'o1')).toEqual([]);
++  });
++  it('the committed gallery page goldens are buildPage(response_fixture) and pass assertPage; the page family holds 9 states', () => {
++    expect(PAGE_STATES).toHaveLength(9);
++    expect(PAGE_STATES).toContain('gallery');
++    const g = golden('gallery');
++    expect(buildPage(g.response_fixture, reportCtx)).toEqual(g.rendered_tree);
++    expect(problemsOf(() => assertPage(g.rendered_tree, reportCtx))).toEqual([]);
++  });
++});
++
++describe('FE-69 a gallery or See blueprint part only in an option picture box', () => {
++  it('a table gallery part outside an option section is refused', () => {
++    const t = clone(table());
++    const part = ((t.sections as Json[]).find((s) => s.id === 'o1')!.parts as Json[]).find((p) => p.gallery === true);
++    const other = (t.sections as Json[]).find((s) => s.kind !== 'option' && s.kind !== 'ad' && Array.isArray(s.parts)) as Json;
++    (other.parts as Json[]).push(clone(part as Json));
++    expect(problemsOf(() => assertPage({ page: 'v21', sections: [] }, { ...reportCtx, page: t })).some((p) => p.includes('a gallery part is only in an option section'))).toBe(true);
++  });
++  it('a See blueprint part under a nearby-project card brief, or a gallery part in a non-option section, is refused', () => {
++    const g = golden('gallery');
++    const tree = clone(g.rendered_tree);
++    ((section(tree, 'o1').parts as Json[]).find((p) => p.role === 'bp.button') as Json).brief = 'B15.1';
++    expect(problemsOf(() => assertPage(tree, reportCtx)).some((p) => p.includes('a gallery or See blueprint part is only'))).toBe(true);
++    const tree2 = clone(g.rendered_tree);
++    const lot = (tree2.sections as Json[]).find((s) => s.kind === 'lot_facts') as Json;
++    (lot.parts as Json[]).push(clone((section(tree2, 'o1').parts as Json[]).find((p) => p.role === 'gal.count') as Json));
++    expect(problemsOf(() => assertPage(tree2, reportCtx)).some((p) => p.includes('a gallery or See blueprint part is only'))).toBe(true);
++    expect(problemsOf(() => assertPage(g.rendered_tree, reportCtx))).toEqual([]);
++  });
++});
++
++// task-525 C4 (MF-135; plan section 4 C4 (a) and (c); grounder Sonnet-C2-G525 "one lock per register row"): the renderers draw the built parts and keep the
++// device state to the slide id. Read as source text (the web island and the page component); the DOM cases are report-page.ui.test.tsx (section 7 (7)).
++describe('FE-69 the web renderer draws the gallery from the built parts only', () => {
++  const src = (f: string): string => fs.readFileSync(path.join(process.cwd(), 'src/components/report', f), 'utf8');
++  it('the four gallery controls are delegated data-toggle values of the one island; See blueprint is a route link, never a toggle', () => {
++    const page = src('ReportPage.tsx');
++    for (const k of ['gal-prev', 'gal-next', 'gal-dock', 'gal-concepts']) {
++      expect(page, k).toContain(`data-toggle="${k}"`);
++      expect(src('ReportPageToggles.tsx'), k).toContain(`'${k}'`);
++    }
++    expect(page).toMatch(/href=\{blueprintRoute\(s, b\)\} data-detail="open"/);
++    expect(page).toContain('blueprints-${b.replace(\'GAL.\', \'\')}');
++  });
++  it('the island moves the track with scrollIntoView behavior auto and reads each slide state from the attributes the server wrote', () => {
++    const t = src('ReportPageToggles.tsx');
++    expect(t).toContain("behavior: 'auto'");
++    expect(t).not.toContain("behavior: 'smooth'");
++    for (const a of ['dataset.first', 'dataset.last', 'dataset.count']) expect(t, a).toContain(a);
++    expect(t).not.toMatch(/scrollTo\(|offsetLeft|getBoundingClientRect/);
++  });
++});
++
++// task-525 C4 phone part (MF-135; plan section 4 C4 (b) and (d); launch note 2 WATCH): the phone keeps the slide id only, a failed slide never drops the
++// option's main picture, and every picture's source carries its asset id as the cache key (RR-0923 (b), RR-1080 item 1).
++describe('FE-69 the phone binding and host keep the slide id and the cache key', () => {
++  const src = (f: string): string => fs.readFileSync(path.join(process.cwd(), 'mobile/src', f), 'utf8');
++  it('ReportUi holds the slide id (and the blueprint sheet flag), never a brief text; REPORT_UI_CLOSED starts with no slide', () => {
++    const b = src('components/surfaces/ReportBinding.tsx');
++    expect(b).toContain('slide?: Record<string, string>; blueprint?: Record<string, boolean> };');
++    expect(b).toContain('export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {}, chip: {}, slide: {} };');
++  });
++  it('a failed gallery picture is kept apart from the main pictures (its own set by option and slide id), and the sources carry the asset id as cacheKey', () => {
++    const h = src('components/surfaces/ReportPageHost.tsx');
++    expect(h).toContain("if (slide === undefined) { setBroken(");
++    expect(h).toContain('setBrokenSlides(');
++    expect(h).toContain('({ uri: p.src, cacheKey: p.asset_id })');
++    for (const k of ['images.${o}.source', '${base}.source']) expect(src('components/surfaces/ReportBinding.tsx'), k).toContain(k);
++  });
++});
++
++// task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b), (d) and (e); section 7 (16); grounder Sonnet-C7-G525 rulings A and B): the From the side picture part.
++// The sides response key (validSide, the main picture's form), side_<o> buildPage's own flag, the view.picture part on o1 to o5 under brief VIEW-S, built only
++// with a valid signed side picture (no picture, no part: fe.41), and only in an option section under VIEW-S.
++// task-525 C7 label commit (dated 2026-12-11): the picture part only (the label parts are view.label and view.word); prior filter: every view.* role.
++const sideParts = (tree: Json, id: string): Json[] => (section(tree, id).parts as Json[]).filter((p) => p.role === 'view.picture');
++describe('task-525 C7 the From the side picture part', () => {
++  it('the table places view.picture under VIEW-S on o1 to o5, shown when side_<o>, and declares side_o1 to side_o5 only', () => {
++    const placed = (table().sections as Json[]).flatMap((x) => (x.parts as Json[]).filter((p) => p.role === 'view.picture').map((p) => [x.id, p.brief, p.when, p.side]));
++    expect(placed).toEqual(['o1', 'o2', 'o3', 'o4', 'o5'].map((o) => [o, 'VIEW-S', `side_${o}`, true]));
++    expect((table().flags as string[]).filter((x) => x.startsWith('side_'))).toEqual(['side_o1', 'side_o2', 'side_o3', 'side_o4', 'side_o5']);
++    expect((table().owed as Json[]).filter((o) => o.brief === 'VIEW-S')).toEqual([]);
++  });
++  it('the gallery fixture (o1 both frames, o2 phone only) builds view.picture on o1 and o2 and on no other option', () => {
++    const tree = buildPage(gallery(), reportCtx);
++    expect(['o1', 'o2', 'o3', 'o4', 'o5'].map((o) => sideParts(tree, o).map((p) => [p.role, p.brief, p.kind, p.content]))).toEqual([
++      [['view.picture', 'VIEW-S', 'content', 'lotview.side.label']], [['view.picture', 'VIEW-S', 'content', 'lotview.side.label']], [], [], [],
++    ]);
++    expect(() => assertPage(tree, reportCtx)).not.toThrow();
++  });
++  it('with no sides key, a sent side flag true reads false and no side part is built; an invalid entry is dropped whole and the other option keeps its own', () => {
++    const r = clone(gallery()); delete r.sides; r.flags = { ...(r.flags ?? {}), side_o1: true };
++    expect(sideParts(buildPage(r, reportCtx), 'o1')).toEqual([]);
++    const bad = clone(gallery()); delete bad.sides.o1.src;
++    const t = buildPage(bad, reportCtx);
++    expect(sideParts(t, 'o1')).toEqual([]);
++    expect(sideParts(t, 'o2')).toHaveLength(1);
++    const extra = clone(gallery()); extra.sides.o2.labels = [];
++    expect(sideParts(buildPage(extra, reportCtx), 'o2')).toEqual([]);
++  });
++  it('a sides key that is not an option section id, or sides that is not an object, is a defect', () => {
++    expect(problemsOf(() => buildPage({ ...gallery(), sides: { lot: gallery().sides.o1 } }, reportCtx))).toContain('RR-PAGE sides lot: not an option section id');
++    expect(problemsOf(() => buildPage({ ...gallery(), sides: [] }, reportCtx))).toContain('RR-PAGE response: sides is not an object');
++  });
++  it('a From the side part outside an option section, or under another brief, is refused by assertPage', () => {
++    const tree = buildPage(gallery(), reportCtx);
++    const moved = clone(tree);
++    section(moved, 'o1').parts.find((p: Json) => p.role === 'view.picture').brief = 'B17';
++    expect(problemsOf(() => assertPage(moved, reportCtx))).toContain('RR-PAGE o1.view.picture: a From the side part is only in an option section, under brief VIEW-S');
++    const t2 = clone(table());
++    (t2.sections as Json[]).find((x) => x.kind === 'summary')!.parts.push({ role: 'heading', brief: 'A1', content: 'lotview.side.label', side: true });
++    expect(problemsOf(() => assertPage(tree, { ...reportCtx, page: t2 } as never)).some((p) => p.includes('a side part is only in an option section'))).toBe(true);
++  });
++});
++
++// task-525 (MF-135 C7, the label commit, dated 2026-12-11; plan C7 (c); RR-1081 item 3, card Q5; FE-41, FE-18; grounder Sonnet-Labels-G525): the From the side
++// labels as page parts. Each label is its value part (the fitted field the side row binds, its own key) and its word part; both are built only when the side
++// picture carries that label and the value is sent. Options 1 and 2 only; Option 2 draws no Main wall height (saved off).
++const labelParts = (tree: Json, id: string): string[] => (section(tree, id).parts as Json[]).filter((p) => /^view\.(label|word)\./.test(String(p.role))).map((p) => `${p.role}=${p.text}`);
++describe('task-525 C7 the From the side label parts', () => {
++  it('the table places the label parts on o1 and o2 only, each bound to the field its side row binds, under VIEW-S, shown when side_<o>', () => {
++    const placed = (table().sections as Json[]).flatMap((x) => (x.parts as Json[]).filter((p) => /^view\.(label|word)\./.test(String(p.role))).map((p) => `${x.id} ${p.role} ${p.field ?? p.content} ${p.brief} ${p.when}`));
++    expect(placed).toEqual([
++      'o1 view.label.storeys storeys_fit_pitched VIEW-S side_o1', 'o1 view.word.storeys view.storeys VIEW-S side_o1', 'o1 view.label.height height_fit_pitched_m VIEW-S side_o1',
++      'o1 view.word.height row.height VIEW-S side_o1', 'o1 view.label.wall main_wall_height_fit_pitched_m VIEW-S side_o1', 'o1 view.word.wall side.walls VIEW-S side_o1',
++      'o2 view.label.storeys storeys_fit VIEW-S side_o2', 'o2 view.word.storeys view.storeys VIEW-S side_o2', 'o2 view.label.height height_fit_m VIEW-S side_o2',
++      'o2 view.word.height row.height VIEW-S side_o2', 'o2 view.label.wall main_wall_height_fit_m VIEW-S side_o2', 'o2 view.word.wall side.walls VIEW-S side_o2',
++    ]);
++    expect((reportCtx.content as Json).page['view.storeys']).toBe('storeys');
++  });
++  it('the gallery fixture builds the three labels of o1 and Storeys and Height of o2 (no Main wall height: saved off), the value from the lot data', () => {
++    const tree = buildPage(gallery(), reportCtx);
++    const v = gallery().values;
++    expect(labelParts(tree, 'o1')).toEqual([`view.label.storeys=${v['o1.side.storeys']}`, 'view.word.storeys=storeys', `view.label.height=${v['o1.side.height']}`, 'view.word.height=Height', `view.label.wall=${v['o1.side.walls']}`, 'view.word.wall=Main wall height']);
++    expect(labelParts(tree, 'o2')).toEqual([`view.label.storeys=${v['o2.side.storeys']}`, 'view.word.storeys=storeys', `view.label.height=${v['o2.side.height']}`, 'view.word.height=Height']);
++    expect(() => assertPage(tree, reportCtx)).not.toThrow();
++  });
++  it('a label with no value, or one the side picture does not carry, is left out whole (never a dash); with no side picture no label part is built', () => {
++    const noValue = clone(gallery()); noValue.values['o1.view.height'] = null;
++    expect(labelParts(buildPage(noValue, reportCtx), 'o1').filter((x) => /^view\.(label|word)\.height=/.test(x))).toEqual([]);
++    const off = clone(gallery()); delete off.sides.o1.labels.storeys;
++    expect(labelParts(buildPage(off, reportCtx), 'o1').filter((x) => /^view\.(label|word)\.storeys=/.test(x))).toEqual([]);
++    const none = clone(gallery()); delete none.sides;
++    expect([labelParts(buildPage(none, reportCtx), 'o1'), labelParts(buildPage(none, reportCtx), 'o2')]).toEqual([[], []]);
++  });
++  it('a labels member with an unknown name or anchor drops the side picture whole; a label part outside an option section is refused', () => {
++    const bad = clone(gallery()); bad.sides.o1.labels.storeys.anchor = 'top left';
++    expect(sideParts(buildPage(bad, reportCtx), 'o1')).toEqual([]);
++    const extra = clone(gallery()); extra.sides.o1.labels.roof = { across: '1%', down: '1%', anchor: 'centre' };
++    expect(sideParts(buildPage(extra, reportCtx), 'o1')).toEqual([]);
++    const t2 = clone(table());
++    (t2.sections as Json[]).find((x) => x.kind === 'summary')!.parts.push({ role: 'heading', brief: 'A1', content: 'view.storeys', label: 'storeys' });
++    expect(problemsOf(() => buildPage(gallery(), { ...reportCtx, page: t2 } as never)).some((p) => p.includes('a label part is only in an option section'))).toBe(true);
++  });
++});
+diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
+index 0cf05077233a9fbc80a58f8d511eec9832bc403d..6633af71d0c1fb5a10f918f4090ed0e0f655ccb9 100644
+--- a/src/tests/surfaces/report-page.logic.test.ts
++++ b/src/tests/surfaces/report-page.logic.test.ts
+@@ -197,7 +197,8 @@ const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
+ // task-191 (MB-121, TG3, named re-pin): the R+24 tag is retagged to task-138 (report-page.json), so task-191 leaves the owners; was 10 with task-191
+ // task-485 (MF-130, dated 2026-12-10; plan section 4 TG3, named re-pin): A4 and B4 are built (frames), so task-485 leaves the owners; was 9 with task-485
+ // task-520 (MF-125 C2, dated 2026-12-11): task-520 leaves with its last tags (the o1 and o2 B9.22 owed entries closed; o3 and o4 re-tagged task-132); prior pin: + task-520.
+-const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-262', 'task-276', 'task-277', 'task-525'];
++// task-525 (MF-135 C7, dated 2026-12-11; plan section 8 C7): task-525 leaves with its last tags (the five VIEW-S owed entries placed as parts); prior pin: + task-525.
++const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-262', 'task-276', 'task-277'];
+ 
+ describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
+   const dir = path.join(ROOT, 'backlog/tasks');
+@@ -235,8 +236,9 @@ describe('TG3 task-535: a tag names only open cards before its first bracket', (
+ 
+ // task-535 (MF-132), dated 2026-12-09: the NO TASK gap rows and the retire rows, pinned by section, brief and role. A 25th NO TASK gap, or a swapped
+ // retire row, needs a re-pin with its reason (a not-a-gap row is neither).
++// task-525 (MF-135 C2, dated 2026-12-11; plan section 8, the card's 2026-12-09 note, RR-1018): the five VIEW-S rows of o1 to o5 are re-tagged task-525 (C7 builds
++// them), so 24 -> 19; prior pin: + 'o1 VIEW-S owed' to 'o5 VIEW-S owed'. The plant below still finds a task-525 row in C2 and is not re-pointed.
+ const PINNED_NO_TASK_GAPS = [
+-  'o1 VIEW-S owed', 'o2 VIEW-S owed', 'o3 VIEW-S owed', 'o4 VIEW-S owed', 'o5 VIEW-S owed',
+   'o1 R+15.C owed', 'o2 R+15.C owed', 'o3 R+15.C owed', 'o4 R+15.C owed',
+   'o6 B17 owed', 'o6 B6 size.badge', 'o6 B6 size.value', 'o6 B14 nbr.answer',
+   'o8 R+31 owed', 'o8 B8 owed', 'o8 B17 owed', 'o8 ROOF owed', 'o8 B5 owed', 'o8 B6 size.badge', 'o8 B6 size.value', 'o8 B14 nbr.answer',
+@@ -253,16 +255,17 @@ const PINNED_RETIRE = [
+ const noTaskGaps = (t: Json): string[] => tagRows(t).filter((r) => r.task.startsWith('NO TASK') && !r.task.startsWith('NO TASK (not a gap:') && !r.task.includes('(retire:')).map((r) => r.where).sort();
+ const retireRows = (t: Json): string[] => tagRows(t).filter((r) => r.task.includes('(retire:')).map((r) => r.where).sort();
+ 
+-describe('TG3b task-535: the 24 NO TASK gap rows and the 12 retire rows', () => {
+-  it('the NO TASK gaps are exactly the pinned 24 and the retire rows exactly the pinned 12', () => {
+-    expect(PINNED_NO_TASK_GAPS).toHaveLength(24);
++describe('TG3b task-535: the 19 NO TASK gap rows and the 12 retire rows', () => {
++  it('the NO TASK gaps are exactly the pinned 19 and the retire rows exactly the pinned 12', () => {
++    expect(PINNED_NO_TASK_GAPS).toHaveLength(19); // task-525 C2: prior pin 24
+     expect(PINNED_RETIRE).toHaveLength(12);
+     expect(noTaskGaps(table())).toEqual(PINNED_NO_TASK_GAPS);
+     expect(retireRows(table())).toEqual(PINNED_RETIRE);
+   });
+-  it('a 25th NO TASK gap, or a retire row swapped for a gap, breaks the pins', () => {
++  it('a 20th NO TASK gap, or a retire row swapped for a gap, breaks the pins', () => {
+     const add = clone(table());
+-    (add.owed as Json[]).find((o) => o.task === 'task-525')!.task = 'NO TASK (owed: planted)';
++    // task-525 (MF-135 C7, dated 2026-12-11; plan C7 (e)): no task-525 row is left, so the plant is re-pointed to a task-132 owed entry; prior: o.task === 'task-525'.
++    (add.owed as Json[]).find((o) => o.task === 'task-132')!.task = 'NO TASK (owed: planted)';
+     expect(noTaskGaps(add)).not.toEqual(PINNED_NO_TASK_GAPS);
+     const swap = clone(table());
+     waiting(swap).find((p) => String(p.task).includes('(retire:'))!.task = 'task-132';
+@@ -280,12 +283,16 @@ describe('TG3b task-535: the 24 NO TASK gap rows and the 12 retire rows', () =>
+ // parts), so 65 -> 63, summary 3 -> 1; prior pin: { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 65 entries.
+ // task-485 (MF-130 page table, dated 2026-12-10; plan section 4 TG4): the A4 (summary tile pictures) and B4 (options picture) owed entries are closed
+ // (frames), so 63 -> 61 and summary and options leave the map; prior pin: { summary: 1, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 63 entries.
+-describe('TG4 task-345: the owed entries by section (59 after task-520 C2)', () => {
++describe('TG4 task-345: the owed entries by section (43 after task-525 C7)', () => {
+   // task-520 (MF-125 C2, dated 2026-12-11): the o1 and o2 B9.22 owed entries are closed; prior pin: o1 7, o2 7.
+-  const PINNED = { o1: 6, o2: 6, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
+-  it('the owed list holds 59 entries, pinned by section', () => {
++  // task-525 (MF-135 C2, dated 2026-12-11): the GAL owed entries of o1 to o5 and o8 and the BP owed entries of o1 to o4 and o8 are closed (the gallery parts);
++  // prior pin: { o1: 6, o2: 6, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 59 entries.
++  // task-525 (MF-135 C7, dated 2026-12-11; plan section 8 C7): the VIEW-S owed entries of o1 to o5 are closed (the From the side picture parts);
++  // prior pin: { o1: 4, o2: 4, o3: 12, o4: 12, o5: 5, o6: 1, o7: 4, o8: 5, footer: 1 }, 48 entries.
++  const PINNED = { o1: 3, o2: 3, o3: 11, o4: 11, o5: 4, o6: 1, o7: 4, o8: 5, footer: 1 };
++  it('the owed list holds 43 entries, pinned by section', () => {
+     expect(owedBySection(table())).toEqual(PINNED);
+-    expect((table().owed as Json[]).length).toBe(59); // task-520 C2: prior pin 61
++    expect((table().owed as Json[]).length).toBe(43); // task-525 C7: prior pin 48
+   });
+   it('dropping one owed entry breaks the pin', () => {
+     const t = clone(table());
+@@ -377,7 +384,8 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
+     const a = capturePages(ROOT);
+     const b = capturePages(ROOT);
+     expect([...a.entries()]).toEqual([...b.entries()]);
+-    expect(a.size).toBe(32); // MF-19: v21 plus the three entry states on four targets; MF-83: plus the four lot-view states
++    // task-525 (MF-135 C2, dated 2026-12-11): + the four gallery page goldens; prior pin 32.
++    expect(a.size).toBe(36); // MF-19: v21 plus the three entry states on four targets; MF-83: plus the four lot-view states
+     for (const [file, text] of a) expect(fs.readFileSync(path.join(GOLD, file), 'utf8')).toBe(text);
+   });
+   it('a pending part shows one of the two ruled texts and never a value', () => {
+@@ -1290,7 +1298,9 @@ describe('task-497 the From above and From the side faces (T6)', () => {
+     for (const [k, t] of Object.entries(TWIN)) TWIN[k.replace(/^o2\./, 'o1.')] = t.replace(/^o2\./, 'o1.');
+     const files = [...fs.readdirSync(GOLD).filter((f) => f.endsWith('.json')).map((f) => path.join(GOLD, f)),
+       ...fs.readdirSync(path.join(GOLD, 'props')).filter((f) => f.startsWith('page_')).map((f) => path.join(GOLD, 'props', f))];
+-    expect(files).toHaveLength(37);
++    // task-525 (MF-135 C2, dated 2026-12-11): + the four gallery page goldens (PAGE_STATES gains gallery); prior pin 37.
++    // task-525 (MF-135 C4, dated 2026-12-11): + the page_gallery props golden (MOBILE_PAGE_STATES gains page_gallery); prior pin 41.
++    expect(files).toHaveLength(42);
+     for (const f of files) {
+       const v = (JSON.parse(fs.readFileSync(f, 'utf8')) as Json).response_fixture.values as Json;
+       const allNull = path.basename(f).startsWith('page_all_null');
+@@ -1526,6 +1536,15 @@ describe('task-521 the This lot box and the phone options sheet parts', () => {
+     const ok = (b: string): boolean => new RegExp((reportCtx as unknown as { pageSchema: Json }).pageSchema.$defs.brief.pattern).test(b);
+     expect(['RR.2', 'OS.1', 'RR', 'R.2', 'RRR.2'].map(ok)).toEqual([true, true, false, false, false]);
+   });
++  // task-525 (MF-135; plan C2 (d) and (e); grounder Sonnet-Schema-G525 ruling 1 (a), the task-521 form): the gallery and See blueprint ids. Old-red: before
++  // the widening GAL, GAL.1, GAL.12 and BP read false.
++  // task-525 (MF-135 C7, dated 2026-12-11; grounder Sonnet-C7-G525 ruling A, option (i)): VIEW-S moves to the pass side (bare only); VIEW, VIEW-T, VIEWS and
++  // VIEW-S.1 are refusals. Old-red: VIEW-S read false before the C7 widening. Prior case: '... GA, GALL, GAL.1.2, BP.1.3 and VIEW-S fail', VIEW-S false.
++  it('the widened brief pattern: GAL, GAL.n, BP, BP.n and VIEW-S pass; GA, GALL, GAL.1.2, BP.1.3, VIEW, VIEW-T, VIEWS and VIEW-S.1 fail', () => {
++    const ok = (b: string): boolean => new RegExp((reportCtx as unknown as { pageSchema: Json }).pageSchema.$defs.brief.pattern).test(b);
++    expect(['GAL', 'GAL.1', 'GAL.12', 'BP', 'BP.1', 'VIEW-S', 'GA', 'GALL', 'GAL.1.2', 'BP.1.3', 'VIEW', 'VIEW-T', 'VIEWS', 'VIEW-S.1'].map(ok))
++      .toEqual([true, true, true, true, true, true, false, false, false, false, false, false, false, false]);
++  });
+   it('no waiting part or owed entry of the page table reads task-521 (the twin of the task-518 case)', () => {
+     expect([...waiting(table()), ...(table().owed as Json[])].filter((x) => String(x.task ?? '').includes('task-521')).map((x) => x.brief)).toEqual([]);
+   });
+diff --git a/src/tests/surfaces/report-page.ui.test.tsx b/src/tests/surfaces/report-page.ui.test.tsx
+index 7993b34cfb53b04bdcece77edf03a9663397ea70..cfea7ddda574baad60a8d95fd62e7ae9b6ee7b14 100644
+--- a/src/tests/surfaces/report-page.ui.test.tsx
++++ b/src/tests/surfaces/report-page.ui.test.tsx
+@@ -625,8 +625,33 @@ describe('task-521 the This lot box (wide web)', () => {
+     expect(below).toBe(TODAY_ROOT); // 375 and 900 px are both below the one step (68.75rem), so they read the same classes
+     expect(railOf(container).className.split(' ').filter((c) => !c.startsWith(WIDE))).toEqual(['hidden']);
+     const col = container.querySelector('[data-report-column]') as HTMLElement;
+-    expect(col.className).toBe('grid min-w-0 gap-6');
+-    expect([...col.querySelectorAll(':scope > [data-section]')].length).toBe(view('web').sections.length);
++    // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 2; B5:259 .col gap var(--s7) 48 at 768 px): + md:gap-12 (prior 'grid min-w-0 gap-6').
++    expect(col.className).toBe('grid min-w-0 gap-6 md:gap-12');
++    // task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-Cover-G525 ruling A, Sonnet-C5-G525 ruling 3; B5:366 .rc-cover): the title, address and summary
++    // sections sit in one cover card, a plain wrapper with no data-section, so the column's own section children are the rest; prior pin: every section a
++    // direct child (sections.length, old-red value).
++    const cover = view('web').sections.filter((s) => ['title', 'address', 'summary'].includes(s.kind)).length;
++    // The children are read by element.children: the test DOM's :scope > selector also matched the sections inside the wrapper (17, not 14, in the first green attempt).
++    const sectionKids = (e: Element | null): string[] => [...(e?.children ?? [])].filter((k) => k.hasAttribute('data-section')).map((k) => String(k.getAttribute('data-section')));
++    expect(sectionKids(col).length).toBe(view('web').sections.length - cover);
++    expect(sectionKids([...col.children].find((k) => k.hasAttribute('data-report-cover')) ?? null)).toEqual(['title', 'address', 'summary']);
++  });
++  // task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 3; B5:366 and :388 .rc-cover): the cover card is white, radius 24, the card
++  // shadow, padding 24/14/16 (32/32/24 from 768 px), gap 8, its own inline-size container (for the title clamp); the address drops its -mt-4 (the gap spaces it).
++  it('the cover card: one wrapper around title, address and summary, with candidate 5 .rc-cover classes; the address has no negative margin', () => {
++    const { container } = mount('web');
++    const cv = container.querySelector('[data-report-column] > [data-report-cover]') as HTMLElement;
++    expect(cv.hasAttribute('data-section')).toBe(false);
++    expect(cv.className).toBe('grid gap-2 rounded-[24px] bg-report-card px-[14px] pb-4 pt-6 shadow-report-card [container-type:inline-size] md:px-8 md:pb-6 md:pt-8');
++    expect(String((container.querySelector('[data-section="address"]') as HTMLElement).className)).not.toContain('-mt-4');
++  });
++  // task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-Cover-G525 rulings A and B): the landing sample hides the cover card in its reveal state by one
++  // added rule on its own line; the existing line that hides the three sections is kept as it was (the landing pin reads it by exact text).
++  it('the landing sample hides the cover card in its reveal state (one added rule, the section rule kept)', () => {
++    const css = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/landing-sample.css'), 'utf8').split('\n');
++    const at = css.indexOf('.landing-frame.lsa-rv .landing-sample [data-section="title"], .landing-frame.lsa-rv .landing-sample [data-section="address"], .landing-frame.lsa-rv .landing-sample [data-section="summary"] { display:none }');
++    expect(at).toBeGreaterThan(-1);
++    expect(css[at + 1]).toBe('.landing-frame.lsa-rv .landing-sample [data-report-cover] { display:none }');
+   });
+   it('every box link is min-h-11 (44 px)', () => {
+     const { container } = mount('web');
+@@ -797,7 +822,7 @@ describe('task-485 the main pictures on the web (MF-130)', () => {
+     const { container } = render(<ReportPage view={withImages({ o1: BOTH })} footer={FOOTER} />);
+     expect(cls(container.querySelector('aside[data-rail]'))[0]).toBe('hidden');
+     expect(cls(box(container))).toContain('h-[204px]');
+-    expect(cls(container.querySelector('[data-report-column]'))).toEqual(['grid', 'min-w-0', 'gap-6']);
++    expect(cls(container.querySelector('[data-report-column]'))).toEqual(['grid', 'min-w-0', 'gap-6', 'md:gap-12']); // task-525 C5 part 2 (dated 2026-12-11): + md:gap-12, the 48 px column gap from 768 px
+   });
+ });
+ 
+@@ -840,3 +865,280 @@ describe('task-520 the By-laws that apply list (AC #6 and #7)', () => {
+     expect(groups().every(([, h]) => !h)).toBe(true);
+   });
+ });
++
++// task-525 (MF-135; plan section 7 (7); RR-1011 item 2, RR-1012 item 2, RR-1079 item 2; B5:301-337, :464-466, :1092-1101 as a Reading): the concept gallery
++// on the web. jsdom draws no layout, so the widths are read from the classes (375 px: no prefix; 768 px: md:; 1100 px: the Rail), and scrollIntoView and
++// IntersectionObserver are stubbed per case. The view is the gallery page golden (built by buildPage) with the concepts its response carried.
++describe('task-525 the concept gallery on the web (MF-135)', () => {
++  const golden = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.web.json'), 'utf8'));
++  const CONCEPTS = golden.response_fixture.concepts as NonNullable<PageView['concepts']>;
++  const galView = (concepts: PageView['concepts'] | null = CONCEPTS): PageView => ({ ...(pageViewOf(golden.rendered_tree, { target: 'web' }, reportCtx) as PageView), ...(concepts ? { concepts } : {}) });
++  const mountGal = (concepts: PageView['concepts'] | null = CONCEPTS) => render(<ReportPage view={galView(concepts)} footer={FOOTER} />);
++  const gal = (c: HTMLElement, o = 'o1'): HTMLElement => c.querySelector(`[data-gallery="${o}"]`) as HTMLElement;
++  const btn = (c: HTMLElement, k: string, o = 'o1'): HTMLButtonElement => gal(c, o).querySelector(`button[data-toggle="${k}"]`) as HTMLButtonElement;
++  const cls = (e: Element | null | undefined): string[] => (e?.getAttribute('class') ?? '').split(' ');
++  const count = (c: HTMLElement, o = 'o1'): string => (gal(c, o).querySelector('[data-gal-count]') as HTMLElement).textContent ?? '';
++  const slide = (c: HTMLElement, b: string, o = 'o1'): HTMLElement => gal(c, o).querySelector(`[data-slide="${b}"]`) as HTMLElement;
++  const noIO = (): void => { delete (window as unknown as Record<string, unknown>).IntersectionObserver; };
++  afterEach(() => { noIO(); delete (HTMLElement.prototype as unknown as Record<string, unknown>).scrollIntoView; });
++
++  it('at 375 px: the track reuses the strip snap row with the B5 slide width and peek, the arrows at 62%, the counter 1 / 4, the inset hidden, 44 px chips', () => {
++    const { container } = mountGal();
++    const track = gal(container).querySelector('[data-gal-track]') as HTMLElement;
++    expect([track.getAttribute('role'), track.getAttribute('aria-roledescription'), track.getAttribute('tabindex')]).toEqual(['region', 'carousel', '0']);
++    for (const k of ['flex', 'flex-nowrap', 'overflow-x-auto', 'snap-x', 'snap-mandatory', 'gap-2']) expect(cls(track), k).toContain(k);
++    const slides = [...gal(container).querySelectorAll('[data-slide]')] as HTMLElement[];
++    expect(slides.map((x) => x.dataset.slide)).toEqual(['GAL.1', 'GAL.2', 'GAL.3', 'GAL.4']);
++    for (const x of slides) for (const k of ['w-[calc(100%-40px)]', 'flex-none', 'snap-start']) expect(cls(x), k).toContain(k);
++    for (const k of ['gal-prev', 'gal-next']) for (const c of ['top-[62%]', 'size-11', 'rounded-full']) expect(cls(btn(container, k)), `${k} ${c}`).toContain(c);
++    expect(count(container)).toBe('1 / 4');
++    expect(gal(container).querySelector('[data-gal-count]')?.getAttribute('aria-live')).toBe('polite');
++    expect([btn(container, 'gal-prev').disabled, btn(container, 'gal-next').disabled, btn(container, 'gal-dock').hidden, btn(container, 'gal-concepts').hidden]).toEqual([true, false, true, false]);
++    expect(cls(btn(container, 'gal-dock'))).toEqual(expect.arrayContaining(['size-[68px]', 'rounded-[14px]', 'left-3', 'top-3']));
++    for (const chip of [btn(container, 'gal-concepts'), gal(container).querySelector('a[data-part="bp.button"]') as HTMLElement]) expect(cls(chip)).toContain('min-h-11');
++    expect(btn(container, 'gal-prev').getAttribute('aria-label')).toBe('Previous picture, Option 1');
++  });
++  it('at 768 px the arrows sit at md:top-1/2; at 1100 px the Rail is unchanged', () => {
++    const { container } = mountGal();
++    for (const k of ['gal-prev', 'gal-next']) expect(cls(btn(container, k))).toContain('md:top-1/2');
++    const plain = render(<ReportPage view={view('web')} footer={FOOTER} />).container;
++    expect(container.querySelector('aside[data-rail]')?.outerHTML).toBe(plain.querySelector('aside[data-rail]')?.outerHTML);
++  });
++  it('a click on Next scrolls slide 2 into view with behavior auto and applies its state', () => {
++    const calls: Array<[string | undefined, unknown]> = [];
++    (HTMLElement.prototype as unknown as { scrollIntoView: (o: unknown) => void }).scrollIntoView = function (this: HTMLElement, o: unknown) { calls.push([this.dataset.slide, o]); };
++    const { container } = mountGal();
++    fireEvent.click(btn(container, 'gal-next'));
++    expect(calls).toEqual([['GAL.2', { behavior: 'auto', inline: 'start', block: 'nearest' }]]);
++    expect(count(container)).toBe('2 / 4');
++  });
++  it('the observer marks slide 2 on: the counter reads 2 / 4, the inset shows and See concepts hides', () => {
++    type Fire = (e: Array<{ isIntersecting: boolean; target: Element }>) => void;
++    const fires: Fire[] = [];
++    const seen: Array<unknown> = [];
++    (window as unknown as Record<string, unknown>).IntersectionObserver = class { constructor(cb: Fire, opts: unknown) { fires.push(cb); seen.push(opts); } observe(): void {} disconnect(): void {} };
++    const { container } = mountGal();
++    expect((seen[0] as { threshold: number }).threshold).toBe(1);
++    expect(fires.length).toBe(2); // one observer per gallery (o1 and o2), o1 first
++    act(() => { fires[0]?.([{ isIntersecting: true, target: slide(container, 'GAL.2') }]); });
++    expect(count(container)).toBe('2 / 4');
++    expect([btn(container, 'gal-prev').disabled, btn(container, 'gal-dock').hidden, btn(container, 'gal-concepts').hidden]).toEqual([false, false, true]);
++    expect(slide(container, 'GAL.2').hasAttribute('data-current')).toBe(true);
++    expect(slide(container, 'GAL.1').hasAttribute('data-current')).toBe(false);
++  });
++  it('with no IntersectionObserver (375 and 768 px alike: the class set is one), Next shows slide 2 and enables Previous; the inset returns to slide 1; Next is disabled on the last', () => {
++    noIO();
++    const { container } = mountGal();
++    fireEvent.click(btn(container, 'gal-next'));
++    expect([count(container), btn(container, 'gal-prev').disabled]).toEqual(['2 / 4', false]);
++    fireEvent.click(btn(container, 'gal-dock'));
++    expect([count(container), btn(container, 'gal-prev').disabled, btn(container, 'gal-dock').hidden]).toEqual(['1 / 4', true, true]);
++    fireEvent.click(btn(container, 'gal-concepts'));
++    expect(count(container)).toBe('2 / 4');
++    fireEvent.click(btn(container, 'gal-next'));
++    fireEvent.click(btn(container, 'gal-next'));
++    expect([count(container), btn(container, 'gal-next').disabled]).toEqual(['4 / 4', true]);
++  });
++  it('See blueprint is a link to #o1/blueprints-2 that opens that sheet; Back (Escape) returns focus to it', () => {
++    const { container } = mountGal();
++    const links = [...gal(container).querySelectorAll('a[data-part="bp.button"]')] as HTMLAnchorElement[];
++    expect(links.map((a) => [a.getAttribute('href'), a.getAttribute('data-detail'), a.closest('[data-slide]')?.getAttribute('data-slide')])).toEqual([['#o1/blueprints-2', 'open', 'GAL.2'], ['#o1/blueprints-4', 'open', 'GAL.4']]);
++    window.location.hash = '#o1/blueprints-2';
++    act(() => { window.dispatchEvent(new HashChangeEvent('hashchange')); });
++    const d = container.querySelector('dialog[data-route="#o1/blueprints-2"]') as HTMLDialogElement;
++    expect(d.open || d.hasAttribute('open')).toBe(true);
++    expect([...d.querySelectorAll('img[data-blueprint]')].map((i) => i.getAttribute('alt'))).toEqual(CONCEPTS.o1?.[0]?.blueprints.map((b) => b.alt));
++    expect(cls(d)).toContain('max-w-[430px]');
++    act(() => { d.dispatchEvent(new Event('close')); });
++    expect(document.activeElement).toBe(links[0]);
++    window.location.hash = '';
++  });
++  it('no gallery without concepts, and no See blueprint inside any nearby-project card', () => {
++    const { container } = mountGal(null);
++    expect(container.querySelector('[data-gallery]')).toBeNull();
++    const c2 = mountGal().container;
++    expect(c2.querySelectorAll('[data-card] a[data-part="bp.button"]').length).toBe(0);
++    expect(c2.querySelectorAll('[data-gallery]').length).toBe(2);
++  });
++  it('a page with no concepts key draws exactly the task-485 markup: the gallery parts alone draw nothing (survive-the-fix lock)', () => {
++    const v = galView(null);
++    expect('concepts' in v).toBe(false);
++    const stripped = { ...v, sections: v.sections.map((x) => ({ ...x, parts: x.parts.filter((p) => !/^(gal|bp)\./.test(p.role)) })) };
++    const html = render(<ReportPage view={v} footer={FOOTER} />).container.innerHTML;
++    cleanup();
++    expect(render(<ReportPage view={stripped} footer={FOOTER} />).container.innerHTML).toBe(html);
++    expect(html).not.toContain('data-gallery');
++  });
++  it('slides from 2 on and the blueprints load lazily and decode async; slide 1 does not', () => {
++    const { container } = mountGal();
++    for (const b of ['GAL.2', 'GAL.3', 'GAL.4']) expect([slide(container, b).querySelector('img')?.getAttribute('loading'), slide(container, b).querySelector('img')?.getAttribute('decoding')]).toEqual(['lazy', 'async']);
++    for (const i of container.querySelectorAll('img[data-blueprint]')) expect([i.getAttribute('loading'), i.getAttribute('decoding')]).toEqual(['lazy', 'async']);
++    expect(slide(container, 'GAL.1').querySelector('img[loading]')).toBeNull();
++  });
++  it('arrow keys outside a track are not intercepted; inside the track they move it; Escape still closes the dialog path', () => {
++    const { container } = mountGal();
++    const outside = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
++    (container.querySelector('[data-section="title"]') as HTMLElement).dispatchEvent(outside);
++    expect([outside.defaultPrevented, count(container)]).toEqual([false, '1 / 4']);
++    const track = gal(container).querySelector('[data-gal-track]') as HTMLElement;
++    fireEvent.keyDown(track, { key: 'End' });
++    expect(count(container)).toBe('4 / 4');
++    fireEvent.keyDown(track, { key: 'Home' });
++    expect(count(container)).toBe('1 / 4');
++    fireEvent.keyDown(track, { key: 'ArrowRight' });
++    expect(count(container)).toBe('2 / 4');
++  });
++  it('the stacked animation and the inset fade end inside the existing reduced-motion block', () => {
++    const css = fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');
++    const blocks = css.split('@media (prefers-reduced-motion: reduce) {').slice(1).map((b) => b.slice(0, b.indexOf('}\n}') + 1));
++    expect(blocks.some((b) => b.includes('.report-gal-slide, .report-gal-dock { animation: none; }'))).toBe(true);
++    expect(css).toContain('@supports (animation-timeline: view())');
++  });
++  it('the counter and caption chip text on the white chip meet 4.5:1, and a low-contrast plant fails', () => {
++    const { container } = mountGal();
++    const chip = cls(gal(container).querySelector('[data-gal-count]'));
++    expect(chip).toEqual(expect.arrayContaining(['bg-report-card', 'text-report-soft']));
++    expect(cls(slide(container, 'GAL.2').querySelector('figcaption'))).toEqual(expect.arrayContaining(['bg-report-card', 'text-report-soft']));
++    expect(ratio(token('report-soft'), token('report-card'))).toBeGreaterThanOrEqual(4.5);
++    expect(ratio(token('report-stage'), token('report-card'))).toBeLessThan(4.5); // the plant: the stage colour as text would fail
++  });
++  it('a failed concept picture removes its slide; a failed last blueprint closes its sheet and takes its See blueprint off', () => {
++    const { container } = mountGal();
++    act(() => { (slide(container, 'GAL.3').querySelector('img') as HTMLImageElement).dispatchEvent(new Event('error')); });
++    expect(slide(container, 'GAL.3')).toBeNull();
++    window.location.hash = '#o1/blueprints-4';
++    act(() => { window.dispatchEvent(new HashChangeEvent('hashchange')); });
++    const d = container.querySelector('dialog[data-route="#o1/blueprints-4"]') as HTMLDialogElement;
++    act(() => { (d.querySelector('img[data-blueprint]') as HTMLImageElement).dispatchEvent(new Event('error')); });
++    expect(d.open || d.hasAttribute('open')).toBe(false);
++    expect((gal(container).querySelector('a[href="#o1/blueprints-4"]') as HTMLElement).hidden).toBe(true);
++    window.location.hash = '';
++  });
++});
++
++// task-525 C5 (MF-135, dated 2026-12-11; plan C5 (b), B5 :254-268): candidate 5's 768 px rules on child elements (the root and column strings stay pinned
++// above). jsdom draws no layout, so these are class cases. The values that wait on a ruling (the spacing-step values, the column gap, the cover card, the tile
++// pill) are not here.
++// task-525 C4 ruling (grounder Sonnet-C4-G525, 2026-12-11): rulings 1, 2 and 5 on the web.
++describe('task-525 the C4 ruling on the web gallery (MF-135)', () => {
++  const golden = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.web.json'), 'utf8'));
++  const CONCEPTS = golden.response_fixture.concepts as NonNullable<PageView['concepts']>;
++  const galView = (): PageView => ({ ...(pageViewOf(golden.rendered_tree, { target: 'web' }, reportCtx) as PageView), concepts: CONCEPTS });
++  it('ruling 1: the blueprint sheet takes its Back words from bp.back, so an option with no See details text still has them', () => {
++    const v = galView();
++    const noSize = { ...v, sections: v.sections.map((x) => (x.id === 'o1' ? { ...x, parts: x.parts.filter((p) => !p.role.startsWith('size.')) } : x)) };
++    const { container } = render(<ReportPage view={noSize} footer={FOOTER} />);
++    const backs = [...container.querySelectorAll('dialog[data-route^="#o1/blueprints-"] a[data-detail="close"]')].map((a) => a.textContent);
++    expect(backs.length).toBeGreaterThan(0);
++    for (const b of backs) expect(b).toBe('Hide details');
++  });
++  it('ruling 2: a blueprint is named once (its caption is hidden from assistive tech, the image keeps its alt)', () => {
++    const { container } = render(<ReportPage view={galView()} footer={FOOTER} />);
++    const f = container.querySelector('figure[data-block="blueprint"]') as HTMLElement;
++    expect(f.querySelector('img')?.getAttribute('alt')).toBe(f.querySelector('figcaption')?.textContent);
++    expect(f.querySelector('figcaption')?.getAttribute('aria-hidden')).toBe('true');
++  });
++  it('ruling 2: on a row with details inline (no sheet) no See blueprint link is drawn', () => {
++    const v = galView();
++    const { container } = render(<ReportPage view={{ ...v, layout: { ...(v.layout as Json), details_view: 'inline' } } as PageView} footer={FOOTER} />);
++    expect(container.querySelectorAll('[data-gallery]').length).toBe(2);
++    expect(container.querySelectorAll('a[data-part="bp.button"]').length).toBe(0);
++  });
++  it('ruling 5: See concepts and See blueprint end with the amber-ink chevron (B5 :1094-1095, .hint .chev :333)', () => {
++    const { container } = render(<ReportPage view={galView()} footer={FOOTER} />);
++    const chips = [container.querySelector('[data-gallery="o1"] button[data-toggle="gal-concepts"]'), container.querySelector('[data-gallery="o1"] a[data-part="bp.button"]')] as HTMLElement[];
++    for (const c of chips) {
++      const svg = c.lastElementChild as SVGElement;
++      expect([svg.tagName.toLowerCase(), svg.getAttribute('aria-hidden'), svg.getAttribute('class')?.includes('text-report-amber-ink')]).toEqual(['svg', 'true', true]);
++    }
++  });
++});
++
++describe('task-525 C5 the 768 px rules on the web (MF-135)', () => {
++  // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 rulings 1, 4 and 6; RR-1070, RR-1068, RR-1018; B5:102-103, :257, :265): from 768 px the key
++  // tiles are left-aligned, padded 24/16/16, the pill at left 16, the tile grid 12 across and 0 down with the unit tile 24 below; the title tracks -0.035em.
++  // Below 768 px every class is as built (the md: prefix only).
++  it('768 px: key tiles left-aligned with the pill at left 16 and padding 24/16/16; tile grid gap 12/0, unit tile 24 below; title tracking -0.035em', () => {
++    const { container } = mount('web');
++    const k = (q: string): string[] => String((container.querySelector(q) as HTMLElement | null)?.className ?? '').split(' ');
++    for (const c of ['md:justify-items-start', 'md:text-left', 'md:pt-6', 'md:px-4', 'md:pb-4', 'justify-items-center', 'text-center', 'pt-[18px]']) expect(k('[data-tile="size"]'), c).toContain(c);
++    for (const c of ['md:left-4', 'md:translate-x-0', 'left-1/2', '-translate-x-1/2']) expect(k('[data-tile="size"] > :first-child'), c).toContain(c);
++    const grid = String(container.querySelector('[data-tile="size"]')?.parentElement?.className ?? '').split(' ');
++    for (const c of ['md:gap-x-3', 'md:gap-y-0', 'gap-[10px]']) expect(grid, c).toContain(c);
++    for (const c of ['md:mt-6', 'mt-3', 'col-span-2']) expect(k('[data-tile="unit"]'), c).toContain(c);
++    for (const c of ['md:tracking-[-0.035em]', 'tracking-[-0.02em]']) expect(k('[data-section="title"] h1'), c).toContain(c);
++  });
++  // task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 6, B5:369 .rc-cover .bpr-cover; grounder Sonnet-Cover-G525 ruling D): inside the
++  // cover card the title size is the cover's clamp on the card's own width, the line height 34 and 46 from 768 px; prior pin 'md:text-[40px]/[46px]' (old-red value).
++  it('intro title the cover clamp 28 to 48 (line 34, 46 from 768 px), address 18/26, key tile value 34/40, project card basis 260, lot-size box padding 32 from 768 px', () => {
++    const { container } = mount('web');
++    const c = (q: string): string => String((container.querySelector(q) as HTMLElement | null)?.className ?? '');
++    for (const k of ['text-[length:clamp(28px,7.6cqi,48px)]', 'leading-[34px]', 'md:leading-[46px]']) expect(c('[data-section="title"] h1').split(' '), k).toContain(k);
++    expect(c('[data-section="title"] h1')).not.toContain('md:text-[40px]/[46px]');
++    expect(c('[data-section="address"] > div')).toContain('md:text-[18px]/[26px]');
++    expect(c('[data-tile="size"] .tabular-nums')).toContain('md:text-[34px]/[40px]');
++    expect(c('[data-section="lot_size"]')).toContain('md:p-8');
++    expect(c('[data-section="lot_facts"] > div')).toContain('shadow-report-card');
++    expect(c('dialog#report-sheet')).toContain('shadow-report-deep');
++  });
++  it('a neighbour project card takes a 260 px basis from 768 px', () => {
++    const src = fs.readFileSync(path.join(process.cwd(), 'src/components/report/ReportPage.tsx'), 'utf8');
++    expect(/<article data-card=[^\n]*md:basis-\[260px\]/.test(src)).toBe(true);
++  });
++});
++
++// task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b) and (d), section 7 (16); RR-1018; B5:1106 the side picture box): the From the side picture on the web. It
++// draws inside the side face only with the server's view.picture part AND the option's signed side picture (no picture, no part: fe.41), in its two framings
++// as the main picture, contained, with no caption chip. The view is the gallery page golden with the sides its response carried.
++describe('task-525 C7 the From the side picture on the web (MF-135)', () => {
++  const golden = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.web.json'), 'utf8'));
++  const SIDES = golden.response_fixture.sides as Record<string, Record<string, unknown>>;
++  const view = (sides: Record<string, unknown> | null = SIDES): PageView => ({ ...(pageViewOf(golden.rendered_tree, { target: 'web' }, reportCtx) as PageView), ...(sides ? { sides } : {}) } as PageView);
++  const pics = (c: HTMLElement, o: string): HTMLElement[] => [...c.querySelectorAll(`#${o} [data-view="side"] [data-side-picture] figure[data-block="image"]`)] as HTMLElement[];
++  it('o1 draws its side picture in both frames and o2 its phone frame, inside the side face, after its label, with no caption', () => {
++    const { container } = render(<ReportPage view={view()} footer={FOOTER} />);
++    expect(pics(container, 'o1').map((f) => f.dataset.frame)).toEqual(['phone', 'desktop']);
++    expect(pics(container, 'o2').map((f) => f.dataset.frame)).toEqual(['phone']);
++    expect(pics(container, 'o1')[0]?.querySelector('img')?.getAttribute('alt')).toBe(SIDES.o1?.alt);
++    expect(container.querySelectorAll('[data-side-picture] figcaption').length).toBe(0);
++    const face = container.querySelector('#o1 [data-view="side"]') as HTMLElement;
++    expect(face.children[1]?.hasAttribute('data-side-picture')).toBe(true);
++    expect(container.querySelectorAll('[data-side-picture]').length).toBe(2);
++  });
++  it('no side picture without the sides key, and none without the view.picture part', () => {
++    expect(render(<ReportPage view={view(null)} footer={FOOTER} />).container.querySelector('[data-side-picture]')).toBeNull();
++    cleanup();
++    const v = view();
++    const stripped = { ...v, sections: v.sections.map((x) => ({ ...x, parts: x.parts.filter((p) => p.role !== 'view.picture') })) };
++    expect(render(<ReportPage view={stripped} footer={FOOTER} />).container.querySelector('[data-side-picture]')).toBeNull();
++  });
++});
++
++// task-525 (MF-135 C7, the label commit, dated 2026-12-11; RR-1081 item 3, card Q5; grounder Sonnet-PhoneLabel-G525, web parity; B5:1106): the From the side
++// labels on the web: a positioned span per label at the server's percent strings (inline left and top), its anchor class from the closed table, the Storeys
++// pill number first then the word, Height and Main wall height the word then the bold value; the leader lines in one aria-hidden svg at the server's strings.
++describe('task-525 C7 the From the side labels on the web (MF-135)', () => {
++  const golden = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.web.json'), 'utf8'));
++  const SIDES = golden.response_fixture.sides as Record<string, { labels: Record<string, Record<string, string>> }>;
++  const view = (): PageView => ({ ...(pageViewOf(golden.rendered_tree, { target: 'web' }, reportCtx) as PageView), sides: SIDES } as unknown as PageView);
++  it('o1 draws three labels at the sent places with their anchors and two leader lines; o2 draws Storeys and Height and one line', () => {
++    const { container } = render(<ReportPage view={view()} footer={FOOTER} />);
++    const labels = (o: string) => [...container.querySelectorAll(`#${o} [data-side-picture] [data-side-label]`)] as HTMLElement[];
++    expect(labels('o1').map((l) => [l.dataset.sideLabel, l.style.left, l.style.top])).toEqual(['storeys', 'height', 'wall'].map((k) => [k, SIDES.o1!.labels[k]!.across, SIDES.o1!.labels[k]!.down]));
++    expect(labels('o1').map((l) => l.className.includes('-translate-x-1/2'))).toEqual([false, true, false]);
++    expect(labels('o2').map((l) => l.dataset.sideLabel)).toEqual(['storeys', 'height']);
++    expect(labels('o1')[0]!.textContent).toBe(`${golden.response_fixture.values['o1.side.storeys']}storeys`);
++    expect(labels('o1')[1]!.textContent).toBe(`Height${golden.response_fixture.values['o1.side.height']}`);
++    const lines = (o: string) => [...container.querySelectorAll(`#${o} [data-side-picture] svg[aria-hidden="true"] line`)] as SVGLineElement[];
++    expect(lines('o1').map((l) => [l.getAttribute('x1'), l.getAttribute('y2')])).toEqual([[SIDES.o1!.labels.height!.from_across, SIDES.o1!.labels.height!.to_down], [SIDES.o1!.labels.wall!.from_across, SIDES.o1!.labels.wall!.to_down]]);
++    expect(lines('o2')).toHaveLength(1);
++  });
++  it('no labels without the side picture labels, and none without the label parts', () => {
++    const v = view();
++    const noLabels = { ...v, sides: { o1: { ...SIDES.o1, labels: undefined }, o2: { ...SIDES.o2, labels: undefined } } } as unknown as PageView;
++    expect(render(<ReportPage view={noLabels} footer={FOOTER} />).container.querySelector('[data-side-label]')).toBeNull();
++    cleanup();
++    const stripped = { ...v, sections: v.sections.map((x) => ({ ...x, parts: x.parts.filter((p) => !/^view\.(label|word)\./.test(p.role)) })) };
++    expect(render(<ReportPage view={stripped} footer={FOOTER} />).container.querySelector('[data-side-label]')).toBeNull();
++  });
++});
+diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
+index c1301e9275c947d6d6412770ef162270ad2f5ba8..2c9f3e9e1ee00d93ffa9c8fb4d8d9fca39e37996 100644
+--- a/src/tests/surfaces/surface-conformance.logic.test.ts
++++ b/src/tests/surfaces/surface-conformance.logic.test.ts
+@@ -68,9 +68,26 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
+   // chip row of native buttons with their label and count, one group per category with its heading row and a list of rows, each row its label and clause
+   // spans and its value). Re-measured from station run 3 on a05379050: C-2b 111 -> 113, C-8 239 -> 256; ReportPageToggles and ReportView unchanged; prior pin
+   // { ReportPage C-2b 111, C-8 239 }.
+-  'src/components/report/ReportPage.tsx': { 'C-2b': 113, 'C-8': 256 },
++  // task-525 (dated 2026-12-11; MF-135 C4, plan section 7 (14) "re-measured after the renderer commits ... with a dated comment"; RR-1011 item 2, RR-1012 item 2,
++  // the card adds hand-built elements): ReportPage.tsx draws the concept gallery (its box, the track, slide 1, See concepts, See blueprint links, the inset,
++  // Previous and Next with their chevron svg and path, the counter) and the blueprint sheets; ReportPageToggles.tsx gains GallerySlide and BlueprintImg (a
++  // figure, its img and figcaption each). Re-measured from the station run on 374ffb51e: ReportPage C-2b 113 -> 126, C-8 256 -> 277; ReportPageToggles C-2b
++  // 1 -> 7, C-8 4 -> 10; ReportView unchanged; prior pins { ReportPage C-2b 113, C-8 256 }, { ReportPageToggles C-2b 1, C-8 4 }.
++  // task-525 (dated 2026-12-11; MF-135, plan section 7 (14) again; the C4 ruling of grounder Sonnet-C4-G525): ReportPage.tsx gains the See chips' chevron (an svg
++  // and its path, one GalChev drawn in both chips) and the See blueprint link's sheet condition; ReportPageToggles.tsx's blueprint caption gains aria-hidden.
++  // C5 part 1 (05c9ddf14) changed classes only. Re-measured from the station run on af48c0236: ReportPage C-2b 126 -> 129, C-8 277 -> 281; ReportPageToggles
++  // C-2b 7 -> 8, C-8 unchanged; ReportView unchanged; prior pins { ReportPage C-2b 126, C-8 277 }, { ReportPageToggles C-2b 7, C-8 10 }.
++  // task-525 C5 part 3 (dated 2026-12-11; MF-135, grounder Sonnet-C5-G525 ruling 3 and Sonnet-Cover-G525 ruling A): ReportPage.tsx draws the cover card (one
++  // wrapper div around the title, address and summary sections). C-8 281 -> 282 by count of the one added element (to be confirmed by the station run);
++  // C-2b unchanged; prior pin { ReportPage C-2b 129, C-8 281 }.
++  // task-525 C7 (dated 2026-12-11; MF-135, plan section 7 (14) and C7 (b)): the side face draws the From the side picture (its box div and the one PictureImg per
++  // frame). Re-measured from the station run on 0a89ba5ef: ReportPage C-8 282 -> 284, C-2b unchanged; prior pin { ReportPage C-2b 129, C-8 282 }.
++  // task-525 C7 label commit (dated 2026-12-11; MF-135, plan section 7 (14); grounder Sonnet-PhoneLabel-G525 web parity): the side face draws the labels (an aria-hidden svg
++  // with a line per leader, a positioned span per label with its pill and the word and value parts). Re-measured from the station run on 96476e9fc: ReportPage C-2b
++  // 129 -> 131, C-8 284 -> 294; prior pin { ReportPage C-2b 129, C-8 284 }.
++  'src/components/report/ReportPage.tsx': { 'C-2b': 131, 'C-8': 294 },
+   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
+-  'src/components/report/ReportPageToggles.tsx': { 'C-2b': 1, 'C-8': 4 },
++  'src/components/report/ReportPageToggles.tsx': { 'C-2b': 8, 'C-8': 10 },
+ };
+ const roots: string[] = [];
+ afterAll(() => { for (const r of roots) fs.rmSync(r, { recursive: true, force: true }); });
+diff --git a/src/tests/surfaces/web-landing.logic.test.ts b/src/tests/surfaces/web-landing.logic.test.ts
+index a1b0106a780622d7188c092367fb500fac8e744f..bc8f4313a76ae9c2c32b705f870085cf0720b5e6 100644
+--- a/src/tests/surfaces/web-landing.logic.test.ts
++++ b/src/tests/surfaces/web-landing.logic.test.ts
+@@ -411,6 +411,22 @@ describe('task-474 RR-0602 the sample reads as the artifact', () => {
+     expect(opts.filter((x) => x.parts.some((p) => p.role === 'bylaws.heading')).map((x) => x.id)).toEqual(['o1', 'o2']);
+     for (const o of opts) for (const p of o.parts.filter((q) => q.role.startsWith('bylaws.'))) expect(p.text === '' || p.text === '\u2014', `${o.id} ${p.role}`).toBe(false);
+   });
++  // task-525 (MF-135 C2 (i); plan section 7 (13), dated 2026-12-11): the landing draws no concept gallery: its response sends no concepts key, a gal flag sent
++  // true with no concepts builds nothing (buildPage's own flag), and a clone (Options 4 to 8) drops the gal and bp roles (report-page-capture.ts isGalleryRole).
++  it('no gallery or See blueprint part on the landing; a sent gal flag or a concepts key cannot put one on a clone', () => {
++    const gal = (v: { sections: Array<{ id: string; parts: Array<{ role: string }> }> }): string[] => v.sections.flatMap((x) => x.parts.filter((p) => /^(gal|bp)\./.test(p.role)).map((p) => `${x.id}.${p.role}`));
++    expect(gal(sampleView())).toEqual([]);
++    const s = rj(LANDING_SAMPLE);
++    expect(Object.keys(s.response_fixture)).not.toContain('concepts');
++    const flagged = { ...s.response_fixture, flags: { ...s.response_fixture.flags, gal_o1: true } };
++    expect(gal(buildPage(flagged, reportCtx) as never)).toEqual([]);
++    const gallery = rj('src/tests/fixtures/report-page/gallery.web.json').response_fixture.concepts;
++    const planted = applyIllustrative(buildPage({ ...s.response_fixture, concepts: { o1: gallery.o1 } }, reportCtx), s.illustrative);
++    const clones = (s.illustrative.options as Array<{ id: string; from?: string }>).filter((o) => o.from !== undefined).map((o) => o.id);
++    expect(clones.length).toBeGreaterThan(0);
++    expect(gal(planted as never).filter((x) => clones.includes(x.split('.')[0] as string))).toEqual([]);
++    expect(gal(planted as never).some((x) => x.startsWith('o1.'))).toBe(true);
++  });
+   it('the alert card: its option is the one the sample names (Option 2, as the artifact), the figure 3,122 and the nearby 12 Sample Ave', () => {
+     const row = alertView(sampleView()).sections[0]?.parts.map((p) => p.text);
+     expect(row).toEqual(['Option 2', 'Detached House (Flat Roof)']);
+

@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T10:22:44.585Z file_sha256=8058445feb5b53e9b1f2f7545899f2e628af04c84d9cebcb9e34ff2b01c6375a prompt_sha256=84bacba8a2939ca55bf75afd48085a2fbeb3ee3caf449a843b98b36a7701c437
+🔍 Lens review of docs/reports/lanes/2026-12-11/mcreport525/in-out-code-review-p9.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — src/components/report/ReportPage.tsx "const c = cs[k];" — the pairing of slide i to concept i is positional, but pictures.ts drops a concept from the middle of the signed list ("if (src === null) { leftConcepts.push(c.asset_id); continue; }"), so one unsigned concept link shifts every later concept up and slide 2 then draws concept 3 under slide 2's caption with BP.2's blueprint sheet; the log line conceals it — pair by the concept asset id carried on the slide part, or drop the option's whole gallery (and its BP parts) when any concept link is unsigned.
+DEFER severity=MED — src/components/report/ReportPage.tsx "{bp && sheet ? <a href={blueprintRoute(s, b)} data-detail=\"open\"" — the See blueprint link is drawn from the bp part alone while the sheet is built only where "bp && c.blueprints.length" (conceptSlides filter in Blueprints), so a concept whose blueprint links all failed signing shows a link that opens nothing; require c.blueprints.length in the slide's link condition too.
+DEFER severity=MED — src/components/report/ReportPage.tsx "const first = one(s, 'gal.slide.first') as PagePart;" — a cast turning the maybe-undefined part into a non-null one, then first.brief and first.text are read unguarded; only galleryOf at the single call site keeps it from throwing — read the part and return null when it is missing instead of asserting.
+DEFER severity=MED — src/lib/report-projection/pictures.ts "anchor: String(anchor)" — a missing anchors key in report-side-labels.json yields the literal string "undefined", which the client's closed ANCHOR table cannot use and core validSide drops the whole side picture for, with no log — check the key, log a report_concepts_read style entry and skip that label.
+DEFER severity=LOW — src/lib/report-projection/pictures.ts "const KEYS = (cfg.picture_keys as PictureKey[]).filter((k) => k.view === undefined);" — the sibling field form was widened to "string | null" but view is only "string", so a null view written on a main key would filter out every main key and show no pictures at all (cannot see report-images.json) — filter on "k.view !== SIDE_VIEW" (or !k.view) so a null reads as a main key.
+DEFER severity=LOW — src/lib/report-projection/pictures.ts "return (await readOptionPictureSet(db, facts, signer, opts)).images;" — readOptionPictures is now a one-line delegate whose only import in this chunk (lookup-flow.ts) moved to readOptionPictureSet, so unless a test still imports it the export is dead — keep it only with a test-only comment or delete it.
+DEFER severity=LOW — src/components/report/ReportPageToggles.tsx "const move = kind ? GAL_MOVES[kind] : undefined;" — the click path reads the record without Object.hasOwn while the keydown path guards ("Object.hasOwn(GAL_KEYS, e.key)"), so a data-toggle naming an Object.prototype member (constructor, valueOf) yields a truthy function and is called as a move — gate it with Object.hasOwn(GAL_MOVES, kind).
+DEFER severity=NIT — src/lib/report-projection/pictures.ts "valueOf.get(name) ?? undefined" — a no-op coalesce, Map.get already returns undefined — drop "?? undefined".
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- Concept slides are paired to concepts by array index, so a mid-list unsigned concept silently shows the wrong picture under a slide's caption and blueprint sheet
+- See blueprint is drawn from the bp part while its sheet needs at least one signed blueprint, leaving a link that opens nothing
+- "as PagePart" on gal.slide.first and "String(anchor)" on the label file both hide missing data that then fails silently or throws
+
+---
+⏱  119436ms (119.4s)
+📊 Tokens — total: 70551, input: 39105, output: 31446, reasoning: 30572

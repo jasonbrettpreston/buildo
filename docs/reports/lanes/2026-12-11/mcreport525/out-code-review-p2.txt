@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T10:22:44.119Z file_sha256=abb914ed08198222695423839b6671b1190027773f8a2cd2d532df79a8ed11ff prompt_sha256=bbd9b17f454df3a03cda178e56de4f2b76f82857022f3d64a48c779a23c64ca8
+🔍 Lens review of docs/reports/lanes/2026-12-11/mcreport525/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+REJECT — docs/specs/00-architecture/00_system_map.md:99 "`src/tests/surfaces/report-gallery.logic.test.ts`" — the added path is already matched by `src/tests/surfaces/*.test.ts` in the same cell, so it looks redundant — the cell already enumerates many paths the glob also matches (`mcfrontend-status.infra.test.ts`, `report-generated-only.infra.test.ts`), so the added entry is the neighbour form, not dead weight.
+
+DEFER severity=MED — docs/reports/red-evidence/MF-135/c5c-red.txt:18 "Failing cases (7, all assertion failures; the hook's related run, /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5c-red.out):" — the same file closes with "One case fails by a TypeError, not an assertion" (line 36), so the header is contradicted by its own body and the red set is 6 assertions plus 1 TypeError — fix the header to say "6 assertion failures and 1 TypeError (the cover wrapper is absent, which is the condition under test)".
+
+DEFER severity=MED — docs/reports/red-evidence/MF-135/c7b-red.txt:6 "New files removed during the attempt (not at HEAD): scripts/surfaces/_schema/report-side-labels.json." — the next line lists the same path inside "Held at their HEAD text during the attempt (21)" (line 7), and a file with no HEAD text cannot be held at its HEAD text; the count 21 is wrong for the same reason — move that path out of the held list and make it 20 held plus 1 removed, keeping 114 + 21 = 135.
+
+DEFER severity=MED — docs/reports/red-evidence/MF-135/c7b-red.txt:121 "The failures are assertions on the HEAD code: no label is sent, no label part is built" — one listed red, "× task-525 C7 the From the side labels > the label file holds 60 rows (57 placed, 1 start, 2 estimated: r3 and r4 at 2 storeys) from the two saved files", reads the file the attempt deleted at line 6, so it fails by a resolve/read error, not an assertion; the two statements cannot both hold — record that one case's real failure (module-not-found or ENOENT) next to the removal, or keep the file in place for the attempt.
+
+DEFER severity=MED — docs/reports/red-evidence/MF-135/c7b-red.txt:126 "× D15 the two descriptor entries are corrected > semi is a request parameter (the query schema), not a response field" — no staged path in this attempt carries a D15 change (c7a staged `src/tests/parcels-lookup-page.logic.test.ts | 22 +-` for it, c7b stages no such file) and this attempt holds both `contract_parcels_lookup.descriptor.json` and `census/contracts.json` at HEAD 87ba5056, so the case should be green at HEAD; the listed red is unexplained — name the staged file or edit that makes D15 red here, or drop the case from the list.
+
+DEFER severity=LOW — docs/reports/red-evidence/MF-135/c7a-red.txt:134 "      Tests  13 passed (13)" — this line sits under the addendum heading with no "Test Files" line and is followed by a different run's "Test Files  2 failed | 71 passed | 5 skipped (78)", so two runs are pasted as one and neither can be read as evidence (c7b-red.txt repeats the form at its addendum) — label each run with its command, scope and exit code.
+
+DEFER severity=NIT — docs/reports/red-evidence/MF-135/c5c-red.txt:28 "+   \"C-12 src/components/report/ReportPage.tsx: C-8 structural findings 281, pinned 282 (fewer: lower the pin)\"," — the quoted assertion carries a pasted diff's leading "+" and trailing ",", unlike the other five lines in the block — paste the message text only.
+
+VERDICT: PASS on code correctness
+
+The only code touched in this chunk is the spec table row; the rest is evidence prose, so no type, error-handling or dead-code defect lands here. The defers are accuracy faults inside the red-evidence documents, all bounded to those files, none of which changes a code path.
+
+---
+⏱  66170ms (66.2s)
+📊 Tokens — total: 52757, input: 34962, output: 17795, reasoning: 16795

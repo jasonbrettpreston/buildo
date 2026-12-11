@@ -1,0 +1,564 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:7b785313e09928bdc64c7dfbd00bcf9f61ec71b3a7e83ac786224d12c074cb3e part 1 of 1 chunk 1 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-v2-schema.md","docs/reports/panels/MF-135.json","docs/reports/red-evidence/MF-135/c1-red.txt","docs/reports/red-evidence/MF-135/c3-phone-red.txt","docs/reports/red-evidence/MF-135/c3-red.txt","docs/reports/red-evidence/MF-135/c4r-red.txt","docs/reports/red-evidence/MF-135/c5-red.txt","docs/reports/red-evidence/MF-135/c5b-red.txt"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index 7303426a7064b1487d7b5fce834e3226114f05e8..62c5e3a15c9c2ebfaa298f5e65c9caef56708ed3 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -42,7 +42,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ 
+ > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
+ 
+-112 gaps, 88 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 140 rows.
++96 gaps, 77 with a task, 19 NO TASK, 12 task-132 retirements and 16 not a gap, over 124 rows.
+ 
+ | Section | Element | Waiting on | Task |
+ |---|---|---|---|
+@@ -63,9 +63,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o1 | Can you build bigger? | coa_status / coa_gfa_sqm: no report field declared (brief: undeclared) | task-262, task-276 (RR-1007 item 3) |
+ | o1 | How? | open item 19 (How? steps; lawyer check owed) | task-132 |
+ | o1 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+-| o1 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-525 |
+-| o1 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-525 |
+-| o1 | Side picture | Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet | NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet) |
+ | o1 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound | task-132 |
+ | o1 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
+ | o1 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
+@@ -86,9 +83,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o2 | Can you build bigger? | coa_status / coa_gfa_sqm: no report field declared (brief: undeclared) | task-262, task-276 (RR-1007 item 3) |
+ | o2 | How? | open item 19 (How? steps; lawyer check owed) | task-132 |
+ | o2 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+-| o2 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-525 |
+-| o2 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-525 |
+-| o2 | Side picture | Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet | NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet) |
+ | o2 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound | task-132 |
+ | o2 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
+ | o2 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
+@@ -115,9 +109,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o3 | Can you build bigger? | CoA fields: no report field declared (brief: undeclared); open item 15 | task-262, task-276 (RR-1007 item 3) |
+ | o3 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+ | o3 | ad after Option 3 | ad after Option 3: slot key ad_scenario_detached_houseplex is not declared (open item 17; MF-61); no empty box (MF-20) | task-132 |
+-| o3 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-525 |
+-| o3 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-525 |
+-| o3 | Side picture | Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet | NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet) |
+ | o3 | Lot view values | Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the houseplex fitted rows are not placed | task-132 |
+ | o3 | Storeys reads the by-law limit | Storeys reads the by-law limit: the size-sheet Storeys row binds storeys_max; v3 shows the fitted storeys (a fix owed on a bound part) | task-132 |
+ | o3 | Size sheet fitted rows | Size sheet fitted rows: Storeys below the main walls, Footprint and Building depth; not placed for the houseplex | task-132 |
+@@ -131,9 +122,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o4 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+ | o4 | Can you build bigger? | Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3) | task-262, task-276 (RR-1007 item 3) |
+ | o4 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+-| o4 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-525 |
+-| o4 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-525 |
+-| o4 | Side picture | Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet | NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet) |
+ | o4 | Lot view values | Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the fitted rows are not placed for the house with a suite | task-132 |
+ | o4 | By-law specifications | By-law specifications: the heading over the tiles; not in the Option 4 section | task-132 |
+ | o4 | See details and its count | See details and its count: the size tile button and the detail count; not in the Option 4 section | task-132 |
+@@ -150,8 +138,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o5 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+ | o5 | Can you build bigger? | Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3) | task-262, task-276 (RR-1007 item 3) |
+ | o5 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+-| o5 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-525 |
+-| o5 | Side picture | Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet | NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet) |
+ | o5 | House Max Build Size | House Max Build Size: one of the four ruled tiles of the garden-suite face; the single size tile waits for a total the face does not show (RR-0655 item 4) | task-135 (data: task-134, RR-1000 item 4) |
+ | o5 | Garden suite Max Build Size | Garden suite Max Build Size: one of the four ruled tiles, with the house and garden-suite views; task-135 places it from the task-134 split outputs (RR-1000 item 4) | task-135 (data: task-134, RR-1000 item 4) |
+ | o5 | Garden suite Cost to Build | Garden suite Cost to Build: one of the four ruled tiles; no suite cost line is stored | task-135, task-277 |
+@@ -176,8 +162,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o8 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (held: RR-0940, Option 8 cost waits) |
+ | o8 | Can you build bigger? | Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3) | task-262, task-276 (RR-1007 item 3) |
+ | o8 | Did the neighbours build bigger? | task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2) | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
+-| o8 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-525 |
+-| o8 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-525 |
+ | o8 | CoA approval only badge | CoA approval only badge: the route badge in the card header; the route field is not stored (Increment 8) | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
+ | o8 | Size per unit (6 units) | Size per unit (6 units): the unit tile of the sixplex; not placed | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
+ | o8 | Lot view values | Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the sixplex engine is not built | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
+diff --git a/docs/reports/panels/MF-135.json b/docs/reports/panels/MF-135.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..92866a78136356529789c36039943606dd71d7f7
+--- /dev/null
++++ b/docs/reports/panels/MF-135.json
+@@ -0,0 +1,29 @@
++{
++  "task": "MF-135",
++  "item": "task-525, the report gallery card: the concept gallery behind each option main picture (1 / N counter, Previous and Next, See concepts, the 68 px inset), See blueprint opening the See details panel at its own address, the phone copy of every report picture by its asset id, the From the side pictures with their labels, and candidate 5 frames, wide-screen rules and shadows.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-11",
++  "head": "prereg 1 (round 274) and this record in the records commit; the tests and code land in C1 to C7",
++  "cards": [
++    "Operator, verbatim (RR-0920 part (d)): \"yes picture card concept carousel and see blueprint can move to a new card - ensure it runs right after and is labeled with the right lane and priority\"",
++    "Operator, verbatim (RR-1079 item 2): \"2, yees\"",
++    "Operator, verbatim (RR-1080 item 1): \"1. yes - you will have to tranform teh existing pictures is tha tokey\"",
++    "Operator, verbatim (RR-1081 item 3): \"3. No TASK 525 - yes\""
++  ],
++  "plan": "The task-525 Implementation Plan (PLAN-525-v2), reviewed by the repo review tool on the task-525 context files (the plan lens set over the rule lists and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-525/GROUNDER-PLAN-4.md and TRIAGE-PLAN.md. Tests first: plan section 7.",
++  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-11/mcreport525/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN-4.md, TRIAGE-PLAN.md)",
++    "DeepSeek output lens (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "task-132 builds the inner Other roof form galleries; the conversion of the existing concept and blueprint photos to WebP is owed by the orchestrator (plan section 13); the real side picture files arrive when the operator exports and loads them"
++  ],
++  "evidence": "docs/reports/lanes/2026-12-11/mcreport525/",
++  "notes": []
++}
+diff --git a/docs/reports/red-evidence/MF-135/c1-red.txt b/docs/reports/red-evidence/MF-135/c1-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..f7cfd7d145eba5b7eba447e61fe77a8ffd6d86a7
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-135/c1-red.txt
+@@ -0,0 +1,90 @@
++task-525 (MF-135) C1 red proof for C2. Lane mcreport525, session 5.
++Method (plan section 8, the six conditions; the task-485 stub form, as task-520 C2 used it): only the C1 test files and the card staged (git diff --cached --stat below, checked before the attempt; no git add -A); every other changed file of the C2 work held at its HEAD text (git show HEAD:<path>) during the attempt, and the new exports the tests import appended to the HEAD text of core.ts and pictures.ts as signature-only stubs (bodies return an empty value or throw 'not built'; shown below), never staged. The hand-authored gallery response fixtures (src/tests/fixtures/report-page/gallery.*.json, test input) stayed in the tree unstaged. npm run typecheck passed on the stubbed tree, so the refusal is the related run's assertion failures, not a type or import error. The real files were copied first to the lane folder (tar) and restored after with tar -xf; a second tar of the same file list is byte-identical (cmp).
++
++HEAD: 236a8d66b626d57d6f3fd0723fbee265cd4d6094
++The real C2 work is in the working tree (uncommitted); 138 files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c1-real.tar (sha256 e93d5d1e39834d2f0f8cf6240c1060b9d5be6617e2c2c8ee5b19002ce865403c).
++Held at their HEAD text during the attempt (124 files): docs/reference/maxbld-report-v2-schema.md, docs/reports/generated/127-surface-registry.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/steps/_schema/src-sql-ledger.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/surfaces/report-page-capture.ts, src/app/api/parcels/lookup/types.ts, src/lib/parcels/lookup-flow.ts, src/lib/report-projection/pictures.ts, src/lib/supabase/report-media-signer.ts, src/lib/surfaces/report/core.ts, src/tests/fixtures/report-page/entered.admin.json, src/tests/fixtures/report-page/entered.mobile.json, src/tests/fixtures/report-page/entered.pdf.json, src/tests/fixtures/report-page/entered.web.json, src/tests/fixtures/report-page/entered_used.admin.json, src/tests/fixtures/report-page/entered_used.mobile.json, src/tests/fixtures/report-page/entered_used.pdf.json, src/tests/fixtures/report-page/entered_used.web.json, src/tests/fixtures/report-page/entry_off.admin.json, src/tests/fixtures/report-page/entry_off.mobile.json, src/tests/fixtures/report-page/entry_off.pdf.json, src/tests/fixtures/report-page/entry_off.web.json, src/tests/fixtures/report-page/lot_view_drawn.admin.json, src/tests/fixtures/report-page/lot_view_drawn.mobile.json, src/tests/fixtures/report-page/lot_view_drawn.pdf.json, src/tests/fixtures/report-page/lot_view_drawn.web.json, src/tests/fixtures/report-page/lot_view_edges.admin.json, src/tests/fixtures/report-page/lot_view_edges.mobile.json, src/tests/fixtures/report-page/lot_view_edges.pdf.json, src/tests/fixtures/report-page/lot_view_edges.web.json, src/tests/fixtures/report-page/lot_view_shape.admin.json, src/tests/fixtures/report-page/lot_view_shape.mobile.json, src/tests/fixtures/report-page/lot_view_shape.pdf.json, src/tests/fixtures/report-page/lot_view_shape.web.json, src/tests/fixtures/report-page/lot_view_unevaluated.admin.json, src/tests/fixtures/report-page/lot_view_unevaluated.mobile.json, src/tests/fixtures/report-page/lot_view_unevaluated.pdf.json, src/tests/fixtures/report-page/lot_view_unevaluated.web.json, src/tests/fixtures/report-page/v21.admin.json, src/tests/fixtures/report-page/v21.mobile.json, src/tests/fixtures/report-page/v21.pdf.json, src/tests/fixtures/report-page/v21.web.json, src/tests/fixtures/surfaces/report/ad_slot_absent.admin.json, src/tests/fixtures/surfaces/report/ad_slot_absent.mobile.json, src/tests/fixtures/surfaces/report/ad_slot_absent.pdf.json, src/tests/fixtures/surfaces/report/ad_slot_absent.web.json, src/tests/fixtures/surfaces/report/ad_slot_present.admin.json, src/tests/fixtures/surfaces/report/ad_slot_present.mobile.json, src/tests/fixtures/surfaces/report/ad_slot_present.pdf.json, src/tests/fixtures/surfaces/report/ad_slot_present.web.json, src/tests/fixtures/surfaces/report/at_least.admin.json, src/tests/fixtures/surfaces/report/at_least.mobile.json, src/tests/fixtures/surfaces/report/at_least.pdf.json, src/tests/fixtures/surfaces/report/at_least.web.json, src/tests/fixtures/surfaces/report/error.admin.json, src/tests/fixtures/surfaces/report/error.mobile.json, src/tests/fixtures/surfaces/report/error.pdf.json, src/tests/fixtures/surfaces/report/error.web.json, src/tests/fixtures/surfaces/report/images_empty.admin.json, src/tests/fixtures/surfaces/report/images_empty.mobile.json, src/tests/fixtures/surfaces/report/images_empty.pdf.json, src/tests/fixtures/surfaces/report/images_empty.web.json, src/tests/fixtures/surfaces/report/images_present.admin.json, src/tests/fixtures/surfaces/report/images_present.mobile.json, src/tests/fixtures/surfaces/report/images_present.pdf.json, src/tests/fixtures/surfaces/report/images_present.web.json, src/tests/fixtures/surfaces/report/loading.admin.json, src/tests/fixtures/surfaces/report/loading.mobile.json, src/tests/fixtures/surfaces/report/loading.pdf.json, src/tests/fixtures/surfaces/report/loading.web.json, src/tests/fixtures/surfaces/report/loading_checked.admin.json, src/tests/fixtures/surfaces/report/loading_checked.mobile.json, src/tests/fixtures/surfaces/report/loading_checked.pdf.json, src/tests/fixtures/surfaces/report/loading_checked.web.json, src/tests/fixtures/surfaces/report/loading_checked_gated.admin.json, src/tests/fixtures/surfaces/report/loading_checked_gated.mobile.json, src/tests/fixtures/surfaces/report/loading_checked_gated.pdf.json, src/tests/fixtures/surfaces/report/loading_checked_gated.web.json, src/tests/fixtures/surfaces/report/miss.admin.json, src/tests/fixtures/surfaces/report/miss.mobile.json, src/tests/fixtures/surfaces/report/miss.pdf.json, src/tests/fixtures/surfaces/report/miss.web.json, src/tests/fixtures/surfaces/report/not_buildable.admin.json, src/tests/fixtures/surfaces/report/not_buildable.mobile.json, src/tests/fixtures/surfaces/report/not_buildable.pdf.json, src/tests/fixtures/surfaces/report/not_buildable.web.json, src/tests/fixtures/surfaces/report/not_evaluated.admin.json, src/tests/fixtures/surfaces/report/not_evaluated.mobile.json, src/tests/fixtures/surfaces/report/not_evaluated.pdf.json, src/tests/fixtures/surfaces/report/not_evaluated.web.json, src/tests/fixtures/surfaces/report/not_modelled.admin.json, src/tests/fixtures/surfaces/report/not_modelled.mobile.json, src/tests/fixtures/surfaces/report/not_modelled.pdf.json, src/tests/fixtures/surfaces/report/not_modelled.web.json, src/tests/fixtures/surfaces/report/not_permitted.admin.json, src/tests/fixtures/surfaces/report/not_permitted.mobile.json, src/tests/fixtures/surfaces/report/not_permitted.pdf.json, src/tests/fixtures/surfaces/report/not_permitted.web.json, src/tests/fixtures/surfaces/report/permitted.admin.json, src/tests/fixtures/surfaces/report/permitted.mobile.json, src/tests/fixtures/surfaces/report/permitted.pdf.json, src/tests/fixtures/surfaces/report/permitted.web.json, src/tests/fixtures/surfaces/report/variant_flat.admin.json, src/tests/fixtures/surfaces/report/variant_flat.mobile.json, src/tests/fixtures/surfaces/report/variant_flat.pdf.json, src/tests/fixtures/surfaces/report/variant_flat.web.json, src/tests/fixtures/surfaces/report/variant_pitched_a.admin.json, src/tests/fixtures/surfaces/report/variant_pitched_a.mobile.json, src/tests/fixtures/surfaces/report/variant_pitched_a.pdf.json, src/tests/fixtures/surfaces/report/variant_pitched_a.web.json, src/tests/fixtures/surfaces/report/variant_pitched_b.admin.json, src/tests/fixtures/surfaces/report/variant_pitched_b.mobile.json, src/tests/fixtures/surfaces/report/variant_pitched_b.pdf.json, src/tests/fixtures/surfaces/report/variant_pitched_b.web.json
++Stubs appended to the HEAD text of src/lib/surfaces/report/core.ts and src/lib/report-projection/pictures.ts:
++// C1 RED STUB (task-525): signature-only exports of the C2 core; never committed (docs/reports/red-evidence/MF-135/c1-red.txt).
++export interface BlueprintView { asset_id: string; alt: string; src: string; expires_at: string }
++export interface ConceptView { asset_id: string; alt: string; src: string; expires_at: string; blueprints: BlueprintView[] }
++export const MAX_BLUEPRINTS = 0;
++export const validConcepts = (o: unknown): ConceptView[] | null => { void o; throw new Error('not built'); };
++
++// C1 RED STUB (task-525): signature-only exports of the C2 picture read; never committed (docs/reports/red-evidence/MF-135/c1-red.txt).
++export const PICTURE_ROLES: readonly string[] = Object.freeze([]);
++export const CONCEPT_EDGES_SQL = '';
++export const BLUEPRINTS_SQL = '';
++export interface PictureSet { images: Record<string, ViewImage>; concepts: Record<string, Array<{ asset_id: string; alt: string; src: string; expires_at: string; blueprints: Array<{ asset_id: string; alt: string; src: string; expires_at: string }> }>> }
++export async function readOptionPictureSet(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts): Promise<PictureSet> { void db; void facts; void signer; void opts; return { images: {}, concepts: {} }; }
++
++npm run typecheck on the stubbed tree: exit 0
++Staged (git diff --cached --stat):
++ ...print-on-the-report-page-split-from-task-485.md |  10 +-
++ src/tests/fix-tune.logic.test.ts                   |   5 +-
++ src/tests/parcels-lookup-page.logic.test.ts        |  60 ++++++-
++ src/tests/report-pictures.logic.test.ts            | 199 ++++++++++++++++++++-
++ src/tests/report-schema.logic.test.ts              |   9 +-
++ .../supabase-report-media-signer.security.test.ts  |  16 +-
++ src/tests/surfaces/report-gallery.logic.test.ts    | 122 +++++++++++++
++ src/tests/surfaces/report-page.logic.test.ts       |  30 ++--
++ src/tests/surfaces/web-landing.logic.test.ts       |  16 ++
++ 9 files changed, 437 insertions(+), 30 deletions(-)
++
++Attempt started: 2026-12-11T05:48:45.128Z; refused, hook exit 1. Full output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c1-red.out
++Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
++
++The related run (from /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c1-red.out):
++ Test Files  1 passed (1)
++      Tests  13 passed (13)
++ Test Files  8 failed (8)
++      Tests  37 failed | 297 passed (334)
++Failed tests (each an assertion failure or the stub's 'not built'):
++ FAIL  src/tests/fix-tune.logic.test.ts > D15 the two descriptor entries are corrected > semi is a request parameter (the query schema), not a response field: it is out of the lookup contract field_whitelist and the rest of the list is unchanged (count and both ends)
++ FAIL  src/tests/parcels-lookup-page.logic.test.ts > task-485 the main pictures ride the page > with picture facts: one read with those facts, and page.images carries the phone and desktop pictures
++ FAIL  src/tests/parcels-lookup-page.logic.test.ts > task-525 the concepts ride the page > with concepts: page.concepts is the signed list, the page is built with them (gallery parts), and the lot response is not mutated
++ FAIL  src/tests/parcels-lookup-page.logic.test.ts > task-525 the concepts ride the page > the strict server schema: concepts as built passes; a stray concept or blueprint key, or a sixth blueprint, is refused
++ FAIL  src/tests/report-pictures.logic.test.ts > readOptionPictures: the read, the links and the failures > one SQL over kind report_image and the roles main and concept, the keys the options name, ordered by key, role and position
++ FAIL  src/tests/report-pictures.logic.test.ts > task-525 readOptionPictureSet: the concept gallery > the concepts of the chosen set, in position order, each signed with its expiry; the main picture is unchanged
++ FAIL  src/tests/report-pictures.logic.test.ts > task-525 readOptionPictureSet: the concept gallery > the concept read uses the option own key only: o3 never receives o8 concept rows
++ FAIL  src/tests/report-pictures.logic.test.ts > task-525 readOptionPictureSet: the concept gallery > nearest set: a best fit of 1 takes the 2-storey concept set, 5 or more the 4-storey set
++ FAIL  src/tests/report-pictures.logic.test.ts > task-525 readOptionPictureSet: the concept gallery > an unknown corner matches no corner concept set
++ FAIL  src/tests/report-pictures.logic.test.ts > task-525 readOptionPictureSet: the concept gallery > the lot-size band is read from the five edges by key name: a 300 m2 lot is in 3000_4000 sq ft
++ FAIL  src/tests/report-pictures.logic.test.ts > task-525 readOptionPictureSet: the concept gallery > edges missing give no concepts and a log line; the main picture stays
++ FAIL  src/tests/report-pictures.logic.test.ts > task-525 readOptionPictureSet: the concept gallery > a throwing edges statement gives no concepts and keeps the main pictures
++ FAIL  src/tests/report-pictures.logic.test.ts > task-525 readOptionPictureSet: the concept gallery > a throwing blueprint read gives no concepts and keeps the main pictures
++ FAIL  src/tests/report-pictures.logic.test.ts > task-525 readOptionPictureSet: the concept gallery > an option with no main row still gets its concepts
++ FAIL  src/tests/report-pictures.logic.test.ts > task-525 readOptionPictureSet: the concept gallery > a planted concept row never becomes the main picture and never throws a duplicate; a concept row reaches the concept choice
++ FAIL  src/tests/report-pictures.logic.test.ts > task-525 readOptionPictureSet: the concept gallery > blueprints in position order, at most five; an unsigned concept or blueprint is left out and counted in the log line
++ FAIL  src/tests/report-pictures.logic.test.ts > task-525 readOptionPictureSet: the concept gallery > main, concept and blueprint paths are signed in one batch with the media limits
++ FAIL  src/tests/report-pictures.logic.test.ts > task-525 readOptionPictureSet: the concept gallery > the blueprint read names only the chosen concept ids
++ FAIL  src/tests/report-pictures.logic.test.ts > task-525 readOptionPictureSet: the concept gallery > an expired deadline gives no pictures and no concepts, one log line, and does not throw
++ FAIL  src/tests/report-schema.logic.test.ts > E-GAP the Report gaps by section table > the schema page holds the section, its count line and 140 rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card
++ FAIL  src/tests/supabase-report-media-signer.security.test.ts > signReportPaths > task-525: signs blueprint/<uuid>.png|.jpg|.webp in the same one call; other blueprint shapes, svg and html names stay refused
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the concepts response key > concepts is a page response key: the gallery response builds with no defect; an unknown key is still refused
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the concepts response key > a concepts key that is not an option section id, or concepts that is not an object, is a defect
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the concepts response key > validConcepts drops a concept with no src or with a sixth blueprint and keeps the rest; a fourth concept is kept; none left is null
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the gal_<o> flag is buildPage's own > the table declares gal_o1 to gal_o5 and gal_o8, and no gal flag for o6 or o7
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the gal_<o> flag is buildPage's own > with no concepts key, a sent gal flag true reads false and no gallery part is built
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the gal_<o> flag is buildPage's own > an entry whose every concept is invalid gives no gallery on that option, and the other option keeps its own
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the gallery and See blueprint parts > o1 (three concepts, blueprints on the first and third) builds the fixed parts, four slides and BP.2 and BP.4, in order
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the gallery and See blueprint parts > o2 (one concept) counts 2; o3 (no entry) builds none; without the concepts key no option builds a gallery part
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the gallery and See blueprint parts > See blueprint is built only where the table holds the blueprints part: o5 never, o1 to o4 and o8 do
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the gallery and See blueprint parts > the committed gallery page goldens are buildPage(response_fixture) and pass assertPage; the page family holds 9 states
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 a gallery or See blueprint part only in an option picture box > a table gallery part outside an option section is refused
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 a gallery or See blueprint part only in an option picture box > a See blueprint part under a nearby-project card brief, or a gallery part in a non-option section, is refused
++ FAIL  src/tests/surfaces/report-page.logic.test.ts > TG3b task-535: the 19 NO TASK gap rows and the 12 retire rows > the NO TASK gaps are exactly the pinned 19 and the retire rows exactly the pinned 12
++ FAIL  src/tests/surfaces/report-page.logic.test.ts > TG4 task-345: the owed entries by section (48 after task-525 C2) > the owed list holds 48 entries, pinned by section
++ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-521 the This lot box and the phone options sheet parts > the widened brief pattern: GAL, GAL.n, BP and BP.n pass; GA, GALL, GAL.1.2, BP.1.3 and VIEW-S fail
++ FAIL  src/tests/surfaces/web-landing.logic.test.ts > task-474 RR-0602 the sample reads as the artifact > no gallery or See blueprint part on the landing; a sent gal flag or a concepts key cannot put one on a clone
++
++Cases among the staged tests that stayed green on the stubbed tree are survive-the-fix locks, not red (plan section 8 condition 6): among them the lookup cases 'with no concepts the page is the golden view' and 'the fast read, a lookup with no page and the web live switch off read none', which hold on the old code by design.
++
++Addendum (same session, before the C2 green commit): the first green attempt was refused by the related run on four causes, each fixed before the commit:
++(1) report-pictures.logic.test.ts: the test fake answered the media limits read (the same logic_variables text as the edges statement) with the edges,
++    so every concept case lost its limits; the fake now tells the edges statement apart by the keys it names, and the edge-keys case looks for the statement that names them (a test-only fix; the 15 cases were red on
++    the stubs above for the stub reason and are green on the real code).
++(2) report-page.logic.test.ts: the capture count pin 32 -> 36 (the four gallery goldens).
++(3) the TG3b plant finds the owed row whose task is exactly task-525, so the five VIEW-S tags read task-525 with no bracket.
++(4) admin-report-preview-live.logic.test.ts (fe.05 digit audit, off the Files line, not touched): the page text gal.slide.first held the digit 1; it is
++    now "{i} of {n}: massing model", filled with the slide's push length, so the shown words are unchanged ("1 of 4: massing model").
+diff --git a/docs/reports/red-evidence/MF-135/c3-phone-red.txt b/docs/reports/red-evidence/MF-135/c3-phone-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..56334315629bf95cd63ce64c4e9fc50b207d355a
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-135/c3-phone-red.txt
+@@ -0,0 +1,56 @@
++task-525 (MF-135) C3 phone red for the C4 phone part. Lane mcreport525, session 6. In the form of task-485's MF-130 c3-phone-red.txt (departure ruling 6).
++
++A. Phone red, by the phone runner from mobile/ (the task-532 and task-485 precedent):
++HEAD 7982d686954516ad5753908e77f68db0d70e3ee1; the new phone code copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c3-phone-real.tar and the HEAD text put back with git show HEAD:<path>.
++useParcelLookup.ts at HEAD plus one uncommitted stub:
++// C3 RED STUB (task-525): never committed. The expiry drop returns the page unchanged, so its tests fail at their assertions, not at an import.
++export function dropExpiredConcepts<P>(page: P, nowMs: number): P { void nowMs; return page; }
++
++npx jest __tests__/reportPage.behaviour.test.tsx __tests__/useParcelLookup.test.ts __tests__/surfaceRenderer.smoke.test.tsx __tests__/reportScreens.golden.test.ts --ci from mobile/, started 2026-12-11T06:37:32.020Z: exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c3-phone-red.out
++The new code copied back with tar -xf (the stub went with the HEAD copy); a second tar is byte-identical (cmp).
++The failing tests (each an assertion failure or the HEAD binding's own refusal of an unplaced gallery part):
++  ● task-525 dropExpiredConcepts (the route hook drops an expired concept) › an expired concept removes the option entry and the page still serves; the other option keeps its gallery
++  ● task-525 dropExpiredConcepts (the route hook drops an expired concept) › an expired blueprint link drops only that concept blueprints; nothing expired returns the same object
++  ● MF-48 mobile REPORT props goldens › T1: reportProps(view) and lifecycleProps(state) equal the committed props exactly
++  ● MF-48 mobile REPORT props goldens › T1 totality: every part of every view is shown in some UI state (closed, a panel open, How? open) or is a declared unshown role
++  ● MF-48 mobile REPORT props goldens › T2: every pending part carries the pending style last, and no other part does (all goldens, every UI state)
++  ● MF-48 mobile REPORT props goldens › T4: the REPORT layout rules hold on every golden tree and every UI state
++  ● task-521 the summary box parts on the phone › every page state builds an options tree whose refs resolve, and the page tree places no box part
++  ● task-525 the concept gallery on the phone (MF-135) › slide 1: the main box, See concepts, Previous disabled, Next on, no inset; the counter 1 / 4 with its live region and spoken name
++  ● task-525 the concept gallery on the phone (MF-135) › select_slide moves the slide: Next, Previous, See concepts and the inset each go to their slide; the inset shows off slide 1
++  ● task-525 the concept gallery on the phone (MF-135) › each control carries select_slide with its target slide id; Next is disabled on the last slide; an unknown slide id draws slide 1
++  ● task-525 the concept gallery on the phone (MF-135) › See blueprint opens the blueprint sheet with the concept blueprints in order; closeDetail and hardware back clear it and keep the slide
++  ● task-525 the concept gallery on the phone (MF-135) › slide 3 has no blueprints: no See blueprint there
++  ● task-525 the concept gallery on the phone (MF-135) › every Image carries its asset id as the cache key inside its source, with the memory-disk policy
++  ● task-525 the concept gallery on the phone (MF-135) › each chip and arrow is a Button of at least 44 by 44
++  ● task-525 the concept gallery on the phone (MF-135) › a failed concept picture removes its slide and never the main picture; a failed last blueprint closes the sheet and takes See blueprint off
++  ● task-525 the concept gallery on the phone (MF-135) › the gallery parts with no concepts entry draw no gallery and are left out (fe.41)
++  ● task-525 the concept gallery on the phone (MF-135) › the phone schema keeps concepts leniently: a bad concept or blueprint is dropped, an option left with none is dropped, the page is kept
++  ● task-525 the concept gallery on the phone (MF-135) › select_slide calls its callback with the option, the slide and the blueprint flag
++Test Suites: 3 failed, 1 passed, 4 total
++Tests:       18 failed, 173 passed, 191 total
++surfaceRenderer.smoke.test.tsx is unchanged (its suite passed): the select_slide action case is in reportPage.behaviour.test.tsx.
++Green: the same four files from mobile/ after the props write mode (REPORT_PROPS_WRITE=1, page_gallery only gained props): 4 suites, 191 passed; the whole phone suite: 85 suites, 1518 passed.
++
++B. Web red, the text-reading pins of the phone part (the C1 method; no stub; the phone files, the capture and its new props golden held at HEAD or removed):
++HEAD: 7982d686954516ad5753908e77f68db0d70e3ee1 (the C2 work is committed; the C4 web work is in the working tree, uncommitted)
++14 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c3b-real.tar (sha256 e08eb01601bec659edf1b78ace00d090b687549917c2ede9610441a4b99d3757)
++The new props golden src/tests/fixtures/report-page/props/page_gallery.mobile.json and the untracked docs/reports/red-evidence/MF-135/c3-red.txt were added to the tar and removed for the attempt.
++Held at their HEAD text during the attempt (10): mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/useParcelLookup.test.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/constants/reportPage.ts, mobile/src/hooks/useParcelLookup.ts, mobile/src/lib/schemas.ts, scripts/surfaces/report-page-capture.ts; no stub was used (the tests import no new export).
++npm run typecheck on the held tree: exit 0
++Staged (git diff --cached --stat):
++ ...blueprint-on-the-report-page-split-from-task-485.md |  4 +++-
++ src/tests/surfaces/nav-by-route.logic.test.ts          | 12 ++++++++++++
++ src/tests/surfaces/report-gallery.logic.test.ts        | 18 ++++++++++++++++++
++ src/tests/surfaces/report-page.logic.test.ts           |  3 ++-
++ 4 files changed, 35 insertions(+), 2 deletions(-)
++
++Attempt started 2026-12-11T06:39:39.929Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c3b-red.out
++Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
++Failed tests (assertion failures):
++ FAIL  src/tests/surfaces/nav-by-route.logic.test.ts > task-525 the gallery controls are not navigation > select_slide is not a NAV action, the binding carries it, and the ReportPageToggles row is one wrapper
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the phone binding and host keep the slide id and the cache key > ReportUi holds the slide id (and the blueprint sheet flag), never a brief text; REPORT_UI_CLOSED starts with no slide
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the phone binding and host keep the slide id and the cache key > a failed gallery picture is kept apart from the main pictures (its own set by option and slide id), and the sources carry the asset id as cacheKey
++ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-497 the From above and From the side faces (T6) > (d) every page golden and page props fixture sends the ten face keys, each equal to its size-sheet twin where the form is the same
++ Test Files  3 failed (3)
++      Tests  4 failed | 217 passed (221)
+diff --git a/docs/reports/red-evidence/MF-135/c3-red.txt b/docs/reports/red-evidence/MF-135/c3-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..4141ae95af6f7c34cef0c2eb9871c2c80250bf33
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-135/c3-red.txt
+@@ -0,0 +1,42 @@
++task-525 (MF-135) C3 web red proof for the C4 web part (7982d6869). Lane mcreport525, session 6.
++Method (plan section 8, the C1 method's six conditions): only the test files and the card staged (stat below, checked before the attempt; no git add -A); the renderer files held at their HEAD text (git show HEAD:<path>) during the attempt; NO stub was used: the tests import no new export, so the HEAD renderer is the old shape. npm run typecheck passed on the held tree, so the refusal is the related run's assertion failures. Real files copied first to the lane folder (tar) and restored after with tar -xf; a second tar of the same list is byte-identical (cmp).
++
++HEAD: 8d4752fc99c0a4d46016a5acb7ba9d840659bac6 (the C2 work is committed; the C4 web work is in the working tree, uncommitted)
++6 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c3-real.tar (sha256 62e6c9d086d858e8bee3632cf8a0118d714d5865814eb8b75db7e110c966bdf8)
++Held at their HEAD text during the attempt (3): src/app/globals.css, src/components/report/ReportPage.tsx, src/components/report/ReportPageToggles.tsx; no stub was used (the tests import no new export).
++npm run typecheck on the held tree: exit 0
++Staged (git diff --cached --stat):
++ ...print-on-the-report-page-split-from-task-485.md |   5 +-
++ src/tests/surfaces/report-gallery.logic.test.ts    |  22 +++
++ src/tests/surfaces/report-page.ui.test.tsx         | 148 +++++++++++++++++++++
++ 3 files changed, 174 insertions(+), 1 deletion(-)
++
++Attempt started 2026-12-11T06:29:16.607Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c3-red.out
++Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
++
++The related run (from c3-red.out):
++ Test Files  1 passed (1)
++      Tests  13 passed (13)
++ Test Files  2 failed (2)
++      Tests  15 failed | 109 passed (124)
++Failed tests (each an assertion failure):
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the web renderer draws the gallery from the built parts only > the four gallery controls are delegated data-toggle values of the one island; See blueprint is a route link, never a toggle
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the web renderer draws the gallery from the built parts only > the island moves the track with scrollIntoView behavior auto and reads each slide state from the attributes the server wrote
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > at 375 px: the track reuses the strip snap row with the B5 slide width and peek, the arrows at 62%, the counter 1 / 4, the inset hidden, 44 px chips
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > at 768 px the arrows sit at md:top-1/2; at 1100 px the Rail is unchanged
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > a click on Next scrolls slide 2 into view with behavior auto and applies its state
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > the observer marks slide 2 on: the counter reads 2 / 4, the inset shows and See concepts hides
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > with no IntersectionObserver (375 and 768 px alike: the class set is one), Next shows slide 2 and enables Previous; the inset returns to slide 1; Next is disabled on the last
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > See blueprint is a link to #o1/blueprints-2 that opens that sheet; Back (Escape) returns focus to it
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > no gallery without concepts, and no See blueprint inside any nearby-project card
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > a page with no concepts key draws exactly the task-485 markup: the gallery parts alone draw nothing (survive-the-fix lock)
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > slides from 2 on and the blueprints load lazily and decode async; slide 1 does not
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > arrow keys outside a track are not intercepted; inside the track they move it; Escape still closes the dialog path
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > the stacked animation and the inset fade end inside the existing reduced-motion block
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > the counter and caption chip text on the white chip meet 4.5:1, and a low-contrast plant fails
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > a failed concept picture removes its slide; a failed last blueprint closes its sheet and takes its See blueprint off
++
++Notes:
++- 'a page with no concepts key draws exactly the task-485 markup' failed in this attempt on a test-helper fault (a default parameter turned undefined into the fixture concepts); the corrected case (null for no concepts) is green on the old shape too, so it is recorded as a survive-the-fix lock, not as red. The same helper fault made the first line of 'no gallery without concepts' pass vacuously; the case was red on its second line (no gallery drawn on the old shape) and is corrected the same way.
++- First green attempt refused on one test fault (the observer stub kept the last of two observers, o2's); fixed to fire o1's observer; the second attempt landed 7982d6869 (20 files, 490 passed).
++- surface-conformance REPORT_RENDERER_PIN is a text-reading pin outside the related run; it is re-measured from the station run (the task-520 form).
+diff --git a/docs/reports/red-evidence/MF-135/c4r-red.txt b/docs/reports/red-evidence/MF-135/c4r-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e2a74e4b15c7cf60f385eabc76866984770c1b30
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-135/c4r-red.txt
+@@ -0,0 +1,145 @@
++task-525 C4 ruling fix red evidence (MF-135; grounder Sonnet-C4-G525 rulings 1, 2, 5), written 2026-12-11 by lane mcreport525. Method: the C1 method of plan section 8; no stub was used (the tests import no new export).
++
++== web attempt 1 (every non-test file held at HEAD, the table included) ==
++HEAD: 05c9ddf1438af546dcedaa0bf87f379d14f89d0f (C5 part 1 is committed; the C4 ruling work is in the working tree, uncommitted)
++49 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c4r-real.tar (sha256 fe88d0f1cb7e3b31c46b00b7f983f5c54fcd285af3a714318662bcd5cff6037e)
++Held at their HEAD text during the attempt (9): mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/constants/reportPage.ts, scripts/surfaces/_schema/report-page.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/components/report/ReportPage.tsx, src/components/report/ReportPageToggles.tsx; no stub was used (the tests import no new export).
++npm run typecheck on the held tree: exit 0
++Staged (git diff --cached --stat):
++ ...print-on-the-report-page-split-from-task-485.md |   4 +-
++ src/tests/fixtures/report-page/entered.admin.json  |   2 +-
++ src/tests/fixtures/report-page/entered.mobile.json |   2 +-
++ src/tests/fixtures/report-page/entered.pdf.json    |   2 +-
++ src/tests/fixtures/report-page/entered.web.json    |   2 +-
++ .../fixtures/report-page/entered_used.admin.json   |   2 +-
++ .../fixtures/report-page/entered_used.mobile.json  |   2 +-
++ .../fixtures/report-page/entered_used.pdf.json     |   2 +-
++ .../fixtures/report-page/entered_used.web.json     |   2 +-
++ .../fixtures/report-page/entry_off.admin.json      |   2 +-
++ .../fixtures/report-page/entry_off.mobile.json     |   2 +-
++ src/tests/fixtures/report-page/entry_off.pdf.json  |   2 +-
++ src/tests/fixtures/report-page/entry_off.web.json  |   2 +-
++ src/tests/fixtures/report-page/gallery.admin.json  |  16 +-
++ src/tests/fixtures/report-page/gallery.mobile.json |  16 +-
++ src/tests/fixtures/report-page/gallery.pdf.json    |  16 +-
++ src/tests/fixtures/report-page/gallery.web.json    |  16 +-
++ .../fixtures/report-page/lot_view_drawn.admin.json |   2 +-
++ .../report-page/lot_view_drawn.mobile.json         |   2 +-
++ .../fixtures/report-page/lot_view_drawn.pdf.json   |   2 +-
++ .../fixtures/report-page/lot_view_drawn.web.json   |   2 +-
++ .../fixtures/report-page/lot_view_edges.admin.json |   2 +-
++ .../report-page/lot_view_edges.mobile.json         |   2 +-
++ .../fixtures/report-page/lot_view_edges.pdf.json   |   2 +-
++ .../fixtures/report-page/lot_view_edges.web.json   |   2 +-
++ .../fixtures/report-page/lot_view_shape.admin.json |   2 +-
++ .../report-page/lot_view_shape.mobile.json         |   2 +-
++ .../fixtures/report-page/lot_view_shape.pdf.json   |   2 +-
++ .../fixtures/report-page/lot_view_shape.web.json   |   2 +-
++ .../report-page/lot_view_unevaluated.admin.json    |   2 +-
++ .../report-page/lot_view_unevaluated.mobile.json   |   2 +-
++ .../report-page/lot_view_unevaluated.pdf.json      |   2 +-
++ .../report-page/lot_view_unevaluated.web.json      |   2 +-
++ .../report-page/props/page_gallery.mobile.json     | 546 +++++++++++----------
++ src/tests/fixtures/report-page/v21.admin.json      |   2 +-
++ src/tests/fixtures/report-page/v21.mobile.json     |   2 +-
++ src/tests/fixtures/report-page/v21.pdf.json        |   2 +-
++ src/tests/fixtures/report-page/v21.web.json        |   2 +-
++ src/tests/surfaces/report-gallery.logic.test.ts    |  13 +
++ src/tests/surfaces/report-page.ui.test.tsx         |  35 ++
++ 40 files changed, 423 insertions(+), 303 deletions(-)
++
++Attempt started 2026-12-11T07:19:59.906Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c4r-red.out
++Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
++      Tests  13 passed (13)
++   × FE-69 the gallery and See blueprint parts > o1 (three concepts, blueprints on the first and third) builds the fixed parts, four slides and BP.2 and BP.4, in order 5ms
++   × FE-69 the gallery and See blueprint parts > the blueprint sheet Back words bp.back (Hide details) are built on o1 to o4 and o8 when the option has concepts, and on no other option 0ms
++   × FE-69 the gallery and See blueprint parts > the committed gallery page goldens are buildPage(response_fixture) and pass assertPage; the page family holds 9 states 31ms
++   × FE-69 a gallery or See blueprint part only in an option picture box > a See blueprint part under a nearby-project card brief, or a gallery part in a non-option section, is refused 6ms
++   × task-525 the concept gallery on the web (MF-135) > at 375 px: the track reuses the strip snap row with the B5 slide width and peek, the arrows at 62%, the counter 1 / 4, the inset hidden, 44 px chips 4ms
++   × task-525 the concept gallery on the web (MF-135) > at 768 px the arrows sit at md:top-1/2; at 1100 px the Rail is unchanged 1ms
++   × task-525 the concept gallery on the web (MF-135) > a click on Next scrolls slide 2 into view with behavior auto and applies its state 1ms
++   × task-525 the concept gallery on the web (MF-135) > the observer marks slide 2 on: the counter reads 2 / 4, the inset shows and See concepts hides 1ms
++   × task-525 the concept gallery on the web (MF-135) > with no IntersectionObserver (375 and 768 px alike: the class set is one), Next shows slide 2 and enables Previous; the inset returns to slide 1; Next is disabled on the last 1ms
++   × task-525 the concept gallery on the web (MF-135) > See blueprint is a link to #o1/blueprints-2 that opens that sheet; Back (Escape) returns focus to it 1ms
++   × task-525 the concept gallery on the web (MF-135) > no gallery without concepts, and no See blueprint inside any nearby-project card 1ms
++   × task-525 the concept gallery on the web (MF-135) > a page with no concepts key draws exactly the task-485 markup: the gallery parts alone draw nothing (survive-the-fix lock) 1ms
++   × task-525 the concept gallery on the web (MF-135) > slides from 2 on and the blueprints load lazily and decode async; slide 1 does not 1ms
++   × task-525 the concept gallery on the web (MF-135) > arrow keys outside a track are not intercepted; inside the track they move it; Escape still closes the dialog path 1ms
++   × task-525 the concept gallery on the web (MF-135) > the counter and caption chip text on the white chip meet 4.5:1, and a low-contrast plant fails 1ms
++   × task-525 the concept gallery on the web (MF-135) > a failed concept picture removes its slide; a failed last blueprint closes its sheet and takes its See blueprint off 1ms
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 1: the blueprint sheet takes its Back words from bp.back, so an option with no See details text still has them 1ms
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 2: a blueprint is named once (its caption is hidden from assistive tech, the image keeps its alt) 1ms
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 2: on a row with details inline (no sheet) no See blueprint link is drawn 1ms
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 5: See concepts and See blueprint end with the amber-ink chevron (B5 :1094-1095, .hint .chev :333) 1ms
++      Tests  20 failed | 113 passed (133)
++Reading: the two table cases (bp.back named on o1-o4, o8; the o1 part list) fail at their assertions. The other ui cases fail because the re-captured goldens carry bp.back, which the HEAD vocabulary refuses (ReportRenderError, a runtime refusal, not a TS or import error); so attempt 2 isolates the renderer cases.
++
++== web attempt 2 (only the renderers and the phone files held at HEAD; the new table, goldens and landing sample on disk) ==
++HEAD: 05c9ddf1438af546dcedaa0bf87f379d14f89d0f (C5 part 1 is committed; the C4 ruling work is in the working tree, uncommitted)
++49 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c4r2-real.tar (sha256 fe88d0f1cb7e3b31c46b00b7f983f5c54fcd285af3a714318662bcd5cff6037e)
++Held at their HEAD text during the attempt (7): mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/constants/reportPage.ts, src/components/report/ReportPage.tsx, src/components/report/ReportPageToggles.tsx; no stub was used (the tests import no new export).
++npm run typecheck on the held tree: exit 0
++Staged (git diff --cached --stat):
++ ...print-on-the-report-page-split-from-task-485.md |   4 +-
++ src/tests/fixtures/report-page/entered.admin.json  |   2 +-
++ src/tests/fixtures/report-page/entered.mobile.json |   2 +-
++ src/tests/fixtures/report-page/entered.pdf.json    |   2 +-
++ src/tests/fixtures/report-page/entered.web.json    |   2 +-
++ .../fixtures/report-page/entered_used.admin.json   |   2 +-
++ .../fixtures/report-page/entered_used.mobile.json  |   2 +-
++ .../fixtures/report-page/entered_used.pdf.json     |   2 +-
++ .../fixtures/report-page/entered_used.web.json     |   2 +-
++ .../fixtures/report-page/entry_off.admin.json      |   2 +-
++ .../fixtures/report-page/entry_off.mobile.json     |   2 +-
++ src/tests/fixtures/report-page/entry_off.pdf.json  |   2 +-
++ src/tests/fixtures/report-page/entry_off.web.json  |   2 +-
++ src/tests/fixtures/report-page/gallery.admin.json  |  16 +-
++ src/tests/fixtures/report-page/gallery.mobile.json |  16 +-
++ src/tests/fixtures/report-page/gallery.pdf.json    |  16 +-
++ src/tests/fixtures/report-page/gallery.web.json    |  16 +-
++ .../fixtures/report-page/lot_view_drawn.admin.json |   2 +-
++ .../report-page/lot_view_drawn.mobile.json         |   2 +-
++ .../fixtures/report-page/lot_view_drawn.pdf.json   |   2 +-
++ .../fixtures/report-page/lot_view_drawn.web.json   |   2 +-
++ .../fixtures/report-page/lot_view_edges.admin.json |   2 +-
++ .../report-page/lot_view_edges.mobile.json         |   2 +-
++ .../fixtures/report-page/lot_view_edges.pdf.json   |   2 +-
++ .../fixtures/report-page/lot_view_edges.web.json   |   2 +-
++ .../fixtures/report-page/lot_view_shape.admin.json |   2 +-
++ .../report-page/lot_view_shape.mobile.json         |   2 +-
++ .../fixtures/report-page/lot_view_shape.pdf.json   |   2 +-
++ .../fixtures/report-page/lot_view_shape.web.json   |   2 +-
++ .../report-page/lot_view_unevaluated.admin.json    |   2 +-
++ .../report-page/lot_view_unevaluated.mobile.json   |   2 +-
++ .../report-page/lot_view_unevaluated.pdf.json      |   2 +-
++ .../report-page/lot_view_unevaluated.web.json      |   2 +-
++ .../report-page/props/page_gallery.mobile.json     | 546 +++++++++++----------
++ src/tests/fixtures/report-page/v21.admin.json      |   2 +-
++ src/tests/fixtures/report-page/v21.mobile.json     |   2 +-
++ src/tests/fixtures/report-page/v21.pdf.json        |   2 +-
++ src/tests/fixtures/report-page/v21.web.json        |   2 +-
++ src/tests/surfaces/report-gallery.logic.test.ts    |  13 +
++ src/tests/surfaces/report-page.ui.test.tsx         |  35 ++
++ 40 files changed, 423 insertions(+), 303 deletions(-)
++
++Attempt started 2026-12-11T07:21:06.392Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c4r2-red.out
++Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
++      Tests  13 passed (13)
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 1: the blueprint sheet takes its Back words from bp.back, so an option with no See details text still has them 25ms
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 2: a blueprint is named once (its caption is hidden from assistive tech, the image keeps its alt) 19ms
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 2: on a row with details inline (no sheet) no See blueprint link is drawn 22ms
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 5: See concepts and See blueprint end with the amber-ink chevron (B5 :1094-1095, .hint .chev :333) 17ms
++      Tests  4 failed | 129 passed (133)
++
++== phone (the phone runner from mobile/; ReportBinding, ReportPageHost and reportPage.ts held at HEAD) ==
++HEAD 05c9ddf1438af546dcedaa0bf87f379d14f89d0f; the new phone code copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c4r-phone-real.tar and the HEAD text put back with git show HEAD:<path>; no stub.
++npx jest __tests__/reportScreens.golden.test.ts __tests__/reportPage.behaviour.test.tsx --ci from mobile/, started 2026-12-11T07:22:11.998Z: exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c4r-phone-red.out
++The new classes copied back with tar -xf; a second tar is byte-identical (cmp).
++  ● MF-48 mobile REPORT props goldens › T1 totality: every part of every view is shown in some UI state (closed, a panel open, How? open) or is a declared unshown role
++  ● T8 task-519 the neighbours project strip › the binding throws nothing on v21 and places every strip part (nbr.scroll marked, nbr.region consumed, every B15.n placed); no strip parts on a view without them
++  ● task-525 the concept gallery on the phone (MF-135) › a failed concept picture removes its slide and never the main picture; a failed last blueprint closes the sheet and takes See blueprint off
++  ● task-525 the concept gallery on the phone (MF-135) › C4 ruling 5: See concepts and See blueprint end with the amber-ink chevron (B5 :1094-1095), hidden from assistive tech
++Tests:       4 failed, 118 passed, 122 total
++All four phone refusals are expect() assertion failures (T1 totality: bp.back not declared unshown; the strip case: the binding throws on the unplaced part; the Back listener not removed; the chips end with Text, not the chevron Svg).
++
++git status before staging this file: the sources modified, the tests, goldens and card staged; no other change.
+diff --git a/docs/reports/red-evidence/MF-135/c5-red.txt b/docs/reports/red-evidence/MF-135/c5-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ba862cd0d6330c99f91af2050e04449a35ad20c
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-135/c5-red.txt
+@@ -0,0 +1,47 @@
++task-525 C5 part 1 red evidence (MF-135), written 2026-12-11 by lane mcreport525. Method: the C1 method of plan section 8 (six conditions), as c3-red.txt; no stub was used (the tests import no new export): the two source files were held at their HEAD text during the attempt.
++
++== web (the pre-commit related run) ==
++HEAD: 2790c176198b311728332e1568e9eb5377765d0a (the C4 work and its station fix are committed; the C5 part 1 work is in the working tree, uncommitted)
++11 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5-real.tar (sha256 c9a22b75a3457cb70971311ce17ba8560d3d5abaeebfb8d0686ad24ef335dff7)
++Held at their HEAD text during the attempt (2): mobile/src/constants/reportPage.ts, src/components/report/ReportPage.tsx; no stub was used (the tests import no new export).
++npm run typecheck on the held tree: exit 0
++Staged (git diff --cached --stat):
++ ...ueprint-on-the-report-page-split-from-task-485.md |  4 +++-
++ .../report-page/props/page_all_null.mobile.json      |  6 +++---
++ .../report-page/props/page_gallery.mobile.json       |  6 +++---
++ .../report-page/props/page_no_ad.mobile.json         |  6 +++---
++ .../report-page/props/page_not_evaluated.mobile.json |  6 +++---
++ .../report-page/props/page_option_hidden.mobile.json |  6 +++---
++ .../fixtures/report-page/props/page_v21.mobile.json  |  6 +++---
++ src/tests/surfaces/report-colours.logic.test.ts      | 17 ++++++++++++++---
++ src/tests/surfaces/report-page.ui.test.tsx           | 20 ++++++++++++++++++++
++ 9 files changed, 55 insertions(+), 22 deletions(-)
++
++Attempt started 2026-12-11T07:13:33.430Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5-red.out
++Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
++
++Refusal lines (assertion failures, from c5-red.out):
++   × MF-83 1b the Daylight B report colours (D-1 a, "the same result") > the card shadow is one named key equal to the mock --sh-2, used where candidate 5 draws --sh-2 (task-525 C5; the option card and the lot-size box first); no shadow literal beside them; mobile carries the nearest single shadow under the same name 2ms
++   × task-525 C5 the 768 px rules on the web (MF-135) > intro title 40/46, address 18/26, key tile value 34/40, project card basis 260, lot-size box padding 32 from 768 px 29ms
++   × task-525 C5 the 768 px rules on the web (MF-135) > a neighbour project card takes a 260 px basis from 768 px 1ms
++footgun[step-shape] (info): 29/37 unconverted manifest step files violate the frozen shape (Spec 122 §5.1). This is the expected pre-conversion state and does NOT gate — see scripts/steps/_schema/converted.json.
++19:30  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
++20:42  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
++40:63  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
++48:149  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
++23:13  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
++54:40  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
++62:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
++
++== phone (the phone runner from mobile/) ==
++HEAD 2790c176198b311728332e1568e9eb5377765d0a; the new phone classes copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5-phone-real.tar and the HEAD text put back with git show HEAD:<path>; no stub.
++npx jest __tests__/reportScreens.golden.test.ts --ci from mobile/, started 2026-12-11T07:14:33.290Z: exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5-phone-red.out
++The new classes copied back with tar -xf; a second tar is byte-identical (cmp).
++
++Tests:       1 failed, 37 passed, 38 total
++    expect(received).toStrictEqual(expected) // deep equality
++    - Expected  - 3
++    + Received  + 3
++    > 130 |       expect(reportProps(viewOf(n))).toStrictEqual(g.props);
++
++git status before staging this file: the C5 sources modified, the tests, goldens and card staged; no other change.
+diff --git a/docs/reports/red-evidence/MF-135/c5b-red.txt b/docs/reports/red-evidence/MF-135/c5b-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..8013585daf76c43eb6a00d075d11e1e31d9d464c
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-135/c5b-red.txt
+@@ -0,0 +1,36 @@
++task-525 C5 part 2 red evidence (MF-135; plan section 8, the C1 method; grounder Sonnet-C5-G525 rulings 1, 2, 4, 5, 6). Written 2026-12-11 by lane mcreport525.
++
++WEB (tools/c5b-red.mjs; the renderer and phone source held at their HEAD text, the tests, props goldens and card staged; a commit attempt):
++HEAD: 26e0d5cad77831b8be2d986c39baca78ab8f8667 (C5 part 1 and the C4 ruling fixes are committed; the C5 part 2 work is in the working tree, uncommitted)
++12 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5b-real.tar (sha256 dafeb5fdab1b5936936907ca9e702f18c485a3f7f3e88241406b22aff9f2c8d6)
++Held at their HEAD text during the attempt (4): mobile/__tests__/reportPage.behaviour.test.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/constants/reportPage.ts, src/components/report/ReportPage.tsx; no stub was used (the tests import no new export).
++npm run typecheck on the held tree: exit 0
++Staged (git diff --cached --stat):
++ ...blueprint-on-the-report-page-split-from-task-485.md |  4 +++-
++ .../report-page/props/page_all_null.mobile.json        |  2 +-
++ .../report-page/props/page_gallery.mobile.json         |  2 +-
++ .../fixtures/report-page/props/page_no_ad.mobile.json  |  2 +-
++ .../report-page/props/page_not_evaluated.mobile.json   |  2 +-
++ .../report-page/props/page_option_hidden.mobile.json   |  2 +-
++ .../fixtures/report-page/props/page_v21.mobile.json    |  2 +-
++ src/tests/surfaces/report-page.ui.test.tsx             | 18 ++++++++++++++++--
++ 8 files changed, 25 insertions(+), 9 deletions(-)
++
++Attempt started 2026-12-11T07:59:12.240Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5b-red.out
++Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
++   × task-521 the This lot box (wide web) > 375 px and 900 px: the root class string, without the min-[68.75rem]: classes, is today's (with the 688 px column from 768 px); the box is hidden there and the column is unchanged 23ms
++   × task-485 the main pictures on the web (MF-130) > 375 px: one column, the 204 px box, the glance in three columns and no box rows (the box is hidden below 1100 px) 18ms
++   × task-525 C5 the 768 px rules on the web (MF-135) > 768 px: key tiles left-aligned with the pill at left 16 and padding 24/16/16; tile grid gap 12/0, unit tile 24 below; title tracking -0.035em 20ms
++AssertionError: expected 'grid min-w-0 gap-6' to be 'grid min-w-0 gap-6 md:gap-12' // Object.is equality
++AssertionError: expected [ 'grid', 'min-w-0', 'gap-6' ] to deeply equal [ 'grid', 'min-w-0', 'gap-6', …(1) ]
++AssertionError: md:justify-items-start: expected [ 'relative', 'grid', …(12) ] to include 'md:justify-items-start'
++
++PHONE (tools/c5b-phone-red.mjs; reportPage.ts and ReportPageHost.tsx held at HEAD; the phone runner from mobile/ on reportScreens.golden and reportPage.behaviour):
++HEAD 26e0d5cad77831b8be2d986c39baca78ab8f8667; the new phone classes copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5b-phone-real.tar and the HEAD text put back with git show HEAD:<path>; no stub.
++npx jest __tests__/reportScreens.golden.test.ts --ci from mobile/, started 2026-12-11T07:58:52.676Z: exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5b-phone-red.out
++The new classes copied back with tar -xf; a second tar is byte-identical (cmp).
++  ● MF-48 mobile REPORT props goldens › T1: reportProps(view) and lifecycleProps(state) equal the committed props exactly
++  ● task-532 the phone report shell (MF-131) › the Add lot size sheet has radius 24 on top and the deep shadow; the detail and options sheets do not
++Tests:       2 failed, 121 passed, 123 total
++
++PHONE GREEN (same two files, the C5 part 2 source in place): Tests: 123 passed, 123 total.
+

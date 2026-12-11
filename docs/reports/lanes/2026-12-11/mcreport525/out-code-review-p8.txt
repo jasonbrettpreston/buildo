@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T10:22:44.512Z file_sha256=f3ec1bcc57a035937f820a16be3fb238e5c3706047329459c5cdcce929b9b32c prompt_sha256=4b85b1e0bf94ec79efbf92b0601c9c1b02e959fd829d7f39bb9ec9aeb34fa103
+🔍 Lens review of docs/reports/lanes/2026-12-11/mcreport525/in-out-code-review-p8.txt (model: deepseek-reasoner)
+
+```
+DEFER severity=MED — src/app/api/parcels/lookup/types.ts:211 "const PageConceptSchema = PagePictureSchema.extend({ blueprints: z.array(PagePictureSchema).max(5) }).strict();" — a second hardcoded five, after the session note moved MAX_BLUEPRINTS out of core.ts into report-images.json max_blueprints, so raising the data limit makes this route schema reject a valid page (max() fails the whole response) — read the same data value (or one shared exported constant) instead of the literal 5.
+DEFER severity=MED — scripts/surfaces/report-page-capture.ts:188 "const g = (readJson(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.mobile.json')) as Json).response_fixture as Json;" — the file's capture API is root-relative ("export const capturePages = (root: string)", :28), but this state reads the fixture from process.cwd(), so a run against another root mixes trees and throws ENOENT inside a transform — resolve the fixture from the same root the goldens are written under, or pass the root into MOBILE_PAGE_STATES.
+DEFER severity=LOW — scripts/surfaces/report-page-capture.ts:188 "const g = (readJson(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.mobile.json')) as Json).response_fixture as Json;" — the cast to Json hides a missing response_fixture, which then fails as "Cannot read properties of undefined (reading 'values')" naming no file, unlike the neighbour at :105 "throw new Error(`landing sample: ${o.id} is cloned from ...`)" — guard the shape and throw an Error that names gallery.mobile.json.
+DEFER severity=LOW — src/app/api/parcels/lookup/types.ts:200 "const PageSideSchema = z" — the side picture re-declares PageImageSchema's fields and repeats its three-strike phone/desktop superRefine, while the sides key at :219 still says "in the images form (PageImageSchema)", so the frame rule now lives in two places and can drift — build it as PageImageSchema (or .extend) plus labels and drop the duplicate superRefine.
+DEFER severity=LOW — scripts/surfaces/report-page-capture.ts:190 "return { ...r, values: { ...(r.values as Json), ...(g.values as Json) }, concepts: g.concepts, sides: g.sides };" — page_gallery reads gallery.mobile.json, a golden the same capture writes, so a regenerated or partially written fixture set makes this state depend on write order — derive the concepts/sides from the gallery page state's own response builder instead of re-reading its golden.
+REJECT — scripts/surfaces/report-page-capture.ts:77 "const isGalleryRole = (role: unknown): boolean => /^(gal|bp)\./.test(String(role));" — looks like it would also strip the GAL/BP brief ids from a clone — it only matches lowercase role names carrying a dot, the same form as the neighbour "String(role).startsWith('bylaws.')", so brief ids GAL and BP are untouched.
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking; watch list, the hardcoded max(5) in PageConceptSchema versus report-images.json max_blueprints
+- the page_gallery fixture read from process.cwd() instead of the capture root
+- the unguarded response_fixture cast with no file-naming error
+```
+
+---
+⏱  78731ms (78.7s)
+📊 Tokens — total: 54515, input: 34036, output: 20479, reasoning: 19698

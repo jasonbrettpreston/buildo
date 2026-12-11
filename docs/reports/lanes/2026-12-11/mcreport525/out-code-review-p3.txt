@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T10:22:44.174Z file_sha256=7d07e5ba3a992367516475b5324c5dd99508c504099a03db4b4ca6161c44c25d prompt_sha256=8c82c9c66a03183ee116ea3cf37e0400725728f8172d30b7d1dc9dd34c009f29
+🔍 Lens review of docs/reports/lanes/2026-12-11/mcreport525/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+```
+DEFER severity=MED — 135_mcfrontend_decisions_register.md, FE-69 row "at most five blueprints (migration 341, `MAX_BLUEPRINTS`)" — the row names a code constant this same card removed from core.ts; a later card reading the row would reintroduce the literal and re-fail the report no-maths scan, which the material records as "found MAX_BLUEPRINTS = 5 in core.ts; the limit moves into data, report-images.json max_blueprints (on the Files line), and core.ts reads it" — name `report-images.json` `max_blueprints` in the row, not the constant.
+DEFER severity=MED — 135_mcfrontend_decisions_register.md, FE-69 H cell "H pass (no rows, a failed read or an unsigned link: no slide and the main picture stays; the page still serves)" — the failed or timed-out read is not required to be logged, while the neighbouring row it copies says "a thrown or timed-out read is logged and gives zero rows" (FE-68 F cell), so a silent read failure passes the row as written — add "a thrown or timed-out read is logged" to the H cell.
+DEFER severity=MED — 135_mcfrontend_decisions_register.md, FE-42 new note "(6)(b) is answered by RR-1011 item 2 ... : the MF-38 \"no carousel\" line stops applying to the concept pictures (FE-69)" — the open item it closes reads "whether the MF-38 \"there is no carousel, no dots, no swipe\" (operator \"0-1 b\") stops applying", so dots and swipe are neither answered nor carried forward and drop out of the open list — record dots and swipe explicitly as answered or still open.
+DEFER severity=LOW — 135_mcfrontend_decisions_register.md, FE-69 row "lock landed with the task-525 C2 commit (red evidence `docs/reports/red-evidence/MF-135/c1-red.txt`)" — the commit named is C2 but the evidence file is c1, and the sibling row pairs commit and file ("lock landed with the task-520 C1 commit (red evidence `docs/reports/red-evidence/MF-125/c1-red.txt`)", FE-68) — cite the c2 red file or name C1.
+DEFER severity=LOW — 135_mcfrontend_decisions_register.md, FE-69 row "a failed concept or blueprint read gives no concepts and keeps the main pictures (fe.54)" — the rule id is lower case here while the same row's cells write "FE-54", so the register id scan (parseRegisterRows and cite-arms, which key on upper-case FE ids) will not see this citation — write "FE-54".
+DEFER severity=LOW — 135_mcfrontend_decisions_register.md, FE-42 new note "(6)(d) is answered for concepts by FE-41: a missing concept or blueprint is no slide and no See blueprint, never an empty box." — FE-41's row is "The REPORT page table gains the section kind `summary`" and says nothing about concepts; the rule being cited lives in this card's own FE-69 row ("an option left with none has no gallery") — cite FE-69.
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- FE-69 row names `MAX_BLUEPRINTS`, a constant the card moved to report-images.json max_blueprints
+- FE-69 H cell omits the log requirement the FE-68 neighbour row carries for a failed read
+- FE-42 note closes open item (6)(b) while answering only "carousel", leaving dots and swipe unrecorded
+```
+
+---
+⏱  26469ms (26.5s)
+📊 Tokens — total: 46030, input: 38892, output: 7138, reasoning: 6313
