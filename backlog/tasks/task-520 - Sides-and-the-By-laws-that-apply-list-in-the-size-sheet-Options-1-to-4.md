@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport520'
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-11T04:21:00Z'
+updated_date: '2026-12-11T04:35:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -444,6 +444,8 @@ DATED NOTE 2026-12-11 (lane mcreport520, session 4; round 1 ruled by the separat
 2026-12-11 session 4: EXTRA 1 detail: the landing sample's bylaws rows carry illustrative words for the three rows the v21 fixture reads Not yet evaluated (Front yard, From the lane centre line, Bedrooms), because the landing sample shows no pending or not-yet text anywhere (RR-0602, RR-0603; web-landing.logic.test.ts).
 
 2026-12-11 session 4: TRIAGE.md outcome lines: out-code-review-p2#5, p3#2, p4#1 and p4#2 fixed:cce73f342.
+
+2026-12-11 sessions 5 and 6: output review round 2 (a non-test file changed in cce73f342). context-r4.md (backlog-brief.mjs); --review-diff task-520 at 98c82e17c: 463,261 characters, nothing exempt; the lens bound 150,000 for this round only (orchestrator decision, ruling RR-0968; lens-input --max 150000, each lens call --max-chars 150000 --ruling RR-0968); lens-input cut 5 parts; the code-review lens once per part with --context context-r4.md and the five --section values. Parts 1 and 2 came back with an empty answer twice (no usage line); each was run again on its unchanged input after a wait (attempt 3, both with a VERDICT); the failed attempts are kept in the lane scratch folder. The round 1 in- and out- files are replaced under the same names. FINDINGS.md: 24 findings by lens grade: HIGH 1, MED 3, LOW 14, NIT 6. Untriaged: the round 2 grounder is owed; no fix before it rules.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

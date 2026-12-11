@@ -1,27 +1,19 @@
-◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T03:50:21.296Z file_sha256=7c33a0826881579f4d1d9d3412e537c06fa00bfd66acb33460d1821835bc2e08 prompt_sha256=c935157a6b8c5b34527ee6651d3f7bf4d8e3d53d3cc727efc7e44e805e0ac5b1
-🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport520/docs/reports/lanes/2026-12-11/mcreport520/in-out-code-review-p4.txt (model: deepseek-reasoner)
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T04:23:38.518Z file_sha256=66925440e57b63f2274fccf091f21bfe98672ea4d4875190c5b4d11194ea7ab0 prompt_sha256=710c258178e2acdf345a0006b8ab4b5538294369b89b3a612eaf82450e566e5a
+🔍 Lens review of docs/reports/lanes/2026-12-11/mcreport520/in-out-code-review-p4.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — src/tests/surfaces/report-page.logic.test.ts "const built = (resp: Json): Json[] => parts(buildPage(resp as never, reportCtx) as unknown as Json);" — introduced in the new task-520 C2 describe and never called by tests (a) to (i), dead code that no-unused-vars / noUnusedLocals will refuse — delete the line, sec() already performs the same build and reads sections.
+DEFER severity=MED — src/components/report/ReportPage.tsx "const of = (part: string): Part => s.parts.find((p) => p.brief === b && p.role === `bylaws.row.${cat}.${part}`);" — the annotation claims return type Part, but Array.find yields Part | undefined and the clause part is deliberately absent on a row with a blank clause (core.ts pushes it only "if (r.clause !== '')"), so of('clause') is undefined at runtime for the c5 Building length row and the type hides that (a compile error whenever strictNullChecks is on) — annotate the return as Part | undefined and keep the T part optional. — Fix as stated.
 
-DEFER severity=MED — src/tests/report-schema.logic.test.ts "it('the schema page holds the section, its count line and 142 rows; no face Sides row is left, no row reads task-518, ..." — the name claims 142 rows while the body asserts "expect(rows).toHaveLength(140);" and the count line says "over 140 rows", so the name is a stale C1 pin — change 142 to 140.
+DEFER severity=MED — src/components/report/ReportPage.tsx "const BYLAW_CATS = ['size', 'setbacks', 'coverage', 'units', 'overlays'];" — the five category ids are duplicated in the renderer while the server builds every chip, group and row role from the contract ("const byCat = BYLAW_CONTRACT.categories.map((c) => ({ c, rs: rows.filter((r) => r.cat === c.id) }));" in core.ts), so a contract category id that is not in this literal silently loses its chip and group on the web page (the phone reads the parts and would not), and no test pins the two lists together — derive the categories from the parts present (role prefix `bylaws.chip.`) or from one shared export instead of a literal.
 
-DEFER severity=MED — src/tests/mctest/sweep.logic.test.ts "const o1 = VIEW.sections.find((x: { id: string }) => x.id === \"o1\").parts as P[];" — the cast hides find() returning undefined, so a missing o1 throws a TypeError before any assertion instead of failing the check with a message — expect the find result to be defined first, then read .parts.
+DEFER severity=LOW — src/lib/report-projection/project.ts "value: flagWord(v, String(PAGE_TEXT[o.yes ?? ''] ?? ''), String(PAGE_TEXT[o.no ?? ''] ?? ''))" — a missing yes/no (or exception value) page text resolves to the empty string and validBylaws then drops the overlay row with no log and no defect, unlike the six value words that throw at module load — resolve and check the overlay texts once beside BYLAW_VALUE_TEXTS so a bad key fails loudly instead of vanishing a row.
 
-DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx "const li = list.querySelector('[data-bylaw-row]') as HTMLElement;" — the cast hides a null result (only list is guarded by "expect(list, o).not.toBeNull()"), so a missing row throws on li.children rather than naming the option that lacks one — assert the row is non-null, then use it.
+DEFER severity=NIT — src/lib/surfaces/report/core.ts "const numbered: BylawRow[] = [];" — the array is only ever read through push()'s return value (the row number) and never inspected, so the rows it accumulates are dead data — use a plain counter ("let n = 0" and "++n") instead of a shadow array.
 
-DEFER severity=LOW — src/tests/surfaces/report-page.logic.test.ts "expect(ps.find((p) => p.role === 'bylaws.heading')?.text).toBe('By-laws that apply (23)');" — the plant is six bad rows plus good.slice(6) of 23, so the expected 23 only holds if the sixth row (extra key only, a drop reason the test name does not list) is also dropped, otherwise the count is 24 — name the strict-key drop in the title or correct the expected count.
+REJECT — src/lib/report-projection/read-stored.ts "UNION ALL" — the class branch and the option branch look like they could return the same (class, structure, target) twice — each contract target is routed to exactly one view ($3 holds the class-view targets, $4 the option-view targets), so a target can only be produced by one branch.
 
-DEFER severity=LOW — src/tests/surfaces/report-bylaw-results-source.logic.test.ts "x.source.kind === 'bylaw_results' ? x.source.member : ''" — the filter on the preceding line guarantees the kind, so the '' branch is unreachable dead code — read x.source.member directly.
-
-DEFER severity=NIT — src/tests/surfaces/report-page.logic.test.ts "p.role === 'bylaws.chip.all' || /^bylaws\.chip\.[a-z]+$/.test(String(p.role))" — 'all' matches the regex, so the first disjunct is redundant — drop it and keep the regex.
-
-VERDICT: FAIL on code correctness
-Top 3 defects (if FAIL):
-- Unused local `built` in the new task-520 C2 describe (dead code, lint/typecheck risk).
-- report-schema test name still says 142 rows while the body pins 140.
-- Unchecked `as P[]` / `as HTMLElement` casts over find/querySelector hide undefined and throw instead of failing clearly.
+VERDICT: PASS on code correctness
 
 ---
-⏱  75563ms (75.6s)
-📊 Tokens — total: 47583, input: 27795, output: 19788, reasoning: 19031
+⏱  218274ms (218.3s)
+📊 Tokens — total: 74002, input: 39815, output: 34187, reasoning: 33561

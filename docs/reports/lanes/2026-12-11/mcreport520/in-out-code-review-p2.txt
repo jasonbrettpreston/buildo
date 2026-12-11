@@ -1,292 +1,8 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:951dfacf915b58e9565b982b72f9fde9d91f2948aae01e50a630d0bf96d10702 part 1 of 1 chunk 2 of 4
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/components/surfaces/ReportPageHost.tsx","mobile/src/components/surfaces/SurfaceRenderer.tsx","mobile/src/constants/reportPage.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json","scripts/analysis/report-schema.mjs","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/binding-sources.json","scripts/surfaces/_schema/bylaw-results-contract.json","scripts/surfaces/_schema/report-page.json","scripts/surfaces/_schema/report-presentation.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:218a5e9451cae47de82948232b6e35a801427afb5f198c967611a46623f4842c part 1 of 1 chunk 2 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/analysis/report-schema.mjs","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/binding-sources.json","scripts/surfaces/_schema/bylaw-results-contract.json","scripts/surfaces/_schema/report-page.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/report-v2-seed/page-text.json","scripts/surfaces/_schema/report-v2.decl.json","scripts/surfaces/_schema/seed-report-v2.mjs","scripts/surfaces/_schema/surface-rule-map.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
-diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
-index d716f8da00531ccd5111659e8833e2ba4ee88b8d..f08a09358d9ef15f4bbe391824d468b3bd3ca358 100644
---- a/mobile/src/components/surfaces/ReportBinding.tsx
-+++ b/mobile/src/components/surfaces/ReportBinding.tsx
-@@ -48,7 +48,8 @@ export type PageImage = { asset_id: string; alt: string; caption: string; src: s
- export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage> };
- export type PanelName = 'size' | 'cost';
- /** Screen-local UI state (Spec 99: ephemeral, never persisted; every visit starts closed). Keyed by option section id. */
--export type ReportUi = { panel: Record<string, PanelName | null>; how: Record<string, boolean> };
-+// task-520 (MF-125; FE-45 device state): + chip, the By-laws that apply chip chosen per option (a category id; absent means All). Never stored.
-+export type ReportUi = { panel: Record<string, PanelName | null>; how: Record<string, boolean>; chip?: Record<string, string> };
- export type LifecycleState = 'loading' | 'miss' | 'error';
- /** task-267: the server-built What we checked view (core ViewChecked; mobile/src/lib/schemas.ts CheckedViewSchema). */
- export type CheckedLine = { key: string; text: string; verb: string; delay_ms: number; done_ms: number };
-@@ -61,7 +62,7 @@ export type ReportScreen = 'view' | 'checking' | 'ready' | 'holding' | 'error' |
- export type Ref = { part: string } | { content: string } | { derived: string }; // task-267: + derived (the checked view and the address the host passes as data.derived)
- export type PropsNode = { component: string; props: Record<string, unknown>; children: (PropsNode | Ref)[] };
- 
--export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {} };
-+export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {}, chip: {} };
- /** MF-106: the host's heart state (from useHeart): the favourite option id or null, a press running, the option whose press failed, the list read failed. */
- export type HeartState = { favourite: string | null; busy: boolean; failed: string | null; unloaded: boolean };
- const EXPANDED = 'expanded';
-@@ -279,6 +280,52 @@ function strip(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
-   }, [node('View', { key: `${id}-nbr-strip-row`, className: L.stripRow }, briefs.map(card))])];
- }
- 
-+/** task-520 (MF-125, FE-68; RR-1070 draft v4 candidate 5 :1821 and :1856; Spec 90 section 9, 44 px targets; FE-45): the By-laws that apply list of one size sheet,
-+ *  from the parts the server built (bylaws.*), in their order: the heading, the chips in a horizontal ScrollView (the task-519 strip form), each a Button at
-+ *  least 44 px high whose press selects its category (select_chip; All on open, accessibilityState selected), then each group shown for the chosen chip (All
-+ *  shows every group) with its heading and count and its rows: the label with the clause under it (small) and the value to the right. The binding counts and
-+ *  sorts nothing; a group the chip hides is marked, not drawn. No heading part, no list. */
-+const BYLAW_CATS = ['size', 'setbacks', 'coverage', 'units', 'overlays'];
-+function bylawList(s: PageSection, P: ReturnType<typeof picker>, chosen: string | undefined): PropsNode[] {
-+  const hi = P.one('bylaws.heading');
-+  if (hi === undefined) return [];
-+  const id = s.id;
-+  const cur = chosen ?? 'all';
-+  const chips = ['all', ...BYLAW_CATS].flatMap((cat) => (P.has(`bylaws.chip.${cat}`) ? [node('Button', {
-+    key: `${id}-bylaws-chip-${cat}`, testID: `report-${id}-bylaws-chip-${cat}`, className: cat === cur ? `${L.chip} ${L.chipOn}` : L.chip, accessibilityRole: 'button',
-+    accessibilityState: { selected: cat === cur }, onPress: { action: 'select_chip', option: id, category: cat },
-+  }, [...P.text(`bylaws.chip.${cat}`, `${id}-bylaws-chip-${cat}-label`, cat === cur ? L.chipTextOn : L.chipText), ...P.text(`bylaws.chip_n.${cat}`, `${id}-bylaws-chip-${cat}-n`, L.chipCount)])] : []));
-+  const groups = BYLAW_CATS.flatMap((cat) => {
-+    const rowIdx = s.parts.flatMap((p, i) => (p.role.startsWith(`bylaws.row.${cat}.`) ? [i] : []));
-+    if (cur !== 'all' && cur !== cat) {
-+      P.mark(`bylaws.group.${cat}`); P.mark(`bylaws.group_n.${cat}`);
-+      rowIdx.forEach((i) => P.used.add(i));
-+      return [];
-+    }
-+    const briefs = [...new Set(rowIdx.map((i) => String(s.parts[i]?.brief)))];
-+    const row = (b: string): PropsNode => {
-+      const of = (part: string): number | undefined => rowIdx.find((i) => String(s.parts[i]?.brief) === b && s.parts[i]?.role === `bylaws.row.${cat}.${part}`);
-+      const [li, ci, vi] = [of('label'), of('clause'), of('value')];
-+      for (const i of [li, ci, vi]) if (i !== undefined) P.used.add(i);
-+      const t = (i: number | undefined, key: string, cls: string): PropsNode[] => (i === undefined ? [] : [node('Text', { key, className: cls }, [P.ref(i)])]);
-+      return node('View', { key: `${id}-bylaws-row-${b}`, className: L.bylawRow }, [
-+        node('View', { key: `${id}-bylaws-row-${b}-k`, className: L.bylawKey }, [...t(li, `${id}-bylaws-row-${b}-label`, L.rowLabel), ...t(ci, `${id}-bylaws-row-${b}-clause`, L.bylawClause)]),
-+        ...t(vi, `${id}-bylaws-row-${b}-value`, L.bylawValue),
-+      ]);
-+    };
-+    return [node('View', { key: `${id}-bylaws-group-${cat}`, testID: `report-${id}-bylaws-group-${cat}`, className: L.bylawGroup }, [
-+      node('View', { key: `${id}-bylaws-group-${cat}-h`, className: L.bylawGroupHead }, [...P.text(`bylaws.group.${cat}`, `${id}-bylaws-group-${cat}-label`, L.bylawGroupLabel), ...P.text(`bylaws.group_n.${cat}`, `${id}-bylaws-group-${cat}-n`, L.chipCount)]),
-+      ...briefs.map(row),
-+    ])];
-+  });
-+  return [
-+    ...P.text('bylaws.heading', `${id}-bylaws-h`, L.panelH5),
-+    node('ScrollView', { key: `${id}-bylaws-chips`, testID: `report-${id}-bylaws-chips`, horizontal: true, showsHorizontalScrollIndicator: false, className: L.strip },
-+      [node('View', { key: `${id}-bylaws-chips-row`, className: L.chipRow }, chips)]),
-+    ...groups,
-+  ];
-+}
-+
- /** MF-106: the heart Button of one option frame (none without the host's heart state, or while the list read failed). task-532 (MF-131; fe.63, B5 :1090-1111):
-  *  it sits at the right of the option's title row (prior: a row of its own above the picture, heartRow). */
- function heartButton(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
-@@ -353,6 +400,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
-     ...notesList(s, P, id),
-     ...P.text('size.panel.all', `${id}-size-all`, L.panelH5),
-     ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue, L.row, { role: 'size.row.sub', col: L.factValueCol, cls: L.rowSub }),
-+    ...bylawList(s, P, ui.chip?.[id]),
-     ...P.text('size.panel.ver', `${id}-size-ver`, L.panelVer),
-     ...hide('size'),
-   ]));
-@@ -366,7 +414,8 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
-   // A closed panel's parts are part of the view but not drawn until opened: mark them so the totality check holds for the closed tree.
-   if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.all', 'size.panel.ver']) P.mark(r);
-   // task-522 (MF-127 commit 2): every size.panel.notes part of a closed panel is marked, not the first only (the notes are a list).
--  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub' || p.role === 'size.panel.notes') P.used.add(i); });
-+  // task-520 (MF-125): and every By-laws that apply part of a closed panel (the list is in the size sheet).
-+  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub' || p.role === 'size.panel.notes' || p.role.startsWith('bylaws.')) P.used.add(i); });
-   if (!isOpen('cost')) for (const r of ['cost.panel.h', 'cost.panel.note', 'cost.panel.ver']) P.mark(r);
-   if (!isOpen('cost')) s.parts.forEach((p, i) => { if (p.role === 'cost.row.label' || p.role === 'cost.row.value') P.used.add(i); });
- 
-diff --git a/mobile/src/components/surfaces/ReportPageHost.tsx b/mobile/src/components/surfaces/ReportPageHost.tsx
-index b99c5d2652f6bf8a8048a4da1a32600b88566278..916efcb9308659a19bb8b4753baa71d433ec6eb3 100644
---- a/mobile/src/components/surfaces/ReportPageHost.tsx
-+++ b/mobile/src/components/surfaces/ReportPageHost.tsx
-@@ -55,8 +55,15 @@ const DETAIL_SNAP: string[] = [...DETAIL.snap];
- export const REPORT_UI = {
-   togglePanel: (u: ReportUi, option: string, panel: 'size' | 'cost'): ReportUi => ({ ...u, panel: { ...u.panel, [option]: u.panel[option] === panel ? null : panel } }),
-   toggleHow: (u: ReportUi, option: string): ReportUi => ({ ...u, how: { ...u.how, [option]: u.how[option] !== true } }),
--  /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. */
--  closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {} }),
-+  /** task-520 (MF-125; FE-45 device state): a chip press shows its category's group; All (or the chip already chosen being All) clears the choice. */
-+  selectChip: (u: ReportUi, option: string, category: string): ReportUi => {
-+    const chip = { ...u.chip };
-+    if (category === 'all') delete chip[option];
-+    else chip[option] = category;
-+    return { ...u, chip };
-+  },
-+  /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. task-520: and every chip goes back to All. */
-+  closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {}, chip: {} }),
- };
- 
- /** task-452 SEARCHFIX.4: `wall` (from useWallState) is the report-limit or reactivate wall of a refused lookup, drawn with its own tree, content, data and
-@@ -107,6 +114,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
-   const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart' | 'open_page'> = {
-     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
-     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
-+    select_chip: (option, category) => setUi((u) => REPORT_UI.selectChip(u, option, category)),
-     open_sheet: () => setSheetOpen(true),
-     close_sheet: () => setSheetOpen(false),
-     close_detail: () => setUi((u) => REPORT_UI.closeDetail(u)),
-diff --git a/mobile/src/components/surfaces/SurfaceRenderer.tsx b/mobile/src/components/surfaces/SurfaceRenderer.tsx
-index e775d70dd8097f769df7188c5a6f1ac533f00fe9..481b0808ac233f204f425f5a77a527b4adc1737f 100644
---- a/mobile/src/components/surfaces/SurfaceRenderer.tsx
-+++ b/mobile/src/components/surfaces/SurfaceRenderer.tsx
-@@ -75,6 +75,8 @@ export type SurfaceActions = {
- export type ReportActions = {
-   toggle_panel: (option: string, panel: 'size' | 'cost') => void;
-   toggle_how: (option: string) => void;
-+  /** task-520 (MF-125; FE-45): a By-laws that apply chip: the option and the category it shows (all for every group). */
-+  select_chip: (option: string, category: string) => void;
-   open_sheet: () => void;
-   close_sheet: () => void;
-   /** MF-83 (FE-43): the See details sheet's close (swipe, backdrop, Android Back): every panel and How? closes. */
-@@ -187,6 +189,8 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
-       return () => act.toggle_panel(String(a.option), a.panel as 'size' | 'cost');
-     case 'toggle_how':
-       return () => act.toggle_how(String(a.option));
-+    case 'select_chip':
-+      return () => act.select_chip(String(a.option), String(a.category));
-     case 'open_sheet':
-       return () => act.open_sheet();
-     case 'close_sheet':
-diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
-index a96c82afebcdc1ebb46b5074de628846ac5e3be3..cf3e5f0bd30c5a47e0887a19c0cb3b887ba49b41 100644
---- a/mobile/src/constants/reportPage.ts
-+++ b/mobile/src/constants/reportPage.ts
-@@ -230,6 +230,21 @@ export const REPORT_PAGE_LAYOUT = {
-   swipeRow: 'flex-row items-center gap-[4px]',
-   chevronSize: '14',
-   strip: 'mx-[-2px]',
-+  // task-520 (MF-125; draft v4 candidate 5 :127-132 .row and :437-440 .chip, outside the repo): the By-laws that apply chips (one sideways row, each at least
-+  // 44 px high, Spec 90 section 9) and rows (the label with the clause under it, small, and the value to the right).
-+  chipRow: 'flex-row items-center gap-[8px] py-[8px] pr-[16px]',
-+  chip: 'min-h-[44px] flex-row items-center gap-[6px] rounded-full border border-report-tile-border bg-report-card px-[14px]',
-+  chipOn: 'bg-report-ink',
-+  chipText: 'text-[14px] leading-[20px] font-semibold text-report-muted',
-+  chipTextOn: 'text-[14px] leading-[20px] font-semibold text-report-card',
-+  chipCount: 'text-[13px] leading-[18px] font-normal text-report-soft tabular-nums',
-+  bylawGroup: 'mt-[12px] rounded-[16px] border border-report-tile-border bg-report-card px-[16px]',
-+  bylawGroupHead: 'flex-row items-baseline justify-between gap-[12px] pb-[10px] pt-[14px]',
-+  bylawGroupLabel: 'text-[15px] leading-[20px] font-semibold text-report-ink',
-+  bylawRow: 'min-h-[52px] flex-row items-start gap-[12px] border-t border-report-line py-[14px]',
-+  bylawKey: 'min-w-0 flex-1',
-+  bylawClause: 'text-[13px] leading-[18px] font-normal text-report-soft',
-+  bylawValue: 'max-w-[55%] text-right text-[15px] leading-[22px] font-semibold text-report-ink',
-   stripRow: 'flex-row items-start gap-[10px] pr-[24px]',
-   card: 'w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]',
-   cardAddress: 'text-[14px] leading-[20px] font-semibold text-report-ink',
-diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..ca2b5a5c4b8dff2034e414d711ad31a48b97fc50
---- /dev/null
-+++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json
-@@ -0,0 +1,106 @@
-+{
-+ "$comment": "Pre-registration, task MF-125 (task-520, Sides and the By-laws that apply list in the size sheet, Options 1 and 2 since the split of 2026-12-10, RR-1072; lane mcreport520), prereg 1, round 273 (claimed in ~/Buildo-scratch/ids/round-273 by the orchestrator for this lane, 2026-12-10), committed in the MF-125 records commit before any surface path of task-520 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-125-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card reads the stored by-law results views (bylaw_resolution_results, bylaw_resolution_option_results) through one new source kind bylaw_results (register row FE-68, which lands with its lock in C1 and is therefore not named here), binds Sides on the Option 1 and 2 faces and adds the By-laws that apply list to the Option 1 and 2 size sheets (PLAN-520-v3). Every CoA total is copied by script from prereg-MF-130-1.json (round 272, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05, FE-41, FE-42, FE-54, FE-64, FE-65, FE-67. FE-45 (device state) is OWED and is not named. FE-68 is taken by this card in C1.",
-+ "schema": "coa-round-prereg-v1",
-+ "round": 273,
-+ "task": "MF-125",
-+ "rules": [
-+  "FE-05",
-+  "FE-41",
-+  "FE-42",
-+  "FE-54",
-+  "FE-64",
-+  "FE-65",
-+  "FE-67"
-+ ],
-+ "rulings": [
-+  "RR-0871 (MD:4607, \"A lable the lane and priority aw aell as everything else and ensure it runs after the parent task.\"): option A, Sides and the By-laws that apply list are this card",
-+  "RR-1068 (MD:5712, \"TASK 520 - yes, ... ensure the most recent addition of the mock report is followed\"): the new by-law results source kind in the protected file is approved; the most recent mock edition is followed",
-+  "RR-1070 (MD:5724, \"1 yes - only teh most recent approved.\"): draft v4 candidate 5 is the mock",
-+  "RR-1072 (MD:5735): the split, Options 3 and 4 move to task-132",
-+  "RR-0705 item 1 (MD:3635) and RR-0706 (MD:3639): one both-units rule for every length on the report",
-+  "RR-0868 (MD:4601): the size-sheet rows the mock does not draw are kept and marked not a gap",
-+  "RR-1075 (MD:5751, \"1 yes - the mock gives the user the choice but this is fine for now 2 please explain 3. yes 4. yes\"): both units for now; review parts of about 80,000 characters; order task-485, task-520, task-525, task-132",
-+  "RR-1076 (MD:5756, \"Item 2 yes\"): the overlay words In the area and Designated; no zoning exception row without an exception number"
-+ ],
-+ "plan_ref": "backlog task-520 Implementation Plan (PLAN-520-v3; plan review rounds 1 and 2 with the integration, reality-check and regression seats; the plan grounder docs/reports/reviews/task-520/GROUNDER-PLAN-4.md and TRIAGE-PLAN.md); docs/reports/reviews/task-520/; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
-+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
-+ "expected_tests": [
-+  "C1 red then C1 green: src/tests/surfaces/report-bylaw-results-source.logic.test.ts (new lock of FE-68), src/tests/surfaces/report-binding.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts and the re-pinned goldens (the source kind, Sides on Options 1 and 2)",
-+  "C2 red then C2 green: src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, src/tests/format.logic.test.ts, src/tests/property/report-bylaw-value.property.test.ts, src/tests/surfaces/report-favourite.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/mctest/sweep.logic.test.ts (the list, its chips and its words)"
-+ ],
-+ "expected_other_moves": [
-+  "no engine value moves on any golden lot; the response fixtures of src/tests/fixtures/report-page/ gain the bylaws key and the Option 1 and 2 Sides value keys by hand, and the page goldens, props goldens and landing sample move in rendered_tree and fingerprint as report-page-capture.ts rewrites them"
-+ ],
-+ "expected_moves": [],
-+ "expected_totals": {
-+  "ANSWERED": 7,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 24,
-+  "DIFFER": 30,
-+  "MATCH": 407,
-+  "NO ANSWER": 40,
-+  "NOT MODELLED": 94,
-+  "NOT SCORABLE": 25,
-+  "OWED": 67
-+ },
-+ "expected_figure_changes": [],
-+ "expected_moves_4d": [],
-+ "expected_totals_4d": {
-+  "ANSWERED": 2,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 22,
-+  "DIFFER": 23,
-+  "MATCH": 283,
-+  "NO ANSWER": 28,
-+  "NOT MODELLED": 73,
-+  "NOT SCORABLE": 12,
-+  "OWED": 49
-+ },
-+ "expected_figure_changes_4d": [],
-+ "expected_moves_cumulative": [],
-+ "expected_totals_cumulative": {
-+  "ANSWERED": 9,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 24,
-+  "DIFFER": 34,
-+  "MATCH": 459,
-+  "NO ANSWER": 56,
-+  "NOT MODELLED": 129,
-+  "NOT SCORABLE": 34,
-+  "OWED": 72
-+ },
-+ "expected_figure_changes_cumulative": [],
-+ "expected_before_totals": {
-+  "ANSWERED": 7,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 24,
-+  "DIFFER": 30,
-+  "MATCH": 407,
-+  "NO ANSWER": 40,
-+  "NOT MODELLED": 94,
-+  "NOT SCORABLE": 25,
-+  "OWED": 67
-+ },
-+ "expected_before_totals_4d": {
-+  "ANSWERED": 2,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 22,
-+  "DIFFER": 23,
-+  "MATCH": 283,
-+  "NO ANSWER": 28,
-+  "NOT MODELLED": 73,
-+  "NOT SCORABLE": 12,
-+  "OWED": 49
-+ },
-+ "expected_before_totals_cumulative": {
-+  "ANSWERED": 9,
-+  "BY-LAW CHANGED": 4,
-+  "DATA": 24,
-+  "DIFFER": 34,
-+  "MATCH": 459,
-+  "NO ANSWER": 56,
-+  "NOT MODELLED": 129,
-+  "NOT SCORABLE": 34,
-+  "OWED": 72
-+ }
-+}
 diff --git a/scripts/analysis/report-schema.mjs b/scripts/analysis/report-schema.mjs
 index 72f2a58b90b3acae0d237226afc0293042cc196c..9456648c18dd3a30efc271e3ded9d6d2b55b661e 100644
 --- a/scripts/analysis/report-schema.mjs
@@ -1026,7 +742,7 @@ index 6b9d18c90a61b52ca49d2cc0a319dbb5c79c2a83..00cf7c9aeca440b2b6b784b2daa7dd4f
            "role": "size.panel.ver",
            "brief": "B9",
 diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
-index 27c26c6fd873d96c0f0538b10284cf61a29fbba3..866879004d805f38bb4f356f11de5d4e522d5596 100644
+index 27c26c6fd873d96c0f0538b10284cf61a29fbba3..71d4f08beeed6cc7d1bf8136549c0e6dfa37f7d0 100644
 --- a/scripts/surfaces/_schema/report-presentation.json
 +++ b/scripts/surfaces/_schema/report-presentation.json
 @@ -475,7 +475,54 @@
@@ -1062,7 +778,7 @@ index 27c26c6fd873d96c0f0538b10284cf61a29fbba3..866879004d805f38bb4f356f11de5d4e
 +    "bylaw.target.main_wall_height_m": "Main wall height",
 +    "bylaw.target.main_wall_side_share_pct": "Side main walls at that height",
 +    "bylaw.target.main_wall_front_rear_share_pct": "Front and rear main walls at that height",
-+    "bylaw.target.roof_slope_max": "Roof slope above the second storey",
++    "bylaw.target.roof_slope_max": "Roof slope above the 2nd storey",
 +    "bylaw.target.element_width_pct": "Dormer width",
 +    "bylaw.target.entrance_height_m": "Front door height",
 +    "bylaw.target.attic_counted_clearance_m": "Attic space counted where taller than",
@@ -1085,4 +801,162 @@ index 27c26c6fd873d96c0f0538b10284cf61a29fbba3..866879004d805f38bb4f356f11de5d4e
    },
    "illustrations": {
      "ruling": "Q-10",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index d90a49b88df1c0430fe95caa055e5e546a7cf3b9..6a2dc2aa2dcf50c3f23d4ef1eb75378c79f826d5 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit. Dated note 2026-12-06 (task-503, MF-113; prior text kept; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; RR-0772 \"yes Question: shall Option 6 become\"; RR-0732 \"4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House.\"; RR-0794 \"obviously the current one\" and RR-0797 \"Go\", the approved draft v3 B-current.html:1105, :1176): option.o5.title \"Garden Suite + Detached House\" (capital H; prior \"Garden Suite + Detached house\"), option.o6.title \"Laneway Suite + Detached House\" (prior \"Laneway Suite\"), and side.walls \"Main wall height\" (prior \"Walls\"), the From the side label of the walls row Options 1 and 2 share. The landing sample keeps its own names (RR-0777 c). Dated note 2026-12-07 (task-518, MF-121; RR-0867 item 1; prior text kept): footer.copyright \"© MaxBLD\", the report footer's G4 copyright on the phone: the shared web footer's own words (SEARCH_CONTENT through pickFooterText, src/components/surfaces/web/footerNode.ts), and a test holds the two equal so they cannot drift. The City lot record words (F2.1) reuse the existing sheet.now; the Neighbourhood label reuses lot.neighbourhood. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0794, draft v3 B-current.html:1806 and :1812; RR-0867 item 3 Reading; open-questions.md:1087 \"Final: cost tile keeps its \"Cost to Build (estimate)\" label\"; prior text kept): row.front_setback \"Front setback\" is replaced by row.front_yard \"Front yard\" with row.estimated \"(estimated)\" after the value; row.buildable_width \"Buildable width\"; tile.cost.sub \"(estimate)\"; panel.size.ver \"Calculated {date} · by-law data version {version}\", filled by the producer (the footer.data_as_of form). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0794, draft v3 B-current.html:1810 and :1845, the fixed notes; RR-0867 item 3 Reading; prior text kept): the size sheet notes panel.note.front_estimated, panel.note.simple_box and panel.note.storeys (every shown Option 1 and 2), panel.note.narrowest (Option 2 when it shows a wall width) and panel.note.exception \"This lot is in zoning exception area x{number}; some of its rules may replace the base rules.\" (v3 wording, the default pending RR-0742 item 3; the producer fills {number}); panel.notes_h \"Notes ({count})\" and tile.size.count \"{count}\" (the bare number v3 draws on the chip), filled by the page build from the built parts (fill notes, fill details). Dated note 2026-12-08 (MF-122, task-519 C1; RR-0867 item 2, RR-0794 draft v3, RR-0655 item 2, RR-0657; prior text kept): the neighbours project cards add their texts after row.most_recent: the strip name nbr.region (the producer fills {label} with the option label), the decision words, the words Swipe (touch) and Scroll (pointer) of draft v3, the variance line forms nbr.var.allowed and nbr.var.asked (the producer fills {what} with the item target word), the arrow and its screen-reader word, the permit floor-area label, and one nbr.target.<target> word for each of the 22 targets of scripts/lib/coa-notices/target-map.json (content keys, for the walk). pending.classified has no user on the page after this card. Dated note 2026-12-08 (MF-126, task-521 C1; RR-0867 item 3, RR-0794: draft v3 B-current.html:1587 and :2082 \"8 Possibilities\", :1590 \"This lot\", :1594 \"All lot details\", :2084 \"Close\"; prior text kept): summary.possibilities \"{count} Possibilities\" (filled by the page build with the summary count, fill count), summary.lot_h \"This lot\", summary.lot_all \"All lot details\" and summary.close \"Close\", the This lot box on wide web and the phone options sheet. Dated note 2026-12-10 (task-485, MF-130; RR-0989 the approved mock candidate 5, B5:93 and B5:96; RR-1018 item 3; departure ruling 5, grounder Sonnet-Depart-G485; prior text kept): picture.caption \"Not from a survey. Illustrative.\" (the caption chip of every option main picture; lotview.caption keeps the same words for the lot view) and option.o1.number .. option.o8.number \"1\" .. \"8\" (the option number badge of the title row; the label part stays the spoken \"Option N\"). The fe.05 digits lock lists the eight number texts as kind position (admin-report-preview-live.logic.test.ts).",
++  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit. Dated note 2026-12-06 (task-503, MF-113; prior text kept; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; RR-0772 \"yes Question: shall Option 6 become\"; RR-0732 \"4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House.\"; RR-0794 \"obviously the current one\" and RR-0797 \"Go\", the approved draft v3 B-current.html:1105, :1176): option.o5.title \"Garden Suite + Detached House\" (capital H; prior \"Garden Suite + Detached house\"), option.o6.title \"Laneway Suite + Detached House\" (prior \"Laneway Suite\"), and side.walls \"Main wall height\" (prior \"Walls\"), the From the side label of the walls row Options 1 and 2 share. The landing sample keeps its own names (RR-0777 c). Dated note 2026-12-07 (task-518, MF-121; RR-0867 item 1; prior text kept): footer.copyright \"© MaxBLD\", the report footer's G4 copyright on the phone: the shared web footer's own words (SEARCH_CONTENT through pickFooterText, src/components/surfaces/web/footerNode.ts), and a test holds the two equal so they cannot drift. The City lot record words (F2.1) reuse the existing sheet.now; the Neighbourhood label reuses lot.neighbourhood. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0794, draft v3 B-current.html:1806 and :1812; RR-0867 item 3 Reading; open-questions.md:1087 \"Final: cost tile keeps its \"Cost to Build (estimate)\" label\"; prior text kept): row.front_setback \"Front setback\" is replaced by row.front_yard \"Front yard\" with row.estimated \"(estimated)\" after the value; row.buildable_width \"Buildable width\"; tile.cost.sub \"(estimate)\"; panel.size.ver \"Calculated {date} · by-law data version {version}\", filled by the producer (the footer.data_as_of form). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0794, draft v3 B-current.html:1810 and :1845, the fixed notes; RR-0867 item 3 Reading; prior text kept): the size sheet notes panel.note.front_estimated, panel.note.simple_box and panel.note.storeys (every shown Option 1 and 2), panel.note.narrowest (Option 2 when it shows a wall width) and panel.note.exception \"This lot is in zoning exception area x{number}; some of its rules may replace the base rules.\" (v3 wording, the default pending RR-0742 item 3; the producer fills {number}); panel.notes_h \"Notes ({count})\" and tile.size.count \"{count}\" (the bare number v3 draws on the chip), filled by the page build from the built parts (fill notes, fill details). Dated note 2026-12-08 (MF-122, task-519 C1; RR-0867 item 2, RR-0794 draft v3, RR-0655 item 2, RR-0657; prior text kept): the neighbours project cards add their texts after row.most_recent: the strip name nbr.region (the producer fills {label} with the option label), the decision words, the words Swipe (touch) and Scroll (pointer) of draft v3, the variance line forms nbr.var.allowed and nbr.var.asked (the producer fills {what} with the item target word), the arrow and its screen-reader word, the permit floor-area label, and one nbr.target.<target> word for each of the 22 targets of scripts/lib/coa-notices/target-map.json (content keys, for the walk). pending.classified has no user on the page after this card. Dated note 2026-12-08 (MF-126, task-521 C1; RR-0867 item 3, RR-0794: draft v3 B-current.html:1587 and :2082 \"8 Possibilities\", :1590 \"This lot\", :1594 \"All lot details\", :2084 \"Close\"; prior text kept): summary.possibilities \"{count} Possibilities\" (filled by the page build with the summary count, fill count), summary.lot_h \"This lot\", summary.lot_all \"All lot details\" and summary.close \"Close\", the This lot box on wide web and the phone options sheet. Dated note 2026-12-10 (task-485, MF-130; RR-0989 the approved mock candidate 5, B5:93 and B5:96; RR-1018 item 3; departure ruling 5, grounder Sonnet-Depart-G485; prior text kept): picture.caption \"Not from a survey. Illustrative.\" (the caption chip of every option main picture; lotview.caption keeps the same words for the lot view) and option.o1.number .. option.o8.number \"1\" .. \"8\" (the option number badge of the title row; the label part stays the spoken \"Option N\"). The fe.05 digits lock lists the eight number texts as kind position (admin-report-preview-live.logic.test.ts). Dated note 2026-12-11 (MF-125, task-520 C2; RR-1068, RR-1070 draft v4 candidate 5 :1821 and :1856; RR-1076): the By-laws that apply texts (bylaw.*): the heading, the chip and group labels, the target labels bylaw.target.<target>, the value words and the overlay words; the bylaw_results contract names each key. The FE-05 digit audit (admin-report-preview-live.logic.test.ts B2, the list only shrinks) keeps every digit out of these texts: the roof slope label reads second storey (c5 draws 2nd), and the exception clause form 900.2.10({number}) is contract data, not a page text. Dated note 2026-12-11 (task-520 round 1; grounder Sonnet-Out-G520R1 follow-up ruling on departure 16 (A); RR-0796, RR-1070, RR-0839): the roof slope label is restored to the c5 words Roof slope above the 2nd storey, its ordinal explained by a kind-position entry of the digit audit (prior text: Roof slope above the second storey).",
+   "texts": {
+     "page.title": "The Building Possibilities Report",
+     "spec.label": "By-law specifications",
+@@ -195,6 +195,53 @@
+     "lot.major_street": "Abuts a major street",
+     "lot.neighbourhood": "Neighbourhood",
+     "tag.most_space": "Most space",
+-    "address.sep": " "
++    "address.sep": " ",
++    "bylaw.heading": "By-laws that apply ({count})",
++    "bylaw.cat.all": "All",
++    "bylaw.cat.size": "Size and height",
++    "bylaw.cat.setbacks": "Setbacks",
++    "bylaw.cat.coverage": "Coverage and density",
++    "bylaw.cat.units": "Units",
++    "bylaw.cat.overlays": "Overlays and exceptions",
++    "bylaw.value.no_limit": "No limit",
++    "bylaw.value.not_applicable": "Does not apply",
++    "bylaw.value.not_evaluated": "Not yet evaluated",
++    "bylaw.value.times_lot_area": "{value} × lot area",
++    "bylaw.value.slope": "{rise} up for {run} across",
++    "bylaw.value.each": "{value} each",
++    "bylaw.overlay.exception": "Zoning exception x{number}",
++    "bylaw.overlay.exception.value": "Applies; some rules may replace the base rules",
++    "bylaw.overlay.ravine": "Ravine protection area",
++    "bylaw.overlay.ravine.yes": "In the area",
++    "bylaw.overlay.ravine.no": "Not in the area",
++    "bylaw.overlay.heritage": "Heritage",
++    "bylaw.overlay.heritage.yes": "Designated",
++    "bylaw.overlay.heritage.no": "Not designated",
++    "bylaw.target.fsi": "Floor space index",
++    "bylaw.target.height_m": "Height",
++    "bylaw.target.height_storeys": "Storeys",
++    "bylaw.target.main_wall_height_m": "Main wall height",
++    "bylaw.target.main_wall_side_share_pct": "Side main walls at that height",
++    "bylaw.target.main_wall_front_rear_share_pct": "Front and rear main walls at that height",
++    "bylaw.target.roof_slope_max": "Roof slope above the 2nd storey",
++    "bylaw.target.element_width_pct": "Dormer width",
++    "bylaw.target.entrance_height_m": "Front door height",
++    "bylaw.target.attic_counted_clearance_m": "Attic space counted where taller than",
++    "bylaw.target.attic_qualifying_clearance_m": "Attic headroom that qualifies",
++    "bylaw.target.attic_qualifying_share_pct": "Attic share that qualifies",
++    "bylaw.target.attic_qualifying_area_m2": "Attic area that qualifies",
++    "bylaw.target.building_depth_m": "Building depth",
++    "bylaw.target.building_length_m": "Building length",
++    "bylaw.target.upper_storey_setback_m": "Upper storey step-back",
++    "bylaw.target.front_setback_m": "Front yard",
++    "bylaw.target.front_setback_fallback_m": "Front yard (base rule)",
++    "bylaw.target.averaging_distance_m": "Front yard averaging reach",
++    "bylaw.target.rear_setback_m": "Rear yard",
++    "bylaw.target.side_setback_m": "Side yards",
++    "bylaw.target.side_setback_street_m": "Street-side yard",
++    "bylaw.target.lane_centreline_setback_m": "From the lane centre line",
++    "bylaw.target.lot_coverage_pct": "Lot coverage",
++    "bylaw.target.dwelling_units_max": "Dwelling units",
++    "bylaw.target.bedrooms": "Bedrooms"
+   }
+ }
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index 1856dae51a36964815fbc1ed1d5db0f235d89fe8..01348b47e3bd73d5897b3c11acd74fd7bef4ec06 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "39ee1e16a5245002"
++    "inputs_sha256_16": "ee1828315bdadcb6"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+@@ -2021,6 +2021,27 @@
+           "source": "content:trust_label",
+           "render": "rendered",
+           "note": "PRESENTATION: high → \"By-law derived\", disclosed → \"By-law derived, see notes\", low → \"Estimate\", CoA → \"Precedent estimate\""
++        },
++        {
++          "path": "scenarios.cards[].bylaws.bylaw_side_setback_m",
++          "name": "bylaw_side_setback_m",
++          "label": "Sides",
++          "type": "number",
++          "unit": "m",
++          "status": "live",
++          "source": "bylaw_results:principal.side_setback_m",
++          "render": "rendered",
++          "note": "MF-125: the side yard the by-law requires (each side), from the lot stored by-law results of the option class; no row, a gated lot or a row with no number shows the dash"
++        },
++        {
++          "path": "scenarios.cards[].bylaws.bylaw_list",
++          "name": "bylaw_list",
++          "label": "By-laws that apply",
++          "type": "text",
++          "status": "live",
++          "source": "bylaw_results:list",
++          "render": "rendered",
++          "note": "MF-125: one row per by-law of the option class (the 26 targets c5 draws, each with its clause and its value in words, written by the server) and the three overlay rows from the lot fields; chips and group counts built by buildPage; no stored by-law row: no list"
+         }
+       ]
+     },
+diff --git a/scripts/surfaces/_schema/seed-report-v2.mjs b/scripts/surfaces/_schema/seed-report-v2.mjs
+index 08c73702a14a2dca8240d460e00a8ada53292736..da68661c548c7a680efa0737ac2059fec88c7b7f 100644
+--- a/scripts/surfaces/_schema/seed-report-v2.mjs
++++ b/scripts/surfaces/_schema/seed-report-v2.mjs
+@@ -502,6 +502,13 @@ out.find((x) => x.id === 'coa').fields.push({ path: 'scenarios.cards[].coa.nbr_a
+ // MF-122 (task-519 C1; RR-0867 item 2, RR-0667 ASK 2; the register row of the project cards): the neighbours project strip of Options 1 to 4 binds the
+ // coa_neighbours member projects with the page rule neighbours_cards. The producer sends the cards under the response key projects, never a value; never stored.
+ out.find((x) => x.id === 'coa').fields.push({ path: 'scenarios.cards[].coa.nbr_projects', name: 'nbr_projects', label: 'Most recent nearby projects', type: 'text', status: 'live', source: 'coa_neighbours:projects', render: 'rendered', note: 'MF-122: the newest decided Committee of Adjustment applications of the option family within its reach, at most nearby_coa_cards_max (the same rows the answer counts, Spec 126 item 9): address, Approved or Refused, month and year, the City description, one line per stored variance item (allowed or asked by the item decision, both units), the permit floor area when linked; no cost, no link. No card: no strip' });
++// MF-125 (task-520 C1; RR-1068, the new source kind approved; register row FE-68): Sides on the Option 1 and 2 From above faces binds the side yard the by-law
++// requires for the option class, the bylaw_results target principal.side_setback_m (scripts/surfaces/_schema/bylaw-results-contract.json), with the length rule
++// len_ft_m_paren. The producer reads the stored by-law results at page request (src/lib/report-projection/read-stored.ts BYLAW_RESULTS_SQL); never stored.
++out.find((x) => x.id === 'card').fields.push({ path: 'scenarios.cards[].bylaws.bylaw_side_setback_m', name: 'bylaw_side_setback_m', label: 'Sides', type: 'number', unit: 'm', status: 'live', source: 'bylaw_results:principal.side_setback_m', render: 'rendered', note: 'MF-125: the side yard the by-law requires (each side), from the lot stored by-law results of the option class; no row, a gated lot or a row with no number shows the dash' });
++// MF-125 (task-520 C2; RR-1068; RR-1070 c5 :1821 and :1856): the By-laws that apply list of the Option 1 and 2 size sheets binds the bylaw_results list member with the
++// page rule bylaws_list (field-only, the nbr_projects form). The producer sends the rows under the response key bylaws, never a value; never stored.
++out.find((x) => x.id === 'card').fields.push({ path: 'scenarios.cards[].bylaws.bylaw_list', name: 'bylaw_list', label: 'By-laws that apply', type: 'text', status: 'live', source: 'bylaw_results:list', render: 'rendered', note: 'MF-125: one row per by-law of the option class (the 26 targets c5 draws, each with its clause and its value in words, written by the server) and the three overlay rows from the lot fields; chips and group counts built by buildPage; no stored by-law row: no list' });
+ for (const [name, label, type, unit, col] of [['frontage_m', 'Frontage', 'number', 'm', 'frontage_m'], ['depth_m', 'Depth', 'number', 'm', 'depth_m'], ['zone_label', 'Zone', 'text', null, 'zoning_zn_string']]) {
+   lotSec.fields.push({ path: `parcel.lot.${name}`, name, label, type, ...(unit ? { unit } : {}), status: 'live', source: `parcels:${col}`, render: 'rendered', note: 'MF-106: About this lot; frontage and depth to two decimals (RR-0661 Q7), the zone string verbatim' });
+ }
+diff --git a/scripts/surfaces/_schema/surface-rule-map.json b/scripts/surfaces/_schema/surface-rule-map.json
+index 47daf301550e0a390a96a0760b84a94798c3c5fc..e750b0d2756987389aaebb7d8e8c0fff39db695a 100644
+--- a/scripts/surfaces/_schema/surface-rule-map.json
++++ b/scripts/surfaces/_schema/surface-rule-map.json
+@@ -295,6 +295,10 @@
+     {
+       "id": "fe.67",
+       "section": "rules"
++    },
++    {
++      "id": "fe.68",
++      "section": "rules"
+     }
+   ],
+   "rules": [
+@@ -1034,6 +1038,17 @@
+         "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
+         "anchor": "FE-67"
+       }
++    },
++    {
++      "id": "FE-68",
++      "kind": "fe-row",
++      "status": "active",
++      "handbook_line": "fe.68",
++      "source": {
++        "register": true,
++        "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
++        "anchor": "FE-68"
++      }
+     }
+   ]
+ }
 

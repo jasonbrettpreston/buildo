@@ -1,20 +1,15 @@
-◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T03:50:21.250Z file_sha256=4a29d74491a104c09ce83dffa39d6a40ba260a0dd82adcaa102a83d4a592bf83 prompt_sha256=12b5cb14583dc14271385746726486760d5f1ebb45dc8e789c6c606dba9d8a8f
-🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport520/docs/reports/lanes/2026-12-11/mcreport520/in-out-code-review-p3.txt (model: deepseek-reasoner)
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T04:23:38.466Z file_sha256=2c512d164c2783bbc5b5c21cd3b19ff6fcf4f30b5f4b821bbc918c605baf06e3 prompt_sha256=19112029550075bb05a694267f154d9f4c1d7d6f6cf224c94245e458bcc397ce
+🔍 Lens review of docs/reports/lanes/2026-12-11/mcreport520/in-out-code-review-p3.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — src/components/report/ReportPage.tsx "const of = (part: string): Part => s.parts.find((p) => p.brief === b && p.role === `bylaws.row.${cat}.${part}`);" — `Array.find` returns `Part | undefined` (a row with no clause emits no `bylaws.row.*.clause` part, so `of('clause')` really is undefined), yet the return is annotated `Part`, which lies to `T` and fails strict typecheck — change the annotation to `Part | undefined`.
-DEFER severity=MED — src/lib/report-projection/format.ts "for (const [k, v] of Object.entries(BYLAW_VALUE_TEXTS)) if (v === '') throw new Error(...)" — the load-time guard only rejects present keys with empty text; a contract missing one of the six keys (`each`, `slope`, `times_lot_area`) yields `texts.each === undefined` and `fill(undefined, ...) => t.replace` throws inside `bylawValueText`, which is documented "pure, total: never throws" — assert all six named keys exist, not just the ones present.
-DEFER severity=MED — src/lib/report-projection/project.ts "if (!t.cat || !t.label || !t.unit) continue;" — a form-only target (slope, times_lot_area, a plain ratio) that declares no `unit` is skipped before `bylawValueText` can apply its form, so those rows silently vanish from the list even though `bylaw.target.roof_slope_max` etc. exist as page texts — drop `!t.unit` from the guard and let `bylawValueText` reject an unknown unit, or confirm every contract target carries a unit.
-DEFER severity=MED — src/lib/report-projection/read-stored.ts "r.value::float8 AS value" — if the stored `value` column is text holding a sentinel (e.g. 'unlimited') for the unlimited/unregulated kinds, the cast errors and the whole BYLAW_RESULTS_SQL read fails, caught by `bylawResultsOrNone` into zero rows, so every option loses Sides and the list instead of one bad row — verify value is NULL (not a string) for non-number kinds, or cast conditionally on `value_kind = 'number'`.
-DEFER severity=LOW — src/components/report/ReportPage.tsx "const BYLAW_CATS = ['size', 'setbacks', 'coverage', 'units', 'overlays'];" — the renderer hardcodes the five category ids in a fixed order while core builds chips/groups from `BYLAW_CONTRACT.categories`; a category added or renamed in the contract renders no chip and no group (parts exist, `one()` returns undefined, silently dropped) — derive the chips from `s.parts` roles (`bylaws.chip.*`) or assert the two lists equal.
-DEFER severity=LOW — src/lib/report-projection/read-stored.ts "const BYLAW_CLASSES: string[] = [...new Set(pageOptions().map((o) => o.building_type))];" — cannot see `pageOptions()` here; if it yields `building_type: string | null` (Binding is `string | null` and `BYLAW_OPTIONS` casts it) this assigns `(string|null)[]` to `string[]` — the grounder should confirm the element type or filter nulls.
+REJECT — scripts/surfaces/report-page-capture.ts:103 "const parts = (t.parts as Json[]).filter((p) => (STRIP_OPTIONS.includes(o.id) || !isStripRole(p.role)) && !isBylawRole(p.role))" — the bylaw strip ignores the `STRIP_OPTIONS` allowlist that the neighbour strip respects, so a clone kept as a full copy still loses its list — intended: the design (and the adjacent comment) says the list is on Options 1 and 2 only, task-132 re-adds it to 3 and 4, so dropping on every clone is correct now.
 
-VERDICT: FAIL on code correctness
-Top 3 defects (if FAIL):
-- `of` in ReportPage.tsx is annotated `Part` but `s.parts.find` returns `Part | undefined`, and `of('clause')` is genuinely undefined for clause-less rows.
-- The `BYLAW_VALUE_TEXTS` completeness guard checks present keys only, so a missing value-text key surfaces as a runtime throw inside a function declared total instead of a load-time failure.
-- `bylawRowsOf` skips any contract target with no `unit`, silently dropping form-only rows (slope, ratio) before their form can be applied.
+REJECT — scripts/surfaces/report-page-capture.ts:180 "delete rest.bylaws;" — the deleted key `bylaws` looks mismatched against the tree parts that bind `"field": "bylaw_list"` (web_landing.sample.json "role": "bylaws.row.size.label", "field": "bylaw_list") — the task fixes the response key as `bylaws {<o>: [row]}`; the neighbouring case pairs "field": "nbr_projects" with "delete rest.projects;", so field name and response key differ by design.
+
+DEFER severity=NIT — scripts/surfaces/report-page-capture.ts:71 "a clone (Options 4 to 8, cloned from o1) drops the By-laws that apply roles from its copy" — the comment names Options 4 to 8 while the filter drops the roles from every cloned option regardless of id, so the stated range is narrower than the code — reword to "every clone" so a later reader does not assume Options 3 to 8 are special-cased by id.
+
+VERDICT: PASS on code correctness
 
 ---
-⏱  91711ms (91.7s)
-📊 Tokens — total: 58194, input: 34919, output: 23275, reasoning: 22369
+⏱  178728ms (178.7s)
+📊 Tokens — total: 68921, input: 43473, output: 25448, reasoning: 25058

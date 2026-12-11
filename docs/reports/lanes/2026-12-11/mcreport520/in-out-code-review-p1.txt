@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:7591e656b47348284f10282e91bd27973d86d0d06e5b89f08ee96425de5a33a0 part 1 of 1 chunk 1 of 4
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.schema.json","docs/reference/maxbld-report-v2.types.ts","docs/reports/panels/MF-125.json","docs/reports/policy/policy-ledger.json","docs/reports/red-evidence/MF-125/c1-red.txt","docs/reports/red-evidence/MF-125/c1b-computed-red.txt","docs/reports/red-evidence/MF-125/c1d-prepare-teststack.txt","docs/reports/red-evidence/MF-125/c2-red.txt","docs/specs/00-architecture/00_system_map.md","docs/specs/02-web-admin/135_mcfrontend_decisions_register.md","docs/specs/02-web-admin/136_mcfrontend_handbook.md","mobile/__tests__/reportPage.behaviour.test.tsx"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ba2cba7670456a504530a7ad35bd1d829dd039aee2dbbaa69c5187c4c6a92560 part 1 of 1 chunk 1 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.schema.json","docs/reference/maxbld-report-v2.types.ts","docs/reports/panels/MF-125.json","docs/reports/policy/policy-ledger.json","docs/reports/red-evidence/MF-125/c1-red.txt","docs/reports/red-evidence/MF-125/c1b-computed-red.txt","docs/reports/red-evidence/MF-125/c1d-prepare-teststack.txt","docs/reports/red-evidence/MF-125/c2-red.txt","docs/reports/red-evidence/MF-125/r1-red.txt","docs/specs/00-architecture/00_system_map.md","docs/specs/02-web-admin/135_mcfrontend_decisions_register.md","docs/specs/02-web-admin/136_mcfrontend_handbook.md","mobile/__tests__/reportPage.behaviour.test.tsx","mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/components/surfaces/ReportPageHost.tsx","mobile/src/components/surfaces/SurfaceRenderer.tsx","mobile/src/constants/reportPage.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -372,6 +372,35 @@ index 0000000000000000000000000000000000000000..2974d8553652d540bdbfcd03b4c1b508
 +the C1 station stopped at the phone tests); it is re-pinned in the C2 green commit. report-favourite.logic.test.ts stayed green (its heart-only count holds
 +before and after, plan section 7 (6)). mobile/__tests__/reportPage.behaviour.test.tsx was staged but the related run does not run the phone tests: its red is
 +NOT proven by the hook; the station runs it green.
+diff --git a/docs/reports/red-evidence/MF-125/r1-red.txt b/docs/reports/red-evidence/MF-125/r1-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..ebfc548c8cbac6e9fa31af2ef47eb528186eecbe
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-125/r1-red.txt
+@@ -0,0 +1,23 @@
++task-520 (MF-125) round 1 fix red proof. Lane mcreport520, session 4.
++Method: only the five changed test files and the card staged; the pre-commit related run refused the commit. During the attempt the roof-form line of
++bylawContractProblems (scripts/analysis/report-schema.mjs) was switched off in the working tree (if (false && ...)), restored after from a copy (cmp equal);
++page-text.json still read Roof slope above the second storey and the landing sample carried no bylaws rows (both changed in the green commit).
++HEAD: f588072067e2961b59b63ead792bf0b6afc5631e
++Attempt started: 2026-12-11T04:04:59Z; refused, hook exit 1.
++Staged:
++ ...ws-that-apply-list-in-the-size-sheet-Options-1-to-4.md |  4 +++-
++ src/tests/admin-report-preview-live.logic.test.ts         |  5 ++++-
++ src/tests/report-schema.logic.test.ts                     |  2 +-
++ .../surfaces/report-bylaw-results-source.logic.test.ts    | 15 +++++++++++++++
++ src/tests/surfaces/report-page.logic.test.ts              |  3 +--
++ src/tests/surfaces/web-landing.logic.test.ts              |  7 +++++++
++ 6 files changed, 31 insertions(+), 5 deletions(-)
++      Tests  6 failed | 335 passed (341)
++ FAIL  src/tests/admin-report-preview-live.logic.test.ts > B2: no number reaches the page through a content text, except the listed entries (fe.05) > (a) every digit text is explained by an entry, every entry matches exactly its count, and every key of `page` is scanned
++ FAIL  src/tests/admin-report-preview-live.logic.test.ts > B2: no number reaches the page through a content text, except the listed entries (fe.05) > (b) a page-text copy with "5 m" added to row.unit_size_basis fails, naming that key; a stale entry fails too
++ FAIL  src/tests/admin-report-preview-live.logic.test.ts > B2: no number reaches the page through a content text, except the listed entries (fe.05) > (c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the one ruled name, none of kind exception, each with a why (the list only shrinks)
++ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > RS-1 (RED planted): an option-view target with no row for a roof form a page option names is refused, naming the target and the roof
++ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-520 C2 the By-laws that apply list (AC #2 to #5) > (c) one word per state: a number in its unit, No limit, Does not apply, Not yet evaluated; a number row with no number, or a count not whole, is not sent
++ FAIL  src/tests/surfaces/web-landing.logic.test.ts > task-474 RR-0602 the sample reads as the artifact > the By-laws that apply list is on Options 1 and 2 only, every part a text
++The B2 (c) list pin also failed on the entry's place in the list (moved before option.o1.number in the green commit). The values pin (out-code-review-p3#2) and the
++two title and helper fixes (p4#1, p4#2) are pins and wording, green before and after.
 diff --git a/docs/specs/00-architecture/00_system_map.md b/docs/specs/00-architecture/00_system_map.md
 index e60bfc173b8c53c279fc961301fa062d6a3e77bf..110e350be34e5a2bcaa5160b7267fe7912bf7c43 100644
 --- a/docs/specs/00-architecture/00_system_map.md
@@ -508,4 +537,288 @@ index a1f69c5118010f1eb9eb268a8869c0f4fffe3711..d5a615cf86653197aef38ca87a57e682
 +    expect(text(one)).toBe(text(all));
 +  });
 +});
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index d716f8da00531ccd5111659e8833e2ba4ee88b8d..f08a09358d9ef15f4bbe391824d468b3bd3ca358 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -48,7 +48,8 @@ export type PageImage = { asset_id: string; alt: string; caption: string; src: s
+ export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage> };
+ export type PanelName = 'size' | 'cost';
+ /** Screen-local UI state (Spec 99: ephemeral, never persisted; every visit starts closed). Keyed by option section id. */
+-export type ReportUi = { panel: Record<string, PanelName | null>; how: Record<string, boolean> };
++// task-520 (MF-125; FE-45 device state): + chip, the By-laws that apply chip chosen per option (a category id; absent means All). Never stored.
++export type ReportUi = { panel: Record<string, PanelName | null>; how: Record<string, boolean>; chip?: Record<string, string> };
+ export type LifecycleState = 'loading' | 'miss' | 'error';
+ /** task-267: the server-built What we checked view (core ViewChecked; mobile/src/lib/schemas.ts CheckedViewSchema). */
+ export type CheckedLine = { key: string; text: string; verb: string; delay_ms: number; done_ms: number };
+@@ -61,7 +62,7 @@ export type ReportScreen = 'view' | 'checking' | 'ready' | 'holding' | 'error' |
+ export type Ref = { part: string } | { content: string } | { derived: string }; // task-267: + derived (the checked view and the address the host passes as data.derived)
+ export type PropsNode = { component: string; props: Record<string, unknown>; children: (PropsNode | Ref)[] };
+ 
+-export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {} };
++export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {}, chip: {} };
+ /** MF-106: the host's heart state (from useHeart): the favourite option id or null, a press running, the option whose press failed, the list read failed. */
+ export type HeartState = { favourite: string | null; busy: boolean; failed: string | null; unloaded: boolean };
+ const EXPANDED = 'expanded';
+@@ -279,6 +280,52 @@ function strip(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
+   }, [node('View', { key: `${id}-nbr-strip-row`, className: L.stripRow }, briefs.map(card))])];
+ }
+ 
++/** task-520 (MF-125, FE-68; RR-1070 draft v4 candidate 5 :1821 and :1856; Spec 90 section 9, 44 px targets; FE-45): the By-laws that apply list of one size sheet,
++ *  from the parts the server built (bylaws.*), in their order: the heading, the chips in a horizontal ScrollView (the task-519 strip form), each a Button at
++ *  least 44 px high whose press selects its category (select_chip; All on open, accessibilityState selected), then each group shown for the chosen chip (All
++ *  shows every group) with its heading and count and its rows: the label with the clause under it (small) and the value to the right. The binding counts and
++ *  sorts nothing; a group the chip hides is marked, not drawn. No heading part, no list. */
++const BYLAW_CATS = ['size', 'setbacks', 'coverage', 'units', 'overlays'];
++function bylawList(s: PageSection, P: ReturnType<typeof picker>, chosen: string | undefined): PropsNode[] {
++  const hi = P.one('bylaws.heading');
++  if (hi === undefined) return [];
++  const id = s.id;
++  const cur = chosen ?? 'all';
++  const chips = ['all', ...BYLAW_CATS].flatMap((cat) => (P.has(`bylaws.chip.${cat}`) ? [node('Button', {
++    key: `${id}-bylaws-chip-${cat}`, testID: `report-${id}-bylaws-chip-${cat}`, className: cat === cur ? `${L.chip} ${L.chipOn}` : L.chip, accessibilityRole: 'button',
++    accessibilityState: { selected: cat === cur }, onPress: { action: 'select_chip', option: id, category: cat },
++  }, [...P.text(`bylaws.chip.${cat}`, `${id}-bylaws-chip-${cat}-label`, cat === cur ? L.chipTextOn : L.chipText), ...P.text(`bylaws.chip_n.${cat}`, `${id}-bylaws-chip-${cat}-n`, L.chipCount)])] : []));
++  const groups = BYLAW_CATS.flatMap((cat) => {
++    const rowIdx = s.parts.flatMap((p, i) => (p.role.startsWith(`bylaws.row.${cat}.`) ? [i] : []));
++    if (cur !== 'all' && cur !== cat) {
++      P.mark(`bylaws.group.${cat}`); P.mark(`bylaws.group_n.${cat}`);
++      rowIdx.forEach((i) => P.used.add(i));
++      return [];
++    }
++    const briefs = [...new Set(rowIdx.map((i) => String(s.parts[i]?.brief)))];
++    const row = (b: string): PropsNode => {
++      const of = (part: string): number | undefined => rowIdx.find((i) => String(s.parts[i]?.brief) === b && s.parts[i]?.role === `bylaws.row.${cat}.${part}`);
++      const [li, ci, vi] = [of('label'), of('clause'), of('value')];
++      for (const i of [li, ci, vi]) if (i !== undefined) P.used.add(i);
++      const t = (i: number | undefined, key: string, cls: string): PropsNode[] => (i === undefined ? [] : [node('Text', { key, className: cls }, [P.ref(i)])]);
++      return node('View', { key: `${id}-bylaws-row-${b}`, className: L.bylawRow }, [
++        node('View', { key: `${id}-bylaws-row-${b}-k`, className: L.bylawKey }, [...t(li, `${id}-bylaws-row-${b}-label`, L.rowLabel), ...t(ci, `${id}-bylaws-row-${b}-clause`, L.bylawClause)]),
++        ...t(vi, `${id}-bylaws-row-${b}-value`, L.bylawValue),
++      ]);
++    };
++    return [node('View', { key: `${id}-bylaws-group-${cat}`, testID: `report-${id}-bylaws-group-${cat}`, className: L.bylawGroup }, [
++      node('View', { key: `${id}-bylaws-group-${cat}-h`, className: L.bylawGroupHead }, [...P.text(`bylaws.group.${cat}`, `${id}-bylaws-group-${cat}-label`, L.bylawGroupLabel), ...P.text(`bylaws.group_n.${cat}`, `${id}-bylaws-group-${cat}-n`, L.chipCount)]),
++      ...briefs.map(row),
++    ])];
++  });
++  return [
++    ...P.text('bylaws.heading', `${id}-bylaws-h`, L.panelH5),
++    node('ScrollView', { key: `${id}-bylaws-chips`, testID: `report-${id}-bylaws-chips`, horizontal: true, showsHorizontalScrollIndicator: false, className: L.strip },
++      [node('View', { key: `${id}-bylaws-chips-row`, className: L.chipRow }, chips)]),
++    ...groups,
++  ];
++}
++
+ /** MF-106: the heart Button of one option frame (none without the host's heart state, or while the list read failed). task-532 (MF-131; fe.63, B5 :1090-1111):
+  *  it sits at the right of the option's title row (prior: a row of its own above the picture, heartRow). */
+ function heartButton(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
+@@ -353,6 +400,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+     ...notesList(s, P, id),
+     ...P.text('size.panel.all', `${id}-size-all`, L.panelH5),
+     ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue, L.row, { role: 'size.row.sub', col: L.factValueCol, cls: L.rowSub }),
++    ...bylawList(s, P, ui.chip?.[id]),
+     ...P.text('size.panel.ver', `${id}-size-ver`, L.panelVer),
+     ...hide('size'),
+   ]));
+@@ -366,7 +414,8 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+   // A closed panel's parts are part of the view but not drawn until opened: mark them so the totality check holds for the closed tree.
+   if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.all', 'size.panel.ver']) P.mark(r);
+   // task-522 (MF-127 commit 2): every size.panel.notes part of a closed panel is marked, not the first only (the notes are a list).
+-  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub' || p.role === 'size.panel.notes') P.used.add(i); });
++  // task-520 (MF-125): and every By-laws that apply part of a closed panel (the list is in the size sheet).
++  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub' || p.role === 'size.panel.notes' || p.role.startsWith('bylaws.')) P.used.add(i); });
+   if (!isOpen('cost')) for (const r of ['cost.panel.h', 'cost.panel.note', 'cost.panel.ver']) P.mark(r);
+   if (!isOpen('cost')) s.parts.forEach((p, i) => { if (p.role === 'cost.row.label' || p.role === 'cost.row.value') P.used.add(i); });
+ 
+diff --git a/mobile/src/components/surfaces/ReportPageHost.tsx b/mobile/src/components/surfaces/ReportPageHost.tsx
+index b99c5d2652f6bf8a8048a4da1a32600b88566278..916efcb9308659a19bb8b4753baa71d433ec6eb3 100644
+--- a/mobile/src/components/surfaces/ReportPageHost.tsx
++++ b/mobile/src/components/surfaces/ReportPageHost.tsx
+@@ -55,8 +55,15 @@ const DETAIL_SNAP: string[] = [...DETAIL.snap];
+ export const REPORT_UI = {
+   togglePanel: (u: ReportUi, option: string, panel: 'size' | 'cost'): ReportUi => ({ ...u, panel: { ...u.panel, [option]: u.panel[option] === panel ? null : panel } }),
+   toggleHow: (u: ReportUi, option: string): ReportUi => ({ ...u, how: { ...u.how, [option]: u.how[option] !== true } }),
+-  /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. */
+-  closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {} }),
++  /** task-520 (MF-125; FE-45 device state): a chip press shows its category's group; All (or the chip already chosen being All) clears the choice. */
++  selectChip: (u: ReportUi, option: string, category: string): ReportUi => {
++    const chip = { ...u.chip };
++    if (category === 'all') delete chip[option];
++    else chip[option] = category;
++    return { ...u, chip };
++  },
++  /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. task-520: and every chip goes back to All. */
++  closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {}, chip: {} }),
+ };
+ 
+ /** task-452 SEARCHFIX.4: `wall` (from useWallState) is the report-limit or reactivate wall of a refused lookup, drawn with its own tree, content, data and
+@@ -107,6 +114,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+   const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart' | 'open_page'> = {
+     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
+     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
++    select_chip: (option, category) => setUi((u) => REPORT_UI.selectChip(u, option, category)),
+     open_sheet: () => setSheetOpen(true),
+     close_sheet: () => setSheetOpen(false),
+     close_detail: () => setUi((u) => REPORT_UI.closeDetail(u)),
+diff --git a/mobile/src/components/surfaces/SurfaceRenderer.tsx b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+index e775d70dd8097f769df7188c5a6f1ac533f00fe9..481b0808ac233f204f425f5a77a527b4adc1737f 100644
+--- a/mobile/src/components/surfaces/SurfaceRenderer.tsx
++++ b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+@@ -75,6 +75,8 @@ export type SurfaceActions = {
+ export type ReportActions = {
+   toggle_panel: (option: string, panel: 'size' | 'cost') => void;
+   toggle_how: (option: string) => void;
++  /** task-520 (MF-125; FE-45): a By-laws that apply chip: the option and the category it shows (all for every group). */
++  select_chip: (option: string, category: string) => void;
+   open_sheet: () => void;
+   close_sheet: () => void;
+   /** MF-83 (FE-43): the See details sheet's close (swipe, backdrop, Android Back): every panel and How? closes. */
+@@ -187,6 +189,8 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
+       return () => act.toggle_panel(String(a.option), a.panel as 'size' | 'cost');
+     case 'toggle_how':
+       return () => act.toggle_how(String(a.option));
++    case 'select_chip':
++      return () => act.select_chip(String(a.option), String(a.category));
+     case 'open_sheet':
+       return () => act.open_sheet();
+     case 'close_sheet':
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index a96c82afebcdc1ebb46b5074de628846ac5e3be3..cf3e5f0bd30c5a47e0887a19c0cb3b887ba49b41 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -230,6 +230,21 @@ export const REPORT_PAGE_LAYOUT = {
+   swipeRow: 'flex-row items-center gap-[4px]',
+   chevronSize: '14',
+   strip: 'mx-[-2px]',
++  // task-520 (MF-125; draft v4 candidate 5 :127-132 .row and :437-440 .chip, outside the repo): the By-laws that apply chips (one sideways row, each at least
++  // 44 px high, Spec 90 section 9) and rows (the label with the clause under it, small, and the value to the right).
++  chipRow: 'flex-row items-center gap-[8px] py-[8px] pr-[16px]',
++  chip: 'min-h-[44px] flex-row items-center gap-[6px] rounded-full border border-report-tile-border bg-report-card px-[14px]',
++  chipOn: 'bg-report-ink',
++  chipText: 'text-[14px] leading-[20px] font-semibold text-report-muted',
++  chipTextOn: 'text-[14px] leading-[20px] font-semibold text-report-card',
++  chipCount: 'text-[13px] leading-[18px] font-normal text-report-soft tabular-nums',
++  bylawGroup: 'mt-[12px] rounded-[16px] border border-report-tile-border bg-report-card px-[16px]',
++  bylawGroupHead: 'flex-row items-baseline justify-between gap-[12px] pb-[10px] pt-[14px]',
++  bylawGroupLabel: 'text-[15px] leading-[20px] font-semibold text-report-ink',
++  bylawRow: 'min-h-[52px] flex-row items-start gap-[12px] border-t border-report-line py-[14px]',
++  bylawKey: 'min-w-0 flex-1',
++  bylawClause: 'text-[13px] leading-[18px] font-normal text-report-soft',
++  bylawValue: 'max-w-[55%] text-right text-[15px] leading-[22px] font-semibold text-report-ink',
+   stripRow: 'flex-row items-start gap-[10px] pr-[24px]',
+   card: 'w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]',
+   cardAddress: 'text-[14px] leading-[20px] font-semibold text-report-ink',
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ca2b5a5c4b8dff2034e414d711ad31a48b97fc50
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json
+@@ -0,0 +1,106 @@
++{
++ "$comment": "Pre-registration, task MF-125 (task-520, Sides and the By-laws that apply list in the size sheet, Options 1 and 2 since the split of 2026-12-10, RR-1072; lane mcreport520), prereg 1, round 273 (claimed in ~/Buildo-scratch/ids/round-273 by the orchestrator for this lane, 2026-12-10), committed in the MF-125 records commit before any surface path of task-520 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-125-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card reads the stored by-law results views (bylaw_resolution_results, bylaw_resolution_option_results) through one new source kind bylaw_results (register row FE-68, which lands with its lock in C1 and is therefore not named here), binds Sides on the Option 1 and 2 faces and adds the By-laws that apply list to the Option 1 and 2 size sheets (PLAN-520-v3). Every CoA total is copied by script from prereg-MF-130-1.json (round 272, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05, FE-41, FE-42, FE-54, FE-64, FE-65, FE-67. FE-45 (device state) is OWED and is not named. FE-68 is taken by this card in C1.",
++ "schema": "coa-round-prereg-v1",
++ "round": 273,
++ "task": "MF-125",
++ "rules": [
++  "FE-05",
++  "FE-41",
++  "FE-42",
++  "FE-54",
++  "FE-64",
++  "FE-65",
++  "FE-67"
++ ],
++ "rulings": [
++  "RR-0871 (MD:4607, \"A lable the lane and priority aw aell as everything else and ensure it runs after the parent task.\"): option A, Sides and the By-laws that apply list are this card",
++  "RR-1068 (MD:5712, \"TASK 520 - yes, ... ensure the most recent addition of the mock report is followed\"): the new by-law results source kind in the protected file is approved; the most recent mock edition is followed",
++  "RR-1070 (MD:5724, \"1 yes - only teh most recent approved.\"): draft v4 candidate 5 is the mock",
++  "RR-1072 (MD:5735): the split, Options 3 and 4 move to task-132",
++  "RR-0705 item 1 (MD:3635) and RR-0706 (MD:3639): one both-units rule for every length on the report",
++  "RR-0868 (MD:4601): the size-sheet rows the mock does not draw are kept and marked not a gap",
++  "RR-1075 (MD:5751, \"1 yes - the mock gives the user the choice but this is fine for now 2 please explain 3. yes 4. yes\"): both units for now; review parts of about 80,000 characters; order task-485, task-520, task-525, task-132",
++  "RR-1076 (MD:5756, \"Item 2 yes\"): the overlay words In the area and Designated; no zoning exception row without an exception number"
++ ],
++ "plan_ref": "backlog task-520 Implementation Plan (PLAN-520-v3; plan review rounds 1 and 2 with the integration, reality-check and regression seats; the plan grounder docs/reports/reviews/task-520/GROUNDER-PLAN-4.md and TRIAGE-PLAN.md); docs/reports/reviews/task-520/; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "C1 red then C1 green: src/tests/surfaces/report-bylaw-results-source.logic.test.ts (new lock of FE-68), src/tests/surfaces/report-binding.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts and the re-pinned goldens (the source kind, Sides on Options 1 and 2)",
++  "C2 red then C2 green: src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, src/tests/format.logic.test.ts, src/tests/property/report-bylaw-value.property.test.ts, src/tests/surfaces/report-favourite.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/mctest/sweep.logic.test.ts (the list, its chips and its words)"
++ ],
++ "expected_other_moves": [
++  "no engine value moves on any golden lot; the response fixtures of src/tests/fixtures/report-page/ gain the bylaws key and the Option 1 and 2 Sides value keys by hand, and the page goldens, props goldens and landing sample move in rendered_tree and fingerprint as report-page-capture.ts rewrites them"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
 
