@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcdb100'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T16:59:00Z'
+updated_date: '2026-12-11T15:19:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -108,4 +108,6 @@ Dated note 2026-12-09 (orchestrator; grounder rulings Sonnet-Rule-R97G4 part 1 a
 2026-12-09 taken on the board at lane launch (lane mcdb100, worktree /Users/brettpreston_macmini/Buildo-wt-mcdb100, branch wf2/mcdb100), RR-0240
 
 2026-12-09 taken on the board at lane launch (lane mcdb100, worktree /Users/brettpreston_macmini/Buildo-wt-mcdb100, branch wf2/mcdb100), RR-0240
+
+2026-12-11 lane mcdb100, steps ticked with evidence (docs/reports/lanes/2026-12-09/mcdb100/REPORT.md). Step 1 DONE: job files in the lane folder MB42-342/gen/, placed by the orchestrator at ~/Buildo-scratch/dbjobs/MB42-342 (77815d4e6, ce62edfde, d87a6dfb2). Step 2 DONE: pin 15af5a2b7, re-pinned to dfea5638149cbc996566c1c876f547a8cbdc05ab after the schema compare read DIFFERENT (route-j342b-schemacmp.txt); digest 03f73ab4cfb5. Step 3 DONE: separate seat IDEMPOTENCY-LENS.md (0 CRITICAL, 0 HIGH, 3 MED) ruled by the grounder GROUNDER-LENS.md (Sonnet-Rule-J342: 0 FIX NOW, rehearsal may run); LENS-2 casts only, 0 CRITICAL, 0 HIGH; LENS-3 (re-pin delta) IDEM3#2 HIGH is a SUITE.lock hold, not a block defect, cleared before the run (rehearse.zsh line 34 guard passed), no grounder ruling found: open for the close grounder. Step 4 DONE: rehearsal PASS on the test stack 2026-12-09T18:39:33Z, third attempt (REHEARSAL.pass sha256 fcf86a83374b: blocks 03f73ab4cfb5, hooks_rc 0, T3 rc 0 passed 6 skipped 0, DB tests rc 0, schema and relations blocks equal, size leg delta 8192 heap, 24576 index, 32768 total bytes for five rolled-back entries on one lot, rows after 0, r-restore PASS fingerprint equal c1). Dated note 2026-12-11 (RR-1089, operator verbatim: "yes"): the orchestrator applied 342 on the local test database with the job blocks c1 to c4 and left it in place (no restore), 2026-12-11 09:21 local (~/Buildo-scratch/lanes-20261211/walk/apply-342.out); the test stack now holds parcel_owner_inputs and the 342 ledger row, and teststack/c1 to c4 consoles in the job folder are now that apply, not the rehearsal; a re-rehearsal of 342 needs r-restore first (owed: that line in the job folder RUN.md, the orchestrator). Owed: output review (compliance per list), the separate grounder, the close. Dev is task-163.
 <!-- SECTION:NOTES:END -->
