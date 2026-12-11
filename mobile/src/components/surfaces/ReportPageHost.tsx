@@ -43,7 +43,7 @@ import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
 import { markXmlOf, readyParts } from '@/lib/buildFrame';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
 import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
-import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
+import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
 const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetScrollView, BottomSheetBackdrop, BuildAnimation };
@@ -240,7 +240,9 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
           enablePanDownToClose
           onClose={actions.close_sheet}
           backdropComponent={backdrop}
-          backgroundStyle={{ backgroundColor: H.inner }}
+          // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 5; B5:225): the Add lot size sheet only, radius 24 on top and the deep shadow.
+          backgroundStyle={{ backgroundColor: H.inner, borderTopLeftRadius: SHEET.radius, borderTopRightRadius: SHEET.radius }}
+          style={SHEET.shadow}
           handleIndicatorStyle={{ backgroundColor: H.buttonBorder }}
         >
           <SheetBody>

@@ -1,0 +1,36 @@
+task-525 C5 part 2 red evidence (MF-135; plan section 8, the C1 method; grounder Sonnet-C5-G525 rulings 1, 2, 4, 5, 6). Written 2026-12-11 by lane mcreport525.
+
+WEB (tools/c5b-red.mjs; the renderer and phone source held at their HEAD text, the tests, props goldens and card staged; a commit attempt):
+HEAD: 26e0d5cad77831b8be2d986c39baca78ab8f8667 (C5 part 1 and the C4 ruling fixes are committed; the C5 part 2 work is in the working tree, uncommitted)
+12 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5b-real.tar (sha256 dafeb5fdab1b5936936907ca9e702f18c485a3f7f3e88241406b22aff9f2c8d6)
+Held at their HEAD text during the attempt (4): mobile/__tests__/reportPage.behaviour.test.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/constants/reportPage.ts, src/components/report/ReportPage.tsx; no stub was used (the tests import no new export).
+npm run typecheck on the held tree: exit 0
+Staged (git diff --cached --stat):
+ ...blueprint-on-the-report-page-split-from-task-485.md |  4 +++-
+ .../report-page/props/page_all_null.mobile.json        |  2 +-
+ .../report-page/props/page_gallery.mobile.json         |  2 +-
+ .../fixtures/report-page/props/page_no_ad.mobile.json  |  2 +-
+ .../report-page/props/page_not_evaluated.mobile.json   |  2 +-
+ .../report-page/props/page_option_hidden.mobile.json   |  2 +-
+ .../fixtures/report-page/props/page_v21.mobile.json    |  2 +-
+ src/tests/surfaces/report-page.ui.test.tsx             | 18 ++++++++++++++++--
+ 8 files changed, 25 insertions(+), 9 deletions(-)
+
+Attempt started 2026-12-11T07:59:12.240Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5b-red.out
+Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
+   × task-521 the This lot box (wide web) > 375 px and 900 px: the root class string, without the min-[68.75rem]: classes, is today's (with the 688 px column from 768 px); the box is hidden there and the column is unchanged 23ms
+   × task-485 the main pictures on the web (MF-130) > 375 px: one column, the 204 px box, the glance in three columns and no box rows (the box is hidden below 1100 px) 18ms
+   × task-525 C5 the 768 px rules on the web (MF-135) > 768 px: key tiles left-aligned with the pill at left 16 and padding 24/16/16; tile grid gap 12/0, unit tile 24 below; title tracking -0.035em 20ms
+AssertionError: expected 'grid min-w-0 gap-6' to be 'grid min-w-0 gap-6 md:gap-12' // Object.is equality
+AssertionError: expected [ 'grid', 'min-w-0', 'gap-6' ] to deeply equal [ 'grid', 'min-w-0', 'gap-6', …(1) ]
+AssertionError: md:justify-items-start: expected [ 'relative', 'grid', …(12) ] to include 'md:justify-items-start'
+
+PHONE (tools/c5b-phone-red.mjs; reportPage.ts and ReportPageHost.tsx held at HEAD; the phone runner from mobile/ on reportScreens.golden and reportPage.behaviour):
+HEAD 26e0d5cad77831b8be2d986c39baca78ab8f8667; the new phone classes copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5b-phone-real.tar and the HEAD text put back with git show HEAD:<path>; no stub.
+npx jest __tests__/reportScreens.golden.test.ts --ci from mobile/, started 2026-12-11T07:58:52.676Z: exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5b-phone-red.out
+The new classes copied back with tar -xf; a second tar is byte-identical (cmp).
+  ● MF-48 mobile REPORT props goldens › T1: reportProps(view) and lifecycleProps(state) equal the committed props exactly
+  ● task-532 the phone report shell (MF-131) › the Add lot size sheet has radius 24 on top and the deep shadow; the detail and options sheets do not
+Tests:       2 failed, 121 passed, 123 total
+
+PHONE GREEN (same two files, the C5 part 2 source in place): Tests: 123 passed, 123 total.

@@ -52,6 +52,14 @@ export const REPORT_GLANCE = { titleLines: 2 } as const;
 /** task-532 (MF-131; B5 :1810-1835 See details as a full-height page): the detail sheet's one snap point (a prop, not a class). */
 export const REPORT_DETAIL = { snap: ['100%'] } as const;
 
+/** task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 5; B5:225 .sheet radius 24 24 0 0 and --sh-3): the Add lot size sheet's
+ *  top radius and its deep shadow as React Native style values (gorhom styles it through props, not classes). One layer, the main layer of --sh-3, the
+ *  twin of tailwind report-deep (0 24px 64px -12px rgba(70,50,20,0.22)); React Native has no spread, so the -12 px is not carried. */
+export const REPORT_SHEET = {
+  radius: 24,
+  shadow: { shadowColor: 'rgb(70,50,20)', shadowOffset: { width: 0, height: 24 }, shadowOpacity: 0.22, shadowRadius: 32, elevation: 24 },
+} as const;
+
 export const REPORT_PAGE_LAYOUT = {
   host: 'flex-1 bg-report-page',
   scroll: 'flex-1 bg-report-page',
@@ -275,7 +283,8 @@ export const REPORT_PAGE_LAYOUT = {
   // lot-size box, ad, lists, legal, footer
   // task-525 C5 (MF-135, dated 2026-12-11; B5 :194, :213, plan C5 (a)): the lot-size box radius 24 (its padding waits on a ruling) and the About this lot
   // box radius 20, padding 4/16, the card shadow.
-  box: 'gap-[10px] rounded-[24px] bg-report-card px-[24px] py-[16px] shadow-report-card',
+  // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 1; B5:194 .lotsize padding var(--s5) 24 on every side; prior py-[16px]).
+  box: 'gap-[10px] rounded-[24px] bg-report-card px-[24px] py-[24px] shadow-report-card',
   boxTitle: 'text-[17px] leading-[24px] font-semibold text-report-ink',
   boxBody: 'text-[14px] leading-[20px] font-normal text-report-muted',
   boxButton: 'min-h-[44px] rounded-[12px] border-0 bg-report-amber h-auto shadow-none opacity-100 active:bg-report-amber',

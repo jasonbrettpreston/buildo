@@ -625,7 +625,8 @@ describe('task-521 the This lot box (wide web)', () => {
     expect(below).toBe(TODAY_ROOT); // 375 and 900 px are both below the one step (68.75rem), so they read the same classes
     expect(railOf(container).className.split(' ').filter((c) => !c.startsWith(WIDE))).toEqual(['hidden']);
     const col = container.querySelector('[data-report-column]') as HTMLElement;
-    expect(col.className).toBe('grid min-w-0 gap-6');
+    // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 2; B5:259 .col gap var(--s7) 48 at 768 px): + md:gap-12 (prior 'grid min-w-0 gap-6').
+    expect(col.className).toBe('grid min-w-0 gap-6 md:gap-12');
     expect([...col.querySelectorAll(':scope > [data-section]')].length).toBe(view('web').sections.length);
   });
   it('every box link is min-h-11 (44 px)', () => {
@@ -797,7 +798,7 @@ describe('task-485 the main pictures on the web (MF-130)', () => {
     const { container } = render(<ReportPage view={withImages({ o1: BOTH })} footer={FOOTER} />);
     expect(cls(container.querySelector('aside[data-rail]'))[0]).toBe('hidden');
     expect(cls(box(container))).toContain('h-[204px]');
-    expect(cls(container.querySelector('[data-report-column]'))).toEqual(['grid', 'min-w-0', 'gap-6']);
+    expect(cls(container.querySelector('[data-report-column]'))).toEqual(['grid', 'min-w-0', 'gap-6', 'md:gap-12']); // task-525 C5 part 2 (dated 2026-12-11): + md:gap-12, the 48 px column gap from 768 px
   });
 });
 
@@ -1030,6 +1031,19 @@ describe('task-525 the C4 ruling on the web gallery (MF-135)', () => {
 });
 
 describe('task-525 C5 the 768 px rules on the web (MF-135)', () => {
+  // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 rulings 1, 4 and 6; RR-1070, RR-1068, RR-1018; B5:102-103, :257, :265): from 768 px the key
+  // tiles are left-aligned, padded 24/16/16, the pill at left 16, the tile grid 12 across and 0 down with the unit tile 24 below; the title tracks -0.035em.
+  // Below 768 px every class is as built (the md: prefix only).
+  it('768 px: key tiles left-aligned with the pill at left 16 and padding 24/16/16; tile grid gap 12/0, unit tile 24 below; title tracking -0.035em', () => {
+    const { container } = mount('web');
+    const k = (q: string): string[] => String((container.querySelector(q) as HTMLElement | null)?.className ?? '').split(' ');
+    for (const c of ['md:justify-items-start', 'md:text-left', 'md:pt-6', 'md:px-4', 'md:pb-4', 'justify-items-center', 'text-center', 'pt-[18px]']) expect(k('[data-tile="size"]'), c).toContain(c);
+    for (const c of ['md:left-4', 'md:translate-x-0', 'left-1/2', '-translate-x-1/2']) expect(k('[data-tile="size"] > :first-child'), c).toContain(c);
+    const grid = String(container.querySelector('[data-tile="size"]')?.parentElement?.className ?? '').split(' ');
+    for (const c of ['md:gap-x-3', 'md:gap-y-0', 'gap-[10px]']) expect(grid, c).toContain(c);
+    for (const c of ['md:mt-6', 'mt-3', 'col-span-2']) expect(k('[data-tile="unit"]'), c).toContain(c);
+    for (const c of ['md:tracking-[-0.035em]', 'tracking-[-0.02em]']) expect(k('[data-section="title"] h1'), c).toContain(c);
+  });
   it('intro title 40/46, address 18/26, key tile value 34/40, project card basis 260, lot-size box padding 32 from 768 px', () => {
     const { container } = mount('web');
     const c = (q: string): string => String((container.querySelector(q) as HTMLElement | null)?.className ?? '');

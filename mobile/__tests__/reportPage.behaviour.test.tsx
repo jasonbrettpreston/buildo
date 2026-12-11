@@ -718,6 +718,21 @@ describe('task-532 the phone report shell (MF-131)', () => {
       expect([name, scrimOf(plantDefault)]).not.toEqual([name, [SCRIM, 1]]);
     }
   });
+  // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 5; B5:225 .sheet radius 24 24 0 0, --sh-3): the Add lot size sheet only
+  // takes radius 24 on top and the deep shadow (REPORT_SHEET, no number in the host); the detail and options sheets keep the library's background radius.
+  it('the Add lot size sheet has radius 24 on top and the deep shadow; the detail and options sheets do not', () => {
+    host();
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    fireEvent.press(screen.getByTestId('report-options-open'));
+    type Styled = { backgroundStyle?: Record<string, unknown>; style?: Record<string, unknown> };
+    const lot = sheetOf('report-sheet') as unknown as Styled;
+    expect([lot.backgroundStyle?.borderTopLeftRadius, lot.backgroundStyle?.borderTopRightRadius]).toEqual([24, 24]);
+    expect(lot.style).toEqual({ shadowColor: 'rgb(70,50,20)', shadowOffset: { width: 0, height: 24 }, shadowOpacity: 0.22, shadowRadius: 32, elevation: 24 });
+    for (const id of ['report-o1-size-panel', 'report-options']) {
+      const s = sheetOf(id) as unknown as Styled;
+      expect([id, s.backgroundStyle?.borderTopLeftRadius, s.style]).toEqual([id, undefined, undefined]);
+    }
+  });
   it('See details is a full-height page: snap 100 %, no handle, the bar outside the scroll part, the body inside it; the bar back closes it; Android Back closes it', () => {
     const handlers: (() => boolean)[] = [];
     const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => { handlers.push(h as () => boolean); return { remove: jest.fn() }; });

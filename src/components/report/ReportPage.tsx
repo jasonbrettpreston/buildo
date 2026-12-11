@@ -95,7 +95,7 @@ const Notes = ({ ps }: { ps: PagePart[] }): ReactElement | null =>
   );
 
 const Badge = ({ p }: { p: Part }): ReactElement | null =>
-  p ? <T p={p} className="absolute -top-[11px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-report-tile px-2 py-[2px] text-[11px]/[16px] font-semibold text-report-dim shadow-[0_0_0_1px_var(--color-report-line)]" /> : null;
+  p ? <T p={p} className="absolute -top-[11px] left-1/2 -translate-x-1/2 whitespace-nowrap md:left-4 md:translate-x-0 rounded-full bg-report-tile px-2 py-[2px] text-[11px]/[16px] font-semibold text-report-dim shadow-[0_0_0_1px_var(--color-report-line)]" /> : null;
 
 const PanelButton = ({ panelId, see, hide, count, open }: { panelId: string; see: Part; hide: Part; count: Part; open: boolean }): ReactElement | null => {
   if (open) return null;
@@ -132,8 +132,10 @@ const Detail = ({ route, optionId, title, back, children }: { route: string; opt
   </dialog>
 );
 
+// task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 rulings 1 and 4; RR-1070, RR-1068, RR-1018; B5:102-103, :265): from 768 px the key
+// tile is left-aligned with its pill at left 16, padded 24/16/16, the unit tile 24 below the pair (row gap 0, column gap 12); below 768 px it is as built.
 const Tile = ({ s, pre, panelId, open, wide = false, sheet = false }: { s: PageSection; pre: string; panelId?: string | undefined; open: boolean; wide?: boolean; sheet?: boolean }): ReactElement => (
-  <div data-tile={pre} className={`relative grid content-start justify-items-center gap-[2px] rounded-xl border border-report-tile-border bg-report-tile px-3 pb-3 pt-[18px] text-center ${wide ? 'col-span-2 mt-3' : ''}`}>
+  <div data-tile={pre} className={`relative grid content-start justify-items-center gap-[2px] rounded-xl border border-report-tile-border bg-report-tile px-3 pb-3 pt-[18px] text-center md:justify-items-start md:px-4 md:pb-4 md:pt-6 md:text-left ${wide ? 'col-span-2 mt-3 md:mt-6' : ''}`}>
     <Badge p={one(s, `${pre}.badge`)} />
     <div className="grid min-h-[38px] text-[14px]/[20px] font-semibold text-report-ink">
       <T p={one(s, `${pre}.label`)} />
@@ -454,7 +456,7 @@ const Option = ({ s, open, image, now, sheet, heart, concepts }: { s: PageSectio
         <Face s={s} view="above" />
         <Face s={s} view="side" />
         <T p={one(s, 'spec_label')} as="div" className="mx-[2px] mb-2 mt-[2px] text-[11px]/[14px] font-semibold uppercase tracking-[.08em] text-report-soft" />
-        <div className="mx-[2px] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[10px] px-[2px]">
+        <div className="mx-[2px] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[10px] px-[2px] md:gap-x-3 md:gap-y-0">
           {/* task-484 (MF-106): a tile opens a details panel only when its option carries one (its See details part); Options 4 to 8 draw the frame only. */}
           <Tile s={s} pre="size" panelId={one(s, 'size.button') ? id('size') : undefined} open={open} sheet={sheet} />
           <Tile s={s} pre="cost" panelId={one(s, 'cost.button') ? id('cost') : undefined} open={open} sheet={sheet} />
@@ -620,7 +622,8 @@ const ReportFooter = ({ s, footer }: { s: PageSection; footer: FooterText }): Re
 const Section = ({ s, open, images, now, sheet, footer, heart, concepts }: { s: PageSection; open: boolean; images: PageView['images']; now: number; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined; concepts?: PageView['concepts'] }): ReactElement | null => {
   switch (s.kind) {
     case 'title':
-      return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em] md:text-[40px]/[46px]" /></header>;
+      // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 6; B5:257): the title tracks -0.035em from 768 px.
+      return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em] md:text-[40px]/[46px] md:tracking-[-0.035em]" /></header>;
     case 'address':
       return <div data-section="address" className="-mt-4"><div className="text-[18px]/[24px] font-semibold md:text-[18px]/[26px]"><Line ps={all(s, 'address')} /></div></div>;
     case 'summary':
@@ -757,7 +760,8 @@ export function ReportPage({ view, footer, heart }: { view: PageView; footer: Fo
   return (
     <ReportPageToggles>
       <div data-report-page data-target={view.target} data-details={view.layout.details} className={`mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink md:max-w-[688px]${wide}`}>
-        <div data-report-column className="grid min-w-0 gap-6">
+        {/* task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 2; B5:259 .col gap var(--s7) 48 at 768 px; prior gap-6 at every width). */}
+        <div data-report-column className="grid min-w-0 gap-6 md:gap-12">
           {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} now={now} sheet={sheet} footer={footer} heart={heart} concepts={view.concepts} />)}
         </div>
         {rail ? <Rail s={rail} lotId={view.sections.find((s) => s.kind === 'lot_facts')?.id} images={view.images} now={now} /> : null}

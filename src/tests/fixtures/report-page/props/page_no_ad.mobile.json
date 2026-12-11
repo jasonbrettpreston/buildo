@@ -9513,7 +9513,7 @@
               "props": {
                 "key": "lot_size",
                 "testID": "report-lot_size",
-                "className": "gap-[10px] rounded-[24px] bg-report-card px-[24px] py-[16px] shadow-report-card"
+                "className": "gap-[10px] rounded-[24px] bg-report-card px-[24px] py-[24px] shadow-report-card"
               },
               "children": [
                 {
