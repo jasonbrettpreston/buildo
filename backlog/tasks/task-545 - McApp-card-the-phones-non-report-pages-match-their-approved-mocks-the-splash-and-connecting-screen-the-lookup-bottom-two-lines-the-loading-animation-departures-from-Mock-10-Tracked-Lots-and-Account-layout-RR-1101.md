@@ -7,6 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T16:47:00Z'
+updated_date: '2026-12-11T17:53:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -82,3 +83,9 @@ Text: drafter Sonnet-Draft-PhonePages (read-only), ~/Buildo-scratch/lanes-202612
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-11 (orchestrator, records only; RR-1104, operator, verbatim: "1. changed text size to normal 2. load the right version of the app 3. where is the release build? so i can see it . Wha tis diffrent about the animation is also Not only the option name is not in the top bubble the top bubble doesn't exist.  We should also add the addition of the corner lot loading animation as well to this card.  Questions 1. Keep but reduce the size both on the mock and the phone screen 2. 5. this should be removed. Let's leave the other issues with the account page for now"). For the planner: (a) step 0 (a): he set the phone's text size to normal; what still differs after that is read from his next look. (b) The top bubble of the loading animation does not exist on the phone (the card's W4 item). (c) ADDED to this card: the corner-lot loading animation (the corner report loading mock, latest file ~/Buildo-scratch/lanes-20261209/mock-animation-corner/loading-animation-mock-v12.html, made on RR-1054 (2); no approval of v12 is on record, and RR-1090 wants the mock approved before the build). (d) Lookup pill: the words stay and the pill is made smaller, on the mock and on the phone; the new size is shown to him on the mock first. (e) Account: the monthly extra-report limit row is removed from the mock; the other Account differences are left for now, so only the layout items of the draft's table 5 stay on this card. (f) Step 0 (b) and (c): a release build with the regenerated launch image is being put on his phone (scratch lane phone-build-2).
+<!-- SECTION:NOTES:END -->
