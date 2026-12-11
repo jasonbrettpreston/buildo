@@ -323,7 +323,7 @@ describe('task-497 the two faces (T7)', () => {
   const HEAD: Record<string, string> = { above: 'From above', side: 'From the side' };
   for (const target of TARGETS as string[]) {
     // task-503 T6 (MF-113; RR-0777 b), dated 2026-12-06, prior (b): every Option 1 value was pending. Option 1 now shows its values; Sides alone waits.
-    it(`${target}: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides Not yet available; (c) no drawing; (g) no fixed width`, () => {
+    it(`${target}: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides the by-law side yard; (c) no drawing; (g) no fixed width`, () => {
       const { container } = mount(target);
       expect(container.querySelector('[data-lotview]')).toBeNull();
       for (const id of ['o1', 'o2']) {
@@ -337,8 +337,9 @@ describe('task-497 the two faces (T7)', () => {
           expect(dds).toHaveLength((ROWS[view] as string[]).length);
           dds.forEach((d, i) => {
             const sides = view === 'above' && i === 4;
-            expect(d.dataset.pending === 'true', `${target} ${id} ${view} ${i}`).toBe(sides);
-            if (sides) expect(d.textContent).toBe('Not yet available');
+            // task-520 (MF-125 C1, dated 2026-12-11): Sides is a value (bylaw_results, 3.0 ft (0.90 m) in the fixture); prior pin: Sides pending, Not yet available.
+            expect(d.dataset.pending === 'true', `${target} ${id} ${view} ${i}`).toBe(false);
+            if (sides) expect(d.textContent).toBe('3.0 ft (0.90 m)');
             else expect(d.textContent, `${target} ${id} ${view} ${i}`).not.toMatch(/^(Not yet available|—|-)?$/);
           });
           for (const el of [f, ...f.querySelectorAll('*')]) expect(String(el.getAttribute('class') ?? ''), `${target} ${id} ${view}`).not.toMatch(/(^|\s)(w-\[|min-w-|md:)/);
@@ -346,7 +347,7 @@ describe('task-497 the two faces (T7)', () => {
       }
       for (const id of ['o1', 'o2']) {
         const above = [...container.querySelectorAll(`#${id} [data-view="above"] dd`)].map((d) => d.textContent);
-        expect(above[4], id).toBe('Not yet available'); // Sides: no source kind (RR-0661 A2)
+        expect(above[4], id).toBe('3.0 ft (0.90 m)'); // task-520 (MF-125 C1, dated 2026-12-11): Sides binds bylaw_results; prior pin: Not yet available (RR-0661 A2)
       }
     });
   }
@@ -797,5 +798,45 @@ describe('task-485 the main pictures on the web (MF-130)', () => {
     expect(cls(container.querySelector('aside[data-rail]'))[0]).toBe('hidden');
     expect(cls(box(container))).toContain('h-[204px]');
     expect(cls(container.querySelector('[data-report-column]'))).toEqual(['grid', 'min-w-0', 'gap-6']);
+  });
+});
+
+// task-520 (MF-125 C2; RR-1070 draft v4 candidate 5 :1821, its CSS :120-132 and :437-440; Spec 90 section 9 and Engineering Standards 1.1, 44 px; FE-45): the
+// By-laws that apply list on the web page and the admin preview (one renderer). jsdom draws no layout, so the class case is asserted (the 375 px form of the
+// tests above): the chips are one sticky row that scrolls sideways, each chip at least 44 px high and never shrinking; a row has its clause under its label and
+// its value to the right, with no breakpoint class (the same at every width). A tap selects one chip, shows only its group and changes no count.
+describe('task-520 the By-laws that apply list (AC #6 and #7)', () => {
+  it('the chip row and the row shape, at every width: sticky, overflow-x auto, 44 px chips that do not shrink; label with the clause under it, value right; no md: class', () => {
+    const { container } = mount('web');
+    for (const o of ['o1', 'o2']) {
+      const list = container.querySelector(`#${o}-size-bylaws`) as HTMLElement;
+      expect(list, o).not.toBeNull();
+      const row = list.querySelector('[data-chips]') as HTMLElement;
+      expect(row.className.split(' ')).toEqual(expect.arrayContaining(['sticky', 'flex', 'overflow-x-auto']));
+      const chips = [...list.querySelectorAll('button[data-toggle="chip"]')];
+      expect(chips.map((c) => c.getAttribute('data-cat'))).toEqual(['all', 'size', 'setbacks', 'coverage', 'units', 'overlays']);
+      for (const c of chips) expect(c.className.split(' ')).toEqual(expect.arrayContaining(['min-h-[44px]', 'flex-none']));
+      const li = list.querySelector('[data-bylaw-row]') as HTMLElement;
+      expect(li.className.split(' ')).toEqual(expect.arrayContaining(['flex', 'items-start']));
+      const [k, v] = [...li.children] as HTMLElement[];
+      expect(k?.children[1]?.className).toContain('block');
+      expect(v?.className.split(' ')).toEqual(expect.arrayContaining(['text-right', 'max-w-[55%]']));
+      expect(list.outerHTML).not.toMatch(/\bmd:/);
+    }
+  });
+  it('All is pressed on open; a tap on Setbacks presses it alone, shows only its group and changes no count; All shows every group again', () => {
+    const { container } = mount('web');
+    const list = container.querySelector('#o1-size-bylaws') as HTMLElement;
+    const chip = (cat: string): HTMLButtonElement => list.querySelector(`button[data-cat="${cat}"]`) as HTMLButtonElement;
+    const groups = (): Array<[string, boolean]> => [...list.querySelectorAll<HTMLElement>('div[data-cat]')].map((g) => [String(g.dataset.cat), g.hidden]);
+    const counts = (): string => [...list.querySelectorAll('button[data-toggle="chip"]')].map((c) => c.textContent).join('|');
+    expect(chip('all').getAttribute('aria-pressed')).toBe('true');
+    const before = counts();
+    fireEvent.click(chip('setbacks'));
+    expect([chip('all').getAttribute('aria-pressed'), chip('setbacks').getAttribute('aria-pressed')]).toEqual(['false', 'true']);
+    expect(groups()).toEqual([['size', true], ['setbacks', false], ['coverage', true], ['units', true], ['overlays', true]]);
+    expect(counts()).toBe(before);
+    fireEvent.click(chip('all'));
+    expect(groups().every(([, h]) => !h)).toBe(true);
   });
 });

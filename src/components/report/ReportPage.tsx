@@ -158,6 +158,61 @@ const HideButton = ({ p, open }: { p: Part; open: boolean }): ReactElement | nul
     </button>
   );
 
+// task-520 (MF-125, FE-68; RR-1070 draft v4 candidate 5 :1821 and :1856, its CSS :120-132 and :437-440; Spec 90 section 9 and Engineering Standards 1.1, 44 px
+// targets; FE-45 device state): the By-laws that apply list, drawn from the parts the server built (bylaws.*), in their order. The chips are native buttons in
+// one sticky row that scrolls sideways (flex none, overflow-x auto, each at least 44 px high); All is pressed on open; a tap goes through the page's one
+// delegated handler (ReportPageToggles.tsx, data-toggle chip), which marks the chip pressed and hides the other groups. Each row shows its label with the clause
+// under it (small) and its value to the right, at every width (no 768 px mode). The page counts and sorts nothing: every count is a part the server built.
+const BYLAW_CATS = ['size', 'setbacks', 'coverage', 'units', 'overlays'];
+const Bylaws = ({ s, id }: { s: PageSection; id: string }): ReactElement | null => {
+  const heading = one(s, 'bylaws.heading');
+  if (!heading) return null;
+  const chip = (cat: string): ReactElement | null => {
+    const label = one(s, `bylaws.chip.${cat}`);
+    if (!label) return null;
+    return (
+      <button key={cat} type="button" data-toggle="chip" data-cat={cat} aria-pressed={cat === 'all' ? 'true' : 'false'} aria-controls={id}
+        className="inline-flex min-h-[44px] flex-none items-center gap-[6px] rounded-full border border-report-tile-border bg-report-card px-[14px] text-[14px]/[20px] font-semibold text-report-muted aria-pressed:bg-report-ink aria-pressed:text-report-card">
+        <T p={label} />
+        <T p={one(s, `bylaws.chip_n.${cat}`)} className="font-normal tabular-nums" />
+      </button>
+    );
+  };
+  return (
+    <div id={id} data-bylaws className="mt-4 grid gap-3">
+      <T p={heading} as="h5" className="m-0 px-1 text-[12px]/[16px] font-semibold uppercase tracking-[.06em] text-report-soft" />
+      <div data-chips className="sticky top-0 z-[2] -mx-4 flex gap-2 overflow-x-auto bg-report-tile px-4 py-2 [scrollbar-width:none]">
+        {['all', ...BYLAW_CATS].map(chip)}
+      </div>
+      {BYLAW_CATS.map((cat) => {
+        const rows = [...new Set(s.parts.filter((p) => p.role === `bylaws.row.${cat}.label`).map((p) => p.brief))];
+        return (
+          <div key={cat} data-cat={cat} className="rounded-2xl border border-report-tile-border bg-report-card px-4">
+            <p className="m-0 flex items-baseline justify-between gap-3 pb-[10px] pt-[14px] text-[15px]/[20px] font-semibold text-report-ink">
+              <T p={one(s, `bylaws.group.${cat}`)} />
+              <T p={one(s, `bylaws.group_n.${cat}`)} className="text-[13px]/[18px] font-medium text-report-soft tabular-nums" />
+            </p>
+            <ul className="m-0 list-none p-0">
+              {rows.map((b) => {
+                const of = (part: string): Part => s.parts.find((p) => p.brief === b && p.role === `bylaws.row.${cat}.${part}`);
+                return (
+                  <li key={b} data-bylaw-row className="flex min-h-[52px] items-start gap-3 border-t border-report-tile-border py-[14px] first:border-t-0">
+                    <span className="min-w-0 flex-1 text-[15px]/[22px] text-report-muted">
+                      <T p={of('label')} />
+                      <T p={of('clause')} className="block text-[13px]/[18px] text-report-soft" />
+                    </span>
+                    <T p={of('value')} className="max-w-[55%] flex-[0_1_auto] text-right text-[15px]/[22px] font-semibold text-report-ink" />
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 const SizePanel = ({ s, id, open }: { s: PageSection; id: string; open: boolean }): ReactElement => (
   <div data-panel id={id} hidden={!open} className="mx-[2px] rounded-[14px] border border-report-tile-border bg-report-tile px-4 pb-2 pt-3">
     <T p={one(s, 'size.panel.h')} as="h4" className="my-1 text-[14px]/[20px] font-semibold text-report-muted" />
@@ -166,6 +221,7 @@ const SizePanel = ({ s, id, open }: { s: PageSection; id: string; open: boolean 
     <Notes ps={all(s, 'size.panel.notes')} />
     <H5 p={one(s, 'size.panel.all')} />
     <Rows s={s} label="size.row.label" value="size.row.value" sub="size.row.sub" />
+    <Bylaws s={s} id={`${id}-bylaws`} />
     <T p={one(s, 'size.panel.ver')} as="p" className="mb-0 mt-[10px] text-[13px]/[18px] text-report-soft" />
     <HideButton p={one(s, 'size.panel.hide')} open={open} />
   </div>

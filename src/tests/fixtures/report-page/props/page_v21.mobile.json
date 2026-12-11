@@ -357,6 +357,360 @@
           }
         ]
       }
+    },
+    "bylaws": {
+      "o1": [
+        {
+          "cat": "size",
+          "label": "Floor space index",
+          "clause": "10.10.40.40(1)(A)",
+          "value": "0.6 × lot area"
+        },
+        {
+          "cat": "size",
+          "label": "Height",
+          "clause": "10.10.40.10(1)(A)",
+          "value": "36.1 ft (11.00 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Storeys",
+          "clause": "10.10.40.10(3)(B)",
+          "value": "No limit"
+        },
+        {
+          "cat": "size",
+          "label": "Main wall height",
+          "clause": "10.10.40.10(2)(A)",
+          "value": "27.9 ft (8.50 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Side main walls at that height",
+          "clause": "10.10.40.10(2)(A)",
+          "value": "70%"
+        },
+        {
+          "cat": "size",
+          "label": "Front and rear main walls at that height",
+          "clause": "10.10.40.10(2)(B)",
+          "value": "50%"
+        },
+        {
+          "cat": "size",
+          "label": "Roof slope above the second storey",
+          "clause": "10.10.40.10(4)",
+          "value": "5 up for 3 across"
+        },
+        {
+          "cat": "size",
+          "label": "Dormer width",
+          "clause": "10.10.40.10(5)(B)",
+          "value": "40%"
+        },
+        {
+          "cat": "size",
+          "label": "Front door height",
+          "clause": "10.10.40.10(6)",
+          "value": "3.9 ft (1.20 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Attic space counted where taller than",
+          "clause": "10.5.40.40(1)(A)",
+          "value": "4.6 ft (1.40 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Attic headroom that qualifies",
+          "clause": "10.5.40.40(1)(A)",
+          "value": "6.6 ft (2.00 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Attic share that qualifies",
+          "clause": "10.5.40.40(1)(A)",
+          "value": "80%"
+        },
+        {
+          "cat": "size",
+          "label": "Attic area that qualifies",
+          "clause": "10.5.40.40(1)(B)",
+          "value": "108 sq ft (10 m²)"
+        },
+        {
+          "cat": "size",
+          "label": "Building depth",
+          "clause": "10.10.40.30(1)(A)",
+          "value": "55.8 ft (17.00 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Building length",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "size",
+          "label": "Upper storey step-back",
+          "clause": "10.10.40.10(11)(A)",
+          "value": "Does not apply"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Front yard",
+          "clause": "",
+          "value": "Not yet evaluated"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Front yard (base rule)",
+          "clause": "10.10.40.70(1)",
+          "value": "19.7 ft (6.00 m)"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Front yard averaging reach",
+          "clause": "10.5.40.70(1)(A)",
+          "value": "49.2 ft (15.00 m)"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Rear yard",
+          "clause": "10.10.40.70(2)",
+          "value": "24.6 ft (7.50 m)"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Side yards",
+          "clause": "10.10.40.70(3)(A)",
+          "value": "3.0 ft (0.90 m) each"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Street-side yard",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "setbacks",
+          "label": "From the lane centre line",
+          "clause": "",
+          "value": "Not yet evaluated"
+        },
+        {
+          "cat": "coverage",
+          "label": "Lot coverage",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "units",
+          "label": "Dwelling units",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "units",
+          "label": "Bedrooms",
+          "clause": "",
+          "value": "Not yet evaluated"
+        },
+        {
+          "cat": "overlays",
+          "label": "Zoning exception x604",
+          "clause": "900.2.10(604)",
+          "value": "Applies; some rules may replace the base rules"
+        },
+        {
+          "cat": "overlays",
+          "label": "Ravine protection area",
+          "clause": "",
+          "value": "Not in the area"
+        },
+        {
+          "cat": "overlays",
+          "label": "Heritage",
+          "clause": "",
+          "value": "Not designated"
+        }
+      ],
+      "o2": [
+        {
+          "cat": "size",
+          "label": "Floor space index",
+          "clause": "10.10.40.40(1)(A)",
+          "value": "0.6 × lot area"
+        },
+        {
+          "cat": "size",
+          "label": "Height",
+          "clause": "10.10.40.10(1)(A)",
+          "value": "32.8 ft (10.00 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Storeys",
+          "clause": "10.10.40.10(3)(B)",
+          "value": "No limit"
+        },
+        {
+          "cat": "size",
+          "label": "Main wall height",
+          "clause": "10.10.40.10(2)(A)",
+          "value": "27.9 ft (8.50 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Side main walls at that height",
+          "clause": "10.10.40.10(2)(A)",
+          "value": "70%"
+        },
+        {
+          "cat": "size",
+          "label": "Front and rear main walls at that height",
+          "clause": "10.10.40.10(2)(B)",
+          "value": "50%"
+        },
+        {
+          "cat": "size",
+          "label": "Roof slope above the second storey",
+          "clause": "10.10.40.10(4)",
+          "value": "5 up for 3 across"
+        },
+        {
+          "cat": "size",
+          "label": "Dormer width",
+          "clause": "10.10.40.10(5)(B)",
+          "value": "40%"
+        },
+        {
+          "cat": "size",
+          "label": "Front door height",
+          "clause": "10.10.40.10(6)",
+          "value": "3.9 ft (1.20 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Attic space counted where taller than",
+          "clause": "10.5.40.40(1)(A)",
+          "value": "4.6 ft (1.40 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Attic headroom that qualifies",
+          "clause": "10.5.40.40(1)(A)",
+          "value": "6.6 ft (2.00 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Attic share that qualifies",
+          "clause": "10.5.40.40(1)(A)",
+          "value": "80%"
+        },
+        {
+          "cat": "size",
+          "label": "Attic area that qualifies",
+          "clause": "10.5.40.40(1)(B)",
+          "value": "108 sq ft (10 m²)"
+        },
+        {
+          "cat": "size",
+          "label": "Building depth",
+          "clause": "10.10.40.30(1)(A)",
+          "value": "55.8 ft (17.00 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Building length",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "size",
+          "label": "Upper storey step-back",
+          "clause": "10.10.40.10(11)(A)",
+          "value": "4.6 ft (1.40 m)"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Front yard",
+          "clause": "",
+          "value": "Not yet evaluated"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Front yard (base rule)",
+          "clause": "10.10.40.70(1)",
+          "value": "19.7 ft (6.00 m)"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Front yard averaging reach",
+          "clause": "10.5.40.70(1)(A)",
+          "value": "49.2 ft (15.00 m)"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Rear yard",
+          "clause": "10.10.40.70(2)",
+          "value": "24.6 ft (7.50 m)"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Side yards",
+          "clause": "10.10.40.70(3)(A)",
+          "value": "3.0 ft (0.90 m) each"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Street-side yard",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "setbacks",
+          "label": "From the lane centre line",
+          "clause": "",
+          "value": "Not yet evaluated"
+        },
+        {
+          "cat": "coverage",
+          "label": "Lot coverage",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "units",
+          "label": "Dwelling units",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "units",
+          "label": "Bedrooms",
+          "clause": "",
+          "value": "Not yet evaluated"
+        },
+        {
+          "cat": "overlays",
+          "label": "Zoning exception x604",
+          "clause": "900.2.10(604)",
+          "value": "Applies; some rules may replace the base rules"
+        },
+        {
+          "cat": "overlays",
+          "label": "Ravine protection area",
+          "clause": "",
+          "value": "Not in the area"
+        },
+        {
+          "cat": "overlays",
+          "label": "Heritage",
+          "clause": "",
+          "value": "Not designated"
+        }
+      ]
     }
   },
   "view": {
@@ -1441,6 +1795,802 @@
             "key": "o1.row.homes",
             "rule": "int",
             "text": "1"
+          },
+          {
+            "role": "bylaws.heading",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.heading",
+            "text": "By-laws that apply (29)"
+          },
+          {
+            "role": "bylaws.chip.all",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.all",
+            "text": "All"
+          },
+          {
+            "role": "bylaws.chip_n.all",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "29"
+          },
+          {
+            "role": "bylaws.chip.size",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.size",
+            "text": "Size and height"
+          },
+          {
+            "role": "bylaws.chip_n.size",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "16"
+          },
+          {
+            "role": "bylaws.chip.setbacks",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.setbacks",
+            "text": "Setbacks"
+          },
+          {
+            "role": "bylaws.chip_n.setbacks",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "7"
+          },
+          {
+            "role": "bylaws.chip.coverage",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.coverage",
+            "text": "Coverage and density"
+          },
+          {
+            "role": "bylaws.chip_n.coverage",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "1"
+          },
+          {
+            "role": "bylaws.chip.units",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.units",
+            "text": "Units"
+          },
+          {
+            "role": "bylaws.chip_n.units",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "2"
+          },
+          {
+            "role": "bylaws.chip.overlays",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.overlays",
+            "text": "Overlays and exceptions"
+          },
+          {
+            "role": "bylaws.chip_n.overlays",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3"
+          },
+          {
+            "role": "bylaws.group.size",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.size",
+            "text": "Size and height"
+          },
+          {
+            "role": "bylaws.group_n.size",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "16"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.1",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Floor space index"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.1",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.1",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "0.6 × lot area"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.2",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.2",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.2",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "36.1 ft (11.00 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.3",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Storeys"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.3",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(3)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.3",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.4",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Main wall height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.4",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(2)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.4",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "27.9 ft (8.50 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.5",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Side main walls at that height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.5",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(2)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.5",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "70%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.6",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front and rear main walls at that height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.6",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(2)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.6",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "50%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.7",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Roof slope above the second storey"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.7",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(4)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.7",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "5 up for 3 across"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.8",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Dormer width"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.8",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(5)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.8",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "40%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.9",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front door height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.9",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(6)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.9",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3.9 ft (1.20 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.10",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic space counted where taller than"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.10",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.10",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "4.6 ft (1.40 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.11",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic headroom that qualifies"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.11",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.11",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "6.6 ft (2.00 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.12",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic share that qualifies"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.12",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.12",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "80%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.13",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic area that qualifies"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.13",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.13",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "108 sq ft (10 m²)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.14",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Building depth"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.14",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.30(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.14",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "55.8 ft (17.00 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.15",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Building length"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.15",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.16",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Upper storey step-back"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.16",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(11)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.16",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Does not apply"
+          },
+          {
+            "role": "bylaws.group.setbacks",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.setbacks",
+            "text": "Setbacks"
+          },
+          {
+            "role": "bylaws.group_n.setbacks",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "7"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.17",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front yard"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.17",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.18",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front yard (base rule)"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.18",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.70(1)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.18",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "19.7 ft (6.00 m)"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.19",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front yard averaging reach"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.19",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.70(1)(A)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.19",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "49.2 ft (15.00 m)"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.20",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Rear yard"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.20",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.70(2)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.20",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "24.6 ft (7.50 m)"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.21",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Side yards"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.21",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.70(3)(A)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.21",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3.0 ft (0.90 m) each"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Street-side yard"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.23",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "From the lane centre line"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.23",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "bylaws.group.coverage",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.coverage",
+            "text": "Coverage and density"
+          },
+          {
+            "role": "bylaws.group_n.coverage",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "1"
+          },
+          {
+            "role": "bylaws.row.coverage.label",
+            "brief": "B9.22.24",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Lot coverage"
+          },
+          {
+            "role": "bylaws.row.coverage.value",
+            "brief": "B9.22.24",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.group.units",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.units",
+            "text": "Units"
+          },
+          {
+            "role": "bylaws.group_n.units",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "2"
+          },
+          {
+            "role": "bylaws.row.units.label",
+            "brief": "B9.22.25",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Dwelling units"
+          },
+          {
+            "role": "bylaws.row.units.value",
+            "brief": "B9.22.25",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.units.label",
+            "brief": "B9.22.26",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Bedrooms"
+          },
+          {
+            "role": "bylaws.row.units.value",
+            "brief": "B9.22.26",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "bylaws.group.overlays",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.overlays",
+            "text": "Overlays and exceptions"
+          },
+          {
+            "role": "bylaws.group_n.overlays",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3"
+          },
+          {
+            "role": "bylaws.row.overlays.label",
+            "brief": "B9.22.27",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Zoning exception x604"
+          },
+          {
+            "role": "bylaws.row.overlays.clause",
+            "brief": "B9.22.27",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "900.2.10(604)"
+          },
+          {
+            "role": "bylaws.row.overlays.value",
+            "brief": "B9.22.27",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Applies; some rules may replace the base rules"
+          },
+          {
+            "role": "bylaws.row.overlays.label",
+            "brief": "B9.22.28",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Ravine protection area"
+          },
+          {
+            "role": "bylaws.row.overlays.value",
+            "brief": "B9.22.28",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not in the area"
+          },
+          {
+            "role": "bylaws.row.overlays.label",
+            "brief": "B9.22.29",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Heritage"
+          },
+          {
+            "role": "bylaws.row.overlays.value",
+            "brief": "B9.22.29",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not designated"
           },
           {
             "role": "size.panel.ver",
@@ -2612,6 +3762,802 @@
             "key": "o2.row.homes",
             "rule": "int",
             "text": "1"
+          },
+          {
+            "role": "bylaws.heading",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.heading",
+            "text": "By-laws that apply (29)"
+          },
+          {
+            "role": "bylaws.chip.all",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.all",
+            "text": "All"
+          },
+          {
+            "role": "bylaws.chip_n.all",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "29"
+          },
+          {
+            "role": "bylaws.chip.size",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.size",
+            "text": "Size and height"
+          },
+          {
+            "role": "bylaws.chip_n.size",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "16"
+          },
+          {
+            "role": "bylaws.chip.setbacks",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.setbacks",
+            "text": "Setbacks"
+          },
+          {
+            "role": "bylaws.chip_n.setbacks",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "7"
+          },
+          {
+            "role": "bylaws.chip.coverage",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.coverage",
+            "text": "Coverage and density"
+          },
+          {
+            "role": "bylaws.chip_n.coverage",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "1"
+          },
+          {
+            "role": "bylaws.chip.units",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.units",
+            "text": "Units"
+          },
+          {
+            "role": "bylaws.chip_n.units",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "2"
+          },
+          {
+            "role": "bylaws.chip.overlays",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.overlays",
+            "text": "Overlays and exceptions"
+          },
+          {
+            "role": "bylaws.chip_n.overlays",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3"
+          },
+          {
+            "role": "bylaws.group.size",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.size",
+            "text": "Size and height"
+          },
+          {
+            "role": "bylaws.group_n.size",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "16"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.1",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Floor space index"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.1",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.1",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "0.6 × lot area"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.2",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.2",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.2",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "32.8 ft (10.00 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.3",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Storeys"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.3",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(3)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.3",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.4",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Main wall height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.4",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(2)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.4",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "27.9 ft (8.50 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.5",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Side main walls at that height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.5",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(2)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.5",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "70%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.6",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front and rear main walls at that height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.6",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(2)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.6",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "50%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.7",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Roof slope above the second storey"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.7",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(4)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.7",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "5 up for 3 across"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.8",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Dormer width"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.8",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(5)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.8",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "40%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.9",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front door height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.9",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(6)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.9",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3.9 ft (1.20 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.10",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic space counted where taller than"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.10",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.10",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "4.6 ft (1.40 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.11",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic headroom that qualifies"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.11",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.11",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "6.6 ft (2.00 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.12",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic share that qualifies"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.12",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.12",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "80%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.13",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic area that qualifies"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.13",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.13",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "108 sq ft (10 m²)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.14",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Building depth"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.14",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.30(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.14",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "55.8 ft (17.00 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.15",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Building length"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.15",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.16",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Upper storey step-back"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.16",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(11)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.16",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "4.6 ft (1.40 m)"
+          },
+          {
+            "role": "bylaws.group.setbacks",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.setbacks",
+            "text": "Setbacks"
+          },
+          {
+            "role": "bylaws.group_n.setbacks",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "7"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.17",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front yard"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.17",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.18",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front yard (base rule)"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.18",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.70(1)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.18",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "19.7 ft (6.00 m)"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.19",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front yard averaging reach"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.19",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.70(1)(A)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.19",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "49.2 ft (15.00 m)"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.20",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Rear yard"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.20",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.70(2)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.20",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "24.6 ft (7.50 m)"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.21",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Side yards"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.21",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.70(3)(A)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.21",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3.0 ft (0.90 m) each"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Street-side yard"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.23",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "From the lane centre line"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.23",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "bylaws.group.coverage",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.coverage",
+            "text": "Coverage and density"
+          },
+          {
+            "role": "bylaws.group_n.coverage",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "1"
+          },
+          {
+            "role": "bylaws.row.coverage.label",
+            "brief": "B9.22.24",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Lot coverage"
+          },
+          {
+            "role": "bylaws.row.coverage.value",
+            "brief": "B9.22.24",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.group.units",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.units",
+            "text": "Units"
+          },
+          {
+            "role": "bylaws.group_n.units",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "2"
+          },
+          {
+            "role": "bylaws.row.units.label",
+            "brief": "B9.22.25",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Dwelling units"
+          },
+          {
+            "role": "bylaws.row.units.value",
+            "brief": "B9.22.25",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.units.label",
+            "brief": "B9.22.26",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Bedrooms"
+          },
+          {
+            "role": "bylaws.row.units.value",
+            "brief": "B9.22.26",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "bylaws.group.overlays",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.overlays",
+            "text": "Overlays and exceptions"
+          },
+          {
+            "role": "bylaws.group_n.overlays",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3"
+          },
+          {
+            "role": "bylaws.row.overlays.label",
+            "brief": "B9.22.27",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Zoning exception x604"
+          },
+          {
+            "role": "bylaws.row.overlays.clause",
+            "brief": "B9.22.27",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "900.2.10(604)"
+          },
+          {
+            "role": "bylaws.row.overlays.value",
+            "brief": "B9.22.27",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Applies; some rules may replace the base rules"
+          },
+          {
+            "role": "bylaws.row.overlays.label",
+            "brief": "B9.22.28",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Ravine protection area"
+          },
+          {
+            "role": "bylaws.row.overlays.value",
+            "brief": "B9.22.28",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not in the area"
+          },
+          {
+            "role": "bylaws.row.overlays.label",
+            "brief": "B9.22.29",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Heritage"
+          },
+          {
+            "role": "bylaws.row.overlays.value",
+            "brief": "B9.22.29",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not designated"
           },
           {
             "role": "size.panel.ver",
@@ -6808,7 +8754,7 @@
                           },
                           "children": [
                             {
-                              "part": "o1.100.var_label"
+                              "part": "o1.201.var_label"
                             }
                           ]
                         },
@@ -6829,7 +8775,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.101.bigger.q"
+                                  "part": "o1.202.bigger.q"
                                 }
                               ]
                             },
@@ -6848,7 +8794,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.102.bigger.answer"
+                                      "part": "o1.203.bigger.answer"
                                     }
                                   ]
                                 },
@@ -6876,7 +8822,7 @@
                                       },
                                       "children": [
                                         {
-                                          "part": "o1.103.bigger.how"
+                                          "part": "o1.204.bigger.how"
                                         }
                                       ]
                                     }
@@ -6903,7 +8849,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.105.nbr.q"
+                                  "part": "o1.206.nbr.q"
                                 }
                               ]
                             },
@@ -6915,7 +8861,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.106.nbr.answer"
+                                  "part": "o1.207.nbr.answer"
                                 }
                               ]
                             },
@@ -6934,7 +8880,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.107.nbr.recent"
+                                      "part": "o1.208.nbr.recent"
                                     }
                                   ]
                                 },
@@ -6955,7 +8901,7 @@
                                       },
                                       "children": [
                                         {
-                                          "part": "o1.108.nbr.swipe"
+                                          "part": "o1.209.nbr.swipe"
                                         }
                                       ]
                                     },
@@ -7008,7 +8954,7 @@
                                 "horizontal": true,
                                 "showsHorizontalScrollIndicator": false,
                                 "accessibilityLabel": {
-                                  "part": "o1.110.nbr.region"
+                                  "part": "o1.211.nbr.region"
                                 },
                                 "className": "mx-[-2px]"
                               },
@@ -7036,7 +8982,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.111.nbr.card.address"
+                                              "part": "o1.212.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -7055,7 +9001,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.112.nbr.card.decision"
+                                                  "part": "o1.213.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -7067,7 +9013,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.113.nbr.card.date"
+                                                  "part": "o1.214.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -7082,65 +9028,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.114.nbr.card.desc"
+                                              "part": "o1.215.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o1-B15.1-line-115",
+                                            "key": "o1-B15.1-line-216",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.1-label-115",
+                                                "key": "o1-B15.1-label-216",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.115.nbr.card.row.label"
+                                                  "part": "o1.216.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.1-from-115",
+                                                "key": "o1-B15.1-from-216",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.116.nbr.card.row.from"
+                                                  "part": "o1.217.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.1-arrow-115",
+                                                "key": "o1-B15.1-arrow-216",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o1.118.nbr.card.row.arrow_sr"
+                                                  "part": "o1.219.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.117.nbr.card.row.arrow"
+                                                  "part": "o1.218.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.1-to-115",
+                                                "key": "o1-B15.1-to-216",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.119.nbr.card.row.to"
+                                                  "part": "o1.220.nbr.card.row.to"
                                                 }
                                               ]
                                             }
@@ -7164,7 +9110,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.120.nbr.card.address"
+                                              "part": "o1.221.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -7183,7 +9129,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.121.nbr.card.decision"
+                                                  "part": "o1.222.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -7195,7 +9141,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.122.nbr.card.date"
+                                                  "part": "o1.223.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -7210,65 +9156,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.123.nbr.card.desc"
+                                              "part": "o1.224.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o1-B15.2-line-124",
+                                            "key": "o1-B15.2-line-225",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.2-label-124",
+                                                "key": "o1-B15.2-label-225",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.124.nbr.card.row.label"
+                                                  "part": "o1.225.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.2-from-124",
+                                                "key": "o1-B15.2-from-225",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.125.nbr.card.row.from"
+                                                  "part": "o1.226.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.2-arrow-124",
+                                                "key": "o1-B15.2-arrow-225",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o1.127.nbr.card.row.arrow_sr"
+                                                  "part": "o1.228.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.126.nbr.card.row.arrow"
+                                                  "part": "o1.227.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.2-to-124",
+                                                "key": "o1-B15.2-to-225",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.128.nbr.card.row.to"
+                                                  "part": "o1.229.nbr.card.row.to"
                                                 }
                                               ]
                                             }
@@ -7292,7 +9238,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.129.nbr.card.address"
+                                              "part": "o1.230.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -7311,7 +9257,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.130.nbr.card.decision"
+                                                  "part": "o1.231.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -7323,7 +9269,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.131.nbr.card.date"
+                                                  "part": "o1.232.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -7338,65 +9284,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.132.nbr.card.desc"
+                                              "part": "o1.233.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o1-B15.3-line-133",
+                                            "key": "o1-B15.3-line-234",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.3-label-133",
+                                                "key": "o1-B15.3-label-234",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.133.nbr.card.row.label"
+                                                  "part": "o1.234.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.3-from-133",
+                                                "key": "o1-B15.3-from-234",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.134.nbr.card.row.from"
+                                                  "part": "o1.235.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.3-arrow-133",
+                                                "key": "o1-B15.3-arrow-234",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o1.136.nbr.card.row.arrow_sr"
+                                                  "part": "o1.237.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.135.nbr.card.row.arrow"
+                                                  "part": "o1.236.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.3-to-133",
+                                                "key": "o1-B15.3-to-234",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.137.nbr.card.row.to"
+                                                  "part": "o1.238.nbr.card.row.to"
                                                 }
                                               ]
                                             }
@@ -7417,7 +9363,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.138.nbr.card.area_label"
+                                                  "part": "o1.239.nbr.card.area_label"
                                                 }
                                               ]
                                             },
@@ -7429,7 +9375,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.139.nbr.card.area"
+                                                  "part": "o1.240.nbr.card.area"
                                                 }
                                               ]
                                             }
@@ -7453,7 +9399,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.140.nbr.card.address"
+                                              "part": "o1.241.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -7472,7 +9418,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.141.nbr.card.decision"
+                                                  "part": "o1.242.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -7484,7 +9430,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.142.nbr.card.date"
+                                                  "part": "o1.243.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -7499,65 +9445,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.143.nbr.card.desc"
+                                              "part": "o1.244.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o1-B15.4-line-144",
+                                            "key": "o1-B15.4-line-245",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.4-label-144",
+                                                "key": "o1-B15.4-label-245",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.144.nbr.card.row.label"
+                                                  "part": "o1.245.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.4-from-144",
+                                                "key": "o1-B15.4-from-245",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.145.nbr.card.row.from"
+                                                  "part": "o1.246.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.4-arrow-144",
+                                                "key": "o1-B15.4-arrow-245",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o1.147.nbr.card.row.arrow_sr"
+                                                  "part": "o1.248.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.146.nbr.card.row.arrow"
+                                                  "part": "o1.247.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.4-to-144",
+                                                "key": "o1-B15.4-to-245",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.148.nbr.card.row.to"
+                                                  "part": "o1.249.nbr.card.row.to"
                                                 }
                                               ]
                                             }
@@ -8363,7 +10309,7 @@
                           },
                           "children": [
                             {
-                              "part": "o2.101.var_label"
+                              "part": "o2.202.var_label"
                             }
                           ]
                         },
@@ -8384,7 +10330,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.102.bigger.q"
+                                  "part": "o2.203.bigger.q"
                                 }
                               ]
                             },
@@ -8403,7 +10349,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.103.bigger.answer"
+                                      "part": "o2.204.bigger.answer"
                                     }
                                   ]
                                 },
@@ -8431,7 +10377,7 @@
                                       },
                                       "children": [
                                         {
-                                          "part": "o2.104.bigger.how"
+                                          "part": "o2.205.bigger.how"
                                         }
                                       ]
                                     }
@@ -8458,7 +10404,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.106.nbr.q"
+                                  "part": "o2.207.nbr.q"
                                 }
                               ]
                             },
@@ -8470,7 +10416,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.107.nbr.answer"
+                                  "part": "o2.208.nbr.answer"
                                 }
                               ]
                             },
@@ -8489,7 +10435,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.108.nbr.recent"
+                                      "part": "o2.209.nbr.recent"
                                     }
                                   ]
                                 },
@@ -8510,7 +10456,7 @@
                                       },
                                       "children": [
                                         {
-                                          "part": "o2.109.nbr.swipe"
+                                          "part": "o2.210.nbr.swipe"
                                         }
                                       ]
                                     },
@@ -8563,7 +10509,7 @@
                                 "horizontal": true,
                                 "showsHorizontalScrollIndicator": false,
                                 "accessibilityLabel": {
-                                  "part": "o2.111.nbr.region"
+                                  "part": "o2.212.nbr.region"
                                 },
                                 "className": "mx-[-2px]"
                               },
@@ -8591,7 +10537,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.112.nbr.card.address"
+                                              "part": "o2.213.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -8610,7 +10556,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.113.nbr.card.decision"
+                                                  "part": "o2.214.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -8622,7 +10568,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.114.nbr.card.date"
+                                                  "part": "o2.215.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -8637,65 +10583,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.115.nbr.card.desc"
+                                              "part": "o2.216.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o2-B15.1-line-116",
+                                            "key": "o2-B15.1-line-217",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.1-label-116",
+                                                "key": "o2-B15.1-label-217",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.116.nbr.card.row.label"
+                                                  "part": "o2.217.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.1-from-116",
+                                                "key": "o2-B15.1-from-217",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.117.nbr.card.row.from"
+                                                  "part": "o2.218.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.1-arrow-116",
+                                                "key": "o2-B15.1-arrow-217",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o2.119.nbr.card.row.arrow_sr"
+                                                  "part": "o2.220.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.118.nbr.card.row.arrow"
+                                                  "part": "o2.219.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.1-to-116",
+                                                "key": "o2-B15.1-to-217",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.120.nbr.card.row.to"
+                                                  "part": "o2.221.nbr.card.row.to"
                                                 }
                                               ]
                                             }
@@ -8719,7 +10665,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.121.nbr.card.address"
+                                              "part": "o2.222.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -8738,7 +10684,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.122.nbr.card.decision"
+                                                  "part": "o2.223.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -8750,7 +10696,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.123.nbr.card.date"
+                                                  "part": "o2.224.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -8765,65 +10711,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.124.nbr.card.desc"
+                                              "part": "o2.225.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o2-B15.2-line-125",
+                                            "key": "o2-B15.2-line-226",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.2-label-125",
+                                                "key": "o2-B15.2-label-226",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.125.nbr.card.row.label"
+                                                  "part": "o2.226.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.2-from-125",
+                                                "key": "o2-B15.2-from-226",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.126.nbr.card.row.from"
+                                                  "part": "o2.227.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.2-arrow-125",
+                                                "key": "o2-B15.2-arrow-226",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o2.128.nbr.card.row.arrow_sr"
+                                                  "part": "o2.229.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.127.nbr.card.row.arrow"
+                                                  "part": "o2.228.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.2-to-125",
+                                                "key": "o2-B15.2-to-226",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.129.nbr.card.row.to"
+                                                  "part": "o2.230.nbr.card.row.to"
                                                 }
                                               ]
                                             }
@@ -8847,7 +10793,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.130.nbr.card.address"
+                                              "part": "o2.231.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -8866,7 +10812,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.131.nbr.card.decision"
+                                                  "part": "o2.232.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -8878,7 +10824,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.132.nbr.card.date"
+                                                  "part": "o2.233.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -8893,65 +10839,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.133.nbr.card.desc"
+                                              "part": "o2.234.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o2-B15.3-line-134",
+                                            "key": "o2-B15.3-line-235",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.3-label-134",
+                                                "key": "o2-B15.3-label-235",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.134.nbr.card.row.label"
+                                                  "part": "o2.235.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.3-from-134",
+                                                "key": "o2-B15.3-from-235",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.135.nbr.card.row.from"
+                                                  "part": "o2.236.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.3-arrow-134",
+                                                "key": "o2-B15.3-arrow-235",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o2.137.nbr.card.row.arrow_sr"
+                                                  "part": "o2.238.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.136.nbr.card.row.arrow"
+                                                  "part": "o2.237.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.3-to-134",
+                                                "key": "o2-B15.3-to-235",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.138.nbr.card.row.to"
+                                                  "part": "o2.239.nbr.card.row.to"
                                                 }
                                               ]
                                             }
@@ -8972,7 +10918,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.139.nbr.card.area_label"
+                                                  "part": "o2.240.nbr.card.area_label"
                                                 }
                                               ]
                                             },
@@ -8984,7 +10930,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.140.nbr.card.area"
+                                                  "part": "o2.241.nbr.card.area"
                                                 }
                                               ]
                                             }
@@ -9008,7 +10954,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.141.nbr.card.address"
+                                              "part": "o2.242.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -9027,7 +10973,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.142.nbr.card.decision"
+                                                  "part": "o2.243.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -9039,7 +10985,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.143.nbr.card.date"
+                                                  "part": "o2.244.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -9054,65 +11000,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.144.nbr.card.desc"
+                                              "part": "o2.245.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o2-B15.4-line-145",
+                                            "key": "o2-B15.4-line-246",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.4-label-145",
+                                                "key": "o2-B15.4-label-246",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.145.nbr.card.row.label"
+                                                  "part": "o2.246.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.4-from-145",
+                                                "key": "o2-B15.4-from-246",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.146.nbr.card.row.from"
+                                                  "part": "o2.247.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.4-arrow-145",
+                                                "key": "o2-B15.4-arrow-246",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o2.148.nbr.card.row.arrow_sr"
+                                                  "part": "o2.249.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.147.nbr.card.row.arrow"
+                                                  "part": "o2.248.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.4-to-145",
+                                                "key": "o2-B15.4-to-246",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.149.nbr.card.row.to"
+                                                  "part": "o2.250.nbr.card.row.to"
                                                 }
                                               ]
                                             }

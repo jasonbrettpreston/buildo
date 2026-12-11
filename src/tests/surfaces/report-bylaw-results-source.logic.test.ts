@@ -69,7 +69,8 @@ describe('FE-68 the bylaw_results source (task-520 C1)', () => {
     expect(v.bylaw_resolution_option_results.options).toEqual(expect.arrayContaining(['principal.height_m.pitched', 'principal.height_m.flat_or_shallow_roof']));
   });
   it('Sides on Options 1 and 2 binds principal.side_setback_m with len_ft_m_paren, read by the class detached_house', () => {
-    const b = pageBindings().filter((x) => x.source.kind === 'bylaw_results');
+    // task-520 C2 (dated 2026-12-11): the list part binds the list member too; prior form: every bylaw_results binding (the two Sides only).
+    const b = pageBindings().filter((x) => x.source.kind === 'bylaw_results' && x.source.member !== 'list');
     expect(b.map((x) => [x.section, x.key, x.rule, x.building_type, x.source.kind === 'bylaw_results' ? x.source.member : ''])).toEqual([
       ['o1', 'o1.above.sides', 'len_ft_m_paren', 'detached_house', 'principal.side_setback_m'],
       ['o2', 'o2.above.sides', 'len_ft_m_paren', 'detached_house', 'principal.side_setback_m'],

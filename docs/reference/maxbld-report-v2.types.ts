@@ -237,6 +237,8 @@ export type ReportV2Scenarios = {
     /** buildable_width_m — catalogue:buildable_width_m (m) */
     buildable_width_m: number | null;
     bylaws: {
+      /** By-laws that apply — bylaw_results:list */
+      bylaw_list: string | null;
       /** Sides — bylaw_results:principal.side_setback_m (m) */
       bylaw_side_setback_m: number | null;
     };

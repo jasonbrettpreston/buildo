@@ -75,6 +75,8 @@ export type SurfaceActions = {
 export type ReportActions = {
   toggle_panel: (option: string, panel: 'size' | 'cost') => void;
   toggle_how: (option: string) => void;
+  /** task-520 (MF-125; FE-45): a By-laws that apply chip: the option and the category it shows (all for every group). */
+  select_chip: (option: string, category: string) => void;
   open_sheet: () => void;
   close_sheet: () => void;
   /** MF-83 (FE-43): the See details sheet's close (swipe, backdrop, Android Back): every panel and How? closes. */
@@ -187,6 +189,8 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
       return () => act.toggle_panel(String(a.option), a.panel as 'size' | 'cost');
     case 'toggle_how':
       return () => act.toggle_how(String(a.option));
+    case 'select_chip':
+      return () => act.select_chip(String(a.option), String(a.category));
     case 'open_sheet':
       return () => act.open_sheet();
     case 'close_sheet':

@@ -89,6 +89,16 @@ export function ReportPageToggles({ children }: { children: ReactNode }): ReactE
     if (kind === 'sheet') { const d = byId(root, btn.getAttribute('aria-controls')); if (d instanceof HTMLDialogElement) openSheet(root, d); return; }
     if (kind === 'sheet-close') { const d = btn.closest('dialog'); if (d) closeSheet(d); return; }
     if (kind === 'how') { setPanel(root, btn, btn.getAttribute('aria-expanded') !== 'true'); return; }
+    // task-520 (MF-125; FE-45 device state): a By-laws that apply chip. It marks itself pressed and the other chips of its list not pressed, and shows only the
+    // group of its category (All shows every group). It reads only the data attributes the server wrote; it counts nothing and stores nothing.
+    if (kind === 'chip') {
+      const list = byId(root, btn.getAttribute('aria-controls'));
+      if (!list) return;
+      const cat = btn.dataset.cat ?? 'all';
+      for (const c of list.querySelectorAll('button[data-toggle="chip"]')) c.setAttribute('aria-pressed', c === btn ? 'true' : 'false');
+      for (const g of list.querySelectorAll<HTMLElement>('[data-cat]:not(button)')) g.hidden = cat !== 'all' && g.dataset.cat !== cat;
+      return;
+    }
     const scope = btn.closest('[data-section="option"]');
     if (!scope) return;
     if (kind === 'hide') {

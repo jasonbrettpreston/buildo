@@ -24,8 +24,8 @@
 import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
 import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
 import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
-import { CONFIDENCE_ORDER, DATA_DATE_RULE, EXCEPTION_NOTE_RULE, exceptionNote, formatCardValue, monthYear, NEIGHBOURS_CARDS_RULE, NEIGHBOURS_RULE, PAGE_RULES, VERSION_RULE, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES, versionLine } from './format';
-import { validProjects, type OptionProjects, type ProjectCard, type ProjectCardLine } from '@/lib/surfaces/report/core';
+import { BYLAWS_RULE, bylawValueText, type BylawValueTexts, CONFIDENCE_ORDER, DATA_DATE_RULE, EXCEPTION_NOTE_RULE, exceptionNote, formatCardValue, monthYear, NEIGHBOURS_CARDS_RULE, NEIGHBOURS_RULE, PAGE_RULES, VERSION_RULE, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES, versionLine } from './format';
+import { validBylaws, validProjects, type BylawRow, type OptionProjects, type ProjectCard, type ProjectCardLine } from '@/lib/surfaces/report/core';
 import neighboursContract from '../../../scripts/surfaces/_schema/coa-neighbours-contract.json';
 import bylawResultsContract from '../../../scripts/surfaces/_schema/bylaw-results-contract.json';
 import type { NeighbourCard, NeighbourResult } from './neighbours';
@@ -93,7 +93,8 @@ export interface RecordStamp { layer2_evaluator_version: string | null; settings
 export interface RecordCheck { stamps: RecordStamp[]; current: { settings_sha: string; building_types_sha: string; shape_sha: string; input_stamp: string | null } }
 /** task-484 (MF-106): `flags` carries the producer's page flags (most_space_<option id>, one per option section of the table). */
 /** task-519 (MF-122; RR-0667 ASK 2): `projects` carries the neighbours project cards of each option that has 1 or more valid cards (sent only then). */
-export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean>; projects?: Record<string, OptionProjects> }
+/** task-520 (MF-125, FE-68): `bylaws` carries the By-laws that apply rows of each option whose list has 1 or more valid rows (sent only then). */
+export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean>; projects?: Record<string, OptionProjects>; bylaws?: Record<string, BylawRow[]> }
 /** task-506 (MF-110 stage 2): one lot's neighbours read (read-stored.ts readCoaNeighbours, read at open, never stored). `read`: the family results with
  *  each family's reach in metres (by family id), the since date (ISO, or null for all years) and the DB today (ISO; task-519: a card dated after it shows no date); `bad`: the setting, centroid or pattern keys that are
  *  missing or out of bounds; `unavailable`: the read threw or passed its time limit (the caller logged it). */
@@ -137,7 +138,12 @@ const NEIGHBOUR_CONTRACT = neighboursContract as unknown as { members: string[];
 const NEIGHBOUR_MEMBERS: readonly string[] = NEIGHBOUR_CONTRACT.members;
 /** task-520 (MF-125, FE-68): the bylaw_results contract (scripts/surfaces/_schema/bylaw-results-contract.json): each target ("<structure>.<target>") and the
  *  view it is read from (class or option). */
-export const BYLAW_CONTRACT = bylawResultsContract as unknown as { targets: Record<string, { view: 'class' | 'option' }>; list_member?: string };
+export const BYLAW_CONTRACT = bylawResultsContract as unknown as {
+  targets: Record<string, { view: 'class' | 'option'; cat?: string; label?: string; unit?: string; form?: string }>;
+  list_member?: string;
+  overlays?: Array<{ id: string; column: string; label: string; clause_form?: string; value?: string; yes?: string; no?: string }>;
+  values?: Record<keyof BylawValueTexts, string>;
+};
 /** task-506: the family options, the keys of the contract's option map, in its order: each gets the flag pair nbr_read_<o> / nbr_unread_<o>. */
 export const NEIGHBOUR_OPTIONS: readonly string[] = Object.freeze(Object.keys(NEIGHBOUR_CONTRACT.options));
 /** task-522 (MF-127): the options whose size sheet draws Front yard with "(estimated)": the flags yard_<o> of the page table's closed flag list, in its order. */
@@ -185,8 +191,11 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
       if (kind === 'coa_neighbours' && (p.rule === NEIGHBOURS_CARDS_RULE) !== (name === 'projects')) throw new Error(`MB-93: the ${NEIGHBOURS_CARDS_RULE} rule binds the member projects only, and that member only that rule (${p.field})`);
       // task-520 (MF-125, FE-68): the bylaw_results source binds a contract target with the length rule len_ft_m_paren only (Sides); len_ft_m_paren stays
       // allowed on the other kinds.
-      if (kind === 'bylaw_results' && !Object.prototype.hasOwnProperty.call(BYLAW_CONTRACT.targets, name)) throw new Error(`MB-93: page field ${p.field} names a bylaw_results target the contract does not hold: ${name}`);
-      if (kind === 'bylaw_results' && p.rule !== 'len_ft_m_paren') throw new Error(`MB-93: the bylaw_results source binds the rule len_ft_m_paren only (${p.field})`);
+      // task-520 C2 (dated 2026-12-11; prior form: a target with len_ft_m_paren only): the list member binds BYLAWS_RULE only, and BYLAWS_RULE binds that
+      // member of bylaw_results only.
+      if (kind === 'bylaw_results' && name !== BYLAW_CONTRACT.list_member && !Object.prototype.hasOwnProperty.call(BYLAW_CONTRACT.targets, name)) throw new Error(`MB-93: page field ${p.field} names a bylaw_results target the contract does not hold: ${name}`);
+      if (kind === 'bylaw_results' && name !== BYLAW_CONTRACT.list_member && p.rule !== 'len_ft_m_paren') throw new Error(`MB-93: a bylaw_results target binds the rule len_ft_m_paren only (${p.field})`);
+      if ((p.rule === BYLAWS_RULE) !== (kind === 'bylaw_results' && name === BYLAW_CONTRACT.list_member)) throw new Error(`MB-93: the ${BYLAWS_RULE} rule binds the bylaw_results list member only, and that member only that rule (${p.field})`);
       // task-484 (MF-106, FE-64): the data_date rule and the by-law results source go together, each only with the other.
       // task-522 (MF-127, FE-64 dated note: the second member table_version): the guard is dispatched on rule: the source binds data_date or version_line
       // only, data_date the column resolved_at only and version_line the column table_version only.
@@ -197,7 +206,7 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
       if (p.rule === EXCEPTION_NOTE_RULE && (kind !== 'parcels' || name !== 'exception_number')) throw new Error(`MB-93: the ${EXCEPTION_NOTE_RULE} rule binds the parcels column exception_number only (${p.field})`);
       if (kind !== 'user_input') {
         const rule = String(p.rule);
-        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE || rule === VERSION_RULE || rule === EXCEPTION_NOTE_RULE || rule === NEIGHBOURS_RULE || rule === NEIGHBOURS_CARDS_RULE;
+        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE || rule === VERSION_RULE || rule === EXCEPTION_NOTE_RULE || rule === NEIGHBOURS_RULE || rule === NEIGHBOURS_CARDS_RULE || rule === BYLAWS_RULE;
         if (!known) throw new Error(`MB-93: page field ${p.field} has a rule the preview cannot format: ${rule}`);
         if (rule === 'reason_text' && p.field !== 'permitted') throw new Error(`MB-93: the reason_text rule binds the permitted field only (${p.field})`);
       }
@@ -473,6 +482,48 @@ export function bylawRowOf(rows: readonly BylawResultRow[] | undefined, cls: str
   return rows.find((r) => r.class === cls && r.structure === structure && r.target === target && (r.option ?? null) === option);
 }
 
+/** task-520 (MF-125): the value words of the list, resolved from the contract's content keys (FE-05: page texts the server fills). */
+const BYLAW_VALUE_TEXTS = Object.fromEntries(Object.entries(BYLAW_CONTRACT.values ?? {}).map(([k, key]) => [k, String(PAGE_TEXT[key] ?? '')])) as unknown as BylawValueTexts;
+for (const [k, v] of Object.entries(BYLAW_VALUE_TEXTS)) if (v === '') throw new Error(`MF-125: the by-law value text ${k} has no page text`);
+/** task-520: the option sections whose size sheet carries the list (a bylaws part), with their class and roof form, in table order. */
+const BYLAW_OPTIONS: ReadonlyArray<{ id: string; cls: string; roof: string | null }> = Object.freeze(BINDINGS
+  .filter((b) => b.source.kind === 'bylaw_results' && b.source.member === BYLAW_CONTRACT.list_member && b.building_type !== null)
+  .map((b) => ({ id: b.section, cls: b.building_type as string, roof: b.roof ?? null })));
+/** The words of a yes-no overlay flag: null (the lot not enriched) reads Not yet evaluated and the row stays (fe.39). */
+const flagWord = (v: unknown, yes: string, no: string): string => (v === true ? yes : v === false ? no : BYLAW_VALUE_TEXTS.not_evaluated);
+/**
+ * task-520 (pure, total): the By-laws that apply rows of one option from the lot's stored by-law rows, every target of the contract in its order, each from
+ * the one view the contract names (the option's roof form for an option-view target): its label, its clause (the stored evidence_ref, or the empty string)
+ * and its value words (bylawValueText); a row on a gated lot reads Not yet evaluated; a row the value refuses is left out. Then the three overlay rows from
+ * the lot fields (RR-1076: no exception number, no exception row; a null ravine or heritage flag reads Not yet evaluated). No stored by-law row: no list.
+ * The rows are checked by validBylaws, the check buildPage runs, so the list sent is the list drawn.
+ */
+export function bylawRowsOf(rows: readonly BylawResultRow[] | undefined, cls: string, roof: string | null, lot: LotFacts): BylawRow[] {
+  const out: BylawRow[] = [];
+  for (const [member, t] of Object.entries(BYLAW_CONTRACT.targets)) {
+    if (!t.cat || !t.label || !t.unit) continue;
+    const r = bylawRowOf(rows, cls, member, roof);
+    if (!r) continue;
+    const label = String(PAGE_TEXT[t.label] ?? '');
+    const value = r.lot_gate ? BYLAW_VALUE_TEXTS.not_evaluated : bylawValueText(r, t.unit, t.form, BYLAW_VALUE_TEXTS, SQFT_PER_M2, M_TO_FT);
+    if (label === '' || value === null) continue;
+    out.push({ cat: t.cat, label, clause: typeof r.evidence_ref === 'string' ? r.evidence_ref.trim() : '', value });
+  }
+  if (out.length === 0) return [];
+  for (const o of BYLAW_CONTRACT.overlays ?? []) {
+    const v = lot.columns[o.column];
+    const label = String(PAGE_TEXT[o.label] ?? '');
+    if (o.id === 'exception') {
+      const number = typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '';
+      if (number === '') continue;
+      out.push({ cat: 'overlays', label: fillText(label, { number }), clause: fillText(o.clause_form ?? '', { number }), value: String(PAGE_TEXT[o.value ?? ''] ?? '') });
+      continue;
+    }
+    out.push({ cat: 'overlays', label, clause: '', value: flagWord(v, String(PAGE_TEXT[o.yes ?? ''] ?? ''), String(PAGE_TEXT[o.no ?? ''] ?? '')) });
+  }
+  return validBylaws(out) ?? [];
+}
+
 /** One lot: stored rows -> the v21 page response and the admin lineage. Pure: no I/O, no clock. */
 export function projectStoredPage(input: ProjectInput): { response: PageResponse; lineage: Lineage; picture_facts: Record<string, PictureFacts> } {
   const { lot, stamp, rows, current, record } = input;
@@ -514,6 +565,8 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
       continue;
     }
     if (b.source.kind === 'bylaw_results') {
+      // task-520 C2: the list member never takes a value (its rows travel under response.bylaws).
+      if (b.source.member === BYLAW_CONTRACT.list_member) continue;
       // task-520 (MF-125, FE-68; RR-0705 item 1, RR-0706): the by-law's required value of a shown option, from the one row of its class (and, for an
       // option-view target, its roof form): an applies row with a number, formatted by the part's length rule. No row, a gated lot, a row that does not
       // apply or carries no number, or an option not shown sends no value: the page shows the dash, as Rear and Front show it.
@@ -654,6 +707,10 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   };
   const response: PageResponse = { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated, flags };
   if (Object.keys(nbr.projects).length) response.projects = nbr.projects;
+  // task-520 (MF-125, FE-68; fe.41): the By-laws that apply rows of each list option, sent only when 1 or more valid rows are built; never stored.
+  const lists: Record<string, BylawRow[]> = {};
+  for (const o of BYLAW_OPTIONS) { const rs = bylawRowsOf(input.bylaws, o.cls, o.roof, lot); if (rs.length) lists[o.id] = rs; }
+  if (Object.keys(lists).length) response.bylaws = lists;
   // task-485 (MF-130; RR-1044, RR-1045, RR-1049, RR-0632): the facts each option's main picture is chosen by. The storeys are the raw stored value of the
   // field the option's own <option>.side.storeys part binds, through the page's own gates (the option shown, the row computed), so the picture and the
   // count the page states read the same stored value. Beside the response, never in it (no response key moves).

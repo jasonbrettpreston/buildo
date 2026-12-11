@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 
 vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }));
 
-import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE, NEIGHBOURS_RULE, NEIGHBOURS_CARDS_RULE, VERSION_RULE } from '@/lib/report-projection/format';
+import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE, NEIGHBOURS_RULE, NEIGHBOURS_CARDS_RULE, VERSION_RULE, BYLAWS_RULE } from '@/lib/report-projection/format';
 import { M_TO_FT, SQM_TO_SQFT } from '@/lib/parcels/geometry';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { CURRENT_BUILDING_TYPES_SHA, settingsShaOf } from '@/lib/report-projection/settings-sha';
@@ -139,7 +139,7 @@ describe('F: the FE-05 server formatter (outside the no-maths directories)', () 
     // exception_number only); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE].
     // task-519 (MF-122 C1; dated 2026-12-08): + neighbours_cards, the rule of the neighbours project cards (format.ts NEIGHBOURS_CARDS_RULE, the coa_neighbours
     // member projects only; never a value); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE, 'exception_note'].
-    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE, 'exception_note', NEIGHBOURS_CARDS_RULE].sort()); // K2: the closed text rules and the reason rule (project.ts)
+    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE, 'exception_note', NEIGHBOURS_CARDS_RULE, BYLAWS_RULE].sort()); // task-520 (MF-125 C2, dated 2026-12-11): + BYLAWS_RULE, the By-laws that apply list. K2: the closed text rules and the reason rule (project.ts)
     for (const r of PAGE.fe05_flagged_rules as string[]) expect(bound.has(r)).toBe(false);
   });
   it('formats square feet to literal expected strings (FIX.AREA-FACTOR: the phone no longer types the factor, so its helper is not the oracle) and matches the mobile m2 helper', async () => {

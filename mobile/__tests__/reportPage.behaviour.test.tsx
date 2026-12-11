@@ -194,15 +194,17 @@ describe('MF-48 lifecycle states and the action table', () => {
   it('each REPORT action calls its callback with exactly its arguments; an unknown panel and an unknown action throw', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     // task-521 (MF-126, dated 2026-12-08): + open_options and close_options (buttons g and h).
-    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), open_options: jest.fn(), close_options: jest.fn(), retry: jest.fn(), back: jest.fn(), picture_failed: jest.fn() }; // task-485: + picture_failed (the Image's failed load)
+    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), open_options: jest.fn(), close_options: jest.fn(), retry: jest.fn(), back: jest.fn(), picture_failed: jest.fn(), select_chip: jest.fn() }; // task-485: + picture_failed (the Image's failed load); task-520: + select_chip
     const data = { contract: {}, derived: {} };
     const btn = (onPress: Json, id: string): SurfaceTree => ({ component: 'Button', props: { key: id, testID: id, onPress }, children: [] });
     const tree: SurfaceTree = { component: 'View', props: {}, children: [
       btn({ action: 'toggle_panel', option: 'o2', panel: 'cost' }, 'a'), btn({ action: 'toggle_how', option: 'o3' }, 'b'), btn({ action: 'open_sheet' }, 'c'), btn({ action: 'close_sheet' }, 'd'), btn({ action: 'retry' }, 'e'), btn({ action: 'back' }, 'f'),
-      btn({ action: 'open_options' }, 'g'), btn({ action: 'close_options' }, 'h'),
+      btn({ action: 'open_options' }, 'g'), btn({ action: 'close_options' }, 'h'), btn({ action: 'select_chip', option: 'o1', category: 'setbacks' }, 'i'),
     ] };
     render(<SurfaceRenderer tree={tree} content={{}} data={data} actions={a} />);
-    for (const id of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) fireEvent.press(screen.getByTestId(id));
+    for (const id of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']) fireEvent.press(screen.getByTestId(id));
+    // task-520 (MF-125 C2, dated 2026-12-11): + select_chip (button i), the By-laws that apply chip, with its option and category.
+    expect(a.select_chip.mock.calls).toEqual([['o1', 'setbacks']]);
     expect([a.toggle_panel.mock.calls, a.toggle_how.mock.calls, a.open_sheet.mock.calls, a.close_sheet.mock.calls, a.retry.mock.calls, a.back.mock.calls, a.open_options.mock.calls, a.close_options.mock.calls]).toEqual([[['o2', 'cost']], [['o3']], [[]], [[]], [[]], [[]], [[]], [[]]]);
     screen.unmount();
     const r = (t: SurfaceTree) => () => render(<SurfaceRenderer tree={t} content={{}} data={data} actions={a} />);
@@ -836,5 +838,44 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
   it('the phone schema drops a desktop-only entry: the phone never shows the desktop-framed picture', () => {
     const desk = { field: 'o3', label: 'Option 3', caption: IMG.caption, expires_at: IMG.expires_at, desktop: { asset_id: IMG.asset_id, alt: IMG.alt, src: 'https://store.test/o3-desk.png', expires_at: IMG.expires_at } };
     expect(ReportPageViewSchema.parse({ ...view('page_v21'), images: { o1: IMG, o3: desk } }).images).toEqual({ o1: IMG });
+  });
+});
+
+// task-520 (MF-125 C2; RR-1070 draft v4 candidate 5 :1821; Spec 90 section 9, 44 px; FE-45 device state, Spec 99 nothing stored): the By-laws that apply list on
+// the phone, in the size sheet: the chips in a horizontal ScrollView (the task-519 strip form), each a Button at least 44 px high; All selected on open; a chip
+// choice shows only its group and changes no count; closing See details clears it.
+describe('task-520 the By-laws that apply list on the phone (AC #6 and #7)', () => {
+  const flat = (n: PropsNode | null): PropsNode[] => (n === null ? [] : [n, ...n.children.flatMap((c) => ('component' in (c as object) ? flat(c as PropsNode) : []))]);
+  const nodesOf = (ui: Json): PropsNode[] => { const p = reportProps(view('page_v21'), ui as never); return [...flat(p.page), ...flat(p.detail)]; };
+  const open = { ...REPORT_UI_CLOSED, panel: { o1: 'size' } };
+  it('REPORT_UI: chip starts empty (All); selectChip sets and clears a category; closeDetail resets it', () => {
+    expect(REPORT_UI_CLOSED.chip).toEqual({});
+    const u = REPORT_UI.selectChip(REPORT_UI_CLOSED, 'o1', 'setbacks');
+    expect(u.chip).toEqual({ o1: 'setbacks' });
+    expect(REPORT_UI.selectChip(u, 'o1', 'all').chip).toEqual({});
+    expect(REPORT_UI.closeDetail(u).chip).toEqual({});
+  });
+  it('the chips sit in a horizontal ScrollView, each a 44 px Button with select_chip; All selected on open; each row its label with the clause under it and the value right', () => {
+    const ns = nodesOf(open);
+    const strip = ns.find((n) => n.props.testID === 'report-o1-bylaws-chips') as PropsNode;
+    expect([strip.component, strip.props.horizontal]).toEqual(['ScrollView', true]);
+    const chips = ns.filter((n) => String(n.props.testID ?? '').startsWith('report-o1-bylaws-chip-'));
+    expect(chips.map((c) => c.props.testID)).toEqual(['all', 'size', 'setbacks', 'coverage', 'units', 'overlays'].map((c) => `report-o1-bylaws-chip-${c}`));
+    for (const c of chips) expect(String(c.props.className)).toContain('min-h-[44px]');
+    expect(chips.map((c) => (c.props.accessibilityState as Json).selected)).toEqual([true, false, false, false, false, false]);
+    expect(chips[2]?.props.onPress).toEqual({ action: 'select_chip', option: 'o1', category: 'setbacks' });
+    const groups = ns.filter((n) => String(n.props.testID ?? '').startsWith('report-o1-bylaws-group-'));
+    expect(groups).toHaveLength(5);
+    const row = ns.find((n) => String(n.props.key ?? '').startsWith('o1-bylaws-row-') && n.component === 'View' && String(n.props.className).includes('flex-row')) as PropsNode;
+    const [k, v] = row.children as PropsNode[];
+    expect([k?.component, (k?.children as PropsNode[]).length >= 1, String(v?.props.className)]).toEqual(['View', true, expect.stringContaining('text-right')]);
+  });
+  it('a chip choice shows only its group, selected; the counts do not change', () => {
+    const text = (ns: PropsNode[]): string => JSON.stringify(ns.filter((n) => String(n.props.key ?? '').includes('bylaws-chip')).map((n) => n.children));
+    const all = nodesOf(open);
+    const one = nodesOf({ ...open, chip: { o1: 'setbacks' } });
+    expect(one.filter((n) => String(n.props.testID ?? '').startsWith('report-o1-bylaws-group-')).map((n) => n.props.testID)).toEqual(['report-o1-bylaws-group-setbacks']);
+    expect((one.find((n) => n.props.testID === 'report-o1-bylaws-chip-setbacks')?.props.accessibilityState as Json).selected).toBe(true);
+    expect(text(one)).toBe(text(all));
   });
 });

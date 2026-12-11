@@ -1,0 +1,42 @@
+task-520 (MF-125) C2 red proof. Lane mcreport520, session 2.
+Method (the C1 form with the task-485 stub method): only the C2 test files and the card staged; the pre-commit related run refuses the commit. During the
+attempt every C2 data and generated file (the contract, the page table, the page texts and presentation, the declaration and its seed, the schema reference
+docs, the landing sample, the capture script and the report-page and report surface fixtures; 119 files) was held at its C1-tip text (git show HEAD:<path>),
+and the two value functions of format.ts (bylawValueText, slopeParts) were signature-only stubs; the renderers, core.ts and project.ts stayed. A tar of
+the real files (sha256 3b2f28cef142248c817ca1cd478e8d5a80cd5942751baf45b727938a597631a7) was restored after the attempt; a second tar is byte-identical (cmp). npm run typecheck passed.
+HEAD: a3657afc314e36c257d4de72e489dcf83022a4fc
+Attempt started: 2026-12-11T03:04:29Z; refused, hook exit 1.
+Staged:
+ ...-apply-list-in-the-size-sheet-Options-1-to-4.md |   4 +-
+ mobile/__tests__/reportPage.behaviour.test.tsx     |  47 +++++++-
+ src/tests/admin-report-preview-live.logic.test.ts  |   4 +-
+ src/tests/customer-report-compute.logic.test.ts    |  20 ++++
+ src/tests/format.logic.test.ts                     |  26 ++++-
+ src/tests/mctest/sweep.logic.test.ts               |  13 +++
+ .../property/report-bylaw-value.property.test.ts   |  34 ++++++
+ src/tests/report-schema.logic.test.ts              |   6 +-
+ src/tests/surfaces/report-favourite.logic.test.ts  |   4 +-
+ src/tests/surfaces/report-page.logic.test.ts       | 120 ++++++++++++++++++++-
+ src/tests/surfaces/report-page.ui.test.tsx         |  40 +++++++
+ 11 files changed, 305 insertions(+), 13 deletions(-)
+      Tests  14 failed | 300 passed (314)
+ FAIL  src/tests/surfaces/report-page.logic.test.ts [ src/tests/surfaces/report-page.logic.test.ts ]
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > F: the FE-05 server formatter (outside the no-maths directories) > the page rules, the text rules, reason_text and data_date are exactly the rules the page table binds; the flagged rules stay pending
+ FAIL  src/tests/customer-report-compute.logic.test.ts > C2c task-520 (MF-125 C2): the computed path carries the By-laws that apply list, equal to the stored read > planted by-law rows: the computed page sends the rows of o1 and o2 (the side yard among them) and W sends the same page
+ FAIL  src/tests/format.logic.test.ts > bylawValueText (task-520) > a number in its unit: a length and an area in both units, a percent, a whole count; the forms each, times lot area and slope
+ FAIL  src/tests/format.logic.test.ts > bylawValueText (task-520) > the words: No limit (unlimited, unregulated), Does not apply, Not yet evaluated; no number, a count not whole or a negative gives null
+ FAIL  src/tests/report-schema.logic.test.ts > E-GAP the Report gaps by section table > the schema page holds the section, its count line and 142 rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card
+ FAIL  src/tests/mctest/sweep.logic.test.ts > shown fields (the served report page) > a by-law row with a blank clause builds no clause part and passes; a planted blank clause part is flagged
+ FAIL  src/tests/property/report-bylaw-value.property.test.ts > task-520 the slope text (property) > round trip: rise / run for whole rise and run 1..12 reads back the ratio to two decimals, with the smallest such run
+ FAIL  src/tests/property/report-bylaw-value.property.test.ts > task-520 the slope text (property) > total: every finite non-negative ratio gives a slope text
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-497 the two faces (T7) > mobile: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides Not yet available; (c) no drawing; (g) no fixed width
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-497 the two faces (T7) > web: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides Not yet available; (c) no drawing; (g) no fixed width
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-497 the two faces (T7) > admin: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides Not yet available; (c) no drawing; (g) no fixed width
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-497 the two faces (T7) > pdf: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides Not yet available; (c) no drawing; (g) no fixed width
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-520 the By-laws that apply list (AC #6 and #7) > the chip row and the row shape, at every width: sticky, overflow-x auto, 44 px chips that do not shrink; label with the clause under it, value right; no md: class
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-520 the By-laws that apply list (AC #6 and #7) > All is pressed on open; a tap on Setbacks presses it alone, shows only its group and changes no count; All shows every group again
+Notes: report-page.logic.test.ts failed at collection (the C1 contract has no categories: TypeError reading map), so every test of that file is red in that state.
+The report-page.ui.test.tsx T7 faces test failed because Sides became a value in C1 and its pin was not moved then (the C1 related run did not reach it and
+the C1 station stopped at the phone tests); it is re-pinned in the C2 green commit. report-favourite.logic.test.ts stayed green (its heart-only count holds
+before and after, plan section 7 (6)). mobile/__tests__/reportPage.behaviour.test.tsx was staged but the related run does not run the phone tests: its red is
+NOT proven by the hook; the station runs it green.

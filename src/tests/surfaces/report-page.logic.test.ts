@@ -15,7 +15,8 @@ import { ReportRenderError, assertPage, buildPage, buildTree, pageViewOf } from 
 import { reportCtx } from '../../lib/surfaces/report/data';
 import { capturePages, LANDING_SAMPLE, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
 import { TARGETS } from '../../../scripts/surfaces/report-checks.mjs';
-import { pageBindings, projectStoredPage, type StoredRow } from '../../lib/report-projection/project';
+import { bylawRowsOf, pageBindings, projectStoredPage, type BylawResultRow, type StoredRow } from '../../lib/report-projection/project';
+import bylawContract from '../../../scripts/surfaces/_schema/bylaw-results-contract.json';
 import { CURRENT_SEED_SHAS } from '../../lib/report-projection/seed-shas';
 import { makeLotStamp, makeStoredScenarioRow } from '../factories';
 import { pickFooterText } from '../../components/surfaces/web/footerNode';
@@ -195,7 +196,8 @@ const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
 };
 // task-191 (MB-121, TG3, named re-pin): the R+24 tag is retagged to task-138 (report-page.json), so task-191 leaves the owners; was 10 with task-191
 // task-485 (MF-130, dated 2026-12-10; plan section 4 TG3, named re-pin): A4 and B4 are built (frames), so task-485 leaves the owners; was 9 with task-485
-const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-262', 'task-276', 'task-277', 'task-520', 'task-525'];
+// task-520 (MF-125 C2, dated 2026-12-11): task-520 leaves with its last tags (the o1 and o2 B9.22 owed entries closed; o3 and o4 re-tagged task-132); prior pin: + task-520.
+const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-262', 'task-276', 'task-277', 'task-525'];
 
 describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
   const dir = path.join(ROOT, 'backlog/tasks');
@@ -278,11 +280,12 @@ describe('TG3b task-535: the 24 NO TASK gap rows and the 12 retire rows', () => 
 // parts), so 65 -> 63, summary 3 -> 1; prior pin: { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 65 entries.
 // task-485 (MF-130 page table, dated 2026-12-10; plan section 4 TG4): the A4 (summary tile pictures) and B4 (options picture) owed entries are closed
 // (frames), so 63 -> 61 and summary and options leave the map; prior pin: { summary: 1, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 63 entries.
-describe('TG4 task-345: the 61 owed entries by section', () => {
-  const PINNED = { o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
-  it('the owed list holds 61 entries, pinned by section', () => {
+describe('TG4 task-345: the owed entries by section (59 after task-520 C2)', () => {
+  // task-520 (MF-125 C2, dated 2026-12-11): the o1 and o2 B9.22 owed entries are closed; prior pin: o1 7, o2 7.
+  const PINNED = { o1: 6, o2: 6, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
+  it('the owed list holds 59 entries, pinned by section', () => {
     expect(owedBySection(table())).toEqual(PINNED);
-    expect((table().owed as Json[]).length).toBe(61);
+    expect((table().owed as Json[]).length).toBe(59); // task-520 C2: prior pin 61
   });
   it('dropping one owed entry breaks the pin', () => {
     const t = clone(table());
@@ -1525,5 +1528,116 @@ describe('task-521 the This lot box and the phone options sheet parts', () => {
   });
   it('no waiting part or owed entry of the page table reads task-521 (the twin of the task-518 case)', () => {
     expect([...waiting(table()), ...(table().owed as Json[])].filter((x) => String(x.task ?? '').includes('task-521')).map((x) => x.brief)).toEqual([]);
+  });
+});
+
+// task-520 (MF-125 C2; RR-1068, RR-1070 draft v4 candidate 5 :1821 and :1856; RR-1075 item 1 both units; RR-1076 the overlay words; FE-05, FE-41, FE-45, fe.42):
+// the By-laws that apply list of the Option 1 and 2 size sheets. The producer writes every row (bylawRowsOf), buildPage checks them (validBylaws) and builds
+// the heading, the chips, the groups and the rows; a renderer counts and sorts nothing.
+describe('task-520 C2 the By-laws that apply list (AC #2 to #5)', () => {
+  const C = bylawContract as unknown as { categories: Array<{ id: string; label: string }>; targets: Record<string, { view: string; cat: string; label: string }> };
+  const CATS = C.categories.map((c) => c.id);
+  const LOT = { id: 7, parcel_id: 'P', address: null, zoning: null, columns: { exception_number: '604', is_in_ravine_protection_area: false, is_heritage_designated: false } };
+  const r = (target: string, o: Partial<BylawResultRow> = {}): BylawResultRow => ({ class: 'detached_house', structure: 'principal', target, option: null, status: 'applies', value_kind: 'number', value: 1, evidence_ref: 'x.1', lot_gate: null, ...o });
+  const golden = (): Json => JSON.parse(fs.readFileSync(path.join(GOLD, 'v21.web.json'), 'utf8')) as Json;
+  const built = (resp: Json): Json[] => parts(buildPage(resp as never, reportCtx) as unknown as Json);
+  const sec = (resp: Json, id: string): Json[] => (((buildPage(resp as never, reportCtx) as unknown as Json).sections as Json[]).find((x) => x.id === id)?.parts ?? []) as Json[];
+  it('(a) the contract: five categories in the c5 order, 26 targets each in one view (the roof-split three in the option view), no target twice', () => {
+    expect(CATS).toEqual(['size', 'setbacks', 'coverage', 'units', 'overlays']);
+    const t = Object.entries(C.targets);
+    expect(t).toHaveLength(26);
+    expect(t.filter(([, v]) => v.view === 'option').map(([k]) => k)).toEqual(['principal.height_m', 'principal.main_wall_height_m', 'principal.upper_storey_setback_m']);
+    expect(new Set(t.map(([k]) => k)).size).toBe(26);
+    for (const [k, v] of t) expect(reportCtx.content.page[v.label], k).toEqual(expect.any(String));
+  });
+  it('(b) the c5 sample: o1 and o2 each send 29 rows, 16, 7, 1, 2 and 3; the heading reads By-laws that apply (29); All is the sum of the five; briefs B9.22.1 upward', () => {
+    const g = golden();
+    for (const o of ['o1', 'o2']) {
+      const rows = g.response_fixture.bylaws[o] as Json[];
+      expect(rows, o).toHaveLength(29);
+      expect(CATS.map((c) => rows.filter((x) => x.cat === c).length), o).toEqual([16, 7, 1, 2, 3]);
+      const ps = sec(g.response_fixture, o);
+      expect(ps.find((p) => p.role === 'bylaws.heading')?.text).toBe('By-laws that apply (29)');
+      const n = (role: string): number => Number(ps.find((p) => p.role === role)?.text);
+      expect(n('bylaws.chip_n.all')).toBe(CATS.map((c) => n(`bylaws.chip_n.${c}`)).reduce((a, b) => a + b, 0));
+      expect(CATS.map((c) => n(`bylaws.group_n.${c}`))).toEqual([16, 7, 1, 2, 3]);
+      const briefs = [...new Set(ps.filter((p) => String(p.role).startsWith('bylaws.row.')).map((p) => p.brief))];
+      expect(briefs).toEqual(Array.from({ length: 29 }, (_, i) => `B9.22.${i + 1}`));
+      expect(ps.filter((p) => p.role === 'bylaws.chip.all' || /^bylaws\.chip\.[a-z]+$/.test(String(p.role))).map((p) => p.text)).toEqual(['All', 'Size and height', 'Setbacks', 'Coverage and density', 'Units', 'Overlays and exceptions']);
+    }
+    expect((g.response_fixture.bylaws.o1 as Json[]).find((x) => x.label === 'Upper storey step-back')?.value).toBe('Does not apply');
+    expect((g.response_fixture.bylaws.o2 as Json[]).find((x) => x.label === 'Upper storey step-back')?.value).toBe('4.6 ft (1.40 m)');
+  });
+  it('(c) one word per state: a number in its unit, No limit, Does not apply, Not yet evaluated; a number row with no number, or a count not whole, is not sent', () => {
+    const rows = bylawRowsOf([
+      r('side_setback_m', { value: 0.9 }), r('height_storeys', { value_kind: 'unlimited', value: null }), r('lot_coverage_pct', { value_kind: 'unregulated', value: null }),
+      r('building_length_m', { status: 'not_applicable', value_kind: null, value: null }), r('bedrooms', { status: 'not_evaluated', value_kind: null, value: null }),
+      r('rear_setback_m', { value: null }), r('dwelling_units_max', { value: 2.5 }), r('fsi', { value: 0.6 }), r('roof_slope_max', { value: 5 / 3 }),
+      r('attic_qualifying_area_m2', { value: 10 }),
+    ], 'detached_house', 'pitched', LOT);
+    const by = Object.fromEntries(rows.map((x) => [x.label, x.value]));
+    expect(by).toMatchObject({ 'Side yards': '3.0 ft (0.90 m) each', Storeys: 'No limit', 'Lot coverage': 'No limit', 'Building length': 'Does not apply', Bedrooms: 'Not yet evaluated',
+      'Floor space index': '0.6 × lot area', 'Roof slope above the second storey': '5 up for 3 across', 'Attic area that qualifies': '108 sq ft (10 m²)' });
+    expect(by['Rear yard']).toBeUndefined();
+    expect(by['Dwelling units']).toBeUndefined();
+  });
+  it('(d) the clause is the stored evidence_ref or blank (no clause part); the overlays: exception, In the area, Designated, a null flag reads Not yet evaluated, no number no row (RR-1076)', () => {
+    const base = [r('side_setback_m', { evidence_ref: null })];
+    const a = bylawRowsOf(base, 'detached_house', 'pitched', LOT);
+    expect(a.map((x) => [x.label, x.clause, x.value])).toEqual([['Side yards', '', '3.3 ft (1.00 m) each'], ['Zoning exception x604', '900.2.10(604)', 'Applies; some rules may replace the base rules'], ['Ravine protection area', '', 'Not in the area'], ['Heritage', '', 'Not designated']]);
+    const b = bylawRowsOf(base, 'detached_house', 'pitched', { ...LOT, columns: { exception_number: null, is_in_ravine_protection_area: true, is_heritage_designated: null } });
+    expect(b.map((x) => [x.label, x.value])).toEqual([['Side yards', '3.3 ft (1.00 m) each'], ['Ravine protection area', 'In the area'], ['Heritage', 'Not yet evaluated']]);
+    const ps = sec({ ...golden().response_fixture, bylaws: { o1: a } }, 'o1');
+    expect(ps.filter((p) => p.role === 'bylaws.row.setbacks.clause')).toEqual([]);
+    expect(ps.filter((p) => p.role === 'bylaws.row.setbacks.label').map((p) => p.text)).toEqual(['Side yards']);
+  });
+  it('(e) a gated lot reads Not yet evaluated in each row; no stored row, an empty or absent list gives no part (fe.41)', () => {
+    const g = bylawRowsOf([r('side_setback_m', { lot_gate: 'G', status: 'not_evaluated', value_kind: null, value: null }), r('fsi', { lot_gate: 'G' })], 'detached_house', 'pitched', LOT);
+    expect(g.filter((x) => x.cat !== 'overlays').map((x) => x.value)).toEqual(['Not yet evaluated', 'Not yet evaluated']);
+    expect(bylawRowsOf([], 'detached_house', 'pitched', LOT)).toEqual([]);
+    expect(bylawRowsOf(undefined, 'detached_house', 'pitched', LOT)).toEqual([]);
+    const resp = golden().response_fixture;
+    for (const v of [undefined, {}, { o1: [] }]) {
+      const x = { ...resp, ...(v === undefined ? {} : { bylaws: v }) };
+      if (v === undefined) delete (x as Json).bylaws;
+      expect(sec(x, 'o1').filter((p) => String(p.role).startsWith('bylaws.')), JSON.stringify(v)).toEqual([]);
+    }
+  });
+  it('(f) RED (planted): a row with no label, a clause missing or not a string, a value not a string or an unknown category is dropped whole, and every count follows the drawn rows', () => {
+    const g = golden().response_fixture;
+    const good = g.bylaws.o1 as Json[];
+    const bad = [{ ...good[0], label: '' }, (() => { const x = { ...good[1] }; delete x.clause; return x; })(), { ...good[2], clause: 7 }, { ...good[3], value: 3 }, { ...good[4], cat: 'height' }, { ...good[5], extra: 'x' }];
+    const ps = sec({ ...g, bylaws: { o1: [...bad, ...good.slice(6)] } }, 'o1');
+    expect(ps.find((p) => p.role === 'bylaws.heading')?.text).toBe('By-laws that apply (23)');
+    expect(Number(ps.find((p) => p.role === 'bylaws.chip_n.all')?.text)).toBe(23);
+    expect(ps.filter((p) => String(p.role).endsWith('.label') && String(p.role).startsWith('bylaws.row.'))).toHaveLength(23);
+    expect(() => assertPage(buildPage({ ...g, bylaws: { o1: [...bad, ...good.slice(6)] } } as never, reportCtx), reportCtx)).not.toThrow();
+  });
+  it('(g) the response key: bylaws is accepted, a non-object bylaws and a non-option key are refused; the list part takes no value; a bylaws part outside an option section is refused', () => {
+    const g = golden().response_fixture;
+    expect(() => buildPage({ ...g, bylaws: [] } as never, reportCtx)).toThrow(/bylaws is not an object/);
+    expect(() => buildPage({ ...g, bylaws: { footer: g.bylaws.o1 } } as never, reportCtx)).toThrow(/bylaws footer: not an option section id/);
+    expect(() => buildPage({ ...g, values: { ...g.values, 'o1.bylaws': 'x' } } as never, reportCtx)).toThrow(/a bylaws part takes no value/);
+    const t = clone(table());
+    const foot = (t.sections as Json[]).find((x) => x.kind === 'footer') as Json;
+    (foot.parts as Json[]).push({ role: 'bylaws', brief: 'G1', field: 'bylaw_list', rule: 'bylaws_list', key: 'footer.bylaws', bylaws: true });
+    expect(() => buildPage(g as never, { ...reportCtx, page: t } as never)).toThrow(/a bylaws part is only in an option section/);
+  });
+  it('(h) the list is on Options 1 and 2 only, before the version line; the o3 and o4 B9.22 owed entries read task-132 and none reads task-520', () => {
+    const t = table();
+    const at = (id: string): string[] => (((t.sections as Json[]).find((x) => x.id === id) as Json).parts as Json[]).map((p) => String(p.role));
+    for (const id of ['o1', 'o2']) expect(at(id).indexOf('bylaws'), id).toBe(at(id).indexOf('size.panel.ver') - 1);
+    expect((t.sections as Json[]).filter((x) => (x.parts as Json[]).some((p) => p.bylaws === true)).map((x) => x.id)).toEqual(['o1', 'o2']);
+    const owed = (t.owed as Json[]).filter((e) => e.brief === 'B9.22');
+    expect(owed.map((e) => [e.section, e.task])).toEqual([['o3', 'task-132'], ['o4', 'task-132']]);
+    expect(JSON.stringify(t)).not.toContain('"task-520"');
+  });
+  it('(i) the projection sends the rows on o1 and o2 from the stored read, the same rows bylawRowsOf builds', () => {
+    const rows: BylawResultRow[] = [r('side_setback_m', { value: 0.9 }), r('height_m', { option: 'pitched', value: 11 }), r('height_m', { option: 'flat_or_shallow_roof', value: 10 })];
+    const out = projectStoredPage({ lot: { ...LOT, columns: { ...LOT.columns } }, stamp: makeLotStamp(), current: CURRENT_SEED_SHAS, rows: [makeStoredScenarioRow()], bylaws: rows }).response;
+    expect(out.bylaws?.o1?.map((x) => x.value).slice(0, 2)).toEqual(['36.1 ft (11.00 m)', '3.0 ft (0.90 m) each']);
+    expect(out.bylaws?.o2?.map((x) => x.value).slice(0, 2)).toEqual(['32.8 ft (10.00 m)', '3.0 ft (0.90 m) each']);
+    expect(Object.keys(out.bylaws ?? {})).toEqual(['o1', 'o2']);
+    expect(projectStoredPage({ lot: LOT, stamp: makeLotStamp(), current: CURRENT_SEED_SHAS, rows: [makeStoredScenarioRow()], bylaws: [] }).response.bylaws).toBeUndefined();
   });
 });

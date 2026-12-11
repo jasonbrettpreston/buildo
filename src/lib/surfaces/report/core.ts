@@ -16,6 +16,7 @@
 // headline lists, layout table) is an argument, so a test can inject a synthetic one and nothing here names a field. Runs on the server (the schema
 // check is AJV, the engine of the gate: scripts/surfaces/report-checks.mjs). No maths: String(n), the declared unit, the dash for null.
 import Ajv2020Module from 'ajv/dist/2020.js';
+import bylawResultsContract from '../../../../scripts/surfaces/_schema/bylaw-results-contract.json';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the inputs are committed JSON files of a declared shape; the schema check is the guard */
 type Json = Record<string, any>;
@@ -430,7 +431,8 @@ const FILLS = ['count', 'details', 'notes'];
 const FILL_ROW = 'size.row.label';
 const FILL_NOTE = 'size.panel.notes';
 // task-519 (MF-122; RR-0667 ASK 2): + projects, the neighbours project cards by option section id (validProjects), never values.
-const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects'];
+// task-520 (MF-125, FE-68): + bylaws, the By-laws that apply rows by option section id (validBylaws), never values.
+const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects', 'bylaws'];
 
 // MF-83 group 2 (FE-42): the lot-view drawing, built by the server in a fixed 0..1000 frame. The client draws coordinates and does no geometry (Rule 16). The state is
 // closed; an entry that is not exactly valid is DROPPED WHOLE (fail closed: the panel is left out, never half drawn). Ruled fallback lines are content keys in the table.
@@ -490,6 +492,45 @@ const cardParts = (pr: OptionProjects, p: Json, texts: Json): Json[] => {
     for (const l of c.lines ?? []) out.push(val('nbr.card.row.label', b, l.label), val('nbr.card.row.from', b, l.from), con('nbr.card.row.arrow', b, 'nbr.arrow'), con('nbr.card.row.arrow_sr', b, 'nbr.arrow_sr'), val('nbr.card.row.to', b, l.to));
     if (c.area !== undefined) out.push(con('nbr.card.area_label', b, 'nbr.permit_area'), val('nbr.card.area', b, c.area));
   });
+  return out;
+};
+// task-520 (MF-125, FE-68; RR-1070 draft v4 candidate 5 :1821 and :1856; fe.42): the By-laws that apply rows of one option section, built and worded by the
+// server (project.ts) and checked here in the validProjects form: closed keys cat, label, clause and value; cat one of the five categories of the bylaw_results
+// contract; label and value non-empty strings; clause a string (the stored evidence_ref, or the empty string where none is stored). An invalid row is DROPPED
+// WHOLE; an option whose rows are all dropped has none (no list: fe.41).
+export interface BylawRow { cat: string; label: string; clause: string; value: string }
+const BYLAW_CONTRACT = bylawResultsContract as unknown as { categories: Array<{ id: string; label: string }>; heading: string; all: string };
+/** The five chip categories, in their order (data in the contract). */
+export const BYLAW_CATEGORIES: readonly string[] = Object.freeze((BYLAW_CONTRACT.categories ?? []).map((c) => c.id));
+const BYLAW_ROW_KEYS = ['cat', 'label', 'clause', 'value'];
+export const validBylawRow = (r: unknown): r is BylawRow => closed(r, BYLAW_ROW_KEYS) && BYLAW_CATEGORIES.includes(String(r.cat)) && leaf(r.label) && typeof r.clause === 'string' && leaf(r.value);
+export const validBylaws = (o: unknown): BylawRow[] | null => {
+  if (!Array.isArray(o)) return null;
+  const rows = (o as unknown[]).flatMap((r) => (validBylawRow(r) ? [r] : []));
+  return rows.length ? rows : null;
+};
+/** task-520: the built parts of one option's list: the heading (its {count} the number of rows), the chips All and the five categories each with its count,
+ *  then each category's group heading and count and its rows, row n under brief <brief>.n (label, the clause when not empty, value). Every count is the length
+ *  of a list of surviving rows and every number the length push returns: no arithmetic (FE-05, report-no-maths). Every value part carries the table part's
+ *  field and rule. Nothing is sorted by the renderers: the order is built here, by category in the contract order. */
+const bylawParts = (rows: BylawRow[], p: Json, texts: Json): Json[] => {
+  const b = String(p.brief);
+  const con = (role: string, content: string, text: string): Json => ({ role, brief: b, kind: 'content', content, text });
+  const val = (role: string, brief: string, text: string): Json => ({ role, brief, kind: 'value', field: p.field, rule: p.rule, text });
+  const heading = String(texts[BYLAW_CONTRACT.heading] ?? '').replace('{count}', String(rows.length));
+  const out: Json[] = [con('bylaws.heading', BYLAW_CONTRACT.heading, heading), con('bylaws.chip.all', BYLAW_CONTRACT.all, String(texts[BYLAW_CONTRACT.all])), val('bylaws.chip_n.all', b, String(rows.length))];
+  const byCat = BYLAW_CONTRACT.categories.map((c) => ({ c, rs: rows.filter((r) => r.cat === c.id) }));
+  for (const { c, rs } of byCat) out.push(con(`bylaws.chip.${c.id}`, c.label, String(texts[c.label])), val(`bylaws.chip_n.${c.id}`, b, String(rs.length)));
+  const numbered: BylawRow[] = [];
+  for (const { c, rs } of byCat) {
+    out.push(con(`bylaws.group.${c.id}`, c.label, String(texts[c.label])), val(`bylaws.group_n.${c.id}`, b, String(rs.length)));
+    for (const r of rs) {
+      const n = `${b}.${numbered.push(r)}`;
+      out.push(val(`bylaws.row.${c.id}.label`, n, r.label));
+      if (r.clause !== '') out.push(val(`bylaws.row.${c.id}.clause`, n, r.clause));
+      out.push(val(`bylaws.row.${c.id}.value`, n, r.value));
+    }
+  }
   return out;
 };
 const pageValidators = new WeakMap<object, any>();
@@ -552,6 +593,14 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
     if (!(T.sections as Json[]).some((x) => x.id === k && x.kind === 'option')) out.push(`RR-PAGE projects ${k}: not an option section id`);
     else { const v = validProjects(o, texts); if (v) projects.set(k, v); }
   }
+  // task-520 (MF-125): valid by-law rows by option section id; an invalid row is dropped whole, a non-option key or a non-object is a defect.
+  const rawBylaws: unknown = response?.bylaws;
+  const bylaws = new Map<string, BylawRow[]>();
+  if (rawBylaws !== undefined && (rawBylaws === null || typeof rawBylaws !== 'object' || Array.isArray(rawBylaws))) out.push('RR-PAGE response: bylaws is not an object');
+  else for (const [k, o] of Object.entries((rawBylaws ?? {}) as Json)) {
+    if (!(T.sections as Json[]).some((x) => x.id === k && x.kind === 'option')) out.push(`RR-PAGE bylaws ${k}: not an option section id`);
+    else { const v = validBylaws(o); if (v) bylaws.set(k, v); }
+  }
   const keys = new Set<string>();
   const built: [Json, Json | null][] = []; // [table section, built section or null], in table order
   for (const s of T.sections as Json[]) {
@@ -610,6 +659,20 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
         for (const k of CARD_TEXT_KEYS) if (!leaf(texts[k])) out.push(`RR-CONTENT ${at}: no page text ${k}`);
         const pr = projects.get(String(s.id));
         return pr ? cardParts(pr, p, texts) : [];
+      }
+      // task-520 (MF-125, FE-68): the By-laws that apply part, field-only in the table (field bylaw_list, rule bylaws_list): the projection never sends a value
+      // for its key; it builds the heading, the chips, the groups and every row from response.bylaws, or none (fe.41).
+      if (p.bylaws === true) {
+        if (s.kind !== 'option') out.push(`RR-PAGE ${at}: a bylaws part is only in an option section`);
+        oneField(fields, p.field, at, out);
+        if (typeof p.key !== 'string' || p.key === '') out.push(`RR-PAGE ${at}: a bylaws part has no key`);
+        else if (keys.has(p.key)) out.push(`RR-PAGE ${p.key}: duplicate key`);
+        keys.add(String(p.key));
+        if (values[p.key] !== undefined) out.push(`RR-PAGE ${String(p.key)}: a bylaws part takes no value (the rows travel under bylaws)`);
+        for (const k of [BYLAW_CONTRACT.heading, BYLAW_CONTRACT.all, ...BYLAW_CONTRACT.categories.map((c) => c.label)]) if (!leaf(texts[k])) out.push(`RR-CONTENT ${at}: no page text ${k}`);
+        if (!String(texts[BYLAW_CONTRACT.heading] ?? '').includes('{count}')) out.push(`RR-CONTENT ${at}: the heading text has no {count}`);
+        const rs = bylaws.get(String(s.id));
+        return rs ? bylawParts(rs, p, texts) : [];
       }
       if (p.field !== undefined) {
         const f = oneField(fields, p.field, at, out);
@@ -766,6 +829,9 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
     if (p?.projects !== undefined && ts?.kind !== 'option') out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a projects part is only in an option section`);
     // task-519 review round 1 fold (grounder Sonnet-Rule-OG519, p4#6): any projects value but true would build an ordinary value part showing the dash.
     if (p?.projects !== undefined && p.projects !== true) out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a projects part must have projects: true`);
+    // task-520 (MF-125): a bylaws part is only in an option section, in the task-519 form.
+    if (p?.bylaws !== undefined && ts?.kind !== 'option') out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a bylaws part is only in an option section`);
+    if (p?.bylaws !== undefined && p.bylaws !== true) out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a bylaws part must have bylaws: true`);
     if (p?.fill === undefined) continue;
     const at = `${String(ts.id)}.${String(p.role)}`;
     if (p.content === undefined) out.push(`RR-PAGE ${at}: a fill part is a content part`);

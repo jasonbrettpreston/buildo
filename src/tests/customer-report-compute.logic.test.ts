@@ -233,6 +233,26 @@ describe('C2b task-520 (MF-125): the computed path carries Sides from the by-law
   }, SLOW);
 });
 
+// task-520 (MF-125 C2): the list half of the C2b parity: the computed first-open page sends the By-laws that apply rows of Options 1 and 2 from the same
+// stored by-law rows, and W over the same record sends the same.
+describe('C2c task-520 (MF-125 C2): the computed path carries the By-laws that apply list, equal to the stored read', () => {
+  it('planted by-law rows: the computed page sends the rows of o1 and o2 (the side yard among them) and W sends the same page', async () => {
+    const bylaws: BylawResultRow[] = [
+      { class: 'detached_house', structure: 'principal', target: 'side_setback_m', option: null, status: 'applies', value_kind: 'number', value: 0.9, evidence_ref: '10.10.40.70(3)', lot_gate: null },
+      { class: 'detached_house', structure: 'principal', target: 'height_m', option: 'pitched', status: 'applies', value_kind: 'number', value: 11, evidence_ref: '10.10.40.10(1)(A)', lot_gate: null },
+    ];
+    use({ batch: [ROW], bylaws });
+    const lot = await computeLot(REF);
+    const computed = lot?.response as { bylaws?: Record<string, Array<{ label: string; value: string }>> };
+    expect(Object.keys(computed.bylaws ?? {})).toEqual(['o1', 'o2']);
+    expect(computed.bylaws?.o1?.find((r) => r.label === 'Side yards')?.value).toBe('3.0 ft (0.90 m) each');
+    const pending = buildPendingRecord(lot as NonNullable<typeof lot>);
+    use({ batch: [ROW], bylaws }, pending?.options ?? []);
+    const stored = await readCustomerRecord(REF);
+    expect(pageForVerdict(stored as NonNullable<typeof stored>)).toEqual(computed);
+  }, SLOW);
+});
+
 describe('C3 a lot the engine cannot compute is a null, never a throw', () => {
   // the scenarios are built inside the test (ROW exists only after beforeAll), so the stamp and parcels guards are really reached
   it.each([

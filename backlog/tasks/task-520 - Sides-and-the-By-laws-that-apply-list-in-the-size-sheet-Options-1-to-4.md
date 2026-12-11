@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport520'
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-11T02:55:00Z'
+updated_date: '2026-12-11T03:09:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -422,4 +422,10 @@ DATED NOTE 2026-12-11 (lane mcreport520, session 2; the task-480/485/487 form; b
 2026-12-11 session 2: C1 green with the computed path. Departure (7): every fake pool's by-law line matches the by-law read on its own text (NULL::text AS option) rather than the grounder's /FROM bylaw_resolution_results/, because the compute batch statement (WITH page AS) reads the same view and the view-name matcher answered it with no rows (computeLot then gave null in five unrelated tests; first red attempt discarded, c1b-computed-red.txt).
 
 2026-12-11 session 2: station on fa0de2c81 FAIL (mobile-tests: reportScreens.golden T1, the five page props goldens drew the o1 and o2 face Sides in the pending style). The props member rewritten by the lane's scratch run of reportProps(view) (the REPORT_PROPS_WRITE form of reportScreens.golden.test.ts:27-35, the task-485 form; tools/props-write.ts in the lane folder): 9 lines, the Sides value class only.
+
+2026-12-11 session 2: C2 red attempt, the C2 test files staged alone with the card; the C2 data and generated files held at the C1 tip and the two value functions of format.ts held as signature-only stubs during the attempt (method in docs/reports/red-evidence/MF-125/c2-red.txt). The phone test file is staged too, but the pre-commit related run does not run the phone tests (jest); its red is not proven by the hook.
+
+2026-12-11 session 2: C2 green. Departures for the output grounder: (8) ReportUi.chip is optional (chip?: Record<string, string>) so the phone tests' ReportUi literals without it still type; REPORT_UI_CLOSED carries chip: {}. (9) The chips are always six and the groups always five (a category with no row shows 0), AC 4's form. (10) The list is placed in the size sheet after the All the numbers rows and before the version line (c5:1821 draws it after the notes, before the footer line). (11) The value words are page texts bylaw.* named by the contract (values, overlays, categories, heading, all); the overlay rows are built only when the option has 1 or more by-law rows. (12) The list is built for an option whether or not it is shown (a gated lot's rows read Not yet evaluated, AC 3); Sides keeps the shown gate. (13) core.ts reads the categories as (categories ?? []) so the module loads on a C1-form contract (the red method). (14) report-page.ui.test.tsx T7 face Sides re-pinned in C2 (a C1 pin the C1 runs did not reach). (15) The phone red is not proven by the hook (jest is not in the related run).
+
+2026-12-11 session 2: departure (16): the FE-05 digit audit (admin-report-preview-live.logic.test.ts B2, whose list only shrinks) refuses a digit in a page text, so the roof slope label reads Roof slope above the second storey (c5:1821 draws 2nd storey) and the zoning exception clause form 900.2.10({number}) is contract data (overlays exception clause_form) filled by the producer, not a page text.
 <!-- SECTION:NOTES:END -->

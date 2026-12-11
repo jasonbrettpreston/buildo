@@ -307,9 +307,11 @@ describe('E-GAP the Report gaps by section table', () => {
     expect(text).toContain('## Report gaps by section');
     // task-485 (MF-130 page table, dated 2026-12-10; plan section 4 E-GAP, re-pinned once from the regenerated table): A4 and B4 leave owed (frames): prior
     // 118 gaps, 94 with a task over 146 rows.
-    expect(text).toContain('114 gaps, 90 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 142 rows.');
+    // task-520 (MF-125 C2, dated 2026-12-11): the o1 and o2 By-laws that apply owed entries are closed; prior pin: 114 gaps, 90 with a task over 142 rows.
+    expect(text).toContain('112 gaps, 88 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 140 rows.');
     const rows = gapRows(text);
-    expect(rows).toHaveLength(142);
+    expect(rows).toHaveLength(140);
+    expect(rows.filter((r) => /\| task-520 \|$/.test(r))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-521') || r.includes('| This lot box |') || r.includes('| Phone options sheet |'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-519'))).toEqual([]);
     expect(rows.filter((r) => /^\| o[12] \| Sides \|/.test(r))).toEqual([]);
