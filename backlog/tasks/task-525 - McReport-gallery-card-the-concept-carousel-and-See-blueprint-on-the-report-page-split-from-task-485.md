@@ -3,11 +3,11 @@ id: TASK-525
 title: >-
   McReport gallery card: the concept carousel and See blueprint on the report
   page (split from task-485)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport525'
 created_date: '2026-12-08T02:13:00Z'
-updated_date: '2026-12-11T10:55:00Z'
+updated_date: '2026-12-11T10:58:00Z'
 labels:
   - McFrontend
   - R03
@@ -33,6 +33,10 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-11/mcreport525/REPORT.md
+  - docs/reports/lanes/2026-12-11/mcreport525/TRIAGE.md
+  - docs/reports/lanes/2026-12-11/mcreport525/GROUNDER.md
+  - docs/reports/lanes/2026-12-11/mcreport525/GROUNDER-2.md
 priority: high
 type: build
 ordinal: 1015
@@ -82,11 +86,11 @@ Files: backlog/tasks/task-525 - McReport-gallery-card-the-concept-carousel-and-S
 <!-- AC:BEGIN -->
 - [ ] #1 On an option whose picture place holds stored concepts chosen for the lot (corner lot, the best-fit storeys at the nearest declared set, lot-size band), the picture box shows slide 1 (the main picture or its empty box), then each concept in position order, as many as are stored for the chosen set. It also shows the counter "1 / N", the Previous and Next arrows (disabled at each end), "See concepts" on slide 1 and, off slide 1, the 68 px inset at the top left that returns to slide 1. This holds on the web at 375 px, 768 px and 1100 px, and in the phone app.
 - [ ] #2 See blueprint shows on a concept slide that has at least one stored blueprint and opens the See details panel at its own address (#o1/blueprints-2 form), 430 px wide at every width, holding that concept's blueprints in position order; Back or Escape returns focus to it. It is left off on a concept with none, on slide 1, on o5, on every CoA box and on every nearby-project card.
-- [ ] #3 An option with no concept stored or chosen, a failed or timed-out read, an unsigned link or an expired link shows no gallery controls, and the page still serves; the main pictures are unaffected by a concept failure. A picture that fails to load is removed on the web and the phone, and a sheet whose last blueprint fails closes.
-- [ ] #4 Concept and blueprint links are signed in the main pictures' one batch under the same deadline. The signer accepts the blueprint path shape blueprint/<uuid>.png, .jpg or .webp and refuses any other. Nothing shows while MAXBLD_WEB_LIVE is false, proved by a case.
+- [x] #3 An option with no concept stored or chosen, a failed or timed-out read, an unsigned link or an expired link shows no gallery controls, and the page still serves; the main pictures are unaffected by a concept failure. A picture that fails to load is removed on the web and the phone, and a sheet whose last blueprint fails closes.
+- [x] #4 Concept and blueprint links are signed in the main pictures' one batch under the same deadline. The signer accepts the blueprint path shape blueprint/<uuid>.png, .jpg or .webp and refuses any other. Nothing shows while MAXBLD_WEB_LIVE is false, proved by a case.
 - [ ] #5 The phone keeps a copy of every report picture by its asset id (the cache key inside the image source, a memory-disk cache). On the web, concept slides from slide 2 on and blueprints load lazily.
-- [ ] #6 Every gallery word is a page text from candidate 5, filled on the server; the blueprint sheet reuses the See details texts and any word it adds is listed as having no mock source. The client does no counting (the FE-05 scan stays green).
-- [ ] #7 At the close the page table holds no task-525 tag, and GAL, BP and VIEW-S are placed as parts. TG3, TG3b, TG4 and the E-GAP sentence are re-pinned from the regenerated table, and report-schema --check passes.
+- [x] #6 Every gallery word is a page text from candidate 5, filled on the server; the blueprint sheet reuses the See details texts and any word it adds is listed as having no mock source. The client does no counting (the FE-05 scan stays green).
+- [x] #7 At the close the page table holds no task-525 tag, and GAL, BP and VIEW-S are placed as parts. TG3, TG3b, TG4 and the E-GAP sentence are re-pinned from the regenerated table, and report-schema --check passes.
 - [ ] #8 Candidate 5's frames for the lot-size box, the About this lot box and the Add lot size sheet are drawn on the phone. Its 768 px and 1100 px web rules (cover card, type sizes, tile look) are drawn on the web. Shadows follow candidate 5 line by line with only the three named shadow keys.
 - [ ] #9 Each option's From the side picture is chosen at the best-fit storeys (the nearest set) under its own closed side key, with its label rows (58 placed and 2 estimated) from the repo label file; with no side picture stored, no part shows. Built and tested on fixture pictures; the labels follow Q5 (pending default until he rules).
 - [ ] #10 Every named test went red, then green, and the station chain passed on the finished tip.
@@ -94,16 +98,16 @@ Files: backlog/tasks/task-525 - McReport-gallery-card-the-concept-carousel-and-S
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
 - [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -676,3 +680,11 @@ Dated note 2026-12-11 session 10 (lane mcreport525; station fix after the C7 lab
 
 2026-12-11 session 11: STATION PASS on the round 1 fix commit 52e2a6e6a (~/Buildo-scratch/push-station/pass/52e2a6e6a2b92cfee33594b3d707d56886d25ec8.pass; run 52e2a6e6a-20261211-054118: mcbylaws-gate, step-validate, spec-split, typecheck, mobile-typecheck, mobile-tests and the suite rc=0), copied into the lane folder as STATION.pass; TRIAGE.md gains the three fixed:52e2a6e6a outcome lines. The fix touched test files only, so no round 2 (task-470 form). check-lane-close.mjs --outcomes: checked 12 ids; two refusals, the quotes of out-code-review-p10#5 and out-code-review-p11#1 are no longer on their cited lines, which the fix itself changed; the grounder re-issues those two verdict lines citing the lines now at HEAD before the close.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-525 (MF-135), lane mcreport525. Records 734141ffc (prereg-MF-135-1) and 236a8d66b; C2 0c7018f35 (the concepts read and signing in the main pictures' one batch, the concepts key, the gallery and See blueprint table parts, page texts and flags, the report gallery register row and its lock) with the station fix 8d4752fc9 (the blueprint limit as data); C4 web 7982d6869 and phone 374ffb51e (the concept gallery with its 1 / N counter, Previous and Next, See concepts and the inset back to the main picture; See blueprint opening the See details sheet at its own address; the phone copy of every report picture by its asset id) with 2790c1761, the C4 ruling af48c0236 and 26e0d5cad; C5 05c9ddf14, 7313711e0, 6ae9bf0a4 (candidate 5's shadows, the phone frames, the 768 px tile look, column gap and title, the web cover card and its landing rule); C7 0a89ba5ef (the From the side picture of Options 1 to 5 under its own side keys, chosen at the nearest storeys set) with 87ba5056d, and 96476e9fc (the Storeys, Height and Main wall height labels at the operator's saved places) with 0dc56e41c. Every departure ruled by a separate grounder before it was built; four Files-line widenings by orchestrator decision (2026-12-11 01:25, 03:55, 04:50, 05:30). STATION PASS 0dc56e41c and 52e2a6e6a. Output review round 1 (code-review lens, eleven parts at 140,000 by RR-0710; part 4 re-run on its unchanged input): 61 findings, grounder Sonnet-Out-G525: 12 CONFIRMED (11 LOW, 1 NIT), 49 REJECTED; 3 fixed by the test-only commit 52e2a6e6a (no round 2, STATION.pass committed), 9 piled. What the operator will see: the concept gallery and See blueprint on Options 1 to 4 and 8 (o5 the gallery only), candidate 5's frames, shadows and wide-screen rules, the web cover card, the admin upload help with the eight side places, and on Options 1 and 2 the From the side picture with its labels once the side picture files are loaded (Option 2: Storeys and Height). BUILT, not DONE. Not verified: a real phone, a real browser at 375, 768 and 1100 px, real side pictures (none exist yet) and real stored concepts, blueprints and label values; Options 3 to 5 show no side picture until task-132 and task-135. Acceptance 1, 2, 5, 8, 9 and 10 and Done 2, 7 and 9 stay open with their reasons in REPORT.md.
+
+Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 9 pile; grounder docs/reports/lanes/2026-12-11/mcreport525/GROUNDER.md; triage docs/reports/lanes/2026-12-11/mcreport525/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
