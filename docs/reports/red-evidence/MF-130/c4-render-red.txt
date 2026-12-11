@@ -1,0 +1,64 @@
+task-485 (MF-130) render tool (plan section 2a), red proof. Lane mcreport485, session 5.
+Method: the plan's red form under departure ruling 8 and its conditions (mcreport485-GROUNDER-DEPARTURES-3, conditions 1 to 6): only the test and the
+card staged; the pre-commit related run refuses the commit; the module under test held a signature-only stub during the attempt.
+Order of events:
+1. HEAD was 72a826a28d5011af91b35ee294bf0d32753cf218 (the page-table commit); scripts/surfaces/report-pictures.ts was a new, untracked file, written beside the test in this session.
+2. The real module was copied to the lane folder (c4-render-real/report-pictures.ts, sha256 e651f6d1ee1a59a101b5d8382f4252db1e189eb918c293d35002824e7edffe32).
+3. It was overwritten with a stub (c4-render-real/stub.ts, sha256 fdb0ca0d8160dd4765f6f8641e8d6909435a457b7fd0310a53c0ca4a4a7b4161): the same exported
+   types and names; parseSet, parseHead, parseFrame, parseLot, parseStoreys, parseNb, cellsOf, optionState, diffPaths, rowToUpload, option3Problems and
+   outsideRepo throw "not built"; drawnRoofs and gutVariants return {} (they run at the test file's top level, where a throw would stop the file from
+   loading rather than fail at an assertion); ROOF_FORM is {}; PIXELS holds zeros; no import and no main. npm run typecheck passed with the stub.
+4. Staged (git diff --cached --stat): the card and src/tests/surfaces/report-pictures-render.logic.test.ts only; the stub was never staged.
+5. Attempt started 2026-12-10T22:45:11Z; refused, hook exit 1: "Tests 26 failed (26)", one test file.
+6. The real module was copied back with cp; cmp shows it byte-identical to the saved copy (sha256 e651f6d1…), and it went into the green commit.
+No test stayed green on the stub (no survive-the-fix lock). Failing lines (from the hook's related run):
+ FAIL (a) parseSet reads every saved-file form > the pipe form: angle with its mock note, starred storeys and neighbours, "interior", "report phone 342:204"
+Error: not built
+ FAIL (a) parseSet reads every saved-file form > the tab form: "Interior", "Report (desktop)" and the cut "Report (desktop", the gut job picture, r5 house storeys, a negative move
+Error: not built
+ FAIL (a) parseSet reads every saved-file form > the four-space form: "Corner (sketch)", the header "Not saved yet", house and addition storeys
+Error: not built
+ FAIL (a) parseSet reads every saved-file form > the header forms "Set N:" and the pasted "et:", and the report desktop ratio cell
+Error: not built
+ FAIL (a) parseSet reads every saved-file form > a front block only row reads rear false; the tuner's own lot words read as corner
+Error: not built
+ FAIL (b) every report-frame row maps to exactly one picture key > all fifteen rows, phone: one key each, from its own tuner_row, none skipped, no key twice
+ FAIL (b) every report-frame row maps to exactly one picture key > all fifteen rows, desktop: one key each, from its own tuner_row, none skipped, no key twice
+Error: not built
+ FAIL (b) every report-frame row maps to exactly one picture key > a row no picture key names is refused
+Error: not built
+ FAIL (c) the roof follows the roof piece the tuner draws > the tuner excerpt: rows 1 and 4 roofP, row 2 roofF2, rows 3 and 8 roofF
+AssertionError: expected {} to deeply equal { '1': 'roofP', '2': 'roofF2', …(4) }
+ FAIL (c) the roof follows the roof piece the tuner draws > rows 1 to 4 and 8 map to the form drawn
+Error: not built
+ FAIL (c) the roof follows the roof piece the tuner draws > planted: a tuner drawing Option 3 with roofP gives the pitched key; an unknown roof piece is refused; a drawn form with no key is refused
+Error: not built
+ FAIL (d) mock-stage and animation rows are refused (RR-0915) > "mock stage 358:424"
+ FAIL (d) mock-stage and animation rows are refused (RR-0915) > "Animation stage"
+Error: not built
+ FAIL (d) mock-stage and animation rows are refused (RR-0915) > an unknown frame cell stops the read
+AssertionError: expected [Function] to throw error including 'frame cell "Square 1:1" is not a know…' but got 'not built'
+ FAIL (e) the rule, the alt and the admin words > a corner desktop row: the upload fields, the words to load it with, and the file name
+Error: not built
+ FAIL (e) the rule, the alt and the admin words > the gut job keeps its picture in the alt; r5 takes the set's storeys, not its house count
+Error: not built
+ FAIL (e) the rule, the alt and the admin words > every alt passes the upload alt pattern (no { or }), and the files are twice the frame
+Error: not built
+ FAIL (f) the stops > the stored value a row states, with the gut picture as its key
+Error: not built
+ FAIL (f) the stops > a value cleanOpt leaves alone gives no difference
+Error: not built
+ FAIL (f) the stops > every change cleanOpt can make is found: an added storeys key, a raised house, the rear block, the variant, a neighbour
+Error: not built
+ FAIL (f) the stops > a row whose lot differs from the set is refused
+Error: not built
+ FAIL (f) the stops > an unread file stops: no header, no rows, a short row, an unread storeys part, a repeated row
+AssertionError: expected [Function] to throw error including 'no set header' but got 'not built'
+ FAIL (f) the stops > --out inside the repo is refused; outside is allowed
+Error: not built
+ FAIL (g) the Option 3 check (RR-0924, RR-0983) > distinct stills and no rear piece pass
+Error: not built
+ FAIL (g) the Option 3 check (RR-0924, RR-0983) > planted: Option 3 equal to Option 8, and an Option 3 still holding b1 and b2+1, are each found
+Error: not built
+ FAIL (h) no browser import at module load > the module imports only node built-ins statically; Chromium comes by a computed specifier inside main
+AssertionError: expected [] to deeply equal [ 'node:crypto', 'node:fs', …(2) ]

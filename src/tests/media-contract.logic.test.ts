@@ -8,6 +8,10 @@
 // only the keyword subset and compile under z.fromJSONSchema; scenario_key enum = row-presentation keys
 // (both ways); kind enum = kinds; the five limit keys exist in the seed; the seed max fits the request
 // limit; the strict data-URL decode. Each RED plant is an in-memory copy, never a file edit.
+// task-485 (MF-130; RR-0874 three kinds of picture, RR-0991 the picture place "option and house type (roof type)"): the blueprint kind,
+// the main and concept roles and their rule keys (joined to report-images.json selectors plus frame), the frame and lot-size band enums
+// joined to report-images.json, the scenario_key enum joined to the picture place list (picture_keys) both ways, the all-or-none rule set,
+// and an alt with braces refused.
 
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -29,7 +33,12 @@ import {
 
 const ROOT = path.resolve(__dirname, '../..');
 const readJson = (rel: string) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf-8')) as Record<string, unknown>;
-const ROW_PRESENTATION = readJson('scripts/surfaces/_schema/report-v2-seed/row-presentation.json');
+const IMAGES = readJson('scripts/surfaces/_schema/report-images.json') as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
+const REPORT_PAGE = readJson('scripts/surfaces/_schema/report-page.json') as { sections: Array<{ id: string; kind: string }> };
+const BUILDING_TYPES = readJson('scripts/seeds/bylaw/building-types.json') as { rows: Array<{ id: string }> };
+type PictureKey = { key: string; option: string; house_type: string; form: string | null; words: string };
+const PICTURE_KEYS = (IMAGES.picture_keys ?? []) as PictureKey[];
+const SCENARIO = 'o1/detached_house/pitched';
 const SEED = readJson('scripts/seeds/logic_variables.json') as Record<string, { default: number; max?: number }>;
 const REQUEST_LIMIT_BYTES = 4_500_000;
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
@@ -46,7 +55,19 @@ const ASSET = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
 function contractFindings(c: typeof CONTRACT): string[] {
   const f: string[] = [];
   const kinds = Object.keys(c.kinds).sort();
-  if (JSON.stringify(kinds) !== JSON.stringify(['ad_creative', 'report_image'])) f.push(`kinds ${kinds}`);
+  if (JSON.stringify(kinds) !== JSON.stringify(['ad_creative', 'blueprint', 'report_image'])) f.push(`kinds ${kinds}`);
+  // task-485: each role's rule keys are selector ids of its list (main: selectors; concept: concept_selectors) or frame.
+  const roles = (c as unknown as { roles?: Record<string, { rule_keys: string[]; optional_keys?: string[] }> }).roles ?? {};
+  if (JSON.stringify(Object.keys(roles).sort()) !== JSON.stringify(['concept', 'main'])) f.push(`roles ${Object.keys(roles)}`);
+  const ids = (list: Array<{ id: string }>) => list.map((s) => s.id);
+  const allowed: Record<string, string[]> = { main: [...ids(IMAGES.selectors), 'frame'], concept: ids(IMAGES.concept_selectors) };
+  for (const [role, r] of Object.entries(roles)) {
+    for (const k of r.rule_keys ?? []) if (!(allowed[role] ?? []).includes(k)) f.push(`rule key ${role}.${k} not a selector`);
+    for (const k of r.optional_keys ?? []) if (!(r.rule_keys ?? []).includes(k)) f.push(`optional key ${role}.${k} not a rule key`);
+  }
+  const p = props(c.request_schema);
+  if (JSON.stringify(p.frame?.enum) !== JSON.stringify(IMAGES.frames?.ids)) f.push('frame enum != report-images frames');
+  if (JSON.stringify(p.lot_size_band?.enum) !== JSON.stringify(IMAGES.bands.lot_size.ids)) f.push('lot_size_band enum != report-images bands');
   const mimes = Object.keys(c.ext_by_mime).sort();
   if (JSON.stringify(mimes) !== JSON.stringify(['image/jpeg', 'image/png', 'image/webp'])) f.push(`mimes ${mimes}`);
   if (mimes.some((m) => m.includes('svg'))) f.push('svg');
@@ -79,9 +100,18 @@ describe('media contract — closed sets and privacy', () => {
     expect(() => pathFor('report_image', ASSET, 'image/svg+xml')).toThrow();
   });
 
-  it('report_image requires scenario_key and position; ad_creative requires nothing', () => {
+  it('report_image requires scenario_key and position; ad_creative requires nothing; blueprint requires its concept and place', () => {
     expect(CONTRACT.kinds.report_image!.requires).toEqual(['scenario_key', 'position']);
     expect(CONTRACT.kinds.ad_creative!.requires).toEqual([]);
+    expect(CONTRACT.kinds.blueprint).toEqual({ requires: ['concept_asset_id', 'position'], alt_required: true });
+  });
+
+  it('task-485 roles: main is chosen by corner, storeys and frame; a concept by corner, storeys and an optional lot-size band', () => {
+    const roles = (CONTRACT as unknown as { roles: Record<string, unknown> }).roles;
+    expect(roles).toEqual({
+      main: { rule_keys: ['corner', 'storeys', 'frame'] },
+      concept: { rule_keys: ['corner', 'storeys', 'lot_size_band'], optional_keys: ['lot_size_band'] },
+    });
   });
 
   it('RED plants: public bucket, svg MIME, a uid path segment, a third kind, alt optional', () => {
@@ -91,6 +121,9 @@ describe('media contract — closed sets and privacy', () => {
       ['path_template', (c) => { c.path_template = '{uid}/{kind}/{asset_id}.{ext}'; }],
       ['kinds', (c) => { c.kinds.banner = { requires: [], alt_required: true }; }],
       ['alt not required', (c) => { c.kinds.ad_creative!.alt_required = false; }],
+      ['not a selector', (c) => { (c as unknown as { roles: Record<string, { rule_keys: string[] }> }).roles.main!.rule_keys.push('style'); }],
+      ['frame enum', (c) => { props(c.request_schema).frame!.enum = ['phone']; }],
+      ['lot_size_band enum', (c) => { props(c.request_schema).lot_size_band!.enum = ['small']; }],
     ];
     for (const [needle, plant] of plants) {
       const c = clone(CONTRACT);
@@ -123,23 +156,78 @@ describe('media contract — request_schema and delete_schema', () => {
   });
 
   it('request properties and required are exactly the contract', () => {
-    expect(Object.keys(props(CONTRACT.request_schema)).sort()).toEqual(['alt', 'file', 'kind', 'position', 'scenario_key']);
+    expect(Object.keys(props(CONTRACT.request_schema)).sort()).toEqual(
+      ['alt', 'concept_asset_id', 'corner', 'file', 'frame', 'kind', 'lot_size_band', 'position', 'role', 'scenario_key', 'storeys'],
+    );
     expect(CONTRACT.request_schema.required).toEqual(['kind', 'alt', 'file']);
     expect(CONTRACT.delete_schema.required).toEqual(['asset_id', 'confirm']);
   });
 
-  it('scenario_key enum equals the row-presentation keys, both ways (kept verbatim, "/" included)', () => {
+  it('scenario_key enum equals the picture keys of report-images.json, both ways', () => {
     const enumKeys = (props(CONTRACT.request_schema).scenario_key!.enum as string[]).slice().sort();
-    const seedKeys = Object.keys(ROW_PRESENTATION).sort();
-    expect(enumKeys.filter((k) => !seedKeys.includes(k))).toEqual([]);
-    expect(seedKeys.filter((k) => !enumKeys.includes(k))).toEqual([]);
+    const pictureKeys = PICTURE_KEYS.map((p) => p.key).sort();
+    expect(pictureKeys.length).toBeGreaterThan(0);
+    expect(enumKeys.filter((k) => !pictureKeys.includes(k))).toEqual([]);
+    expect(pictureKeys.filter((k) => !enumKeys.includes(k))).toEqual([]);
+  });
+
+  it('the picture place list joins both ways: option ids, house types and forms (RR-0991)', () => {
+    const optionIds = REPORT_PAGE.sections.filter((s) => s.kind === 'option').map((s) => s.id);
+    const types = BUILDING_TYPES.rows.map((r) => r.id);
+    // o6's house type has no building-types id yet (Option 6 held, RR-0060, MB-107; owner task-135): only this one key passes without it.
+    const PENDING_TYPE = new Set(['o6/detached_house_laneway_suite/suite_2', 'o6/detached_house_laneway_suite/suite_1']);
+    const FORMS = ['pitched', 'flat_or_shallow_roof', 'suite_2', 'suite_1', 'back', 'back_and_up'];
+    for (const p of PICTURE_KEYS) {
+      expect(optionIds, p.key).toContain(p.option);
+      if (!PENDING_TYPE.has(p.key)) expect(types, p.key).toContain(p.house_type);
+      if (p.form !== null) expect(FORMS, p.key).toContain(p.form);
+      expect(p.key, p.key).toBe([p.option, p.house_type, p.form].filter((x) => x !== null).join('/'));
+      expect(p.words.startsWith(`Option ${p.option.slice(1)} · `), p.key).toBe(true);
+    }
+    expect([...new Set(PICTURE_KEYS.map((p) => p.option))].sort()).toEqual(optionIds.slice().sort());
+    expect(PICTURE_KEYS.filter((p) => p.house_type === 'detached_house_laneway_suite').map((p) => p.key).sort()).toEqual([...PENDING_TYPE].sort());
+    // Options 3 and 8 share detached_houseplex; the option id leads every key, so they never share one (RR-0924, RR-0983).
+    expect(new Set(PICTURE_KEYS.map((p) => p.key)).size).toBe(PICTURE_KEYS.length);
+  });
+
+  it('task-485 rule sets: none named parses; a partial set is refused naming the missing keys; a band-less concept parses', () => {
+    const file = url('image/png', PNG);
+    const main = { kind: 'report_image', alt: 'a', file, scenario_key: SCENARIO, position: 0 };
+    expect(requestValidator.safeParse(main).success).toBe(true);
+    expect(requestValidator.safeParse({ ...main, role: 'main', corner: true, storeys: 3, frame: 'phone' }).success).toBe(true);
+    const partial = requestValidator.safeParse({ ...main, corner: true, frame: 'desktop' });
+    expect(partial.success).toBe(false);
+    expect(JSON.stringify(partial.error?.issues)).toContain('storeys');
+    expect(requestValidator.safeParse({ ...main, role: 'concept', corner: false, storeys: 2 }).success).toBe(true);
+    expect(requestValidator.safeParse({ ...main, role: 'concept', corner: false, storeys: 2, lot_size_band: '1000_2000' }).success).toBe(true);
+    expect(requestValidator.safeParse({ ...main, role: 'concept', corner: false, storeys: 2, frame: 'phone' }).success).toBe(false);
+    expect(requestValidator.safeParse({ ...main, lot_size_band: '1000_2000', corner: true, storeys: 2, frame: 'phone' }).success).toBe(false);
+  });
+
+  it('task-485 blueprints and ads: their own fields only, named when refused; an alt with braces is refused', () => {
+    const file = url('image/png', PNG);
+    const bp = { kind: 'blueprint', alt: 'Plan', file, concept_asset_id: ASSET, position: 1 };
+    expect(requestValidator.safeParse(bp).success).toBe(true);
+    expect(requestValidator.safeParse({ ...bp, concept_asset_id: 'not-a-uuid' }).success).toBe(false);
+    for (const [field, extra] of [['scenario_key', { scenario_key: SCENARIO }], ['storeys', { storeys: 3 }], ['role', { role: 'concept' }]] as const) {
+      const r = requestValidator.safeParse({ ...bp, ...extra });
+      expect(r.success, field).toBe(false);
+      expect(JSON.stringify(r.error?.issues), field).toContain(field);
+    }
+    for (const [field, extra] of [['corner', { corner: true }], ['frame', { frame: 'phone' }], ['concept_asset_id', { concept_asset_id: ASSET }]] as const) {
+      const r = requestValidator.safeParse({ kind: 'ad_creative', alt: 'a', file, ...extra });
+      expect(r.success, field).toBe(false);
+      expect(JSON.stringify(r.error?.issues), field).toContain(field);
+    }
+    expect(requestValidator.safeParse({ kind: 'ad_creative', alt: 'Hero {name}', file }).success).toBe(false);
+    expect(requestValidator.safeParse({ ...bp, position: undefined }).success).toBe(false);
   });
 
   it('the validator applies the kind requires and the schema bounds', () => {
     const file = url('image/png', PNG);
     expect(requestValidator.safeParse({ kind: 'ad_creative', alt: 'a', file }).success).toBe(true);
     expect(requestValidator.safeParse({ kind: 'report_image', alt: 'a', file }).success).toBe(false);
-    const sk = Object.keys(ROW_PRESENTATION)[0];
+    const sk = SCENARIO;
     expect(requestValidator.safeParse({ kind: 'report_image', alt: 'a', file, scenario_key: sk, position: 0 }).success).toBe(true);
     for (const bad of [
       { kind: 'ad_creative', alt: '', file },
@@ -219,4 +307,30 @@ describe('decodeDataUrl — strict', () => {
       expect((caught as MediaDecodeError).reason).toBe(reason);
     });
   }
+});
+
+// task-485 (MF-130) departure rulings 1 and 2 (2026-12-10, grounder Sonnet-Depart-G485; AC #10 "offers each picture place from the closed list, in words";
+// card: the confirm step says a concept delete removes its blueprints). The picture place is a text field (MF-37 form), so its help lists every place
+// key with its words, built from picture_keys in list order; the delete confirm help covers both kinds. The admin goldens carry content keys, not words.
+const UPLOAD_TEXT = readJson('scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json') as Record<string, string>;
+const DELETE_TEXT = readJson('scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json') as Record<string, string>;
+/** The picture place help as built from the list: one lead sentence, then every place "key (words)", in list order. */
+const placeHelpOf = (keys: PictureKey[]): string => `For a main picture or a 3D concept, type one picture place key. The places: ${keys.map((k) => `${k.key} (${k.words})`).join('; ')}.`;
+const placeHelpProblems = (help: string, keys: PictureKey[]): string[] =>
+  keys.filter((k) => !help.includes(`${k.key} (${k.words})`)).map((k) => `picture place ${k.key} is not in the help`).concat(help === placeHelpOf(keys) ? [] : ['the help is not the one built from picture_keys']);
+describe('task-485 the admin help words (departure rulings 1 and 2)', () => {
+  it('the picture place help lists every picture place key with its words, built from picture_keys in list order', () => {
+    expect(PICTURE_KEYS.length).toBe(18);
+    expect(placeHelpProblems(UPLOAD_TEXT['admin_media_upload.help.scenario_key'] as string, PICTURE_KEYS)).toEqual([]);
+  });
+  it('RED (planted): a picture_keys entry missing from the help, or a list entry the help does not carry, is caught', () => {
+    const help = UPLOAD_TEXT['admin_media_upload.help.scenario_key'] as string;
+    const dropped = help.replace(`; ${PICTURE_KEYS[3]!.key} (${PICTURE_KEYS[3]!.words})`, '');
+    expect(placeHelpProblems(dropped, PICTURE_KEYS)).toContain(`picture place ${PICTURE_KEYS[3]!.key} is not in the help`);
+    const more = [...PICTURE_KEYS, { key: 'o9/planted/form', option: 'o9', house_type: 'planted', form: 'form', words: 'Option 9 · Planted' }];
+    expect(placeHelpProblems(help, more)).toContain('picture place o9/planted/form is not in the help');
+  });
+  it('the delete confirm help says a concept delete also deletes its linked blueprints, for both kinds', () => {
+    expect(DELETE_TEXT['admin_media_delete.help.confirm']).toBe('This deletes the picture and its file. Deleting a concept also deletes its linked blueprints. It cannot be undone.');
+  });
 });

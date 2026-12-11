@@ -59,9 +59,14 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
   // task-521 (dated 2026-12-08; MF-126, plan section 3 "re-measured, with a dated comment"; the card adds hand-built elements): the This lot box (the aside, its
   // list and This lot section, the rows, the All lot details link and its chevron svg), the one SummaryItem markup and the inner report column; re-measured in
   // the C1 pre-commit related run: C-2b 103 -> 112, C-8 214 -> 234; prior pin { C-2b 103, C-8 214 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 112, 'C-8': 234 },
+  // task-485 (dated 2026-12-10; MF-130, plan section 4 "REPORT_RENDERER_PIN re-measured per file, with a dated comment"; RR-0989, the card adds hand-built
+  // elements): ReportPage.tsx draws the title row above the picture (its row, the badge, the title column), the B5 picture box and the glance and box tiles
+  // (a tile and a text column per item), and drops the shade and the over-picture title block; ReportPageToggles.tsx gains PictureImg (a figure, its img
+  // and figcaption). Re-measured in the web drawing pre-commit related run: ReportPage C-2b 112 -> 111, C-8 234 -> 239; ReportPageToggles C-2b 0 -> 1,
+  // C-8 1 -> 4; ReportView unchanged; prior pins { ReportPage C-2b 112, C-8 234 }, { ReportPageToggles C-2b 0, C-8 1 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 111, 'C-8': 239 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
-  'src/components/report/ReportPageToggles.tsx': { 'C-2b': 0, 'C-8': 1 },
+  'src/components/report/ReportPageToggles.tsx': { 'C-2b': 1, 'C-8': 4 },
 };
 const roots: string[] = [];
 afterAll(() => { for (const r of roots) fs.rmSync(r, { recursive: true, force: true }); });
@@ -302,7 +307,9 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
     // task-474 walk fix step 2b (dated 2026-11-30; RR-0581): + sample.bar, sample.status, sample.skip on the landing (the frame bar, src.html:432-433). Strings 650 -> 653; prior pin '650 strings'.
     // task-474 walk fix step 3A (RR-0599 item 4, RR-0601; dated 2026-11-30): three landing strings (how.3.new, how.3.bigger, how.3.nearby). Strings 653 -> 656; prior pin '653 strings'.
     // task-523 (the Account commit, dated 2026-12-08; RR-0914, RR-0918): the Account rows on phone and web, measured with surface-validate --check (674 -> 683 strings). Prior pin: 674 strings.
-    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (26 surfaces, 148 goldens)' }, { findings: [], note: 'S-sbind ok (26 surfaces, 683 strings)' }]); // task-484 commit 4 (dated 2026-12-01; MF-106, plan fold 6, fold 8): + tracked.option_name_o4 (commit 3, 265e79167, whose related run did not reach this pin) and tracked.option_name_o5 to o8 and tracked.favourite (668 -> 674), each now used by the edge_rows golden; prior pin 668. // task-480 commit 6a (dated 2026-12-01; RR-0587 D2): + nav.account (667 -> 668), measured with surface-validate --check on the tree; prior pin 667. // task-480 commit 6 (dated 2026-12-01; item 5, RR-0575): + search.recent.title (666 -> 667), measured with surface-validate --check on the tree; prior pin 666. // task-480 commit 2 (dated 2026-12-01; RR-0516 item 1): the three Continue strings of the semi page off (669 -> 666), measured with surface-validate --check on the tree; prior pin 669. // task-474 merge of wf2/board e20b5974f (dated 2026-11-30): measured with surface-validate --check on the merged tree, 669 strings (667 -> 669; the board moved no web string, the two are the lane's sessions 17-19 content moves: the ruled trial tick off, the paid-plan rows, the Account rows; this pin was not in those commits' related runs); prior pin 667. // task-474 session 15 RR-0620 item 2 (dated 2026-11-30): the six Help mail link labels off (673 -> 667); prior pin 673. // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): + the web_plans static golden (147 -> 148) and its strings (656 -> 673, measured with the arm on the tree); prior pin 147 goldens, 656 strings. // task-468 B5 part 2 (dated 2026-11-28; D-93): + nav.account on the three plans pages, hit.account and plans.cancel (576 -> 581). // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the 7 web goldens and 24 content strings of web_account (prior 23 surfaces, 129 goldens, 552 strings). // task-466 B4 (dated 2026-11-28): + 6 landing price strings (546 -> 552); task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + 11 web goldens and 67 content strings of the three pages (prior 20 surfaces, 118 goldens, 479 strings). // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
+    // task-485 (MF-130, dated 2026-12-10; RR-0874, RR-0991): the admin media upload form gains the role, corner, storeys, framing, lot-size band and concept
+    // id fields, the list gains the picture place, set, picture id and When deleted columns (683 -> 710 strings), measured with surface-validate --check. Prior pin: 683 strings.
+    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (26 surfaces, 148 goldens)' }, { findings: [], note: 'S-sbind ok (26 surfaces, 710 strings)' }]); // task-484 commit 4 (dated 2026-12-01; MF-106, plan fold 6, fold 8): + tracked.option_name_o4 (commit 3, 265e79167, whose related run did not reach this pin) and tracked.option_name_o5 to o8 and tracked.favourite (668 -> 674), each now used by the edge_rows golden; prior pin 668. // task-480 commit 6a (dated 2026-12-01; RR-0587 D2): + nav.account (667 -> 668), measured with surface-validate --check on the tree; prior pin 667. // task-480 commit 6 (dated 2026-12-01; item 5, RR-0575): + search.recent.title (666 -> 667), measured with surface-validate --check on the tree; prior pin 666. // task-480 commit 2 (dated 2026-12-01; RR-0516 item 1): the three Continue strings of the semi page off (669 -> 666), measured with surface-validate --check on the tree; prior pin 669. // task-474 merge of wf2/board e20b5974f (dated 2026-11-30): measured with surface-validate --check on the merged tree, 669 strings (667 -> 669; the board moved no web string, the two are the lane's sessions 17-19 content moves: the ruled trial tick off, the paid-plan rows, the Account rows; this pin was not in those commits' related runs); prior pin 667. // task-474 session 15 RR-0620 item 2 (dated 2026-11-30): the six Help mail link labels off (673 -> 667); prior pin 673. // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): + the web_plans static golden (147 -> 148) and its strings (656 -> 673, measured with the arm on the tree); prior pin 147 goldens, 656 strings. // task-468 B5 part 2 (dated 2026-11-28; D-93): + nav.account on the three plans pages, hit.account and plans.cancel (576 -> 581). // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the 7 web goldens and 24 content strings of web_account (prior 23 surfaces, 129 goldens, 552 strings). // task-466 B4 (dated 2026-11-28): + 6 landing price strings (546 -> 552); task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + 11 web goldens and 67 content strings of the three pages (prior 20 surfaces, 118 goldens, 479 strings). // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
   });
   it('every row the manifest names (waits and each pending row) is an open McFrontend queue heading', () => {
     const m = rj(path.join(REPO, SCHEMA, 'converted-surfaces.json'));
@@ -810,7 +817,9 @@ describe('C-11m the generated mobile theme (MF-35; scripts/surfaces/emit-mobile-
 // MF-53 (dated 2026-11-11; plan v4 §8 item 1): + react-native-maps, whose own MapView, Polygon and Marker the renderer draws for the map
 // projection (S-071). It is a part source here, not a libraries.mobile entry (two Buildo-app files import it; the MF-48 L-1 precedent).
 // MF-83 group 2 (dated 2026-11-14; FE-42): + react-native-svg, whose Svg, Polygon and Line the renderer draws for the REPORT lot view (the existing dependency of the Buildo app; the MF-53 precedent).
-const MOBILE_PARTS = ['react-native', 'react-native-safe-area-context', 'react-native-maps', 'react-native-svg'];
+// task-485 (MF-130, dated 2026-12-10; RR-0922 (3), operator "3y": the phone draws pictures with the Expo image component): + expo-image, whose own Image the
+// renderer draws for the option picture and its tiles (an installed dependency, mobile/package.json); prior list ended at react-native-svg.
+const MOBILE_PARTS = ['react-native', 'react-native-safe-area-context', 'react-native-maps', 'react-native-svg', 'expo-image'];
 // MF-48 (dated 2026-11-11; D-3 a, Spec 126 §11b.4 dated note 2026-11-11): the C-8m HOST LIST. A listed host module's COMPONENTS table equals
 // mapping.mobile.<archetype>_HOST, and its values may also come from the packages listed for it here: the app's existing bottom sheet and the one
 // shared renderer. Any other package still fails, and no other module may take a part from them.
@@ -877,6 +886,14 @@ const svgXmlImporters = (root: string, extra: Record<string, string> = {}): stri
   return [...files, ...Object.entries(extra)].filter(([, t]) => SVGXML_IMPORT.test(t)).map(([p]) => p).sort();
 };
 
+// task-485 (MF-130): the modules that import expo-image (the svgXmlImporters form); a planted importer fails the pin above.
+const EXPO_IMAGE_IMPORT = /from\s+['"]expo-image['"]/;
+const expoImageImporters = (root: string, extra: Record<string, string> = {}): string[] => {
+  const walkTs = (d: string): string[] => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkTs(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : [])) : []);
+  const files = [...walkTs(path.join(root, 'mobile/src')), ...walkTs(path.join(root, 'mobile/app'))].map((p) => [path.relative(root, p), fs.readFileSync(p, 'utf8')] as const);
+  return [...files, ...Object.entries(extra)].filter(([, t]) => EXPO_IMAGE_IMPORT.test(t)).map(([p]) => p).sort();
+};
+
 describe('C-8m the mobile closed table (MF-35; every element of a mobile binding module comes through COMPONENTS = mapping.mobile)', () => {
   const mods = B.modules.filter((m: Json) => m.platform === 'mobile');
   it('the real tree: the mobile modules render only through a COMPONENTS table equal to mapping.mobile for their archetypes (SEARCH; the renderer SEARCH and LIST); no FlashList', () => {
@@ -897,8 +914,11 @@ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding
     // MF-83 group 2 (dated 2026-11-14; FE-42): the REPORT list adds exactly react-native-svg's three parts (the lot view); the table gains them.
     // task-492 C2 (dated 2026-12-03; PLAN-492-v1 folds F5 and F7; RR-0708, the orchestrator's reading of "yes to all."): + SvgXml, the loading animation's
     // engine strings (prior pin ['Svg', 'SvgPolygon', 'SvgLine']). SvgXml is imported only by the stage and the shared renderer (the lock below).
-    expect((B.mapping.mobile.REPORT as string[]).filter((c) => !B.mapping.mobile.SEARCH.includes(c))).toEqual(['Svg', 'SvgPolygon', 'SvgLine', 'SvgXml']);
+    // task-485 (MF-130, dated 2026-12-10; RR-0922 (3)): + Image, expo-image's part (prior pin ended at 'SvgXml'). Its importers are exactly the shared renderer and the
+    // stage, which lists it only (C-8m: its table equals mapping.mobile.REPORT; orchestrator decision 2026-12-10 "task-485 Files line, BuildAnimation.tsx", basis RR-0570).
+    expect((B.mapping.mobile.REPORT as string[]).filter((c) => !B.mapping.mobile.SEARCH.includes(c))).toEqual(['Svg', 'SvgPolygon', 'SvgLine', 'SvgXml', 'Image']);
     expect(svgXmlImporters(REPO)).toEqual(['mobile/src/components/surfaces/BuildAnimation.tsx', 'mobile/src/components/surfaces/SurfaceRenderer.tsx']);
+    expect(expoImageImporters(REPO)).toEqual(['mobile/src/components/surfaces/BuildAnimation.tsx', 'mobile/src/components/surfaces/SurfaceRenderer.tsx']);
     expect(B.mapping.mobile.REPORT).not.toContain('FlashList');
     // MF-53: the LIST table adds exactly react-native-maps' three parts to the SEARCH parts it reuses, and no FlashList.
     // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): + Svg, SvgPolygon and SvgLine (the report mark and the empty page's drawing; prior pin ['MapView', 'Polygon', 'Marker']).
@@ -907,6 +927,9 @@ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding
   });
   it('task-492 RED (in memory): a third file importing SvgXml breaks the two-file lock', () => {
     expect(svgXmlImporters(REPO, { 'mobile/src/components/Planted.tsx': "import { SvgXml } from 'react-native-svg';" })).toContain('mobile/src/components/Planted.tsx');
+  });
+  it('task-485 RED (in memory): a third file importing expo-image breaks the two-file lock', () => {
+    expect(expoImageImporters(REPO, { 'mobile/src/components/Planted.tsx': "import { Image } from 'expo-image';" })).toContain('mobile/src/components/Planted.tsx');
   });
   it('MF-53 RED (in memory): a map part taken from any other package is not an imported library part', () => {
     const real = fs.readFileSync(path.join(REPO, 'mobile/src/components/surfaces/SurfaceRenderer.tsx'), 'utf8');

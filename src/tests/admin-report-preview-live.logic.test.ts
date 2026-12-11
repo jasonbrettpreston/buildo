@@ -223,6 +223,9 @@ describe('B1: every number in an option section is a McBylaws row the engine wri
 // ruled the Option 8 title, so the list gains one entry of a new kind ruled_name (option.o8.title, 1 run); no exception entry; otherwise it only shrinks.
 // Dated note 2026-12-01 (task-484, MF-106; RR-0661 Q4 "Fixed"; round 1 fix G10-1): the list also gained the eight fixed position labels "Option N"
 // (option.o1.label .. option.o8.label, 1 run each), a kind position; no exception entry.
+// Dated note 2026-12-10 (task-485, MF-130; RR-1018 item 3, RR-1004; departure ruling, grounder Sonnet-Depart-G485, and the orchestrator decision adding this
+// file to the card's Files line, basis RR-0570): the list gains eight entries of kind position, the option number badge texts "1" to "8"
+// (option.o1.number .. option.o8.number, 1 run each); still no exception entry.
 interface DigitText { key: string; count: number; kind: 'legal' | 'input_hint' | 'position' | 'ruled_name' | 'exception'; why: string }
 const DIGIT_TEXTS: DigitText[] = [
   { key: 'legal.line', count: 1, kind: 'legal', why: 'legal copy is a content field (fe.18, 136:85)' },
@@ -236,6 +239,14 @@ const DIGIT_TEXTS: DigitText[] = [
   { key: 'option.o6.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 6" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
   { key: 'option.o7.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 7" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
   { key: 'option.o8.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 8" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+  { key: 'option.o1.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 1 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
+  { key: 'option.o2.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 2 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
+  { key: 'option.o3.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 3 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
+  { key: 'option.o4.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 4 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
+  { key: 'option.o5.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 5 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
+  { key: 'option.o6.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 6 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
+  { key: 'option.o7.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 7 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
+  { key: 'option.o8.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 8 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
   { key: 'option.o8.title', count: 1, kind: 'ruled_name', why: 'task-484: the operator-ruled name "Houseplex (6 Units)" (RR-0674; kind ruled_name by RR-0676); a fixed title, not a value of the lot' },
 ];
 /** Every problem of a `page` text block against the list: an unexplained digit text, or an entry whose count does not match (stale = 0). */
@@ -265,10 +276,13 @@ describe('B2: no number reaches the page through a content text, except the list
     expect(digitAudit(planted, DIGIT_TEXTS).problems).toEqual(['unexplained: row.unit_size_basis (1 digit run)']);
     const stale: DigitText = { key: 'row.unit_size_basis', count: 1, kind: 'legal', why: 'planted stale entry' };
     expect(digitAudit(PAGE_TEXT, [...DIGIT_TEXTS, stale]).problems).toEqual(['stale: row.unit_size_basis (listed 1, found 0)']);
+    // task-485 (dated 2026-12-10): a badge number with its entry removed fails by name
+    expect(digitAudit(PAGE_TEXT, DIGIT_TEXTS.filter((e) => e.key !== 'option.o1.number')).problems).toEqual(['unexplained: option.o1.number (1 digit run)']);
   });
   // task-484 (MF-106), dated 2026-12-01: + the eight fixed position labels "Option N" (kind position, RR-0661 Q4 "Fixed"); still no exception.
-  it('(c) the list holds exactly the three entries, the eight position labels and the one ruled name, none of kind exception, each with a why (the list only shrinks)', () => {
-    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), 'option.o8.title']);
+  // task-485 (MF-130), dated 2026-12-10: + the eight option number badge texts (kind position); still no exception.
+  it('(c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the one ruled name, none of kind exception, each with a why (the list only shrinks)', () => {
+    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.number`), 'option.o8.title']);
     expect(DIGIT_TEXTS.filter((e) => e.kind === 'exception')).toEqual([]);
     for (const e of DIGIT_TEXTS) expect(e.why.length, e.key).toBeGreaterThan(20);
   });

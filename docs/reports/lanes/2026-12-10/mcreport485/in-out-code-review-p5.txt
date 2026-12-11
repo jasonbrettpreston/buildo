@@ -1,0 +1,832 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:75126fca5e06dd68973c60dc9eaf33149c0069f5804bed4b17ecfd40f43a2ae3 part 1 of 1 chunk 5 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_delete.descriptor.json","scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_list.descriptor.json","scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_upload.descriptor.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media.content.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media.descriptor.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.descriptor.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.descriptor.json","scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","scripts/surfaces/report-pictures.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_delete.descriptor.json b/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_delete.descriptor.json
+index 3fa6f7587beda187bcc80562495162151845ecca..c946f8df9bacebb89358ec10e7ef9e5bf87ab1e3 100644
+--- a/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_delete.descriptor.json
++++ b/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_delete.descriptor.json
+@@ -3,7 +3,7 @@
+   "status": "new",
+   "docs": {
+     "purpose": "Deletes one media row after the admin types its alt text, writes the audit row, then removes the object from the bucket.",
+-    "data_story": "It locks the row, checks confirm against alt, deletes it with its audit row and commits; the object removal runs after COMMIT and its failure is reported as object_removed false and logged.",
++    "data_story": "It locks the row, checks confirm against alt, deletes it with its audit row and commits; the object removal runs after COMMIT and its failure is reported as object_removed false and logged. task-485 (RR-0874): deleting a 3D concept first deletes its blueprints in the same transaction, one audit row each, and removes every object after the commit; object_removed is false if any removal fails.",
+     "under_126": "A MUTATION CONTRACT; the audit row is committed before the object is removed, so a failed removal never loses the audit."
+   },
+   "evidence": {
+@@ -81,7 +81,9 @@
+           "position",
+           "rule",
+           "uploaded_by",
+-          "created_at"
++          "created_at",
++          "role",
++          "concept_asset_id"
+         ],
+         "producing_steps": "none",
+         "chain_position": "n/a",
+diff --git a/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_list.descriptor.json b/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_list.descriptor.json
+index f61f48d92acf0ad675934897a0c74ef8a614208e..a8396b6d3bd27c97d231a050804b90186bfd29a3 100644
+--- a/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_list.descriptor.json
++++ b/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_list.descriptor.json
+@@ -3,7 +3,7 @@
+   "status": "new",
+   "docs": {
+     "purpose": "Returns the admin media rows with server display strings, sort keys and one short-lived signed preview URL per row.",
+-    "data_story": "It reads media_assets (capped at media_list_page_max) and signs every object path in one call; a row it could not sign has signed_url null and the response counts them in meta.unsigned.",
++    "data_story": "It reads media_assets (capped at media_list_page_max) and signs every object path in one call; a row it could not sign has signed_url null and the response counts them in meta.unsigned. task-485 (RR-0991): each row also carries its place, its kind of picture (Main picture, 3D concept or Blueprint) and its set in words, and what a delete removes; rows are sorted in the SQL by the picture place list, then corner, storeys and frame.",
+     "under_126": "A QUERY CONTRACT; the LIST surface binds its columns to this projection (FE-32 `contract` binding kind)."
+   },
+   "evidence": {
+@@ -74,7 +74,13 @@
+       "bytes_display",
+       "created_at",
+       "created_display",
+-      "signed_url"
++      "signed_url",
++      "role",
++      "concept_asset_id",
++      "place_display",
++      "role_display",
++      "set_display",
++      "delete_display"
+     ],
+     "tables": [
+       {
+@@ -90,7 +96,9 @@
+           "position",
+           "rule",
+           "uploaded_by",
+-          "created_at"
++          "created_at",
++          "role",
++          "concept_asset_id"
+         ],
+         "producing_steps": "none",
+         "chain_position": "n/a",
+diff --git a/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_upload.descriptor.json b/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_upload.descriptor.json
+index 92104ca472d5f834b08d60b638f665d810b86a79..3c712d3b25076538786cbb376df268ec19499565 100644
+--- a/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_upload.descriptor.json
++++ b/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_upload.descriptor.json
+@@ -2,8 +2,8 @@
+   "kind": "CONTRACT",
+   "status": "new",
+   "docs": {
+-    "purpose": "Accepts one image as a data URL with its kind, scenario key, position and alt text; writes the row, the audit row and the bucket object, or nothing.",
+-    "data_story": "It validates the body against media-contract.json, checks the size against media_upload_max_bytes and the magic bytes against the type, inserts media_assets and admin_audit_log in one transaction and uploads the object before COMMIT; a storage failure rolls the transaction back.",
++    "purpose": "Accepts one image as a data URL with its kind, scenario key, position and alt text; writes the row, the audit row and the bucket object, or nothing. task-485 (RR-0874, RR-0991): it also loads a 3D concept (role concept) and a blueprint (kind blueprint, linked to its concept at place 1 to 5); the picture place is the closed list in report-images.json and the rule is built on the server from corner, storeys, frame and the lot-size band.",
++    "data_story": "It validates the body against media-contract.json, checks the size against media_upload_max_bytes and the magic bytes against the type, inserts media_assets and admin_audit_log in one transaction and uploads the object before COMMIT; a storage failure rolls the transaction back. A blueprint is refused unless its concept is a row of role concept (409) and its place is 1 to 5 (400); a taken place is 409.",
+     "under_126": "A MUTATION CONTRACT with one audit row per success; idempotency by a server-assigned asset_id and the media_assets_report_order unique index."
+   },
+   "evidence": {
+@@ -71,7 +71,10 @@
+       "bytes",
+       "alt",
+       "scenario_key",
+-      "position"
++      "position",
++      "role",
++      "rule",
++      "concept_asset_id"
+     ],
+     "tables": [
+       {
+@@ -87,7 +90,9 @@
+           "position",
+           "rule",
+           "uploaded_by",
+-          "created_at"
++          "created_at",
++          "role",
++          "concept_asset_id"
+         ],
+         "producing_steps": "none",
+         "chain_position": "n/a",
+diff --git a/scripts/surfaces/parcel_admin/F08/surfaces/admin_media.content.json b/scripts/surfaces/parcel_admin/F08/surfaces/admin_media.content.json
+index b1645b79851321770a70e1df143be688ed7e791d..2d9096d51dff61e3b6c199296b926679b158c4a3 100644
+--- a/scripts/surfaces/parcel_admin/F08/surfaces/admin_media.content.json
++++ b/scripts/surfaces/parcel_admin/F08/surfaces/admin_media.content.json
+@@ -1,7 +1,10 @@
+ {
+   "admin_media.col.preview": "Preview",
+-  "admin_media.col.kind": "Kind",
+-  "admin_media.col.scenario_key": "Scenario key",
++  "admin_media.col.place": "Picture place",
++  "admin_media.col.kind": "Kind of picture",
++  "admin_media.col.set": "Set",
++  "admin_media.col.asset_id": "Picture id",
++  "admin_media.col.delete_note": "When deleted",
+   "admin_media.col.position": "Position",
+   "admin_media.col.alt": "Alt text",
+   "admin_media.col.mime": "Type",
+diff --git a/scripts/surfaces/parcel_admin/F08/surfaces/admin_media.descriptor.json b/scripts/surfaces/parcel_admin/F08/surfaces/admin_media.descriptor.json
+index 0466ffc3d7d811bb3c84b9c796c4118f29f3a513..7f2b60a0acb0ff048cdc1ae9b368b35459a9960f 100644
+--- a/scripts/surfaces/parcel_admin/F08/surfaces/admin_media.descriptor.json
++++ b/scripts/surfaces/parcel_admin/F08/surfaces/admin_media.descriptor.json
+@@ -2,8 +2,8 @@
+   "kind": "SURFACE",
+   "status": "generated",
+   "docs": {
+-    "purpose": "The admin media library: every report image and ad creative an admin has uploaded, with a small preview, its kind, scenario key, position, alt text, type, size and upload time, and a button that removes one.",
+-    "data_story": "It reads media_assets through the admin list contract, which returns at most media_list_page_max rows with a short-lived signed preview URL each; a row whose URL could not be signed shows without a preview.",
++    "purpose": "The admin media library: every main picture, 3D concept, blueprint and ad creative an admin has loaded, with a small preview, its picture place, its kind of picture and its set in words (for example Corner lot · 3 storeys · Phone), position, alt text, type, size, upload time, picture id and what a delete removes, and a button that removes one. Rows come in the picture place order (option, then house type, then form; RR-0991).",
++    "data_story": "It reads media_assets through the admin list contract, which returns at most media_list_page_max rows with a short-lived signed preview URL each and the display words built on the server; a row whose URL could not be signed shows without a preview. Three kinds of picture (RR-0874): main pictures, 3D concepts and blueprints.",
+     "under_126": "**GENERATED.** Rendered by the web LIST binding (mantine-datatable) from this descriptor and its content file; no hand-built component."
+   },
+   "evidence": {
+@@ -70,6 +70,12 @@
+     "field_whitelist": [
+       "asset_id",
+       "kind",
++      "role",
++      "concept_asset_id",
++      "place_display",
++      "role_display",
++      "set_display",
++      "delete_display",
+       "scenario_key",
+       "position",
+       "alt",
+@@ -153,16 +159,20 @@
+           "alt_field": "alt"
+         },
+         {
+-          "field": "kind",
++          "field": "place_display",
++          "label": "admin_media.col.place",
++          "display": "text"
++        },
++        {
++          "field": "role_display",
+           "label": "admin_media.col.kind",
+           "display": "text",
+-          "sort_field": "kind"
++          "sort_field": "role"
+         },
+         {
+-          "field": "scenario_key",
+-          "label": "admin_media.col.scenario_key",
+-          "display": "text",
+-          "sort_field": "scenario_key"
++          "field": "set_display",
++          "label": "admin_media.col.set",
++          "display": "text"
+         },
+         {
+           "field": "position",
+@@ -193,6 +203,16 @@
+           "label": "admin_media.col.created",
+           "display": "text",
+           "sort_field": "created_at"
++        },
++        {
++          "field": "asset_id",
++          "label": "admin_media.col.asset_id",
++          "display": "text"
++        },
++        {
++          "field": "delete_display",
++          "label": "admin_media.col.delete_note",
++          "display": "text"
+         }
+       ],
+       "id_field": "asset_id",
+diff --git a/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json b/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json
+index e19f25c5c18c3fe760c1b8cc82960acb601dc0d0..2f7036c65b83e263586260d8af141fb67575f1e9 100644
+--- a/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json
++++ b/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json
+@@ -1,6 +1,6 @@
+ {
+   "admin_media_delete.field.confirm": "Type the alt text to confirm",
+-  "admin_media_delete.help.confirm": "This deletes the image and its file. It cannot be undone.",
++  "admin_media_delete.help.confirm": "This deletes the picture and its file. Deleting a concept also deletes its linked blueprints. It cannot be undone.",
+   "admin_media_delete.submit": "Delete image",
+   "admin_media_delete.errors.required": "Type the alt text to confirm.",
+   "admin_media_delete.errors.type": "This value has the wrong type.",
+diff --git a/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.descriptor.json b/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.descriptor.json
+index 179b339dfaccb3eb53d7a007b8f2894ebd1004f6..5facc25f6e3a36529450c2c6c56b1b1c4fc90fae 100644
+--- a/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.descriptor.json
++++ b/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.descriptor.json
+@@ -2,8 +2,8 @@
+   "kind": "SURFACE",
+   "status": "generated",
+   "docs": {
+-    "purpose": "The confirmation an admin fills to remove one image: they type the image's alt text to confirm, and the row, its object and an audit row are written.",
+-    "data_story": "It deletes one media_assets row (audited) and then removes the object from the private bucket; if the object removal fails, the row is still gone and the response says object_removed false.",
++    "purpose": "The confirmation an admin fills to remove one picture: they type its alt text to confirm, and the row, its object and an audit row are written. Deleting a 3D concept also deletes its linked blueprints; the list row says so before the delete (admin_media_delete.help.concept).",
++    "data_story": "It deletes one media_assets row (audited), and for a 3D concept first its blueprints (each audited), and then removes the objects from the private bucket; if any removal fails, the rows are still gone and the response says object_removed false.",
+     "under_126": "**GENERATED.** Rendered by the web FORM binding inside the list's Mantine Modal; the confirm value is injected at run time and re-checked by the server."
+   },
+   "evidence": {
+diff --git a/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json b/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json
+index f7f9c13ba74264dc28759236aab7bc285d983f28..f417a2c6a74349f2a468d775cc6a959af91fcc98 100644
+--- a/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json
++++ b/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json
+@@ -2,10 +2,10 @@
+   "admin_media_upload.field.kind": "Kind",
+   "admin_media_upload.field.kind.option.report_image": "Report image",
+   "admin_media_upload.field.kind.option.ad_creative": "Ad creative",
+-  "admin_media_upload.field.scenario_key": "Scenario key",
+-  "admin_media_upload.help.scenario_key": "Required for a report image, for example detached_house/pitched.",
++  "admin_media_upload.field.scenario_key": "Picture place",
++  "admin_media_upload.help.scenario_key": "For a main picture or a 3D concept, type one picture place key. The places: o1/detached_house/pitched (Option 1 · Detached house · Pitched roof); o2/detached_house/flat_or_shallow_roof (Option 2 · Detached house · Flat roof); o3/detached_houseplex/pitched (Option 3 · Houseplex · Pitched roof); o3/detached_houseplex/flat_or_shallow_roof (Option 3 · Houseplex · Flat roof); o4/house_with_secondary_suite/pitched (Option 4 · House with a secondary suite · Pitched roof); o4/house_with_secondary_suite/flat_or_shallow_roof (Option 4 · House with a secondary suite · Flat roof); o5/detached_house_garden_suite/suite_2 (Option 5 · House with a garden suite · 2-storey suite); o5/detached_house_garden_suite/suite_1 (Option 5 · House with a garden suite · 1-storey suite); o6/detached_house_laneway_suite/suite_2 (Option 6 · House with a laneway suite · 2-storey suite); o6/detached_house_laneway_suite/suite_1 (Option 6 · House with a laneway suite · 1-storey suite); o7/renovation_addition/back (Option 7 · Renovation · Back); o7/renovation_addition/back_and_up (Option 7 · Renovation · Back and up); o7/renovation_expand (Option 7 · Renovation · Expand); o7/renovation_interior (Option 7 · Renovation · Interior); o7/renovation_basement_underpinned (Option 7 · Renovation · Basement underpinned); o7/renovation_basement_finish (Option 7 · Renovation · Basement finish); o8/detached_houseplex/pitched (Option 8 · Sixplex · Pitched roof); o8/detached_houseplex/flat_or_shallow_roof (Option 8 · Sixplex · Flat roof).",
+   "admin_media_upload.field.position": "Position",
+-  "admin_media_upload.help.position": "Required for a report image: 0 shows first.",
++  "admin_media_upload.help.position": "For a report image, 0 shows first. For a blueprint, its place, 1 to 5.",
+   "admin_media_upload.field.alt": "Alt text",
+   "admin_media_upload.help.alt": "Describe the image for people who cannot see it.",
+   "admin_media_upload.field.file": "Image file",
+@@ -23,5 +23,29 @@
+   "admin_media_upload.state.hit": "Image uploaded.",
+   "admin_media_upload.state.unauthorized": "Your session has expired or you are not an admin. Sign in again to upload.",
+   "admin_media_upload.state.offline": "You are offline. Upload when the connection returns.",
+-  "admin_media_upload.errors.max_length": "Keep this under 500 characters."
++  "admin_media_upload.errors.max_length": "Keep this under 500 characters.",
++  "admin_media_upload.field.kind.option.blueprint": "Blueprint",
++  "admin_media_upload.field.role": "Kind of picture",
++  "admin_media_upload.field.role.option.main": "Main picture",
++  "admin_media_upload.field.role.option.concept": "3D concept",
++  "admin_media_upload.help.role": "For a report image: a main picture or a 3D concept. Leave empty for a main picture.",
++  "admin_media_upload.field.corner": "Corner lot",
++  "admin_media_upload.help.corner": "Tick for a corner lot picture, leave clear for an interior lot. Corner lot, storeys and framing are named together, or not at all for the default picture.",
++  "admin_media_upload.field.storeys": "Storeys",
++  "admin_media_upload.help.storeys": "The storeys of the house the picture shows.",
++  "admin_media_upload.field.frame": "Framing",
++  "admin_media_upload.field.frame.option.phone": "Phone",
++  "admin_media_upload.field.frame.option.desktop": "Desktop",
++  "admin_media_upload.help.frame": "Desktop files are drawn on screens 768 px wide and wider.",
++  "admin_media_upload.field.lot_size_band": "Lot size",
++  "admin_media_upload.help.lot_size_band": "Optional, for a 3D concept only.",
++  "admin_media_upload.field.concept_asset_id": "3D concept id",
++  "admin_media_upload.help.concept_asset_id": "For a blueprint: the picture id of the 3D concept it belongs to, from the list below.",
++  "admin_media_upload.errors.maximum": "Use a smaller number.",
++  "admin_media_upload.field.lot_size_band.option.under_1000": "Under 1,000 sq ft",
++  "admin_media_upload.field.lot_size_band.option.1000_2000": "1,000 to 2,000 sq ft",
++  "admin_media_upload.field.lot_size_band.option.2000_3000": "2,000 to 3,000 sq ft",
++  "admin_media_upload.field.lot_size_band.option.3000_4000": "3,000 to 4,000 sq ft",
++  "admin_media_upload.field.lot_size_band.option.4000_5000": "4,000 to 5,000 sq ft",
++  "admin_media_upload.field.lot_size_band.option.5000_plus": "5,000 sq ft and over"
+ }
+diff --git a/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.descriptor.json b/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.descriptor.json
+index b9aabcab4db76d0a65c9b6a91f3f3303edd84a16..1600d17af7cee9283dd80bfc3b616f49f0af89b4 100644
+--- a/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.descriptor.json
++++ b/scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.descriptor.json
+@@ -2,7 +2,7 @@
+   "kind": "SURFACE",
+   "status": "generated",
+   "docs": {
+-    "purpose": "The form on which an admin uploads one image: its kind (report image or ad creative), for a report image the scenario key and position, the alt text, and the file (PNG, JPEG or WebP, up to the configured size).",
++    "purpose": "The form on which an admin loads one of the three kinds of picture (RR-0874): a main picture or a 3D concept at its picture place (the option, with its house type and roof form where the option has more than one, RR-0991), with corner or interior lot, storeys, and for a main picture phone or desktop framing (a concept may name a lot-size band instead); or a blueprint linked to its concept at place 1 to 5. A picture naming no set is its place's default. Then the alt text and the file (PNG, JPEG or WebP, up to the configured size). An ad creative needs only the alt text and the file.",
+     "data_story": "It writes one media_assets row and one object in the private surface-media bucket, with one admin_audit_log row, through the upload contract.",
+     "under_126": "**GENERATED.** Rendered by the web FORM binding (RJSF with the Mantine theme) from render.form and the request schema in media-contract.json; the file uses RJSF's built-in file input (no dropzone, batch item 3)."
+   },
+@@ -67,6 +67,12 @@
+     "field_whitelist": [
+       "kind",
+       "scenario_key",
++      "role",
++      "corner",
++      "storeys",
++      "frame",
++      "lot_size_band",
++      "concept_asset_id",
+       "position",
+       "alt",
+       "file"
+@@ -147,6 +153,42 @@
+           "label": "admin_media_upload.field.scenario_key",
+           "help": "admin_media_upload.help.scenario_key"
+         },
++        {
++          "field": "role",
++          "widget": "select",
++          "label": "admin_media_upload.field.role",
++          "help": "admin_media_upload.help.role"
++        },
++        {
++          "field": "corner",
++          "widget": "checkbox",
++          "label": "admin_media_upload.field.corner",
++          "help": "admin_media_upload.help.corner"
++        },
++        {
++          "field": "storeys",
++          "widget": "number",
++          "label": "admin_media_upload.field.storeys",
++          "help": "admin_media_upload.help.storeys"
++        },
++        {
++          "field": "frame",
++          "widget": "select",
++          "label": "admin_media_upload.field.frame",
++          "help": "admin_media_upload.help.frame"
++        },
++        {
++          "field": "lot_size_band",
++          "widget": "select",
++          "label": "admin_media_upload.field.lot_size_band",
++          "help": "admin_media_upload.help.lot_size_band"
++        },
++        {
++          "field": "concept_asset_id",
++          "widget": "text",
++          "label": "admin_media_upload.field.concept_asset_id",
++          "help": "admin_media_upload.help.concept_asset_id"
++        },
+         {
+           "field": "position",
+           "widget": "number",
+diff --git a/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json b/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json
+index 36c73c91b291401586eca22a9c47683f4e9eecf5..5e16de1132f4e33ca1eede511521028012f26855 100644
+--- a/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json
++++ b/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json
+@@ -3,7 +3,7 @@
+   "status": "exists",
+   "docs": {
+     "purpose": "Lets a paying subscriber search for a property by address, or pick a specific close match, and see the estimated construction costs and nearby neighbourhood build activity for that property.",
+-    "data_story": "It reads 7 tables through inputs.tables — `parcels`, `address_points`, `parcel_address_points`, `coa_applications`, `user_profiles`, `entitlements` and `logic_variables` — and besides them `usage_events` (the meter) and (MB-44 W, task-123, only while the web live switch is on; it is off) the stored report rows `parcel_maxbld_scenarios` and the Layer 2 stamps `bylaw_resolution_lot_stamps` — and writes one: a `usage_events` row (`property_view`) for each new lot a `parcel_tool` holder opens in the billing month (MF-45). Its response is an explicit pick-by-name projection of the 95 names in inputs.field_whitelist, so a column added to a table upstream does not leak into the client by accident. It is called from 1 place: `mobile/src/hooks/useParcelLookup.ts`. Dated 2026-11-11 (MF-53): every response also names its `resolution`; for multi_parcel and unlinked only, a `map` block (lot outlines from parcels.geom, area by the report rule area_sqft_m2_dot from lot_size_sqm, frontage by len1 from frontage_m, zoning_zn_string, centroid_lat/lng, the address pin from address_points.latitude/longitude, a start view, and on unlinked the neighbour outlines within the logic-variable radius). The map is not metered. Dated 2026-11-12 (MF-48 Stage B; operator \"Ball y\", B-3 a; Spec 100 §3.2 dated note): a hit also carries `page`, the mobile report page view built on the server by MF-57's core (pageViewOf(buildPage(response))) from the lot's producer response (src/lib/parcels/report-page.ts); it is null for every lot until MB-44 serves a producer, absent of meaning on candidates, a miss or a dangling id (null), and .strict() at every level (target, layout, sections, parts, ad). \"It reads no table today and changes no meter.\" Corrected 2026-11-20 (M-246, FIX.SPECS · task-376; the prior sentence is kept in quotation marks; operator, verbatim, 2026-11-19, RR-0278, decision-81, MORNING-DECISIONS.md:1082: \"it shouldn't count the report unless the report is produced. I should only be charged a report if I find the address and lot I'm looking for and a report is produced\"): the first half stopped being true with the dated notes of 2026-11-19 below (the stored reads of MB-44 W and the one-lot compute of LOAD.1, both behind the web live switch), and the second half with the report-produced meter: a parcel_tool hit counts one report only when its `page` is produced; a hit with no `page` (candidates, a miss, a map, a dangling id, an unsure lot held before its semi question, a lot with no stored or computed page) counts nothing (logged not_produced, semi_pending or not_evaluated). The held page and the `semi=answered` request key are the design of task-360 and task-319, not an operator ruling: RR-0278 does not rule the semi flag. See Spec 100 section 3.2 dated note 2026-11-20. Dated 2026-11-19 (LOAD.1, task-266, M-246): while the web live switch is on (it is off), a hit whose stored page is missing or stale is computed in memory by the Layer 3 step's own core (src/lib/parcels/report-compute.ts), which reads for that one lot, besides the stored tables above, the Layer 2 results `bylaw_resolution_results` and `bylaw_resolution_option_results`, the lookups `bylaw_resolution_units` and `bylaw_resolution_texts`, `parcel_abutments`, `parcel_maxbld_population`, the lot geometry and street columns of `parcels`, and the validated step settings of `logic_variables`; it writes nothing (the record write is ST.P1), adds no response key, and a lot with no Layer 2 stamp stays a miss. Dated 2026-11-24 (SEARCHFIX.1, task-449; operator, verbatim, RR-0442, MORNING-DECISIONS.md:2276: \"It should open on an exact match and we have a different process for address mistakes\"; RR-0443 c, :2284: \"What happens with a partial address? Similar to an address mistake they need to select from the available addresses that are close\"): exact match opens; a typeahead, a street type or direction conflict, a unit, letter or dash form, and a mistype list. A lot opens (`unique`) on the exact read, or on a one-row typeahead that is the typed address in full; every other one-row leftover is `text_candidates`. No `resolution` value is added and the meter is unchanged. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): the q form only finds the lot: it sends page null and runs neither the stored read nor the compute; the report is read or computed once, on the parcelId read the pick opens. The fast read (the request flag fast=1, parcelId only; with semi=answered too since task-480 (RR-0532 W6 B), so the semi page plays the check lines of a lot not yet stored; the semi=answered precedent) sends the stored page if there is one, else whatWeChecked: the What we checked view of the lot (readWhatWeChecked, built by MF-57's core into ViewChecked, href null), else nothing; it never computes. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is now read from the record table `parcel_report_records` (migration 337; src/lib/report-projection/read-stored.ts readStoredRecord, with the current settings sha from the step's own config read, src/lib/report-projection/settings-sha.ts), no longer from `parcel_maxbld_scenarios`; a record is served only when its whole stamp is current. On a miss the one-lot compute runs (src/lib/parcels/report-record.ts readOrComputeLot) and the route writes that lot's record (writeLotRecord, one transaction, one row per drawn option) only AFTER the meter answers counted, already_counted or unmetered: a refused or uncounted open stores nothing (RR-0278). So it writes two tables: the `usage_events` row and the lot's `parcel_report_records` rows. A store is not a use: the meter is unchanged. The fast read (fast=1) still never computes or writes. All of it only while the web live switch is on; it is off.",
++    "data_story": "It reads 7 tables through inputs.tables — `parcels`, `address_points`, `parcel_address_points`, `coa_applications`, `user_profiles`, `entitlements` and `logic_variables` — and besides them `usage_events` (the meter) and (MB-44 W, task-123, only while the web live switch is on; it is off) the stored report rows `parcel_maxbld_scenarios` and the Layer 2 stamps `bylaw_resolution_lot_stamps` — and writes one: a `usage_events` row (`property_view`) for each new lot a `parcel_tool` holder opens in the billing month (MF-45). Its response is an explicit pick-by-name projection of the 102 names in inputs.field_whitelist, so a column added to a table upstream does not leak into the client by accident. It is called from 1 place: `mobile/src/hooks/useParcelLookup.ts`. Dated 2026-11-11 (MF-53): every response also names its `resolution`; for multi_parcel and unlinked only, a `map` block (lot outlines from parcels.geom, area by the report rule area_sqft_m2_dot from lot_size_sqm, frontage by len1 from frontage_m, zoning_zn_string, centroid_lat/lng, the address pin from address_points.latitude/longitude, a start view, and on unlinked the neighbour outlines within the logic-variable radius). The map is not metered. Dated 2026-11-12 (MF-48 Stage B; operator \"Ball y\", B-3 a; Spec 100 §3.2 dated note): a hit also carries `page`, the mobile report page view built on the server by MF-57's core (pageViewOf(buildPage(response))) from the lot's producer response (src/lib/parcels/report-page.ts); it is null for every lot until MB-44 serves a producer, absent of meaning on candidates, a miss or a dangling id (null), and .strict() at every level (target, layout, sections, parts, ad). \"It reads no table today and changes no meter.\" Corrected 2026-11-20 (M-246, FIX.SPECS · task-376; the prior sentence is kept in quotation marks; operator, verbatim, 2026-11-19, RR-0278, decision-81, MORNING-DECISIONS.md:1082: \"it shouldn't count the report unless the report is produced. I should only be charged a report if I find the address and lot I'm looking for and a report is produced\"): the first half stopped being true with the dated notes of 2026-11-19 below (the stored reads of MB-44 W and the one-lot compute of LOAD.1, both behind the web live switch), and the second half with the report-produced meter: a parcel_tool hit counts one report only when its `page` is produced; a hit with no `page` (candidates, a miss, a map, a dangling id, an unsure lot held before its semi question, a lot with no stored or computed page) counts nothing (logged not_produced, semi_pending or not_evaluated). The held page and the `semi=answered` request key are the design of task-360 and task-319, not an operator ruling: RR-0278 does not rule the semi flag. See Spec 100 section 3.2 dated note 2026-11-20. Dated 2026-11-19 (LOAD.1, task-266, M-246): while the web live switch is on (it is off), a hit whose stored page is missing or stale is computed in memory by the Layer 3 step's own core (src/lib/parcels/report-compute.ts), which reads for that one lot, besides the stored tables above, the Layer 2 results `bylaw_resolution_results` and `bylaw_resolution_option_results`, the lookups `bylaw_resolution_units` and `bylaw_resolution_texts`, `parcel_abutments`, `parcel_maxbld_population`, the lot geometry and street columns of `parcels`, and the validated step settings of `logic_variables`; it writes nothing (the record write is ST.P1), adds no response key, and a lot with no Layer 2 stamp stays a miss. Dated 2026-11-24 (SEARCHFIX.1, task-449; operator, verbatim, RR-0442, MORNING-DECISIONS.md:2276: \"It should open on an exact match and we have a different process for address mistakes\"; RR-0443 c, :2284: \"What happens with a partial address? Similar to an address mistake they need to select from the available addresses that are close\"): exact match opens; a typeahead, a street type or direction conflict, a unit, letter or dash form, and a mistype list. A lot opens (`unique`) on the exact read, or on a one-row typeahead that is the typed address in full; every other one-row leftover is `text_candidates`. No `resolution` value is added and the meter is unchanged. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): the q form only finds the lot: it sends page null and runs neither the stored read nor the compute; the report is read or computed once, on the parcelId read the pick opens. The fast read (the request flag fast=1, parcelId only; with semi=answered too since task-480 (RR-0532 W6 B), so the semi page plays the check lines of a lot not yet stored; the semi=answered precedent) sends the stored page if there is one, else whatWeChecked: the What we checked view of the lot (readWhatWeChecked, built by MF-57's core into ViewChecked, href null), else nothing; it never computes. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is now read from the record table `parcel_report_records` (migration 337; src/lib/report-projection/read-stored.ts readStoredRecord, with the current settings sha from the step's own config read, src/lib/report-projection/settings-sha.ts), no longer from `parcel_maxbld_scenarios`; a record is served only when its whole stamp is current. On a miss the one-lot compute runs (src/lib/parcels/report-record.ts readOrComputeLot) and the route writes that lot's record (writeLotRecord, one transaction, one row per drawn option) only AFTER the meter answers counted, already_counted or unmetered: a refused or uncounted open stores nothing (RR-0278). So it writes two tables: the `usage_events` row and the lot's `parcel_report_records` rows. A store is not a use: the meter is unchanged. The fast read (fast=1) still never computes or writes. All of it only while the web live switch is on; it is off.",
+     "under_126": "Becomes a **CONTRACT descriptor** of archetype `QUERY`. It declares its `database.reads[]` with named columns, its response projection as an explicit whitelist, its auth class, its rate bucket and its staleness — and `outputs.writes` is forced to `\"none\"`. Its `consumers[]` becomes the edge list of the fan-out graph — the join nothing in this estate holds today."
+   },
+   "evidence": {
+@@ -186,7 +186,14 @@
+       "open",
+       "min_ms",
+       "paced",
+-      "href"
++      "href",
++      "images",
++      "asset_id",
++      "alt",
++      "caption",
++      "src",
++      "expires_at",
++      "desktop"
+     ],
+     "tables": [
+       {
+@@ -663,7 +670,7 @@
+       "severity": "FAIL",
+       "blocking": false,
+       "when": "post",
+-      "why": "The response is an explicit pick-by-name of 95 field(s) (the inputs.field_whitelist names, projected at src/app/api/parcels/lookup/route.ts:85-90, src/app/api/parcels/lookup/route.ts:101-106, src/app/api/parcels/lookup/types.ts:94-101, src/lib/parcels/consumer-lookup.ts:139-157), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): + whatWeChecked and the keys inside it (the fast read's checked view, CheckedViewSchema, src/app/api/parcels/lookup/types.ts), appended at the end of the list; 80 names before."
++      "why": "The response is an explicit pick-by-name of 102 field(s) (the inputs.field_whitelist names, projected at src/app/api/parcels/lookup/route.ts:85-90, src/app/api/parcels/lookup/route.ts:101-106, src/app/api/parcels/lookup/types.ts:94-101, src/lib/parcels/consumer-lookup.ts:139-157), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): + whatWeChecked and the keys inside it (the fast read's checked view, CheckedViewSchema, src/app/api/parcels/lookup/types.ts), appended at the end of the list; 80 names before."
+     },
+     {
+       "id": "contract_parcels_lookup__schema_declared",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index 9bc612a807017c4cfedc7dffb291acea0044b757..f824c0b1a3d075b70230ca4948b155c3f701d53b 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -153,6 +153,7 @@
+         "scenario": "secondary_suite",
+         "parts": {
+           "label": "Option 4",
++          "number": "4",
+           "title": "House with a Secondary Suite",
+           "size.value": "2,950",
+           "size.m2": "274 m²",
+@@ -185,6 +186,7 @@
+         "scenario": "garden_suite",
+         "parts": {
+           "label": "Option 5",
++          "number": "5",
+           "title": "Garden Suite",
+           "size.value": "1,280",
+           "size.m2": "119 m²",
+@@ -216,6 +218,7 @@
+         "scenario": "laneway_suite",
+         "parts": {
+           "label": "Option 6",
++          "number": "6",
+           "title": "Laneway Suite",
+           "size.value": "1,180",
+           "size.m2": "110 m²",
+@@ -247,6 +250,7 @@
+         "scenario": "rear_addition",
+         "parts": {
+           "label": "Option 7",
++          "number": "7",
+           "title": "Renovation (Rear Addition)",
+           "size.value": "640",
+           "size.m2": "59 m²",
+@@ -278,6 +282,7 @@
+         "scenario": "houseplex_6_units",
+         "parts": {
+           "label": "Option 8",
++          "number": "8",
+           "title": "Houseplex (6 Units)",
+           "size.value": "5,420",
+           "size.m2": "504 m²",
+@@ -1019,6 +1024,13 @@
+             "kind": "content",
+             "text": "Option 1"
+           },
++          {
++            "role": "number",
++            "brief": "B1",
++            "kind": "content",
++            "content": "option.o1.number",
++            "text": "1"
++          },
+           {
+             "role": "title",
+             "brief": "B2",
+@@ -1997,6 +2009,13 @@
+             "kind": "content",
+             "text": "Option 2"
+           },
++          {
++            "role": "number",
++            "brief": "B1",
++            "kind": "content",
++            "content": "option.o2.number",
++            "text": "2"
++          },
+           {
+             "role": "title",
+             "brief": "B2",
+@@ -3068,6 +3087,13 @@
+             "kind": "content",
+             "text": "Option 3"
+           },
++          {
++            "role": "number",
++            "brief": "B1",
++            "kind": "content",
++            "content": "option.o3.number",
++            "text": "3"
++          },
+           {
+             "role": "title",
+             "brief": "B2",
+@@ -3858,6 +3884,12 @@
+             "kind": "content",
+             "text": "Option 4"
+           },
++          {
++            "role": "number",
++            "brief": "B1",
++            "kind": "content",
++            "text": "4"
++          },
+           {
+             "role": "title",
+             "brief": "B2",
+@@ -4835,6 +4867,12 @@
+             "kind": "content",
+             "text": "Option 5"
+           },
++          {
++            "role": "number",
++            "brief": "B1",
++            "kind": "content",
++            "text": "5"
++          },
+           {
+             "role": "title",
+             "brief": "B2",
+@@ -5494,6 +5532,12 @@
+             "kind": "content",
+             "text": "Option 6"
+           },
++          {
++            "role": "number",
++            "brief": "B1",
++            "kind": "content",
++            "text": "6"
++          },
+           {
+             "role": "title",
+             "brief": "B2",
+@@ -6153,6 +6197,12 @@
+             "kind": "content",
+             "text": "Option 7"
+           },
++          {
++            "role": "number",
++            "brief": "B1",
++            "kind": "content",
++            "text": "7"
++          },
+           {
+             "role": "title",
+             "brief": "B2",
+@@ -6812,6 +6862,12 @@
+             "kind": "content",
+             "text": "Option 8"
+           },
++          {
++            "role": "number",
++            "brief": "B1",
++            "kind": "content",
++            "text": "8"
++          },
+           {
+             "role": "title",
+             "brief": "B2",
+@@ -7546,10 +7602,10 @@
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
+-      "scripts/surfaces/_schema/report-presentation.json": "6d7d35b183b10fb7",
++      "scripts/surfaces/_schema/report-presentation.json": "f6b65e07305dd807",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "4189fd0a6a2393ba",
+-      "scripts/surfaces/_schema/report-page.json": "62ed469e63586b98",
++      "scripts/surfaces/_schema/report-v2.decl.json": "98498af6fa5f8c10",
++      "scripts/surfaces/_schema/report-page.json": "10dcc697f53fc3c6",
+       "scripts/surfaces/_schema/report-page.schema.json": "c26b307892789d77"
+     }
+   }
+diff --git a/scripts/surfaces/report-pictures.ts b/scripts/surfaces/report-pictures.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..795ee8df2bc9eb30335142a6afcfe91102d1ca05
+--- /dev/null
++++ b/scripts/surfaces/report-pictures.ts
+@@ -0,0 +1,282 @@
++#!/usr/bin/env tsx
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.7 (MF-38, the report images; dated note 2026-12-10, task-485 MF-130: the main
++//            pictures are the picture tuner's own stills); docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-02 (generated, never hand-drawn).
++//
++// task-485 McReport card 2 (MF-130), plan section 2a (RR-0985 "ensure this model is used for all the tuner card setting saved for the main images in
++// the report"; RR-0979; RR-0784: the model stays in the tuner page, the operator's artifact; RR-0924, RR-0983: Option 3 never shows Option 8's picture;
++// RR-0915: no mock-stage or animation picture in the report; RR-1013: no labels on main pictures) · makes every main picture file of one saved tuner
++// set with the tuner itself, and lists each file with the words to load it with in the admin library. The tuner is NOT copied into the repo: main opens
++// the tuner page in the declared Chromium (root package.json playwright), loads the set's values through the tuner's own cleanOpt and openSet, and
++// rasterises the tuner's own stillFile at twice the frame size. The parse, map and check functions below are pure (no browser import at module
++// load; Chromium is loaded with a computed specifier inside main, the brand-images.ts form) and src/tests/surfaces/report-pictures-render.logic.test.ts
++// reads them.
++//   node_modules/.bin/tsx scripts/surfaces/report-pictures.ts --tuner <tuner page> --set <saved set file> --out <dir outside the repo>
++// Stops (nothing is written): a row the set file cannot be read for; a row with no picture key, or a roof the drawn piece does not give; a mock-stage or
++// animation row; a row whose lot differs from the set; any value the tuner's cleanOpt changes (rear and variant included); an Option 3 still equal to
++// the Option 8 still of the same set and frame, or one that holds a rear block. Writes only the PNG files and manifest.json into --out: never the repo,
++// the database or storage. The operator loads the files in the admin library (no commit).
++import crypto from 'node:crypto';
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++export type Frame = 'phone' | 'desktop';
++export type Nb = { w: number; d: number; h: number };
++/** One option's stored tuner value, the shape the tuner's cleanOpt returns (angle, zoom, move, storeys, rear block, neighbours, the gut picture). */
++export type OptState = { angle: number; zoom: number; dx: number; dy: number; storeys: Record<string, number>; rear: boolean; nb: { west: Nb; east: Nb }; variant?: string };
++export type SetHead = { lot: 'corner' | 'interior'; storeys: number; name: string; unsaved: boolean };
++export type TunerRow = {
++  id: string; name: string; nameCell: string; variantLabel: string | null; angle: number; zoom: number; dx: number; dy: number;
++  storeys: Record<string, number>; rear: boolean; nb: { west: Nb; east: Nb }; corner: boolean; frame: Frame | 'stage';
++};
++export type ParsedSet = { head: SetHead; rows: TunerRow[] };
++export type PictureKey = { key: string; option: string; form: string | null; tuner_row: string; words: string };
++export type Upload = { kind: 'report_image'; role: 'main'; scenario_key: string; corner: boolean; storeys: number; frame: Frame; alt: string };
++export type Mapped = { ok: true; id: string; upload: Upload; words: string; file: string } | { ok: false; id: string; reason: string };
++
++/** The tuner's roof pieces and the picture key form each draws (STOREY_SETS roof lists; roofF2 is Option 2's flat roof). */
++export const ROOF_FORM: Readonly<Record<string, string>> = { roofP: 'pitched', roofF: 'flat_or_shallow_roof', roofF2: 'flat_or_shallow_roof' };
++
++const ROW_ID = /^(?:[1-8]|5b|6b|r[1-5])$/;
++const NUM = /^-?\d+(?:\.\d+)?$/;
++const num = (cell: string, what: string, id: string): number => {
++  if (!NUM.test(cell)) throw new Error(`row ${id}: ${what} "${cell}" is not a number`);
++  return Number(cell);
++};
++
++/** The set header: "Set: <Corner|Interior> lot · N storeys[ · …]", also "Set N:" and the pasted "et:" whose first letter was cut. */
++export function parseHead(line: string): SetHead | null {
++  const m = /^S?et(?: \d+)?: (Corner|Interior) lot · (\d+) storeys(.*)$/.exec(line.trim());
++  if (!m) return null;
++  const lot = m[1] === 'Corner' ? 'corner' : 'interior';
++  return { lot, storeys: Number(m[2]), name: `${m[1]} lot · ${m[2]} storeys`, unsaved: /· Not saved yet/.test(m[3] ?? '') };
++}
++
++/** A frame cell: "report phone 342:204", "Report (phone)", "report desktop 712:320", "Report (desktop)" or the cut "Report (desktop"; the two
++ *  stage forms read as 'stage' (refused by rowToUpload). */
++export function parseFrame(cell: string): Frame | 'stage' {
++  const c = cell.trim();
++  if (/^report phone 342:204$/i.test(c) || /^Report \(phone\)?$/.test(c)) return 'phone';
++  if (/^report desktop 712:320$/i.test(c) || /^Report \(desktop\)?$/.test(c)) return 'desktop';
++  if (/^mock stage 358:424$/i.test(c) || /^Animation stage$/i.test(c)) return 'stage';
++  throw new Error(`frame cell "${cell}" is not a known frame`);
++}
++
++/** A lot cell: "interior", "Interior", "Corner (sketch)" and the tuner's "corner (tool sketch, not from the mock)". */
++export function parseLot(cell: string): boolean {
++  const c = cell.trim();
++  if (/^interior$/i.test(c)) return false;
++  if (/^corner(?: \(.*\))?$/i.test(c)) return true;
++  throw new Error(`lot cell "${cell}" is not interior or corner`);
++}
++
++/** A storeys cell (the tuner's storeysText): "2", "2 *", "2, front and rear blocks", "house 2, garden suite 1 *", "house 4, addition 2",
++ *  "house 1, plus 1 added storey"; a trailing note in brackets is left out. */
++export function parseStoreys(cell: string, id: string): { storeys: Record<string, number>; rear: boolean } {
++  const c = cell.trim().replace(/\s*\([^()]*\)\s*$/, '').replace(/\s*\*$/, '').trim();
++  const r5 = /^house (\d+), plus 1 added storey$/.exec(c);
++  if (r5) return { storeys: { house: Number(r5[1]) }, rear: true };
++  const storeys: Record<string, number> = {};
++  let rear = true;
++  for (const part of c.split(/,\s*/)) {
++    if (part === 'front and rear blocks') continue;
++    if (part === 'front block only') { rear = false; continue; }
++    const m = /^(?:(house|existing house|garden suite|laneway suite|addition) )?(\d+)$/.exec(part);
++    if (!m) throw new Error(`row ${id}: storeys part "${part}" is not read`);
++    const key = !m[1] || m[1] === 'house' || m[1] === 'existing house' ? 'house' : m[1] === 'addition' ? 'addition' : 'suite';
++    if (key in storeys) throw new Error(`row ${id}: storeys "${key}" named twice`);
++    storeys[key] = Number(m[2]);
++  }
++  return { storeys, rear };
++}
++
++/** A neighbours cell: "west 5.8×13.1×7.3 m, east 5.8×13.0×7.3 m[ *]". */
++export function parseNb(cell: string, id: string): { west: Nb; east: Nb } {
++  const m = /^west (-?[\d.]+)×(-?[\d.]+)×(-?[\d.]+) m, east (-?[\d.]+)×(-?[\d.]+)×(-?[\d.]+) m(?: \*)?$/.exec(cell.trim());
++  if (!m) throw new Error(`row ${id}: neighbours "${cell}" is not read`);
++  const n = m.slice(1).map((x) => num(x, 'neighbour size', id));
++  return { west: { w: n[0]!, d: n[1]!, h: n[2]! }, east: { w: n[3]!, d: n[4]!, h: n[5]! } };
++}
++
++/** Splits a row line by " | ", by tab, or by runs of four or more spaces (the three saved forms). */
++export function cellsOf(line: string): string[] {
++  if (line.includes(' | ')) return line.split(' | ').map((c) => c.trim());
++  if (line.includes('\t')) return line.split('\t').map((c) => c.trim());
++  return line.split(/ {4,}/).map((c) => c.trim());
++}
++
++/** Reads one saved set file: its header and every option row (1 to 8, 5b, 6b, r1 to r5); notes and the column header are skipped. */
++export function parseSet(text: string): ParsedSet {
++  const lines = text.split(/\r?\n/);
++  let head: SetHead | null = null;
++  const rows: TunerRow[] = [];
++  for (const line of lines) {
++    if (!head) { const h = parseHead(line); if (h) { head = h; continue; } }
++    const cells = cellsOf(line);
++    if (!ROW_ID.test(cells[0] ?? '')) continue;
++    const id = cells[0]!;
++    if (cells.length !== 11) throw new Error(`row ${id}: ${cells.length} cells, not 11`);
++    const [, nameCell, angleCell, tilt, zoom, dx, dy, storeysCell, nbCell, lotCell, frameCell] = cells as [string, string, string, string, string, string, string, string, string, string, string];
++    if (tilt !== 'fixed') throw new Error(`row ${id}: tilt "${tilt}" is not fixed`);
++    const am = /^(-?\d+(?:\.\d+)?)(?:°| \(mock -?\d+(?:\.\d+)?\))?$/.exec(angleCell);
++    if (!am) throw new Error(`row ${id}: angle "${angleCell}" is not read`);
++    const vm = /^(.*) \(picture: ([^()]+)\)$/.exec(nameCell);
++    const st = parseStoreys(storeysCell, id);
++    if (rows.some((r) => r.id === id)) throw new Error(`row ${id} appears twice`);
++    rows.push({
++      id, nameCell, name: vm ? vm[1]! : nameCell, variantLabel: vm ? vm[2]! : null, angle: Number(am[1]), zoom: num(zoom, 'zoom', id), dx: num(dx, 'move across', id),
++      dy: num(dy, 'move up/down', id), storeys: st.storeys, rear: st.rear, nb: parseNb(nbCell, id), corner: parseLot(lotCell), frame: parseFrame(frameCell),
++    });
++  }
++  if (!head) throw new Error('no set header ("Set: <Corner|Interior> lot · N storeys")');
++  if (!rows.length) throw new Error('no option rows');
++  return { head, rows };
++}
++
++/** The roof piece the tuner draws for each option row: the first roof of the house entry of STOREY_SETS, read from the tuner page's own text. */
++export function drawnRoofs(tunerText: string): Record<string, string> {
++  const start = tunerText.indexOf('const STOREY_SETS = {');
++  const end = start < 0 ? -1 : tunerText.indexOf('\n};', start);
++  if (start < 0 || end < 0) throw new Error('the tuner page has no STOREY_SETS block');
++  const out: Record<string, string> = {};
++  for (const m of tunerText.slice(start, end).matchAll(/^\s*(\d+): \[\{ key: 'house'[^\n]*?roof: \['(\w+)'/gm)) out[m[1]!] = m[2]!;
++  return out;
++}
++
++/** The gut job pictures (RN_GUT), label to key, read from the tuner page's own text. */
++export function gutVariants(tunerText: string): Record<string, string> {
++  const m = /const RN_GUT = \[([^\n]*)\];/.exec(tunerText);
++  if (!m) throw new Error('the tuner page has no RN_GUT list');
++  return Object.fromEntries([...m[1]!.matchAll(/\{ key: '([^']+)', label: '([^']+)' \}/g)].map((x) => [x[2]!, x[1]!]));
++}
++
++/** The stored option value a row states, the shape cleanOpt returns; a gut job picture label becomes its key (an unknown label is kept and cleanOpt
++ *  then changes it, which stops the tool). */
++export function optionState(row: TunerRow, gut: Record<string, string>): OptState {
++  const s: OptState = { angle: row.angle, zoom: row.zoom, dx: row.dx, dy: row.dy, storeys: { ...row.storeys }, rear: row.rear, nb: { west: { ...row.nb.west }, east: { ...row.nb.east } } };
++  if (row.variantLabel !== null) s.variant = gut[row.variantLabel] ?? row.variantLabel;
++  return s;
++}
++
++/** Every path where two values differ (the cleanOpt check). */
++export function diffPaths(a: unknown, b: unknown, at = ''): string[] {
++  if (a !== null && b !== null && typeof a === 'object' && typeof b === 'object') {
++    const ka = Object.keys(a as object), kb = Object.keys(b as object);
++    return [...new Set([...ka, ...kb])].sort().flatMap((k) => diffPaths((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], at ? `${at}.${k}` : k));
++  }
++  return Object.is(a, b) ? [] : [`${at || '(value)'}: ${JSON.stringify(a)} -> ${JSON.stringify(b)}`];
++}
++
++/** One row to its upload: the picture key from the row's tuner_row (the drawn roof picks between two forms), the rule {corner, the set's storeys,
++ *  frame}, alt = the Name cell · the set name, the admin words, and a file name. */
++export function rowToUpload(row: TunerRow, head: SetHead, roofs: Record<string, string>, keys: readonly PictureKey[], words: Record<string, string>): Mapped {
++  const no = (reason: string): Mapped => ({ ok: false, id: row.id, reason: `row ${row.id}: ${reason}` });
++  if (row.frame === 'stage') return no('a mock-stage or animation row is not a report picture (RR-0915)');
++  if (row.corner !== (head.lot === 'corner')) return no(`the lot cell says ${row.corner ? 'corner' : 'interior'}, the set is ${head.name}`);
++  const forms = new Set(Object.values(ROOF_FORM));
++  let cand = keys.filter((k) => k.tuner_row === row.id);
++  if (!cand.length) return no('no picture key names this tuner row');
++  if (cand.some((k) => k.form !== null && forms.has(k.form))) {
++    const form = ROOF_FORM[roofs[row.id] ?? ''];
++    if (!form) return no(`the tuner draws no known roof piece for this row (${roofs[row.id] ?? 'none'})`);
++    cand = cand.filter((k) => k.form === form);
++  }
++  if (cand.length !== 1) return no(`${cand.length} picture keys fit this row`);
++  const k = cand[0]!;
++  const frame = row.frame;
++  const upload: Upload = { kind: 'report_image', role: 'main', scenario_key: k.key, corner: row.corner, storeys: head.storeys, frame, alt: `${row.nameCell} · ${head.name}` };
++  const w = (id: string): string => { const v = words[id]; if (v === undefined) throw new Error(`admin_words has no ${id}`); return v; };
++  const set = `${w(`set.corner.${row.corner}`)} · ${head.storeys} ${w('set.storeys')} · ${w(`set.frame.${frame}`)}`;
++  const file = `${k.key.replace(/\//g, '__')}__${row.corner ? 'corner' : 'interior'}__${head.storeys}storey__${frame}.png`;
++  return { ok: true, id: row.id, upload, words: `${k.words} · ${set}`, file };
++}
++
++/** The Option 3 check (RR-0924, RR-0983): the Option 3 still may not equal the Option 8 still of the same set and frame, nor hold a rear block piece. */
++export function option3Problems(stills: Record<string, string>, o3Pieces: readonly string[] | null, rearIds: readonly string[]): string[] {
++  const out: string[] = [];
++  const s3 = stills['3'], s8 = stills['8'];
++  if (s3 !== undefined && s8 !== undefined && s3 === s8) out.push('the Option 3 still equals the Option 8 still of this set and frame');
++  const rear = (o3Pieces ?? []).filter((id) => rearIds.some((r) => id === r || id.startsWith(`${r}+`)));
++  if (rear.length) out.push(`the Option 3 still holds a rear block (${rear.join(', ')})`);
++  return out;
++}
++
++/** The two pixel sizes of a frame's file: twice the tuner frame (342 x 204 and 712 x 320). */
++export const PIXELS: Readonly<Record<Frame, { w: number; h: number }>> = { phone: { w: 684, h: 408 }, desktop: { w: 1424, h: 640 } };
++
++/** --out must lie outside the repo: the tool writes nothing to the repo. */
++export function outsideRepo(out: string, repo: string): boolean {
++  const rel = path.relative(path.resolve(repo), path.resolve(out));
++  return rel.startsWith('..') || path.isAbsolute(rel);
++}
++
++/* ------------------------------------------------------------------ main (only when executed) ------------------------------------------------------ */
++const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
++const sha256 = (b: Buffer | string): string => crypto.createHash('sha256').update(b).digest('hex');
++const spec = (name: string): string => name;
++const fail = (msg: string): never => { console.error(`report-pictures: STOP: ${msg}`); process.exit(1); };
++const arg = (argv: string[], name: string): string => { const i = argv.indexOf(name); const v = i >= 0 ? argv[i + 1] : undefined; return v ?? fail(`usage: --tuner <page> --set <saved set file> --out <dir>; ${name} missing`); };
++
++async function main(argv: string[]): Promise<void> {
++  const tuner = path.resolve(arg(argv, '--tuner')), setFile = path.resolve(arg(argv, '--set')), out = path.resolve(arg(argv, '--out'));
++  if (!outsideRepo(out, REPO)) fail(`--out ${out} lies inside the repo; the tool writes nothing to the repo`);
++  const tunerText = fs.readFileSync(tuner, 'utf8'), setText = fs.readFileSync(setFile, 'utf8');
++  const cfg = JSON.parse(fs.readFileSync(path.join(REPO, 'scripts/surfaces/_schema/report-images.json'), 'utf8')) as { picture_keys: PictureKey[]; admin_words: Record<string, string> };
++  const parsed = parseSet(setText);
++  const roofs = drawnRoofs(tunerText), gut = gutVariants(tunerText);
++  const mapped = parsed.rows.map((r) => rowToUpload(r, parsed.head, roofs, cfg.picture_keys, cfg.admin_words));
++  const refused = mapped.filter((m): m is Extract<Mapped, { ok: false }> => !m.ok);
++  if (refused.length) fail(refused.map((m) => m.reason).join('; '));
++  const frames = [...new Set(parsed.rows.map((r) => r.frame))];
++  if (frames.length !== 1) fail(`the set's rows name ${frames.length} frames`);
++  const frame = frames[0] as Frame;
++  const src: Record<string, OptState> = Object.fromEntries(parsed.rows.map((r) => [r.id, optionState(r, gut)]));
++  const setKey = `${parsed.head.lot}-${parsed.head.storeys}`, frameId = `report-${frame}`;
++
++  const { chromium } = (await import(spec('playwright'))) as { chromium: { launch: () => Promise<any> } }; // eslint-disable-line @typescript-eslint/no-explicit-any
++  const browser = await chromium.launch();
++  try {
++    const page = await browser.newPage();
++    await page.goto(`file://${tuner}`);
++    type Got = { setKey: string; clean: Record<string, OptState>; stills: Record<string, string>; o3Pieces: string[] | null; rearIds: string[] };
++    // In the tuner page: its own cleanOpt, openSet and stillFile (index.html :1610, :1663, :1956); nothing of the tuner is copied here.
++    const got = (await page.evaluate(`(() => {
++      const args = ${JSON.stringify({ setKey, frameId, src, ids: parsed.rows.map((r) => r.id) })};
++      const set = setOf(args.setKey);
++      const clean = cleanOpt(args.src, set);
++      state.sets[set.key].opt = clean; state.sets[set.key].frame = args.frameId; openSet(set.key); state.pic = 'main';
++      const stills = {};
++      for (const id of args.ids) stills[id] = stillFile(idOf(id)).text;
++      const o3 = clean['3'] ? sketchOf(3, applyStoreys(3, V7.piecesAt(T_PIC[2]), clean['3'].storeys, clean['3'].rear)).map((p) => p.id) : null;
++      return { setKey: set.key, frame: state.frame, clean: JSON.parse(JSON.stringify(clean)), stills, o3Pieces: o3, rearIds: HAS_REAR[3].rear };
++    })()`)) as Got;
++    if (got.setKey !== setKey) fail(`the tuner has no set ${setKey}`);
++    const changed = parsed.rows.flatMap((r) => diffPaths(src[r.id], got.clean[r.id]).map((d) => `row ${r.id} ${d}`));
++    if (changed.length) fail(`the tuner's cleanOpt changes saved values: ${changed.join('; ')}`);
++    const o3 = option3Problems(got.stills, got.o3Pieces, got.rearIds);
++    if (o3.length) fail(o3.join('; '));
++    const px = PIXELS[frame];
++    const raster = await browser.newPage({ viewport: { width: px.w, height: px.h }, deviceScaleFactor: 1 });
++    const files: Array<{ file: string; sha256: string; bytes: number; upload: Upload; words: string; tuner_row: string }> = [];
++    const pngs: Array<[string, Buffer]> = [];
++    for (const m of mapped) {
++      if (!m.ok) continue;
++      await raster.setContent(`<!doctype html><html><head><style>html,body{margin:0;background:#f4f1eb}svg{display:block;width:${px.w}px;height:${px.h}px}</style></head><body>${got.stills[m.id]}</body></html>`);
++      const png: Buffer = await raster.screenshot({ clip: { x: 0, y: 0, width: px.w, height: px.h } });
++      pngs.push([m.file, png]);
++      files.push({ file: m.file, sha256: sha256(png), bytes: png.length, upload: m.upload, words: m.words, tuner_row: m.id });
++    }
++    fs.mkdirSync(out, { recursive: true });
++    for (const [f, b] of pngs) fs.writeFileSync(path.join(out, f), b);
++    const manifest = { tool: 'scripts/surfaces/report-pictures.ts', tuner: { path: tuner, sha256: sha256(tunerText) }, set: { path: setFile, sha256: sha256(setText), name: parsed.head.name, frame, unsaved: parsed.head.unsaved }, chromium: browser.version(), files };
++    fs.writeFileSync(path.join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
++    console.log(`tuner sha256 ${manifest.tuner.sha256}; set ${parsed.head.name}, ${frame}, sha256 ${manifest.set.sha256}`);
++    for (const f of files) console.log(`${f.file}  ${f.bytes} bytes  load as: ${f.words}  (alt "${f.upload.alt}")`);
++  } finally {
++    await browser.close();
++  }
++}
++
++if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
++  main(process.argv.slice(2)).catch((e: unknown) => fail(e instanceof Error ? e.message : String(e)));
++}
+

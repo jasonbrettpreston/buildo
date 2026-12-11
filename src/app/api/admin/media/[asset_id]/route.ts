@@ -7,6 +7,10 @@
 // → storage remove. The row and its audit commit first; a failed object removal is logged (stage
 // media_delete_remove) and reported as 200 with meta.object_removed false (an orphan object, never an
 // orphan row). Auth: verifyAdminAuth FIRST line; authMethod === 'session' required.
+// task-485 (MF-130; RR-0874, migration 341 ON DELETE RESTRICT): a concept's blueprints are locked FOR UPDATE and deleted first, inside the same
+// transaction, with one media_delete audit row each, then the concept. Every storage object is removed after the COMMIT; object_removed is false
+// if any removal fails, and each failure is logged at stage media_delete_remove. A failed delete inside the transaction rolls back and is a 500
+// with a human message (internalError), never the raw error text.
 
 import type { NextRequest } from 'next/server';
 import * as Sentry from '@sentry/nextjs';
@@ -16,7 +20,7 @@ import { verifyAdminAuth } from '@/lib/auth/verify-admin';
 import { pool, withTransaction } from '@/lib/db/client';
 import { writeAdminAudit } from '@/lib/admin/admin-audit';
 import { ok, err } from '@/features/leads/api/envelope';
-import { badRequestZod } from '@/features/leads/api/error-mapping';
+import { badRequestZod, internalError } from '@/features/leads/api/error-mapping';
 import { logError, logInfo } from '@/lib/logger';
 import { track } from '@/lib/admin/analytics';
 import { hashAdminUid } from '@/lib/media/hash-admin-uid';
@@ -42,9 +46,14 @@ interface MediaRow {
   position: number | null;
   uploaded_by: string | null;
   created_at: Date | string;
+  role?: string | null;
+  rule?: unknown;
+  concept_asset_id?: string | null;
 }
 
-type TxOutcome = { kind: 'not_found' } | { kind: 'mismatch' } | { kind: 'deleted'; row: MediaRow };
+type TxOutcome = { kind: 'not_found' } | { kind: 'mismatch' } | { kind: 'deleted'; row: MediaRow; paths: string[] };
+
+const auditRow = (row: MediaRow) => ({ ...row, created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at });
 
 export const DELETE = withApiEnvelope(async function DELETE(request: NextRequest, context?: unknown) {
   // Spec 33 §8 admin auth boundary — FIRST line.
@@ -75,30 +84,36 @@ export const DELETE = withApiEnvelope(async function DELETE(request: NextRequest
   Sentry.addBreadcrumb({ category: 'admin_action', message: ACTION, data: { target: TARGET } });
   void track(distinctId, 'admin_action_performed', { action: ACTION, target: TARGET, auth_method: adminCtx.authMethod });
 
-  const result = await withTransaction(async (client): Promise<TxOutcome> => {
-    const sel = await client.query<MediaRow>(
-      `SELECT asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, created_at FROM media_assets WHERE asset_id = $1 FOR UPDATE`,
-      [assetId],
-    );
-    const row = sel.rows[0];
-    if (!row) return { kind: 'not_found' };
-    if (parsed.data.confirm !== row.alt) return { kind: 'mismatch' };
-    await client.query(`DELETE FROM media_assets WHERE asset_id = $1`, [assetId]);
-    await writeAdminAudit(
-      {
-        adminUid: adminCtx.uid,
-        action: 'media_delete',
-        targetUid: assetId,
-        oldValue: {
-          ...row,
-          created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
-        },
-        reason: 'admin media delete',
-      },
-      client,
-    );
-    return { kind: 'deleted', row };
-  });
+  let result: TxOutcome;
+  try {
+    result = await withTransaction(async (client): Promise<TxOutcome> => {
+      const sel = await client.query<MediaRow>(`SELECT asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, created_at, role, rule, concept_asset_id FROM media_assets WHERE asset_id = $1 FOR UPDATE`, [assetId]);
+      const row = sel.rows[0];
+      if (!row) return { kind: 'not_found' };
+      if (parsed.data.confirm !== row.alt) return { kind: 'mismatch' };
+      // A concept's blueprints go first (the 341 link is ON DELETE RESTRICT), each with its own audit row.
+      const linked =
+        row.role === 'concept'
+          ? (await client.query<MediaRow>(`SELECT asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, created_at, role, rule, concept_asset_id FROM media_assets WHERE concept_asset_id = $1 ORDER BY position FOR UPDATE`, [assetId])).rows
+          : [];
+      for (const bp of linked) {
+        await client.query(`DELETE FROM media_assets WHERE asset_id = $1`, [bp.asset_id]);
+        await writeAdminAudit(
+          { adminUid: adminCtx.uid, action: 'media_delete', targetUid: bp.asset_id, oldValue: auditRow(bp), reason: 'admin media delete: a blueprint of the deleted concept' },
+          client,
+        );
+      }
+      await client.query(`DELETE FROM media_assets WHERE asset_id = $1`, [assetId]);
+      await writeAdminAudit(
+        { adminUid: adminCtx.uid, action: 'media_delete', targetUid: assetId, oldValue: auditRow(row), reason: 'admin media delete' },
+        client,
+      );
+      return { kind: 'deleted', row, paths: [...linked.map((b) => b.path), row.path] };
+    });
+  } catch (cause) {
+    void track(distinctId, 'admin_action_performed', { action: ACTION, target: TARGET, auth_method: adminCtx.authMethod, result: 'error', reason: 'internal', duration_ms: Date.now() - t0 });
+    return internalError(cause, { route: 'DELETE /api/admin/media/[asset_id]', asset_id: assetId });
+  }
 
   const outcome = (res: 'ok' | 'error', reason: string | null) =>
     void track(distinctId, 'admin_action_performed', {
@@ -120,14 +135,16 @@ export const DELETE = withApiEnvelope(async function DELETE(request: NextRequest
   }
 
   let objectRemoved = true;
-  try {
-    await storage.remove(result.row.path);
-  } catch (cause) {
-    objectRemoved = false;
-    logError(TAG, cause, { stage: 'media_delete_remove', asset_id: assetId, path: result.row.path });
+  for (const path of result.paths) {
+    try {
+      await storage.remove(path);
+    } catch (cause) {
+      objectRemoved = false;
+      logError(TAG, cause, { stage: 'media_delete_remove', asset_id: assetId, path });
+    }
   }
   outcome('ok', objectRemoved ? null : 'object_not_removed');
-  logInfo(TAG, 'media deleted', { asset_id: assetId, object_removed: objectRemoved, duration_ms: Date.now() - t0 });
+  logInfo(TAG, 'media deleted', { asset_id: assetId, blueprints: result.paths.length - 1, object_removed: objectRemoved, duration_ms: Date.now() - t0 });
   return ok(
     MediaDeleteResponseSchema.parse({ asset_id: assetId, deleted: true }),
     MediaDeleteMetaSchema.parse({ object_removed: objectRemoved }),

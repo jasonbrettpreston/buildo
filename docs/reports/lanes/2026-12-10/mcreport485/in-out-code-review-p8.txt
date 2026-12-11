@@ -1,0 +1,895 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:5f387debbb13d948f4def842a751ab723fbda5406037521ebd758ec9c872d1da part 1 of 1 chunk 8 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 8 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/media-contract.logic.test.ts","src/tests/migration-341-media-assets-picture-role.infra.test.ts","src/tests/parcels-lookup-page.logic.test.ts","src/tests/report-pictures.logic.test.ts","src/tests/report-pictures.property.test.ts","src/tests/report-schema.logic.test.ts","src/tests/supabase-report-media-signer.security.test.ts","src/tests/surfaces/report-colours.logic.test.ts","src/tests/surfaces/report-image-select.logic.test.ts","src/tests/surfaces/report-page.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/media-contract.logic.test.ts b/src/tests/media-contract.logic.test.ts
+index f28d354d73c334021571cf2dd05c086309465a2c..5176c4f462f6f748a6d29fa19eb31fe484ee893c 100644
+--- a/src/tests/media-contract.logic.test.ts
++++ b/src/tests/media-contract.logic.test.ts
+@@ -8,6 +8,10 @@
+ // only the keyword subset and compile under z.fromJSONSchema; scenario_key enum = row-presentation keys
+ // (both ways); kind enum = kinds; the five limit keys exist in the seed; the seed max fits the request
+ // limit; the strict data-URL decode. Each RED plant is an in-memory copy, never a file edit.
++// task-485 (MF-130; RR-0874 three kinds of picture, RR-0991 the picture place "option and house type (roof type)"): the blueprint kind,
++// the main and concept roles and their rule keys (joined to report-images.json selectors plus frame), the frame and lot-size band enums
++// joined to report-images.json, the scenario_key enum joined to the picture place list (picture_keys) both ways, the all-or-none rule set,
++// and an alt with braces refused.
+ 
+ import { describe, it, expect } from 'vitest';
+ import fs from 'node:fs';
+@@ -29,7 +33,12 @@ import {
+ 
+ const ROOT = path.resolve(__dirname, '../..');
+ const readJson = (rel: string) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf-8')) as Record<string, unknown>;
+-const ROW_PRESENTATION = readJson('scripts/surfaces/_schema/report-v2-seed/row-presentation.json');
++const IMAGES = readJson('scripts/surfaces/_schema/report-images.json') as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
++const REPORT_PAGE = readJson('scripts/surfaces/_schema/report-page.json') as { sections: Array<{ id: string; kind: string }> };
++const BUILDING_TYPES = readJson('scripts/seeds/bylaw/building-types.json') as { rows: Array<{ id: string }> };
++type PictureKey = { key: string; option: string; house_type: string; form: string | null; words: string };
++const PICTURE_KEYS = (IMAGES.picture_keys ?? []) as PictureKey[];
++const SCENARIO = 'o1/detached_house/pitched';
+ const SEED = readJson('scripts/seeds/logic_variables.json') as Record<string, { default: number; max?: number }>;
+ const REQUEST_LIMIT_BYTES = 4_500_000;
+ const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+@@ -46,7 +55,19 @@ const ASSET = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
+ function contractFindings(c: typeof CONTRACT): string[] {
+   const f: string[] = [];
+   const kinds = Object.keys(c.kinds).sort();
+-  if (JSON.stringify(kinds) !== JSON.stringify(['ad_creative', 'report_image'])) f.push(`kinds ${kinds}`);
++  if (JSON.stringify(kinds) !== JSON.stringify(['ad_creative', 'blueprint', 'report_image'])) f.push(`kinds ${kinds}`);
++  // task-485: each role's rule keys are selector ids of its list (main: selectors; concept: concept_selectors) or frame.
++  const roles = (c as unknown as { roles?: Record<string, { rule_keys: string[]; optional_keys?: string[] }> }).roles ?? {};
++  if (JSON.stringify(Object.keys(roles).sort()) !== JSON.stringify(['concept', 'main'])) f.push(`roles ${Object.keys(roles)}`);
++  const ids = (list: Array<{ id: string }>) => list.map((s) => s.id);
++  const allowed: Record<string, string[]> = { main: [...ids(IMAGES.selectors), 'frame'], concept: ids(IMAGES.concept_selectors) };
++  for (const [role, r] of Object.entries(roles)) {
++    for (const k of r.rule_keys ?? []) if (!(allowed[role] ?? []).includes(k)) f.push(`rule key ${role}.${k} not a selector`);
++    for (const k of r.optional_keys ?? []) if (!(r.rule_keys ?? []).includes(k)) f.push(`optional key ${role}.${k} not a rule key`);
++  }
++  const p = props(c.request_schema);
++  if (JSON.stringify(p.frame?.enum) !== JSON.stringify(IMAGES.frames?.ids)) f.push('frame enum != report-images frames');
++  if (JSON.stringify(p.lot_size_band?.enum) !== JSON.stringify(IMAGES.bands.lot_size.ids)) f.push('lot_size_band enum != report-images bands');
+   const mimes = Object.keys(c.ext_by_mime).sort();
+   if (JSON.stringify(mimes) !== JSON.stringify(['image/jpeg', 'image/png', 'image/webp'])) f.push(`mimes ${mimes}`);
+   if (mimes.some((m) => m.includes('svg'))) f.push('svg');
+@@ -79,9 +100,18 @@ describe('media contract — closed sets and privacy', () => {
+     expect(() => pathFor('report_image', ASSET, 'image/svg+xml')).toThrow();
+   });
+ 
+-  it('report_image requires scenario_key and position; ad_creative requires nothing', () => {
++  it('report_image requires scenario_key and position; ad_creative requires nothing; blueprint requires its concept and place', () => {
+     expect(CONTRACT.kinds.report_image!.requires).toEqual(['scenario_key', 'position']);
+     expect(CONTRACT.kinds.ad_creative!.requires).toEqual([]);
++    expect(CONTRACT.kinds.blueprint).toEqual({ requires: ['concept_asset_id', 'position'], alt_required: true });
++  });
++
++  it('task-485 roles: main is chosen by corner, storeys and frame; a concept by corner, storeys and an optional lot-size band', () => {
++    const roles = (CONTRACT as unknown as { roles: Record<string, unknown> }).roles;
++    expect(roles).toEqual({
++      main: { rule_keys: ['corner', 'storeys', 'frame'] },
++      concept: { rule_keys: ['corner', 'storeys', 'lot_size_band'], optional_keys: ['lot_size_band'] },
++    });
+   });
+ 
+   it('RED plants: public bucket, svg MIME, a uid path segment, a third kind, alt optional', () => {
+@@ -91,6 +121,9 @@ describe('media contract — closed sets and privacy', () => {
+       ['path_template', (c) => { c.path_template = '{uid}/{kind}/{asset_id}.{ext}'; }],
+       ['kinds', (c) => { c.kinds.banner = { requires: [], alt_required: true }; }],
+       ['alt not required', (c) => { c.kinds.ad_creative!.alt_required = false; }],
++      ['not a selector', (c) => { (c as unknown as { roles: Record<string, { rule_keys: string[] }> }).roles.main!.rule_keys.push('style'); }],
++      ['frame enum', (c) => { props(c.request_schema).frame!.enum = ['phone']; }],
++      ['lot_size_band enum', (c) => { props(c.request_schema).lot_size_band!.enum = ['small']; }],
+     ];
+     for (const [needle, plant] of plants) {
+       const c = clone(CONTRACT);
+@@ -123,23 +156,78 @@ describe('media contract — request_schema and delete_schema', () => {
+   });
+ 
+   it('request properties and required are exactly the contract', () => {
+-    expect(Object.keys(props(CONTRACT.request_schema)).sort()).toEqual(['alt', 'file', 'kind', 'position', 'scenario_key']);
++    expect(Object.keys(props(CONTRACT.request_schema)).sort()).toEqual(
++      ['alt', 'concept_asset_id', 'corner', 'file', 'frame', 'kind', 'lot_size_band', 'position', 'role', 'scenario_key', 'storeys'],
++    );
+     expect(CONTRACT.request_schema.required).toEqual(['kind', 'alt', 'file']);
+     expect(CONTRACT.delete_schema.required).toEqual(['asset_id', 'confirm']);
+   });
+ 
+-  it('scenario_key enum equals the row-presentation keys, both ways (kept verbatim, "/" included)', () => {
++  it('scenario_key enum equals the picture keys of report-images.json, both ways', () => {
+     const enumKeys = (props(CONTRACT.request_schema).scenario_key!.enum as string[]).slice().sort();
+-    const seedKeys = Object.keys(ROW_PRESENTATION).sort();
+-    expect(enumKeys.filter((k) => !seedKeys.includes(k))).toEqual([]);
+-    expect(seedKeys.filter((k) => !enumKeys.includes(k))).toEqual([]);
++    const pictureKeys = PICTURE_KEYS.map((p) => p.key).sort();
++    expect(pictureKeys.length).toBeGreaterThan(0);
++    expect(enumKeys.filter((k) => !pictureKeys.includes(k))).toEqual([]);
++    expect(pictureKeys.filter((k) => !enumKeys.includes(k))).toEqual([]);
++  });
++
++  it('the picture place list joins both ways: option ids, house types and forms (RR-0991)', () => {
++    const optionIds = REPORT_PAGE.sections.filter((s) => s.kind === 'option').map((s) => s.id);
++    const types = BUILDING_TYPES.rows.map((r) => r.id);
++    // o6's house type has no building-types id yet (Option 6 held, RR-0060, MB-107; owner task-135): only this one key passes without it.
++    const PENDING_TYPE = new Set(['o6/detached_house_laneway_suite/suite_2', 'o6/detached_house_laneway_suite/suite_1']);
++    const FORMS = ['pitched', 'flat_or_shallow_roof', 'suite_2', 'suite_1', 'back', 'back_and_up'];
++    for (const p of PICTURE_KEYS) {
++      expect(optionIds, p.key).toContain(p.option);
++      if (!PENDING_TYPE.has(p.key)) expect(types, p.key).toContain(p.house_type);
++      if (p.form !== null) expect(FORMS, p.key).toContain(p.form);
++      expect(p.key, p.key).toBe([p.option, p.house_type, p.form].filter((x) => x !== null).join('/'));
++      expect(p.words.startsWith(`Option ${p.option.slice(1)} · `), p.key).toBe(true);
++    }
++    expect([...new Set(PICTURE_KEYS.map((p) => p.option))].sort()).toEqual(optionIds.slice().sort());
++    expect(PICTURE_KEYS.filter((p) => p.house_type === 'detached_house_laneway_suite').map((p) => p.key).sort()).toEqual([...PENDING_TYPE].sort());
++    // Options 3 and 8 share detached_houseplex; the option id leads every key, so they never share one (RR-0924, RR-0983).
++    expect(new Set(PICTURE_KEYS.map((p) => p.key)).size).toBe(PICTURE_KEYS.length);
++  });
++
++  it('task-485 rule sets: none named parses; a partial set is refused naming the missing keys; a band-less concept parses', () => {
++    const file = url('image/png', PNG);
++    const main = { kind: 'report_image', alt: 'a', file, scenario_key: SCENARIO, position: 0 };
++    expect(requestValidator.safeParse(main).success).toBe(true);
++    expect(requestValidator.safeParse({ ...main, role: 'main', corner: true, storeys: 3, frame: 'phone' }).success).toBe(true);
++    const partial = requestValidator.safeParse({ ...main, corner: true, frame: 'desktop' });
++    expect(partial.success).toBe(false);
++    expect(JSON.stringify(partial.error?.issues)).toContain('storeys');
++    expect(requestValidator.safeParse({ ...main, role: 'concept', corner: false, storeys: 2 }).success).toBe(true);
++    expect(requestValidator.safeParse({ ...main, role: 'concept', corner: false, storeys: 2, lot_size_band: '1000_2000' }).success).toBe(true);
++    expect(requestValidator.safeParse({ ...main, role: 'concept', corner: false, storeys: 2, frame: 'phone' }).success).toBe(false);
++    expect(requestValidator.safeParse({ ...main, lot_size_band: '1000_2000', corner: true, storeys: 2, frame: 'phone' }).success).toBe(false);
++  });
++
++  it('task-485 blueprints and ads: their own fields only, named when refused; an alt with braces is refused', () => {
++    const file = url('image/png', PNG);
++    const bp = { kind: 'blueprint', alt: 'Plan', file, concept_asset_id: ASSET, position: 1 };
++    expect(requestValidator.safeParse(bp).success).toBe(true);
++    expect(requestValidator.safeParse({ ...bp, concept_asset_id: 'not-a-uuid' }).success).toBe(false);
++    for (const [field, extra] of [['scenario_key', { scenario_key: SCENARIO }], ['storeys', { storeys: 3 }], ['role', { role: 'concept' }]] as const) {
++      const r = requestValidator.safeParse({ ...bp, ...extra });
++      expect(r.success, field).toBe(false);
++      expect(JSON.stringify(r.error?.issues), field).toContain(field);
++    }
++    for (const [field, extra] of [['corner', { corner: true }], ['frame', { frame: 'phone' }], ['concept_asset_id', { concept_asset_id: ASSET }]] as const) {
++      const r = requestValidator.safeParse({ kind: 'ad_creative', alt: 'a', file, ...extra });
++      expect(r.success, field).toBe(false);
++      expect(JSON.stringify(r.error?.issues), field).toContain(field);
++    }
++    expect(requestValidator.safeParse({ kind: 'ad_creative', alt: 'Hero {name}', file }).success).toBe(false);
++    expect(requestValidator.safeParse({ ...bp, position: undefined }).success).toBe(false);
+   });
+ 
+   it('the validator applies the kind requires and the schema bounds', () => {
+     const file = url('image/png', PNG);
+     expect(requestValidator.safeParse({ kind: 'ad_creative', alt: 'a', file }).success).toBe(true);
+     expect(requestValidator.safeParse({ kind: 'report_image', alt: 'a', file }).success).toBe(false);
+-    const sk = Object.keys(ROW_PRESENTATION)[0];
++    const sk = SCENARIO;
+     expect(requestValidator.safeParse({ kind: 'report_image', alt: 'a', file, scenario_key: sk, position: 0 }).success).toBe(true);
+     for (const bad of [
+       { kind: 'ad_creative', alt: '', file },
+@@ -220,3 +308,29 @@ describe('decodeDataUrl — strict', () => {
+     });
+   }
+ });
++
++// task-485 (MF-130) departure rulings 1 and 2 (2026-12-10, grounder Sonnet-Depart-G485; AC #10 "offers each picture place from the closed list, in words";
++// card: the confirm step says a concept delete removes its blueprints). The picture place is a text field (MF-37 form), so its help lists every place
++// key with its words, built from picture_keys in list order; the delete confirm help covers both kinds. The admin goldens carry content keys, not words.
++const UPLOAD_TEXT = readJson('scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json') as Record<string, string>;
++const DELETE_TEXT = readJson('scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json') as Record<string, string>;
++/** The picture place help as built from the list: one lead sentence, then every place "key (words)", in list order. */
++const placeHelpOf = (keys: PictureKey[]): string => `For a main picture or a 3D concept, type one picture place key. The places: ${keys.map((k) => `${k.key} (${k.words})`).join('; ')}.`;
++const placeHelpProblems = (help: string, keys: PictureKey[]): string[] =>
++  keys.filter((k) => !help.includes(`${k.key} (${k.words})`)).map((k) => `picture place ${k.key} is not in the help`).concat(help === placeHelpOf(keys) ? [] : ['the help is not the one built from picture_keys']);
++describe('task-485 the admin help words (departure rulings 1 and 2)', () => {
++  it('the picture place help lists every picture place key with its words, built from picture_keys in list order', () => {
++    expect(PICTURE_KEYS.length).toBe(18);
++    expect(placeHelpProblems(UPLOAD_TEXT['admin_media_upload.help.scenario_key'] as string, PICTURE_KEYS)).toEqual([]);
++  });
++  it('RED (planted): a picture_keys entry missing from the help, or a list entry the help does not carry, is caught', () => {
++    const help = UPLOAD_TEXT['admin_media_upload.help.scenario_key'] as string;
++    const dropped = help.replace(`; ${PICTURE_KEYS[3]!.key} (${PICTURE_KEYS[3]!.words})`, '');
++    expect(placeHelpProblems(dropped, PICTURE_KEYS)).toContain(`picture place ${PICTURE_KEYS[3]!.key} is not in the help`);
++    const more = [...PICTURE_KEYS, { key: 'o9/planted/form', option: 'o9', house_type: 'planted', form: 'form', words: 'Option 9 · Planted' }];
++    expect(placeHelpProblems(help, more)).toContain('picture place o9/planted/form is not in the help');
++  });
++  it('the delete confirm help says a concept delete also deletes its linked blueprints, for both kinds', () => {
++    expect(DELETE_TEXT['admin_media_delete.help.confirm']).toBe('This deletes the picture and its file. Deleting a concept also deletes its linked blueprints. It cannot be undone.');
++  });
++});
+diff --git a/src/tests/migration-341-media-assets-picture-role.infra.test.ts b/src/tests/migration-341-media-assets-picture-role.infra.test.ts
+index 32692c7c9494d3f0f952f8b8ca453abc994e0648..6116fea58f12a759ef206e2345066a10bf858b9b 100644
+--- a/src/tests/migration-341-media-assets-picture-role.infra.test.ts
++++ b/src/tests/migration-341-media-assets-picture-role.infra.test.ts
+@@ -88,10 +88,10 @@ describe('migration 341: the picture role, the blueprint link and the lot-size e
+       expect(SEED[k]?.description, k).toContain('migration 341');
+     }
+   });
+-  it('today\'s upload route INSERT names neither role nor concept_asset_id, so it inserts a main picture (F9)', () => {
++  // task-485 (MF-130) moves this pin once: the upload route now names role, rule and concept_asset_id (a role-less post inserts main, rule NULL).
++  it('the upload route INSERT names role, rule and concept_asset_id after the nine columns of 300 (task-485)', () => {
+     const ins = /INSERT INTO media_assets \(([^)]*)\)/.exec(read(ROUTE));
+-    expect(ins?.[1]).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by');
+-    expect(ins?.[1]).not.toMatch(/\brole\b|concept_asset_id/);
++    expect(ins?.[1]).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, role, rule, concept_asset_id');
+   });
+   it('RED plants: each constraint removed or weakened is caught', () => {
+     const t = exists(MIGRATION) ? read(MIGRATION) : '';
+diff --git a/src/tests/parcels-lookup-page.logic.test.ts b/src/tests/parcels-lookup-page.logic.test.ts
+index 2acc5b8fcf71073140aab602bb28ef40051a5c14..9d2d79da6fc68b6a9f8318c5e60da252717fa44b 100644
+--- a/src/tests/parcels-lookup-page.logic.test.ts
++++ b/src/tests/parcels-lookup-page.logic.test.ts
+@@ -43,6 +43,11 @@ vi.mock('@/lib/parcels/lot-form', async (orig) => ({
+   readLotForm: vi.fn(async () => ({ detected: 'detached', basis: 'o4_not_met', unsure: false })),
+ }));
+ vi.mock('@/lib/logger', () => ({ logInfo: (...a: unknown[]) => logInfo(...a), logWarn: vi.fn(), logError: vi.fn() }));
++// task-485 (MF-130): the picture read is replaced by a spy (its own lock is report-pictures.logic.test.ts); the flow's wiring is what this file pins.
++vi.mock('@/lib/report-projection/pictures', async (orig) => {
++  const a = await orig<typeof import('@/lib/report-projection/pictures')>();
++  return { ...a, readOptionPictures: vi.fn(async () => ({})) };
++});
+ 
+ import { getCurrentUserContext } from '@/lib/auth/get-user-context';
+ import { resolveAddress, fetchParcelById } from '@/lib/admin/parcel-lookup';
+@@ -51,6 +56,7 @@ import { readOrComputeLot, type LotOutcome } from '@/lib/parcels/report-record';
+ import { CONSUMER_WITHHELD_LEGACY_COLS } from '@/lib/parcels/consumer-lookup';
+ import { ConsumerParcelLookupResponseSchema, ReportPageViewSchema } from '@/app/api/parcels/lookup/types';
+ import { GET } from '@/app/api/parcels/lookup/route';
++import { readOptionPictures, type PictureFacts } from '@/lib/report-projection/pictures';
+ 
+ type Json = Record<string, unknown>;
+ /** readOrComputeLot's answer for a stored page (nothing to write). */
+@@ -209,3 +215,55 @@ describe('T-B3 (5) the imports', () => {
+     expect(lib).toMatch(/from '@\/lib\/report-projection\/read-stored'/);
+   });
+ });
++
++// task-485 (MF-130; RR-0923 (a), RR-0986 (3), fe.54): the page carries the options' main pictures beside the tree, as page.images keyed by option id,
++// read once per lookup that has a page and picture facts; the fast read and a lookup with no page read none. The server schema is strict.
++describe('task-485 the main pictures ride the page', () => {
++  const ID = '00000000-0000-4000-8000-000000000485';
++  const IMG = {
++    field: 'o1', label: 'Option 1', asset_id: ID, alt: 'A two-storey house with a pitched roof', caption: 'Not from a survey. Illustrative.',
++    src: 'https://store.test/sign/report_image/x.png?t=1', expires_at: '2026-12-10T12:10:00.000Z',
++    desktop: { asset_id: ID, alt: 'A two-storey house with a pitched roof', src: 'https://store.test/sign/report_image/y.png?t=1', expires_at: '2026-12-10T12:10:00.000Z' },
++  };
++  const FACTS: Record<string, PictureFacts> = { o1: { corner: false, storeys: 2, frontage_m: 10, lot_size_m2: 300, roof: null } };
++  it('with picture facts: one read with those facts, and page.images carries the phone and desktop pictures', async () => {
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
++    vi.mocked(readOptionPictures).mockResolvedValueOnce({ o1: IMG });
++    const r = await call();
++    expect(r.status).toBe(200);
++    expect((r.body.data?.page as Json).images).toEqual({ o1: IMG });
++    expect(vi.mocked(readOptionPictures).mock.calls).toHaveLength(1);
++    expect(vi.mocked(readOptionPictures).mock.calls[0]?.[1]).toEqual(FACTS);
++  });
++  it('without picture facts, or with no picture chosen: no images key and the page is the golden view', async () => {
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
++    expect((await call()).body.data?.page).toEqual(GOLDEN.view);
++    expect(readOptionPictures).not.toHaveBeenCalled();
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
++    expect((await call()).body.data?.page).toEqual(GOLDEN.view);
++  });
++  it('the fast read and a lookup with no page read no pictures', async () => {
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
++    await call('parcelId=P-48&fast=1');
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ response: null, source: 'none', computeMs: null, pending: null, phases: null, picture_facts: FACTS });
++    await call();
++    expect(readOptionPictures).not.toHaveBeenCalled();
++  });
++  it('the strict server schema: a picture entry with a stray key, or a stray desktop key, is refused; the entry as built passes', () => {
++    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: IMG } }).success).toBe(true);
++    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: { ...IMG, url: 'x' } } }).success).toBe(false);
++    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: { ...IMG, desktop: { ...IMG.desktop, path: 'x' } } } }).success).toBe(false);
++  });
++  // departure ruling 6 (2026-12-10, grounder Sonnet-Depart-G485): a desktop-only entry (no phone fields) passes; an entry with neither frame is refused.
++  it('the strict server schema: a desktop-only entry passes, a phone-only entry passes, an entry with neither frame or half a phone frame is refused', () => {
++    const omit = (o: Record<string, unknown>, ...ks: string[]) => Object.fromEntries(Object.entries(o).filter(([k]) => !ks.includes(k)));
++    const deskOnly = omit(IMG, 'asset_id', 'alt', 'src');
++    const phoneOnly = omit(IMG, 'desktop');
++    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: deskOnly } }).success).toBe(true);
++    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: phoneOnly } }).success).toBe(true);
++    const neither = omit(deskOnly, 'desktop');
++    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: neither } }).success).toBe(false);
++    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: { ...deskOnly, src: IMG.src } } }).success).toBe(false);
++  });
++});
++// task-485 C3 part A red proof redone 2026-12-10 (departure ruling 8, grounder Sonnet-Depart-G485): run against signature-only stubs; docs/reports/red-evidence/MF-130/c3a-red.txt.
+diff --git a/src/tests/report-pictures.logic.test.ts b/src/tests/report-pictures.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..31ab6d58c3896cb808dea25890b16c6116fb96ca
+--- /dev/null
++++ b/src/tests/report-pictures.logic.test.ts
+@@ -0,0 +1,274 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §6.5 and 11a.7; Spec 135 FE-42 (dated note 2026-12-09, items (1), (4), (5)): this
++// file is one of the FE-42 locks task-485 names (the choice and the read).
++// task-485 (MF-130), the customer picture read: the facts each option's main picture is chosen by (corner lot, the storeys the option states, RR-1044,
++// RR-1045, RR-1049, RR-0632), the nearest declared set (RR-1047 item 2, RR-1071 item 1), the picture place each option reads (RR-0991, RR-0994,
++// RR-0995), phone and desktop chosen separately (RR-0986 (3)), one batch of short-lived signed links (RR-0923 (a)), and failures that never fail the
++// page (fe.54): each is logged by stage, counts and ids, never a URL.
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { projectStoredPage, RECORD_FIELDS, RECORD_TYPES, type LotStamp, type StoredRow } from '@/lib/report-projection/project';
++import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
++import { clampStoreys, mainKeyOf, PICTURES_SQL, pictureFactsOf, readOptionPictures, STOREY_SETS, type PictureFacts, type Signer } from '@/lib/report-projection/pictures';
++import cfg from '../../scripts/surfaces/_schema/report-images.json';
++
++const STAMP: LotStamp = { lot_gate: null, table_version: 'T485', evaluator_version: 'T485' };
++const row = (building_type: string, field_id: string, status: string, value: string | null): StoredRow => ({
++  building_type, field_id, increment: 1, status, value, unit: null, reason: null, flags: null,
++  content_sha: null, catalogue_sha: CURRENT_SEED_SHAS.catalogue_sha, switchboard_sha: CURRENT_SEED_SHAS.switchboard_sha, settings_sha: null, layer2_table_version: 'T485',
++});
++const allRows = (over: Record<string, string> = {}, status: Record<string, string> = {}): StoredRow[] =>
++  RECORD_TYPES.flatMap((bt) => RECORD_FIELDS.map((f) => (f === 'permitted' ? row(bt, f, status[bt] ?? 'permitted', null) : row(bt, f, 'computed', over[f] ?? '100'))));
++const lot = (corner: unknown = false) => ({ id: 485, parcel_id: 'T485-LOT', address: null, zoning: null, columns: { lot_size_sqm: '300', frontage_m: '10', is_corner_lot: corner } });
++const factsOf = (rows: StoredRow[], corner: unknown = false) => (projectStoredPage({ lot: lot(corner), stamp: STAMP, rows, current: CURRENT_SEED_SHAS }) as unknown as { picture_facts: Record<string, PictureFacts> }).picture_facts;
++
++const F = (o: Partial<PictureFacts> = {}): PictureFacts => ({ corner: false, storeys: 3, frontage_m: 10, lot_size_m2: 300, roof: null, ...o });
++const LIMITS = [
++  { variable_key: 'media_upload_max_bytes', variable_value: '2000000' }, { variable_key: 'media_signed_url_ttl_seconds', variable_value: '600' },
++  { variable_key: 'media_list_page_max', variable_value: '50' }, { variable_key: 'media_list_cache_seconds', variable_value: '60' },
++  { variable_key: 'media_storage_timeout_ms', variable_value: '15000' },
++];
++type MediaRow = { asset_id: string; scenario_key: string; rule: Record<string, unknown> | null; position: number; alt: string; path: string };
++let n = 0;
++const asset = (scenario_key: string, rule: Record<string, unknown> | null, position = 1): MediaRow => {
++  n += 1;
++  const id = `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
++  return { asset_id: id, scenario_key, rule, position, alt: `Picture ${n}`, path: `report_image/${id}.png` };
++};
++const fakeDb = (rows: MediaRow[], opts: { fail?: boolean; hang?: boolean } = {}) => {
++  const seen: Array<{ sql: string; params: unknown[] | undefined }> = [];
++  return {
++    seen,
++    query: async (sql: string, params?: unknown[]) => {
++      seen.push({ sql, params });
++      if (sql.includes('logic_variables')) return { rows: LIMITS } as never;
++      if (opts.fail) throw new Error('db down');
++      if (opts.hang) return new Promise(() => undefined) as never;
++      const keys = (params?.[0] as string[]) ?? [];
++      return { rows: rows.filter((r) => keys.includes(r.scenario_key)) } as never;
++    },
++  };
++};
++const signer = (): Signer & { calls: Array<{ paths: string[]; ttl: number; timeout: number }> } => {
++  const calls: Array<{ paths: string[]; ttl: number; timeout: number }> = [];
++  const f = (async (paths: string[], ttl: number, timeout: number) => {
++    calls.push({ paths, ttl, timeout });
++    return paths.map((p) => `https://store.test/sign/${p}?t=1`);
++  }) as Signer & { calls: typeof calls };
++  f.calls = calls;
++  return f;
++};
++const NOW = Date.parse('2026-12-10T12:00:00.000Z');
++const OPTS = { caption: 'Not from a survey. Illustrative.', labelOf: (o: string) => `Option ${o.slice(1)}`, now: () => NOW };
++const O1 = 'o1/detached_house/pitched';
++const O2 = 'o2/detached_house/flat_or_shallow_roof';
++
++afterEach(() => vi.restoreAllMocks());
++
++describe('the facts: o1 and o2 read the storeys their side line states; the page gates hold', () => {
++  it('o1 storeys is storeys_fit_pitched, o2 is storeys_fit; o3 to o8 state none (null)', () => {
++    const f = factsOf(allRows({ storeys_fit_pitched: '2', storeys_fit: '3' }));
++    expect(f.o1?.storeys).toBe(2);
++    expect(f.o2?.storeys).toBe(3);
++    for (const o of ['o3', 'o4', 'o5', 'o6', 'o7', 'o8']) expect(f[o]?.storeys).toBeNull();
++  });
++  it('a row not computed, or an option not shown, gives no storeys fact', () => {
++    const rows = allRows({ storeys_fit_pitched: '2', storeys_fit: '3' });
++    rows.find((r) => r.field_id === 'storeys_fit_pitched')!.status = 'not_evaluated';
++    expect(factsOf(rows).o1?.storeys).toBeNull();
++    expect(factsOf(allRows({ storeys_fit: '3' }, { detached_house: 'not_permitted' })).o2?.storeys).toBeNull();
++  });
++  it('a non-whole or non-finite storeys value gives null (the page prints nothing for it)', () => {
++    expect(factsOf(allRows({ storeys_fit: '2.5' })).o2?.storeys).toBeNull();
++    expect(factsOf(allRows({ storeys_fit: 'NaN' })).o2?.storeys).toBeNull();
++  });
++  it('corner true, false and null, as read', () => {
++    expect(factsOf(allRows(), true).o1?.corner).toBe(true);
++    expect(factsOf(allRows(), false).o1?.corner).toBe(false);
++    expect(factsOf(allRows(), null).o1?.corner).toBeNull();
++  });
++  it('pictureFactsOf is pure over its inputs and gives every option section a fact set', () => {
++    const f = pictureFactsOf(lot(true), (k: string) => (k === 'o2.side.storeys' ? '4' : null), ['o1', 'o2']);
++    expect(f).toEqual({ o1: { corner: true, storeys: null, frontage_m: 10, lot_size_m2: 300, roof: null }, o2: { corner: true, storeys: 4, frontage_m: 10, lot_size_m2: 300, roof: null } });
++  });
++});
++
++describe('the nearest declared set (RR-1047 item 2, RR-1071 item 1)', () => {
++  it('the declared sets are 2, 3 and 4 storeys (report-images.json storey_sets)', () => {
++    expect(STOREY_SETS).toEqual(cfg.storey_sets);
++    expect(STOREY_SETS).toEqual([2, 3, 4]);
++  });
++  it('1 takes 2, 5 or more takes 4, 2 to 4 unchanged, null stays null', () => {
++    expect([1, 2, 3, 4, 5, 9].map((s) => clampStoreys(s))).toEqual([2, 2, 3, 4, 4, 4]);
++    expect(clampStoreys(null)).toBeNull();
++  });
++});
++
++describe('the picture place each option reads', () => {
++  it('o1 and o2 their fixed keys; o3, o4 and o8 the house type plus the roof fact; a null roof reads no key', () => {
++    expect(mainKeyOf('o1', F())).toBe(O1);
++    expect(mainKeyOf('o2', F())).toBe(O2);
++    expect(mainKeyOf('o3', F({ roof: null }))).toBeNull();
++    expect(mainKeyOf('o3', F({ roof: 'pitched' }))).toBe('o3/detached_houseplex/pitched');
++    expect(mainKeyOf('o4', F({ roof: 'flat_or_shallow_roof' }))).toBe('o4/house_with_secondary_suite/flat_or_shallow_roof');
++    expect(mainKeyOf('o8', F({ roof: 'pitched' }))).toBe('o8/detached_houseplex/pitched');
++    expect(mainKeyOf('o3', F({ roof: 'thatch' }))).toBeNull();
++  });
++  it('o3 never reads an o8 key, whatever the roof', () => {
++    for (const roof of ['pitched', 'flat_or_shallow_roof', null]) expect(String(mainKeyOf('o3', F({ roof })))).not.toMatch(/^o8\//);
++  });
++  it('o5 and o6 read no key until task-135 binds the suite storeys; o7 reads its fixed key', () => {
++    expect(mainKeyOf('o5', F())).toBeNull();
++    expect(mainKeyOf('o6', F())).toBeNull();
++    expect(mainKeyOf('o7', F())).toBe('o7/renovation_addition/back');
++  });
++});
++
++describe('readOptionPictures: the choice', () => {
++  it('a 4-storey interior lot gets the phone picture and the desktop picture of the 4-storey set', async () => {
++    const p4 = asset(O1, { corner: false, storeys: 4, frame: 'phone' });
++    const d4 = asset(O1, { corner: false, storeys: 4, frame: 'desktop' });
++    const p3 = asset(O1, { corner: false, storeys: 3, frame: 'phone' });
++    const out = await readOptionPictures(fakeDb([p4, d4, p3]), { o1: F({ storeys: 4 }) }, signer(), OPTS);
++    expect(out.o1?.asset_id).toBe(p4.asset_id);
++    expect(out.o1?.desktop?.asset_id).toBe(d4.asset_id);
++    expect(out.o1?.field).toBe('o1');
++    expect(out.o1?.label).toBe('Option 1');
++    expect(out.o1?.caption).toBe(OPTS.caption);
++    expect(out.o1?.alt).toBe(p4.alt);
++  });
++  it('a set naming 2 is never served to a lot stating 3; with only a 2-storey row the box is empty', async () => {
++    const p2 = asset(O1, { corner: false, storeys: 2, frame: 'phone' });
++    const out = await readOptionPictures(fakeDb([p2]), { o1: F({ storeys: 3 }) }, signer(), OPTS);
++    expect(out.o1).toBeUndefined();
++  });
++  it('nearest set: 1 storey gets the 2-storey set, 5 or more the 4-storey set; 2, 3 and 4 match exactly', async () => {
++    const rows = [2, 3, 4].map((s) => asset(O1, { corner: false, storeys: s, frame: 'phone' }));
++    for (const [fact, want] of [[1, 0], [2, 0], [3, 1], [4, 2], [5, 2], [7, 2]] as const) {
++      const out = await readOptionPictures(fakeDb(rows), { o1: F({ storeys: fact }) }, signer(), OPTS);
++      expect(out.o1?.asset_id).toBe(rows[want]!.asset_id);
++    }
++  });
++  it('the default is served when no set matches, and an option stating none gets only a set naming none', async () => {
++    const def = asset(O1, null);
++    const p3 = asset(O1, { corner: false, storeys: 3, frame: 'phone' });
++    expect((await readOptionPictures(fakeDb([def, p3]), { o1: F({ storeys: 2 }) }, signer(), OPTS)).o1?.asset_id).toBe(def.asset_id);
++    expect((await readOptionPictures(fakeDb([def, p3]), { o1: F({ storeys: null }) }, signer(), OPTS)).o1?.asset_id).toBe(def.asset_id);
++  });
++  it('a key with no loaded set: no picture, no throw', async () => {
++    expect(await readOptionPictures(fakeDb([]), { o1: F(), o2: F() }, signer(), OPTS)).toEqual({});
++  });
++  it('an unknown corner matches no corner set', async () => {
++    const c = asset(O1, { corner: true, frame: 'phone' });
++    expect((await readOptionPictures(fakeDb([c]), { o1: F({ corner: null }) }, signer(), OPTS)).o1).toBeUndefined();
++    expect((await readOptionPictures(fakeDb([c]), { o1: F({ corner: true }) }, signer(), OPTS)).o1?.asset_id).toBe(c.asset_id);
++  });
++  it('phone and desktop are chosen separately: a missing desktop stays empty and the phone picture is never offered as the desktop one', async () => {
++    const p = asset(O1, { corner: false, storeys: 3, frame: 'phone' });
++    const out = await readOptionPictures(fakeDb([p]), { o1: F() }, signer(), OPTS);
++    expect(out.o1?.asset_id).toBe(p.asset_id);
++    expect(out.o1?.desktop).toBeUndefined();
++  });
++  // departure ruling 6 (2026-12-10, grounder Sonnet-Depart-G485; AC #4): a desktop-only option is an entry with the desktop member and no phone fields, so
++  // the web shows it from 768 px and nothing below; the desktop picture is never offered as the phone one.
++  it('a desktop-only option: the entry carries the desktop picture and no phone fields; the desktop picture is never served as the phone one', async () => {
++    const d = asset(O1, { corner: false, storeys: 3, frame: 'desktop' });
++    const out = await readOptionPictures(fakeDb([d]), { o1: F() }, signer(), OPTS);
++    expect(out.o1).toEqual({ field: 'o1', label: 'Option 1', caption: OPTS.caption, expires_at: '2026-12-10T12:10:00.000Z', desktop: { asset_id: d.asset_id, alt: d.alt, src: `https://store.test/sign/${d.path}?t=1`, expires_at: '2026-12-10T12:10:00.000Z' } });
++    expect(out.o1?.src).toBeUndefined();
++    expect(out.o1?.asset_id).toBeUndefined();
++  });
++  it('a desktop-only option whose desktop link could not be signed is left out; a phone picture whose link failed keeps a signed desktop one', async () => {
++    const d = asset(O1, { corner: false, storeys: 3, frame: 'desktop' });
++    expect(await readOptionPictures(fakeDb([d]), { o1: F() }, (async (paths: string[]) => paths.map(() => null)) as Signer, OPTS)).toEqual({});
++    const p = asset(O2, { corner: false, storeys: 3, frame: 'phone' });
++    const q = asset(O2, { corner: false, storeys: 3, frame: 'desktop' });
++    const out = await readOptionPictures(fakeDb([p, q]), { o2: F() }, (async (paths: string[]) => paths.map((x) => (x === q.path ? 'https://store.test/q' : null))) as Signer, OPTS);
++    expect(out.o2?.src).toBeUndefined();
++    expect(out.o2?.desktop?.src).toBe('https://store.test/q');
++  });
++  it('o3 never receives an o8 row; a null roof reads no key; pitched reads only the pitched key', async () => {
++    const o8 = asset('o8/detached_houseplex/flat_or_shallow_roof', { corner: false, storeys: 3, frame: 'phone' });
++    const o3f = asset('o3/detached_houseplex/flat_or_shallow_roof', { corner: false, storeys: 3, frame: 'phone' });
++    const o3p = asset('o3/detached_houseplex/pitched', { corner: false, storeys: 3, frame: 'phone' });
++    const db = fakeDb([o8, o3f, o3p]);
++    expect((await readOptionPictures(db, { o3: F({ roof: null }) }, signer(), OPTS)).o3).toBeUndefined();
++    expect((await readOptionPictures(db, { o3: F({ roof: 'pitched' }) }, signer(), OPTS)).o3?.asset_id).toBe(o3p.asset_id);
++    expect((await readOptionPictures(db, { o3: F({ roof: 'flat_or_shallow_roof' }), o8: F({ roof: 'flat_or_shallow_roof' }) }, signer(), OPTS))).toMatchObject({ o3: { asset_id: o3f.asset_id }, o8: { asset_id: o8.asset_id } });
++  });
++  it('the rows of two options sharing one rule are each served', async () => {
++    const a = asset(O1, { corner: false, storeys: 3, frame: 'phone' });
++    const b = asset(O2, { corner: false, storeys: 3, frame: 'phone' });
++    const out = await readOptionPictures(fakeDb([a, b]), { o1: F(), o2: F() }, signer(), OPTS);
++    expect([out.o1?.asset_id, out.o2?.asset_id]).toEqual([a.asset_id, b.asset_id]);
++  });
++});
++
++describe('readOptionPictures: the read, the links and the failures', () => {
++  it('one SQL over kind report_image and role main, the keys the options name, ordered by key and position', async () => {
++    expect(PICTURES_SQL).toMatch(/kind = 'report_image'/);
++    expect(PICTURES_SQL).toMatch(/role = 'main'/);
++    expect(PICTURES_SQL).toMatch(/scenario_key = ANY\(\$1::text\[\]\)/);
++    expect(PICTURES_SQL).toMatch(/ORDER BY scenario_key, position/);
++    const db = fakeDb([]);
++    await readOptionPictures(db, { o1: F(), o2: F(), o3: F({ roof: null }) }, signer(), OPTS);
++    const media = db.seen.filter((s) => s.sql === PICTURES_SQL);
++    expect(media).toHaveLength(1);
++    expect(media[0]!.params).toEqual([[O1, O2]]);
++  });
++  it('no option names a key: no media read and no signing', async () => {
++    const db = fakeDb([]);
++    const s = signer();
++    expect(await readOptionPictures(db, { o3: F({ roof: null }), o5: F() }, s, OPTS)).toEqual({});
++    expect(db.seen.filter((x) => x.sql === PICTURES_SQL)).toHaveLength(0);
++    expect(s.calls).toHaveLength(0);
++  });
++  it('signs in one batch with the TTL and timeout of the media limits; expires_at is now plus the TTL', async () => {
++    const p = asset(O1, { corner: false, storeys: 3, frame: 'phone' });
++    const d = asset(O1, { corner: false, storeys: 3, frame: 'desktop' });
++    const q = asset(O2, { corner: false, storeys: 3, frame: 'phone' });
++    const s = signer();
++    const out = await readOptionPictures(fakeDb([p, d, q]), { o1: F(), o2: F() }, s, OPTS);
++    expect(s.calls).toEqual([{ paths: [p.path, d.path, q.path], ttl: 600, timeout: 15000 }]);
++    expect(out.o1?.src).toBe(`https://store.test/sign/${p.path}?t=1`);
++    expect(out.o1?.expires_at).toBe('2026-12-10T12:10:00.000Z');
++    expect(out.o1?.desktop).toEqual({ asset_id: d.asset_id, alt: d.alt, src: `https://store.test/sign/${d.path}?t=1`, expires_at: '2026-12-10T12:10:00.000Z' });
++  });
++  it('a path the signer could not sign leaves that picture out', async () => {
++    const p = asset(O1, { corner: false, storeys: 3, frame: 'phone' });
++    const out = await readOptionPictures(fakeDb([p]), { o1: F() }, (async (paths: string[]) => paths.map(() => null)) as Signer, OPTS);
++    expect(out).toEqual({});
++  });
++  it('an ImageSelectError on one option is logged and that option is empty; the others are served', async () => {
++    const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
++    const a = asset(O1, { corner: false, storeys: 3, frame: 'phone' });
++    const twin = asset(O1, { corner: false, storeys: 3, frame: 'phone' }); // two sets with identical rules: the selector throws
++    const b = asset(O2, { corner: false, storeys: 3, frame: 'phone' });
++    const out = await readOptionPictures(fakeDb([a, twin, b]), { o1: F(), o2: F() }, signer(), OPTS);
++    expect(out.o1).toBeUndefined();
++    expect(out.o2?.asset_id).toBe(b.asset_id);
++    expect(err).toHaveBeenCalled();
++  });
++  it('a database error, a signing error and the deadline each give {} and are logged with no URL', async () => {
++    const logged: string[] = [];
++    const keep = (...a: unknown[]) => { logged.push(a.map((x) => (x instanceof Error ? x.message : JSON.stringify(x))).join(' ')); };
++    vi.spyOn(console, 'error').mockImplementation(keep);
++    vi.spyOn(console, 'warn').mockImplementation(keep);
++    vi.spyOn(console, 'log').mockImplementation(keep);
++    const p = asset(O1, { corner: false, storeys: 3, frame: 'phone' });
++    expect(await readOptionPictures(fakeDb([p], { fail: true }), { o1: F() }, signer(), OPTS)).toEqual({});
++    const bad = (async () => { throw new Error('sign failed'); }) as unknown as Signer;
++    expect(await readOptionPictures(fakeDb([p]), { o1: F() }, bad, OPTS)).toEqual({});
++    vi.useFakeTimers();
++    try {
++      const pending = readOptionPictures(fakeDb([p], { hang: true }), { o1: F() }, signer(), OPTS);
++      await vi.advanceTimersByTimeAsync(15001);
++      expect(await pending).toEqual({});
++    } finally {
++      vi.useRealTimers();
++    }
++    expect(logged.length).toBeGreaterThanOrEqual(3);
++    expect(logged.join('\n')).not.toMatch(/https?:\/\//);
++    expect(logged.join('\n')).toMatch(/report_pictures_read/);
++    expect(logged.join('\n')).toMatch(/report_pictures_deadline/);
++  });
++});
++// task-485 C3 part A red proof redone 2026-12-10 (departure ruling 8, grounder Sonnet-Depart-G485): run against signature-only stubs; docs/reports/red-evidence/MF-130/c3a-red.txt.
+diff --git a/src/tests/report-pictures.property.test.ts b/src/tests/report-pictures.property.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b4ca663d8a84ff74b2751aa93c92b07a9ec695a0
+--- /dev/null
++++ b/src/tests/report-pictures.property.test.ts
+@@ -0,0 +1,35 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §6.5; Spec 135 FE-42 (dated note 2026-12-09).
++// task-485 (MF-130), properties: the nearest-set step keeps a fact inside the declared sets and leaves an in-range fact unchanged (RR-1047 item 2,
++// RR-1071 item 1); buildRule keeps the role's rule_keys order whatever order the request names them in.
++import { describe, expect, it } from 'vitest';
++import fc from 'fast-check';
++import { clampStoreys, STOREY_SETS } from '@/lib/report-projection/pictures';
++import { buildRule } from '@/lib/media/rule';
++import { CONTRACT, type MediaUploadBody } from '@/lib/media/contract';
++
++describe('the nearest declared set', () => {
++  const lo = Math.min(...STOREY_SETS);
++  const hi = Math.max(...STOREY_SETS);
++  it('any whole fact lands inside [lowest, highest]; an in-range fact is unchanged', () => {
++    fc.assert(fc.property(fc.integer({ min: 1, max: 60 }), (n) => {
++      const c = clampStoreys(n) as number;
++      expect(c).toBeGreaterThanOrEqual(lo);
++      expect(c).toBeLessThanOrEqual(hi);
++      if (n >= lo && n <= hi) expect(c).toBe(n);
++    }));
++  });
++});
++
++describe('buildRule keeps rule_keys order', () => {
++  it('for any subset and naming order, the rule keys come in the contract order of the role', () => {
++    const main = CONTRACT.roles.main.rule_keys;
++    fc.assert(fc.property(fc.shuffledSubarray(['frame', 'storeys', 'corner']), fc.boolean(), fc.integer({ min: 1, max: 9 }), fc.constantFrom('phone', 'desktop'), (keys, corner, storeys, frame) => {
++      const vals: Record<string, unknown> = { corner, storeys, frame };
++      const body = { kind: 'report_image', alt: 'a', file: 'x', ...Object.fromEntries(keys.map((k) => [k, vals[k]])) } as unknown as MediaUploadBody;
++      const rule = buildRule(body);
++      if (keys.length === 0) expect(rule).toBeNull();
++      else expect(Object.keys(rule as object)).toEqual(main.filter((k) => keys.includes(k)));
++    }));
++  });
++});
++// task-485 C3 part A red proof redone 2026-12-10 (departure ruling 8, grounder Sonnet-Depart-G485): run against signature-only stubs; docs/reports/red-evidence/MF-130/c3a-red.txt.
+diff --git a/src/tests/report-schema.logic.test.ts b/src/tests/report-schema.logic.test.ts
+index 9ec9797a65bbe1f00f2a40319dab0a9bbba505a7..61a6ef549e894f4b75b6244c6bfb426ef3a5fbe5 100644
+--- a/src/tests/report-schema.logic.test.ts
++++ b/src/tests/report-schema.logic.test.ts
+@@ -303,9 +303,11 @@ describe('E-GAP the Report gaps by section table', () => {
+   it('the schema page holds the section, its count line and 146 rows; the face Sides rows read task-520, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card', () => {
+     const text = page();
+     expect(text).toContain('## Report gaps by section');
+-    expect(text).toContain('118 gaps, 94 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 146 rows.');
++    // task-485 (MF-130 page table, dated 2026-12-10; plan section 4 E-GAP, re-pinned once from the regenerated table): A4 and B4 leave owed (frames): prior
++    // 118 gaps, 94 with a task over 146 rows.
++    expect(text).toContain('116 gaps, 92 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 144 rows.');
+     const rows = gapRows(text);
+-    expect(rows).toHaveLength(146);
++    expect(rows).toHaveLength(144);
+     expect(rows.filter((r) => r.includes('task-521') || r.includes('| This lot box |') || r.includes('| Phone options sheet |'))).toEqual([]);
+     expect(rows.filter((r) => r.includes('task-519'))).toEqual([]);
+     expect(rows.filter((r) => /^\| o[12] \| Sides \|/.test(r))).toEqual([expect.stringMatching(/\| task-520 \|$/), expect.stringMatching(/\| task-520 \|$/)]);
+diff --git a/src/tests/supabase-report-media-signer.security.test.ts b/src/tests/supabase-report-media-signer.security.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..76a778b03b7df77b3fc44cf278a95b7f3b049415
+--- /dev/null
++++ b/src/tests/supabase-report-media-signer.security.test.ts
+@@ -0,0 +1,80 @@
++// SPEC LINK: docs/specs/00-architecture/113_supabase_infrastructure.md §3 (the key contract: a secret key only in a src/lib/supabase/ server factory,
++// never in a NEXT_PUBLIC_ variable), docs/specs/00-architecture/114_rls_policy_catalog.md §6 (the private surface-media bucket), Spec 126 §6.5.
++// task-485 (MF-130; RR-0923 (a), server-signed links): the customer picture signer signs only the exact report_image path shape pathFor writes, reads
++// no table, does not touch admin.ts, has no NEXT_PUBLIC secret and no non-null assertion, fails closed with no project URL, and has one importer.
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const ROOT = path.resolve(__dirname, '../..');
++const FILE = path.join(ROOT, 'src/lib/supabase/report-media-signer.ts');
++const SRC = fs.readFileSync(FILE, 'utf8');
++const CODE = SRC.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
++
++const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
++  const p = path.join(dir, e.name);
++  if (e.isDirectory()) return e.name === 'node_modules' ? [] : walk(p);
++  return /\.(ts|tsx)$/.test(e.name) ? [p] : [];
++});
++
++afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); vi.restoreAllMocks(); vi.doUnmock('@supabase/supabase-js'); });
++
++describe('the signer file', () => {
++  it('lives under src/lib/supabase/ and exports only signReportPaths', () => {
++    expect(fs.existsSync(FILE)).toBe(true);
++    const exported = [...CODE.matchAll(/export\s+(?:async\s+)?(?:function|const|class|let|type|interface)\s+(\w+)/g)].map((m) => m[1]);
++    expect(exported).toEqual(['signReportPaths']);
++  });
++  it('no .from( except .storage.from(, no admin.ts or database import, no NEXT_PUBLIC secret, no non-null assertion', () => {
++    for (const m of CODE.matchAll(/\.from\(/g)) expect(CODE.slice(Math.max(0, (m.index ?? 0) - 8), m.index)).toMatch(/storage$/);
++    expect(CODE).not.toMatch(/supabase\/admin|@\/lib\/db|from 'pg'/);
++    expect(CODE).not.toMatch(/NEXT_PUBLIC_\w*(SECRET|SERVICE)/);
++    expect(CODE).not.toMatch(/\w[)\]]?!\s*[.,;)]/);
++  });
++  it('only src/lib/report-projection/pictures.ts imports it', () => {
++    const importers = walk(path.join(ROOT, 'src')).filter((f) => !f.includes(`${path.sep}tests${path.sep}`) && /report-media-signer/.test(fs.readFileSync(f, 'utf8')) && f !== FILE);
++    expect(importers.map((f) => path.relative(ROOT, f))).toEqual(['src/lib/report-projection/pictures.ts']);
++  });
++});
++
++describe('signReportPaths', () => {
++  const ID = '00000000-0000-4000-8000-000000000001';
++  const load = async (signed: (paths: string[]) => Array<{ path: string; signedUrl: string; error: null }>) => {
++    const createSignedUrls = vi.fn(async (paths: string[]) => ({ data: signed(paths), error: null }));
++    const from = vi.fn(() => ({ createSignedUrls }));
++    const createClient = vi.fn(() => ({ storage: { from } }));
++    vi.doMock('@supabase/supabase-js', () => ({ createClient }));
++    const mod = await import('@/lib/supabase/report-media-signer');
++    return { mod, createSignedUrls, createClient, from };
++  };
++  it('fails closed with no project URL or no secret key: nothing is signed', async () => {
++    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '');
++    vi.stubEnv('SUPABASE_SECRET_KEY', 'k');
++    vi.spyOn(console, 'error').mockImplementation(() => undefined);
++    const { mod, createClient } = await load((p) => p.map((x) => ({ path: x, signedUrl: `u/${x}`, error: null })));
++    await expect(mod.signReportPaths([`report_image/${ID}.png`], 600, 1000)).rejects.toThrow();
++    expect(createClient).not.toHaveBeenCalled();
++  });
++  it('signs only report_image/<uuid>.png|.jpg|.webp; any other path is skipped (null) and the rest are signed in one call', async () => {
++    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:1');
++    vi.stubEnv('SUPABASE_SECRET_KEY', 'k');
++    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
++    const { mod, createSignedUrls, from } = await load((p) => p.map((x) => ({ path: x, signedUrl: `u/${x}`, error: null })));
++    const good = [`report_image/${ID}.png`, `report_image/${ID}.jpg`, `report_image/${ID}.webp`];
++    const bad = [`ad_creative/${ID}.png`, `report_image/${ID}.gif`, `report_image/../${ID}.png`, `report_image/not-a-uuid.png`, `blueprint/${ID}.png`];
++    const out = await mod.signReportPaths([...good, ...bad], 600, 1000);
++    expect(out).toEqual([...good.map((g) => `u/${g}`), ...bad.map(() => null)]);
++    expect(createSignedUrls).toHaveBeenCalledTimes(1);
++    expect(createSignedUrls).toHaveBeenCalledWith(good, 600);
++    expect(from).toHaveBeenCalledWith('surface-media');
++  });
++  it('an empty or all-refused list signs nothing', async () => {
++    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:1');
++    vi.stubEnv('SUPABASE_SECRET_KEY', 'k');
++    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
++    const { mod, createSignedUrls } = await load(() => []);
++    expect(await mod.signReportPaths([`ad_creative/${ID}.png`], 600, 1000)).toEqual([null]);
++    expect(createSignedUrls).not.toHaveBeenCalled();
++  });
++});
++// task-485 C3 part A red proof redone 2026-12-10 (departure ruling 8, grounder Sonnet-Depart-G485): run against signature-only stubs; docs/reports/red-evidence/MF-130/c3a-red.txt.
+diff --git a/src/tests/surfaces/report-colours.logic.test.ts b/src/tests/surfaces/report-colours.logic.test.ts
+index f155ee8ace8a90d4b637a0a680a25fc367b78275..30a353a16b9e8f3533020520587b3a0dd03862c3 100644
+--- a/src/tests/surfaces/report-colours.logic.test.ts
++++ b/src/tests/surfaces/report-colours.logic.test.ts
+@@ -30,6 +30,9 @@ const MAP: Record<string, [string, string]> = {
+   'amber-ink': [MOCK['amber-ink'], 'mock:amber-ink (new name)'], 'amber-soft': [MOCK['amber-soft'], 'mock:amber-soft (new name)'], stage: [MOCK.stage, 'mock:stage (new name)'],
+   // task-474 (dated 2026-11-29, MF-100; RR-0545, RR-0546; orchestrator decision D3): the landing's three colours the report mock lacks, at the approved Lot Intelligence
+   // artifact's own values (~/Buildo-scratch/mcfrontend/landing-v11/src.html:64 --band, :67 --wm and --amber-hi); each has its phone twin.
++  // task-485 (dated 2026-12-10; MF-130, plan section 6 item 1; RR-0989): the three stops of the picture stage gradient of the approved mock (candidate 5 B5:88
++  // radial-gradient #fbf9f4 0%, #f2ede4 48%, #e6dfd2 100%), each with its phone twin.
++  'stage-hi': ['#fbf9f4', 'b5:.pic stop 0% (new name)'], 'stage-mid': ['#f2ede4', 'b5:.pic stop 48% (new name)'], 'stage-lo': ['#e6dfd2', 'b5:.pic stop 100% (new name)'],
+   band: [LANDING.band, 'landing:band (new name; the band behind the figures and the footer, src.html:265, :331)'], wordmark: [LANDING.wm, 'landing:wm (new name; BLD of the wordmark, large text only, src.html:91-92)'], 'amber-hi': [LANDING['amber-hi'], 'landing:amber-hi (new name; the main button hover, src.html:100)'],
+ };
+ 
+diff --git a/src/tests/surfaces/report-image-select.logic.test.ts b/src/tests/surfaces/report-image-select.logic.test.ts
+index 6dac18a9b736532db2776eae442299d21fc27e93..a8a0e909fd563fd9bb8963786daadbd38463a416 100644
+--- a/src/tests/surfaces/report-image-select.logic.test.ts
++++ b/src/tests/surfaces/report-image-select.logic.test.ts
+@@ -136,11 +136,13 @@ describe('MF-38 selector: RED inputs throw (FE-24 spirit: never a guess)', () =>
+     throwsWith(() => pick([set({ frontage_band: null }, img('x'))]), 'band');
+   });
+   it('a string or non-finite frontage, a non-integer storeys and overlapping edges throw', () => {
+-    throwsWith(() => pick([set(null, img('d'))], { ...FACTS, frontage_m: '12' }), 'frontage_m');
+-    throwsWith(() => pick([set(null, img('d'))], { ...FACTS, frontage_m: Infinity }), 'frontage_m');
+-    throwsWith(() => pick([set(null, img('d'))], { ...FACTS, frontage_m: NaN }), 'frontage_m');
+-    throwsWith(() => pick([set(null, img('d'))], FACTS, { narrow_max: 15, wide_min: 9 }), 'edges');
+-    throwsWith(() => pick([set(null, img('d'))], FACTS, { narrow_max: '9', wide_min: 15 }), 'edges');
++    // task-485 (lazy edges, F6): the frontage and its edges are read only when a main set names frontage_band, so these name one.
++    const fb = set({ frontage_band: 'standard' }, img('f'));
++    throwsWith(() => pick([fb, set(null, img('d'))], { ...FACTS, frontage_m: '12' }), 'frontage_m');
++    throwsWith(() => pick([fb, set(null, img('d'))], { ...FACTS, frontage_m: Infinity }), 'frontage_m');
++    throwsWith(() => pick([fb, set(null, img('d'))], { ...FACTS, frontage_m: NaN }), 'frontage_m');
++    throwsWith(() => pick([fb, set(null, img('d'))], FACTS, { narrow_max: 15, wide_min: 9 }), 'edges');
++    throwsWith(() => pick([fb, set(null, img('d'))], FACTS, { narrow_max: '9', wide_min: 15 }), 'edges');
+   });
+ });
+ 
+@@ -226,3 +228,38 @@ describe('MF-124 roles: main and concept are kept apart (RR-0873, RR-0874)', ()
+     throwsWith(() => concepts(BAND_SETS, { ...FACTS, lot_size_m2: NaN }), 'lot_size_m2');
+   });
+ });
++
++// task-485 (MF-130; RR-0986 (3), RR-0915 "just phone and desktop"): the frame is a filter, not a selector. A main set naming another frame
++// is dropped; a set naming no frame serves every frame; frame is removed from the rule before the identical-rule and duplicate checks.
++const pickF = (sets: ImageSet[], frame: string | undefined, facts: Json = FACTS): string | null =>
++  (selectImage as unknown as (...args: unknown[]) => { asset_id: string } | null)(sets, facts, undefined, CFG, frame)?.asset_id ?? null;
++describe('task-485 frames: phone and desktop are chosen separately', () => {
++  it('report-images.json names the two frames', () => {
++    expect(CFG.frames).toEqual({ ids: ['phone', 'desktop'] });
++  });
++  it('a set naming phone serves phone only; a set naming desktop serves desktop only (both ways)', () => {
++    const sets = [set({ storeys: 3, frame: 'phone' }, img('p')), set({ storeys: 3, frame: 'desktop' }, img('d'))];
++    expect(pickF(sets, 'phone')).toBe('p');
++    expect(pickF(sets, 'desktop')).toBe('d');
++    expect(pickF([sets[0]!], 'desktop')).toBeNull(); // never the other frame's picture (MF-38 empty state)
++    expect(pickF([sets[1]!], 'phone')).toBeNull();
++  });
++  it('a set naming no frame serves both frames', () => {
++    const sets = [set({ storeys: 3 }, img('any'))];
++    expect(pickF(sets, 'phone')).toBe('any');
++    expect(pickF(sets, 'desktop')).toBe('any');
++  });
++  it('frame is stripped before the identical-rule check: the same set for two frames is not a duplicate', () => {
++    const sets = [set({ corner: true, storeys: 3, frame: 'phone' }, img('p')), set({ corner: true, storeys: 3, frame: 'desktop' }, img('d'))];
++    expect(pickF(sets, 'phone')).toBe('p');
++    expect(pickF(sets, 'desktop')).toBe('d');
++    throwsWith(() => pickF([...sets, set({ corner: true, storeys: 3, frame: 'phone' }, img('p2'))], 'phone'), 'identical');
++  });
++  it('an unknown frame throws, in the call and in a rule', () => {
++    throwsWith(() => pickF([set(null, img('d'))], 'tablet'), 'frame');
++    throwsWith(() => pickF([set({ frame: 'tablet' }, img('d'))], 'phone'), 'frame');
++  });
++  it('lazy edges: with no frontage_band set the frontage edges are not read', () => {
++    expect(pickF([set({ storeys: 3, frame: 'phone' }, img('p'))], 'phone')).toBe('p');
++  });
++});
+diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
+index a838e983d11dbd566b78275b070995ca20121adb..1b05147bb507a6bee572e741084907f21af9654e 100644
+--- a/src/tests/surfaces/report-page.logic.test.ts
++++ b/src/tests/surfaces/report-page.logic.test.ts
+@@ -13,7 +13,7 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ import { ReportRenderError, assertPage, buildPage, buildTree, pageViewOf } from '../../lib/surfaces/report/core';
+ import { reportCtx } from '../../lib/surfaces/report/data';
+-import { capturePages, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
++import { capturePages, LANDING_SAMPLE, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
+ import { TARGETS } from '../../../scripts/surfaces/report-checks.mjs';
+ import { pageBindings, projectStoredPage, type StoredRow } from '../../lib/report-projection/project';
+ import { CURRENT_SEED_SHAS } from '../../lib/report-projection/seed-shas';
+@@ -194,12 +194,13 @@ const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
+   return out;
+ };
+ // task-191 (MB-121, TG3, named re-pin): the R+24 tag is retagged to task-138 (report-page.json), so task-191 leaves the owners; was 10 with task-191
+-const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-262', 'task-276', 'task-277', 'task-485', 'task-520', 'task-525'];
++// task-485 (MF-130, dated 2026-12-10; plan section 4 TG3, named re-pin): A4 and B4 are built (frames), so task-485 leaves the owners; was 9 with task-485
++const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-262', 'task-276', 'task-277', 'task-520', 'task-525'];
+ 
+ describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
+   const dir = path.join(ROOT, 'backlog/tasks');
+   const card = (id: string): Card => readCard(dir, id);
+-  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 9', () => {
++  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 8', () => {
+     const t = table();
+     expect(openCardProblems(t, card)).toEqual([]);
+     const owners = [...new Set(tagRows(t).flatMap((r) => ownerIds(r.task)))].sort();
+@@ -275,11 +276,13 @@ describe('TG3b task-535: the 24 NO TASK gap rows and the 12 retire rows', () =>
+ // o4 15 -> 14; prior pin: { summary: 3, options: 1, o1: 7, o2: 8, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 68 entries.
+ // task-521 (MF-126 C1, dated 2026-12-08): the RR.2 (This lot box) and OS.1 (Phone options sheet) owed entries of the summary are closed (the box and sheet
+ // parts), so 65 -> 63, summary 3 -> 1; prior pin: { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 65 entries.
+-describe('TG4 task-345: the 63 owed entries by section', () => {
+-  const PINNED = { summary: 1, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
+-  it('the owed list holds 63 entries, pinned by section', () => {
++// task-485 (MF-130 page table, dated 2026-12-10; plan section 4 TG4): the A4 (summary tile pictures) and B4 (options picture) owed entries are closed
++// (frames), so 63 -> 61 and summary and options leave the map; prior pin: { summary: 1, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 63 entries.
++describe('TG4 task-345: the 61 owed entries by section', () => {
++  const PINNED = { o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
++  it('the owed list holds 61 entries, pinned by section', () => {
+     expect(owedBySection(table())).toEqual(PINNED);
+-    expect((table().owed as Json[]).length).toBe(63);
++    expect((table().owed as Json[]).length).toBe(61);
+   });
+   it('dropping one owed entry breaks the pin', () => {
+     const t = clone(table());
+@@ -703,13 +706,43 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
+     ((c.page.sections as Json[]).find((s) => s.kind === 'sheet') as Json).details = 'folded';
+     expect(has(problemsOf(() => pageViewOf(golden('web').rendered_tree, { target: 'web' }, c)), 'RR-PAGE sheet: details folded')).toBe(true);
+   });
+-  it('MF-38: no option carries a pending caption part; B4 is listed owed (the reused figure, its caption default and the owed signed-URL read)', () => {
++  // task-485 (MF-130, dated 2026-12-10; plan section 4 "B4 is in frames, and the MF-38 B4 test is rewritten to read B4 from frames"; departure ruling 5):
++  // the caption is the page TEXT picture.caption, never a page part.
++  it('MF-38: no option carries a caption part; B4 is a built frame whose why keeps MF-44, MF-22 and caption_default and names picture.caption', () => {
+     for (const s of options()) expect((s.parts as Json[]).some((p) => p.role === 'picture.caption' || p.brief === 'B4'), s.id).toBe(false);
+     expect((table().kinds as Json).option).not.toContain('picture.caption');
+-    const b4 = (table().owed as Json[]).find((x) => x.brief === 'B4') as Json;
+-    expect(b4, 'B4 owed').toBeDefined();
+-    for (const w of ['MF-44', 'MF-22', 'caption_default']) expect(String(b4.why)).toContain(w);
++    expect((table().owed as Json[]).find((x) => x.brief === 'B4'), 'B4 not owed').toBeUndefined();
++    const b4 = (table().frames as Json[]).find((x) => x.brief === 'B4') as Json;
++    expect(b4, 'B4 frame').toBeDefined();
++    for (const w of ['MF-44', 'MF-22', 'caption_default', 'picture.caption']) expect(String(b4.why)).toContain(w);
+     expect(String(reportCtx.content.illustrations.caption_default)).toBe('Illustrative — not this lot');
++    expect(String((reportCtx.content.page as Json)['picture.caption'])).toBe('Not from a survey. Illustrative.');
++  });
++  it('task-485: A4 is a built frame (no owed entry), and A0 says the column widens from 768 px', () => {
++    expect((table().owed as Json[]).find((x) => x.brief === 'A4'), 'A4 not owed').toBeUndefined();
++    expect((table().frames as Json[]).find((x) => x.brief === 'A4'), 'A4 frame').toBeDefined();
++    expect(String((table().frames as Json[]).find((x) => x.brief === 'A0')?.why)).toContain('768 px');
++  });
++  it('task-485: every option carries one number part right after its label, its text the option number, from the content key option.<id>.number', () => {
++    expect((table().kinds as Json).option).toContain('number');
++    for (const s of options()) {
++      const ps = s.parts as Json[];
++      const i = ps.findIndex((p) => p.role === 'number');
++      expect([s.id, i, ps[i]?.content, ps.filter((p) => p.role === 'number').length]).toEqual([s.id, 1, `option.${s.id}.number`, 1]);
++      expect([s.id, String((reportCtx.content.page as Json)[`option.${s.id}.number`])]).toEqual([s.id, s.id.slice(1)]);
++    }
++  });
++  // task-485 output review round 1, out-code-review-p5#1 (grounder Sonnet-Out-G485, MED, dated 2026-12-10): the landing sample's cloned Options 4 to 8 carried
++  // their source option's number part (option.o1.number or option.o3.number, text 1 or 3). The number is filled per cloned option in the sample's illustrative
++  // input, as label and title are; a filled part carries its text and no content key, a built one keeps option.<id>.number.
++  it('task-485: the landing sample draws eight options, each with one number part whose text is its own number, never a cloned option\'s', () => {
++    const sample = JSON.parse(fs.readFileSync(path.join(ROOT, LANDING_SAMPLE), 'utf8')) as Json;
++    const opts = (sample.rendered_tree.sections as Json[]).filter((s) => s.kind === 'option');
++    expect(opts.map((s) => s.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
++    for (const s of opts) {
++      const nums = (s.parts as Json[]).filter((p) => p.role === 'number');
++      expect([s.id, nums.length, nums[0]?.text, nums[0]?.content ?? `option.${s.id}.number`]).toEqual([s.id, 1, s.id.slice(1), `option.${s.id}.number`]);
++    }
+   });
+ });
+ 
+

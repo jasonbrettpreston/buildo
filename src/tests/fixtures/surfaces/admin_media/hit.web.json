@@ -21,18 +21,25 @@
               }
             },
             {
-              "accessor": "kind",
+              "accessor": "place_display",
+              "title": {
+                "content": "admin_media.col.place"
+              },
+              "sortable": false
+            },
+            {
+              "accessor": "role_display",
               "title": {
                 "content": "admin_media.col.kind"
               },
               "sortable": true
             },
             {
-              "accessor": "scenario_key",
+              "accessor": "set_display",
               "title": {
-                "content": "admin_media.col.scenario_key"
+                "content": "admin_media.col.set"
               },
-              "sortable": true
+              "sortable": false
             },
             {
               "accessor": "position",
@@ -70,6 +77,20 @@
               "sortable": true
             },
             {
+              "accessor": "asset_id",
+              "title": {
+                "content": "admin_media.col.asset_id"
+              },
+              "sortable": false
+            },
+            {
+              "accessor": "delete_display",
+              "title": {
+                "content": "admin_media.col.delete_note"
+              },
+              "sortable": false
+            },
+            {
               "accessor": "actions",
               "title": {
                 "content": "admin_media.col.actions"
@@ -83,6 +104,24 @@
               },
               "kind": {
                 "contract": "contract_admin_media_list.kind"
+              },
+              "role": {
+                "contract": "contract_admin_media_list.role"
+              },
+              "concept_asset_id": {
+                "contract": "contract_admin_media_list.concept_asset_id"
+              },
+              "place_display": {
+                "contract": "contract_admin_media_list.place_display"
+              },
+              "role_display": {
+                "contract": "contract_admin_media_list.role_display"
+              },
+              "set_display": {
+                "contract": "contract_admin_media_list.set_display"
+              },
+              "delete_display": {
+                "contract": "contract_admin_media_list.delete_display"
               },
               "scenario_key": {
                 "contract": "contract_admin_media_list.scenario_key"
@@ -164,8 +203,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media.content.json": "9e20ea7cf8605103",
-      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media.descriptor.json": "e01ee89b0b4f2aca"
+      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media.content.json": "6ad1c7e8e429b18c",
+      "scripts/surfaces/parcel_admin/F08/surfaces/admin_media.descriptor.json": "2097b5b0aa98332e"
     }
   }
 }

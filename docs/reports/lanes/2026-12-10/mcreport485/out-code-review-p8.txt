@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:01:44.083Z file_sha256=29726bda165c364a8fa207eb047723fd18c2020c4aaf3423cf9c6e8f3e4c0e6d prompt_sha256=2c0c8dc3f918c37b87a7946a6f44827eb0991167c0f402f2bbcd1fccdf4afa24
+🔍 Lens review of docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p8.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/surfaces/report-image-select.logic.test.ts:260 "expect(pickF([set({ storeys: 3, frame: 'phone' }, img('p'))], 'phone')).toBe('p');" — the test titled "lazy edges: with no frontage_band set the frontage edges are not read" passes the default, valid FACTS, so it also passes if the edges are read eagerly; the lock cannot detect the F6 regression it names — call it with "{ ...FACTS, frontage_m: '12' }" (a value that throws when read) and no frontage_band set, and expect 'p'.
+
+DEFER severity=LOW — src/tests/supabase-report-media-signer.security.test.ts:50 "it('fails closed with no project URL or no secret key: nothing is signed', async () => {" — the body stubs an empty URL with a secret key present, so the "no secret key" half of the title is never exercised — add a second case that stubs a URL and "SUPABASE_SECRET_KEY" empty and expects the same rejection.
+
+DEFER severity=NIT — src/tests/report-schema.logic.test.ts:303 "it('the schema page holds the section, its count line and 146 rows; ..." — the title still pins 146 rows while the body now asserts "over 144 rows" and toHaveLength(144) — change 146 to 144 in the it title.
+
+DEFER severity=NIT — src/tests/media-contract.logic.test.ts:175 "// o6's house type has no building-types id yet (Option 6 held, RR-0060, MB-107; owner task-135): only this one key passes without it." — the exempt set the comment introduces (PENDING_TYPE) holds two keys, suite_1 and suite_2 — say "these two keys" so the comment matches the set.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  307124ms (307.1s)
+📊 Tokens — total: 76696, input: 35719, output: 40977, reasoning: 40549

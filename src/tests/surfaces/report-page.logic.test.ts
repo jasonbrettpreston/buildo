@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ReportRenderError, assertPage, buildPage, buildTree, pageViewOf } from '../../lib/surfaces/report/core';
 import { reportCtx } from '../../lib/surfaces/report/data';
-import { capturePages, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
+import { capturePages, LANDING_SAMPLE, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
 import { TARGETS } from '../../../scripts/surfaces/report-checks.mjs';
 import { pageBindings, projectStoredPage, type StoredRow } from '../../lib/report-projection/project';
 import { CURRENT_SEED_SHAS } from '../../lib/report-projection/seed-shas';
@@ -194,12 +194,13 @@ const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
   return out;
 };
 // task-191 (MB-121, TG3, named re-pin): the R+24 tag is retagged to task-138 (report-page.json), so task-191 leaves the owners; was 10 with task-191
-const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-262', 'task-276', 'task-277', 'task-485', 'task-520', 'task-525'];
+// task-485 (MF-130, dated 2026-12-10; plan section 4 TG3, named re-pin): A4 and B4 are built (frames), so task-485 leaves the owners; was 9 with task-485
+const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-262', 'task-276', 'task-277', 'task-520', 'task-525'];
 
 describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
   const dir = path.join(ROOT, 'backlog/tasks');
   const card = (id: string): Card => readCard(dir, id);
-  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 9', () => {
+  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 8', () => {
     const t = table();
     expect(openCardProblems(t, card)).toEqual([]);
     const owners = [...new Set(tagRows(t).flatMap((r) => ownerIds(r.task)))].sort();
@@ -275,11 +276,13 @@ describe('TG3b task-535: the 24 NO TASK gap rows and the 12 retire rows', () => 
 // o4 15 -> 14; prior pin: { summary: 3, options: 1, o1: 7, o2: 8, o3: 15, o4: 15, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 68 entries.
 // task-521 (MF-126 C1, dated 2026-12-08): the RR.2 (This lot box) and OS.1 (Phone options sheet) owed entries of the summary are closed (the box and sheet
 // parts), so 65 -> 63, summary 3 -> 1; prior pin: { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 65 entries.
-describe('TG4 task-345: the 63 owed entries by section', () => {
-  const PINNED = { summary: 1, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
-  it('the owed list holds 63 entries, pinned by section', () => {
+// task-485 (MF-130 page table, dated 2026-12-10; plan section 4 TG4): the A4 (summary tile pictures) and B4 (options picture) owed entries are closed
+// (frames), so 63 -> 61 and summary and options leave the map; prior pin: { summary: 1, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 63 entries.
+describe('TG4 task-345: the 61 owed entries by section', () => {
+  const PINNED = { o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
+  it('the owed list holds 61 entries, pinned by section', () => {
     expect(owedBySection(table())).toEqual(PINNED);
-    expect((table().owed as Json[]).length).toBe(63);
+    expect((table().owed as Json[]).length).toBe(61);
   });
   it('dropping one owed entry breaks the pin', () => {
     const t = clone(table());
@@ -703,13 +706,43 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
     ((c.page.sections as Json[]).find((s) => s.kind === 'sheet') as Json).details = 'folded';
     expect(has(problemsOf(() => pageViewOf(golden('web').rendered_tree, { target: 'web' }, c)), 'RR-PAGE sheet: details folded')).toBe(true);
   });
-  it('MF-38: no option carries a pending caption part; B4 is listed owed (the reused figure, its caption default and the owed signed-URL read)', () => {
+  // task-485 (MF-130, dated 2026-12-10; plan section 4 "B4 is in frames, and the MF-38 B4 test is rewritten to read B4 from frames"; departure ruling 5):
+  // the caption is the page TEXT picture.caption, never a page part.
+  it('MF-38: no option carries a caption part; B4 is a built frame whose why keeps MF-44, MF-22 and caption_default and names picture.caption', () => {
     for (const s of options()) expect((s.parts as Json[]).some((p) => p.role === 'picture.caption' || p.brief === 'B4'), s.id).toBe(false);
     expect((table().kinds as Json).option).not.toContain('picture.caption');
-    const b4 = (table().owed as Json[]).find((x) => x.brief === 'B4') as Json;
-    expect(b4, 'B4 owed').toBeDefined();
-    for (const w of ['MF-44', 'MF-22', 'caption_default']) expect(String(b4.why)).toContain(w);
+    expect((table().owed as Json[]).find((x) => x.brief === 'B4'), 'B4 not owed').toBeUndefined();
+    const b4 = (table().frames as Json[]).find((x) => x.brief === 'B4') as Json;
+    expect(b4, 'B4 frame').toBeDefined();
+    for (const w of ['MF-44', 'MF-22', 'caption_default', 'picture.caption']) expect(String(b4.why)).toContain(w);
     expect(String(reportCtx.content.illustrations.caption_default)).toBe('Illustrative — not this lot');
+    expect(String((reportCtx.content.page as Json)['picture.caption'])).toBe('Not from a survey. Illustrative.');
+  });
+  it('task-485: A4 is a built frame (no owed entry), and A0 says the column widens from 768 px', () => {
+    expect((table().owed as Json[]).find((x) => x.brief === 'A4'), 'A4 not owed').toBeUndefined();
+    expect((table().frames as Json[]).find((x) => x.brief === 'A4'), 'A4 frame').toBeDefined();
+    expect(String((table().frames as Json[]).find((x) => x.brief === 'A0')?.why)).toContain('768 px');
+  });
+  it('task-485: every option carries one number part right after its label, its text the option number, from the content key option.<id>.number', () => {
+    expect((table().kinds as Json).option).toContain('number');
+    for (const s of options()) {
+      const ps = s.parts as Json[];
+      const i = ps.findIndex((p) => p.role === 'number');
+      expect([s.id, i, ps[i]?.content, ps.filter((p) => p.role === 'number').length]).toEqual([s.id, 1, `option.${s.id}.number`, 1]);
+      expect([s.id, String((reportCtx.content.page as Json)[`option.${s.id}.number`])]).toEqual([s.id, s.id.slice(1)]);
+    }
+  });
+  // task-485 output review round 1, out-code-review-p5#1 (grounder Sonnet-Out-G485, MED, dated 2026-12-10): the landing sample's cloned Options 4 to 8 carried
+  // their source option's number part (option.o1.number or option.o3.number, text 1 or 3). The number is filled per cloned option in the sample's illustrative
+  // input, as label and title are; a filled part carries its text and no content key, a built one keeps option.<id>.number.
+  it('task-485: the landing sample draws eight options, each with one number part whose text is its own number, never a cloned option\'s', () => {
+    const sample = JSON.parse(fs.readFileSync(path.join(ROOT, LANDING_SAMPLE), 'utf8')) as Json;
+    const opts = (sample.rendered_tree.sections as Json[]).filter((s) => s.kind === 'option');
+    expect(opts.map((s) => s.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
+    for (const s of opts) {
+      const nums = (s.parts as Json[]).filter((p) => p.role === 'number');
+      expect([s.id, nums.length, nums[0]?.text, nums[0]?.content ?? `option.${s.id}.number`]).toEqual([s.id, 1, s.id.slice(1), `option.${s.id}.number`]);
+    }
   });
 });
 

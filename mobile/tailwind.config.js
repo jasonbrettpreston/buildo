@@ -53,6 +53,10 @@ module.exports = {
         'report-amber-ink': '#9a4a07', // amber as text on light (MF-83)
         'report-amber-soft': '#fdf1d8', // pressed or selected fill (MF-83)
         'report-stage': '#efe9df', // picture stage (MF-83)
+        // task-485 (MF-130; RR-0989): twins of the three picture stage gradient stops of src/app/globals.css (the phone box draws the solid stage).
+        'report-stage-hi': '#fbf9f4', // stage gradient stop 0%
+        'report-stage-mid': '#f2ede4', // stage gradient stop 48%
+        'report-stage-lo': '#e6dfd2', // stage gradient stop 100%
         'report-field': '#8a8172', // control edges at 3:1 (mock --field; operator fix 4)
         'report-no-ring': '#b3261e59', // refused pill border .35
         // task-474 (MF-100; orchestrator decision D3, 2026-11-29): twins of the landing colours of src/app/globals.css (no phone page uses them).

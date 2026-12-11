@@ -86,6 +86,11 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const [sheetOpen, setSheetOpen] = React.useState(false);
   // task-521 (MF-126): the options sheet's open flag: screen state, set by the bar's address, cleared by any close and whenever the view is null; never persisted.
   const [optionsOpen, setOptionsOpen] = React.useState(false);
+  // task-485 (MF-130; fe.54, plan section 3 "onError removes the Image and its caption chip"): the options whose picture failed to load on this screen
+  // (screen state, never persisted). The host hands the binding and the renderer the view without them, so the Image, its caption and its tiles go.
+  const [broken, setBroken] = React.useState<ReadonlySet<string>>(() => new Set());
+  const shown = React.useMemo(() => (view === null || view.images === undefined || broken.size === 0 ? view
+    : { ...view, images: Object.fromEntries(Object.entries(view.images).filter(([o]) => !broken.has(o))) }), [view, broken]);
   const Box = COMPONENTS['View'];
   const Renderer = COMPONENTS['SurfaceRenderer'];
   const Sheet = COMPONENTS['BottomSheet'];
@@ -113,6 +118,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     save_lot: () => track?.onTrack(), // task-269: Track this lot
     heart: (option) => heart?.onHeart(option), // MF-106: the favourite heart
     open_page: (page) => { void openMaxbldPage(page); }, // task-532: the footer links (the Account screen's form, account.tsx)
+    picture_failed: (option) => setBroken((s) => (s.has(option) ? s : new Set([...s, option]))), // task-485: a failed picture is dropped
   };
   const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h));
   // task-521 (MF-126): Android Back closes the options sheet first, then the lot-size sheet, then the detail; closed, Back is not intercepted.
@@ -126,7 +132,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" opacity={1} style={[p.style, { backgroundColor: H.scrim }]} />
   ), [Backdrop]);
   const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content) } };
-  const trees = view === null ? null : reportProps(view, ui, heart?.state ?? null);
+  const trees = shown === null ? null : reportProps(shown, ui, heart?.state ?? null);
   const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options)) as SurfaceTree} content={content} data={screenData} actions={actions} />;
   if (view === null || trees === null) {
     const failed = story?.stageFailed === true;
@@ -149,7 +155,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
       </Box>
     );
   }
-  const data = { ...NO_DATA, derived: { mark: markXmlOf() }, page: view };
+  const data = { ...NO_DATA, derived: { mark: markXmlOf(), images: shown?.images ?? {} }, page: shown ?? undefined };
   return (
     <Box className={L.host} testID="report-host">
       {top}

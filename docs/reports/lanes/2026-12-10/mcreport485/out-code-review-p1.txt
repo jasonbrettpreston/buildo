@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:01:43.757Z file_sha256=29d8ec69567440d84090bd66b0436004ccc18dd0fbd4dcfdcf08045a98ac57c3 prompt_sha256=619a9a069d74e765bfbe42aac461c9d2e8c80adf1b4485d2b97b4247e5cf8bce
+🔍 Lens review of docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — docs/specs/03-mobile/99_mobile_state_architecture.md:247 "useReportScreen drops an expired picture before the host draws it (dropExpiredImages), the clock compare the offline cache allows." — the same diff's evidence puts dropExpiredImages in useParcelLookup.ts, so the spec names a different module than the one that holds the drop ("useParcelLookup.ts at HEAD plus one uncommitted stub line (dropExpiredImages returns the page unchanged, so the expiry test fails at its assertion, not at an import)", docs/reports/red-evidence/MF-130/c3-phone-red.txt) — name useParcelLookup.ts in the note, or state that useReportScreen calls the drop from it, so a reader chasing the expiry path lands in the right file.
+
+REJECT — docs/reference/maxbld-report-v2-schema.md:44 "116 gaps, 92 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 144 rows." — the totals look trimmed without matching the removed rows — 92+24=116 gaps and 116+12+16=144 rows, exactly two fewer than the prior 146, so the two removed task-485 rows are fully accounted for.
+
+REJECT — docs/reports/witness/_catalog.json:986 "concept_asset_id" — the insertion between "bytes" and "created_at" could break the sorted column list — concept_asset_id sorts after bytes and before created_at, and the second insertion "role" at :992 sorts before "rule", so the list stays alphabetical.
+
+REJECT — docs/reports/red-evidence/MF-130/c4-render-red.txt "Tests 26 failed (26)" — the pasted failing lines look short of the header count — counting the FAIL lines gives 5 in (a), 3 in (b), 3 in (c), 3 in (d), 3 in (e), 6 in (f), 2 in (g) and 1 in (h), 26 total, so the header matches the list.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  143578ms (143.6s)
+📊 Tokens — total: 53482, input: 33778, output: 19704, reasoning: 19233

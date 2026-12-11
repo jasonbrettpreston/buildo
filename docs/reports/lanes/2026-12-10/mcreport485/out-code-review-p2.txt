@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:01:43.789Z file_sha256=2b7fa2ffb9be70b064367887d1a07b4d23882bdf9cc9ed6c803a5b36265cb03c prompt_sha256=9d14d3cd631a5983535c3f002eca2de31bbefa437e37abbd22f066e9ec5c819c
+🔍 Lens review of docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — mobile/src/components/surfaces/ReportPageHost.tsx "const [broken, setBroken] = React.useState<ReadonlySet<string>>(() => new Set());" — broken only ever grows (picture_failed adds, nothing clears it), so once an option's picture fails it stays hidden for the life of the screen even after a refetch re-signs the link, and the same host given another lot's view keeps hiding that lot's oN pictures — clear it when the view changes (React.useEffect(() => setBroken(new Set()), [view])) or key entries by lot target plus option id
+
+DEFER severity=MED — mobile/src/components/surfaces/ReportBinding.tsx "...(pictured ? [node('Text', { key: `${id}-caption`, testID: `report-${id}-caption`, className: L.caption }, [{ derived: `images.${id}.caption` }])] : [])," — the option's picture.caption part is no longer drawn by P.text and no P.mark('picture.caption') replaces it, while the picker clearly accounts for every part (the neighbour line "P.mark('list.heading');" and the new "P.used.add(ni)"), so a view that still carries a picture.caption part leaves it unconsumed — add P.mark('picture.caption') when P.has('picture.caption') so a residual part cannot fail the option
+
+DEFER severity=LOW — mobile/src/hooks/useParcelLookup.ts "data: liveDataOf(report.data, Date.now())," — the expiry compare runs on every render with a fresh clock, nothing re-renders when a link expires while the page sits on screen, and once one image is expired every render allocates a new page object, so the data identity is unstable — compute the drop once per read (React.useMemo keyed on report.data) so it is stable and recomputed only when the data changes
+
+DEFER severity=LOW — mobile/src/lib/schemas.ts "const ReportImagesSchema = z.record(z.string(), z.unknown()).transform((r) => {" — a present-but-non-object images member (null or an array) fails z.record and takes the whole page view down, contradicting the comment that a bad entry keeps the lookup — accept the member as nullish/non-object and treat it as empty, e.g. z.union([z.record(z.string(), z.unknown()), z.null()]).transform(...)
+
+DEFER severity=NIT — mobile/__tests__/surfaceRenderer.smoke.test.tsx "const rn = /import\s*\{[^}]*\bImage\b[^}]*\}\s*from\s*'react-native'/;" — the guard only catches single-quoted destructured imports, so a double-quoted or namespace import of Image from react-native would pass it silently — match both quote styles, e.g. from\s*['\"]react-native['\"]
+
+DEFER severity=NIT — mobile/tailwind.config.js "'report-stage-hi': '#fbf9f4', // stage gradient stop 0%" — the three new phone colour tokens are used by no phone class (the comment itself says "the phone box draws the solid stage", bg-report-stage) and serve only to move the REPORT_COLOURS pin from 40 to 43 — drop them and keep the pin at 40, or wire them to a real phone gradient
+
+REJECT — mobile/src/lib/schemas.ts "})) as Record<string, ReportImage>);" — looks like an unchecked cast over an untyped Object.fromEntries result — the flatMap already yields readonly [string, ReportImage] tuples, so Object.fromEntries is typed Record<string, ReportImage> and the assertion changes nothing
+
+VERDICT: PASS on code correctness
+
+---
+⏱  222985ms (223.0s)
+📊 Tokens — total: 62380, input: 34984, output: 27396, reasoning: 26581

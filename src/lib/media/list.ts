@@ -6,12 +6,25 @@
 // the session client (TTL media_signed_url_ttl_seconds), per-row `signed_url: null` on failure and ONE
 // logError (stage media_sign) per request. Rows are plain JSON (no Date) so the RSC page can pass them to
 // a client island; display strings are built here, on the server. Same function serves the page and GET.
+// task-485 (MF-130; RR-0991 "we need the option and house type (roof type) in some options"; RR-0874): each row also reads role, rule,
+// concept_asset_id and its concept's alt, and shows its place, its kind (Main picture, 3D concept or Blueprint) and its set in words, from
+// the picture place list (report-images.json picture_keys and admin_words); a rule-less row reads Default and an unknown key shows as
+// its raw text (never a throw). Sorted in the SQL, before the LIMIT, by the picture place list order, then corner, storeys and frame.
 
 import { pool } from '@/lib/db/client';
 import type { Queryable } from '@/lib/entitlements';
 import { logError } from '@/lib/logger';
 import { pathFor, readMediaLimits, type MediaKind, type MediaLimits, type MediaMime } from '@/lib/media/contract';
 import { sessionMediaStorage, type MediaStorage } from '@/lib/media/storage';
+import imagesJson from '../../../scripts/surfaces/_schema/report-images.json';
+
+type PictureKey = { key: string; words: string };
+/** The closed picture place list, in its own order (option, then house type, then form; RR-0991). */
+export const PICTURE_KEYS: readonly PictureKey[] = (imagesJson as unknown as { picture_keys: PictureKey[] }).picture_keys;
+const WORDS: Record<string, string> = Object.fromEntries(PICTURE_KEYS.map((p) => [p.key, p.words]));
+// The server display words (report-images.json admin_words), keyed without the admin_media. prefix.
+const W = (imagesJson as unknown as { admin_words: Record<string, string> }).admin_words;
+const C: Record<string, string> = Object.fromEntries(Object.entries(W).map(([k, v]) => [`admin_media.${k}`, v]));
 
 const TAG = '[lib/media/list]';
 
@@ -19,6 +32,12 @@ const TAG = '[lib/media/list]';
 export type MediaListRow = {
   asset_id: string;
   kind: MediaKind;
+  role: string;
+  concept_asset_id: string | null;
+  place_display: string;
+  role_display: string;
+  set_display: string;
+  delete_display: string;
   scenario_key: string | null;
   position: number | null;
   alt: string;
@@ -63,6 +82,10 @@ export function formatCreated(iso: string): string {
 interface DbRow {
   asset_id: string;
   kind: MediaKind;
+  role?: string | null;
+  rule?: Record<string, unknown> | null;
+  concept_asset_id?: string | null;
+  concept_alt?: string | null;
   scenario_key: string | null;
   position: number | null;
   alt: string;
@@ -76,8 +99,13 @@ export async function listMedia(deps: ListMediaDeps = {}): Promise<MediaListResu
   const limits = deps.limits ?? (await readMediaLimits(db));
   const cap = limits.list_page_max;
   const res = await db.query<DbRow>(
-    `SELECT asset_id, kind, scenario_key, position, alt, mime, bytes, created_at FROM media_assets ORDER BY kind, scenario_key, position, created_at LIMIT $1`,
-    [cap],
+    `SELECT m.asset_id, m.kind, m.role, m.rule, m.concept_asset_id, c.alt AS concept_alt, m.scenario_key, m.position, m.alt, m.mime, m.bytes, m.created_at
+       FROM media_assets m LEFT JOIN media_assets c ON c.asset_id = m.concept_asset_id
+      ORDER BY array_position($2::text[], m.scenario_key), m.scenario_key, m.kind, m.role,
+               (m.rule->>'corner') DESC NULLS FIRST, ((m.rule->>'storeys')::int) NULLS FIRST, (m.rule->>'frame') DESC NULLS FIRST,
+               m.concept_asset_id, m.position, m.created_at
+      LIMIT $1`,
+    [cap, PICTURE_KEYS.map((p) => p.key)],
   );
 
   let urls: Array<string | null> = res.rows.map(() => null);
@@ -95,13 +123,46 @@ export async function listMedia(deps: ListMediaDeps = {}): Promise<MediaListResu
   return build(res.rows, urls, cap, true);
 }
 
+/** The place in words: the picture place list's words, a blueprint's concept, or the raw key when it is not on the list (never a throw). */
+function placeWords(r: DbRow): string {
+  if (r.kind === 'blueprint') return `${C['admin_media.place.blueprint']} ${r.concept_alt ?? r.concept_asset_id ?? ''}`.trim();
+  if (r.kind === 'ad_creative') return C['admin_media.place.ad_creative'] as string;
+  return r.scenario_key === null ? '' : (WORDS[r.scenario_key] ?? r.scenario_key);
+}
+
+function roleWords(kind: MediaKind, role: string): string {
+  if (kind === 'ad_creative') return C['admin_media.role.ad_creative'] as string;
+  return C[`admin_media.role.${role}`] ?? role;
+}
+
+/** The set in words, for example "Corner lot · 3 storeys · Phone"; a rule-less picture reads Default; a blueprint reads its place. */
+export function setWords(kind: MediaKind, rule: Record<string, unknown> | null, position: number | null): string {
+  if (kind === 'blueprint') return `${C['admin_media.set.place']} ${position ?? ''}`.trim();
+  if (kind === 'ad_creative') return '';
+  if (rule === null || Object.keys(rule).length === 0) return C['admin_media.set.default'] as string;
+  const parts: string[] = [];
+  if (typeof rule.corner === 'boolean') parts.push(C[`admin_media.set.corner.${String(rule.corner)}`] as string);
+  if (rule.storeys !== undefined) parts.push(`${String(rule.storeys)} ${C['admin_media.set.storeys']}`);
+  if (rule.lot_size_band !== undefined) parts.push(C[`admin_media.set.band.${String(rule.lot_size_band)}`] ?? String(rule.lot_size_band));
+  if (rule.frontage_band !== undefined) parts.push(String(rule.frontage_band));
+  if (rule.frame !== undefined) parts.push(C[`admin_media.set.frame.${String(rule.frame)}`] ?? String(rule.frame));
+  return parts.join(' · ');
+}
+
 function build(dbRows: DbRow[], urls: Array<string | null>, cap: number, logPartial: boolean): MediaListResult {
   const rows = dbRows.map((r, i): MediaListRow => {
     const created_at = r.created_at instanceof Date ? r.created_at.toISOString() : new Date(r.created_at).toISOString();
     const bytes = Number(r.bytes);
+    const role = r.role ?? 'main';
     return {
       asset_id: r.asset_id,
       kind: r.kind,
+      role,
+      concept_asset_id: r.concept_asset_id ?? null,
+      place_display: placeWords(r),
+      role_display: roleWords(r.kind, role),
+      set_display: setWords(r.kind, r.rule ?? null, r.position),
+      delete_display: role === 'concept' ? (W['delete.concept'] as string) : (W['delete.picture'] as string),
       scenario_key: r.scenario_key,
       position: r.position === null ? null : Number(r.position),
       alt: r.alt,

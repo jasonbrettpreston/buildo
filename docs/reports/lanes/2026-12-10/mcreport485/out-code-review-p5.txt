@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:01:43.933Z file_sha256=b907797eb9116de24cde22d04a4b86d7d6451cceff9b4380783348524ce6dde5 prompt_sha256=eb5bb2aa5a9114676ec6887bd2837062067e3cd2a90322d8994160c5d93826be
+🔍 Lens review of docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/surfaces/report-pictures.ts:114 "if (!ROW_ID.test(cells[0] ?? '')) continue;" — any data line whose first cell is not 1-8/5b/6b/r1-r5 (a new option id, a mangled id) is dropped without a stop, so the manifest can silently omit a row the tool's own header says it stops on ("Stops (nothing is written): a row the set file cannot be read for") — treat a line whose first cell starts with a digit or "r" and fails ROW_ID as an error, or stop when the parsed row count differs from the set's expected rows.
+DEFER severity=LOW — scripts/surfaces/report-pictures.ts:271 "await browser.close();" inside the "finally" block — if close rejects it replaces the original STOP error, so the log names the wrong cause for a failed run — close in its own try/catch and log that separately, keeping the first failure.
+DEFER severity=LOW — scripts/surfaces/report-pictures.ts:231 "as { chromium: { launch: () => Promise<any> } }" — the declared launch returns Promise<any>, so browser, page and raster are all any and no Playwright call (goto, evaluate, screenshot) is signature-checked — cast to "typeof import('playwright')" instead.
+DEFER severity=LOW — scripts/surfaces/report-pictures.ts:258 "if (!m.ok) continue;" — unreachable, since line 224 already stops on any refused entry, and the branch exists only to narrow the type — filter once into an ok list ("m is Extract<Mapped, { ok: true }>") and iterate that.
+DEFER severity=LOW — scripts/surfaces/report-pictures.ts:183 "if (v === undefined) throw new Error(`admin_words has no ${id}`);" — a missing word throws out of the map and bypasses the joined per-row refusal report, and the message names no row — return the row's refusal ("no(…)") or prefix the message with the row id.
+DEFER severity=LOW — scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.descriptor.json:5 "the list row says so before the delete (admin_media_delete.help.concept)" — the doc cites a per-row content key that this diff does not add (the content change only rewrites "admin_media_delete.help.confirm"), and the lane note records the per-row help was not built — drop the citation or add the key.
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json:3887 "\"text\": \"4\"" — the number parts added for Options 4 to 8 carry no content binding, while the ones added for Options 1 to 3 do ("\"content\": \"option.o1.number\""), so four of the eight parts are literal-only in the same fixture — give all eight the matching "option.oN.number" content key.
+DEFER severity=NIT — scripts/surfaces/report-pictures.ts:246 "return { setKey: set.key, frame: state.frame, clean: …" — the evaluated page returns a frame member that "Got" (line 236) does not declare and nothing reads, so the frame the tuner actually applied is never compared to frameId — drop it, or add it to Got and check it equals frameId.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  212177ms (212.2s)
+📊 Tokens — total: 61674, input: 33840, output: 27834, reasoning: 27078

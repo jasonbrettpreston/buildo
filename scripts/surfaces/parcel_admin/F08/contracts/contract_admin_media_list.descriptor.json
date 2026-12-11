@@ -3,7 +3,7 @@
   "status": "new",
   "docs": {
     "purpose": "Returns the admin media rows with server display strings, sort keys and one short-lived signed preview URL per row.",
-    "data_story": "It reads media_assets (capped at media_list_page_max) and signs every object path in one call; a row it could not sign has signed_url null and the response counts them in meta.unsigned.",
+    "data_story": "It reads media_assets (capped at media_list_page_max) and signs every object path in one call; a row it could not sign has signed_url null and the response counts them in meta.unsigned. task-485 (RR-0991): each row also carries its place, its kind of picture (Main picture, 3D concept or Blueprint) and its set in words, and what a delete removes; rows are sorted in the SQL by the picture place list, then corner, storeys and frame.",
     "under_126": "A QUERY CONTRACT; the LIST surface binds its columns to this projection (FE-32 `contract` binding kind)."
   },
   "evidence": {
@@ -74,7 +74,13 @@
       "bytes_display",
       "created_at",
       "created_display",
-      "signed_url"
+      "signed_url",
+      "role",
+      "concept_asset_id",
+      "place_display",
+      "role_display",
+      "set_display",
+      "delete_display"
     ],
     "tables": [
       {
@@ -90,7 +96,9 @@
           "position",
           "rule",
           "uploaded_by",
-          "created_at"
+          "created_at",
+          "role",
+          "concept_asset_id"
         ],
         "producing_steps": "none",
         "chain_position": "n/a",

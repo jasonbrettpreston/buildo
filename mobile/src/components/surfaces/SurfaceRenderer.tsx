@@ -21,6 +21,10 @@ import MapView, { Marker, Polygon } from 'react-native-maps';
 // task-492 C2 (MF-111; RR-0708, the orchestrator's reading of "yes to all."): + SvgXml, react-native-svg's own xml part, on the REPORT list for the
 // loading animation's engine strings (BuildAnimation.tsx draws them); the table stays the union of mapping.mobile SEARCH, REPORT and LIST.
 import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
+// task-485 (MF-130; RR-0922 (3), "3y": the phone draws pictures with the Expo image component): + Image, expo-image's own part, on the REPORT list for the
+// option's main picture and its tiles; cssInterop gives it the className the other parts take (the vendored Icon's form, icon.tsx). Prior table ended at SvgXml.
+import { Image } from 'expo-image';
+import { cssInterop } from 'nativewind';
 import { AlertTriangle, ArrowRight, Ban, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Heart, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
 import { Alert, AlertDescription } from '@/vendor/rnr/components/ui/alert';
 import { Button } from '@/vendor/rnr/components/ui/button';
@@ -28,7 +32,8 @@ import { Icon } from '@/vendor/rnr/components/ui/icon';
 import { Input } from '@/vendor/rnr/components/ui/input';
 import { Text } from '@/vendor/rnr/components/ui/text';
 
-export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button, Alert, AlertDescription, Icon, ActivityIndicator, MapView, Polygon, Marker, Svg, SvgPolygon, SvgLine, SvgXml };
+cssInterop(Image, { className: 'style' });
+export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button, Alert, AlertDescription, Icon, ActivityIndicator, MapView, Polygon, Marker, Svg, SvgPolygon, SvgLine, SvgXml, Image };
 /** The closed icon table (plan v3 §2.2). task-269 (PLAN-269-v6 M3; RR-0535 "Q0 A Q1 A Q2 A", MORNING-DECISIONS.md:2761): + ChevronRight (the Tracked Lots row) and Trash2 (Remove). */
 /** task-480 commit 6 (dated 2026-12-01; RR-0575, MORNING-DECISIONS.md:2969, clock icon yes): + Clock (the recent search rows of the search page). */
 /** MF-106 (task-484 commit 5, fold 10; RR-0641, RR-0652, RR-0661 A1): + Heart (the favourite heart on the report's option frame). */
@@ -80,6 +85,8 @@ export type ReportActions = {
   /** MF-48 Stage B: the error state's Retry (refetch) and the screen's Back (the same action names and cases as SEARCH and LIST). */
   retry: () => void;
   back: () => void;
+  /** task-485 (MF-130; fe.54): a picture of this option failed to load; the host drops it (the Image, its caption and its tiles). */
+  picture_failed: (option: string) => void;
 };
 export type SurfaceTree = { component: string; props: Json; children: unknown[] };
 /** MF-48: the page view a `part` ref is looked up in (MF-57 pageViewOf; only what the lookup reads). */
@@ -190,6 +197,8 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
       return () => act.open_options();
     case 'close_options':
       return () => act.close_options();
+    case 'picture_failed':
+      return () => act.picture_failed(String(a.option));
     default: {
       const unhandled: never = name;
       throw new Error(`SurfaceRenderer: no case for action "${String(unhandled)}"`);
@@ -198,7 +207,8 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
 };
 
 // task-465: onSubmitEditing (the Enter key of the search field) carries the submit action; any other prop name is not an action prop.
-const ACTION_PROPS = new Set(['onPress', 'onChangeText', 'onSubmitEditing']);
+// task-485 (MF-130): + onError, the Image's failed load, which carries the picture_failed action.
+const ACTION_PROPS = new Set(['onPress', 'onChangeText', 'onSubmitEditing', 'onError']);
 // task-512 (RR-0785 item 1): accentTail is data (the class of a two-tone tail), read below and never passed to the component.
 const DATA_PROPS = new Set(['key', 'navigate', 'accentTail']);
 

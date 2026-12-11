@@ -38,6 +38,7 @@ import {
   ParcelLookupSchemaError,
   storyDoneOf,
   storyLatchOf,
+  dropExpiredImages,
 } from '@/hooks/useParcelLookup';
 import { marks } from '@/lib/buildScene';
 
@@ -378,5 +379,18 @@ describe('task-499 W the story gate', () => {
     expect(storyDoneOf({ ...q, linesFull: true })).toBe(true);
     expect(storyDoneOf({ ...q, ended: true })).toBe(true);
     expect(storyDoneOf({ ...q, stageFailed: true })).toBe(true);
+  });
+});
+
+// task-485 (MF-130; plan section 3 "Expiry"): the route hook hands the host a page without expired pictures; the host holds no clock.
+describe('task-485 dropExpiredImages (the route hook drops an expired picture)', () => {
+  const img = (expires_at?: string) => ({ asset_id: 'a', alt: 'x', caption: 'c', src: 'https://s.test/a.png', ...(expires_at === undefined ? {} : { expires_at }) });
+  it('drops an image whose link has expired, keeps a live one and one with no expiry; a page with no images is returned as is', () => {
+    const now = Date.parse('2026-12-10T12:00:00.000Z');
+    const page = { target: 't', layout: { details: 'collapsed' }, sections: [], images: { o1: img('2026-12-10T11:59:59.000Z'), o2: img('2026-12-10T12:10:00.000Z'), o3: img() } };
+    expect(Object.keys(dropExpiredImages(page, now)?.images ?? {})).toEqual(['o2', 'o3']);
+    const bare = { target: 't', layout: { details: 'collapsed' }, sections: [] };
+    expect(dropExpiredImages(bare, now)).toBe(bare);
+    expect(dropExpiredImages(null, now)).toBeNull();
   });
 });

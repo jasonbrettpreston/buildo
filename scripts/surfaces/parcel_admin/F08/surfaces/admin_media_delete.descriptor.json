@@ -2,8 +2,8 @@
   "kind": "SURFACE",
   "status": "generated",
   "docs": {
-    "purpose": "The confirmation an admin fills to remove one image: they type the image's alt text to confirm, and the row, its object and an audit row are written.",
-    "data_story": "It deletes one media_assets row (audited) and then removes the object from the private bucket; if the object removal fails, the row is still gone and the response says object_removed false.",
+    "purpose": "The confirmation an admin fills to remove one picture: they type its alt text to confirm, and the row, its object and an audit row are written. Deleting a 3D concept also deletes its linked blueprints; the list row says so before the delete (admin_media_delete.help.concept).",
+    "data_story": "It deletes one media_assets row (audited), and for a 3D concept first its blueprints (each audited), and then removes the objects from the private bucket; if any removal fails, the rows are still gone and the response says object_removed false.",
     "under_126": "**GENERATED.** Rendered by the web FORM binding inside the list's Mantine Modal; the confirm value is injected at run time and re-checked by the server."
   },
   "evidence": {

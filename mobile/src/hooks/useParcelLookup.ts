@@ -251,7 +251,7 @@ export function useReportScreen(parcelId: string | undefined, semi?: string, rem
   // The wall reads the report read's refusal, or the fast read's only when it is a 403 (a stored lot at the limit); any other fast error is ignored.
   const fastRefusal = checking.error instanceof ApiError && checking.error.status === 403 ? checking.error : null;
   return {
-    data: report.data, isError: errorThisTry, isFetching: report.isFetching, error: report.error ?? fastRefusal,
+    data: liveDataOf(report.data, Date.now()), isError: errorThisTry, isFetching: report.isFetching, error: report.error ?? fastRefusal,
     checked, elapsedMs: now - mark, lineElapsedMs: reduceMotion || linesFull ? Number.MAX_SAFE_INTEGER : now - mark,
     gaveUp, answeredThisVisit, opened, linesFull, open, retry,
     plays, story, storyDone, stageFailed, markStageFailed, stage: plays && !linesFull && !stageFailed, startAt: mark, reduceMotion,
@@ -360,4 +360,20 @@ export function useParcelEntitlement() {
     staleTime: ENTITLEMENT_STALE_MS,
     retry: shouldRetryParcelLookup,
   });
+}
+
+/** task-485 (MF-130; plan section 3 "Expiry"): the page without the pictures whose signed link has expired at nowMs (the host then draws the empty box until
+ *  the silent refetch re-signs them). A page with no images, or none expired, is returned as is (the same object). No maths: a compare of two instants. */
+export function dropExpiredImages<P extends object>(page: P | null | undefined, nowMs: number): P | null | undefined {
+  const images = (page as { images?: Record<string, { expires_at?: string }> } | null | undefined)?.images;
+  if (!page || !images) return page;
+  const live = Object.entries(images).filter(([, i]) => i.expires_at === undefined || Date.parse(i.expires_at) > nowMs);
+  return live.length === Object.keys(images).length ? page : { ...page, images: Object.fromEntries(live) };
+}
+
+/** task-485 (MF-130): the lookup result with its page's expired pictures dropped (dropExpiredImages); the same object when none expired. Defined last so
+ *  the line cites of the descriptors into this file (useParcelEntitlement) do not move. */
+function liveDataOf(d: ConsumerParcelLookupResult | undefined, nowMs: number): ConsumerParcelLookupResult | undefined {
+  const page = dropExpiredImages(d?.page, nowMs);
+  return d === undefined || page === d.page ? d : { ...d, page };
 }

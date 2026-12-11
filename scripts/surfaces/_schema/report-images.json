@@ -1,5 +1,5 @@
 {
-  "$comment": "MF-38 · THE one home of the report image selection data (Spec 126 11a.7 dated note 2026-11-11; operator 2026-11-09 'targeted scenario images'; O-1 b 2026-11-11: single image per option). `selectors` is the closed MAIN selector list in RULED precedence order (corner > storeys > frontage band), RR-0877 'Corner lot would come first' (MF-124, task-502; the MF-38 order was storeys > corner > frontage band); each `member` is a binding member resolved by the RS-1 resolvers. `concept_selectors` is the closed CONCEPT list in the order RR-0877 rules ('corner lot, X stories, this size and then styling'): corner > storeys > lot-size band; it never names frontage. The storeys member is the fitted storeys (RR-0628): the caller passes storeys_fit, or storeys_fit_pitched (`member_pitched`) for the pitched scenario key. The rule column of a media_assets row carries a set's dimensions and scenario_key carries the option and its roof form, so a concept for pitched needs one set per scenario key. Styling is not a selector (RR-0877): a chosen concept set may hold several pictures that differ in style and selectConcepts returns all of them; no style field is stored. `bands.frontage` names the band ids and the two logic_variables KEY NAMES of the edges; `bands.lot_size` names the six IMG-1 b band ids and the five edge KEY NAMES (migration 341; the values are logic_variables rows in m², injected at call time). `deferred` selectors are named and refused until their resolver lands (design group; income band, images only, pending a human-rights review; style). Read by src/lib/surfaces/report-images/select.ts; locked by src/tests/surfaces/report-image-select.logic.test.ts.",
+  "$comment": "MF-38 · THE one home of the report image selection data (Spec 126 11a.7 dated note 2026-11-11; operator 2026-11-09 'targeted scenario images'; O-1 b 2026-11-11: single image per option). `selectors` is the closed MAIN selector list in RULED precedence order (corner > storeys > frontage band), RR-0877 'Corner lot would come first' (MF-124, task-502; the MF-38 order was storeys > corner > frontage band); each `member` is a binding member resolved by the RS-1 resolvers. `concept_selectors` is the closed CONCEPT list in the order RR-0877 rules ('corner lot, X stories, this size and then styling'): corner > storeys > lot-size band; it never names frontage. The storeys member is the fitted storeys (RR-0628): the caller passes storeys_fit, or storeys_fit_pitched (`member_pitched`) for the pitched scenario key. The rule column of a media_assets row carries a set's dimensions and scenario_key carries the option and its roof form, so a concept for pitched needs one set per scenario key. Styling is not a selector (RR-0877): a chosen concept set may hold several pictures that differ in style and selectConcepts returns all of them; no style field is stored. `bands.frontage` names the band ids and the two logic_variables KEY NAMES of the edges; `bands.lot_size` names the six IMG-1 b band ids and the five edge KEY NAMES (migration 341; the values are logic_variables rows in m², injected at call time). `deferred` selectors are named and refused until their resolver lands (design group; income band, images only, pending a human-rights review; style). task-485 (MF-130; RR-0991 'we need the option and house type (roof type) in some options'; RR-0986 (3); RR-1047 item 2): `frames` is the closed frame list, a filter and not a selector (a main set naming another frame is dropped; a set naming none serves every frame); `storey_sets` is the closed list of declared storey sets (the nearest-set step compares a best-fit fact with its lowest and highest); `picture_keys` is THE closed picture place list: each key is option id / house type / form (the option id leads because Options 3 and 8 share detached_houseplex), with how the option picks its main key (fixed, roof = the headline roof word, suite = the suite storeys, null = not a main key), the card that draws it, the picture tuner row it comes from, and the admin words; `admin_words` holds the words the admin list builds on the server (kind of picture, set, place, what a delete removes; server display strings, not surface content keys). The media contract scenario_key enum equals this list both ways (src/tests/media-contract.logic.test.ts). Read by src/lib/surfaces/report-images/select.ts, src/lib/media/list.ts and src/lib/report-projection/pictures.ts; locked by src/tests/surfaces/report-image-select.logic.test.ts.",
   "version": 1,
   "selectors": [
     { "id": "corner", "member": "parcels:is_corner_lot" },
@@ -26,6 +26,51 @@
         "edge5": "report_image_lot_size_edge5_m2"
       }
     }
+  },
+  "frames": { "ids": ["phone", "desktop"] },
+  "storey_sets": [2, 3, 4],
+  "picture_keys": [
+    {"key": "o1/detached_house/pitched", "option": "o1", "house_type": "detached_house", "form": "pitched", "pick": "fixed", "drawn_by": "task-485", "tuner_row": "1", "words": "Option 1 · Detached house · Pitched roof"},
+    {"key": "o2/detached_house/flat_or_shallow_roof", "option": "o2", "house_type": "detached_house", "form": "flat_or_shallow_roof", "pick": "fixed", "drawn_by": "task-485", "tuner_row": "2", "words": "Option 2 · Detached house · Flat roof"},
+    {"key": "o3/detached_houseplex/pitched", "option": "o3", "house_type": "detached_houseplex", "form": "pitched", "pick": "roof", "drawn_by": "task-485", "tuner_row": "3", "words": "Option 3 · Houseplex · Pitched roof"},
+    {"key": "o3/detached_houseplex/flat_or_shallow_roof", "option": "o3", "house_type": "detached_houseplex", "form": "flat_or_shallow_roof", "pick": "roof", "drawn_by": "task-485", "tuner_row": "3", "words": "Option 3 · Houseplex · Flat roof"},
+    {"key": "o4/house_with_secondary_suite/pitched", "option": "o4", "house_type": "house_with_secondary_suite", "form": "pitched", "pick": "roof", "drawn_by": "task-485", "tuner_row": "4", "words": "Option 4 · House with a secondary suite · Pitched roof"},
+    {"key": "o4/house_with_secondary_suite/flat_or_shallow_roof", "option": "o4", "house_type": "house_with_secondary_suite", "form": "flat_or_shallow_roof", "pick": "roof", "drawn_by": "task-485", "tuner_row": "4", "words": "Option 4 · House with a secondary suite · Flat roof"},
+    {"key": "o5/detached_house_garden_suite/suite_2", "option": "o5", "house_type": "detached_house_garden_suite", "form": "suite_2", "pick": "suite", "drawn_by": "task-135", "tuner_row": "5", "words": "Option 5 · House with a garden suite · 2-storey suite"},
+    {"key": "o5/detached_house_garden_suite/suite_1", "option": "o5", "house_type": "detached_house_garden_suite", "form": "suite_1", "pick": "suite", "drawn_by": "task-135", "tuner_row": "5b", "words": "Option 5 · House with a garden suite · 1-storey suite"},
+    {"key": "o6/detached_house_laneway_suite/suite_2", "option": "o6", "house_type": "detached_house_laneway_suite", "form": "suite_2", "pick": "suite", "drawn_by": "task-135", "tuner_row": "6", "words": "Option 6 · House with a laneway suite · 2-storey suite"},
+    {"key": "o6/detached_house_laneway_suite/suite_1", "option": "o6", "house_type": "detached_house_laneway_suite", "form": "suite_1", "pick": "suite", "drawn_by": "task-135", "tuner_row": "6b", "words": "Option 6 · House with a laneway suite · 1-storey suite"},
+    {"key": "o7/renovation_addition/back", "option": "o7", "house_type": "renovation_addition", "form": "back", "pick": "fixed", "drawn_by": "task-138", "tuner_row": "7", "words": "Option 7 · Renovation · Back"},
+    {"key": "o7/renovation_addition/back_and_up", "option": "o7", "house_type": "renovation_addition", "form": "back_and_up", "pick": null, "drawn_by": "task-138", "tuner_row": "r5", "words": "Option 7 · Renovation · Back and up"},
+    {"key": "o7/renovation_expand", "option": "o7", "house_type": "renovation_expand", "form": null, "pick": null, "drawn_by": "task-138", "tuner_row": "r4", "words": "Option 7 · Renovation · Expand"},
+    {"key": "o7/renovation_interior", "option": "o7", "house_type": "renovation_interior", "form": null, "pick": null, "drawn_by": "task-138", "tuner_row": "r3", "words": "Option 7 · Renovation · Interior"},
+    {"key": "o7/renovation_basement_underpinned", "option": "o7", "house_type": "renovation_basement_underpinned", "form": null, "pick": null, "drawn_by": "task-138", "tuner_row": "r2", "words": "Option 7 · Renovation · Basement underpinned"},
+    {"key": "o7/renovation_basement_finish", "option": "o7", "house_type": "renovation_basement_finish", "form": null, "pick": null, "drawn_by": "task-138", "tuner_row": "r1", "words": "Option 7 · Renovation · Basement finish"},
+    {"key": "o8/detached_houseplex/pitched", "option": "o8", "house_type": "detached_houseplex", "form": "pitched", "pick": "roof", "drawn_by": "task-485", "tuner_row": "8", "words": "Option 8 · Sixplex · Pitched roof"},
+    {"key": "o8/detached_houseplex/flat_or_shallow_roof", "option": "o8", "house_type": "detached_houseplex", "form": "flat_or_shallow_roof", "pick": "roof", "drawn_by": "task-485", "tuner_row": "8", "words": "Option 8 · Sixplex · Flat roof"}
+  ],
+  "admin_words": {
+    "role.main": "Main picture",
+    "role.concept": "3D concept",
+    "role.blueprint": "Blueprint",
+    "role.ad_creative": "Ad creative",
+    "place.blueprint": "Blueprint of",
+    "place.ad_creative": "Advertisement",
+    "set.default": "Default",
+    "set.corner.true": "Corner lot",
+    "set.corner.false": "Interior lot",
+    "set.storeys": "storeys",
+    "set.frame.phone": "Phone",
+    "set.frame.desktop": "Desktop",
+    "set.band.under_1000": "Under 1,000 sq ft",
+    "set.band.1000_2000": "1,000 to 2,000 sq ft",
+    "set.band.2000_3000": "2,000 to 3,000 sq ft",
+    "set.band.3000_4000": "3,000 to 4,000 sq ft",
+    "set.band.4000_5000": "4,000 to 5,000 sq ft",
+    "set.band.5000_plus": "5,000 sq ft and over",
+    "set.place": "Place",
+    "delete.concept": "This deletes the concept and its linked blueprints. It cannot be undone.",
+    "delete.picture": "This deletes this picture. It cannot be undone."
   },
   "deferred": ["design_group", "income_band", "style"]
 }

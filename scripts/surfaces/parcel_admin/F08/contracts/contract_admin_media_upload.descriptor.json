@@ -2,8 +2,8 @@
   "kind": "CONTRACT",
   "status": "new",
   "docs": {
-    "purpose": "Accepts one image as a data URL with its kind, scenario key, position and alt text; writes the row, the audit row and the bucket object, or nothing.",
-    "data_story": "It validates the body against media-contract.json, checks the size against media_upload_max_bytes and the magic bytes against the type, inserts media_assets and admin_audit_log in one transaction and uploads the object before COMMIT; a storage failure rolls the transaction back.",
+    "purpose": "Accepts one image as a data URL with its kind, scenario key, position and alt text; writes the row, the audit row and the bucket object, or nothing. task-485 (RR-0874, RR-0991): it also loads a 3D concept (role concept) and a blueprint (kind blueprint, linked to its concept at place 1 to 5); the picture place is the closed list in report-images.json and the rule is built on the server from corner, storeys, frame and the lot-size band.",
+    "data_story": "It validates the body against media-contract.json, checks the size against media_upload_max_bytes and the magic bytes against the type, inserts media_assets and admin_audit_log in one transaction and uploads the object before COMMIT; a storage failure rolls the transaction back. A blueprint is refused unless its concept is a row of role concept (409) and its place is 1 to 5 (400); a taken place is 409.",
     "under_126": "A MUTATION CONTRACT with one audit row per success; idempotency by a server-assigned asset_id and the media_assets_report_order unique index."
   },
   "evidence": {
@@ -71,7 +71,10 @@
       "bytes",
       "alt",
       "scenario_key",
-      "position"
+      "position",
+      "role",
+      "rule",
+      "concept_asset_id"
     ],
     "tables": [
       {
@@ -87,7 +90,9 @@
           "position",
           "rule",
           "uploaded_by",
-          "created_at"
+          "created_at",
+          "role",
+          "concept_asset_id"
         ],
         "producing_steps": "none",
         "chain_position": "n/a",

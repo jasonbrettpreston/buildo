@@ -582,6 +582,13 @@
             "text": "Option 1"
           },
           {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o1.number",
+            "text": "1"
+          },
+          {
             "role": "title",
             "brief": "B2",
             "kind": "content",
@@ -1418,6 +1425,13 @@
             "text": "Option 2"
           },
           {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o2.number",
+            "text": "2"
+          },
+          {
             "role": "title",
             "brief": "B2",
             "kind": "content",
@@ -2234,6 +2248,13 @@
             "text": "Option 3"
           },
           {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o3.number",
+            "text": "3"
+          },
+          {
             "role": "title",
             "brief": "B2",
             "kind": "content",
@@ -2777,6 +2798,13 @@
             "text": "Option 4"
           },
           {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o4.number",
+            "text": "4"
+          },
+          {
             "role": "title",
             "brief": "B2",
             "kind": "content",
@@ -2891,6 +2919,13 @@
             "text": "Option 5"
           },
           {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o5.number",
+            "text": "5"
+          },
+          {
             "role": "title",
             "brief": "B2",
             "kind": "content",
@@ -2983,6 +3018,13 @@
             "text": "Option 6"
           },
           {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o6.number",
+            "text": "6"
+          },
+          {
             "role": "title",
             "brief": "B2",
             "kind": "content",
@@ -3071,6 +3113,13 @@
             "kind": "content",
             "content": "option.o7.label",
             "text": "Option 7"
+          },
+          {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o7.number",
+            "text": "7"
           },
           {
             "role": "title",
@@ -3163,6 +3212,13 @@
             "kind": "content",
             "content": "option.o8.label",
             "text": "Option 8"
+          },
+          {
+            "role": "number",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o8.number",
+            "text": "8"
           },
           {
             "role": "title",
@@ -3835,6 +3891,15 @@
                           },
                           "children": [
                             {
+                              "component": "View",
+                              "props": {
+                                "key": "summary-o1-thumb",
+                                "testID": "report-summary-o1-thumb",
+                                "className": "h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky"
+                              },
+                              "children": []
+                            },
+                            {
                               "component": "Text",
                               "props": {
                                 "key": "summary-o1-item.label",
@@ -3914,6 +3979,15 @@
                             "className": "w-[31.5%] gap-[2px]"
                           },
                           "children": [
+                            {
+                              "component": "View",
+                              "props": {
+                                "key": "summary-o2-thumb",
+                                "testID": "report-summary-o2-thumb",
+                                "className": "h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky"
+                              },
+                              "children": []
+                            },
                             {
                               "component": "Text",
                               "props": {
@@ -3995,6 +4069,15 @@
                           },
                           "children": [
                             {
+                              "component": "View",
+                              "props": {
+                                "key": "summary-o3-thumb",
+                                "testID": "report-summary-o3-thumb",
+                                "className": "h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky"
+                              },
+                              "children": []
+                            },
+                            {
                               "component": "Text",
                               "props": {
                                 "key": "summary-o3-item.label",
@@ -4074,6 +4157,15 @@
                             "className": "w-[31.5%] gap-[2px]"
                           },
                           "children": [
+                            {
+                              "component": "View",
+                              "props": {
+                                "key": "summary-o4-thumb",
+                                "testID": "report-summary-o4-thumb",
+                                "className": "h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky"
+                              },
+                              "children": []
+                            },
                             {
                               "component": "Text",
                               "props": {
@@ -4155,6 +4247,15 @@
                           },
                           "children": [
                             {
+                              "component": "View",
+                              "props": {
+                                "key": "summary-o5-thumb",
+                                "testID": "report-summary-o5-thumb",
+                                "className": "h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky"
+                              },
+                              "children": []
+                            },
+                            {
                               "component": "Text",
                               "props": {
                                 "key": "summary-o5-item.label",
@@ -4222,6 +4323,15 @@
                             "className": "w-[31.5%] gap-[2px]"
                           },
                           "children": [
+                            {
+                              "component": "View",
+                              "props": {
+                                "key": "summary-o6-thumb",
+                                "testID": "report-summary-o6-thumb",
+                                "className": "h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky"
+                              },
+                              "children": []
+                            },
                             {
                               "component": "Text",
                               "props": {
@@ -4291,6 +4401,15 @@
                           },
                           "children": [
                             {
+                              "component": "View",
+                              "props": {
+                                "key": "summary-o7-thumb",
+                                "testID": "report-summary-o7-thumb",
+                                "className": "h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky"
+                              },
+                              "children": []
+                            },
+                            {
                               "component": "Text",
                               "props": {
                                 "key": "summary-o7-item.label",
@@ -4358,6 +4477,15 @@
                             "className": "w-[31.5%] gap-[2px]"
                           },
                           "children": [
+                            {
+                              "component": "View",
+                              "props": {
+                                "key": "summary-o8-thumb",
+                                "testID": "report-summary-o8-thumb",
+                                "className": "h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky"
+                              },
+                              "children": []
+                            },
                             {
                               "component": "Text",
                               "props": {
@@ -4443,22 +4571,37 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "o1-title-text",
-                        "className": "flex-1"
+                        "key": "o1-badge",
+                        "testID": "report-o1-badge",
+                        "className": "h-[28px] w-[28px] items-center justify-center rounded-full bg-report-amber-soft",
+                        "accessible": true,
+                        "accessibilityLabel": {
+                          "part": "o1.0.label"
+                        }
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "o1-label",
-                            "className": "text-[14px] leading-[18px] font-bold uppercase tracking-widest text-report-option-label"
+                            "key": "o1-number",
+                            "className": "text-[14px] leading-[18px] font-bold text-report-amber-ink",
+                            "aria-hidden": true
                           },
                           "children": [
                             {
-                              "part": "o1.0.label"
+                              "part": "o1.1.number"
                             }
                           ]
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o1-title-text",
+                        "className": "flex-1"
+                      },
+                      "children": [
                         {
                           "component": "Text",
                           "props": {
@@ -4468,7 +4611,7 @@
                           },
                           "children": [
                             {
-                              "part": "o1.1.title"
+                              "part": "o1.2.title"
                             }
                           ]
                         }
@@ -4480,18 +4623,10 @@
                   "component": "View",
                   "props": {
                     "key": "o1-picture",
-                    "className": "relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky"
+                    "testID": "report-o1-picture",
+                    "className": "relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "component": "View",
-                      "props": {
-                        "key": "o1-ground",
-                        "className": "absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line"
-                      },
-                      "children": []
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
@@ -4516,38 +4651,38 @@
                           },
                           "children": [
                             {
-                              "part": "o1.2.above.label"
+                              "part": "o1.3.above.label"
                             }
                           ]
                         },
                         {
                           "component": "View",
                           "props": {
-                            "key": "o1-above-row-3",
+                            "key": "o1-above-row-4",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-above-row-l-3",
+                                "key": "o1-above-row-l-4",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o1.3.above.row.label"
+                                  "part": "o1.4.above.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-above-row-v-4",
+                                "key": "o1-above-row-v-5",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o1.4.above.row.value"
+                                  "part": "o1.5.above.row.value"
                                 }
                               ]
                             }
@@ -4556,31 +4691,31 @@
                         {
                           "component": "View",
                           "props": {
-                            "key": "o1-above-row-5",
+                            "key": "o1-above-row-6",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-above-row-l-5",
+                                "key": "o1-above-row-l-6",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o1.5.above.row.label"
+                                  "part": "o1.6.above.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-above-row-v-6",
+                                "key": "o1-above-row-v-7",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o1.6.above.row.value"
+                                  "part": "o1.7.above.row.value"
                                 }
                               ]
                             }
@@ -4589,31 +4724,31 @@
                         {
                           "component": "View",
                           "props": {
-                            "key": "o1-above-row-7",
+                            "key": "o1-above-row-8",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-above-row-l-7",
+                                "key": "o1-above-row-l-8",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o1.7.above.row.label"
+                                  "part": "o1.8.above.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-above-row-v-8",
+                                "key": "o1-above-row-v-9",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o1.8.above.row.value"
+                                  "part": "o1.9.above.row.value"
                                 }
                               ]
                             }
@@ -4622,31 +4757,31 @@
                         {
                           "component": "View",
                           "props": {
-                            "key": "o1-above-row-9",
+                            "key": "o1-above-row-10",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-above-row-l-9",
+                                "key": "o1-above-row-l-10",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o1.9.above.row.label"
+                                  "part": "o1.10.above.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-above-row-v-10",
+                                "key": "o1-above-row-v-11",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o1.10.above.row.value"
+                                  "part": "o1.11.above.row.value"
                                 }
                               ]
                             }
@@ -4655,31 +4790,31 @@
                         {
                           "component": "View",
                           "props": {
-                            "key": "o1-above-row-11",
+                            "key": "o1-above-row-12",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-above-row-l-11",
+                                "key": "o1-above-row-l-12",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o1.11.above.row.label"
+                                  "part": "o1.12.above.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-above-row-v-12",
+                                "key": "o1-above-row-v-13",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
                               },
                               "children": [
                                 {
-                                  "part": "o1.12.above.row.value"
+                                  "part": "o1.13.above.row.value"
                                 }
                               ]
                             }
@@ -4688,31 +4823,31 @@
                         {
                           "component": "View",
                           "props": {
-                            "key": "o1-above-row-13",
+                            "key": "o1-above-row-14",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-above-row-l-13",
+                                "key": "o1-above-row-l-14",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o1.13.above.row.label"
+                                  "part": "o1.14.above.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-above-row-v-14",
+                                "key": "o1-above-row-v-15",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o1.14.above.row.value"
+                                  "part": "o1.15.above.row.value"
                                 }
                               ]
                             }
@@ -4736,71 +4871,38 @@
                           },
                           "children": [
                             {
-                              "part": "o1.15.side.label"
+                              "part": "o1.16.side.label"
                             }
                           ]
                         },
                         {
                           "component": "View",
                           "props": {
-                            "key": "o1-side-row-16",
+                            "key": "o1-side-row-17",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-side-row-l-16",
+                                "key": "o1-side-row-l-17",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o1.16.side.row.label"
+                                  "part": "o1.17.side.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-side-row-v-17",
+                                "key": "o1-side-row-v-18",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o1.17.side.row.value"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "component": "View",
-                          "props": {
-                            "key": "o1-side-row-18",
-                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
-                          },
-                          "children": [
-                            {
-                              "component": "Text",
-                              "props": {
-                                "key": "o1-side-row-l-18",
-                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
-                              },
-                              "children": [
-                                {
-                                  "part": "o1.18.side.row.label"
-                                }
-                              ]
-                            },
-                            {
-                              "component": "Text",
-                              "props": {
-                                "key": "o1-side-row-v-19",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
-                              },
-                              "children": [
-                                {
-                                  "part": "o1.19.side.row.value"
+                                  "part": "o1.18.side.row.value"
                                 }
                               ]
                             }
@@ -4809,31 +4911,31 @@
                         {
                           "component": "View",
                           "props": {
-                            "key": "o1-side-row-20",
+                            "key": "o1-side-row-19",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-side-row-l-20",
+                                "key": "o1-side-row-l-19",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o1.20.side.row.label"
+                                  "part": "o1.19.side.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-side-row-v-21",
+                                "key": "o1-side-row-v-20",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o1.21.side.row.value"
+                                  "part": "o1.20.side.row.value"
                                 }
                               ]
                             }
@@ -4842,31 +4944,64 @@
                         {
                           "component": "View",
                           "props": {
-                            "key": "o1-side-row-22",
+                            "key": "o1-side-row-21",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-side-row-l-22",
+                                "key": "o1-side-row-l-21",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o1.22.side.row.label"
+                                  "part": "o1.21.side.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-side-row-v-23",
+                                "key": "o1-side-row-v-22",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o1.23.side.row.value"
+                                  "part": "o1.22.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o1-side-row-23",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o1-side-row-l-23",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o1.23.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o1-side-row-v-24",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o1.24.side.row.value"
                                 }
                               ]
                             }
@@ -4882,7 +5017,7 @@
                       },
                       "children": [
                         {
-                          "part": "o1.24.spec_label"
+                          "part": "o1.25.spec_label"
                         }
                       ]
                     },
@@ -4909,7 +5044,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.25.size.badge"
+                                  "part": "o1.26.size.badge"
                                 }
                               ]
                             },
@@ -4921,7 +5056,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.26.size.label"
+                                  "part": "o1.27.size.label"
                                 }
                               ]
                             },
@@ -4940,7 +5075,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.27.size.value"
+                                      "part": "o1.28.size.value"
                                     }
                                   ]
                                 },
@@ -4952,7 +5087,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.28.size.unit"
+                                      "part": "o1.29.size.unit"
                                     }
                                   ]
                                 }
@@ -4966,7 +5101,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.29.size.m2"
+                                  "part": "o1.30.size.m2"
                                 }
                               ]
                             },
@@ -4995,7 +5130,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.30.size.button"
+                                      "part": "o1.31.size.button"
                                     }
                                   ]
                                 },
@@ -5007,7 +5142,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.31.size.count"
+                                      "part": "o1.32.size.count"
                                     }
                                   ]
                                 }
@@ -5031,7 +5166,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.32.cost.badge"
+                                  "part": "o1.33.cost.badge"
                                 }
                               ]
                             },
@@ -5043,7 +5178,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.33.cost.label"
+                                  "part": "o1.34.cost.label"
                                 }
                               ]
                             },
@@ -5055,7 +5190,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.34.cost.sub"
+                                  "part": "o1.35.cost.sub"
                                 }
                               ]
                             },
@@ -5074,7 +5209,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.35.cost.value"
+                                      "part": "o1.36.cost.value"
                                     }
                                   ]
                                 }
@@ -5088,7 +5223,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.36.cost.rate"
+                                  "part": "o1.37.cost.rate"
                                 }
                               ]
                             },
@@ -5117,7 +5252,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.37.cost.button"
+                                      "part": "o1.38.cost.button"
                                     }
                                   ]
                                 }
@@ -5142,7 +5277,7 @@
                           },
                           "children": [
                             {
-                              "part": "o1.99.var_label"
+                              "part": "o1.100.var_label"
                             }
                           ]
                         },
@@ -5163,7 +5298,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.100.bigger.q"
+                                  "part": "o1.101.bigger.q"
                                 }
                               ]
                             },
@@ -5182,7 +5317,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.101.bigger.answer"
+                                      "part": "o1.102.bigger.answer"
                                     }
                                   ]
                                 },
@@ -5210,7 +5345,7 @@
                                       },
                                       "children": [
                                         {
-                                          "part": "o1.102.bigger.how"
+                                          "part": "o1.103.bigger.how"
                                         }
                                       ]
                                     }
@@ -5237,7 +5372,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.104.nbr.q"
+                                  "part": "o1.105.nbr.q"
                                 }
                               ]
                             },
@@ -5249,7 +5384,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.105.nbr.answer"
+                                  "part": "o1.106.nbr.answer"
                                 }
                               ]
                             }
@@ -5341,22 +5476,37 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "o2-title-text",
-                        "className": "flex-1"
+                        "key": "o2-badge",
+                        "testID": "report-o2-badge",
+                        "className": "h-[28px] w-[28px] items-center justify-center rounded-full bg-report-amber-soft",
+                        "accessible": true,
+                        "accessibilityLabel": {
+                          "part": "o2.0.label"
+                        }
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "o2-label",
-                            "className": "text-[14px] leading-[18px] font-bold uppercase tracking-widest text-report-option-label"
+                            "key": "o2-number",
+                            "className": "text-[14px] leading-[18px] font-bold text-report-amber-ink",
+                            "aria-hidden": true
                           },
                           "children": [
                             {
-                              "part": "o2.0.label"
+                              "part": "o2.1.number"
                             }
                           ]
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o2-title-text",
+                        "className": "flex-1"
+                      },
+                      "children": [
                         {
                           "component": "Text",
                           "props": {
@@ -5366,7 +5516,7 @@
                           },
                           "children": [
                             {
-                              "part": "o2.1.title"
+                              "part": "o2.2.title"
                             }
                           ]
                         }
@@ -5378,18 +5528,10 @@
                   "component": "View",
                   "props": {
                     "key": "o2-picture",
-                    "className": "relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky"
+                    "testID": "report-o2-picture",
+                    "className": "relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "component": "View",
-                      "props": {
-                        "key": "o2-ground",
-                        "className": "absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line"
-                      },
-                      "children": []
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
@@ -5414,38 +5556,38 @@
                           },
                           "children": [
                             {
-                              "part": "o2.2.above.label"
+                              "part": "o2.3.above.label"
                             }
                           ]
                         },
                         {
                           "component": "View",
                           "props": {
-                            "key": "o2-above-row-3",
+                            "key": "o2-above-row-4",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-above-row-l-3",
+                                "key": "o2-above-row-l-4",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o2.3.above.row.label"
+                                  "part": "o2.4.above.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-above-row-v-4",
+                                "key": "o2-above-row-v-5",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o2.4.above.row.value"
+                                  "part": "o2.5.above.row.value"
                                 }
                               ]
                             }
@@ -5454,31 +5596,31 @@
                         {
                           "component": "View",
                           "props": {
-                            "key": "o2-above-row-5",
+                            "key": "o2-above-row-6",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-above-row-l-5",
+                                "key": "o2-above-row-l-6",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o2.5.above.row.label"
+                                  "part": "o2.6.above.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-above-row-v-6",
+                                "key": "o2-above-row-v-7",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o2.6.above.row.value"
+                                  "part": "o2.7.above.row.value"
                                 }
                               ]
                             }
@@ -5487,31 +5629,31 @@
                         {
                           "component": "View",
                           "props": {
-                            "key": "o2-above-row-7",
+                            "key": "o2-above-row-8",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-above-row-l-7",
+                                "key": "o2-above-row-l-8",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o2.7.above.row.label"
+                                  "part": "o2.8.above.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-above-row-v-8",
+                                "key": "o2-above-row-v-9",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o2.8.above.row.value"
+                                  "part": "o2.9.above.row.value"
                                 }
                               ]
                             }
@@ -5520,31 +5662,31 @@
                         {
                           "component": "View",
                           "props": {
-                            "key": "o2-above-row-9",
+                            "key": "o2-above-row-10",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-above-row-l-9",
+                                "key": "o2-above-row-l-10",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o2.9.above.row.label"
+                                  "part": "o2.10.above.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-above-row-v-10",
+                                "key": "o2-above-row-v-11",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o2.10.above.row.value"
+                                  "part": "o2.11.above.row.value"
                                 }
                               ]
                             }
@@ -5553,31 +5695,31 @@
                         {
                           "component": "View",
                           "props": {
-                            "key": "o2-above-row-11",
+                            "key": "o2-above-row-12",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-above-row-l-11",
+                                "key": "o2-above-row-l-12",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o2.11.above.row.label"
+                                  "part": "o2.12.above.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-above-row-v-12",
+                                "key": "o2-above-row-v-13",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
                               },
                               "children": [
                                 {
-                                  "part": "o2.12.above.row.value"
+                                  "part": "o2.13.above.row.value"
                                 }
                               ]
                             }
@@ -5586,31 +5728,31 @@
                         {
                           "component": "View",
                           "props": {
-                            "key": "o2-above-row-13",
+                            "key": "o2-above-row-14",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-above-row-l-13",
+                                "key": "o2-above-row-l-14",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o2.13.above.row.label"
+                                  "part": "o2.14.above.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-above-row-v-14",
+                                "key": "o2-above-row-v-15",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o2.14.above.row.value"
+                                  "part": "o2.15.above.row.value"
                                 }
                               ]
                             }
@@ -5634,71 +5776,38 @@
                           },
                           "children": [
                             {
-                              "part": "o2.15.side.label"
+                              "part": "o2.16.side.label"
                             }
                           ]
                         },
                         {
                           "component": "View",
                           "props": {
-                            "key": "o2-side-row-16",
+                            "key": "o2-side-row-17",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-side-row-l-16",
+                                "key": "o2-side-row-l-17",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o2.16.side.row.label"
+                                  "part": "o2.17.side.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-side-row-v-17",
+                                "key": "o2-side-row-v-18",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o2.17.side.row.value"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "component": "View",
-                          "props": {
-                            "key": "o2-side-row-18",
-                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
-                          },
-                          "children": [
-                            {
-                              "component": "Text",
-                              "props": {
-                                "key": "o2-side-row-l-18",
-                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
-                              },
-                              "children": [
-                                {
-                                  "part": "o2.18.side.row.label"
-                                }
-                              ]
-                            },
-                            {
-                              "component": "Text",
-                              "props": {
-                                "key": "o2-side-row-v-19",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
-                              },
-                              "children": [
-                                {
-                                  "part": "o2.19.side.row.value"
+                                  "part": "o2.18.side.row.value"
                                 }
                               ]
                             }
@@ -5707,31 +5816,31 @@
                         {
                           "component": "View",
                           "props": {
-                            "key": "o2-side-row-20",
+                            "key": "o2-side-row-19",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-side-row-l-20",
+                                "key": "o2-side-row-l-19",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o2.20.side.row.label"
+                                  "part": "o2.19.side.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-side-row-v-21",
+                                "key": "o2-side-row-v-20",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o2.21.side.row.value"
+                                  "part": "o2.20.side.row.value"
                                 }
                               ]
                             }
@@ -5740,31 +5849,64 @@
                         {
                           "component": "View",
                           "props": {
-                            "key": "o2-side-row-22",
+                            "key": "o2-side-row-21",
                             "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
                           },
                           "children": [
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-side-row-l-22",
+                                "key": "o2-side-row-l-21",
                                 "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
                               },
                               "children": [
                                 {
-                                  "part": "o2.22.side.row.label"
+                                  "part": "o2.21.side.row.label"
                                 }
                               ]
                             },
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-side-row-v-23",
+                                "key": "o2-side-row-v-22",
                                 "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
-                                  "part": "o2.23.side.row.value"
+                                  "part": "o2.22.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o2-side-row-23",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-side-row-l-23",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.23.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o2-side-row-v-24",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o2.24.side.row.value"
                                 }
                               ]
                             }
@@ -5780,7 +5922,7 @@
                       },
                       "children": [
                         {
-                          "part": "o2.24.spec_label"
+                          "part": "o2.25.spec_label"
                         }
                       ]
                     },
@@ -5807,7 +5949,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.25.size.badge"
+                                  "part": "o2.26.size.badge"
                                 }
                               ]
                             },
@@ -5819,7 +5961,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.26.size.label"
+                                  "part": "o2.27.size.label"
                                 }
                               ]
                             },
@@ -5838,7 +5980,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.27.size.value"
+                                      "part": "o2.28.size.value"
                                     }
                                   ]
                                 },
@@ -5850,7 +5992,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.28.size.unit"
+                                      "part": "o2.29.size.unit"
                                     }
                                   ]
                                 }
@@ -5864,7 +6006,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.29.size.m2"
+                                  "part": "o2.30.size.m2"
                                 }
                               ]
                             },
@@ -5893,7 +6035,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.30.size.button"
+                                      "part": "o2.31.size.button"
                                     }
                                   ]
                                 },
@@ -5905,7 +6047,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.31.size.count"
+                                      "part": "o2.32.size.count"
                                     }
                                   ]
                                 }
@@ -5929,7 +6071,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.32.cost.badge"
+                                  "part": "o2.33.cost.badge"
                                 }
                               ]
                             },
@@ -5941,7 +6083,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.33.cost.label"
+                                  "part": "o2.34.cost.label"
                                 }
                               ]
                             },
@@ -5953,7 +6095,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.34.cost.sub"
+                                  "part": "o2.35.cost.sub"
                                 }
                               ]
                             },
@@ -5972,7 +6114,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.35.cost.value"
+                                      "part": "o2.36.cost.value"
                                     }
                                   ]
                                 }
@@ -5986,7 +6128,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.36.cost.rate"
+                                  "part": "o2.37.cost.rate"
                                 }
                               ]
                             },
@@ -6015,7 +6157,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.37.cost.button"
+                                      "part": "o2.38.cost.button"
                                     }
                                   ]
                                 }
@@ -6040,7 +6182,7 @@
                           },
                           "children": [
                             {
-                              "part": "o2.100.var_label"
+                              "part": "o2.101.var_label"
                             }
                           ]
                         },
@@ -6061,7 +6203,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.101.bigger.q"
+                                  "part": "o2.102.bigger.q"
                                 }
                               ]
                             },
@@ -6080,7 +6222,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.102.bigger.answer"
+                                      "part": "o2.103.bigger.answer"
                                     }
                                   ]
                                 },
@@ -6108,7 +6250,7 @@
                                       },
                                       "children": [
                                         {
-                                          "part": "o2.103.bigger.how"
+                                          "part": "o2.104.bigger.how"
                                         }
                                       ]
                                     }
@@ -6135,7 +6277,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.105.nbr.q"
+                                  "part": "o2.106.nbr.q"
                                 }
                               ]
                             },
@@ -6147,7 +6289,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.106.nbr.answer"
+                                  "part": "o2.107.nbr.answer"
                                 }
                               ]
                             }
@@ -6178,22 +6320,37 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "o3-title-text",
-                        "className": "flex-1"
+                        "key": "o3-badge",
+                        "testID": "report-o3-badge",
+                        "className": "h-[28px] w-[28px] items-center justify-center rounded-full bg-report-amber-soft",
+                        "accessible": true,
+                        "accessibilityLabel": {
+                          "part": "o3.0.label"
+                        }
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "o3-label",
-                            "className": "text-[14px] leading-[18px] font-bold uppercase tracking-widest text-report-option-label"
+                            "key": "o3-number",
+                            "className": "text-[14px] leading-[18px] font-bold text-report-amber-ink",
+                            "aria-hidden": true
                           },
                           "children": [
                             {
-                              "part": "o3.0.label"
+                              "part": "o3.1.number"
                             }
                           ]
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o3-title-text",
+                        "className": "flex-1"
+                      },
+                      "children": [
                         {
                           "component": "Text",
                           "props": {
@@ -6203,7 +6360,7 @@
                           },
                           "children": [
                             {
-                              "part": "o3.1.title"
+                              "part": "o3.2.title"
                             }
                           ]
                         }
@@ -6215,18 +6372,10 @@
                   "component": "View",
                   "props": {
                     "key": "o3-picture",
-                    "className": "relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky"
+                    "testID": "report-o3-picture",
+                    "className": "relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "component": "View",
-                      "props": {
-                        "key": "o3-ground",
-                        "className": "absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line"
-                      },
-                      "children": []
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
@@ -6243,7 +6392,7 @@
                       },
                       "children": [
                         {
-                          "part": "o3.2.spec_label"
+                          "part": "o3.3.spec_label"
                         }
                       ]
                     },
@@ -6270,7 +6419,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.3.size.badge"
+                                  "part": "o3.4.size.badge"
                                 }
                               ]
                             },
@@ -6282,7 +6431,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.4.size.label"
+                                  "part": "o3.5.size.label"
                                 }
                               ]
                             },
@@ -6301,7 +6450,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o3.5.size.value"
+                                      "part": "o3.6.size.value"
                                     }
                                   ]
                                 },
@@ -6313,7 +6462,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o3.6.size.unit"
+                                      "part": "o3.7.size.unit"
                                     }
                                   ]
                                 }
@@ -6327,7 +6476,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.7.size.m2"
+                                  "part": "o3.8.size.m2"
                                 }
                               ]
                             },
@@ -6356,7 +6505,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o3.8.size.button"
+                                      "part": "o3.9.size.button"
                                     }
                                   ]
                                 }
@@ -6380,7 +6529,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.10.cost.badge"
+                                  "part": "o3.11.cost.badge"
                                 }
                               ]
                             },
@@ -6392,7 +6541,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.11.cost.label"
+                                  "part": "o3.12.cost.label"
                                 }
                               ]
                             },
@@ -6404,7 +6553,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.12.cost.sub"
+                                  "part": "o3.13.cost.sub"
                                 }
                               ]
                             },
@@ -6423,7 +6572,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o3.13.cost.value"
+                                      "part": "o3.14.cost.value"
                                     }
                                   ]
                                 }
@@ -6437,7 +6586,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.14.cost.rate"
+                                  "part": "o3.15.cost.rate"
                                 }
                               ]
                             },
@@ -6466,7 +6615,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o3.15.cost.button"
+                                      "part": "o3.16.cost.button"
                                     }
                                   ]
                                 }
@@ -6490,7 +6639,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.16.unit.badge"
+                                  "part": "o3.17.unit.badge"
                                 }
                               ]
                             },
@@ -6502,7 +6651,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.17.unit.label"
+                                  "part": "o3.18.unit.label"
                                 }
                               ]
                             },
@@ -6514,7 +6663,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.18.unit.sub"
+                                  "part": "o3.19.unit.sub"
                                 }
                               ]
                             },
@@ -6533,7 +6682,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o3.19.unit.value"
+                                      "part": "o3.20.unit.value"
                                     }
                                   ]
                                 },
@@ -6545,7 +6694,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o3.20.unit.unit"
+                                      "part": "o3.21.unit.unit"
                                     }
                                   ]
                                 }
@@ -6559,7 +6708,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.21.unit.m2"
+                                  "part": "o3.22.unit.m2"
                                 }
                               ]
                             }
@@ -6582,7 +6731,7 @@
                           },
                           "children": [
                             {
-                              "part": "o3.67.var_label"
+                              "part": "o3.68.var_label"
                             }
                           ]
                         },
@@ -6603,7 +6752,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.68.bigger.q"
+                                  "part": "o3.69.bigger.q"
                                 }
                               ]
                             },
@@ -6622,7 +6771,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o3.69.bigger.answer"
+                                      "part": "o3.70.bigger.answer"
                                     }
                                   ]
                                 }
@@ -6647,7 +6796,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.70.nbr.q"
+                                  "part": "o3.71.nbr.q"
                                 }
                               ]
                             },
@@ -6659,7 +6808,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.71.nbr.answer"
+                                  "part": "o3.72.nbr.answer"
                                 }
                               ]
                             }
@@ -6690,22 +6839,37 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "o4-title-text",
-                        "className": "flex-1"
+                        "key": "o4-badge",
+                        "testID": "report-o4-badge",
+                        "className": "h-[28px] w-[28px] items-center justify-center rounded-full bg-report-amber-soft",
+                        "accessible": true,
+                        "accessibilityLabel": {
+                          "part": "o4.0.label"
+                        }
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "o4-label",
-                            "className": "text-[14px] leading-[18px] font-bold uppercase tracking-widest text-report-option-label"
+                            "key": "o4-number",
+                            "className": "text-[14px] leading-[18px] font-bold text-report-amber-ink",
+                            "aria-hidden": true
                           },
                           "children": [
                             {
-                              "part": "o4.0.label"
+                              "part": "o4.1.number"
                             }
                           ]
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o4-title-text",
+                        "className": "flex-1"
+                      },
+                      "children": [
                         {
                           "component": "Text",
                           "props": {
@@ -6715,7 +6879,7 @@
                           },
                           "children": [
                             {
-                              "part": "o4.1.title"
+                              "part": "o4.2.title"
                             }
                           ]
                         }
@@ -6727,18 +6891,10 @@
                   "component": "View",
                   "props": {
                     "key": "o4-picture",
-                    "className": "relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky"
+                    "testID": "report-o4-picture",
+                    "className": "relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "component": "View",
-                      "props": {
-                        "key": "o4-ground",
-                        "className": "absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line"
-                      },
-                      "children": []
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
@@ -6770,7 +6926,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o4.2.size.badge"
+                                  "part": "o4.3.size.badge"
                                 }
                               ]
                             },
@@ -6782,7 +6938,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o4.3.size.label"
+                                  "part": "o4.4.size.label"
                                 }
                               ]
                             },
@@ -6801,7 +6957,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o4.4.size.value"
+                                      "part": "o4.5.size.value"
                                     }
                                   ]
                                 },
@@ -6813,7 +6969,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o4.5.size.unit"
+                                      "part": "o4.6.size.unit"
                                     }
                                   ]
                                 }
@@ -6827,7 +6983,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o4.6.size.m2"
+                                  "part": "o4.7.size.m2"
                                 }
                               ]
                             }
@@ -6849,7 +7005,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o4.7.cost.label"
+                                  "part": "o4.8.cost.label"
                                 }
                               ]
                             },
@@ -6868,7 +7024,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o4.8.cost.value"
+                                      "part": "o4.9.cost.value"
                                     }
                                   ]
                                 }
@@ -6893,7 +7049,7 @@
                           },
                           "children": [
                             {
-                              "part": "o4.9.var_label"
+                              "part": "o4.10.var_label"
                             }
                           ]
                         },
@@ -6914,7 +7070,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o4.10.bigger.q"
+                                  "part": "o4.11.bigger.q"
                                 }
                               ]
                             },
@@ -6933,7 +7089,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o4.11.bigger.answer"
+                                      "part": "o4.12.bigger.answer"
                                     }
                                   ]
                                 }
@@ -6958,7 +7114,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o4.12.nbr.q"
+                                  "part": "o4.13.nbr.q"
                                 }
                               ]
                             },
@@ -6970,7 +7126,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o4.13.nbr.answer"
+                                  "part": "o4.14.nbr.answer"
                                 }
                               ]
                             }
@@ -7001,22 +7157,37 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "o5-title-text",
-                        "className": "flex-1"
+                        "key": "o5-badge",
+                        "testID": "report-o5-badge",
+                        "className": "h-[28px] w-[28px] items-center justify-center rounded-full bg-report-amber-soft",
+                        "accessible": true,
+                        "accessibilityLabel": {
+                          "part": "o5.0.label"
+                        }
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "o5-label",
-                            "className": "text-[14px] leading-[18px] font-bold uppercase tracking-widest text-report-option-label"
+                            "key": "o5-number",
+                            "className": "text-[14px] leading-[18px] font-bold text-report-amber-ink",
+                            "aria-hidden": true
                           },
                           "children": [
                             {
-                              "part": "o5.0.label"
+                              "part": "o5.1.number"
                             }
                           ]
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o5-title-text",
+                        "className": "flex-1"
+                      },
+                      "children": [
                         {
                           "component": "Text",
                           "props": {
@@ -7026,7 +7197,7 @@
                           },
                           "children": [
                             {
-                              "part": "o5.1.title"
+                              "part": "o5.2.title"
                             }
                           ]
                         }
@@ -7038,18 +7209,10 @@
                   "component": "View",
                   "props": {
                     "key": "o5-picture",
-                    "className": "relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky"
+                    "testID": "report-o5-picture",
+                    "className": "relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "component": "View",
-                      "props": {
-                        "key": "o5-ground",
-                        "className": "absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line"
-                      },
-                      "children": []
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
@@ -7081,7 +7244,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o5.2.size.badge"
+                                  "part": "o5.3.size.badge"
                                 }
                               ]
                             },
@@ -7093,7 +7256,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o5.3.size.label"
+                                  "part": "o5.4.size.label"
                                 }
                               ]
                             },
@@ -7112,7 +7275,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o5.4.size.value"
+                                      "part": "o5.5.size.value"
                                     }
                                   ]
                                 }
@@ -7136,7 +7299,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o5.5.cost.label"
+                                  "part": "o5.6.cost.label"
                                 }
                               ]
                             },
@@ -7155,7 +7318,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o5.6.cost.value"
+                                      "part": "o5.7.cost.value"
                                     }
                                   ]
                                 }
@@ -7180,7 +7343,7 @@
                           },
                           "children": [
                             {
-                              "part": "o5.7.var_label"
+                              "part": "o5.8.var_label"
                             }
                           ]
                         },
@@ -7201,7 +7364,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o5.8.bigger.q"
+                                  "part": "o5.9.bigger.q"
                                 }
                               ]
                             },
@@ -7220,7 +7383,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o5.9.bigger.answer"
+                                      "part": "o5.10.bigger.answer"
                                     }
                                   ]
                                 }
@@ -7245,7 +7408,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o5.10.nbr.q"
+                                  "part": "o5.11.nbr.q"
                                 }
                               ]
                             },
@@ -7257,7 +7420,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o5.11.nbr.answer"
+                                  "part": "o5.12.nbr.answer"
                                 }
                               ]
                             }
@@ -7288,22 +7451,37 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "o6-title-text",
-                        "className": "flex-1"
+                        "key": "o6-badge",
+                        "testID": "report-o6-badge",
+                        "className": "h-[28px] w-[28px] items-center justify-center rounded-full bg-report-amber-soft",
+                        "accessible": true,
+                        "accessibilityLabel": {
+                          "part": "o6.0.label"
+                        }
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "o6-label",
-                            "className": "text-[14px] leading-[18px] font-bold uppercase tracking-widest text-report-option-label"
+                            "key": "o6-number",
+                            "className": "text-[14px] leading-[18px] font-bold text-report-amber-ink",
+                            "aria-hidden": true
                           },
                           "children": [
                             {
-                              "part": "o6.0.label"
+                              "part": "o6.1.number"
                             }
                           ]
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o6-title-text",
+                        "className": "flex-1"
+                      },
+                      "children": [
                         {
                           "component": "Text",
                           "props": {
@@ -7313,7 +7491,7 @@
                           },
                           "children": [
                             {
-                              "part": "o6.1.title"
+                              "part": "o6.2.title"
                             }
                           ]
                         }
@@ -7325,18 +7503,10 @@
                   "component": "View",
                   "props": {
                     "key": "o6-picture",
-                    "className": "relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky"
+                    "testID": "report-o6-picture",
+                    "className": "relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "component": "View",
-                      "props": {
-                        "key": "o6-ground",
-                        "className": "absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line"
-                      },
-                      "children": []
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
@@ -7368,7 +7538,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o6.2.size.badge"
+                                  "part": "o6.3.size.badge"
                                 }
                               ]
                             },
@@ -7380,7 +7550,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o6.3.size.label"
+                                  "part": "o6.4.size.label"
                                 }
                               ]
                             },
@@ -7399,7 +7569,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o6.4.size.value"
+                                      "part": "o6.5.size.value"
                                     }
                                   ]
                                 }
@@ -7423,7 +7593,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o6.5.cost.label"
+                                  "part": "o6.6.cost.label"
                                 }
                               ]
                             },
@@ -7442,7 +7612,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o6.6.cost.value"
+                                      "part": "o6.7.cost.value"
                                     }
                                   ]
                                 }
@@ -7467,7 +7637,7 @@
                           },
                           "children": [
                             {
-                              "part": "o6.7.var_label"
+                              "part": "o6.8.var_label"
                             }
                           ]
                         },
@@ -7488,7 +7658,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o6.8.bigger.q"
+                                  "part": "o6.9.bigger.q"
                                 }
                               ]
                             },
@@ -7507,7 +7677,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o6.9.bigger.answer"
+                                      "part": "o6.10.bigger.answer"
                                     }
                                   ]
                                 }
@@ -7532,7 +7702,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o6.10.nbr.q"
+                                  "part": "o6.11.nbr.q"
                                 }
                               ]
                             },
@@ -7544,7 +7714,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o6.11.nbr.answer"
+                                  "part": "o6.12.nbr.answer"
                                 }
                               ]
                             }
@@ -7575,22 +7745,37 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "o7-title-text",
-                        "className": "flex-1"
+                        "key": "o7-badge",
+                        "testID": "report-o7-badge",
+                        "className": "h-[28px] w-[28px] items-center justify-center rounded-full bg-report-amber-soft",
+                        "accessible": true,
+                        "accessibilityLabel": {
+                          "part": "o7.0.label"
+                        }
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "o7-label",
-                            "className": "text-[14px] leading-[18px] font-bold uppercase tracking-widest text-report-option-label"
+                            "key": "o7-number",
+                            "className": "text-[14px] leading-[18px] font-bold text-report-amber-ink",
+                            "aria-hidden": true
                           },
                           "children": [
                             {
-                              "part": "o7.0.label"
+                              "part": "o7.1.number"
                             }
                           ]
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o7-title-text",
+                        "className": "flex-1"
+                      },
+                      "children": [
                         {
                           "component": "Text",
                           "props": {
@@ -7600,7 +7785,7 @@
                           },
                           "children": [
                             {
-                              "part": "o7.1.title"
+                              "part": "o7.2.title"
                             }
                           ]
                         }
@@ -7612,18 +7797,10 @@
                   "component": "View",
                   "props": {
                     "key": "o7-picture",
-                    "className": "relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky"
+                    "testID": "report-o7-picture",
+                    "className": "relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "component": "View",
-                      "props": {
-                        "key": "o7-ground",
-                        "className": "absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line"
-                      },
-                      "children": []
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
@@ -7655,7 +7832,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o7.2.size.badge"
+                                  "part": "o7.3.size.badge"
                                 }
                               ]
                             },
@@ -7667,7 +7844,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o7.3.size.label"
+                                  "part": "o7.4.size.label"
                                 }
                               ]
                             },
@@ -7686,7 +7863,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o7.4.size.value"
+                                      "part": "o7.5.size.value"
                                     }
                                   ]
                                 }
@@ -7710,7 +7887,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o7.5.cost.label"
+                                  "part": "o7.6.cost.label"
                                 }
                               ]
                             },
@@ -7729,7 +7906,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o7.6.cost.value"
+                                      "part": "o7.7.cost.value"
                                     }
                                   ]
                                 }
@@ -7754,7 +7931,7 @@
                           },
                           "children": [
                             {
-                              "part": "o7.7.var_label"
+                              "part": "o7.8.var_label"
                             }
                           ]
                         },
@@ -7775,7 +7952,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o7.8.bigger.q"
+                                  "part": "o7.9.bigger.q"
                                 }
                               ]
                             },
@@ -7794,7 +7971,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o7.9.bigger.answer"
+                                      "part": "o7.10.bigger.answer"
                                     }
                                   ]
                                 }
@@ -7819,7 +7996,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o7.10.nbr.q"
+                                  "part": "o7.11.nbr.q"
                                 }
                               ]
                             },
@@ -7831,7 +8008,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o7.11.nbr.answer"
+                                  "part": "o7.12.nbr.answer"
                                 }
                               ]
                             }
@@ -7862,22 +8039,37 @@
                     {
                       "component": "View",
                       "props": {
-                        "key": "o8-title-text",
-                        "className": "flex-1"
+                        "key": "o8-badge",
+                        "testID": "report-o8-badge",
+                        "className": "h-[28px] w-[28px] items-center justify-center rounded-full bg-report-amber-soft",
+                        "accessible": true,
+                        "accessibilityLabel": {
+                          "part": "o8.0.label"
+                        }
                       },
                       "children": [
                         {
                           "component": "Text",
                           "props": {
-                            "key": "o8-label",
-                            "className": "text-[14px] leading-[18px] font-bold uppercase tracking-widest text-report-option-label"
+                            "key": "o8-number",
+                            "className": "text-[14px] leading-[18px] font-bold text-report-amber-ink",
+                            "aria-hidden": true
                           },
                           "children": [
                             {
-                              "part": "o8.0.label"
+                              "part": "o8.1.number"
                             }
                           ]
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o8-title-text",
+                        "className": "flex-1"
+                      },
+                      "children": [
                         {
                           "component": "Text",
                           "props": {
@@ -7887,7 +8079,7 @@
                           },
                           "children": [
                             {
-                              "part": "o8.1.title"
+                              "part": "o8.2.title"
                             }
                           ]
                         }
@@ -7899,18 +8091,10 @@
                   "component": "View",
                   "props": {
                     "key": "o8-picture",
-                    "className": "relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky"
+                    "testID": "report-o8-picture",
+                    "className": "relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "component": "View",
-                      "props": {
-                        "key": "o8-ground",
-                        "className": "absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line"
-                      },
-                      "children": []
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
@@ -7942,7 +8126,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o8.2.size.badge"
+                                  "part": "o8.3.size.badge"
                                 }
                               ]
                             },
@@ -7954,7 +8138,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o8.3.size.label"
+                                  "part": "o8.4.size.label"
                                 }
                               ]
                             },
@@ -7973,7 +8157,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o8.4.size.value"
+                                      "part": "o8.5.size.value"
                                     }
                                   ]
                                 }
@@ -7997,7 +8181,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o8.5.cost.label"
+                                  "part": "o8.6.cost.label"
                                 }
                               ]
                             },
@@ -8016,7 +8200,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o8.6.cost.value"
+                                      "part": "o8.7.cost.value"
                                     }
                                   ]
                                 }
@@ -8041,7 +8225,7 @@
                           },
                           "children": [
                             {
-                              "part": "o8.7.var_label"
+                              "part": "o8.8.var_label"
                             }
                           ]
                         },
@@ -8062,7 +8246,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o8.8.bigger.q"
+                                  "part": "o8.9.bigger.q"
                                 }
                               ]
                             },
@@ -8081,7 +8265,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o8.9.bigger.answer"
+                                      "part": "o8.10.bigger.answer"
                                     }
                                   ]
                                 }
@@ -8106,7 +8290,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o8.10.nbr.q"
+                                  "part": "o8.11.nbr.q"
                                 }
                               ]
                             },
@@ -8118,7 +8302,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o8.11.nbr.answer"
+                                  "part": "o8.12.nbr.answer"
                                 }
                               ]
                             }
@@ -9162,73 +9346,91 @@
               "props": {
                 "key": "options-o1",
                 "testID": "report-options-o1",
-                "className": "gap-[2px] rounded-[12px] border border-report-line bg-report-card px-[16px] py-[12px]"
+                "className": "flex-row items-center gap-[12px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]"
               },
               "children": [
                 {
-                  "component": "Text",
+                  "component": "View",
                   "props": {
-                    "key": "options-o1-item.label",
-                    "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
+                    "key": "options-o1-thumb",
+                    "testID": "report-options-o1-thumb",
+                    "className": "h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "part": "summary.1.item.label"
-                    }
-                  ]
-                },
-                {
-                  "component": "Text",
-                  "props": {
-                    "key": "options-o1-item.title",
-                    "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
-                  },
-                  "children": [
-                    {
-                      "part": "summary.2.item.title"
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
                   "props": {
-                    "key": "options-o1-size",
-                    "className": "flex-row items-baseline gap-[4px]"
+                    "key": "options-o1-text",
+                    "className": "flex-1 gap-[2px]"
                   },
                   "children": [
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o1-item.max",
-                        "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                        "key": "options-o1-item.label",
+                        "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
                       },
                       "children": [
                         {
-                          "part": "summary.3.item.max"
+                          "part": "summary.1.item.label"
                         }
                       ]
                     },
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o1-item.value",
-                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                        "key": "options-o1-item.title",
+                        "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
                       },
                       "children": [
                         {
-                          "part": "summary.4.item.value"
+                          "part": "summary.2.item.title"
                         }
                       ]
                     },
                     {
-                      "component": "Text",
+                      "component": "View",
                       "props": {
-                        "key": "options-o1-item.unit",
-                        "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                        "key": "options-o1-size",
+                        "className": "flex-row items-baseline gap-[4px]"
                       },
                       "children": [
                         {
-                          "part": "summary.5.item.unit"
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o1-item.max",
+                            "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.3.item.max"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o1-item.value",
+                            "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.4.item.value"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o1-item.unit",
+                            "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.5.item.unit"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -9241,73 +9443,91 @@
               "props": {
                 "key": "options-o2",
                 "testID": "report-options-o2",
-                "className": "gap-[2px] rounded-[12px] border border-report-line bg-report-card px-[16px] py-[12px]"
+                "className": "flex-row items-center gap-[12px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]"
               },
               "children": [
                 {
-                  "component": "Text",
+                  "component": "View",
                   "props": {
-                    "key": "options-o2-item.label",
-                    "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
+                    "key": "options-o2-thumb",
+                    "testID": "report-options-o2-thumb",
+                    "className": "h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "part": "summary.6.item.label"
-                    }
-                  ]
-                },
-                {
-                  "component": "Text",
-                  "props": {
-                    "key": "options-o2-item.title",
-                    "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
-                  },
-                  "children": [
-                    {
-                      "part": "summary.7.item.title"
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
                   "props": {
-                    "key": "options-o2-size",
-                    "className": "flex-row items-baseline gap-[4px]"
+                    "key": "options-o2-text",
+                    "className": "flex-1 gap-[2px]"
                   },
                   "children": [
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o2-item.max",
-                        "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                        "key": "options-o2-item.label",
+                        "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
                       },
                       "children": [
                         {
-                          "part": "summary.8.item.max"
+                          "part": "summary.6.item.label"
                         }
                       ]
                     },
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o2-item.value",
-                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                        "key": "options-o2-item.title",
+                        "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
                       },
                       "children": [
                         {
-                          "part": "summary.9.item.value"
+                          "part": "summary.7.item.title"
                         }
                       ]
                     },
                     {
-                      "component": "Text",
+                      "component": "View",
                       "props": {
-                        "key": "options-o2-item.unit",
-                        "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                        "key": "options-o2-size",
+                        "className": "flex-row items-baseline gap-[4px]"
                       },
                       "children": [
                         {
-                          "part": "summary.10.item.unit"
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o2-item.max",
+                            "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.8.item.max"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o2-item.value",
+                            "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.9.item.value"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o2-item.unit",
+                            "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.10.item.unit"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -9320,73 +9540,91 @@
               "props": {
                 "key": "options-o3",
                 "testID": "report-options-o3",
-                "className": "gap-[2px] rounded-[12px] border border-report-line bg-report-card px-[16px] py-[12px]"
+                "className": "flex-row items-center gap-[12px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]"
               },
               "children": [
                 {
-                  "component": "Text",
+                  "component": "View",
                   "props": {
-                    "key": "options-o3-item.label",
-                    "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
+                    "key": "options-o3-thumb",
+                    "testID": "report-options-o3-thumb",
+                    "className": "h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "part": "summary.11.item.label"
-                    }
-                  ]
-                },
-                {
-                  "component": "Text",
-                  "props": {
-                    "key": "options-o3-item.title",
-                    "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
-                  },
-                  "children": [
-                    {
-                      "part": "summary.12.item.title"
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
                   "props": {
-                    "key": "options-o3-size",
-                    "className": "flex-row items-baseline gap-[4px]"
+                    "key": "options-o3-text",
+                    "className": "flex-1 gap-[2px]"
                   },
                   "children": [
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o3-item.max",
-                        "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                        "key": "options-o3-item.label",
+                        "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
                       },
                       "children": [
                         {
-                          "part": "summary.13.item.max"
+                          "part": "summary.11.item.label"
                         }
                       ]
                     },
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o3-item.value",
-                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                        "key": "options-o3-item.title",
+                        "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
                       },
                       "children": [
                         {
-                          "part": "summary.14.item.value"
+                          "part": "summary.12.item.title"
                         }
                       ]
                     },
                     {
-                      "component": "Text",
+                      "component": "View",
                       "props": {
-                        "key": "options-o3-item.unit",
-                        "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                        "key": "options-o3-size",
+                        "className": "flex-row items-baseline gap-[4px]"
                       },
                       "children": [
                         {
-                          "part": "summary.15.item.unit"
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o3-item.max",
+                            "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.13.item.max"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o3-item.value",
+                            "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.14.item.value"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o3-item.unit",
+                            "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.15.item.unit"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -9399,73 +9637,91 @@
               "props": {
                 "key": "options-o4",
                 "testID": "report-options-o4",
-                "className": "gap-[2px] rounded-[12px] border border-report-line bg-report-card px-[16px] py-[12px]"
+                "className": "flex-row items-center gap-[12px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]"
               },
               "children": [
                 {
-                  "component": "Text",
+                  "component": "View",
                   "props": {
-                    "key": "options-o4-item.label",
-                    "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
+                    "key": "options-o4-thumb",
+                    "testID": "report-options-o4-thumb",
+                    "className": "h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "part": "summary.16.item.label"
-                    }
-                  ]
-                },
-                {
-                  "component": "Text",
-                  "props": {
-                    "key": "options-o4-item.title",
-                    "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
-                  },
-                  "children": [
-                    {
-                      "part": "summary.17.item.title"
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
                   "props": {
-                    "key": "options-o4-size",
-                    "className": "flex-row items-baseline gap-[4px]"
+                    "key": "options-o4-text",
+                    "className": "flex-1 gap-[2px]"
                   },
                   "children": [
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o4-item.max",
-                        "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                        "key": "options-o4-item.label",
+                        "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
                       },
                       "children": [
                         {
-                          "part": "summary.18.item.max"
+                          "part": "summary.16.item.label"
                         }
                       ]
                     },
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o4-item.value",
-                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                        "key": "options-o4-item.title",
+                        "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
                       },
                       "children": [
                         {
-                          "part": "summary.19.item.value"
+                          "part": "summary.17.item.title"
                         }
                       ]
                     },
                     {
-                      "component": "Text",
+                      "component": "View",
                       "props": {
-                        "key": "options-o4-item.unit",
-                        "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                        "key": "options-o4-size",
+                        "className": "flex-row items-baseline gap-[4px]"
                       },
                       "children": [
                         {
-                          "part": "summary.20.item.unit"
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o4-item.max",
+                            "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.18.item.max"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o4-item.value",
+                            "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.19.item.value"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o4-item.unit",
+                            "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.20.item.unit"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -9478,61 +9734,79 @@
               "props": {
                 "key": "options-o5",
                 "testID": "report-options-o5",
-                "className": "gap-[2px] rounded-[12px] border border-report-line bg-report-card px-[16px] py-[12px]"
+                "className": "flex-row items-center gap-[12px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]"
               },
               "children": [
                 {
-                  "component": "Text",
+                  "component": "View",
                   "props": {
-                    "key": "options-o5-item.label",
-                    "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
+                    "key": "options-o5-thumb",
+                    "testID": "report-options-o5-thumb",
+                    "className": "h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "part": "summary.21.item.label"
-                    }
-                  ]
-                },
-                {
-                  "component": "Text",
-                  "props": {
-                    "key": "options-o5-item.title",
-                    "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
-                  },
-                  "children": [
-                    {
-                      "part": "summary.22.item.title"
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
                   "props": {
-                    "key": "options-o5-size",
-                    "className": "flex-row items-baseline gap-[4px]"
+                    "key": "options-o5-text",
+                    "className": "flex-1 gap-[2px]"
                   },
                   "children": [
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o5-item.max",
-                        "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                        "key": "options-o5-item.label",
+                        "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
                       },
                       "children": [
                         {
-                          "part": "summary.23.item.max"
+                          "part": "summary.21.item.label"
                         }
                       ]
                     },
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o5-item.value",
-                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                        "key": "options-o5-item.title",
+                        "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
                       },
                       "children": [
                         {
-                          "part": "summary.24.item.value"
+                          "part": "summary.22.item.title"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "options-o5-size",
+                        "className": "flex-row items-baseline gap-[4px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o5-item.max",
+                            "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.23.item.max"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o5-item.value",
+                            "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.24.item.value"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -9545,61 +9819,79 @@
               "props": {
                 "key": "options-o6",
                 "testID": "report-options-o6",
-                "className": "gap-[2px] rounded-[12px] border border-report-line bg-report-card px-[16px] py-[12px]"
+                "className": "flex-row items-center gap-[12px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]"
               },
               "children": [
                 {
-                  "component": "Text",
+                  "component": "View",
                   "props": {
-                    "key": "options-o6-item.label",
-                    "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
+                    "key": "options-o6-thumb",
+                    "testID": "report-options-o6-thumb",
+                    "className": "h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "part": "summary.25.item.label"
-                    }
-                  ]
-                },
-                {
-                  "component": "Text",
-                  "props": {
-                    "key": "options-o6-item.title",
-                    "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
-                  },
-                  "children": [
-                    {
-                      "part": "summary.26.item.title"
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
                   "props": {
-                    "key": "options-o6-size",
-                    "className": "flex-row items-baseline gap-[4px]"
+                    "key": "options-o6-text",
+                    "className": "flex-1 gap-[2px]"
                   },
                   "children": [
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o6-item.max",
-                        "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                        "key": "options-o6-item.label",
+                        "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
                       },
                       "children": [
                         {
-                          "part": "summary.27.item.max"
+                          "part": "summary.25.item.label"
                         }
                       ]
                     },
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o6-item.value",
-                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                        "key": "options-o6-item.title",
+                        "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
                       },
                       "children": [
                         {
-                          "part": "summary.28.item.value"
+                          "part": "summary.26.item.title"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "options-o6-size",
+                        "className": "flex-row items-baseline gap-[4px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o6-item.max",
+                            "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.27.item.max"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o6-item.value",
+                            "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.28.item.value"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -9612,61 +9904,79 @@
               "props": {
                 "key": "options-o7",
                 "testID": "report-options-o7",
-                "className": "gap-[2px] rounded-[12px] border border-report-line bg-report-card px-[16px] py-[12px]"
+                "className": "flex-row items-center gap-[12px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]"
               },
               "children": [
                 {
-                  "component": "Text",
+                  "component": "View",
                   "props": {
-                    "key": "options-o7-item.label",
-                    "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
+                    "key": "options-o7-thumb",
+                    "testID": "report-options-o7-thumb",
+                    "className": "h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "part": "summary.29.item.label"
-                    }
-                  ]
-                },
-                {
-                  "component": "Text",
-                  "props": {
-                    "key": "options-o7-item.title",
-                    "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
-                  },
-                  "children": [
-                    {
-                      "part": "summary.30.item.title"
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
                   "props": {
-                    "key": "options-o7-size",
-                    "className": "flex-row items-baseline gap-[4px]"
+                    "key": "options-o7-text",
+                    "className": "flex-1 gap-[2px]"
                   },
                   "children": [
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o7-item.max",
-                        "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                        "key": "options-o7-item.label",
+                        "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
                       },
                       "children": [
                         {
-                          "part": "summary.31.item.max"
+                          "part": "summary.29.item.label"
                         }
                       ]
                     },
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o7-item.value",
-                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                        "key": "options-o7-item.title",
+                        "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
                       },
                       "children": [
                         {
-                          "part": "summary.32.item.value"
+                          "part": "summary.30.item.title"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "options-o7-size",
+                        "className": "flex-row items-baseline gap-[4px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o7-item.max",
+                            "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.31.item.max"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o7-item.value",
+                            "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.32.item.value"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -9679,61 +9989,79 @@
               "props": {
                 "key": "options-o8",
                 "testID": "report-options-o8",
-                "className": "gap-[2px] rounded-[12px] border border-report-line bg-report-card px-[16px] py-[12px]"
+                "className": "flex-row items-center gap-[12px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]"
               },
               "children": [
                 {
-                  "component": "Text",
+                  "component": "View",
                   "props": {
-                    "key": "options-o8-item.label",
-                    "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
+                    "key": "options-o8-thumb",
+                    "testID": "report-options-o8-thumb",
+                    "className": "h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage"
                   },
-                  "children": [
-                    {
-                      "part": "summary.33.item.label"
-                    }
-                  ]
-                },
-                {
-                  "component": "Text",
-                  "props": {
-                    "key": "options-o8-item.title",
-                    "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
-                  },
-                  "children": [
-                    {
-                      "part": "summary.34.item.title"
-                    }
-                  ]
+                  "children": []
                 },
                 {
                   "component": "View",
                   "props": {
-                    "key": "options-o8-size",
-                    "className": "flex-row items-baseline gap-[4px]"
+                    "key": "options-o8-text",
+                    "className": "flex-1 gap-[2px]"
                   },
                   "children": [
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o8-item.max",
-                        "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                        "key": "options-o8-item.label",
+                        "className": "text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label"
                       },
                       "children": [
                         {
-                          "part": "summary.35.item.max"
+                          "part": "summary.33.item.label"
                         }
                       ]
                     },
                     {
                       "component": "Text",
                       "props": {
-                        "key": "options-o8-item.value",
-                        "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                        "key": "options-o8-item.title",
+                        "className": "text-[16px] leading-[22px] font-semibold text-report-ink"
                       },
                       "children": [
                         {
-                          "part": "summary.36.item.value"
+                          "part": "summary.34.item.title"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "options-o8-size",
+                        "className": "flex-row items-baseline gap-[4px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o8-item.max",
+                            "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.35.item.max"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "options-o8-item.value",
+                            "className": "text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                          },
+                          "children": [
+                            {
+                              "part": "summary.36.item.value"
+                            }
+                          ]
                         }
                       ]
                     }

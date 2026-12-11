@@ -121,6 +121,12 @@
   --color-report-amber-ink: #9a4a07; /* amber as text on light (MF-83, Daylight B) */
   --color-report-amber-soft: #fdf1d8; /* pressed or selected fill (MF-83, Daylight B) */
   --color-report-stage: #efe9df; /* picture stage (MF-83, Daylight B) */
+  /* task-485 (MF-130, 2026-12-10; RR-0989; departure ruling CHANGE, grounder Sonnet-Depart-G485, and the orchestrator decision adding the generated theme to the
+     card's Files line, basis RR-0570 and RR-0566): the three stops of the picture stage gradient of the approved mock (candidate 5, B5:88), read through var()
+     in the picture box class; twins in mobile/tailwind.config.js. */
+  --color-report-stage-hi: #fbf9f4; /* stage gradient stop 0% */
+  --color-report-stage-mid: #f2ede4; /* stage gradient stop 48% */
+  --color-report-stage-lo: #e6dfd2; /* stage gradient stop 100% */
   --color-report-field: #8a8172; /* control edges at 3:1 (mock --field; operator fix 4, 2026-11-14) */
   --shadow-report-card: 0 1px 2px rgba(70,50,20,.05), 0 10px 28px -6px rgba(70,50,20,.10), 0 28px 60px -24px rgba(70,50,20,.14); /* option cards and the lot-size box (mock --sh-2; operator fix 5) */
   --color-report-no-ring: #b3261e59; /* refused pill border .35 */

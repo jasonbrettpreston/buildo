@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:07:52.919Z file_sha256=658c6d755cc278c04476eef25b1f768ff890613026c4903122a4144dcd560891 prompt_sha256=f13743e4525bba6c5fc41b5914a7b3ec47099e14c0c87710a04730b1864d739f
+🔍 Lens review of docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — scripts/surfaces/_schema/census/contracts.json:22699 "projected at src/app/api/parcels/lookup/route.ts:85-90, src/app/api/parcels/lookup/route.ts:101-106, src/app/api/parcels/lookup/types.ts:94-101, src/lib/parcels/consumer-lookup.ts:139-157" — the count was re-pinned 95 to 102 but these four line-range cites were left untouched although types.ts and route.ts are edited on this card, so the ranges likely moved — re-read the four ranges and re-pin any that moved (the task-485 useParcelLookup.ts:354 to :357 station fail is the precedent).
+DEFER severity=LOW — scripts/surfaces/_schema/census/contracts.json:32443 ""rule"," — the upload contract's field list gains rule while the same descriptor says "the rule is built on the server from corner, storeys, frame and the lot-size band", and the form's four new place fields (corner, storeys, frame, lot_size_band) are in no whitelist here — if this list is the accepted body, a client can name the server-derived column; media-contract.json is not in this chunk, so confirm the request schema is the only acceptance point, then either drop rule or add the four place fields to whichever list the check treats as the request.
+DEFER severity=LOW — scripts/surfaces/_schema/census/admin-new.json:6527 "the list row says so before the delete (admin_media_delete.help.concept)" — cites a confirm-form help key that the lane record says does not exist per row ("the confirm form keeps its general sentence"), and admin_media_delete.content.json is not in this chunk — an orphan content key is exactly what SV-SBIND failed on before, so verify the key exists or drop the cite.
+DEFER severity=NIT — scripts/surfaces/_schema/census/admin-new.json:5941 ""label": "admin_media.col.delete_note"," — the bound field is delete_display while every neighbour mirrors field to key (place_display to col.place, set_display to col.set, role_display to col.kind), so this key reads as a different field — rename to col.delete_display or record why the key differs.
+REJECT — scripts/surfaces/_schema/census/admin-new.json:5806 ""scenario_key"," — its column and sort were removed by this diff, so the whitelist entry looks like dead data — the admin media list contract still carries scenario_key (and kind) in its projection, and the surface whitelist is set-equalled to that projection, so removing them would break the binding lock.
+REJECT — scripts/surfaces/_schema/bindings.json:2 "the shared renderer and the stage (BuildAnimation.tsx, listed only, orchestrator decision 2026-12-10, basis RR-0570) import it, and only they" — an import with the part never drawn looks like dead code — C-8m requires the stage's COMPONENTS table to equal mapping.mobile.REPORT and each key to be an imported part, so the import is load bearing while the entry stays listed only.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none, no CRIT or HIGH finding
+
+---
+⏱  107121ms (107.1s)
+📊 Tokens — total: 57995, input: 32816, output: 25179, reasoning: 24450

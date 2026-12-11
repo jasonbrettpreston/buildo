@@ -5729,8 +5729,8 @@
     "kind": "SURFACE",
     "status": "generated",
     "docs": {
-      "purpose": "The admin media library: every report image and ad creative an admin has uploaded, with a small preview, its kind, scenario key, position, alt text, type, size and upload time, and a button that removes one.",
-      "data_story": "It reads media_assets through the admin list contract, which returns at most media_list_page_max rows with a short-lived signed preview URL each; a row whose URL could not be signed shows without a preview.",
+      "purpose": "The admin media library: every main picture, 3D concept, blueprint and ad creative an admin has loaded, with a small preview, its picture place, its kind of picture and its set in words (for example Corner lot · 3 storeys · Phone), position, alt text, type, size, upload time, picture id and what a delete removes, and a button that removes one. Rows come in the picture place order (option, then house type, then form; RR-0991).",
+      "data_story": "It reads media_assets through the admin list contract, which returns at most media_list_page_max rows with a short-lived signed preview URL each and the display words built on the server; a row whose URL could not be signed shows without a preview. Three kinds of picture (RR-0874): main pictures, 3D concepts and blueprints.",
       "under_126": "**GENERATED.** Rendered by the web LIST binding (mantine-datatable) from this descriptor and its content file; no hand-built component."
     },
     "evidence": {
@@ -5797,6 +5797,12 @@
       "field_whitelist": [
         "asset_id",
         "kind",
+        "role",
+        "concept_asset_id",
+        "place_display",
+        "role_display",
+        "set_display",
+        "delete_display",
         "scenario_key",
         "position",
         "alt",
@@ -5880,16 +5886,20 @@
             "alt_field": "alt"
           },
           {
-            "field": "kind",
-            "label": "admin_media.col.kind",
-            "display": "text",
-            "sort_field": "kind"
+            "field": "place_display",
+            "label": "admin_media.col.place",
+            "display": "text"
           },
           {
-            "field": "scenario_key",
-            "label": "admin_media.col.scenario_key",
+            "field": "role_display",
+            "label": "admin_media.col.kind",
             "display": "text",
-            "sort_field": "scenario_key"
+            "sort_field": "role"
+          },
+          {
+            "field": "set_display",
+            "label": "admin_media.col.set",
+            "display": "text"
           },
           {
             "field": "position",
@@ -5920,6 +5930,16 @@
             "label": "admin_media.col.created",
             "display": "text",
             "sort_field": "created_at"
+          },
+          {
+            "field": "asset_id",
+            "label": "admin_media.col.asset_id",
+            "display": "text"
+          },
+          {
+            "field": "delete_display",
+            "label": "admin_media.col.delete_note",
+            "display": "text"
           }
         ],
         "id_field": "asset_id",
@@ -6119,7 +6139,7 @@
     "kind": "SURFACE",
     "status": "generated",
     "docs": {
-      "purpose": "The form on which an admin uploads one image: its kind (report image or ad creative), for a report image the scenario key and position, the alt text, and the file (PNG, JPEG or WebP, up to the configured size).",
+      "purpose": "The form on which an admin loads one of the three kinds of picture (RR-0874): a main picture or a 3D concept at its picture place (the option, with its house type and roof form where the option has more than one, RR-0991), with corner or interior lot, storeys, and for a main picture phone or desktop framing (a concept may name a lot-size band instead); or a blueprint linked to its concept at place 1 to 5. A picture naming no set is its place's default. Then the alt text and the file (PNG, JPEG or WebP, up to the configured size). An ad creative needs only the alt text and the file.",
       "data_story": "It writes one media_assets row and one object in the private surface-media bucket, with one admin_audit_log row, through the upload contract.",
       "under_126": "**GENERATED.** Rendered by the web FORM binding (RJSF with the Mantine theme) from render.form and the request schema in media-contract.json; the file uses RJSF's built-in file input (no dropzone, batch item 3)."
     },
@@ -6184,6 +6204,12 @@
       "field_whitelist": [
         "kind",
         "scenario_key",
+        "role",
+        "corner",
+        "storeys",
+        "frame",
+        "lot_size_band",
+        "concept_asset_id",
         "position",
         "alt",
         "file"
@@ -6263,6 +6289,42 @@
             "widget": "text",
             "label": "admin_media_upload.field.scenario_key",
             "help": "admin_media_upload.help.scenario_key"
+          },
+          {
+            "field": "role",
+            "widget": "select",
+            "label": "admin_media_upload.field.role",
+            "help": "admin_media_upload.help.role"
+          },
+          {
+            "field": "corner",
+            "widget": "checkbox",
+            "label": "admin_media_upload.field.corner",
+            "help": "admin_media_upload.help.corner"
+          },
+          {
+            "field": "storeys",
+            "widget": "number",
+            "label": "admin_media_upload.field.storeys",
+            "help": "admin_media_upload.help.storeys"
+          },
+          {
+            "field": "frame",
+            "widget": "select",
+            "label": "admin_media_upload.field.frame",
+            "help": "admin_media_upload.help.frame"
+          },
+          {
+            "field": "lot_size_band",
+            "widget": "select",
+            "label": "admin_media_upload.field.lot_size_band",
+            "help": "admin_media_upload.help.lot_size_band"
+          },
+          {
+            "field": "concept_asset_id",
+            "widget": "text",
+            "label": "admin_media_upload.field.concept_asset_id",
+            "help": "admin_media_upload.help.concept_asset_id"
           },
           {
             "field": "position",
@@ -6462,8 +6524,8 @@
     "kind": "SURFACE",
     "status": "generated",
     "docs": {
-      "purpose": "The confirmation an admin fills to remove one image: they type the image's alt text to confirm, and the row, its object and an audit row are written.",
-      "data_story": "It deletes one media_assets row (audited) and then removes the object from the private bucket; if the object removal fails, the row is still gone and the response says object_removed false.",
+      "purpose": "The confirmation an admin fills to remove one picture: they type its alt text to confirm, and the row, its object and an audit row are written. Deleting a 3D concept also deletes its linked blueprints; the list row says so before the delete (admin_media_delete.help.concept).",
+      "data_story": "It deletes one media_assets row (audited), and for a 3D concept first its blueprints (each audited), and then removes the objects from the private bucket; if any removal fails, the rows are still gone and the response says object_removed false.",
       "under_126": "**GENERATED.** Rendered by the web FORM binding inside the list's Mantine Modal; the confirm value is injected at run time and re-checked by the server."
     },
     "evidence": {

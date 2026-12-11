@@ -26,6 +26,8 @@ import * as React from 'react';
 import { ActivityIndicator, AppState, ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
+// task-485 (MF-130; RR-0922 (3); orchestrator decision 2026-12-10 "task-485 Files line, BuildAnimation.tsx", basis RR-0570): + expo-image's Image, listed only.
+import { Image } from 'expo-image';
 import { Button } from '@/vendor/rnr/components/ui/button';
 import { Icon } from '@/vendor/rnr/components/ui/icon';
 import { Input } from '@/vendor/rnr/components/ui/input';
@@ -37,9 +39,10 @@ import {
 } from '@/lib/buildFrame';
 import { sceneAt } from '@/lib/buildScene';
 
-// The twelve REPORT parts (mapping.mobile.REPORT). The stage draws View, Text, SvgXml and ActivityIndicator; ScrollView, Button, Input, SafeAreaView,
-// Svg, SvgPolygon, SvgLine and Icon are listed because the table's keys must equal the mapping (C-8m), not because the stage draws them.
-export const COMPONENTS = { ScrollView, View, Text, Button, Input, ActivityIndicator, SafeAreaView, Svg, SvgPolygon, SvgLine, SvgXml, Icon };
+// The thirteen REPORT parts (mapping.mobile.REPORT). The stage draws View, Text, SvgXml and ActivityIndicator; ScrollView, Button, Input, SafeAreaView,
+// Svg, SvgPolygon, SvgLine, Icon and Image are listed because the table's keys must equal the mapping (C-8m), not because the stage draws them.
+// task-485 (dated 2026-12-10): + Image (the option pictures, RR-0922 (3)); prior text: "The twelve REPORT parts", the list ending at Icon.
+export const COMPONENTS = { ScrollView, View, Text, Button, Input, ActivityIndicator, SafeAreaView, Svg, SvgPolygon, SvgLine, SvgXml, Icon, Image };
 const V = COMPONENTS['View'];
 const T = COMPONENTS['Text'];
 const X = COMPONENTS['SvgXml'];

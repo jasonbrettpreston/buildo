@@ -2,8 +2,8 @@
   "kind": "SURFACE",
   "status": "generated",
   "docs": {
-    "purpose": "The admin media library: every report image and ad creative an admin has uploaded, with a small preview, its kind, scenario key, position, alt text, type, size and upload time, and a button that removes one.",
-    "data_story": "It reads media_assets through the admin list contract, which returns at most media_list_page_max rows with a short-lived signed preview URL each; a row whose URL could not be signed shows without a preview.",
+    "purpose": "The admin media library: every main picture, 3D concept, blueprint and ad creative an admin has loaded, with a small preview, its picture place, its kind of picture and its set in words (for example Corner lot · 3 storeys · Phone), position, alt text, type, size, upload time, picture id and what a delete removes, and a button that removes one. Rows come in the picture place order (option, then house type, then form; RR-0991).",
+    "data_story": "It reads media_assets through the admin list contract, which returns at most media_list_page_max rows with a short-lived signed preview URL each and the display words built on the server; a row whose URL could not be signed shows without a preview. Three kinds of picture (RR-0874): main pictures, 3D concepts and blueprints.",
     "under_126": "**GENERATED.** Rendered by the web LIST binding (mantine-datatable) from this descriptor and its content file; no hand-built component."
   },
   "evidence": {
@@ -70,6 +70,12 @@
     "field_whitelist": [
       "asset_id",
       "kind",
+      "role",
+      "concept_asset_id",
+      "place_display",
+      "role_display",
+      "set_display",
+      "delete_display",
       "scenario_key",
       "position",
       "alt",
@@ -153,16 +159,20 @@
           "alt_field": "alt"
         },
         {
-          "field": "kind",
-          "label": "admin_media.col.kind",
-          "display": "text",
-          "sort_field": "kind"
+          "field": "place_display",
+          "label": "admin_media.col.place",
+          "display": "text"
         },
         {
-          "field": "scenario_key",
-          "label": "admin_media.col.scenario_key",
+          "field": "role_display",
+          "label": "admin_media.col.kind",
           "display": "text",
-          "sort_field": "scenario_key"
+          "sort_field": "role"
+        },
+        {
+          "field": "set_display",
+          "label": "admin_media.col.set",
+          "display": "text"
         },
         {
           "field": "position",
@@ -193,6 +203,16 @@
           "label": "admin_media.col.created",
           "display": "text",
           "sort_field": "created_at"
+        },
+        {
+          "field": "asset_id",
+          "label": "admin_media.col.asset_id",
+          "display": "text"
+        },
+        {
+          "field": "delete_display",
+          "label": "admin_media.col.delete_note",
+          "display": "text"
         }
       ],
       "id_field": "asset_id",

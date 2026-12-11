@@ -1,0 +1,39 @@
+task-485 (MF-130) live-database picture store test, run by the operator in his own terminal on the lane tip 2ba265a60 (RR-1081 item 1,
+2026-12-10, 19:10:31 to 19:11:25). Lane mcreport485, session 6.
+Full output (not committed: 2015 lines, 221,294 bytes, too long for this folder's form): ~/Buildo-scratch/lanes-20261210/mcreport485/media-assets-db-run.out
+sha256 52e3c1d649b9cb787d7e3ec348d04c9915ae68523d5eb139994bb311d5ce5328
+Ruled by grounder Sonnet-Depart-G485: ~/Buildo-scratch/lanes-20261210/mcreport485-GROUNDER-DBRUN.txt.
+What it shows:
+- The evidence is line 1487: src/tests/db/media-assets.db.test.ts, 8 tests, all passed (arms (a) to (h); the block is skipIf(!dbAvailable()), and a
+  skipped block would show as skipped, not as 8 ticked tests).
+- The command (line 3) ran the whole live-database set, not one file: the package script test:db already names the .db.test.ts filter and the bare
+  name media-assets became a second filter. It ran on a fresh local container (line 10: localhost:32769, migrations=0, all 325 migration files applied).
+- NOT VERIFIED by this run: the container had no Storage tables, so arm (d) took its early return (media-assets.db.test.ts:127-130, "the bucket was
+  NOT checked"; it passes there only with BUILDO_TEST_DB_NO_STORAGE=1). The surface-media bucket policies and the picture link signer against a real
+  storage stack are therefore not proved. Recorded as a gap, not a gate.
+- The 8 failures are in 5 other files, none on this card's range: pricing-tables (3), compute-parcel-cost-estimates-violations (1), nearby-coa-reach-settings (1),
+  proof-slice (2) and the by-law resolution migration test (1). All five are on task-303's dated note of 2026-12-09 (RR-1020; there 9 failures in 6 files,
+  the sixth being media-assets, which passes now).
+Lines copied from the full output (line number: text, colour codes removed):
+   2: > buildo@0.1.0 test:db
+   3: > cross-env BUILDO_TEST_DB=1 vitest run .db.test.ts --no-file-parallelism media-assets
+   7:  RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcreport485
+  10: [migrate] target: postgres://postgres:***@localhost:32769/postgres → database=postgres user=postgres migrations=0 (no schema_migrations table) [floor exempt]
+1456:  ❯ src/tests/db/compute-parcel-cost-estimates-violations.db.test.ts (14 tests | 1 failed) 439ms
+1457:    × compute_parcel_cost_estimates — live-DB violations (batch-2 row 2.4) > test 12(a)/(b) — readCostContract HALTs > GREEN — the real, unmutated archetype_cost_rates loads clean (12 archetypes, no throw) 3ms
+1487:  ✓ src/tests/db/media-assets.db.test.ts (8 tests) 44ms
+1500:  ❯ src/tests/steps/resolve_bylaws/migration.db.test.ts (8 tests | 1 failed) 193ms
+1501:    × migration 282 — bylaw_resolution_* (Spec 134 §3, option 4) > M-465 (2): the closed code shared (5) is refused at a base slot and at the threshold slot 3ms
+1770:  ❯ src/tests/db/pricing-tables.db.test.ts (7 tests | 3 failed) 36ms
+1771:    × migration 248 — parcel_cost_lines (live DB) > seed equals the fixture byte-for-byte 18ms
+1773:    × migration 248 — parcel_cost_lines (live DB) > the table's id set equals PARCEL_COST_LINES.map(l => l.id) (structural ⊕ editable stay id-aligned) 2ms
+1775:    × migration 248 — parcel_cost_lines (live DB) > re-running the migration's INSERT is a no-op (0 rows) 1ms
+1820:  ❯ src/tests/db/nearby-coa-reach-settings.db.test.ts (3 tests | 1 failed) 25ms
+1821:    × MF-110 migration 338: the seven neighbours settings (live DB) > the seven rows exist with the seed values and descriptions, number rows with variable_value_json NULL 19ms
+1832:  ❯ src/tests/proof-slice.db.test.ts (2 tests | 2 failed) 20ms
+1833:    × proof-slice timeout variable (live DB) > the variable is in logic_variables and its value is a positive integer the runner accepts 18ms
+1835:    × proof-slice timeout variable (live DB) > the database value equals the pinned seed default (R-CV form: min = max = default) 1ms
+2011:  Test Files  5 failed | 146 passed | 1 skipped (152)
+2012:       Tests  8 failed | 1017 passed | 12 skipped (1037)
+2013:    Start at  19:10:31
+2014:    Duration  53.85s (transform 618ms, setup 479ms, collect 5.30s, tests 32.28s, environment 8ms, prepare 2.49s)

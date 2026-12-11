@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:01:44.034Z file_sha256=219bc08d1086a95fb734dc51d819a168512a62c3f98a19d4edd18c31b0496509 prompt_sha256=b20b6315fa53c1df43d4931781ec673815ea9b95a3650ea8526ca81315e865c2
+🔍 Lens review of docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p7.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/lib/report-projection/pictures.ts "const limits = await readMediaLimits(db as never);" — the "as never" cast is assignable to anything, so TypeScript cannot check that this Queryable really satisfies readMediaLimits' parameter; if readMediaLimits calls a method Queryable lacks it compiles and fails at runtime — widen Queryable to readMediaLimits' real parameter type, or cast to that type instead of never.
+DEFER severity=LOW — src/lib/report-projection/pictures.ts "const paths = chosen.flatMap((c) => [c.phone, c.desktop]).filter((x): x is { asset_id: string; alt: string } => x !== null).map((x) => pathOf.get(x.asset_id) as string);" — the trailing "as string" hides an undefined when an asset_id is missing from pathOf, so that undefined is passed to the signer and reported as "not signed" by the regex skip rather than as a missing-path fault — filter out entries whose path is undefined, or branch on the undefined explicitly.
+DEFER severity=LOW — src/lib/report-projection/pictures.ts "const lo = STOREY_SETS[0] as number;" and "const hi = STOREY_SETS[STOREY_SETS.length - 1] as number;" — with an empty storey_sets both are undefined, both comparisons return false, and clampStoreys silently returns the raw count unchanged, letting a count outside any declared set reach the chooser — guard the empty array before indexing.
+DEFER severity=NIT — src/lib/report-projection/pictures.ts "if (own.some((k) => k.pick === 'roof')) return own.find((k) => k.pick === 'roof' && facts.roof !== null && k.form === facts.roof)?.key ?? null;" — this branch is inert today because pictureFactsOf always writes "roof: null", so o3/o4/o8 never resolve a key; intentional staging for task-132/186, no fix now but flag that the path is unreachable.
+REJECT — src/lib/report-projection/project.ts "if (!b || b.source.kind !== 'catalogue' || b.building_type === null || !shownPermitted.has(b.section)) return null;" — the repeated "b.source.kind !== 'catalogue'" looks like unreachable dead code after the find predicate — it is not: the predicate passed to BINDINGS.find does not narrow the returned element type, so this second test is what narrows b.source for the compiler.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none (verdict is PASS; the MED cast and two LOW cast/guard items above are advisory)
+
+---
+⏱  127482ms (127.5s)
+📊 Tokens — total: 56777, input: 32015, output: 24762, reasoning: 24161

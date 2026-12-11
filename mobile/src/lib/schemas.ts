@@ -404,6 +404,15 @@ export type LotOutline = z.infer<typeof LotOutlineSchema>;
 // MF-83 (FE-41, FE-42): + kinds ref and drawing, and the optional option / ref / drawing members (the summary item's option id and role; the server-built lot view). Plain, as above.
 const ReportDrawingSchema = z.object({ state: z.string(), outline: z.array(z.array(z.number())), edges: z.array(z.object({ class: z.string(), line: z.array(z.array(z.number())) })), envelope: z.array(z.array(z.number())).optional(), footprint: z.array(z.array(z.number())).optional() });
 const ReportPagePartSchema = z.object({ role: z.string(), brief: z.string(), kind: z.enum(['value', 'content', 'pending', 'ref', 'drawing']), text: z.string(), option: z.string().optional(), ref: z.string().optional(), drawing: ReportDrawingSchema.optional() });
+// task-485 (MF-130; plan section 3 "Response"; departure ruling 6): one option's main picture, the phone frame only (the phone always shows the phone-framed
+// picture, RR-0986 (3)). The images record parses LENIENTLY: an entry that is not a phone picture (a bad entry, or a desktop-only entry the server sends
+// for wide web screens) is dropped and the lookup is kept; the desktop member is read by the web only and is stripped here.
+const ReportImageSchema = z.object({ asset_id: z.string(), alt: z.string(), caption: z.string(), src: z.string(), expires_at: z.string().optional() });
+export type ReportImage = z.infer<typeof ReportImageSchema>;
+const ReportImagesSchema = z.record(z.string(), z.unknown()).transform((r) => Object.fromEntries(Object.entries(r).flatMap(([k, v]) => {
+  const p = ReportImageSchema.safeParse(v);
+  return p.success ? [[k, p.data] as const] : [];
+})) as Record<string, ReportImage>);
 export const ReportPageViewSchema = z.object({
   target: z.string(),
   layout: z.object({ details: z.string(), details_view: z.string().optional() }), // MF-83 (FE-43)
@@ -416,6 +425,7 @@ export const ReportPageViewSchema = z.object({
       parts: z.array(ReportPagePartSchema),
     }),
   ),
+  images: ReportImagesSchema.optional(), // task-485 (MF-130)
 });
 
 // SEMI-B (Spec 78 O-4 + the doubt rule; operator "semi all y" / "semi ask a", 2026-11-13): mirrors src/app/api/parcels/lookup/types.ts

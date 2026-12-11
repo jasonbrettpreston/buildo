@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:01:43.984Z file_sha256=b126923b628a3ab42a418914b0f16f515bf8191dc3874a3c9eb8060390bba944 prompt_sha256=1f7f9db6c597b789652dc5e410e8e9a60d22f89da6e7d6cae4098aedeca8e00d
+🔍 Lens review of docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p6.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/lib/media/contract.ts:94 "const spec = CONTRACT.roles[role];" — role is cast, not checked, so a report_image posting an unknown role word (for example "blueprint") leaves spec undefined and "const required = spec.rule_keys.filter(...)" throws a TypeError out of superRefine, giving a 500 instead of an issue naming the field — guard with Object.hasOwn(CONTRACT.roles, role) and push a role issue before reading spec.
+
+DEFER severity=MED — src/components/report/ReportPageToggles.tsx:119 "const [failed, setFailed] = useState(false);" — the failure state never tracks src, so once a load fails for a frame key the component keeps returning null ("if (failed) return null;") and a later render of the same option with a fresh signed src shows nothing until the tree remounts — key the element on src (or reset failed when src changes) so a new link gets a new attempt.
+
+DEFER severity=LOW — src/lib/media/rule.ts:19 "if (body.kind !== 'report_image' || role === 'blueprint') return null;" — the second disjunct can never be true, because roleOf returns 'blueprint' only when kind is 'blueprint', which the first disjunct already catches — drop it, or widen MediaRole to include 'blueprint' and make the test meaningful.
+
+DEFER severity=LOW — src/lib/media/list.ts:148 "if (typeof rule.corner === 'boolean') parts.push(C[`admin_media.set.corner.${String(rule.corner)}`] as string);" — unlike the neighbouring band and frame lines, which fall back to "?? String(...)", this one has no fallback, so a words key that is missing puts undefined into parts and the row reads "undefined · 3 storeys", contradicting the file header "an unknown key shows as its raw text (never a throw)"; line 149 ("parts.push(`${String(rule.storeys)} ${C['admin_media.set.storeys']}`)") has the same gap — add the raw-value fallback to both.
+
+DEFER severity=LOW — src/lib/media/contract.ts:90 "const named = (f: string) => body[f] !== undefined;" — an explicit null counts as named, so a body carrying {"frame": null} is stored as {"frame":null} rather than the place default and setWords then prints "null" for it — treat null as absent (body[f] !== undefined && body[f] !== null) or reject null in the schema.
+
+DEFER severity=LOW — src/app/api/admin/media/route.ts:225 "return err('NOT_A_CONCEPT', NOT_A_CONCEPT, 409);" — every 23514 is reported as the concept-role case, so a check violation on a report image or on another 341 constraint tells the operator "That picture is not a 3D concept" with outcome reason 'not_a_concept' even though the log line names the real kind — keep the log, but report the generic 400/409 message unless the row is a blueprint.
+
+DEFER severity=LOW — src/lib/media/list.ts:103 "((m.rule->>'storeys')::int) NULLS FIRST" — an unguarded cast in the ORDER BY runs over every row before the LIMIT, so one row whose rule names a non-numeric storeys fails the whole list with 22P02 and the admin media page shows nothing — guard it with a CASE/regular-expression check so a bad row only loses its position.
+
+REJECT — src/app/api/admin/media/[asset_id]/route.ts:100 "WHERE concept_asset_id = $1 ORDER BY position FOR UPDATE" — it looks like the locking clause sits in the wrong place syntactically — Postgres accepts FOR UPDATE after ORDER BY, so the rows are locked in position order as intended.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking; the two MED items (unguarded CONTRACT.roles[role] lookup, PictureImg failure state not tied to src) are deferred, not merge blockers
+- LOW: setWords corner and storeys lack the raw-value fallback their neighbours have
+- LOW: any 23514 is reported as NOT_A_CONCEPT regardless of the actual check
+
+---
+⏱  171257ms (171.3s)
+📊 Tokens — total: 54504, input: 33164, output: 21340, reasoning: 20411

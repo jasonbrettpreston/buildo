@@ -25,6 +25,7 @@ import logicSeed from '../../../scripts/seeds/logic_variables.json';
 import { NEIGHBOUR_REACH_KEYS, NEIGHBOUR_SETTING_KEYS, neighbourSettings, selectNeighbours, type NeighbourCondition, type NeighbourFamily, type NeighbourResult, type NeighbourRow, type NeighbourSettingRow } from './neighbours';
 import { VERSION_RULE } from './format';
 import { CURRENT_SEED_SHAS, type SeedShas } from './seed-shas';
+import type { PictureFacts } from './pictures';
 import { pageBindings, projectStoredPage, RECORD_SHAPE_SHA, type CoaNeighboursRead, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
 import { CURRENT_BUILDING_TYPES_SHA } from './settings-sha';
 
@@ -261,6 +262,8 @@ export function recordStoredRows(rows: RecordRow[]): StoredRow[] {
 export interface StoredPage {
   response: PageResponse;
   lineage: Lineage;
+  /** task-485 (MF-130): the facts each option's main picture is chosen by (projectStoredPage), never sent. */
+  picture_facts?: Record<string, PictureFacts>;
 }
 
 /**

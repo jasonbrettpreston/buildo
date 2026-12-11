@@ -1,0 +1,15 @@
+task-485 (MF-130) departure rulings 1 and 2 (the admin help words), red proof. Lane mcreport485, session 4.
+Method: the plan's red form (only the test and the card staged; the pre-commit related run refuses the commit). No stub: the two content files were
+the committed HEAD text, unchanged in the working tree, because the test was written first.
+HEAD at the attempt: 9654d94bab88c1bdf6fb34f61d15073523a82759; attempt started 2026-12-10T22:01:17Z; staged: the card and
+src/tests/media-contract.logic.test.ts. Hook exit 1: "Tests 3 failed | 30 passed (33)".
+Failing assertions (from the hook's related run):
+ FAIL  src/tests/media-contract.logic.test.ts > task-485 the admin help words (departure rulings 1 and 2) > the picture place help lists every picture place key with its words, built from picture_keys in list order
+AssertionError: expected [ …(18) ] to deeply equal []
+ FAIL  src/tests/media-contract.logic.test.ts > task-485 the admin help words (departure rulings 1 and 2) > RED (planted): a picture_keys entry missing from the help, or a list entry the help does not carry, is caught
+AssertionError: expected [ …(18) ] to include 'picture place o3/detached_houseplex/f…'
+ FAIL  src/tests/media-contract.logic.test.ts > task-485 the admin help words (departure rulings 1 and 2) > the delete confirm help says a concept delete also deletes its linked blueprints, for both kinds
+AssertionError: expected 'This deletes the image and its file. …' to be 'This deletes the picture and its file…' // Object.is equality
+The planted test (RED (planted)) fails on HEAD because the HEAD help lists no place at all; after the content edit it passes and catches the two plants.
+Then the two content texts (admin_media_upload.content.json help.scenario_key built from picture_keys by the lane's writer; admin_media_delete.content.json
+help.confirm in the grounder's wording) landed green in the next commit. The admin goldens carry content keys, not words, so no golden moves.

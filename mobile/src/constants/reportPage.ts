@@ -161,8 +161,20 @@ export const REPORT_PAGE_LAYOUT = {
   heartBusy: 'min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-report-line bg-transparent h-auto shadow-none opacity-100',
   heartFailed: 'px-[12px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',
   heartNote: 'px-[12px] pb-[8px] text-[13px] leading-[20px] font-normal text-report-quiet',
-  picture: 'relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky',
-  ground: 'absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line',
+  // task-485 (MF-130; RR-0989, B5 :87-91 and :96; plan section 6 items 1 and 2): the picture box as B5 draws it at phone width, 204 high, radius 18, on the
+  // stage, the tuner's still inset 6/4/18 and contained; no ground strip. Prior keys kept as text: picture 'relative h-[240px] overflow-hidden rounded-[14px]
+  // bg-report-sky'; ground 'absolute bottom-[0px] left-[0px] right-[0px] h-[48px] bg-report-line'. The number badge (28 round, amber-soft, amber-ink) leads
+  // the title row; the label part is its spoken name.
+  picture: 'relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage',
+  pictureImage: 'absolute bottom-[18px] left-[4px] right-[4px] top-[6px]',
+  badge28: 'h-[28px] w-[28px] items-center justify-center rounded-full bg-report-amber-soft',
+  badgeNumber: 'text-[14px] leading-[18px] font-bold text-report-amber-ink',
+  // the glance tile's picture fills the tile (BUILD_STAGE_LAYOUT.cellThumb, by reference in the binding); the options sheet row's 72 x 52 tile at its left
+  // (B5 :294-295), the row's texts beside it.
+  thumbImage: 'h-full w-full',
+  sheetRow: 'flex-row items-center gap-[12px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]',
+  sheetThumb: 'h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage',
+  sheetText: 'flex-1 gap-[2px]',
   optionLabel: 'text-[14px] leading-[18px] font-bold uppercase tracking-widest text-report-option-label',
   optionTitle: 'text-[22px] leading-[28px] font-bold tracking-tight text-report-ink',
   tag: 'absolute bottom-[12px] left-[16px] overflow-hidden rounded-full bg-report-sky px-[8px] py-[2px] text-[12px] leading-[18px] font-semibold text-report-ink border border-report-line',

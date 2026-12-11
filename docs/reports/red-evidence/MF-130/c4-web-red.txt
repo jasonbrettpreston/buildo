@@ -1,0 +1,45 @@
+task-485 (MF-130) web drawing (plan section 6; departure ruling 6 web half), red proof. Lane mcreport485, session 4.
+Method: the plan's red form (only the tests and the card staged; the pre-commit related run refuses the commit). No stub: ReportPage.tsx,
+ReportPageToggles.tsx, ReportView.tsx, globals.css and mobile/tailwind.config.js were the committed HEAD text, unchanged in the working tree, because the
+tests were written first. Two earlier attempts the same session were discarded as evidence: four tests failed on a null element (TypeError) rather than at
+an assertion; each was given an assertion-first guard (expect(...).not.toBeNull()) and the attempt was repeated, so every failing line below is an assertion.
+HEAD at the attempt: 8d51dcfc6cc22735300a7c8ff3bec54324e89e56; attempt started 2026-12-10T22:10:01Z; staged: the card,
+src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-colours.logic.test.ts. Hook exit 1: "Tests 17 failed | 86 passed (103)".
+Failing assertions (from the hook's related run):
+ FAIL  src/tests/surfaces/report-colours.logic.test.ts > MF-83 1b the Daylight B report colours (D-1 a, "the same result") > the web keys are exactly the mapped keys (31 re-valued + 4 new: amber-ink, amber-soft, stage, field; task-474 + 3: band, wordmark, amber-hi), each at its mapped value
+AssertionError: expected [ 'amber', 'amber-hi', …(36) ] to deeply equal [ 'amber', 'amber-hi', …(39) ]
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > the 2026-11-11 rulings on the v21 page > MF-38: an option image renders one framed figure inside that option picture box (keyed by option id), caption chip from the image item
+AssertionError: expected +0 to be 1 // Object.is equality
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-521 the This lot box (wide web) > the class strings: the box is hidden and, from min-[68.75rem]:, a sticky grid 24 px from the top; the root gains the two columns there only
+AssertionError: max-w-[1120px]: expected [ 'mx-auto', 'grid', …(12) ] to include 'min-[68.75rem]:max-w-[1120px]'
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-521 the This lot box (wide web) > 375 px and 900 px: the root class string, without the min-[68.75rem]: classes, is today's (with the 688 px column from 768 px); the box is hidden there and the column is unchanged
+AssertionError: expected 'mx-auto grid max-w-[430px] gap-6 bg-r…' to be 'mx-auto grid max-w-[430px] gap-6 bg-r…' // Object.is equality
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-521 the This lot box (wide web) > a summary with no list.heading draws no box, and the root keeps today's class string
+AssertionError: expected 'mx-auto grid max-w-[430px] gap-6 bg-r…' to be 'mx-auto grid max-w-[430px] gap-6 bg-r…' // Object.is equality
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-485 the main pictures on the web (MF-130) > the picture box: 204 px, radius 18, the stage and its three stops; from 768 px 320 px, radius 16; no shade, no text over the picture
+AssertionError: h-[204px]: expected [ 'o1', false ] to deeply equal [ 'o1', true ]
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-485 the main pictures on the web (MF-130) > below 768 px the phone-framed picture, from 768 px the desktop-framed one, each contained in the B5 insets with its own alt
+AssertionError: expected { narrow: [], wide: [] } to deeply equal { narrow: [ 'phone' ], …(1) }
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-485 the main pictures on the web (MF-130) > departure ruling 6: a desktop-only option shows its picture from 768 px and nothing below; a phone-only option the reverse
+AssertionError: expected { narrow: [], wide: [] } to deeply equal { narrow: [], wide: [ 'desktop' ] }
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-485 the main pictures on the web (MF-130) > the caption chip "Not from a survey. Illustrative." sits bottom right in each shown frame, only with a picture, and meets 4.5:1 on every stage stop
+AssertionError: expected [] to deeply equal [ …(2) ]
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-485 the main pictures on the web (MF-130) > an expired link draws that frame empty; the other frame stays
+AssertionError: expected { narrow: [], wide: [] } to deeply equal { narrow: [], wide: [ 'desktop' ] }
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-485 the main pictures on the web (MF-130) > a failed load removes that figure and its caption; the other options keep theirs
+AssertionError: expected null not to be null
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-485 the main pictures on the web (MF-130) > the title row sits above the picture: the 28 px badge with the number, the label visually hidden, the title, the heart at its right
+AssertionError: expected null not to be null
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-485 the main pictures on the web (MF-130) > with no number part the label stays visible and no badge is drawn
+AssertionError: expected null not to be null
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-485 the main pictures on the web (MF-130) > the options at a glance: three columns, a 56 px tile (104 from 768 px) leading every item; only a pictured option holds a picture, with no caption
+AssertionError: expected [ 'm-0', 'grid', 'list-none', …(2) ] to deeply equal ArrayContaining ["grid", "grid-cols-3"]
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-485 the main pictures on the web (MF-130) > the box rows (from 1100 px) carry a 72 x 52 tile at the left of every row
+AssertionError: expected [ 'grid', 'min-h-11', …(12) ] to include 'grid-cols-[72px_minmax(0,1fr)]'
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-485 the main pictures on the web (MF-130) > a failed glance or box tile picture is removed and its empty tile stays
+AssertionError: expected null not to be null
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-485 the main pictures on the web (MF-130) > 375 px: one column, the 204 px box, the glance in three columns and no box rows (the box is hidden below 1100 px)
+AssertionError: expected [ 'relative', 'h-60', …(3) ] to include 'h-[204px]'
+Green on HEAD (recorded, not red): the planted frame check (a figure shown at every width is caught) passes before and after, as a plant should.
+The MF-38 figure test was narrowed after the red to count figures inside the picture boxes (the glance and box tiles of the same option draw the same
+picture as tiles); its designed assertions are unchanged.

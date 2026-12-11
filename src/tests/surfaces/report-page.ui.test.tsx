@@ -124,6 +124,8 @@ const token = (name: string): string => {
   return m[1] as string;
 };
 const ratio = (a: string, b: string): number => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p) as [number, number]; return (x + 0.05) / (y + 0.05); };
+// task-485: the B5 caption, the page text the server puts on every option picture (pictures.ts PictureOpts.caption).
+const PICTURE_CAPTION = String((reportCtx.content.page as Record<string, string>)['picture.caption']);
 const IMAGE: ViewImage = { field: 'card_image', label: 'Illustration', asset_id: 'synthetic-asset-1', alt: 'Synthetic illustration of a pitched-roof house', caption: String(reportCtx.content.illustrations.caption_default), src: 'data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22/%3E' };
 
 describe('MF-83 (FE-43) See details as a sheet with its own address', () => {
@@ -254,21 +256,22 @@ describe('the 2026-11-11 rulings on the v21 page', () => {
       expect(container.textContent).not.toContain('Illustration');
     });
   }
-  it('MF-38: an option image renders the reused ReportView figure inside that option picture box, caption from the image item', () => {
+  // task-485 (MF-130; plan section 4 "the MF-38 caption test re-pointed"): the images record is keyed by option id; the figure is the report page's own framed
+  // picture (PictureImg), with the B5 caption chip from the image item; caption_default stays for the preview card and the print row (ReportView Picture).
+  it('MF-38: an option image renders one framed figure inside that option picture box (keyed by option id), caption chip from the image item', () => {
     const v = view('web');
-    const sc = String((v.sections.find((s) => s.kind === 'option') as Json).scenario);
-    const { container } = render(<ReportPage view={{ ...v, images: { [sc]: IMAGE } }} footer={FOOTER} />);
-    const figs = [...container.querySelectorAll('figure[data-block="image"]')] as HTMLElement[];
+    const { container } = render(<ReportPage view={{ ...v, images: { o1: { ...IMAGE, caption: PICTURE_CAPTION } } }} footer={FOOTER} />);
+    // the box figure; the glance and box tiles of o1 draw the same picture as tiles (task-485 describe below), so the count is taken in the picture boxes
+    const figs = [...container.querySelectorAll('[data-picture] figure[data-block="image"]')] as HTMLElement[];
     expect(figs.length).toBe(1);
     const fig = figs[0] as HTMLElement;
-    expect((fig.closest('[data-section="option"]') as HTMLElement).dataset.scenario).toBe(sc);
+    expect((fig.closest('[data-section="option"]') as HTMLElement).id).toBe('o1');
     expect(fig.closest('[data-picture]')).not.toBeNull();
     expect(fig.querySelector('img')?.getAttribute('alt')).toBe(IMAGE.alt);
     const cap = fig.querySelector('figcaption') as HTMLElement;
-    expect(cap.textContent).toBe('Illustrative — not this lot');
+    expect(cap.textContent).toBe('Not from a survey. Illustrative.');
     expect(cap.className).toContain('text-report-soft');
     expect(cap.className).not.toMatch(/text-gray-/);
-    expect(fig.className).toContain('bg-report-outer');
   });
   it('MF-38 caption contrast (MF-83 Daylight B values): report-soft on the report-outer frame meets WCAG 2.1 SC 1.4.3 (4.5:1), and on the white admin card too', () => {
     expect(token('report-soft').toLowerCase()).toBe('#655f55');
@@ -569,7 +572,8 @@ describe('T7 task-519: the neighbours project strip', () => {
 // task-521 (MF-126; RR-0867 item 3, RR-0794: draft v3 B-current.html:270-278 and :1585-1595): the This lot box. jsdom draws no layout, so the widths are the class
 // case (the search-web-binding.ui.test.tsx (g) form): the box is hidden below 68.75rem (1100 px) and a sticky grid from it; below it every root class is today's.
 describe('task-521 the This lot box (wide web)', () => {
-  const TODAY_ROOT = 'mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink';
+  // task-485 (MF-130; RR-0989, B5:255): the column widens to 688 px from 768 px (md:); prior pin without md:max-w-[688px].
+  const TODAY_ROOT = 'mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink md:max-w-[688px]';
   const WIDE = 'min-[68.75rem]:';
   const rootOf = (c: HTMLElement): HTMLElement => c.querySelector('[data-report-page]') as HTMLElement;
   const railOf = (c: HTMLElement): HTMLElement => c.querySelector('aside[data-rail]') as HTMLElement;
@@ -611,9 +615,10 @@ describe('task-521 the This lot box (wide web)', () => {
     expect(rail[0]).toBe('hidden');
     for (const c of ['grid', 'sticky', 'top-6', 'self-start', 'max-h-[calc(100vh-48px)]', 'overflow-auto', 'p-6', 'shadow-report-card', 'bg-report-card']) expect(rail, c).toContain(WIDE + c);
     const root = rootOf(container).className.split(' ');
-    for (const c of ['max-w-[814px]', 'grid-cols-[minmax(0,430px)_320px]', 'gap-x-16']) expect(root, c).toContain(WIDE + c);
+    // task-485 (MF-130; RR-0989, B5:271): from 1100 px the page is up to 1120 px, the column minmax(0,1fr) beside the 320 px box, 64 px apart; prior 814 px and a 430 px column.
+    for (const c of ['max-w-[1120px]', 'grid-cols-[minmax(0,1fr)_320px]', 'gap-x-16']) expect(root, c).toContain(WIDE + c);
   });
-  it('375 px and 900 px: the root class string, without the min-[68.75rem]: classes, is today\'s; the box is hidden there and the column is unchanged', () => {
+  it('375 px and 900 px: the root class string, without the min-[68.75rem]: classes, is today\'s (with the 688 px column from 768 px); the box is hidden there and the column is unchanged', () => {
     const { container } = mount('web');
     const below = rootOf(container).className.split(' ').filter((c) => !c.startsWith(WIDE)).join(' ');
     expect(below).toBe(TODAY_ROOT); // 375 and 900 px are both below the one step (68.75rem), so they read the same classes
@@ -646,5 +651,151 @@ describe('task-521 the This lot box (wide web)', () => {
     const zoneRow = ([...railOf(container).querySelectorAll('dl > div')] as HTMLElement[]).find((r) => r.querySelector('dt')?.textContent === 'Zone');
     expect(zoneRow?.querySelector('dd')?.textContent).toBe(zone?.text);
     expect(zone?.text).toBe(dash); // the web golden stores no zone
+  });
+});
+
+// task-485 (MF-130; RR-0989 the most recent mock, candidate 5 "B5"; RR-0986 (3) the framing; RR-1018 item 3 the badge; departure ruling 6, AC #4): the six on the web.
+// The picture box (B5:87-91, :261): 204 px, radius 18, on the stage gradient's three stops, from 768 px 320 px, radius 16; the phone-framed picture below 768 px and the
+// desktop-framed one from 768 px, never the other in its place; the caption chip (B5:93); the title row above the box (B5:95-96); the 3-column glance with a 56 px tile
+// (104 from 768 px; B5 .rc-gl, .rc-th) and the box rows with a 72 x 52 tile (B5 .jth). A failed load or an expired link removes that picture (fe.54).
+describe('task-485 the main pictures on the web (MF-130)', () => {
+  const NOW_PAST = '2000-01-01T00:00:00.000Z';
+  const LATER = '2099-01-01T00:00:00.000Z';
+  const PHONE = { field: 'o1', label: 'Option 1', asset_id: 'a-phone', alt: 'Option 1 drawn for a phone', caption: PICTURE_CAPTION, src: 'data:image/png;base64,cGhvbmU=', expires_at: LATER };
+  const DESK = { asset_id: 'a-desk', alt: 'Option 1 drawn for a desktop', src: 'data:image/png;base64,ZGVzaw==', expires_at: LATER };
+  const BOTH: ViewImage = { ...PHONE, desktop: DESK };
+  const DESK_ONLY: ViewImage = { field: 'o1', label: 'Option 1', caption: PICTURE_CAPTION, expires_at: LATER, desktop: DESK };
+  const withImages = (images: Record<string, ViewImage>, number = false): PageView => {
+    const v = view('web');
+    const sections = number ? v.sections.map((s) => (s.kind === 'option' ? { ...s, parts: [...s.parts, { role: 'number', brief: 'B0.N', kind: 'content' as const, text: s.id.slice(1) }] } : s)) : v.sections;
+    return { ...v, sections, images } as PageView;
+  };
+  const box = (c: HTMLElement, o = 'o1'): HTMLElement => c.querySelector(`article#${o} [data-picture]`) as HTMLElement;
+  const cls = (e: Element | null | undefined): string[] => (e?.getAttribute('class') ?? '').split(' ');
+  /** Which frames a figure set shows below 768 px and from 768 px, read from the classes (md:hidden hides from 768 px; hidden md:block shows from 768 px only). */
+  const shown = (figs: Element[]) => ({
+    narrow: figs.filter((f) => !cls(f).includes('hidden')).map((f) => f.getAttribute('data-frame')),
+    wide: figs.filter((f) => !cls(f).includes('md:hidden') && (!cls(f).includes('hidden') || cls(f).includes('md:block'))).map((f) => f.getAttribute('data-frame')),
+  });
+  const figsOf = (e: HTMLElement): Element[] => [...e.querySelectorAll('figure[data-frame]')];
+  it('the picture box: 204 px, radius 18, the stage and its three stops; from 768 px 320 px, radius 16; no shade, no text over the picture', () => {
+    const { container } = render(<ReportPage view={withImages({ o1: BOTH })} footer={FOOTER} />);
+    for (const o of ['o1', 'o2', 'o8']) {
+      const c = cls(box(container, o));
+      for (const k of ['relative', 'h-[204px]', 'overflow-hidden', 'rounded-[18px]', 'bg-report-stage', 'md:h-[320px]', 'md:rounded-[16px]']) expect([o, c.includes(k)], k).toEqual([o, true]);
+      expect(c.some((x) => x.includes('--color-report-stage-hi') && x.includes('--color-report-stage-mid') && x.includes('--color-report-stage-lo')), o).toBe(true);
+      expect(box(container, o).querySelector('h2'), o).toBeNull();
+      expect(box(container, o).innerHTML, o).not.toContain('report-shade');
+    }
+  });
+  it('below 768 px the phone-framed picture, from 768 px the desktop-framed one, each contained in the B5 insets with its own alt', () => {
+    const { container } = render(<ReportPage view={withImages({ o1: BOTH })} footer={FOOTER} />);
+    const figs = figsOf(box(container));
+    expect(shown(figs)).toEqual({ narrow: ['phone'], wide: ['desktop'] });
+    const img = (f: string) => box(container).querySelector(`figure[data-frame="${f}"] img`) as HTMLImageElement;
+    expect([img('phone').getAttribute('src'), img('phone').getAttribute('alt')]).toEqual([PHONE.src, PHONE.alt]);
+    expect([img('desktop').getAttribute('src'), img('desktop').getAttribute('alt')]).toEqual([DESK.src, DESK.alt]);
+    for (const k of ['object-contain', 'top-[6px]', 'left-[4px]', 'h-[calc(100%-24px)]', 'w-[calc(100%-8px)]', 'md:top-[12px]', 'md:left-[16px]', 'md:h-[calc(100%-36px)]', 'md:w-[calc(100%-32px)]']) expect(cls(img('desktop')), k).toContain(k);
+  });
+  it('departure ruling 6: a desktop-only option shows its picture from 768 px and nothing below; a phone-only option the reverse', () => {
+    const d = render(<ReportPage view={withImages({ o1: DESK_ONLY })} footer={FOOTER} />);
+    expect(shown(figsOf(box(d.container)))).toEqual({ narrow: [], wide: ['desktop'] });
+    cleanup();
+    const p = render(<ReportPage view={withImages({ o1: PHONE })} footer={FOOTER} />);
+    expect(shown(figsOf(box(p.container)))).toEqual({ narrow: ['phone'], wide: [] });
+  });
+  it('RED (planted): a figure shown at every width (the other frame in its place) is caught by the frame check', () => {
+    const div = document.createElement('div');
+    div.innerHTML = '<figure data-frame="phone" class="absolute inset-0"></figure>';
+    expect(shown(figsOf(div))).toEqual({ narrow: ['phone'], wide: ['phone'] });
+  });
+  it('the page text picture.caption is the B5 words "Not from a survey. Illustrative."', () => {
+    expect(PICTURE_CAPTION).toBe('Not from a survey. Illustrative.');
+  });
+  it('the caption chip "Not from a survey. Illustrative." sits bottom right in each shown frame, only with a picture, and meets 4.5:1 on every stage stop', () => {
+    const { container } = render(<ReportPage view={withImages({ o1: BOTH })} footer={FOOTER} />);
+    const caps = [...box(container).querySelectorAll('figcaption')];
+    expect(caps.map((c) => c.textContent)).toEqual([PICTURE_CAPTION, PICTURE_CAPTION]);
+    for (const k of ['absolute', 'bottom-2', 'right-3', 'text-[13px]/[18px]', 'text-report-soft']) expect(cls(caps[0]), k).toContain(k);
+    expect(box(container, 'o2').querySelector('figcaption')).toBeNull();
+    for (const stop of ['report-stage-hi', 'report-stage-mid', 'report-stage-lo', 'report-stage']) expect(ratio(token('report-soft'), token(stop)), stop).toBeGreaterThanOrEqual(4.5);
+    expect([token('report-stage-hi'), token('report-stage-mid'), token('report-stage-lo')].map((x) => x.toLowerCase())).toEqual(['#fbf9f4', '#f2ede4', '#e6dfd2']);
+  });
+  it('an expired link draws that frame empty; the other frame stays', () => {
+    const { container } = render(<ReportPage view={withImages({ o1: { ...PHONE, expires_at: NOW_PAST, desktop: DESK } })} footer={FOOTER} />);
+    expect(shown(figsOf(box(container)))).toEqual({ narrow: [], wide: ['desktop'] });
+  });
+  it('a failed load removes that figure and its caption; the other options keep theirs', () => {
+    const { container } = render(<ReportPage view={withImages({ o1: PHONE, o2: { ...PHONE, field: 'o2', label: 'Option 2' } })} footer={FOOTER} />);
+    const img = box(container).querySelector('img');
+    expect(img).not.toBeNull();
+    fireEvent.error(img as HTMLImageElement);
+    expect([box(container).querySelector('figure'), box(container).querySelector('figcaption')]).toEqual([null, null]);
+    expect(box(container, 'o2').querySelector('figure img')).not.toBeNull();
+  });
+  it('the title row sits above the picture: the 28 px badge with the number, the label visually hidden, the title, the heart at its right', () => {
+    const HT = { favourite: null, action: () => undefined, mark: 'Mark as favourite, {label}', marked: 'Your favourite, {label}' };
+    const { container } = render(<ReportPage view={withImages({}, true)} footer={FOOTER} heart={HT} />);
+    const art = container.querySelector('article#o3') as HTMLElement;
+    const row = art.querySelector('[data-title-row]') as HTMLElement;
+    expect(row).not.toBeNull();
+    expect(row.compareDocumentPosition(box(container, 'o3')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const badge = row.querySelector('[data-part="number"]') as HTMLElement;
+    expect(badge.textContent).toBe('3');
+    for (const k of ['size-7', 'rounded-full', 'bg-report-amber-soft', 'text-report-amber-ink', 'text-[14px]/[18px]', 'font-bold']) expect(cls(badge), k).toContain(k);
+    expect(cls(row.querySelector('[data-part="label"]'))).toContain('sr-only');
+    expect(row.querySelector('h2')?.id).toBe('o3-t');
+    expect(row.lastElementChild?.querySelector('button[data-heart="o3"]')).not.toBeNull();
+    expect(cls(row)).toEqual(expect.arrayContaining(['flex', 'items-start', 'gap-3']));
+  });
+  it('with no number part the label stays visible and no badge is drawn', () => {
+    const v = withImages({});
+    const cut = { ...v, sections: v.sections.map((s) => ({ ...s, parts: s.parts.filter((p) => p.role !== 'number') })) } as PageView;
+    const { container } = render(<ReportPage view={cut} footer={FOOTER} />);
+    const row = container.querySelector('article#o1 [data-title-row]') as HTMLElement;
+    expect(row).not.toBeNull();
+    expect(row.querySelector('[data-part="number"]')).toBeNull();
+    expect(cls(row.querySelector('[data-part="label"]'))).not.toContain('sr-only');
+  });
+  it('the options at a glance: three columns, a 56 px tile (104 from 768 px) leading every item; only a pictured option holds a picture, with no caption', () => {
+    const { container } = render(<ReportPage view={withImages({ o1: BOTH })} footer={FOOTER} />);
+    const sum = container.querySelector('[data-section="summary"]') as HTMLElement;
+    expect(cls(sum.querySelector('ol'))).toEqual(expect.arrayContaining(['grid', 'grid-cols-3']));
+    const items = [...sum.querySelectorAll('a[data-item]')] as HTMLElement[];
+    expect(items).toHaveLength(8);
+    for (const a of items) {
+      const tile = a.firstElementChild as HTMLElement;
+      expect([a.dataset.item, tile.hasAttribute('data-tile')]).toEqual([a.dataset.item, true]);
+      for (const k of ['h-[56px]', 'md:h-[104px]', 'rounded-[10px]', 'overflow-hidden', 'bg-report-stage']) expect([a.dataset.item, cls(tile).includes(k)], k).toEqual([a.dataset.item, true]);
+      expect(tile.querySelector('figcaption')).toBeNull();
+      expect(tile.textContent).toBe('');
+    }
+    expect(items.filter((a) => a.querySelector('[data-tile] img')).map((a) => a.dataset.item)).toEqual(['o1']);
+    expect(shown(figsOf(items[0]!.firstElementChild as HTMLElement))).toEqual({ narrow: ['phone'], wide: ['desktop'] });
+  });
+  it('the box rows (from 1100 px) carry a 72 x 52 tile at the left of every row', () => {
+    const { container } = render(<ReportPage view={withImages({ o1: BOTH })} footer={FOOTER} />);
+    const rows = [...(container.querySelector('aside[data-rail]') as HTMLElement).querySelectorAll('a[data-item]')] as HTMLElement[];
+    expect(rows).toHaveLength(8);
+    for (const a of rows) {
+      expect(cls(a)).toContain('grid-cols-[72px_minmax(0,1fr)]');
+      for (const k of ['h-[52px]', 'w-[72px]', 'rounded-[10px]', 'bg-report-stage']) expect(cls(a.firstElementChild), k).toContain(k);
+    }
+    expect(rows[0]!.querySelector('[data-tile] img')).not.toBeNull();
+  });
+  it('a failed glance or box tile picture is removed and its empty tile stays', () => {
+    const { container } = render(<ReportPage view={withImages({ o1: BOTH })} footer={FOOTER} />);
+    const tile = container.querySelector('[data-section="summary"] a[data-item="o1"] [data-tile]') as HTMLElement;
+    expect(tile).not.toBeNull();
+    expect(tile.querySelector('img')).not.toBeNull();
+    for (const img of [...tile.querySelectorAll('img')]) fireEvent.error(img);
+    expect(tile.querySelector('img')).toBeNull();
+    expect(container.querySelector('[data-section="summary"] a[data-item="o1"] [data-tile]')).not.toBeNull();
+  });
+  it('375 px: one column, the 204 px box, the glance in three columns and no box rows (the box is hidden below 1100 px)', () => {
+    const { container } = render(<ReportPage view={withImages({ o1: BOTH })} footer={FOOTER} />);
+    expect(cls(container.querySelector('aside[data-rail]'))[0]).toBe('hidden');
+    expect(cls(box(container))).toContain('h-[204px]');
+    expect(cls(container.querySelector('[data-report-column]'))).toEqual(['grid', 'min-w-0', 'gap-6']);
   });
 });

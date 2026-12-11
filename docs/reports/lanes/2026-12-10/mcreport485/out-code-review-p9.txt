@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:12:10.443Z file_sha256=c2cea428017eea5776c1bd30b679dafd66752c1f94584fc0aa99273e5930fb77 prompt_sha256=4e03adad367ddc4846a8c047d3ce3d5c03f57f07b8e41bb446fa1556851612ef
+🔍 Lens review of docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p9.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx "it('a failed glance or box tile picture is removed and its empty tile stays', () => {" — the name claims both the glance tile and the box (rail) tile, but the body only fires an error on `[data-section="summary"] a[data-item="o1"] [data-tile] img`; the 72x52 rail tile failure path is never exercised — add a second case that fires `fireEvent.error` on `aside[data-rail] a[data-item="o1"] img` and asserts the row survives with its tile empty.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx "for (const k of ['absolute', 'bottom-2', 'right-3', 'text-[13px]/[18px]', 'text-report-soft']) expect(cls(caps[0]), k).toContain(k);" — the case title says "sits bottom right in each shown frame" but only the phone frame's chip (`caps[0]`) has its classes checked, so a desktop-frame chip that lost `absolute`/`text-report-soft` would still pass — loop the class check over every entry in `caps`.
+
+DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx "return { ...v, sections, images } as PageView;" — the cast silences the one genuinely new shape in the fixture (the injected part is written as `{ role: 'number', brief: 'B0.N', kind: 'content' as const, text: s.id.slice(1) }`, where `kind` needs `as const` but `role` widens to `string`), so a later change to the section part type will not fail to compile here — annotate the injected part with the section part type and drop the `as PageView`.
+
+DEFER severity=NIT — src/tests/surfaces/report-page.ui.test.tsx "expect(cap.textContent).toBe('Not from a survey. Illustrative.');" — the words are hard-coded in a second place while the same render already passes `caption: PICTURE_CAPTION`, and the single-source pin is the separate case "the page text picture.caption is the B5 words"; two literals have to be edited together with no gain — compare against `PICTURE_CAPTION` and keep the one literal in the pin.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  190590ms (190.6s)
+📊 Tokens — total: 63806, input: 33356, output: 30450, reasoning: 29910

@@ -14,8 +14,7 @@
 import Link from 'next/link';
 import { Fragment, type ReactElement } from 'react';
 import type { PagePart, PageSection, PageView, ViewImage } from '../../lib/surfaces/report/core';
-import { ReportPageToggles } from './ReportPageToggles';
-import { Picture } from './ReportView';
+import { PictureImg, ReportPageToggles } from './ReportPageToggles';
 import { footerNode, pickFooterText, type FooterLayout, type FooterNode, type FooterSection, type FooterText } from '../surfaces/web/footerNode';
 
 type Part = PagePart | undefined;
@@ -257,6 +256,29 @@ const ProjectCard = ({ ps }: { ps: PagePart[] }): ReactElement => {
     </article>
   );
 };
+// task-485 (MF-130; RR-0986 (3), RR-0923 (a); departure ruling 6, AC #4): an option's picture in its two framings. Below 768 px the phone-framed picture
+// (the image itself), from 768 px the desktop-framed one (its desktop member), each only when the server sent it and its link has not expired; a width
+// with no picture for its frame shows the MF-38 empty state, never the other frame. Each frame is one PictureImg (the client leaf that removes a picture
+// whose load fails, fe.54). The page compares only times (the link's expires_at against now); it computes nothing.
+type Frame = { frame: 'phone' | 'desktop'; src: string; alt: string };
+const SHOWN: Record<Frame['frame'], string> = { phone: 'md:hidden', desktop: 'hidden md:block' };
+const live = (at: string | undefined, now: number): boolean => at === undefined || Date.parse(at) > now;
+const framesOf = (im: ViewImage | undefined, now: number): Frame[] => [
+  ...(im?.src !== undefined && im.alt !== undefined && live(im.expires_at, now) ? [{ frame: 'phone' as const, src: im.src, alt: im.alt }] : []),
+  ...(im?.desktop && live(im.desktop.expires_at, now) ? [{ frame: 'desktop' as const, src: im.desktop.src, alt: im.desktop.alt }] : []),
+];
+// The box picture: contained in the B5 insets (6/4/18, from 768 px 12/16/24; B5:89, :261), with the caption chip bottom right (B5:93).
+const BOX_IMG = 'absolute left-[4px] right-[4px] top-[6px] bottom-[18px] h-[calc(100%-24px)] w-[calc(100%-8px)] object-contain md:left-[16px] md:right-[16px] md:top-[12px] md:bottom-[24px] md:h-[calc(100%-36px)] md:w-[calc(100%-32px)]';
+const CAPTION_CHIP = 'absolute bottom-2 right-3 z-[2] m-0 text-[13px]/[18px] font-medium text-report-soft';
+// A glance or box tile picture: the whole tile, no caption, no alt of its own (the item's link text names the option).
+const TILE_IMG = 'block h-full w-full object-contain';
+const Frames = ({ im, now, tile }: { im: ViewImage | undefined; now: number; tile?: boolean }): ReactElement => (
+  <>
+    {framesOf(im, now).map((f) => (
+      <PictureImg key={f.frame} frame={f.frame} field={im?.field ?? ''} src={f.src} alt={tile ? '' : f.alt} figure={`absolute inset-0 m-0 ${SHOWN[f.frame]}`} img={tile ? TILE_IMG : BOX_IMG} caption={tile ? undefined : im?.caption} captionClass={CAPTION_CHIP} />
+    ))}
+  </>
+);
 const Strip = ({ s, labelId }: { s: PageSection; labelId: string }): ReactElement | null => {
   const region = one(s, 'nbr.region');
   const cards = s.parts.filter((p) => p.role.startsWith('nbr.card.'));
@@ -272,22 +294,27 @@ const Strip = ({ s, labelId }: { s: PageSection; labelId: string }): ReactElemen
   );
 };
 
-const Option = ({ s, open, image, sheet, heart }: { s: PageSection; open: boolean; image: ViewImage | undefined; sheet: boolean; heart?: ReportHeart | undefined }): ReactElement => {
+const Option = ({ s, open, image, now, sheet, heart }: { s: PageSection; open: boolean; image: ViewImage | undefined; now: number; sheet: boolean; heart?: ReportHeart | undefined }): ReactElement => {
   const id = (x: string): string => `${s.id}-${x}`;
   const how = one(s, 'bigger.how');
+  const num = one(s, 'number');
   return (
     <article id={s.id} data-section="option" data-scenario={s.scenario} aria-labelledby={id('t')} className="grid gap-[14px] rounded-[20px] border border-report-outer-border bg-report-outer p-3 shadow-report-card">
       <div className="grid gap-3 pb-[14px]">
-        {heart ? <Heart s={s} heart={heart} /> : null}
-        {/* MF-38 follow-up (operator 2026-11-11): the option's one image is the reused ReportView figure filling this box; with no signed URL yet
-            (MF-44 / MF-22) nothing is drawn in it: no figure, no caption (the ruled empty state). */}
-        <div data-picture className="relative h-60 overflow-hidden rounded-[14px] bg-[linear-gradient(0deg,var(--color-report-line)_0_20%,var(--color-report-sky)_20%)]">
-          {image ? <Picture im={image} fill /> : null}
-          <div aria-hidden="true" className="absolute inset-0 z-[1] bg-[linear-gradient(0deg,transparent_50%,var(--color-report-shade)_100%)]" />
-          <div className="absolute left-4 right-4 top-[14px] z-[2]">
-            <T p={one(s, 'label')} as="div" className="text-[14px]/[18px] font-bold uppercase tracking-[.1em] text-report-option-label" />
-            <T p={one(s, 'title')} as="h2" id={id('t')} className="mb-0 mt-1 text-[22px]/[28px] font-bold text-report-ink [text-wrap:balance]" />
+        {/* task-485 (MF-130; RR-0989, B5:95-96, :262; RR-1018 item 3; fe.63): the title row above the picture: the 28 px number badge (its number part; the
+            label part is then visually hidden, the spoken "Option N"), the title, and the heart at its right. With no number part the label stays visible. */}
+        <div data-title-row className="flex items-start gap-3">
+          {num ? <T p={num} hidden className="grid size-7 flex-none place-items-center rounded-full bg-report-amber-soft text-[14px]/[18px] font-bold text-report-amber-ink md:mt-[2px]" /> : null}
+          <div className="min-w-0 flex-1">
+            <T p={one(s, 'label')} as="div" className={num ? 'sr-only' : 'text-[14px]/[18px] font-bold uppercase tracking-[.1em] text-report-option-label'} />
+            <T p={one(s, 'title')} as="h2" id={id('t')} className="m-0 text-[22px]/[28px] font-bold tracking-[-.02em] text-report-ink [text-wrap:balance] md:text-[26px]/[32px]" />
           </div>
+          {heart ? <Heart s={s} heart={heart} /> : null}
+        </div>
+        {/* task-485 (MF-130; RR-0989, B5:86-91, :261): the picture box, 204 px, radius 18, on the lit stage (its three stops), from 768 px 320 px, radius 16; the
+            option's picture in its framing (Frames). With no picture for a width nothing is drawn in it there: no figure, no caption (MF-38, the ruled empty state). */}
+        <div data-picture className="relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage bg-[radial-gradient(120%_95%_at_26%_8%,var(--color-report-stage-hi)_0%,var(--color-report-stage-mid)_48%,var(--color-report-stage-lo)_100%)] md:h-[320px] md:rounded-[16px]">
+          <Frames im={image} now={now} />
           <T p={one(s, 'tag')} className="absolute bottom-3 left-4 z-[2] rounded-full bg-report-sky px-2 py-[2px] text-[12px]/[18px] font-semibold text-report-ink shadow-[0_0_0_1px_var(--color-report-line)]" />
         </div>
         <LotView s={s} />
@@ -357,15 +384,22 @@ const Option = ({ s, open, image, sheet, heart }: { s: PageSection; open: boolea
 // MF-83 (FE-41): the option ids of a summary, from the parts that name an option (a lot reference part names none). task-521 (MF-126; fe.31): ONE item markup,
 // drawn for the summary at the top and again in the This lot box, so the two lists read the same texts and link the same options.
 const itemIds = (s: PageSection): string[] => [...new Set(s.parts.flatMap((p) => (p.option ? [p.option] : [])))];
-const SummaryItem = ({ s, o }: { s: PageSection; o: string }): ReactElement => {
+// task-485 (MF-130; RR-0989; plan section 6 items 4 to 6): every item leads with a tile of its option's picture (the empty stage with no picture): in the
+// glance a full-width tile 56 px high (104 px from 768 px; B5 .rc-th) above the texts, in the box (rail) a 72 x 52 tile at the left of the row (B5 .jth).
+const SummaryItem = ({ s, o, image, now, rail = false }: { s: PageSection; o: string; image: ViewImage | undefined; now: number; rail?: boolean }): ReactElement => {
   const at = (role: string): Part => s.parts.find((p) => p.option === o && p.role === role);
   return (
-    <a href={`#${o}`} data-item={o} className="grid min-h-11 gap-[2px] rounded-xl border border-report-line bg-report-card px-4 py-3 text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber">
-      <T p={at('item.label')} as="span" className="text-[12px]/[16px] font-bold uppercase tracking-[.1em] text-report-option-label" />
-      <T p={at('item.title')} as="span" className="text-[16px]/[22px] font-semibold" />
-      <span className="text-[14px]/[20px] text-report-muted">
-        <T p={at('item.max')} />{at('item.max') ? ' ' : ''}<T p={at('item.value')} className="font-semibold text-report-ink tabular-nums" />{at('item.unit') ? ' ' : ''}<T p={at('item.unit')} />
-      </span>
+    <a href={`#${o}`} data-item={o} className={`${rail ? 'grid grid-cols-[72px_minmax(0,1fr)] items-center gap-3 rounded-xl border border-report-line bg-report-card p-2' : 'grid content-start gap-1 rounded-xl pb-1'} min-h-11 text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber`}>
+      <div data-tile className={rail ? 'relative h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage' : 'relative h-[56px] overflow-hidden rounded-[10px] bg-report-stage md:h-[104px]'}>
+        <Frames im={image} now={now} tile />
+      </div>
+      <div className="grid min-w-0 gap-[2px]">
+        <T p={at('item.label')} as="span" className="text-[12px]/[16px] font-bold uppercase tracking-[.1em] text-report-option-label" />
+        <T p={at('item.title')} as="span" className={rail ? 'text-[16px]/[22px] font-semibold' : 'text-[13px]/[16px] font-semibold md:text-[15px]/[20px]'} />
+        <span className={rail ? 'text-[14px]/[20px] text-report-muted' : 'text-[13px]/[17px] text-report-muted'}>
+          <T p={at('item.max')} />{at('item.max') ? ' ' : ''}<T p={at('item.value')} className="font-semibold text-report-ink tabular-nums" />{at('item.unit') ? ' ' : ''}<T p={at('item.unit')} />
+        </span>
+      </div>
     </a>
   );
 };
@@ -376,7 +410,7 @@ const SummaryItem = ({ s, o }: { s: PageSection; o: string }): ReactElement => {
 // not drawn on the web (the web has no options sheet).
 const RAIL_CHEVRON_PATH = 'M6 3l5 5-5 5';
 const RAIL_H = 'mb-2 mt-0 text-[12px]/[16px] font-semibold uppercase tracking-[.06em] text-report-soft';
-const Rail = ({ s, lotId }: { s: PageSection; lotId: string | undefined }): ReactElement | null => {
+const Rail = ({ s, lotId, images, now }: { s: PageSection; lotId: string | undefined; images: PageView['images']; now: number }): ReactElement | null => {
   const head = one(s, 'list.heading');
   if (!head) return null;
   const vs = all(s, 'lot.value');
@@ -385,7 +419,7 @@ const Rail = ({ s, lotId }: { s: PageSection; lotId: string | undefined }): Reac
       <nav aria-labelledby="report-rail-t">
         <T p={head} as="h2" id="report-rail-t" className={RAIL_H} />
         <ol className="m-0 grid list-none gap-2 p-0">
-          {itemIds(s).map((o) => <li key={o}><SummaryItem s={s} o={o} /></li>)}
+          {itemIds(s).map((o) => <li key={o}><SummaryItem s={s} o={o} image={images?.[o]} now={now} rail /></li>)}
         </ol>
       </nav>
       {one(s, 'lot.heading') ? (
@@ -449,7 +483,7 @@ const ReportFooter = ({ s, footer }: { s: PageSection; footer: FooterText }): Re
   return renderFooter(footerNode(section, REPORT_FOOTER_LAYOUT, 'report'), (k) => (Object.hasOwn(texts, k) ? (texts[k] as string) : (() => { throw new Error(`ReportPage footer: unknown text key "${k}"`); })()));
 };
 
-const Section = ({ s, open, images, sheet, footer, heart }: { s: PageSection; open: boolean; images: PageView['images']; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement | null => {
+const Section = ({ s, open, images, now, sheet, footer, heart }: { s: PageSection; open: boolean; images: PageView['images']; now: number; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement | null => {
   switch (s.kind) {
     case 'title':
       return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em]" /></header>;
@@ -461,13 +495,15 @@ const Section = ({ s, open, images, sheet, footer, heart }: { s: PageSection; op
       return (
         <nav data-section="summary" aria-labelledby="report-sum-t" className="grid gap-2">
           <T p={one(s, 'heading')} as="h2" id="report-sum-t" className="m-0 text-[17px]/[24px] font-semibold" />
-          <ol className="m-0 grid list-none gap-2 p-0">
-            {itemIds(s).map((o) => <li key={o}><SummaryItem s={s} o={o} /></li>)}
+          {/* task-485 (MF-130; RR-0989, B5 .rc-gl): three columns of items, each led by its tile. */}
+          <ol className="m-0 grid list-none grid-cols-3 gap-x-2 gap-y-3 p-0 md:gap-x-4 md:gap-y-6">
+            {itemIds(s).map((o) => <li key={o} className="grid"><SummaryItem s={s} o={o} image={images?.[o]} now={now} /></li>)}
           </ol>
         </nav>
       );
     case 'option':
-      return <Option s={s} open={open} image={s.scenario !== undefined ? images?.[s.scenario] : undefined} sheet={sheet} heart={heart} />;
+      // task-485 (MF-130): the images record is keyed by option id (the server resolves each option to its picture place before it signs).
+      return <Option s={s} open={open} image={images?.[s.id]} now={now} sheet={sheet} heart={heart} />;
     case 'lot_size':
       return (
         <section data-section="lot_size" aria-labelledby="report-ls-t" className="grid gap-[10px] rounded-[14px] bg-report-card px-6 py-4 shadow-report-card">
@@ -580,14 +616,17 @@ export function ReportPage({ view, footer, heart }: { view: PageView; footer: Fo
   // (v3 :270 column-gap var(--s8)); every added class carries the min-[68.75rem]: prefix, so below 1100 px the root class string is today's.
   const summary = view.sections.find((s) => s.kind === 'summary');
   const rail = summary && one(summary, 'list.heading') ? summary : undefined;
-  const wide = rail ? ' min-[68.75rem]:max-w-[814px] min-[68.75rem]:grid-cols-[minmax(0,430px)_320px] min-[68.75rem]:gap-x-16' : '';
+  // task-485 (MF-130; RR-0989, B5:255, :271): the column widens to 688 px from 768 px; from 1100 px the page is up to 1120 px, a minmax(0,1fr) column beside
+  // the 320 px box, 64 px apart (prior: 814 px, a 430 px column).
+  const wide = rail ? ' min-[68.75rem]:max-w-[1120px] min-[68.75rem]:grid-cols-[minmax(0,1fr)_320px] min-[68.75rem]:gap-x-16' : '';
+  const now = Date.now(); // task-485: the one clock read, for the expiry compare of the picture links
   return (
     <ReportPageToggles>
-      <div data-report-page data-target={view.target} data-details={view.layout.details} className={`mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink${wide}`}>
+      <div data-report-page data-target={view.target} data-details={view.layout.details} className={`mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink md:max-w-[688px]${wide}`}>
         <div data-report-column className="grid min-w-0 gap-6">
-          {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} sheet={sheet} footer={footer} heart={heart} />)}
+          {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} now={now} sheet={sheet} footer={footer} heart={heart} />)}
         </div>
-        {rail ? <Rail s={rail} lotId={view.sections.find((s) => s.kind === 'lot_facts')?.id} /> : null}
+        {rail ? <Rail s={rail} lotId={view.sections.find((s) => s.kind === 'lot_facts')?.id} images={view.images} now={now} /> : null}
       </div>
     </ReportPageToggles>
   );

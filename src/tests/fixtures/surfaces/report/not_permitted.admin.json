@@ -27,9 +27,9 @@
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
-      "scripts/surfaces/_schema/report-presentation.json": "6d7d35b183b10fb7",
+      "scripts/surfaces/_schema/report-presentation.json": "f6b65e07305dd807",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "4189fd0a6a2393ba"
+      "scripts/surfaces/_schema/report-v2.decl.json": "98498af6fa5f8c10"
     }
   }
 }

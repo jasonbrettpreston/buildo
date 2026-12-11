@@ -119,7 +119,8 @@ const ctxOf = (v: PageView) => ({ content: {}, data: { contract: {}, derived: {}
 describe('MF-48 mobile REPORT props goldens', () => {
   it('13 committed goldens: 5 page states, the 3 lifecycle states and the 5 loading screen states', () => {
     expect(Object.keys(goldens)).toEqual([...LIFE_STATES, ...PAGE_STATES, ...CHECKED_STATES].sort());
-    expect(REPORT_COLOURS).toHaveLength(40); // task-474 D-95 (dated 2026-11-29): + report-band, report-wordmark, report-amber-hi, report-small, report-deep; prior 35
+    // task-485 (dated 2026-12-10; MF-130, RR-0989): + report-stage-hi, report-stage-mid, report-stage-lo (the picture stage gradient stops, B5:88); prior 40.
+    expect(REPORT_COLOURS).toHaveLength(43); // task-474 D-95 (dated 2026-11-29): + report-band, report-wordmark, report-amber-hi, report-small, report-deep; prior 35
   });
   it('T1: reportProps(view) and lifecycleProps(state) equal the committed props exactly', () => {
     for (const n of PAGE_STATES) {
@@ -240,7 +241,9 @@ describe('MF-48 mobile REPORT props goldens', () => {
     value.props.className = `${String(value.props.className)} ${REPORT_PENDING}`;
     // task-497 (dated 2026-12-03; MF-113): the 22 face parts sit after the lot view and before the tiles, so each o1 tile part index moves up by 22; prior pins
     // o1.5.size.value, o1.13.cost.value (the same parts).
-    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.27.size.value in the pending style', 'o1-cost-value: pending part o1.35.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
+    // task-485 page table (dated 2026-12-10; MF-130): the number part sits after the label, so each o1 part index from the title on moves up by 1; prior pins
+    // o1.27.size.value, o1.35.cost.value (the same parts).
+    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.28.size.value in the pending style', 'o1-cost-value: pending part o1.36.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
   });
   it('T3: no literal display text in any tree; every ref kind is declared; every part ref resolves through SurfaceRenderer', () => {
     for (const n of Object.keys(goldens)) {
@@ -266,10 +269,12 @@ describe('MF-48 mobile REPORT props goldens', () => {
     const c = ctxOf(v);
     // task-497 (dated 2026-12-03; MF-113): + 22 face parts before the tiles, so the o1 size parts are 27 and 28; prior pins o1.5, o1.6, and in the bad list
     // o1.6.size.value, o1.5.cost.value, o1.06.size.value (each the same wrong index, wrong role or padded index, moved by 22).
-    expect(resolveValue({ part: 'o1.27.size.value' }, c)).toBe('2,670'); // MF-57 D-J: the unit is its own part
-    expect(resolveValue({ part: 'o1.28.size.unit' }, c)).toBe('sq ft');
+    // task-485 page table (dated 2026-12-10; MF-130): + the number part after the label, so the o1 size parts are 28 and 29; prior pins o1.27, o1.28.
+    expect(resolveValue({ part: 'o1.28.size.value' }, c)).toBe('2,670'); // MF-57 D-J: the unit is its own part
+    expect(resolveValue({ part: 'o1.29.size.unit' }, c)).toBe('sq ft');
     expect(resolveValue({ part: 'ad_o2.ad.disclosure' }, c)).toBe('Sponsored');
-    for (const bad of ['o1.28.size.value', 'o1.27.cost.value', 'ad_o2.ad.label', 'zz.0.title', 'o1.027.size.value', 'o1.x.size.value']) {
+    // task-485 page table: the bad list moves by 1 as well (prior o1.28.size.value, o1.27.cost.value, o1.027.size.value)
+    for (const bad of ['o1.29.size.value', 'o1.28.cost.value', 'ad_o2.ad.label', 'zz.0.title', 'o1.028.size.value', 'o1.x.size.value']) {
       expect(() => resolveValue({ part: bad }, c)).toThrow(`unresolved ref {"part":"${bad}"}`);
     }
     expect(() => resolveValue({ part: 'title.0.title' }, { ...c, data: { contract: {}, derived: {} } })).toThrow('unresolved ref');
@@ -279,7 +284,8 @@ describe('MF-48 mobile REPORT props goldens', () => {
     // task-492 C2 (dated 2026-12-03; fold F7; RR-0708 reading): + SvgXml, the loading animation's engine strings (prior pin ended at 'SvgLine').
     // task-521 (MF-126, dated 2026-12-08; RR-0922 item 2, the phone icon table gains the down chevron; draft v3 B-current.html:1079): + Icon, the bar chevron
     // beside the address (the closed Icon component SEARCH and LIST already map); prior pin ended at 'SvgXml'.
-    expect(bindings.mapping.mobile.REPORT).toEqual(['ScrollView', 'View', 'Text', 'Button', 'Input', 'ActivityIndicator', 'SafeAreaView', 'Svg', 'SvgPolygon', 'SvgLine', 'SvgXml', 'Icon']);
+    // task-485 (MF-130, dated 2026-12-10; RR-0922 (3), the Expo image component): + Image, the option picture and its tiles; prior pin ended at 'Icon'.
+    expect(bindings.mapping.mobile.REPORT).toEqual(['ScrollView', 'View', 'Text', 'Button', 'Input', 'ActivityIndicator', 'SafeAreaView', 'Svg', 'SvgPolygon', 'SvgLine', 'SvgXml', 'Icon', 'Image']);
     expect(['back', reportLayoutProblems(backProps()), textProblems(backProps(), 'back')]).toEqual(['back', [], []]);
     expect(['back+title', reportLayoutProblems(backProps(true)), textProblems(backProps(true), 'back')]).toEqual(['back+title', [], []]); // task-267: the bar names the lot
     // task-269 (PLAN-269-v6 M6): the bar's Track this lot in its three states keeps the REPORT layout rules (a 44 px Button, sized and coloured Text, refs only).
@@ -558,7 +564,9 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
     for (const it of items) {
       expect([it.props.key, cls(it)]).toEqual([it.props.key, expect.arrayContaining(['w-[31.5%]'])]);
       expect(cls(it).some((c) => c === 'border' || c.startsWith('bg-'))).toBe(false);
-      const [label, title, max, block] = kidNodes(it);
+      // task-485 (MF-130, dated 2026-12-10; RR-1004, RR-1018; B5 :375): the 56 px tile (BUILD_STAGE_LAYOUT.cellThumb) leads each item; prior: label first.
+      const [tile, label, title, max, block] = kidNodes(it);
+      expect([it.props.key, cls(tile)]).toEqual([it.props.key, ['h-[56px]', 'w-full', 'overflow-hidden', 'rounded-[10px]', 'bg-report-sky']]);
       expect([partRoles(v, label), cls(label)]).toEqual([['item.label'], expect.arrayContaining(['text-[13px]', 'leading-[16px]', 'font-semibold', 'text-report-amber-ink'])]);
       expect([partRoles(v, title), title?.props.numberOfLines, cls(title)]).toEqual([['item.title'], 2, expect.arrayContaining(['min-h-[32px]', 'text-[12px]', 'leading-[16px]', 'font-semibold'])]);
       expect([partRoles(v, max), cls(max)]).toEqual([['item.max'], expect.arrayContaining(['text-[13px]', 'leading-[17px]', 'text-report-soft'])]);
@@ -594,9 +602,12 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
         const row = kids[0]!;
         expect([id, row.props.key, cls(row)]).toEqual([id, `${id}-title-row`, expect.arrayContaining(['flex-row', 'items-start', 'gap-[12px]', 'px-[12px]', 'pt-[12px]', 'pb-[16px]'])]);
         expect([id, kids.findIndex((k) => k.props.key === `${id}-picture`) > 0]).toEqual([id, true]);
-        const [text, ...rest] = kidNodes(row);
-        expect([id, kidNodes(text).map((n) => partRoles(v, n)[0])]).toEqual([id, ['label', 'title']]);
-        expect([id, kidNodes(text)[1]?.props.role, cls(kidNodes(text)[1])]).toEqual([id, 'header', expect.arrayContaining(['text-[22px]', 'leading-[28px]', 'font-bold'])]);
+        // task-485 page table (dated 2026-12-10; MF-130; RR-1018 item 3): every option now carries its number part, so the row leads with the 28 px badge
+        // (the label part its spoken name) and the text column holds the title only; prior: the text column held the label and the title.
+        const [badge, text, ...rest] = kidNodes(row);
+        expect([id, badge?.props.key, partRoles(v, kidNodes(badge!)[0]!)[0]]).toEqual([id, `${id}-badge`, 'number']);
+        expect([id, kidNodes(text).map((n) => partRoles(v, n)[0])]).toEqual([id, ['title']]);
+        expect([id, kidNodes(text)[0]?.props.role, cls(kidNodes(text)[0])]).toEqual([id, 'header', expect.arrayContaining(['text-[22px]', 'leading-[28px]', 'font-bold'])]);
         expect([id, rest.map((n) => n.props.testID)]).toEqual([id, h ? [`report-${id}-heart`] : []]);
         expect([id, nodes(opt).some((n) => n.props.key === `${id}-heart-row` || n.props.key === `${id}-head`)]).toEqual([id, false]);
       }

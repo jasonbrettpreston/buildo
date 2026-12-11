@@ -35,6 +35,7 @@ import seed from '../../../scripts/seeds/logic_variables.json';
 import { pinnedSetting, pinnedWindow } from './pinned-settings';
 import type { SeedShas } from './seed-shas';
 import { canonicalSha } from './settings-sha';
+import { pictureFactsOf, type PictureFacts } from './pictures';
 
 /** One stored parcel_maxbld_scenarios row (migration 287 draft columns; NUMERIC arrives from pg as a string). */
 export interface StoredRow {
@@ -445,7 +446,7 @@ function freshnessOf(stamp: LotStamp | null, rows: StoredRow[] | null, current: 
 }
 
 /** One lot: stored rows -> the v21 page response and the admin lineage. Pure: no I/O, no clock. */
-export function projectStoredPage(input: ProjectInput): { response: PageResponse; lineage: Lineage } {
+export function projectStoredPage(input: ProjectInput): { response: PageResponse; lineage: Lineage; picture_facts: Record<string, PictureFacts> } {
   const { lot, stamp, rows, current, record } = input;
   const stored = rows ?? [];
   const gated = Boolean(stamp?.lot_gate);
@@ -612,5 +613,14 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   };
   const response: PageResponse = { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated, flags };
   if (Object.keys(nbr.projects).length) response.projects = nbr.projects;
-  return { response, lineage };
+  // task-485 (MF-130; RR-1044, RR-1045, RR-1049, RR-0632): the facts each option's main picture is chosen by. The storeys are the raw stored value of the
+  // field the option's own <option>.side.storeys part binds, through the page's own gates (the option shown, the row computed), so the picture and the
+  // count the page states read the same stored value. Beside the response, never in it (no response key moves).
+  const storeysOf = (key: string): unknown => {
+    const b = BINDINGS.find((x) => x.key === key && x.source.kind === 'catalogue');
+    if (!b || b.source.kind !== 'catalogue' || b.building_type === null || !shownPermitted.has(b.section)) return null;
+    const r = rowOf(b.building_type, b.source.field_id);
+    return r && r.status === COMPUTED ? r.value : null;
+  };
+  return { response, lineage, picture_facts: pictureFactsOf(lot, storeysOf, ALL_OPTION_IDS) };
 }

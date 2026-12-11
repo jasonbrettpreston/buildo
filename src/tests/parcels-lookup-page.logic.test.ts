@@ -43,6 +43,11 @@ vi.mock('@/lib/parcels/lot-form', async (orig) => ({
   readLotForm: vi.fn(async () => ({ detected: 'detached', basis: 'o4_not_met', unsure: false })),
 }));
 vi.mock('@/lib/logger', () => ({ logInfo: (...a: unknown[]) => logInfo(...a), logWarn: vi.fn(), logError: vi.fn() }));
+// task-485 (MF-130): the picture read is replaced by a spy (its own lock is report-pictures.logic.test.ts); the flow's wiring is what this file pins.
+vi.mock('@/lib/report-projection/pictures', async (orig) => {
+  const a = await orig<typeof import('@/lib/report-projection/pictures')>();
+  return { ...a, readOptionPictures: vi.fn(async () => ({})) };
+});
 
 import { getCurrentUserContext } from '@/lib/auth/get-user-context';
 import { resolveAddress, fetchParcelById } from '@/lib/admin/parcel-lookup';
@@ -51,6 +56,7 @@ import { readOrComputeLot, type LotOutcome } from '@/lib/parcels/report-record';
 import { CONSUMER_WITHHELD_LEGACY_COLS } from '@/lib/parcels/consumer-lookup';
 import { ConsumerParcelLookupResponseSchema, ReportPageViewSchema } from '@/app/api/parcels/lookup/types';
 import { GET } from '@/app/api/parcels/lookup/route';
+import { readOptionPictures, type PictureFacts } from '@/lib/report-projection/pictures';
 
 type Json = Record<string, unknown>;
 /** readOrComputeLot's answer for a stored page (nothing to write). */
@@ -209,3 +215,55 @@ describe('T-B3 (5) the imports', () => {
     expect(lib).toMatch(/from '@\/lib\/report-projection\/read-stored'/);
   });
 });
+
+// task-485 (MF-130; RR-0923 (a), RR-0986 (3), fe.54): the page carries the options' main pictures beside the tree, as page.images keyed by option id,
+// read once per lookup that has a page and picture facts; the fast read and a lookup with no page read none. The server schema is strict.
+describe('task-485 the main pictures ride the page', () => {
+  const ID = '00000000-0000-4000-8000-000000000485';
+  const IMG = {
+    field: 'o1', label: 'Option 1', asset_id: ID, alt: 'A two-storey house with a pitched roof', caption: 'Not from a survey. Illustrative.',
+    src: 'https://store.test/sign/report_image/x.png?t=1', expires_at: '2026-12-10T12:10:00.000Z',
+    desktop: { asset_id: ID, alt: 'A two-storey house with a pitched roof', src: 'https://store.test/sign/report_image/y.png?t=1', expires_at: '2026-12-10T12:10:00.000Z' },
+  };
+  const FACTS: Record<string, PictureFacts> = { o1: { corner: false, storeys: 2, frontage_m: 10, lot_size_m2: 300, roof: null } };
+  it('with picture facts: one read with those facts, and page.images carries the phone and desktop pictures', async () => {
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
+    vi.mocked(readOptionPictures).mockResolvedValueOnce({ o1: IMG });
+    const r = await call();
+    expect(r.status).toBe(200);
+    expect((r.body.data?.page as Json).images).toEqual({ o1: IMG });
+    expect(vi.mocked(readOptionPictures).mock.calls).toHaveLength(1);
+    expect(vi.mocked(readOptionPictures).mock.calls[0]?.[1]).toEqual(FACTS);
+  });
+  it('without picture facts, or with no picture chosen: no images key and the page is the golden view', async () => {
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
+    expect((await call()).body.data?.page).toEqual(GOLDEN.view);
+    expect(readOptionPictures).not.toHaveBeenCalled();
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
+    expect((await call()).body.data?.page).toEqual(GOLDEN.view);
+  });
+  it('the fast read and a lookup with no page read no pictures', async () => {
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
+    await call('parcelId=P-48&fast=1');
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ response: null, source: 'none', computeMs: null, pending: null, phases: null, picture_facts: FACTS });
+    await call();
+    expect(readOptionPictures).not.toHaveBeenCalled();
+  });
+  it('the strict server schema: a picture entry with a stray key, or a stray desktop key, is refused; the entry as built passes', () => {
+    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: IMG } }).success).toBe(true);
+    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: { ...IMG, url: 'x' } } }).success).toBe(false);
+    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: { ...IMG, desktop: { ...IMG.desktop, path: 'x' } } } }).success).toBe(false);
+  });
+  // departure ruling 6 (2026-12-10, grounder Sonnet-Depart-G485): a desktop-only entry (no phone fields) passes; an entry with neither frame is refused.
+  it('the strict server schema: a desktop-only entry passes, a phone-only entry passes, an entry with neither frame or half a phone frame is refused', () => {
+    const omit = (o: Record<string, unknown>, ...ks: string[]) => Object.fromEntries(Object.entries(o).filter(([k]) => !ks.includes(k)));
+    const deskOnly = omit(IMG, 'asset_id', 'alt', 'src');
+    const phoneOnly = omit(IMG, 'desktop');
+    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: deskOnly } }).success).toBe(true);
+    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: phoneOnly } }).success).toBe(true);
+    const neither = omit(deskOnly, 'desktop');
+    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: neither } }).success).toBe(false);
+    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: { ...deskOnly, src: IMG.src } } }).success).toBe(false);
+  });
+});
+// task-485 C3 part A red proof redone 2026-12-10 (departure ruling 8, grounder Sonnet-Depart-G485): run against signature-only stubs; docs/reports/red-evidence/MF-130/c3a-red.txt.

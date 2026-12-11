@@ -31,10 +31,14 @@ import { readOrComputeLot, type PendingRecord } from '@/lib/parcels/report-recor
 import { readWhatWeChecked } from '@/lib/parcels/what-we-checked';
 import type { Queryable } from '@/lib/parcels/report-check-pace';
 import { buildTree, viewOf } from '@/lib/surfaces/report/core';
+import { pool } from '@/lib/db/client';
+import { readOptionPictures, REPORT_SIGNER, type PictureFacts } from '@/lib/report-projection/pictures';
 import { reportCtx } from '@/lib/surfaces/report/data';
 import { CheckedViewSchema, ConsumerParcelLookupResponseSchema, type CheckedView, type ConsumerParcelLookupResponse } from '@/app/api/parcels/lookup/types';
 
 const MOBILE_TARGET = 'mobile';
+/** task-485: a page text of the report (report-presentation.json page): the caption (picture.caption, departure ruling 5, the words B5:93 draws, 'Not from a survey. Illustrative.') and the option labels the pictures carry. */
+const pageText = (key: string): string => String((reportCtx.content as { page: Record<string, unknown> }).page[key] ?? '');
 /** task-501 A1: the compute phases as readOrComputeLot answers them (the type through the record writer, so report-compute.ts keeps its one importer and
  *  the import lines stay as pinned: customer-report-compute C6, parcels-lookup-page T-B3). */
 type ComputePhasesOrNull = Awaited<ReturnType<typeof readOrComputeLot>>['phases'];
@@ -146,6 +150,7 @@ export async function runLookupFlow(input: {
       // SEMI-B: the lot form from the view (one indexed read), so the app can ask the one question BEFORE the report shows when it is unsure.
       const lotForm = await readLotForm(parcelRef);
       let pageResponse: Record<string, unknown> | null = null;
+      let pictureFacts: Record<string, PictureFacts> | undefined;
       // SRCH.METER-2 (task-360, RR-0278): an unsure lot's page is HELD until the semi answer (semi=answered, the task-319 flag): neither the stored read nor
       // the compute runs for a held lot (the compute can take many seconds) and `page` is null. `unsure` is the server's own read of the view, never request text.
       const held = lotForm?.unsure === true && semi !== 'answered';
@@ -158,8 +163,15 @@ export async function runLookupFlow(input: {
         computePhases = lot.phases;
         pendingRecord = lot.pending;
         pageResponse = lot.response;
+        pictureFacts = lot.picture_facts;
       }
       const page = pageResponse === null ? null : mobilePageView(pageResponse);
+      // task-485 (MF-130; RR-0923 (a), fe.54): the options' main pictures, injected beside the tree by option id, only when a page exists; the fast read
+      // skips them. readOptionPictures never throws: a failure is logged and gives no pictures (the MF-38 empty state).
+      if (page !== null && fast === undefined && pictureFacts !== undefined) {
+        const images = await readOptionPictures(pool, pictureFacts, REPORT_SIGNER, { caption: pageText('picture.caption'), labelOf: (o) => pageText(`option.${o}.label`), now: Date.now });
+        if (Object.keys(images).length > 0) page.images = images;
+      }
       // task-267: the fast read sends the checked view only for a lot that is not held and has no stored page (the lines play while the report read computes).
       const fastChecked = fast !== undefined && page === null && !held ? await readFastChecked(fast.db, parcelRef) : null;
       const whatWeChecked = fastChecked?.checked ?? null;

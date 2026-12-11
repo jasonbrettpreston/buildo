@@ -5,7 +5,7 @@
 // MF-57 · McFrontend queue. The one client island of the v21 report page: a delegated click handler over the server-rendered page. It reads only
 // data attributes the server wrote (data-toggle, aria-controls, data-open-label, data-closed-label) and toggles `hidden`, aria-expanded and the
 // native <dialog>. No field, no value, no layout decision: those are the server's (ReportPage reads the layout row).
-import type { KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react';
+import { useState, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 
 const byId = (root: Element, id: string | null): HTMLElement | null => (id ? root.ownerDocument.getElementById(id) : null);
 
@@ -111,4 +111,19 @@ export function ReportPageToggles({ children }: { children: ReactNode }): ReactE
   };
   // The handlers only delegate clicks of the buttons inside (keyboard activation of a button fires click) and Escape in the sheet; the wrapper itself is not interactive.
   return <div ref={attachRoute} onClick={onClick} onKeyDown={onKeyDown}>{children}</div>;
+}
+
+// task-485 (MF-130; plan section 3 "Web failure"; fe.54, grounder E15): one picture of the report page (an option's box picture in one framing, or a glance or box
+// tile). A failed load removes the figure and its caption, so the box shows the MF-38 empty state; UI state only (the load outcome), no data. The preview card
+// and the print row keep ReportView's plain Picture.
+export function PictureImg({ frame, field, src, alt, figure, img, caption, captionClass }: { frame: string; field: string; src: string; alt: string; figure: string; img: string; caption?: string | undefined; captionClass: string }): ReactElement | null {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <figure data-block="image" data-frame={frame} data-image-field={field} className={figure}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- MF-38 plan D-5: a native img for the server-signed link */}
+      <img src={src} alt={alt} className={img} onError={() => setFailed(true)} />
+      {caption !== undefined ? <figcaption className={captionClass}>{caption}</figcaption> : null}
+    </figure>
+  );
 }

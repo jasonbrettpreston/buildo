@@ -13,6 +13,10 @@
 //          best-effort. 23505 → 409 POSITION_TAKEN (a race the precheck lost; not an error log).
 // Auth: verifyAdminAuth FIRST line; mutations need authMethod === 'session' (audit admin_uid is a UUID FK).
 // Failed attempts are not audit rows; they are logError/track(result:'error') only.
+// task-485 (MF-130; RR-0874 three kinds of picture, RR-0991 the picture place): the row's role and rule are built on the server (roleOf and
+// buildRule, src/lib/media/rule.ts; never client JSON); the duplicate precheck is (scenario_key, rule IS NOT DISTINCT FROM, role, position)
+// for report_image only; a blueprint names its concept (a row of role concept, else 409 NOT_A_CONCEPT) and its place 1 to 5 (else 400), and
+// relies on migration 341's unique index for a taken place (23505 → 409 POSITION_TAKEN); a 23514 from the 341 checks maps to NOT_A_CONCEPT.
 
 import { randomUUID } from 'node:crypto';
 import type { NextRequest } from 'next/server';
@@ -37,6 +41,7 @@ import {
   requestValidator,
 } from '@/lib/media/contract';
 import { listMedia } from '@/lib/media/list';
+import { buildRule, roleOf } from '@/lib/media/rule';
 import { MediaStorageError, sessionMediaStorage } from '@/lib/media/storage';
 import { MediaListMetaSchema, MediaListResponseSchema, MediaUploadResponseSchema } from './types';
 
@@ -67,6 +72,16 @@ function tooLarge(): NextResponse {
 function isUniqueViolation(e: unknown): boolean {
   return (e as { code?: unknown } | null)?.code === '23505';
 }
+
+function isCheckViolation(e: unknown): boolean {
+  return (e as { code?: unknown } | null)?.code === '23514';
+}
+
+const NOT_A_CONCEPT = 'That picture is not a 3D concept, so a blueprint cannot be linked to it';
+const PLACE_TAKEN = 'That place is already taken for this concept';
+const POSITION_TAKEN = 'That position is already taken for this scenario';
+// The blueprint place range of migration 341 (media_assets_blueprint_shape: position BETWEEN 1 AND 5; RR-0874 "Maximum five").
+const BLUEPRINT_PLACES = [1, 2, 3, 4, 5] as const;
 
 export const GET = withApiEnvelope(async function GET(request: NextRequest) {
   // Spec 33 §8 admin auth boundary — FIRST line.
@@ -133,12 +148,21 @@ export const POST = withApiEnvelope(async function POST(request: NextRequest) {
 
   const scenarioKey = body.scenario_key ?? null;
   const position = body.position ?? null;
+  const role = roleOf(body);
+  const rule = buildRule(body);
+  const ruleJson = rule === null ? null : JSON.stringify(rule);
+  const conceptId = body.kind === 'blueprint' ? (body.concept_asset_id ?? null) : null;
+  if (body.kind === 'blueprint') {
+    if (!BLUEPRINT_PLACES.some((p) => p === position)) return err('VALIDATION_FAILED', 'Place must be 1 to 5', 400);
+    const target = await pool.query<{ role: string }>(`SELECT role FROM media_assets WHERE asset_id = $1`, [conceptId]);
+    if (target.rows[0]?.role !== 'concept') return err('NOT_A_CONCEPT', NOT_A_CONCEPT, 409);
+  }
   if (body.kind === 'report_image') {
     const dup = await pool.query(
-      `SELECT 1 FROM media_assets WHERE kind = 'report_image' AND scenario_key = $1 AND rule IS NULL AND position = $2 LIMIT 1`,
-      [scenarioKey, position],
+      `SELECT 1 FROM media_assets WHERE kind = 'report_image' AND scenario_key = $1 AND position = $2 AND rule IS NOT DISTINCT FROM $3::jsonb AND role = $4 LIMIT 1`,
+      [scenarioKey, position, ruleJson, role],
     );
-    if (dup.rows.length > 0) return err('POSITION_TAKEN', 'That position is already taken for this scenario', 409);
+    if (dup.rows.length > 0) return err('POSITION_TAKEN', POSITION_TAKEN, 409);
   }
 
   const assetId = randomUUID();
@@ -153,8 +177,8 @@ export const POST = withApiEnvelope(async function POST(request: NextRequest) {
   try {
     await withTransaction(async (client) => {
       await client.query(
-        `INSERT INTO media_assets (asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-        [assetId, body.kind, path, decoded.mime, decoded.bytes.length, body.alt, scenarioKey, position, adminCtx.uid],
+        `INSERT INTO media_assets (asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, role, rule, concept_asset_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+        [assetId, body.kind, path, decoded.mime, decoded.bytes.length, body.alt, scenarioKey, position, adminCtx.uid, role, ruleJson, conceptId],
       );
       await writeAdminAudit(
         {
@@ -170,6 +194,9 @@ export const POST = withApiEnvelope(async function POST(request: NextRequest) {
             scenario_key: scenarioKey,
             position,
             uploaded_by: adminCtx.uid,
+            role,
+            rule,
+            concept_asset_id: conceptId,
           },
           reason: 'admin media upload',
         },
@@ -192,7 +219,13 @@ export const POST = withApiEnvelope(async function POST(request: NextRequest) {
     }
     if (isUniqueViolation(cause)) {
       outcome('error', 'position_taken');
-      return err('POSITION_TAKEN', 'That position is already taken for this scenario', 409);
+      return err('POSITION_TAKEN', body.kind === 'blueprint' ? PLACE_TAKEN : POSITION_TAKEN, 409);
+    }
+    if (isCheckViolation(cause)) {
+      // Migration 341's checks and trigger: a blueprint whose concept left the role concept between the precheck and the INSERT.
+      logError(TAG, cause, { stage: 'media_upload_check', asset_id: assetId, kind: body.kind });
+      outcome('error', 'not_a_concept');
+      return err('NOT_A_CONCEPT', NOT_A_CONCEPT, 409);
     }
     if (cause instanceof MediaStorageError) {
       if (cause.status === 401 || cause.status === 403) {
