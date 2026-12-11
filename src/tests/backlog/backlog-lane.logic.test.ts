@@ -374,6 +374,27 @@ describe('backlog-lane review line names the lens set (task-358)', () => {
     expect(e).toContain('under the SAME names');
     expect(e).toContain('the narrowed round 2 is task-509'); // task-498 C1: re-pinned from task-414 (RR-0762 D1 moved the narrowed round 2 to task-509)
     expect(e).not.toContain('task-414');
+    // task-540 B (re-pin): a non-test fix stands with STATION.pass and FIX-CHECK.md, signed by an agent that is not the lane; without them the whole-range round 2 is owed
+    expect(e).toContain('FIX-CHECK.md');
+    expect(e).toContain('an agent that is not the lane');
+  });
+  it('G6 (task-540 G): a board whose close check names REVIEW_FORM single gives a build brief the single line (the reviewer command, in-out-single.txt, FIX-CHECK, the compliance marker); with no export the lens text is unchanged', () => {
+    const f = fixture({ type: 'build', files: 'scripts/analysis/x.mjs, src/tests/' });
+    const lensRun = lane(f, ['--dry-run']);
+    const specOf = (r: { stdout: string }) => JSON.parse(/^TASK-JSON .*?: (\{.*\})$/m.exec(r.stdout)?.[1] ?? 'null') as { extra: string[] } | null;
+    const lensText = specOf(lensRun)?.extra.join('\n') ?? '';
+    expect(lensText).toContain('Review lens set (Spec 08 section 7 rule 4');
+    fs.mkdirSync(path.join(f.board, 'scripts/hooks'), { recursive: true });
+    fs.writeFileSync(path.join(f.board, 'scripts/hooks/check-lane-close.mjs'), "export const REVIEW_FORM = 'single';\n");
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'the switch on the board');
+    const r = lane(f, ['--dry-run']);
+    const e = specOf(r)?.extra.join('\n') ?? '';
+    expect(e, r.stdout + r.stderr).toContain('Review form single (REVIEW_FORM in scripts/hooks/check-lane-close.mjs');
+    expect(e).toContain(`node scripts/analysis/backlog-brief.mjs --reviewer --task ${f.task} --lane BL-T1`);
+    expect(e).toContain('in-out-single.txt');
+    expect(e).toContain('FIX-CHECK.md');
+    expect(e).toMatch(/Compliance lens, ONCE PER RULE LIST[^\n]*none for this task/);
+    expect(e).not.toContain('Review lens set (Spec 08 section 7 rule 4');
   });
   it('every brief, build or record-only, states the one folder, the file names, the round-2 form and that the compliance lens reviews the whole change (split, never trimmed)', () => {
     for (const e of [lensBrief('build', 'scripts/analysis/x.mjs, src/tests/'), lensBrief('record', 'docs/specs/00-architecture/08_agents.md')]) {
@@ -1535,6 +1556,41 @@ describe('task-498 C2: save-report', () => {
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(fs.readFileSync(path.join(dirOf(f), 'seat-integration-1.md'), 'utf8')).toBe(SEAT);
     expect(names(f, /\.tmp$/)).toEqual([]);
+  });
+  // task-540 E (RR-1084 item 1): --dry-run runs every check of the real save and writes nothing
+  const tree = (f: Fx) => { const out: string[] = []; const walk = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.name === '.git') continue; if (e.isDirectory()) walk(p); else out.push(`${path.relative(f.board, p)} ${crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')}`); } }; walk(f.board); return out.sort(); };
+  const dryR = (f: Fx, name: string, text: string, laneDir?: string) => run('node', [RL, 'save-report', '--task', f.task, '--name', name, '--root', f.board, ...(laneDir ? ['--lane-dir', laneDir] : []), '--dry-run'], { input: text, env: { ...ID, HOME: homeDir() } });
+  it('E1: --dry-run prints the refusals of the real save (same stderr, exit 3) or "would save" with the Ruled line (exit 0), and leaves the folder byte-identical', () => {
+    const f = laneBoard();
+    const before = tree(f);
+    const bad = grounder(f, 'a quote that is nowhere in that file at all');
+    const dry = dryR(f, 'GROUNDER.md', bad, LD2);
+    expect(tree(f)).toEqual(before);
+    const real = saveR(f, 'GROUNDER.md', bad, { laneDir: LD2 });
+    expect(dry.status).toBe(3);
+    expect(dry.stderr).toBe(real.stderr);
+    const good = grounder(f, 'the line a grounder quotes in a verdict');
+    const ok = dryR(f, 'GROUNDER.md', good, LD2);
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    expect(ok.stdout).toContain(`save-report: would save ${LD2}/GROUNDER.md`);
+    expect(ok.stdout).toContain(ruled(f));
+    expect(tree(f)).toEqual(before);
+    const seat = dryR(f, 'seat-integration-1.md', '# nothing\n');
+    expect(seat.stderr).toBe(saveR(f, 'seat-integration-1.md', '# nothing\n').stderr);
+  });
+  it('E1b (task-540 B): save-report saves FIX-CHECK.md in the lane folder, its Fixed lines checked by the close check; a grounder who is the lane is refused', () => {
+    const f = laneBoard();
+    const head = run('git', ['rev-parse', 'HEAD'], { cwd: f.board }).stdout.trim();
+    const text = (g: string) => `Grounder: ${g}\nLane: BL-T1\nFixed: out-code-review#1 ${head} src/a.ts:2 "the line a grounder quotes in a verdict"\n`;
+    const lane = saveR(f, 'FIX-CHECK.md', text('BL-T1'), { laneDir: LD2 });
+    expect(lane.status, lane.stdout + lane.stderr).toBe(3);
+    expect(lane.stderr).toContain('FIX-CHECK.md: Grounder "BL-T1" is the lane');
+    const off = saveR(f, 'FIX-CHECK.md', text('Oak-Fix-Q1').replace('src/a.ts:2', 'src/a.ts:1'), { laneDir: LD2 });
+    expect(off.stderr).toContain('FIX-CHECK.md: out-code-review#1: the quote is not on src/a.ts:1');
+    const ok = saveR(f, 'FIX-CHECK.md', text('Oak-Fix-Q1'), { laneDir: LD2 });
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    expect(fs.readFileSync(path.join(f.board, LD2, 'FIX-CHECK.md'), 'utf8')).toBe(text('Oak-Fix-Q1'));
+    expect(saveR(f, 'FIX-CHECK-2.md', text('Oak-Fix-Q1'), { laneDir: LD2 }).status).toBe(0);
   });
 });
 

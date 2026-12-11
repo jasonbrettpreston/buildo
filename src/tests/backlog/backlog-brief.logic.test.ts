@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { backlog, makeProject, mk, ROOT, script } from './helpers';
+import { backlog, makeProject, mk, ROOT, run, script } from './helpers';
 
 const AC1 = 'Pre-register the expected moves, committed alone — "Pre-register the task\'s `rules[]` and expected moves" (MBQ:109)';
 const AC2 = 'Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (08:490)';
@@ -225,6 +225,48 @@ describe('task-498 C1: backlog-brief --grounder prints the close check form', ()
     expect(r.stdout).toContain(m.VERDICT_FORM);
     expect(r.stdout).toContain('Lane: BL-R1');
     expect(listing(d)).toEqual(before);
+  });
+  it('E3 (task-540 E, B): --grounder out prints the dry-run command before the save command, and the FIX-CHECK.md form from the close check', async () => {
+    const { d, plan } = fixture();
+    laneFolder(d, plan);
+    const r = brief(d, plan, ['--grounder', 'out']);
+    expect(r.status, r.stderr).toBe(0);
+    const m = await clc() as Clc & { FIX_CHECK_FORM: string };
+    const dry = r.stdout.indexOf(`node scripts/analysis/rule-lists.mjs save-report --task ${plan} --name GROUNDER.md --lane-dir docs/reports/lanes/2026-12-04/BL-R1 --root <lane worktree> --dry-run`);
+    const save = r.stdout.indexOf(`node scripts/analysis/rule-lists.mjs save-report --task ${plan} --name GROUNDER.md --lane-dir docs/reports/lanes/2026-12-04/BL-R1 --root <lane worktree> < `);
+    expect(dry).toBeGreaterThan(-1);
+    expect(save).toBeGreaterThan(dry);
+    expect(r.stdout).toContain(`FIX-CHECK.md (after a round-1 fix of non-test code; any agent that is not the lane): ${m.FIX_CHECK_FORM}`);
+  });
+  it('G5 (task-540 G): --reviewer prints the headers, the range command, the blindness rule with the red-n.out exception and the save commands, writes nothing; exit 3 under lens or for another type', () => {
+    const gq = (d: string, ...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: d });
+    const setup = (form: string) => {
+      const { d, plan, row } = fixture();
+      fs.mkdirSync(path.join(d, 'scripts/hooks'), { recursive: true });
+      fs.writeFileSync(path.join(d, 'scripts/hooks/check-lane-close.mjs'), `// the close check at the launch commit\nexport const REVIEW_FORM = '${form}';\n`);
+      backlog(d, ['task', 'edit', plan, '-a', '@lane-BL-R1']);
+      backlog(d, ['task', 'edit', row, '-a', '@lane-BL-R1']);
+      gq(d, 'add', '-A'); gq(d, 'commit', '-qm', 'launch'); gq(d, 'branch', 'wf2/board');
+      return { d, plan, row };
+    };
+    const { d, plan, row } = setup('single');
+    const before = listing(d);
+    const r = brief(d, plan, ['--reviewer']);
+    expect(r.status, r.stderr).toBe(0);
+    for (const h of ['Form: single', 'Reviewed: <40-hex commit>', 'Diff-sha256: <64 hex>', 'Findings: <n>', 'Dropped after verifying: <m>']) expect(r.stdout).toContain(h);
+    expect(r.stdout).toContain(`node scripts/hooks/check-lane-close.mjs --review-diff ${plan}`);
+    expect(r.stdout).toMatch(/Blindness: [^\n]*red-n\.out/);
+    expect(r.stdout).toMatch(/Read-only: run no test, suite or job/);
+    const dry = r.stdout.indexOf('--dry-run < <your file>');
+    expect(dry).toBeGreaterThan(-1);
+    expect(r.stdout.indexOf('Then the lane saves it: node scripts/analysis/rule-lists.mjs save-report')).toBeGreaterThan(dry);
+    expect(r.stdout).toContain('FIX-CHECK.md, signed by any agent that is not the lane (the reviewer included)');
+    expect(listing(d)).toEqual(before);
+    expect(brief(d, row, ['--reviewer']).status).toBe(3);
+    const lens = setup('lens');
+    const rl = brief(lens.d, lens.plan, ['--reviewer']);
+    expect(rl.status).toBe(3);
+    expect(rl.stderr).toMatch(/the review form at the launch commit [0-9a-f]{9} is lens/);
   });
   it('GF2: --grounder plan prints a Seat line form for integration and reality-check, the fold-check form and the Plan line equal to planHash of the card', async () => {
     const { d, plan } = fixture();

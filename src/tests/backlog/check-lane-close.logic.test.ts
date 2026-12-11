@@ -78,7 +78,7 @@ type Opts = {
   // task-399 outcome records: triage text builder (default: fixed with the lane commit, ruling for a CONFLICT), Final Summary (default: the exact block; false: none), the lens line, a prior round line, a revert commit, the other task
   board?: Record<string, string>; boardCard?: 'edit' | 'rename'; boardEnv?: Record<string, string>; // task-527: commits on wf2/board after the lane work (files, or the card edited or renamed)
   mergeHead?: 'same' | 'other'; // task-453 S3: .git/MERGE_HEAD names a commit whose task file blob is the staged one (same) or the launch commit (other)
-  triage?: (c: TriageCtx) => string; summary?: false | ((block: string[]) => string[]); finding?: string; priorRound?: boolean; priorLine?: string; valMarker?: boolean; revertLane?: boolean; otherStatus?: string; otherExtra?: string; cli?: boolean; noDecision?: boolean; notesBlock?: boolean;
+  triage?: (c: TriageCtx) => string; summary?: false | ((block: string[]) => string[]); finding?: string; priorRound?: boolean; priorLine?: string; valMarker?: boolean; formMarker?: string; revertLane?: boolean; otherStatus?: string; otherExtra?: string; cli?: boolean; noDecision?: boolean; notesBlock?: boolean;
   // task-438: eng adds the engineering list; engAs names its output files by that seat (default engineering); engTpl is the template its REVIEW header names; noEngBase leaves lens-engineering.md out
   // of the range base; joinAll joins every list, eng included, into out-compliance-rules; engJoined files the engineering list as the joined out-engineering-rules
   eng?: boolean; engAs?: string; engTpl?: string; noEngBase?: boolean; joinAll?: boolean; engJoined?: boolean;
@@ -122,7 +122,7 @@ function scenario(o: Opts = {}) {
   o.tableEdit?.(table);
   if (o.table !== 'never') { w('scripts/analysis/rule-lists.json', JSON.stringify(table)); w('.git/table.json', JSON.stringify(table)); } // task-453 S2: lens-input reads the copy when the lane deleted the table
   w('scripts/lib/review-template.js', '// stub prompt builder\n'); w('scripts/deepseek-review.js', '// stub review tool\n');
-  if (o.valMarker) w('scripts/hooks/check-lane-close.mjs', '// the close check at the launch commit\nexport const VALIDATION_LABELS = [];\n'); // task-493 D9: the launch commit holds the Validation contract
+  if (o.valMarker || o.formMarker) w('scripts/hooks/check-lane-close.mjs', `// the close check at the launch commit\n${o.valMarker ? 'export const VALIDATION_LABELS = [];\n' : ''}${o.formMarker ? `export const REVIEW_FORM = '${o.formMarker}';\n` : ''}`); // task-493 D9: the launch commit holds the Validation contract; task-540 G: formMarker plants the review form
   w('docs/a.md', '# A\nrule one text\nrule two text\n'); w('docs/ev.md', '# Ev\nthe five words and the plan protocol\n'); w('docs/ms.md', '# Ms\nthe milestone objectives\n'); w('docs/inc.md', '# Inc\nincrement text\n');
   if (o.eng) w(ENG_PATH, ENG_TEXT);
   w('src/a.ts', AFILE); w('src/long.ts', Array.from({ length: 40 }, (_, i) => `export const L${i} = ${i};`).join('\n') + '\n');
@@ -1621,7 +1621,8 @@ describe('task-470 T2, T3: round 2 after a round-1 fix (the close check)', () =>
     refused(scenario({ ...R1, fix: TEST, station: 'RESULT: PASS\n' }), /STATION\.pass has no "sha: <40 hex>" line/);
   });
   it('T3 second direction: a fix that also touches product code, a test-named folder outside the test roots, a product file renamed into src/tests or a covered generated doc needs the whole-range round 2', () => {
-    const WR = /the round-1 output binds at [0-9a-f]{9}[^\n]*a fix that touches non-test code needs the whole-range round 2 at HEAD/;
+    // task-540 B: re-pinned; with ROUND2.confirmedFixSkip the refusal names FIX-CHECK.md first, the whole-range round 2 as the other way
+    const WR = /the round-1 output binds at [0-9a-f]{9}[^\n]*a fix that touches non-test code needs FIX-CHECK\.md[^\n]*else the whole-range round 2 at HEAD/;
     refused(scenario({ ...R1, fix: { ...TEST, 'src/a.ts': `${AFILE}// lane work\n// fix\n` }, station: ({ fix }) => pass(fix) }), WR);
     for (const p of ['src/app/api/test/route.ts', 'src/lib/tests/x.ts']) refused(scenario({ ...R1, fix: { [p]: 'export const x = 1;\n' }, station: ({ fix }) => pass(fix) }), WR);
     refused(scenario({ ...R1, fix: { 'src/long.ts': null, 'src/tests/long.ts': 'export const L0 = 0;\n' }, station: ({ fix }) => pass(fix) }), WR);
@@ -1640,7 +1641,7 @@ describe('task-470 T2, T3: round 2 after a round-1 fix (the close check)', () =>
     expect(ok.status, ok.stderr).toBe(0);
   });
   it('T2 second direction: a fix that widens the Files line is refused with the whole-range form named; a commit that changes only lane records after R demands no round 2; a lone r2 never stands in for round 1', () => {
-    refused(scenario({ ...R1, files: 'src/a.ts', finalFiles: 'src/a.ts, src/b.ts', fix: { 'src/b.ts': 'export const b = 1;\n' } }), /needs the whole-range round 2 at HEAD/);
+    refused(scenario({ ...R1, files: 'src/a.ts', finalFiles: 'src/a.ts, src/b.ts', fix: { 'src/b.ts': 'export const b = 1;\n' } }), /needs FIX-CHECK\.md[^\n]*else the whole-range round 2 at HEAD/); // task-540 B: re-pinned
     const rec = scenario({ ...R1, fix: { [`${LD}/NOTES.md`]: 'a lane note\n' } });
     expect(rec.status, rec.stderr).toBe(0);
     refused(scenario({ ...R1, fix: TEST, station: ({ fix }) => pass(fix), mutate: (l) => ({ ...noLists(l), 'out-code-review.txt': null, 'out-code-review-r2.txt': hdr('lens-code-review.md', null) + body(false) }) }), /needs out-code-review\.txt/);
@@ -2405,5 +2406,174 @@ describe('task-538 T3: a database rehearsal comes before the output review (migr
     expect(m.migrationRehearsalErrors!({ migrations: mig, passes: [] })).toHaveLength(1);
     expect(m.migrationRehearsalErrors!({ migrations: mig, passes: [{ name: 'a', text: single(MIG_SHA, '127.0.0.1:55323/postgres') }] })).toHaveLength(1);
     expect(m.migrationRehearsalErrors!({ migrations: [], passes: [] })).toEqual([]);
+  });
+});
+
+// ---- task-540 B (RR-1084 item 2 "1-4 yes": no second output round): a round-1 fix of non-test code stands with STATION.pass of the fix and a FIX-CHECK.md in which an agent ----
+// that is not the lane confirms each fixed path on its newest commit (ROUND2.confirmedFixSkip); false restores the whole-range round 2.
+describe('task-540 B: a confirmed fix stands without round 2 (the close check)', () => {
+  const OFF = (t: Record<string, unknown>) => { t.output_off = ['first', 'inc-F', 'ev', 'msf']; };
+  const noLists = (l: Lane): Lane => Object.fromEntries(Object.entries(l).map(([n, t]) => [n, /^(in-)?out-compliance-/.test(n) ? null : t]));
+  const R1: Opts = { files: 'src/', tableEdit: OFF, mutate: noLists, crFinding: true };
+  const pass = (s: string) => `RESULT: PASS\nsha: ${s}\n`;
+  const FIX_LINE = '// the fix applied for the finding one';
+  const FIXA = { 'src/a.ts': `${AFILE}// lane work\n${FIX_LINE}\n` };
+  const headOf = (d: string) => run('git', ['rev-parse', 'HEAD'], { cwd: d }).stdout.trim();
+  const fc = (o: { sha: string; grounder?: string; lines?: string[] }) => `Grounder: ${o.grounder ?? 'fix-checker-1'}\nLane: BL-COMPLY2\n\n${(o.lines ?? [`Fixed: out-code-review#1 ${o.sha} src/a.ts:11 "${FIX_LINE}"`]).join('\n')}\n`;
+  /** The lane records after the fix: TRIAGE.md names the fix commit for the id, FIX-CHECK.md as built by `make` (null: none). */
+  const withFix = (make: ((h: string, d: string) => string) | null, extra?: (l: Lane, d: string) => void) => (l: Lane, d: string): Lane => {
+    const x = noLists(l);
+    extra?.(x, d);
+    const h = headOf(d);
+    x['TRIAGE.md'] = `out-code-review#1 fixed:${h} src/a.ts\n`;
+    if (make) x['FIX-CHECK.md'] = make(h, d);
+    return x;
+  };
+  it('B1: a non-test fix with STATION.pass of the fix and a valid FIX-CHECK.md closes with no round 2', () => {
+    const r = scenario({ ...R1, fix: FIXA, station: ({ fix }) => pass(fix), mutate: withFix((h) => fc({ sha: h })) });
+    expect(r.status, r.stderr).toBe(0);
+  });
+  it('B2: refused with no FIX-CHECK.md, with a quote off its line, and with a grounder who is the lane', () => {
+    refused(scenario({ ...R1, fix: FIXA, station: ({ fix }) => pass(fix), mutate: withFix(null) }), /a fix that touches non-test code needs FIX-CHECK\.md[^\n]*no FIX-CHECK\.md in the lane folder/);
+    refused(scenario({ ...R1, fix: FIXA, station: ({ fix }) => pass(fix), mutate: withFix((h) => fc({ sha: h, lines: [`Fixed: out-code-review#1 ${h} src/a.ts:10 "${FIX_LINE}"`] })) }), /FIX-CHECK\.md: out-code-review#1: the quote is not on src\/a\.ts:10/);
+    refused(scenario({ ...R1, fix: FIXA, station: ({ fix }) => pass(fix), mutate: withFix((h) => fc({ sha: h, grounder: 'BL-COMPLY2' })) }), /FIX-CHECK\.md: Grounder "BL-COMPLY2" is the lane/);
+  });
+  it('B2c: a second non-test path the confirmed commit changes and no Fixed line names is refused, naming it', () => {
+    refused(scenario({ ...R1, fix: { ...FIXA, 'src/b.ts': 'export const b = 1;\n' }, station: ({ fix }) => pass(fix), mutate: withFix((h) => fc({ sha: h })) }), /FIX-CHECK\.md: src\/b\.ts changed after [0-9a-f]{9} and no Fixed line names it/);
+  });
+  it('B2d: a path edited again after its confirmed commit is refused, naming the path and the newer commit', () => {
+    let fixSha = '';
+    const again = (x: Lane, d: string) => {
+      fixSha = headOf(d);
+      fs.appendFileSync(path.join(d, 'src/a.ts'), '// edited again after the fix check\n');
+      run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'edit again', '--', 'src/a.ts'], { cwd: d }); // only the path: the card's closing status stays in the closing commit
+      x['STATION.pass'] = pass(headOf(d));
+    };
+    refused(scenario({ ...R1, fix: FIXA, station: ({ fix }) => pass(fix), mutate: withFix(() => fc({ sha: fixSha }), again) }), /FIX-CHECK\.md: the Fixed line of src\/a\.ts names [0-9a-f]{9}, but [0-9a-f]{9} is the newest commit that touches it/);
+  });
+  it('B2e: a test file deleted after round 1 with no Fixed line is refused, naming it', () => {
+    const laneWork = { 'src/a.ts': `${AFILE}// lane work\n`, 'src/tests/old.test.ts': 'export const o = 1;\n' };
+    refused(scenario({ ...R1, laneWork, fix: { ...FIXA, 'src/tests/old.test.ts': null }, station: ({ fix }) => pass(fix), mutate: withFix((h) => fc({ sha: h })) }), /FIX-CHECK\.md: the test file src\/tests\/old\.test\.ts was deleted after [0-9a-f]{9} and no Fixed line names it/);
+  });
+  it('B3: confirmedFixSkip false refuses as today, true skips; a test-only fix is unchanged (roundSkip, pure)', async () => {
+    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { roundSkip: (a: Record<string, unknown>) => { skip: boolean; why: string | null }; ROUND2: Record<string, boolean> };
+    expect(m.ROUND2).toEqual({ testOnlySkip: true, confirmedFixSkip: true });
+    const base = { lensErrorsAt: (c: string) => (c === 'r' ? [] : ['x']), commits: ['r'], between: (a: string) => (a === 'r' ? ['src/a.ts'] : []), station: pass('f'.repeat(40)), inRange: () => true, fixCheck: () => null };
+    expect(m.roundSkip({ ...base, round2: { testOnlySkip: true, confirmedFixSkip: false } }).skip).toBe(false);
+    expect(m.roundSkip({ ...base, round2: { testOnlySkip: true, confirmedFixSkip: true } }).skip).toBe(true);
+    expect(m.roundSkip({ ...base, fixCheck: () => 'FIX-CHECK.md: a problem' })).toMatchObject({ skip: false, why: 'FIX-CHECK.md: a problem' });
+    expect(m.roundSkip({ ...base, between: (a: string) => (a === 'r' ? ['src/tests/x.test.ts'] : []), fixCheck: () => 'never read for a test-only fix' }).skip).toBe(true);
+  });
+});
+
+// ---- task-540 D (RR-1084 item 4 "1-4 yes"): a LOW or NIT lens finding that cites only paths under docs/reports/ needs no verdict line and is piled by default ----
+describe('task-540 D: the default pile of a LOW or NIT that cites only docs/reports/', () => {
+  const OFF = (t: Record<string, unknown>) => { t.output_off = ['first', 'inc-F', 'ev', 'msf']; };
+  const PILE = 'pile:"default LOW or NIT pile under docs/reports (RR-1084 D)"';
+  const line = (sev: string, cite: string) => `BUG severity=${sev} — clause "x" — ${cite} "y" — claim — fix\n`;
+  const D = (sev: string, cite: string, triage: boolean): Opts => ({
+    files: 'src/', tableEdit: OFF, crFinding: true, g: { verdict: () => null },
+    mutate: (l) => {
+      const x: Lane = Object.fromEntries(Object.entries(l).map(([n, t]) => [n, /^(in-)?out-compliance-/.test(n) ? null : t]));
+      x['out-code-review.txt'] = String(l['out-code-review.txt']).replace(FINDING, line(sev, cite));
+      if (triage) x['TRIAGE.md'] = `out-code-review#1 ${PILE}\n`;
+      return x;
+    },
+  });
+  it('D1: a LOW citing only docs/reports/red-evidence/x.txt, no verdict and the default pile line: closes; without the line refused, and --outcomes prints the line', async () => {
+    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { DEFAULT_PILE: string };
+    expect(m.DEFAULT_PILE).toBe(PILE);
+    const ok = scenario(D('LOW', 'docs/reports/red-evidence/x.txt:1', true));
+    expect(ok.status, ok.stderr).toBe(0);
+    refused(scenario(D('NIT', 'docs/reports/red-evidence/x.txt:1', false)), /out-code-review#1 NIT: the default pile line is missing from TRIAGE\.md; add: out-code-review#1 pile:"default LOW or NIT pile under docs\/reports \(RR-1084 D\)"/);
+    const cli = scenario({ ...D('LOW', 'docs/reports/red-evidence/x.txt:1', false), cli: true });
+    expect(cli.status).toBe(1);
+    expect(cli.stdout).toContain(`out-code-review#1 ${PILE}`);
+    expect(cli.stdout).not.toMatch(/out-code-review#1: no complete verdict line/);
+  });
+  it('D2: a LOW citing src/tests or docs/specs, a LOW citing docs/reports and scripts, a LOW with no path, and a MED citing docs/reports only still need a verdict', () => {
+    for (const cite of ['src/tests/x.test.ts:1', 'docs/specs/x.md:1', 'docs/reports/x.txt:1 and scripts/a.mjs:2', 'the whole change']) refused(scenario(D('LOW', cite, true)), /out-code-review#1[^\n]*no complete verdict line/);
+    refused(scenario(D('MED', 'docs/reports/red-evidence/x.txt:1', true)), /out-code-review#1[^\n]*no complete verdict line/);
+  });
+});
+
+// ---- task-540 G (RR-1086, the operator: "Let's just turn off the reviw output and do the grounder approach but it should be easy to flip it back on."): the review switch ----
+// REVIEW_FORM in scripts/hooks/check-lane-close.mjs, read at the lane's launch commit (absent: lens). Single: one separate reviewer's GROUNDER.md bound to the whole range by in-out-single.txt.
+describe('task-540 G: the review switch (the close check)', () => {
+  const OFF = (t: Record<string, unknown>) => { t.output_off = ['first', 'inc-F', 'ev', 'msf']; };
+  const headOf = (d: string, ref = 'HEAD') => run('git', ['rev-parse', ref], { cwd: d }).stdout.trim();
+  const materialOf = (d: string) => fs.readFileSync(path.join(d, '.git/material.txt'), 'utf8');
+  type SG = { rev?: string; dsha?: string; form?: string; grounder?: string; findings?: number; dropped?: number; quote?: string; noDrop?: boolean };
+  const singleG = (o: SG & { rev: string; dsha: string }) => [
+    `Grounder: ${o.grounder ?? 'reviewer-agent-1'}`, 'Lane: BL-COMPLY2', `Form: ${o.form ?? 'single'}`, `Reviewed: ${o.rev}`, `Diff-sha256: ${o.dsha}`, `Findings: ${o.findings ?? 1}`, `Dropped after verifying: ${o.dropped ?? 1}`, '',
+    `review#1 CONFIRMED src/a.ts:1 "${o.quote ?? quoteAt(1)}" HIGH the value read here is not the one the plan names`, '',
+    ...(o.noDrop ? [] : ['## Dropped', 'src/a.ts:2 the claim does not hold: the value comes from the table and is not typed by hand', '']),
+  ].join('\n');
+  /** The lane records of the single form: no lens output, in-out-single.txt (the material unless given) and the single GROUNDER.md; `rev` (default HEAD at mutate time) is the Reviewed commit. */
+  const singleLane = (o: SG & { input?: (m: string) => string | null; revOf?: (d: string) => string; extra?: (x: Lane, d: string) => void } = {}) => (l: Lane, d: string): Lane => {
+    const x: Lane = Object.fromEntries(Object.entries(l).map(([n, t]) => [n, /^(in-)?out-/.test(n) ? null : t]));
+    const m = materialOf(d);
+    const input = o.input ? o.input(m) : m;
+    if (input !== null) x['in-out-single.txt'] = input;
+    x['GROUNDER.md'] = singleG({ ...o, rev: o.rev ?? (o.revOf ? o.revOf(d) : headOf(d)), dsha: o.dsha ?? sha(m) });
+    o.extra?.(x, d);
+    return x;
+  };
+  const S = (o: Partial<Opts> = {}): Opts => ({ files: 'src/', tableEdit: OFF, formMarker: 'single', ...o });
+  it('G1: L names single, a build task, a single-form GROUNDER.md with a matching in-out-single.txt and no out-*.txt: closes', () => {
+    const r = scenario(S({ mutate: singleLane() }));
+    expect(r.status, r.stderr).toBe(0);
+  });
+  it('G2: refused: single with the lens files only; lens, or no marker, with the single file', () => {
+    refused(scenario(S({ crFinding: true, mutate: (l) => Object.fromEntries(Object.entries(l).map(([n, t]) => [n, /^(in-)?out-compliance-/.test(n) ? null : t])) })), /has no "Form: single" header line/);
+    refused(scenario(S({ formMarker: 'lens', mutate: singleLane() })), /is in the single form \(Form: single\) but the review form at the launch commit is lens/);
+    refused(scenario({ files: 'src/', tableEdit: OFF, mutate: singleLane() }), /is in the single form \(Form: single\) but the review form at the launch commit is lens/);
+  });
+  it('G2 (record type, card plan G2): with REVIEW_FORM single at the launch commit a record task stays lens: its compliance outputs close it as today, and a single-form GROUNDER.md with no compliance output is refused for the missing list', () => {
+    const lensOnly = (l: Lane): Lane => Object.fromEntries(Object.entries(l).filter(([n]) => n === 'TASK' || /^(in-)?out-compliance-/.test(n)));
+    const ok = scenario({ type: 'record', formMarker: 'single', lensFinding: false, mutate: lensOnly });
+    expect(ok.status, ok.stderr).toBe(0);
+    refused(scenario({ type: 'record', formMarker: 'single', mutate: (l, d) => ({ TASK: l.TASK as string, 'in-out-single.txt': materialOf(d), 'GROUNDER.md': singleG({ rev: headOf(d), dsha: sha(materialOf(d)) }) }) }), /inc-F/);
+  });
+  it('G3: refused: an id gap, a quote off its line, Reviewed outside L..HEAD, Form disagreeing with L, the grounder is the lane, a hand-cut diff, a wrong Diff-sha256, no or an empty in-out-single.txt, a Dropped count mismatch', () => {
+    refused(scenario(S({ mutate: singleLane({ findings: 2 }) })), /the verdict ids are not exactly review#1\.\.review#2 \(Findings: 2\); missing review#2/);
+    refused(scenario(S({ mutate: singleLane({ quote: 'a quote that is nowhere in the file at all' }) })), /finding review#1: the quote is not on src\/a\.ts:1/);
+    refused(scenario(S({ mutate: singleLane({ revOf: (d) => headOf(d, 'wf2/board') }) })), /Reviewed [0-9a-f]{9} is not a commit of the task range/);
+    refused(scenario(S({ mutate: singleLane({ form: 'lens' }) })), /Form "lens" is not the review form at the lane's launch commit \(single\)/);
+    refused(scenario(S({ mutate: singleLane({ grounder: 'BL-COMPLY2' }) })), /a separate agent must ground/);
+    const cut = (m: string) => m.split('\n').slice(0, 5).join('\n');
+    refused(scenario(S({ mutate: (l, d) => singleLane({ input: cut, dsha: sha(cut(materialOf(d))) })(l, d) })), /Diff-sha256 is not the sha256 of the review diff of the whole task range/);
+    refused(scenario(S({ mutate: singleLane({ dsha: 'e'.repeat(64) }) })), /Diff-sha256 is not the sha256 of the review diff/);
+    refused(scenario(S({ mutate: singleLane({ input: () => null }) })), /in-out-single\.txt \(the review diff saved before the reviewer started\) is missing or empty/);
+    refused(scenario(S({ mutate: singleLane({ input: () => '' }) })), /in-out-single\.txt \(the review diff saved before the reviewer started\) is missing or empty/);
+    refused(scenario(S({ mutate: singleLane({ dropped: 2 }) })), /the Dropped section holds 1 line\(s\), the header says 2/);
+  });
+  it('G4: a code change after Reviewed with no FIX-CHECK.md is refused; with STATION.pass of the fix and FIX-CHECK.md it closes', () => {
+    const FIX_LINE = '// the fix applied for the finding one';
+    const fix = { 'src/a.ts': `${AFILE}// lane work\n${FIX_LINE}\n` };
+    const station = ({ fix: f }: { fix: string }) => `RESULT: PASS\nsha: ${f}\n`;
+    const prev = (d: string) => headOf(d, 'HEAD~1');
+    refused(scenario(S({ fix, station, mutate: singleLane({ revOf: prev }) })), /1 covered path\(s\) changed after Reviewed [0-9a-f]{9} \(src\/a\.ts\): a fix of non-test code stands with STATION\.pass of the fix and FIX-CHECK\.md[^\n]*no FIX-CHECK\.md in the lane folder/);
+    const ok = scenario(S({ fix, station, mutate: singleLane({ revOf: prev, extra: (x, d) => {
+      const h = headOf(d);
+      x['TRIAGE.md'] = `review#1 fixed:${h} src/a.ts\n`;
+      x['FIX-CHECK.md'] = `Grounder: fix-checker-1\nLane: BL-COMPLY2\nFixed: review#1 ${h} src/a.ts:11 "${FIX_LINE}"\n`;
+    } }) }));
+    expect(ok.status, ok.stderr).toBe(0);
+  });
+  it('FB: the real file holds exactly one REVIEW_FORM export, valued single; replacing that one value makes reviewFormOf read lens with no other byte changed; an empty listing is lens, a failed read null', async () => {
+    const real = fs.readFileSync(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'), 'utf8');
+    const lines = real.split('\n').filter((x) => /^export const REVIEW_FORM = '(single|lens)';/.test(x));
+    expect(lines).toEqual(["export const REVIEW_FORM = 'single'; // 'single' | 'lens'"]);
+    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { REVIEW_FORM: string; reviewFormOf: (t: string) => string; reviewFormAt: (ls: unknown, show: unknown) => string | null };
+    expect(m.REVIEW_FORM).toBe('single');
+    expect(m.reviewFormOf(real)).toBe('single');
+    const flipped = real.replace("export const REVIEW_FORM = 'single';", "export const REVIEW_FORM = 'lens';");
+    expect(flipped.length).toBe(real.length - 2);
+    expect(m.reviewFormOf(flipped)).toBe('lens');
+    expect(m.reviewFormOf('// a close check from before task-540\n')).toBe('lens');
+    expect(m.reviewFormAt({ status: 0, stdout: '' }, null)).toBe('lens');
+    expect(m.reviewFormAt({ status: 128, stdout: '' }, null)).toBeNull();
+    expect(m.reviewFormAt({ status: 0, stdout: '100644 blob x\tscripts/hooks/check-lane-close.mjs\n' }, { status: 128, stdout: '' })).toBeNull();
   });
 });

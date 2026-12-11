@@ -251,8 +251,14 @@ const FAIL = Symbol('fact failed');
  *   summary?:{text:string, headText:string, grounderPath:string, triagePath:string, skipped?:boolean}|null}} a
  * @returns {{errors:string[], ids:number}} refusal lines (one per failing id) and the number of CONFIRMED or CONFLICT ids checked
  */
-export function outcomeErrors({ verdicts, triageText, lensKinds, facts, mode = 'close', seats = [], seatRoot = null, summary = null, selfTask = null, planFold = PLAN_FOLD, foldPending = false }) {
+export function outcomeErrors({ verdicts, triageText, lensKinds, facts, mode = 'close', seats = [], seatRoot = null, summary = null, selfTask = null, planFold = PLAN_FOLD, foldPending = false, defaultPiles = [] }) {
   const errors = [];
+  // task-540 D (RR-1084 item 4): a default-piled finding (no verdict line) carries the default pile line as its last TRIAGE.md line
+  if (defaultPiles.length) {
+    const lastAny = new Map();
+    for (const raw of String(triageText ?? '').split('\n')) { const m = /^\s*(?:[-*]\s+)?([A-Za-z0-9._-]+#\d+)\s+(\S.*?)\s*$/.exec(raw.replace(/[`*]/g, '')); if (m) lastAny.set(m[1], m[2]); }
+    for (const d of defaultPiles) if (lastAny.get(d.id) !== DEFAULT_PILE) errors.push(`${d.id} ${d.sev}: the default pile line is missing from TRIAGE.md; add: ${d.id} ${DEFAULT_PILE} [task-540 D, RR-1084 item 4: a LOW or NIT citing only docs/reports/ is piled by default]`);
+  }
   const kinds = new Map(lensKinds ?? []);
   // seats (Integration, Reality-Check, Ground-truth): one report each, one finding per line; its findings are BUG kind and need a verdict and an outcome like any lens finding
   for (const s of seats) {
@@ -434,7 +440,7 @@ export function lensContexts(contexts, hasNotes = true) {
  * Grounder differs from the Lane header, the lane being worked or launched and every other assignee; one Ruled line per output, recomputed; one verdict per finding with a quote on its cited line.
  * Returns { errors, verdicts } (verdicts: parseVerdicts of g).
  */
-export function grounderErrors({ g, label = 'GROUNDER.md', lensFiles, findings, laneName, assignees, id, readRepo, moved = null }) {
+export function grounderErrors({ g, label = 'GROUNDER.md', lensFiles, findings, laneName, assignees, id, readRepo, moved = null, reread = null }) {
   const errors = [];
   const head = g.split('\n').slice(0, 25).join('\n');
   const gr = /^\s*Grounder:\s*(.+?)\s*$/m.exec(head)?.[1];
@@ -457,6 +463,7 @@ export function grounderErrors({ g, label = 'GROUNDER.md', lensFiles, findings, 
   for (const f of findings) {
     const v = verdicts.get(f.id);
     const form = `form: ${VERDICT_FORM}`;
+    if (!v && defaultPileOf(f.line)) continue; // task-540 D: a LOW or NIT lens finding citing only docs/reports/ needs no verdict line; its TRIAGE.md line is checked by outcomeErrors
     if (!v) {
       const lv = g.split('\n').map((raw) => LOOSE_VERDICT.exec(raw.replace(/[`*]/g, ''))).find((m) => m && m[1] === f.id);
       if (lv && /\s/.test(lv[3])) { errors.push(`${label}: finding ${f.id} cites "${lv[3]}", a path with a space (a backlog card): cite the code, test, spec or hook line the finding is about, by a repo path without spaces; a card's text moves at the fold`); continue; }
@@ -475,7 +482,8 @@ export function grounderErrors({ g, label = 'GROUNDER.md', lensFiles, findings, 
     const lines = text.split('\n');
     if (at < 1 || at > lines.length) { errors.push(`${label}: finding ${f.id}: ${v.file} has no line ${at} (${lines.length} lines)`); continue; }
     const cited = squash(lines[at - 1]);
-    if (!cited.includes(q)) errors.push(`${label}: finding ${f.id}: the quote is not on ${v.file}:${at}`);
+    // task-540 E: under the single form a quote a CONFIRMED fix moved is read once more at the Reviewed commit (reread gives the file there for a fixed id only; null under lens)
+    if (!cited.includes(q)) { const old = reread ? reread(f.id, v.file) : null; if (!(typeof old === 'string' && squash(old.split('\n')[at - 1] ?? '').includes(q))) errors.push(`${label}: finding ${f.id}: the quote is not on ${v.file}:${at}`); }
     else if (lines.filter((x) => squash(x) === cited).length > 3) errors.push(`${label}: finding ${f.id}: the cited line occurs more than 3 times in ${v.file} (a boilerplate line proves nothing): cite a line specific to the finding`);
   }
   return { errors, verdicts };
@@ -566,7 +574,65 @@ export const planOnBoard = (text, id) => typeof text === 'string' && text.trim()
  * task-470 piece 3 (RR-0511 MORNING-DECISIONS.md:2654, RR-0467 :2425): the ONE switch of the test-only skip. testOnlySkip false = every output binds at HEAD, as before (no R search).
  * The narrowed round 2 (piece 2) is not built: task-509 holds it (RR-0514 :2668, answer 3b; moved from task-414 by RR-0762 D1).
  */
-export const ROUND2 = { testOnlySkip: true };
+// task-540 B (RR-1084 item 2, "1-4 yes"): confirmedFixSkip lets a round-1 output stand after a fix of non-test code too, when STATION.pass of the fix is committed and FIX-CHECK.md, signed by
+// an agent that is not the lane, confirms each fixed path on its newest commit (fixCheckErrors); false restores the whole-range round 2 for such a fix.
+export const ROUND2 = { testOnlySkip: true, confirmedFixSkip: true };
+// task-540 G (RR-1086, the operator: "Let's just turn off the reviw output and do the grounder approach but it should be easy to flip it back on."): the review form of a build or fix task.
+// 'single': one separate reviewer with tools verifies each finding against the code and writes the single-form GROUNDER.md; 'lens': the DeepSeek lens outputs and a separate grounder.
+// Read at the lane's launch commit (reviewFormAt; absent means lens): a lane keeps the form of its launch; the flip is this one value, by a carded board commit, for lanes launched after it.
+export const REVIEW_FORM = 'single'; // 'single' | 'lens'
+/** task-540 G: the review form a copy of this file names ('lens' when it holds no REVIEW_FORM export). */
+export function reviewFormOf(text) { const m = /^export const REVIEW_FORM = '(single|lens)';/m.exec(String(text ?? '')); return m ? m[1] : 'lens'; }
+/** task-540 G: the form at a commit from `git ls-tree <c> -- <this file>` and `git show <c>:<this file>` ({status, stdout} each), as validationRequiredFor reads them: a failed read is null (fail closed), an empty listing is 'lens'. */
+export function reviewFormAt(ls, show) {
+  if (!ls || ls.status !== 0) return null;
+  if (String(ls.stdout).trim() === '') return 'lens';
+  if (!show || show.status !== 0) return null;
+  return reviewFormOf(show.stdout);
+}
+/** task-540 G: the headers of a single-form GROUNDER.md, in order. */
+export const SINGLE_HEADERS = ['Grounder: <name>', 'Lane: <lane>', 'Form: single', 'Reviewed: <40-hex commit>', 'Diff-sha256: <64 hex>', 'Findings: <n>', 'Dropped after verifying: <m>'];
+export const DROPPED_FORM = '## Dropped, then one line "<path>:<line> <reason of 30+ characters>" per finding dropped after verifying';
+/**
+ * task-540 G: the problems of a single-form GROUNDER.md `g`. Pure of git: `inRange(sha)` (Reviewed in L..HEAD), `diffShaAt(sha)` (the sha256 of the review diff over L..sha, null: unreadable),
+ * `reread(id, file)` (the file at the Reviewed commit for a fixed id, else null) and `inputText` (the latest in-out-single[-n].txt) may be absent (save-report: form only).
+ * Returns { errors, verdicts, findings: [{id, line}] } (ids review#1..n).
+ */
+export function singleErrors({ g, label = 'GROUNDER.md', laneName, assignees, id, readRepo, formAtL = 'single', inputText, inRange = null, diffShaAt = null, reread = null }) {
+  const errors = [];
+  const head = String(g).split('\n').slice(0, 25).join('\n');
+  const hv = (k) => new RegExp(`^\\s*${k}:\\s*(.+?)\\s*$`, 'm').exec(head)?.[1];
+  const form = hv('Form'); const rev = hv('Reviewed'); const dsha = hv('Diff-sha256'); const nF = hv('Findings'); const nD = hv('Dropped after verifying');
+  if (form === undefined) errors.push(`${label} has no "Form: single" header line (the single form: ${SINGLE_HEADERS.join(', ')})`);
+  else if (form !== formAtL) errors.push(`${label}: Form "${form}" is not the review form at the lane's launch commit (${formAtL}); a lane keeps the form of its launch`);
+  if (!rev || !/^[0-9a-f]{40}$/.test(rev)) errors.push(`${label} has no "Reviewed: <40-hex commit>" header line`);
+  else if (inRange && inRange(rev) !== true) errors.push(`${label}: Reviewed ${rev.slice(0, 9)} is not a commit of the task range (the launch commit to HEAD)`);
+  if (!dsha || !/^[0-9a-f]{64}$/.test(dsha)) errors.push(`${label} has no "Diff-sha256: <64 hex>" header line`);
+  else {
+    if (diffShaAt && rev && /^[0-9a-f]{40}$/.test(rev)) { const want = diffShaAt(rev); if (want === null) errors.push(`${label}: the review diff at Reviewed ${rev.slice(0, 9)} cannot be recomputed (fail closed)`); else if (want !== dsha) errors.push(`${label}: Diff-sha256 is not the sha256 of the review diff of the whole task range at Reviewed ${rev.slice(0, 9)} (a partial or hand-cut diff, or another commit)`); }
+    if (inputText !== undefined) { if (inputText === null || String(inputText) === '') errors.push(`${label}: in-out-single.txt (the review diff saved before the reviewer started) is missing or empty in the lane folder`); else if (sha(inputText) !== dsha) errors.push(`${label}: in-out-single.txt is not the diff Diff-sha256 names`); }
+  }
+  const n = /^\d+$/.test(nF ?? '') ? Number(nF) : null; const m = /^\d+$/.test(nD ?? '') ? Number(nD) : null;
+  if (n === null) errors.push(`${label} has no "Findings: <n>" header line`);
+  if (m === null) errors.push(`${label} has no "Dropped after verifying: <m>" header line`);
+  const verdicts = parseVerdicts(String(g));
+  const want = n === null ? [] : Array.from({ length: n }, (_, k) => `review#${k + 1}`);
+  const have = [...verdicts.keys()];
+  const extra = have.filter((x) => !want.includes(x)); const missing = want.filter((x) => !verdicts.has(x));
+  if (n !== null && (extra.length || missing.length)) errors.push(`${label}: the verdict ids are not exactly review#1..review#${n} (Findings: ${n})${missing.length ? `; missing ${missing.join(', ')}` : ''}${extra.length ? `; not expected ${extra.join(', ')}` : ''}`);
+  const dm = /^##\s+Dropped\s*$([\s\S]*?)(?=^#{1,2}\s|(?![\s\S]))/m.exec(String(g));
+  if (!dm) errors.push(`${label} has no "## Dropped" section (${DROPPED_FORM}; an empty section when nothing was dropped)`);
+  else {
+    const rows = dm[1].split('\n').map((x) => x.trim()).filter(Boolean);
+    const bad = rows.filter((x) => !/^[-*]?\s*\S+?:\d+\s+\S.{29,}$/.test(x));
+    if (bad.length) errors.push(`${label}: ${bad.length} Dropped line(s) fit no form (${DROPPED_FORM}): ${bad[0].slice(0, 60)}`);
+    if (m !== null && rows.length !== m) errors.push(`${label}: the Dropped section holds ${rows.length} line(s), the header says ${m}`);
+  }
+  const findings = want.map((x) => ({ id: x, line: x }));
+  const ge = grounderErrors({ g: String(g), label, lensFiles: [], findings, laneName, assignees, id, readRepo, reread });
+  errors.push(...ge.errors);
+  return { errors, verdicts, findings };
+}
 /**
  * task-493 D9 (task-481): the duties of the grounder's Validation section (the task-460 list of the brief), one line "- <label>: <what it read (file:line), or none>" each under "## Validation".
  * Required of a build or fix close whose launch commit L holds this export (a lane launched before it is not held to it, the task-438 precedent).
@@ -604,7 +670,7 @@ function stationProblem(text, R, inRange, between) {
  * commits newest first (HEAD left out; at most 30 are tried), `between(a)` the covered fix paths from a to HEAD (null on a git failure), `station` the STATION.pass text, `inRange(R, sha)` sha in R..HEAD.
  * Returns {skip, R, fix, testOnly, why}: R the newest commit the output binds at (null: none, so the refusal is today's), fix the covered paths changed after R.
  */
-export function roundSkip({ lensErrorsAt, commits, between, station, inRange, round2 = ROUND2 }) {
+export function roundSkip({ lensErrorsAt, commits, between, station, inRange, round2 = ROUND2, fixCheck = null }) {
   if (!round2?.testOnlySkip) return { skip: false, R: null, fix: [], testOnly: false, why: null };
   let R = null;
   for (const c of (commits ?? []).slice(0, 30)) { const e = lensErrorsAt(c); if (e && e.length === 0) { R = c; break; } }
@@ -612,9 +678,109 @@ export function roundSkip({ lensErrorsAt, commits, between, station, inRange, ro
   const fix = between(R);
   if (fix === null) return { skip: false, R, fix: [], testOnly: false, why: `git diff from ${R.slice(0, 9)} failed (fail closed)` };
   const testOnly = fix.length > 0 && fix.every((p) => TEST_ROOT.test(p));
-  if (!testOnly) return { skip: false, R, fix, testOnly, why: null };
+  if (!testOnly) {
+    // task-540 B: a fix of non-test code stands with STATION.pass of the fix and a FIX-CHECK.md that fixCheck(R, fix) accepts (null: no problem)
+    if (!round2?.confirmedFixSkip || typeof fixCheck !== 'function' || fix.length === 0) return { skip: false, R, fix, testOnly, why: null };
+    const why = stationProblem(station, R, inRange, between) ?? fixCheck(R, fix);
+    return { skip: why === null, R, fix, testOnly, why, confirmed: true };
+  }
   const why = stationProblem(station, R, inRange, between);
   return { skip: why === null, R, fix, testOnly, why };
+}
+
+/** task-540 B: the form of the fix confirmation, ONE copy (the brief and the refusals print it). */
+export const FIX_CHECK_FORM = 'write "Grounder: <name>" (an agent that is not the lane), "Lane: <lane>" and one line "Fixed: <finding id> <sha> <path>:<line> \"<quote of 20+ characters on that line at HEAD>\"" per fixed path, its sha the newest commit that touches the path';
+const FIXED_LINE = /^\s*Fixed:\s*(\S+)\s+([0-9a-fA-F]{7,40})\s+(\S+?):(\d+)\s+"([^"]*)"\s*$/;
+/**
+ * task-540 B: the form problems of a FIX-CHECK.md text: the Grounder and Lane headers (the grounder is not the lane nor an assignee), one or more Fixed lines, each quote on its cited line
+ * (cite rules (2) to (8) of GROUNDER_RULES; a path in `deleted` (a test file deleted after the reviewed commit) has no line to read). Returns { errors, fixed: [{id, sha, file, line, quote}] }.
+ */
+export function fixCheckFormErrors({ text, label = 'FIX-CHECK.md', laneName, assignees = [], id, readRepo, deleted = [] }) {
+  const errors = [];
+  const t = String(text ?? '');
+  const head = t.split('\n').slice(0, 25).join('\n');
+  const gr = /^\s*Grounder:\s*(.+?)\s*$/m.exec(head)?.[1];
+  const lh = /^\s*Lane:\s*(.+?)\s*$/m.exec(head)?.[1];
+  if (!gr) errors.push(`${label} has no "Grounder: <name>" header line (form: ${FIX_CHECK_FORM})`);
+  if (!lh) errors.push(`${label} has no "Lane: <name>" header line`);
+  if (gr && lh && clash(gr, lh)) errors.push(`${label}: Grounder "${gr}" is the lane named by its Lane header (${lh}) or contains or is contained in it; an agent that is not the lane confirms the fix`);
+  else if (gr && laneName && clash(gr, laneName)) errors.push(`${label}: Grounder "${gr}" is the lane (${laneName}) or a name that contains or is contained in it; an agent that is not the lane confirms the fix`);
+  if (gr) for (const a of assignees.filter((x) => !laneName || nameKey(x) !== nameKey(laneName))) if (clash(gr, a)) errors.push(`${label}: Grounder "${gr}" is, contains or is contained in an assignee of ${id} (${a}); an agent that is not the lane confirms the fix`);
+  const fixed = [];
+  const seen = new Map();
+  for (const raw of t.split('\n')) {
+    if (!/^\s*Fixed:/.test(raw)) continue;
+    const m = FIXED_LINE.exec(raw.replace(/[`*]/g, ''));
+    if (!m) { errors.push(`${label}: the line "${raw.trim().slice(0, 80)}" fits no form (${FIX_CHECK_FORM})`); continue; }
+    const [, fid, fsha, file, ln, quote] = m;
+    const f = { id: fid, sha: fsha, file, line: Number(ln), quote };
+    fixed.push(f);
+    const q = squash(quote);
+    if (path.isAbsolute(file) || file.split('/').includes('..')) { errors.push(`${label}: ${fid}: ${file} must be a repo-relative path`); continue; }
+    if (file.startsWith('backlog/') || file.startsWith('docs/reports/lanes/')) { errors.push(`${label}: ${fid}: ${file} is a card or lane record: cite the fixed code or test line`); continue; }
+    if (deleted.includes(file)) continue;
+    if (q.length < 20) { errors.push(`${label}: ${fid}: the quote must be 20+ characters taken from ${file}:${f.line}`); continue; }
+    if (seen.has(q)) errors.push(`${label}: ${fid}: the same quote as ${seen.get(q)}; each Fixed line needs its own quote`);
+    else seen.set(q, fid);
+    const body = readRepo(file);
+    if (body === null) { errors.push(`${label}: ${fid}: ${file} is not in the repo (index or HEAD)`); continue; }
+    const lines = body.split('\n');
+    if (f.line < 1 || f.line > lines.length) { errors.push(`${label}: ${fid}: ${file} has no line ${f.line} (${lines.length} lines)`); continue; }
+    const cited = squash(lines[f.line - 1]);
+    if (!cited.includes(q)) errors.push(`${label}: ${fid}: the quote is not on ${file}:${f.line}`);
+    else if (lines.filter((x) => squash(x) === cited).length > 3) errors.push(`${label}: ${fid}: the cited line occurs more than 3 times in ${file}: cite a line specific to the fix`);
+  }
+  if (fixed.length === 0 && t.trim() !== '') errors.push(`${label} holds no Fixed line (${FIX_CHECK_FORM})`);
+  return { errors, fixed };
+}
+/**
+ * task-540 B, pure of git (every git fact is a callback): the problem of a FIX-CHECK.md for the round-1 commit R and the covered paths `fix` changed after it, or null when it stands.
+ * Beyond fixCheckFormErrors: each Fixed id is a CONFIRMED or CONFLICT verdict whose last TRIAGE.md line is fixed:<the same commit>; every non-test path of `fix` is named by a Fixed line whose sha
+ * is the newest commit after R that touches the path (newest(R, p)); every non-test covered path a Fixed sha changes (pathsOf(sha)) is named by a Fixed line of that sha; every test path deleted
+ * after R (deleted) is named by a Fixed line. resolveSha(s) gives the full sha or null.
+ */
+export function fixCheckErrors({ text, laneName, assignees, id, verdicts, triageText, R, fix, newest, pathsOf, deleted, resolveSha, readRepo, isTest = (p) => TEST_ROOT.test(p) }) {
+  if (text === undefined || text === null) return 'no FIX-CHECK.md in the lane folder';
+  if (deleted === null) return `the test files deleted after ${R.slice(0, 9)} cannot be listed (fail closed)`;
+  const dels = deleted ?? [];
+  const { errors, fixed } = fixCheckFormErrors({ text, laneName, assignees, id, readRepo, deleted: dels });
+  const last = new Map();
+  for (const raw of String(triageText ?? '').split('\n')) { const m = /^\s*(?:[-*]\s+)?([A-Za-z0-9._-]+#\d+)\s+(\S.*?)\s*$/.exec(raw.replace(/[`*]/g, '')); if (m) last.set(m[1], m[2]); }
+  const full = (x) => { try { return resolveSha(x); } catch { return null; } };
+  for (const f of fixed) {
+    const v = verdicts?.get(f.id);
+    if (!v || (v.word !== 'CONFIRMED' && v.word !== 'CONFLICT')) { errors.push(`FIX-CHECK.md: ${f.id} is not a CONFIRMED or CONFLICT verdict of the grounder file`); continue; }
+    const tm = /^fixed\s*:\s*([0-9a-fA-F]{7,40})\b/.exec(last.get(f.id) ?? '');
+    if (!tm) { errors.push(`FIX-CHECK.md: ${f.id}: its last TRIAGE.md line is not fixed:<sha>`); continue; }
+    const a = full(tm[1]); const b = full(f.sha);
+    if (!a || !b || a !== b) errors.push(`FIX-CHECK.md: ${f.id}: the Fixed sha ${f.sha.slice(0, 9)} is not the fixed:<sha> commit of its last TRIAGE.md line (${tm[1].slice(0, 9)})`);
+  }
+  const byPath = new Map();
+  for (const f of fixed) { const k = full(f.sha); if (!byPath.has(f.file)) byPath.set(f.file, []); byPath.get(f.file).push(k); }
+  for (const p of (fix ?? []).filter((x) => !isTest(x))) {
+    const shas = byPath.get(p);
+    if (!shas) { errors.push(`FIX-CHECK.md: ${p} changed after ${R.slice(0, 9)} and no Fixed line names it`); continue; }
+    const n = newest(R, p);
+    if (n === null) { errors.push(`FIX-CHECK.md: the newest commit that touches ${p} after ${R.slice(0, 9)} cannot be read (fail closed)`); continue; }
+    if (!shas.includes(n)) errors.push(`FIX-CHECK.md: the Fixed line of ${p} names ${String(shas[0] ?? '').slice(0, 9)}, but ${n.slice(0, 9)} is the newest commit that touches it after ${R.slice(0, 9)} (a path edited again after its confirmation needs a new Fixed line)`);
+  }
+  for (const s of [...new Set(fixed.map((f) => full(f.sha)).filter(Boolean))]) {
+    const ps = pathsOf(s);
+    if (ps === null) { errors.push(`FIX-CHECK.md: the paths of ${s.slice(0, 9)} cannot be read (fail closed)`); continue; }
+    for (const p of ps.filter((x) => !isTest(x))) if (!fixed.some((f) => f.file === p && full(f.sha) === s)) errors.push(`FIX-CHECK.md: ${p} changed in the confirmed commit ${s.slice(0, 9)} and no Fixed line of that commit names it`);
+  }
+  for (const p of dels) if (!byPath.has(p)) errors.push(`FIX-CHECK.md: the test file ${p} was deleted after ${R.slice(0, 9)} and no Fixed line names it`);
+  return errors.length ? errors.join('; ') : null;
+}
+
+/** task-540 D (RR-1084 item 4): the outcome line of a LOW or NIT lens finding that cites only paths under docs/reports/ (no verdict line needed). */
+export const DEFAULT_PILE = 'pile:"default LOW or NIT pile under docs/reports (RR-1084 D)"';
+/** task-540 D: true when a lens finding line is LOW or NIT by its lens grade and every path token it holds is under docs/reports/ (no path token, or any other path: false). */
+export function defaultPileOf(line) {
+  const k = lensKindOf(String(line ?? ''));
+  if (k.sev !== 'LOW' && k.sev !== 'NIT') return false;
+  const toks = [...String(line).matchAll(/(?:^|[\s"'(\[`])((?:[A-Za-z0-9_.@-]+\/)+[A-Za-z0-9_.@-]*)/g)].map((m) => m[1]);
+  return toks.length > 0 && toks.every((p) => p.startsWith('docs/reports/'));
 }
 
 export function closeErrors(i) {
@@ -657,7 +823,7 @@ export function closeErrors(i) {
   for (const f of i.laneFiles) { if (!dirs.has(f.dir)) dirs.set(f.dir, []); dirs.get(f.dir).push(f); }
   const dirNote = `docs/reports/lanes/<date>/${laneName}/`;
   // task-407 (V2.LAYOUT): the one place the check reads, named in every refusal that says a file is missing
-  const layout = `put every plan-<lens>[-<list id>][-pN].txt, out-<lens>[-<list id>][-pN].txt, in-<same name> and TASK directly in ${dirNote}: a file in a subfolder (lens-plan/, lens-out/, stage2/) or named fix-*.txt is never read; a fix round (r2) re-makes every file under the same names, and an out-<lens>[-<list id>]-rN.txt file is read for findings like any out- file but never stands in for a round-1 name; a fix that touches test files only needs no round 2 when STATION.pass (the station pass file of the fix commit) is committed after it (task-470)`;
+  const layout = `put every plan-<lens>[-<list id>][-pN].txt, out-<lens>[-<list id>][-pN].txt, in-<same name> and TASK directly in ${dirNote}: a file in a subfolder (lens-plan/, lens-out/, stage2/) or named fix-*.txt is never read; a fix round (r2) re-makes every file under the same names, and an out-<lens>[-<list id>]-rN.txt file is read for findings like any out- file but never stands in for a round-1 name; a fix that touches test files only needs no round 2 when STATION.pass (the station pass file of the fix commit) is committed after it (task-470); a fix of non-test code needs no round 2 when STATION.pass and FIX-CHECK.md (an agent that is not the lane confirms each fixed path) are committed after it (task-540)`;
   const mine = [...dirs.entries()].filter(([, fs_]) => fs_.some((f) => f.name === 'TASK' && f.text.trim().toLowerCase() === id));
   if (mine.length === 0) return [...errors, `${id}: no ${dirNote} holds a TASK file naming exactly ${id} (a lane report dir is scoped to one task: write the task id in TASK; a dir used for another task does not count); ${layout}`];
   const files = mine.flatMap(([, fs_]) => fs_);
@@ -682,6 +848,9 @@ export function closeErrors(i) {
   }
   // (a') the rest of the lens set a build or fix task calls for, and a plan-stage output
   let skipped = false; // task-493 D1: at least one lens output stood by the test-only skip (passed to outcomeErrors as summary.skipped)
+  // task-540 G: the review form at the launch commit (i.reviewForm; undefined: lens, as before; null: unreadable, refused); the single form is for a build or fix task only
+  if (build && i.reviewForm === null) errors.push(`${id}: the review form at the launch commit cannot be read (git ls-tree or git show of scripts/hooks/check-lane-close.mjs failed): fail closed`);
+  const single = build && i.reviewForm === 'single';
   if (build) {
     const set = lensSet({ type, files: filesText(i.taskText) });
     // task-470: the checks of one output lens for a range that ends at HEAD or, in the round search, at an earlier commit (ctx: {expected, optional, diffOf}); the refusal lines
@@ -720,14 +889,19 @@ export function closeErrors(i) {
       }
       return errors;
     };
-    for (const lens of set.out) {
+    // task-540 B: the confirmation of a fix of non-test code (the latest FIX-CHECK.md of the lane folder), checked against the verdicts and TRIAGE.md of the folder
+    const names = files.map((f) => f.name);
+    const gPre = textOf(latestRecord(names, 'GROUNDER'));
+    const r2 = i.round2 ?? ROUND2;
+    const fixCheck = i.rounds && typeof i.rounds.newest === 'function' ? (R, fix) => fixCheckErrors({ text: textOf(latestRecord(names, 'FIX-CHECK')), laneName, assignees: i.assignees, id, verdicts: parseVerdicts(gPre ?? ''), triageText: textOf('TRIAGE.md') ?? '', R, fix, newest: i.rounds.newest, pathsOf: i.rounds.pathsOf, deleted: i.rounds.deleted(R), resolveSha: i.facts.resolveSha, readRepo }) : null;
+    for (const lens of (single ? [] : set.out)) { // task-540 G: the single form demands no lens output
       const atHead = lensOut(lens, { expected, optional: i.optionalPaths, diffOf: i.diffOf });
       if (atHead.length === 0 || !i.rounds) { errors.push(...atHead); continue; }
       // task-470 piece 3: the newest earlier commit R the round-1 output binds at; a test-only fix with a valid STATION.pass stands without round 2, anything else is refused as today, naming R
-      const rs = roundSkip({ lensErrorsAt: (c) => { const at = i.rounds.at(c); return at && at.expected.length ? lensOut(lens, at) : null; }, commits: i.rounds.commits, between: i.rounds.between, station: textOf('STATION.pass'), inRange: i.rounds.inRange, round2: i.round2 ?? ROUND2 });
+      const rs = roundSkip({ lensErrorsAt: (c) => { const at = i.rounds.at(c); return at && at.expected.length ? lensOut(lens, at) : null; }, commits: i.rounds.commits, between: i.rounds.between, station: textOf('STATION.pass'), inRange: i.rounds.inRange, round2: r2, fixCheck });
       if (rs.skip) { skipped = true; continue; }
       errors.push(...atHead);
-      if (rs.R) errors.push(`${id}: out-${lens}: the round-1 output binds at ${rs.R.slice(0, 9)} (the commit it reviewed); ${rs.fix.length} covered path(s) changed after it (${rs.fix.slice(0, 6).join(', ')}${rs.fix.length > 6 ? ', ...' : ''}): ${rs.testOnly ? `every one is a test, so round 2 is skipped once the station pass file of the fix commit (~/Buildo-scratch/push-station/pass/<sha>.pass) is committed as STATION.pass in ${dirNote} after the fix commit (${rs.why})` : `a fix that touches non-test code needs the whole-range round 2 at HEAD (every output re-made under the same names; the narrowed round 2 is task-509)${rs.why ? ` (${rs.why})` : ''}`}`);
+      if (rs.R) errors.push(`${id}: out-${lens}: the round-1 output binds at ${rs.R.slice(0, 9)} (the commit it reviewed); ${rs.fix.length} covered path(s) changed after it (${rs.fix.slice(0, 6).join(', ')}${rs.fix.length > 6 ? ', ...' : ''}): ${rs.testOnly ? `every one is a test, so round 2 is skipped once the station pass file of the fix commit (~/Buildo-scratch/push-station/pass/<sha>.pass) is committed as STATION.pass in ${dirNote} after the fix commit (${rs.why})` : r2.confirmedFixSkip ? `a fix that touches non-test code needs FIX-CHECK.md (an agent that is not the lane confirms each fixed path on its newest commit, saved by save-report) and the station pass file of the fix commit committed as STATION.pass in ${dirNote}, else the whole-range round 2 at HEAD (every output re-made under the same names; the narrowed round 2 is task-509)${rs.why ? ` (${rs.why})` : ''}` : `a fix that touches non-test code needs the whole-range round 2 at HEAD (every output re-made under the same names; the narrowed round 2 is task-509)${rs.why ? ` (${rs.why})` : ''}`}`);
     }
     // task-423 (adjustment 3): plan findings are ruled once, at the plan: with the plan evidence on the board no plan-stage output is required in the lane folder
     if (!i.planOnBoard && !files.some((f) => /^plan-.+\.txt$/.test(f.name))) errors.push(`${id}: no plan-stage lens output (plan-<lens>.txt) in ${dirNote}: the plan is reviewed before the build (Spec 08 section 7); ${layout}`);
@@ -743,6 +917,8 @@ export function closeErrors(i) {
   if (!(build || findings.length > 0)) return errors;
   const gName = latestRecord(files.map((f) => f.name), 'GROUNDER'); const g = textOf(gName); // task-528 B: the highest numbered successor, when GROUNDER.md exists
   if (g === undefined) return [...errors, `${id}: GROUNDER.md is missing in ${dirNote}${build ? ' (a build or fix task always needs a separate grounder verdict)' : ` (a lens returned ${findings.length} finding(s))`}`];
+  if (single) return [...errors, ...singleClose({ i, id, g, gName, files, textOf, laneName, dirNote, mine })];
+  if (build && /^\s*Form:\s*single\s*$/m.test(g.split('\n').slice(0, 25).join('\n'))) errors.push(`${id}: ${gName} is in the single form (Form: single) but the review form at the launch commit is lens: a lane keeps the form of its launch`);
   const closeSeats = seatLines(g, readRepo);
   const ge = grounderErrors({ g, label: gName, lensFiles, findings: [...findings, ...seatFindings(closeSeats, `${mine[0][0]}/`)], laneName, assignees: i.assignees, id, readRepo });
   errors.push(...ge.errors);
@@ -752,8 +928,43 @@ export function closeErrors(i) {
   // task-399: every CONFIRMED or CONFLICT id carries one outcome (TRIAGE.md, last line wins), and the outcomes are shown on the task
   if (build) {
     const dirPath = mine[0][0];
-    errors.push(...outcomeErrors({ verdicts, triageText: textOf('TRIAGE.md') ?? '', lensKinds: new Map(findings.map((f) => [f.id, lensKindOf(f.line)])), facts: i.facts, mode: 'close', seats: closeSeats, seatRoot: `${dirPath}/`, selfTask: id, summary: { text: i.taskText, headText: i.headTaskText ?? '', grounderPath: `${dirPath}/GROUNDER.md`, triagePath: `${dirPath}/TRIAGE.md`, skipped } }).errors);
+    const defaultPiles = findings.filter((f) => !verdicts.has(f.id) && defaultPileOf(f.line)).map((f) => ({ id: f.id, sev: lensKindOf(f.line).sev })); // task-540 D
+    errors.push(...outcomeErrors({ defaultPiles, verdicts, triageText: textOf('TRIAGE.md') ?? '', lensKinds: new Map(findings.map((f) => [f.id, lensKindOf(f.line)])), facts: i.facts, mode: 'close', seats: closeSeats, seatRoot: `${dirPath}/`, selfTask: id, summary: { text: i.taskText, headText: i.headTaskText ?? '', grounderPath: `${dirPath}/GROUNDER.md`, triagePath: `${dirPath}/TRIAGE.md`, skipped } }).errors);
   }
+  return errors;
+}
+
+/** task-540 G: the close of a build or fix task under the single form: singleErrors bound to the range, the covered paths changed after Reviewed, Validation and the outcomes. */
+function singleClose({ i, id, g, gName, files, textOf, laneName, dirNote, mine }) {
+  const errors = [];
+  const names = files.map((f) => f.name);
+  const inNums = names.map((n) => /^in-out-single(?:-([2-9]|[1-9]\d+))?\.txt$/.exec(n)).filter(Boolean).map((x) => Number(x[1] ?? 1)).sort((a, b) => a - b);
+  const inName = inNums.length ? (inNums[inNums.length - 1] === 1 ? 'in-out-single.txt' : `in-out-single-${inNums[inNums.length - 1]}.txt`) : 'in-out-single.txt';
+  const triageText = textOf('TRIAGE.md') ?? '';
+  const ro = i.rounds;
+  const inLaunch = (x) => { try { return i.facts.inRange(x); } catch { return false; } };
+  const fixedIds = new Set(); // ids whose last TRIAGE.md line is fixed:<sha> with sha in L..HEAD
+  const lastT = new Map();
+  for (const raw of triageText.split('\n')) { const m = /^\s*(?:[-*]\s+)?([A-Za-z0-9._-]+#\d+)\s+(\S.*?)\s*$/.exec(raw.replace(/[`*]/g, '')); if (m) lastT.set(m[1], m[2]); }
+  for (const [k, t] of lastT) { const m = /^fixed\s*:\s*([0-9a-fA-F]{7,40})\b/.exec(t); if (m) { let full = null; try { full = i.facts.resolveSha(m[1]); } catch { full = null; } if (full && inLaunch(full)) fixedIds.add(k); } }
+  const rev = /^\s*Reviewed:\s*([0-9a-f]{40})\s*$/m.exec(g.split('\n').slice(0, 25).join('\n'))?.[1] ?? null;
+  const reread = rev ? (fid, file) => { if (!fixedIds.has(fid)) return null; const x = git(['show', `${rev}:${file}`]); return x.status === 0 ? x.stdout : null; } : null;
+  const diffShaAt = ro ? (c) => { const at = ro.at(c); if (!at || !at.expected.length) return null; const t = at.diffOf(at.expected); return t ? sha(t) : null; } : null;
+  const se = singleErrors({ g, label: gName, laneName, assignees: i.assignees, id, readRepo: i.readRepo, formAtL: 'single', inputText: textOf(inName) ?? null, inRange: inLaunch, diffShaAt, reread });
+  errors.push(...se.errors.map((e) => `${id}: ${e}`));
+  // the covered paths changed after Reviewed: none, a test-only fix with STATION.pass, or a fix FIX-CHECK.md confirms (task-540 B)
+  if (rev && ro) {
+    const fix = ro.between(rev);
+    if (fix === null) errors.push(`${id}: git diff from Reviewed ${rev.slice(0, 9)} failed (fail closed)`);
+    else if (fix.length) {
+      const fixCheck = typeof ro.newest === 'function' ? (R, f) => fixCheckErrors({ text: textOf(latestRecord(names, 'FIX-CHECK')), laneName, assignees: i.assignees, id, verdicts: se.verdicts, triageText, R, fix: f, newest: ro.newest, pathsOf: ro.pathsOf, deleted: ro.deleted(R), resolveSha: i.facts.resolveSha, readRepo: i.readRepo }) : null;
+      const rs = roundSkip({ lensErrorsAt: (c) => (c === rev ? [] : null), commits: [rev], between: ro.between, station: textOf('STATION.pass'), inRange: ro.inRange, round2: i.round2 ?? ROUND2, fixCheck });
+      if (!rs.skip) errors.push(`${id}: ${fix.length} covered path(s) changed after Reviewed ${rev.slice(0, 9)} (${fix.slice(0, 6).join(', ')}): ${rs.testOnly ? 'a test-only fix stands with STATION.pass of the fix' : 'a fix of non-test code stands with STATION.pass of the fix and FIX-CHECK.md'} in ${dirNote}${rs.why ? ` (${rs.why})` : ''}`);
+    }
+  }
+  if (i.validationRequired !== false) { const ve = validationErrors(g); if (ve) errors.push(`${id}: ${ve}`); }
+  const dirPath = mine[0][0];
+  errors.push(...outcomeErrors({ verdicts: se.verdicts, triageText, lensKinds: new Map(se.findings.map((f) => [f.id, { kind: 'BUG', sev: null, line: f.line }])), facts: i.facts, mode: 'close', selfTask: id, summary: { text: i.taskText, headText: i.headTaskText ?? '', grounderPath: `${dirPath}/GROUNDER.md`, triagePath: `${dirPath}/TRIAGE.md`, skipped: false } }).errors);
   return errors;
 }
 
@@ -1141,6 +1352,10 @@ function check(msgFile) {
         commits: rl.status === 0 ? rl.stdout.split('\n').filter((c) => c && c !== headSha) : [],
         at: (c) => coverageOf({ L, end: c, entries, exempt, num }),
         between: fixPaths,
+        // task-540 B: the newest commit after R that touches p, the covered paths a commit changes, the covered test files deleted after R (null: a git read failed)
+        newest: (R, p) => { const x = git(['log', '-1', '--format=%H', `${R}..HEAD`, '--', p]); return x.status === 0 && x.stdout.trim() ? x.stdout.trim() : null; },
+        pathsOf: (c) => { const x = git(['diff-tree', '--no-commit-id', '--name-only', '-r', '--no-renames', c]); return x.status === 0 ? x.stdout.split('\n').filter(Boolean).filter((p) => coveredBy(entries, p) && !matchesAny(exempt, p) && !p.startsWith('backlog/')) : null; },
+        deleted: (R) => { const x = git(['diff', '--name-only', '--diff-filter=D', '--no-renames', R, 'HEAD']); return x.status === 0 ? x.stdout.split('\n').filter(Boolean).filter((p) => TEST_ROOT.test(p) && coveredBy(entries, p) && !matchesAny(exempt, p)) : null; },
         inRange: (R, x) => { if (!rangeSet) { const r = git(['rev-list', `${R}..HEAD`]); rangeSet = r.status === 0 ? { R, set: new Set(r.stdout.split('\n').filter(Boolean)) } : { R, set: new Set() }; } return rangeSet.R === R && rangeSet.set.has(x); },
       };
       // F4 + F12: a lane build or fix close holds records only: the lane's own report directory, the review context directory of the task, the task files and the decision record
@@ -1161,7 +1376,7 @@ function check(msgFile) {
     // task-375 A5: every committed context file of the task (docs/reports/reviews/<id>/context-rN.md), the INDEX first, then HEAD (the order readRepo uses), never the range base
     const ctxDir = `docs/reports/reviews/${id}/`;
     const contexts = [...new Set([...git(['ls-files', '--cached', '--', ctxDir]).stdout.split('\n'), ...git(['ls-tree', '-r', '--name-only', 'HEAD', '--', ctxDir]).stdout.split('\n')].filter((q) => new RegExp(`^${esc(ctxDir)}context-r\\d+\\.md$`).test(q)))].sort().map((q) => ({ name: q, text: readRepo(q) })).filter((x) => x.text !== null);
-    errors.push(...closeErrors({ id, contexts, planOnBoard: planBoard, taskText: resolveText, fm: mv.fm, assignees: allAssignees, headAssignees: asList(mv.headFm.assignee).map(String), type, table: judge, root: top, letter: milestoneLetter(top, baseFm?.milestone ?? mv.fm.milestone), laneFiles, changed, expectedPaths, optionalPaths, rangeEmpty, diffOf, rounds, round2: ROUND2, readRepo, readBase, facts: gitFacts(L), headTaskText: mv.headText, validationRequired: (() => { if (!L) return true; const P = 'scripts/hooks/check-lane-close.mjs'; const ls = git(['ls-tree', L, '--', P]); return validationRequiredFor(ls, ls.status === 0 && ls.stdout.trim() ? git(['show', `${L}:${P}`]) : null); })() }));
+    errors.push(...closeErrors({ id, contexts, planOnBoard: planBoard, taskText: resolveText, fm: mv.fm, assignees: allAssignees, headAssignees: asList(mv.headFm.assignee).map(String), type, table: judge, root: top, letter: milestoneLetter(top, baseFm?.milestone ?? mv.fm.milestone), laneFiles, changed, expectedPaths, optionalPaths, rangeEmpty, diffOf, rounds, round2: ROUND2, readRepo, readBase, facts: gitFacts(L), headTaskText: mv.headText, reviewForm: (() => { if (!L) return 'lens'; const P = 'scripts/hooks/check-lane-close.mjs'; const ls = git(['ls-tree', L, '--', P]); return reviewFormAt(ls, ls.status === 0 && ls.stdout.trim() ? git(['show', `${L}:${P}`]) : null); })(), validationRequired: (() => { if (!L) return true; const P = 'scripts/hooks/check-lane-close.mjs'; const ls = git(['ls-tree', L, '--', P]); return validationRequiredFor(ls, ls.status === 0 && ls.stdout.trim() ? git(['show', `${L}:${P}`]) : null); })() }));
   }
   // H10: a branch whose tree lacks a board task file that is a lane build or fix task whose lane directory the branch carries has deleted or renumbered the real task: refused for any close
   const idxNums = new Set(git(['ls-files', '--cached', '--', 'backlog/tasks']).stdout.split('\n').map((p) => /backlog\/tasks\/task-0*(\d+)/i.exec(p)?.[1]).filter(Boolean));
@@ -1238,8 +1453,21 @@ export function outcomesCli(dir, opt = {}) {
     const bf = git(['ls-tree', '--name-only', boardRef, 'backlog/tasks/']).stdout.split('\n').find((n) => new RegExp(`^backlog/tasks/task-0*${num}( -.*)?\\.md$`, 'i').test(n));
     if (bf) L = launchCommitOf({ ref: boardRef, laneAssign: `@lane-${path.basename(abs)}`, file: bf });
   }
+  // task-540 G: under the single form (the form at L) the file is checked by singleErrors and its review ids carry the outcomes
+  if (L) {
+    const P = 'scripts/hooks/check-lane-close.mjs';
+    const ls = git(['ls-tree', L, '--', P]);
+    if (reviewFormAt(ls, ls.status === 0 && ls.stdout.trim() ? git(['show', `${L}:${P}`]) : null) === 'single') {
+      const se = singleErrors({ g, label: 'GROUNDER.md', laneName: path.basename(abs), assignees: [], id: num ? `task-${num}` : 'the task', readRepo, formAtL: 'single' });
+      const r1 = outcomeErrors({ selfTask: num ? `task-${num}` : null, verdicts: se.verdicts, triageText: rd('TRIAGE.md') ?? '', lensKinds: new Map(), facts: gitFacts(L), mode: 'close' });
+      const all1 = [...r1.errors, ...se.errors];
+      process.stdout.write(`checked ${r1.ids} ids (single form)\n${all1.map((e) => `${e}\n`).join('')}`);
+      return all1.length ? 1 : 0;
+    }
+  }
   const seats = seatLines(g, (p) => { try { return fs.readFileSync(path.join(top, p), 'utf8'); } catch { return null; } });
-  const r = outcomeErrors({ selfTask: num ? `task-${num}` : null, verdicts, triageText: rd('TRIAGE.md') ?? '', lensKinds: new Map(findingsIn(lensFiles).map((f) => [f.id, lensKindOf(f.line)])), facts: gitFacts(L), mode: 'close', seats, seatRoot: `${rel}/` });
+  const defaultPiles = findingsIn(lensFiles).filter((f) => !verdicts.has(f.id) && defaultPileOf(f.line)).map((f) => ({ id: f.id, sev: lensKindOf(f.line).sev })); // task-540 D: printed with the line owed
+  const r = outcomeErrors({ defaultPiles, selfTask: num ? `task-${num}` : null, verdicts, triageText: rd('TRIAGE.md') ?? '', lensKinds: new Map(findingsIn(lensFiles).map((f) => [f.id, lensKindOf(f.line)])), facts: gitFacts(L), mode: 'close', seats, seatRoot: `${rel}/` });
   // task-483 item 2 (RR-0680): the close's own grounder check (grounderErrors) with the close's composition: the lens findings and the seat findings under this lane directory; the lane is
   // the directory name, the assignees come from the HEAD copy of the task file named by TASK, the cited files are read by readRepo (index, then HEAD). One function, so no copy of a rule.
   // task-483 round 1 #1 (RR-0672 fail closed): the HEAD copy, else the index copy; when neither reads, a refusal line names the unread assignee list (never an empty list that passes)
@@ -1253,7 +1481,7 @@ export function outcomesCli(dir, opt = {}) {
   const unreadCard = num && cardText === null ? [`task-${num}: the card's assignee list cannot be read (HEAD and index), so the grounder-is-not-an-assignee test cannot run (fail closed)`] : [];
   const ge = grounderErrors({ g, label: 'GROUNDER.md', lensFiles, findings: [...findingsIn(lensFiles), ...seatFindings(seats, `${rel}/`)], laneName: path.basename(abs), assignees, id: num ? `task-${num}` : 'the task', readRepo });
   // a lens finding whose verdict line does not parse is a refusal here as it is at the close ("no complete verdict line"), never a silent skip
-  const unruled = findingsIn(lensFiles).filter((f) => !verdicts.has(f.id)).map((f) => `${f.id}: no complete verdict line in GROUNDER.md (form: ${VERDICT_FORM}); the close refuses it too`);
+  const unruled = findingsIn(lensFiles).filter((f) => !verdicts.has(f.id) && !defaultPileOf(f.line)).map((f) => `${f.id}: no complete verdict line in GROUNDER.md (form: ${VERDICT_FORM}); the close refuses it too`);
   const all = [...r.errors, ...ge.errors, ...unruled, ...unreadCard];
   process.stdout.write(`checked ${r.ids} ids\n${all.map((e) => `${e}\n`).join('')}`);
   return all.length ? 1 : 0;

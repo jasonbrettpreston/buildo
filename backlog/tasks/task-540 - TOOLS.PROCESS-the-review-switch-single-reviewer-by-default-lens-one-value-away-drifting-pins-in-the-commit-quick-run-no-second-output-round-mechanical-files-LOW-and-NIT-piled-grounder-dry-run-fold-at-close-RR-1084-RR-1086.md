@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools540'
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T19:52:00Z'
+updated_date: '2026-12-11T20:05:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -642,4 +642,10 @@ Dated note 2026-12-11 (orchestrator, records only; size decision for this card, 
 2026-12-11 (lane mctools540) Commit 2 (A and H): tests PT1 to PT4 (src/tests/hooks-composition.infra.test.ts, describe task-540 A; fork-cap count re-pinned 2 to 3) and EF1, EF2 (src/tests/report-page-expiry-floor.logic.test.ts) written first; red by a refused commit attempt (red-A1.out).
 
 2026-12-11 (lane mctools540) Commit 2 (A and H) green: scripts/hooks/pin-tests.mjs (PIN_TESTS, pinTestsFor) and the pin route in .husky/pre-commit-checks.sh after STAGED_LIB=; budget re-measured (precommit-budget --measure, warm, empty index, commit-2-only worktree, the photo-analysis daemon paused, RR-1113): warm-up 25.38/36.43 at load 1.37 set aside, counted run 1 docs-only 24.23 s, registry 35.02 s (start load 1.68), within 25.3 and 37.5 (nothing raised); worst-case pin route (a scripts/surfaces/_schema path staged): 3 tests, 12.81 s runner time.
+
+2026-12-11 (lane mctools540) Commits 3 and 4 joined as one commit (ruled by Sonnet-Grounder-540-Split, way 1: G's code shares functions and files with B, D and E and could not be split without editing code no test had run). Red first: the three backlog tests (check-lane-close, backlog-lane, backlog-brief) and this card staged alone, with the code set aside (aside-c3code.tar; the hook tests the working tree): red-3.out holds B1-B3, B2c-e, D1-D2, E1, E1b, E3, T7 and the T3/T2 re-pins (B, D, E) and G1-G6 and FB (G).
+
+2026-12-11 (lane mctools540) red-3.out (refused, rc=1): 20 failed at their assertions, no import or syntax error: B1, B2, B2c, B2d, B2e, B3, D1, E1, E1b, E3, T7 and the T3/T2 re-pins (B, D, E) and G1, G2, G3, G4, G5, G6, FB (G). Passing before the code and kept as locks of today's behaviour: D2 (a LOW citing other paths still needs a verdict) and G2 record type (with REVIEW_FORM single at the launch commit a record task stays lens). G paths with no test (Sonnet-Grounder-540-Split section (c); no code added for them, RR-1056): the --outcomes single branch (form read at L), the save-report single-form branch in rule-lists.mjs, the E2 re-read of a moved quote at the Reviewed commit, backlog-lane boardForm() when the board file cannot be read, and the git reads check() passes to the close (reviewForm, newest, pathsOf, deleted) beyond the scenario cases.
+
+2026-12-11 (lane mctools540) The first green attempt (green-3.out) failed two of this card's own new tests: G5 (backlog-brief --reviewer ran the close check's git reads in the process directory; fixed with process.chdir(root), as save-report does) and B2d (the test's extra commit used commit -a and so committed the card's closing status; fixed to commit src/a.ts only). B2d's red in red-3.out was therefore not at its designed refusal; red-3-B2d.out is a second real red attempt with the corrected test and the code set aside.
 <!-- SECTION:NOTES:END -->
