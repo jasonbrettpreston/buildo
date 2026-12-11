@@ -1,0 +1,47 @@
+task-525 C5 part 1 red evidence (MF-135), written 2026-12-11 by lane mcreport525. Method: the C1 method of plan section 8 (six conditions), as c3-red.txt; no stub was used (the tests import no new export): the two source files were held at their HEAD text during the attempt.
+
+== web (the pre-commit related run) ==
+HEAD: 2790c176198b311728332e1568e9eb5377765d0a (the C4 work and its station fix are committed; the C5 part 1 work is in the working tree, uncommitted)
+11 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5-real.tar (sha256 c9a22b75a3457cb70971311ce17ba8560d3d5abaeebfb8d0686ad24ef335dff7)
+Held at their HEAD text during the attempt (2): mobile/src/constants/reportPage.ts, src/components/report/ReportPage.tsx; no stub was used (the tests import no new export).
+npm run typecheck on the held tree: exit 0
+Staged (git diff --cached --stat):
+ ...ueprint-on-the-report-page-split-from-task-485.md |  4 +++-
+ .../report-page/props/page_all_null.mobile.json      |  6 +++---
+ .../report-page/props/page_gallery.mobile.json       |  6 +++---
+ .../report-page/props/page_no_ad.mobile.json         |  6 +++---
+ .../report-page/props/page_not_evaluated.mobile.json |  6 +++---
+ .../report-page/props/page_option_hidden.mobile.json |  6 +++---
+ .../fixtures/report-page/props/page_v21.mobile.json  |  6 +++---
+ src/tests/surfaces/report-colours.logic.test.ts      | 17 ++++++++++++++---
+ src/tests/surfaces/report-page.ui.test.tsx           | 20 ++++++++++++++++++++
+ 9 files changed, 55 insertions(+), 22 deletions(-)
+
+Attempt started 2026-12-11T07:13:33.430Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5-red.out
+Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
+
+Refusal lines (assertion failures, from c5-red.out):
+   × MF-83 1b the Daylight B report colours (D-1 a, "the same result") > the card shadow is one named key equal to the mock --sh-2, used where candidate 5 draws --sh-2 (task-525 C5; the option card and the lot-size box first); no shadow literal beside them; mobile carries the nearest single shadow under the same name 2ms
+   × task-525 C5 the 768 px rules on the web (MF-135) > intro title 40/46, address 18/26, key tile value 34/40, project card basis 260, lot-size box padding 32 from 768 px 29ms
+   × task-525 C5 the 768 px rules on the web (MF-135) > a neighbour project card takes a 260 px basis from 768 px 1ms
+footgun[step-shape] (info): 29/37 unconverted manifest step files violate the frozen shape (Spec 122 §5.1). This is the expected pre-conversion state and does NOT gate — see scripts/steps/_schema/converted.json.
+19:30  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+20:42  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+40:63  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+48:149  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+23:13  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+54:40  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+62:46  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+== phone (the phone runner from mobile/) ==
+HEAD 2790c176198b311728332e1568e9eb5377765d0a; the new phone classes copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5-phone-real.tar and the HEAD text put back with git show HEAD:<path>; no stub.
+npx jest __tests__/reportScreens.golden.test.ts --ci from mobile/, started 2026-12-11T07:14:33.290Z: exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5-phone-red.out
+The new classes copied back with tar -xf; a second tar is byte-identical (cmp).
+
+Tests:       1 failed, 37 passed, 38 total
+    expect(received).toStrictEqual(expected) // deep equality
+    - Expected  - 3
+    + Received  + 3
+    > 130 |       expect(reportProps(viewOf(n))).toStrictEqual(g.props);
+
+git status before staging this file: the C5 sources modified, the tests, goldens and card staged; no other change.

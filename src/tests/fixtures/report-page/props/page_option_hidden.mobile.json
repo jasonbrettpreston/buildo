@@ -5258,7 +5258,7 @@
               "props": {
                 "key": "cover",
                 "testID": "report-cover",
-                "className": "gap-[8px] rounded-[24px] bg-report-card px-[14px] pb-[16px] pt-[24px]"
+                "className": "gap-[8px] rounded-[24px] bg-report-card px-[14px] pb-[16px] pt-[24px] shadow-report-card"
               },
               "children": [
                 {
@@ -7469,7 +7469,7 @@
               "props": {
                 "key": "lot_size",
                 "testID": "report-lot_size",
-                "className": "gap-[10px] rounded-[14px] bg-report-card px-[24px] py-[16px] shadow-report-card"
+                "className": "gap-[10px] rounded-[24px] bg-report-card px-[24px] py-[16px] shadow-report-card"
               },
               "children": [
                 {
@@ -10899,7 +10899,7 @@
                   "component": "View",
                   "props": {
                     "key": "lot-box",
-                    "className": "rounded-[14px] bg-report-card px-[24px] py-[4px]"
+                    "className": "rounded-[20px] bg-report-card px-[16px] py-[4px] shadow-report-card"
                   },
                   "children": [
                     {

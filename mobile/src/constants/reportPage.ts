@@ -116,9 +116,9 @@ export const REPORT_PAGE_LAYOUT = {
   title: 'flex-1 text-[28px] leading-[34px] font-bold tracking-tight text-report-ink',
   address: 'text-[17px] leading-[24px] font-medium text-report-muted',
   // task-532 (MF-131; B5 :366-370, :694, :1088; RR-1009, RR-1010): the cover card at the head of the column (the white card, radius 24, padding 24/14/16,
-  // gap 8; no card shadow: report-colours.logic keeps the card shadow key to the option card and the lot-size box), the two-tone wordmark (BLD in the wordmark
+  // gap 8; task-525 C5 (MF-135, dated 2026-12-11; B5 :366, plan section 2 shadows): the card shadow, which report-colours.logic counts), the two-tone wordmark (BLD in the wordmark
   // amber), the title row (the 54 px house mark beside the title, B5 :653-654), the TM nested in the title.
-  cover: 'gap-[8px] rounded-[24px] bg-report-card px-[14px] pb-[16px] pt-[24px]',
+  cover: 'gap-[8px] rounded-[24px] bg-report-card px-[14px] pb-[16px] pt-[24px] shadow-report-card',
   coverWordmark: 'text-[24px] leading-[28px] font-bold text-report-ink',
   coverWordmarkTail: 'text-report-wordmark',
   coverHead: 'flex-row items-start gap-[10px]',
@@ -172,12 +172,12 @@ export const REPORT_PAGE_LAYOUT = {
   // swipe). The concept picture contained in the box; Previous and Next 44 round at top 62 % (B5:466); the 68 inset (radius 14) at the top left 12/12; the
   // counter top right (40 + 12 from the edge); See concepts and See blueprint a 44 high Button at the bottom left (B5:331), the caption chip above it.
   galImage: 'absolute bottom-[0px] left-[0px] right-[0px] top-[0px]',
-  galNav: 'absolute top-[62%] -mt-[22px] h-[44px] w-[44px] min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-report-card shadow-none',
+  galNav: 'absolute top-[62%] -mt-[22px] h-[44px] w-[44px] min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-report-card shadow-report-card',
   galPrev: 'left-[12px]',
   galNext: 'right-[12px]',
-  galDock: 'absolute left-[12px] top-[12px] h-[68px] w-[68px] min-h-[44px] min-w-[44px] overflow-hidden rounded-[14px] bg-report-stage p-[0px] shadow-none',
+  galDock: 'absolute left-[12px] top-[12px] h-[68px] w-[68px] min-h-[44px] min-w-[44px] overflow-hidden rounded-[14px] bg-report-stage p-[0px] shadow-report-card',
   galCount: 'absolute right-[52px] top-[12px] overflow-hidden rounded-full bg-report-card px-[9px] py-[3px] text-[12px] leading-[16px] font-semibold text-report-soft',
-  galHint: 'absolute bottom-[8px] left-[12px] min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-report-card px-[12px] h-auto shadow-none',
+  galHint: 'absolute bottom-[8px] left-[12px] min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-report-card px-[12px] h-auto shadow-report-small',
   galHintText: 'text-[13px] leading-[18px] font-semibold text-report-ink',
   galCaption: 'absolute bottom-[56px] left-[12px] overflow-hidden rounded-full bg-report-card px-[10px] py-[3px] text-[12px] leading-[16px] font-medium text-report-soft',
   // the blueprint sheet (RR-1079 item 2: the existing detail sheet): each blueprint contained, as wide as the sheet, its alt words under it
@@ -273,7 +273,9 @@ export const REPORT_PAGE_LAYOUT = {
   cardValue: 'text-[13px] leading-[18px] font-normal text-report-ink tabular-nums',
   cardArrow: 'text-[13px] leading-[18px] font-normal text-report-muted',
   // lot-size box, ad, lists, legal, footer
-  box: 'gap-[10px] rounded-[14px] bg-report-card px-[24px] py-[16px] shadow-report-card',
+  // task-525 C5 (MF-135, dated 2026-12-11; B5 :194, :213, plan C5 (a)): the lot-size box radius 24 (its padding waits on a ruling) and the About this lot
+  // box radius 20, padding 4/16, the card shadow.
+  box: 'gap-[10px] rounded-[24px] bg-report-card px-[24px] py-[16px] shadow-report-card',
   boxTitle: 'text-[17px] leading-[24px] font-semibold text-report-ink',
   boxBody: 'text-[14px] leading-[20px] font-normal text-report-muted',
   boxButton: 'min-h-[44px] rounded-[12px] border-0 bg-report-amber h-auto shadow-none opacity-100 active:bg-report-amber',
@@ -284,7 +286,7 @@ export const REPORT_PAGE_LAYOUT = {
   h2: 'mb-[10px] text-[20px] leading-[26px] font-bold text-report-ink',
   list: 'gap-[8px]',
   listItem: 'text-[16px] leading-[24px] font-normal text-report-muted',
-  facts: 'rounded-[14px] bg-report-card px-[24px] py-[4px]',
+  facts: 'rounded-[20px] bg-report-card px-[16px] py-[4px] shadow-report-card',
   factRow: 'flex-row justify-between gap-[12px] border-t border-report-line py-[12px]',
   factLabel: 'flex-1 text-[16px] leading-[24px] font-normal text-report-muted',
   factRowFirst: 'flex-row justify-between gap-[12px] py-[12px]',

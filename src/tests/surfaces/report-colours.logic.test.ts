@@ -88,19 +88,30 @@ describe('MF-83 1b the Daylight B report colours (D-1 a, "the same result")', ()
     expect(m).toContain('bg-report-amber-soft');
   });
   // Fix 5 (operator: one card-shadow style from the mock --sh-2 as a NAMED key, on the option cards and the lot-size box only).
-  it('the card shadow is one named key equal to the mock --sh-2, used by the option card and the lot-size box only; no shadow literal beside them; mobile carries the nearest single shadow under the same name', () => {
+  it('the card shadow is one named key equal to the mock --sh-2, used where candidate 5 draws --sh-2 (task-525 C5; the option card and the lot-size box first); no shadow literal beside them; mobile carries the nearest single shadow under the same name', () => {
     const css = read('src/app/globals.css');
     expect(/--shadow-report-card:\s*([^;]+);/.exec(css)?.[1]).toBe('0 1px 2px rgba(70,50,20,.05), 0 10px 28px -6px rgba(70,50,20,.10), 0 28px 60px -24px rgba(70,50,20,.14)');
     const w = read('src/components/report/ReportPage.tsx');
     // task-521 (MF-126, dated 2026-12-08; v3 :272 the box carries --sh-2): + the This lot box (aside data-rail, from 1100 px), 2 -> 3; prior pin 2.
-    expect(w.split('shadow-report-card').length - 1).toBe(3);
+    // task-525 C5 (MF-135, dated 2026-12-11; plan C5 (c), section 2): candidate 5's shadows, the later mock this card follows as task-521 did (RR-1068, RR-1070);
+    // the Fix 5 approval above stays the record of the Daylight-era key. + the About this lot box (B5 :213), the gallery arrows and the inset (B5 :323, :327),
+    // 3 -> 6; prior pin 3 (old-red value).
+    expect(w.split('shadow-report-card').length - 1).toBe(6);
+    expect(/rounded-\[14px\] bg-report-card px-6 py-1 shadow-report-card/.test(w)).toBe(true);
+    expect(/const GAL_NAV = '[^'\n]*shadow-report-card/.test(w)).toBe(true);
+    expect(/report-gal-dock [^\n]*shadow-report-card/.test(w)).toBe(true);
+    expect(/const GAL_HINT = '[^'\n]*before:shadow-report-small/.test(w)).toBe(true); // B5 .hint --sh-1 (:332)
+    expect(/id="report-sheet"[^\n]*shadow-report-deep/.test(w)).toBe(true); // the Add lot size sheet --sh-3 (B5 :225)
     expect(/data-rail[^\n]*shadow-report-card/.test(w)).toBe(true);
     expect(/data-section="option"[^\n]*shadow-report-card/.test(w)).toBe(true);
     expect(/data-section="lot_size"[^\n]*shadow-report-card/.test(w)).toBe(true);
     const tw = read('mobile/tailwind.config.js');
     expect(/'report-card':\s*'0 10px 28px -6px rgba\(70,50,20,0?\.10?\)'/.test(tw)).toBe(true); // the --sh-2 middle layer, the nearest single shadow React Native can carry
     const m = read('mobile/src/constants/reportPage.ts');
-    expect(m.split('shadow-report-card').length - 1).toBe(2);
+    // task-525 C5 (MF-135, dated 2026-12-11): + the cover (B5 :366), the About this lot box (B5 :213), the gallery arrows and the inset, 2 -> 6; prior pin 2.
+    expect(m.split('shadow-report-card').length - 1).toBe(6);
+    for (const k of ['cover', 'facts', 'galNav', 'galDock']) expect(new RegExp(`\\n  ${k}: '[^'\\n]*shadow-report-card`).test(m), k).toBe(true);
+    expect(/\n  galHint: '[^'\n]*shadow-report-small/.test(m)).toBe(true);
   });
 });
 

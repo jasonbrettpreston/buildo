@@ -140,7 +140,7 @@ const Tile = ({ s, pre, panelId, open, wide = false, sheet = false }: { s: PageS
       <T p={one(s, `${pre}.sub`)} className="text-[12px]/[16px] font-normal text-report-quiet" />
     </div>
     {/* D-J (operator 2026-11-11): the number and its unit are two server-formatted parts; the unit takes the smaller v21 unit style (13/18, report-dim). */}
-    <div className="mt-2 text-[26px]/[30px] font-bold tracking-[-0.01em] tabular-nums">
+    <div className="mt-2 text-[26px]/[30px] font-bold tracking-[-0.01em] tabular-nums md:text-[34px]/[40px]">
       <T p={one(s, `${pre}.value`)} />
       {one(s, `${pre}.unit`) ? <>{' '}<T p={one(s, `${pre}.unit`)} className="text-[13px]/[18px] font-semibold tracking-normal text-report-dim" /></> : null}
     </div>
@@ -287,7 +287,7 @@ const ProjectCard = ({ ps }: { ps: PagePart[] }): ReactElement => {
   const of = (role: string): PagePart[] => ps.filter((p) => p.role === role);
   const [froms, arrows, words, tos] = [of('nbr.card.row.from'), of('nbr.card.row.arrow'), of('nbr.card.row.arrow_sr'), of('nbr.card.row.to')];
   return (
-    <article data-card={ps[0]?.brief} className="grid w-[80%] max-w-[280px] shrink-0 snap-start content-start gap-1 rounded-xl border border-report-tile-border bg-report-card p-3 text-[13px]/[18px] text-report-ink">
+    <article data-card={ps[0]?.brief} className="grid w-[80%] max-w-[280px] shrink-0 snap-start md:basis-[260px] content-start gap-1 rounded-xl border border-report-tile-border bg-report-card p-3 text-[13px]/[18px] text-report-ink">
       <T p={of('nbr.card.address')[0]} as="h4" className="m-0 text-[14px]/[20px] font-semibold" />
       <div className="flex flex-wrap gap-x-1 text-report-muted">
         <T p={of('nbr.card.decision')[0]} className="font-semibold" />
@@ -360,10 +360,10 @@ const Strip = ({ s, labelId }: { s: PageSection; labelId: string }): ReactElemen
 const STAGE = 'bg-report-stage bg-[radial-gradient(120%_95%_at_26%_8%,var(--color-report-stage-hi)_0%,var(--color-report-stage-mid)_48%,var(--color-report-stage-lo)_100%)]';
 const GAL_TRACK = 'absolute inset-0 flex flex-nowrap gap-2 overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain rounded-[18px] [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-report-amber-ink';
 const GAL_SLIDE = 'report-gal-slide group relative m-0 h-full w-[calc(100%-40px)] flex-none snap-start overflow-hidden rounded-[18px] last:snap-end';
-const GAL_NAV = 'absolute top-[62%] z-[3] -mt-[22px] grid size-11 place-items-center rounded-full border-0 bg-report-card text-report-ink disabled:pointer-events-none disabled:opacity-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber-ink md:top-1/2';
-// The gallery controls' shadows (B5 .gnav and .dock --sh-2, .hint --sh-1) come with C5's candidate 5 shadows (plan section 2, C5 (c)), with the report-colours re-pin.
+const GAL_NAV = 'absolute top-[62%] z-[3] -mt-[22px] grid size-11 place-items-center rounded-full border-0 bg-report-card text-report-ink shadow-report-card disabled:pointer-events-none disabled:opacity-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber-ink md:top-1/2';
+// task-525 C5 (MF-135, dated 2026-12-11; plan section 2): the gallery controls' shadows, B5 .gnav and .dock --sh-2 (:323, :327), .hint --sh-1 (:332).
 // See concepts and See blueprint: a 44 px high hit area with the pill drawn 7 px inside it (B5:332), bottom left at touch widths, right for a fine pointer (B5:331, :336).
-const GAL_HINT = 'absolute bottom-2 left-3 z-[3] inline-flex min-h-11 items-center gap-[2px] border-0 bg-transparent px-2 text-[13px]/[18px] font-semibold text-report-ink no-underline before:absolute before:inset-y-[7px] before:inset-x-0 before:-z-[1] before:rounded-full before:bg-report-card pointer-fine:left-auto pointer-fine:right-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber-ink';
+const GAL_HINT = 'absolute bottom-2 left-3 z-[3] inline-flex min-h-11 items-center gap-[2px] border-0 bg-transparent px-2 text-[13px]/[18px] font-semibold text-report-ink no-underline before:absolute before:inset-y-[7px] before:inset-x-0 before:-z-[1] before:rounded-full before:bg-report-card before:shadow-report-small pointer-fine:left-auto pointer-fine:right-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber-ink';
 const GAL_COUNT = 'absolute right-[52px] top-3 z-[3] m-0 rounded-full bg-report-card px-[9px] py-[3px] text-[12px]/[16px] font-semibold text-report-soft tabular-nums';
 const GAL_CAPTION = 'absolute bottom-2 left-3 z-[2] m-0 rounded-full bg-report-card px-[10px] py-[3px] text-[12px]/[16px] font-medium text-report-soft opacity-0 group-data-[current]:opacity-100 pointer-fine:left-auto pointer-fine:right-3';
 const PREV_PATH = 'M10 3L5 8l5 5';
@@ -400,7 +400,7 @@ const Gallery = ({ s, image, now, cs }: { s: PageSection; image: ViewImage | und
           </GallerySlide>
         ))}
       </div>
-      <button type="button" data-toggle="gal-dock" aria-controls={track} aria-label={one(s, 'gal.dock')?.text} hidden className={`report-gal-dock absolute left-3 top-3 z-[3] size-[68px] overflow-hidden rounded-[14px] border-0 p-0 ${STAGE} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-report-amber-ink`}>
+      <button type="button" data-toggle="gal-dock" aria-controls={track} aria-label={one(s, 'gal.dock')?.text} hidden className={`report-gal-dock absolute left-3 top-3 z-[3] size-[68px] overflow-hidden rounded-[14px] border-0 p-0 shadow-report-card ${STAGE} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-report-amber-ink`}>
         <Frames im={image} now={now} tile />
       </button>
       <button type="button" data-toggle="gal-prev" aria-controls={track} aria-label={one(s, 'gal.prev')?.text} disabled className={`${GAL_NAV} left-3`}><NavIcon /></button>
@@ -616,9 +616,9 @@ const ReportFooter = ({ s, footer }: { s: PageSection; footer: FooterText }): Re
 const Section = ({ s, open, images, now, sheet, footer, heart, concepts }: { s: PageSection; open: boolean; images: PageView['images']; now: number; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined; concepts?: PageView['concepts'] }): ReactElement | null => {
   switch (s.kind) {
     case 'title':
-      return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em]" /></header>;
+      return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em] md:text-[40px]/[46px]" /></header>;
     case 'address':
-      return <div data-section="address" className="-mt-4"><div className="text-[18px]/[24px] font-semibold"><Line ps={all(s, 'address')} /></div></div>;
+      return <div data-section="address" className="-mt-4"><div className="text-[18px]/[24px] font-semibold md:text-[18px]/[26px]"><Line ps={all(s, 'address')} /></div></div>;
     case 'summary':
       // MF-83 (FE-41): options at a glance. Every text is a built part (a reference to the option's own part); an item is a route link to its option (FE-36).
       // task-521 (MF-126): the box parts (list.heading, lot.*, close) are drawn by the Rail, not here.
@@ -636,7 +636,7 @@ const Section = ({ s, open, images, now, sheet, footer, heart, concepts }: { s: 
       return <Option s={s} open={open} image={images?.[s.id]} now={now} sheet={sheet} heart={heart} concepts={concepts?.[s.id]} />;
     case 'lot_size':
       return (
-        <section data-section="lot_size" aria-labelledby="report-ls-t" className="grid gap-[10px] rounded-[14px] bg-report-card px-6 py-4 shadow-report-card">
+        <section data-section="lot_size" aria-labelledby="report-ls-t" className="grid gap-[10px] rounded-[14px] bg-report-card px-6 py-4 shadow-report-card md:p-8">
           <T p={one(s, 'title')} as="h2" id="report-ls-t" className="m-0 text-[17px]/[24px] font-semibold" />
           <T p={one(s, 'body')} as="p" className="m-0 text-[14px]/[20px] text-report-muted" />
           <button type="button" data-toggle="sheet" aria-haspopup="dialog" aria-controls="report-sheet" className="min-h-12 rounded-xl border-0 bg-report-amber text-[16px]/[24px] font-bold text-report-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber">
@@ -677,7 +677,7 @@ const Section = ({ s, open, images, now, sheet, footer, heart, concepts }: { s: 
       return (
         <section data-section="lot_facts" id={s.id} aria-labelledby="report-lot">
           <H2 p={one(s, 'heading')} id="report-lot" />
-          <div className="rounded-[14px] bg-report-card px-6 py-1">
+          <div className="rounded-[14px] bg-report-card px-6 py-1 shadow-report-card">
             {ls.map((l) => (
               <div key={l.brief} className="flex justify-between gap-3 border-t border-report-line py-3 first:border-t-0">
                 <T p={l} className="text-report-muted" />
@@ -696,7 +696,7 @@ const Section = ({ s, open, images, now, sheet, footer, heart, concepts }: { s: 
       );
     case 'sheet':
       return (
-        <dialog data-section="sheet" id="report-sheet" aria-labelledby="report-sheet-t" className="mx-auto mb-0 mt-auto max-h-[100dvh] overflow-y-auto w-full max-w-[430px] rounded-t-[20px] border border-b-0 border-report-outer-border bg-report-inner p-0 text-report-ink backdrop:bg-report-scrim">
+        <dialog data-section="sheet" id="report-sheet" aria-labelledby="report-sheet-t" className="mx-auto mb-0 mt-auto max-h-[100dvh] overflow-y-auto w-full max-w-[430px] rounded-t-[20px] border border-b-0 border-report-outer-border bg-report-inner p-0 text-report-ink shadow-report-deep backdrop:bg-report-scrim">
           <form method="dialog" className="m-0 grid gap-3 px-4 pb-6 pt-3">
             <div aria-hidden="true" className="h-1 w-10 justify-self-center rounded-sm bg-report-button-border" />
             <T p={one(s, 'title')} as="h2" id="report-sheet-t" className="mb-0 mt-1 text-[18px]/[24px] font-bold" />

@@ -990,3 +990,23 @@ describe('task-525 the concept gallery on the web (MF-135)', () => {
     window.location.hash = '';
   });
 });
+
+// task-525 C5 (MF-135, dated 2026-12-11; plan C5 (b), B5 :254-268): candidate 5's 768 px rules on child elements (the root and column strings stay pinned
+// above). jsdom draws no layout, so these are class cases. The values that wait on a ruling (the spacing-step values, the column gap, the cover card, the tile
+// pill) are not here.
+describe('task-525 C5 the 768 px rules on the web (MF-135)', () => {
+  it('intro title 40/46, address 18/26, key tile value 34/40, project card basis 260, lot-size box padding 32 from 768 px', () => {
+    const { container } = mount('web');
+    const c = (q: string): string => String((container.querySelector(q) as HTMLElement | null)?.className ?? '');
+    expect(c('[data-section="title"] h1')).toContain('md:text-[40px]/[46px]');
+    expect(c('[data-section="address"] > div')).toContain('md:text-[18px]/[26px]');
+    expect(c('[data-tile="size"] .tabular-nums')).toContain('md:text-[34px]/[40px]');
+    expect(c('[data-section="lot_size"]')).toContain('md:p-8');
+    expect(c('[data-section="lot_facts"] > div')).toContain('shadow-report-card');
+    expect(c('dialog#report-sheet')).toContain('shadow-report-deep');
+  });
+  it('a neighbour project card takes a 260 px basis from 768 px', () => {
+    const src = fs.readFileSync(path.join(process.cwd(), 'src/components/report/ReportPage.tsx'), 'utf8');
+    expect(/<article data-card=[^\n]*md:basis-\[260px\]/.test(src)).toBe(true);
+  });
+});
