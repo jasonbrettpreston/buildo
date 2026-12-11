@@ -1,0 +1,4 @@
+== 2026-12-09 13:38:45 sizeleg starts (pid 77669, job at step 'verified')
+== 2026-12-09 13:38:46 rows_before = 0 (want 0)
+== 2026-12-09 13:38:46 rows_after = 0 (want 0)
+== 2026-12-09 13:38:46 sizeleg PASS: lot 1, 5 entries in one rolled-back transaction; heap,indexes,total before 0,32768,40960 after 8192,57344,73728 delta 8192,24576,32768; rows after 0. NEXT: the hooks

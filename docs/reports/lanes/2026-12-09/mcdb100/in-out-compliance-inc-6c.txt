@@ -1,0 +1,301 @@
+LIST inc-6c sha256:1bf9b3384d39347a50c59d30bfc5299752ddd8b77bc361b7644a7a8014e581d3 material sha256:683e3ec41ac73fff48ef895c58acc50cd18289b17997236908311adf8a35acf0 part 1 of 1
+RULE LIST inc-6c (backlog/docs/increments/doc-9 - Increment-6c-requirements.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+---
+id: doc-9
+title: Increment 6c requirements
+type: specification
+created_date: '2026-11-19T04:56:00Z'
+updated_date: '2026-11-19T04:56:00Z'
+---
+# Increment 6c requirements
+
+Source: elements-by-inc.json, built.json (as of origin 154e7b13f), matrix-verified.json, current.json of the snapshot docs/reports/plan-import/raw/2026-11-19.
+
+## Scenario
+Owner inputs (cross-references: each element is shown in full under its own group; its owner-input task is in this group, 6c.6 and 6c.7)
+
+## Elements
+| id | element | where | status | deliverers | built |
+|---|---|---|---|---|---|
+| H0 | Cross-reference: Add lot size sheet (page, every scenario) | main | AVAILABLE, NOT-BUILT | 1.3 6c.7 6c.6 1.1 |  |
+| C2 | Cross-reference: After-entry line (replaces C1 once a lot size is entered) (page, every scenario) | main | USER-INPUT | 6c.7 6c.6 |  |
+| R+24 | Cross-reference: Existing-house input on the renovation cards | main | ruled after the brief | R6-CARD 6c.7 MF-19 |  |
+| R+25 | Cross-reference: Owner question "lawfully existing" on the renovation card; unanswered = relief applies with disclosure | main | ruled after the brief | R6-CARD 6c.7 |  |
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+===== FILE docs/reports/lanes/2026-12-09/mcdb100/REPORT.md (committed at cc6e86531)
+# REPORT · lane mcdb100 · task-100 (6c.9, J6) · step 1: the MB42-342 job files
+
+Status line (Spec 137 rule 3): mcdb100 lane · 6c.9 Rehearse J6: rehearsal PASS on the test stack 2026-12-09T18:39:33Z (pin dfea56381, digest 03f73ab4cfb5); output review and the separate grounder owed, then the close.
+
+(Sections below up to "Fix after the c1 refusal" are the step 1 report of 2026-12-09, kept as written.)
+
+## What was written (files only; no database, no job tree, no worktree, no git write)
+Folder: ~/Buildo-scratch/lanes-20261209/mcdb100/MB42-342 (inside the lane write scope; the orchestrator places it at ~/Buildo-scratch/dbjobs/MB42-342).
+- gen/j342.zsh 9ab83483f6e0 — job constants; PIN=@PIN@, BRANCH=wf2/mcengine97, MIG_BLOB=@BLOB@, MIG_SHA=@SHA@; NEED_APPLIED 011 305 316; PRE 5, POST 11, BK 2; job_c1_extra (dev: 10 GiB); job_c3_extra (snap fields 2-6); T3 alone, T2 in DBTESTS; GENSCHEMA=1.
+- gen/snap342.sql be6968b8db62 — 6-field fingerprint.
+- gen/restore342.sql ca0d2077e453 — guarded: refuses if the table holds a row; DROP TABLE IF EXISTS; ledger DELETE.
+- gen/sizeleg.zsh 0cbea67e1600 — test stack only, step verified only, one rolled-back write of five entries, sizes recorded.
+- gen/schemacmp.zsh 6d73937e7d01 — equal / op_labels_only pass; DIFFERENT exit 1; NOBLOCK exit 3 (never a pass).
+- gen/rehearse.zsh fc074876eb3b — REHEARSAL.pass also carries block_sha256= (both hashes per block), schema_block_cmp= and the raw diff as raw_diff: lines; c1, c2, c3, sizeleg, hooks (introspect, schemacmp, step-validate --staged, gate --ci, T3 alone with count check, T2), r-restore, REHEARSAL.pass last.
+- gen/build342.zsh 36f88e1b7a0a — resolves @PIN@ from the job tree HEAD, @BLOB@ and @SHA@ from its migration; refuses unless the HEAD is on wf2/mcengine97.
+- gen/make-job-tree-342.sh 3ed68d1b8217 — the job-tree command file (make-job-tree-343.sh form, DRY=1, job tree only); refuses while PIN=@PIN@.
+- gen/RUN.md f116ce545fc9 — adds the F4 cause (bare BEGIN, no lock_timeout, the parcels FK lock) and the op_labels_only conditions; states the G-STOR line, the no-parcels-pipeline-on-dev-during-c2 line, the keep-the-branch line, the re-pin rule.
+- dry/run-dry.zsh a0e8d496a5c7 — the dry tests, written, NOT RUN; now also: no placeholder left in any built file at the scratch pin (d02a), block hashes printed (d10g), a trailing space is DIFFERENT (d10h), pin a commit and both tree paths absent (d12d), job tree only (d12e).
+
+## Checks made by the lane
+- zsh -n on the five zsh files and run-dry.zsh: rc 0 each; bash -n on make-job-tree-342.sh: rc 0. No CR byte in any gen/ file.
+- The POST checks want equals the nine check() lines of task-97's hand-written block at 15af5a2b7 under the CHECK ((text)) mapping (node, static read): 9 checks, equal=true.
+- Migration 342 at 15af5a2b7: blob 2cfaeb837729, sha256 6e09fe5db34c, no CR; 011, 305, 316 and 342 present; T3 and T2 present (git show, git cat-file).
+- No station pass file exists yet for 15af5a2b7 (push-station/pass lists 282a58d58 only): the pin stays @PIN@.
+
+## UNVERIFIED
+- Re-checked 2026-12-09 against the grounder's real ruling (GROUNDER-PLAN-100-handback.txt, Sonnet-Rule-DB529): F3 to F6, the pin rule, the op_labels_only conditions and the job-tree form; three files fixed (schemacmp.zsh, rehearse.zsh, RUN.md) and the dry tests extended.
+- The POST column defaults, FK, PK and index texts are derived (Postgres deparse, the j341 form), not seen live; a miss is re-pinned from the rehearsal log.
+- schemacmp's block extraction and the dry tests were not run (syntax only).
+- The test runner's summary line form used for the T3 count is read from the precedent logs, not from a run of T3.
+- The reading that the rolled-back size leg meets AC #4 is the plan's and the brief's, not a ruling the lane checked.
+
+## Fix after the c1 refusal (2026-12-09 13:15, the state fingerprint)
+- Cause: snap342.sql line 5 concatenated pg_class.relkind, a "char" column, uncast; Postgres refuses text || "char" as ambiguous (the j341 tgenabled lesson). No MB94-343 or MF124-341 SQL concatenates relkind.
+- Fixed: snap342.sql:5 c.relkind -> c.relkind::text. Same class, cast for safety (no refusal seen): j342.zsh:26 numeric_precision and numeric_scale ::text; sizeleg.zsh:41 the three sizes ::text and :47 count(*)::text. restore342.sql has no concatenation.
+- New sha256: snap342.sql 12919112eb35, j342.zsh c5fd29a45d73, sizeleg.zsh fbd8713c19c4, dry/run-dry.zsh e982ebc75836. Predicted digest cc01ea6d7f9c (built job.zsh 3b29588c705f).
+- Why the dry run missed it: the dry tests connect to no database, so no SQL is ever parsed. New static check d13 flags a "char" catalog column concatenated without ::text; it flags the old line 5 and passes the fixed files. Only a Postgres parse catches the whole class.
+- Dry tests re-run on the lane copy: 48 PASS, 1 FAIL (d12d: the job tree now exists, expected after the operator made it), d06 not run, d12b info.
+
+## Seat reads before the rehearsal (card step 3; acceptance #3)
+- IDEMPOTENCY-LENS.md (separate seat Sonnet-Seat-IDEM342; sha256 7bdaa7491e2b…, in ~/Buildo-scratch/dbjobs/MB42-342/, cited by sha256 only: it carries the home path): 21 findings, 0 CRITICAL, 0 HIGH, 3 MED, 10 LOW, 8 NIT.
+- GROUNDER-LENS.md (separate grounder Sonnet-Rule-J342; sha256 21c7c69c4886…, copied byte-equal into this folder): "0 FIX NOW"; IDEM#6 MED lowered to NIT; IDEM#3 and IDEM#7 MED lowered to LOW and DEFERRED as RUN.md lines (both lines are in RUN.md: the r-restore lock line and the parcels and auth.users lock update); IDEM#9 DEFER (the orchestrator fills RUN.md); "REHEARSAL: MAY RUN".
+- IDEMPOTENCY-LENS-2.md (sha256 2753d716d51d…; after the c1 cast fix): "DELTA: CASTS ONLY", 0 CRITICAL, 0 HIGH, 2 LOW, 5 NIT.
+- IDEMPOTENCY-LENS-3.md (sha256 535d431ddacc…; after the re-pin to dfea56381, route ~/Buildo-scratch/lanes-20261209/plan100/route-j342b-schemacmp.txt): "DELTA: GENERATED BLOCKS AND PIN ONLY". Two findings of weight, and NO grounder ruling on this file was found (searched: "IDEM3#2" and "IDEMPOTENCY-LENS-3" in lanes-20261209, lanes-20261211, MORNING-DECISIONS.md and the job folder; hits only in the seat file, its handback, RUN.md:60 and the route, which says "Grounder: rule it if the plan asks for one"):
+  - IDEM3#2 HIGH: SUITE.lock was held at 13:27 local by a station suite for the new pin. It is a state of the machine, not a defect in a block. rehearse.zsh line 34 refuses while SUITE.lock exists; rehearsal 3 got past it to c1 at 13:38:44 local (rehearse3.out), so the lock was free when it ran. Open for the close grounder to rule.
+  - IDEM3#1 MED UNVERIFIED: a fresh introspect could reorder the block. Rehearsal 3 settled it: schema_block=equal, relations_block=equal.
+
+## Rehearsal on the test stack: PASS (the orchestrator, third attempt, 2026-12-09T18:39:33Z)
+- Attempt 1 (rehearse-1.out): refused at c1 by the state fingerprint (text || "char"); fixed by casts in gen/ (lane commit d87a6dfb2), rebuilt as digest cc01ea6d7f9c.
+- Attempt 2 (rehearse.out): every leg rc 0, schema compare DIFFERENT (job stop, moved aside to teststack/aborted-20261209t132003); re-pinned to dfea5638149cbc996566c1c876f547a8cbdc05ab on wf2/mcengine97 (route-j342b-schemacmp.txt), rebuilt as digest 03f73ab4cfb5 (build342-3.out: "MB42-342 digest 03f73ab4cfb5"; migration blob 2cfaeb837729, sha256 6e09fe5db34c…).
+- Attempt 3 (rehearse3.out, sha256 09d4454cddeb…): PASS. From REHEARSAL.pass (sha256 fcf86a83374b…; cited by sha256 only, it carries the home path): target 127.0.0.1:55322; blocks_sha256 03f73ab4cfb5…; hooks_rc=0; restore=PASS fingerprint_equal_c1=yes; t3=rc=0 passed=6 skipped=0; dbtests_rc=0; schema_block=equal; relations_block=equal (both block hashes equal pin to new: schema cfcc55038019…, relations a16d53ff1e6e…; raw diffs empty).
+  - c1 PASS (copies: ledger 324, grants 1820); c2 PASS (342 applied, mig_recorded 1); c3 PASS (snap fields 2-6 equal, the new table holds 0 rows).
+  - Size leg PASS: lot 1, five entries in one rolled-back transaction; heap, indexes, total bytes before 0, 32768, 40960; after 8192, 57344, 73728; delta 8192, 24576, 32768; rows after 0 (rehearsal-sizeleg.txt, rehearsal-sizeleg.console, copied byte-equal).
+  - Hooks: generate rc 0; schemacmp equal and equal; step-validate --staged rc 0 (rehearsal-hooks-stepvalidate.log); gate.mjs --ci --base cbfee7ba1 rc 0, "GATE OK" (rehearsal-hooks-gate-ci.log); T3 alone rc 0, 6 passed (want 6), no summary line naming skipped or todo; T2 and the other DB tests rc 0.
+  - r-restore rc 0: fingerprint equal to c1; the attempt moved aside to teststack/aborted-20261209t133933; dblock released.
+- Cited by sha256 only, in ~/Buildo-scratch/dbjobs/MB42-342/teststack/: timings.txt 5625a452bb45…, schema-block.cmp db72beaafe8c…, hooks-t3.log 86211ceff731…. Copied byte-equal into this folder: RUN.md (618a14c9b4b4…), GROUNDER-LENS.md, rehearsal-sizeleg.txt (b284e5b83d74…), rehearsal-sizeleg.console (2d5c44639f78…), rehearsal-hooks-gate-ci.log (1a6742c44cb1…), rehearsal-hooks-stepvalidate.log (8d4c1bcb8e89…).
+
+## After the rehearsal: the test stack now HOLDS 342 (RR-1089, 2026-12-11)
+- RR-1089 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5910; operator, verbatim: "yes"): for the operator's phone walk the orchestrator applied 342 on the local test database with the job's own blocks c1, c2, c3, c4 and left it in place, no restore, 2026-12-11 09:21 local (~/Buildo-scratch/lanes-20261211/walk/apply-342.out, sha256 32e36e0d8f4d…: c1, c2, c3, c4 PASS, "APPLIED AND KEPT").
+- So the test stack now holds the table parcel_owner_inputs and the 342 ledger row. The files teststack/c1.console to c4.console, c1-snap.out, c3-snap.out, c2-mig.out and job.log in the job folder are now those of this kept apply (dated 2026-12-11), not of the rehearsal. The rehearsal's own records are REHEARSAL.pass, rehearse3.out and teststack/aborted-20261209t133933.
+- A re-rehearsal of 342 on the test stack needs the table dropped first (r-restore, whose guard refuses if the table holds a row), else c1 refuses (table_absent; the 342 ledger row).
+- OWED (orchestrator): RUN.md in the job folder should carry that line. The live RUN.md is ~/Buildo-scratch/dbjobs/MB42-342/RUN.md, outside this lane's write scope (the lane folder and its worktree); the lane's copy of RUN.md here is byte-equal to it and is not edited.
+- Seen in RUN.md:62, for the record only (not this card): the dev run of 342 (task-163, RR-1031) ran on 2026-12-09 14:39 local, after the rehearsal.
+
+## Card steps and acceptance (evidence)
+1. Job files written, files only: DONE (gen/ hashes above; commits 77815d4e6, ce62edfde, d87a6dfb2).
+2. Pin: DONE. 15af5a2b7 first, re-pinned to dfea56381 after the DIFFERENT compare; digest 03f73ab4cfb5 (build342-3.out).
+3. Separate seat before the rehearsal, grounder, no CRITICAL or HIGH in the blocks: DONE for IDEMPOTENCY-LENS.md (ruled by GROUNDER-LENS.md) and LENS-2. LENS-3's IDEM3#2 HIGH, an environment hold, has no grounder ruling found (above).
+4. Rehearsal recorded: DONE (above).
+- Acceptance #1 (ran end to end on the test stack first): REHEARSAL.pass rehearsed_at 2026-12-09T18:39:33Z, every leg rc 0, before the dev run.
+- Acceptance #2 (real hooks on the captures, rc 0): hooks_rc=0; step-validate --staged rc 0; gate --ci rc 0; T3 6 of 6 with 0 skipped; DB tests rc 0.
+- Acceptance #3 (Idempotency lens ran on the job): IDEMPOTENCY-LENS.md, -2, -3; GROUNDER-LENS.md.
+- Acceptance #4 (exact G-STOR plus a measured test write): the reading of the plan grounding, F3 (~/Buildo-scratch/lanes-20261209/plan100/GROUNDER-PLAN-100-handback.txt:10), which the card says wins over the plan text, not an operator ruling: the exact G-STOR is not applicable to an empty new table; the rolled-back size leg is the ST-3 test-write form (McSTORAGE-RULINGS.md:84-85). Measured: delta 8192 heap, 24576 index, 32768 total bytes for five entries on one lot. RUN.md states both.
+
+## Still owed
+- The output review of this card: one compliance lens per attached rule list (plan-protocol, inc-6c, ms-6c) over the lane's records; the separate grounder's GROUNDER.md if a lens finds anything; then the close.
+- The orchestrator: the RR-1089 re-rehearsal line in the job folder's RUN.md (above).
+- task-163 (dev) is not this card.
+
+===== FILE docs/reports/lanes/2026-12-09/mcdb100/RUN.md (committed at cc6e86531)
+# MB42-342 · migration 342 · MB-42: parcel_owner_inputs, the house details store of task-97 (rehearsal card J6, task-100; dev step task-163)
+
+Status 2026-12-09 (lane mcdb100, task-100 step 1): files written in gen/, NOT BUILT, NOT PINNED, NOT REHEARSED. The orchestrator places this folder at ~/Buildo-scratch/dbjobs/MB42-342, copies gen/j342.zsh, gen/snap342.sql and gen/restore342.sql to ~/Buildo-scratch/dbjobs/_gen/, copies gen/build342.zsh to the folder and runs it after the job tree exists; the digest goes here and in REPORT.md. Update 2026-12-09 (orchestrator; GROUNDER-LENS.md IDEM#9): BUILT and PINNED (digest e6a71ca77e8a; rebuilt as cc01ea6d7f9c after the c1 fix), REHEARSED 2026-12-09 at the re-pin dfea5638149cbc996566c1c876f547a8cbdc05ab (digest 03f73ab4cfb5; REHEARSAL.pass).
+Form: the MB94-343 form without the cost leg (_common blocks c1 to c4, r-release, r-restore; job.zsh from _gen/j342.zsh; snap.sql.txt; restore.sql.txt; migration.pinned.sql) plus two rehearsal-only pieces, blocks/sizeleg.zsh (the rolled-back size write) and blocks/schemacmp.zsh (the parcelOwnerInputs block compare), all in BLOCKS.sha256. rehearse.zsh is this job's own (gen/rehearse.zsh), not _common/rehearse.zsh.
+Pin: dfea5638149cbc996566c1c876f547a8cbdc05ab on wf2/mcengine97 (re-pinned 2026-12-09 from 15af5a2b79c89648add871e2bf9dbb83d6a303d2 after the schema compare read DIFFERENT; route ~/Buildo-scratch/lanes-20261209/plan100/route-j342b-schemacmp.txt) (task-97's lane branch). The pin is task-97's fix commit of review round 1 (15af5a2b79c89648add871e2bf9dbb83d6a303d2, commit G) once it has its station pass, or the last commit that changes a J6-covered path if review round 2 changes one. build342.zsh reads it from the job tree's HEAD. It is on no remote branch; as with MB94-343, the dev run may go before a push.
+Go token: `export GO='OPERATOR-GO MB42-342'` (every block refuses without it, rc 2). Target: `JOB_TARGET=dev` (default) or `teststack`.
+Job tree: ~/Buildo-wt-dbj-342 (detached at the pin; both node_modules linked), made by the operator in his own terminal from ~/Buildo-scratch/lanes-20261209/make-job-tree-342.sh after the orchestrator writes the pin into it and dry-runs it (DRY=1). Hooks tree for the rehearsal: ~/Buildo-wt-dbj-342hk (made by rehearse.zsh, kept).
+
+## Re-pin rule
+Re-pin and re-rehearse when the task-97 lane changes any J6-covered path after the pin: migrations/342_parcel_owner_inputs.sql; the parcelOwnerInputs blocks of src/lib/db/generated/schema.ts or relations.ts; T3 (src/tests/db/parcel-owner-inputs.db.test.ts) or T2 (src/tests/migration-342-parcel-owner-inputs.infra.test.ts); src/lib/report-projection/read-stored.ts; src/tests/factories.ts. A re-pin means: the orchestrator writes the new sha into the command file, the operator removes the old job tree and makes the new one, the orchestrator rebuilds, and the seat reads the delta. Records-only commits after the pin do not move it (the pin stays an ancestor of the branch).
+The branch wf2/mcengine97 is kept and never rebased until task-163 records 342 on dev: c1 refuses unless the pin is an ancestor of BRANCH (_common/c1.zsh:19).
+
+## Blocks
+| Block | Writes | What |
+|---|---|---|
+| c1 | no (locks + copies) | pinned tree and migration blob; DB target; 011, 305 and 316 applied, 342 unapplied; the table and its six relations absent; parcels.id an integer with a primary or unique key; auth.users present; dev only: 10 GiB free; locks; copies of the schema_migrations ledger and the anon and authenticated table grants; state fingerprint (snap fields: the table present, schema_migrations without 342 hash and count, the public relation names other than the six of 342, every policy, the client grants other than the new table) |
+| c2 | yes | migrate --only=342 from the pinned tree (dry run first: "Would run 342" alone) |
+| c3 | no | the 11 columns exactly (name, type, nullable, default); value_num 12,2; the nine CHECKs exactly; the three foreign keys and the primary key; the four indexes exactly; RLS on; 0 policies; 0 anon or authenticated grants; 0 rows; ledger checksum = pinned sha256; snap fields 2-6 equal c1's |
+| sizeleg | yes, test stack only (REHEARSAL ONLY), rolled back | one transaction: sizes, five entries on one lot (footprint_m2 120, storeys 2, basement finished, empty_lot no, lawfully_existing_status yes), sizes, ROLLBACK; then rows = 0; teststack/sizeleg.txt |
+| c4 | no | releases the locks |
+| r-release | no | after a STOP that names it (before 342 is applied): moves run/ aside, releases |
+| r-restore | undo | refuses if the table holds any row (the entries are facts; the migration's Runbook says export first: a human decision); else DROP TABLE IF EXISTS parcel_owner_inputs (its sequence and indexes go with it) and the 342 ledger row; fingerprint byte-equal to c1; releases |
+
+sizeleg refuses unless JOB_TARGET=teststack, this job holds the test-stack dblock, the job is at step verified and no STOP is set. It writes no step marker. It is never in the dev line.
+
+## Storage sizing (AC #4)
+The exact G-STOR figure is not applicable to an empty new table: 342 adds no row, and rows arrive only when an owner enters the house (ST-4). The rolled-back size leg is the ST-3 measured test write in its rolled-back form (~/Buildo-scratch/mcbylaws/McSTORAGE-RULINGS.md:75 "exact G-STOR plus a measured test write"; :84-85): five entries on one lot, the heap, index and total sizes before and after, recorded in teststack/sizeleg.txt and REHEARSAL.pass (size=). The rolled-back pages stay in the test-stack table file until r-restore drops the table.
+
+## Rehearsal (the orchestrator; test stack only)
+Needs: the test-stack dblock and SUITE.lock free; the separate seat's read (IDEMPOTENCY-LENS.md) has no open CRITICAL or HIGH; the job tree exists at the pin; no ~/Buildo-wt-dbj-342hk. No start word is needed (RR-0709, RR-0839).
+```
+zsh -f ~/Buildo-scratch/dbjobs/MB42-342/rehearse.zsh > ~/Buildo-scratch/dbjobs/MB42-342/rehearse.out 2>&1
+```
+Order: c1, c2, c3, sizeleg, the hooks (hooks tree at the pin; drizzle-kit introspect on the test stack; schemacmp on the parcelOwnerInputs blocks; step-validate --staged; gate.mjs --ci --base; T3 alone; T2), r-restore, REHEARSAL.pass written last (t3=, dbtests_rc=, schema_block=, relations_block=, size=, rehearse_sha256=).
+Pass marks: T3 rc 0 with "Test Files 1 passed (1)" and "Tests 6 passed (6)" and no summary line naming skipped or todo (the suite is describe.skipIf: a skipped run exits 0 with "6 skipped"); schema_block and relations_block equal or op_labels_only (grounder (4): only .op("...") is stripped, the rest is compared byte for byte, columns and order included; no block found fails; any column or constraint difference is DIFFERENT and a job stop; c3's exact index definitions must pass; the raw diff (raw_diff: lines) and both hashes of each block (block_sha256=) are kept in REHEARSAL.pass and teststack/schema-block.cmp); step-validate, gate and T2 rc 0; restore PASS.
+A failed T3, a DIFFERENT compare or a NOBLOCK compare is a job stop: the stack is restored, REHEARSAL.fail is written, the regenerated files are kept in teststack/introspect/, and it goes back to the task-97 lane as a fix commit (the block copied verbatim, the b8ccecc2a form) before its close; then a re-pin, a new job tree, the seat on the delta and a re-rehearsal.
+A second attempt writes rehearse2.out, after the operator removes ~/Buildo-wt-dbj-342hk in his own terminal.
+
+## Recovery
+- c1 stops after the lock: r-release.
+- c2, c3 or sizeleg stops: rehearse.zsh runs the block HELD/STOP names (r-release if c2 stopped before its apply, else r-restore).
+- c2 is not one transaction with the ledger (342 carries its own BEGIN/COMMIT; scripts/migrate.js:292-303): after a c2 stop with the table present and no 342 ledger row, r-restore (it drops the empty table). Never r-release once c2 has started its apply.
+- A killed sizeleg: its transaction rolls back on the disconnect; HELD/STOP or the unexpected-exit marker names r-restore.
+- A kill -9 leaves no hold file. Before anything is removed by hand, send the contents of the hold folder and of ~/Buildo-scratch/SUITE.lock to the orchestrator.
+- After c4 on dev there is no block undo: the undo is restore342.sql run by hand (the @@MIG@@ placeholder resolved), operator only, and only while the table holds no row.
+- r-restore's DROP TABLE also locks parcels and auth.users; the same quiet window applies (GROUNDER-LENS.md IDEM#3, 2026-12-09).
+
+## What the GO covers on dev (task-163)
+One new empty table (parcel_owner_inputs, its sequence, its four indexes, RLS on with no policy, the client grants revoked) and one schema_migrations row. No row, no logic variable, no switch. No pipeline run that writes parcels runs on dev during c2: 342 opens with a bare BEGIN and no lock_timeout, and its foreign key to parcels takes a lock on parcels, so c2 would queue behind a parcels writer; capture_running (common.zsh) matches only four process names (grounder F4). Nothing on dev reads the table until task-97 folds. It does not cover production or any planted row on dev. Update 2026-12-09 (orchestrator; GROUNDER-LENS.md IDEM#7): 342 takes locks on parcels AND auth.users (the two user foreign keys); run it in a quiet window with no pipeline writing parcels and no sign-in load, and if c2 hangs more than a minute, stop and tell the orchestrator before killing it.
+
+## Operator command for task-163 (typed by the operator; never run by a lane or the orchestrator)
+```
+cd ~/Buildo-scratch/dbjobs/MB42-342/blocks && export JOB_TARGET=dev GO='OPERATOR-GO MB42-342' && zsh -f c1.zsh && zsh -f c2.zsh && zsh -f c3.zsh && zsh -f c4.zsh
+# on a stop: the hold file names the next file (r-release before the first write, r-restore after c2 started)
+```
+c1 on dev refuses without a current REHEARSAL.pass (rehearsal-gate.zsh; RG_BRANCH=HEAD, the job tree at the pin), checks D-83 (pgtriple), 10 GiB free, the pin an ancestor of wf2/mcengine97 and 342 absent. It may run before or after MB94-343 on dev (neither job checks the other's migration); the two share the dev dblock, so never together.
+
+## Built and rehearsed
+- BLOCKS digest: cc01ea6d7f9c (build342-2.out, 2026-12-09, as printed: "MB42-342 digest cc01ea6d7f9c"; blocks/job.zsh sha256 3b29588c705f). Earlier build e6a71ca77e8a (build342.out) was refused at c1 by the fingerprint query (text || "char"); fixed in gen/ by casts (lane commit d87a6dfb2); the earlier hash list is kept as BLOCKS-e6a71ca77e8a.sha256.prev.
+- Re-pin build: digest 03f73ab4cfb5 (build342-3.out, 2026-12-09, pin dfea5638149cbc996566c1c876f547a8cbdc05ab); seat delta IDEMPOTENCY-LENS-3.md: "DELTA: GENERATED BLOCKS AND PIN ONLY".
+- Rehearsal 1 (rehearse-1.out): refused at c1 (the cast). Rehearsal 2 (rehearse.out): every leg rc 0, schema compare DIFFERENT (teststack/aborted-20261209t132003). Rehearsal 3 (rehearse3.out, 2026-12-09T18:39:33Z): PASS. From REHEARSAL.pass: blocks_sha256=03f73ab4cfb5f255...; hooks_rc=0; restore=PASS fingerprint_equal_c1=yes; t3=rc=0 passed=6 skipped=0; dbtests_rc=0; schema_block=equal; relations_block=equal; size before=0,32768,40960 after=8192,57344,73728 delta=8192,24576,32768 bytes (heap, indexes, total; five entries on one lot, rolled back, rows_after=0).
+- Dev run (task-163; the operator's own terminal; RR-1031): 2026-12-09 14:39, c1 to c4, dev/job.log sha256 4ecfb56eb5fe5f06...: c3 PASS (rls_on true, policies 0, client_grants 0, rows 0, mig_checksum_is_pin 6e09fe5d...), job MB42-342-dev closed, dblock released.
+
+===== FILE docs/reports/lanes/2026-12-09/mcdb100/rehearsal-sizeleg.txt (committed at cc6e86531)
+lot=1
+entries=5 (footprint_m2 120, storeys 2, basement finished, empty_lot no, lawfully_existing_status yes)
+before=0,32768,40960 (heap,indexes,total bytes)
+after=8192,57344,73728
+delta=8192,24576,32768
+rows_after=0 (rolled back)
+
+===== FILE docs/reports/lanes/2026-12-09/mcdb100/rehearsal-sizeleg.console (committed at cc6e86531)
+== 2026-12-09 13:38:45 sizeleg starts (pid 77669, job at step 'verified')
+== 2026-12-09 13:38:46 rows_before = 0 (want 0)
+== 2026-12-09 13:38:46 rows_after = 0 (want 0)
+== 2026-12-09 13:38:46 sizeleg PASS: lot 1, 5 entries in one rolled-back transaction; heap,indexes,total before 0,32768,40960 after 8192,57344,73728 delta 8192,24576,32768; rows after 0. NEXT: the hooks
+
+===== FILE docs/reports/lanes/2026-12-09/mcdb100/rehearsal-hooks-stepvalidate.log (committed at cc6e86531)
+[step-validate] programme: blocks batching: 0 (scripts/steps/_schema/programme-items.json; npm run programme-backlog for the full table)
+[step-validate] #43 (commit) PASS OWNER-SPEC-DIFF: 0 file(s) appended to converted[] (index vs HEAD) — nothing to check
+[step-validate] --staged: no converted/pending step touched by this commit — nothing to validate, exiting clean.
+
+===== FILE docs/reports/lanes/2026-12-09/mcdb100/rehearsal-hooks-gate-ci.log (committed at cc6e86531)
+PUSH HEAD  APPROVED present since 5d3c6b57b 2026-10-30
+PROTECTED:
+HELD PATCHES  12 of 12, may only fall
+held, worktrees: not evaluated in CI
+pending/  1 red-by-design tests (was 1)
+landing exception: 42521481cab1ad58b848600367c8d11f1a185b8c (frozen landing list)
+landing exception: 3e7b592e9a21862c93db18bca890f74604c22db3 (frozen landing list)
+landing exception: bef5585e65ccc2a02169902dd18da1ba2fa9349a (frozen landing list)
+landing exception: 6474b00ef0f558f675a9c240a801a3aef05eb1b4 (frozen landing list)
+landing exception: ce116571ba381a0a1b51734820f45ccce2981244 (frozen landing list)
+landing exception: 3e3212b99131a49441e06e8c655c8b9663ee36d3 (frozen landing list)
+landing exception: dfe1f23d695ff16cb0934e12c675d1948f098346 (CoA ledger commit made before the gate's policy existed)
+landing exception: d07bca70c8c3e6db34aefed7d03465577cd3483a (CoA ledger commit made before the gate's policy existed)
+landing exception: 72ce5b55cd645a02da4797421d3dc0fb701c1383 (CoA ledger commit made before the gate's policy existed)
+landing exception: 95e6c0931541bfe65903c7d05489976562f90b85 (CoA ledger commit made before the gate's policy existed)
+landing exception: 5b53f0229cc3f440dc66d5c83e5b42ef30bd3ef0 (CoA ledger commit made before the gate's policy existed)
+landing exception: c1d4968692f8e6edf1ef5e7eceab2a34fd01a548 (CoA ledger commit made before the gate's policy existed)
+landing exception: eea40c1d0511fd52d68c27d520c50068608a57ea (CoA ledger commit made before the gate's policy existed)
+landing exception: d3f12cc8ea8812a33fe76d30a8a61bf8622d1254 (CoA ledger commit made before the gate's policy existed)
+landing exception: b9971d4254705c38b6e7217a538702eedc051080 (CoA ledger commit made before the gate's policy existed)
+landing exception: 528ac744aabbb3910d31642356ebf0e36917479b (CoA ledger commit made before the gate's policy existed)
+landing exception: 13951d9e4d8c83c104a7c1320f4e7fc9a58fc5ab (CoA ledger commit made before the gate's policy existed)
+landing exception: c8258757d5c7870f058a355ca32a9b3adf201075 (CoA ledger commit made before the gate's policy existed)
+landing exception: e7820bd4c3db28f6db8f15cc5a5ca4a30ff90c7c (CoA ledger commit made before the gate's policy existed)
+landing exception: 9c720d8fa3e1ae0d158cbee9aa53daf3d760c034 (CoA ledger commit made before the gate's policy existed)
+loop: note: external groups: not run in CI
+loop: loop-gate ci: ok
+  PUSH: 1
+  PROTECTED:: 1
+  .cursor: 2
+  docs: 6
+  mobile: 1
+  scripts: 21
+  src: 80
+  3684726: 1
+  2c9dfe0: 1
+  b23849d: 1
+  6dd806c: 1
+  0397d6e: 1
+  HELD: 1
+  held,: 1
+  pending: 1
+  MCBYLAWS:: 22
+full list: /var/folders/8l/mcyqkj6d1pd5nm0bry4bql100000gn/T/mcbylaws-summary-77850.txt
+held, worktree and tty: not evaluated in CI
+GATE OK
+
+===== FILE docs/reports/lanes/2026-12-09/mcdb100/GROUNDER-LENS.md (committed at cc6e86531)
+GROUNDER-LENS for MB42-342 (Sonnet-Rule-J342). I read the cited lines myself. I wrote nothing, ran nothing and opened no env file.
+
+Rulings on all 21 findings. Where a finding has no line number, the group number is the label.
+
+IDEM#1 (two NITs): VALID. NO ACTION. The refusals sit at c1.zsh:15 and :28 and at common.zsh:29-34.
+IDEM#2 (three LOW): VALID. NO ACTION. sizeleg ends in ROLLBACK and RUN.md:43-44 covers the kill case. An empty parcels table on the stack fails safe through r-restore. Whether the stack has parcels is UNVERIFIED.
+IDEM#3 MED (restore.sql.txt:14, the DROP with no lock_timeout): VALID but lowered to LOW. DEFER. Details are under the lock ruling below.
+IDEM#3 LOW (r-restore.zsh:4 "Safe to re-run" is true only after a STOP that names r-restore): VALID. NO ACTION. r-restore is a standard copy, and the standing rule is that standard forms stay unedited. This is a wording gap.
+IDEM#3 NIT (second r-restore refused at common.zsh:29): VALID. NO ACTION.
+IDEM#4 NIT: NOT VALID as a defect. NO ACTION. NOBLOCK fails closed, because rehearse.zsh:81 keeps RC and :112 fails on it.
+IDEM#5 LOW (no trap; the hooks tree is never removed): VALID. NO ACTION. See the worktree ruling below.
+IDEM#5 NIT (stale evidence files survive a new rehearsal): VALID. NO ACTION. introspect/ is written only on a compare failure, and a re-run needs rehearse2.out anyway.
+IDEM#6 MED (rehearse.zsh:89-90): NOT VALID as a blocker. Lowered to NIT. NO ACTION. Evidence is below.
+IDEM#6 LOW (tsenv checks host and port only): VALID. NO ACTION. c1 checks the database name through WANT_HP.
+IDEM#7 MED (migration locks parcels and auth.users, no lock_timeout): VALID but lowered to LOW. DEFER, as a RUN.md edit only. See below.
+IDEM#7 LOW (the DOWN is comment-only): VALID. NO ACTION. restore.sql.txt supplies the row guard and the ledger delete.
+IDEM#7 NIT (no IF NOT EXISTS): NOT VALID as a defect. NO ACTION. job.zsh and c1.zsh:28 catch a re-run.
+IDEM#8 (two LOW): VALID. NO ACTION. The psql URL is visible in `ps` only for the run's duration, in the shared night3/lib.zsh. The drizzle log content is UNVERIFIED but low risk.
+IDEM#9 LOW (RUN.md): VALID. DEFER. It is the orchestrator's edit and it does not change the pin. Details below.
+IDEM#10 NIT (the job.zsh:25-29 expected strings were never compared with a live database): VALID. NO ACTION. c3 fails safe through r-restore, and a miss is re-pinned from the rehearsal log.
+IDEM#11 NIT (T3 header mentions 23502, test expects 23514): VALID. NO ACTION. It is a comment in task-97's file, which is pin-bound.
+
+IDEM#6, the evidence on whether the scrub is needed
+- Step-validate touches a database only through getDataValidatorPool (step-validate.mjs:5968-5974, which requires scripts/lib/resolve-db.js). That function is reached only from runDataValidatorsForWrite (:6018-6024).
+- runDataValidatorsForWrite is called only inside `if (opts.write)` (:6406-6416). rehearse.zsh:89 passes `--staged` with no `--write`, so no pool is created. The comment at :326-330 says the same: the pool is lazy, only for write validators.
+- The one child process it spawns is vitest (runVitest, :1340-1375). It strips DATABASE_URL and SUPABASE_DATABASE_URL from the child's env at :1368-1369, and the targets contain no .db.test.ts files.
+- grep of step-validate.mjs finds resolve-db at :5971 only, and no `pg` import and no other DATABASE_URL use outside comments.
+- gate.mjs has no database access. Its imports are all static analysis (git, policy, cite, panel, literal-scan, db-target). db-target.mjs only scans files for non-local targets and connects to nothing. The only external arm is scripts/analysis/mcbylaws-loop/loop-gate.mjs, and a grep for resolve-db, pg and DATABASE_URL in it returns 0.
+- MB94-343/rehearse.zsh:84-85 ran the same two commands with no scrub. MB94-343/teststack/timings.txt line 8 records "step-validate --staged rc=0; gate.mjs --ci --base cbfee7ba1 rc=0", and the 343 REHEARSAL.pass was written on that basis.
+- No gen/rehearse.zsh change is needed. Optional hardening is to prefix both commands with $DBENV, moved up from line 92. I do not rule it, because it would change rehearse.zsh. rehearse.zsh is not in BLOCKS.sha256, but it is hashed into REHEARSAL.pass as rehearse_sha256, and the seat would have to re-read it.
+- The rehearsal is not blocked.
+
+IDEM#7 and IDEM#3, the lock questions
+- Test stack: it does not matter. Nothing else writes to the stack's parcels or auth.users during the rehearsal, and the table is empty. rehearse.zsh waits on SUITE.lock and on running vitest processes (:42-44), so no suite is writing at the same time.
+- Dev (task-163): the exposure is real but small. The create takes a lock on parcels and a lock on auth.users, and with no lock_timeout it could queue behind a long writer, and sign-in writes would then queue behind it. RUN.md:48 already tells the operator not to run a parcels-writing pipeline during c2. It does not name auth.users.
+- Precedent: migration 343 has `SET LOCAL lock_timeout = '5s'` (migration.pinned.sql:19 in MB94-343, and migrations/343 in the job tree). 342 has none. migrations/342 is task-97's file, so adding one is a task-97 fix commit and a commit re-pin. That is out of proportion for an empty table with a lock window of milliseconds. restore.sql.txt has no lock_timeout in 343 or in 342.
+- Ruling: do not edit the migration, and do not add a lock_timeout to restore.sql.txt before the rehearsal. In gen/RUN.md, extend line 48 to read: "... takes locks on parcels AND auth.users (the two user foreign keys); run it in a quiet window with no pipeline writing parcels and no sign-in load, and if c2 hangs more than a minute, stop and tell the orchestrator before killing it". Also add to the Recovery section: "r-restore's DROP TABLE also locks parcels and auth.users; the same quiet window applies". This is a RUN.md edit only. RUN.md is not in BLOCKS.sha256, so it is not a re-pin and not a rebuild.
+- The operator may instead choose a `SET LOCAL lock_timeout='5s'` in gen/restore342.sql. That is a rebuild of the BLOCKS digest. It does not move the commit pin. I judge it not worth doing.
+
+IDEM#9, who fills RUN.md
+- RUN.md is not in BLOCKS.sha256. The file lists 15 entries (c1 to c4, r-release, r-restore, common, job, tsenv, seedcheck, snap, restore, migration, sizeleg, schemacmp). Editing RUN.md changes neither the digest nor the pin.
+- The only difference between the live RUN.md and gen/RUN.md is line 58. The orchestrator already filled the digest there (e6a71ca77e8a) in the live copy, and gen/ still says "the orchestrator fills this after build342.zsh".
+- The orchestrator owns the other lines:
+- Line 3: change the status to "BUILT and PINNED (digest e6a71ca77e8a), REHEARSAL pending".
+- Line 5: replace the literal `@PIN@` with 15af5a2b79c89648add871e2bf9dbb83d6a303d2. This matches `git worktree list`, where ~/Buildo-wt-dbj-342 is at 15af5a2b7.
+- Line 59: fill it from REHEARSAL.pass after the pass.
+- The edits must be made in both gen/RUN.md and the live copy, so a later copy from gen/ does not erase them. They should be made before the operator's dev run, because the operator reads RUN.md.
+
+IDEM#5, the worktree and who runs rehearse.zsh
+- The orchestrator runs rehearse.zsh. The script's own header (line 6) and RUN.md:30-33 say so, and the redirect goes to rehearse.out. A lane or review session must not run it, and no session adds or removes a worktree by hand.
+- 343 was made the same way. MB94-343/rehearse.zsh:71 runs `git -C $WT worktree add --detach $HK $PIN` with the same refuse-if-exists guard at :31. Its teststack/hooks-worktree.log exists, and ~/Buildo-wt-dbj-343hk is registered and kept. The 342 hk tree does not exist today and there is no 342hk entry in the worktree list, so the guard at line 35 passes.
+- Cleanup is the operator's job in his own terminal (`git worktree remove --force ~/Buildo-wt-dbj-342hk`). The lack of a trap is the same as 343. If a kill leaves the lock at step `verified`, the fix is r-restore by hand, and the RUN.md:44 rule about sending the hold contents to the orchestrator covers it. Optionally add one RUN.md line for that case. It is not required.
+
+FIX NOW items: none.
+Rebuild and re-pin before the rehearsal: no. Nothing in gen/ blocks changes, and BLOCKS.sha256 stays at digest e6a71ca77e8a. The RUN.md edits (lines 3, 5, 48, 59 and the Recovery line) are text-only, made by the orchestrator. No seat re-read of code is owed. The seat may glance at the RUN.md delta.
+
+REHEARSAL: MAY RUN (no CRITICAL or HIGH. IDEM#6 cannot reach a non-test database, because step-validate opens a pool only under --write and gate.mjs has no database path.)
+
+UNVERIFIED: whether the test stack holds parcels (sizeleg needs a lot); the lock-level claims for DROP TABLE (from Postgres internals, not tested); the drizzle-kit connection-failure log text.
+
+STATUS: ruled. 0 FIX NOW. 21 findings: IDEM#6 MED lowered to NIT; IDEM#3 MED and IDEM#7 MED lowered to LOW and DEFERRED as RUN.md lines; IDEM#9 DEFER (orchestrator fills RUN.md, not in the pin); all others NO ACTION. Rehearsal may run.
+
+

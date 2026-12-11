@@ -1,0 +1,6 @@
+lot=1
+entries=5 (footprint_m2 120, storeys 2, basement finished, empty_lot no, lawfully_existing_status yes)
+before=0,32768,40960 (heap,indexes,total bytes)
+after=8192,57344,73728
+delta=8192,24576,32768
+rows_after=0 (rolled back)

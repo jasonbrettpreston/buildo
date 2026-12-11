@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-11T15:22:48.156Z file_sha256=66c7b5b5988bab7b17fa7bb97eced53d3136e829610f9a153e8ed58d5198ca5d prompt_sha256=ae8409d212be24d814a64ea21866b808f702d32e4093917613f0333987a28d44
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcdb100/in-out-compliance-inc-6c.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — step 3 "A separate Sonnet seat reads the pinned blocks for re-run safety (IDEMPOTENCY-LENS.md) BEFORE the rehearsal; a grounder rules; CRITICAL or HIGH is fixed and re-pinned." — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md "LENS-3's IDEM3#2 HIGH, an environment hold, has no grounder ruling found (above)." — the HIGH is neither ruled by a grounder nor fixed, yet step 3 is ticked DONE and the PASS is recorded — get the close grounder's ruling on LENS-3 IDEM3#2 before the step 3 tick stands, and re-pin if the ruling names a block defect.
+
+BUG severity=MED — step 2 "The pin is task-97's fix commit of review round 1 (commit G 15af5a2b7) once it has its station pass, or the last commit that changes a J6-covered path if review round 2 changes one" — docs/reports/lanes/2026-12-09/mcdb100/RUN.md "re-pinned 2026-12-09 from 15af5a2b79c89648add871e2bf9dbb83d6a303d2 after the schema compare read DIFFERENT" and REPORT.md "No station pass file exists yet for 15af5a2b7 (push-station/pass lists 282a58d58 only)" — the record never states that the pinned dfea56381 is a station-passed commit G, a review-round-2 commit on a J6-covered path, or the task-97 fix commit step 4 requires after the DIFFERENT stop — add one line in RUN.md/REPORT naming which of those conditions dfea56381 meets.
+
+BUG severity=MED — Acceptance #4 "The night is sized with the exact G-STOR figure plus a measured test write" — docs/reports/lanes/2026-12-09/mcdb100/RUN.md "The exact G-STOR figure is not applicable to an empty new table" — the exact-figure half of the criterion is met only by prose asserting non-applicability, and REPORT.md itself says the reading "is the plan's and the brief's, not a ruling the lane checked", while the cited grounder F3 is not pasted — paste the operator or grounder ruling that waives the exact figure into the card, or supply the figure, so AC #4 closes on a ruling rather than prose.
+
+DEFER severity=LOW — Acceptance #1 "Rehearse every DB job before the go." — docs/reports/lanes/2026-12-09/mcdb100/RUN.md "Dev run (task-163; the operator's own terminal; RR-1031): 2026-12-09 14:39" against "REHEARSAL.pass rehearsed_at 2026-12-09T18:39:33Z" — with no timezone stated the dev run reads as 14:39, four hours before the passing rehearsal, so the "before the dev run" ordering holds only after converting attempt 3's local 13:38:44 to UTC — write the rehearsal's local time or the dev run's UTC time beside each.
+
+MET — Description "The lane touches no database." — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md — "What was written (files only; no database, no job tree, no worktree, no git write)".
+
+MET — step 1 "RUN.md states: the exact G-STOR is not applicable to an empty new table and the rolled-back size leg is the ST-3 test-write form; no pipeline run writing parcels on dev during c2; the branch wf2/mcengine97 is kept and never rebased until task-163 records 342 on dev" — docs/reports/lanes/2026-12-09/mcdb100/RUN.md — all three statements present verbatim in RUN.md.
+
+MET — step 1 "sizeleg.zsh (test stack only, one rolled-back write of five entries, sizes recorded)" — docs/reports/lanes/2026-12-09/mcdb100/RUN.md — "test stack only (REHEARSAL ONLY), rolled back ... one transaction: sizes, five entries on one lot ... ROLLBACK".
+
+MET — step 1 "schemacmp.zsh (the parcelOwnerInputs blocks compared; equal or op_labels_only passes, no block found fails, DIFFERENT is a job stop)" — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md — "equal / op_labels_only pass; DIFFERENT exit 1; NOBLOCK exit 3 (never a pass)".
+
+MET — step 1 "T3 run alone, rc 0, 6 passed, no skipped or todo" — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md — "T3 alone rc 0, 6 passed (want 6), no summary line naming skipped or todo" and "t3=rc=0 passed=6 skipped=0".
+
+MET — Acceptance #2 "Then the real commit hooks run on the rehearsal captures" — docs/reports/lanes/2026-12-09/mcdb100/rehearsal-hooks-gate-ci.log — "GATE OK" with hooks_rc=0 and step-validate --staged rc 0.
+
+MET — step 4 "records the digest, T3 6 of 6 with 0 skipped, the compare result and the sizes in a card note" — pasted card note 2026-12-11 — "Step 4 DONE: rehearsal PASS ... blocks 03f73ab4cfb5, ... T3 rc 0 passed 6 skipped 0, ... schema and relations blocks equal, size leg delta 8192 heap, 24576 index, 32768 total bytes".
+
+REJECT — inc-6c H0, C2, R+24, R+25 ("H0 | Cross-reference: Add lot size sheet", "C2 | Cross-reference: After-entry line", "R+24", "R+25") — that this material leaves the lot size sheet, the after-entry line, the renovation existing-house input and the "lawfully existing" question undelivered — the doc-9 deliverers are "1.3 6c.7 6c.6 1.1", "6c.7 6c.6", "R6-CARD 6c.7 MF-19" and "R6-CARD 6c.7", none is 6c.9 or J6, and this card's target is the migration-342 rehearsal on the test stack.
+
+REJECT — "Not in scope: dev (task-163, the operator's typed GO)" — that RUN.md's dev-run and RR-1089 lines put dev in scope — those lines record the operator's own runs ("task-163 (dev) is not this card") and the lane ran no database.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 3
+Rules met: none
+
+---
+⏱  84385ms (84.4s)
+📊 Tokens — total: 37575, input: 16073, output: 21502, reasoning: 19930

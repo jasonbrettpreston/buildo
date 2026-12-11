@@ -1,11 +1,11 @@
 ---
 id: TASK-100
 title: '6c.9 Rehearse J6: MB-89 one-lot run with MB-42 on test stack'
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcdb100'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T16:59:00Z'
+updated_date: '2026-12-11T15:47:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -46,6 +46,9 @@ references:
     compliance:inc-6c backlog/docs/increments/doc-9 -
     Increment-6c-requirements.md
   - compliance:ms-6c backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md
+  - docs/reports/lanes/2026-12-09/mcdb100/REPORT.md
+  - docs/reports/lanes/2026-12-09/mcdb100/GROUNDER.md
+  - docs/reports/lanes/2026-12-09/mcdb100/TRIAGE.md
 documentation:
   - backlog/docs/increments/doc-9 - Increment-6c-requirements.md
 priority: high
@@ -76,10 +79,10 @@ Earlier text of this card (2026-11-19 plan import, kept): snapshot docs/reports/
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The job ran end to end on the test stack first — "Rehearse every DB job before the go." (docs/specs/00-architecture/08_agents.md:495)
-- [ ] #2 The real commit hooks ran on the rehearsal captures with rc 0 — "Then the real commit hooks run on the rehearsal captures" (docs/specs/00-architecture/08_agents.md:495)
-- [ ] #3 The Idempotency lens ran on the job — "Idempotency lens (mandatory)" (.cursor/MCBYLAWS-QUEUE.md:244)
-- [ ] #4 The night is sized with the exact G-STOR figure plus a measured test write — "exact G-STOR plus a measured test write" (~/Buildo-scratch/mcbylaws/McSTORAGE-RULINGS.md:75)
+- [x] #1 The job ran end to end on the test stack first — "Rehearse every DB job before the go." (docs/specs/00-architecture/08_agents.md:495)
+- [x] #2 The real commit hooks ran on the rehearsal captures with rc 0 — "Then the real commit hooks run on the rehearsal captures" (docs/specs/00-architecture/08_agents.md:495)
+- [x] #3 The Idempotency lens ran on the job — "Idempotency lens (mandatory)" (.cursor/MCBYLAWS-QUEUE.md:244)
+- [x] #4 The night is sized with the exact G-STOR figure plus a measured test write — "exact G-STOR plus a measured test write" (~/Buildo-scratch/mcbylaws/McSTORAGE-RULINGS.md:75)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -108,4 +111,21 @@ Dated note 2026-12-09 (orchestrator; grounder rulings Sonnet-Rule-R97G4 part 1 a
 2026-12-09 taken on the board at lane launch (lane mcdb100, worktree /Users/brettpreston_macmini/Buildo-wt-mcdb100, branch wf2/mcdb100), RR-0240
 
 2026-12-09 taken on the board at lane launch (lane mcdb100, worktree /Users/brettpreston_macmini/Buildo-wt-mcdb100, branch wf2/mcdb100), RR-0240
+
+2026-12-11 lane mcdb100, steps ticked with evidence (docs/reports/lanes/2026-12-09/mcdb100/REPORT.md). Step 1 DONE: job files in the lane folder MB42-342/gen/, placed by the orchestrator at ~/Buildo-scratch/dbjobs/MB42-342 (77815d4e6, ce62edfde, d87a6dfb2). Step 2 DONE: pin 15af5a2b7, re-pinned to dfea5638149cbc996566c1c876f547a8cbdc05ab after the schema compare read DIFFERENT (route-j342b-schemacmp.txt); digest 03f73ab4cfb5. Step 3 DONE: separate seat IDEMPOTENCY-LENS.md (0 CRITICAL, 0 HIGH, 3 MED) ruled by the grounder GROUNDER-LENS.md (Sonnet-Rule-J342: 0 FIX NOW, rehearsal may run); LENS-2 casts only, 0 CRITICAL, 0 HIGH; LENS-3 (re-pin delta) IDEM3#2 HIGH is a SUITE.lock hold, not a block defect, cleared before the run (rehearse.zsh line 34 guard passed), no grounder ruling found: open for the close grounder. Step 4 DONE: rehearsal PASS on the test stack 2026-12-09T18:39:33Z, third attempt (REHEARSAL.pass sha256 fcf86a83374b: blocks 03f73ab4cfb5, hooks_rc 0, T3 rc 0 passed 6 skipped 0, DB tests rc 0, schema and relations blocks equal, size leg delta 8192 heap, 24576 index, 32768 total bytes for five rolled-back entries on one lot, rows after 0, r-restore PASS fingerprint equal c1). Dated note 2026-12-11 (RR-1089, operator verbatim: "yes"): the orchestrator applied 342 on the local test database with the job blocks c1 to c4 and left it in place (no restore), 2026-12-11 09:21 local (~/Buildo-scratch/lanes-20261211/walk/apply-342.out); the test stack now holds parcel_owner_inputs and the 342 ledger row, and teststack/c1 to c4 consoles in the job folder are now that apply, not the rehearsal; a re-rehearsal of 342 needs r-restore first (owed: that line in the job folder RUN.md, the orchestrator). Owed: output review (compliance per list), the separate grounder, the close. Dev is task-163.
+
+2026-12-11 output review round 1, grounder Sonnet-Out-G100 (docs/reports/lanes/2026-12-09/mcdb100/GROUNDER.md): 7 CONFIRMED (6 LOW, 1 NIT), 3 CONFLICT (MED), 3 REJECTED. IDEM3#2 (IDEMPOTENCY-LENS-3) ruled an environment hold, not a block defect: the SUITE.lock hold of 13:27 local ended before the rehearsal (station pass 18:38:31Z, c1 at 13:38:44 local, UTC minus 5), rehearse.zsh:34 refuses while the lock exists; no fix, no re-pin; lowered from HIGH to NIT; step 3 stands. Pin record: the station pass ~/Buildo-scratch/push-station/pass/dfea5638149cbc996566c1c876f547a8cbdc05ab.pass (RESULT PASS, 2026-12-09T18:38:31Z); dfea56381 changes the parcelOwnerInputs blocks of schema.ts and relations.ts, a J6-covered path, hence the pin moved from 15af5a2b7; no re-pin. Acceptance #4: the exact G-STOR figure is pending the operator (CONFLICT, MED); measured meanwhile, not G-STOR: delta heap 8192, indexes 24576, total 32768 bytes for five entries on one lot; empty-table before-state heap 0, indexes 32768, total 40960 bytes; AC #4 not ticked.
+
+Dated note 2026-12-11 (M-246, prior text kept; RR-1096 · task-100 · Backlog; operator, verbatim: "I have no idea abou tthe storage line what did the grounder conclude - go with that")
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+MB42-342 job files written by lane mcdb100 in the lane folder MB42-342/gen/, placed by the orchestrator at ~/Buildo-scratch/dbjobs/MB42-342 (77815d4e6, ce62edfde, d87a6dfb2); pin dfea5638149cbc996566c1c876f547a8cbdc05ab (station pass RESULT PASS 2026-12-09T18:38:31Z), digest 03f73ab4cfb5; separate seat IDEMPOTENCY-LENS.md (0 CRITICAL, 0 HIGH, 3 MED) ruled in GROUNDER-LENS.md, LENS-2 and LENS-3 re-reads, IDEM3#2 ruled an environment hold by the output grounder; rehearsal PASS on the test stack 2026-12-09T18:39:33Z (REHEARSAL.pass sha256 fcf86a83374b: hooks_rc 0, T3 passed 6 skipped 0, DB tests rc 0, schema and relations blocks equal, size leg 8192 heap, 24576 index, 32768 total bytes for five rolled-back entries on one lot, r-restore PASS), evidence cc6e86531. Acceptance #4: the measured rolled-back write is enough, no exact G-STOR figure for this job (RR-1096, decision-369). Close released by RR-1098 (task-100 only). Nothing on dev: that is task-163. Output review round 1 (compliance on the plan-protocol, inc-6c and ms-6c lists): 13 findings; the grounder Sonnet-Out-G100 (16fe90592) ruled 7 CONFIRMED (LOW 6, NIT 1), fixed in the records by 6bc0aa2db; 3 CONFLICT (MED), ruled RR-1096 (f848b6445); 3 REJECTED.
+
+Review round 1: 7 fixed, 0 task, 3 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-09/mcdb100/GROUNDER.md; triage docs/reports/lanes/2026-12-09/mcdb100/TRIAGE.md
+out-compliance-inc-6c#3 MED ruling RR-1096
+out-compliance-ms-6c#2 MED ruling RR-1096
+out-compliance-plan-protocol#1 MED ruling RR-1096
+<!-- SECTION:FINAL_SUMMARY:END -->

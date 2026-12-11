@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-11T15:20:17.552Z file_sha256=1454516ae964752cefeca6bb89b0ea973482201dd2ea07dd71cbec79c390998f prompt_sha256=f2b3a191f20d02d8bd896e1f19c188977cc5d2cdc6394755ca12483e9d0c18ba
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcdb100/in-out-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-100 AC #4 "The night is sized with the exact G-STOR figure plus a measured test write" — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md "the reading of the plan grounding, F3 (GROUNDER-PLAN-100-handback.txt:10), which the card says wins over the plan text, not an operator ruling: the exact G-STOR is not applicable to an empty new table" — the pasted AC demands the exact G-STOR figure and the material supplies only a plan-grounding reading it admits is not a ruling, while the card's own step 1 tells RUN.md to state it is not applicable, so the clause is unmet and the contradiction is unresolved — get a grounder or operator ruling that amends AC #4 to the rolled-back ST-3 form and record it in the card note, or produce the exact G-STOR figure.
+
+BUG severity=HIGH — task-100 step 3 "a grounder rules; CRITICAL or HIGH is fixed and re-pinned" — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md "LENS-3's IDEM3#2 HIGH, an environment hold, has no grounder ruling found (above)" — a HIGH seat finding stands with no grounder ruling on it, so the step 3 gate is unmet at the close — have the close grounder rule IDEM3#2 HIGH, and rule whether a re-pin follows, before the close.
+
+DEFER severity=MED — task-100 step 2 "The pin is task-97's fix commit of review round 1 (commit G 15af5a2b7) once it has its station pass" — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md "No station pass file exists yet for 15af5a2b7 (push-station/pass lists 282a58d58 only): the pin stays @PIN@" — the job was built and rehearsed at 15af5a2b7 and re-pinned to dfea56381 with no station pass recorded for either, so the pin condition is not evidenced in the material — record the station pass sha for the pin used, or the J6-covered path change that moved the pin, in the card note.
+
+DEFER severity=MED — task-100 dated note 2026-12-11 "a re-rehearsal of 342 needs r-restore first (owed: that line in the job folder RUN.md, the orchestrator)" — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md "OWED (orchestrator): RUN.md in the job folder should carry that line. The live RUN.md is ~/Buildo-scratch/dbjobs/MB42-342/RUN.md, outside this lane's write scope" — the pasted note's owed line is still absent while the job-folder c1 to c4 consoles now record the kept apply, not the rehearsal — the orchestrator adds the RR-1089 re-rehearsal line to the job-folder RUN.md before the close.
+
+DEFER severity=LOW — dated note 2026-11-20 item 4 "plus its separate grounder (Spec 08 section 7 rules 5 and 7" — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md "the separate grounder's GROUNDER.md if a lens finds anything; then the close" — the report makes the lane's separate grounder conditional while the pasted note states the lane task takes it, and I cannot see Spec 08 section 7 rules 5 and 7 to confirm a conditional is permitted — run the separate grounder with the output review unconditionally.
+
+MET — task-100 step 1 "RUN.md, the dry tests and REPORT.md" — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md — "gen/j342.zsh 9ab83483f6e0 ... gen/RUN.md f116ce545fc9", every file present with its sha256 and zsh -n rc 0 each.
+
+MET — task-100 AC #2 "The real commit hooks ran on the rehearsal captures with rc 0" — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md — "hooks_rc=0; step-validate --staged rc 0; gate.mjs --ci --base cbfee7ba1 rc 0, \"GATE OK\"".
+
+MET — task-100 AC #3 "The Idempotency lens ran on the job" — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md — "IDEMPOTENCY-LENS.md (separate seat Sonnet-Seat-IDEM342; sha256 7bdaa7491e2b…): 21 findings" with -2 and -3 on the deltas.
+
+MET — task-100 step 1 "sizeleg.zsh (test stack only, one rolled-back write of five entries, sizes recorded)" — docs/reports/lanes/2026-12-09/mcdb100/rehearsal-sizeleg.console — "sizeleg PASS: lot 1, 5 entries in one rolled-back transaction; heap,indexes,total before 0,32768,40960 after 8192,57344,73728 ... rows after 0".
+
+MET — task-100 step 1 "schemacmp.zsh (... DIFFERENT is a job stop)" — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md — "NOBLOCK exit 3 (never a pass)" and "schema_block=equal; relations_block=equal".
+
+MET — task-100 step 1 "rehearse.zsh (T3 run alone, rc 0, 6 passed, no skipped or todo" — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md — "t3=rc=0 passed=6 skipped=0".
+
+MET — plan-protocol section 3 "Rulings: only when a search of the record finds none; the search is quoted." — docs/reports/lanes/2026-12-09/mcdb100/REPORT.md — "(searched: \"IDEM3#2\" and \"IDEMPOTENCY-LENS-3\" in lanes-20261209, lanes-20261211, MORNING-DECISIONS.md and the job folder ...)".
+
+REJECT — plan-protocol section 2 step C and dated note item 4 nine-seat roster — accused of not running seats R,C,I,D,G,O,W,X then F — the note states that roster "applies to the whole-increment plan review; a single lane task takes the Spec 08 section 7 lens set", so the roster is correctly not applied to task-100.
+
+REJECT — plan-protocol section 4 "Output per increment: ~/Buildo-scratch/lanes-20261117/inc-plan/<inc>/seq-patch.json" — accused of producing no seq-patch.json — task-100 is a lane execution card for a DB job, not an increment planning step, so no seq-patch is owed.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 5
+Rules met: none
+
+---
+⏱  150460ms (150.5s)
+📊 Tokens — total: 39956, input: 18012, output: 21944, reasoning: 20333
