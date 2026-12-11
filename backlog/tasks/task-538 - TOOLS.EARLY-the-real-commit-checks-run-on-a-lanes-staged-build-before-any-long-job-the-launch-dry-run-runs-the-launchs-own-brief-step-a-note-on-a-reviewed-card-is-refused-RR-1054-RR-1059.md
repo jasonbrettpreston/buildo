@@ -4,11 +4,11 @@ title: >-
   TOOLS.EARLY - the real commit checks run on a lane's staged build before any
   long job; the launch dry run runs the launch's own brief step; a note on a
   reviewed card is refused (RR-1054, RR-1059)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctools538'
 created_date: '2026-12-10T02:08:00Z'
-updated_date: '2026-12-11T00:16:00Z'
+updated_date: '2026-12-11T00:19:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-10/mctools538/REPORT.md
+  - docs/reports/lanes/2026-12-10/mctools538/TRIAGE.md
+  - docs/reports/lanes/2026-12-10/mctools538/GROUNDER.md
 priority: high
 type: fix
 ordinal: 209210
@@ -54,24 +57,24 @@ Files: .husky/pre-commit, .husky/pre-commit-checks.sh, scripts/analysis/step-val
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 (T1) A capture job of the task-533 form refuses at c1, before any database write, unless a station precommit PASS exists for its pinned staged diff and head and no FAIL file exists for that diff. The pass comes from the repo's one pre-commit list run on the staged build. It tolerates only the stale #44 witness rows. A real commit never reaches that tolerance.
-- [ ] #2 (T4) The launch dry run and the launch run brief.mjs on the launch's own spec before the take. A refusal that does not depend on the real ticket takes nothing and makes no worktree. One that does depend on it comes after the take, with the undo text.
+- [x] #2 (T4) The launch dry run and the launch run brief.mjs on the launch's own spec before the take. A refusal that does not depend on the real ticket takes nothing and makes no worktree. One that does depend on it comes after the take, with the undo text.
 - [ ] #3 (T6) On a LATER or WAITS card whose latest grounder plan file ends with the card's current Plan hash, lane-guard refuses a backlog task edit that carries any flag outside the allowlist, and a hand edit that changes that hash. The guard uses the repo's planHash and Plan-line match.
-- [ ] #4 (T3) check-lane-close.mjs --review-diff refuses a range whose covered paths add or change a migration when no test-stack REHEARSAL.pass names that file's sha256.
-- [ ] #5 (T5) backlog-next --lanes also prints each waiting plan's gate state, the RUNNING cards with no live lane, the push line, and the SUITE.lock and test-stack dblock holders.
+- [x] #4 (T3) check-lane-close.mjs --review-diff refuses a range whose covered paths add or change a migration when no test-stack REHEARSAL.pass names that file's sha256.
+- [x] #5 (T5) backlog-next --lanes also prints each waiting plan's gate state, the RUNNING cards with no live lane, the push line, and the SUITE.lock and test-stack dblock holders.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -709,5 +712,9 @@ Station after the round 1 fix: STATION PASS on 27f4c92eb (~/Buildo-scratch/push-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-538 (TOOLS.EARLY), lane mctools538. Commit 1 e27d30cf1 (T1): one pre-commit check list sourced by the hook and the push station, step-validate --pre-capture tolerating only the stale witness rows, the budget keyed to both hook files and re-measured warm (docs-only 22.84 s <= 25.3 s, registry 33.33 s <= 37.5 s, RR-1074). Commit 2 c920a0096 (T4): the launch dry run and the launch run the brief step before the take. Commit 3 0e846c05d (T6, repo half): planBoundAt, the plan-hash predicate. Commit 4 b274cf860 (T3, migration form only): --review-diff refuses a covered migration with no test-stack rehearsal of its sha256. Commit 5 5e86d0f39 (T5, tool half): backlog-next --lanes prints waiting plans, running cards with no live lane, the push line and the lock holders. One board merge b4fe377aa (f4f4cf48c, task-539 fold). Round 1 fix 27f4c92eb (out-code-review-p1#1, RD-M9); STATION PASS on 27f4c92eb, the last work commit (STATION.pass). Status BUILT: the LOCAL installs L1 to L3 (station precommit mode, lane-guard N1, task-533 job form; proposals in the lane folder with sha256 in REPORT.md) are the orchestrator's after the fold, so AC 1 and AC 3 stay open and the card is DONE only after them.
+
 Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 7 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261210/mctools538/GROUNDER-round1-as-committed-27f4c92eb.md (round 1 as ruled, Sonnet-Out-G538, outputs at efed905bb, fix 27f4c92eb); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261210/mctools538/TRIAGE-round1-as-committed-27f4c92eb.md
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 8 pile; grounder docs/reports/lanes/2026-12-10/mctools538/GROUNDER.md; triage docs/reports/lanes/2026-12-10/mctools538/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
