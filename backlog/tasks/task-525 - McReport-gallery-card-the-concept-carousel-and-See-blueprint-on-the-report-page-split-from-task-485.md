@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-08T02:13:00Z'
-updated_date: '2026-12-10T22:18:00Z'
+updated_date: '2026-12-11T05:14:00Z'
 labels:
   - McFrontend
   - R03
@@ -503,7 +503,7 @@ Q5 (due before C7, not at launch; Spec 126:75 makes a new part kind an operator 
 - Recommended: the existing drawing part if the lane shows it can carry text, else yes to the new part. Until he rules, C7 builds that default marked pending Q5.
 - A no: the side pictures draw with no labels until he rules; the label parts leave C7, and the label file stays as data.
 
-Plan review round 1: 108 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-525/GROUNDER-PLAN.md; triage docs/reports/reviews/task-525/TRIAGE-PLAN.md
+Plan review round 1: 104 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-525/GROUNDER-PLAN.md; triage docs/reports/reviews/task-525/TRIAGE-PLAN.md
 plan-compliance-inc-1#1 HIGH folded drops an option's wh
 plan-compliance-inc-1#3 MED folded REPORT_RENDERER_PIN
 plan-compliance-inc-1#4 MED folded D3 withdrawn: See co
@@ -517,16 +517,17 @@ plan-compliance-mobile-98#3 MED folded reuses task-485's pi
 plan-compliance-mobile-98#4 MED folded the concept count is
 plan-compliance-mobile-98#5 MED folded No change from B5 is
 plan-compliance-mobile-98#6 MED folded runs the chain of .h
-plan-compliance-mobile-99-p1#1 MED folded the data-strip div o
-plan-compliance-mobile-99-p1#2 HIGH folded so the server's coun
-plan-compliance-mobile-99-p1#4 MED folded so no gallery or See
-plan-compliance-mobile-99-p1#5 MED folded no See blueprint ins
-plan-compliance-mobile-99-p1#6 MED folded Q5 (the label overla
-plan-compliance-mobile-99-p2#1 MED folded RR-1012 item 2 is me
-plan-compliance-mobile-99-p2#3 MED folded an expired deadline
-plan-compliance-mobile-99-p2#4 MED folded report-record.ts ret
+plan-compliance-mobile-99-p1#1 MED folded the 11 GAL and BP en
+plan-compliance-mobile-99-p1#2 MED folded a failed concept pic
+plan-compliance-mobile-99-p1#3 MED folded no See blueprint ins
+plan-compliance-mobile-99-p1#5 MED folded (right for fine poin
+plan-compliance-mobile-99-p1#6 MED folded the data-strip div o
+plan-compliance-mobile-99-p1#7 MED folded the side pictures st
+plan-compliance-mobile-99-p2#1 MED folded so no gallery or See
+plan-compliance-mobile-99-p2#2 MED folded the phone shows one
+plan-compliance-mobile-99-p2#3 MED folded D1, no mouse-drag: B
+plan-compliance-mobile-99-p2#4 MED folded Shadows, candidate 5
 plan-compliance-mobile-99-p2#5 MED folded a failed concept pic
-plan-compliance-mobile-99-p2#6 MED folded a bp part under a pr
 plan-compliance-ms-1#1 MED folded The track reuses the
 plan-compliance-ms-1#2 MED folded (case in parcels-loo
 plan-compliance-ms-1#3 MED folded assertPage refuses a
@@ -545,10 +546,10 @@ plan-compliance-step-132#4 MED folded RR-1065's p1 to p3 i
 plan-compliance-step-132#5 MED folded A concept slide whos
 plan-compliance-step-132#6 MED folded the orchestrator tel
 plan-compliance-step-132#7 MED folded C7 closes them as pa
-plan-compliance-surface-136#1 MED folded with B5's slide widt
+plan-compliance-surface-136#1 MED folded RR-1012 item 2 is me
 plan-compliance-surface-136#2 MED folded Q1 is answered (RR-1
-plan-compliance-surface-136#4 MED folded the 11 GAL and BP en
-plan-compliance-surface-136#5 MED folded At touch widths B5 p
+plan-compliance-surface-136#5 MED folded (B5:332 draws a 44 p
+plan-compliance-surface-136#6 MED folded See blueprint on o5
 plan-engineering-eng-all#8 MED folded Design, the default
 plan-error-paths#1 HIGH folded The page found is pe
 plan-error-paths#2 MED folded logs stage report_co
