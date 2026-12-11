@@ -1,12 +1,12 @@
-# TRIAGE mctools538 (task-538), output round 1
+# TRIAGE mctools538 (task-538), output round 2
 
-Outcome lines for the CONFIRMED ids of GROUNDER.md (Sonnet-Out-G538). The last line of an id is judged. out-code-review-p1#1 (MEDIUM) is fixed by the non-test commit that follows; its outcome line is added with the fix sha, and a second review round of the whole range follows the station run.
+Outcome lines for the CONFIRMED ids of GROUNDER.md (Sonnet-Out-G538, round 2). The last line of an id is judged. The eight CONFIRMED ids (three LOW, five NIT; p1#2 lowered from MED to LOW by the grounder) are piled with the grounder's own reasons; the two REJECTED ids (p1#1, p2#3) need no line; fixes required before the close: none; no code or test change; no third round (RR-0385).
 
-- out-code-review-p1#2 pile:"LOW; a stat error other than ENOENT is needed to bite, and fixing it rewrites cited line 109 and changes non-test code"
-- out-code-review-p1#3 pile:"LOW; with HOME unset the readdir at line 1430 already fails closed; the fix needs a new os import and rewrites cited line 1428"
-- out-code-review-p1#4 pile:"LOW; an unreadable pass file still refuses (no rehearsal found), so it fails closed; only the reason text is wrong"
-- out-code-review-p2#1 pile:"LOW; the step-handbook line is present at pre-commit-checks.sh:32 and hooks-composition pins the stage list separately"
-- out-code-review-p2#3 pile:"NIT; a missing task file still fails the test, as a TypeError instead of a named failure; fixing it rewrites cited line 2256"
-- out-code-review-p2#4 pile:"NIT; planHash is exported by the module under test and the typing only affects the failure text; fixing rewrites cited line 2251"
-- out-code-review-p2#5 pile:"NIT; a title wording only, the case body is right; renaming rewrites cited line 424 of hooks-composition"
-- out-code-review-p1#1 fixed:27f4c92eb scripts/hooks/check-lane-close.mjs
+- out-code-review-p1#2 pile:"measure() on a missing list cannot arise: the hook sources the same file and PB1 pins the stages"
+- out-code-review-p1#3 pile:"round 2 LOW: the unreadable pass still refuses (fail closed); only the reason text differs"
+- out-code-review-p1#4 pile:"round 2 LOW: needs a stat error other than ENOENT; display only, no gate reads it"
+- out-code-review-p1#5 pile:"round 2 LOW: os.homedir() is reached only when HOME is unset and no passwd entry resolves"
+- out-code-review-p2#1 pile:"round 2 NIT: a wrong sha256 is already proved at CLI level by RD-M3"
+- out-code-review-p2#2 pile:"round 2 NIT: a redundant guard in a test helper with no effect on what is proved"
+- out-code-review-p2#4 pile:"round 2 NIT: a describe title that names only the hook text, no behaviour"
+- out-code-review-p2#5 pile:"round 2 NIT: a variable name in a test pin, no behaviour"
