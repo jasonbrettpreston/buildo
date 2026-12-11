@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport485'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-10T20:03:00Z'
+updated_date: '2026-12-10T20:05:00Z'
 labels:
   - McFrontend
   - R03
@@ -949,4 +949,6 @@ Dated note 2026-12-09 (orchestrator; RR-1017, operator, verbatim: "yes they shou
 - If task-510 folds first, this card re-reads reportPage.ts and ReportBinding.tsx after that fold. The second to fold merges by Spec 137 section 7.4.
 
 2026-12-10 taken on the board at lane launch (lane mcreport485, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport485, branch wf2/mcreport485), RR-0240
+
+2026-12-10 lane mcreport485, records commit (C0, MF-130): prereg-MF-130-1.json (round 272, claimed in ~/Buildo-scratch/ids/round-272 at launch) and docs/reports/panels/MF-130.json, CoA totals copied by script from prereg-MB-121-1.json (round 271, the newest prereg on this tip). rules[] FE-15, FE-18, FE-31, FE-34, FE-41, FE-42, FE-54, FE-61, FE-63, all RULED; FE-46 not named (OWED). Launch reads: task-132 is RUNNING, not folded, so o3 and o4 read no roof word here; the count of media rows under an old key needs a database read, which this lane does not make (owed to the orchestrator, read only).
 <!-- SECTION:NOTES:END -->
