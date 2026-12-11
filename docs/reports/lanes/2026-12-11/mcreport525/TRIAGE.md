@@ -11,3 +11,6 @@ Outcome lines for the CONFIRMED ids of GROUNDER.md (Sonnet-Out-G525). The last l
 - out-code-review-p4#1 pile:"LOW; type hygiene: P.ref(-1) fails loud with a TypeError and the server builds every ref asked for, the same as the P.one casts beside it"
 - out-code-review-p8#1 pile:"LOW; five is migration 341's position CHECK 1 to 5, so a raise needs a new migration anyway; one shared read of max_blueprints can come with it"
 - out-code-review-p8#2 pile:"LOW; latent script hygiene: the gallery state reads its fixture from process.cwd(), which equals root for both callers today"
+- out-code-review-p10#5 fixed:52e2a6e6a src/tests/report-pictures.logic.test.ts
+- out-code-review-p11#1 fixed:52e2a6e6a src/tests/surfaces/report-page.logic.test.ts
+- out-code-review-p11#4 fixed:52e2a6e6a src/tests/surfaces/report-page.ui.test.tsx
