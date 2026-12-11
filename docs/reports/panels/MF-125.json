@@ -1,0 +1,29 @@
+{
+  "task": "MF-125",
+  "item": "task-520, card B: Sides on the From above face of Options 1 and 2 (the side yard the by-law requires, in both units) and the By-laws that apply list in the Option 1 and 2 size sheets (six chips, five groups, one row per by-law with its clause and value in words), read from the stored by-law results through the new source kind bylaw_results, as candidate 5 draws them.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-11",
+  "head": "prereg 1 (round 273) and this record in the records commit; the tests and code land in C1 and C2",
+  "cards": [
+    "Operator, verbatim (RR-0871): \"A lable the lane and priority aw aell as everything else and ensure it runs after the parent task.\"",
+    "Operator, verbatim (RR-1068): \"TASK 520 - yes, what is TASK 132 and is it still relevant - determine this first or can it be merged with 132 - ensure the most recent addition of the mock report is followed (do not I repeat do not use an ealier addition)\"",
+    "Operator, verbatim (RR-1075): \"1 yes - the mock gives the user the choice but this is fine for now 2 please explain 3. yes 4. yes\"",
+    "Operator, verbatim (RR-1076): \"Item 2 yes\""
+  ],
+  "plan": "The task-520 Implementation Plan (PLAN-520-v3), reviewed by the repo review tool on the task-520 context files (the plan lens set over the rule lists and the integration, reality-check and regression seats, two passes); every finding ruled by a separate plan grounder in docs/reports/reviews/task-520/GROUNDER-PLAN-4.md and TRIAGE-PLAN.md. Tests first: plan section 7.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-11/mcreport520/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, rounds 1 and 2 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN-4.md, TRIAGE-PLAN.md)",
+    "DeepSeek output lens (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "task-132 binds Sides and places the list on Options 3 and 4 with this card source kind, contract file, response key and expansion; task-525 runs behind this card (RR-1066); the unit switch c5 draws is not built (RR-1075 item 1)"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-11/mcreport520/",
+  "notes": []
+}
