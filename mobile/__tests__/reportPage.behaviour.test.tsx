@@ -871,11 +871,13 @@ describe('task-520 the By-laws that apply list on the phone (AC #6 and #7)', () 
     expect([k?.component, (k?.children as PropsNode[]).length >= 1, String(v?.props.className)]).toEqual(['View', true, expect.stringContaining('text-right')]);
   });
   it('a chip choice shows only its group, selected; the counts do not change', () => {
-    const text = (ns: PropsNode[]): string => JSON.stringify(ns.filter((n) => String(n.props.key ?? '').includes('bylaws-chip')).map((n) => n.children));
+    // the count parts the chips show (their part refs), not the chip styles, which follow the selection
+    const text = (ns: PropsNode[]): string => JSON.stringify(ns.flatMap((n) => n.children.filter((c) => 'part' in (c as object) && String((c as { part: string }).part).includes('.bylaws.chip_n.'))));
     const all = nodesOf(open);
     const one = nodesOf({ ...open, chip: { o1: 'setbacks' } });
     expect(one.filter((n) => String(n.props.testID ?? '').startsWith('report-o1-bylaws-group-')).map((n) => n.props.testID)).toEqual(['report-o1-bylaws-group-setbacks']);
     expect((one.find((n) => n.props.testID === 'report-o1-bylaws-chip-setbacks')?.props.accessibilityState as Json).selected).toBe(true);
+    expect(text(all)).toContain('bylaws.chip_n.all');
     expect(text(one)).toBe(text(all));
   });
 });
