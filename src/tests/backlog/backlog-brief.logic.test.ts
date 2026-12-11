@@ -452,4 +452,11 @@ describe('task-541 PB1, PB2, SP5: the plan-stage tools in the briefs and in Spec
     for (const frag of ['Dated note 2026-12-11 (M-246, prior text kept; task-541, lane mctools541; operator, verbatim, RR-1084', 'every plan also carries a failure-path block, one line per case below', '- failure case: null', '- failure case: link expired, including a cached link that lapses later', '- failure case: request fails', '- failure case: row absent', '- failure case: user not entitled', '- failure case: Reduce Motion', '- failure case: read error', 'and is copied with `node scripts/analysis/rule-lists.mjs quote`', "'Table <name>: REVOKE ALL ON <name> FROM anon, authenticated; ENABLE ROW LEVEL SECURITY'"])
       expect(once(frag), frag).toBe(1);
   });
+  it('SP5 (AC#8, the 7.1 sentence): the readers list and the id re-check sentence sits once in the real Spec 137, in 7.1', () => {
+    const text = fs.readFileSync(path.join(ROOT, S137), 'utf8');
+    const lead = 'Dated note 2026-12-11 (M-246, prior text kept; task-541, lane mctools541; operator, verbatim, RR-1085';
+    expect(text.split(lead).length - 1).toBe(1);
+    expect(sectionOf(text, '### 7.1 Launch and brief') ?? '').toContain(lead);
+    for (const frag of ['plan-prep review runs `node scripts/analysis/plan-readers.mjs` on the Files line at the board head, writes READERS-PLAN.md into the plan evidence folder', 'every plan carries `Ids claimed: none` or the MF, FE and MB ids and migration numbers it claims']) expect(text.split(frag).length - 1, frag).toBe(1);
+  });
 });

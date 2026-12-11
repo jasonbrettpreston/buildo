@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools541'
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T22:14:00Z'
+updated_date: '2026-12-11T22:27:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -719,4 +719,6 @@ Dated note 2026-12-11 (orchestrator, records only): PLAN-541-v2 is the planner's
 2026-12-11 lane mctools541 commit 2: the readers refusal and READERS-PLAN.md in plan-prep review, failurePathsError, quoteErrors and the quote command, databaseErrors, idsClaimed (the line form), the planner and plan grounder brief lines, and the Spec 137 7.6 dated note with its seven case lines. Deviation (recorded before commit 4): the SP5 check of the 7.1 sentence lands with that sentence in commit 4 (a test line beside the spec line), so commit 4 stages the spec and the brief test; SP5 here checks the 7.6 fragments.
 
 2026-12-11 lane mctools541 commit 3 (P4): planIdErrors and laneNamed in check-lane-close.mjs, the ids check in planGateInner (only on a plan with an Ids claimed line that is not none) and the ledger reader in planGateAt (HOME only, one exact name per folder, never written); the scheduled fold starts no refresh child for an ids-only refusal. The review context file docs/reports/reviews/task-541/context-r3.md is committed with this work (the G1 ticket's order). backlog-lane.mjs is unchanged (section 3.4).
+
+2026-12-11 lane mctools541 commit 4: the Spec 137 7.1 dated note (the readers list and the id re-check at the launch gate), with its SP5 check in backlog-brief.logic.test.ts (the deviation noted at commit 2).
 <!-- SECTION:NOTES:END -->
