@@ -1,0 +1,42 @@
+task-525 (MF-135) C3 web red proof for the C4 web part (7982d6869). Lane mcreport525, session 6.
+Method (plan section 8, the C1 method's six conditions): only the test files and the card staged (stat below, checked before the attempt; no git add -A); the renderer files held at their HEAD text (git show HEAD:<path>) during the attempt; NO stub was used: the tests import no new export, so the HEAD renderer is the old shape. npm run typecheck passed on the held tree, so the refusal is the related run's assertion failures. Real files copied first to the lane folder (tar) and restored after with tar -xf; a second tar of the same list is byte-identical (cmp).
+
+HEAD: 8d4752fc99c0a4d46016a5acb7ba9d840659bac6 (the C2 work is committed; the C4 web work is in the working tree, uncommitted)
+6 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c3-real.tar (sha256 62e6c9d086d858e8bee3632cf8a0118d714d5865814eb8b75db7e110c966bdf8)
+Held at their HEAD text during the attempt (3): src/app/globals.css, src/components/report/ReportPage.tsx, src/components/report/ReportPageToggles.tsx; no stub was used (the tests import no new export).
+npm run typecheck on the held tree: exit 0
+Staged (git diff --cached --stat):
+ ...print-on-the-report-page-split-from-task-485.md |   5 +-
+ src/tests/surfaces/report-gallery.logic.test.ts    |  22 +++
+ src/tests/surfaces/report-page.ui.test.tsx         | 148 +++++++++++++++++++++
+ 3 files changed, 174 insertions(+), 1 deletion(-)
+
+Attempt started 2026-12-11T06:29:16.607Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c3-red.out
+Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
+
+The related run (from c3-red.out):
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ Test Files  2 failed (2)
+      Tests  15 failed | 109 passed (124)
+Failed tests (each an assertion failure):
+ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the web renderer draws the gallery from the built parts only > the four gallery controls are delegated data-toggle values of the one island; See blueprint is a route link, never a toggle
+ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the web renderer draws the gallery from the built parts only > the island moves the track with scrollIntoView behavior auto and reads each slide state from the attributes the server wrote
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > at 375 px: the track reuses the strip snap row with the B5 slide width and peek, the arrows at 62%, the counter 1 / 4, the inset hidden, 44 px chips
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > at 768 px the arrows sit at md:top-1/2; at 1100 px the Rail is unchanged
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > a click on Next scrolls slide 2 into view with behavior auto and applies its state
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > the observer marks slide 2 on: the counter reads 2 / 4, the inset shows and See concepts hides
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > with no IntersectionObserver (375 and 768 px alike: the class set is one), Next shows slide 2 and enables Previous; the inset returns to slide 1; Next is disabled on the last
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > See blueprint is a link to #o1/blueprints-2 that opens that sheet; Back (Escape) returns focus to it
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > no gallery without concepts, and no See blueprint inside any nearby-project card
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > a page with no concepts key draws exactly the task-485 markup: the gallery parts alone draw nothing (survive-the-fix lock)
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > slides from 2 on and the blueprints load lazily and decode async; slide 1 does not
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > arrow keys outside a track are not intercepted; inside the track they move it; Escape still closes the dialog path
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > the stacked animation and the inset fade end inside the existing reduced-motion block
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > the counter and caption chip text on the white chip meet 4.5:1, and a low-contrast plant fails
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-525 the concept gallery on the web (MF-135) > a failed concept picture removes its slide; a failed last blueprint closes its sheet and takes its See blueprint off
+
+Notes:
+- 'a page with no concepts key draws exactly the task-485 markup' failed in this attempt on a test-helper fault (a default parameter turned undefined into the fixture concepts); the corrected case (null for no concepts) is green on the old shape too, so it is recorded as a survive-the-fix lock, not as red. The same helper fault made the first line of 'no gallery without concepts' pass vacuously; the case was red on its second line (no gallery drawn on the old shape) and is corrected the same way.
+- First green attempt refused on one test fault (the observer stub kept the last of two observers, o2's); fixed to fire o1's observer; the second attempt landed 7982d6869 (20 files, 490 passed).
+- surface-conformance REPORT_RENDERER_PIN is a text-reading pin outside the related run; it is re-measured from the station run (the task-520 form).

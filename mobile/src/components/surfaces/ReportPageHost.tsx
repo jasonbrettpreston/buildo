@@ -62,9 +62,33 @@ export const REPORT_UI = {
     else chip[option] = category;
     return { ...u, chip };
   },
-  /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. task-520: and every chip goes back to All. */
-  closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {}, chip: {} }),
+  /** task-525 (MF-135; Spec 99 6.3 form): show a gallery slide (its id) and, with blueprint, open its blueprint sheet; the same ui object when nothing changes. */
+  selectSlide: (u: ReportUi, option: string, slide: string, blueprint = false): ReportUi =>
+    (u.slide?.[option] === slide && (u.blueprint?.[option] === true) === blueprint ? u : { ...u, slide: { ...u.slide, [option]: slide }, blueprint: blueprint ? { ...u.blueprint, [option]: true } : {} }),
+  /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. task-520: and every chip goes back to All. task-525: and the blueprint sheet;
+   *  the slide shown is kept. */
+  closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {}, chip: {}, blueprint: {} }),
 };
+
+/** task-525 (MF-135; RR-0923 (b) item 1, RR-1080 item 1): every report picture's Image source is { uri, cacheKey } with the cache key its asset id, so the
+ *  phone keeps one copy on the device (expo-image's own disk cache) and a re-signed link reuses it. Built here as data the binding refers to (source). */
+const sourceOf = (p: { src: string; asset_id: string }): { uri: string; cacheKey: string } => ({ uri: p.src, cacheKey: p.asset_id });
+const withSources = <T extends { src: string; asset_id: string }>(r: Record<string, T>): Record<string, T & { source: { uri: string; cacheKey: string } }> =>
+  Object.fromEntries(Object.entries(r).map(([k, p]) => [k, { ...p, source: sourceOf(p) }]));
+const conceptSources = (c: PageView['concepts']): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(c ?? {}).map(([o, cs]) => [o, cs.map((x) => ({ ...x, source: sourceOf(x), blueprints: x.blueprints.map((b) => ({ ...b, source: sourceOf(b) })) }))]));
+/** task-525: the concepts with the slides and blueprints that failed on this screen marked failed (the binding leaves them out). A concept slide is found by
+ *  its id as the binding finds it: the option's GAL.i briefs that carry a slide part, paired with the concepts in order (no renumbering). */
+const markFailed = (v: PageView, failed: ReadonlySet<string>): PageView['concepts'] =>
+  Object.fromEntries(Object.entries(v.concepts ?? {}).map(([o, cs]) => {
+    const s = v.sections.find((x) => x.id === o);
+    const briefs = [...new Set((s?.parts ?? []).filter((p) => p.role === 'gal.slide').map((p) => p.brief))];
+    return [o, cs.map((c, k) => {
+      const b = briefs[k];
+      if (b === undefined) return c;
+      return { ...c, failed: c.failed === true || failed.has(`${o}/${b}`), blueprints: c.blueprints.map((p) => (failed.has(`${o}/${b}/${p.asset_id}`) ? { ...p, failed: true } : p)) };
+    })];
+  }));
 
 /** task-452 SEARCHFIX.4: `wall` (from useWallState) is the report-limit or reactivate wall of a refused lookup, drawn with its own tree, content, data and
  *  actions (this host's content lacks the wall keys and ReportActions lack push). It replaces the lifecycle only while no report is shown. */
@@ -96,8 +120,14 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   // task-485 (MF-130; fe.54, plan section 3 "onError removes the Image and its caption chip"): the options whose picture failed to load on this screen
   // (screen state, never persisted). The host hands the binding and the renderer the view without them, so the Image, its caption and its tiles go.
   const [broken, setBroken] = React.useState<ReadonlySet<string>>(() => new Set());
-  const shown = React.useMemo(() => (view === null || view.images === undefined || broken.size === 0 ? view
-    : { ...view, images: Object.fromEntries(Object.entries(view.images).filter(([o]) => !broken.has(o))) }), [view, broken]);
+  // task-525 (MF-135; launch note 2 WATCH): a failed gallery picture is kept apart from the main pictures, by option and slide id (and blueprint asset id), so it
+  // never drops the option's main picture; the binding leaves that slide (or blueprint) out.
+  const [brokenSlides, setBrokenSlides] = React.useState<ReadonlySet<string>>(() => new Set());
+  const shown = React.useMemo(() => {
+    const v = view === null || view.images === undefined || broken.size === 0 ? view
+      : { ...view, images: Object.fromEntries(Object.entries(view.images).filter(([o]) => !broken.has(o))) };
+    return v === null || v.concepts === undefined || brokenSlides.size === 0 ? v : { ...v, concepts: markFailed(v, brokenSlides) };
+  }, [view, broken, brokenSlides]);
   const Box = COMPONENTS['View'];
   const Renderer = COMPONENTS['SurfaceRenderer'];
   const Sheet = COMPONENTS['BottomSheet'];
@@ -126,9 +156,14 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     save_lot: () => track?.onTrack(), // task-269: Track this lot
     heart: (option) => heart?.onHeart(option), // MF-106: the favourite heart
     open_page: (page) => { void openMaxbldPage(page); }, // task-532: the footer links (the Account screen's form, account.tsx)
-    picture_failed: (option) => setBroken((s) => (s.has(option) ? s : new Set([...s, option]))), // task-485: a failed picture is dropped
+    picture_failed: (option, slide, blueprint) => {
+      if (slide === undefined) { setBroken((s) => (s.has(option) ? s : new Set([...s, option]))); return; } // task-485: a failed picture is dropped
+      const k = blueprint === undefined ? `${option}/${slide}` : `${option}/${slide}/${blueprint}`; // task-525: a failed slide or blueprint is left out
+      setBrokenSlides((s) => (s.has(k) ? s : new Set([...s, k])));
+    },
+    select_slide: (option, slide, blueprint) => setUi((u) => REPORT_UI.selectSlide(u, option, slide, blueprint)),
   };
-  const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h));
+  const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h) || Object.values(ui.blueprint ?? {}).some((b) => b));
   // task-521 (MF-126): Android Back closes the options sheet first, then the lot-size sheet, then the detail; closed, Back is not intercepted.
   React.useEffect(() => {
     if (!optionsOpen && !sheetOpen && !detailOpen) return undefined;
@@ -163,7 +198,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
       </Box>
     );
   }
-  const data = { ...NO_DATA, derived: { mark: markXmlOf(), images: shown?.images ?? {} }, page: shown ?? undefined };
+  const data = { ...NO_DATA, derived: { mark: markXmlOf(), images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts) }, page: shown ?? undefined };
   return (
     <Box className={L.host} testID="report-host">
       {top}

@@ -1295,7 +1295,8 @@ describe('task-497 the From above and From the side faces (T6)', () => {
     const files = [...fs.readdirSync(GOLD).filter((f) => f.endsWith('.json')).map((f) => path.join(GOLD, f)),
       ...fs.readdirSync(path.join(GOLD, 'props')).filter((f) => f.startsWith('page_')).map((f) => path.join(GOLD, 'props', f))];
     // task-525 (MF-135 C2, dated 2026-12-11): + the four gallery page goldens (PAGE_STATES gains gallery); prior pin 37.
-    expect(files).toHaveLength(41);
+    // task-525 (MF-135 C4, dated 2026-12-11): + the page_gallery props golden (MOBILE_PAGE_STATES gains page_gallery); prior pin 41.
+    expect(files).toHaveLength(42);
     for (const f of files) {
       const v = (JSON.parse(fs.readFileSync(f, 'utf8')) as Json).response_fixture.values as Json;
       const allNull = path.basename(f).startsWith('page_all_null');

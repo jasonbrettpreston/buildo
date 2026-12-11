@@ -1,0 +1,56 @@
+task-525 (MF-135) C3 phone red for the C4 phone part. Lane mcreport525, session 6. In the form of task-485's MF-130 c3-phone-red.txt (departure ruling 6).
+
+A. Phone red, by the phone runner from mobile/ (the task-532 and task-485 precedent):
+HEAD 7982d686954516ad5753908e77f68db0d70e3ee1; the new phone code copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c3-phone-real.tar and the HEAD text put back with git show HEAD:<path>.
+useParcelLookup.ts at HEAD plus one uncommitted stub:
+// C3 RED STUB (task-525): never committed. The expiry drop returns the page unchanged, so its tests fail at their assertions, not at an import.
+export function dropExpiredConcepts<P>(page: P, nowMs: number): P { void nowMs; return page; }
+
+npx jest __tests__/reportPage.behaviour.test.tsx __tests__/useParcelLookup.test.ts __tests__/surfaceRenderer.smoke.test.tsx __tests__/reportScreens.golden.test.ts --ci from mobile/, started 2026-12-11T06:37:32.020Z: exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c3-phone-red.out
+The new code copied back with tar -xf (the stub went with the HEAD copy); a second tar is byte-identical (cmp).
+The failing tests (each an assertion failure or the HEAD binding's own refusal of an unplaced gallery part):
+  ● task-525 dropExpiredConcepts (the route hook drops an expired concept) › an expired concept removes the option entry and the page still serves; the other option keeps its gallery
+  ● task-525 dropExpiredConcepts (the route hook drops an expired concept) › an expired blueprint link drops only that concept blueprints; nothing expired returns the same object
+  ● MF-48 mobile REPORT props goldens › T1: reportProps(view) and lifecycleProps(state) equal the committed props exactly
+  ● MF-48 mobile REPORT props goldens › T1 totality: every part of every view is shown in some UI state (closed, a panel open, How? open) or is a declared unshown role
+  ● MF-48 mobile REPORT props goldens › T2: every pending part carries the pending style last, and no other part does (all goldens, every UI state)
+  ● MF-48 mobile REPORT props goldens › T4: the REPORT layout rules hold on every golden tree and every UI state
+  ● task-521 the summary box parts on the phone › every page state builds an options tree whose refs resolve, and the page tree places no box part
+  ● task-525 the concept gallery on the phone (MF-135) › slide 1: the main box, See concepts, Previous disabled, Next on, no inset; the counter 1 / 4 with its live region and spoken name
+  ● task-525 the concept gallery on the phone (MF-135) › select_slide moves the slide: Next, Previous, See concepts and the inset each go to their slide; the inset shows off slide 1
+  ● task-525 the concept gallery on the phone (MF-135) › each control carries select_slide with its target slide id; Next is disabled on the last slide; an unknown slide id draws slide 1
+  ● task-525 the concept gallery on the phone (MF-135) › See blueprint opens the blueprint sheet with the concept blueprints in order; closeDetail and hardware back clear it and keep the slide
+  ● task-525 the concept gallery on the phone (MF-135) › slide 3 has no blueprints: no See blueprint there
+  ● task-525 the concept gallery on the phone (MF-135) › every Image carries its asset id as the cache key inside its source, with the memory-disk policy
+  ● task-525 the concept gallery on the phone (MF-135) › each chip and arrow is a Button of at least 44 by 44
+  ● task-525 the concept gallery on the phone (MF-135) › a failed concept picture removes its slide and never the main picture; a failed last blueprint closes the sheet and takes See blueprint off
+  ● task-525 the concept gallery on the phone (MF-135) › the gallery parts with no concepts entry draw no gallery and are left out (fe.41)
+  ● task-525 the concept gallery on the phone (MF-135) › the phone schema keeps concepts leniently: a bad concept or blueprint is dropped, an option left with none is dropped, the page is kept
+  ● task-525 the concept gallery on the phone (MF-135) › select_slide calls its callback with the option, the slide and the blueprint flag
+Test Suites: 3 failed, 1 passed, 4 total
+Tests:       18 failed, 173 passed, 191 total
+surfaceRenderer.smoke.test.tsx is unchanged (its suite passed): the select_slide action case is in reportPage.behaviour.test.tsx.
+Green: the same four files from mobile/ after the props write mode (REPORT_PROPS_WRITE=1, page_gallery only gained props): 4 suites, 191 passed; the whole phone suite: 85 suites, 1518 passed.
+
+B. Web red, the text-reading pins of the phone part (the C1 method; no stub; the phone files, the capture and its new props golden held at HEAD or removed):
+HEAD: 7982d686954516ad5753908e77f68db0d70e3ee1 (the C2 work is committed; the C4 web work is in the working tree, uncommitted)
+14 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c3b-real.tar (sha256 e08eb01601bec659edf1b78ace00d090b687549917c2ede9610441a4b99d3757)
+The new props golden src/tests/fixtures/report-page/props/page_gallery.mobile.json and the untracked docs/reports/red-evidence/MF-135/c3-red.txt were added to the tar and removed for the attempt.
+Held at their HEAD text during the attempt (10): mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/useParcelLookup.test.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/constants/reportPage.ts, mobile/src/hooks/useParcelLookup.ts, mobile/src/lib/schemas.ts, scripts/surfaces/report-page-capture.ts; no stub was used (the tests import no new export).
+npm run typecheck on the held tree: exit 0
+Staged (git diff --cached --stat):
+ ...blueprint-on-the-report-page-split-from-task-485.md |  4 +++-
+ src/tests/surfaces/nav-by-route.logic.test.ts          | 12 ++++++++++++
+ src/tests/surfaces/report-gallery.logic.test.ts        | 18 ++++++++++++++++++
+ src/tests/surfaces/report-page.logic.test.ts           |  3 ++-
+ 4 files changed, 35 insertions(+), 2 deletions(-)
+
+Attempt started 2026-12-11T06:39:39.929Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c3b-red.out
+Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
+Failed tests (assertion failures):
+ FAIL  src/tests/surfaces/nav-by-route.logic.test.ts > task-525 the gallery controls are not navigation > select_slide is not a NAV action, the binding carries it, and the ReportPageToggles row is one wrapper
+ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the phone binding and host keep the slide id and the cache key > ReportUi holds the slide id (and the blueprint sheet flag), never a brief text; REPORT_UI_CLOSED starts with no slide
+ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > FE-69 the phone binding and host keep the slide id and the cache key > a failed gallery picture is kept apart from the main pictures (its own set by option and slide id), and the sources carry the asset id as cacheKey
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-497 the From above and From the side faces (T6) > (d) every page golden and page props fixture sends the ten face keys, each equal to its size-sheet twin where the form is the same
+ Test Files  3 failed (3)
+      Tests  4 failed | 217 passed (221)

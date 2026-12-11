@@ -194,7 +194,7 @@ describe('MF-48 lifecycle states and the action table', () => {
   it('each REPORT action calls its callback with exactly its arguments; an unknown panel and an unknown action throw', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     // task-521 (MF-126, dated 2026-12-08): + open_options and close_options (buttons g and h).
-    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), open_options: jest.fn(), close_options: jest.fn(), retry: jest.fn(), back: jest.fn(), picture_failed: jest.fn(), select_chip: jest.fn() }; // task-485: + picture_failed (the Image's failed load); task-520: + select_chip
+    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), open_options: jest.fn(), close_options: jest.fn(), retry: jest.fn(), back: jest.fn(), picture_failed: jest.fn(), select_chip: jest.fn(), select_slide: jest.fn() }; // task-485: + picture_failed (the Image's failed load); task-520: + select_chip; task-525: + select_slide
     const data = { contract: {}, derived: {} };
     const btn = (onPress: Json, id: string): SurfaceTree => ({ component: 'Button', props: { key: id, testID: id, onPress }, children: [] });
     const tree: SurfaceTree = { component: 'View', props: {}, children: [
@@ -879,5 +879,125 @@ describe('task-520 the By-laws that apply list on the phone (AC #6 and #7)', () 
     expect((one.find((n) => n.props.testID === 'report-o1-bylaws-chip-setbacks')?.props.accessibilityState as Json).selected).toBe(true);
     expect(text(all)).toContain('bylaws.chip_n.all');
     expect(text(one)).toBe(text(all));
+  });
+});
+
+// task-525 (MF-135; plan section 7 (9); RR-1011 item 2, RR-1012 item 2, RR-1079 item 2; D4 no swipe): the concept gallery on the phone. The view is the
+// page_gallery props golden (built by buildPage from the v21 response with the gallery fixture's concepts) and the concepts it was built from, as the lookup
+// hands them to the host.
+describe('task-525 the concept gallery on the phone (MF-135)', () => {
+  const g = rj('src/tests/fixtures/report-page/props/page_gallery.mobile.json');
+  const CONCEPTS = (g.response_fixture as Json).concepts as NonNullable<PageView['concepts']>;
+  const galView = (): PageView => ({ ...(g.view as PageView), concepts: CONCEPTS });
+  const host = (v: PageView = galView()) => render(<ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+  const count = (o = 'o1'): string => String(screen.getByTestId(`report-${o}-gal-count`).props.children);
+  const tree = (n: PropsNode): PropsNode[] => [n, ...n.children.flatMap((c) => (typeof c === 'object' && c !== null && 'component' in c ? tree(c as PropsNode) : []))];
+  it('slide 1: the main box, See concepts, Previous disabled, Next on, no inset; the counter 1 / 4 with its live region and spoken name', () => {
+    host();
+    expect(count()).toBe('1 / 4');
+    const c = screen.getByTestId('report-o1-gal-count');
+    expect([c.props.accessibilityLiveRegion, c.props.accessibilityLabel]).toEqual(['polite', '1 of 4: massing model']);
+    expect(screen.getByTestId('report-o1-gal-prev').props.accessibilityState).toEqual({ disabled: true });
+    expect(screen.getByTestId('report-o1-gal-next').props.accessibilityState).toEqual({ disabled: false });
+    expect([screen.queryByTestId('report-o1-gal-dock'), screen.queryByTestId('report-o1-gal-image')]).toEqual([null, null]);
+    expect(within(screen.getByTestId('report-o1-gal-concepts')).getByText('See concepts')).toBeTruthy();
+  });
+  it('select_slide moves the slide: Next, Previous, See concepts and the inset each go to their slide; the inset shows off slide 1', () => {
+    host();
+    fireEvent.press(screen.getByTestId('report-o1-gal-next'));
+    expect(count()).toBe('2 / 4');
+    expect(screen.getByTestId('report-o1-gal-dock')).toBeTruthy();
+    expect(screen.queryByTestId('report-o1-gal-concepts')).toBeNull();
+    fireEvent.press(screen.getByTestId('report-o1-gal-next'));
+    expect(count()).toBe('3 / 4');
+    fireEvent.press(screen.getByTestId('report-o1-gal-prev'));
+    expect(count()).toBe('2 / 4');
+    fireEvent.press(screen.getByTestId('report-o1-gal-dock'));
+    expect(count()).toBe('1 / 4');
+    fireEvent.press(screen.getByTestId('report-o1-gal-concepts'));
+    expect(count()).toBe('2 / 4');
+    expect(count('o2')).toBe('1 / 2'); // each option keeps its own slide
+  });
+  it('each control carries select_slide with its target slide id; Next is disabled on the last slide; an unknown slide id draws slide 1', () => {
+    const at = (slide: string | undefined) => tree(reportProps(galView(), { ...REPORT_UI_CLOSED, slide: slide === undefined ? {} : { o1: slide } }).page);
+    const press = (n: PropsNode[], key: string): unknown => n.find((x) => x.props.key === key)?.props.onPress;
+    expect(press(at(undefined), 'o1-gal-next')).toEqual({ action: 'select_slide', option: 'o1', slide: 'GAL.2' });
+    expect(press(at(undefined), 'o1-gal-concepts')).toEqual({ action: 'select_slide', option: 'o1', slide: 'GAL.2' });
+    expect(press(at(undefined), 'o1-gal-prev')).toBeUndefined();
+    expect(press(at('GAL.3'), 'o1-gal-prev')).toEqual({ action: 'select_slide', option: 'o1', slide: 'GAL.2' });
+    expect(press(at('GAL.3'), 'o1-gal-dock')).toEqual({ action: 'select_slide', option: 'o1', slide: 'GAL.1' });
+    expect(press(at('GAL.4'), 'o1-gal-next')).toBeUndefined();
+    expect(at('GAL.4').find((x) => x.props.key === 'o1-gal-next')?.props.disabled).toBe(true);
+    expect(at('GAL.9').find((x) => x.props.key === 'o1-gal-count')?.children).toEqual(at(undefined).find((x) => x.props.key === 'o1-gal-count')?.children);
+    const u = REPORT_UI.selectSlide(REPORT_UI_CLOSED, 'o1', 'GAL.2');
+    expect(REPORT_UI.selectSlide(u, 'o1', 'GAL.2')).toBe(u); // unchanged: the same ui object (Spec 99 6.3)
+  });
+  it('See blueprint opens the blueprint sheet with the concept blueprints in order; closeDetail and hardware back clear it and keep the slide', () => {
+    host();
+    fireEvent.press(screen.getByTestId('report-o1-gal-next'));
+    fireEvent.press(screen.getByTestId('report-o1-gal-bp'));
+    const sheet = screen.getByTestId('report-o1-bp-sheet');
+    expect(within(sheet).getAllByText(/floor plan/).map((t) => [t.props.children].flat().join(''))).toEqual(CONCEPTS.o1?.[0]?.blueprints.map((b) => b.alt));
+    const u = REPORT_UI.selectSlide(REPORT_UI_CLOSED, 'o1', 'GAL.2', true);
+    expect(REPORT_UI.closeDetail(u)).toEqual({ ...u, panel: {}, how: {}, chip: {}, blueprint: {} });
+    expect(REPORT_UI.closeDetail(u).slide).toEqual({ o1: 'GAL.2' });
+    fireEvent.press(screen.getByTestId('report-detail-back'));
+    expect(screen.queryByTestId('report-o1-bp-sheet')).toBeNull();
+    expect(count()).toBe('2 / 4');
+  });
+  it('slide 3 has no blueprints: no See blueprint there', () => {
+    host();
+    fireEvent.press(screen.getByTestId('report-o1-gal-next'));
+    fireEvent.press(screen.getByTestId('report-o1-gal-next'));
+    expect(screen.queryByTestId('report-o1-gal-bp')).toBeNull();
+  });
+  it('every Image carries its asset id as the cache key inside its source, with the memory-disk policy', () => {
+    host({ ...galView(), images: { o1: { asset_id: 'main-1', alt: 'Option 1 main', caption: 'c', src: 'https://store.test/o1.png' } } });
+    fireEvent.press(screen.getByTestId('report-o1-gal-next'));
+    const img = screen.getByTestId('report-o1-gal-image');
+    expect([[img.props.source].flat()[0], img.props.cachePolicy]).toEqual([{ uri: CONCEPTS.o1?.[0]?.src, cacheKey: CONCEPTS.o1?.[0]?.asset_id }, 'memory-disk']);
+    expect([screen.getByTestId('report-o1-gal-dock-image').props.source].flat()[0]).toEqual({ uri: 'https://store.test/o1.png', cacheKey: 'main-1' });
+    fireEvent.press(screen.getByTestId('report-o1-gal-bp'));
+    expect([screen.getByTestId('report-o1-bp-0-image').props.source].flat()[0]).toEqual({ uri: CONCEPTS.o1?.[0]?.blueprints[0]?.src, cacheKey: CONCEPTS.o1?.[0]?.blueprints[0]?.asset_id });
+  });
+  it('each chip and arrow is a Button of at least 44 by 44', () => {
+    const n = tree(reportProps(galView(), { ...REPORT_UI_CLOSED, slide: { o1: 'GAL.2' } }).page);
+    for (const k of ['o1-gal-prev', 'o1-gal-next', 'o1-gal-dock', 'o1-gal-bp']) {
+      const c = String(n.find((x) => x.props.key === k)?.props.className);
+      expect([k, c.includes('min-h-[44px]'), c.includes('min-w-[44px]')]).toEqual([k, true, true]);
+    }
+  });
+  it('a failed concept picture removes its slide and never the main picture; a failed last blueprint closes the sheet and takes See blueprint off', () => {
+    host({ ...galView(), images: { o1: { asset_id: 'main-1', alt: 'Option 1 main', caption: 'c', src: 'https://store.test/o1.png' } } });
+    fireEvent.press(screen.getByTestId('report-o1-gal-next'));
+    fireEvent.press(screen.getByTestId('report-o1-gal-next'));
+    expect(count()).toBe('3 / 4');
+    act(() => { fireEvent(screen.getByTestId('report-o1-gal-image'), 'error', { nativeEvent: { error: 'load failed' } }); });
+    expect(count()).toBe('1 / 4'); // the slide is gone; the kept id is stale, so slide 1 shows
+    expect(screen.getByTestId('report-o1-image')).toBeTruthy(); // the main picture stays
+    fireEvent.press(screen.getByTestId('report-o1-gal-next'));
+    fireEvent.press(screen.getByTestId('report-o1-gal-next'));
+    expect(count()).toBe('4 / 4'); // slide 3 is skipped
+    fireEvent.press(screen.getByTestId('report-o1-gal-bp'));
+    act(() => { fireEvent(screen.getByTestId('report-o1-bp-0-image'), 'error', { nativeEvent: { error: 'load failed' } }); });
+    expect([screen.queryByTestId('report-o1-bp-sheet'), screen.queryByTestId('report-o1-gal-bp')]).toEqual([null, null]);
+  });
+  it('the gallery parts with no concepts entry draw no gallery and are left out (fe.41)', () => {
+    host(g.view as PageView);
+    expect(screen.queryByTestId('report-o1-gal-count')).toBeNull();
+    expect(screen.getByTestId('report-o1-picture')).toBeTruthy();
+  });
+  it('the phone schema keeps concepts leniently: a bad concept or blueprint is dropped, an option left with none is dropped, the page is kept', () => {
+    const bad = { ...galView(), concepts: { o1: [CONCEPTS.o1?.[0], { asset_id: 'x' }], o2: [{ nope: true }], o3: 'no' } };
+    const p = ReportPageViewSchema.parse(JSON.parse(JSON.stringify({ ...bad, concepts: { ...bad.concepts, o1: [{ ...CONCEPTS.o1?.[0], blueprints: [CONCEPTS.o1?.[0]?.blueprints[0], { src: 1 }] }, { asset_id: 'x' }] } })));
+    expect(Object.keys(p.concepts ?? {})).toEqual(['o1']);
+    expect(p.concepts?.o1?.map((c) => c.blueprints.length)).toEqual([1]);
+    expect(p.sections.length).toBe(galView().sections.length);
+  });
+  it('select_slide calls its callback with the option, the slide and the blueprint flag', () => {
+    const a = { select_slide: jest.fn() } as unknown as jest.Mocked<ReportActions>;
+    render(<SurfaceRenderer tree={{ component: 'Button', props: { key: 'x', testID: 'x', onPress: { action: 'select_slide', option: 'o1', slide: 'GAL.2', blueprint: true } }, children: [] }} content={{}} data={{ contract: {}, derived: {} }} actions={a} />);
+    fireEvent.press(screen.getByTestId('x'));
+    expect(a.select_slide.mock.calls).toEqual([['o1', 'GAL.2', true]]);
   });
 });

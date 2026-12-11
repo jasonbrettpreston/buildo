@@ -39,6 +39,7 @@ import {
   storyDoneOf,
   storyLatchOf,
   dropExpiredImages,
+  dropExpiredConcepts,
 } from '@/hooks/useParcelLookup';
 import { marks } from '@/lib/buildScene';
 
@@ -392,5 +393,30 @@ describe('task-485 dropExpiredImages (the route hook drops an expired picture)',
     const bare = { target: 't', layout: { details: 'collapsed' }, sections: [] };
     expect(dropExpiredImages(bare, now)).toBe(bare);
     expect(dropExpiredImages(null, now)).toBeNull();
+  });
+});
+
+// task-525 (MF-135; plan section 7 (10), C4 (d)): an expired concept link drops the option's whole concepts entry (the binding then draws no gallery and the
+// server's counts never describe a slide that is gone); an expired blueprint link drops only that concept's blueprints (its See blueprint goes).
+describe('task-525 dropExpiredConcepts (the route hook drops an expired concept)', () => {
+  const now = Date.parse('2026-12-11T12:00:00.000Z');
+  const PAST = '2026-12-11T11:59:59.000Z';
+  const LATER = '2026-12-11T12:10:00.000Z';
+  const pic = (id: string, expires_at: string) => ({ asset_id: id, alt: id, src: `https://s.test/${id}.webp`, expires_at });
+  const concept = (id: string, at: string, bps: string[] = []) => ({ ...pic(id, at), blueprints: bps.map((b, i) => pic(`${id}-b${i}`, b)) });
+  const page = (concepts: Record<string, ReturnType<typeof concept>[]>) => ({ target: 't', layout: { details: 'collapsed' }, sections: [], concepts });
+  it('an expired concept removes the option entry and the page still serves; the other option keeps its gallery', () => {
+    const p = page({ o1: [concept('a', LATER), concept('b', PAST)], o2: [concept('c', LATER)] });
+    const out = dropExpiredConcepts(p, now);
+    expect(Object.keys(out?.concepts ?? {})).toEqual(['o2']);
+    expect(out?.sections).toBe(p.sections);
+  });
+  it('an expired blueprint link drops only that concept blueprints; nothing expired returns the same object', () => {
+    const p = page({ o1: [concept('a', LATER, [LATER, PAST]), concept('b', LATER, [LATER])] });
+    const out = dropExpiredConcepts(p, now);
+    expect(out?.concepts?.o1?.map((c) => c.blueprints.length)).toEqual([0, 1]);
+    const fine = page({ o1: [concept('a', LATER, [LATER])] });
+    expect(dropExpiredConcepts(fine, now)).toBe(fine);
+    expect(dropExpiredConcepts(null, now)).toBeNull();
   });
 });

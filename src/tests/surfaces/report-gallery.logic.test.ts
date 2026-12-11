@@ -142,3 +142,21 @@ describe('FE-69 the web renderer draws the gallery from the built parts only', (
     expect(t).not.toMatch(/scrollTo\(|offsetLeft|getBoundingClientRect/);
   });
 });
+
+// task-525 C4 phone part (MF-135; plan section 4 C4 (b) and (d); launch note 2 WATCH): the phone keeps the slide id only, a failed slide never drops the
+// option's main picture, and every picture's source carries its asset id as the cache key (RR-0923 (b), RR-1080 item 1).
+describe('FE-69 the phone binding and host keep the slide id and the cache key', () => {
+  const src = (f: string): string => fs.readFileSync(path.join(process.cwd(), 'mobile/src', f), 'utf8');
+  it('ReportUi holds the slide id (and the blueprint sheet flag), never a brief text; REPORT_UI_CLOSED starts with no slide', () => {
+    const b = src('components/surfaces/ReportBinding.tsx');
+    expect(b).toContain('slide?: Record<string, string>; blueprint?: Record<string, boolean> };');
+    expect(b).toContain('export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {}, chip: {}, slide: {} };');
+  });
+  it('a failed gallery picture is kept apart from the main pictures (its own set by option and slide id), and the sources carry the asset id as cacheKey', () => {
+    const h = src('components/surfaces/ReportPageHost.tsx');
+    expect(h).toContain("if (slide === undefined) { setBroken(");
+    expect(h).toContain('setBrokenSlides(');
+    expect(h).toContain('({ uri: p.src, cacheKey: p.asset_id })');
+    for (const k of ['images.${o}.source', '${base}.source']) expect(src('components/surfaces/ReportBinding.tsx'), k).toContain(k);
+  });
+});

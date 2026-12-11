@@ -185,6 +185,9 @@ export const MOBILE_PAGE_STATES: Record<string, (r: Json) => Json> = {
     const flags = Object.fromEntries(Object.entries(r.flags as Json).map(([k, v]) => [k, k.startsWith('nbr_cards_') ? false : v]));
     return { ...rest, flags, values: Object.fromEntries(Object.keys(r.values as Json).map((k) => [k, null])) };
   },
+  // task-525 (MF-135 C4, dated 2026-12-11; plan section 7 (9) and (11), the lane's reading: the phone gallery cases need a captured gallery view): the v21
+  // response with the concepts of the gallery page state (o1 with three concepts, blueprints on two; o2 with one), so buildPage builds the gallery parts.
+  page_gallery: (r) => ({ ...r, concepts: ((readJson(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.mobile.json')) as Json).response_fixture as Json).concepts }),
 };
 export const MOBILE_LIFECYCLE_STATES = ['loading', 'miss', 'error'];
 // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 11.5; approved mock MOCK-LOADING-ENDINGS-v3, RR-0491): the loading screen states. Each golden carries the

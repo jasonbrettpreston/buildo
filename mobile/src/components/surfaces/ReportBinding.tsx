@@ -45,11 +45,18 @@ export type PageSection = { kind: string; id: string; scenario?: string; ad?: Pa
 /** task-485 (MF-130; RR-0923 (a)): one option's main picture as the server signed it (core ViewImage): the phone frame's link, its words and expiry. The
  *  binding reads only whether an option has one; every shown value is a {"derived": "images.<option id>.<field>"} ref the host feeds (data.derived.images). */
 export type PageImage = { asset_id: string; alt: string; caption: string; src: string; expires_at?: string };
-export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage> };
+/** task-525 (MF-135): one signed concept of an option's gallery and its blueprints (in position order), as the server sent them; `failed` is the host's
+ *  screen state (a picture that failed to load here), never sent. The binding reads only whether a concept or blueprint is there; every shown value is a
+ *  {"derived": "concepts.<option id>.<k>..."} ref the host feeds. */
+export type PageBlueprint = { asset_id: string; alt: string; src: string; expires_at: string; failed?: boolean };
+export type PageConcept = { asset_id: string; alt: string; src: string; expires_at: string; blueprints: PageBlueprint[]; failed?: boolean };
+export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]> };
 export type PanelName = 'size' | 'cost';
 /** Screen-local UI state (Spec 99: ephemeral, never persisted; every visit starts closed). Keyed by option section id. */
 // task-520 (MF-125; FE-45 device state): + chip, the By-laws that apply chip chosen per option (a category id; absent means All). Never stored.
-export type ReportUi = { panel: Record<string, PanelName | null>; how: Record<string, boolean>; chip?: Record<string, string> };
+// task-525 (MF-135; plan C4 (b); FE-45 device state): + slide, the gallery slide shown per option (the slide id, its brief GAL.i; absent means slide 1),
+// and blueprint, whether that slide's blueprint sheet is open. Never stored; a stale slide id reads as slide 1.
+export type ReportUi = { panel: Record<string, PanelName | null>; how: Record<string, boolean>; chip?: Record<string, string>; slide?: Record<string, string>; blueprint?: Record<string, boolean> };
 export type LifecycleState = 'loading' | 'miss' | 'error';
 /** task-267: the server-built What we checked view (core ViewChecked; mobile/src/lib/schemas.ts CheckedViewSchema). */
 export type CheckedLine = { key: string; text: string; verb: string; delay_ms: number; done_ms: number };
@@ -62,7 +69,7 @@ export type ReportScreen = 'view' | 'checking' | 'ready' | 'holding' | 'error' |
 export type Ref = { part: string } | { content: string } | { derived: string }; // task-267: + derived (the checked view and the address the host passes as data.derived)
 export type PropsNode = { component: string; props: Record<string, unknown>; children: (PropsNode | Ref)[] };
 
-export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {}, chip: {} };
+export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {}, chip: {}, slide: {} };
 /** MF-106: the host's heart state (from useHeart): the favourite option id or null, a press running, the option whose press failed, the list read failed. */
 export type HeartState = { favourite: string | null; busy: boolean; failed: string | null; unloaded: boolean };
 const EXPANDED = 'expanded';
@@ -356,16 +363,92 @@ const backButton = (key: string, testID: string, action: string, label: string):
   ]);
 
 /** task-485 (MF-130): the option's picture, a contained expo-image Image of the phone-framed still (RR-0922 (3)), spoken by its alt; a failed load calls the
- *  closed picture_failed action with the option id, and the host drops that picture (the Image, its caption and its tiles go). */
+ *  closed picture_failed action with the option id, and the host drops that picture (the Image, its caption and its tiles go). task-525 (MF-135): the
+ *  source is { uri, cacheKey } (the host builds it; the cache key is the asset id, RR-0923 (b), RR-1080 item 1) with the memory-disk cache policy. */
 const pictureNode = (o: string, key: string, testID: string, cls: string): PropsNode => node('Image', {
-  key, testID, className: cls, source: { derived: `images.${o}.src` }, contentFit: 'contain', accessibilityLabel: { derived: `images.${o}.alt` },
+  key, testID, className: cls, source: { derived: `images.${o}.source` }, cachePolicy: 'memory-disk', contentFit: 'contain', accessibilityLabel: { derived: `images.${o}.alt` },
   onError: { action: 'picture_failed', option: o },
 });
 
-function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null, pictured: boolean): { node: PropsNode; detail: PropsNode | null; detailBar: PropsNode | null } {
+/** task-525 (MF-135; plan C4 (b) and (c); RR-1011 item 2, RR-1012 item 2, RR-1079 item 2; D4: no swipe): an option's concept gallery on the phone, one slide
+ *  at a time through the existing View, Button, Text, Icon and Image. Drawn only when the server built the gallery parts AND the host hands the option's
+ *  concepts (an expired or dropped entry draws none, and its built parts are left out: fe.41). Slide i is the brief GAL.i; concept slide k pairs with
+ *  concept k by order (both in position order), and BP.i with slide GAL.i by brief, so nothing is renumbered. One pass with a last-seen variable finds the
+ *  shown slide's neighbours (no index arithmetic, FE-05). Every control calls select_slide with its target's id; See blueprint also opens the slide's
+ *  blueprint sheet (blueprint: true), drawn by the existing detail-sheet host. A slide whose picture failed (the host marks it) is left out with its See
+ *  blueprint; a blueprint that failed is left out of its sheet, and with none left the See blueprint goes. Every Image carries its asset id as its cache
+ *  key inside its source (RR-0923 (b), RR-1080 item 1: the phone keeps a copy). */
+const GAL_ROLE = /^(gal|bp)\./;
+const imageNode = (key: string, testID: string, cls: string, base: string, onError: Record<string, unknown>): PropsNode =>
+  node('Image', { key, testID, className: cls, source: { derived: `${base}.source` }, cachePolicy: 'memory-disk', contentFit: 'contain', accessibilityLabel: { derived: `${base}.alt` }, onError });
+function gallery(s: PageSection, P: ReturnType<typeof picker>, ui: ReportUi, cs: PageConcept[] | undefined, pictured: boolean): { first: boolean; nodes: PropsNode[]; sheet: PropsNode | null; region: number } | null {
+  const id = s.id;
+  const galIdx = s.parts.flatMap((p, i) => (GAL_ROLE.test(p.role) ? [i] : []));
+  galIdx.forEach((i) => P.used.add(i)); // every gallery part is placed by this function or left out with the gallery (fe.41)
+  const region = P.one('gal.region');
+  const firstPart = P.part('gal.slide.first');
+  if (!cs || cs.length === 0 || region === undefined || firstPart === undefined) return null;
+  const idx = (role: string, b: string): number | undefined => s.parts.findIndex((p) => p.role === role && p.brief === b) as number | undefined;
+  const has = (role: string, b: string): boolean => s.parts.some((p) => p.role === role && p.brief === b);
+  const briefs = [...new Set(galIdx.map((i) => String(s.parts[i]!.brief)).filter((b) => b.startsWith('GAL.')))]; // i comes from galIdx, indexes of s.parts only, so the part exists (§2.3 why)
+  const concepts = briefs.filter((b) => has('gal.slide', b)).flatMap((b, k) => {
+    const c = cs[k];
+    if (!c || c.failed === true) return [];
+    const blueprints = c.blueprints.flatMap((p, j) => (p.failed === true ? [] : [{ j, asset: p.asset_id }]));
+    return [{ b, k, bp: has('bp.button', b.replace('GAL.', 'BP.')) && blueprints.length !== 0, blueprints }];
+  });
+  const slides = [firstPart.brief, ...concepts.map((c) => c.b)];
+  const want = ui.slide?.[id];
+  const cur = want !== undefined && slides.includes(want) ? want : firstPart.brief;
+  let before: string | undefined;
+  let after: string | undefined;
+  let last: string | undefined;
+  let seen = false;
+  for (const b of slides) {
+    if (seen && after === undefined) after = b;
+    if (b === cur) { before = last; seen = true; }
+    last = b;
+  }
+  const first = cur === firstPart.brief;
+  const go = (slide: string | undefined, extra: Record<string, unknown> = {}): Record<string, unknown> => (slide === undefined ? {} : { onPress: { action: 'select_slide', option: id, slide, ...extra } });
+  const ref = (role: string, b: string): Ref => P.ref(idx(role, b) as number);
+  const shown = concepts.find((c) => c.b === cur);
+  const nodes: PropsNode[] = [
+    ...(shown ? [
+      imageNode(`${id}-gal-image`, `report-${id}-gal-image`, L.galImage, `concepts.${id}.${shown.k}`, { action: 'picture_failed', option: id, slide: shown.b }),
+      node('Text', { key: `${id}-gal-caption`, testID: `report-${id}-gal-caption`, className: L.galCaption }, [ref('gal.caption', shown.b)]),
+      ...(shown.bp ? [node('Button', { key: `${id}-gal-bp`, testID: `report-${id}-gal-bp`, className: L.galHint, accessibilityRole: 'button', ...go(shown.b, { blueprint: true }) }, [
+        node('Text', { key: `${id}-gal-bp-text`, className: L.galHintText }, [ref('bp.button', shown.b.replace('GAL.', 'BP.'))]),
+      ])] : []),
+      node('Button', { key: `${id}-gal-dock`, testID: `report-${id}-gal-dock`, className: L.galDock, accessibilityRole: 'button', accessibilityLabel: P.ref(P.one('gal.dock') as number), ...go(firstPart.brief) },
+        pictured ? [pictureNode(id, `${id}-gal-dock-image`, `report-${id}-gal-dock-image`, L.thumbImage)] : []),
+    ] : [
+      node('Button', { key: `${id}-gal-concepts`, testID: `report-${id}-gal-concepts`, className: L.galHint, accessibilityRole: 'button', ...go(concepts[0]?.b) }, [
+        node('Text', { key: `${id}-gal-concepts-text`, className: L.galHintText }, [P.ref(P.one('gal.concepts') as number)]),
+      ]),
+    ]),
+    node('Button', { key: `${id}-gal-prev`, testID: `report-${id}-gal-prev`, className: `${L.galNav} ${L.galPrev}`, accessibilityRole: 'button', accessibilityLabel: P.ref(P.one('gal.prev') as number), disabled: before === undefined, accessibilityState: { disabled: before === undefined }, ...go(before) }, [
+      node('Icon', { key: `${id}-gal-prev-icon`, icon: 'ChevronLeft', size: BACK.size, color: BACK.color, 'aria-hidden': true }),
+    ]),
+    node('Button', { key: `${id}-gal-next`, testID: `report-${id}-gal-next`, className: `${L.galNav} ${L.galNext}`, accessibilityRole: 'button', accessibilityLabel: P.ref(P.one('gal.next') as number), disabled: after === undefined, accessibilityState: { disabled: after === undefined }, ...go(after) }, [
+      node('Icon', { key: `${id}-gal-next-icon`, icon: 'ChevronRight', size: BACK.size, color: BACK.color, 'aria-hidden': true }),
+    ]),
+    node('Text', { key: `${id}-gal-count`, testID: `report-${id}-gal-count`, className: L.galCount, accessibilityLiveRegion: 'polite', accessibilityLabel: ref(first ? 'gal.slide.first' : 'gal.slide', cur) }, [ref('gal.count', cur)]),
+  ];
+  const sheet = shown?.bp && ui.blueprint?.[id] === true ? node('View', { key: `${id}-bp-sheet`, testID: `report-${id}-bp-sheet`, className: L.blueprintList },
+    shown.blueprints.map(({ j, asset }) => node('View', { key: `${id}-bp-${j}`, testID: `report-${id}-bp-${j}` }, [
+      imageNode(`${id}-bp-${j}-image`, `report-${id}-bp-${j}-image`, L.blueprintImage, `concepts.${id}.${shown.k}.blueprints.${j}`, { action: 'picture_failed', option: id, slide: shown.b, blueprint: asset }),
+      node('Text', { key: `${id}-bp-${j}-alt`, className: L.blueprintAlt }, [{ derived: `concepts.${id}.${shown.k}.blueprints.${j}.alt` }]),
+    ]))) : null;
+  return { first, nodes, sheet, region };
+}
+
+function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null, pictured: boolean, cs?: PageConcept[]): { node: PropsNode; detail: PropsNode | null; detailBar: PropsNode | null } {
   const P = picker(s);
   const id = s.id;
   const openPanel = ui.panel[id] ?? null;
+  const gal = gallery(s, P, ui, cs, pictured);
+  if (gal !== null && !gal.first) P.mark('tag');
   const isOpen = (name: PanelName): boolean => expanded || openPanel === name;
   /** The tile's See details button: closed label `<pre>.button`, open label `<pre>.panel.hide`; the count chip unless its count is pending. */
   const opener = (pre: PanelName): PropsNode[] => {
@@ -475,10 +558,13 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
       ...heartButton(s, P, heart),
     ]),
     ...heartNotes(id, heart),
-    node('View', { key: `${id}-picture`, testID: `report-${id}-picture`, className: L.picture }, [
-      ...(pictured ? [pictureNode(id, `${id}-image`, `report-${id}-image`, L.pictureImage)] : []),
-      ...P.text('tag', `${id}-tag`, L.tag),
-      ...(pictured ? [node('Text', { key: `${id}-caption`, testID: `report-${id}-caption`, className: L.caption }, [{ derived: `images.${id}.caption` }])] : []),
+    node('View', { key: `${id}-picture`, testID: `report-${id}-picture`, className: L.picture, ...(gal ? { accessibilityLabel: P.ref(gal.region) } : {}) }, [
+      ...(gal === null || gal.first ? [
+        ...(pictured ? [pictureNode(id, `${id}-image`, `report-${id}-image`, L.pictureImage)] : []),
+        ...P.text('tag', `${id}-tag`, L.tag),
+        ...(pictured ? [node('Text', { key: `${id}-caption`, testID: `report-${id}-caption`, className: L.caption }, [{ derived: `images.${id}.caption` }])] : []),
+      ] : []),
+      ...(gal ? gal.nodes : []),
     ]),
     node('View', { key: `${id}-body`, className: L.optionBody }, [
       ...lotView(s, P),
@@ -489,10 +575,10 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
       ...(P.has('var_label') ? [node('View', { key: `${id}-vars`, className: L.vars }, [...P.text('var_label', `${id}-var`, L.varLabel), ...qa])] : []), // task-484: Options 4 to 8 carry no variances block yet
     ]),
   ]);
-  const detail = sheetMode ? (panels[0] ?? steps) : null;
+  const detail = sheetMode ? (panels[0] ?? steps ?? gal?.sheet ?? null) : null;
   // task-532 (MF-131; B5 :1810-1835 .ds-bar): the See details bar, a tree of its own the host draws above the scrolling body: Back (close_detail, spoken as
   // detail.back), the option's title part (the picker shows a part twice) and the open panel's heading part (How? heads with its question).
-  const head = openPanel !== null && panels.length !== 0 ? `${openPanel}.panel.h` : 'bigger.q';
+  const head = openPanel !== null && panels.length !== 0 ? `${openPanel}.panel.h` : panels.length === 0 && steps === null && gal?.sheet ? 'bp.button' : 'bigger.q';
   const detailBar = detail === null ? null : node('SafeAreaView', { key: `${id}-detail-top`, className: L.detailTop, edges: { top: 'additive' } }, [
     node('View', { key: `${id}-detail-bar`, testID: 'report-detail-bar', className: L.detailBar }, [
       backButton(`${id}-detail-back`, 'report-detail-back', 'close_detail', 'detail.back'),
@@ -509,12 +595,12 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
 /** A See details tree and its bar (task-532: the bar is the host's fixed header of the full-height page). */
 type Detail = { detail: PropsNode; bar: PropsNode | null };
 
-function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null, pictured: Set<string>): PropsNode {
+function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null, pictured: Set<string>, concepts?: PageView['concepts']): PropsNode {
   const P = picker(s);
   let out: PropsNode;
   switch (s.kind) {
     case 'option': {
-      const o = option(s, ui, expanded, sheetMode, heart, pictured.has(s.id));
+      const o = option(s, ui, expanded, sheetMode, heart, pictured.has(s.id), concepts?.[s.id]);
       if (o.detail) details.push({ detail: o.detail, bar: o.detailBar });
       return o.node;
     }
@@ -711,7 +797,7 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
   const heartOf = (s: PageSection): HeartState | null => (heart !== null && heart.unloaded && s.id !== firstOption ? null : heart);
   // task-532 (MF-131; B5 :366-383, :1088): the title, address and summary sections are drawn inside one cover card at the head of the column, under the
   // wordmark (the screen content build.wordmark, BLD in the wordmark amber through accentTail); the other sections follow in table order.
-  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s), pictured) }));
+  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s), pictured, view.concepts) }));
   const inCover = drawn.filter((d) => COVER_KINDS.includes(d.kind)).map((d) => d.n);
   const cover = inCover.length === 0 ? [] : [node('View', { key: 'cover', testID: 'report-cover', className: L.cover }, [
     node('Text', { key: 'cover-wordmark', className: L.coverWordmark, accentTail: L.coverWordmarkTail, 'aria-hidden': true }, [{ content: 'build.wordmark' }]),
