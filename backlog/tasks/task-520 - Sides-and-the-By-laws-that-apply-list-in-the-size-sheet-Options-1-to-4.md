@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport520'
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-11T03:12:00Z'
+updated_date: '2026-12-11T03:25:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -430,4 +430,6 @@ DATED NOTE 2026-12-11 (lane mcreport520, session 2; the task-480/485/487 form; b
 2026-12-11 session 2: departure (16): the FE-05 digit audit (admin-report-preview-live.logic.test.ts B2, whose list only shrinks) refuses a digit in a page text, so the roof slope label reads Roof slope above the second storey (c5:1821 draws 2nd storey) and the zoning exception clause form 900.2.10({number}) is contract data (overlays exception clause_form) filled by the producer, not a page text.
 
 2026-12-11 session 2: station on 51312e667 FAIL (mobile-tests: the new phone test compared whole chip nodes, whose styles follow the selection); the comparison now reads the count part refs only. Test-only fix.
+
+2026-12-11 session 2: station on a05379050 FAIL (surface-conformance C-12: the web renderer structural pin; ReportPage.tsx C-2b 111 to 113, C-8 239 to 256 from the list's hand-built elements); re-pinned with a dated comment (the task-485 and task-521 form). Test-only fix.
 <!-- SECTION:NOTES:END -->
