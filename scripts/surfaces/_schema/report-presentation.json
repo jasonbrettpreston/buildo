@@ -503,7 +503,7 @@
     "bylaw.target.main_wall_height_m": "Main wall height",
     "bylaw.target.main_wall_side_share_pct": "Side main walls at that height",
     "bylaw.target.main_wall_front_rear_share_pct": "Front and rear main walls at that height",
-    "bylaw.target.roof_slope_max": "Roof slope above the second storey",
+    "bylaw.target.roof_slope_max": "Roof slope above the 2nd storey",
     "bylaw.target.element_width_pct": "Dormer width",
     "bylaw.target.entrance_height_m": "Front door height",
     "bylaw.target.attic_counted_clearance_m": "Attic space counted where taller than",

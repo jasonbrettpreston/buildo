@@ -58,6 +58,21 @@ describe('FE-68 the bylaw_results source (task-520 C1)', () => {
     c.bylawResultsContract.columns.class.push('no_such_column');
     expect(rs1(c).failing.some((x: string) => x.includes('column no_such_column is not a column of bylaw_resolution_results'))).toBe(true);
   });
+  // task-520 round 1 (grounder Sonnet-Out-G520R1, out-code-review-p2#5; dated 2026-12-11): the roof-form check of bylawContractProblems is proven to fire.
+  it('RS-1 (RED planted): an option-view target with no row for a roof form a page option names is refused, naming the target and the roof', () => {
+    const a = fresh();
+    a.view_defs.bylaw_resolution_option_results.options = a.view_defs.bylaw_resolution_option_results.options.filter((x: string) => x !== 'principal.height_m.pitched');
+    expect(rs1(a).failing).toContain('bylaw_results: target principal.height_m has no pitched row in bylaw_resolution_option_results');
+    expect(rs1(fresh()).failing).toEqual([]);
+  });
+  // task-520 round 1 (grounder Sonnet-Out-G520R1, out-code-review-p3#2; dated 2026-12-11): the contract's value words are exactly the six the producer needs,
+  // each resolving to a non-empty page text (project.ts throws at load on an empty one; a missing key would leave bylawValueText without its word).
+  it('the contract values are exactly the six value words, each a non-empty page text', () => {
+    const c = fresh().bylawResultsContract;
+    expect(Object.keys(c.values).sort()).toEqual(['each', 'no_limit', 'not_applicable', 'not_evaluated', 'slope', 'times_lot_area']);
+    const page = fresh().presentation.page as Record<string, string>;
+    for (const [k, key] of Object.entries(c.values as Record<string, string>)) expect(page[key], k).toEqual(expect.stringMatching(/\S/));
+  });
   it('the views are read from the newest migration that creates them (329): every contract column, the side yard pair and the two roof rows', () => {
     const v = RS.viewDefs(ROOT);
     expect(v.bylaw_resolution_results.migration).toMatch(/^329_/);

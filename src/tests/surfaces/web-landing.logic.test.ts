@@ -404,6 +404,13 @@ describe('task-474 RR-0602 the sample reads as the artifact', () => {
     const row = (id: string, role: string): string | undefined => opts.find((x) => x.id === id)?.parts.find((p) => p.role === role)?.text;
     expect([row('o1', 'size.value'), row('o1', 'size.m2'), row('o8', 'size.value'), row('o8', 'cost.value')]).toEqual(['2,480', '230 m²', '5,420', '$2,710,000']);
   });
+  // task-520 (MF-125 round 1, EXTRA 1 of grounder Sonnet-Out-G520R1; plan section 7 test (9), dated 2026-12-11): the sample draws the By-laws that apply list on
+  // Options 1 and 2 only (the clones drop it, report-page-capture.ts), each row a text, no dash or empty text.
+  it('the By-laws that apply list is on Options 1 and 2 only, every part a text', () => {
+    const opts = sampleView().sections.filter((x) => x.kind === 'option');
+    expect(opts.filter((x) => x.parts.some((p) => p.role === 'bylaws.heading')).map((x) => x.id)).toEqual(['o1', 'o2']);
+    for (const o of opts) for (const p of o.parts.filter((q) => q.role.startsWith('bylaws.'))) expect(p.text === '' || p.text === '\u2014', `${o.id} ${p.role}`).toBe(false);
+  });
   it('the alert card: its option is the one the sample names (Option 2, as the artifact), the figure 3,122 and the nearby 12 Sample Ave', () => {
     const row = alertView(sampleView()).sections[0]?.parts.map((p) => p.text);
     expect(row).toEqual(['Option 2', 'Detached House (Flat Roof)']);

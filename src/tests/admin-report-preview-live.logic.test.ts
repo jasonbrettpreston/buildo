@@ -239,6 +239,9 @@ const DIGIT_TEXTS: DigitText[] = [
   { key: 'option.o6.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 6" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
   { key: 'option.o7.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 7" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
   { key: 'option.o8.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 8" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+  // Dated note 2026-12-11 (task-520, MF-125 round 1; grounder Sonnet-Out-G520R1 follow-up ruling on departure 16 (A), route (i)): the list gains the by-law
+  // label "Roof slope above the 2nd storey" as draft v4 candidate 5 :1821 draws it, a kind position (an ordinal of the storey, not a value of the lot).
+  { key: 'bylaw.target.roof_slope_max', count: 1, kind: 'position', why: 'task-520: the c5 label Roof slope above the 2nd storey (RR-0796 "the build is of the actual mock", RR-1070 c5 the one approved edition, RR-0839 no question the protocol answers); 2nd is an ordinal of the storey, not a value of the lot' },
   { key: 'option.o1.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 1 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
   { key: 'option.o2.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 2 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
   { key: 'option.o3.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 3 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
@@ -282,7 +285,7 @@ describe('B2: no number reaches the page through a content text, except the list
   // task-484 (MF-106), dated 2026-12-01: + the eight fixed position labels "Option N" (kind position, RR-0661 Q4 "Fixed"); still no exception.
   // task-485 (MF-130), dated 2026-12-10: + the eight option number badge texts (kind position); still no exception.
   it('(c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the one ruled name, none of kind exception, each with a why (the list only shrinks)', () => {
-    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.number`), 'option.o8.title']);
+    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), 'bylaw.target.roof_slope_max', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.number`), 'option.o8.title']); // task-520 round 1 (dated 2026-12-11): + bylaw.target.roof_slope_max
     expect(DIGIT_TEXTS.filter((e) => e.kind === 'exception')).toEqual([]);
     for (const e of DIGIT_TEXTS) expect(e.why.length, e.key).toBeGreaterThan(20);
   });

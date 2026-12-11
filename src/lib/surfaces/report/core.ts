@@ -501,7 +501,7 @@ const cardParts = (pr: OptionProjects, p: Json, texts: Json): Json[] => {
 export interface BylawRow { cat: string; label: string; clause: string; value: string }
 const BYLAW_CONTRACT = bylawResultsContract as unknown as { categories: Array<{ id: string; label: string }>; heading: string; all: string };
 /** The five chip categories, in their order (data in the contract). */
-export const BYLAW_CATEGORIES: readonly string[] = Object.freeze((BYLAW_CONTRACT.categories ?? []).map((c) => c.id));
+export const BYLAW_CATEGORIES: readonly string[] = Object.freeze(BYLAW_CONTRACT.categories.map((c) => c.id));
 const BYLAW_ROW_KEYS = ['cat', 'label', 'clause', 'value'];
 export const validBylawRow = (r: unknown): r is BylawRow => closed(r, BYLAW_ROW_KEYS) && BYLAW_CATEGORIES.includes(String(r.cat)) && leaf(r.label) && typeof r.clause === 'string' && leaf(r.value);
 export const validBylaws = (o: unknown): BylawRow[] | null => {

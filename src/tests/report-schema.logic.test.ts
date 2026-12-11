@@ -302,7 +302,7 @@ describe('E-GAP the Report gaps by section table', () => {
   // under RR-1007 item 1 to task-132 (prior: NO TASK (no stored field holds the floor-area limit sentence)). No Task cell names a dead, finished or merged-away card.
   // task-520 (MF-125 C1, dated 2026-12-11; RR-1068): the o1 and o2 face Sides parts are bound (bylaw_results), so the two Sides rows leave the table; prior pin:
   // 116 gaps, 92 with a task over 144 rows, and the face Sides rows read task-520.
-  it('the schema page holds the section, its count line and 142 rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card', () => {
+  it('the schema page holds the section, its count line and 140 rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card', () => {
     const text = page();
     expect(text).toContain('## Report gaps by section');
     // task-485 (MF-130 page table, dated 2026-12-10; plan section 4 E-GAP, re-pinned once from the regenerated table): A4 and B4 leave owed (frames): prior

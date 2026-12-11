@@ -1540,7 +1540,6 @@ describe('task-520 C2 the By-laws that apply list (AC #2 to #5)', () => {
   const LOT = { id: 7, parcel_id: 'P', address: null, zoning: null, columns: { exception_number: '604', is_in_ravine_protection_area: false, is_heritage_designated: false } };
   const r = (target: string, o: Partial<BylawResultRow> = {}): BylawResultRow => ({ class: 'detached_house', structure: 'principal', target, option: null, status: 'applies', value_kind: 'number', value: 1, evidence_ref: 'x.1', lot_gate: null, ...o });
   const golden = (): Json => JSON.parse(fs.readFileSync(path.join(GOLD, 'v21.web.json'), 'utf8')) as Json;
-  const built = (resp: Json): Json[] => parts(buildPage(resp as never, reportCtx) as unknown as Json);
   const sec = (resp: Json, id: string): Json[] => (((buildPage(resp as never, reportCtx) as unknown as Json).sections as Json[]).find((x) => x.id === id)?.parts ?? []) as Json[];
   it('(a) the contract: five categories in the c5 order, 26 targets each in one view (the roof-split three in the option view), no target twice', () => {
     expect(CATS).toEqual(['size', 'setbacks', 'coverage', 'units', 'overlays']);
@@ -1577,7 +1576,7 @@ describe('task-520 C2 the By-laws that apply list (AC #2 to #5)', () => {
     ], 'detached_house', 'pitched', LOT);
     const by = Object.fromEntries(rows.map((x) => [x.label, x.value]));
     expect(by).toMatchObject({ 'Side yards': '3.0 ft (0.90 m) each', Storeys: 'No limit', 'Lot coverage': 'No limit', 'Building length': 'Does not apply', Bedrooms: 'Not yet evaluated',
-      'Floor space index': '0.6 × lot area', 'Roof slope above the second storey': '5 up for 3 across', 'Attic area that qualifies': '108 sq ft (10 m²)' });
+      'Floor space index': '0.6 × lot area', 'Roof slope above the 2nd storey': '5 up for 3 across', 'Attic area that qualifies': '108 sq ft (10 m²)' });
     expect(by['Rear yard']).toBeUndefined();
     expect(by['Dwelling units']).toBeUndefined();
   });

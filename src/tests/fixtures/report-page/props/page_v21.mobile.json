@@ -398,7 +398,7 @@
         },
         {
           "cat": "size",
-          "label": "Roof slope above the second storey",
+          "label": "Roof slope above the 2nd storey",
           "clause": "10.10.40.10(4)",
           "value": "5 up for 3 across"
         },
@@ -574,7 +574,7 @@
         },
         {
           "cat": "size",
-          "label": "Roof slope above the second storey",
+          "label": "Roof slope above the 2nd storey",
           "clause": "10.10.40.10(4)",
           "value": "5 up for 3 across"
         },
@@ -2058,7 +2058,7 @@
             "kind": "value",
             "field": "bylaw_list",
             "rule": "bylaws_list",
-            "text": "Roof slope above the second storey"
+            "text": "Roof slope above the 2nd storey"
           },
           {
             "role": "bylaws.row.size.clause",
@@ -4025,7 +4025,7 @@
             "kind": "value",
             "field": "bylaw_list",
             "rule": "bylaws_list",
-            "text": "Roof slope above the second storey"
+            "text": "Roof slope above the 2nd storey"
           },
           {
             "role": "bylaws.row.size.clause",
