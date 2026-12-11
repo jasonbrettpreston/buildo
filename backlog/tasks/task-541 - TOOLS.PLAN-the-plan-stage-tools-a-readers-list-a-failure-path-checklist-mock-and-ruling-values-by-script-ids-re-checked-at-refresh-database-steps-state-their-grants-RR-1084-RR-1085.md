@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools541'
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T21:45:00Z'
+updated_date: '2026-12-11T21:59:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -713,4 +713,6 @@ regression#6 MED folded A Ruling line for an
 Dated note 2026-12-11 (orchestrator, records only): PLAN-541-v2 is the planner's fold of plan review round 1 as ruled by the separate grounder Sonnet-Grounder-541-Plan (docs/reports/reviews/task-541/GROUNDER-PLAN.md). By its ruling the Files line gains the fold tool and its test (the scheduled fold starts no refresh child for an ids-only refusal), and acceptance items 2, 3 and 6 take its wording. Its three CONFLICT findings are resolved by RR-1082 (no owner file is edited) and RR-0570 (the readers list).
 
 2026-12-11 taken on the board at lane launch (lane mctools541, worktree /Users/brettpreston_macmini/Buildo-wt-mctools541, branch wf2/mctools541), RR-0240
+
+2026-12-11 lane mctools541 commit 1 (P1): scripts/analysis/plan-readers.mjs and its test (R1 to R7). B0 count: on this card's own Files line at the lane base the list holds 299 distinct reader paths; 289 are unexplained with no not-changed line: 279 goldens under src/tests/fixtures/ and mobile/__tests__/fixtures/ (named by the folder literals of rule-lists-table.logic.test.ts:265 and backlog-fold.logic.test.ts:84), 4 importers (.husky/pre-commit-checks.sh:37, scripts/analysis/backlog-next.mjs:60, scripts/deepseek-review.js:351, scripts/hooks/check-task-files.mjs:16), 5 count or pin tests and 1 generated output (docs/reports/generated/rule-lists-by-kind.md). The check is review-only; this card's plan is not re-reviewed.
 <!-- SECTION:NOTES:END -->
