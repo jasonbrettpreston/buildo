@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:7bac44cf5aeaeb90a98a40892e35f65ee5b9969a9edc03c944eb6fffc32a4651 part 1 of 1 chunk 1 of 2
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:eb6f274443c4acb39aa28b4d9291022af7cf91ac02bf98eb5501a501a3e3cb62 part 1 of 1 chunk 1 of 2
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".husky/pre-commit",".husky/pre-commit-checks.sh","docs/reports/generated/precommit-budget.json","docs/specs/00-architecture/137_mcqueue.md","scripts/analysis/backlog-lane.mjs","scripts/analysis/backlog-next.mjs","scripts/analysis/precommit-budget.mjs","scripts/analysis/step-validate.mjs","scripts/hooks/check-lane-close.mjs","src/tests/backlog/backlog-lane.logic.test.ts","src/tests/backlog/backlog-next.logic.test.ts"]
 
 
@@ -793,7 +793,7 @@ index b7426eed50144f2b38b5169603bed38693f63964..8b96001f04cb4307c0041db23dd9c14e
      if (witness44 && (witness44.attributed || []).length > 0 && isBlocking) { anyHardStop = true; console.error(`[step-validate] HARD STOP: #44 ATTRIBUTION — ${witness44.attributed.length} compute-attributed FAIL(s) for ${row.slug}`); }
      summaries.push({ slug: row.slug, total: sc.total, maxTotal: sc.maxTotal, hardStop: sc.hardStop, blocking: isBlocking, fiveWord, attributedFails: (witness44 && witness44.attributed ? witness44.attributed.length : 0) });
 diff --git a/scripts/hooks/check-lane-close.mjs b/scripts/hooks/check-lane-close.mjs
-index 9a5b97b5c776bebf9f1a48dcf89f048d786abfbd..7680a9f3260604d758469abc31aca5ce59e449b2 100644
+index 9a5b97b5c776bebf9f1a48dcf89f048d786abfbd..8237326400b4028187643e80f353b1f2566c86dd 100644
 --- a/scripts/hooks/check-lane-close.mjs
 +++ b/scripts/hooks/check-lane-close.mjs
 @@ -853,7 +853,7 @@ function planGateInner(i) {
@@ -810,7 +810,7 @@ index 9a5b97b5c776bebf9f1a48dcf89f048d786abfbd..7680a9f3260604d758469abc31aca5ce
    if (!cv) return fail([`${id}: git diff --name-only ${L.slice(0, 9)} HEAD failed: the changed paths cannot be recomputed (fail closed)`]);
    if (cv.expected.length === 0) return fail([emptyRangeLine(id)]);
 +  // task-538 T3 (RR-1060 "The new rule that a database rehearsal comes before the output review"; PLAN-538-v2 section 4): a covered migration needs a test-stack rehearsal of its sha256
-+  const migs = cv.expected.filter((p) => MIGRATION_RE.test(p)).map((p) => { const b = git(['cat-file', 'blob', `HEAD:${p}`]); return b.status === 0 ? { path: p, sha256: sha(b.stdout) } : null; }).filter(Boolean);
++  const migs = []; for (const p of cv.expected.filter((x) => MIGRATION_RE.test(x))) { const b = git(['cat-file', 'blob', `HEAD:${p}`]); if (b.status === 0) { migs.push({ path: p, sha256: sha(b.stdout) }); continue; } const t = git(['ls-tree', '--name-only', 'HEAD', '--', p]); if (t.status === 0 && t.stdout.trim() === '') continue; /* round 1 p1#1: gone at HEAD = a deleted migration, nothing to rehearse; any other failed read refuses (fail closed) */ return fail([`${id}: the range adds or changes ${p}, which HEAD ${t.status === 0 ? 'still lists' : 'may still list (git ls-tree failed)'}, but its HEAD blob cannot be read (git cat-file exit ${b.status}): its sha256 is unknown, so the rehearsal cannot be proven (fail closed)${b.stderr.trim() ? `; git: ${b.stderr.trim().split('\n')[0]}` : ''}`]); }
 +  if (migs.length) { const passes = readRehearsalPasses(); if (passes.error) return fail([`${id}: the range adds or changes ${migs.map((m) => m.path).join(', ')} and ${passes.error}: the rehearsal cannot be proven (fail closed)`]); const me = migrationRehearsalErrors({ migrations: migs, passes: passes.list }); if (me.length) return fail(me.map((x) => `${id}: ${x}`)); }
    const out = cv.diffOf(cv.expected);
    if (out === null) return fail([`${id}: git diff ${L.slice(0, 9)} HEAD failed for the covered paths: the review diff cannot be printed (fail closed)`]);

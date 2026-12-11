@@ -1,29 +1,32 @@
-◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-10T23:44:37.296Z file_sha256=02c58d1ee94c6f78c884f228890b1a7d9d9bfb96cd86881d870e9390b735d370 prompt_sha256=c1a08fd101cbeea615399241d0e979414e7ae820da1a5037a9f2de672a6eaf67
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T00:11:16.322Z file_sha256=6b1f8f832cbc9e90a5b68ced12a0a8248c76b6fa783f3985ab224a16a106dcb1 prompt_sha256=5365ac2e4d71bddbfdd4379a731eb8f8ec04faacf6476e18c99fc497ae521479
 🔍 Lens review of docs/reports/lanes/2026-12-10/mctools538/in-out-code-review-p2.txt (model: deepseek-reasoner)
 
-[deepseek-review] deepseek-reasoner working… reasoning 7907 chars, answer 0 chars, 15s
-[deepseek-review] deepseek-reasoner working… reasoning 16632 chars, answer 0 chars, 30s
-[deepseek-review] deepseek-reasoner working… reasoning 24687 chars, answer 0 chars, 45s
-[deepseek-review] deepseek-reasoner working… reasoning 33049 chars, answer 0 chars, 60s
-[deepseek-review] deepseek-reasoner working… reasoning 41038 chars, answer 0 chars, 75s
-[deepseek-review] deepseek-reasoner working… reasoning 50060 chars, answer 0 chars, 90s
-[deepseek-review] deepseek-reasoner working… reasoning 58272 chars, answer 0 chars, 105s
-[deepseek-review] deepseek-reasoner working… reasoning 66996 chars, answer 0 chars, 120s
-[deepseek-review] deepseek-reasoner working… reasoning 75435 chars, answer 0 chars, 135s
-[deepseek-review] deepseek-reasoner working… reasoning 80498 chars, answer 3508 chars, 150s
-```
-DEFER severity=LOW — src/tests/spec133-bylaw-handbook.logic.test.ts:261 "expect(hook.indexOf(cmd)).toBeGreaterThan(hook.indexOf('node scripts/generate-step-handbook.mjs --check'));" — the ordering case passes vacuously when the step-handbook line is absent (indexOf is -1 and the bylaw line sits at >= 0), and the count guard above it only checks the bylaw command — add expect(hook.split('node scripts/generate-step-handbook.mjs --check').length).toBe(2) before the ordering check, mirroring the neighbour's "expect(at).toBeGreaterThan(-1);" presence guard in hooks-composition
-DEFER severity=LOW — src/tests/backlog/check-lane-close.logic.test.ts:258 "return run('node', [path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'), '--review-diff', 'task-7'], { cwd: dir, env: { HOME: home } });" — env is replaced wholesale with HOME, so unless run() merges process.env the child gets no PATH and node resolves only through the platform default, unlike the neighbour hook-partial-staging which whitelists "['PATH', 'Path', 'SystemRoot', ...]" — spread the parent env or reuse the file's existing env helper; cannot see run()'s signature
-DEFER severity=NIT — src/tests/backlog/check-lane-close.logic.test.ts:254 "const file = fs.readdirSync(path.join(d, 'backlog/tasks')).find((f) => f.startsWith(`${id} `))!;" — the non-null assertion hides a real null: if the task file is named differently path.join throws "received undefined" instead of naming the failure — assert the find result first (expect(found, 'task file').toBeDefined()) and use it
-DEFER severity=NIT — src/tests/backlog/check-lane-close.logic.test.ts:248 "const load = async () => (await import('../../../scripts/hooks/check-lane-close.mjs')) as unknown as { planBoundAt?: (i: { root: string; taskId: string }) => Bound; planHash: (t: string) => string };" — planBoundAt is optional and guarded in every case, but planHash is cast as always present and called unguarded (m.planHash(...)), so a missing export surfaces as a TypeError mid-case — add expect(typeof m.planHash).toBe('function') in PB-1, the same guard the file already uses for planBoundAt
-DEFER severity=NIT — src/tests/hooks-composition.infra.test.ts:421 "it('RED — a hook edited after the measurement (hook_sha256 mismatch) owes a re-measure', () => {" — the title says a hook edit but the case now tampers only the list ("const tampered = PRE_COMMIT_CHECKS.replace('npm run lint', 'npm run lint -- --max-warnings 0');") and passes hookText: PRE_COMMIT unchanged, so the title misstates the case — retitle to name the list text (or tamper the hook text as well)
-DEFER severity=NIT — src/tests/capture-guard.logic.test.ts:368 "const svPath = require('node:path').join(__dirname, '../../scripts/analysis/step-validate.mjs');" — a bare require inside a file whose neighbouring accessors use import (await import(...six lines below) and which already spells the step-validate path once — if path is imported at the top (cannot see the header) this is a duplicate accessor; use the imported path and one shared constant for the module path
-REJECT — src/tests/hooks-composition.infra.test.ts:31 "const PRE_COMMIT_CHECKS = fs.existsSync(PRE_COMMIT_CHECKS_PATH) ? fs.readFileSync(PRE_COMMIT_CHECKS_PATH, 'utf8') : '';" — an empty fallback looks like a missing list is swallowed — every case that reads it fails on the empty text (toContain/count 0) plus "expect(PRE_COMMIT_CHECKS).not.toBe('');" in PC2, so the file fails closed instead of crashing, as the pre-push list above it does
+[deepseek-review] deepseek-reasoner working… reasoning 14155 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 29340 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 44467 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 59238 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 73445 chars, answer 0 chars, 75s
+DEFER severity=NIT — src/tests/backlog/check-lane-close.logic.test.ts "it('migrationRehearsalErrors (pure): a matching entry on localhost:55322 passes; no entry, a wrong port or a wrong sha256 each gives one line', async () => {" — the case name promises a wrong-sha256 assertion but the body only exercises the wrong port (55323), so a sha256 mismatch is proved only at the CLI level (RD-M3) — add `expect(m.migrationRehearsalErrors!({ migrations: mig, passes: [{ name: 'a', text: single('b'.repeat(64)) }] })).toHaveLength(1)`.
+
+DEFER severity=NIT — src/tests/backlog/check-lane-close.logic.test.ts "if (passes) fs.mkdirSync(path.join(h, 'Buildo-scratch/dbjobs'), { recursive: true });" — the identical truthiness guard is repeated on the next line ("if (passes) for (const [job, text] of Object.entries(passes))"), so the block carries a redundant branch — merge the mkdir and the loop into one `if (passes) { ... }`.
+
+DEFER severity=NIT — src/tests/capture-guard.logic.test.ts "const svPath = require('node:path').join(__dirname, '../../scripts/analysis/step-validate.mjs');" — CJS `require` and `__dirname` sit in a file that loads the module with `await import(...)`, while the sibling hook-partial-staging.infra.test.ts uses "import { spawnSync } from 'node:child_process';", so one module system per file — hoist `import path` and `import { spawnSync }` to the top.
+
+DEFER severity=NIT — src/tests/hooks-composition.infra.test.ts "keyed to the hook text" — the R-EC describe title still says the evidence is keyed to the hook alone while every case now keys hook and list (the new comment above it says so) — retitle to "keyed to the hook and list text".
+
+DEFER severity=NIT — src/tests/backlog/rule-lists-table.logic.test.ts "const hook = fs.existsSync(listPath) ? fs.readFileSync(listPath, 'utf8') : '';" — the variable is still named `hook` although it now holds the check list, unlike the sibling pins that read the same file into PRE_COMMIT_CHECKS — rename it to `checks`.
+
+REJECT — src/tests/spec133-bylaw-handbook.logic.test.ts "const hook = fs.existsSync(path.join(REPO_ROOT, '.husky/pre-commit-checks.sh')) ? read('.husky/pre-commit-checks.sh') : '';" — an unreadable list looks like a swallowed error that would make the case vacuous — the next `expect(hook.split(cmd).length).toBe(2)` fails on the empty string, the same fail-red-not-crash idiom as the neighbour's `PRE_PUSH_CHECKS` fallback.
+
+REJECT — src/tests/backlog/check-lane-close.logic.test.ts "const r = m.planBoundAt!({ root: b.d, taskId: b.id });" — the non-null assertion looks like it hides a real undefined — each case first asserts `expect(typeof m.planBoundAt).toBe('function')`, and the property is optional only because the module arrives through a dynamic-import cast.
+
+REJECT — src/tests/hooks-composition.infra.test.ts "const budgetApi = budget as unknown as {" — a double cast on the module looks like it erases the real signature and lets a fictional `listText` through — the RED case feeds the tampered list through `listText` and expects pass false, so an implementation that ignores it turns that case red.
 
 VERDICT: PASS on code correctness
-```
+Top 3 defects (if FAIL):
+- none, the verdict is PASS; the five DEFER items above are the deferred list
 
 ---
-⏱  150304ms (150.3s)
-📊 Tokens — total: 43135, input: 20106, output: 23029, reasoning: 22080
+⏱  88863ms (88.9s)
+📊 Tokens — total: 45455, input: 20927, output: 24528, reasoning: 23651

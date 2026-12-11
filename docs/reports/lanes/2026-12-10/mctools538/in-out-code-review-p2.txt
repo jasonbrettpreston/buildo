@@ -1,13 +1,13 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:354d484b36393b38f5d16f7d4e7ba6ccd3babfafd690b24ce24c732bfe935e96 part 1 of 1 chunk 2 of 2
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:56012aa570a9e7b354fd44a8503a2579ee212a8349ee181d6b8adcf29e36526b part 1 of 1 chunk 2 of 2
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/backlog/check-lane-close.logic.test.ts","src/tests/backlog/rule-lists-table.logic.test.ts","src/tests/capture-guard.logic.test.ts","src/tests/hook-partial-staging.infra.test.ts","src/tests/hooks-composition.infra.test.ts","src/tests/spec133-bylaw-handbook.logic.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
 diff --git a/src/tests/backlog/check-lane-close.logic.test.ts b/src/tests/backlog/check-lane-close.logic.test.ts
-index 005e8a989d2538d8520bc82620ddeb94f8e46625..2c82c0fcfd5f8cc917d05767f4a88d48119ad49e 100644
+index 005e8a989d2538d8520bc82620ddeb94f8e46625..95b4173eb022b36682ea9f221f66e599e32e6786 100644
 --- a/src/tests/backlog/check-lane-close.logic.test.ts
 +++ b/src/tests/backlog/check-lane-close.logic.test.ts
-@@ -2242,3 +2242,158 @@ describe('task-528 A: the cite move rule (repointCites) and the gate re-proof (r
+@@ -2242,3 +2242,168 @@ describe('task-528 A: the cite move rule (repointCites) and the gate re-proof (r
      expect(count(132)).toMatchObject({ total: 96, moved: 19, gone: 2, hunk: 1, other: 0 });
    });
  });
@@ -155,6 +155,16 @@ index 005e8a989d2538d8520bc82620ddeb94f8e46625..2c82c0fcfd5f8cc917d05767f4a88d48
 +    expect(diffWith(homeWith({ 'MBX-GO2': plural }), withMig).status).toBe(0);
 +    const free = `REHEARSAL PASS MBX 2026-12-05\ntarget=127.0.0.1:55322/postgres\nhooks: 999_x.sql sha256=${MIG_SHA} rehearsed\n`;
 +    expect(diffWith(homeWith({ 'MBX-RECAP': free }), withMig).stderr).toMatch(REFUSAL);
++  });
++  it('RD-M9 (round 1 out-code-review-p1#1): a covered migration still at HEAD whose blob cannot be read is refused by name, exit 1, no diff printed (fail closed, not dropped)', () => {
++    let dir = '';
++    scenario({ ...withMig, reviewDiff: true, afterStage: (x) => { dir = x; } });
++    const oid = run('git', ['rev-parse', 'HEAD:migrations/999_x.sql'], { cwd: dir }).stdout.trim();
++    fs.rmSync(path.join(dir, '.git/objects', oid.slice(0, 2), oid.slice(2))); // the tree still lists the file; only its blob read fails
++    const r = run('node', [path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'), '--review-diff', 'task-7'], { cwd: dir, env: { HOME: homeWith({ 'MBX-999': single(MIG_SHA) }) } });
++    expect(r.status, r.stderr).toBe(1);
++    expect(r.stderr).toMatch(/^check-lane-close: task-7: the range adds or changes migrations\/999_x\.sql, which HEAD still lists, but its HEAD blob cannot be read \(git cat-file exit \d+\): its sha256 is unknown, so the rehearsal cannot be proven \(fail closed\)/m);
++    expect(r.stdout).toBe('');
 +  });
 +  it('migrationRehearsalErrors (pure): a matching entry on localhost:55322 passes; no entry, a wrong port or a wrong sha256 each gives one line', async () => {
 +    const m = (await import('../../../scripts/hooks/check-lane-close.mjs')) as unknown as { migrationRehearsalErrors?: (i: { migrations: { path: string; sha256: string }[]; passes: { name: string; text: string }[] }) => string[] };
