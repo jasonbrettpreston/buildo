@@ -4,10 +4,11 @@ title: >-
   TOOLS.PLAN - the plan-stage tools: a readers list, a failure-path checklist,
   mock and ruling values by script, ids re-checked at refresh, database steps
   state their grants (RR-1084, RR-1085)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mctools541'
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T21:40:00Z'
+updated_date: '2026-12-11T21:45:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -19,6 +20,14 @@ references:
   - docs/reports/reviews/task-541/seat-integration-1.md
   - docs/reports/reviews/task-541/seat-reality-check-1.md
   - docs/reports/reviews/task-541/seat-regression-1.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: fix
 project: McIncrement
@@ -702,4 +711,6 @@ regression#6 MED folded A Ruling line for an
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-11 (orchestrator, records only): PLAN-541-v2 is the planner's fold of plan review round 1 as ruled by the separate grounder Sonnet-Grounder-541-Plan (docs/reports/reviews/task-541/GROUNDER-PLAN.md). By its ruling the Files line gains the fold tool and its test (the scheduled fold starts no refresh child for an ids-only refusal), and acceptance items 2, 3 and 6 take its wording. Its three CONFLICT findings are resolved by RR-1082 (no owner file is edited) and RR-0570 (the readers list).
+
+2026-12-11 taken on the board at lane launch (lane mctools541, worktree /Users/brettpreston_macmini/Buildo-wt-mctools541, branch wf2/mctools541), RR-0240
 <!-- SECTION:NOTES:END -->
