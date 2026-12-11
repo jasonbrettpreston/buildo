@@ -8,7 +8,7 @@ status: LATER
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-11T15:33:00Z'
+updated_date: '2026-12-11T15:35:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -131,7 +131,7 @@ element ids delivered: PIC, GAL, VIEW-S
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-126-v1. Planner Opus-Plan-126, read-only, 2026-12-11. Every cite was read at board head 9a806961b447cbc3c93cb48872d741080d97931c. The picture tuner was read at ~/Buildo-scratch/artifacts/picture-tuner/MaxBLD-Picture-Tuner.html (2,346 lines). Nothing was run, no database was read and no file was written.
+PLAN-126-v2 (v1 with the three Known traps lines 5, 6 and 10 replaced by the planner; nothing else changed). Planner Opus-Plan-126, read-only, 2026-12-11. Every cite was read at board head 9a806961b447cbc3c93cb48872d741080d97931c. The picture tuner was read at ~/Buildo-scratch/artifacts/picture-tuner/MaxBLD-Picture-Tuner.html (2,346 lines). Nothing was run, no database was read and no file was written.
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 Domain: Cross-Domain. The work covers the phone hook (mobile/), an admin API route and src/lib (Admin), and scripts/ (Backend/Pipeline, tools only, not a pipeline step).
 The Files line is in the Description. This plan refers to it and does not repeat it (trap 10).
@@ -400,12 +400,12 @@ Two review parts at about 80,000 (Spec 137 §7.1; RR-0968). Stop rule: if the me
 2: applies, the Files line and section 7: the 10 admin goldens (buildGoldens, lane tool) and src-sql-ledger.json (src-sql-ledger.mjs --write, then --check) are on the line with their writers. census/contracts.json is by hand.
 3: applies, section 7: messages name MF-<n> by its pattern and every ruling in words.
 4: applies, header and section 0: every cite read at 9a806961b. L1 re-reads at launch. No cite is in a file a running lane changes (NOT VERIFIED for tooling card 1, checked at launch).
-5: not applicable: no page-table key is added or removed. The report response keys images, concepts and sides already exist (task-485, task-525), and no report response fixture, page golden or landing fill moves.
-6: not applicable: no new file sits under a chk3 component glob (policy-config.json chk3_component_globs: src/components/report, src/components/search, mobile/src/components, mobile/src/constants/report*). write.ts is under src/lib/media and the tool under scripts/surfaces.
+5: not applicable, no page-table key is added or removed. The report response keys images, concepts and sides already exist from task-485 and task-525, and no report response fixture, page golden or landing-sample fill moves.
+6: not applicable, no new file is added under a chk3 component glob (docs/reports/policy/policy-config.json chk3_component_globs: src/components/report, src/components/search, mobile/src/components, mobile/src/constants/report*). src/lib/media/write.ts sits under src/lib/media and the tool under scripts/surfaces.
 7: applies, sections 1 and 6: tests turned red are grepped and listed (migration-341 :93 reads the route's INSERT; admin-media.golden; media-contract join). The guards are named. Anything found red at launch joins the line.
 8: applies, section 5: each source and when it holds a value (rows after a load, the corner fact null until enrichment, the limit read per run, the side values only in the browser until exported).
 9: applies, the Files line and section 6: the admin goldens are carried over by buildGoldens (named writer). The test IMG objects are written by the lane by hand.
-10: applies: the Files list is written once, in the Description; this plan only refers to it.
+10: applies, the Description: the Files list is written once there, and this plan only refers to it.
 11: applies, sections 3 and 7: the import's load record is written once, last, per run; a second run writes the next numbered record. The red evidence and grounder files are written once; a second takes the next number.
 12: applies, section 1: the phone at 375 px (the side box about 175 px tall, inserted below the main picture; main and concept overlays inside the fixed 204 px box) and on a tablet (the same single column at its width; no breakpoint in the phone report). The admin form at 375 px and tablet: no layout change, the storeys field stays a NumberInput.
 13: applies, section 2: the refusal copy is the existing content key errors.enum, and the help line names 2, 3 or 4 from storey_sets (RR-1044, RR-1045). The MF-38 empty box is the no-picture state (task-485).
