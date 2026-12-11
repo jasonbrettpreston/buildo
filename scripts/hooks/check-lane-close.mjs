@@ -52,7 +52,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { asList, parseFM, readItems } from '../analysis/backlog-lib.mjs';
-import { TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, gitFreeEnv, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, latestRecord, lensSet, listBlocks, latestRefresh, parseRefresh, proveMove, quoteSha, groundCommitOf, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
+import { idsClaimed, TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, gitFreeEnv, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, latestRecord, lensSet, listBlocks, latestRefresh, parseRefresh, proveMove, quoteSha, groundCommitOf, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
 import { matchesAny } from '../analysis/mcbylaws/paths.mjs'; import { foldProof } from '../analysis/backlog-fold.mjs'; // task-527 section 3: a second statement on this line, so no line below moves
 
 const { CONTEXT_SECTIONS, PLAN_SECTIONS, extractSections } = createRequire(import.meta.url)('../lib/review-template.js');
@@ -999,6 +999,14 @@ function planGateInner(i) {
   if (type !== 'build' && type !== 'fix') return { errors: [], lists: 0, findings: 0, line };
   const dir = `docs/reports/reviews/${id}`;
   const errors = [];
+  // task-541 P4 (RR-1085): the ids a plan claims, re-checked against the ids ledger and migrations/ at every gate call (launch, dry run, plan-prep commit and refresh, backlog-next), read from
+  // the plan field once, before the grounder branch, and only when the plan carries an "Ids claimed:" line that is not none; a plan without the line is untouched
+  const idPlan = /<!-- SECTION:PLAN:BEGIN -->([\s\S]*?)<!-- SECTION:PLAN:END -->/.exec(i.taskText)?.[1] ?? '';
+  if (/^Ids claimed:/m.test(idPlan.split('\n').map((l) => l.trim()).join('\n'))) {
+    const ic = idsClaimed(idPlan);
+    if (ic.error) errors.push(`ids: ${id}: ${ic.error}`);
+    else if (ic.ids.length) errors.push(...planIdErrors({ id, lane: i.laneName, claims: ic.ids, ownerOf: i.ownerOf ?? (() => null), migrations: i.migrations ?? [], home: i.home }));
+  }
   let r;
   try { r = resolveTask({ table: i.table, root: i.root, body: i.taskText, type, letter: i.letter }); } catch (e) { return { errors: [`${id}: cannot read the rule-list table or one of its path maps: ${String(e.message).split('\n')[0]}`], lists: 0, findings: 0, line }; }
   if (r.error) return { errors: [`${id}: ${r.error.replace(/^refused: /, '')}`], lists: 0, findings: 0, line };
@@ -1105,6 +1113,34 @@ const entriesOf = (taskText) => filesEntries(taskText) ?? [];
  * with gitFreeEnv, the flat-folder rule of the evidence folder kept), for the lane `lane`. `table` is the rule-list table (default: the repo table). Returns planGateErrors' result; a card that
  * cannot be read is an error line (fail closed). backlog-lane.mjs (the launch) and backlog-next.mjs --lanes (next card ready) call this one function.
  */
+/** task-541 P4: true when `text` names the lane as a whole token (not after a letter, digit, underscore, dot or hyphen; not before one of those but a dot, nor before a dot and a name character); case-sensitive. */
+export function laneNamed(text, lane) {
+  if (!lane) return false;
+  const esc = lane.replace(/[.*+?^${}()|[\]\\]/g, '\\export function planGateAt({ board, taskId, lane, table = null }) {');
+  return new RegExp(`(?<![A-Za-z0-9_.\\-])${esc}(?![A-Za-z0-9_\\-]|\\.[A-Za-z0-9_])`).test(String(text));
+}
+/**
+ * task-541 P4 (RR-1085; the ledger is read, never written: README of ~/Buildo-scratch/ids, RR-1082): the refusals of the ids a plan claims, each line "ids: <id>: ...". PURE: ownerOf(folder)
+ * gives null for a missing ledger folder, {names} for a folder with no file named exactly owner, else the owner text. An owner passes when it names the plan's lane as a whole token, or when
+ * its first task id (task-N not followed by a digit) is this card. A migration number already a migrations/<n>_*.sql at the board head is refused. HOME unset or empty refuses each claim.
+ */
+export function planIdErrors({ id, lane, claims, ownerOf, migrations = [], home }) {
+  const out = [];
+  for (const c of claims) {
+    const say = (m) => out.push(`ids: ${c.id}: ${m}`);
+    if (!home) { say('HOME is not set, the ids ledger cannot be read'); continue; }
+    if (c.kind === 'mig') { const f = migrations.find((x) => Number(/^(\d+)_.*\.sql$/.exec(x)?.[1] ?? NaN) === c.n); if (f) say(`migration ${c.n} is already on the board: migrations/${f}`); }
+    const o = ownerOf(c.folder);
+    const at = `~/Buildo-scratch/ids/${c.folder}/`;
+    if (o === null || o === undefined) { say(`${c.id} is not claimed in the ledger (no folder ${at})`); continue; }
+    if (typeof o === 'object') { say(`no owner file named owner in ${at} (found: ${(o.names ?? []).join(', ') || 'nothing'})`); continue; }
+    if (!String(o).trim()) { say(`the owner file of ${at} is empty`); continue; }
+    const first = /task-(\d+)(?!\d)/.exec(o);
+    if (laneNamed(o, lane) || (first && `task-${Number(first[1])}` === id)) continue;
+    say(`the owner file of ${at} names neither the lane ${lane || '(none)'} nor, as its first task id, ${id} (it reads "${String(o).trim().split('\n')[0].slice(0, 120)}")`);
+  }
+  return out;
+}
 export function planGateAt({ board, taskId, lane, table = null }) {
   const g = (...a) => spawnSync('git', ['-c', 'core.quotepath=false', ...a], { cwd: board, encoding: 'utf8', maxBuffer: 1 << 26, env: gitFreeEnv() });
   const t = readItems(board).find((x) => x.id === taskId);
@@ -1118,6 +1154,9 @@ export function planGateAt({ board, taskId, lane, table = null }) {
   return planGateErrors({
     id: taskId, taskText: fs.readFileSync(t.file, 'utf8'), type: String(t.fm.type ?? '').toLowerCase(), table: ruleTable, root: board, letter: milestoneLetter(board, t.fm.milestone), laneName: lane, assignees: asList(t.fm.assignee).map(String),
     folder: names.map((x) => ({ name: path.posix.basename(x), text: showHead(x) ?? '' })), readRepo: showHead, gitRun: g, // task-528 A: the board's git reader, for the re-proof of a REFRESH-PLAN record
+    // task-541 P4: the ids ledger under HOME (process.env.HOME only), read by one exact name per folder, never written; the migrations at the board head
+    home: process.env.HOME, migrations: g('ls-tree', '--name-only', 'HEAD', 'migrations/').stdout.split('\n').filter(Boolean).map((x) => path.posix.basename(x)),
+    ownerOf: (folder) => { const h = process.env.HOME; if (!h) return null; const d = path.join(h, 'Buildo-scratch/ids', folder); let n; try { if (!fs.statSync(d).isDirectory()) return null; n = fs.readdirSync(d); } catch { return null; } if (!n.includes('owner')) return { names: n }; try { return fs.readFileSync(path.join(d, 'owner'), 'utf8'); } catch { return ''; } },
     tracked: (e) => g('ls-files', '--', e).stdout.trim() !== '', // the Files entry names at least one tracked path (a file, directory or glob)
     facts: {
       taskOf: (tid) => { const n = /\d+/.exec(tid)?.[0]; const f = headTasks.find((x) => new RegExp(`^backlog/tasks/task-0*${n}( -.*)?\\.md$`, 'i').test(x)); if (!f) return { exists: false, status: '', text: '' }; const x = showHead(f) ?? ''; return { exists: true, status: String(parseFM(x).fm.status ?? ''), text: x }; },

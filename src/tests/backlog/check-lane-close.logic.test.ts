@@ -1074,6 +1074,7 @@ type PO = { extra?: (files: Record<string, string>) => void; // task-528 B: a la
   fold?: false | ((planLine: string) => string); assignees?: string[]; joinedPlan?: boolean | 'other' | 'both';
   planFold?: string[]; // task-470 T1c: the PLAN_FOLD value passed to the gate
   eng?: boolean; engAs?: string; // task-438 T4: the engineering list on the src row, its plan files named by engAs (default engineering)
+  planExtra?: string; gateExtra?: Record<string, unknown>; // task-541 P4: lines added to the plan field (before the round line), and extra gate inputs (home, ownerOf, migrations)
 };
 const goodFold = (planLine: string, name = 'Fold-G1') => `# Fold check\nChecked by: ${name}\nVerdict: PASS\n\nthe folded plan was read again against the findings\n\n${planLine}\n`;
 async function planScenario(o: PO = {}) {
@@ -1092,7 +1093,7 @@ async function planScenario(o: PO = {}) {
   for (const [p, t] of LENS_TEMPLATES) mem[p] = t;
   const type = o.type ?? 'build';
   const roundLine = o.round === false ? '' : (o.round ?? `Plan review round 1: 0 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder ${dir}/GROUNDER-PLAN.md; triage ${dir}/TRIAGE-PLAN.md\n`);
-  const bodyText = `${taskText({ status: 'LATER', type, files: o.files, assignees: [] })}\n## Implementation Plan\n\n<!-- SECTION:PLAN:BEGIN -->\nthe plan text is long enough to be quoted\n${roundLine}<!-- SECTION:PLAN:END -->\n`;
+  const bodyText = `${taskText({ status: 'LATER', type, files: o.files, assignees: [] })}\n## Implementation Plan\n\n<!-- SECTION:PLAN:BEGIN -->\nthe plan text is long enough to be quoted\n${o.planExtra ?? ''}${roundLine}<!-- SECTION:PLAN:END -->\n`;
   const text0 = bodyText;
   const ctxText = o.ctx ?? CTX_FILE;
   HASH_CTX = ctxText;
@@ -1156,6 +1157,7 @@ async function planScenario(o: PO = {}) {
   const tracked = o.tracked ?? ['src/a.ts'];
   o.extra?.(files); return m.planGateErrors({
     ...(o.planFold ? { planFold: o.planFold } : {}),
+    ...(o.gateExtra ?? {}),
     id, taskText: finalText, type, table, root: d, letter: 'F', laneName: 'BL-COMPLY2', assignees: o.assignees ?? [], folder: Object.entries(files).map(([name, text]) => ({ name, text })),
     readRepo: (p: string) => { if (o.throwRead) throw new Error('disk gone'); return mem[p] ?? null; }, tracked: (e: string) => tracked.includes(e),
     facts: { taskOf: () => ({ exists: false, status: '', text: '' }), decisionExists: () => false },
@@ -2575,5 +2577,49 @@ describe('task-540 G: the review switch (the close check)', () => {
     expect(m.reviewFormAt({ status: 0, stdout: '' }, null)).toBe('lens');
     expect(m.reviewFormAt({ status: 128, stdout: '' }, null)).toBeNull();
     expect(m.reviewFormAt({ status: 0, stdout: '100644 blob x\tscripts/hooks/check-lane-close.mjs\n' }, { status: 128, stdout: '' })).toBeNull();
+  });
+});
+
+// task-541 P4 (RR-1085 "CArd 2 plan stage tools"): the ids a plan claims are re-checked by the launch gate against the ids ledger (read, never written) and migrations/
+describe('task-541 ID1 to ID3: planIdErrors and the gate', () => {
+  type PIE = (a: { id: string; lane: string; claims: { kind: string; n: number; id: string; folder: string }[]; ownerOf: (f: string) => unknown; migrations?: string[]; home?: string | undefined }) => string[];
+  const mod = async () => (await import('../../../scripts/hooks/check-lane-close.mjs')) as unknown as { planIdErrors: PIE };
+  const MF = { kind: 'MF', n: 900, id: 'MF-900', folder: 'MF-900' };
+  const MIG = (n: number) => ({ kind: 'mig', n, id: `migration ${n}`, folder: `mig-${n}` });
+  const one = (owner: unknown) => () => owner;
+  it('ID1: the owner rule, the missing folder, the empty owner, the migration on the board, the substring lane, the first task id, OWNER.txt only, and HOME unset or empty', async () => {
+    const { planIdErrors: f } = await mod();
+    const base = { id: 'task-541', lane: 'mctools541', home: '/h' };
+    expect(f({ ...base, claims: [MF], ownerOf: one('wf2/mctools541 2026-12-11 the readers list') })).toEqual([]);
+    expect(f({ ...base, claims: [MF], ownerOf: one('lane: mctools541\n') })).toEqual([]);
+    const other = f({ ...base, claims: [MF], ownerOf: one('lane: mcother 2026-12-11') });
+    expect(other).toHaveLength(1); expect(other[0]).toMatch(/^ids: MF-900: the owner file of ~\/Buildo-scratch\/ids\/MF-900\/ names neither the lane mctools541 nor, as its first task id, task-541/);
+    expect(f({ ...base, claims: [MF], ownerOf: one(null) })).toEqual(['ids: MF-900: MF-900 is not claimed in the ledger (no folder ~/Buildo-scratch/ids/MF-900/)']);
+    expect(f({ ...base, claims: [MF], ownerOf: one('  \n') })[0]).toMatch(/^ids: MF-900: the owner file of .* is empty$/);
+    expect(f({ ...base, claims: [MF], ownerOf: one({ names: ['OWNER.txt'] }) })).toEqual(['ids: MF-900: no owner file named owner in ~/Buildo-scratch/ids/MF-900/ (found: OWNER.txt)']);
+    expect(f({ ...base, claims: [MIG(342)], ownerOf: one('lane: mctools541'), migrations: ['341_a.sql', '342_parcel_owner_inputs.sql'] })).toEqual(['ids: migration 342: migration 342 is already on the board: migrations/342_parcel_owner_inputs.sql']);
+    expect(f({ ...base, lane: 'mctools54', claims: [MF], ownerOf: one('lane: mctools541') })).toHaveLength(1); // a substring of the owner text is not the lane
+    expect(f({ ...base, claims: [MF], ownerOf: one('lane: mctools541.x') })).toHaveLength(1); // a dot and a name character after it: another name
+    const m342 = 'lane: (not launched)\ntask: task-97 (owner inputs table; PLAN-97-v1; claimed by the orchestrator 2026-12-08)\n';
+    expect(f({ id: 'task-97', lane: 'mcdb97', home: '/h', claims: [MIG(342)], ownerOf: one(m342) })).toEqual([]);
+    expect(f({ id: 'task-98', lane: 'mcdb98', home: '/h', claims: [MIG(342)], ownerOf: one(m342) })).toHaveLength(1);
+    const m346 = 'task-543, lane to be named at launch (claimed 2026-12-11 by the orchestrator; GROUNDER-PLAN task-546 integration#1)\n';
+    expect(f({ id: 'task-546', lane: 'mcx546', home: '/h', claims: [MIG(346)], ownerOf: one(m346) })).toHaveLength(1); // the first task id only
+    expect(f({ id: 'task-543', lane: '', home: '/h', claims: [MIG(346)], ownerOf: one(m346) })).toEqual([]); // an empty lane passes by (b)
+    expect(f({ id: 'task-5410', lane: '', home: '/h', claims: [MF], ownerOf: one('task-541 x') })).toHaveLength(1);
+    for (const home of [undefined, '']) expect(f({ ...base, home, claims: [MF], ownerOf: one('lane: mctools541') })).toEqual(['ids: MF-900: HOME is not set, the ids ledger cannot be read']);
+  });
+  it('ID2: a plan with no Ids claimed line gives the gate the same errors as before; the ledger reader is never called', async () => {
+    const a = await planScenario();
+    const b = await planScenario({ gateExtra: { home: '', ownerOf: () => { throw new Error('the ledger was read'); } } });
+    expect(a.errors).toEqual([]);
+    expect(b.errors).toEqual(a.errors);
+    const n = await planScenario({ planExtra: 'Ids claimed: none\n', gateExtra: { ownerOf: () => { throw new Error('the ledger was read'); } } });
+    expect(n.errors).toEqual([]);
+  });
+  it('ID3: a plan claiming an unclaimed id with no GROUNDER-PLAN.md gets both the missing-grounder line and the ids line', async () => {
+    const r = await planScenario({ noGrounder: true, planExtra: 'Ids claimed: MF-900\n', gateExtra: { home: '/h', ownerOf: () => null, migrations: [] } });
+    gate(r, /GROUNDER-PLAN\.md is missing/);
+    expect(r.errors).toContain('ids: MF-900: MF-900 is not claimed in the ledger (no folder ~/Buildo-scratch/ids/MF-900/)');
   });
 });

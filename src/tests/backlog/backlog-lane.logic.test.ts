@@ -2412,3 +2412,44 @@ describe('task-541 PR1 to PR3: plan-prep review and the plan-stage checks', () =
     expect(ok.status, ok.stdout + ok.stderr).toBe(0);
   });
 });
+
+// task-541 P4 (RR-1085): the launch dry run and plan-prep refresh refuse a plan claiming an id whose ledger owner names neither the lane nor, as its first task id, the card, or a migration number
+// already on the board; HOME holds a fixture ledger (the real ledger is never read), and its bytes are unchanged after every case
+describe('task-541 PR4: the claimed ids at the launch and at refresh', () => {
+  const ledger = (h: string) => { const d = path.join(h, 'Buildo-scratch/ids'); const out: Record<string, string> = {}; if (!fs.existsSync(d)) return out; for (const n of fs.readdirSync(d, { recursive: true }).map(String)) { const q = path.join(d, n); if (fs.statSync(q).isFile()) out[n] = fs.readFileSync(q, 'utf8'); } return out; };
+  const own = (h: string, folder: string, text: string) => { fs.mkdirSync(path.join(h, 'Buildo-scratch/ids', folder), { recursive: true }); fs.writeFileSync(path.join(h, 'Buildo-scratch/ids', folder, 'owner'), text); };
+  /** the plan claims these ids (one Ids claimed line), the grounder and fold-check Plan lines re-stamped and committed, as a re-grounded plan would be */
+  const claim = async (f: Fx, ids: string) => {
+    const now = planText(f).replace(/^\n+|\n+$/g, '');
+    backlog(f.board, ['task', 'edit', f.task, '--plan', /^Ids claimed:.*$/m.test(now) ? now.replace(/^Ids claimed:.*$/m, `Ids claimed: ${ids}`) : `${now}\nIds claimed: ${ids}`]);
+    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { planHash: (t: string) => string };
+    const h = m.planHash(fs.readFileSync(taskFile(f), 'utf8'));
+    for (const n of ['GROUNDER-PLAN.md', 'FOLD-CHECK.md']) { const q = path.join(dirOf(f), n); fs.writeFileSync(q, fs.readFileSync(q, 'utf8').replace(/^(\s*Plan:\s*\S+\s+sha256:)[0-9a-f]{12}(\s*)$/gm, `$1${h}$2`)); }
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', `the plan claims ${ids}`);
+  };
+  const dryRun = (f: Fx, h: string) => run('node', [SCRIPT, ...f.args, '--dry-run'], { env: { ...ID, HOME: h } });
+  it('PR4 (AC#6): another lane\'s MF-900 and a migration already on the board refuse the launch dry run and refresh naming the id; an owner naming the lane passes; the ledger is unchanged', async () => {
+    const f = prepFixture({ evidence: true });
+    const h = homeDir();
+    own(h, 'MF-900', 'lane: mcother 2026-12-11 another card\n');
+    own(h, 'mig-950', 'wf2/BL-T1 2026-12-11 the new table\n');
+    const before = ledger(h);
+    await claim(f, 'MF-900');
+    const r = dryRun(f, h);
+    expect(r.status, r.stdout + r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/^backlog-lane: refused: plan gate: ids: MF-900: the owner file of ~\/Buildo-scratch\/ids\/MF-900\/ names neither the lane BL-T1/m);
+    const rf = prep(f, 'refresh', [], { HOME: h });
+    expect(rf.status, rf.stdout + rf.stderr).toBe(3);
+    expect(rf.stderr).toMatch(/plan-prep refresh: the launch gate also refuses: ids: MF-900: /);
+    own(h, 'MF-900', 'lane: BL-T1 2026-12-11 this card\n');
+    const ok = dryRun(f, h);
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    own(h, 'MF-900', 'lane: mcother 2026-12-11 another card\n'); // back to the fixture bytes
+    fs.mkdirSync(path.join(f.board, 'migrations'), { recursive: true }); fs.writeFileSync(path.join(f.board, 'migrations/950_new_table.sql'), 'select 1;\n');
+    await claim(f, 'migration 950');
+    const mg = dryRun(f, h);
+    expect(mg.status, mg.stdout + mg.stderr).toBe(3);
+    expect(mg.stderr).toContain('ids: migration 950: migration 950 is already on the board: migrations/950_new_table.sql');
+    expect(ledger(h)).toEqual(before);
+  }, 120000);
+});

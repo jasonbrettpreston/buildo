@@ -879,7 +879,8 @@ export async function refreshWaiting({ board, signals = { signal: null }, childM
       gateAt ??= (await import('../hooks/check-lane-close.mjs')).planGateAt;
       const g0 = gateAt({ board, taskId: c.id, lane: c.lane });
       let refresh = 'nothing';
-      if (g0.errors.length) refresh = signals.signal ? `not run: stopped by ${signals.signal}` : await refreshChild({ board, id: c.id, lane: c.lane, bin: refreshBin ?? REFRESH_BIN, ms: childMaxMs.commit, children });
+      // task-541 P4: a gate that refuses only for claimed ids starts no child (refresh cannot repair an id claim)
+      if (g0.errors.length) refresh = signals.signal ? `not run: stopped by ${signals.signal}` : g0.errors.every((e) => e.startsWith('ids: ')) ? 'not run: ids only' : await refreshChild({ board, id: c.id, lane: c.lane, bin: refreshBin ?? REFRESH_BIN, ms: childMaxMs.commit, children });
       const g = refresh === 'nothing' || refresh.startsWith('not run') ? g0 : gateAt({ board, taskId: c.id, lane: c.lane });
       lines.push(`${c.id} ${c.lane} ${g.errors.length ? `refused ${g.errors.length}: ${first(g.errors[0])}` : 'gate ok'} refresh: ${refresh}`);
     } catch (e) { lines.push(`${c.id} ${c.lane} read error: ${first(e?.message ?? e)}`); }
